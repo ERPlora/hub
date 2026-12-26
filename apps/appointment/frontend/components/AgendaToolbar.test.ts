@@ -34,6 +34,14 @@ describe('AgendaToolbar', () => {
     expect(s.last('update:day')).toEqual(['2026-12-01']);
   });
 
+  it('nothing whose width changes with the day goes before the arrows and «Today»: the day in words is the last', async () => {
+    const s = await setup();
+    const parts = ['prev', 'calendar', 'next', 'today', 'date'];
+    const at = parts.map((name) => s.find(`appointment-toolbar-${name}`).element);
+    const inOrder = at.slice(1).map((part, i) => Boolean(at[i]!.compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING));
+    expect(inOrder).toEqual([true, true, true, true]);
+  });
+
   // The app's own calendar, in the app's language and colours, never the device's date picker; the agenda always
   // shows a day, so it has no «Clear».
   it('the day is a date field of the app that jumps to the day picked', async () => {

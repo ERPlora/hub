@@ -5,6 +5,7 @@ money back by tender (never more than each one charged minus what it already ret
 customer returns them, the lines with their units.
 """
 
+import dataclasses
 from decimal import Decimal
 from uuid import uuid7
 
@@ -17,6 +18,7 @@ from apps.sale.models.payment_methods import PaymentMethod
 from apps.sale.models.refunds import Refund
 from apps.sale.models.sales import Sale
 from apps.sale.tests.conftest import HUB_DB, ctx_for, run
+from apps.staff.models import Member
 
 pytestmark = HUB_DB
 
@@ -145,6 +147,34 @@ def test_voiding_is_the_managers_and_an_unknown_sale_is_not_found(mixed):
     with pytest.raises(NotFound) as refusal:
         run("sale.sale.void", {"sale_id": str(uuid7()), "reason": "x"})
     assert refusal.value.code == "sale.sale_not_found"
+
+
+# ── Who did it, in the notices ──────────────────────────────────────────────────────────────────
+
+#: How erplora.com brings a person to the Hub: an account known by its id.
+ACCOUNT = "saas:01a2b152-6555-7050-b3b0-5910643888dc"
+
+
+@pytest.fixture
+def irene(make_user):
+    """Irene, named in Staff, acting with her erplora.com account."""
+    user = make_user(ACCOUNT)
+    Member.objects.create(first_name="Irene", last_name="Propietaria", user=user.person)
+    return dataclasses.replace(ctx_for(), actor=user)
+
+
+def test_the_notice_of_a_void_names_who_voided_it_never_by_their_account(mixed, irene):
+    # An automation that asks «review the sale voided by …?» says the person, as the notice of an opened shift does;
+    # the sale itself keeps the account, which every screen names as the team knows that person now.
+    run("sale.sale.void", {"sale_id": str(mixed.id), "reason": "Wrong ticket"}, irene)
+    (payload,) = events("sale.sale.voided")
+    assert (payload["voided_by"], Sale.objects.get(pk=mixed.id).voided_by) == ("Irene Propietaria", ACCOUNT)
+
+
+def test_the_notice_of_a_refund_names_who_refunded_it_never_by_their_account(mixed, irene):
+    done = refund(mixed, {"payment_id": leg(mixed, "cash"), "amount": 500}, ctx=irene)
+    (payload,) = events("sale.sale.refunded")
+    assert (payload["refunded_by"], Refund.objects.get(pk=done.refund_id).created_by) == ("Irene Propietaria", ACCOUNT)
 
 
 # ── Refund by tender ────────────────────────────────────────────────────────────────────────────

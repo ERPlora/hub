@@ -380,7 +380,9 @@ del menú agotado (el motivo de Suplementos o de Menús); demasiados pedidos seg
 Inténtalo dentro de unos minutos o pide ayuda al personal.»); un QR que ya no vale («Este QR ya no está activo»); fuera
 del horario, si el negocio solo deja pedir dentro de él («Ahora no se aceptan pedidos. Pregunta al personal.»); sin
 conexión («Sin conexión. Compruébala y vuelve a enviar el pedido.»). Una cantidad que no encaja con el escalón de su
-unidad no se guarda («La cantidad no encaja con el escalón del producto (1 g).»). Un precio que el negocio ha cambiado
+unidad no se guarda («La cantidad no encaja con el escalón del producto (1 g).»). Una cantidad escrita que se puede leer
+de dos maneras («1.250», que tanto puede ser 1250 como 1,25) se queda escrita con las dos lecturas debajo, «Esta cifra se
+puede leer de dos maneras: …», y ni **Añadir** ni **Enviar pedido** siguen hasta que se escribe una de las dos. Un precio que el negocio ha cambiado
 mientras pedía (el de un plato, el de un suplemento, también dentro de un menú, o el de un menú), con el que el pedido ya
 no cuesta el total que enseñaba: «Ha cambiado un precio mientras pedías: tu pedido ya lo muestra. Revísalo y vuelve a
 enviarlo.». La carta se pone al día y el pedido enseña cada línea y el total con los precios de ahora; al pulsar otra vez
@@ -514,8 +516,8 @@ Si falla: no se guarda nada y el encargo se queda en el móvil para enviarlo otr
 hora (su campo dice «Este campo es obligatorio.»); el teléfono no es un número válido (el motivo de Clientes); la hora ya ha pasado («Esa hora ya
 ha pasado: elige una más tarde.»); a esa hora el negocio está cerrado según Horarios («A esa hora no se recoge: elige
 una hora dentro del horario de hoy.»); demasiados encargos seguidos desde el mismo móvil o en el negocio («Demasiados
-pedidos seguidos…»); un plato, un menú o un suplemento que ya no se ofrece (debajo de su línea, como en la mesa); un
-precio que ha cambiado mientras encargaba (como en la mesa); el negocio ha apagado los encargos para recoger
+pedidos seguidos…»); un plato, un menú o un suplemento que ya no se ofrece (debajo de su línea, como en la mesa); una
+cantidad que se puede leer de dos maneras (como en la mesa); un precio que ha cambiado mientras encargaba (como en la mesa); el negocio ha apagado los encargos para recoger
 mientras encargaba («Este negocio no acepta encargos para recoger ahora»); sin conexión.
 Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11, ONLINE_ORDER-F12, ONLINE_ORDER-F14,
 SCHEDULE-F10, CUSTOMER-F01

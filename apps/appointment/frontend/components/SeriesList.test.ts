@@ -192,6 +192,8 @@ describe('SeriesList', () => {
         started: 0,
         skipped: [{ occurrence_date: '2026-09-26', code: 'blocked', message: 'Blocked.' }],
         booked: 0,
+        not_booked: [],
+        next_from: null,
       },
       { id: 'r1', from_date: '2026-09-21', staff_id: 'm2' },
     );

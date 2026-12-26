@@ -21,6 +21,7 @@ from apps.sale.queries.refunds import tender_options
 from apps.sale.queries.sales import returned_by_line, sessions_to_return, visible_sale
 from apps.sale.schemas.refunds import AllocationIn, RefundIn, RefundOut
 from apps.sale.services.documents import _fiscal_document, _issue_waiting_document
+from base.queries.people import acting_name
 
 REFUND_REQUIRES_COMPLETED = _("There is no money left to refund on this sale.")
 REFUND_TENDER_UNKNOWN = _("That payment is not one of this sale's.")
@@ -260,7 +261,8 @@ def refund(ctx: OperationContext, data: RefundIn) -> dict:
             "refund_id": str(record.id),
             "total": total,
             "reason": record.reason,
-            "refunded_by": record.created_by,
+            # The refund keeps the account, which each screen names; whoever reads the notice reads the person.
+            "refunded_by": acting_name(ctx),
             "refunded_at": record.created_at.isoformat(),
             "fully_refunded": fully,
             "document_type": sale.document_type,

@@ -411,7 +411,7 @@ first change; removing or moving a step takes away those of the steps.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:5076ef9f66a0 -->
+<!-- from WORKBOOK.md sha256:15be91947807 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -419,8 +419,9 @@ Steps:
 1. Tap the "When this happens…" card and choose:
    - **Something happens**: in "Choose what happens", the notices of the business's active apps, said in
      words ("a sale is charged", "a customer card is created", "an appointment is marked as a no-show"…), with
-     the word of the app they belong to ("an opening hours override is created", as in Schedule), with the
-     name of that app under each one and never its code, and with a search box. Those only the platform
+     the word of the app they belong to ("an opening hours override is created", as in Schedule), by what
+     really happens ("a customer's appointments move to another card as two are merged", not "an appointment
+     changes professional"), with the name of that app under each one and never its code, and with a search box. Those only the platform
      records, which start nothing, are left out: the clean-up of old prints and what a recovery from a
      separate copy brings back ("an appointment is recovered"). Below, **Only when…**: conditions on the
      notice's data ("the total is greater than 10000"); without them it starts on its own with every notice. A
@@ -457,7 +458,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:5513611ad5f8 -->
+<!-- from WORKBOOK.md sha256:ead02255546b -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -513,7 +514,8 @@ Steps:
 3. In each value, the **+** of **Insert data** (only its icon, with its name on hover) opens "Which data?",
    with the notice's data and a real example from the
    business beside it (the last notice of that kind; a yes or a no as "Yes" or "No", a date and a time at the
-   business's hour, an amount in the currency the notice brings or, if it brings none, in the business's, as in a
+   business's hour, a day without an hour as in the question ("Working day e.g. Dec 26, 2026"), whoever did
+   something by their name ("Voided by e.g. Irene Propietaria", never the code of their account), an amount in the currency the notice brings or, if it brings none, in the business's, as in a
    question or a WhatsApp ("Total e.g. €1.50", never in cents), a value of a list by the name its app gives it ("Document type
    e.g. Invoice"), never as it keeps it, and an empty piece of data, or one that is
    the reference of a record ("Product"), without an example), and the data the previous steps leave: the first-level
@@ -815,7 +817,7 @@ If it fails: without the permission to see automations, it is refused.
 Involved: FLOW-F05
 
 ### FLOW-F21 When something happens in the business, the automation starts
-<!-- from WORKBOOK.md sha256:ed9022eda7a5 -->
+<!-- from WORKBOOK.md sha256:174598e0c2e4 -->
 Status: done
 Actor: the platform
 Screen: none (it is seen in History)
@@ -826,8 +828,9 @@ Steps:
 3. If its "Only when…" can no longer be read (because it was written by hand in the administration or with
    an earlier version), it does not stay silent: it begins a run that stops with "Its "Only when…" can no
    longer be read…", visible in History, and the other automations of that notice carry on.
-In: the notice of another app, with its data (ids, amounts and states; that of an appointment booked or of a table
-reservation, also the name of who is coming, emptied when their data are erased; never notes or reasons), which the
+In: the notice of another app, with its data (ids, amounts and states, and whoever did it by their name, never by
+the code of their account; that of an appointment booked or of a table reservation, also the name of who is coming,
+emptied when their data are erased; never notes or reasons), which the
 platform hands to it a few seconds after it happens, outside the request that left it. A paused automation
 does not receive what happened while it was paused. What ERPlora's staff recovers from a separate copy of the
 business (BASE-F114) starts none: its notices ("customer created", "customer recovered", "appointment created"…) say

@@ -7,7 +7,8 @@
 // total, and «Send order» waits while the dishes do not reach the zone's minimum (the server prices both again). What is
 // refused of a line is said under it. While the business's prices do not carry the VAT, or once a price changed while
 // ordering, the dishes and the total are the server's (`figures`); «Send order» waits while they are worked out, and
-// sends the total it shows.
+// sends the total it shows. A quantity typed that reads two ways («1.250») stays as typed with both readings under it,
+// and «Send order» sends nothing until one is written.
 import {
   EmptyState,
   FormModal,
@@ -45,7 +46,7 @@ const props = defineProps<{
   figures?: OrderFigures | null;
 }>();
 const open = defineModel<boolean>('open', { required: true });
-defineEmits<{
+const emit = defineEmits<{
   quantity: [key: number, quantity: number];
   /** With the total the sheet shows, which the order goes with. */
   send: [shownTotal: number | null];
@@ -73,6 +74,18 @@ const belowMinimum = computed(() => !!zone.value && dishes.value !== null && dis
 /** Why «Send order» waits, in the foot of the sheet: it is read wherever the customer has scrolled to. */
 const minimum = computed(() => (zone.value && belowMinimum.value ? t('online_order.delivery.minimum', { amount: money(zone.value.min_order) }) : ''));
 
+/** The lines whose quantity typed reads two ways, by their key: the order would go with the one from before. */
+const unsettled = new Set<number>();
+
+function hold(key: number, holds: boolean): void {
+  if (holds) unsettled.add(key);
+  else unsettled.delete(key);
+}
+
+function send(): void {
+  if (!unsettled.size) emit('send', cents.value);
+}
+
 function picked(line: BasketLine): string {
   return line.picks.map((pick) => dishLabel({ product_name: pick.name, quantity: 1, modifiers: pick.options?.map((option) => option.name) })).join(', ');
 }
@@ -89,7 +102,7 @@ function picked(line: BasketLine): string {
     :error="error"
     size="md"
     testid="oo-order-sheet"
-    @submit="$emit('send', cents)"
+    @submit="send"
   >
     <template #default="{ fieldErrors }">
       <InlineFeedback
@@ -143,6 +156,7 @@ function picked(line: BasketLine): string {
               :decrease-label="line.quantity <= 1 ? t('online_order.order.remove', { name: line.name }) : undefined"
               :testid="`oo-order-qty-${line.key}`"
               @change="$emit('quantity', line.key, Number($event))"
+              @unsettled="hold(line.key, $event)"
             />
           </ion-item>
           <InlineFeedback

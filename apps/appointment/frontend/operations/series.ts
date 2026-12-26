@@ -70,6 +70,8 @@ export interface RecurringCreateIn {
 export interface RecurringUpdateIn {
   id: string;
   from_date: string;
+  /** The day that date is taken to, when it changes day. */
+  moves_to?: string | null;
   frequency?: Frequency | null;
   day_of_week?: number | null;
   time?: string | null;
@@ -108,6 +110,10 @@ export interface RecurringUpdatedOut {
   started: number;
   skipped: SkippedOut[];
   booked: number;
+  /** New dates that could not be booked. */
+  not_booked: SkippedOut[];
+  /** New dates are left to book from this one on: a run books at most 50. */
+  next_from: string | null;
 }
 
 declare module '@erplora/ui/sdk' {

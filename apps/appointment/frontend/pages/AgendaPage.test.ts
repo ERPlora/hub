@@ -323,6 +323,23 @@ describe('AgendaPage', () => {
     });
   });
 
+  it.each([
+    ['this', '/api/appointment/appointments/reschedule', (day: string) => ({ id: 'a1', start: `${day}T11:00`, staff_id: 's1', confirm_overlap: false })],
+    ['following', '/api/appointment/recurring/update', (day: string) => ({ id: 'r1', from_date: day, time: '11:00' })],
+  ])('a drag of a date of a series asks first: «%s»', async (answer, path, body) => {
+    const s = await staffDayWithABlock();
+    const day = s.today();
+    const repeated = row('a1', { start: `${day}T10:00:00+02:00`, recurring_id: 'r1', occurrence_date: day });
+    s.wrapper.findComponent(DayGrid).vm.$emit('move', { row: repeated, staffId: 's1', time: '11:00' });
+    await settle();
+    expect(s.sent().filter((call) => call.method === 'POST')).toEqual([]);
+    expect(s.inDoc('appointment-move-scope')?.textContent).toContain('This appointment is part of a repeating series.');
+    if (answer === 'following') s.answer(200, { recurring: {}, moved: 1, cancelled: 0, locked: 0, charged: 0, open_check: 0, started: 0, skipped: [], booked: 0, not_booked: [], next_from: null });
+    (s.inDoc(`appointment-move-scope-${answer}`) as HTMLElement).click();
+    await settle();
+    expect(s.sent().filter((call) => call.method === 'POST')).toMatchObject([{ path, body: body(day) }]);
+  });
+
   it('a stretch changes the length alone, keeping the time and the professional', async () => {
     const s = await staffDayWithABlock();
     s.wrapper.findComponent(DayGrid).vm.$emit('resize', { row: row('a1'), minutes: 60 });

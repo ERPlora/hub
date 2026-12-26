@@ -12,7 +12,8 @@
 // phone already sent still show. A way turned off while ordering leaves the page offering the other one. Once something
 // picked turns out to be gone, the menu is read again, so that it stops offering it. While the business's prices do not
 // carry the VAT, the order's total is the server's (useOrderQuote). The order goes with the total it shows: a price that
-// changed while ordering is refused, and the page reads the menu again and the server values the order from then on.
+// changed while ordering is refused, and the page reads the menu again and the server values the order from then on,
+// again at each refusal.
 import { EmptyState, type FormModalError, formatMoney, InlineFeedback, type Money } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
@@ -171,7 +172,7 @@ const saysSent = computed(() => {
 const units = computed(() => basketCount(lines.value));
 /** A price changed while ordering: the order's prices may be older than the menu's. */
 const repriced = ref(false);
-const figures = useOrderQuote(props.api, {
+const { figures, again: quoteAgain } = useOrderQuote(props.api, {
   where,
   lines,
   postalCode: computed(() => (ahead.value?.way === 'delivery' ? ahead.value.postal_code : undefined)),
@@ -209,7 +210,10 @@ function refuse(error: ApiError): void {
   else if (!off || ways.value.length) {
     const ofALine = refusedLine(error, lines.value, (name) => t('online_order.order.optionGone', { name }));
     sendError.value = ofALine ?? error;
-    if (shownChanged(error)) repriced.value = true;
+    if (shownChanged(error)) {
+      repriced.value = true;
+      quoteAgain();
+    }
     if (ofALine || shownChanged(error)) void refreshMenu();
   }
 }

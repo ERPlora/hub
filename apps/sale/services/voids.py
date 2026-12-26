@@ -17,6 +17,7 @@ from apps.sale.queries.other_apps import call_services
 from apps.sale.queries.sales import sale_detail, visible_sale
 from apps.sale.schemas.sales import SaleOut, VoidIn
 from apps.sale.services.documents import _fiscal_document, _issue_waiting_document
+from base.queries.people import acting_name
 
 ALREADY_VOIDED = _("This sale is already voided.")
 ALREADY_REFUNDED = _(
@@ -97,7 +98,8 @@ def void_sale(ctx: OperationContext, data: VoidIn) -> dict:
             "sale_id": str(sale.id),
             "sale_number": sale.number,
             "reason": sale.void_reason,
-            "voided_by": sale.voided_by,
+            # The sale keeps the account, which each screen names; whoever reads the notice reads the person.
+            "voided_by": acting_name(ctx),
             "voided_at": sale.voided_at.isoformat(),
             "total": sale.total,
             "order_id": str(sale.order_id) if sale.order_id else None,

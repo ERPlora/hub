@@ -3,9 +3,10 @@
 // photo, what it is, its allergens and price, each group of what goes with it (a dish's options, a set menu's courses)
 // to pick from, how many and a note for the kitchen. «Add» waits until each group has what it asks; its price is the
 // menu's as the page shows it, and the server prices the order again. A dish sold by a measure says what its price is
-// for («€32.00 / kg») and its quantity is typed in its unit, as the till sells it (0.5 kg). In a set menu, a dish picked
-// whose product has options asks them right under its course, with the till's rules (SALE-F42): «Add» waits for them too.
-// A dish taken off the menu since the page read it says so, and is not added.
+// for («€32.00 / kg») and its quantity is typed in its unit, as the till sells it (0.5 kg); one typed that reads two ways
+// («1.250») stays as typed with both readings under it, and «Add» adds nothing until one is written. In a set menu, a
+// dish picked whose product has options asks them right under its course, with the till's rules (SALE-F42): «Add» waits
+// for them too. A dish taken off the menu since the page read it says so, and is not added.
 import { AllergenRow, formatMoney, FormModal, InlineFeedback, missingOf, type Money, QuantityStepper } from '@erplora/ui/components';
 import { IonButton, IonImg, IonInput, IonItem, IonLabel, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -65,6 +66,8 @@ const photo = computed(() => ownImageUrl(props.dish.image_url));
 const choice = ref<Choice>({ picks: [], refused: null });
 const dishChoices = ref<DishChoices>({});
 const quantity = ref(1);
+/** The quantity typed reads two ways: «Add» would go on with the one from before. */
+let unsettled = false;
 const notes = ref('');
 watch(open, (opened) => {
   if (!opened) return;
@@ -126,7 +129,12 @@ function picksOf(groups: readonly PickGroup[], ids: readonly string[]): BasketPi
   return ids.map((id) => ({ id, name: byId.get(id)!.name, price_delta: byId.get(id)!.price_delta }));
 }
 
+function hold(holds: boolean): void {
+  unsettled = holds;
+}
+
 function add(): void {
+  if (unsettled) return;
   const picks = picksOf(props.groups, choice.value.picks).map((pick) => {
     const dish = dishes.value.find((one) => one.id === pick.id);
     const options = dish ? picksOf(groupsOf(dish.product_id) ?? [], dishChoice(dish, dishOptions.value).picks) : [];
@@ -237,6 +245,7 @@ function add(): void {
           :label="t('online_order.order.quantity')"
           testid="oo-dish-qty"
           @change="quantity = Number($event)"
+          @unsettled="hold"
         />
       </ion-item>
       <ion-item lines="none">

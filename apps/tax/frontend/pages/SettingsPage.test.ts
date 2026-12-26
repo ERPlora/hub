@@ -4,10 +4,11 @@
 // The values are the business's (`tax.settings.get`, live): «Loading the tax settings…» first; a failed load
 // says so with «Retry» and shows no region as the business's. Whoever only views taxes reads it, locked.
 import { InlineFeedback } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { itReleasesOnLeave, pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
 import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import { EMPLOYEE, errorFrame, flush, type MountOptions, mountTax } from '../__tests__/mount-tax';
 import SettingsPage from './SettingsPage.vue';
@@ -188,5 +189,45 @@ describe('SettingsPage', () => {
       'Ceuta (IPSI)',
       'Melilla (IPSI)',
     ]);
+  });
+});
+
+describe('SettingsPage (TAX-F11): left with a region discarded', () => {
+  // Opened from «My apps» over the settings, the screen is still Taxes › Settings: its address does not change.
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    return { ...s, change: () => s.choose('ES-CN'), shown: () => s.select().props('modelValue') };
+  });
+
+  it('a refused region discarded on the way out opens again as saved, without its reason', async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    s.answer(422, { error: { code: 'tax.region_not_available', message: 'No taxes of its own.', fields: { region_code: 'No taxes of its own.' } } });
+    await s.choose('ES-ML');
+    await s.save();
+    await s.router.push('/customer/customers');
+    pageLeft(s.wrapper);
+    await s.router.push('/tax/settings');
+    pageEnters(s.wrapper);
+    await flush();
+    expect([s.select().props('modelValue'), (s.select().element as Control).errorText || '', s.find('tax-settings-save-error').exists()]).toEqual(['', '', false]);
+  });
+
+  it('a region on its way as the page is left is kept: opened again, it shows it saved', async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    let saved!: (response: Response) => void;
+    s.net.onApi(() => new Promise<Response>((resolve) => (saved = resolve)));
+    await s.choose('ES-CN');
+    await s.save();
+    await s.router.push('/customer/customers');
+    pageLeft(s.wrapper);
+    saved(Response.json({ ...SETTINGS, region_code: 'ES-CN' }));
+    await flush();
+    await s.router.push('/tax/settings');
+    pageEnters(s.wrapper);
+    await flush();
+    expect([s.select().props('modelValue'), unsavedOn(s.wrapper.findComponent(AppPage).element)]).toEqual(['ES-CN', false]);
   });
 });

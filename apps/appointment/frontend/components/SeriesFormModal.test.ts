@@ -173,13 +173,13 @@ describe('SeriesFormModal: Edit repeating appointment', () => {
     expect(s.find('series-form-scope').text()).toContain('it reaches 5 booked appointments; 1 already charged will not be touched');
     expect(s.submit().textContent).toContain('Save from this occurrence on');
     await pick(s.field('time'), '12:30');
-    s.answer(200, { recurring: SERIES, moved: 4, cancelled: 0, locked: 1, charged: 1, open_check: 0, started: 0, skipped: [], booked: 0 });
+    s.answer(200, { recurring: SERIES, moved: 4, cancelled: 0, locked: 1, charged: 1, open_check: 0, started: 0, skipped: [], booked: 0, not_booked: [], next_from: null });
     await click(s.submit());
     expect(s.sent().filter((call) => call.method === 'POST')).toEqual([
       { method: 'POST', path: '/api/appointment/recurring/update', query: {}, body: { id: 'r1', from_date: '2026-11-02', time: '12:30' } },
     ]);
     expect(s.wrapper.emitted('updated')?.[0]).toEqual([
-      { recurring: SERIES, moved: 4, cancelled: 0, locked: 1, charged: 1, open_check: 0, started: 0, skipped: [], booked: 0 },
+      { recurring: SERIES, moved: 4, cancelled: 0, locked: 1, charged: 1, open_check: 0, started: 0, skipped: [], booked: 0, not_booked: [], next_from: null },
       { id: 'r1', from_date: '2026-11-02', time: '12:30' },
     ]);
   });
@@ -212,7 +212,7 @@ describe('SeriesFormModal: Edit repeating appointment', () => {
         await settle();
       };
       const save = async () => {
-        s.answer(200, { recurring: SERIES, moved: 1, cancelled: 0, locked: 0, charged: 0, open_check: 0, started: 0, skipped: [], booked: 0 });
+        s.answer(200, { recurring: SERIES, moved: 1, cancelled: 0, locked: 0, charged: 0, open_check: 0, started: 0, skipped: [], booked: 0, not_booked: [], next_from: null });
         await click(s.submit());
         return s.sent().filter((call) => call.method === 'POST').at(-1)?.body;
       };

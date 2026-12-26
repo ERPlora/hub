@@ -15,7 +15,7 @@ import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { aMonday, salonCleanUp } from './appointment-helpers';
+import { aMonday, dragWithMouse, salonCleanUp } from './appointment-helpers';
 import { cardDeletes, pickCustomer } from './customer-helpers';
 import { dayAsShown, pickDay, pickTime } from './date-time-fields';
 import { expectTextClearOfLabel } from './field-labels';
@@ -166,13 +166,8 @@ test('Agenda: book with a free time, an overlap refused, the grid and the week, 
     const block = lane.locator(`[data-testid=appointment-grid-appointment][data-id="${appointment.id}"]`);
     await expect(block).toContainText(who.customer.name);
     await page.screenshot({ path: shot('appointment-grid-desktop'), animations: 'disabled' });
-    const box = (await block.boundingBox())!;
     const hour = (await view.locator('[data-testid=appointment-grid-hour]').first().boundingBox())!.height;
-    await page.mouse.move(box.x + box.width / 2, box.y + 10);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2, box.y + 10 + hour / 2, { steps: 5 });
-    await page.mouse.move(box.x + box.width / 2, box.y + 10 + hour, { steps: 5 });
-    await page.mouse.up();
+    await dragWithMouse(page, block, { y: hour });
     await expect
       .poll(() => psql(`select to_char(start at time zone 'Europe/Madrid', 'HH24:MI') from appointment_appointment where id = '${appointment.id}'`))
       .toBe('11:00');
@@ -181,13 +176,7 @@ test('Agenda: book with a free time, an overlap refused, the grid and the week, 
     // The grip on the block's bottom edge stretches it half an hour: only the length is sent, the start stays.
     // The live list paints the block at its new time first, so the grip stretches the row as it now is.
     await expect(block).toHaveAttribute('title', /^11:00\s?AM/);
-    const grip = block.locator('[data-testid=appointment-grid-resize]');
-    const gripBox = (await grip.boundingBox())!;
-    await page.mouse.move(gripBox.x + gripBox.width / 2, gripBox.y + gripBox.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(gripBox.x + gripBox.width / 2, gripBox.y + gripBox.height / 2 + hour / 4, { steps: 5 });
-    await page.mouse.move(gripBox.x + gripBox.width / 2, gripBox.y + gripBox.height / 2 + hour / 2, { steps: 5 });
-    await page.mouse.up();
+    await dragWithMouse(page, block.locator('[data-testid=appointment-grid-resize]'), { y: hour / 2 });
     await expect
       .poll(() => psql(`select duration_minutes from appointment_appointment where id = '${appointment.id}'`))
       .toBe('60');

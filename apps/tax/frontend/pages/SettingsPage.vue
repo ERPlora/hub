@@ -15,6 +15,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { countryLabel, countryName } from '../lib/countries';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { onLeftUnsaved } from '../../../../base/frontend/lib/left-unsaved';
 
 const tabs = useAppTabs('tax');
 
@@ -40,6 +41,12 @@ const chosen = ref<string>();
 const synced = ref<string>();
 const dirty = computed(() => chosen.value !== undefined && chosen.value !== synced.value);
 useUnsavedScreen(dirty);
+// A region already on its way is not discarded: once saved, it is the one kept.
+onLeftUnsaved(() => {
+  if (pending.value) return;
+  chosen.value = synced.value;
+  saveError.value = null;
+});
 
 watch(
   settings,

@@ -8,7 +8,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { AppointmentRow } from '../operations/appointments';
 import { mountComposable, settle } from '../__tests__/mount-appointment';
-import { type AgendaActions, type Move, useAgendaActions } from './useAgendaActions';
+import type { Move } from '../lib/booking';
+import { type AgendaActions, useAgendaActions } from './useAgendaActions';
 
 const ROW = { id: 'a1', number: 'APT-1', start: '2026-10-19T10:00:00+02:00', staff_id: 's1' } as AppointmentRow;
 

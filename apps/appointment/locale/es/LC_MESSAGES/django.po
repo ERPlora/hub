@@ -642,6 +642,9 @@ msgstr "Lo pide la clienta"
 msgid "Applies from"
 msgstr "Se aplica desde"
 
+msgid "Moves to"
+msgstr "Pasa al"
+
 msgid "Book from"
 msgstr "Reservar desde"
 

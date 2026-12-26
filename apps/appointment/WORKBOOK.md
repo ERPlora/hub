@@ -99,7 +99,8 @@ hora o a otro profesional. El aviso **N por confirmar** te enseña todas las cit
 esperan tu confirmación, sean del día que sean.
 
 #### Detalle
-Una barra con el día (‹ fecha › y **Hoy**, y el botón del calendario para saltar a una fecha), **Filtrar por estado**
+Una barra con el día (‹ campo de fecha › y **Hoy**, siempre en el mismo sitio, y detrás la fecha en palabras, que en
+el móvil no sale; el campo abre el calendario para saltar a una fecha), **Filtrar por estado**
 (el elegido va en la dirección: al recargar o abrir el enlace sigue puesto), el aviso **N por confirmar** cuando hay
 reservas de clientas pendientes, y el conmutador **Lista · Por profesional · Periódicas** (en el móvil, solo iconos).
 En **Lista** y en **Por profesional**, además, **Día · Semana**. El día, la vista y **Día · Semana** también van en la
@@ -395,7 +396,8 @@ Pasos:
 3. Atajo: en «Por profesional» arrástrala a otra hora u otro profesional (en el día, a otra columna; en la semana, a
    otro día u otra fila). Arrastrando no se lleva a una hora ya pasada (eso, desde el panel). En el día, el tirador
    del borde inferior cambia la duración, en pasos del «Intervalo entre huecos (minutos)»: nunca menos de un hueco
-   ni más allá del final de la agenda de ese día. Un aviso que flota y se va solo dice «Cita movida.» o
+   ni más allá del final de la agenda de ese día. Si la cita es de una serie, al soltarla sale la misma pregunta que
+   en el panel (**Solo esta cita** o **Esta y todas las siguientes**); cerrarla sin elegir la deja en su sitio. Un aviso que flota y se va solo dice «Cita movida.» o
    «Duración cambiada.».
 4. La cita conserva su número y el historial dice «Cambio de hora», «Cambio de duración», «Cambio de hora y
    duración», «Cambio de profesional» o «Cambio de servicio».
@@ -587,8 +589,8 @@ Estado: hecho
 Actor: empleado (las suyas), responsable, asistente
 Pantalla: Periódicas, Agenda
 Pasos:
-1. Pulsa **Editar serie**, o mueve en la Agenda una cita de la serie y elige **Esta y todas las
-   siguientes**.
+1. Pulsa **Editar serie**, o cambia en la Agenda una cita de la serie (desde su panel o arrastrándola) y elige
+   **Esta y todas las siguientes**.
 2. Cambia la hora, los minutos, la repetición, el día de la semana, el profesional o los servicios. Con otros
    servicios, «Duración (min)» pasa a lo que tarda en hacerlos su profesional, salvo que hayas escrito otra; con
    solo cambiar de profesional se queda como estaba. El panel dice desde qué fecha se aplica, cuántas citas
@@ -601,19 +603,24 @@ Pasos:
    estaban y se listan; las fechas nuevas se reservan solas (si la serie está activa: editar una serie
    pausada la deja pausada; la que se pausó porque su profesional se dio de baja vuelve a reservar al
    darle otro). Una cita cancelada por no caer ya en la pauta deja libre su fecha: si la pauta vuelve,
-   se reserva otra vez. Lo que tiene su cuenta abierta en el TPV tampoco se toca.
+   se reserva otra vez. Lo que tiene su cuenta abierta en el TPV tampoco se toca. Si en la Agenda llevas la cita a
+   otro día, esa misma cita pasa a ese día y la serie se repite desde él.
 5. Un aviso que flota dice solo lo que ha pasado: cuántas citas se mueven, con quién y con qué servicios van ahora,
    cuántas fechas nuevas se reservan, cuántas se cancelan, cuántas siguen sin tocar (cobradas, con la cuenta
-   abierta en el TPV o ya empezadas, cada una por su nombre) y cuáles se quedan a su hora, con su fecha;
+   abierta en el TPV o ya empezadas, cada una por su nombre), cuáles se quedan a su hora y qué fechas nuevas no se han
+   podido reservar, con su día y su motivo; si son más de las 50 que se reservan de una vez, dice desde qué fecha
+   faltan y que se reservan con **Reservar citas** en la serie;
    si no ha hecho falta cambiar ninguna, «Guardado: no ha hecho falta cambiar ninguna cita.». Se va solo, salvo
-   que alguna cita se quede a su hora: entonces sigue hasta que se cierra.
+   que alguna cita se quede a su hora o alguna fecha nueva no se haya podido reservar: entonces sigue hasta que se
+   cierra.
 6. Por el asistente, la tarjeta de confirmación pone delante la serie, desde cuándo y lo que cambia de cuándo se
    repite, y después la profesional y los servicios nuevos.
 Entra: una serie y la fecha desde la que cambia.
 Sale: la serie partida en dos (la vieja termina el día antes) o, si el cambio empieza en su primera
 fecha, la misma serie editada; el aviso `appointment.recurring.updated`.
 Si falla: «Termina el (opcional)» antes de la fecha del cambio o del inicio de la serie, en ese campo («El
-final no puede ser anterior al inicio.»).
+final no puede ser anterior al inicio.»). Si la cita que llevas a otro día no cabe allí, o ya no se puede mover
+(cobrada, con la cuenta abierta, empezada, cancelada o pasada), no cambia nada y la Agenda dice por qué.
 Implicados: ninguno
 
 ### APPOINTMENT-F15 Pausar, reactivar o borrar una serie

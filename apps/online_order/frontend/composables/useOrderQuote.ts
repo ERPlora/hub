@@ -2,7 +2,7 @@
 // once on each rate's lines, so the total is not the sum of the prices shown, and the server values the order
 // (online_order.public.quote) a moment after it last changes. Until it answers the figures are unknown and nothing is
 // guessed (a change clears the last answer at once); an older answer never overwrites a newer one. While the prices
-// carry the VAT there is nothing to ask (null).
+// carry the VAT there is nothing to ask (null). A price that changed is not a change of the order: the page asks again.
 import type { ApiClient } from '@erplora/ui/sdk';
 import { type Ref, ref, watch } from 'vue';
 
@@ -31,7 +31,13 @@ export interface QuoteAsked {
 
 const UNKNOWN: OrderFigures = { dishes: null, lines: null, delivery_fee: null, total: null, failed: false };
 
-export function useOrderQuote(api: ApiClient, asked: QuoteAsked): Ref<OrderFigures | null> {
+export interface OrderQuote {
+  figures: Ref<OrderFigures | null>;
+  /** Values the order again as it is, a moment from now. */
+  again: () => void;
+}
+
+export function useOrderQuote(api: ApiClient, asked: QuoteAsked): OrderQuote {
   const figures = ref<OrderFigures | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
   let turn = 0;
@@ -47,20 +53,18 @@ export function useOrderQuote(api: ApiClient, asked: QuoteAsked): Ref<OrderFigur
     }
   }
 
-  watch(
-    [asked.active, asked.lines, asked.postalCode],
-    () => {
-      clearTimeout(timer);
-      turn += 1;
-      if (!asked.active.value) figures.value = null;
-      else if (!asked.lines.value.length) figures.value = { dishes: 0, lines: [], delivery_fee: 0, total: 0, failed: false };
-      else {
-        figures.value = { ...UNKNOWN };
-        const mine = turn;
-        timer = setTimeout(() => void ask(mine), QUOTE_DELAY_MS);
-      }
-    },
-    { deep: true, immediate: true, flush: 'sync' },
-  );
-  return figures;
+  function again(): void {
+    clearTimeout(timer);
+    turn += 1;
+    if (!asked.active.value) figures.value = null;
+    else if (!asked.lines.value.length) figures.value = { dishes: 0, lines: [], delivery_fee: 0, total: 0, failed: false };
+    else {
+      figures.value = { ...UNKNOWN };
+      const mine = turn;
+      timer = setTimeout(() => void ask(mine), QUOTE_DELAY_MS);
+    }
+  }
+
+  watch([asked.active, asked.lines, asked.postalCode], again, { deep: true, immediate: true, flush: 'sync' });
+  return { figures, again };
 }

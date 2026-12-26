@@ -116,4 +116,34 @@ describe('TableMenu when a price changes while the customer orders', () => {
     await sendFromSheet(s);
     expect(sentTotals(s)).toEqual([1550, 1570]);
   });
+
+  it('values the order again while the prices do not carry the VAT, and sends the total it shows now', async () => {
+    const s = await setup({ ...MENU, quoted_total: true });
+    await addDish(s, 'p1', { more: 1 });
+    s.answers['online_order.public.quote'] = [quote(1650)];
+    await quoted();
+    await click(s.inDoc('oo-order-view'));
+    expect(s.inDoc('oo-order-total')!.textContent).toContain('€16.50');
+    s.answers['online_order.public.send'] = [changed(), SENT];
+    s.answers['online_order.public.quote'] = [quote(1980)];
+    await sendFromSheet(s);
+    await quoted();
+    expect(s.inDoc('oo-order-total')!.textContent).toContain('€19.80');
+    await sendFromSheet(s);
+    expect(sentTotals(s)).toEqual([1650, 1980]);
+    expect(s.inDoc('oo-sent-order-order-1')).not.toBeNull();
+  });
+
+  it('values the order again at each price that changes, also the second one', async () => {
+    const s = await croquettesMadeDearer();
+    await quoted();
+    expect(s.inDoc('oo-order-total')!.textContent).toContain('€18.00');
+    s.answers['online_order.public.send'] = [changed(), SENT];
+    s.answers['online_order.public.quote'] = [quote(2000)];
+    await sendFromSheet(s);
+    await quoted();
+    expect(s.inDoc('oo-order-total')!.textContent).toContain('€20.00');
+    await sendFromSheet(s);
+    expect(sentTotals(s)).toEqual([1500, 1800, 2000]);
+  });
 });

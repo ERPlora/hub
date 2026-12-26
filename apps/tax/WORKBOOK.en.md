@@ -390,7 +390,7 @@ active."; restoring one that now overlaps another active one, the overlap notice
 Involved: SALE-F01
 
 ### TAX-F11 Set up a business in the Canary Islands, Ceuta or Melilla
-<!-- from WORKBOOK.md sha256:f1e78c71e6aa -->
+<!-- from WORKBOOK.md sha256:a4daaf332919 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Settings, Rules
@@ -406,6 +406,8 @@ Steps:
    one. The VAT rules do not need to be deleted: they are used again with "Whole country (VAT)".
 4. Make a test sale: the ticket and its breakdown say the region's tax ("IGIC 7%"), on screen and on the
    receipt printer's paper, and the invoice declares it the same way.
+5. Leaving **Taxes → Settings** with a region chosen and not saved first asks "Discard changes?": "Keep editing" keeps
+   it and "Discard changes" leaves without it, and the settings, opened again, show as saved.
 In: the business's tax region and a regional rate per category that the person sets (none is seeded on
 purpose).
 Out: the saved region, which from that moment all sales, invoices, the calculation of TAX-F18 and the rate
