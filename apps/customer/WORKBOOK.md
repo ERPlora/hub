@@ -326,6 +326,9 @@ Pasos:
    tiene «Email» ni «Teléfono» en el formulario: no cambia lo que no ve, y guardar los deja como estaban. Un número
    se escribe con coma o con punto («12,5», «12.5») y también con sus miles («1.250,75»).
 3. Pulsa **Guardar**. Sale «Cliente actualizado».
+4. Salir de la ficha con la edición sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando» la
+   conserva y «Descartar cambios» sale sin ella, y la ficha, abierta otra vez, sale como está guardada. Abrir otra ficha
+   desde esta no pregunta nada, y al volver la edición sigue como se dejó.
 Entra: los datos cambiados y el valor de cada campo personalizado. El teléfono se guarda en formato
 internacional, como en el alta.
 Sale: la ficha y sus campos guardados en una sola escritura, y el aviso de ficha actualizada
@@ -975,6 +978,9 @@ Pasos:
    antes del servicio.
 6. **Retirar permiso** pregunta «¿Retirar el permiso? Se borran sus alergias y su prueba de
    sensibilidad.» y, al confirmar, sale «Permiso retirado y datos de salud borrados.».
+7. Salir de la ficha con «Salud y alergias» cambiado sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir
+   editando» lo conserva y «Descartar cambios» sale sin ello, y el bloque, abierta otra vez la ficha, sale como está
+   guardado.
 Entra: la frase exacta y su versión (quién lo apunta sale de la sesión); las alergias (hasta 2.000
 caracteres), la fecha de la prueba y su resultado.
 Sale: el permiso, como un hecho más del libro de consentimientos (finalidad «datos de salud», con su
