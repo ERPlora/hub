@@ -78,6 +78,21 @@ describe('CheckoutPanel: it charges what it showed (frozen when it opens)', () =
     expect(s.wrapper.emitted('charged')).toEqual([[SALE, []]]);
   });
 
+  it('a second order that comes once the sheet said the check changed is not charged in silence either', async () => {
+    const s = await setup({ preview: preview({ total: 3820, order_version: 3 }) });
+    await click(s.find('sale-checkout-method-m-card').element);
+    await s.push(PREVIEW_OP, preview({ total: 4170, order_version: 4 }));
+    const changed = () => Response.json({ error: { code: 'sale.order_changed', message: 'The check changed.' } }, { status: 409 });
+    s.replies({ '/api/sale/sales': [changed(), changed(), Response.json(SALE)] });
+    await click(s.confirm());
+    await s.push(PREVIEW_OP, preview({ total: 4520, order_version: 5 }));
+    await click(s.confirm());
+    expect(s.body().order_version).toBe(4);
+    expect(s.wrapper.emitted('charged')).toBeUndefined();
+    await click(s.confirm());
+    expect(s.body().order_version).toBe(5);
+  });
+
   it('the till’s own round to the kitchen right before opening: a total still on the version before it charges the till’s', async () => {
     const s = await setup({ props: { orderVersion: 5 }, preview: preview({ order_version: 4 }) });
     await s.push(PREVIEW_OP, preview({ order_version: 5 }));

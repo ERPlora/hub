@@ -189,7 +189,7 @@ const steps = useTemplateRef<InstanceType<typeof CheckoutSteps>>('steps');
 const charged = shallowRef<SaleOut | null>(null);
 const finished = shallowRef(false);
 const checkout = useCheckout({ onCharged: afterCharge });
-const changed = () => checkout.failure.value?.kind === 'refused' && checkout.failure.value.code === 'sale.order_changed';
+const changed = () => (checkout.failure.value?.kind === 'refused' && checkout.failure.value.code === 'sale.order_changed' ? checkout.failure.value : null);
 const charging = useChargedVersion(() => preview.data.value?.order_version, changed, openedVersion);
 /** The last refusal as a form says it: one about how the sale is paid goes once the way to pay changes (SALE-F08). */
 const said = useRefusal(() => (checkout.failure.value?.kind === 'refused' ? checkout.failure.value : null), { inView: useTemplateRef('panel') });
