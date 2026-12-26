@@ -12,7 +12,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture, shot } from './captures';
 import { api } from './hub-api';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -232,6 +232,7 @@ for (const size of FLEET_SIZES) {
   }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
     await login(page, A, '/sale/pos');
+    await saveSessionForTheSweep(context);
     const voucher = await sellVoucher(context, `Bono caducado ${size.label}`, 2, lucia);
     await tillReady(page);
     await addHaircut(page);
