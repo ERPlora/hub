@@ -39,6 +39,8 @@ const grant = useCommand('customer.health.grant');
 const withdraw = useCommand('customer.health.withdraw');
 const update = useCommand('customer.health.update');
 const busy = computed(() => grant.pending.value || withdraw.pending.value || update.pending.value);
+/** The card lets the panel go when it is left with changes discarded, except what is already on its way. */
+defineExpose({ busy });
 
 const granted = computed(() => data.value?.consent === 'granted');
 const failure = computed(() =>

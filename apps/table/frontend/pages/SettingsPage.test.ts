@@ -4,6 +4,7 @@
 // says «Settings saved.»; a refusal goes under its field.
 import { describe, expect, it } from 'vitest';
 
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import { pressEnter, refusalMarks } from '../../../../base/frontend/__tests__/settings-form';
 import { click, flush, ionChecked, ionValue, MANAGER, type MountOptions, mountTable } from '../__tests__/mount-table';
 import { SETTINGS } from '../__tests__/tables';
@@ -150,5 +151,13 @@ describe('SettingsPage', () => {
     await s.show(SETTINGS);
     expect([s.field('timer_warning_minutes').label, s.field('save').textContent?.trim()]).toEqual(['Aviso ámbar (minutos)', 'Guardar']);
     expect(s.field('prompt_guests_on_seat').textContent?.trim()).toBe('Preguntar los comensales al sentar una mesa');
+  });
+});
+
+describe('SettingsPage (TABLE-F08): left with a change discarded', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    return { ...s, change: () => ionValue(s.field('timer_warning_minutes'), '45', 'ionInput'), shown: () => s.field('timer_warning_minutes').value };
   });
 });
