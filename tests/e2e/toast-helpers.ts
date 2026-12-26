@@ -32,6 +32,12 @@ export const paintedOnTop = (toast: Locator): Promise<boolean> =>
     }
   });
 
+/** `toast` is whole on screen, with nothing painted over it. */
+export async function expectInSight(toast: Locator): Promise<void> {
+  await expect(toast).toBeInViewport({ ratio: 1 });
+  expect(await paintedOnTop(toast)).toBe(true);
+}
+
 /** The newest toast at the bottom edge, where every toast goes unless it asks for the top. */
 export const newestToast = (scope: Scope): Locator =>
   scope.locator(`[data-testid="toast-stack"][data-position="bottom"] ${TOAST}`).first();

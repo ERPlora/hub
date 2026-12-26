@@ -4,7 +4,7 @@
 // with her phone, No., Service, Professional, Date, Time, Status and Booked —, the newest first, search,
 // column filters, 50 a page. Per row Confirm, Complete, No-show, Cancel (its dialog, with a
 // reason) and Delete (its confirmation, only for who may delete), greyed out when the state does not allow
-// them (the diary's rules, `lib/actions.ts`). What changes comes back through the stream.
+// them (the diary's rules, `lib/actions.ts`). What changes comes back through the stream, and a toast says it.
 import {
   ConfirmDialog,
   DataTable,
@@ -17,16 +17,16 @@ import {
   useServerTable,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
-import { AppPage, toastError, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import { dayOf, formatShortDate, formatTime, timeOf } from '../../../appointment/frontend/lib/clock';
-import { STATUS_TONE } from '../../../appointment/frontend/lib/states';
+import { changedText, STATUS_TONE } from '../../../appointment/frontend/lib/states';
 import CancelDialog from '../components/CancelDialog.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale, useT } from '../composables/useT';
 import { allowed, type InboxAction, inboxActions } from '../lib/actions';
-import type { BookingListIn, BookingRow, BookingSort, BookingStatus } from '../operations';
+import type { BookingListIn, BookingOut, BookingRow, BookingSort, BookingStatus } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 
@@ -160,6 +160,10 @@ const deleteOpen = ref(false);
 
 const DIRECT = { confirm: confirmBooking, complete: completeBooking, no_show: noShowBooking } as const;
 
+function changed(booking: BookingOut): void {
+  toastSuccess(changedText(booking, t), { id: 'ob-bookings-outcome' });
+}
+
 async function onAction({ actionId, row }: { actionId: string; row: BookingRow }): Promise<void> {
   if (actionId === 'cancel') {
     cancelling.value = row;
@@ -175,7 +179,7 @@ async function onAction({ actionId, row }: { actionId: string; row: BookingRow }
   const command = DIRECT[actionId as keyof typeof DIRECT];
   if (!command) return;
   try {
-    await command.run({ id: row.id });
+    changed(await command.run({ id: row.id }));
   } catch {
     toastError(command.error.value?.message || t('online_booking.bookings.actionError'));
   }
@@ -264,6 +268,7 @@ async function confirmDelete(): Promise<void> {
     <CancelDialog
       v-model:open="cancelOpen"
       :booking="cancelling"
+      @cancelled="changed"
     />
     <ConfirmDialog
       v-model:open="deleteOpen"

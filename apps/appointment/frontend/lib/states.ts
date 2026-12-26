@@ -65,3 +65,11 @@ export const STATUS_TONE: Record<AppointmentStatus, StatusPillTone> = {
 export function customerLabel(item: Pick<AppointmentRow, 'customer_name'>, t: (key: string) => string): string {
   return item.customer_name || t('appointment.list.erasedCustomer');
 }
+
+/** Whose appointment an action changed and its new state: on a phone the lists fold «Status» away. */
+export function changedText(
+  item: Pick<AppointmentRow, 'customer_name' | 'status'>,
+  t: (key: string, named?: Record<string, unknown>) => string,
+): string {
+  return t('appointment.actions.changed', { customer: customerLabel(item, t), status: t(`appointment.status.${item.status}`) });
+}
