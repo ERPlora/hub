@@ -53,7 +53,7 @@ export const MY_APPS: RecordScreen = {
     if (await open.isVisible()) await open.locator('[data-testid=apps-launcher-close]').click();
     await expect(open).toBeHidden();
     const sheet = await openApps(page);
-    await expect(sheet.locator('[data-testid=apps-launcher-app]', { hasText: /^\s*Automa/ }), 'the longest name, among every app’s').toBeVisible();
+    await expect(sheet.locator('[data-testid=apps-launcher-app][title^=Automa]'), 'the longest name, among every app’s').toBeVisible();
     await expect.poll(() => cutTexts(page, '', APPS_SHEET), { message: 'names cut in «My apps»' }).toEqual([]);
   },
 };
