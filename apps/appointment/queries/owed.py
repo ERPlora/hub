@@ -17,13 +17,20 @@ def till_charges(ctx: OperationContext, appointment: Appointment):
 
 
 def owed_lines(appointment: Appointment, charges) -> list[AppointmentService]:
-    """The lines of ``appointment`` still to charge: those no sale pays. Once a check of it was charged to its last line,
-    only those whose sale was voided: what the till took off that check is not owed."""
-    paid, voided = Counter(charges.charged), Counter(charges.voided)
+    """The lines of ``appointment`` still to charge: those no sale pays. What the till took off a check it charged is not
+    owed, not even once that charge is voided; and while the charge stands, only what another voided sale paid is. With no
+    sale left, an appointment changed to what was taken off is owed whole."""
+    paid, voided, taken_off = Counter(charges.charged), Counter(charges.voided), Counter(charges.taken_off)
+    lines = list(appointment.lines.select_related("service__tax_category").order_by("position", "id"))
     owed = []
-    for line in appointment.lines.select_related("service__tax_category").order_by("position", "id"):
+    for line in lines:
         if paid[line.service_id]:
             paid[line.service_id] -= 1
-        elif not charges.is_settled or voided[line.service_id]:
+        elif voided[line.service_id]:
+            voided[line.service_id] -= 1
             owed.append(line)
-    return owed
+        elif taken_off[line.service_id]:
+            taken_off[line.service_id] -= 1
+        elif not charges.is_settled:
+            owed.append(line)
+    return owed or (lines if charges.sale_id is None else [])

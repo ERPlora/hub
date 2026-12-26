@@ -7,13 +7,15 @@ from live.errors import Conflict
 from live.models import OutboxEvent
 
 from apps.appointment import events
-from apps.appointment.models.appointments import Appointment
+from apps.appointment.models.appointments import Appointment, AppointmentService
 from apps.sale.models.orders import Order
+from apps.tax.models import TaxCategory
 
 from .conftest import (
     HUB_DB,
     employee_linked_to,
     as_ctx,
+    make_service,
     run,
 )
 from .write_checks import actions, book_cut_and_colour
@@ -21,6 +23,7 @@ from .write_checks import actions, book_cut_and_colour
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
 
 FROM_APPOINTMENT = "sale.sale.created_from_appointment"
+CHECK_CLOSED = "sale.order.completed"
 
 
 @pytest.fixture
@@ -174,6 +177,97 @@ def test_a_service_taken_off_the_check_at_the_till_is_not_owed(visit):
     run("sale.order.remove_line", {"order_id": str(order_id), "line_id": str(colour.id)})
     last = pay(order_id)
     assert read(visit).sale_id == last.id
+
+
+def take_off(order_id, name: str, *, tell: bool = True):
+    """Removes the unpaid line ``name`` of the check at the till; the check as the till answers it."""
+    line = Order.objects.get(pk=order_id).lines.live().unpaid().get(name=name)
+    order = run("sale.order.remove_line", {"order_id": str(order_id), "line_id": str(line.id)})
+    if tell and order.status == "completed":
+        deliver(CHECK_CLOSED)
+    return order
+
+
+def test_taking_off_all_that_was_left_charges_the_appointment_with_what_was_paid(visit):
+    order_id = open_check(visit)
+    paid = pay(order_id, "Haircut")
+    take_off(order_id, "Colour")
+    after = read(visit)
+    assert (after.sale_id, after.status) == (paid.id, "completed")
+    assert actions(visit.id).count("charged") == actions(visit.id).count("completed") == 1
+    with pytest.raises(Conflict) as refused:
+        open_check(visit)
+    assert refused.value.code == "appointment.already_charged"
+
+
+def test_a_check_closed_by_taking_off_what_was_left_told_again_or_out_of_order_changes_nothing(visit):
+    order_id = open_check(visit)
+    paid = pay(order_id, "Haircut", tell=False)
+    take_off(order_id, "Colour", tell=False)
+    assert deliver(CHECK_CLOSED).changed == 1
+    before = read(visit)
+    assert before.sale_id == paid.id
+    assert [deliver(name).changed for name in (FROM_APPOINTMENT, CHECK_CLOSED)] == [0, 0]
+    assert read(visit) == before
+
+
+def test_voiding_the_paid_part_leaves_it_to_charge_without_what_was_taken_off(visit):
+    order_id = open_check(visit)
+    paid = pay(order_id, "Haircut")
+    take_off(order_id, "Colour")
+    void(paid)
+    after = read(visit)
+    assert (after.sale_id, after.order_id, after.status) == (None, None, "completed")
+    again = open_check(visit)
+    assert (again != order_id, names_on(again)) == (True, ["Haircut"])
+    sale = pay(again)
+    assert read(visit).sale_id == sale.id
+
+
+def test_a_part_voided_before_the_agenda_heard_of_it_is_charged_again(visit):
+    order_id = open_check(visit)
+    paid = pay(order_id, "Haircut", tell=False)
+    take_off(order_id, "Colour", tell=False)
+    void(paid, tell=False)
+    assert [deliver(name).changed for name in ("sale.sale.voided", CHECK_CLOSED, FROM_APPOINTMENT)] == [0, 0, 0]
+    again = open_check(visit)
+    assert (again != order_id, names_on(again)) == (True, ["Haircut"])
+
+
+def test_a_service_put_in_after_voiding_the_charge_is_charged_too(visit):
+    order_id = open_check(visit)
+    paid = pay(order_id, "Haircut")
+    take_off(order_id, "Colour")
+    void(paid)
+    beard = make_service("Beard", price=1000, duration=15, tax=TaxCategory.objects.get(key="service.generic"))
+    AppointmentService.objects.create(
+        appointment_id=visit.id, service=beard, name="Beard", price=1000, duration_minutes=15, position=3
+    )
+    assert names_on(open_check(visit)) == ["Haircut", "Beard"]
+
+
+def test_an_appointment_changed_to_what_was_taken_off_after_voiding_the_charge_is_charged(visit):
+    order_id = open_check(visit)
+    paid = pay(order_id, "Haircut")
+    take_off(order_id, "Colour")
+    void(paid)
+    AppointmentService.objects.filter(appointment_id=visit.id, name="Haircut").delete()
+    assert names_on(open_check(visit)) == ["Colour"]
+
+
+def test_taking_off_all_that_was_left_with_the_paid_part_voided_leaves_it_to_charge(visit):
+    order_id = open_check(visit)
+    void(pay(order_id, "Haircut"))
+    take_off(order_id, "Colour")
+    after = read(visit)
+    assert (after.sale_id, after.order_id, after.status) == (None, order_id, "confirmed")
+
+
+def test_the_close_of_a_check_of_no_appointment_changes_nothing(visit):
+    order = run("sale.order.open", {"service_lines": [{"service_id": str(visit.services[0].service_id)}]})
+    pay(order.id, tell=False)
+    assert deliver(CHECK_CLOSED).changed == 0
+    assert read(visit).status == "confirmed"
 
 
 def test_voiding_a_sale_with_none_of_its_services_keeps_the_appointment_charged(visit):

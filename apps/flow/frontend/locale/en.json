@@ -3062,6 +3062,7 @@
       "tag": "Tag",
       "tag_ids": "Tags",
       "taken_from": "Taken from",
+      "taken_off": "Taken off the check",
       "taken_until": "Taken until",
       "takes_bookings": "Takes bookings",
       "target": "Target",
