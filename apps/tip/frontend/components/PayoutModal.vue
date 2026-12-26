@@ -1,16 +1,16 @@
 <script setup lang="ts">
 // «Pay <name>» (TIP-F12): what is pending to a person of the team, in cash out of the open drawer or another way (a
 // bank transfer, the payroll), all of it unless another amount is typed. «Pay» runs `tip.payout.add`; the server says
-// when the drawer is closed or the amount goes beyond what is pending.
+// when the drawer is closed or the amount goes beyond what is pending. An answer lost on its way says that it could not
+// be confirmed, and «Pay» again is the same attempt, which the server does not pay twice.
 import { ChoiceButton, ChoiceGroup, FormModal, MoneyInput, moneyFieldText } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
 import { IonNote } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { formatMoney } from '../../../sale/frontend/lib/format';
-import { refusal } from '../../../sale/frontend/lib/refusal';
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
@@ -27,7 +27,7 @@ const open = defineModel<boolean>('open', { required: true });
 const t = useT();
 const locale = useLocale();
 const money = useBusinessMoney();
-const command = useCommand('tip.payout.add');
+const command = useAttemptedWrite('tip.payout.add', 'tip-payout', () => t('tip.payout.unknown'));
 
 const way = shallowRef<PayoutWay>('cash');
 const wayChanged = useGroupChange('wayGroup');
@@ -45,7 +45,7 @@ watch(
     if (!now) return;
     way.value = 'cash';
     amount.value = moneyFieldText(props.person?.pending ?? 0, locale.value, money.value);
-    command.error.value = null;
+    command.start();
   },
   { immediate: true },
 );
@@ -53,7 +53,7 @@ watch(
 const pendingText = computed(() =>
   t('tip.payout.pending', { amount: formatMoney(props.person?.pending ?? 0, locale.value, money.value) }),
 );
-const error = computed(() => judgement.value ?? refusal(command.error.value, t('tip.payout.failed')));
+const error = computed(() => judgement.value ?? command.error.value);
 
 async function save(): Promise<void> {
   const person = props.person;

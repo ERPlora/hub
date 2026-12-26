@@ -764,7 +764,9 @@ tarjeta nombra el borrador por su nombre, nunca por su código.
 Sale: una automatización nueva sin permisos y el borrador usado, con el enlace a ella
 (`flow.flow.created`, `flow.draft.used`). Salir sin guardar deja el borrador en la bandeja.
 Si falla: si no encaja (una acción que no existe aquí), el mensaje junto al paso y no se crea nada; un
-borrador ya decidido, «Ese borrador ya se decidió.».
+borrador ya decidido, «Ese borrador ya se decidió.». Si se crea pero no se puede encender, se abre la
+automatización con el motivo y el interruptor sin guardar: sigue en pausa hasta que **Guardar** la encienda, sin
+crear otra.
 Implicados: FLOW-F17, FLOW-F19, FLOW-F12
 
 ### FLOW-F19 Descartar un borrador del asistente

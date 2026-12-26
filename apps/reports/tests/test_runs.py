@@ -25,6 +25,7 @@ from apps.expense.models import Expense
 from apps.reports import events, runner
 from apps.reports.models import Block, Report
 from apps.reports.schemas import RunnerAnswer
+from apps.sale.models.sales import Sale
 from base.assistant import once
 from base.models import Hub
 from base.tenancy.context import use_hub
@@ -339,6 +340,19 @@ def test_a_change_renames_the_block_only_when_the_person_asks_for_it(function, d
     assert (renamed.request, Block.objects.get().request) == ("Our customers", "Our customers")
 
 
+def test_a_new_block_is_kept_without_the_period_the_chat_named_and_the_code_hears_what_was_asked(function, door, ana):
+    """«How much did I sell this month?» gave a block titled «Ventas del mes» five times in thirteen, though the chat is
+    told to leave the period out: set to «This year», the report read «Ventas del mes» over the figures of the year.
+    The code is still written from what was asked; a title the person asks for keeps its period."""
+    Customer.objects.create(name="Ana García")
+    function(done(), done())
+    block = ask(notebook(period="this_month"), person_ctx(ana), request="Ventas del mes")
+    assert (block.request, Block.objects.get().request) == ("Ventas", "Ventas")
+    assert "Calculate: Ventas del mes\n" in door.sent[0]["messages"][0]["content"]
+    named = ask(notebook(period="this_month"), person_ctx(ana), request="Ventas del mes", title="Ventas del mes")
+    assert named.request == "Ventas del mes"
+
+
 def test_a_change_of_a_block_whose_list_no_longer_takes_its_data_leaves_it_as_it_was(function, door, ana):
     gone = [{"key": "customers", "params": {"no_such_filter": 1}}]
     report, kept = customers_block(gone)
@@ -548,6 +562,39 @@ def test_what_was_sold_is_what_sales_counts_with_a_sale_refunded_in_part_and_one
     refunded = sum(Decimal(row["refunded_total"]) for row in fn.table(source="sales"))
     assert refunded == Decimal(figures.refunded_total) / 100 == Decimal("4.20")
     assert SOLD in door.sent[0]["messages"][0]["content"]
+
+
+#: What the model that writes the code hears of what each line sold.
+LINES_SOLD = (
+    "Its `revenue` is what it counts as sold, as the Sales figures count it: its `line_total` minus its share of what "
+    "its sale's refunds gave back, also in part, and 0 when its sale was voided. What a product or a category sold is "
+    "the sum of `revenue`, and the lines of all the sales add up to what Sales says was sold."
+)
+
+
+def test_what_each_product_sold_adds_up_to_what_sales_counts_with_a_line_given_back_and_a_sale_voided(
+    function, door, ana, factory_data
+):
+    """«Which products sell most by amount?» added up to 350,30 € where Sales says 346,10 €: a sale that took part of a
+    line back kept its lines whole. The lines come with what each counts as sold, as Sales counts it, and the code is
+    told so."""
+    products()
+    kept, given_back, voided = (charge(f"lines-sold-000{n}", ("COF", "2"), ("LUN", "1")) for n in range(1, 4))
+    coffee = Sale.objects.get(pk=given_back.id).lines.get(name="Coffee")
+    allocation = {"payment_id": str(given_back.payments[0].id), "amount": 150}
+    back = {"line_id": str(coffee.id), "quantity": "1"}
+    run("sale.sale.refund", {"sale_id": str(given_back.id), "reason": "Cold", "allocations": [allocation], "lines": [back]})
+    run("sale.sale.void", {"sale_id": str(voided.id), "reason": "Wrong table"})
+    fn = function(done({"type": "figure", "label": "Sold", "value": 28.5, "format": "currency"}))
+    asked = "Which products sell most by amount?"
+    block = ask(notebook(period="this_month"), person_ctx(ana), key="sale_lines", request=asked)
+    assert block.result.status == "done"
+    sold = Counter()
+    for row in fn.table(source="sale_lines"):
+        sold[row["name"]] += Decimal(row["revenue"])
+    assert sold == {"Coffee": Decimal("4.50"), "Lunch": Decimal("24.00")}
+    assert sum(sold.values()) == Decimal(run("sale.sale.stats", {}).total_revenue) / 100 == Decimal("28.50")
+    assert LINES_SOLD in door.sent[0]["messages"][0]["content"]
 
 
 # A code that only looks at the data

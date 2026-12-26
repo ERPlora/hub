@@ -397,6 +397,11 @@ class SaleLineRow(Schema):
     unit_price: int = Field(description="Price in cents, as the line was priced.", json_schema_extra={"money": True})
     discount_percent: Decimal = Field(description="Line discount in %.")
     line_total: int = Field(description="Total in cents.", json_schema_extra={"money": True})
+    revenue: int = Field(
+        description="What it counts as sold, in cents, as the sales figures count it: its total minus its share of what "
+        "its sale's refunds gave back, also in part; 0 when its sale was voided.",
+        json_schema_extra={"money": True},
+    )
     staff_id: UUID | None = Field(description="Who served its sale.", json_schema_extra=A_MEMBER)
     currency: str = Field(description="ISO 4217 currency its sale was charged in.")
     currency_decimals: int = Field(description="The decimals of its currency as the server counts them (0 in JPY).")
