@@ -1,6 +1,6 @@
 // What the e2e that book a real appointment through the apps' own APIs share (WHATSAPP_INBOX-F21, FLOW-F28): the day it
 // goes on, the salon it is booked in and how a spec takes away what it made.
-import type { BrowserContext } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
 
 import { psql } from './psql';
 import { cardDeletes } from './customer-helpers';
@@ -95,6 +95,19 @@ export async function bookWeeklyCuts(
     max_occurrences: cut.count,
   });
   return psql(`select id from appointment_recurring where customer_id = '${customer.id}'`);
+}
+
+/** Drags with the mouse what `target` paints, from ten pixels under its top edge (a grip: from its middle), `by` so many
+ *  pixels, and lets it go there. */
+export async function dragWithMouse(page: Page, target: Locator, by: { x?: number; y?: number }): Promise<void> {
+  const box = (await target.boundingBox())!;
+  const from = { x: box.x + box.width / 2, y: box.y + Math.min(10, box.height / 2) };
+  const to = { x: from.x + (by.x ?? 0), y: from.y + (by.y ?? 0) };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 5 });
+  await page.mouse.move(to.x, to.y, { steps: 5 });
+  await page.mouse.up();
 }
 
 /** The statements that delete the appointments of the customers a spec named with `tag` (with the checks «Charge» opened

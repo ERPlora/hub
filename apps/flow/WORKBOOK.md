@@ -412,8 +412,9 @@ Pasos:
 1. Toca la tarjeta «Cuando pase esto…» y elige:
    - **Pasa algo**: en «Elige qué pasa», los avisos de las apps activas del negocio, dichos en palabras
      («se cobra una venta», «se crea una ficha de cliente», «una cita se marca como no vino»…), con la
-     palabra de la app que los tiene («se crea un cambio temporal», como en Horarios), con el nombre de
-     esa app debajo de cada uno y nunca su código, y con buscador. No salen los que solo anota la
+     palabra de la app que los tiene («se crea un cambio temporal», como en Horarios), por lo que pasa de verdad
+     («las citas de un cliente pasan a otra ficha, al unir dos», no «una cita cambia de profesional»), con el
+     nombre de esa app debajo de cada uno y nunca su código, y con buscador. No salen los que solo anota la
      plataforma, que no arrancan nada: la limpieza de las impresiones antiguas y lo que devuelve una
      recuperación desde una copia aparte («se recupera una cita»). Debajo, **Solo cuando…**: condiciones
      sobre los datos del aviso («el total es mayor que 10000»); sin ellas arranca sola con cada aviso. Un dato
@@ -506,7 +507,8 @@ Pasos:
 3. En cada valor, el **+** de **Insertar un dato** (solo su icono, con su nombre al pasar el ratón) abre
    «¿Qué dato?», con los datos del aviso y un ejemplo real del
    negocio al lado (el último aviso de ese tipo; un sí o un no como «Sí» o «No», una fecha y una hora a la hora del
-   negocio, un importe en la moneda que trae el aviso o, si no trae ninguna, en la del negocio, como en una pregunta o un
+   negocio, un día sin hora como en la pregunta («Día de trabajo p. ej. 26 dic 2026»), quien hizo algo por su nombre
+   («Anulado por p. ej. Irene Propietaria», nunca el código de su cuenta), un importe en la moneda que trae el aviso o, si no trae ninguna, en la del negocio, como en una pregunta o un
    WhatsApp («Total p. ej. 1,50 €», nunca en céntimos), un valor de una lista por el nombre que le da su app («Tipo de
    documento p. ej. Factura», «Nombre de la forma de pago p. ej. Tarjeta»), nunca como lo guarda, y un dato vacío
    o que es la referencia de un registro («Producto») sin ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
@@ -814,8 +816,9 @@ Pasos:
 3. Si su «Solo cuando…» ya no se puede leer (porque se escribió a mano en la administración o con una
    versión anterior), no se queda callada: empieza una ejecución que se para con «Ya no se puede leer
    su «Solo cuando…»…», visible en Historial, y las demás automatizaciones de ese aviso siguen.
-Entra: el aviso de otra app, con sus datos (ids, importes y estados; el de una cita creada o una reserva de mesa,
-también el nombre de quien viene, que se vacía al borrar sus datos; nunca notas ni motivos), que la
+Entra: el aviso de otra app, con sus datos (ids, importes y estados, y quien lo hizo por su nombre, nunca por el
+código de su cuenta; el de una cita creada o una reserva de mesa, también el nombre de quien viene, que se vacía al
+borrar sus datos; nunca notas ni motivos), que la
 plataforma le entrega a los pocos segundos de pasar, fuera de la petición que lo dejó. Una automatización en
 pausa no recibe lo que pasó mientras lo estaba. Lo que el personal de ERPlora recupera desde una copia aparte del
 negocio (BASE-F114) no arranca ninguna: sus avisos («cliente creado», «cliente recuperado», «cita creada»…) dicen que

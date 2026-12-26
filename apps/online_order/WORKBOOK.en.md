@@ -375,7 +375,7 @@ menu says "This dish is no longer on the menu." when tapped, and leaves it.
 Involved: ONLINE_ORDER-F01, INVENTORY-F26, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 The customer orders from their table
-<!-- from WORKBOOK.md sha256:09b629e7dc48 -->
+<!-- from WORKBOOK.md sha256:dacba0194298 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -405,6 +405,8 @@ row. Try again in a few minutes or ask the staff for help."); a QR that no longe
 active"); outside the opening hours, if the business only lets orders in within them ("Orders are not being taken
 right now. Ask the staff."); without a connection ("No connection. Check it and send the order again."). A quantity
 that does not fit the step of its unit is not saved ("The quantity does not fit the step of the product (1 g)."). A
+quantity typed that reads two ways ("1,250", which could be 1250 or 1.25) stays as typed with both readings under it,
+"This figure can be read in two ways: …", and neither **Add** nor **Send order** goes on until one of the two is written. A
 price the business changed while the customer was ordering (that of a dish, of a modifier, also inside a set menu, or of
 a set menu), with which the order no longer costs the total it showed: "A price changed while you were ordering: your
 order shows it now. Check it and send it again.". The menu is brought up to date and the order shows each line and the
@@ -526,7 +528,7 @@ If it fails: does not apply; the order itself sets it.
 Involved: ONLINE_ORDER-F05, ONLINE_ORDER-F07, SALE-F19, KITCHEN-F05, KITCHEN-F08, KITCHEN-F10
 
 ### ONLINE_ORDER-F09 The customer orders ahead for pickup
-<!-- from WORKBOOK.md sha256:5155d8d5d4dc -->
+<!-- from WORKBOOK.md sha256:094a8ec56f2c -->
 Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
@@ -547,7 +549,7 @@ missing (its field says "This field is required."); the phone is not a valid num
 time has already passed: pick a later one."); the business is closed at that time according to Schedules ("There is no
 pickup at that time: pick a time within today's opening hours."); too many orders in a row from the same phone or in
 the business ("Too many orders in a row…"); a dish, a set menu or a modifier no longer offered (under its line, as at a table); a
-price that changed while ordering (as at a table); the business turned orders
+quantity that reads two ways (as at a table); a price that changed while ordering (as at a table); the business turned orders
 ahead for pickup off while ordering ("This business is not taking pickup orders right now"); no connection.
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11, ONLINE_ORDER-F12, ONLINE_ORDER-F14,
 SCHEDULE-F10, CUSTOMER-F01
