@@ -22,6 +22,9 @@ session_settings_left_as_found = pytest.fixture(autouse=True)(testing.session_se
 # from the tests without the database after it, once its fixtures are torn down (config/testing.py, hub#822).
 pytest_runtest_teardown = testing.database_block_left_as_found
 
+# Each test starts without a connection lent by a pool that is closed, as a change of TIME_ZONE leaves (config/testing.py).
+pytest_runtest_setup = testing.connections_of_closed_pools_discarded
+
 
 @pytest.fixture(scope="session")
 def django_db_modify_db_settings(django_db_modify_db_settings):

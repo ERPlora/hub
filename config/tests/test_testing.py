@@ -8,6 +8,10 @@ that the next test starts clean.
 A connection that keeps its own ``ensure_connection`` is found and removed too: what ``monkeypatch``'s undo leaves when
 a test patched the connection rather than its class, which hides pytest-django's block from every later test of the
 process without the database (hub#822).
+
+And a connection whose pool Django closed is closed before the next test: a test that changes ``TIME_ZONE`` makes Django
+close the control pool and keep this thread's connection, and the tests after it in the same process found a new pool
+that had lent nothing, not even opened.
 """
 
 import threading
@@ -15,6 +19,7 @@ import threading
 import pytest
 from django.db import DEFAULT_DB_ALIAS, connection, connections
 
+from base.control_pool import existing_pool
 from config import testing
 from config.testing import (
     database_block_left_as_found,
@@ -159,3 +164,30 @@ def test_every_test_is_checked_once_its_fixtures_are_torn_down(request):
     teardowns = request.config.hook.pytest_runtest_teardown.get_hookimpls()
     [check] = [hook for hook in teardowns if hook.function is testing.database_block_left_as_found]
     assert check.wrapper
+
+
+def test_a_connection_whose_pool_a_change_of_time_zone_closed_is_closed_and_the_next_comes_from_the_pool_django_has(
+    settings,
+):
+    connection.ensure_connection()
+    kept = connection.connection
+    # Django closes the pool, so that new connections take the zone, and keeps this thread's connection.
+    settings.TIME_ZONE = "America/New_York"
+
+    testing.connections_of_closed_pools_discarded(None)
+    connection.ensure_connection()
+    pool = existing_pool(connections[DEFAULT_DB_ALIAS])
+    assert (kept.closed, connection.connection._pool is pool, pool.closed) == (True, True, False)
+
+
+def test_a_connection_of_a_pool_still_open_is_kept():
+    connection.ensure_connection()
+    kept = connection.connection
+
+    testing.connections_of_closed_pools_discarded(None)
+    assert connection.connection is kept
+
+
+def test_every_test_starts_without_a_connection_of_a_closed_pool(request):
+    setups = request.config.hook.pytest_runtest_setup.get_hookimpls()
+    assert testing.connections_of_closed_pools_discarded in [hook.function for hook in setups]
