@@ -155,6 +155,28 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
     expect(s.sent().filter((call) => call.path === '/api/sales_order/orders/deliver').map((call) => (call.body as { order_version: number }).order_version)).toEqual([1, 2]);
   });
 
+  it('opens the delivery of another order without the notice of the one that could not be invoiced (hub#4749)', async () => {
+    const gone = { code: 'sales_order.product_gone', message: '«Se borra H1» ya no se vende: quítalo del pedido.' };
+    const s = await setup({
+      answers: {
+        '/api/sales_order/orders/detail': [200, orderOut()],
+        '/api/sales_order/orders/deliver': [409, { error: gone }],
+      },
+    });
+    const modal = () => s.wrapper.findComponent(DeliverModal);
+    await s.act('deliver');
+    modal().vm.$emit('confirm', { payment: 'cash', days: 30 });
+    await flush();
+    expect(modal().props('error')).toMatchObject(gone);
+
+    modal().vm.$emit('update:open', false);
+    await flush();
+    s.answerBy({ '/api/sales_order/orders/detail': [200, orderOut({ id: 'o143', number: 'P-2026-0143', customer_name: 'Inés Cobo' })] });
+    await s.act('deliver', orderRow({ id: 'o143', number: 'P-2026-0143', customer_name: 'Inés Cobo' }));
+    await flush();
+    expect([modal().props('open'), modal().props('number'), modal().props('error')]).toEqual([true, 'P-2026-0143', null]);
+  });
+
   it('filters by state on the server, from the first page', async () => {
     const s = await setup();
     s.table().vm.$emit('pageChange', 2);

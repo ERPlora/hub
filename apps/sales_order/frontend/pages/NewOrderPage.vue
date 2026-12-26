@@ -65,6 +65,11 @@ async function save(): Promise<void> {
   toastSuccess(t(editing ? 'sales_order.panel.updated' : 'sales_order.panel.saved', { number }));
 }
 
+function openDelivery(): void {
+  take.refusal.value = null;
+  deliverOpen.value = true;
+}
+
 async function deliver(choice: { payment: Payment; days: Terms }): Promise<void> {
   const invoice = await take.deliver(choice);
   if (!invoice) return;
@@ -100,7 +105,7 @@ async function deliver(choice: { payment: Payment; days: Terms }): Promise<void>
         :pricing="take.pricing.value"
         :pricing-failure="take.pricingFailure.value"
         @save="save"
-        @deliver="deliverOpen = true"
+        @deliver="openDelivery"
         @reprice="take.reprice()"
       />
     </FormModal>
@@ -140,7 +145,7 @@ async function deliver(choice: { payment: Payment; days: Terms }): Promise<void>
           :pricing-failure="take.pricingFailure.value"
           heading
           @save="save"
-          @deliver="deliverOpen = true"
+          @deliver="openDelivery"
           @reprice="take.reprice()"
         />
       </template>
