@@ -36,6 +36,12 @@ export const NIGHT_SIZES: readonly Size[] = [SIZES[0], ...[SIZES[1], { label: '8
 /** The sizes every screen of every app is walked at: those of the night and the largest interface. */
 export const WALK_SIZES: readonly Size[] = [...NIGHT_SIZES, LARGEST_INTERFACE];
 
+/** A tablet of 11 inches, both ways: «Automatizaciones» was cut there in «My apps» and at none of the sizes above. */
+export const ELEVEN_INCHES: readonly Size[] = [
+  { label: '1120', width: 1120, height: 700 },
+  { label: '700', width: 700, height: 1120 },
+];
+
 /** A tablet turned sideways, where the windows of the till lay out in two columns narrower than a desk's. */
 export const SIDEWAYS: Size = { label: '1280', width: 1280, height: 800 };
 /** The same with the assistant docked: past the side menu and the panel, the screen keeps about 620 px. */

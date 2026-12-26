@@ -683,7 +683,7 @@ Pasos:
      tras «Seguir editando», la barra de abajo sigue marcando la pestaña de la pantalla y la siguiente salida vuelve a
      preguntar. Sin cambios, sale al momento.
      También sale «Mis apps» en la barra: la hoja empieza por «Inicio», que vuelve al Inicio, y sigue con las apps;
-     tocar una la abre.
+     tocar una la abre. Una palabra que no cabe en su baldosa, como «Automatizaciones», sigue debajo con un guion.
      «Inicio» está ahí aunque la lista aún cargue, esté vacía o no se haya podido leer. La hoja cabe siempre en la
      página, con su título y su «×» a la vista, también en el Chrome de una tableta o de un móvil con la barra de
      direcciones y con el tamaño de la interfaz al 120 %; las apps que no caben se desplazan dentro de la hoja.
