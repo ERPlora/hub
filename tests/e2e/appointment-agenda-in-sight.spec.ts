@@ -12,7 +12,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { noHorizontalScroll, post, rowAction, settled } from './service-helpers';
 import { A } from './stack';
-import { paintedOnTop, toastWithId } from './toast-helpers';
+import { expectInSight, toastWithId } from './toast-helpers';
 
 const TAG = 'E2E Sight';
 const DAY = aMonday(5);
@@ -80,8 +80,7 @@ test('APPOINTMENT-F05, F07, F08, F09 — the list says the state each action lea
     };
     const says = async (id: string, name: string, status: string, label: string): Promise<void> => {
       const said = toastWithId(page, 'appointment-agenda-outcome').filter({ hasText: `${TAG} ${name}'s appointment: ${label}.` });
-      await expect(said).toBeInViewport({ ratio: 1 });
-      expect(await paintedOnTop(said)).toBe(true);
+      await expectInSight(said);
       expect(psql(`select status from appointment_appointment where id = '${id}'`)).toBe(status);
       await noHorizontalScroll(page, label);
       await capture(page, `appointment-list-${status}-${page.viewportSize()!.width}x${page.viewportSize()!.height}`);

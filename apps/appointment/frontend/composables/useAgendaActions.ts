@@ -11,7 +11,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { type Ref, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { customerLabel } from '../lib/states';
+import { changedText } from '../lib/states';
 import type { AppointmentRow } from '../operations/appointments';
 import { useT } from './useT';
 
@@ -81,7 +81,7 @@ export function useAgendaActions(options: { onEdit: (row: AppointmentRow) => voi
   }
 
   function changed(row: AppointmentRow): void {
-    done(t('appointment.actions.changed', { customer: customerLabel(row, t), status: t(`appointment.status.${row.status}`) }));
+    done(changedText(row, t));
   }
 
   async function run(action: string, row: AppointmentRow): Promise<void> {

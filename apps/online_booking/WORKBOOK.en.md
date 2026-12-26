@@ -73,7 +73,7 @@ its row, confirm it, complete it, mark it as a no-show, cancel it or delete it. 
 the ones in your diary.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:0b3dd4a246c6 -->
+<!-- from WORKBOOK.md sha256:e8b3065b2858 -->
 A table of 50 rows per page with a search box ("Search customer or phone…"; to whoever does not see
 the customers' contact details, "Search customer, service…", which does not look at the phone or the email)
 and filters by column behind the filter button of the bar: No., Customer, Service,
@@ -88,7 +88,8 @@ delete). The one that does not apply to the status shows greyed out; it is not h
 before the booking's time, and then it says why not yet (ONLINE_BOOKING-F04). **Cancel** asks for
 confirmation with an optional reason; **Delete** asks for confirmation. Empty: "No online bookings yet."
 (with filters: "No booking matches the search."). It refreshes by itself when an online appointment changes
-in the diary.
+in the diary. Confirm, Complete, No-show and Cancel say in a notice that leaves by itself whose appointment it is and
+the state it is left in ("…'s appointment: …."), because on a phone the Status does not fit in the row.
 
 ### Settings
 <!-- from WORKBOOK.md sha256:c76e1606f75b -->
@@ -240,13 +241,13 @@ Involved: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTO
 WEBSITE-F10
 
 ### ONLINE_BOOKING-F02 Confirm a booking
-<!-- from WORKBOOK.md sha256:d67d290a106c -->
+<!-- from WORKBOOK.md sha256:67668cc75580 -->
 Status: done
 Actor: manager, owner, administrator, assistant
 Screen: Bookings
 Steps:
 1. On a **Pending** booking, press **Confirm** (or say "confirm Ana's booking for tomorrow").
-2. The appointment becomes **Confirmed** in the diary and its history says "Confirmed".
+2. The appointment becomes **Confirmed** in the diary, a notice says so ("Ana's appointment: Confirmed.") and its history says "Confirmed".
 In: a pending online booking (the page with automatic confirmation off, or a service that
 requires confirmation).
 Out: `appointment.appointment.confirmed`.
@@ -255,26 +256,26 @@ bookings, they are listed and the number is asked for.
 Involved: APPOINTMENT-F03
 
 ### ONLINE_BOOKING-F03 Complete a booking
-<!-- from WORKBOOK.md sha256:0ec41daadd5d -->
+<!-- from WORKBOOK.md sha256:8df624b3d0a0 -->
 Status: done
 Actor: manager, owner, administrator, assistant
 Screen: Bookings
 Steps:
 1. On a **Confirmed** or **In progress** booking, press **Complete**.
-2. The appointment becomes **Completed**. It does not charge: charging is the diary's, in the POS.
+2. The appointment becomes **Completed** and a notice says so ("Ana's appointment: Completed."). It does not charge: charging is the diary's, in the POS.
 In: a confirmed or in-progress online booking.
 Out: `appointment.appointment.completed`.
 If it fails: "This appointment cannot be completed in its current state."
 Involved: APPOINTMENT-F08, APPOINTMENT-F17
 
 ### ONLINE_BOOKING-F04 Mark that she did not show up
-<!-- from WORKBOOK.md sha256:7fc83718f03d -->
+<!-- from WORKBOOK.md sha256:72ffad8da4d7 -->
 Status: done
 Actor: manager, owner, administrator, assistant
 Screen: Bookings
 Steps:
 1. Once the booking's time has passed, on a **Pending** or **Confirmed** one, press **No-show**.
-2. The appointment becomes **No-show** and the slot is free again.
+2. The appointment becomes **No-show**, a notice says so ("Ana's appointment: No-show.") and the slot is free again.
 In: a pending or confirmed online booking whose time has already passed.
 Out: `appointment.appointment.marked_no_show`.
 If it fails: before its time, "It is not the appointment's time yet…"; in another status, "This appointment cannot be
@@ -282,14 +283,14 @@ marked as a no-show in its current state."
 Involved: APPOINTMENT-F09
 
 ### ONLINE_BOOKING-F05 Cancel a booking
-<!-- from WORKBOOK.md sha256:3c46c434f5ef -->
+<!-- from WORKBOOK.md sha256:e24c55b36daf -->
 Status: done
 Actor: manager, owner, administrator, assistant
 Screen: Bookings
 Steps:
 1. Press **Cancel** on a pending, confirmed or no-show booking.
 2. "Cancel Lucía's booking (Tuesday 14, 10:00)?" with the optional reason; press **Cancel the booking**.
-3. The appointment becomes **Cancelled**, the slot is free again and the history keeps who and the reason.
+3. The appointment becomes **Cancelled** and a notice says so ("Lucía's appointment: Cancelled."), the slot is free again and the history keeps who and the reason.
 In: a pending, confirmed or no-show online booking, not charged.
 Out: `appointment.appointment.cancelled`. Declining a pending booking is cancelling it (the market: the
 "decline" of a request frees the slot all the same).
