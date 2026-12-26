@@ -194,7 +194,8 @@
       "noDish": "Añade al menos un plato.",
       "submit": "Crear comanda",
       "error": "No se pudo crear la comanda",
-      "dishesMissing": "Añade al menos un plato."
+      "dishesMissing": "Añade al menos un plato.",
+      "unknown": "No hemos podido confirmar si la comanda se creó. Si vuelves a crearla no irá dos veces a cocina."
     },
     "stations": {
       "title": "Estaciones de producción",

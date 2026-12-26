@@ -14,7 +14,7 @@ from apps.combo import queries, services
 from apps.combo.schemas.choices import MenuRenewIn, OptionBulkIn, OptionIn, OptionPatchIn, OptionReorderIn
 from apps.combo.schemas.courses import GroupIn, GroupPatchIn, GroupReorderIn
 from apps.combo.schemas.images import ComboImageIn, ComboImageSuggestIn, ComboImageUploadIn
-from apps.combo.schemas.menus import ComboIn, ComboListIn, ComboPatchIn
+from apps.combo.schemas.menus import ComboCreateIn, ComboListIn, ComboPatchIn
 from apps.combo.schemas.references import ComboRefIn, GroupRefIn, OptionRefIn
 from apps.combo.schemas.till import ForSaleIn, ResolveIn
 from apps.combo.schemas.on_sale import ComboOnSaleIn
@@ -51,7 +51,7 @@ async def combo_resolve(request, params: Query[ResolveIn]):
 
 
 @bind(router, "combo.combo.create", "/combo/combos", status=201)
-async def combo_create(request, data: ComboIn):
+async def combo_create(request, data: ComboCreateIn):
     return await run_operation(request, services.menus.create_combo, data)
 
 
