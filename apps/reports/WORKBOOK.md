@@ -588,7 +588,10 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   fuente. Lo vendido es lo mismo que en Ventas y en Inicio: cada venta trae `revenue`, lo que cuenta como vendido según
   las cifras de Ventas (su total menos lo devuelto, también en parte, y 0 si se anuló), y la fuente de las ventas le
   dice al modelo que lo vendido es su suma y que lo devuelto es la suma de `refunded_total`, también de las ventas
-  devueltas solo en parte, que siguen completadas.
+  devueltas solo en parte, que siguen completadas. Lo mismo con las líneas: cada una trae `revenue`, su total menos
+  su parte de lo devuelto de su venta (repartido como en lo vendido por profesional de Ventas) y 0 si se anuló, y la
+  fuente de las líneas dice que lo vendido de un producto o de una categoría es su suma: las líneas de todas las ventas
+  suman lo vendido de Ventas.
 - **Los nombres de los registros**: una columna de una lista que guarda el id o la clave de otro registro lleva la
   marca con la que la tarjeta del asistente lo nombra (`refers`, `base.schemas.assistant.names`), y la fuente lleva a
   su lado `<dato>_name` (`<dato>_names` para una lista de ellos; el dato sin `_id`, `_ids` ni `_key`) con su nombre,
@@ -605,7 +608,11 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   y `today`): «este mes» se mueve con el tiempo. Una fuente sin días del periodo llega entera, y el código se queda con
   las filas del periodo, porque lo pedido es del periodo del informe aunque no lo nombre (el título de un bloque no lo
   nombra): «los gastos» son los del periodo, y solo lo que habla de todos los días («cuántos clientes hay») las lee
-  todas.
+  todas. Al asistente se le pide el título sin el periodo y, como a veces lo nombra igual («Ventas del mes»), el Hub
+  quita del título con el que nace un bloque el periodo que nombra, en español y en inglés (`titles.py`): el código se
+  sigue escribiendo con lo pedido entero. Lo que agrupa por una unidad de tiempo («por hora del día», «por día de la
+  semana») no es un periodo y se queda; un título con dos periodos (una comparación), o el que la persona pide para el
+  bloque, se queda como se pidió.
   Con él llegan el idioma y la moneda del negocio (`language`, `currency`), con los que el código escribe sus textos,
   sus cabeceras y los importes de la frase.
 - **Los datos de partida** del informe (`Report.sources`) filtran cada bloque que lee esa fuente, o una cuya lista

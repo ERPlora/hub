@@ -6,7 +6,8 @@
 // accounts with access to this business (`staff.account.list`, not a live query), with «No role» and
 // «No Hub access» first, as in the old select: the way to empty them. Editing reads the
 // whole record and its pay when it opens (the row has not everything) and sends only what changed.
-// The server judges: its 422 goes under each field, a 409 on top; the dialog keeps what was typed.
+// The server judges: its 422 goes under each field, a 409 on top; the dialog keeps what was typed. When its answer to
+// a new record is lost, the dialog says so, and saving again is the same attempt, which adds nobody twice.
 // The hourly rate is typed in the business's currency (its country's, with the decimals the server counts:
 // staff-business-currency), its symbol at the end of the field; until the business answers, two decimals and no
 // symbol, and Save waits in grey (the rate is read in its money; hub#921); if that read fails, the dialog says so with «Retry»
@@ -18,6 +19,7 @@ import { useSession } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption, IonText, IonTextarea, IonToggle } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { keepTouched, useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
@@ -59,7 +61,7 @@ const userLabel = ref('');
 const loading = ref(false);
 const loadError = ref('');
 
-const creation = useCommand('staff.member.create');
+const creation = useAttemptedWrite('staff.member.create', 'staff-member', () => t('staff.members.form.unknown'));
 const update = useCommand('staff.member.update');
 const pending = computed(() => creation.pending.value || update.pending.value);
 const error = computed(() => (editing.value ? update.error.value : creation.error.value));
@@ -123,7 +125,7 @@ async function loadRecord(member: MemberOut, ticket: number): Promise<void> {
 
 function start(): void {
   const ticket = ++opening;
-  creation.error.value = null;
+  creation.start();
   update.error.value = null;
   loadError.value = '';
   // A read of a previous opening may still be on its way: it no longer speaks for this one.

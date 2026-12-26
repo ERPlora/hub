@@ -18,6 +18,7 @@ from live.models import UUIDModel
 
 from apps.staff.schemas.fields import TIME_ORDER
 from apps.staff.schemas.schedules import BREAK_INSIDE
+from base.attempts import Attempted
 from base.weekdays import weekdays
 
 
@@ -44,7 +45,7 @@ class Role(UUIDModel):
         return self.name
 
 
-class Member(UUIDModel):
+class Member(Attempted, UUIDModel):
     """The record of a person who works in the business; ``terminated`` is its soft delete."""
 
     # Short labels carry a context: Django merges the apps' catalogues, and another app may translate

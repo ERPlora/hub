@@ -96,7 +96,10 @@ SOURCES: dict[str, Source] = {
             {"sort": "created_at", "dir": "asc"},
             ("date_from", "date_to"),
             about="One row per product or service charged in a sale: what sells the most or the least, by product or "
-            "by category.",
+            "by category. Its `revenue` is what it counts as sold, as the Sales figures count it: its `line_total` minus "
+            "its share of what its sale's refunds gave back, also in part, and 0 when its sale was voided. What a "
+            "product or a category sold is the sum of `revenue`, and the lines of all the sales add up to what Sales "
+            "says was sold.",
             rows_of={"sales": {"search": "sale_search"}},
         ),
         Source("products", "inventory.product.list", _("the products"), _("Products"), {"sort": "created_at"}),

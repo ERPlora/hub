@@ -279,25 +279,47 @@ NO_MONEY = {
 
 
 def _refunded_by_staff(sales) -> tuple[dict[UUID, int], dict[UUID, int]]:
-    """What the refunds of ``sales`` (the period's the caller counts) gave back on each professional's lines (SALE-F31), in cents, and how much
-    of what those lines paid for vouchers went with it: a line never pays for more than it has left.
+    """What the refunds of ``sales`` (the period's the caller counts) gave back on each professional's lines (SALE-F31),
+    in cents, and how much of what those lines paid for vouchers went with it: a line never pays for more than it has
+    left. With the lines no professional served, the rows square with the period's revenue, which takes refunds off on
+    the day of their sale too (``sale.sale.stats``)."""
+    given: dict[UUID, int] = {}
+    voucher_sold_back: dict[UUID, int] = {}
+    for sale, line, have in _left_after_refunds(sales):
+        served_by = line.staff_id or sale.staff_id
+        if served_by is not None:
+            given[served_by] = given.get(served_by, 0) + line.line_total - have
+            voucher_sold_back[served_by] = voucher_sold_back.get(served_by, 0) + max(line.voucher_sold_amount - have, 0)
+    return given, voucher_sold_back
+
+
+def lines_left(sales) -> dict[UUID, int]:
+    """What each line of the refunded among ``sales`` still counts as sold once their refunds came off it, in cents;
+    a line of a sale no money went back from is not in it."""
+    return {line.id: have for _sale, line, have in _left_after_refunds(sales)}
+
+
+def line_revenue_of(line: SaleLine, left: dict[UUID, int]) -> int:
+    """What ``line`` counts as sold in these figures, in cents, with ``left`` (``lines_left``) of its sale: its total
+    minus its share of what went back, nothing when its sale was voided. A sale's lines add up to its ``revenue_of``."""
+    return left.get(line.id, line.line_total) if line.sale.status in COUNTED else 0
+
+
+def _left_after_refunds(sales):
+    """Each line of the refunded among ``sales``, with its sale and what it has left once their refunds came off it.
 
     The refunds of a sale are taken in the order they were made, against what each line has left to give
     back (what it charged minus what earlier refunds already took off it). A refund's money goes first to
     the lines it returned, by what the units that came back were worth (never more than a line has left);
     the rest (all of it for money only, a comp or a voucher's session) goes to the sale's lines by what
-    each has left. No line gives back more than it charged, so no professional's revenue falls below 0.
-    Each refund is shared out whole, to the cent (``pricing.allocate``): with the lines no professional
-    served, the rows square with the period's revenue, which takes refunds off on the day of their sale
-    too (``sale.sale.stats``)."""
+    each has left. No line gives back more than it charged. Each refund is shared out whole, to the cent
+    (``pricing.allocate``), so a sale's lines have left its total minus what was refunded of it."""
     refunds = (
         Refund.objects.filter(total__gt=0, sale__in=sales)
         .select_related("sale")
         .prefetch_related("sale__lines", "lines")
         .order_by("sale_id", "created_at", "id")
     )
-    given: dict[UUID, int] = {}
-    voucher_sold_back: dict[UUID, int] = {}
     for _sale_id, of_sale in groupby(refunds, key=attrgetter("sale_id")):
         of_sale = list(of_sale)
         sale = of_sale[0].sale
@@ -320,13 +342,7 @@ def _refunded_by_staff(sales) -> tuple[dict[UUID, int], dict[UUID, int]]:
             left = _take_off(left, pricing.allocate(on_returned, worth))
             left = _take_off(left, pricing.allocate(refund.total - on_returned, left))
         for line, have in zip(lines, left, strict=True):
-            served_by = line.staff_id or sale.staff_id
-            if served_by is not None:
-                given[served_by] = given.get(served_by, 0) + line.line_total - have
-                voucher_sold_back[served_by] = voucher_sold_back.get(served_by, 0) + max(
-                    line.voucher_sold_amount - have, 0
-                )
-    return given, voucher_sold_back
+            yield sale, line, have
 
 
 def _take_off(left: list[int], shares: list[int]) -> list[int]:

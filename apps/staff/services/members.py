@@ -24,13 +24,15 @@ from apps.staff.schemas.fields import MemberRefIn
 from apps.staff.schemas.members import (
     BulkCreatedOut,
     BulkCreateIn,
+    MemberCreateIn,
     MemberDetailOut,
-    MemberIn,
     MemberPatchIn,
     TerminatedOut,
     TerminateIn,
 )
+from apps.staff.services.attempts import member_before
 from base.assistant import file_rows
+from base.attempts import attempt_of, saved_once
 
 USER_ALREADY_LINKED = _(
     "That Hub user is already linked to %(name)s. A Hub user can belong to only one staff member: unlink it "
@@ -54,7 +56,7 @@ USER_UNIQUE = "staff_member_hub_user_unique"
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="staff.add_member",
-    input=MemberIn,
+    input=MemberCreateIn,
     output=MemberDetailOut,
     expose_api=True,
     ai={
@@ -79,15 +81,22 @@ USER_UNIQUE = "staff_member_hub_user_unique"
         "check": ("staff.role.resolve", "staff.account.check"),
     },
 )
-def create_member(ctx: OperationContext, data: MemberIn) -> Member | None:
+def create_member(ctx: OperationContext, data: MemberCreateIn) -> Member | None:
     """STAFF-F01: born active unless told otherwise; the role and the user are checked first."""
     _require_pay_permission(ctx, data.model_fields_set)
-    fields = data.model_dump(exclude={"role"})
+    already = member_before(data)
+    if already is not None:
+        return load_member(already.id)
+    fields = data.model_dump(exclude={"role", "attempt_key"})
     fields["role_id"] = _role_for(data.role_id, data.role)
-    _check_user(ctx, data.user_id)
-    member = Member(**fields)
-    _save(member)
-    record_event(ctx, events.MEMBER_CREATED, {"id": str(member.id)})
+
+    def check_and_save(member: Member) -> None:
+        _check_user(ctx, data.user_id)
+        _save(member)
+
+    member, now = saved_once(Member(**fields, **attempt_of(data)), lambda: member_before(data), check_and_save)
+    if now:
+        record_event(ctx, events.MEMBER_CREATED, {"id": str(member.id)})
     return load_member(member.id)
 
 

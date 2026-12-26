@@ -5,8 +5,9 @@ import { describe, expect, it } from 'vitest';
 
 import type { DraftOut } from '../operations/drafts';
 import type { FlowOut } from '../operations/flows';
-import { mountFlow, page, settle } from '../__tests__/mount-flow';
+import { click, ionChecked, mountFlow, page, settle } from '../__tests__/mount-flow';
 import FlowEditor from '../components/FlowEditor.vue';
+import { SAVED_FLOW } from '../__tests__/saved-flow';
 import { emptyDocument } from '../lib/document';
 import { takeSaved } from '../lib/justSaved';
 import NewFlowPage from './NewFlowPage.vue';
@@ -72,5 +73,63 @@ describe('NewFlowPage', () => {
     await settle();
     expect(m.router.currentRoute.value.fullPath).toBe('/flow/automations/f9');
     expect(takeSaved('f9')?.written?.name).toBe('Typed meanwhile');
+  });
+
+  describe('a draft being saved', () => {
+    /** The draft of the link open and «Save» pressed; each request waits for the test to answer it. */
+    async function saving(on: boolean) {
+      const m = await setup('/flow/automations/new?draft=d1');
+      await m.result('flow.draft.list', page([DRAFT], 1, 100));
+      const held: ((response: Response) => void)[] = [];
+      m.net.onApi(() => new Promise<Response>((resolve) => void held.push(resolve)));
+      if (on) await ionChecked(m.find('flow-editor-enabled').element, true);
+      await click(m.find('flow-editor-save').element);
+      const answer = async (status: number, body: unknown) => {
+        held.shift()!(Response.json(body, { status }));
+        await settle();
+      };
+      /** The drafts waiting come again without this one. */
+      const usedUp = () => m.result('flow.draft.list', page([], 0, 100));
+      const gone = () => m.wrapper.find('[data-testid=flow-draft-gone]').exists();
+      const address = () => m.router.currentRoute.value.fullPath;
+      return { ...m, answer, usedUp, gone, address };
+    }
+    const CREATED = { ...SAVED_FLOW, id: 'f9' };
+    const REFUSED = { error: { code: 'not_allowed', message: 'You cannot turn it on.' } };
+
+    it('turned on, opens its automation though the list without the draft comes between the two requests', async () => {
+      const m = await saving(true);
+      await m.answer(201, CREATED);
+      await m.usedUp();
+      expect(m.gone()).toBe(false);
+      await m.answer(200, { ...CREATED, enabled: true });
+      expect([m.gone(), m.address()]).toEqual([false, '/flow/automations/f9']);
+      expect(takeSaved('f9')).toEqual({ written: null, failed: '' });
+    });
+
+    it('paused, opens its automation though the list without the draft comes before the answer', async () => {
+      const m = await saving(false);
+      await m.usedUp();
+      expect(m.gone()).toBe(false);
+      await m.answer(201, CREATED);
+      expect([m.gone(), m.address()]).toEqual([false, '/flow/automations/f9']);
+    });
+
+    it('created but not turned on, opens its automation with the reason and the switch still to save', async () => {
+      const m = await saving(true);
+      await m.answer(201, CREATED);
+      await m.usedUp();
+      await m.answer(403, REFUSED);
+      expect([m.gone(), m.address()]).toEqual([false, '/flow/automations/f9']);
+      expect(takeSaved('f9')).toMatchObject({ written: { name: DRAFT.name, enabled: true }, failed: 'You cannot turn it on.' });
+      expect(m.sent().filter((call) => call.path === '/api/flow/flows')).toHaveLength(1);
+    });
+
+    it('decided by someone else meanwhile, says it is no longer waiting', async () => {
+      const m = await saving(true);
+      await m.usedUp();
+      await m.answer(409, { error: { code: 'conflict', message: 'That draft was already decided.' } });
+      expect([m.gone(), m.address()]).toEqual([true, '/flow/automations/new?draft=d1']);
+    });
   });
 });

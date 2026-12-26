@@ -14,12 +14,13 @@ import pytest
 from django.contrib import admin
 from django.test import RequestFactory
 from live.errors import OperationError
+from live.models import OutboxEvent
 from live.operations import atomic, get
 
 from apps.staff.models import Member, Schedule, ScheduleDay, TimeOff
-from base.tenancy.tests.concurrency import meanwhile
+from base.tenancy.tests.concurrency import at_once, meanwhile
 
-from .conftest import HUB_DB_COMMITTED, ctx_for, make_member, make_schedule, make_time_off
+from .conftest import HUB_DB_COMMITTED, A, ctx_for, make_member, make_schedule, make_time_off
 
 #: Two sessions of the business at once, each committing: its plan has room for both.
 pytestmark = [HUB_DB_COMMITTED, pytest.mark.usefixtures("plan_with_room")]
@@ -139,3 +140,17 @@ def test_a_write_on_a_person_while_the_hub_admin_deletes_them_never_waits_in_a_c
     assert not Member.objects.filter(pk=ana.pk).exists()
     assert not (Schedule.objects.exists() or ScheduleDay.objects.exists() or TimeOff.objects.exists())
 
+
+@pytest.mark.parametrize("linked", [False, True], ids=["without a user", "linked to their user"])
+def test_a_person_sent_three_times_at_once_by_the_same_attempt_is_added_once(linked, make_user):
+    ana = {"first_name": "Ana", "last_name": "López", "attempt_key": "attempt-0190c5a0-0009"}
+    if linked:
+        ana["user_id"] = str(make_user("ana", host=A.key, role="hub_employee").person.id)
+
+    def send():
+        return run("staff.member.create", ana)
+
+    results = at_once(send, send, send)
+    assert not [result for result in results if isinstance(result, Exception)], results
+    assert {result.id for result in results} == {Member.objects.get().id}
+    assert OutboxEvent.objects.filter(name="staff.member.created").count() == 1

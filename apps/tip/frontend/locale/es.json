@@ -74,7 +74,7 @@
       "poolHint": "El efectivo contado del bote: entra en la caja abierta y se reparte con las reglas del día.",
       "save": "Guardar",
       "cancel": "Cancelar",
-      "failed": "No se ha podido anotar la propina.",
+      "unknown": "No hemos podido confirmar si la propina se anotó. Si vuelves a guardar no se duplicará.",
       "done": "Propina anotada.",
       "amountInvalid": "Escribe la propina como un importe mayor que cero."
     },
@@ -328,7 +328,7 @@
       "amountInvalid": "Escribe el pago como un importe mayor que cero.",
       "cancel": "Cancelar",
       "done": "Propinas pagadas.",
-      "failed": "No se pudieron pagar las propinas."
+      "unknown": "No hemos podido confirmar si las propinas se pagaron. Si vuelves a pagar no se pagarán dos veces."
     }
   }
 }

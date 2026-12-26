@@ -108,6 +108,7 @@
         "hourlyRate": "Hourly rate",
         "commission": "Commission (%)",
         "notes": "HR notes",
+        "unknown": "We couldn’t confirm whether the person was added. Saving again won’t add them twice.",
         "loadError": "Could not load the member",
         "hubUserGone": "No access to this business"
       },

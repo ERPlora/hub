@@ -74,7 +74,7 @@
       "poolHint": "Cash counted from the jar: it enters the open drawer and is split with the day's rules.",
       "save": "Save",
       "cancel": "Cancel",
-      "failed": "The tip could not be recorded.",
+      "unknown": "We couldn’t confirm whether the tip was recorded. Saving again won’t record it twice.",
       "done": "Tip recorded.",
       "amountInvalid": "Write the tip as an amount above zero."
     },
@@ -328,7 +328,7 @@
       "amountInvalid": "Write the payout as an amount above zero.",
       "cancel": "Cancel",
       "done": "Tips paid out.",
-      "failed": "The tips could not be paid."
+      "unknown": "We couldn’t confirm whether the tips were paid. Paying again won’t pay them twice."
     }
   }
 }
