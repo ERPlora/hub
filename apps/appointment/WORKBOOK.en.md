@@ -1051,7 +1051,7 @@ holds only for what the card showed: if before confirming another one matches wh
 and the new card comes up. That lookup asks for the same permission as the action, never the one to see the agenda.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:54104e4d65ac -->
+<!-- from WORKBOOK.md sha256:a21ed77e4fc1 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1075,6 +1075,7 @@ and the new card comes up. That lookup asks for the same permission as the actio
 | The services said of an appointment or of a series: what it checks before showing the card, likewise | book or change appointments | F01, F04, F12, F14, F21 | `appointment.service.find_all` |
 | The customer said when booking an appointment, several or a series, likewise | book | F01, F12, F21 | `appointment.customer.find` |
 | The customer who asks herself to cancel or move her appointment, likewise (none if the team does it) | change appointments | F06 | `appointment.customer.asking` |
+| What each offered service costs and lasts booked with no professional chosen, as the booking page tells it: that of whoever does it, «from» the lowest when they do not all charge the same, and the service's length when they do not all take the same; the website's catalog reads it, it is not a tool of the assistant and has no route in the API | see availability | WEBSITE-F05 | `appointment.service.terms` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:2b2e0d697119 -->
