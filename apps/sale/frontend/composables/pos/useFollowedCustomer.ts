@@ -66,7 +66,9 @@ export function useFollowedCustomer({ orderId, customer, follows, showCard }: Fo
   async function readCustomer(): Promise<boolean> {
     if (!orderId.value || !follows.value) return true;
     try {
-      return await onLinked(await linkOf.run({ order_id: orderId.value }));
+      const answer = await linkOf.run({ order_id: orderId.value });
+      if (heard?.order_id !== answer.order_id) heard = { ...answer, customer_id: customer.value?.customer_id ?? null };
+      return await onLinked(answer);
     } catch (error) {
       return notRead(error);
     }

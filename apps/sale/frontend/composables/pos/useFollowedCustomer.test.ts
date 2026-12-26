@@ -38,22 +38,38 @@ async function setup(follows = true) {
   return { ...m, ...followed, customer, cardReads };
 }
 
+type Setup = Awaited<ReturnType<typeof setup>>;
+
+/** The live answers of a check with nobody and then, from another device, Lucía. */
+async function putElsewhere(s: Setup): Promise<void> {
+  void s.onLinked({ order_id: 'o1', customer_id: null });
+  void s.onLinked({ order_id: 'o1', customer_id: 'c1' });
+  await settle();
+}
+
+/** Her card can be read: she is the customer of the till. */
+async function expectLucia(s: Setup): Promise<void> {
+  s.answerBy({ ...link('c1'), [DETAIL]: [200, LUCIA_CARD] });
+  expect(await s.readCustomer()).toBe(true);
+  expect(s.customer.value).toEqual(LUCIA);
+}
+
 describe('useFollowedCustomer: reading the customer again', () => {
   it('brings the one another device put on the check, before the live answer comes', async () => {
     const s = await setup();
     s.onLinked({ order_id: 'o1', customer_id: null });
-    s.answerBy({ ...link('c1'), [DETAIL]: [200, LUCIA_CARD] });
-    expect(await s.readCustomer()).toBe(true);
-    expect(s.customer.value).toEqual(LUCIA);
+    await expectLucia(s);
+  });
+
+  it('brings her too when no live answer of the check has come yet', async () => {
+    await expectLucia(await setup());
   });
 
   it('waits for the card a live answer is already reading', async () => {
     const s = await setup();
     let card!: () => void;
     s.answerBy({ ...link('c1'), [DETAIL]: () => new Promise<Response>((r) => (card = () => r(Response.json(LUCIA_CARD)))) });
-    void s.onLinked({ order_id: 'o1', customer_id: null });
-    void s.onLinked({ order_id: 'o1', customer_id: 'c1' });
-    await settle();
+    await putElsewhere(s);
     const done = vi.fn();
     void s.readCustomer().then(done);
     await settle();
@@ -67,13 +83,9 @@ describe('useFollowedCustomer: reading the customer again', () => {
   it('says no while her card cannot be read, and reads it again the next time', async () => {
     const s = await setup();
     s.answerBy({ ...link('c1'), [DETAIL]: [500, { error: { code: 'internal_error', message: 'boom' } }] });
-    void s.onLinked({ order_id: 'o1', customer_id: null });
-    void s.onLinked({ order_id: 'o1', customer_id: 'c1' });
-    await settle();
+    await putElsewhere(s);
     expect(await s.readCustomer()).toBe(false);
-    s.answerBy({ ...link('c1'), [DETAIL]: [200, LUCIA_CARD] });
-    expect(await s.readCustomer()).toBe(true);
-    expect(s.customer.value).toEqual(LUCIA);
+    await expectLucia(s);
   });
 
   it('says no when the check’s customer cannot be asked', async () => {

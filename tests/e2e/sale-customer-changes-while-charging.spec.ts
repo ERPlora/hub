@@ -5,14 +5,13 @@
 // flow: SALE-F01, SALE-F04, CUSTOMER-F19
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { afterADoubleTap } from './click-landing';
 import { type Card, createCard, e2eName, inputOf, pickCustomer, spanishMobile } from './customer-helpers';
 import { cleanFloorRun, type RunTable, setUpFloorRun } from './floor-run-helpers';
 import { api } from './hub-api';
 import { atEachSize } from './online-order-helpers';
 import { shown } from './page-on-view';
 import { psql } from './psql';
-import { openCharge } from './sale-charge-helpers';
+import { openCharge, splitByCard } from './sale-charge-helpers';
 import { stamp, tillReady } from './sale-helpers';
 import { ownerPage, post } from './service-helpers';
 import { A } from './stack';
@@ -63,13 +62,7 @@ test('SALE-F01, SALE-F04: the customer changed on another device with «Charge»
     const sheet = await openCharge(page);
     await sheet.locator('[data-testid=sale-checkout-doc-invoice]').click();
     await expect(inputOf(sheet, 'sale-checkout-recipient-name')).toHaveValue(before.name);
-    await sheet.locator('[data-testid=sale-checkout-split]').click();
-    await sheet.locator(`[data-testid=sale-checkout-method-${card}]`).click();
-    await sheet.locator('[data-testid=sale-checkout-keypad-2]').click();
-    await sheet.locator('[data-testid=sale-checkout-add-leg]').click();
-    await afterADoubleTap(page);
-    await sheet.locator('[data-testid=sale-checkout-add-leg]').click();
-    await expect(sheet.locator('[data-testid=sale-checkout-leg]')).toHaveCount(2);
+    await splitByCard(page, sheet, card);
 
     await post(context, '/customer/orders/link', { order_id: invoiced.check, customer_id: after.id }, 200);
     await press(sheet);
