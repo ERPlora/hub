@@ -89,6 +89,9 @@ def add_line(ctx: OperationContext, data: OrderAddLineIn) -> dict:
     find_order(data.order_id)
     line = freeze_product_line(ctx, data)
     order = _open_order(data.order_id)
+    if line_before(data) is not None:
+        return _out(order)
+    keep_attempt(line, data)
     _save_lines(order, [line])
     _touch(ctx, order)
     return _out(order)
@@ -125,6 +128,9 @@ def add_open_line(ctx: OperationContext, data: OrderAddOpenLineIn) -> dict:
     line.is_service = data.is_service
     hold_departments([(data, line)])
     order = _open_order(data.order_id)
+    if line_before(data) is not None:
+        return _out(order)
+    keep_attempt(line, data)
     _save_lines(order, [line])
     _touch(ctx, order)
     return _out(order)
@@ -162,6 +168,9 @@ def add_service_line(ctx: OperationContext, data: OrderAddServiceLineIn) -> dict
         ctx, data, Booking(find_order(data.order_id).appointment_id)
     )
     order = _open_order(data.order_id)
+    if line_before(data) is not None:
+        return _out(order)
+    keep_attempt(line, data)
     _save_lines(order, [line])
     _touch(ctx, order)
     return _out(order)
