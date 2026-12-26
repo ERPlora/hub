@@ -20,6 +20,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import type { DraftItem, OrderDraft } from '../composables/useOrderDraft';
+import { about } from '../lib/estimated';
 import { lineAmount } from '../lib/totals';
 import type { Payment, Terms } from '../operations';
 import OrderBreakdown from './OrderBreakdown.vue';
@@ -132,7 +133,7 @@ const estimated = (item: DraftItem) => item.kilos === null;
             <span class="deliver-modal__name">{{ item.name }}</span>
             <span class="deliver-modal__meta">{{ $t('sales_order.deliver.boxesAt', { count: item.boxes, price: price(item.price) }, item.boxes) }}</span>
           </div>
-          <strong class="deliver-modal__amount">{{ estimated(item) ? '≈ ' : '' }}{{ price(lineAmount(item)) }}</strong>
+          <strong class="deliver-modal__amount">{{ about(price(lineAmount(item)), estimated(item)) }}</strong>
           <DecimalInput
             :model-value="typed[item.productId] ?? ''"
             :testid="`sales-order-weigh-${item.productId}-kilos`"

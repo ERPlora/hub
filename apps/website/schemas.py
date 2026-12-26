@@ -323,7 +323,9 @@ class Content(Strict):
 
 class CatalogItemOut(AllergensOut):
     name: str
-    price: int | None = Field(description="In cents; none = no price shown.")
+    price: int | None = Field(
+        description="In cents, what the customer pays; none = no price shown.", json_schema_extra={"money": True}
+    )
     price_kind: PriceKind = Field(description="fixed, from, hourly, free or none.")
     minutes: int | None = Field(None, description="A service's duration.")
     price_label: str = Field("", description="The price as the page prints it, in the visitor's language.")

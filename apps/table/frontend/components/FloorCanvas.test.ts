@@ -224,6 +224,29 @@ describe('FloorCanvas', () => {
     expect(asked(editing)).toEqual([]);
   });
 
+  it('in Service a finger held on a table asks for its actions with no context menu, and lifting it opens nothing more', async () => {
+    const hold = async (c: Awaited<ReturnType<typeof canvas>>, moved = 0) => {
+      // On the page, as a person holds it: a click off the document never reaches the window.
+      document.body.append(c.wrapper.element);
+      vi.useFakeTimers();
+      const touch = (type: string, x: number) =>
+        c.button('t2').dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, isPrimary: true, pointerType: 'touch', clientX: x, clientY: 300 }));
+      touch('pointerdown', 400);
+      touch('pointermove', 400 + moved);
+      vi.advanceTimersByTime(500);
+      touch('pointerup', 400 + moved);
+      vi.useRealTimers();
+      if (!moved) await c.tap(c.button('t2'));
+      return (c.wrapper.emitted('actions') ?? []).map(([table]) => (table as TableOut).id);
+    };
+    const c = await canvas();
+    expect(await hold(c)).toEqual(['t2']);
+    expect(c.selected()).toEqual([]);
+    // Sliding the plan with the finger on a table is no hold, and «Edit plan» keeps its drag.
+    expect(await hold(await canvas(), 40)).toEqual([]);
+    expect(await hold(await canvas({ editable: true }))).toEqual([]);
+  });
+
   it('in Edit plan a table is dragged to its place, shows there at once and says so', async () => {
     const c = await canvas({ editable: true });
     await c.pointer(c.tile('t1'), 'pointerdown', 20, 20);

@@ -219,6 +219,8 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     const box = (width: number, text: string) => `<div style="width: ${width}px; font: 11px Arial"><span>${text}</span></div>`;
     expect(await pageOf(page, box(26, '120 min'))).toEqual([{ kind: 'split-word', box: 'div', text: '120 min' }]);
     expect(await pageOf(page, box(60, '120 min'))).toEqual([]);
+    expect(await pageOf(page, box(50, '≈ 1.177,61\u00A0€'))).toEqual([{ kind: 'split-word', box: 'div', text: '≈ 1.177,61 €' }]);
+    expect(await pageOf(page, box(50, '≈\u00A01.177,61\u00A0€')), 'one word: it runs past a box that clips nothing').toEqual([]);
     expect(await pageOf(page, box(60, 'Dura unos 120 min'))).toEqual([]);
     expect(await pageOf(page, `<div class="assistant-md">${box(26, '120 min')}</div>`)).toEqual([]);
   });

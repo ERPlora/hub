@@ -65,3 +65,21 @@ def test_a_table_says_its_number_with_its_zone_in_the_language_of_whoever_reads_
     assert sorted(row["label"] for row in tables()) == ["5 (Terrace)", "7 (no zone)"]
     with translation.override("es"):
         assert run("table.table.get", {"id": str(seven.id)}).label == "7 (sin zona)"
+
+
+@pytest.mark.parametrize(
+    ("language", "said"), [("en", "Table 3"), ("en", "table  3"), ("es", "Mesa 3"), ("es", "mesa 3")]
+)
+def test_the_name_a_screen_gives_a_table_finds_what_its_number_does(language, said):
+    for number in ("3", "13", "4"):
+        make_table(number)
+    with translation.override(language):
+        found = [row["number"] for row in tables(search=said)]
+        assert found == [row["number"] for row in tables(search="3")] == ["3", "13"]
+
+
+def test_a_table_whose_own_name_says_table_is_found_by_it():
+    make_table("1", name="Table by the window")
+    make_table("2", name="Window")
+    assert [row["number"] for row in tables(search="table by")] == ["1"]
+    assert [row["number"] for row in tables(search="Tableau")] == []

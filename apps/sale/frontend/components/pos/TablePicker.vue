@@ -9,7 +9,7 @@
 // opens that order to accept or reject it, without leaving the till; once accepted, its check takes the till. Any other tap
 // seats the check on screen there (`table.session.open` with its `order_id`, TABLE-F12); with no check
 // yet, Tables opens one titled with the table (TABLE-F10) and the page puts it on the till; a check whose
-// table was taken away is seated again (`table.session.restore`, TABLE-F24). The guests are not asked:
+// table was taken away is seated again (`table.session.restore`, TABLE-F24), asking the same. The guests are not asked:
 // the server takes the reservation's or the table's seats. At a table its reservations paint Reserved, a window first asks
 // whose party it is, one of them or none (TABLE-F28), and the seat says so: only that reservation's hold is spent and
 // Reservations marks it Seated. «Remove from table» parks the check's seat (TABLE-F13): the table
@@ -211,7 +211,7 @@ const picking = shallowRef<string | undefined>(undefined);
 
 function seatAt(row: TableRow): void {
   if (!tappable(row)) return;
-  if (!props.parked && row.reservations.length) {
+  if (row.reservations.length) {
     askingAt.value = row;
     askingOpen.value = true;
     return;
@@ -223,7 +223,7 @@ function seatAt(row: TableRow): void {
 function seatCheck(row: TableRow, whose: { reservation_id: string } | { walk_in: true } | Record<string, never>): Promise<void> {
   return write(async () => {
     const seated = props.parked
-      ? await restore.run({ id: props.parked.id, table_id: row.id })
+      ? await restore.run({ id: props.parked.id, table_id: row.id, ...whose })
       : await open_.run({ table_id: row.id, ...(props.orderId ? { order_id: props.orderId } : {}), ...whose });
     emit('seated', seated);
   }, 'sale.pos.table.seatFailed');

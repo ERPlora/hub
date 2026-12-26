@@ -132,8 +132,8 @@ def erase_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     input=SessionOpenedIn,
     output=ChangedOut,
     ai={
-        "description": "Platform reaction to table.session.opened: the reservation whose party the floor plan seated is "
-        "marked Seated with the table's check, once (one seated from the book already is).",
+        "description": "Platform reaction to table.session.opened, .transferred and .restored: the reservation whose party "
+        "the floor plan seated is marked Seated with the table's check, once (one seated from the book already is).",
         "risk": "normal",
     },
 )

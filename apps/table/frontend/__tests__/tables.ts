@@ -124,3 +124,15 @@ export const SETTINGS = {
 
 /** 21:40 in Madrid: 35 minutes after the occupied table sat down. */
 export const NOW = new Date('2026-10-14T19:40:00Z');
+
+/** A table two reservations paint Reserved right now: Ana's party of 2 and Bea's of 4. */
+export function reservedByTwo(overrides: Partial<TableOut> = {}): TableOut {
+  return tableRow({
+    status: 'reserved',
+    reservations: [
+      { reservation_id: 'r-ana', label: 'Ana', erased: false, held_from: '2026-10-14T17:00:00Z', party_size: 2 },
+      { reservation_id: 'r-bea', label: 'Bea', erased: false, held_from: '2026-10-14T19:00:00Z', party_size: 4 },
+    ],
+    ...overrides,
+  });
+}

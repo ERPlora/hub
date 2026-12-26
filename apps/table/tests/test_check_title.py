@@ -11,7 +11,7 @@ from apps.table.models import TableSession
 from base.models import Hub
 from base.tenancy.context import use_hub
 
-from .conftest import HUB_DB, A, B, add_line, charge, ctx_for, make_table, open_check, run
+from .conftest import HUB_DB, A, B, add_line, charge, ctx_for, make_table, make_zone, open_check, run
 from .test_services import EMPLOYEE, names
 
 pytestmark = HUB_DB
@@ -127,3 +127,70 @@ def test_parking_in_b_never_touches_a_check_of_a(hub_b):
         park(in_b, of_b)
         assert title_of(in_b.order_id) == ""
     assert title_of(in_a.order_id) == "Table 5"
+
+
+@pytest.mark.parametrize(("language", "given"), [("en", "Table 3 (Terrace)"), ("es", "Mesa 3 (Terrace)")])
+def test_a_number_two_zones_have_goes_with_its_zone(language, given):
+    Hub.objects.filter(slug=A.key).update(language=language)
+    make_table("3", zone=make_zone("Room"))
+    outside = make_table("3", zone=make_zone("Terrace"))
+
+    session = seat(outside)
+
+    assert title_of(session.order_id) == given
+
+
+def test_a_number_repeated_only_by_a_deleted_table_goes_alone():
+    gone = make_table("3", zone=make_zone("Room"))
+    run("table.table.delete", {"id": str(gone.id)})
+
+    session = seat(make_table("3", zone=make_zone("Terrace")))
+
+    assert title_of(session.order_id) == "Table 3"
+
+
+def test_a_check_moved_or_seated_again_at_a_repeated_number_takes_its_zone_too():
+    make_table("3", zone=make_zone("Room"))
+    outside = make_table("3", zone=make_zone("Terrace"))
+    seated = seat(make_table("5"))
+
+    moved = run("table.session.transfer", {"id": str(seated.id), "to_table_id": str(outside.id)}, ctx_for(EMPLOYEE))
+    assert title_of(moved.order_id) == "Table 3 (Terrace)"
+
+    park(moved)
+    assert title_of(moved.order_id) == ""
+
+    run("table.session.restore", {"id": str(moved.id), "table_id": str(outside.id)}, ctx_for(EMPLOYEE))
+    assert title_of(moved.order_id) == "Table 3 (Terrace)"
+
+
+def test_a_title_given_before_the_number_was_repeated_is_still_the_tables():
+    inside = make_table("3", zone=make_zone("Room"))
+    session = seat(inside)
+    make_table("3", zone=make_zone("Terrace"))
+
+    park(session)
+
+    assert title_of(session.order_id) == ""
+
+
+def test_a_title_with_the_zone_is_still_the_tables_once_its_number_is_the_only_one():
+    twin = make_table("3", zone=make_zone("Room"))
+    session = seat(make_table("3", zone=make_zone("Terrace")))
+    run("table.table.delete", {"id": str(twin.id)})
+
+    park(session)
+
+    assert title_of(session.order_id) == ""
+
+
+def test_the_longest_number_and_zone_still_fit_the_title_of_a_check():
+    zones = [make_zone(letter * 100) for letter in "AB"]
+    make_table("9" * 20, zone=zones[0])
+
+    session = seat(make_table("9" * 20, zone=zones[1]))
+    title = title_of(session.order_id)
+    assert title.startswith(f"Table {'9' * 20} (BBB")
+
+    park(session)
+    assert title_of(session.order_id) == ""

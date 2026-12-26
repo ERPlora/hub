@@ -136,9 +136,10 @@ the "Low stock products" table, from the one with the least to the one with the 
 threshold. It updates on its own with every sale and every movement.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:719a589300c9 -->
+<!-- from WORKBOOK.md sha256:0f922773324a -->
 Figures at the top: "Tracked products", "In stock", "Out of stock", "Low stock" and "Inventory
-value" ("at cost"). The first four lead to Products. If there are items with stock control and no
+value" ("at cost"). The first four lead to Products, and "Out of stock" and "Low stock" carry the mark "To restock"
+when they are not zero. If there are items with stock control and no
 cost, the note "N product(s) without recorded cost: the value shown is partial". Whoever does not see the costs
 has neither the value nor the note. Below, the "Low
 stock products" table (Name, SKU, Stock, Threshold), 5 per page. Empty: "No products in low
@@ -226,9 +227,9 @@ this field."). A refusal shows inside the
 window.
 
 #### Write-off
-<!-- from WORKBOOK.md sha256:f63a047192c0 -->
-Window "Write-off — <product>": "Current stock", "Quantity written off", "Reason: waste, breakage, own
-consumption… (required)" and "Write off", which marks what is missing. A refusal shows inside the
+<!-- from WORKBOOK.md sha256:526abd1b8069 -->
+Window "Write-off — <product>": "Current stock", "Quantity written off", "Reason (required)", with
+the hint "Waste, breakage, own consumption…", and "Write off", which marks what is missing. A refusal shows inside the
 window.
 
 #### Import products

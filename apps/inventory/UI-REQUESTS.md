@@ -30,10 +30,6 @@ Los del módulo viejo que el shell no registra (`packages/ui/src/shell/icons.ts`
 
 ## Componentes
 
-- **`KpiCard`** (`inventory:ui-kpi-card`; el `ok-kpi`): etiqueta en versalitas con icono, valor grande, nota o
-  tendencia y, con `to`, toda la tarjeta enlaza. API: `label`, `value`, `icon`, `note?`,
-  `tone?: 'neutral' | 'warning' | 'danger'`, `to?`, `testid?`. Uso: las cinco cifras del Panel. Hoy
-  `components/KpiTile.vue`. Lo pide también `staff`.
 - **`Combo` múltiple** (`inventory:ui-combo-multiple`; la petición `SearchSelect` llegó como `Combo`, de
   selección simple, y la categoría fiscal del producto, de la categoría y del import ya lo usan:
   `components/TaxCategorySelect.vue`): un `multiple` en `Combo` con `modelValue: ComboOption[]`, las elegidas
