@@ -1046,9 +1046,11 @@ Pasos:
 Entra: las líneas marcadas.
 Sale: una venta con esas líneas (avisa: venta cobrada); las líneas quedan atadas a su venta. El
 descuento en % de la cuenta se aplica a cada cobro; el de importe fijo se reparte entre los cobros en proporción
-a lo que lleva cada uno, como al dividir la cuenta (SALE-F23): cada cobro descuenta su parte, la cuenta se queda
-con lo que falta para los cobros que vienen y lo que queda siempre se puede cobrar. Las partes suman al céntimo
-el total de la cuenta.
+a lo que lleva cada uno, y cada cobro se lleva su parte redondeada al céntimo hacia arriba: cada cobro descuenta su
+parte, la cuenta se queda con lo que falta para los cobros que vienen y lo que queda siempre se puede cobrar. Las
+partes suman al céntimo el total de la cuenta. El descuento máximo que se da sin un responsable se mide sobre la
+cuenta entera que queda, no sobre la parte que se cobra: con el importe fijo justo en el máximo, ninguna parte se
+rechaza por el céntimo del reparto.
 Si falla: si el servidor no puede calcular lo marcado, el pie lo dice con sus palabras y el botón enseña
 una raya, nunca el total de la cuenta. Al cobrar, los mismos rechazos que un cobro normal, también el de
 la cuenta que cambió mientras se cobraba: la hoja cobra lo que enseñaba al abrirse, nunca lo de después. Si con la hoja abierta otro
@@ -1069,7 +1071,8 @@ Entra: la cuenta y las líneas que se mueven.
 Sale: dos cuentas abiertas que suman lo mismo que la original al céntimo (avisa: cuenta abierta). La
 nueva nace con el mismo porcentaje de «Descuento de la cuenta» que la original, también si nace vacía, y
 las líneas pasan con el descuento que ya tenían; un importe fijo se reparte entre las dos en proporción
-a lo que lleva cada una. Lo que autorizó un responsable no se vuelve a pedir al cobrar.
+a lo que lleva cada una, y con el importe fijo justo en el descuento máximo, el céntimo del reparto no hace que
+ninguna de las dos pida un responsable al cobrarla. Lo que autorizó un responsable no se vuelve a pedir al cobrar.
 Si falla: si otro dispositivo está cobrando esa cuenta, la división espera y, si la cobró, se rechaza
 («La cuenta ha cambiado…») sin mover nada.
 Implicados: TABLE-F17

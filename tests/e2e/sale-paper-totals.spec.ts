@@ -113,13 +113,13 @@ test('SALE-F22: a part of a check with 20,00 € off pays its share, and what is
     await openTillCart(page);
     await shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: mugs.name }).locator('[data-testid$=-mark]').first().click();
     const charge = shown(page).locator('[data-testid=pos-charge]');
-    await expect(charge.locator('button')).toHaveAccessibleName(/Cobrar 1 línea · 10,05\s€/);
+    await expect(charge.locator('button')).toHaveAccessibleName(/Cobrar 1 línea · 10,04\s€/);
     const first = await chargeByApi(context, { order_id: check.id, line_ids: [box.id], payments: [{ method: 'card' }] });
-    expect(first.total).toBe(1005);
+    expect(first.total).toBe(1004);
     await page.reload();
     const total = () => shown(page).locator('[data-testid=pos-total]');
     await seenAtEachSize(page, 'rest', total, () => openTillCart(page));
-    await expect(total()).toHaveText(/4,15\s€/);
+    await expect(total()).toHaveText(/4,16\s€/);
     await expect(shown(page).locator('[data-testid=pos-preview-error]')).toHaveCount(0);
     const rest = await chargeByApi(context, { order_id: check.id, payments: [{ method: 'card' }] });
     expect(first.total + rest.total).toBe(2420 + 1000 - 2000);
