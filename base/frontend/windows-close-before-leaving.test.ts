@@ -4,7 +4,8 @@
 // closes it, and the screen stays hidden until a reload (hub#4017: «Vouchers with no customer» and six more). Such a
 // window stays in from its opening until its `didDismiss` with `useWindowMount`. This guard reads the templates of base,
 // of each app and of the shared `ui`, and fails on a window (an Ionic overlay, or a component whose outermost element is
-// one) whose `v-if`, or the `v-if` of an element around it, reads what its open binding reads.
+// one) whose `v-if`, or the `v-if` of an element around it, reads what its open binding reads, and on a component that is a
+// window always open, which only the `v-if` of whoever mounts it can take out (hub#4738).
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
@@ -28,7 +29,7 @@ export interface WindowRead {
   leavesOpen: boolean;
 }
 
-const outermost = (root: TemplateNode | undefined): string | undefined => root?.children?.find((child) => child.type === ELEMENT)?.tag;
+const outermost = (root: TemplateNode | undefined): TemplateNode | undefined => root?.children?.find((child) => child.type === ELEMENT);
 
 /** The windows among `sources` (`[file, template]`): Ionic's overlays and every component whose outermost element is
  *  one, also through another. */
@@ -38,7 +39,7 @@ export function windowTags(sources: [string, TemplateNode | undefined][]): Set<s
     grew = false;
     for (const [file, root] of sources) {
       const tag = file.split('/').pop()!.replace(/\.vue$/, '');
-      if (!file.endsWith('.vue') || tags.has(tag) || !tags.has(outermost(root) ?? '')) continue;
+      if (!file.endsWith('.vue') || tags.has(tag) || !tags.has(outermost(root)?.tag ?? '')) continue;
       tags.add(tag);
       grew = true;
     }
@@ -101,14 +102,16 @@ function leavesOpen(conditions: string[], open: string, derived: Map<string, str
 }
 
 /** Each window of `root` with an open binding, `tags` being the windows and `derived` the component's computed values,
- *  and whether it leaves with its open state. */
+ *  and whether it leaves with its open state. A component that is a window always open leaves with the `v-if` of
+ *  whoever mounts it: its own template says nothing else. */
 export function windowsOf(root: TemplateNode | undefined, tags: Set<string>, derived = new Map<string, string[]>()): WindowRead[] {
   const found: WindowRead[] = [];
+  const whole = outermost(root);
   const visit = (node: TemplateNode, around: string[]): void => {
     const own = node.type === ELEMENT ? condition(node) : undefined;
     const conditions = own === undefined ? around : [...around, own];
     const open = node.type === ELEMENT && tags.has(node.tag ?? '') ? openBinding(node) : undefined;
-    if (open !== undefined) found.push({ line: node.loc.start.line, leavesOpen: leavesOpen(conditions, open, derived) });
+    if (open !== undefined) found.push({ line: node.loc.start.line, leavesOpen: (node === whole && open.trim() === 'true') || leavesOpen(conditions, open, derived) });
     for (const child of node.children ?? []) visit(child, conditions);
   };
   if (root) visit(root, []);
@@ -154,6 +157,13 @@ describe('guardrail: a window leaves the page only once Ionic has closed it', ()
     expect(leaving('    <template v-if="restoreOpen">\n      <FormModal v-model:open="restoreOpen" />\n    </template>')).toEqual([4]);
     expect(leaving('    <FormModal v-if="asking" :open="true" />')).toEqual([3]);
     expect(leaving('    <IonModal v-if="asking" is-open />')).toEqual([3]);
+  });
+
+  it('finds a component that is a window always open: whoever mounts it decides when it leaves', () => {
+    const always = templateRoot('<template>\n  <FormModal :open="true"><p>{{ charge }}</p></FormModal>\n</template>\n', 'LinkModal.vue');
+    expect(windowsOf(always, WINDOWS)).toEqual([{ line: 2, leavesOpen: true }]);
+    const told = templateRoot('<template>\n  <FormModal v-model:open="open"><p>{{ charge }}</p></FormModal>\n</template>\n', 'LinkModal.vue');
+    expect(windowsOf(told, WINDOWS)).toEqual([{ line: 2, leavesOpen: false }]);
   });
 
   it('lets be a window kept in until it has closed, or whose v-if reads something else than its open state', () => {
