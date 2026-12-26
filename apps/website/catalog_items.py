@@ -11,11 +11,13 @@ from base.consumer_prices import Pricer
 SERVICE_PRICE_KINDS = {"fixed": "fixed", "from": "from", "hourly": "hourly", "free": "free", "variable": "none"}
 
 
-def service_item(row: Any, priced: Pricer) -> dict[str, Any]:
-    """A row of ``service.service.list_for_sale``: its name, price and duration."""
-    kind = SERVICE_PRICE_KINDS.get(row.pricing_type, "none")
-    price = priced(row.price, row.tax_category_key)
-    return {"name": row.name, "price": price, "price_kind": kind, "minutes": row.duration_minutes}
+def service_item(row: Any, priced: Pricer, booked: Any = None) -> dict[str, Any]:
+    """A row of ``service.service.list_for_sale``: its name, price and duration; those it is booked at with no
+    professional chosen, when Appointments tells them (``booked``, a row of ``appointment.service.terms``)."""
+    terms = booked or row
+    kind = SERVICE_PRICE_KINDS.get(terms.pricing_type, "none")
+    price = priced(terms.price, row.tax_category_key)
+    return {"name": row.name, "price": price, "price_kind": kind, "minutes": terms.duration_minutes}
 
 
 def product_item(row: Any, priced: Pricer) -> dict[str, Any]:
