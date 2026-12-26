@@ -191,13 +191,13 @@ watch([termsKey, open], async () => {
   }
 });
 
-// New services: their sum unless the minutes were typed (the services as booked: the length as booked); a
-// professional who does not do them all goes.
+// New services: their sum unless typed (as booked: the length booked); who does not do them all goes, except as booked.
 watch(serviceIds, async (ids, before) => {
   if (ids.join() === (before ?? []).join()) return;
-  if (!minutesTouched.value) minutes.value = bookedTerms(props.appointment, ids) ? openedMinutes.value : sumMinutes();
+  const asBooked = bookedTerms(props.appointment, ids) !== null;
+  if (!minutesTouched.value) minutes.value = asBooked ? openedMinutes.value : sumMinutes();
   const picked = staff.value;
-  if (!picked || props.ownStaff || !ids.length) return;
+  if (!picked || props.ownStaff || !ids.length || (asBooked && picked.id === props.appointment?.staff_id)) return;
   try {
     const allowed = await eligibleStaff(client, ids, '');
     if (staff.value?.id === picked.id && !allowed.some((option) => option.id === picked.id)) {

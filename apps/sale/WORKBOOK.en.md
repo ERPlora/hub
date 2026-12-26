@@ -1113,7 +1113,7 @@ no longer exists does not stay on screen.
 Involved: TABLE-F33
 
 ### SALE-F23 Split a table's check
-<!-- from WORKBOOK.md sha256:54f3af93ef93 -->
+<!-- from WORKBOOK.md sha256:c190f9192079 -->
 Status: done — the "Split check" button belongs to Tables' table control (TABLE-F17)
 Vertical: restaurant
 Actor: employee, manager
@@ -1128,13 +1128,14 @@ new one is born with the same "Check discount" percent as the original, also whe
 the lines move with the discount they already had; a fixed amount is shared between the two in
 proportion to what each one holds, and with the fixed amount right at the maximum discount, the cent of the
 sharing never makes either of them ask for a manager when charged. What a manager authorised is not asked again
-when charging.
+when charging. If the check was an
+appointment's, what moves to the new one is still that appointment's, which is charged when the last of the two is.
 If it fails: if another device is charging that check, the split waits and, if it charged it, is refused
 ("The check changed…") without moving anything.
 Involved: TABLE-F17
 
 ### SALE-F24 Merge the checks of two tables
-<!-- from WORKBOOK.md sha256:d3bd76596636 -->
+<!-- from WORKBOOK.md sha256:c5a739f2e0d1 -->
 Status: done — the "Merge" button belongs to Tables' table control (TABLE-F16)
 Vertical: restaurant
 Actor: employee, manager
@@ -1152,7 +1153,8 @@ authorised is not asked again when charging. A line left this way with more disc
 maximum, with nobody having authorised it, asks for a manager's approval when charging. The absorbed one is left voided and says which one it was merged with: the
 POS that had it on screen, on this device or another, moves to the one that stays with the notice "That
 check was joined with another one: the screen shows the joined check.", never "closed on another
-device"; if at that moment it was saving a change on it, it first finishes that change. Repeating it
+device"; if at that moment it was saving a change on it, it first finishes that change. Each line
+is still of the appointment it had: charging the merged check charges every appointment on it. Repeating it
 changes nothing (announces: checks merged, with the absorbed one and the one that stays).
 If it fails: if one of the two is no longer open, it is refused without moving anything.
 Involved: TABLE-F16, KITCHEN-F28
@@ -2066,13 +2068,13 @@ the quick notes and what is refundable can be followed live.
 | Creates, changes and deletes quick notes | settings | F36 | `sale.quick_note.create`, `.update`, `.delete` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:fb65c95bdc23 -->
+<!-- from WORKBOOK.md sha256:e50ad6a571d1 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
 | Sale charged | Charge | The sale, its number, check, document, amounts in cents, currency, moment, customer and their fiscal copy, who served, appointment, payments (each with what another app added to it apart, and its name) and lines (product or service, quantity, whether it is a service, whether a voucher paid it, amounts) | `sale.sale.completed` |
-| Sale born from an appointment | Charge a check with an appointment | The sale, the appointment, who served and the total | `sale.sale.created_from_appointment` |
-| Sale voided | Void | The sale, its number, reason, who and when, total, customer, check, appointment and document | `sale.sale.voided` |
+| Sale born from an appointment | Charge something of an appointment, one event per appointment | The sale, the appointment, who served and the total | `sale.sale.created_from_appointment` |
+| Sale voided | Void | The sale, its number, reason, who and when, total, customer, check, the appointments it charged and document | `sale.sale.voided` |
 | Sale refunded | Refund | The sale, the refund, the amount, the reason, whether it is left fully refunded, the payments and the refunded lines | `sale.sale.refunded` |
 | Sales re-pointed | Merge records | The record that stays and the absorbed one | `sale.sale.reassigned` |
 | A line paid for a voucher, or no longer | Services grants or voids a voucher saying its sale | The sale and the line | `sale.sale.voucher_line_changed` |
@@ -2081,7 +2083,7 @@ the quick notes and what is refundable can be followed live.
 | Check opened | Open or split | The check | `sale.order.opened` |
 | Check changed | Any change of lines, discounts or title, and its first printed bill | The check | `sale.order.changed` |
 | Order sent | Send to the kitchen | The check, its title, the name said for that round if one was given, the channel, the round, who serves and the lines with their notes, their product's and their modifiers' allergens (in a menu, each dish's) and the customer's allergy | `sale.order.fired` |
-| Check closed | Charge the last of a check or, on an appointment's with a part charged, take off what was left | The check and its appointment | `sale.order.completed` |
+| Check closed | Charge the last of a check or, on an appointment's with a part charged, take off what was left | The check and the appointments with something on it | `sale.order.completed` |
 | Check voided | Void an open check | The check | `sale.order.voided` |
 | Checks merged | Merge | The absorbed one and the one that stays | `sale.order.merged` |
 | Check with a new title | Change the title of an open check, also when moving it to another table, seating it again or taking its table away | The check | `sale.order.relabeled` |
@@ -2142,7 +2144,7 @@ the quick notes and what is refundable can be followed live.
 | VeriFactu | Whether tickets and invoices can be issued now, and if not, why | F07 | `verifactu.config.get` |
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:d4bc24aaf83c -->
+<!-- from WORKBOOK.md sha256:f7be93738147 -->
 
 | App | What for | Service |
 |---|---|---|
@@ -2151,7 +2153,7 @@ the quick notes and what is refundable can be followed live.
 | Services | Does not react to notices: Sales calls its session operations when building, charging, voiding and refunding; Services tells it which line paid for a voucher and who did a session spent outside the checkout, through its internal operations | `service.session.*`, `sale.sale.voucher_sold`, `.voucher_unsold`, `sale.voucher_session.record` |
 | Invoicing | Sales asks it for the document in the same charge, void or refund; its reactions to the notices issue it if it could not then (INVOICE-F06); to issue that of a sale or the corrective invoice of its void it asks Sales for the sale with its lines, and for that of a refund, for the refund with what goes back (Sales requires Invoicing); its public page asks it for the sale of a ticket's code (INVOICE-F04); to give the invoice of a sale it asks it for the sale as whoever asks sees it (INVOICE-F20), and for a refund by its id to name it (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
 | Cash register | Does not react to notices: it reads the sales, voids and refunds of each shift (it requires it); Sales asks it whether the cash register is open | `Sale`, `Refund`, `sale.order.list` |
-| Appointments | Marks the appointment as charged when the last line of its check is, or when the check closes because what was left was taken off, and undoes it when a sale of it is voided; asks which services of the appointment are paid (`sale.sale.of_appointment`); opens an appointment's check (`sale.order.open`) and takes it to the POS through its address | `sale.sale.created_from_appointment`, `sale.order.completed`, `sale.sale.voided` |
+| Appointments | Marks the appointment as charged when the last line of its check is, or when the check closes because what was left was taken off, and undoes it when a sale of it is voided; asks which services of the appointment are paid (`sale.sale.of_appointment`); opens an appointment's check (`sale.order.open`) and takes it to the POS through its address; follows it to the one that stays when it is merged | `sale.sale.created_from_appointment`, `sale.order.completed`, `sale.sale.voided`, `sale.order.voided`, `sale.order.merged` |
 | Tables | Opens, retitles, splits and merges its tables' checks and voids the empty one of a table being closed, through Sales' operations with the session of whoever is on the floor; reads each check's state | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
 | Online orders | Puts on a table's check what the customer orders from their phone and sends it to the kitchen to eat in; the check its order opens, through Tables, carries the origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08). A pickup or delivery order opens its own check with that origin and sends it to the kitchen for takeaway or delivery; the delivery one adds its zone's "Delivery" line at an open price, as a service that does not go to the kitchen (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
 | Kitchen | Opens the kitchen order of each round sent and brings it up to date when the check is charged in full, voided or one of its lines is voided (KITCHEN-F05, KITCHEN-F27 to KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |

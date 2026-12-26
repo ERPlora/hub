@@ -52,7 +52,9 @@ export function describeUpdate(
   }
   if (outcome.booked) parts.push(t('appointment.series.outcome.newDates', { count: outcome.booked }));
   if (outcome.cancelled) parts.push(t('appointment.series.outcome.cancelled', { count: outcome.cancelled }));
-  if (outcome.locked) parts.push(t('appointment.series.outcome.locked', { count: outcome.locked }));
+  if (outcome.charged) parts.push(t('appointment.series.outcome.charged', { count: outcome.charged }));
+  if (outcome.open_check) parts.push(t('appointment.series.outcome.openCheck', { count: outcome.open_check }));
+  if (outcome.started) parts.push(t('appointment.series.outcome.started', { count: outcome.started }));
   if (outcome.skipped.length) parts.push(t('appointment.series.outcome.notMoved', { count: outcome.skipped.length }));
   return {
     summary: parts.length ? parts.join(' · ') : t('appointment.series.outcome.unchanged'),

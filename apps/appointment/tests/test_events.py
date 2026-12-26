@@ -42,6 +42,7 @@ def test_the_reactions_are_the_workbooks():
         "sale.order.completed": "appointment.appointment.mark_charged",
         "sale.sale.voided": "appointment.appointment.unmark_charged",
         "sale.order.voided": "appointment.appointment.release_check",
+        "sale.order.merged": "appointment.appointment.follow_check",
     }
 
 

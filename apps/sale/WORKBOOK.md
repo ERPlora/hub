@@ -1074,7 +1074,8 @@ Sale: dos cuentas abiertas que suman lo mismo que la original al céntimo (avisa
 nueva nace con el mismo porcentaje de «Descuento de la cuenta» que la original, también si nace vacía, y
 las líneas pasan con el descuento que ya tenían; un importe fijo se reparte entre las dos en proporción
 a lo que lleva cada una, y con el importe fijo justo en el descuento máximo, el céntimo del reparto no hace que
-ninguna de las dos pida un responsable al cobrarla. Lo que autorizó un responsable no se vuelve a pedir al cobrar.
+ninguna de las dos pida un responsable al cobrarla. Lo que autorizó un responsable no se vuelve a pedir al cobrar. Si la cuenta era de una
+cita, lo que pasa a la nueva sigue siendo de esa cita, que queda cobrada al cobrar la última de las dos.
 Si falla: si otro dispositivo está cobrando esa cuenta, la división espera y, si la cobró, se rechaza
 («La cuenta ha cambiado…») sin mover nada.
 Implicados: TABLE-F17
@@ -1097,7 +1098,8 @@ autorizó un responsable no se vuelve a pedir al cobrar. Una línea que así que
 máximo del negocio sin que nadie lo autorizara pide la aprobación de un responsable al cobrar. La absorbida queda anulada y dice con cuál se juntó: el TPV que la tenía en
 pantalla, en este dispositivo o en otro, pasa a la que queda con el aviso «Esa cuenta se ha juntado
 con otra: la pantalla muestra la cuenta juntada.», nunca «se ha cerrado en otro dispositivo»; si en
-ese momento guardaba un cambio en ella, primero termina ese cambio. Repetirlo no cambia nada (avisa:
+ese momento guardaba un cambio en ella, primero termina ese cambio. Cada línea sigue siendo de la cita que tenía:
+al cobrar la cuenta juntada quedan cobradas todas las citas que lleve. Repetirlo no cambia nada (avisa:
 cuentas juntadas, con la absorbida y la que queda).
 Si falla: si una de las dos ya no está abierta, se rechaza sin mover nada.
 Implicados: TABLE-F16, KITCHEN-F28
@@ -1987,8 +1989,8 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Aviso | Cuándo | Qué lleva | Servicio |
 |---|---|---|---|
 | Venta cobrada | Cobrar | La venta, su número, cuenta, documento, importes en céntimos, moneda, momento, cliente y su copia fiscal, quién atendió, cita, cobros (cada uno con lo que otra app le añadió aparte, y su nombre) y líneas (producto o servicio, cantidad, si es servicio, si la pagó un bono, importes) | `sale.sale.completed` |
-| Venta nacida de una cita | Cobrar una cuenta con cita | La venta, la cita, quién atendió y el total | `sale.sale.created_from_appointment` |
-| Venta anulada | Anular | La venta, su número, motivo, quién y cuándo, total, cliente, cuenta, cita y documento | `sale.sale.voided` |
+| Venta nacida de una cita | Cobrar algo de una cita, un aviso por cita | La venta, la cita, quién atendió y el total | `sale.sale.created_from_appointment` |
+| Venta anulada | Anular | La venta, su número, motivo, quién y cuándo, total, cliente, cuenta, las citas que cobró y documento | `sale.sale.voided` |
 | Venta devuelta | Devolver | La venta, la devolución, el importe, el motivo, si queda devuelta del todo, los cobros y las líneas devueltas | `sale.sale.refunded` |
 | Ventas re-apuntadas | Unir fichas | La ficha que queda y la absorbida | `sale.sale.reassigned` |
 | Una línea pagó un bono, o ya no | Servicios concede o anula un bono diciendo su venta | La venta y la línea | `sale.sale.voucher_line_changed` |
@@ -1997,7 +1999,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Cuenta abierta | Abrir o dividir | La cuenta | `sale.order.opened` |
 | Cuenta cambiada | Cualquier cambio de líneas, descuentos o título, y su primera precuenta impresa | La cuenta | `sale.order.changed` |
 | Comanda enviada | Enviar a cocina | La cuenta, su título, el nombre dicho para esa ronda si se dio uno, el canal, la ronda, quién atiende y las líneas con sus notas, los alérgenos de su producto y de sus suplementos (en un menú, los de cada plato) y la alergia del cliente | `sale.order.fired` |
-| Cuenta cerrada | Cobrar lo último de una cuenta o, en la de una cita con una parte cobrada, quitar lo que faltaba | La cuenta y su cita | `sale.order.completed` |
+| Cuenta cerrada | Cobrar lo último de una cuenta o, en la de una cita con una parte cobrada, quitar lo que faltaba | La cuenta y las citas que tenían algo en ella | `sale.order.completed` |
 | Cuenta anulada | Anular una cuenta abierta | La cuenta | `sale.order.voided` |
 | Cuentas juntadas | Juntar | La absorbida y la que queda | `sale.order.merged` |
 | Cuenta con título nuevo | Cambiar el título de una cuenta abierta, también al pasarla a otra mesa, volver a sentarla o quitarle la mesa | La cuenta | `sale.order.relabeled` |
@@ -2064,7 +2066,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Servicios | No reacciona a avisos: Ventas llama a sus operaciones de sesiones al montar, cobrar, anular y devolver; Servicios le dice qué línea pagó un bono y quién hizo una sesión gastada fuera del cobro, por sus operaciones internas | `service.session.*`, `sale.sale.voucher_sold`, `.voucher_unsold`, `sale.voucher_session.record` |
 | Facturación | Ventas le pide el documento en el mismo cobro, anulación o devolución; sus reacciones a los avisos lo emiten si entonces no pudo (INVOICE-F06); para emitir el de una venta o la rectificativa de su anulación se la pide con sus líneas, y para la de una devolución le pide la devolución con lo que vuelve (Ventas requiere Facturación); su página pública le pide la venta del código de un tique (INVOICE-F04); para dar la factura de una venta le pide la venta tal como la ve quien pregunta (INVOICE-F20), y una devolución por su id para nombrarla (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
 | Caja | No reacciona a avisos: lee las ventas, anulaciones y devoluciones de cada turno (la requiere); Ventas le pregunta si la caja está abierta | `Sale`, `Refund`, `sale.order.list` |
-| Citas | Marca cobrada la cita al cobrarse la última línea de su cuenta, o al cerrarse esta al quitar lo que faltaba, y lo deshace al anularse una venta suya; pregunta qué servicios de la cita están pagados (`sale.sale.of_appointment`); abre la cuenta de una cita (`sale.order.open`) y la lleva al TPV por su dirección | `sale.sale.created_from_appointment`, `sale.order.completed`, `sale.sale.voided` |
+| Citas | Marca cobrada la cita al cobrarse la última línea de su cuenta, o al cerrarse esta al quitar lo que faltaba, y lo deshace al anularse una venta suya; pregunta qué servicios de la cita están pagados (`sale.sale.of_appointment`); abre la cuenta de una cita (`sale.order.open`) y la lleva al TPV por su dirección; la sigue a la que queda cuando se junta con otra | `sale.sale.created_from_appointment`, `sale.order.completed`, `sale.sale.voided`, `sale.order.voided`, `sale.order.merged` |
 | Mesas | Abre, retitula, divide y junta las cuentas de sus mesas y anula la vacía de una mesa que se cierra, por las operaciones de Ventas con la sesión de quien está en la sala; lee el estado de cada cuenta | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
 | Pedidos online | Pone en la cuenta de una mesa lo que el cliente pide desde su móvil y lo manda a cocina para comer en el local; la cuenta que abre su pedido, por Mesas, lleva el origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08). Un encargo para recoger o a domicilio abre su propia cuenta con ese origen y la manda a cocina para llevar o a domicilio; el de a domicilio suma la línea «Envío» de su zona a precio libre, como un servicio que no va a cocina (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
 | Cocina | Abre la comanda de cada ronda enviada y la pone al día cuando la cuenta se cobra entera, se anula o se anula una de sus líneas (KITCHEN-F05, KITCHEN-F27 a KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |
@@ -2303,6 +2305,9 @@ es una línea.
   (`appointment_id` con `status = open` y `source = pos`); `sale.order.open` devuelve la abierta
   (`already`), también con dos a la vez (la segunda espera al índice y la lee); `set_appointment` sobre
   una cita con otra cuenta abierta → 409 `sale.appointment_check_open`.
+- **De qué cita es cada línea**: la de su cuenta (`Order.appointment_id`), salvo que la línea diga otra
+  (`OrderLine.appointment_id`), que se apunta al dejar su cuenta en una división o una fusión. La cuenta de una cita
+  que recibe líneas de otra, o de ninguna, deja de ser de esa cita y solo sus líneas dicen de quién son.
 - **Índices que lee Caja**: `sale_sale_voided_idx` (parcial, `voided_at` no nulo) y
   `sale_refund_created_idx` (migración `0005`, reversible).
 - **Límites legales en España** (país del negocio, el de Impuestos: hoy `ES` para todos): nada en efectivo

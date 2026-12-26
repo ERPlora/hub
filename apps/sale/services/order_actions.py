@@ -34,8 +34,12 @@ from apps.sale.services.line_vouchers import _release_vouchers
 from apps.sale.services.orders import (
     ORDER_UNAVAILABLE,
     _next_position,
+    _close_if_charged,
+    _let_go,
+    _name_appointment,
     _open_order,
     _out,
+    _share_check,
     _still_open,
     _touch,
     lock_orders,
@@ -184,10 +188,11 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
         label=data.label, staff_id=order.staff_id, staff_name=order.staff_name, created_by=actor(ctx)
     )
     keep_discounts_when_splitting(order, new_order, moving)
+    _name_appointment(order, moving)
     for position, line in enumerate(moving, start=1):
         line.order = new_order
         line.position = position
-    OrderLine.objects.bulk_update(moving, ["order", "position"])
+    OrderLine.objects.bulk_update(moving, ["order", "position", "appointment_id"])
     record_event(
         ctx,
         events.ORDER_OPENED,
@@ -195,6 +200,9 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
     )
     _touch(ctx, order)
     _touch(ctx, new_order)
+    _close_if_charged(ctx, order)
+    if order.status == Order.Status.OPEN and order.appointment_id and not order.lines.live().unpaid().exists():
+        _let_go(order)  # all of it went to the new check
     return {"order": _out(order), "new_order": _out(new_order)}
 
 
@@ -243,12 +251,14 @@ def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
         raise Conflict(str(ORDER_CHANGED), code="sale.order_changed")
     moving = list(source.lines.live().unpaid().order_by("position", "id"))
     keep_discounts_when_joining(source, target, moving)
+    _name_appointment(source, moving)
+    _share_check(target, moving)
     position = _next_position(target)
     for offset, line in enumerate(moving):
         line.order = target
         line.position = position + offset
     OrderLine.objects.bulk_update(
-        moving, ["order", "position", "discount_percent", "discount_approved_by", "line_total"]
+        moving, ["order", "position", "appointment_id", "discount_percent", "discount_approved_by", "line_total"]
     )
     source.status = Order.Status.VOIDED
     source.voided_by = actor(ctx)
@@ -442,6 +452,8 @@ def set_staff(ctx: OperationContext, data: OrderSetStaffIn) -> dict:
 )
 def set_appointment(ctx: OperationContext, data: OrderSetAppointmentIn) -> dict:
     order = _still_open(data.order_id)
+    # What it already charged was of the appointment it had then.
+    order.lines.filter(sale__isnull=False, appointment_id=None).update(appointment_id=order.appointment_id)
     order.appointment_id = data.appointment_id
     try:
         with atomic():

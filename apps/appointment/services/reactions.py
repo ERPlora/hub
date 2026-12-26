@@ -23,6 +23,7 @@ from apps.appointment.schemas.reactions import (
     CustomerEventIn,
     MemberEventIn,
     MergedIn,
+    OrderMergedIn,
     OrderVoidedIn,
     ReactionOut,
     SaleFromAppointmentIn,
@@ -70,58 +71,74 @@ def _till_charges(ctx: OperationContext, appointment: Appointment):
     },
 )
 def mark_charged(ctx: OperationContext, data: SaleFromAppointmentIn) -> dict:
-    if data.appointment_id is None:
-        return {"changed": 0}  # the check of no appointment
-    appointment = (
-        Appointment.objects.select_for_update().filter(pk=data.appointment_id).first()
-    )
+    by = _done_by(ctx, data.actor)
+    named = {data.appointment_id, *data.appointment_ids} - {None}  # nobody, on the check of no appointment
+    found = {row.id: row for row in Appointment.objects.select_for_update().filter(pk__in=named).order_by("id")}
+    return {"changed": sum(_told_of(ctx, by, found.get(id), data.sale_id) for id in sorted(named))}
+
+
+def _told_of(ctx: OperationContext, by: OperationContext, appointment: Appointment | None, sale_id: UUID | None) -> int:
     if (
         appointment is None
         or appointment.deleted_at is not None
         or appointment.status in (S.CANCELLED, S.NO_SHOW)
     ):
+        if sale_id is None:
+            return 0  # its check closed: it charged nothing of it, and another appointment of that check may be waiting
         raise Conflict(str(CANNOT["charge"]), code="appointment.cannot_charge")
     if appointment.sale_id:
-        return {"changed": 0}  # told again, or one more sale of an appointment already charged
-    return _settled(ctx, _done_by(ctx, data.actor), appointment, data.sale_id)
+        return 0  # told again, or one more sale of an appointment already charged
+    return _settled(ctx, by, appointment, sale_id)
 
 
-def _settled(ctx: OperationContext, by: OperationContext, appointment: Appointment, told: UUID | None) -> dict:
+def _settled(ctx: OperationContext, by: OperationContext, appointment: Appointment, told: UUID | None) -> int:
     """``appointment`` after a charge or the close of its check, by what the till says of it now (``told``: the sale the
     event names, all there is to go by once Sales is off)."""
     charges = _till_charges(ctx, appointment)
     if charges is None:
-        return _charged_whole(ctx, by, appointment, told) if told else {"changed": 0}
-    if charges.is_open:
-        return {"changed": 0}  # something is left on its check
+        return _charged_whole(ctx, by, appointment, told) if told else 0
+    if charges.open_order_id:
+        return _goes_on(ctx, appointment, charges.open_order_id)  # something is left, on its check or on the one it went to
     if not owed_lines(appointment, charges):
         return _charged_whole(ctx, by, appointment, charges.sale_id)
     if not charges.is_settled:
-        return {"changed": 0}  # what was left on its check was voided: «Charge» opens another one with it
+        return _goes_on(ctx, appointment, None)  # what was left was voided: «Charge» opens another check with it
     return _settled_with_a_part_voided(ctx, by, appointment)
 
 
-def _charged_whole(ctx: OperationContext, by: OperationContext, appointment: Appointment, sale_id: UUID) -> dict:
+def _goes_on(ctx: OperationContext, appointment: Appointment, order_id: UUID | None) -> int:
+    """``appointment``, not charged yet, has its check in ``order_id``: none, once nothing of it is left on one."""
+    before = appointment.order_id
+    if before == order_id:
+        return 0
+    appointment.order_id = order_id
+    appointment.save(update_fields=["order_id", "updated_at"])
+    if order_id is None:
+        _event(ctx, events.APPOINTMENT_CHECK_CLOSED, appointment, order_id=str(before))
+    return 1
+
+
+def _charged_whole(ctx: OperationContext, by: OperationContext, appointment: Appointment, sale_id: UUID) -> int:
     appointment.sale_id = sale_id
     appointment.charged_at = timezone.now()
     _history(by, appointment, A.CHARGED, new={"sale_id": str(sale_id)})
     _event(ctx, events.APPOINTMENT_CHARGED, appointment, sale_id=str(sale_id))
     _complete(ctx, by, appointment)
     appointment.save()
-    return {"changed": 1}
+    return 1
 
 
-def _settled_with_a_part_voided(ctx: OperationContext, by: OperationContext, appointment: Appointment) -> dict:
+def _settled_with_a_part_voided(ctx: OperationContext, by: OperationContext, appointment: Appointment) -> int:
     """Its check was charged to its last line, but another part of it had been voided: the visit is over and that part is
     left to charge, on a new check."""
     order_id = appointment.order_id
     if order_id is None and appointment.status not in BUSY:
-        return {"changed": 0}
+        return 0
     appointment.order_id = None
     _event(ctx, events.APPOINTMENT_CHECK_CLOSED, appointment, order_id=str(order_id) if order_id else None)
     _complete(ctx, by, appointment)
     appointment.save()
-    return {"changed": 1}
+    return 1
 
 
 def _complete(ctx: OperationContext, by: OperationContext, appointment: Appointment) -> None:
@@ -147,9 +164,9 @@ def _complete(ctx: OperationContext, by: OperationContext, appointment: Appointm
 )
 def unmark_charged(ctx: OperationContext, data: SaleVoidedIn) -> dict:
     by = _done_by(ctx, data.actor)
-    # Any sale of its check may be the voided one; an event recorded before it named the appointment brings only the sale.
+    # Any of its sales may be the voided one.
     charged = Appointment.objects.select_for_update().filter(
-        Q(sale_id=data.sale_id) | Q(pk=data.appointment_id), sale_id__isnull=False
+        Q(sale_id=data.sale_id) | Q(pk__in={data.appointment_id, *data.appointment_ids} - {None}), sale_id__isnull=False
     )
     return {"changed": sum(_voided_in(ctx, by, appointment, data.sale_id) for appointment in charged.order_by("id"))}
 
@@ -181,26 +198,38 @@ def _voided_in(ctx: OperationContext, by: OperationContext, appointment: Appoint
     output=ReactionOut,
     ai={
         "description": "Platform reaction to sale.order.voided: the appointment whose open check was voided can open a "
-        "new one.",
+        "new one, or goes on with what was split from it.",
         "risk": "normal",
     },
 )
 def release_check(ctx: OperationContext, data: OrderVoidedIn) -> dict:
+    return _leave_check(ctx, data.order_id)
+
+
+@operation(
+    "appointment.appointment.follow_check",
+    kind="command",
+    permission=SYSTEM,
+    input=OrderMergedIn,
+    output=ReactionOut,
+    ai={
+        "description": "Platform reaction to sale.order.merged: the appointment whose open check was joined with another "
+        "goes to the one that stays.",
+        "risk": "normal",
+    },
+)
+def follow_check(ctx: OperationContext, data: OrderMergedIn) -> dict:
+    return _leave_check(ctx, data.from_order_id)
+
+
+def _leave_check(ctx: OperationContext, order_id: UUID) -> dict:
+    """The appointments waiting to be charged on ``order_id``, no longer open: each has its check where the till keeps
+    what is left of it, if anywhere."""
+    waiting = Appointment.objects.select_for_update().filter(order_id=order_id, sale_id__isnull=True).order_by("id")
     changed = 0
-    for appointment in (
-        Appointment.objects.select_for_update()
-        .filter(order_id=data.order_id, sale_id__isnull=True)
-        .order_by("id")
-    ):
-        appointment.order_id = None
-        appointment.save(update_fields=["order_id", "updated_at"])
-        _event(
-            ctx,
-            events.APPOINTMENT_CHECK_CLOSED,
-            appointment,
-            order_id=str(data.order_id),
-        )
-        changed += 1
+    for appointment in waiting:
+        charges = _till_charges(ctx, appointment)
+        changed += _goes_on(ctx, appointment, charges.open_order_id if charges else None)
     return {"changed": changed}
 
 

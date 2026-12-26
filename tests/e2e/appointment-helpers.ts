@@ -40,13 +40,13 @@ export async function openForACut(
     last_name: lastName,
   });
   await post(context, '/service/assignments/assign', { service_id: service.id, member_id: member.id }, 200);
-  await post(context, '/schedule/special_days', {
-    date: day,
-    name: `${tag} Abierto`,
-    is_closed: false,
-    intervals: [hours],
-  });
+  await openTheDay(context, tag, day, hours);
   return { service, member };
+}
+
+/** `day` open from 09:00 to 18:00 unless `hours` says others, as the special day `<tag> Abierto`. */
+export async function openTheDay(context: BrowserContext, tag: string, day: string, hours = { open_time: '09:00', close_time: '18:00' }): Promise<void> {
+  await post(context, '/schedule/special_days', { date: day, name: `${tag} Abierto`, is_closed: false, intervals: [hours] });
 }
 
 /** A customer named `<tag> <customer>` (Lucía by default) booked through the apps' own APIs for the cut of `openForACut`
@@ -74,6 +74,27 @@ export function bookFor(
     staff_id: who.member.id,
     start,
   });
+}
+
+/** `count` cuts of `<tag> <customer>`, one a week from `day` at 10:00, booked as a repeating appointment: its id. */
+export async function bookWeeklyCuts(
+  context: BrowserContext,
+  cut: { tag: string; day: string; service: { id: string }; member: { id: string }; customer: string; count: number },
+): Promise<string> {
+  const customer = await post<{ id: string }>(context, '/customer/customers', {
+    name: `${cut.tag} ${cut.customer}`,
+    phone: `6${String(Date.now()).slice(-8)}`,
+  });
+  await post(context, '/appointment/recurring', {
+    customer_id: customer.id,
+    services: [{ service_id: cut.service.id }],
+    staff_id: cut.member.id,
+    frequency: 'weekly',
+    start_date: cut.day,
+    time: '10:00',
+    max_occurrences: cut.count,
+  });
+  return psql(`select id from appointment_recurring where customer_id = '${customer.id}'`);
 }
 
 /** The statements that delete the appointments of the customers a spec named with `tag` (with the checks «Charge» opened
