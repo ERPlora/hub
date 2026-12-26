@@ -271,7 +271,8 @@
         "sepTo": "to",
         "sepBreak": "break",
         "notWorking": "Off",
-        "create": "Create schedule"
+        "create": "Create schedule",
+        "unknown": "We couldn’t confirm whether the schedule was created. Creating it again won’t create it twice."
       }
     },
     "commissions": {

@@ -9,42 +9,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { ScheduleOut } from '../operations/schedules';
 import type { SettingsOut } from '../operations/settings';
-import { click, ionChecked, ionValue, mountStaff, settle } from '../__tests__/mount-staff';
-import ScheduleFormModal from './ScheduleFormModal.vue';
-
-type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; readonly?: boolean; required?: boolean; placeholder?: string; errorText?: string };
-
-const SUMMER: ScheduleOut = {
-  id: 's1',
-  member_id: 'm1',
-  name: 'Summer',
-  is_default: false,
-  effective_from: '2026-06-01',
-  effective_until: '2026-09-15',
-  is_active: true,
-  days: [{ weekday: 1, start_time: '08:00:00', end_time: '15:00:00', break_start: null, break_end: null }],
-};
+import { click, ionChecked, ionValue, settle } from '../__tests__/mount-staff';
+import { setup, SUMMER } from '../__tests__/schedule-form';
 
 const EARLY: SettingsOut = { default_work_start: '08:00', default_work_end: '16:00', default_break_duration: 30 };
-
-async function setup(schedule: ScheduleOut | null = null, locale: 'en' | 'es' = 'en', proposeDefault = true, settings?: SettingsOut) {
-  const m = await mountStaff(ScheduleFormModal, { props: { open: false, memberId: 'm1', schedule, proposeDefault }, locale, path: '/staff/schedules' });
-  if (settings) {
-    await m.live();
-    await m.result('staff.settings.get', settings);
-  }
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
-  await m.wrapper.setProps({ open: true });
-  await settle();
-  const field = (name: string) => m.inDoc(`staff-schedule-form-${name}`) as Control;
-  const day = (weekday: number, part: string) => m.inDoc(`staff-schedule-form-day-${weekday}-${part}`) as Control;
-  /** What an hour of a day holds (`HH:MM`); `null` when the day shows no such field. */
-  const hour = (weekday: number, part: string) => (day(weekday, part) ? picked(day(weekday, part)) : null);
-  const save = () => m.inDoc('staff-schedule-form-submit') as Control;
-  return { ...m, field, day, hour, save };
-}
 
 describe('ScheduleFormModal: New (STAFF-F13)', () => {
   it('until the working day arrives, proposes Monday to Friday 09:00–18:00 with a break 13:00–14:00, default, and says «Create schedule»', async () => {
@@ -129,6 +98,7 @@ describe('ScheduleFormModal: New (STAFF-F13)', () => {
           effective_from: null,
           effective_until: null,
           days: [0, 2, 3, 4].map((weekday) => day(weekday, '18:00', ['13:00', '14:00'])).concat(day(5, '14:00', ['13:00', '14:00'])),
+          attempt_key: expect.stringMatching(/^staff-schedule-/),
         },
       },
     ]);

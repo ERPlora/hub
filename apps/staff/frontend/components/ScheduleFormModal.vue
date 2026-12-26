@@ -7,13 +7,15 @@
 // `staff.schedule.create` for the member; editing sends
 // `staff.schedule.update`, which replaces the whole week. The server judges: a day's problem goes under
 // that day's row (its `days.<i>` named back to the weekday), a week without working days on the week, and
-// each goes as soon as the person changes that day or the week.
+// each goes as soon as the person changes that day or the week. When its answer to a new schedule is lost, the
+// dialog says so, and pressing again is the same attempt, which never gives the person the schedule twice.
 import { DateField, FormModal, InlineFeedback, TimeField } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { IonCheckbox, IonInput } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -68,7 +70,7 @@ watch(workday, () => {
 });
 /** The days of the last save: the server names a day by its position among them. */
 const sentDays = shallowRef<DayIn[]>([]);
-const creation = useCommand('staff.schedule.create');
+const creation = useAttemptedWrite('staff.schedule.create', 'staff-schedule', () => t('staff.schedules.form.unknown'));
 const update = useCommand('staff.schedule.update');
 const pending = computed(() => creation.pending.value || update.pending.value);
 const error = computed(() => refusalByDay(props.schedule ? update.error.value : creation.error.value));
@@ -90,7 +92,7 @@ watch(
     if (!isOpen) return;
     form.value = proposed.value = propose();
     sentDays.value = [];
-    creation.error.value = null;
+    creation.start();
     update.error.value = null;
   },
   { immediate: true },
