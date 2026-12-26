@@ -4,6 +4,7 @@ check, so the charge that screen sends is refused, nothing is charged, and the n
 from dataclasses import replace
 
 import pytest
+from django.utils import translation
 from live.errors import Conflict
 from live.models import OutboxEvent
 
@@ -66,6 +67,16 @@ def test_another_customer_put_on_the_check_refuses_the_charge_and_the_next_one_i
     assert_refused(order, version, lucia)
     sale = charge(order, shown(order), mateo, key="changed-charge-02")
     assert (sale.customer_id, sale.customer_name) == (mateo.id, "Mateo Gil")
+
+
+@pytest.mark.parametrize(("language", "words"), [("en", "its customer was changed"), ("es", "se cambió su cliente")])
+def test_the_refusal_names_the_customer_among_what_may_have_changed(coffee, lucia, mateo, language, words):
+    order = open_check(lucia)
+    version = shown(order)
+    link(order, mateo)
+    with translation.override(language), pytest.raises(Conflict) as refused:
+        charge(order, version, lucia)
+    assert words in str(refused.value)
 
 
 def test_an_invoice_is_not_issued_to_the_customer_the_check_had_before(coffee, lucia, mateo):
