@@ -1,10 +1,12 @@
-// flow: SALE-F10, SALE-F20
+// flow: SALE-F10, SALE-F17, SALE-F20, SALE-F21
 // hub#4825: with a weight typed on a line and not saved, «1.250», which reads two ways, or «0,5325», finer than the gram
 // the kilo steps by, a tap on «Charge» or «Send order» right after typing went on with the weight from before: the
-// round went to the kitchen with 1 kg and the charge opened for 18,00 € instead of 22,50 €. Now the till says that a
-// quantity is not saved, sends nothing and opens no charge, and the figure stays typed with its words under it; a valid
-// weight still goes on with a single tap. In Spanish, at a computer's, a tablet's and a phone's size, each on a check of
-// its own. What a run creates, its product `E2E-UNSAVED-<run>`, its checks and their kitchen tickets, is deleted after it.
+// round went to the kitchen with 1 kg and the charge opened for 18,00 € instead of 22,50 €. hub#4874: «Print bill»
+// handed the customer a check of 1 kg and 18,00 €, and parking the check kept 1 kg and lost what was typed. Now the till
+// says that a quantity is not saved, sends nothing and opens neither the charge, the check nor the sheet to park it, and
+// the figure stays typed with its words under it; a valid weight still goes on with a single tap. In Spanish, at a
+// computer's, a tablet's and a phone's size, each on a check of its own. What a run creates, its product
+// `E2E-UNSAVED-<run>`, its checks and their kitchen tickets, is deleted after it.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -22,6 +24,7 @@ const TWO_WAYS =
 const OFF_STEP = 'La cantidad no encaja con el escalón del producto (0,001 kg).';
 const UNSAVED = 'Una cantidad de la cuenta no se ha guardado. Corrígela para seguir.';
 const SENT = /Comanda \d+ enviada a cocina\./;
+const PARKED = /^Aparcada como «.+»$/;
 
 let cheese: Product;
 
@@ -50,7 +53,7 @@ interface Till {
   line: Locator;
   field: Locator;
   sheet: Locator;
-  tap: (testid: 'pos-charge' | 'pos-kitchen-send') => Promise<void>;
+  tap: (testid: 'pos-charge' | 'pos-kitchen-send' | 'pos-prebill') => Promise<void>;
 }
 
 /** A till of its own at `size`, with a kilo of the cheese on a new check and the check in view. */
@@ -66,7 +69,7 @@ async function aKiloOnACheck(browser: Browser, size: (typeof FLEET_SIZES)[number
   const field = line.locator('[data-testid=pos-qty-field]');
   await field.scrollIntoViewIfNeeded();
   // The tap leaves the field as a person's does: the field tells its figure, then the button hears the click.
-  const tap = (testid: 'pos-charge' | 'pos-kitchen-send') => shown(page).locator(`[data-testid=${testid}]`).click();
+  const tap = (testid: 'pos-charge' | 'pos-kitchen-send' | 'pos-prebill') => shown(page).locator(`[data-testid=${testid}]`).click();
   return { context, page, line, field, sheet: page.locator('[data-testid=sale-checkout-modal]'), tap };
 }
 
@@ -134,6 +137,55 @@ for (const size of FLEET_SIZES) {
       await expect(till.sheet.locator('[data-testid=sale-checkout-total]')).toContainText(/22,50\s€/);
       await expect(toastSaying(till.page, SENT)).toBeVisible();
       await capture(till.page, `${KEY}-valid-charge-${label}`);
+    } finally {
+      await till.context.close();
+    }
+  });
+}
+
+for (const size of FLEET_SIZES) {
+  const label = `${size.width}x${size.height}`;
+  test(`SALE-F21, SALE-F17: a weight not saved stops «Print bill» and parking, at ${label}`, async ({ browser }) => {
+    const till = await aKiloOnACheck(browser, size);
+    const bill = till.page.locator('ion-modal[data-testid=pos-prebill]');
+    const parkName = till.page.locator('input[data-testid=pos-park-name]:visible');
+    /** Said at the top, nothing opened, and the kilo and the figure typed still on the line. */
+    async function stoppedWith(typed: string): Promise<void> {
+      await expect(toastSaying(till.page, UNSAVED)).toBeVisible();
+      await expect(bill).toBeHidden();
+      await expect(parkName).toHaveCount(0);
+      await expect(till.line).toContainText(/18,00\s€/);
+      await expect(till.field).toHaveValue(typed);
+    }
+    try {
+      await till.field.fill('1.250');
+      await till.tap('pos-prebill');
+      await stoppedWith('1.250');
+      await capture(till.page, `${KEY}-two-ways-prebill-${label}`);
+      await dismissToasts(till.page);
+
+      await shown(till.page).locator('[data-testid=pos-open-checks]').click();
+      await shown(till.page).locator('[data-testid=pos-checks-park]').click();
+      await stoppedWith('1.250');
+      await dismissToasts(till.page);
+
+      await till.field.fill('0,5325');
+      await shown(till.page).locator('ion-button[data-testid=pos-park]').click();
+      await stoppedWith('0,5325');
+      await expect(till.line.locator('[data-testid=pos-qty-error]')).toHaveText(OFF_STEP);
+      await capture(till.page, `${KEY}-off-step-park-${label}`);
+      await dismissToasts(till.page);
+
+      await till.field.fill('1,25');
+      await till.tap('pos-prebill');
+      await expect(bill.locator('[data-testid=pos-prebill-paper]')).toContainText(/22,50\s€/);
+      await capture(till.page, `${KEY}-valid-prebill-${label}`);
+      await bill.locator('[data-testid=pos-prebill-close]').click();
+      await expect(bill).toBeHidden();
+
+      await shown(till.page).locator('ion-button[data-testid=pos-park]').click();
+      await till.page.locator('[data-testid=pos-park-confirm]:visible').click();
+      await expect(toastSaying(till.page, PARKED)).toBeVisible();
     } finally {
       await till.context.close();
     }
