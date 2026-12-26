@@ -260,7 +260,8 @@ def _apply(ctx: OperationContext, series: Recurring, target: Recurring, data: Re
         "length, repetition, weekday, professional (by name) or services; moves_to takes that date to another day and "
         "the series follows it. Before that date nothing changes (the series "
         "is split); appointments already charged, with their check open, in progress or completed are left alone; the booked ones that still "
-        "fall on the pattern move, the others are cancelled, and the ones that do not fit stay and are listed.",
+        "fall on the pattern move, the others are cancelled, and the ones that do not fit stay and are listed, "
+        "and the new dates that cannot be booked are listed with the reason.",
         "risk": "normal",
         "check": ("appointment.staff.find", "appointment.service.find_all"),
         "summary": assistant_cards.series_change,
@@ -290,5 +291,5 @@ def update_series(ctx: OperationContext, data: RecurringUpdateIn) -> dict:
     record_event(ctx, events.RECURRING_UPDATED, {"id": str(series.id)})
     if target is not series:
         record_event(ctx, events.RECURRING_UPDATED, {"id": str(target.id)})
-    booked = _book_window(ctx, target, from_date=data.from_date)["booked"] if target.is_active else 0
-    return {"recurring": load_series(target.id), **outcome, "booked": booked}
+    new = _book_window(ctx, target, from_date=data.from_date) if target.is_active else {"booked": 0, "skipped": []}
+    return {"recurring": load_series(target.id), **outcome, "booked": new["booked"], "not_booked": new["skipped"]}

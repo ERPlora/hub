@@ -11,7 +11,7 @@ import { type AgendaActions, useAgendaActions } from './useAgendaActions';
 const FRIDAY = '2026-10-23';
 const SINGLE = appointmentRow({ id: 'a1', start: `${FRIDAY}T10:45:00+02:00`, duration_minutes: 30, staff_id: 's1' });
 const DATE = { ...SINGLE, recurring_id: 'r1', occurrence_date: FRIDAY };
-const EDITED = { recurring: { staff_name: 'Bea Ruiz' }, moved: 2, cancelled: 0, locked: 0, charged: 0, open_check: 0, started: 0, skipped: [], booked: 0 };
+const EDITED = { recurring: { staff_name: 'Bea Ruiz' }, moved: 2, cancelled: 0, locked: 0, charged: 0, open_check: 0, started: 0, skipped: [], booked: 0, not_booked: [] };
 
 async function setup() {
   let actions!: AgendaActions;

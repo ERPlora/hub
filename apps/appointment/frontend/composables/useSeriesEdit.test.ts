@@ -11,7 +11,7 @@ describe('useSeriesEdit', () => {
     const s = await mountComposable(() => {
       edit = useSeriesEdit();
     });
-    s.answer(200, { recurring: { staff_name: 'Bea Ruiz' }, moved: 2, cancelled: 0, locked: 0, charged: 0, open_check: 0, started: 0, skipped: [], booked: 0 });
+    s.answer(200, { recurring: { staff_name: 'Bea Ruiz' }, moved: 2, cancelled: 0, locked: 0, charged: 0, open_check: 0, started: 0, skipped: [], booked: 0, not_booked: [] });
     const outcome = await edit.run({ ...BOOKED, recurring_id: 'r1', occurrence_date: '2026-10-19' }, { staff_id: 's2' });
     expect(s.sent()).toMatchObject([{ path: '/api/appointment/recurring/update', body: { id: 'r1', from_date: '2026-10-19', staff_id: 's2' } }]);
     expect(outcome).toEqual({ summary: '2 appointments now with Bea Ruiz', skipped: [], more: '' });

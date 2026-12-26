@@ -607,9 +607,11 @@ Pasos:
    otro día, esa misma cita pasa a ese día y la serie se repite desde él.
 5. Un aviso que flota dice solo lo que ha pasado: cuántas citas se mueven, con quién y con qué servicios van ahora,
    cuántas fechas nuevas se reservan, cuántas se cancelan, cuántas siguen sin tocar (cobradas, con la cuenta
-   abierta en el TPV o ya empezadas, cada una por su nombre) y cuáles se quedan a su hora, con su fecha;
+   abierta en el TPV o ya empezadas, cada una por su nombre), cuáles se quedan a su hora y qué fechas nuevas no se han
+   podido reservar, con su día y su motivo;
    si no ha hecho falta cambiar ninguna, «Guardado: no ha hecho falta cambiar ninguna cita.». Se va solo, salvo
-   que alguna cita se quede a su hora: entonces sigue hasta que se cierra.
+   que alguna cita se quede a su hora o alguna fecha nueva no se haya podido reservar: entonces sigue hasta que se
+   cierra.
 6. Por el asistente, la tarjeta de confirmación pone delante la serie, desde cuándo y lo que cambia de cuándo se
    repite, y después la profesional y los servicios nuevos.
 Entra: una serie y la fecha desde la que cambia.

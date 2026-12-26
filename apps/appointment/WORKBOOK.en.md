@@ -623,7 +623,7 @@ its appointments."); one without dates, "This repeating appointment has no dates
 Involved: SCHEDULE-F11, STAFF-F16
 
 ### APPOINTMENT-F14 Edit a series from this appointment on
-<!-- from WORKBOOK.md sha256:253507ac1b0d -->
+<!-- from WORKBOOK.md sha256:75e26d816364 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Repeating, Agenda
@@ -647,8 +647,9 @@ Steps:
    appointment goes to that day and the series repeats from it on.
 5. A floating notice says only what happened: how many appointments move, with whom and with which services they
    go now, how many new dates are booked, how many are cancelled, how many are left alone (charged, with their
-   check open at the till or already started, each by its name) and which stay at their time, with their date; if no appointment had to change, "Saved: no appointment had to change.". It leaves by itself, unless an
-   appointment stays at its time: then it stays until it is closed.
+   check open at the till or already started, each by its name), which stay at their time and which
+   new dates could not be booked, with their day and the reason; if no appointment had to change, "Saved: no appointment had to change.". It leaves by itself, unless an
+   appointment stays at its time or a new date could not be booked: then it stays until it is closed.
 6. Through the assistant, the confirmation card puts first the series, from when and what changes of when it
    repeats, and then the new professional and services.
 In: a series and the date from which it changes.

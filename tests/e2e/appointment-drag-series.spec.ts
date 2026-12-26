@@ -157,3 +157,19 @@ test('on the week: a day that is taken is refused, said on the page, and it goes
     await context.close();
   }
 });
+
+test('on the week: a later week that is taken on the new day is said with its day and why, and stays until closed', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const { context, page } = await ownerPage(browser, '/appointment/agenda');
+  try {
+    await toTuesday(page, await diary(context, TUESDAYS[2]));
+    const outcome = toastWithId(page, 'appointment-series-outcome');
+    await expect(outcome).toContainText(/1 could not be booked: Tuesday, .+ \d{4}: \w+/);
+    expect(booked()).toEqual([AS_BOOKED[0], `${TUESDAYS[1]} 10:00 30 Ana`]);
+    await capturedAtSizes(page, 'APPOINTMENT-F14-not-booked', REVIEW_SIZES, async () => {
+      await expect(outcome).toBeVisible();
+    });
+  } finally {
+    await context.close();
+  }
+});

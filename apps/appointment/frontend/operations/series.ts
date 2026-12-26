@@ -110,6 +110,8 @@ export interface RecurringUpdatedOut {
   started: number;
   skipped: SkippedOut[];
   booked: number;
+  /** New dates that could not be booked. */
+  not_booked: SkippedOut[];
 }
 
 declare module '@erplora/ui/sdk' {

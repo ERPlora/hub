@@ -246,6 +246,9 @@ class RecurringUpdatedOut(Schema):
         description="Appointments that did not fit and keep their time."
     )
     booked: int = Field(description="New dates booked.")
+    not_booked: list[SkippedOut] = Field(
+        description="New dates that could not be booked, with the reason."
+    )
 
 
 class RecurringDeletedOut(Schema):
