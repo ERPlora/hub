@@ -13,8 +13,7 @@ import { appsOnForTheFile } from './local-owner-apps';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { A } from './stack';
-import { openFromMyApps } from './topbar';
-import { question } from './unsaved-back-helpers';
+import { discardedOnTheWayOut } from './unsaved-back-helpers';
 
 const TAG = 'E2E left saved flow';
 const CALL = { id: 's1', kind: 'http', method: 'GET', url: 'https://example.com/', headers: {}, body: '', timeout: 10 };
@@ -28,10 +27,7 @@ const secretName = (page: Page) => shown(page).locator('[data-testid=flow-http-s
 
 /** Through «Mis apps» to Taxes, the changes discarded on the way out, and back to the automation from the list. */
 async function awayAndBackTo(page: Page, { id, name }: { id: string; name: string }): Promise<void> {
-  await openFromMyApps(page, 'Impuestos');
-  await question(page).locator('.ep-form-modal__submit').click();
-  await page.waitForURL(/\/tax\//);
-  await openFromMyApps(page, 'Automatizaciones');
+  await discardedOnTheWayOut(page, 'Automatizaciones');
   await page.waitForURL(/\/flow\/automations$/);
   await shown(page).locator('[data-testid=flow-list-search] input').fill(name);
   await expect(shown(page).locator('[data-testid=flow-list-row]')).toHaveCount(1);

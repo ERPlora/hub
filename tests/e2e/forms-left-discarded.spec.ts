@@ -5,7 +5,7 @@
 // that same page. It opens as saved, as the owner of `a`, in Spanish, at the fleet's three sizes. Nothing is saved; the
 // menu and the card the file makes carry the run's tag and go away around the file. Tips' settings form is the page's
 // own and Printing's sits in a part inside the page, as the card's health and allergies do.
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { cleanUp as forgetCards, createCard, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
@@ -16,8 +16,7 @@ import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { pickSelect } from './tax-helpers';
-import { openFromMyApps } from './topbar';
-import { question } from './unsaved-back-helpers';
+import { discardedOnTheWayOut } from './unsaved-back-helpers';
 
 const TAG = 'E2E left discarded';
 const MENU = `${TAG} ${Date.now().toString(36)}`;
@@ -65,15 +64,6 @@ async function cardOfTheFile(context: BrowserContext): Promise<{ id: string; nam
     }
   }
   return card;
-}
-
-/** Through «Mis apps» to another app (Taxes, unless the screen is Taxes'), the changes discarded on the way out, and
- *  back through «Mis apps» to `app`. */
-async function discardedOnTheWayOut(page: Page, app: string | RegExp, away = { app: 'Impuestos', at: /\/tax\// }): Promise<void> {
-  await openFromMyApps(page, away.app);
-  await question(page).locator('.ep-form-modal__submit').click();
-  await page.waitForURL(away.at);
-  await openFromMyApps(page, app);
 }
 
 const value = (control: Locator): Promise<unknown> => control.evaluate((element) => (element as HTMLElement & { value?: unknown }).value);
