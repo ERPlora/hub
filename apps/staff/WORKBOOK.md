@@ -481,6 +481,11 @@ trabajo con horas.» sale encima de la semana y se quita en cuanto se cambia cua
 desmarca, o se elige una hora), sin volver a guardar. El motivo de un día sale debajo de ese día y
 se quita en cuanto se cambia ese día (se marca o se desmarca, o se elige una de sus horas), sin volver a
 guardar; los de los demás días se quedan hasta que se cambian.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si el horario se creó. Si vuelves
+a crearlo no se duplicará.»; al volver a pulsar **Crear horario**, si el horario ya se había creado, se queda ese, sigue
+siendo el horario por defecto si lo era y no se crea otro. Si antes se cambia algo y ya se había creado, no se crea nada
+más: «El horario Invierno ya se creó, tal como estaba antes de tus últimos cambios: si vuelves a crearlo, se creará
+otro.».
 Implicados: ninguno
 
 ### STAFF-F14 Editar un horario

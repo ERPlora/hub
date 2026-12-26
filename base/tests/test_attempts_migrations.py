@@ -43,6 +43,8 @@ def columns(database, table: str) -> dict[str, bool]:
         ("combo", "0006_custom_data", "0007_attempt_key", "combo_combo"),
         ("reservation", "0004_custom_data", "0005_attempt_key", "reservation_reservation"),
         ("reservation", "0004_custom_data", "0005_attempt_key", "reservation_waitlistentry"),
+        ("staff", "0008_attempt_key", "0009_schedule_attempt_key", "staff_schedule"),
+        ("sale", "0030_orderline_appointment", "0031_orderline_attempt_key", "sale_orderline"),
     ],
 )
 def test_the_table_takes_its_attempt_and_the_reverse_takes_it_away(database, app, before, after, table):

@@ -21,6 +21,7 @@ from apps.staff.schemas.fields import (
     Text100,
     _said_by,
 )
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import names
 from base.weekdays import Weekday
 
@@ -113,7 +114,7 @@ def _valid_range(value: dt.date | None, info: ValidationInfo) -> dt.date | None:
     return value
 
 
-class ScheduleIn(Schema):
+class ScheduleIn(AttemptIn):
     name: Text100 = Field(
         "",
         description="Name of the schedule, only when the person gives one; empty: the Hub names it as its screens "
