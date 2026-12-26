@@ -80,15 +80,15 @@ def _weigh(order: SalesOrder, data: DeliverIn) -> list[SalesOrderLine]:
 
 
 def _vat_of_today(ctx: OperationContext, lines: list[SalesOrderLine]) -> None:
-    """Each line takes the VAT rate its tax category has today, the one its invoice takes; one without a rule here today
-    refuses the delivery, saying which rule it misses."""
+    """Each line takes the VAT rate and the equivalence surcharge its tax category has today, the ones its invoice takes;
+    one without a rule here today refuses the delivery, saying which rule it misses."""
     rates = rates_today(ctx, [line.tax_category_key for line in lines])
     for index, line in enumerate(lines):
         if rates[line.tax_category_key] is None:
             reason = no_rule(ctx, line.name, line.tax_category_key)
             raise Conflict(reason, code="sales_order.no_tax_rule", fields={f"lines.{index}.product_id": reason})
-        line.tax_rate = rates[line.tax_category_key]
-    SalesOrderLine.objects.bulk_update(lines, ["tax_rate"])
+        line.tax_rate, line.surcharge_rate = rates[line.tax_category_key]
+    SalesOrderLine.objects.bulk_update(lines, ["tax_rate", "surcharge_rate"])
 
 
 def _terms(ctx: OperationContext, data: DeliverIn) -> dict:

@@ -20,6 +20,7 @@ export interface DraftItem {
   price: number;
   priceQuantity: string;
   taxRate: string;
+  surchargeRate: string;
   weighed: boolean;
   boxWeight: string | null;
   boxes: number;
@@ -54,6 +55,11 @@ function takeOffer(item: DraftItem, row: ProductRow): void {
   if (!item.typed) item.discount = item.offer?.discount ?? '0';
 }
 
+/** Its kilos were weighed for the boxes it had: with other boxes, the line is weighed again. */
+function changeBoxes(item: DraftItem, boxes: number): void {
+  if (item.boxes !== boxes) Object.assign(item, { boxes, kilos: null });
+}
+
 function itemOf(row: PricedRow, boxes: number): DraftItem {
   const offer = offerOf(row);
   return {
@@ -63,6 +69,7 @@ function itemOf(row: PricedRow, boxes: number): DraftItem {
     price: row.price,
     priceQuantity: row.price_quantity,
     taxRate: row.tax_rate,
+    surchargeRate: row.surcharge_rate,
     weighed: row.weighed,
     boxWeight: row.box_weight,
     boxes,
@@ -79,6 +86,7 @@ const lineOf = (item: DraftItem): DraftLine => ({
   price: item.price,
   priceQuantity: item.priceQuantity,
   taxRate: item.taxRate,
+  surchargeRate: item.surchargeRate,
   discount: item.discount,
   weighed: item.weighed,
   boxWeight: item.boxWeight,
@@ -112,7 +120,7 @@ function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
   function setBoxes(row: PricedRow, boxes: number): void {
     const kept = find(row.product_id);
     if (boxes <= 0) drop(row.product_id);
-    else if (kept) kept.boxes = boxes;
+    else if (kept) changeBoxes(kept, boxes);
     else items.value = [...items.value, itemOf(row, boxes)];
     boxEdits.value += 1;
   }
@@ -120,7 +128,7 @@ function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
   /** Changes the boxes of a line already in the order; none takes it out. */
   function setLineBoxes(productId: string, boxes: number): void {
     const kept = find(productId);
-    if (kept && boxes > 0) kept.boxes = boxes;
+    if (kept && boxes > 0) changeBoxes(kept, boxes);
     else drop(productId);
     boxEdits.value += 1;
   }
@@ -164,7 +172,7 @@ function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
 function reprice({ items }: DraftState, rows: ProductRow[]): void {
   for (const item of items.value) {
     const row = rows.find((each) => each.product_id === item.productId);
-    if (row && isPriced(row)) takeOffer(Object.assign(item, { price: row.price, priceQuantity: row.price_quantity, taxRate: row.tax_rate, outOfStock: row.out_of_stock }), row);
+    if (row && isPriced(row)) takeOffer(Object.assign(item, { price: row.price, priceQuantity: row.price_quantity, taxRate: row.tax_rate, surchargeRate: row.surcharge_rate, outOfStock: row.out_of_stock }), row);
   }
 }
 
@@ -182,6 +190,7 @@ function loadOrder(state: DraftState, order: OrderOut, owner: CustomerRow): void
     price: line.unit_price,
     priceQuantity: line.price_quantity,
     taxRate: line.tax_rate,
+    surchargeRate: line.surcharge_rate,
     weighed: line.weighed,
     boxWeight: line.box_weight,
     boxes: line.boxes,

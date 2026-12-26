@@ -39,6 +39,7 @@ def as_line(line: SalesOrderLine) -> Line:
         unit_price=line.unit_price,
         price_quantity=line.price_quantity,
         tax_rate=line.tax_rate,
+        surcharge_rate=line.surcharge_rate,
         discount=line.discount,
         weighed=line.weighed,
         box_weight=line.box_weight,
@@ -64,16 +65,19 @@ def payment_status(ctx: OperationContext, order: SalesOrder) -> str | None:
 
 
 def with_vat_of_today(ctx: OperationContext, lines: list[SalesOrderLine]) -> bool:
-    """``lines``, of a pending order, read with the VAT rate their tax category has today, the one their invoice will
-    take, and whether any changed since the order was taken; one whose category has no rule today keeps its own, and the
-    delivery says which rule it misses. Whoever does not see Taxes reads them as they were taken. Nothing is saved."""
+    """``lines``, of a pending order, read with the VAT rate and the equivalence surcharge their tax category has today,
+    the ones their invoice will take, and whether any changed since the order was taken; one whose category has no rule
+    today keeps its own, and the delivery says which rule it misses. Whoever does not see Taxes reads them as they were
+    taken. Nothing is saved."""
     try:
         rates = rates_today(ctx, [line.tax_category_key for line in lines])
     except PermissionDenied:
         return False
-    changed = [line for line in lines if rates[line.tax_category_key] not in (None, line.tax_rate)]
+    changed = [
+        line for line in lines if rates[line.tax_category_key] not in (None, (line.tax_rate, line.surcharge_rate))
+    ]
     for line in changed:
-        line.tax_rate = rates[line.tax_category_key]
+        line.tax_rate, line.surcharge_rate = rates[line.tax_category_key]
     return bool(changed)
 
 

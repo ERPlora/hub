@@ -3066,6 +3066,7 @@
       "supplements": "Supplements",
       "supplier_invoice_ref": "Supplier invoice ref",
       "supply_kind": "Supply kind",
+      "surcharge_rate": "Equivalence surcharge rate",
       "synced_at": "Synced at",
       "synced_version": "Synced version",
       "table": "Table",
