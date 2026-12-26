@@ -44,11 +44,21 @@ export async function unfoldPinnedMenu(page: Page): Promise<void> {
   await expect(pane).not.toHaveClass(/\brail\b/);
 }
 
-/** The side menu's entry `nav-<id>`, pressed: pinned from 992 px, through the bar's menu button's drawer below. */
+/** The side menu's entry `nav-<id>`, pressed: pinned from 992 px, through the bar's menu button's drawer below. The
+ *  drawer's entry is pressed once it has slid in, as a person does: Ionic drops a press while it slides, and the drawer
+ *  then stays open over the page. */
 export async function fromSideMenu(page: Page, id: string): Promise<void> {
-  const entry = page.locator(`ion-menu.dash-menu [data-testid=nav-${id}]`);
-  if (!(await entry.isVisible())) await topbar(page).locator('ion-menu-button').click();
+  const menu = page.locator('ion-menu.dash-menu');
+  const entry = menu.locator(`[data-testid=nav-${id}]`);
+  if (await entry.isVisible()) {
+    await entry.click();
+    return;
+  }
+  const open = () => menu.evaluate((element) => (element as HTMLElement & { isOpen: () => Promise<boolean> }).isOpen());
+  await topbar(page).locator('ion-menu-button').click();
+  await expect.poll(open).toBe(true);
   await entry.click();
+  await expect.poll(open).toBe(false);
 }
 
 /** The shell's «⋮» of the screen on view: on a narrow page's bar only. */
