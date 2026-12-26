@@ -17,6 +17,11 @@ class CustomerReassignOut(Schema):
     moved: int = Field(description="Sales moved to it.")
 
 
+class CustomerNotedOut(Schema):
+    order_id: UUID = Field(description="The check whose customer changed.")
+    noted: bool = Field(description="Whether it is open, and so has changed.")
+
+
 class InvoiceSourceIn(Schema):
     """Where a document of Invoicing comes from (its WORKBOOK «Contrato del origen con Ventas»)."""
 

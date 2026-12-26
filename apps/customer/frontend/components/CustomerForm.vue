@@ -158,6 +158,11 @@ function setFieldValue(fieldId: string, value: unknown): void {
   fieldValues.value = { ...fieldValues.value, [fieldId]: String(value ?? '') };
 }
 
+/** A select's options, keeping the one the card holds after it was taken out of the field: it stays until changed. */
+function selectOptions(field: CustomFieldValueOut): string[] {
+  return field.value && !field.options.includes(field.value) ? [...field.options, field.value] : field.options;
+}
+
 const fieldLabel = (field: CustomFieldValueOut): string =>
   field.is_required ? t('customer.form.required', { name: field.name }) : field.name;
 const fieldError = (field: CustomFieldValueOut): string | undefined => shown.value[`field_values.${field.field_id}`];
@@ -316,7 +321,7 @@ defineExpose({ readable });
             @update:model-value="setFieldValue(field.field_id, $event)"
           >
             <ion-select-option
-              v-for="option in field.options"
+              v-for="option in selectOptions(field)"
               :key="option"
               :value="option"
             >

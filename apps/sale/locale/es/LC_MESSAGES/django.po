@@ -515,8 +515,8 @@ msgstr "«%(name)s» no se puede cobrar: ninguna regla fiscal se aplica aquí a 
 msgid "That check does not exist."
 msgstr "Esa cuenta no existe."
 
-msgid "The check changed while it was being charged: a line was added, changed, removed, voided or charged, a discount was set or removed, or the check was split, merged or closed. Nothing was charged or changed: review the lines and try again."
-msgstr "La cuenta ha cambiado mientras se cobraba: se añadió, cambió, quitó, anuló o cobró una línea, se puso o se quitó un descuento, o la cuenta se dividió, se juntó o se cerró. No se ha cobrado ni cambiado nada: revisa las líneas y vuelve a intentarlo."
+msgid "The check changed while it was being charged: a line was added, changed, removed, voided or charged, a discount was set or removed, its customer was changed, or the check was split, merged or closed. Nothing was charged or changed: review the check and try again."
+msgstr "La cuenta ha cambiado mientras se cobraba: se añadió, cambió, quitó, anuló o cobró una línea, se puso o se quitó un descuento, se cambió su cliente, o la cuenta se dividió, se juntó o se cerró. No se ha cobrado ni cambiado nada: revisa la cuenta y vuelve a intentarlo."
 
 msgid "That sale does not exist."
 msgstr "Esa venta no existe."

@@ -10,9 +10,11 @@ class AppointmentSalesIn(Schema):
 
 
 class AppointmentSalesOut(Schema):
-    is_open: bool = Field(description="A check of it is still open: what is left on it can be charged.")
-    is_settled: bool = Field(description="A check of it was charged until nothing was left on it, by a sale not voided or by several.")
+    open_order_id: UUID | None = Field(description="The open check with something of it left to charge.")
+    is_settled: bool = Field(
+        description="Something of it was charged by a sale not voided, and nothing was left on an open or a voided check."
+    )
     sale_id: UUID | None = Field(description="The last sale of it that is not voided.")
     charged: list[UUID] = Field(description="The service of each line paid by a sale that is not voided.")
-    voided: list[UUID] = Field(description="The service of each line whose sale was voided.")
-    taken_off: list[UUID] = Field(description="The service of each line taken off, unpaid, a check of it that was charged.")
+    voided: list[UUID] = Field(description="The service of each line whose sale was voided and that no later line replaced.")
+    taken_off: list[UUID] = Field(description="The service of each line taken off, unpaid, once something of it was charged.")

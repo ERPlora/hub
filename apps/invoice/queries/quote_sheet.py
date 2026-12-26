@@ -7,8 +7,9 @@ only makes quotes lacks. Each read here answers with their very same body; none 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
-from apps.invoice.queries import catalog, invoices, issuer
+from apps.invoice.queries import catalog, category_rates, invoices, issuer
 from apps.invoice.schemas.catalog import CatalogItemListIn, CatalogItemsOut
+from apps.invoice.schemas.category_rates import CategoryRatesIn, CategoryRatesOut
 from apps.invoice.schemas.invoices import LineDefaultsIn, LineDefaultsOut
 from apps.invoice.schemas.issuer import IssuerGetIn, IssuerOut
 
@@ -23,6 +24,18 @@ from apps.invoice.schemas.issuer import IssuerGetIn, IssuerOut
 )
 def quote_line_defaults(ctx: OperationContext, params: LineDefaultsIn) -> dict:
     return invoices.line_defaults.fn(ctx, params)
+
+
+@operation(
+    "invoice.quote.category_rates",
+    kind="query",
+    permission="invoice.add_quote",
+    input=CategoryRatesIn,
+    output=CategoryRatesOut,
+    ai=INTERNAL,
+)
+def quote_category_rates(ctx: OperationContext, params: CategoryRatesIn) -> dict:
+    return category_rates.category_rates.fn(ctx, params)
 
 
 @operation(

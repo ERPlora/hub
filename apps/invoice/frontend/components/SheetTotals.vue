@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// The totals under the sheet's table, as the paper prints them: the tax base, the tax of each rate on its base and the
-// total and, on an invoice that withholds, what is withheld and what is paid. The figures are the sheet's own while it
-// is written.
+// The totals under the sheet's table, as the paper prints them: the tax base, the tax of each rate on its base, with its
+// equivalence surcharge, and the total and, on an invoice that withholds, what is withheld and what is paid. The figures
+// are the sheet's own while it is written.
 import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
@@ -36,10 +36,10 @@ const rows = computed(() =>
       qualification: 'subject' as const,
       exempt_reason: '',
       rate: entry.rate,
-      surcharge_rate: '0',
+      surcharge_rate: entry.surchargeRate ?? '0',
       base: entry.base,
       quota: entry.tax,
-      surcharge_quota: 0,
+      surcharge_quota: entry.surcharge ?? 0,
     })),
     t,
     locale.value,

@@ -1,11 +1,13 @@
 // The page of a new automation (`/flow/automations/new`): blank, or the assistant's draft of the link
 // (`?draft=`) with its name, trigger and steps; a draft no longer waiting says so. Once saved, the
 // address becomes the automation's, on the same tab.
+import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
 import type { DraftOut } from '../operations/drafts';
 import type { FlowOut } from '../operations/flows';
-import { click, ionChecked, mountFlow, page, settle } from '../__tests__/mount-flow';
+import { click, ionChecked, ionValue, mountFlow, page, settle } from '../__tests__/mount-flow';
 import FlowEditor from '../components/FlowEditor.vue';
 import { SAVED_FLOW } from '../__tests__/saved-flow';
 import { emptyDocument } from '../lib/document';
@@ -73,6 +75,106 @@ describe('NewFlowPage', () => {
     await settle();
     expect(m.router.currentRoute.value.fullPath).toBe('/flow/automations/f9');
     expect(takeSaved('f9')?.written?.name).toBe('Typed meanwhile');
+  });
+
+  describe('left for another screen with its changes discarded', () => {
+    const OTHER = { ...DRAFT, id: 'd2', name: 'Thank who came' } as DraftOut;
+
+    /** Another screen opened over it and this one opened again at `back` from the list, as Ionic does it: the page
+     *  stays mounted under the others, told that it left once the address has moved on, and told that it is on view
+     *  again either after its address is `back` or, as Ionic also does, just before. */
+    async function awayAndBack(m: Awaited<ReturnType<typeof setup>>, back: string, enterFirst = false) {
+      await m.router.push('/tax/settings');
+      await settle();
+      pageLeft(m.wrapper);
+      await m.router.push('/flow/automations');
+      await settle();
+      if (enterFirst) pageEnters(m.wrapper);
+      await m.router.push(back);
+      await settle();
+      if (!enterFirst) pageEnters(m.wrapper);
+      await settle();
+    }
+    const nameOf = (m: Awaited<ReturnType<typeof setup>>) => (m.find('flow-editor-name').element as HTMLElement & { value: string }).value;
+
+    it('starts blank on coming back', async () => {
+      const m = await setup('/flow/automations/new');
+      await settle();
+      await ionValue(m.find('flow-editor-name').element, 'Discarded', 'ionInput');
+      await awayAndBack(m, '/flow/automations/new');
+      expect(nameOf(m)).toBe('');
+      expect(m.wrapper.findComponent(FlowEditor).props('initial')).toEqual(emptyDocument());
+      expect(unsavedOn(m.wrapper.findComponent(AppPage).element)).toBe(false);
+    });
+
+    it('comes back with the assistant’s draft as it was drafted', async () => {
+      const m = await setup('/flow/automations/new?draft=d1');
+      await m.result('flow.draft.list', page([DRAFT, OTHER], 2, 100));
+      await ionValue(m.find('flow-editor-name').element, 'Discarded', 'ionInput');
+      await awayAndBack(m, '/flow/automations/new?draft=d1');
+      expect(nameOf(m)).toBe('Call who did not come');
+      expect(unsavedOn(m.wrapper.findComponent(AppPage).element)).toBe(false);
+    });
+
+    it('opened again at another draft, shows the one its address names', async () => {
+      const m = await setup('/flow/automations/new?draft=d1');
+      await m.result('flow.draft.list', page([DRAFT, OTHER], 2, 100));
+      await awayAndBack(m, '/flow/automations/new?draft=d2&tab=test', true);
+      expect(m.wrapper.findComponent(FlowEditor).props()).toMatchObject({ draft: OTHER, tab: 'test' });
+      expect(nameOf(m)).toBe('Thank who came');
+    });
+
+    it('opened again at the same draft on another tab, shows that tab', async () => {
+      const m = await setup('/flow/automations/new?draft=d1');
+      await m.result('flow.draft.list', page([DRAFT, OTHER], 2, 100));
+      await awayAndBack(m, '/flow/automations/new?draft=d1&tab=test', true);
+      expect((m.find('flow-editor-tabs').element as HTMLElement & { value: string }).value).toBe('test');
+    });
+
+    it.each([false, true])('opened blank, comes back at a draft and shows it (told it is on view first: %s)', async (enterFirst) => {
+      const m = await setup('/flow/automations/new');
+      await settle();
+      await awayAndBack(m, '/flow/automations/new?draft=d2', enterFirst);
+      await m.live();
+      expect(m.params('flow.draft.list')).toEqual([{ limit: 100 }]);
+      await m.result('flow.draft.list', page([DRAFT, OTHER], 2, 100));
+      expect(m.wrapper.findComponent(FlowEditor).props('draft')).toEqual(OTHER);
+    });
+
+    it('opened blank, back at a draft and left again, follows nothing under the other screen', async () => {
+      const m = await setup('/flow/automations/new');
+      await settle();
+      await awayAndBack(m, '/flow/automations/new?draft=d2');
+      await m.live();
+      await m.result('flow.draft.list', page([DRAFT, OTHER], 2, 100));
+      await m.router.push('/tax/settings');
+      await settle();
+      pageLeft(m.wrapper);
+      await m.clock.advance(3000);
+      expect(m.params('flow.draft.list')).toEqual([]);
+    });
+
+    it('on view, keeps what is typed when its address moves to a draft without leaving it', async () => {
+      const m = await setup('/flow/automations/new');
+      await settle();
+      await awayAndBack(m, '/flow/automations/new');
+      await ionValue(m.find('flow-editor-name').element, 'Typed', 'ionInput');
+      await m.router.push('/flow/automations/new?draft=d1');
+      await settle();
+      expect(nameOf(m)).toBe('Typed');
+      expect(m.params('flow.draft.list')).toEqual([]);
+    });
+
+    it('a draft saved from it, opened again without a draft, starts blank', async () => {
+      const m = await setup('/flow/automations/new?draft=d1');
+      await m.result('flow.draft.list', page([DRAFT], 1, 100));
+      const editor = m.wrapper.findComponent(FlowEditor);
+      editor.vm.$emit('saving', true);
+      editor.vm.$emit('saved', { id: 'f9' } as FlowOut, () => null, '');
+      await m.result('flow.draft.list', page([], 0, 100));
+      await awayAndBack(m, '/flow/automations/new');
+      expect(m.wrapper.findComponent(FlowEditor).props()).toMatchObject({ draft: null, initial: emptyDocument() });
+    });
   });
 
   describe('a draft being saved', () => {

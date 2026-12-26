@@ -65,4 +65,8 @@ class ResolveOut(Schema):
     rule_code: str | None = Field(description="That rule's code.")
     rule_name: str | None = Field(description="That rule's name.")
     rule_type: RuleType | None = Field(description="That rule's type.")
+    rule_percent: Decimal | None = Field(
+        description="The percent that rule takes off the line, as it is written in it: its own or its tier's; null = "
+        "none, or a rule that is not a percent."
+    )
     total: int = Field(description="The line after the discount, in cents.", json_schema_extra={"money": True})

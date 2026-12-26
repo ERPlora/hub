@@ -17,8 +17,8 @@ from base.text_search import contains_text
 ORDER_NOT_FOUND = _("That check does not exist.")
 ORDER_CHANGED = _(
     "The check changed while it was being charged: a line was added, changed, removed, voided or charged, a "
-    "discount was set or removed, or the check was split, merged or closed. Nothing was charged or changed: "
-    "review the lines and try again."
+    "discount was set or removed, its customer was changed, or the check was split, merged or closed. Nothing was "
+    "charged or changed: review the check and try again."
 )
 
 

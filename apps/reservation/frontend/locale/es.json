@@ -146,7 +146,8 @@
       "internalNotes": "Notas internas",
       "submitNew": "Reservar",
       "submitEdit": "Guardar",
-      "notesOnly": "Esta reserva está {status}: solo se pueden cambiar sus notas."
+      "notesOnly": "Esta reserva está {status}: solo se pueden cambiar sus notas.",
+      "unknown": "No hemos podido confirmar si la reserva se hizo. Si vuelves a reservar no se duplicará."
     },
     "waitlist": {
       "title": "Lista de espera",
@@ -179,7 +180,8 @@
       },
       "form": {
         "title": "Añadir a la lista de espera",
-        "submit": "Añadir a la lista de espera"
+        "submit": "Añadir a la lista de espera",
+        "unknown": "No hemos podido confirmar si se apuntó en la lista de espera. Si vuelves a añadir, no se apuntará dos veces."
       },
       "remove": {
         "title": "¿Quitar de la lista de espera?",

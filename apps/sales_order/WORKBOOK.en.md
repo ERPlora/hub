@@ -280,7 +280,7 @@ is missing.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order
-<!-- from WORKBOOK.md sha256:ec27d3601db7 -->
+<!-- from WORKBOOK.md sha256:b953f53d9352 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -303,7 +303,8 @@ lines and their quantities delivered), with which Inventory lowers the stock (IN
 If it fails: what Invoicing refuses (a customer without a tax ID or an address, the issuer not set up) comes out in the
 window and nothing of the delivery is saved: the order stays as it was. An order no longer pending: "This order is no
 longer pending delivery". A product whose tax category was left without a rule is not invoiced: the window says which
-rule is missing. With a product no longer sold, deactivated or deleted in Inventory, it is not invoiced, from the list
+rule is missing. Nor is one whose tax category was deactivated in Taxes: the window says which product it is and which
+category to restore. With a product no longer sold, deactivated or deleted in Inventory, it is not invoiced, from the list
 neither: "“Caja de miel” is no longer sold: take it out of the order.", and it is taken out by changing the order. If
 someone else changes the order while its window is open, nothing is invoiced: the window shows the
 total of now and says "This order changed while it was being delivered. Nothing was invoiced: check its total and issue
@@ -312,7 +313,7 @@ confirm whether the invoice was issued. Tapping Issue invoice again won’t issu
 gives the same order with its invoice, without another order or another invoice. If something of the order is changed
 first, it says which invoice it is: "This order was already delivered with invoice FACT-2026-000871, as it was before your
 latest changes. Open it in Orders: invoicing again makes another order.".
-Involved: INVOICE-F03, INVENTORY-F39
+Involved: INVOICE-F03, INVENTORY-F39, TAX-F21
 
 ### SALES_ORDER-F07 Weigh the products sold by weight before invoicing
 <!-- from WORKBOOK.md sha256:6fdec0a3658c -->

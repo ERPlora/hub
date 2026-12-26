@@ -127,6 +127,8 @@ const { restoring, confirmOpen, askToDeactivate, deactivate, restore } = useActi
   activation: useCommand('tax.category.activate'),
   refOf: (row: CategoryRowOut) => ({ tax_category_key: row.key }),
   idOf: (row: CategoryRowOut) => row.key,
+  nameOf: (row: CategoryRowOut) => row.display_name,
+  t,
 });
 
 const actions = computed<DataTableAction<CategoryRowOut>[]>(() =>

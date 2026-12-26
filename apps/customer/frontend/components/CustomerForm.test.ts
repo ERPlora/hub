@@ -292,6 +292,13 @@ describe('CustomerForm: «Edit» (F04)', () => {
     expect(s.input('field-f6')!.props('type')).toBe('text');
   });
 
+  it('a select keeps showing the option the card holds after it was taken out of the field, beside today\'s ones', async () => {
+    const s = await setup({ mode: 'edit', customFields: [{ ...FIELDS[1], value: 'Red' }] });
+    const dye = s.select('field-f2')!;
+    expect(dye.props('modelValue')).toBe('Red');
+    expect(dye.findAll('ion-select-option').map((o) => o.text())).toEqual(['Blonde', 'Brown', 'Red']);
+  });
+
   it('a date custom field is the app’s own calendar: its day goes up as the ISO day; a required one has no «Clear»', async () => {
     const required = { ...FIELDS[4], field_id: 'f7', name: 'Last patch test', is_required: true, value: '2026-01-15' };
     const s = await setup({ mode: 'edit', customFields: [FIELDS[4], required] });

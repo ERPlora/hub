@@ -328,9 +328,10 @@
         "occurrences": "Número de citas (opcional)",
         "create": "Crear cita periódica",
         "save": "Guardar de esta cita en adelante",
-        "scopeHintNoneCharged": "El cambio se aplica desde el {from}: alcanza {upcoming}. Lo que ya ha pasado se queda como está.",
-        "scopeHint": "El cambio se aplica desde el {from}: alcanza {upcoming}; {charged}. Lo que ya ha pasado se queda como está.",
+        "scopeHint": "El cambio se aplica desde el {from}: alcanza {reach}. Lo que ya ha pasado se queda como está.",
         "scopeCharged": "{count} ya cobrada no se tocará | {count} ya cobradas no se tocarán",
+        "scopeOpenCheck": "{count} con la cuenta abierta en el TPV no se tocará | {count} con la cuenta abierta en el TPV no se tocarán",
+        "scopeStarted": "{count} ya empezada o completada no se tocará | {count} ya empezadas o completadas no se tocarán",
         "scopeUpcoming": "{count} cita reservada | {count} citas reservadas"
       },
       "outcome": {
@@ -346,7 +347,9 @@
         "handedWithServices": "{count} cita pasa a {staff} con {services} | {count} citas pasan a {staff} con {services}",
         "newDates": "{count} fecha nueva reservada | {count} fechas nuevas reservadas",
         "cancelled": "{count} cancelada porque ya no cae en la repetición | {count} canceladas porque ya no caen en la repetición",
-        "locked": "{count} sin tocar porque ya está cobrada | {count} sin tocar porque ya están cobradas",
+        "charged": "{count} sin tocar porque ya está cobrada | {count} sin tocar porque ya están cobradas",
+        "openCheck": "{count} sin tocar porque tiene la cuenta abierta en el TPV | {count} sin tocar porque tienen la cuenta abierta en el TPV",
+        "started": "{count} sin tocar porque ya ha empezado | {count} sin tocar porque ya han empezado",
         "notMoved": "{count} no se ha podido mover y se queda a su hora: | {count} no se han podido mover y se quedan a su hora:",
         "unchanged": "Guardado: no ha hecho falta cambiar ninguna cita."
       },

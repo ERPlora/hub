@@ -17,6 +17,7 @@
     "save": "Guardar",
     "noResults": "Sin resultados",
     "noResultsMessage": "Nada coincide con tu búsqueda o tus filtros.",
+    "state": { "active": "Activa", "inactive": "Desactivada" },
     "status": {
       "name": "Estado",
       "label": "Filtrar por estado",
@@ -82,7 +83,7 @@
       },
       "deactivate": {
         "title": "Desactivar categoría fiscal",
-        "message": "Dejará de ofrecerse al elegir la categoría fiscal de un producto, un servicio o un menú, y lo que aún la tenga no se podrá vender hasta que le elijas otra o la reactives. Lo ya vendido no cambia.",
+        "message": "Dejará de ofrecerse al elegir la categoría fiscal de un producto, un servicio o un menú, y lo que aún la tenga no se podrá vender hasta que le elijas otra o la reactives. Los presupuestos y los pedidos que ya la lleven no se podrán facturar hasta que la reactives. Lo ya vendido no cambia.",
         "confirm": "Desactivar categoría"
       }
     },

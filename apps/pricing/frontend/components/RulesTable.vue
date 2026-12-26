@@ -22,6 +22,7 @@ import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
+import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useRowActivation } from '../composables/useRowActivation';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
@@ -145,13 +146,15 @@ function ask(action: Confirmed, row: RuleOut): void {
 
 async function confirm(): Promise<void> {
   const chosen = confirmAction.value;
-  if (!confirming.value || !chosen) return;
+  const rule = confirming.value;
+  if (!rule || !chosen) return;
   try {
-    await commands[chosen].run({ id: confirming.value.id });
+    await commands[chosen].run({ id: rule.id });
   } catch {
     return; // The dialog says why.
   }
   confirmAction.value = null;
+  if (chosen === 'deactivate') sayRowChanged(rule.name, t('pricing.state.inactive'), t);
 }
 
 function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {

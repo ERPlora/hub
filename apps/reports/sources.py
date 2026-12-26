@@ -30,7 +30,7 @@ from live.meta import module_configs
 from live.operations import UnknownOperation, registry
 from pydantic import BaseModel
 
-from apps.reports import record_names
+from apps.reports import code_names, record_names
 from base import list_reading
 from base import operations as platform
 from base.apps_on import active_apps
@@ -212,6 +212,12 @@ def namings(ctx: OperationContext, source: Source) -> list[record_names.Naming]:
     return record_names.namings(row_schema(source), columns(ctx, source))
 
 
+def codings(ctx: OperationContext, source: Source) -> list[code_names.Coding]:
+    """The columns of ``source`` that ``ctx``'s person sees and whose codes its screens name, each with the column of
+    their names."""
+    return code_names.codings(registry[source.operation], row_schema(source), columns(ctx, source))
+
+
 def money_columns(source: Source) -> frozenset[str]:
     """The columns of ``source`` that hold an amount, in minor units in its list."""
     return list_reading.money_columns(registry[source.operation])
@@ -281,20 +287,23 @@ def _too_large(source: Source) -> SourceRefused:
 
 class _Sheet:
     """The CSV of a source as its pages arrive, each row once, measured as it goes so as to stop at the limit; beside
-    each column that names a record, its name (``record_names``)."""
+    each column that names a record, its name (``record_names``), and beside each column of codes, their names
+    (``code_names``)."""
 
     def __init__(self, ctx: OperationContext, source: Source) -> None:
         self.source = source
         self.columns = columns(ctx, source)
         self.namings = record_names.namings(row_schema(source), self.columns)
         self.names = record_names.Names(ctx, registry[source.operation])
+        self.codings = code_names.codings(registry[source.operation], row_schema(source), self.columns)
+        self.codes = code_names.Names(registry[source.operation], ctx.language)
         self.money = money_columns(source) & set(self.columns)
         self.zone = business_zone()
         self.decimals = currency_decimals(platform.business_currency(ctx.scope))
         self.parts: list[str] = []
         self.rows = 0
         self.size = 2  # the quotes around the content
-        self._write([record_names.header(self.columns, self.namings)])
+        self._write([record_names.header(self.columns, [*self.namings, *self.codings])])
 
     def add(self, rows: list) -> None:
         self._write([self._cells(row) for row in rows])
@@ -318,6 +327,7 @@ class _Sheet:
         decimals = values.get("currency_decimals", self.decimals)
         cells = {name: self._cell(values.get(name), decimals if name in self.money else None) for name in self.columns}
         named = {naming.of: self._cell(self.names.of(naming, values.get(naming.of)), None) for naming in self.namings}
+        named |= {coding.of: self._cell(self.codes.of(coding, values.get(coding.of)), None) for coding in self.codings}
         return [cell for name in self.columns for cell in (cells[name], named.get(name)) if cell is not None]
 
     def _cell(self, value, decimals: int | None) -> str:

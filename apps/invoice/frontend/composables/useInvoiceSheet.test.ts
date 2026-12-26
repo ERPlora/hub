@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { ISSUE, RECIPIENT } from '../__tests__/invoice-create';
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { business, flush, mountComposable, OWNER } from '../__tests__/mount-invoice';
+import { ComposableHost } from '../__tests__/composable-host';
+import { comeBack, leave, leaveAndReturn } from '../__tests__/page-return';
+import { PAGE_CALL } from '../__tests__/page-tools';
 import { QUOTE } from '../__tests__/quote';
-import { RENOVATIONS, TEMPLATE_READ, templateList } from '../__tests__/template';
+import { RENOVATIONS, TEMPLATE_READ, templateList, WEDDINGS } from '../__tests__/template';
 import { useInvoiceSheet } from './useInvoiceSheet';
 
 const MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.add_quote'] });
@@ -89,5 +92,74 @@ describe('useInvoiceSheet', () => {
     expect([s.sheet.templates.current.value?.id, s.sheet.draft.notes.value]).toEqual(['t2', QUOTE.notes]);
     expect(s.sheet.templates.canChoose.value).toBe(false);
     expect(s.sent().filter((sent) => sent.path === TEMPLATE_READ)).toEqual([]);
+  });
+
+  it('left and opened again, a new invoice is a new one, from the template for new documents', async () => {
+    const s = await setup(undefined, MAKER);
+    s.answerBy({ [TEMPLATE_READ]: [200, RENOVATIONS] });
+    await s.result('invoice.template.list', templateList());
+    await flush();
+    const { draft, templates } = s.sheet;
+    draft.terms.recipient.value = RECIPIENT;
+    draft.terms.withholding.value = 15;
+    draft.contact.value = 'Ana';
+    templates.adopt(WEDDINGS);
+
+    leaveAndReturn(s.wrapper.findComponent(ComposableHost));
+    await flush();
+    expect(s.sheet.ready.value).toBe(true);
+    expect([templates.current.value?.id, draft.notes.value, draft.contact.value]).toEqual(['t1', 'Thank you', '']);
+    expect([draft.terms.recipient.value.name, draft.terms.withholding.value]).toEqual(['', null]);
+    expect(draft.lines.lines.value.map((line) => line.description)).toEqual(['']);
+    expect(draft.dirty.value).toBe(false);
+  });
+
+  it('left and opened again, the invoice of a quote is written from the quote as it is now', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', { ...QUOTE, status: 'accepted' });
+    await flush();
+    s.sheet.draft.notes.value = 'Typed and discarded';
+    await s.result('invoice.quote.get', { ...QUOTE, status: 'accepted', notes: 'Changed since' }, {}, 2);
+    expect(s.sheet.draft.notes.value).toBe('Typed and discarded');
+
+    leaveAndReturn(s.wrapper.findComponent(ComposableHost));
+    await flush();
+    expect(s.sheet.draft.notes.value).toBe('Changed since');
+    expect(s.sheet.draft.dirty.value).toBe(false);
+  });
+
+  it('left and opened again, nothing of the last try nor of what the assistant proposed is on the new invoice', async () => {
+    const { sheet, answerBy, sent, wrapper, result } = await setup(undefined, MAKER);
+    await result('invoice.template.list', templateList());
+    const issue = async () => {
+      sheet.draft.terms.recipient.value = RECIPIENT;
+      sheet.draft.lines.lines.value = [{ uid: 1, kind: 'item', description: 'Course', quantity: '1', price: '100', taxRate: '21' }];
+      answerBy({ [ISSUE]: [502, {}] });
+      await sheet.issue.run();
+    };
+    await issue();
+    await sheet.proposals.tool.run({ blocks: [{ kind: 'text', title: 'Access', body: 'By the yard' }] }, new AbortController().signal, PAGE_CALL);
+    expect([sheet.issue.failure.value === null, sheet.proposals.count.value]).toEqual([false, 1]);
+
+    leaveAndReturn(wrapper.findComponent(ComposableHost));
+    await flush();
+    expect([sheet.issue.failure.value === null, sheet.proposals.count.value]).toEqual([true, 0]);
+    await issue();
+    const [before, after] = sent().filter((call) => call.path === ISSUE).map((call) => (call.body as { attempt_key: string }).attempt_key);
+    expect(after).not.toBe(before);
+  });
+
+  it('left while its quote changes, the invoice of a quote waits for the quote as it is now', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', { ...QUOTE, status: 'accepted' });
+    const page = s.wrapper.findComponent(ComposableHost);
+    leave(page);
+    await s.clock.advance(5000);
+    comeBack(page);
+    await s.live();
+    expect(s.sheet.ready.value).toBe(false);
+    await s.result('invoice.quote.get', { ...QUOTE, status: 'accepted', notes: 'Changed since' }, {}, 2);
+    await flush();
+    expect([s.sheet.ready.value, s.sheet.draft.notes.value]).toEqual([true, 'Changed since']);
   });
 });

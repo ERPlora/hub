@@ -8,7 +8,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import StringConstraints
 
-from apps.flow.schemas.fields import In
+from apps.flow.schemas.fields import ActionName, In
 from apps.flow.schemas.flows import FlowOut
 from base.schemas.assistant import IN_OWN_WORDS, ReadOn, names
 
@@ -48,7 +48,7 @@ class RecipeCardOut(Schema):
 
 
 class RecipeGrantOut(Schema):
-    operation: str
+    operation: ActionName
     reason: str = Field(description="Why it asks for it, in the words of the app that brings it.")
 
 
@@ -57,7 +57,7 @@ class RecipeInstalledOut(Schema):
     name: str
     enabled: bool
     outdated: bool = Field(description="Its app brings a newer version than the one it was built or restored from.")
-    missing_grants: list[str]
+    missing_grants: list[ActionName]
     repair: dict[str, dict[str, Any]] = Field(
         description="The «Only when…» clauses its app added since the version it was built from; empty: nothing to repair."
     )

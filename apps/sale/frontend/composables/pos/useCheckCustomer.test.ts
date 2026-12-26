@@ -2,7 +2,7 @@
 // linked to the check, a resumed check reads its customer back, and while there is a check its link is followed live, so
 // a customer put on it or taken off it elsewhere reaches the till; the first answer of a check is only where it starts.
 import { toastError } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 
 import { MANAGER, mountComposable, settle } from '../../__tests__/mount-sale';
@@ -32,7 +32,7 @@ async function setup({ check = 'o1' as string | null, permissions = MANAGER.perm
   let customer!: ReturnType<typeof useCheckCustomer>;
   const m = await mountComposable(
     () => {
-      customer = useCheckCustomer({ orderId });
+      customer = useCheckCustomer({ orderId, follow: vi.fn() });
     },
     { session: { ...MANAGER, permissions } },
   );

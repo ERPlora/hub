@@ -23,6 +23,8 @@ export interface DraftLine {
   serviceId?: string;
   /** The tax category that gives its rate, until another rate is typed. */
   taxCategoryKey?: string;
+  /** The equivalence surcharge its tax category adds to its rate, %. */
+  surchargeRate?: string;
 }
 
 /** A line made before it has a place in the table. */
@@ -57,7 +59,7 @@ export function unreadablePrice(lines: readonly DraftLine[], money?: Money): num
 /** `line` with `value` typed into `field`: another rate no longer follows its tax category. */
 export function edited(line: DraftLine, field: 'description' | 'quantity' | 'price' | 'taxRate', value: string): DraftLine {
   const retyped = field === 'taxRate' && value !== line.taxRate;
-  return { ...line, [field]: value, ...(retyped ? { taxCategoryKey: undefined } : {}) };
+  return { ...line, [field]: value, ...(retyped ? { taxCategoryKey: undefined, surchargeRate: undefined } : {}) };
 }
 
 /** A line as the command takes it, its quantity read in the page's `locale` and its price in minor units of the

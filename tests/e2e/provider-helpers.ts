@@ -1,7 +1,7 @@
 // What the e2e that reach the assistant through the e2e's provider share (assistant-provider.ts, an OpenAI-compatible
 // server this process starts; the stack's SaaS seeded with it, README «El asistente»): the provider started and checked
 // against the SaaS, the hooks of a spec that asks it, the worker's relay played one tick at a time from a process of its
-// own, and what the assistant was asked.
+// own, what the assistant was asked and what the model was told of the last tool it ran.
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
@@ -108,4 +108,11 @@ export function inputsOf(body: unknown, name: string): string[] {
   const tool = ((body as { tools?: Tool[] }).tools ?? []).find((offered) => offered.function.name === name);
   expect(tool, `${name} offered`).toBeTruthy();
   return Object.keys(tool!.function.parameters?.properties ?? {});
+}
+
+/** What the model was told of the last tool it ran: the last tool result the gateway sent `provider`, as sent. */
+export function lastToolResult(provider: Provider): Record<string, unknown> {
+  const chat = chats(provider).at(-1)?.body;
+  const messages = (chat?.messages ?? []) as { role: string; content?: unknown }[];
+  return JSON.parse(String(messages.filter((message) => message.role === 'tool').at(-1)?.content ?? '{}')) as Record<string, unknown>;
 }

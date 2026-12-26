@@ -84,7 +84,8 @@ def _validated_field_values(
         if field is None:
             problems[key] = ("customer.field_unavailable", FIELD_UNAVAILABLE)
             continue
-        problem = _field_problem(field, item.value)
+        # The value the card already holds is kept as it is, even if its field changed since (an option taken out).
+        problem = None if item.value == stored.get(field.id) else _field_problem(field, item.value)
         if problem:
             problems[key] = problem
             continue

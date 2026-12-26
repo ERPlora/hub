@@ -168,17 +168,17 @@ describe('SeriesFormModal: Edit repeating appointment', () => {
     expect(picked(s.field('from_date'))).toBe('2026-11-02');
     expect(s.params('appointment.recurring.get')).toEqual([{ id: 'r1', from_date: '2026-11-02' }]);
     await s.live();
-    await s.result('appointment.recurring.get', { ...SERIES, next_date: '2026-10-19', upcoming: 5, charged: 1 });
+    await s.result('appointment.recurring.get', { ...SERIES, next_date: '2026-10-19', upcoming: 5, charged: 1, open_check: 0, started: 0 });
     expect(s.find('series-form-scope').text()).toContain('it reaches 5 booked appointments; 1 already charged will not be touched');
     expect(s.submit().textContent).toContain('Save from this occurrence on');
     await pick(s.field('time'), '12:30');
-    s.answer(200, { recurring: SERIES, moved: 4, cancelled: 0, locked: 1, skipped: [], booked: 0 });
+    s.answer(200, { recurring: SERIES, moved: 4, cancelled: 0, locked: 1, charged: 1, open_check: 0, started: 0, skipped: [], booked: 0 });
     await click(s.submit());
     expect(s.sent().filter((call) => call.method === 'POST')).toEqual([
       { method: 'POST', path: '/api/appointment/recurring/update', query: {}, body: { id: 'r1', from_date: '2026-11-02', time: '12:30' } },
     ]);
     expect(s.wrapper.emitted('updated')?.[0]).toEqual([
-      { recurring: SERIES, moved: 4, cancelled: 0, locked: 1, skipped: [], booked: 0 },
+      { recurring: SERIES, moved: 4, cancelled: 0, locked: 1, charged: 1, open_check: 0, started: 0, skipped: [], booked: 0 },
       { id: 'r1', from_date: '2026-11-02', time: '12:30' },
     ]);
   });
@@ -190,7 +190,7 @@ describe('SeriesFormModal: Edit repeating appointment', () => {
     await s.live();
     await s.wrapper.setProps({ open: false });
     await settle();
-    await s.result('appointment.recurring.get', { ...SERIES, next_date: '2026-11-02', upcoming: 5, charged: 0 });
+    await s.result('appointment.recurring.get', { ...SERIES, next_date: '2026-11-02', upcoming: 5, charged: 0, open_check: 0, started: 0 });
     await settle();
     expect(s.wrapper.props('open')).toBe(false);
     expect((s.wrapper.emitted('update:open') ?? []).filter(([open]) => open === true)).toEqual([]);

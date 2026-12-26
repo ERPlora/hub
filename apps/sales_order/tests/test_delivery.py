@@ -11,9 +11,9 @@ from live.errors import Conflict
 from live.models import OutboxEvent
 
 from apps.invoice.tests.a4_lines import printed_line
-from apps.sales_order.models import SalesOrder
+from apps.sales_order.models import SalesOrder, SalesOrderLine
 
-from .conftest import HUB_DB, ctx_for, customer, lines, product, run, take
+from .conftest import HUB_DB, ctx_for, customer, lines, prices_with_tax, product, run, take
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves")]
 
@@ -67,6 +67,37 @@ def test_a_pending_order_delivered_on_credit_leaves_its_invoice_unpaid_with_its_
         ("Agua mineral caja 24 × 50 cl", Decimal("6.000"), 656),
     ]
     assert (done.base_amount, done.tax_amount, done.total_amount) == (19896, 3746, 23642)
+
+
+def test_the_percent_of_a_rule_is_kept_as_written_and_the_invoice_adds_up_to_the_order(shop):
+    # The shelf price carries its VAT: 5 % of the 87,10 € of five boxes is 4,355 €.
+    prices_with_tax(True)
+    cola = product("Refresco de limón caja 24 × 33 cl", "REF-02", 1742)
+    rule = {"code": "VOL", "name": "Limón por volumen", "rule_type": "percent", "percent": "5", "min_quantity": "5"}
+    run("pricing.rule.create", {"applies_to": "product", "product": "REF-02", **rule})
+
+    order = take(shop.arcos, (cola, 5))
+    assert [(line.unit_price, line.discount, line.rule, line.amount) for line in order.lines] == [
+        (1440, Decimal("5.00"), "Limón por volumen", 6840)
+    ]
+    done = deliver(number=order.number, payment="credit")
+
+    invoice = invoice_of(done)
+    assert [(line.quantity, line.unit_price) for line in invoice.lines] == [(Decimal("5.000"), 1368)]
+    assert (order.total_amount, done.total_amount, invoice.total_amount) == (8276, 8276, 8276)
+
+
+def test_an_order_taken_with_another_percent_keeps_it_until_it_is_changed(shop):
+    run("pricing.rule.create", {"code": "VOL", "name": "Por volumen", "rule_type": "percent", "percent": "5", "min_quantity": "5"})
+    kept, changed = (take(shop.arcos, (shop.cola, 5)) for _ in range(2))
+    SalesOrderLine.objects.update(discount=Decimal("5.01"))
+
+    again = run("sales_order.order.update", {"id": str(changed.id), "lines": lines((shop.cola, 5))})
+    done = deliver(number=kept.number, payment="credit")
+
+    assert [line.discount for line in again.lines] == [Decimal("5.00")]
+    assert [line.discount for line in done.lines] == [Decimal("5.01")]
+    assert invoice_of(done).total_amount == done.total_amount == kept.total_amount
 
 
 @pytest.mark.parametrize("payment", ["cash", "transfer"])

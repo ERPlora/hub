@@ -866,7 +866,7 @@ If it fails: it never overwrites a Hub template still on its way to Meta nor bri
 Involved: erplora.com, WhatsApp Manager
 
 ### WHATSAPP_INBOX-F29 Create a template and send it for review
-<!-- from WORKBOOK.md sha256:a5ec79b5510b -->
+<!-- from WORKBOOK.md sha256:93dc70666646 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings, Template (sheet)
@@ -903,6 +903,7 @@ accept it or asks to wait, the list says "Not accepted: …" with Meta's reason 
 few minutes." when Meta does not answer: it never blames ERPlora) and it is corrected with **Edit** or repeated with
 **Send to Meta again**. If erplora.com does not answer, the list says so and **Send to Meta again** hands it over
 again with the same key (also by itself, a few minutes later, while erplora.com does not answer): it is never registered twice.
+On pressing it, a notice says what it is now: "recordatorio: Approved · Sending to Meta…".
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F30 Edit a template

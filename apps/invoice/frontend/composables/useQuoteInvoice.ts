@@ -35,9 +35,9 @@ export function useQuoteInvoice(id: string, draft: InvoiceDraft) {
   }
 
   watch(
-    live.data,
-    (doc) => {
-      if (!doc || quote.value) return;
+    [live.data, live.status, quote],
+    ([doc, status]) => {
+      if (!doc || quote.value || status === 'loading') return;
       quote.value = doc;
       draft.load(doc);
       void readCard(doc);
@@ -45,8 +45,8 @@ export function useQuoteInvoice(id: string, draft: InvoiceDraft) {
     { immediate: true },
   );
 
-  /** An item takes today another rate than the quote's: the sheet starts with today's, the invoice's. */
-  const taxChanged = computed(() => !!quote.value && taxChangedSince(quote.value.lines));
+  /** An item takes another rate on the invoice's date than the quote's: the sheet shows the invoice's. */
+  const taxChanged = computed(() => !!quote.value && taxChangedSince(quote.value.lines, draft.lines.rates.value));
 
   const loadError = computed(() => {
     const error = live.error.value;
@@ -63,5 +63,10 @@ export function useQuoteInvoice(id: string, draft: InvoiceDraft) {
     return made;
   }
 
-  return { quote, taxChanged, loadError, convert };
+  /** The sheet, left and opened again, starts from the quote as it is now. */
+  function again(): void {
+    quote.value = null;
+  }
+
+  return { quote, taxChanged, loadError, convert, again };
 }

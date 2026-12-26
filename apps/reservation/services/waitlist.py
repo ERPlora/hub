@@ -21,11 +21,13 @@ from apps.reservation.schemas.waitlist import (
     WaitlistPatchIn,
     WaitlistRefIn,
 )
+from apps.reservation.services.attempts import entry_before
 from apps.reservation.services.gate import judge, lock_book
 from apps.reservation.services.guests import _guest_contact, card_for_phone, typed_phone
 from apps.reservation.services.other_apps import status_changed
 from apps.reservation.services.reservations import _loaded, created_event, said_whom, whom_first
 from apps.reservation.services.writes import S, _stamp
+from base.attempts import attempt_of, saved_once
 
 ENTRY_CONVERTED = _("This entry was already converted into a reservation.")
 
@@ -64,23 +66,30 @@ def _entry_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -
 def create_entry(ctx: OperationContext, data: WaitlistIn) -> dict:
     # No contact is required (market, duda 7): the phone is only for calling back.
     typed = typed_phone(ctx, data.guest_phone)
-    card, name, phone, email = _guest_contact(ctx, data, typed)
-    if card is None and phone:
-        card = card_for_phone(ctx, name, phone, email, "walk_in")
-        phone = card.phone or phone
+    if (already := entry_before(data)) is not None:
+        return entry_out(already)
+
+    # The guest's card is found or made together with the entry: when the same attempt sent at the same time wrote its
+    # entry first, a card made here is undone with this entry.
+    def with_card(entry: WaitlistEntry) -> None:
+        card, name, phone, email = _guest_contact(ctx, data, typed)
+        if card is None and phone:
+            card = card_for_phone(ctx, name, phone, email, "walk_in")
+            phone = card.phone or phone
+        entry.customer, entry.guest_name, entry.guest_phone, entry.guest_email = card, name, phone, email
+        _stamp(entry, ctx, created=True)
+        entry.save()
+
     entry = WaitlistEntry(
-        customer=card,
-        guest_name=name,
-        guest_phone=phone,
-        guest_email=email,
         date=data.date,
         preferred_time=data.preferred_time,
         party_size=data.party_size,
         notes=data.notes,
+        **attempt_of(data),
     )
-    _stamp(entry, ctx, created=True)
-    entry.save()
-    record_event(ctx, events.WAITLIST_CREATED, {"id": str(entry.pk)})
+    entry, now = saved_once(entry, lambda: entry_before(data), with_card)
+    if now:
+        record_event(ctx, events.WAITLIST_CREATED, {"id": str(entry.pk)})
     return entry_out(entry)
 
 
