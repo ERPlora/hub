@@ -6,6 +6,7 @@ import { expect, test } from '@playwright/test';
 
 import { afterADoubleTap } from './click-landing';
 import { confirmDialog, deleteFlowsNamed, manualFlow, signedIn } from './flow-helpers';
+import { saveSessionForTheSweep } from './login';
 import { loseTheAnswer, pressedTwice } from './lost-answer';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -55,6 +56,7 @@ test('FLOW-F15: «Run now» after a lost answer runs it once', async ({ browser 
   const name = `${TAG} run ${stamp()}`;
   const { context, page } = await signedIn(browser, '/flow/automations', DESK);
   try {
+    await saveSessionForTheSweep(context);
     const step = { id: 's1', kind: 'command', operation: 'task.task.create', params: { title: name } };
     const id = await manualFlow(context, name, [step], ['task.task.create']);
     await page.goto(`${A}/flow/automations/${id}`);
