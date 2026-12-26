@@ -51,6 +51,7 @@ from base.operations import call
 from base.attempts import attempt_of
 from base.throttle import RateLimited, allow, client_key
 
+from . import attempts as attempts
 from . import delivery_zones as delivery_zones
 from . import qr_print as qr_print
 from . import reactions as reactions

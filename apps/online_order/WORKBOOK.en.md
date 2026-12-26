@@ -249,7 +249,7 @@ delivered, "This business is not taking delivery orders right now") with "Try ag
 under the business's name, with no menu or order; the orders that phone already sent stay under **Your orders**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:a51ad0624f60 -->
+<!-- from WORKBOOK.md sha256:67c660e3b3a5 -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
@@ -257,7 +257,7 @@ under the business's name, with no menu or order; the orders that phone already 
 | Settings | "Loading…"; the zones, loading; while saving, **Save** waits; in the window of the order-ahead address's QR, the shape of the card while it comes, and **Download PDF** and **Print on A4** wait | The settings, not applicable: until saved, the factory ones. Without zones, "No delivery zones yet" with "Add one for each area you deliver to, with its postal codes."; with **Orders ahead for delivery** on, instead, "Without delivery zones, nobody can order for delivery." with **Add zone** | "The settings could not be loaded."; that of saving, in a notice above **Save** with its reason; "The delivery zones could not be loaded." with "Retry"; that of saving a zone, in its window and under its field; that of deleting it, in a passing notice; "The link could not be copied: select it and copy it by hand."; in the QR window, "The link could not be copied.", "The QR could not be downloaded." and what fails when printing or downloading the PDF, with its reason, in a passing notice |
 | Orders | The list loading; while an order is accepted or rejected, its two buttons wait | "No orders to accept", with "The orders of tables without an open check and those ordered ahead will show up here." | The list's, with "Retry"; that of accepting or rejecting, in a passing notice with its reason |
 | Order-ahead page | Those of the Table page | Those of the Table page | Those of the Table page, except the QR's, which there is none of here; with neither pickup nor delivery, "This business is not taking pickup orders right now" (or "… delivery orders right now", if it only delivered) with "Try again later or call the restaurant.", with only the business's name; an empty field of the order, under the field; a phone that is not valid, its reason from Customers; "That time has already passed: pick a later one."; "There is no pickup at that time: pick a time within today's opening hours." ("There is no delivery at that time…", for delivery); "We do not deliver to that postal code.", under **Postal code**; their zone's minimum order, above **Send order**; if the business turns one of the two off while ordering, its reason in the order, which stays with the other one to be sent |
-| Table page | "Loading the menu…"; on a dish's card, "Loading its options…"; while it is sent, **Send order** waits; while an order is cancelled, its **Cancel order** waits; in **Your check**, "Loading your check…" | "No dishes on the menu yet", with "Ask the staff what you can order."; the order with nothing in it, "Your order is empty" with "Add dishes from the menu." | "The menu could not be loaded." with "Retry"; on the card, "Its options could not be loaded." with "Retry"; a QR that no longer works, "This QR is no longer active" with "Ask the staff for help.", with nothing of the business; a refused order, its reason in the order, which stays to be sent again; without a connection, "No connection. Check it and send the order again."; outside the opening hours, if the business only lets orders in within them, "Orders are not being taken right now" with "Ask the staff."; if **Your orders** or the check cannot be brought up to date, "Reconnecting…" and what is painted stays; the check that cannot be read, "Your check could not be loaded." with "Retry"; that of cancelling an order, under **Your orders**: "This order has already been decided." if the restaurant decided it first, with its real status on the order, and without a connection, "No connection. Check it and try again." |
+| Table page | "Loading the menu…"; on a dish's card, "Loading its options…"; while it is sent, **Send order** waits; while an order is cancelled, its **Cancel order** waits; in **Your check**, "Loading your check…" | "No dishes on the menu yet", with "Ask the staff what you can order."; the order with nothing in it, "Your order is empty" with "Add dishes from the menu." | "The menu could not be loaded." with "Retry"; on the card, "Its options could not be loaded." with "Retry"; a QR that no longer works, "This QR is no longer active" with "Ask the staff for help.", with nothing of the business; a refused order, its reason in the order, which stays to be sent again; with no answer when sending it, "We couldn’t confirm whether your order was sent. Sending it again won’t send it twice."; outside the opening hours, if the business only lets orders in within them, "Orders are not being taken right now" with "Ask the staff."; if **Your orders** or the check cannot be brought up to date, "Reconnecting…" and what is painted stays; the check that cannot be read, "Your check could not be loaded." with "Retry"; that of cancelling an order, under **Your orders**: "This order has already been decided." if the restaurant decided it first, with its real status on the order, and without a connection, "No connection. Check it and try again." |
 
 "Reconnecting…" while the live connection recovers (what is painted stays).
 
@@ -418,14 +418,14 @@ total at today's prices; tapping **Send order** again sends it with that total.
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10, SALE-F42
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:8648beb0beec -->
+<!-- from WORKBOOK.md sha256:97f149147490 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
 Screen: Orders; Sales › Sell, "Choose table"
 Steps:
 1. If the table already has an open check, the order goes into it without waiting and is sent to the kitchen with
    everything the check had not sent yet, also what the waiter had entered at the POS. It goes in only once, even if the
-   customer sends it again because the answer did not reach them (ONLINE_ORDER-F04).
+   customer sends it again because the answer did not reach them.
 2. If not, the order waits. While it waits, its table shows "Occupied" on the floor plan and in "Choose table" at the
    POS, at once and without reloading, also if it was Reserved; no check is opened and the booking is not touched. It
    waits in **Orders**, with each pending order: the table, what it asks for, its total and when it arrived. The
