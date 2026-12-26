@@ -8,6 +8,7 @@ import { computed, effectScope, type EffectScope, nextTick, onScopeDispose, ref,
 
 import { useCatalog } from '../composables/useCatalog';
 import { provideEventSample } from '../composables/useEventSample';
+import { useFlowSave } from '../composables/useFlowSave';
 import { provideTriggerEvent } from '../composables/useTriggerEvent';
 import { usePhrasing } from '../composables/usePhrasing';
 import { withAdvice } from '../lib/advice';
@@ -30,7 +31,6 @@ import {
   replaceStep,
   requiredGrants,
   snapshot,
-  toPayload,
 } from '../lib/document';
 import { statePill } from '../lib/phrasing';
 import type { StepKind } from '../operations/document';
@@ -58,17 +58,18 @@ const props = defineProps<{
   tab: string;
   /** Opened right after it was created: it starts saying «Saved.». */
   savedNow?: boolean;
+  /** Why the one just created could not be turned on. */
+  failed?: string;
 }>();
-const emit = defineEmits<{ saved: [flow: FlowOut, written: Written] }>();
+/** `saving`: a save is on its way (`true`) or was refused (`false`); one that went well ends in `saved`. */
+const emit = defineEmits<{ saving: [on: boolean]; saved: [flow: FlowOut, written: Written, failed: string] }>();
 
 const client = useLiveClient();
 const phrasing = usePhrasing();
 const { confirm } = useConfirm();
 const { catalog, error: catalogError, loading: catalogLoading, reload: reloadCatalog } = useCatalog();
-const create = useCommand('flow.flow.create');
-const update = useCommand('flow.flow.update');
+const { saving, send } = useFlowSave();
 const runNow = useCommand('flow.flow.run');
-const switching = useCommand('flow.flow.set_enabled');
 
 const TABS: readonly Tab[] = ['steps', 'test', 'permissions', 'history'];
 const RAN_NOTICE: Partial<Record<string, string>> = {
@@ -109,7 +110,7 @@ const refused = shallowRef<ApiError | null>(null);
 const refusal = useFormRefusal(useTemplateRef('editor'), refused);
 const errors = computed(() => fieldErrors(refusal.fieldErrors.value));
 /** The refusal or failure said above the tab. */
-const problem = ref('');
+const problem = ref(props.failed ?? '');
 /** The run «Run now» left stopped by an error, while `problem` speaks of it. */
 const stoppedRun = ref('');
 const notice = ref(props.savedNow ? phrasing.value.t('flow.editor.saved') : '');
@@ -252,17 +253,14 @@ async function save(): Promise<void> {
   const sent = doc.value;
   try {
     refuseTwoWays(sent, phrasing.value, catalog.value);
-    const payload = toPayload(sent);
-    let flow = props.flow
-      ? await update.run({ id: props.flow.id, ...payload })
-      : await create.run({ ...payload, ...(props.draft ? { draft_id: props.draft.id } : {}) });
-    // The switch goes on its own: turning on is `flow.flow.set_enabled`'s, which the assistant confirms.
-    if (flow.enabled !== sent.enabled) flow = await switching.run({ id: flow.id, enabled: sent.enabled });
+    emit('saving', true);
+    const { flow, failure } = await send(sent, props.flow, props.draft);
     saved.value = snapshot({ ...sent, enabled: flow.enabled });
     notice.value = phrasing.value.t('flow.editor.saved');
     created.value = !props.flow;
-    emit('saved', flow, () => (dirty.value ? doc.value : null));
+    emit('saved', flow, () => (dirty.value ? doc.value : null), wording(failure, phrasing.value.t('flow.errors.action')));
   } catch (failure) {
+    emit('saving', false);
     refused.value = failure as ApiError;
     say(wording(refused.value, phrasing.value.t('flow.errors.action')));
     openFirstError(errors.value);
@@ -296,8 +294,6 @@ async function run(): Promise<void> {
 function onResumed(run: RunOut): void {
   if (run.id === stoppedRun.value) say('');
 }
-
-const saving = computed(() => create.pending.value || update.pending.value || switching.pending.value);
 </script>
 
 <template>

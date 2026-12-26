@@ -438,3 +438,13 @@ msgstr "Pedir sus propias ausencias"
 
 msgid "Dates"
 msgstr "Fechas"
+
+msgid "attempt key"
+msgstr "clave del intento"
+
+msgid "attempt content"
+msgstr "contenido del intento"
+
+#, python-format
+msgid "%(name)s was already added, as they were before your latest changes. Find them in Staff: saving again adds another person."
+msgstr "La ficha de %(name)s ya se creó, tal como estaba antes de tus últimos cambios. Búscala en Personal: si vuelves a guardar se creará otra."

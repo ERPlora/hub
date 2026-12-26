@@ -271,6 +271,10 @@ crea nada. Guardar (también al editar) está en gris
 mientras el negocio no haya dicho todavía su moneda, porque la tarifa por hora se lee en ella (sin ella,
 «1500» yenes se guardaría como 150 000). Si la moneda no se puede leer, la ventana lo dice («No se ha podido leer la moneda del negocio», con el
 motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, Guardar se enciende.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la ficha se creó. Si vuelves
+a guardar no se duplicará.»; al volver a pulsar Guardar, si la ficha ya se había creado, se queda esa y no se crea otra,
+también si lleva su cuenta vinculada. Si antes se cambia algo y ya se había creado, no se crea nada más: «La ficha de Bea
+Ruiz ya se creó, tal como estaba antes de tus últimos cambios. Búscala en Personal: si vuelves a guardar se creará otra.».
 Implicados: BASE-F97, BASE-F119
 
 ### STAFF-F02 Editar la ficha de un profesional
