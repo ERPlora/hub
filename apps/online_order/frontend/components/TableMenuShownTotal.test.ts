@@ -33,7 +33,9 @@ async function sendFromSheet(s: MenuPage): Promise<void> {
 }
 
 const sentTotals = (s: MenuPage) =>
-  s.call.mock.calls.filter(([name]) => name === 'online_order.public.send').map(([, input]) => input.shown_total);
+  (s.call.mock.calls as unknown as [string, { shown_total?: number }][])
+    .filter(([name]) => name === 'online_order.public.send')
+    .map(([, input]) => input.shown_total);
 
 /** Two croquettes in the order, sent while the business made them dearer. */
 async function croquettesMadeDearer(): Promise<MenuPage> {
