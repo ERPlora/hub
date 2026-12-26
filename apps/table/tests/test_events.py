@@ -116,6 +116,16 @@ def test_a_check_voided_in_sales_frees_its_table():
 
 
 @pytest.mark.parametrize("fact", ["sale.order.completed", "sale.order.voided"])
+def test_what_else_sales_says_of_the_check_does_not_stop_its_table_being_freed(fact):
+    # hub#4765: the charged check's notice also says its appointment; the table read only the check and refused it.
+    order = open_check("Table 4")
+    session = make_session(make_table("4"), order_id=order.id)
+    assert events.react(A, fact, {"order_id": str(order.id), "appointment_id": None}).closed == 1
+    session.refresh_from_db()
+    assert session.status == "closed"
+
+
+@pytest.mark.parametrize("fact", ["sale.order.completed", "sale.order.voided"])
 def test_a_parked_check_charged_or_voided_in_sales_closes_too(fact):
     # A parked check is still an open account: once Sales ends it, it is over (never «Parked» forever).
     order = open_check("Ana")
