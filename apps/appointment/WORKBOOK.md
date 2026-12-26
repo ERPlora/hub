@@ -771,6 +771,8 @@ Pasos:
    que la agenda del día enseña siempre; una cita ya reservada fuera de ellas se sigue viendo.
    Con **Ofrecer reservar la próxima cita al cobrar una** (encendido de fábrica), al cobrar una cita entera
    el TPV ofrece reservar la siguiente.
+3. Salir de **Citas → Ajustes** con un cambio sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando»
+   lo conserva y «Descartar cambios» sale sin él, y los ajustes, abiertos otra vez, salen como están guardados.
 Entra: los ajustes actuales de Citas.
 Sale: `appointment.settings.updated`.
 Si falla: cada motivo bajo su campo, una sola vez, sin perder lo escrito: el aviso «No se pudieron

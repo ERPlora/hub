@@ -338,6 +338,46 @@ describe('ConditionRows', () => {
     });
   });
 
+  // hub#4828: moved from «Payment method name» to «Total», the row kept the «Card» chosen from the old list, as Sales
+  // keeps it («Total igual a Card»).
+  describe('a row moved to another datum', () => {
+    const CHARGED = { off_apps: [], actions: [], events: [saleCharged('es')] } as CatalogOut;
+    const choices = [...CHOICES, { path: 'input.subtotal', group: 'input', example: 10000 }];
+
+    async function moved(from: Record<string, Record<string, unknown>>, to: string) {
+      const m = await mountFlow(ConditionRows, {
+        locale: 'es',
+        provide: { [TRIGGER_EVENT as symbol]: computed(() => 'sale.sale.completed') },
+        props: { modelValue: from, choices, steps: [], catalog: CHARGED, testid: 'cond' },
+      });
+      await ionValue(m.find('cond-path-0').element, to);
+      return (m.wrapper.emitted('update:modelValue') ?? []).map(([value]) => value).at(-1);
+    }
+
+    it('drops the value chosen from the list of the datum it had', async () => {
+      expect(await moved({ 'input.payment_method_name': { eq: 'Card' } }, 'input.total')).toEqual({ 'input.total': { eq: '' } });
+      expect(await moved({ 'input.payment_method_name': { in: ['Cash', 'Card'] } }, 'input.document_type')).toEqual({
+        'input.document_type': { in: [] },
+      });
+    });
+
+    it('keeps what was typed', async () => {
+      expect(await moved({ 'input.total': { gt: 100 } }, 'input.subtotal')).toEqual({ 'input.subtotal': { gt: 100 } });
+      expect(await moved({ 'input.payment_method_name': { eq: 'Visa' } }, 'input.total')).toEqual({ 'input.total': { eq: 'Visa' } });
+    });
+
+    it('keeps a value the new datum lists too: the status it had and the status it has', async () => {
+      const both = { ...saleCharged('es'), choices: { status: [{ value: 'paid', label: 'Pagada' }], 'before.status': [{ value: 'paid', label: 'Pagada' }] } };
+      const m = await mountFlow(ConditionRows, {
+        locale: 'es',
+        provide: { [TRIGGER_EVENT as symbol]: computed(() => 'sale.sale.completed') },
+        props: { modelValue: { 'input.before.status': { eq: 'paid' } }, choices: [{ path: 'input.status', group: 'input', example: 'paid' }], steps: [], catalog: { ...CHARGED, events: [both] }, testid: 'cond' },
+      });
+      await ionValue(m.find('cond-path-0').element, 'input.status');
+      expect((m.wrapper.emitted('update:modelValue') ?? []).map(([value]) => value).at(-1)).toEqual({ 'input.status': { eq: 'paid' } });
+    });
+  });
+
   it('another event lists nothing for the same datum: its value is typed', async () => {
     const m = await mountFlow(ConditionRows, {
       provide: { [TRIGGER_EVENT as symbol]: computed(() => 'sale.sale.completed') },
@@ -367,5 +407,21 @@ describe('ConditionRows', () => {
       await click(m.find('cond-add').element);
       expect(dataList(m).disabled).toBe(false);
     });
+  });
+
+  // hub#4828: what starts it changed, and a condition on a datum the new event did not bring never held, without a word.
+  it('a row on a datum the last event of what starts it did not bring says so under it, also the datum it compares with', async () => {
+    const provide = {
+      [EVENT_SAMPLE as symbol]: { sample: shallowRef({ name: 'Ana' }), state: shallowRef<SampleState>('found'), error: shallowRef(null), reload: async () => undefined },
+      [TRIGGER_EVENT as symbol]: computed(() => 'customer.customer.created'),
+    };
+    const modelValue = { 'input.payment_method_name': { eq: 'Card' }, 'input.name': { eq: 'Ana', neq: 'input.total' } };
+    const m = await mountFlow(ConditionRows, { locale: 'es', provide, props: { modelValue, choices: CHOICES, steps: [], catalog: null, testid: 'cond' } });
+    const said = (n: number) => (m.find(`cond-unbrought-${n}`).exists() ? m.find(`cond-unbrought-${n}`).text() : null);
+    expect([said(0), said(1), said(2)]).toEqual([
+      'La última vez que pasó «se crea una ficha de cliente» no trajo «Nombre de la forma de pago». Si no lo trae nunca, elige otro dato o quítalo.',
+      null,
+      'La última vez que pasó «se crea una ficha de cliente» no trajo «Total». Si no lo trae nunca, elige otro dato o quítalo.',
+    ]);
   });
 });
