@@ -336,7 +336,10 @@ Si falla: sin nombre, **Guardar** no guarda: marca «Nombre» («Rellena este ca
 tipo («Introduce un número.» si se escribe «tres» en un número, «Elige una de las opciones.»), un
 número que se puede leer de dos maneras, como «1.250» («Esta cifra se puede leer de dos maneras…»), un
 campo que ya no existe o un teléfono que no es de su país rechazan TODO el guardado:
-el motivo sale junto a su campo, hasta que se corrige ese campo, y la ficha conserva lo que tenía guardado. La casilla «Activo»
+el motivo sale junto a su campo, hasta que se corrige ese campo, y la ficha conserva lo que tenía guardado. Un valor
+que la ficha ya tenía y que no se ha tocado se conserva aunque su campo haya cambiado después (una opción quitada de una
+selección): se sigue viendo en el formulario, la lista lo ofrece junto a las opciones de ahora, y no impide guardar lo
+demás. La casilla «Activo»
 desmarcada solo cambia la cifra «Activos»: la ficha sigue saliendo en búsquedas, en el TPV y en
 WhatsApp.
 Implicados: WHATSAPP_INBOX-F04
@@ -891,7 +894,8 @@ Pasos:
 2. **Guardar** → «Campo creado». El campo aparece en la ficha de TODOS los clientes, al verla y al
    editarla, con su forma.
 3. Al editar («Editar · Talla») aparece «Activo»: un campo inactivo no sale en las fichas ni se
-   exige, y sus valores se quedan. Se cambia todo menos el tipo, si ya hay fichas con un valor. Como la de un
+   exige, y sus valores se quedan. Se cambia todo menos el tipo, si ya hay fichas con un valor. Quitar una opción no
+   toca las fichas que la tenían: la conservan y se siguen pudiendo editar. Como la de un
    grupo, esa ventana tiene su propia dirección y **Copiar enlace**.
    **Eliminar** → «¿Eliminar Talla? Se borran también los valores guardados en las fichas.» →
    «Campo Talla eliminado».

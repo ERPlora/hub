@@ -169,3 +169,46 @@ def test_without_field_values_the_required_fields_are_not_checked(fields):
         run("customer.customer.update", CustomerPatchIn(id=ana.id, city="Madrid")).city
         == "Madrid"
     )
+
+
+# An option taken out of a select field (CUSTOMER-F04): the cards that had it keep it
+
+
+def size_retired(ana):
+    """A «Size» select whose «M» was taken out after Ana's card was saved with it."""
+    size = CustomField.objects.create(name="Size", field_type="select", options=["S", "M", "L"])
+    CustomFieldValue.objects.create(customer=ana, field=size, value="M")
+    size.options = ["S", "L"]
+    size.save(update_fields=["options"])
+    return size
+
+
+def test_a_card_keeps_an_option_since_taken_out_and_saves_the_rest():
+    ana = card("Ana")
+    size = size_retired(ana)
+    sent = [{"field_id": size.id, "value": "M"}]
+    run("customer.customer.update", CustomerPatchIn(id=ana.id, notes="Prefers mornings", field_values=sent))
+    ana.refresh_from_db()
+    assert (ana.notes, values(ana)) == ("Prefers mornings", {"Size": "M"})
+
+
+@pytest.mark.parametrize("value", ["M", "XL"])
+def test_an_option_out_of_the_list_is_still_refused_where_it_is_new(value):
+    ana, bea = card("Ana"), card("Bea")
+    size = size_retired(ana)
+    with pytest.raises(InvalidPayload) as excinfo:
+        run("customer.customer.update", CustomerPatchIn(id=bea.id, field_values=[{"field_id": size.id, "value": value}]))
+    assert invalid(excinfo.value) == (
+        422,
+        "customer.field_invalid_option",
+        {f"field_values.{size.id}": "Choose one of the options."},
+    )
+
+
+def test_a_card_with_an_option_since_taken_out_changes_it_only_to_one_of_the_list():
+    ana = card("Ana")
+    size = size_retired(ana)
+    with pytest.raises(InvalidPayload):
+        run("customer.customer.update", CustomerPatchIn(id=ana.id, field_values=[{"field_id": size.id, "value": "XL"}]))
+    run("customer.customer.update", CustomerPatchIn(id=ana.id, field_values=[{"field_id": size.id, "value": "L"}]))
+    assert values(ana) == {"Size": "L"}

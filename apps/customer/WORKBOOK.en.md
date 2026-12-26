@@ -326,7 +326,7 @@ was erased.
 Involved: CUSTOMER-F24, BASE-F119
 
 ### CUSTOMER-F04 Edit the card and its custom fields
-<!-- from WORKBOOK.md sha256:1c8de8106057 -->
+<!-- from WORKBOOK.md sha256:a95564c167dd -->
 Status: done
 Actor: everyone who manages cards (owner, administrator, manager, employee)
 Screen: Customer card
@@ -349,7 +349,10 @@ If it fails: without a name, **Save** saves nothing: it marks "Name" ("Fill in t
 ("Enter a number." if "three" is written in a number, "Choose one of the options."), a number that can be read in two ways, such as "1,250" ("This figure can be
 read in two ways…"), a field that no longer
 exists or a phone that is not of its country reject the WHOLE save: the reason shows next to its field,
-until that field is corrected, and the card keeps what it had saved. The "Active" checkbox unticked only changes the "Active" figure:
+until that field is corrected, and the card keeps what it had saved. A value the card already had and that was not
+touched is kept even if its field changed afterwards (an option taken out of a select): it still shows in the form,
+the list offers it beside today's options, and it does not stop the rest from being saved. The "Active"
+checkbox unticked only changes the "Active" figure:
 the card still shows in searches, at the till and on WhatsApp.
 Involved: WHATSAPP_INBOX-F04
 
@@ -923,7 +926,7 @@ The link of a tag that no longer exists says "That tag no longer exists." and le
 Involved: BASE-F84
 
 ### CUSTOMER-F29 Define the card's custom fields
-<!-- from WORKBOOK.md sha256:73b12db5ff31 -->
+<!-- from WORKBOOK.md sha256:a7c6bd06bfc1 -->
 Status: done
 Actor: owner, administrator, manager; an employee does not open Fields: by its address, "No access" (BASE-F118)
 Screen: Fields
@@ -934,7 +937,8 @@ Steps:
    editing it, with its shape.
 3. When editing ("Edit · Size") "Active" appears: an inactive field does not show on the cards and is
    not demanded, and its values stay. Everything can be changed except the type, if there are already
-   cards with a value. As a group's, that window has its own address and **Copy link**. **Delete** → "Delete Size? The values saved on the cards are deleted too." →
+   cards with a value. Taking an option out does not touch the cards that had it: they keep it and can still be
+   edited. As a group's, that window has its own address and **Copy link**. **Delete** → "Delete Size? The values saved on the cards are deleted too." →
    "Field Size deleted".
 4. As with the groups, an employee does not open Fields: by its address, "No access".
 In: the field's definition.
