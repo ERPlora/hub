@@ -2594,7 +2594,7 @@ an administrator can change the files.".
 Involved: BASE-F40, BASE-F94
 
 ### BASE-F74 Preview and download a file
-<!-- from WORKBOOK.md sha256:d585c7272dda -->
+<!-- from WORKBOOK.md sha256:96032c0a5031 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2629,6 +2629,10 @@ could not be read" with "It may be damaged or saved in another format. Download 
 device."; a sheet or a document over 10 MB (or one that would take too much once opened) is not even fetched: "Too
 large to preview" with "The preview opens files of up to 10 MB. Download it to open it with an app on your device.".
 "Download" is always at the top. If it could not be downloaded, "Could not download “menu.pdf”:" and the reason.
+After an update of ERPlora, with the page still on the previous version, the piece with which the page reads a PDF, a
+sheet or a document may not arrive: the page loads again by itself, in the same folder and already on the new version,
+and the file opens when tapped again; it never says a good file is damaged. If the server does not answer, "The file
+could not be opened" with "The file's content did not arrive. Check the connection and try again.".
 Involved: CHAT-F03, BASE-F112 (inside the app)
 
 ### BASE-F75 Move and rename a file or a folder
