@@ -2947,7 +2947,10 @@ intentarlo.», «Esa persona no puede aprobarlo: pídeselo a alguien que pueda h
 aprobación»), «Esto ya no necesita aprobación: vuelve a hacerlo.», «Esto no se aprueba con un PIN.» (también si
 mientras tanto el rol de quien lo pide pasó a «No»), la espera tras demasiados intentos o «No se pudo enviar la
 aprobación. Comprueba la conexión y vuelve a intentarlo.». Sin nadie con PIN que pueda: «Aquí nadie puede aprobarlo con
-un PIN. Quien pueda hacerlo puede pasar su placa.». «Cancelar» devuelve a la app su rechazo.
+un PIN. Quien pueda hacerlo puede pasar su placa.». «Cancelar» devuelve a la app su rechazo. Tras una actualización
+de ERPlora, con la página aún en la versión anterior, la ventana puede no llegar: la página se vuelve a cargar sola, ya
+con la versión nueva, y al repetir la acción sale la pregunta. Si el servidor no responde, la app dice su rechazo, como
+con «Cancelar».
 Implicados: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Consultar quién aprobó qué

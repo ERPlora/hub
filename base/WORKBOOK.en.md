@@ -3026,7 +3026,7 @@ the last it knew, as with the other notices.
 Involved: BASE-F10, BASE-F82, BASE-F128
 
 ### BASE-F84 Approve with a manager's PIN
-<!-- from WORKBOOK.md sha256:2e9ba7e85bd3 -->
+<!-- from WORKBOOK.md sha256:eef350d2fd13 -->
 Status: done
 Actor: employee, manager
 Screen: An approval is needed
@@ -3064,7 +3064,10 @@ again.", "That person cannot approve this: ask somebody who may do it themselves
 approval"), "This no longer needs an approval: do it again.", "This is not approved with a PIN." (also if meanwhile the
 role of whoever asks became "No"), the wait after too many attempts or "Could not send the approval. Check the
 connection and try again.". With nobody with a PIN who may: "Nobody here can approve this
-with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the app back its refusal.
+with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the app back its refusal. After an update
+of ERPlora, with the page still on the previous version, the dialog may not arrive: the page loads again by itself,
+already on the new version, and repeating the action brings up the question. If the server does not answer, the app
+tells its refusal, as with "Cancel".
 Involved: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Look up who approved what
