@@ -1,7 +1,7 @@
 """What of Services travels in an export of the business (BASE-F35) besides its categories and services: the vouchers
-of its catalogue, each with its terms and its services by name, read with Services' own list and written with its own
-create, so that loading the file brings them back as they were. The vouchers sold are what already happened: they never
-travel.
+of its catalogue, each with its terms and its services by name and category, read with Services' own list and written
+with its own create, so that loading the file brings them back as they were. The vouchers sold are what already
+happened: they never travel.
 
 Every test runs against the real apps, in business A's own database, as production does.
 """
@@ -73,12 +73,12 @@ def test_loading_the_file_again_duplicates_nothing(ctx):
     assert parts(report)["service.package"] == (0, 2, 0)
 
 
-def test_a_voucher_names_its_services_by_name_never_by_an_id_of_the_business_that_made_the_file(ctx):
+def test_a_voucher_names_its_services_by_name_and_category_never_by_an_id_of_the_business_that_made_the_file(ctx):
     a_catalogue(ctx)
 
     vouchers = {row["name"]: row for row in data_of(ctx, ["service"])["service.package"]}
 
-    assert vouchers["Colour pack"]["items"] == COLOUR_PACK["items"]
+    assert vouchers["Colour pack"]["items"] == [item | {"service_category": ""} for item in COLOUR_PACK["items"]]
 
 
 def test_a_voucher_of_a_service_the_business_does_not_have_is_told_and_the_others_load(ctx):
@@ -159,3 +159,18 @@ def test_a_service_moved_to_a_category_since_the_file_was_made_was_already_there
 
     assert the_services(ctx) == [("Bookkeeping review", "Men", 6000, 60)]
     assert parts(report)["service.service"] == (0, 1, 0)
+
+
+@pytest.mark.parametrize("category", ["Women", "Men"])
+def test_a_voucher_of_one_of_two_services_named_alike_comes_back_with_that_one(ctx, category):
+    two_cuts(ctx)
+    cut = next(row for row in call(ctx, "service.service.list", limit=100).rows if row.category_name == category)
+    call(ctx, "service.package.create", name="Five cuts", items=[{"service_id": cut.id, "sessions": 5}])
+    file = exported(ctx, ["service"])
+    emptied(ctx)
+
+    report = loaded_back(ctx, file)
+
+    [voucher] = call(ctx, "service.package.list", limit=100).rows
+    assert [(item.service_id, item.sessions) for item in voucher.items] == [(cut.id, 5)]
+    assert parts(report)["service.package"] == (1, 0, 0)

@@ -259,6 +259,24 @@ def create_each(ctx: OperationContext, rows: list[dict], loaded: Loaded, *, name
             after(row, pk)
 
 
+def which(known: list[tuple[Any, Identity]], wanted: Identity) -> Any | None:
+    """The id of the row ``wanted`` names among ``known``, each row of the business by its id and its identity: the one
+    that is it exactly or else the only one with its name; none when there is none, or several have its name and none
+    is it."""
+    named = [(pk, have) for pk, have in known if wanted and have[:1] == wanted[:1]]
+    return next((pk for pk, have in named if have == wanted), named[0][0] if len(named) == 1 else None)
+
+
+def pointed(row: dict, field: str, known: list[tuple[Any, Identity]], *apart: Any) -> dict:
+    """``row`` with the row it names by ``field`` (a voucher's service, by its name) given by its id in ``<field>_id``
+    when ``known`` tells which it is by that name and by what tells it from its namesakes (``apart``: the service's
+    category); as it is otherwise, for its app to find it by its name as it always does."""
+    pk = which(known, identity(row.get(field), *apart))
+    if pk is None:
+        return row
+    return {name: value for name, value in row.items() if name != field} | {f"{field}_id": str(pk)}
+
+
 def ids_of(name: str, **params: Any) -> Callable[[OperationContext], list[str]]:
     """A dataset's ``ids``: those of every row of the list ``name``."""
     return lambda ctx: [str(row.id) for row in pages(ctx, name, **params)]

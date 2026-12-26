@@ -278,3 +278,31 @@ def test_a_backup_of_business_b_carries_its_lists_and_none_of_business_a_s(ctx, 
 
     assert [row["code"] for row in data["pricing.price_list"]] == ["TERRACE"]
     assert "pricing.rule" not in data
+
+
+def two_cuts(ctx) -> dict:
+    """«Cut» for women and «Cut» for men, by their category."""
+    for category in ("Women", "Men"):
+        call(ctx, "service.category.create", name=category)
+        call(ctx, "service.service.create", name="Cut", category=category, price=3000, tax_category_key="service.generic")
+    return {row.category_name: row.id for row in call(ctx, "service.service.list", limit=100).rows}
+
+
+@pytest.mark.parametrize("category", ["Women", "Men"])
+def test_the_prices_and_the_rule_of_one_of_two_services_named_alike_come_back_on_their_own_service(ctx, category):
+    cuts = two_cuts(ctx)
+    call(ctx, "pricing.price_list.create", code="VIP", name="VIP clients")
+    call(ctx, "pricing.price_item.add", price_list="VIP", service_id=cuts["Women"], price=4000)
+    call(ctx, "pricing.price_item.add", price_list="VIP", service_id=cuts["Men"], price=1800)
+    call(ctx, "pricing.rule.create", code="XMAS", name="Christmas cut", rule_type="percent", percent="10",
+         applies_to="service", service_id=cuts[category])
+    file = exported(ctx, APPS)
+    blueprint.removal.reset(ctx, ["pricing"])
+
+    report = loaded_back(ctx, file)
+
+    prices = {item.service_id: item.price for item in call(ctx, "pricing.price_item.list", limit=100).rows}
+    assert prices == {cuts["Women"]: 4000, cuts["Men"]: 1800}
+    [rule] = call(ctx, "pricing.rule.list", limit=100).rows
+    assert rule.service_id == cuts[category]
+    assert pricing_parts(report) == [("pricing.price_list", "applied", 1), ("pricing.rule", "applied", 1)]

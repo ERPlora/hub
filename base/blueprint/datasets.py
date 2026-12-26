@@ -14,6 +14,7 @@ from live.errors import OperationError
 from live.meta import module_configs
 
 from base import activation, blueprint_products
+from base.apps_on import active_apps
 from base.blueprint.calls import (
     NO_NAME,
     PAGE,
@@ -32,6 +33,7 @@ from base.blueprint.calls import (
     ids_of,
     natural_key,
     pages,
+    pointed,
     reason,
     remover,
     text_of,
@@ -232,8 +234,35 @@ def _service_key(name: str, category: str) -> Identity:
     return identity(name, category)
 
 
+#: Where a row of the file that names a service (a voucher's line, a price, a discount rule) keeps that service's
+#: category, to tell it from its namesakes.
+SERVICE_CATEGORY = "service_category"
+
+
+def _offered_services(ctx: OperationContext) -> list:
+    """The services the business offers; none while Services is off, and then a file names a service by its name."""
+    return list(pages(ctx, "service.service.list")) if "service" in active_apps(ctx.scope) else []
+
+
+def service_categories(ctx: OperationContext) -> dict[UUID, str]:
+    """Each service's category by the service's id, to write next to its name where a row of the file names it."""
+    return {row.id: row.category_name or "" for row in _offered_services(ctx)}
+
+
+def known_services(ctx: OperationContext) -> list[tuple[UUID, Identity]]:
+    """Every service the business offers by its id and as a load tells it apart."""
+    return [(row.id, _service_key(row.name, row.category_name or "")) for row in _offered_services(ctx)]
+
+
+def to_service(row: dict, known: list[tuple[UUID, Identity]]) -> dict:
+    """``row``, a row of the file that names a service, with that service by its id when ``known`` tells which of its
+    namesakes it is by its category, which never reaches the app."""
+    named = {name: value for name, value in row.items() if name != SERVICE_CATEGORY}
+    return pointed(named, "service", known, text_of(row, SERVICE_CATEGORY))
+
+
 def _service_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = [_service_key(row.name, row.category_name or "") for row in pages(ctx, "service.service.list")]
+    existing = [have for _, have in known_services(ctx)]
 
     def build(row: dict) -> dict:
         fields = {name: row[name] for name in SERVICE_FIELDS if name in row}
