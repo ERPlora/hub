@@ -146,3 +146,21 @@ describe('ParamBox: a figure typed with the point of the thousands, with the Hub
     expect(await typed('string', '1.000')).toBe('1.000');
   });
 });
+
+describe('ParamBox before the actions of the apps are read: what it takes is not known yet', () => {
+  it('nothing is typed until they are in: «1.000» typed as a text would be kept unread', async () => {
+    const s = await setup({ name: 'stock', type: 'integer' }, 5);
+    await s.wrapper.setProps({ catalog: null, field: undefined });
+    const box = () => s.find('pb-text-0').element as HTMLTextAreaElement;
+    expect([box().value, box().readOnly]).toEqual(['5', true]);
+    await s.wrapper.setProps({ catalog: TASK_CATALOG, field: field({ name: 'stock', type: 'integer' }) });
+    expect(box().readOnly).toBe(false);
+  });
+
+  it('a datum of the automation is inserted all the same', async () => {
+    const s = await setup({ type: 'string' }, '');
+    await s.wrapper.setProps({ catalog: null, field: undefined });
+    await click(s.find('pb-insert').element);
+    expect(s.emitted()).toEqual(['steps.s1.number']);
+  });
+});

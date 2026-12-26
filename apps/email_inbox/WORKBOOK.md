@@ -932,8 +932,9 @@ Pantalla: Bandeja de entrada
 Pasos:
 1. Escribe una respuesta en una conversación o un correo nuevo: unos segundos después de parar, el redactor dice
    «Guardando…» y luego «Borrador guardado · 12:41». No hay botón de guardar.
-2. Sal cuando quieras, sin enviar: no pregunta. Una respuesta queda en su conversación, con «Borrador» en su fila; un
-   correo nuevo, en «Borradores», con el aviso «Guardado en Borradores».
+2. Sal cuando quieras, sin enviar y por donde quieras (la flecha del correo, «Atrás», el menú o «Mis apps»): no
+   pregunta. Una respuesta queda en su conversación, con «Borrador» en su fila; un correo nuevo, en «Borradores», con el
+   aviso «Guardado en Borradores» en cuanto está guardado, una sola vez, en la pantalla a la que vas.
 3. Vuelve desde cualquier dispositivo: la conversación abre su redactor con lo escrito y los adjuntos, y un correo nuevo
    se retoma desde «Borradores» (EMAIL_INBOX-F26).
 4. Para tirarlo, **Descartar el borrador** (la papelera), con «¿Descartar el borrador?»: **Descartar** lo borra y

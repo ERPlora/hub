@@ -73,7 +73,7 @@ const composeKey = computed(() => {
   if (open?.kind !== 'compose') return '';
   return open.id ? (keptAs.get(open.id) ?? open.id) : `new-${newOnes}`;
 });
-const opened = useTemplateRef<{ flush: () => Promise<boolean>; showWritten: () => Promise<void> }>('opened');
+const opened = useTemplateRef<{ flush: () => Promise<boolean>; showWritten: () => Promise<void>; pageLeft?: () => Promise<void> }>('opened');
 /** What is open: the new email only for whoever may answer. */
 const pane = computed(() => (panes.pane.value?.kind === 'compose' && !session.can('email_inbox.reply') ? null : panes.pane.value));
 const connecting = ref(false);
@@ -88,9 +88,10 @@ const mayLeave = useUnsavedChanges('email-inbox-layout', holding, () => t('email
 /** How many times what was open was let go: each time, it opens again from what is kept. */
 const released = ref(0);
 // Ionic keeps the inbox mounted under the screen opened over it, and a link to what it has open shows this same page:
-// what leaving asked about was discarded, so once the page is out of sight what is open starts again.
+// what leaving asked about was discarded, so once the page is out of sight what is open starts again; a new email left
+// with nothing to ask about says it is kept then, not when the way back unmounts it.
 onIonViewDidLeave(() => {
-  if (!holding.value) return;
+  if (!holding.value) return void opened.value?.pageLeft?.();
   holding.value = false;
   released.value += 1;
 });
@@ -157,7 +158,7 @@ function scheduled(out: DraftOut): void {
 function kept(draft: DraftOut): void {
   if (pane.value?.kind !== 'compose' || pane.value.id === draft.id) return;
   keptAs.set(draft.id, composeKey.value);
-  void panes.compose(draft.id);
+  void panes.nameDraft(draft.id);
 }
 </script>
 

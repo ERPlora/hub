@@ -955,7 +955,7 @@ now.", and nothing is connected. If this Hub has no sign-in with Microsoft set u
 Involved: EMAIL_INBOX-F01, EMAIL_INBOX-F03, EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F24 Save and pick up a draft, and discard it
-<!-- from WORKBOOK.md sha256:f0bfedd63c20 -->
+<!-- from WORKBOOK.md sha256:35f17357ca08 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -963,8 +963,9 @@ Screen: Inbox
 Steps:
 1. Write a reply in a conversation or a new email: a few seconds after you stop, the composer says "Saving…" and then
    "Draft saved · 12:41 PM". There is no save button.
-2. Leave whenever you want, without sending: nothing is asked. A reply stays in its conversation, with "Draft" in its
-   row; a new email, in "Drafts", with the notice "Saved in Drafts".
+2. Leave whenever you want, without sending and whichever way (the email's arrow, "Back", the menu or "My apps"):
+   nothing is asked. A reply stays in its conversation, with "Draft" in its row; a new email, in "Drafts", with the
+   notice "Saved in Drafts" as soon as it is kept, once, on the screen you go to.
 3. Come back from any device: the conversation opens its composer with what was written and the attachments, and a new
    email is picked up from "Drafts" (EMAIL_INBOX-F26).
 4. To throw it away, **Discard the draft** (the bin), with "Discard the draft?": **Discard** deletes it and **Cancel**
