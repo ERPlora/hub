@@ -870,7 +870,8 @@ def check_charge(card):
 def own_customer_charge(card):
     order = run("sale.order.open", {"lines": [{"product": "COF"}]})
     run("customer.order.link", {"order_id": str(order.id), "customer_id": str(card.id)})
-    data = {"idempotency_key": "card-own", "order_id": str(order.id), "order_version": order.version}
+    version = run("sale.order.get", {"order_id": str(order.id)}).version  # The link changed the check.
+    data = {"idempotency_key": "card-own", "order_id": str(order.id), "order_version": version}
     return lambda: run("sale.sale.complete", data)
 
 

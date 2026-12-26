@@ -705,7 +705,8 @@ Pasos:
    enlace sin cliente y el enlace se quita.
 Entra: el pedido y el cliente (o ninguno), con el permiso de quien está en la caja.
 Sale: el enlace cliente ↔ pedido y su aviso (`customer.order.linked` o `customer.order.unlinked`).
-Venta lo lee para devolver el cliente a la cuenta (CUSTOMER-F17) y, al cobrar una cuenta sin decir el
+Si la cuenta sigue abierta, cuenta como un cambio de la cuenta: otro TPV que la estuviera cobrando se entera antes de
+cobrarla (SALE-F01). Venta lo lee para devolver el cliente a la cuenta (CUSTOMER-F17) y, al cobrar una cuenta sin decir el
 cliente (por el asistente o la API), para que la venta sea suya (SALE-F01). La ficha del cliente lo enseña en su
 pestaña **Pedidos**.
 Si falla: la venta sigue; Venta avisa «No se ha podido unir el cliente a la cuenta. Vuelve a
@@ -1201,7 +1202,8 @@ enlace.
 
 ### Lo que necesita de otras apps
 
-Nada para funcionar. Con **Venta** se usan el buscador del TPV, el enlace al pedido y las compras;
+Nada para funcionar. Con **Venta** se usan el buscador del TPV, el enlace al pedido, que además avisa a
+Venta de que la cuenta cambió (`sale.order.note_customer`), y las compras;
 con **Citas**, el bloque de visitas y el alta desde la agenda; con la **Bandeja de WhatsApp**, el
 reconocimiento por número y el alta automática. Ninguna de esas apps es requisito de Clientes: son
 ellas las que usan los servicios de Clientes.

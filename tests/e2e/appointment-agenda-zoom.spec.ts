@@ -78,6 +78,36 @@ test('APPOINTMENT-F29 — zooming keeps the hour at the top, stops at each end a
   }
 });
 
+// The smallest size keeps the appointments readable, so on these screens a day of 8:00 to 20:00 is longer than the agenda.
+for (const label of ['1440x900', '375x667'] as const) {
+  test(`APPOINTMENT-F29 — zoomed out, the hours that do not fit are reached by scrolling down at ${label}`, async ({ browser }) => {
+    const { width, height } = REVIEW_SIZES.find((size) => size.label === label)!;
+    const { context, page } = await ownerPage(browser, '/appointment/agenda', { width, height });
+    try {
+      await openTheGrid(page);
+      const view = shown(page);
+      await view.locator('[data-testid=appointment-grid-zoom-out]').click();
+      await expect.poll(() => heightOf(page, 'appointment-grid-hour')).toBe(60);
+      await expect(view.locator('[data-testid=appointment-grid-zoom-out]')).toHaveAttribute('aria-disabled', 'true');
+      const lastHour = view.locator('[data-testid=appointment-grid-hour]').last();
+      const scroller = view.locator('[data-testid=appointment-grid-scroller]');
+      await scroller.evaluate((element) => {
+        element.scrollTop = 0;
+      });
+      await expect(lastHour).not.toBeInViewport();
+      await capture(page, `APPOINTMENT-F29-zoomed-out-${label}`, { animations: 'disabled' });
+      await scroller.hover();
+      // On a phone the page scrolls too, once the agenda reaches its end.
+      await expect(async () => {
+        await page.mouse.wheel(0, 1000);
+        await expect(lastHour).toBeInViewport({ ratio: 0.99, timeout: 500 });
+      }).toPass({ timeout: 10_000 });
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 for (const size of REVIEW_SIZES) {
   test(`APPOINTMENT-F29 — the zoomed agenda and its buttons fit at ${size.label}`, async ({ browser }) => {
     const { context, page } = await ownerPage(browser, '/appointment/agenda', { width: size.width, height: size.height });
