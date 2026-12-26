@@ -6,6 +6,7 @@ import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { about } from '../lib/estimated';
 import type { Totals } from '../lib/totals';
 
 const props = defineProps<{ figures: Totals }>();
@@ -13,7 +14,7 @@ const props = defineProps<{ figures: Totals }>();
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 
-const amount = (cents: number, estimated: boolean) => `${estimated ? '≈ ' : ''}${formatMoney(cents, locale.value, money.value)}`;
+const amount = (cents: number, estimated: boolean) => about(formatMoney(cents, locale.value, money.value), estimated);
 const percent = (rate: string) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(Number(rate));
 
 interface Row {

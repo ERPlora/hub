@@ -26,6 +26,7 @@ import { searchCategories, searchGroups, searchProducts, searchServices } from '
 import { groupName } from '../lib/rules';
 import type { RuleType } from '../operations/fields';
 import type { RuleIn, RuleOut, RuleScope } from '../operations/rules';
+import RuleTierRow from './RuleTierRow.vue';
 
 const TYPES: readonly RuleType[] = ['percent', 'fixed', 'buy_x_get_y', 'tiered'];
 const SCOPES: readonly RuleScope[] = ['all', 'products', 'services', 'category', 'product', 'service'];
@@ -405,44 +406,18 @@ const canDismiss = useUnsavedFormOnOpen(
           data-testid="pricing-rule-form-tiers"
         >
           <legend>{{ t('pricing.rules.form.tiers') }}</legend>
-          <div
+          <RuleTierRow
             v-for="(tier, index) in form.tiers"
             :key="index"
-            class="pricing-form__tier"
-          >
-            <DecimalInput
-              thousands
-              :testid="`pricing-rule-form-tier-${index}-min_quantity`"
-              :name="`tiers.${index}.min_quantity`"
-              :model-value="tier.min"
-              :label="$t('pricing.rules.form.tierFrom')"
-              :error-text="fieldErrors[`tiers.${index}.min_quantity`]"
-              :show-error="tried"
-              @update:model-value="setTier(index, { min: $event })"
-            />
-            <ion-input
-              :data-testid="`pricing-rule-form-tier-${index}-percent`"
-              :name="`tiers.${index}.percent`"
-              inputmode="decimal"
-              :value="tier.percent"
-              :label="$t('pricing.rules.form.tierPercent')"
-              label-placement="floating"
-              fill="outline"
-              mode="md"
-              :error-text="fieldErrors[`tiers.${index}.percent`]"
-              :class="invalid(fieldErrors[`tiers.${index}.percent`])"
-              @ion-input="setTier(index, { percent: text($event.detail.value) })"
-            />
-            <ion-button
-              v-if="form.tiers.length > 1"
-              :data-testid="`pricing-rule-form-tier-${index}-remove`"
-              fill="clear"
-              color="danger"
-              @click="removeTier(index)"
-            >
-              {{ t('pricing.rules.form.removeTier') }}
-            </ion-button>
-          </div>
+            :index="index"
+            :min="tier.min"
+            :percent="tier.percent"
+            :removable="form.tiers.length > 1"
+            :errors="fieldErrors"
+            :show-error="tried"
+            @change="setTier(index, $event)"
+            @remove="removeTier(index)"
+          />
           <p
             v-if="fieldErrors.tiers"
             class="pricing-form__error"
@@ -555,7 +530,7 @@ const canDismiss = useUnsavedFormOnOpen(
 }
 .pricing-form__row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   gap: 14px;
 }
 .pricing-form__tiers {
@@ -570,12 +545,6 @@ const canDismiss = useUnsavedFormOnOpen(
   padding: 0 4px;
   font-size: 0.85rem;
   color: var(--ion-color-medium, #5c594f);
-}
-.pricing-form__tier {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: 10px;
-  align-items: start;
 }
 .pricing-form__error {
   margin: 0;

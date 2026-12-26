@@ -143,9 +143,10 @@ test('INVENTORY-F17: a product at or under its threshold is in «Low stock produ
   await login(page, A, '/inventory/dashboard');
   const figure = shown(page).locator('[data-testid=inventory-dashboard-kpi-low-stock]');
   await expect(figure).toBeVisible();
-  const before = Number(await figure.getAttribute('data-value'));
+  const read = async () => Number(await figure.locator('.ep-stat-card__value').textContent());
+  const before = await read();
   await createProduct(context, { name: 'E2E Milk', sku, initial_stock: '1', low_stock_threshold: '10' });
-  await expect.poll(async () => Number(await figure.getAttribute('data-value'))).toBe(before + 1);
+  await expect.poll(read).toBe(before + 1);
   const table = shown(page).locator('[data-testid=inventory-dashboard-low-stock-row]', { hasText: sku });
   await expect(table).toBeVisible();
   await expect(table.locator('[data-testid=inventory-low-stock-stock]')).toHaveText('1');

@@ -49,6 +49,7 @@
       "valueAtCost": "at cost",
       "withoutCost": "{n} product without recorded cost: the value shown is partial | {n} products without recorded cost: the value shown is partial",
       "statsError": "Inventory metrics could not be loaded.",
+      "toRestock": "To restock",
       "lowStockTitle": "Low stock products",
       "lowStockEmpty": "No products in low stock.",
       "lowStockLoadError": "The low stock products could not be loaded"
@@ -141,11 +142,11 @@
       "countTitle": "Stock count — {name}",
       "countDiff": "Difference",
       "countQty": "Counted stock",
-      "countReason": "Reason (required)",
+      "reason": "Reason (required)",
       "countSubmit": "Apply count",
       "writeOffTitle": "Write-off — {name}",
       "writeOffQty": "Quantity written off",
-      "writeOffReason": "Reason: waste, breakage, own consumption… (required)",
+      "writeOffReasons": "Waste, breakage, own consumption…",
       "writeOffSubmit": "Write off",
       "receiveUnknown": "We couldn’t confirm whether the goods were received. Recording them again won’t bring them in twice.",
       "writeOffUnknown": "We couldn’t confirm whether the stock was written off. Writing it off again won’t take it out twice."

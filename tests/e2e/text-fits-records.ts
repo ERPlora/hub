@@ -1,6 +1,6 @@
 // The sheets of a record, the till with a check and its windows (text-fits-till.ts), the faces of «Switch user»
 // (text-fits-faces.ts), the window that delivers a sales order, the email inbox with its «Drafts» and «Scheduled», and the
-// notice of an upload, for screens-text-fits.spec.ts: what opens with a press on a row, only with an account connected or
+// notice of an upload, with the steps of text-fits-steps.ts, for screens-text-fits.spec.ts: what opens with a press on a row, only with an account connected or
 // only after something is done, filled through each app's own API with names as long as real ones, and how the seed takes
 // them away. A sheet's title is the record's name, and often the only place of the sheet that says it, as the notice is
 // the only one that says why a file was refused.
@@ -18,6 +18,7 @@ import { psql } from './psql';
 import { post, rowAction } from './service-helpers';
 import { A } from './stack';
 import { forgetFaces, seedFaces } from './text-fits-faces';
+import { forgetSteps, stepScreens } from './text-fits-steps';
 import { tillScreens } from './text-fits-till';
 import { toastSaying } from './toast-helpers';
 
@@ -116,6 +117,7 @@ export async function removeRecords(context: BrowserContext): Promise<void> {
     ].join('; '),
   );
   forgetFaces();
+  forgetSteps();
   cleanInventory();
   await forgetAccounts(context);
   await api(context, A, 'POST', '/files/delete', { path: FOLDER });
@@ -152,6 +154,7 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
     sheet('the delivery of a sales order', '/sales_order/orders', 'Entregar y facturar', (page) => rowAction(page, 'sales-order-orders', order.id, 'deliver')),
     ...(await tillScreens(context, dish, { reserved: GUEST.name, later: LATER })),
     await seedFaces(context),
+    ...(await stepScreens(context, BUYER)),
     { screen: 'email inbox', address: '/email_inbox/inbox', whole: '[data-testid=email-inbox-search]' },
     { screen: 'email inbox · drafts', address: '/email_inbox/inbox?folder=drafts', whole: DRAFT_SUBJECT, says: DRAFT.subject },
     { screen: 'email inbox · scheduled', address: '/email_inbox/inbox?folder=scheduled', whole: DRAFT_SUBJECT, says: SCHEDULED.subject },

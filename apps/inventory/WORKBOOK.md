@@ -142,8 +142,8 @@ cada uno. Se pone al día sola con cada venta y cada movimiento.
 
 #### Detalle
 Cifras de arriba: «Productos seguidos», «En stock», «Agotados», «Stock bajo» y «Valor de
-existencias» («a coste»). Las cuatro primeras llevan a Productos. Si hay artículos con control de
-stock sin coste, la nota «N producto(s) sin coste registrado: el valor mostrado es parcial». Quien no ve los
+existencias» («a coste»). Las cuatro primeras llevan a Productos, y «Agotados» y «Stock bajo» llevan la marca «Por
+reponer» si no son cero. Si hay artículos con control de stock sin coste, la nota «N producto(s) sin coste registrado: el valor mostrado es parcial». Quien no ve los
 costes no tiene ni el valor ni la nota.
 Debajo, la tabla «Productos con stock bajo» (Nombre, SKU, Stock, Umbral), 5 por página.
 Vacía: «Sin productos en stock bajo.». Cargando: «Cargando…». Error: «No se pudieron cargar las
@@ -222,8 +222,8 @@ contado», «Motivo (obligatorio)» y «Aplicar recuento», que marca lo que fal
 sale dentro de la ventana.
 
 #### Baja
-Ventana «Baja — <producto>»: «Stock actual», «Cantidad que se da de baja», «Motivo: merma, rotura,
-consumo propio… (obligatorio)» y «Dar de baja», que marca lo que falta. Un rechazo sale dentro
+Ventana «Baja — <producto>»: «Stock actual», «Cantidad que se da de baja», «Motivo (obligatorio)»,
+con la ayuda «Merma, rotura, consumo propio…», y «Dar de baja», que marca lo que falta. Un rechazo sale dentro
 de la ventana.
 
 #### Importar productos

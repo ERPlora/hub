@@ -4,18 +4,17 @@
 // with a note when tracked articles have no cost) and «Low stock products», five a page, from the one
 // with less. Both follow the stream: a sale, a count or a new product anywhere re-runs them on the
 // server; nothing here refetches.
-import { type DataTableColumn, DataTable, InlineFeedback, useLiveList, useServerTable } from '@erplora/ui/components';
+import { type DataTableColumn, DataTable, InlineFeedback, StatCard, type StatCardStatus, useLiveList, useServerTable } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
-import KpiTile from '../components/KpiTile.vue';
 import { useT } from '../composables/useT';
 import { formatCount, formatMoney, formatQuantity, useBusinessMoney } from '../lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 type LowRow = OutputOf<'inventory.product.list_low_stock'>['rows'][number];
-type Kpi = { id: string; label: string; value: string; icon: string; to?: string; note?: string; tone?: 'neutral' | 'warning' | 'danger' };
+type Kpi = { id: string; label: string; value: string; icon: string; to?: string; note?: string; status?: StatCardStatus };
 
 const PRODUCTS = '/inventory/products';
 
@@ -35,6 +34,7 @@ const kpis = computed(() => {
   const s = summary.value;
   if (!s) return [];
   const count = (n: number) => formatCount(n, locale.value);
+  const toRestock = t('inventory.dashboard.toRestock');
   const figures: Kpi[] = [
     { id: 'tracked', label: t('inventory.dashboard.tracked'), value: count(s.products_tracked), icon: 'ion:cube-outline', to: PRODUCTS },
     { id: 'in-stock', label: t('inventory.dashboard.inStock'), value: count(s.products_in_stock), icon: 'ion:checkmark-circle-outline', to: PRODUCTS },
@@ -44,7 +44,7 @@ const kpis = computed(() => {
       value: count(s.products_out_of_stock),
       icon: 'ion:close-outline',
       to: PRODUCTS,
-      tone: s.products_out_of_stock > 0 ? ('danger' as const) : ('neutral' as const),
+      status: s.products_out_of_stock > 0 ? { tone: 'danger', label: toRestock } : undefined,
     },
     {
       id: 'low-stock',
@@ -52,7 +52,7 @@ const kpis = computed(() => {
       value: count(s.products_low_stock),
       icon: 'ion:warning-outline',
       to: PRODUCTS,
-      tone: s.products_low_stock > 0 ? ('warning' as const) : ('neutral' as const),
+      status: s.products_low_stock > 0 ? { tone: 'warning', label: toRestock } : undefined,
     },
   ];
   // Empty for whoever does not see the costs (base.view_costs): no tile rather than a value of nothing.
@@ -118,11 +118,11 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
       </InlineFeedback>
       <div
         v-if="summary"
-        class="inventory-dashboard__kpis"
+        class="ep-stat-grid ion-margin-bottom"
         role="group"
         :aria-label="$t('inventory.dashboard.figures')"
       >
-        <KpiTile
+        <StatCard
           v-for="kpi in kpis"
           :key="kpi.id"
           :testid="`inventory-dashboard-kpi-${kpi.id}`"
@@ -131,7 +131,8 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
           :icon="kpi.icon"
           :to="kpi.to"
           :note="kpi.note"
-          :tone="kpi.tone ?? 'neutral'"
+          :tone="6"
+          :status="kpi.status"
         />
       </div>
       <p
@@ -183,13 +184,6 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
 </template>
 
 <style scoped>
-.inventory-dashboard__kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.75rem;
-  margin: 0 0 1rem;
-}
-
 .inventory-dashboard__state {
   margin: 0 0 1rem;
   color: var(--ion-color-medium-shade, var(--ion-color-medium));
