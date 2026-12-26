@@ -665,7 +665,7 @@ real notices, "You do not have permission".
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F14 Save and turn on from the editor
-<!-- from WORKBOOK.md sha256:28aec912a115 -->
+<!-- from WORKBOOK.md sha256:2cc6b2ec5dd9 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -679,6 +679,10 @@ Steps:
 2. Press **Save** ("Saving…" and then "Saved."): the document is saved and, if the switch changed, it is
    then turned on or paused. What is changed while it saves stays in the editor, unsaved until the next **Save**,
    also in an automation just created.
+3. Leaving the automation with changes not saved, also a secret half typed in **Secrets**, first asks "Discard
+   changes?": "Keep editing" keeps them and "Discard changes" leaves without them, and the automation, opened again,
+   comes up as saved. Opening another automation from this one asks nothing, and on coming back the changes are as
+   they were left.
 In: what is in the editor and its unsaved changes.
 Out: the saved automation (`flow.flow.updated`; `flow.flow.enabled` or `flow.flow.paused` if the switch
 changed). Changing the trigger or the steps raises its version: what was already under way carries on with
@@ -686,7 +690,7 @@ the version it started with.
 If it fails: the message in red, next to the step that does not fit; nothing is saved. A failure the Hub
 does not explain (no connection) says "It could not be done right now. Try again in a moment.", never a
 technical text; what was written stays in the editor.
-Involved: FLOW-F03, FLOW-F12, FLOW-F13, FLOW-F15
+Involved: FLOW-F03, FLOW-F12, FLOW-F13, FLOW-F15, FLOW-F26
 
 ### FLOW-F15 Run by hand
 <!-- from WORKBOOK.md sha256:9a5d018f4015 -->
