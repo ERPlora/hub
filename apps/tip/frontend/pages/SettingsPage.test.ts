@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { click, errorFrame, flush, ionChecked, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import { MANAGER, OWNER, mountTip } from '../__tests__/mount-tip';
 import type { SettingsOut } from '../operations';
 import SettingsPage from './SettingsPage.vue';
@@ -137,5 +138,13 @@ describe('SettingsPage: who and when', () => {
     await s.result(OP, SETTINGS);
     expect(s.find('tip-settings-heading').text()).toBe('Propinas al cobrar');
     expect(s.inDoc('tip-settings-enabled')?.textContent?.trim()).toBe('Pedir propina al cobrar');
+  });
+});
+
+describe('SettingsPage (TIP-F01, BASE-F05): left with a change discarded', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.result(OP, SETTINGS);
+    return { ...s, change: () => ionChecked(s.inDoc('tip-settings-enabled'), true), shown: () => s.field('tip-settings-enabled').checked };
   });
 });

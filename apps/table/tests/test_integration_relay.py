@@ -33,6 +33,7 @@ from .conftest import (
     charge,
     ctx_for,
     make_customer,
+    make_hold,
     make_table,
     make_zone,
     pin_clock,
@@ -139,20 +140,56 @@ def test_a_hold_that_forgets_a_name_says_so_and_the_live_plan_paints_it_again(te
     assert "table.table.held" in FLOOR
 
 
-def test_erasing_the_card_a_duplicate_was_merged_into_forgets_the_duplicates_holds_too(terrace, tick):
-    # The hold keeps the absorbed card's id; erasing the card that stays erases the absorbed one too.
+def merged_duplicate(terrace, tick) -> tuple:
+    """A booking of the duplicate card «Ana G.» for two at ``terrace``, confirmed, the card then merged into «Ana García»
+    and the relay run: the booking and the card that stays."""
     absorbed = make_customer("Ana G.", phone="600111333")
     survivor = make_customer("Ana García", phone="600111222")
-    out = book(table_id=str(terrace.id), customer_id=str(absorbed.id), guest_name="Ana G.")
+    out = book(table_id=str(terrace.id), customer_id=str(absorbed.id), guest_name="Ana G.", party_size=2)
     run("reservation.reservation.confirm", {"id": str(out.id)})
     run("customer.customer.merge", {"id": str(survivor.id), "absorbed_id": str(absorbed.id)})
     tick()
+    return out, survivor
+
+
+def test_a_party_whose_card_was_merged_into_another_sits_with_the_card_that_stays(terrace, tick, monkeypatch):
+    # hub#4839: the hold kept the duplicate's card, and seating the party left its check without a customer.
+    out, survivor = merged_duplicate(terrace, tick)
     [hold] = holds(out.id)
-    assert (hold.label, hold.customer_id) == ("Ana G.", absorbed.id)
+    # The name it was booked with stays on the plan.
+    assert (hold.label, hold.customer_id) == ("Ana G.", survivor.id)
+
+    pin_clock(monkeypatch, at("20:55"))
+    seated = run(
+        "table.session.open",
+        {"table_id": str(terrace.id), "guests_count": 2, "reservation_id": str(out.id)},
+    )
+    assert run("customer.order.customer", {"order_id": str(seated.order_id)}).customer_id == survivor.id
+    [check] = run("table.table.get", {"id": str(terrace.id)}).checks
+    assert (check.customer_id, check.customer_name) == (survivor.id, "Ana García")
+
+
+def test_erasing_the_card_a_duplicate_was_merged_into_forgets_the_duplicates_holds_too(terrace, tick):
+    # The duplicate's hold follows the card that stays; erasing that card forgets the name the hold was booked with.
+    out, survivor = merged_duplicate(terrace, tick)
     run("customer.customer.erase", {"id": str(survivor.id), "reason": "She asked for it"})
     tick()
     [hold] = holds(out.id)
     assert (hold.status, hold.label) == ("held", "")
+
+
+def test_erasing_the_card_that_stays_reaches_a_hold_that_still_keeps_the_duplicate(terrace, tick):
+    # A hold whose card was merged before Tables followed merges still keeps the duplicate: erasing the person
+    # erases that card too, and its hold forgets the name.
+    absorbed = make_customer("Ana G.", phone="600111333")
+    survivor = make_customer("Ana García", phone="600111222")
+    run("customer.customer.merge", {"id": str(survivor.id), "absorbed_id": str(absorbed.id)})
+    tick()
+    hold = make_hold(terrace, ref="before", label="Ana G.", customer_id=absorbed.id)
+    run("customer.customer.erase", {"id": str(survivor.id), "reason": "She asked for it"})
+    tick()
+    hold.refresh_from_db()
+    assert (hold.status, hold.label, hold.customer_id) == ("held", "", absorbed.id)
 
 
 # ── Reservations: the call inside its transaction is the one that counts (TABLE-F25–F28) ────────

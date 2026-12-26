@@ -326,6 +326,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | TABLE-F32 | Poner o quitar el cliente de una mesa | hecho |
 | TABLE-F33 | Ver cuánto lleva cada mesa | hecho |
 | TABLE-F34 | Ver qué mesas han pedido la cuenta | hecho |
+| TABLE-F35 | Seguir a la ficha que queda cuando se unen dos fichas de cliente | hecho |
 
 ### TABLE-F01 Crear y ordenar las zonas del local
 Estado: hecho
@@ -919,7 +920,7 @@ reserva Sentada con esa cuenta (Reservas la marca al recibir `table.session.open
 reserva», ninguna retención de una reserva gastada; una retención que aún no pintaba la mesa, soltada al sentar
 desde Reservas.
 Si falla: los mismos avisos que al sentar a un grupo en una mesa libre o reservada.
-Implicados: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F15, TABLE-F24, TABLE-F25, TABLE-F30, SALE-F19, ONLINE_ORDER-F05
+Implicados: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F15, TABLE-F24, TABLE-F25, TABLE-F30, TABLE-F35, SALE-F19, ONLINE_ORDER-F05
 
 ### TABLE-F29 Caducar las retenciones vencidas
 Estado: hecho
@@ -1036,6 +1037,22 @@ Si falla: si la impresión no llega a Ventas (sin conexión), el papel sale igua
 se marca hasta que se vuelva a imprimir; un fallo al cargar el plano sale con «Reintentar».
 Implicados: TABLE-F09, TABLE-F15, TABLE-F17, TABLE-F18, TABLE-F20, TABLE-F33, SALE-F21
 
+### TABLE-F35 Seguir a la ficha que queda cuando se unen dos fichas de cliente
+Estado: hecho
+Actor: sistema
+Pantalla: ninguna (se ve al sentar al grupo de la reserva)
+Pasos:
+1. En **Clientes** se une la ficha duplicada de una clienta que tiene una reserva con mesa a la ficha que se
+   queda (CUSTOMER-F13).
+2. Poco después, las mesas apartadas para las reservas de la ficha duplicada, vivas o terminadas, pasan a la
+   ficha que se queda. El nombre que se lee en el plano, el que se dio al reservar, no cambia.
+3. Al sentar a ese grupo, desde el plano o desde «Elegir mesa» en Ventas, la cuenta lleva la ficha que se
+   queda (TABLE-F28).
+Entra: el aviso `customer.customer.merged` (`id` la que se queda, `absorbed_id` la duplicada).
+Sale: las retenciones de la duplicada, con la ficha que se queda. No avisa: el plano no cambia.
+Si falla: se reintenta solo; repetirlo no cambia nada.
+Implicados: CUSTOMER-F13, RESERVATION-F21, TABLE-F28
+
 ## Mesas: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, por el asistente (por voz o por texto, con la sesión de la
@@ -1134,6 +1151,7 @@ Ningún aviso lleva nombres ni notas libres: solo ids y números.
 | `sale.order.completed` | Ventas | Cierra las cuentas de mesa de esa cuenta | F18 | `table.session.close_by_order` |
 | `sale.order.voided` | Ventas | Cierra las cuentas de mesa de esa cuenta (F20) | — | `table.session.close_by_order` |
 | `customer.customer.erased` | Clientes | Borra el nombre de sus retenciones | F31 | `table.hold.forget_customer` |
+| `customer.customer.merged` | Clientes | Pasa las retenciones de la ficha duplicada a la que se queda | F35 | `table.hold.reassign_customer` |
 
 Las reacciones llegan en segundo plano, poco después, y repetirlas no cambia nada. Lo que dice Ventas se lee
 además en cada lectura y en cada escritura: una cuenta de mesa cuya cuenta de Ventas está cobrada o anulada
@@ -1145,6 +1163,7 @@ Carga que esperan las reacciones (de cada aviso se lee solo esto; lo demás se i
 
 - `sale.order.completed`, `sale.order.voided`: `order_id`.
 - `customer.customer.erased`: `id` (la ficha).
+- `customer.customer.merged`: `id` (la que se queda) y `absorbed_id` (la duplicada).
 
 Lo que Reservas manda al llamar (los mismos nombres que sus avisos `status_changed` y `updated`):
 
@@ -1255,7 +1274,7 @@ a sentar y quitar la mesa cuando cambian el título de la cuenta.
 - **Relay del outbox** (`base/relay.py`, en el worker): entrega a `events.REACTIONS`
   lo de Ventas (`sale.order.completed`/`voided` → `table.session.close_by_order`) y lo de Clientes
   (`customer.customer.erased` → `table.hold.forget_customer`, que anota `table.table.held` por retención
-  para repintar el plano). Además, las lecturas tratan como cerrada una cuenta de mesa abierta **o
+  para repintar el plano; `customer.customer.merged` → `table.hold.reassign_customer`, que no anota nada). Además, las lecturas tratan como cerrada una cuenta de mesa abierta **o
   aparcada** cuya `sale.Order` está `completed` o `voided`, con la hora de cierre de la cuenta, y las
   escrituras, antes de nada, cierran esas cuentas (`settle`): el plano no espera al relay. Una cuenta que
   acaba aparcada se cierra sin mesa (restricción `table_session_table_by_status`).

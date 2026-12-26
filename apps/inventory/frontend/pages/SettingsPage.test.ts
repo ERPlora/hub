@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
 import { EMPLOYEE, errorFrame, flush, MANAGER, type MountOptions, mountInventory, ok, refusal, subId } from '../__tests__/mount-inventory';
+import { inOutlet, itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 
 const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -185,5 +186,15 @@ describe('SettingsPage', () => {
     expect(s.wrapper.findAllComponents(IonToggle).map((t) => t.find('span').text())).toEqual(['Permitir vender sin stock', 'Controlar stock']);
     expect(s.wrapper.findComponent(IonInput).props('label')).toBe('Umbral de stock bajo');
     expect(s.testid('inventory-settings-save').text()).toBe('Guardar');
+  });
+});
+
+describe('SettingsPage (INVENTORY-F19, BASE-F05): left with a change discarded', () => {
+  itReleasesOnLeave(async () => {
+    const m = await mountInventory(inOutlet(SettingsPage), { path: '/inventory/settings' });
+    const call = await m.live();
+    await m.result(call, 'inventory.config.get', CONFIG);
+    const threshold = () => m.wrapper.findComponent(IonInput);
+    return { ...m, wrapper: m.wrapper.findComponent(SettingsPage), change: () => threshold().setValue('6'), shown: () => (threshold().element as Control).value };
   });
 });

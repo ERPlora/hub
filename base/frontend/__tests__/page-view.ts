@@ -3,6 +3,7 @@
 import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import type { VueWrapper } from '@vue/test-utils';
 import { expect, it } from 'vitest';
+import { type Component, defineComponent, h } from 'vue';
 import type { Router } from 'vue-router';
 
 import { settle } from './mount-in-shell';
@@ -11,6 +12,13 @@ type Hooks = Record<string, (() => void)[] | undefined>;
 
 function fire(page: VueWrapper, hook: string): void {
   for (const run of (page.vm as unknown as Hooks)[hook] ?? []) run();
+}
+
+/** `page` as the outlet renders it, to mount in a test: a part inside the page that follows it (`followPage` of
+ *  @erplora/ui/sdk, as `useSettingsForm` and `useLive` do) hears the page's view hooks, as in the app. The page's own
+ *  wrapper is `wrapper.findComponent(page)`. */
+export function inOutlet(page: Component): Component {
+  return defineComponent({ name: 'IonRouterOutlet', inheritAttrs: false, setup: (_props, { attrs }) => () => h(page, attrs) });
 }
 
 /** `ionViewWillLeave` on `page`, as another screen starts sliding over it. */
