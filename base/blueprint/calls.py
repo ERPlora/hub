@@ -261,10 +261,11 @@ def create_each(ctx: OperationContext, rows: list[dict], loaded: Loaded, *, name
 
 def which(known: list[tuple[Any, Identity]], wanted: Identity) -> Any | None:
     """The id of the row ``wanted`` names among ``known``, each row of the business by its id and its identity: the one
-    that is it exactly or else the only one with its name; none when there is none, or several have its name and none
-    is it."""
+    that alone is it exactly or else the only one with its name; none when there is none, or several have its name and
+    not just one is it."""
     named = [(pk, have) for pk, have in known if wanted and have[:1] == wanted[:1]]
-    return next((pk for pk, have in named if have == wanted), named[0][0] if len(named) == 1 else None)
+    exact = [pk for pk, have in named if have == wanted]
+    return (exact if len(exact) == 1 else [pk for pk, _ in named] if len(named) == 1 else [None])[0]
 
 
 def pointed(row: dict, field: str, known: list[tuple[Any, Identity]], *apart: Any) -> dict:

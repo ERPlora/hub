@@ -170,3 +170,19 @@ def test_the_subtasks_of_two_tasks_named_alike_in_two_projects_come_back_each_un
 
     assert the_tasks(ctx) == before
     assert task_parts(report)["task.task"] == parts
+
+
+@pytest.mark.parametrize("gone", ["Abad", "Blanco"])
+def test_of_two_tasks_named_alike_in_two_projects_the_one_missing_comes_back_in_its_own_project(ctx, gone):
+    for code in ("abad", "blanco"):
+        call(ctx, "task.project.create", code=code, name=code.title())
+        call(ctx, "task.task.create", title="Return 2026", project=code)
+    before = the_tasks(ctx)
+    file = exported(ctx, ["task"])
+    call(ctx, "task.task.delete", id=next(row.id for row in call(ctx, "task.task.list", limit=100).rows
+                                         if row.project_name == gone))
+
+    report = loaded_back(ctx, file)
+
+    assert the_tasks(ctx) == before
+    assert task_parts(report)["task.task"] == (1, 1, 0)

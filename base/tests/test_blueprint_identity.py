@@ -66,3 +66,11 @@ def test_a_row_names_by_its_id_the_row_a_reference_tells_and_by_its_name_the_one
     assert pointed({"service": "Cut", "sessions": 5}, "service", KNOWN, "Men") == {"sessions": 5, "service_id": "men"}
     assert pointed({"service": "Cut", "sessions": 5}, "service", KNOWN, "") == {"service": "Cut", "sessions": 5}
     assert pointed({"product": "BEE", "price": 150}, "service", KNOWN) == {"product": "BEE", "price": 150}
+
+
+def test_a_reference_two_rows_are_exactly_names_none_rather_than_the_first_of_them():
+    twins = [("first", CUT_MEN), ("second", CUT_MEN), ("women", CUT_WOMEN)]
+
+    assert which(twins, CUT_MEN) is None
+    assert which(twins, CUT_WOMEN) == "women"
+    assert pointed({"service": "Cut"}, "service", twins, "Men") == {"service": "Cut"}
