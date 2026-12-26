@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   '@ionic/core@8.8.9':
-    hash: 8dac7c9282855e41e208cf1d7346eede603175cc737e80f8defa9141844906ef
+    hash: 9c8b7d710c0283f927eaa0d3de78e91c3d22542dba5a91d2304e5087dbad89d7
     path: packages/ui/patches/@ionic__core@8.8.9.patch
   '@ionic/vue-router@8.8.9':
     hash: 1817d9909dac5e550918cea9f0320bdc1698b41f05d01a86d76f5761948037c4
@@ -2496,7 +2496,7 @@ snapshots:
 
   '@intlify/shared@11.4.14': {}
 
-  '@ionic/core@8.8.9(patch_hash=8dac7c9282855e41e208cf1d7346eede603175cc737e80f8defa9141844906ef)':
+  '@ionic/core@8.8.9(patch_hash=9c8b7d710c0283f927eaa0d3de78e91c3d22542dba5a91d2304e5087dbad89d7)':
     dependencies:
       '@stencil/core': 4.43.5
       ionicons: 8.1.0
@@ -2512,7 +2512,7 @@ snapshots:
 
   '@ionic/vue@8.8.9(patch_hash=1a640e5b4cedf7baeb3296aadf01bfa30b0b4279a5073d9eb24bc9fd1b097980)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))':
     dependencies:
-      '@ionic/core': 8.8.9(patch_hash=8dac7c9282855e41e208cf1d7346eede603175cc737e80f8defa9141844906ef)
+      '@ionic/core': 8.8.9(patch_hash=9c8b7d710c0283f927eaa0d3de78e91c3d22542dba5a91d2304e5087dbad89d7)
       '@stencil/vue-output-target': 0.10.7(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
       ionicons: 8.1.0
     transitivePeerDependencies:
