@@ -45,7 +45,10 @@ def test_a_pending_order_closes_its_vat_and_its_surcharge_apart(shop, hinge):
     assert rates(order) == [(Decimal("21.00"), Decimal("5.20"), 4740, 995, 246)]
     assert (order.base_amount, order.tax_amount, order.total_amount) == (4740, 1241, 5981)
     read = run("sales_order.order.get", {"number": order.number})
-    assert (rates(read), read.total_amount) == (rates(order), 5981)
+    assert (rates(read), read.total_amount, read.tax_changed) == (rates(order), 5981, False)
+    # The list says the total the order was saved with.
+    [row] = run("sales_order.order.list", {"search": order.number}).rows
+    assert row.total_amount == 5981
 
 
 def test_a_delivered_order_is_paid_by_its_invoice_and_its_breakdown_adds_up_to_it(shop, hinge):
