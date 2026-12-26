@@ -32,8 +32,8 @@ def settings_row(settings: TableSettings) -> dict:
     input=NoIn,
     output=SettingsOut,
     ai={
-        "description": "Read the room settings: whether seating asks for the guests and when an open check turns "
-        "amber and red.",
+        "description": "Read the room settings: whether seating asks for the guests and after how many minutes a "
+        "table's open check turns amber and red.",
         "asks": {
             "en": (
                 "when does a table turn red?",

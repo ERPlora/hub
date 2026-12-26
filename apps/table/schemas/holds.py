@@ -19,6 +19,8 @@ from apps.table.schemas.fields import (
     MAX_GUESTS,
     SAY_WHICH_TABLE,
     In,
+    Page,
+    PageIn,
     Said,
     _named,
     _text,
@@ -98,6 +100,13 @@ class HoldReleaseIn(HoldRefIn):
     source_ref: _text(100, 1) = Field(description="The hold's reference.", title=HOLD, json_schema_extra=A_HOLD)
 
 
+class HoldListIn(PageIn):
+    table: Said | None = Field(None, description="Only the ones of the table with this number.")
+    zone: Said | None = Field(None, description="Only the ones of this zone's tables, by its name.")
+    label: Said | None = Field(None, description="Only the ones whose name painted on the table contains this.")
+    day: dt.date | None = Field(None, description="Only the ones on at some time of this day of the business.")
+
+
 class HoldFoundOut(Schema):
     id: UUID = Field(description="The hold's id.")
     label: str = Field(description="Its table with its zone, whom it is for and when.")
@@ -113,6 +122,14 @@ class HoldOut(Schema):
     party_size: int = Field(description="Guests expected.")
     label: str = Field(description="The name painted.")
     status: HoldStatus = Field(description="held, consumed, released or expired.")
+
+
+class HoldListedOut(HoldOut):
+    table_label: str = Field(description="Its table with its zone.")
+
+
+class HoldPage(Page[HoldListedOut]):
+    pass
 
 
 class ExpiredOut(Schema):
