@@ -610,7 +610,8 @@
         "createTitle": "Nueva nota rápida",
         "editTitle": "Editar nota rápida",
         "add": "Añadir",
-        "save": "Guardar"
+        "save": "Guardar",
+        "unconfirmed": "No hemos podido confirmar si la nota rápida se añadió. Si vuelves a añadirla no se duplicará."
       },
       "saveFailed": "No se ha podido guardar la nota rápida.",
       "deleteTitle": "Eliminar nota rápida",
@@ -643,7 +644,8 @@
         "add": "Añadir",
         "save": "Guardar",
         "namePlaceholder": "p. ej. Frutas y verduras",
-        "taxPlaceholder": "Elige el {tax}"
+        "taxPlaceholder": "Elige el {tax}",
+        "unconfirmed": "No hemos podido confirmar si la sección se añadió. Si vuelves a añadirla no se duplicará."
       },
       "taxCategoryMissing": "Elige el {tax} que cobra esta sección.",
       "saveFailed": "No se ha podido guardar la sección.",

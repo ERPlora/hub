@@ -6,6 +6,7 @@
 // does not know under «VAT charged», a department another device deleted on top).
 import { describe, expect, it } from 'vitest';
 
+import { itAnswersALostWrite, pressedWithTheAnswerLost } from '../../../../../base/frontend/__tests__/attempts';
 import { markedOnPress } from '../../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart, refusedWithTheSameWords, SAME_WORDS } from '../../../../../base/frontend/__tests__/same-words-refusal';
 import { unsavedChangesIn } from '../../../../../base/frontend/lib/system-back';
@@ -122,7 +123,12 @@ describe('DepartmentFormModal: «New section»', () => {
     await s.type('order', '4');
     await click(s.submit());
     expect(s.sent()).toEqual([
-      { method: 'POST', path: '/api/sale/departments', query: {}, body: { name: 'Butchery', tax_category_key: 'general', sort_order: 4 } },
+      {
+        method: 'POST',
+        path: '/api/sale/departments',
+        query: {},
+        body: { name: 'Butchery', tax_category_key: 'general', sort_order: 4, attempt_key: expect.stringMatching(/^sale-department-/) },
+      },
     ]);
     expect(s.closed()).toBe(true);
   });
@@ -280,5 +286,43 @@ describe('DepartmentFormModal: its own ways out ask with unsaved changes (hub#11
       change: () => s.type('name', 'Fruit'),
       restore: () => s.type('name', ''),
     });
+  });
+});
+
+// A new section whose answer is lost on its way: the server added it, the connection was cut and pressing «Add» again
+// left two sections in «Open price». The window says that it could not be confirmed, and pressing again is the same
+// attempt, which the server answers with the section it had added. Opened again, it is another one.
+async function lostOnce(locale: 'en' | 'es' = 'en') {
+  const s = await setup(null, locale);
+  return pressedWithTheAnswerLost(s, {
+    fill: async () => {
+      await s.type('name', 'Butchery');
+      await s.chooseTax('general');
+    },
+    press: () => click(s.submit()),
+    change: () => s.type('name', 'Fish'),
+    error: () => s.inDoc('sale-department-form-error')?.textContent?.trim(),
+    posts: () => s.sent().filter((call) => call.method === 'POST'),
+  });
+}
+
+describe('DepartmentFormModal: a new section whose answer is lost on its way (SALE-F35)', () => {
+  itAnswersALostWrite({
+    said: {
+      en: 'We couldn’t confirm whether the section was added. Adding it again won’t add it twice.',
+      es: 'No hemos podido confirmar si la sección se añadió. Si vuelves a añadirla no se duplicará.',
+    },
+    key: /^sale-department-[0-9a-f-]{36}$/,
+    made: [201, { ...FRUIT, id: 'd9', name: 'Butchery' }],
+    reused: 'sale.attempt_key_reused',
+    lostOnce,
+  });
+
+  it('editing a section sends no key: saving the same change twice changes nothing more', async () => {
+    const s = await setup(FRUIT);
+    s.answer(200, FRUIT);
+    await s.type('name', 'Fruit');
+    await click(s.submit());
+    expect(s.sent().map((call) => call.body)).toEqual([{ id: 'd1', name: 'Fruit' }]);
   });
 });

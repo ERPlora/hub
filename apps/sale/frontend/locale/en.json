@@ -610,7 +610,8 @@
         "createTitle": "New quick note",
         "editTitle": "Edit quick note",
         "add": "Add",
-        "save": "Save"
+        "save": "Save",
+        "unconfirmed": "We couldn’t confirm whether the quick note was added. Adding it again won’t add it twice."
       },
       "saveFailed": "The quick note could not be saved.",
       "deleteTitle": "Delete quick note",
@@ -643,7 +644,8 @@
         "add": "Add",
         "save": "Save",
         "namePlaceholder": "e.g. Fruit and veg",
-        "taxPlaceholder": "Choose the {tax}"
+        "taxPlaceholder": "Choose the {tax}",
+        "unconfirmed": "We couldn’t confirm whether the section was added. Adding it again won’t add it twice."
       },
       "taxCategoryMissing": "Choose the {tax} this section charges.",
       "saveFailed": "The section could not be saved.",

@@ -5,12 +5,14 @@
 // «VAT» is the business territory's tax («IGIC» in the Canary Islands, «IPSI» in Ceuta and Melilla).
 // An edit sends only what changed (nothing changed: it just closes). It closes once the server saved it
 // — the live list paints the department with the rate its category charges —; a refusal keeps it open
-// with what was typed (`refusal`).
+// with what was typed (`refusal`). A new section whose answer is lost on its way says that it could not be confirmed,
+// and «Add» again is the same attempt, which the server answers with the section it had added.
 import { FormModal, missingOf, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../../base/frontend/lib/attempted-write';
 import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useLocale, useT } from '../../composables/useT';
@@ -30,7 +32,7 @@ const open = defineModel<boolean>('open', { default: false });
 const t = useT();
 const taxName = useTaxName();
 const locale = useLocale();
-const create = useCommand('sale.department.create');
+const create = useAttemptedWrite('sale.department.create', 'sale-department', () => t('sale.departments.form.unconfirmed'));
 const update = useCommand('sale.department.update');
 
 const name = ref('');
@@ -60,7 +62,7 @@ watch(
     order.value = String(props.department?.sort_order ?? 0);
     taxMissing.value = false;
     noCategories.value = false;
-    create.error.value = null;
+    create.start();
     update.error.value = null;
   },
   { immediate: true },
