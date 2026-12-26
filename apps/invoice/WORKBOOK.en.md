@@ -1700,7 +1700,7 @@ quote is not invoiced twice.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13, TAX-F21
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:2fe83e23a8ce -->
+<!-- from WORKBOOK.md sha256:442bfef47301 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1758,7 +1758,7 @@ the sheet.", with "Retry", and what was written stays. If the server's answer to
 connection drops), "We couldn’t confirm whether the quote was saved" and "Retry won’t save it twice." show: if it had
 already been saved, that one opens, without spending another number. If something is changed first and it had already been
 saved, no other is saved and the sheet says which one it is: "Quote PRE-2026-000004 was already saved, as it was before
-your latest changes. Open it in Quotes: saving again makes another quote.". Leaving with unsaved changes asks "Discard changes?". An
+your latest changes. Open it in Quotes: saving again makes another quote.". Leaving with unsaved changes asks "Discard changes?", and what is discarded does not come back when the sheet is opened again. An
 accepted, rejected or invoiced one is not changed: "This quote can no longer be changed: a quote is changed only while
 it is a draft or pending.".
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47, TAX-F21
@@ -1783,7 +1783,7 @@ sheet cannot be saved, it is not marked and the sheet says why. One that does no
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F31, INVOICE-F34, INVOICE-F36
 
 ### INVOICE-F38 Issue a manual invoice on its sheet
-<!-- from WORKBOOK.md sha256:29c2eca65d9d -->
+<!-- from WORKBOOK.md sha256:1fac2c5ac622 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Invoices, Invoice sheet, assistant, API
@@ -1797,7 +1797,7 @@ Steps:
 3. Items, sections with their subtotal, notes and free blocks (text with title, footer note and annex) are added, moved and
    removed as in the quote. The payment method is not a block of the "+": it is the invoice's own.
 4. Press "Issue invoice": it is issued and its page opens. Until then nothing is saved, and leaving with changes asks
-   "Discard changes?".
+   "Discard changes?"; what is discarded does not come back when the sheet is opened again.
 5. Once issued, its page is its A4, the one the server makes, with its rows and its blocks in the order of the sheet,
    its series number, the VeriFactu QR and, above it, the receipt, and it is printed, downloaded in PDF and sent as
    always. Correcting it is a rectifying invoice.
@@ -1814,7 +1814,7 @@ Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F47
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:41f9dd17d8a5 -->
+<!-- from WORKBOOK.md sha256:b7bbfbd6eec6 -->
 Status: done
 Actor: employee, manager, owner, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1827,7 +1827,7 @@ Steps:
    customer and the items are not stored. The sheet goes on with that template, except the sheet of the invoice of a quote,
    which always carries the quote's.
 3. Every new quote and every new invoice is born from the template used for new documents, with its blocks already
-   written, its logo and its colour. Without any saved template, they are born as until now ("Standard"): without
+   written, its logo and its colour, also after another template is saved from a sheet that is discarded. Without any saved template, they are born as until now ("Standard"): without
    blocks, with the business's logo and the usual colour.
 4. On a desktop, the sheet's template is chosen in the bar; on a tablet and a phone, or if the buttons do not fit in the bar, in the "⋮". On a new sheet with
    nothing written yet, it brings the blocks and the footer note of the template chosen; changing the template of a

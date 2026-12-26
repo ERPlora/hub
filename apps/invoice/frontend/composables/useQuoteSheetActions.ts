@@ -74,14 +74,20 @@ function useQuoteSend() {
     unknown.value = !doc && attempt.lost(error);
   }
 
-  return { send, failed, unknown };
+  /** What is sent next is another quote. */
+  function another(): void {
+    attempt.done();
+    unknown.value = false;
+  }
+
+  return { send, failed, unknown, another };
 }
 
 /** «Save» and what a refusal leaves on the sheet. */
 function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
   const t = useT();
   const router = useRouter();
-  const { send, failed, unknown } = useQuoteSend();
+  const { send, failed, unknown, another } = useQuoteSend();
   const { stop, clear, failure, problems } = useSheetStop(writingOf(draft));
   const busy = shallowRef(false);
   /** A new quote was made and moves to its own page, with what is written. */
@@ -136,7 +142,7 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
   /** What was written, saved; `false` when it could not be. */
   const saved = async (): Promise<boolean> => !draft.dirty.value || (await save()) !== null;
 
-  return { problems, failure, heading, busy, unsaved, save, saved, refused };
+  return { problems, failure, heading, busy, unsaved, save, saved, refused, another, clear };
 }
 
 /** «Download PDF»: what was written is saved first, so the PDF prints the sheet. */
@@ -168,6 +174,12 @@ export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<Quot
   const sheet = useSheetSave(draft, quote);
   const { busy, saved, refused } = sheet;
   const { pdf, preparing } = useSheetPdf(quote, sheet);
+
+  /** The sheet starts again: nothing of the last try is left on it. */
+  function forget(): void {
+    sheet.another();
+    sheet.clear();
+  }
 
   async function markSent(): Promise<void> {
     const doc = quote.value;
@@ -201,5 +213,5 @@ export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<Quot
     }
   }
 
-  return { problems: sheet.problems, failure: sheet.failure, heading: sheet.heading, busy, unsaved: sheet.unsaved, preparing, save: sheet.save, saved, markSent, answer, pdf };
+  return { problems: sheet.problems, failure: sheet.failure, heading: sheet.heading, busy, unsaved: sheet.unsaved, preparing, save: sheet.save, saved, forget, markSent, answer, pdf };
 }

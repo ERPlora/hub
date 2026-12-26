@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { business, flush, mountComposable, OWNER } from '../__tests__/mount-invoice';
+import { ComposableHost } from '../__tests__/composable-host';
+import { comeBack, leave, leaveAndReturn } from '../__tests__/page-return';
+import { PAGE_CALL } from '../__tests__/page-tools';
 import { QUOTE } from '../__tests__/quote';
 import { NO_TEMPLATES, RENOVATIONS, TEMPLATE_READ, templateList, WEDDINGS } from '../__tests__/template';
 import { leaveSavedQuote } from '../lib/savedQuote';
@@ -142,5 +145,73 @@ describe('useQuoteSheet', () => {
     await blank.result('base.business.get', business({ logo_url: WEDDINGS.logo_url }), {}, 2);
     await blank.result('invoice.template.list', NO_TEMPLATES);
     expect(blank.sheet().templates.look.value).toEqual({ color: '', logo: WEDDINGS.logo_url });
+  });
+
+  it('left and opened again, a new sheet is a new one: from the template for new documents, not from the one saved on it', async () => {
+    const s = await setup(undefined);
+    s.answerBy({ [TEMPLATE_READ]: [200, RENOVATIONS] });
+    await s.result('invoice.template.list', templateList());
+    await flush();
+    const { draft, templates, proposals } = s.sheet();
+    draft.customerName.value = 'Bodas Mar';
+    draft.lines.lines.value = [{ uid: 1, kind: 'item', description: 'Cake', quantity: '1', price: '40', taxRate: '21' }];
+    templates.adopt(WEDDINGS);
+    await proposals.tool.run({ blocks: [{ kind: 'text', title: 'Access', body: 'By the yard' }] }, new AbortController().signal, PAGE_CALL);
+    expect([templates.current.value?.id, proposals.count.value]).toEqual(['t2', 1]);
+
+    leaveAndReturn(s.wrapper.findComponent(ComposableHost));
+    await flush();
+    expect(s.sheet().ready.value).toBe(true);
+    expect([templates.current.value?.id, draft.notes.value, draft.customerName.value]).toEqual(['t1', 'Thank you', '']);
+    expect(draft.lines.lines.value.map((line) => line.description)).toEqual(['']);
+    expect([draft.dirty.value, proposals.count.value]).toEqual([false, 0]);
+  });
+
+  it('left and opened again, a saved quote is as it was saved', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', { ...QUOTE, status: 'draft' });
+    await flush();
+    s.sheet().draft.customerName.value = 'Typed and discarded';
+    leaveAndReturn(s.wrapper.findComponent(ComposableHost));
+    await flush();
+    expect(s.sheet().draft.customerName.value).toBe(QUOTE.customer_name);
+    expect(s.sheet().draft.card.value).toMatchObject({ customer_id: 'c1', customer_tax_id: 'B11111111' });
+    expect(s.sheet().draft.dirty.value).toBe(false);
+  });
+
+  it('left while the template for new documents changes, a new sheet waits to know it and starts from it', async () => {
+    const s = await setup(undefined);
+    s.answerBy({ [TEMPLATE_READ]: [200, RENOVATIONS] });
+    await s.result('invoice.template.list', templateList());
+    await flush();
+    const page = s.wrapper.findComponent(ComposableHost);
+    leave(page);
+    await s.clock.advance(5000);
+    comeBack(page);
+    await s.live();
+    expect(s.sheet().ready.value).toBe(false);
+    s.answerBy({ [TEMPLATE_READ]: [200, WEDDINGS] });
+    await s.result('invoice.template.list', templateList({ ...RENOVATIONS, is_default: false }, { ...WEDDINGS, is_default: true }), {}, 2);
+    await flush();
+    expect([s.sheet().ready.value, s.sheet().templates.current.value?.id]).toEqual([true, 't2']);
+  });
+
+  it('left with a save whose answer never came, what is saved after opening it again is another quote', async () => {
+    const s = await setup(undefined);
+    await s.result('invoice.template.list', NO_TEMPLATES);
+    const save = async () => {
+      s.sheet().draft.customerName.value = 'Bodas Mar';
+      s.sheet().draft.lines.lines.value = [{ uid: 1, kind: 'item', description: 'Cake', quantity: '1', price: '40', taxRate: '21' }];
+      s.answerBy({ '/api/invoice/quotes': [502, {}] });
+      await s.sheet().actions.save();
+    };
+    await save();
+    expect(s.sheet().actions.failure.value).not.toBeNull();
+    leaveAndReturn(s.wrapper.findComponent(ComposableHost));
+    await flush();
+    expect(s.sheet().actions.failure.value).toBeNull();
+    await save();
+    const [before, after] = s.sent().filter((sent) => sent.path === '/api/invoice/quotes').map((sent) => (sent.body as { attempt_key: string }).attempt_key);
+    expect(after).not.toBe(before);
   });
 });

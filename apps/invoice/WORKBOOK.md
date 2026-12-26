@@ -1697,7 +1697,7 @@ servidor (la conexión se corta), sale «No hemos podido confirmar si el presupu
 se duplicará.»: si ya se había guardado, se abre ese, sin gastar otro número. Si antes se cambia algo y ya se había
 guardado, no se guarda otro y la hoja dice cuál es: «El presupuesto PRE-2026-000004 ya está guardado, tal como estaba
 antes de tus últimos cambios. Ábrelo en Presupuestos: si vuelves a guardar, saldrá otro presupuesto.». Salir con cambios sin guardar pregunta «¿Descartar los
-cambios?». Uno aceptado, rechazado o facturado no se cambia: «Este presupuesto ya no se puede cambiar: solo se cambia
+cambios?», y lo descartado no vuelve al abrir la hoja otra vez. Uno aceptado, rechazado o facturado no se cambia: «Este presupuesto ya no se puede cambiar: solo se cambia
 mientras está en borrador o pendiente.».
 Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47, TAX-F21
 
@@ -1733,7 +1733,7 @@ Pasos:
 3. Las partidas, las secciones con su subtotal, las notas y los bloques libres (texto con título, nota al pie y anexo) se
    añaden, se mueven y se quitan como en el presupuesto. La forma de pago no es un bloque del «+»: es la de la factura.
 4. Pulsa «Emitir factura»: se emite y se abre su ficha. Hasta entonces no se guarda nada, y salir con cambios pregunta
-   «¿Descartar los cambios?».
+   «¿Descartar los cambios?»; lo descartado no vuelve al abrir la hoja otra vez.
 5. Emitida, su ficha es su A4, el que genera el servidor, con sus filas y sus bloques en el orden de la hoja, su número
    de serie, el QR de VeriFactu y, encima, el justificante, y se imprime, se descarga en PDF y se envía como siempre.
    Corregirla es una rectificativa.
@@ -1762,7 +1762,7 @@ Pasos:
    cliente y las partidas no se guardan. La hoja pasa a usar ese modelo, menos la de la factura de un presupuesto, que lleva
    siempre el del presupuesto.
 3. Todo presupuesto y toda factura nuevos nacen del modelo que se usa en los documentos nuevos, con sus bloques ya
-   escritos, su logo y su color. Sin ningún modelo guardado, nacen como hasta ahora («Estándar»): sin bloques, con el logo
+   escritos, su logo y su color, también después de guardar otro modelo desde una hoja que se descarta. Sin ningún modelo guardado, nacen como hasta ahora («Estándar»): sin bloques, con el logo
    del negocio y el color de siempre.
 4. En escritorio, el modelo de la hoja se elige en la barra; en la tableta y en el teléfono, o si los botones no caben en la barra, en el «⋮». En una hoja nueva
    en la que aún no se ha escrito nada, trae los bloques y la nota al pie del modelo elegido; cambiar de modelo en un

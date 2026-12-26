@@ -85,5 +85,11 @@ export function useInvoiceIssue(draft: InvoiceDraft, by?: IssueBy) {
     await send();
   }
 
-  return { run, busy, issued, failure, problems };
+  /** The sheet starts again: what is issued next is another invoice. */
+  function forget(): void {
+    attempt.done();
+    clear();
+  }
+
+  return { run, busy, issued, failure, problems, forget };
 }

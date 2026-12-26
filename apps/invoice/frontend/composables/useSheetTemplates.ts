@@ -45,6 +45,8 @@ function useTemplateList() {
     list,
     starting: computed(() => list.value.find((row) => row.is_default)),
     arrived: computed(() => !live || !!live.data.value),
+    /** What it says is what the server says now, not what it said before the sheet was left. */
+    current: computed(() => !live || (!!live.data.value && live.status.value !== 'loading')),
     error: computed(() => live?.error.value ?? null),
     again: () => live?.refresh(),
     none: !live,
@@ -54,7 +56,8 @@ function useTemplateList() {
 
 type TemplateList = ReturnType<typeof useTemplateList>;
 
-/** A new document opens with the texts of the template for new documents; without them it says why. */
+/** A new document opens with the texts of the template for new documents; without them it says why. `again`, the same on
+ *  a sheet left and opened as another new document. */
 function useStart(draft: TemplatedDraft, fresh: boolean, from: TemplateList) {
   const t = useT();
   const ready = shallowRef(!fresh || from.none);
@@ -72,9 +75,9 @@ function useStart(draft: TemplatedDraft, fresh: boolean, from: TemplateList) {
   }
 
   watch(
-    from.arrived,
-    (arrived) => {
-      if (arrived && !ready.value) void begin();
+    [from.current, ready],
+    ([current]) => {
+      if (current && !ready.value) void begin();
     },
     { immediate: true },
   );
@@ -82,7 +85,10 @@ function useStart(draft: TemplatedDraft, fresh: boolean, from: TemplateList) {
   const why = computed(() => (ready.value ? null : (refused.value ?? from.error.value)));
   const failure = computed(() => (why.value ? (refusal(why.value, t('invoice.templates.readFailed'))?.message ?? null) : null));
   const retry = () => (from.arrived.value ? void begin() : from.again());
-  return { ready, failure, retry };
+  const again = () => {
+    ready.value = !fresh || from.none;
+  };
+  return { ready, failure, retry, again };
 }
 
 export function useSheetTemplates(draft: TemplatedDraft, options: SheetTemplatesOptions) {
@@ -90,7 +96,7 @@ export function useSheetTemplates(draft: TemplatedDraft, options: SheetTemplates
   const session = useSession();
   const from = useTemplateList();
   const { list, starting, read } = from;
-  const { ready, failure, retry } = useStart(draft, options.fresh, from);
+  const { ready, failure, retry, again } = useStart(draft, options.fresh, from);
   const own = () => options.own?.();
   const named = (id: string | undefined) => list.value.find((row) => row.id === id);
 
@@ -140,7 +146,7 @@ export function useSheetTemplates(draft: TemplatedDraft, options: SheetTemplates
     else draft.templateId.value = !options.fresh && saved.id === shownAlone(saved) ? '' : saved.id;
   }
 
-  return { list, current, name, look, choices, canChoose, canKeep: session.can(KEEP), businessLogo: options.logo, ready, failure, retry, choose, adopt };
+  return { list, current, name, look, choices, canChoose, canKeep: session.can(KEEP), businessLogo: options.logo, ready, failure, retry, again, choose, adopt };
 }
 
 export type SheetTemplates = ReturnType<typeof useSheetTemplates>;

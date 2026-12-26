@@ -40,6 +40,15 @@ export function useInvoiceDraft() {
     changes.take();
   }
 
+  /** Starts again blank. */
+  function clear(): void {
+    terms.reset();
+    contact.value = '';
+    lines.reset();
+    texts.write(null);
+    changes.take();
+  }
+
   /** What is on the sheet starts with the texts of `template`, or with none. */
   function start(template: TemplateOut | null): void {
     texts.write(template, template?.id);
@@ -64,7 +73,7 @@ export function useInvoiceDraft() {
     };
   }
 
-  return { lines, terms, contact, templateId, notes, noteShown, blocks, texts, dirty, load, start, problems, payload };
+  return { lines, terms, contact, templateId, notes, noteShown, blocks, texts, dirty, load, clear, start, problems, payload };
 }
 
 export type InvoiceDraft = ReturnType<typeof useInvoiceDraft>;
