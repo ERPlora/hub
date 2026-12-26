@@ -332,7 +332,7 @@ Involved: TAX-F01, BASE-F01, BASE-F119, BASE-F114 (the ERPlora staff get back fr
 each by this same creation)
 
 ### SERVICE-F02 Edit a service
-<!-- from WORKBOOK.md sha256:d55b1f89be51 -->
+<!-- from WORKBOOK.md sha256:21c99ad25dda -->
 Status: done
 Actor: manager, assistant
 Screen: Services
@@ -341,14 +341,15 @@ Steps:
    closes it.
 2. Change Name, Pricing, Price, Duration, Buffer after, Category or Tax category (this one cannot be emptied).
 3. Tap **Save changes**: what is typed in the rows of "Professionals who perform it" (their own minutes and price) is
-   saved too, the form closes and the table updates on its own. Closing the window with something typed and not saved,
-   those rows included, asks "Discard changes?".
+   saved too and the person chosen in "Add professional…" is assigned, the form closes and the table updates on its own.
+   Closing the window with something typed and not saved, that section included, asks "Discard changes?".
 In: the whole service.
 Out: the changed service (`service.service.updated`); only what was touched changes. The appointments
 already booked keep the name, the price and the duration they had; the vouchers already sold do not
 change.
 If it fails: the same reasons as when adding it, each under its field; a row of "Professionals who perform it" that
-cannot be saved keeps the window open, with the reason in that section and what was typed as it was; a service that no longer exists,
+cannot be saved, or a person who cannot be assigned, keeps the window open, with the reason in that section, what was
+typed as it was and the service not saved yet; a service that no longer exists,
 "That service does not exist in this business.", also from its link, which leaves the list; whoever cannot edit the
 services sees the list, without the window, and the notice "You do not have permission to open this.". A service whose
 category was deleted shows "No category" and saves without trouble.
@@ -991,7 +992,7 @@ customer could not be loaded.".
 Involved: SERVICE-F29, SERVICE-F17
 
 ### SERVICE-F31 Assign a professional to a service
-<!-- from WORKBOOK.md sha256:c6a833ee419b -->
+<!-- from WORKBOOK.md sha256:77bc511b6090 -->
 Status: done
 Actor: manager, assistant
 Screen: Services (Editing service)
@@ -1001,14 +1002,17 @@ Steps:
 2. In "Add professional…" choose someone from Staff (the ones who do not have it yet show) and, if you
    want, their own "Minutes (optional)" and their own price, in the business's currency: "Price (EUR,
    optional)" in Spain; "Price (optional)" while the business has not answered.
-3. Tap **Assign**.
+3. Tap **Assign**, or the window's **Save changes**, which assigns them with the rest. Closing the window with someone
+   chosen, or with minutes or a price typed, and not assigned asks "Discard changes?".
 In: the service and the card of the professional (Staff).
 Out: the assignment, active and not main (`service.assignment.assigned`). Appointments reads it to filter
 the professionals of a service and to take their own duration and price, and Sales charges that own
 price (SALE-F38). Assigning the same person again (assistant or API) changes their minutes and their
 price; their main service only changes if it is said.
 If it fails: inside the section, "That staff member does not exist in this business.", a name that fits
-several (the list to choose from) or the amount unreadable or negative. **Assign** is off while the
+several (the list to choose from) or the amount unreadable or negative. **Save changes** with minutes or a price typed
+and nobody chosen saves nothing and says so in "Add professional…": "Choose the professional, or clear their minutes and
+price.". **Assign** is off while the
 business has not yet said its currency: the own price is read in it, and without it "1500" yen would be
 saved as 150,000 (leaving the own price keeps it as typed, without inventing decimals for it or judging it: "¥1500" or "12,50 zł" are not marked red as "This is not an amount", and as soon as the currency arrives they are read in it); if it cannot be read, "Editing service" says so at the top ("The business's currency
 could not be read", with the reason) and offers "Retry"; as soon as it arrives, **Assign** lights up.

@@ -13,9 +13,9 @@ from apps.reservation.queries.reads import blocked_out
 from apps.reservation.schemas.availability import DayIn, DayOut, FreeTablesOut, TablesIn
 from apps.table.models import Table
 from apps.table.queries import floor
+from apps.table.queries.said_number import finds_table
 from apps.table.queries.tables import natural_key
 from base.business import zone_name
-from base.text_search import contains_text
 
 
 @operation(
@@ -113,8 +113,7 @@ def free_tables(ctx: OperationContext, params: TablesIn) -> dict:
         Q(zone__isnull=True) | Q(zone__is_active=True, zone__is_deleted=False)
     )
     if params.search:
-        said = params.search.strip()
-        tables = tables.filter(contains_text(said, "number", "name", "zone__name"))
+        tables = tables.filter(finds_table(params.search, "number", "name", "zone__name"))
     out = []
     for table in tables.order_by(natural_key("number"), "id"):
         clash = booked_windows(table.pk, window, exclude)

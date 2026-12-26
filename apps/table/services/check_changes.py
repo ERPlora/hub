@@ -28,6 +28,7 @@ from apps.table.schemas.sessions import (
 from apps.table.services.writes import (
     BILL_MISMATCH,
     LIVE,
+    WHOSE_PARTY,
     S,
     _bring_order,
     _event,
@@ -137,7 +138,7 @@ def park_session(ctx: OperationContext, data: SessionRefIn) -> dict:
     ai={
         "description": "Seat a parked check at a free table again, with its guests, waiter and opening time; its "
         "check of Sales takes the table's title. The parked check goes by its id: find it with "
-        "table.session.list(status=parked), never ask the person for it.",
+        "table.session.list(status=parked), never ask the person for it. " + WHOSE_PARTY,
         "risk": "normal",
         "check": "table.table.find",
         # Seating the party again, by the waiter, never by an automation (TABLE-F24).

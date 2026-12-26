@@ -6,6 +6,7 @@ import datetime as dt
 import json
 
 import pytest
+from django.utils import timezone
 from live.operations import get
 
 from apps.table.models import Hold
@@ -107,3 +108,35 @@ def test_the_yes_releases_the_hold_the_card_named():
     assert plan["executed"][0]["outcome"] == "ok"
     hold.refresh_from_db()
     assert (hold.status, hold.label) == ("released", "")
+
+
+def test_a_hold_found_in_another_conversation_is_released_with_its_card():
+    """«Suelta la mesa que guardamos para Pedro», in a conversation that never saw the reference: the assistant finds it
+    by the name, and the release draws the card that names it."""
+    hold = hold_for_pedro()
+    tomorrow = timezone.now() + dt.timedelta(days=1)
+    Hold.objects.filter(pk=hold.pk).update(held_from=tomorrow, held_until=tomorrow + dt.timedelta(hours=2))
+    permissions = {"base.view_home", "table.view_table", "table.change_session"}
+    listed = assistant.tools.run(
+        ctx_for(permissions=permissions, language="es"), get("table.hold.list"), json.dumps({"label": "Pedro"})
+    )
+    assert listed.outcome == "ok", listed.content
+    assert REFERENCE in listed.content
+    drawn = turn(call("table.hold.release", {"source_ref": REFERENCE}), permissions=permissions)
+    assert drawn["confirm"] is not None
+    plan = turn(*drawn["pending"], decision={"call_id": "c1", "accepted": True}, permissions=permissions)
+    assert plan["executed"][0]["outcome"] == "ok"
+    hold.refresh_from_db()
+    assert hold.status == "released"
+
+
+@pytest.mark.parametrize("name", ["table.hold.release", "table.hold.list"])
+def test_the_tools_say_how_a_hold_of_another_conversation_is_released(name):
+    said = {
+        "table.hold.release": "Release a table set aside by hand: its name is forgotten. It goes by its reference: "
+        "find it with table.hold.list (by its table, its name or its day), never ask the person for it.",
+        "table.hold.list": "List the tables set aside by hand and not released yet, today's and later ones, by their "
+        "table, whom they are for or their day: which table, when, for whom and the reference table.hold.release takes. "
+        "A reservation of Reservations is not one of them.",
+    }
+    assert get(name).ai["description"] == said[name]
