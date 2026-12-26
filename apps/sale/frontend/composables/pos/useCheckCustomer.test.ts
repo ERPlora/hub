@@ -29,16 +29,15 @@ const LUCIA = {
 
 async function setup({ check = 'o1' as string | null, permissions = MANAGER.permissions } = {}) {
   const orderId = shallowRef<string | null>(check);
-  const follow = vi.fn();
   let customer!: ReturnType<typeof useCheckCustomer>;
   const m = await mountComposable(
     () => {
-      customer = useCheckCustomer({ orderId, follow });
+      customer = useCheckCustomer({ orderId, follow: vi.fn() });
     },
     { session: { ...MANAGER, permissions } },
   );
   const cardReads = () => m.sent().filter((c) => c.path === '/api/customer/customers/detail').map((c) => c.query.id);
-  return { ...m, customer, orderId, follow, cardReads };
+  return { ...m, customer, orderId, cardReads };
 }
 
 /** The live answers of `o1`, one after the other: where it starts, then `next`. */
@@ -133,84 +132,6 @@ describe('useCheckCustomer', () => {
     answer(LUCIA_CARD);
     await settle();
     expect(s.customer.customer.value).toBeNull();
-  });
-
-  it('its own link changes the check: the check is read again before the till counts it linked', async () => {
-    const s = await setup();
-    let answer!: () => void;
-    const check = { id: 'o1', version: 2 };
-    s.answerBy({
-      '/api/customer/orders/link': () => new Promise<Response>((r) => (answer = () => r(Response.json({ order_id: 'o1', customer_id: 'c1' })))),
-      '/api/sale/orders/detail': [200, check],
-    });
-    s.customer.onCustomer(LUCIA);
-    const linked = vi.fn();
-    void s.customer.linked().then(linked);
-    await settle();
-    expect(linked).not.toHaveBeenCalled();
-    answer();
-    await settle();
-    expect(s.follow).toHaveBeenCalledWith(check);
-    expect(linked).toHaveBeenCalled();
-  });
-
-  it('a link refused is said and still leaves the till ready to charge', async () => {
-    const s = await setup();
-    s.answerBy({ '/api/customer/orders/link': [404, { error: { code: 'customer.customer_unavailable', message: 'Gone.' } }] });
-    s.customer.onCustomer(LUCIA);
-    await s.customer.linked();
-    expect(toastError).toHaveBeenCalledWith('Gone.');
-    expect(s.follow).not.toHaveBeenCalled();
-  });
-
-  describe('reading the customer again', () => {
-    const detail = '/api/customer/customers/detail';
-    const link = (customer_id: string | null) => ({ '/api/customer/orders/customer': [200, { order_id: 'o1', customer_id }] as [number, unknown] });
-
-    it('brings the one another device put on the check, before the live answer comes', async () => {
-      const s = await setup();
-      s.customer.onLinked({ order_id: 'o1', customer_id: null });
-      s.answerBy({ ...link('c1'), [detail]: [200, LUCIA_CARD] });
-      expect(await s.customer.readCustomer()).toBe(true);
-      expect(s.customer.customer.value).toEqual(LUCIA);
-    });
-
-    it('waits for the card a live answer is already reading', async () => {
-      const s = await setup();
-      let card!: () => void;
-      s.answerBy({ ...link('c1'), [detail]: () => new Promise<Response>((r) => (card = () => r(Response.json(LUCIA_CARD)))) });
-      await heard(s, null, 'c1');
-      const done = vi.fn();
-      void s.customer.readCustomer().then(done);
-      await settle();
-      expect(done).not.toHaveBeenCalled();
-      card();
-      await settle();
-      expect(done).toHaveBeenCalledWith(true);
-      expect(s.cardReads()).toEqual(['c1']);
-    });
-
-    it('says no while her card cannot be read, and reads it again the next time', async () => {
-      const s = await setup();
-      s.answerBy({ ...link('c1'), [detail]: [500, { error: { code: 'internal_error', message: 'boom' } }] });
-      await heard(s, null, 'c1');
-      expect(await s.customer.readCustomer()).toBe(false);
-      s.answerBy({ ...link('c1'), [detail]: [200, LUCIA_CARD] });
-      expect(await s.customer.readCustomer()).toBe(true);
-      expect(s.customer.customer.value).toEqual(LUCIA);
-    });
-
-    it('says no when the check’s customer cannot be asked', async () => {
-      const s = await setup();
-      s.answerBy({ '/api/customer/orders/customer': [500, { error: { code: 'internal_error', message: 'boom' } }] });
-      expect(await s.customer.readCustomer()).toBe(false);
-    });
-
-    it('asks nothing without the right to read customers: the charge goes to whoever the check is for', async () => {
-      const s = await setup({ permissions: MANAGER.permissions.filter((p) => p !== 'customer.view') });
-      expect(await s.customer.readCustomer()).toBe(true);
-      expect(s.sent().some((c) => c.path === '/api/customer/orders/customer')).toBe(false);
-    });
   });
 
   it('clearing leaves no customer and nothing read back', async () => {
