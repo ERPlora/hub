@@ -11,7 +11,7 @@
 import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
-import { computed, shallowRef } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 
 import { useT } from '../../composables/useT';
 import { refusal } from '../../lib/refusal';
@@ -49,6 +49,12 @@ const rows = computed<Row[]>(() =>
 const splittable = (row: Row) => Number.isInteger(row.units) && row.units >= 2 && row.units <= MAX_SPLIT;
 const stateOf = (row: Row) => `${row.line.paid_by_voucher}:${row.units}`;
 const failureOf = (row: Row) => (failures.value[row.id]?.was === stateOf(row) ? failures.value[row.id]?.message : '');
+
+// Once the line reads changed, what was said about it is forgotten: it does not come back if the line changes back.
+watch(rows, (now) => {
+  const outdated = now.filter((row) => failures.value[row.id] && failures.value[row.id]?.was !== stateOf(row));
+  if (outdated.length) failures.value = { ...failures.value, ...Object.fromEntries(outdated.map((row) => [row.id, undefined])) };
+});
 
 function held(line: PreviewLineOut): string {
   return line.voucher_remaining === null

@@ -112,6 +112,16 @@ describe('VoucherLines', () => {
       expect(s.wrapper.findComponent(VoucherChooser).props('lineId')).toBe('l1');
     });
 
+    it('«Undo»: the notice that went does not come back when a session is spent on the line again', async () => {
+      const s = await setup([PAID]);
+      lost(s);
+      await click(s.find('voucher-l1-undo').element);
+      await s.wrapper.setProps({ lines: [previewLine('l1')] });
+      expect(s.find('voucher-l1-error').exists()).toBe(false);
+      await s.wrapper.setProps({ lines: [PAID] });
+      expect(s.find('voucher-l1-error').exists()).toBe(false);
+    });
+
     it('a split: the notice goes once the line reads as one unit', async () => {
       const s = await setup([previewLine('l1', { quantity: '2.000', line_total: 5000 })]);
       lost(s);
