@@ -10,18 +10,13 @@ import { type Browser, type BrowserContext, expect, type Locator, type Page, tes
 import { capture } from './captures';
 import { createProduct, type Product } from './inventory-helpers';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { FLEET_SIZES, shown } from './page-on-view';
 import { cleanTill, drawerOff, openTillCart, stamp, tillIn, tillIsPhone } from './sale-helpers';
 import { A } from './stack';
 import { dismissToasts, toastSaying } from './toast-helpers';
 
 const KEY = 'FIX-HUB-4825';
 const RUN = stamp();
-const SIZES = [
-  { label: '1440x900', width: 1440, height: 900 },
-  { label: '820x1180', width: 820, height: 1180 },
-  { label: '375x667', width: 375, height: 667 },
-] as const;
 const TWO_WAYS =
   'Esta cifra se puede leer de dos maneras: «1.250» tanto puede ser 1250 como 1,25. Escribe una de las dos para que no haya duda.';
 const OFF_STEP = 'La cantidad no encaja con el escalón del producto (0,001 kg).';
@@ -59,7 +54,7 @@ interface Till {
 }
 
 /** A till of its own at `size`, with a kilo of the cheese on a new check and the check in view. */
-async function aKiloOnACheck(browser: Browser, size: (typeof SIZES)[number]): Promise<Till> {
+async function aKiloOnACheck(browser: Browser, size: (typeof FLEET_SIZES)[number]): Promise<Till> {
   const context = await browser.newContext({ baseURL: A, locale: 'es-ES', viewport: { width: size.width, height: size.height } });
   const page = await context.newPage();
   await tillIn(page, context, 'es');
@@ -97,8 +92,9 @@ async function stoppedThere(till: Till): Promise<void> {
   await expect(till.field, 'the line is not in the kitchen: its quantity can still change').toBeEditable();
 }
 
-for (const size of SIZES) {
-  test(`SALE-F10, SALE-F20: a weight not saved stops «Charge» and «Send order», at ${size.label}`, async ({ browser }) => {
+for (const size of FLEET_SIZES) {
+  const label = `${size.width}x${size.height}`;
+  test(`SALE-F10, SALE-F20: a weight not saved stops «Charge» and «Send order», at ${label}`, async ({ browser }) => {
     const till = await aKiloOnACheck(browser, size);
     try {
       await till.field.fill('1.250');
@@ -108,7 +104,7 @@ for (const size of SIZES) {
       const doubt = till.line.locator('[data-testid=pos-qty-doubt]');
       await expect(doubt).toHaveText(TWO_WAYS);
       await inViewOverTheFoot(till, doubt, 'the two readings');
-      await capture(till.page, `${KEY}-two-ways-charge-${size.label}`);
+      await capture(till.page, `${KEY}-two-ways-charge-${label}`);
       await dismissToasts(till.page);
 
       await till.tap('pos-kitchen-send');
@@ -122,7 +118,7 @@ for (const size of SIZES) {
       const refusal = till.line.locator('[data-testid=pos-qty-error]');
       await expect(refusal).toHaveText(OFF_STEP);
       await inViewOverTheFoot(till, refusal, 'the refusal');
-      await capture(till.page, `${KEY}-off-step-charge-${size.label}`);
+      await capture(till.page, `${KEY}-off-step-charge-${label}`);
       await dismissToasts(till.page);
 
       await till.field.fill('1,25');
@@ -130,7 +126,7 @@ for (const size of SIZES) {
       await expect(till.sheet).toBeVisible();
       await expect(till.sheet.locator('[data-testid=sale-checkout-total]')).toContainText(/22,50\s€/);
       await expect(toastSaying(till.page, SENT)).toBeVisible();
-      await capture(till.page, `${KEY}-valid-charge-${size.label}`);
+      await capture(till.page, `${KEY}-valid-charge-${label}`);
     } finally {
       await till.context.close();
     }
