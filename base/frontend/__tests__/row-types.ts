@@ -60,15 +60,29 @@ function columnRows(file: ts.SourceFile): ts.TypeNode[] {
   return found;
 }
 
-function fieldsOf(checker: ts.TypeChecker, node: ts.TypeNode): string[] {
+type Kept = (checker: ts.TypeChecker, property: ts.Symbol) => boolean;
+
+function fieldsOf(checker: ts.TypeChecker, node: ts.TypeNode, kept: Kept): string[] {
   const type = checker.getTypeFromTypeNode(node);
   const parts = type.isUnion() ? type.types : [type];
-  return parts.flatMap((part) => checker.getPropertiesOfType(part).map((property) => property.name));
+  return parts.flatMap((part) => checker.getPropertiesOfType(part).filter((property) => kept(checker, property)).map((property) => property.name));
 }
+
+/** A field that holds a yes or a no, also when it may be missing. */
+const yesOrNo: Kept = (checker, property) => (checker.getNonNullableType(checker.getTypeOfSymbol(property)).flags & ts.TypeFlags.BooleanLike) !== 0;
 
 /** The fields of the rows of each component of `texts` (its code, by its absolute path), by path: those of every row
  *  type its columns name. Empty when none of them resolves. */
 export function rowFields(texts: ReadonlyMap<string, string>): Map<string, Set<string>> {
+  return fieldsByComponent(texts, () => true);
+}
+
+/** The fields of the rows of each component of `texts` that hold a yes or a no, by path. */
+export function yesNoFields(texts: ReadonlyMap<string, string>): Map<string, Set<string>> {
+  return fieldsByComponent(texts, yesOrNo);
+}
+
+function fieldsByComponent(texts: ReadonlyMap<string, string>, kept: Kept): Map<string, Set<string>> {
   const sources = new Map([...texts].map(([file, text]) => [inProgram(file), scriptBlocks(text, file).map(({ code }) => code).join('\n')]));
   const roots = new Set([...sources.keys(), ...[...texts.keys()].flatMap(operationsOf)]);
   const program = ts.createProgram([...roots], OPTIONS, hostOf(sources));
@@ -76,7 +90,7 @@ export function rowFields(texts: ReadonlyMap<string, string>): Map<string, Set<s
   return new Map(
     [...texts.keys()].map((file) => {
       const source = program.getSourceFile(inProgram(file));
-      return [file, new Set(source ? columnRows(source).flatMap((node) => fieldsOf(checker, node)) : [])];
+      return [file, new Set(source ? columnRows(source).flatMap((node) => fieldsOf(checker, node, kept)) : [])];
     }),
   );
 }
