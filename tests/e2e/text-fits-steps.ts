@@ -1,7 +1,7 @@
 // What a person reaches with a press or two on a screen, or only once it holds figures as large as a real business's, for
 // screens-text-fits.spec.ts: the kitchen's «All-Day» with a dish sold by weight and its stations, a discount by tiers, the
 // stock's value, the reason of a write-off, the bar of a sales order still to weigh, and a manual invoice with how it is
-// paid and a date the server refuses. No screen shows them as it opens.
+// paid, before and after the server refuses its date. No screen shows them as it opens.
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { pickDay } from './date-time-fields';
@@ -20,7 +20,8 @@ const STATION = 'E2E Cocina caliente';
 const STEAK = { name: 'E2E Chuletón', sku: 'E2E-TEXT-FITS-STEAK', price: 4500, unit: 'kg', box_weight: '5', cost: 2450, initial_stock: '529.840' };
 const BURGER = { name: 'E2E Hamburguesa de la casa', sku: 'E2E-TEXT-FITS-BURGER', price: 1450 };
 const FOOD = { tax_category_key: 'restaurant.food' };
-const PAID_BY = { method: 'Transferencia bancaria', iban: 'ES91 2100 0418 4502 0005 1332' };
+const PAID_BY = { method: 'Transferencia bancaria a treinta días', iban: 'ES91 2100 0418 4502 0005 1332' };
+const INVOICE_TERMS = '[data-testid=invoice-sheet-terms]';
 
 /** Takes away the kitchen's part of what `stepScreens` puts; the products go with every other `E2E` one. */
 export function forgetSteps(): void {
@@ -69,12 +70,17 @@ const orderToWeigh = (buyer: string, id: string) => async (page: Page): Promise<
   await expect(hook(page, `sales-order-product-${id}-amount`)).toContainText('≈');
 };
 
+/** A manual invoice with how it is paid and nothing refused: no reason under a field makes its head any wider. */
+async function sayHowItIsPaid(page: Page): Promise<void> {
+  await hook(page, 'invoice-sheet-payment-method').locator('input').fill(PAID_BY.method);
+  await hook(page, 'invoice-sheet-payment-iban').locator('input').fill(PAID_BY.iban);
+}
+
 /** A manual invoice of `customer` paid by transfer, and issued two days before the one the seed issued today
  *  (text-fits-seed.ts): the server refuses the date and its reason goes under it, beside the business's name. */
 const refusedByItsDate = (customer: string) => async (page: Page): Promise<void> => {
   await fillCompanyInvoice(shown(page), customer, 'Toldos para la terraza');
-  await hook(page, 'invoice-sheet-payment-method').locator('input').fill(PAID_BY.method);
-  await hook(page, 'invoice-sheet-payment-iban').locator('input').fill(PAID_BY.iban);
+  await sayHowItIsPaid(page);
   const date = hook(page, 'invoice-sheet-issue-date');
   await pickDay(page, date, madridDay(-2).date);
   await hook(page, 'invoice-sheet-issue').click();
@@ -95,6 +101,7 @@ export async function stepScreens(context: BrowserContext, buyer: string): Promi
     { screen: 'the value of the stock', address: '/inventory/dashboard', whole: '[data-testid=inventory-dashboard-kpi-value]', says: '€' },
     { screen: 'a write-off', address: '/inventory/products', open: writeOff(steak.id) },
     { screen: 'an order to weigh', address: '/sales_order/new', open: orderToWeigh(buyer, steak.id) },
-    { screen: 'a manual invoice', address: '/invoice/invoices/new', open: refusedByItsDate(buyer), whole: '[data-testid=invoice-sheet-terms]' },
+    { screen: 'a manual invoice', address: '/invoice/invoices/new', open: sayHowItIsPaid, whole: INVOICE_TERMS },
+    { screen: 'a manual invoice with its date refused', address: '/invoice/invoices/new', open: refusedByItsDate(buyer), whole: INVOICE_TERMS },
   ];
 }

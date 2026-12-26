@@ -433,6 +433,14 @@ msgstr "Este pedido ya está decidido."
 msgid "Orders are not being taken right now. Ask the staff."
 msgstr "Ahora no se aceptan pedidos. Pregunta al personal."
 
+#: services/__init__.py:112
+msgid ""
+"A price changed while you were ordering: your order shows it now. Check it "
+"and send it again."
+msgstr ""
+"Ha cambiado un precio mientras pedías: tu pedido ya lo muestra. Revísalo y "
+"vuelve a enviarlo."
+
 #: services/__init__.py:114
 msgid ""
 "This is no longer on the menu: take it out of your order and send it again."

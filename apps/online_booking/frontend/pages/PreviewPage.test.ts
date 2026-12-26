@@ -223,6 +223,7 @@ describe('PreviewPage', () => {
         email: '',
         notes: '',
         attempt_key: expect.stringMatching(/^booking-[0-9a-f-]{36}$/),
+        shown_terms: [SAME],
       },
     });
     expect(s.el('booked')?.textContent).toContain('Booking APT-20300304-0001');

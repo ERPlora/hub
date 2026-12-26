@@ -1,8 +1,9 @@
 import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { itReleasesOnLeave, pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
 import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
-import { expenseDetail } from '../__tests__/fixtures';
+import { expenseDetail, expenseRow } from '../__tests__/fixtures';
 import { flush, ionValue } from '../__tests__/mount-expense';
 import { openReview } from '../__tests__/review-page';
 import type { ExpenseDetail } from '../operations/expense';
@@ -54,6 +55,51 @@ describe('ExpenseDetailPage: leaving the review of an expense', () => {
       typed: ['Endesa', 'F-2026-77'],
     };
   }
+
+  itReleasesOnLeave(async () => {
+    const s = await openReview();
+    return { ...s, change: () => correctSupplier(s, 'Endesa'), shown: () => field(s, 'supplier').value };
+  }, 'a correction discarded on the way out is gone when the expense is opened again');
+
+  itReleasesOnLeave(async () => {
+    const s = await openReview(CONFIRMED);
+    const change = async () => {
+      await press(s, 'edit');
+      await correctSupplier(s, 'Endesa');
+    };
+    // To read, with «Edit» on the bar, as it opens.
+    return { ...s, change, shown: () => s.wrapper.find('[data-testid="expense-edit"]').exists() };
+  }, 'a confirmed expense whose edit was discarded on the way out opens again to read');
+
+  it('a correction on its way as the page is left is kept: opened again, the expense shows it saved', async () => {
+    const s = await openReview();
+    let update!: (response: Response) => void;
+    s.answerBy({ '/api/expense/expenses/update': () => new Promise<Response>((resolve) => (update = resolve)) });
+    await correctSupplier(s, 'Endesa');
+    await press(s, 'save');
+    await flush();
+    await s.router.push('/tax/settings');
+    pageLeft(s.wrapper);
+    update(Response.json(expenseDetail({ supplier_name: 'Endesa' })));
+    await flush();
+    await s.router.push('/expense/expenses/e1');
+    pageEnters(s.wrapper);
+    await flush();
+    expect([field(s, 'supplier').value, holds(s)]).toEqual(['Endesa', false]);
+  });
+
+  it('a correction not saved stays when the queue moves to the next expense and back: the arrow asks nothing', async () => {
+    const s = await openReview(expenseDetail(), [expenseRow(), expenseRow({ id: 'e2', file_name: 'next.pdf' })]);
+    await correctSupplier(s, 'Endesa');
+    await press(s, 'review-next');
+    await flush();
+    expect(s.router.currentRoute.value.path).toBe('/expense/expenses/e2');
+    pageLeft(s.wrapper);
+    await s.router.push('/expense/expenses/e1');
+    pageEnters(s.wrapper);
+    await flush();
+    expect([field(s, 'supplier').value, holds(s)]).toEqual(['Endesa', true]);
+  });
 
   itKeepsWhatIsTypedWhileSaving(() => savingWhileTyping(expenseDetail({ number: '' })));
   itKeepsWhatIsTypedWhileSaving(() => savingWhileTyping(CONFIRMED, true), 'the edit of a confirmed expense stays open with what is typed while saving');
