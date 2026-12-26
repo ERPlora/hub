@@ -1,24 +1,29 @@
-// flow: CASH_REGISTER-F01 TIP-F01 PRINTING-F06 COMBO-F05 DEMO-F01
-// What is written on the settings of Cash register, Tips and Printing, the builder of a menu and «New item» of Demo,
-// discarded on the way out through «Mis apps», is gone when that screen is opened again: Ionic keeps the page under the
-// screens opened after it, and opening it again shows that same page. It opens as saved, as the owner of `a`, in Spanish,
-// at the fleet's three sizes. Nothing is saved; the menu the file makes carries the run's tag and goes away around the
-// file. Tips' settings form is the page's own and Printing's sits in a part inside the page.
+// flow: CASH_REGISTER-F01 TIP-F01 PRINTING-F06 COMBO-F05 DEMO-F01 CUSTOMER-F04 CUSTOMER-F32 TAX-F11
+// What is written on the settings of Cash register, Tips and Printing, the builder of a menu, «New item» of Demo, a
+// customer's card with its health and allergies and the tax region, discarded on the way out through «Mis apps», is gone
+// when that screen is opened again: Ionic keeps the page under the screens opened after it, and opening it again shows
+// that same page. It opens as saved, as the owner of `a`, in Spanish, at the fleet's three sizes. Nothing is saved; the
+// menu and the card the file makes carry the run's tag and go away around the file. Tips' settings form is the page's
+// own and Printing's sits in a part inside the page, as the card's health and allergies do.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { cleanUp as forgetCards, createCard, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
 import { api } from './hub-api';
 import { appsOnForTheFile } from './local-owner-apps';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { pickSelect } from './tax-helpers';
 import { openFromMyApps } from './topbar';
 import { question } from './unsaved-back-helpers';
 
 const TAG = 'E2E left discarded';
 const MENU = `${TAG} ${Date.now().toString(36)}`;
 let menu = '';
+let card: { id: string; name: string } | undefined;
+const ALLERGIES = 'PPD (tinte)';
 
 const forget = () =>
   psql(
@@ -28,9 +33,10 @@ const forget = () =>
     ].join('; '),
   );
 
-appsOnForTheFile(['cash_register', 'tip', 'printing', 'combo', 'demo']);
+appsOnForTheFile(['cash_register', 'tip', 'printing', 'combo', 'demo', 'customer', 'tax']);
 test.beforeAll(forget);
 test.afterAll(forget);
+test.afterAll(() => forgetCards());
 
 async function created(context: BrowserContext, path: string, body: Record<string, unknown>): Promise<string> {
   const answer = await api<{ id: string }>(context, A, 'POST', path, body);
@@ -47,11 +53,26 @@ async function menuOfTheFile(context: BrowserContext): Promise<string> {
   return menu;
 }
 
-/** Through «Mis apps» to Taxes, the changes discarded on the way out, and back through «Mis apps» to `app`. */
-async function discardedOnTheWayOut(page: Page, app: string | RegExp): Promise<void> {
-  await openFromMyApps(page, 'Impuestos');
+/** The card of the file, with her permission and her allergies noted; made once, by the first test that needs it. */
+async function cardOfTheFile(context: BrowserContext): Promise<{ id: string; name: string }> {
+  if (!card) {
+    card = await createCard(context, { name: e2eName('Left discarded'), phone: spanishMobile() });
+    for (const [path, body] of [
+      ['/customer/health/grant', { notice_text: 'Doy mi permiso para que guardéis mis alergias.' }],
+      ['/customer/health/update', { allergies: ALLERGIES }],
+    ] as const) {
+      expect((await api(context, A, 'POST', path, { customer_id: card.id, ...body })).status, path).toBeLessThan(300);
+    }
+  }
+  return card;
+}
+
+/** Through «Mis apps» to another app (Taxes, unless the screen is Taxes'), the changes discarded on the way out, and
+ *  back through «Mis apps» to `app`. */
+async function discardedOnTheWayOut(page: Page, app: string | RegExp, away = { app: 'Impuestos', at: /\/tax\// }): Promise<void> {
+  await openFromMyApps(page, away.app);
   await question(page).locator('.ep-form-modal__submit').click();
-  await page.waitForURL(/\/tax\//);
+  await page.waitForURL(away.at);
   await openFromMyApps(page, app);
 }
 
@@ -127,6 +148,53 @@ for (const size of FLEET_SIZES) {
 
     await expect.poll(() => value(shown(page).locator('[data-testid=demo-form-name]'))).toBe('');
     await capture(page, `demo-new-item-after-discard-${label}`);
+    await context.close();
+  });
+
+  test(`CUSTOMER-F04 CUSTOMER-F32 a card's edit and its allergies discarded on the way out are gone when the card is opened again, at ${label}`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const { context, page } = await signedInSpanish(browser, size, '/customer/customers');
+    const { id, name } = await cardOfTheFile(context);
+    await page.goto(`${A}/customer/customers/${id}`);
+    await saveSessionForTheSweep(context);
+    const allergies = shown(page).locator('[data-testid=customer-health-allergies]');
+    await expect(allergies).toContainText(ALLERGIES, { timeout: 30_000 });
+    await shown(page).locator('[data-testid=customer-detail-edit]').click();
+    await shown(page).locator('[data-testid=customer-form-city] input').fill('Sevilla descartada');
+    await shown(page).locator('[data-testid=customer-health-edit]').click();
+    await shown(page).locator('[data-testid=customer-health-allergies-input] textarea').fill('Látex descartado');
+
+    await discardedOnTheWayOut(page, 'Clientes');
+    await page.waitForURL(/\/customer\/customers$/);
+    await searchList(page, 'customer-list', name);
+    await rowNamed(page, 'customer-list', name).click();
+    await page.waitForURL(new RegExp(`/customer/customers/${id}$`));
+
+    await expect(shown(page).locator('[data-testid=customer-facts]')).toBeVisible();
+    await expect(shown(page).locator('[data-testid=customer-edit-form]')).toHaveCount(0);
+    await expect(shown(page).locator('[data-testid=customer-health-form]')).toHaveCount(0);
+    await expect(allergies).toContainText(ALLERGIES);
+    await capture(page, `customer-card-after-discard-${label}`);
+    await context.close();
+  });
+
+  test(`TAX-F11 a tax region chosen and discarded on the way out is back as saved when the settings are opened again, at ${label}`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const { context, page } = await signedInSpanish(browser, size, '/tax/settings');
+    await saveSessionForTheSweep(context);
+    const region = () => shown(page).locator('[data-testid=tax-settings-region]');
+    await expect(region()).toBeVisible({ timeout: 30_000 });
+    const saved = await value(region());
+    await pickSelect(page, region(), saved === 'ES-CE' ? 'Melilla (IPSI)' : 'Ceuta (IPSI)');
+    await expect.poll(() => value(region())).not.toBe(saved);
+
+    await discardedOnTheWayOut(page, 'Impuestos', { app: 'Clientes', at: /\/customer\// });
+    await page.waitForURL(/\/tax\//);
+    await shown(page).locator('[data-testid=tab-settings]').click();
+    await page.waitForURL(/\/tax\/settings$/);
+
+    await expect.poll(() => value(region())).toBe(saved);
+    await capture(page, `tax-settings-after-discard-${label}`);
     await context.close();
   });
 }

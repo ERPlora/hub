@@ -394,6 +394,9 @@ Pasos:
    que la tenga. Las reglas del IVA no hace falta borrarlas: vuelven a usarse con «Todo el país (IVA)».
 4. Haz una venta de prueba: el tique y su desglose dicen el impuesto del territorio («IGIC 7 %»), en pantalla
    y en el papel de la impresora de tiques, y la factura lo declara igual.
+5. Salir de **Impuestos → Ajustes** con un territorio elegido sin guardar pregunta antes «¿Descartar los cambios?»:
+   «Seguir editando» lo conserva y «Descartar cambios» sale sin él, y los ajustes, abiertos otra vez, salen como están
+   guardados.
 Entra: el territorio fiscal del negocio y un tipo regional por categoría que fija la persona (no se
 siembra ninguno a propósito).
 Sale: el territorio guardado, que desde ese momento usan todas las ventas, las facturas, el cálculo de

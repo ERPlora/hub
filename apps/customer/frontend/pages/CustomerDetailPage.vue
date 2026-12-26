@@ -29,6 +29,7 @@ import { type CustomerFields, ESSENTIAL_FIELDS, fieldsFromDetail, MORE_FIELDS, p
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { CustomFieldValueOut } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { onLeftUnsaved } from '../../../../base/frontend/lib/left-unsaved';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 
 const tabs = useAppTabs('customer');
@@ -83,6 +84,18 @@ useUnsavedScreen(() => editing.value && edited() !== opened.value);
 const update = useCommand('customer.customer.update');
 const cardForm = useTemplateRef<InstanceType<typeof CustomerForm>>('cardForm');
 const editForm = useTemplateRef<HTMLFormElement>('editForm');
+const health = useTemplateRef<InstanceType<typeof HealthPanel>>('health');
+/** How many times the changes discarded on the way out were let go: each time, «Health and allergies» starts again as saved. */
+const released = ref(0);
+// What is already on its way is not discarded: once saved, the card shows it. Another card opened over this one asks
+// nothing, and what was written stays for coming back to it.
+onLeftUnsaved(
+  () => {
+    if (!update.pending.value) editing.value = false;
+    if (!health.value?.busy) released.value += 1;
+  },
+  (path) => path.startsWith(`${LIST}/`),
+);
 const toSave = useMissingFields(() => missingOf({ name: form.value?.name }), update.error, () => t('base.missing.fillIn'));
 const SHOWN = [...ESSENTIAL_FIELDS, ...MORE_FIELDS];
 /** A field's reason goes as soon as that field changes; the others keep theirs, and the form's notice goes with any change. */
@@ -309,6 +322,8 @@ async function save(): Promise<void> {
     >
       <section class="customer-detail__panel">
         <HealthPanel
+          ref="health"
+          :key="released"
           :customer-id="id"
           :editable="canManage"
         />
