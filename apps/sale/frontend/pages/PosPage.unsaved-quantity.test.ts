@@ -114,6 +114,14 @@ describe('PosPage: «Charge» and «Send order» with a quantity typed and not s
     expect(s.find('pos-qty-error').text()).toBe(OFF_GRID);
   });
 
+  it('without Kitchen, «0,5325» and «Charge» at once: the charge waits for the answer and does not open', async () => {
+    const s = await sellingCheese(MANAGER, offGrid);
+    s.type('0,5325');
+    await s.tap('pos-charge');
+    expect(s.checkout()).toBe(false);
+    expect(s.find('pos-qty-error').text()).toBe(OFF_GRID);
+  });
+
   // The refusal may come back before the tap's own click: what stops the tap is what the field still holds.
   it('«0,5325» refused before «Charge» is tapped: the charge still waits for the quantity', async () => {
     const s = await sellingCheese(MANAGER, offGrid);

@@ -307,6 +307,11 @@ function park(): void {
   overflow-y: auto;
   container: pos-cart-middle / size;
 }
+/* What is brought into view in it (a line's quantity and the words under it, a field with the cursor) stops above
+   «Send order», pinned at its foot while something waits, not under it. Measured: the bar is 67 px. */
+.pos-cart__scroll:has(.pos-kitchen-bar) {
+  scroll-padding-bottom: 4.25rem;
+}
 .pos-cart__body {
   flex: 1;
   min-height: 0;

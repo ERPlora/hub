@@ -75,6 +75,19 @@ async function aKiloOnACheck(browser: Browser, size: (typeof SIZES)[number]): Pr
   return { context, page, line, field, sheet: page.locator('[data-testid=sale-checkout-modal]'), tap };
 }
 
+/** `words` whole on screen: under the top of what scrolls in the check and above «Send order», pinned at its foot. */
+async function inViewOverTheFoot(till: Till, words: Locator, what: string): Promise<void> {
+  await expect(words, what).toBeInViewport();
+  const [top, bottom, scrollTop, barTop] = await words.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const scroll = el.closest('.pos-cart__scroll') as Element;
+    const bar = scroll.querySelector('[data-testid=pos-kitchen-send]') as Element;
+    return [box.top, box.bottom, scroll.getBoundingClientRect().top, bar.getBoundingClientRect().top];
+  });
+  expect(top, `${what}: under the top of the check`).toBeGreaterThanOrEqual(scrollTop - 0.5);
+  expect(bottom, `${what}: above «Send order»`).toBeLessThanOrEqual(barTop + 0.5);
+}
+
 /** The tap went nowhere: said at the top, nothing to the kitchen, no charge, the kilo still on the line. */
 async function stoppedThere(till: Till): Promise<void> {
   await expect(toastSaying(till.page, UNSAVED)).toBeVisible();
@@ -92,7 +105,9 @@ for (const size of SIZES) {
       await till.tap('pos-charge');
       await stoppedThere(till);
       await expect(till.field).toHaveValue('1.250');
-      await expect(till.line.locator('[data-testid=pos-qty-doubt]')).toHaveText(TWO_WAYS);
+      const doubt = till.line.locator('[data-testid=pos-qty-doubt]');
+      await expect(doubt).toHaveText(TWO_WAYS);
+      await inViewOverTheFoot(till, doubt, 'the two readings');
       await capture(till.page, `${KEY}-two-ways-charge-${size.label}`);
       await dismissToasts(till.page);
 
@@ -104,7 +119,9 @@ for (const size of SIZES) {
       await till.tap('pos-charge');
       await stoppedThere(till);
       await expect(till.field).toHaveValue('0,5325');
-      await expect(till.line.locator('[data-testid=pos-qty-error]')).toHaveText(OFF_STEP);
+      const refusal = till.line.locator('[data-testid=pos-qty-error]');
+      await expect(refusal).toHaveText(OFF_STEP);
+      await inViewOverTheFoot(till, refusal, 'the refusal');
       await capture(till.page, `${KEY}-off-step-charge-${size.label}`);
       await dismissToasts(till.page);
 
