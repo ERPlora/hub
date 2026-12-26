@@ -6,7 +6,7 @@ import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
-import { flush, mountInShell, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { flush, mountInShell, type MountOptions, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -26,7 +26,7 @@ export async function mountTax(component: Component, options: MountOptions = {})
   return mountInShell(component, options, {
     path: '/tax/categories',
     session: MANAGER,
-    messages: { en, es },
+    messages: overBase(en, es),
     inDocFrom: 'component',
   });
 }

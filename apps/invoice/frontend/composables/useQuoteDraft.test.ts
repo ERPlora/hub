@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
 
+import { GENERIC, genericAt } from '../__tests__/category-rates';
 import { business, mountComposable } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
 import { RENOVATIONS } from '../__tests__/template';
@@ -7,6 +9,7 @@ import type { QuoteOut } from '../operations/quotes';
 import { type QuoteDraft, useQuoteDraft } from './useQuoteDraft';
 
 const DEFAULTS = 'invoice.quote.line_defaults';
+const RATES = 'invoice.quote.category_rates';
 const CARD = { customer_id: 'c9', customer_name: 'Foster Food SL', display_name: 'Foster Food', customer_tax_id: 'B12345678', customer_address: 'C/ Cerrajeros 19, 28830 San Fernando, Spain', customer_country: 'ES' };
 
 const SECTIONED: QuoteOut = {
@@ -53,6 +56,30 @@ describe('useQuoteDraft', () => {
     await m.result(DEFAULTS, { tax_rate: '21.00' });
     expect(captured.lines.lines.value[0].taxRate).toBe('21');
     expect(captured.dirty.value).toBe(false);
+  });
+
+  it('opens a quote whose VAT changed with the rate it will be saved with, says so and holds nothing written', async () => {
+    const s = await setup();
+    const catalog = { ...QUOTE.lines[0], tax_category_key: GENERIC, product_id: 'p1' };
+    s.draft().load({ ...QUOTE, lines: [catalog, { ...QUOTE.lines[0], position: 2 }], total_amount: 2 * 96800 });
+    await s.reopen();
+    await s.result(RATES, genericAt('22.00'));
+    expect(s.draft().lines.lines.value.map((line) => line.taxRate)).toEqual(['22', '21']);
+    expect([s.draft().taxChanged.value, s.draft().dirty.value]).toEqual([true, false]);
+    s.draft().load({ ...QUOTE, lines: [{ ...catalog, tax_rate: '22.00' }], total_amount: 97600 });
+    expect(s.draft().taxChanged.value).toBe(false);
+    s.draft().load(null);
+    expect(s.draft().taxChanged.value).toBe(false);
+  });
+
+  it('asks for the rates of the quote’s date, and again when another day is chosen', async () => {
+    const s = await setup();
+    s.draft().load({ ...QUOTE, lines: [{ ...QUOTE.lines[0], tax_category_key: GENERIC }] });
+    await nextTick();
+    expect(s.params(RATES)).toEqual([{ categories: [GENERIC], date: '2026-11-20' }]);
+    s.draft().date.value = '2026-12-10';
+    await nextTick();
+    expect(s.params(RATES)).toEqual([{ categories: [GENERIC], date: '2026-12-10' }]);
   });
 
   it('opens a quote as it is: its customer, contact, rows, blocks and footnote', async () => {

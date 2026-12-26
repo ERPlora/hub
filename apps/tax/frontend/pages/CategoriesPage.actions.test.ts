@@ -102,7 +102,7 @@ describe('CategoriesPage: the row actions (TAX-F20, TAX-F21)', () => {
       open: true,
       title: 'Deactivate tax category',
       message:
-        'It will no longer be offered when choosing the tax category of a product, a service or a menu, and whatever still has it cannot be sold until it gets another one or you restore this one. What was already sold does not change.',
+        'It will no longer be offered when choosing the tax category of a product, a service or a menu, and whatever still has it cannot be sold until it gets another one or you restore this one. Quotes and orders that already have it cannot be invoiced until you restore it. What was already sold does not change.',
       confirmLabel: 'Deactivate category',
       tone: 'danger',
       testid: 'tax-category-deactivate',

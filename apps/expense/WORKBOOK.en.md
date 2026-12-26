@@ -746,7 +746,7 @@ another charge, "That invoice already goes with another charge" and it is not ti
 Involved: EXPENSE-F01, EXPENSE-F04
 
 ### EXPENSE-F24 Mark that a charge needs no invoice
-<!-- from WORKBOOK.md sha256:cfe399c87aa5 -->
+<!-- from WORKBOOK.md sha256:f072edd02f3b -->
 Status: done
 Actor: owner, administrator
 Screen: Statements
@@ -755,6 +755,8 @@ Steps:
    no-invoice-needed button: it becomes "No invoice needed".
 2. To undo it, on that charge press the invoice-needed button: it goes back to "No invoice" and looks for
    a match.
+3. A notice says what it is now, also where the Status column does not fit: 
+   "COMISION MANTENIMIENTO: No invoice needed".
 In: a charge.
 Out: the charge marked or unmarked; Expenses announces it (`expense.charge.updated`). A charge that needs no invoice
 touches no expense.
@@ -762,7 +764,7 @@ If it fails: a charge that no longer exists, "This charge no longer exists".
 Involved: EXPENSE-F21, EXPENSE-F22
 
 ### EXPENSE-F25 Let go of a wrongly matched expense
-<!-- from WORKBOOK.md sha256:d8aefd3f4101 -->
+<!-- from WORKBOOK.md sha256:336a8a7e0f62 -->
 Status: done
 Actor: owner, administrator
 Screen: Statements
@@ -771,6 +773,8 @@ Steps:
    Not-this-one button.
 2. The charge lets go of that expense, which is never offered to it again, and looks for another
    (EXPENSE-F22); if there is none, it stays "No invoice".
+3. A notice says what it is now, also where the Status column does not fit: 
+   "RECIBO GESTORIA RUIZ: No invoice".
 In: a charge with an invoice.
 Out: the charge without that expense; the expense stays in Expenses and goes back to "Pending" if the matching was
 what marked it as paid (one the person had marked stays "Paid"); Expenses announces it (`expense.charge.updated`

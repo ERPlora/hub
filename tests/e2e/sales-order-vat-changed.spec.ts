@@ -8,9 +8,8 @@ import { type BrowserContext, expect, test } from '@playwright/test';
 import { api } from './hub-api';
 import { cleanInvoices, readyToInvoice } from './invoice-helpers';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
-import { shown, THREE_SIZES } from './page-on-view';
-import { cleanSalesOrders, hook, made, type Shop, shopFor, snapOrder } from './sales-order-helpers';
-import { rowAction } from './service-helpers';
+import { THREE_SIZES } from './page-on-view';
+import { cleanSalesOrders, hook, made, type Shop, shopFor, snapOrder, viewOnlyOrder } from './sales-order-helpers';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 
@@ -63,12 +62,7 @@ for (const { label: width, ...viewport } of THREE_SIZES) {
     await saveSessionForTheSweep(context);
     const shop = await shopFor(context, `vat-${width}-${Date.now().toString(36)}`);
     const order = await orderBeforeTheVatChanges(context, shop);
-    await page.goto(`${A}/sales_order/orders`);
-    await hook(page, 'sales-order-orders-search').locator('input').fill(shop.bar.name);
-    await expect(shown(page).locator('[data-testid=sales-order-orders-row]')).toHaveCount(1);
-
-    await rowAction(page, 'sales-order-orders', order.id, 'view');
-    const view = page.locator('ion-modal[data-testid=sales-order-view]:not(.overlay-hidden)');
+    const view = await viewOnlyOrder(page, shop.bar.name, order.id);
     await expect(hook(view, 'sales-order-view-tax-changed')).toHaveText(CHANGED);
     await expect(view).toContainText('22,00 €');
     await snapOrder(page, `F09-vat-changed-${width}`);

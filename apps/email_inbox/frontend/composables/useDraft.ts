@@ -94,9 +94,10 @@ async function discardIt(d: Draft, saver: DraftSaver): Promise<void> {
   startAgain(d);
 }
 
-/** The draft as the Hub keeps it now; a new one, with a key of its own, if it has none any more. */
+/** The draft as the Hub keeps it now, the one it goes on with; a new one, with a key of its own, if it has none any
+ *  more. */
 async function loadLatest(d: Draft): Promise<void> {
-  await d.read.reload();
+  await d.read.reload(d.base.value?.id);
   if (d.read.server.value) adopt(d, d.read.server.value);
   else startAgain(d);
 }

@@ -205,6 +205,18 @@ export async function writeReply(page: Page, words: string): Promise<void> {
   await expect(draftStatus(page)).toContainText('Borrador guardado', { timeout: 15_000 });
 }
 
+/** Opens «Write an email» and writes whom it goes to and its subject; its text is the spec's to write. */
+export async function startNewEmail(page: Page, to: string, subject: string): Promise<void> {
+  await shown(page).locator('[data-testid=email-inbox-primary-action]').click();
+  // Playwright writes faster than the accounts load: «From» holds its account before anything is kept.
+  const from = shown(page).locator('[data-testid=email-inbox-composer-from]');
+  await expect.poll(() => from.evaluate((select) => (select as HTMLIonSelectElement).value)).toBeTruthy();
+  const address = shown(page).locator('[data-testid=email-inbox-composer-to-input]');
+  await address.fill(to);
+  await address.press('Enter');
+  await shown(page).locator('[data-testid=email-inbox-composer-subject] input').fill(subject);
+}
+
 /** Whether the fake IMAP server has taken every email dropped for it (it takes them within a second). */
 export function allDelivered(): boolean {
   const seeds = join(DIR, 'seed');

@@ -88,6 +88,7 @@ export function useInvoiceTerms() {
     resetDates();
     resetPayment();
     withholding.value = null;
+    seriesCode.value = openedSeries.value || seriesCode.value;
     openedSeries.value = seriesCode.value;
   }
 

@@ -83,6 +83,7 @@ from django.utils import timezone
 
 from base import catalog, control_pace, hub_visits, metrics, outbound, relay, services
 from base.services.demos import reap_demos
+from base.stop_request import StopRequest
 from base.tenancy import provision
 from base.tenancy.connections import close_this_threads_connections
 from base.tenancy.context import use_control
@@ -109,7 +110,7 @@ OUTBOUND_GRACE_SECONDS = 15
 
 
 def run(
-    stop: threading.Event,
+    stop: StopRequest,
     *,
     tick_seconds: float = TICK_SECONDS,
     wait: Callable[[float], object] | None = None,
@@ -144,7 +145,7 @@ def run(
     return 0
 
 
-def _register(stop: threading.Event, wait: Callable[[float], object]) -> catalog.register_apps.RegisterResult | int:
+def _register(stop: StopRequest, wait: Callable[[float], object]) -> catalog.register_apps.RegisterResult | int:
     """Register the apps, waiting while the SaaS has not migrated ``shared``; the exit code when it ends first."""
     delay = RETRY_FIRST_SECONDS
     while True:
@@ -167,7 +168,7 @@ def _register(stop: threading.Event, wait: Callable[[float], object]) -> catalog
 class Ticks:
     """A tick of the loop: the visits, the slow passes it starts and, when their pass is due, control's steps."""
 
-    def __init__(self, stop: threading.Event, *, databases_only: bool) -> None:
+    def __init__(self, stop: StopRequest, *, databases_only: bool) -> None:
         self._stop, self._databases_only = stop, databases_only
         self._slow = {name: Background(name) for name in ("data", "usage", "move", "metrics")}
         ear = control_pace.Ear()

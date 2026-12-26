@@ -564,6 +564,7 @@
         "reject": "Marcar como rechazado"
       },
       "sent": "Presupuesto {number} marcado como enviado",
+      "taxChanged": "El IVA ha cambiado desde que se guardó el presupuesto: el total que ves es el que tendrá al guardarlo.",
       "saveFailed": "No se pudo guardar el presupuesto",
       "unknown": "No hemos podido confirmar si el presupuesto se guardó",
       "retryIsSafe": "Si pulsas Reintentar no se duplicará.",
