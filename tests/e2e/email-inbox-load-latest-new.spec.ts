@@ -15,7 +15,11 @@ const TO = 'comercial@distribuciones.example';
 eachSpecOwnsTheInbox({ connect: 'citas@salon.example' });
 
 const text = (page: Page) => testid(page, 'email-inbox-composer-text').locator('textarea');
-const saved = (page: Page) => expect(testid(page, 'email-inbox-composer-status')).toContainText('Borrador guardado', { timeout: 15_000 });
+/** The Hub's answer to the save that keeps `words`. */
+const saveOf = (page: Page, words: string) =>
+  page.waitForResponse((response) => response.url().includes('/api/email_inbox/drafts/save') && (response.request().postData() ?? '').includes(words), {
+    timeout: 15_000,
+  });
 
 for (const size of SIZES) {
   test(`«Load the latest» brings a new email started in the same page as kept elsewhere, at ${size.label}`, async ({ browser }) => {
@@ -27,16 +31,18 @@ for (const size of SIZES) {
     await to.fill(TO);
     await to.press('Enter');
     await testid(page, 'email-inbox-composer-subject').locator('input').fill(subject);
+    const first = saveOf(page, 'Base');
     await text(page).fill('Base');
-    await saved(page);
+    expect((await first).ok()).toBe(true);
     await expect(page).not.toHaveURL(/compose=new/);
 
     const other = await context.newPage();
     await other.setViewportSize(size);
     await other.goto(page.url());
     await expect(text(other)).toHaveValue('Base', { timeout: 15_000 });
+    const second = saveOf(other, 'Desde la segunda');
     await text(other).fill('Desde la segunda');
-    await saved(other);
+    expect((await second).ok()).toBe(true);
     await other.close();
 
     await page.bringToFront();
