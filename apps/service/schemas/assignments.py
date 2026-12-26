@@ -6,6 +6,8 @@ from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
 from pydantic import model_validator
 
+from base.reactions import Reaction
+
 from apps.service.schemas.fields import (
     AN_ASSIGNMENT,
     ASSIGNMENT,
@@ -101,7 +103,7 @@ class AssignmentPatchIn(AssignmentRefIn):
     )
 
 
-class MemberReleaseIn(In):
+class MemberReleaseIn(Reaction):
     """The payload of ``staff.member.terminated``."""
 
     id: UUID = Field(description="The professional who left.")
