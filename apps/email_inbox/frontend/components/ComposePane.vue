@@ -50,6 +50,8 @@ watch(
 /** The draft it writes: a new one, or the one it goes on with; it goes from the account chosen when it is kept. */
 const target = { accountId: () => from.value, draftId: props.draftId };
 const sending = ref(false);
+/** What is written could not be kept: leaving asks, so once left it was discarded. */
+const holding = ref(false);
 const composer = useTemplateRef<InstanceType<typeof EmailComposer>>('composer');
 
 /** The draft it opened on, followed: one scheduled shows as it is; before it is known, nothing is written in it. */
@@ -77,7 +79,7 @@ watch(
 /** Leaving with something written keeps it in «Drafts», and says so once it is kept. */
 async function tellKept(): Promise<void> {
   const left = composer.value;
-  if (told || sending.value || !left?.written) return;
+  if (told || sending.value || holding.value || !left?.written) return;
   told = true;
   if (await left.flush()) toastInfo(t('email_inbox.drafts.keptInDrafts'));
   else told = false;
@@ -87,6 +89,11 @@ onBeforeUnmount(() => void tellKept());
 /** While the email is on its way it stays: closing it then could send it twice. */
 function leave(): void {
   if (!sending.value) emit('close');
+}
+
+function onHolding(now: boolean): void {
+  holding.value = now;
+  emit('dirty', now);
 }
 
 function onSending(now: boolean): void {
@@ -146,7 +153,7 @@ defineExpose({
       @sent="(out) => emit('sent', out)"
       @scheduled="(out) => emit('scheduled', out)"
       @saved="(draft) => emit('saved', draft)"
-      @holding="(now) => emit('dirty', now)"
+      @holding="onHolding"
       @sending="onSending"
     />
   </section>

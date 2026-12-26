@@ -108,4 +108,19 @@ describe('InboxPage: leaving a new email for another screen', () => {
     expect(m.saves()).not.toHaveLength(0);
     expect(notices()).toEqual([]);
   });
+
+  it('says nothing of one discarded on the way out because the Hub had not kept it', async () => {
+    let refuses = true;
+    const m = await newEmail(() =>
+      refuses
+        ? Response.json({ code: 'invalid_payload', message: 'No' }, { status: 422 })
+        : Response.json(draftOut({ id: DRAFT, conversation_id: null })),
+    );
+    await m.write('Dos cajas de naranjas');
+    await (m.wrapper.findComponent(ComposePane).vm as unknown as { flush: () => Promise<boolean> }).flush();
+    await flush();
+    refuses = false;
+    await m.leave();
+    expect(notices()).toEqual([]);
+  });
 });
