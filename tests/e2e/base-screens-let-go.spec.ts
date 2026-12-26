@@ -28,13 +28,22 @@ async function held(cdp: CDPSession): Promise<Held> {
   return { nodes, jsEventListeners };
 }
 
+/** The top bar's buttons of the screen in view, in their order. */
+async function barOf(page: Page): Promise<string[]> {
+  return shown(page)
+    .locator('ion-header ion-buttons ion-button')
+    .evaluateAll((buttons) => buttons.map((button) => button.getAttribute('data-testid') ?? button.getAttribute('title') ?? ''));
+}
+
+async function open(page: Page, path: string): Promise<void> {
+  await openInside(page, path);
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
+  await expect(shown(page).locator('[data-testid="help-button"]')).toHaveCount(path === WITH_HELP ? 1 : 0);
+}
+
 async function trip(page: Page): Promise<void> {
-  for (const path of [WITH_HELP, WITHOUT_HELP]) {
-    await openInside(page, path);
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
-    const help = shown(page).locator('[data-testid="help-button"]');
-    await expect(help).toHaveCount(path === WITH_HELP ? 1 : 0);
-  }
+  await open(page, WITH_HELP);
+  await open(page, WITHOUT_HELP);
 }
 
 test('going back and forth between two screens keeps the page holding what it held', async ({ browser }) => {
@@ -44,10 +53,15 @@ test('going back and forth between two screens keeps the page holding what it he
     await cdp.send('HeapProfiler.enable');
     await shown(page).waitFor();
     await trip(page);
+    await open(page, WITH_HELP);
+    const bar = await barOf(page);
+    expect(bar).toContain('help-button');
     await trip(page);
     const before = await held(cdp);
     for (let turn = 0; turn < 20; turn += 1) await trip(page);
     const after = await held(cdp);
+    await open(page, WITH_HELP);
+    expect(await barOf(page), 'the «?» comes back to its place in the bar').toEqual(bar);
     const added = `held before ${JSON.stringify(before)}, after twenty trips ${JSON.stringify(after)}`;
     expect(after.jsEventListeners - before.jsEventListeners, added).toBeLessThanOrEqual(10);
     expect(after.nodes - before.nodes, added).toBeLessThanOrEqual(50);
