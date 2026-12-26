@@ -1158,9 +1158,11 @@ Todas las claves son UUIDv7.
   de Bootstrap) y la página baja hasta el resto. En el pie, «Chat» lleva el color del texto en seminegrita, donde los
   demás enlaces van en el secundario, porque Bootstrap no pinta `active` fuera de la barra. La vista
   pide `interactive-widget=resizes-content`, así que en Android el teclado deja a la página solo lo que hay encima y el
-  cuadro sigue a la vista. Un `<main data-ep-page="fill">` (la página sola y la de la ventana) ocupa toda la página
-  aunque un script añada algo al `body` después, como la insignia de Google. Sin web, la puerta sirve `base/public_page.html`, Bootstrap neutro que sigue el claro u
-  oscuro del dispositivo.
+  cuadro sigue a la vista. Safari en el iPhone no lo admite: su teclado tapa la página y Safari la baja para enseñar el
+  cuadro, así que, cuando el teclado se cierra (`visualViewport` recupera su alto), la página vuelve arriba
+  (`useTopAfterKeyboard.ts`), sin mover la conversación de donde se estaba leyendo. Un `<main data-ep-page="fill">` (la
+  página sola y la de la ventana) ocupa toda la página aunque un script añada algo al `body` después, como la insignia de
+  Google. Sin web, la puerta sirve `base/public_page.html`, Bootstrap neutro que sigue el claro u oscuro del dispositivo.
 - **La ventana en la web.** En la dirección del negocio en erplora.com, el botón de la web
   (`apps/website/templates/website/_chat_button.html`) es una ventana de Bootstrap (`modal`, a pantalla completa en el
   teléfono) que se abre por sus atributos `data-bs-*`, sin script en la página, con un `iframe` de `/chat?embed=1`
