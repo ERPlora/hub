@@ -27,26 +27,34 @@ NAMES = {"es": "Restauración — comida", "en": "Restaurant — food"}
 def data_of(schema: dict) -> set[tuple[str, str, str | None]]:
     """Each datum of ``schema`` at any depth: its path (a list's items under the list's), its name and what the read
     of its ``refers`` mark takes the record by (``None``: no mark)."""
-    found: set[tuple[str, str, str | None]] = set()
+    return {
+        (path, name, None if (mark := shared.refers_of(prop)) is None else str(mark.get("by")))
+        for path, name, prop in schema_data(schema)
+    }
+
+
+def schema_data(schema: dict) -> list[tuple[str, str, dict]]:
+    """Each datum of ``schema`` at any depth: its path (a list's items under the list's), its name and its schema, its
+    reference resolved."""
+    found: list[tuple[str, str, dict]] = []
     _walk(schema, "", schema.get("$defs", {}), found, 0)
     return found
 
 
-def _walk(prop: dict, path: str, defs: dict, found: set, depth: int) -> None:
+def _walk(prop: dict, path: str, defs: dict, found: list, depth: int) -> None:
     if depth > 8:
         return
     if "$ref" in prop:
         prop = {**defs.get(prop["$ref"].rsplit("/", 1)[-1], {}), **prop}
-    for branch in _branches(prop):
+    for branch in branches(prop):
         _walk(branch, path, defs, found, depth + 1)
     for name, inner in prop.get("properties", {}).items():
         here = f"{path}.{name}" if path else name
-        mark = shared.refers_of(shared.resolved(inner, defs))
-        found.add((here, name, None if mark is None else str(mark.get("by"))))
+        found.append((here, name, shared.resolved(inner, defs)))
         _walk(inner, here, defs, found, depth + 1)
 
 
-def _branches(prop: dict) -> list[dict]:
+def branches(prop: dict) -> list[dict]:
     """The schemas ``prop`` may be: each branch of its union and, for a list, its items."""
     items = prop.get("items")
     return [*prop.get("anyOf", []), *prop.get("oneOf", []), *([items] if isinstance(items, dict) else [])]

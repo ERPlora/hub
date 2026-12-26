@@ -197,7 +197,8 @@ Pasos:
    el periodo es el del informe, arriba, y vale para todos sus bloques. Al pasar el dedo o el ratón por el gráfico sale
    el valor de ese punto. En la tabla
    y en los valores de un gráfico, los importes llevan la moneda del negocio y sus decimales y los porcentajes su
-   signo, como las cifras.
+   signo, como las cifras, y un valor de una lista se nombra como en su pantalla: la etapa de un cliente es
+   «Contacto» o «1ª compra», como en Clientes, nunca «lead» ni otra palabra.
 5. Si el cálculo se ajustó solo, el bloque lo dice debajo: «Se ajustó el análisis para obtener este resultado.».
 6. Pide lo siguiente: cada petición añade un bloque debajo.
 Entra: lo que pide la persona y los datos que ella puede ver, de cualquier app encendida: «Compara las facturas con los
