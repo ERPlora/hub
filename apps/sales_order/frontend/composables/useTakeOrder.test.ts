@@ -8,6 +8,12 @@ import { useTakeOrder } from './useTakeOrder';
 /** What the lines are priced at once their boxes are put down. */
 const PRICES: Answers = { '/api/sales_order/prices': [200, { rows: [productRow(), LOIN] }] };
 
+/** The keys of writes whose first answer was lost: its retry goes as the same attempt, and every other write as another. */
+function sameAttemptOnlyOnRetry([lost, retry, ...others]: string[]): void {
+  expect(retry).toBe(lost);
+  expect(new Set([lost, ...others]).size).toBe(others.length + 1);
+}
+
 async function setup(answers: Answers = {}) {
   let draft!: ReturnType<typeof useOrderDraft>;
   let take!: ReturnType<typeof useTakeOrder>;
@@ -62,9 +68,7 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     expect(said()).toEqual(['Ya está guardado.', false]);
     await save(saved);
 
-    const [lost, retry, next, reused, another] = keys();
-    expect(retry).toBe(lost);
-    expect(new Set([lost, next, reused, another]).size).toBe(4);
+    sameAttemptOnlyOnRetry(keys());
   });
 
   it('keeps the order on screen and says why when it could not be saved', async () => {
@@ -118,9 +122,7 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     expect(s.take().refusal.value?.message).toBe('Ya se entregó.');
     await deliver(invoiced);
 
-    const [lost, retry, next, reused, another] = keys();
-    expect(retry).toBe(lost);
-    expect(new Set([lost, next, reused, another]).size).toBe(4);
+    sameAttemptOnlyOnRetry(keys());
   });
 
   it('changes a pending order by its id, and delivers it the same way', async () => {
