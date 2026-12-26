@@ -124,6 +124,13 @@ describe('NewFlowPage', () => {
       expect(nameOf(m)).toBe('Thank who came');
     });
 
+    it('opened again at the same draft on another tab, shows that tab', async () => {
+      const m = await setup('/flow/automations/new?draft=d1');
+      await m.result('flow.draft.list', page([DRAFT, OTHER], 2, 100));
+      await awayAndBack(m, '/flow/automations/new?draft=d1&tab=test', true);
+      expect((m.find('flow-editor-tabs').element as HTMLElement & { value: string }).value).toBe('test');
+    });
+
     it.each([false, true])('opened blank, comes back at a draft and shows it (told it is on view first: %s)', async (enterFirst) => {
       const m = await setup('/flow/automations/new');
       await settle();
