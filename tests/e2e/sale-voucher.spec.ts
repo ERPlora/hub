@@ -10,7 +10,7 @@
 // (SERVICE-F19), captured at the fleet's three sizes. What this file creates is deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { shot } from './captures';
+import { capture, shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
@@ -249,16 +249,16 @@ for (const size of FLEET_SIZES) {
     const reason = sheet.locator('[data-testid=sale-checkout-error]');
     await sheet.locator('[data-testid=sale-checkout-confirm]').click();
     await expect(reason).toContainText(/is no longer held|ya no está reservada/);
-    await page.screenshot({ path: shot(`sale-voucher-hold-lost-${size.label}`) });
+    await capture(page, `sale-voucher-hold-lost-${size.label}`);
 
     await section.locator('[data-testid$=-undo]').click();
     await expect(sheet.locator('[data-testid=sale-checkout-total]')).toContainText(/25[.,]00/);
     await expect(reason).toHaveCount(0);
-    await page.screenshot({ path: shot(`sale-voucher-undone-${size.label}`) });
+    await capture(page, `sale-voucher-undone-${size.label}`);
     await spend();
     await expect(sheet.locator('[data-testid=sale-checkout-total]')).toContainText(/0[.,]00/);
     await expect(reason).toHaveCount(0);
-    await page.screenshot({ path: shot(`sale-voucher-spent-again-${size.label}`) });
+    await capture(page, `sale-voucher-spent-again-${size.label}`);
 
     await sheet.locator('[data-testid=sale-checkout-confirm]').click();
     await expect(sheet).toBeHidden();
