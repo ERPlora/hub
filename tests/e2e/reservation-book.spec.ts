@@ -28,6 +28,7 @@ import {
   GUEST,
   madrid,
   openTheBookAroundTheFile,
+  planTile,
   saysWhy,
   shots,
   showDay,
@@ -87,9 +88,7 @@ test('Take a reservation at a table, confirm it, see it Reserved on the plan, se
     });
 
     // The floor plan: the table is held for her and painted Reserved (her time is within the hour).
-    await page.goto(`${A}/table/floor-plan`);
-    await shown(page).locator(`[data-testid=table-floor-zone-tab-${zoneId}]`).click();
-    await expect(tile(page, tableId)).toContainText('Reserved');
+    await expect(await planTile(page, tableId)).toContainText('Reserved');
 
     // Back to the book: «Seat» seats the table and opens its check; the plan says Occupied.
     await page.goto(`${A}/reservation/reservations`);
@@ -99,9 +98,7 @@ test('Take a reservation at a table, confirm it, see it Reserved on the plan, se
     await expect(book(page)).toContainText('Seated');
     const seated = await api<{ table_session_id: string | null }>(context, A, 'GET', `/reservation/reservations/detail?id=${id}`);
     expect(seated.data.table_session_id).not.toBeNull();
-    await page.goto(`${A}/table/floor-plan`);
-    await shown(page).locator(`[data-testid=table-floor-zone-tab-${zoneId}]`).click();
-    await expect(tile(page, tableId)).toContainText('Occupied');
+    await expect(await planTile(page, tableId)).toContainText('Occupied');
 
     await page.goto(`${A}/reservation/reservations`);
     await showDay(page, SOON.date);
@@ -310,9 +307,7 @@ test('Seating a party leaves the next reservation of its table held: Reserved ag
     // A leaves: her empty check is closed and the table is Reserved again, for B.
     const seated = await api<{ table_session_id: string }>(context, A, 'GET', `/reservation/reservations/detail?id=${first.id}`);
     await post(context, '/table/sessions/close', { id: seated.data.table_session_id }, 200);
-    await page.goto(`${A}/table/floor-plan`);
-    await shown(page).locator(`[data-testid=table-floor-zone-tab-${zoneId}]`).click();
-    await expect(tile(page, own.id)).toContainText('Reserved');
+    await expect(await planTile(page, own.id)).toContainText('Reserved');
     await shots(page, 'RESERVATION-F11', async () => {
       await expect(tile(page, own.id)).toContainText('Reserved');
     });

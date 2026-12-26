@@ -9,6 +9,7 @@ import { scrolledTo, shown } from './page-on-view';
 import { psql } from './psql';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { ownerPage, post, rowAction } from './service-helpers';
+import { A } from './stack';
 import { bookingDays, startAfter, type WallTime, wallTime } from './table-clock';
 
 const STAMP = Date.now().toString(36).toUpperCase();
@@ -151,6 +152,13 @@ export async function saysWhy(page: Page, id: string, flow: string, why: string)
 
 export const book = (page: Page) => shown(page).locator('[data-testid=reservation-list-row]', { hasText: GUEST });
 export const tile = (page: Page, id: string) => shown(page).locator(`[data-testid=table-floor-tile-${id}]`);
+
+/** The floor plan open on the run's zone: the tile of the table `id`. */
+export async function planTile(page: Page, id: string): Promise<Locator> {
+  await page.goto(`${A}/table/floor-plan`);
+  await shown(page).locator(`[data-testid=table-floor-zone-tab-${zoneId}]`).click();
+  return tile(page, id);
+}
 
 /** The book turned to `date`, the day before or after the one it opened on (the business's today when the test runs). */
 export async function showDay(page: Page, date: string): Promise<void> {
