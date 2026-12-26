@@ -144,6 +144,17 @@ def candidate_lists(data: ResolveIn, on: dt.date, groups: list[UUID], currency: 
     return list(rows.filter(Q(is_default=True) | Q(customer_group_id__in=groups)))
 
 
+def rule_percent(rule: DiscountRule, measure: Fraction) -> Decimal | None:
+    """The percent written in ``rule`` that a line of ``measure`` takes: its own, or its tier's (0 below the first one);
+    none for a rule that is not written as a percent."""
+    if rule.rule_type == DiscountRule.Type.PERCENT:
+        return rule.percent
+    if rule.rule_type != DiscountRule.Type.TIERED:
+        return None
+    reached = [tier for tier in rule.tiers if Fraction(Decimal(tier["min_quantity"])) <= measure]
+    return Decimal(reached[-1]["percent"]) if reached else Decimal(0)
+
+
 def rule_discount(rule: DiscountRule, line_amount: int, measure: Fraction) -> int:
     """What ``rule`` takes off a line of ``line_amount`` cents, between 0 and the line.
 
@@ -153,16 +164,14 @@ def rule_discount(rule: DiscountRule, line_amount: int, measure: Fraction) -> in
     """
     if rule.min_quantity is not None and measure < Fraction(rule.min_quantity):
         return 0
-    if rule.rule_type == DiscountRule.Type.PERCENT:
-        exact = line_amount * Fraction(rule.percent) / 100
+    percent = rule_percent(rule, measure)
+    if percent is not None:
+        exact = line_amount * Fraction(percent) / 100
     elif rule.rule_type == DiscountRule.Type.FIXED:
         exact = Fraction(rule.amount) * measure
-    elif rule.rule_type == DiscountRule.Type.BUY_X_GET_Y:
+    else:
         free = (measure // (rule.buy_quantity + rule.get_quantity)) * rule.get_quantity
         exact = line_amount * free / measure
-    else:
-        reached = [tier for tier in rule.tiers if Fraction(Decimal(tier["min_quantity"])) <= measure]
-        exact = line_amount * Fraction(Decimal(reached[-1]["percent"])) / 100 if reached else Fraction(0)
     return max(0, min(half_up(exact), line_amount))
 
 
@@ -210,7 +219,8 @@ def resolve_line(ctx: OperationContext, data: ResolveIn) -> dict:
     item, price_list = best_list_price(article, data.quantity, lists)
     unit_price = item.price if item else article.base_price
     line_amount = half_up(unit_price * article.ratio(data.quantity))
-    rule, discount = best_rule(candidate_rules(article, on, groups), line_amount, article.measure(data.quantity))
+    measure = article.measure(data.quantity)
+    rule, discount = best_rule(candidate_rules(article, on, groups), line_amount, measure)
     return {
         "kind": article.kind,
         "product_id": article.product.id if article.product else None,
@@ -232,6 +242,7 @@ def resolve_line(ctx: OperationContext, data: ResolveIn) -> dict:
         "rule_code": rule.code if rule else None,
         "rule_name": rule.name if rule else None,
         "rule_type": rule.rule_type if rule else None,
+        "rule_percent": rule_percent(rule, measure) if rule else None,
         "total": line_amount - discount,
     }
 

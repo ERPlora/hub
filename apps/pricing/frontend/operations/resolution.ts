@@ -36,6 +36,8 @@ export interface ResolveOut {
   rule_code: string | null;
   rule_name: string | null;
   rule_type: RuleType | null;
+  /** The percent written in that rule, or in its tier; `null` without one or for a rule that is not a percent. */
+  rule_percent: string | null;
   total: number;
 }
 
