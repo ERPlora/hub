@@ -769,6 +769,7 @@ Pasos:
    se levanta sin pedir no necesita a un responsable.
 4. Si su cuenta tiene algo pedido, no se cierra nada: se cobra, se pasa a otra mesa o se elimina en
    Ventas.
+5. En Sesiones, un aviso dice cuál se cerró: «Mesa 4: Cerrada.».
 Entra: la cuenta de mesa abierta y el estado de su cuenta en Ventas.
 Sale: la cuenta de mesa «Cerrada» con su hora (avisa: `table.session.closed`).
 Si falla: «La cuenta de esta mesa sigue abierta en Ventas: cóbrala, pásala a otra mesa o elimínala
@@ -900,14 +901,16 @@ Pasos:
    propia cuenta. Una mesa apartada a mano se gasta igual, sea cual sea el grupo.
 5. En **Ventas → Vender**, «Elegir mesa» pregunta lo mismo al tocar una mesa Reservada, en una ventana con
    la mesa y su zona, y la cuenta se sienta en cuanto se elige, sin preguntar los comensales: los de la
-   reserva elegida o, con «Sin reserva», las plazas de la mesa.
+   reserva elegida o, con «Sin reserva», las plazas de la mesa. El TPV enseña al momento el cliente de la cuenta.
 6. Desde Reservas («Sentar» en la reserva) también cuenta solo esa reserva; si Reservas sienta a un grupo
    más de una hora antes de su reserva, la mesa no vuelve a salir Reservada para quien ya se sentó.
 7. Sentar a otro grupo en esa mesa horas antes de la reserva (la mesa aún Disponible) **no** toca la
    reserva de la noche.
-8. Pasar una cuenta a una mesa Reservada y volver a sentar allí una aparcada (también desde
-   «Elegir mesa») preguntan lo mismo y valen igual: la reserva elegida pasa a Sentada y las demás esperan. Dividir
-   la cuenta de una mesa no sienta a nadie nuevo y no gasta ninguna retención.
+8. Sentar en una mesa Reservada una cuenta ya abierta (la que está en pantalla, desde «Elegir mesa»), pasar allí
+   la de otra mesa y volver a sentar allí una aparcada (también desde «Elegir mesa») preguntan lo mismo y valen
+   igual: la reserva elegida pasa a Sentada, las demás esperan y la cuenta que aún no tiene cliente toma el de esa
+   reserva; la que ya tiene uno se queda el suyo. Dividir la cuenta de una mesa no sienta a nadie nuevo y no gasta
+   ninguna retención.
 9. Por el asistente o la API también se dice de quién es el grupo. Quien sienta, pasa o vuelve a sentar sin decirlo
    gasta todas las retenciones que ya pintaban la mesa.
 Entra: la mesa Reservada y de quién es el grupo (desde Reservas, la reserva que se sienta, RESERVATION-F11).

@@ -242,6 +242,23 @@ describe('useDraft: loading the latest and leaving', () => {
     expect([s.it.form.value.subject, s.it.mine.value]).toEqual(['', null]);
   });
 
+  it('loads the latest of a new email started here, by the id its first save gave', async () => {
+    const changed = { error: { code: 'email_inbox.draft_changed', message: 'This draft was changed in another tab.' } };
+    const saves: [number, unknown][] = [[200, draft({ conversation_id: null, subject: 'Pedido', text: 'Base' })], [409, changed]];
+    const s = await setup({ accountId: () => 'a1', draftId: null }, {
+      '/api/email_inbox/drafts/save': () => Response.json(saves[0][1], { status: saves.shift()![0] }),
+      '/api/email_inbox/drafts/detail': [200, draft({ conversation_id: null, subject: 'Pedido', text: 'Desde la segunda', version: 2 })],
+    });
+    s.it.form.value = { ...s.it.form.value, subject: 'Pedido', text: 'Base' };
+    await wait(2100);
+    s.it.form.value.text = 'Desde la primera';
+    await wait(2100);
+    expect(s.it.conflict.value).toBe('This draft was changed in another tab.');
+    await s.it.loadLatest();
+    expect(s.sent().filter((call) => call.path === '/api/email_inbox/drafts/detail').map((call) => call.query)).toEqual([{ id: 'd1' }]);
+    expect([s.it.form.value.subject, s.it.form.value.text, s.it.mine.value?.version, s.it.conflict.value]).toEqual(['Pedido', 'Desde la segunda', 2, '']);
+  });
+
   it('asks before the browser leaves while something is not kept yet', async () => {
     const s = await reply({}, draft());
     const leaving = () => {

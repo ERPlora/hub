@@ -74,14 +74,20 @@ function useQuoteSend() {
     unknown.value = !doc && attempt.lost(error);
   }
 
-  return { send, failed, unknown };
+  /** What is sent next is another quote. */
+  function another(): void {
+    attempt.done();
+    unknown.value = false;
+  }
+
+  return { send, failed, unknown, another };
 }
 
 /** «Save» and what a refusal leaves on the sheet. */
 function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
   const t = useT();
   const router = useRouter();
-  const { send, failed, unknown } = useQuoteSend();
+  const { send, failed, unknown, another } = useQuoteSend();
   const { stop, clear, failure, problems } = useSheetStop(writingOf(draft));
   const busy = shallowRef(false);
   /** A new quote was made and moves to its own page, with what is written. */
@@ -107,10 +113,10 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
     return body;
   }
 
-  /** The quote as saved, or `null` when nothing was sent or the server refused it (then the sheet says why). */
+  /** The quote as saved, or `null` when nothing was sent (also while its rates are on their way) or the server refused it (then the sheet says why). */
   async function save(): Promise<QuoteOut | null> {
     const doc = quote.value;
-    const body = busy.value ? null : ready(!!doc);
+    const body = busy.value || draft.lines.pending.value ? null : ready(!!doc);
     if (!body) return null;
     busy.value = true;
     const sent = draft.written();
@@ -133,10 +139,16 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
     }
   }
 
-  /** What was written, saved; `false` when it could not be. */
-  const saved = async (): Promise<boolean> => !draft.dirty.value || (await save()) !== null;
+  return { problems, failure, heading, busy, unsaved, save, refused, another, clear };
+}
 
-  return { problems, failure, heading, busy, unsaved, save, saved, refused };
+/** What the sheet says, saved; `false` when it could not be. One that can no longer change is as it was saved. */
+function savedFirst(draft: QuoteDraft, save: () => Promise<QuoteOut | null>, editable: () => boolean): () => Promise<boolean> {
+  return async () => {
+    if (!editable()) return true;
+    if (draft.lines.pending.value) await draft.lines.settled();
+    return !(draft.dirty.value || draft.taxChanged.value) || (await save()) !== null;
+  };
 }
 
 /** «Download PDF»: what was written is saved first, so the PDF prints the sheet. */
@@ -159,15 +171,22 @@ function useSheetPdf(quote: Readonly<Ref<QuoteOut | null | undefined>>, sheet: {
   return { pdf, preparing: file.preparing };
 }
 
-export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
+export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>, editable: () => boolean) {
   const t = useT();
   const { confirm } = useConfirm();
   const markSentCommand = useCommand('invoice.quote.mark_sent');
   const accept = useCommand('invoice.quote.accept');
   const reject = useCommand('invoice.quote.reject');
   const sheet = useSheetSave(draft, quote);
-  const { busy, saved, refused } = sheet;
-  const { pdf, preparing } = useSheetPdf(quote, sheet);
+  const { busy, refused } = sheet;
+  const saved = savedFirst(draft, sheet.save, editable);
+  const { pdf, preparing } = useSheetPdf(quote, { busy, saved });
+
+  /** The sheet starts again: nothing of the last try is left on it. */
+  function forget(): void {
+    sheet.another();
+    sheet.clear();
+  }
 
   async function markSent(): Promise<void> {
     const doc = quote.value;
@@ -201,5 +220,5 @@ export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<Quot
     }
   }
 
-  return { problems: sheet.problems, failure: sheet.failure, heading: sheet.heading, busy, unsaved: sheet.unsaved, preparing, save: sheet.save, saved, markSent, answer, pdf };
+  return { problems: sheet.problems, failure: sheet.failure, heading: sheet.heading, busy, unsaved: sheet.unsaved, preparing, save: sheet.save, saved, forget, markSent, answer, pdf };
 }

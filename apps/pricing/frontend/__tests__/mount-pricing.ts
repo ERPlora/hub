@@ -3,7 +3,7 @@
 import type { SessionMe } from '@erplora/ui/shell';
 import type { Component } from 'vue';
 
-import { mountInShell, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { mountInShell, type MountOptions, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -34,7 +34,7 @@ export const SERVICES_OUT_OF_REACH: [string, SessionMe][] = [
 export const EMPLOYEE: SessionMe = { ...MANAGER, user: { id: '2', label: 'Bea' }, permissions: ['pricing.view'] };
 
 export async function mountPricing(component: Component, options: MountOptions = {}) {
-  return mountInShell(component, options, { path: '/pricing/lists', session: MANAGER, messages: { en, es } });
+  return mountInShell(component, options, { path: '/pricing/lists', session: MANAGER, messages: overBase(en, es) });
 }
 
 export * from '../../../../base/frontend/__tests__/mount-in-shell';

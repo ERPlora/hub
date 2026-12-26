@@ -21,6 +21,7 @@ import { computed, ref, useTemplateRef } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { uploadContent } from '../lib/uploadContent';
@@ -130,7 +131,8 @@ async function act(event: DataTableActionEvent<BankCharge>): Promise<void> {
     return;
   }
   try {
-    await commands[event.actionId as keyof typeof commands].run({ id: event.row.id });
+    const done = await commands[event.actionId as keyof typeof commands].run({ id: event.row.id });
+    sayRowChanged(done.description || '—', t(`expense.bank.${PILL[done.status].label}`), t);
   } catch (failure) {
     toastError(failure instanceof Error ? failure.message : String(failure));
   }

@@ -28,6 +28,7 @@ import AutoReplyCards from './AutoReplyCards.vue';
 import NumberConnection from './NumberConnection.vue';
 import TemplateFormModal from './TemplateFormModal.vue';
 
+import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { TemplateListIn, TemplateOut } from '../operations/templates';
 import { rejectedText } from '../lib/verdict';
@@ -136,9 +137,18 @@ async function confirmDelete(): Promise<void> {
   deleteOpen.value = false;
 }
 
+async function sendAgain(row: TemplateOut): Promise<void> {
+  try {
+    const done = await retry.run({ id: row.id });
+    sayRowChanged(done.name, statusText(done.status, done), t);
+  } catch {
+    // The notice under the list says why.
+  }
+}
+
 function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): void {
   if (actionId === 'edit') openForm(row);
-  if (actionId === 'retry') void retry.run({ id: row.id }).catch(() => undefined);
+  if (actionId === 'retry') void sendAgain(row);
   if (actionId === 'delete') {
     remove.error.value = null;
     deleting.value = row;

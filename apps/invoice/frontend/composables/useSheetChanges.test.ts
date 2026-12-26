@@ -26,6 +26,16 @@ describe('useChanges', () => {
     expect(s.dirty.value).toBe(true);
   });
 
+  it('the rate of a row that follows its tax category is no change, and the category it drops is', () => {
+    const s = setup();
+    s.lines.value = [{ ...blankLine(1, '21'), taxCategoryKey: 'product.generic' }];
+    s.take();
+    s.lines.value = [{ ...s.lines.value[0], taxRate: '22', surchargeRate: '5.2' }];
+    expect(s.dirty.value).toBe(false);
+    s.lines.value = [{ ...s.lines.value[0], taxCategoryKey: undefined }];
+    expect(s.dirty.value).toBe(true);
+  });
+
   it('an untouched row that follows the territory’s new rate is no change', async () => {
     const s = setup();
     s.rate.value = '7';

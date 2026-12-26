@@ -161,6 +161,8 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.invoice.line_defaults",
         "invoice.catalog_item.search",
         "invoice.quote.line_defaults",
+        "invoice.invoice.category_rates",
+        "invoice.quote.category_rates",
         "invoice.quote.catalog",
         "invoice.quote.issuer",
         "invoice.invoice.create_preview",
@@ -246,7 +248,8 @@ def test_every_operation_is_described_for_the_assistant():
     # screen; what the documents of the Invoices list add up to is that list's strip of figures (the assistant asks the
     # revenue); the next number a series or the quotes would give with what is typed is their window's line; moving the
     # documents of a merged card is a reaction of the platform; what a quote's sheet reads to be written are the invoice
-    # sheet's tools, read with the permissions of quotes.
+    # sheet's tools, read with the permissions of quotes; the rates of its items' categories are what either sheet asks
+    # as it is written.
     for internal in (
         "invoice.record.get",
         "invoice.invoice.create_preview",
@@ -267,6 +270,8 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.series.preview",
         "invoice.quote_numbering.preview",
         "invoice.quote.line_defaults",
+        "invoice.invoice.category_rates",
+        "invoice.quote.category_rates",
         "invoice.quote.catalog",
         "invoice.quote.issuer",
     ):

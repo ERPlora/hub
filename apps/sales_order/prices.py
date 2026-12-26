@@ -92,10 +92,15 @@ def priced_as_set(product) -> bool:
 
 
 def rule_discount(answer) -> Decimal:
-    """What the discount rule in Price lists' ``answer`` takes off its line, as a percent of it with two decimals."""
+    """What the discount rule in Price lists' ``answer`` takes off its line, as a percent of it with two decimals: the one
+    written in the rule or, when it is not a percent («buy 2, get 1»), the part of the line its cents are. The cents of a
+    written percent come rounded, so working it out from them would give 5,01 % for a 5 %."""
     if answer.discount <= 0 or answer.line_amount <= 0:
         return Decimal(0)
-    return (Decimal(100 * answer.discount) / answer.line_amount).quantize(HUNDREDTH, rounding=ROUND_HALF_UP)
+    percent = answer.rule_percent
+    if percent is None:
+        percent = Decimal(100 * answer.discount) / answer.line_amount
+    return percent.quantize(HUNDREDTH, rounding=ROUND_HALF_UP)
 
 
 def priced_quantity(product) -> Decimal:

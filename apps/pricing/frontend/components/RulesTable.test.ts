@@ -4,7 +4,8 @@
 // Deactivate (asking first), Activate and Delete (asking first).
 import { ConfirmDialog, EmptyState } from '@erplora/ui/components';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
-import { describe, expect, it } from 'vitest';
+import { toastSuccess } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import type { Business } from '../../../../base/frontend/operations/business';
@@ -131,6 +132,8 @@ describe('RulesTable', () => {
       ['/api/pricing/rules/deactivate', { id: 'r1' }],
       ['/api/pricing/rules/activate', { id: 'r3' }],
     ]);
+    // «Status» folds away on a narrow screen: each change says which rule and what it is now.
+    expect(vi.mocked(toastSuccess).mock.calls.map(([said]) => said)).toEqual([`${TEN.name}: Inactive.`, `${OFF.name}: Active.`]);
   });
 
   it('Delete asks first, runs and closes; a rule someone else deleted first is refused inside the dialog', async () => {
@@ -152,6 +155,19 @@ describe('RulesTable', () => {
       ['/api/pricing/rules/delete', { id: OFF.id }],
     ]);
     expect(deleteDialog(s).props('open')).toBe(false);
+    // A deleted rule leaves the list: nothing says what it is now.
+    expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('a refused deactivation stays in its dialog and says nothing else', async () => {
+    const s = await setup();
+    await s.show(page([TEN]));
+    s.table().vm.$emit('action', { actionId: 'deactivate', row: TEN });
+    await settle();
+    s.answer(409, { error: { code: 'pricing.refused', message: 'This discount rule is already inactive.' } });
+    await click(s.inDoc('pricing-rules-deactivate-submit'));
+    expect(s.inDoc('pricing-rules-deactivate')?.textContent).toContain('This discount rule is already inactive.');
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('an employee reads the rules without acting on them', async () => {

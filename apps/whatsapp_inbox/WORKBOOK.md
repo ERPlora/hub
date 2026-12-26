@@ -872,6 +872,7 @@ dice «No aceptada: …» con el motivo de Meta («Meta no ha contestado. Intén
 minutos.» cuando Meta no contesta: nunca culpa a ERPlora) y se corrige con **Editar** o se repite con
 **Volver a enviar a Meta**. Si erplora.com no contesta, la lista lo dice y **Volver a enviar a Meta** la
 entrega otra vez con la misma clave (también sola, a los pocos minutos, mientras erplora.com no conteste): nunca se registra dos veces.
+Al pulsarlo, un aviso dice cómo queda: «recordatorio: Aprobada · Enviándose a Meta…».
 Implicados: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F30 Editar una plantilla

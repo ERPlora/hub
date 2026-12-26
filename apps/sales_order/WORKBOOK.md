@@ -288,7 +288,8 @@ cantidades entregadas), con el que Inventario baja el stock (INVENTORY-F39).
 Si falla: lo que Facturación rechace (un cliente sin NIF o sin dirección, el emisor sin configurar) sale en la ventana
 y no se guarda nada de la entrega: el pedido sigue como estaba. Un pedido que ya no está pendiente: «Este pedido ya no
 está pendiente de entrega». Un producto cuya categoría fiscal se quedó sin regla no se factura: la ventana dice qué
-regla falta. Con un producto que ya no se vende, desactivado o borrado en Inventario, no se factura, tampoco desde la
+regla falta. Uno cuya categoría fiscal se desactivó en Impuestos tampoco: la ventana dice qué producto es y qué categoría
+hay que reactivar. Con un producto que ya no se vende, desactivado o borrado en Inventario, no se factura, tampoco desde la
 lista: ««Caja de miel» ya no se vende: quítalo del pedido.», y se quita al cambiar el pedido. Si otra persona cambia el pedido mientras su ventana está abierta, no se factura nada: la ventana pone el
 total de ahora y dice «Este pedido ha cambiado mientras se entregaba. No se ha facturado nada: revisa el total y vuelve a
 emitir la factura.». Si la respuesta del servidor no llega (la conexión se corta) en **Nuevo pedido**: «No hemos
@@ -296,7 +297,7 @@ podido confirmar si la factura se emitió. Si vuelves a pulsar Emitir factura no
 mismo pedido con su factura, sin otro pedido ni otra factura. Si antes se cambia algo del pedido, dice qué factura es:
 «Este pedido ya se entregó con la factura FACT-2026-000871, tal como estaba antes de tus últimos cambios. Ábrelo en
 Pedidos: si vuelves a facturar, saldrá otro pedido.».
-Implicados: INVOICE-F03, INVENTORY-F39
+Implicados: INVOICE-F03, INVENTORY-F39, TAX-F21
 
 ### SALES_ORDER-F07 Pesar los productos al peso antes de facturar
 Estado: hecho
@@ -507,10 +508,12 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
   Importe de una línea = la cantidad × el precio con su descuento, redondeado al céntimo; el IVA, una vez por tipo sobre
   la base de ese tipo: lo mismo que cierra la factura. La pantalla vuelve a pedir el precio de las líneas
   (`sales_order.order.prices`, con sus cajas) al cambiar de cliente o las cajas de una línea.
-- **Descuento de una regla**: el `discount` que `pricing.price.resolve` da para las cajas de la línea, pasado a
-  porcentaje de su `line_amount` con dos decimales, es el descuento de la línea mientras no se escriba otro
-  (`discount` de la línea en `null`, o sin él); la línea guarda el nombre de la regla en `rule` (vacío si el descuento se
-  escribió o no hay regla). Como el importe es la cantidad por el precio de una caja ya descontado y redondeado al
+- **Descuento de una regla**: el porcentaje escrito en la regla, o en su tramo (`rule_percent` de
+  `pricing.price.resolve`), para las cajas de la línea; en una regla que no es un porcentaje («Compra 2, llévate 1», un
+  importe por unidad), su `discount` pasado a porcentaje de su `line_amount` con dos decimales. Nunca se saca de los
+  céntimos el de una regla que es un porcentaje: vienen redondeados, y un 5 % saldría 5,01 %. Es el descuento de la
+  línea mientras no se escriba otro (`discount` de la línea en `null`, o sin él); la línea guarda el nombre de la regla en
+  `rule` (vacío si el descuento se escribió o no hay regla). Como el importe es la cantidad por el precio de una caja ya descontado y redondeado al
   céntimo, igual que en la factura, «Compra 2, llévate 1» puede quedar a un céntimo por caja de pagar justo las que no
   son gratis (7 cajas a 3,18 €: 15,89 €, no 15,90 €). La línea guarda si su descuento se escribió (`discount_typed`,
   también un 0): al cambiar un pedido, la escrita lo conserva y las demás siguen a la regla que vale hoy.

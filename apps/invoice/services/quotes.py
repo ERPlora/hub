@@ -36,8 +36,8 @@ NOT_PENDING_TO_CHANGE = _(
     "This quote can no longer be changed: a quote is changed only while it is a draft or pending."
 )
 ZERO_FIGURES = dict.fromkeys(QUOTE_FIGURES, 0)
-#: What a row of a quote says: the same rows sent again change nothing.
-SAID = ("kind", "description", "quantity", "unit_price", "tax_rate", "tax_category_key", "product_id", "service_id")
+#: What a row of a quote says, with the tax it closes at: the same rows sent again change nothing, unless a surcharge does.
+SAID = ("kind", "description", "quantity", "unit_price", "tax_rate", "tax_category_key", "product_id", "service_id", "tax_amount")
 NOT_PENDING_TO_ANSWER = _(
     "This quote can no longer be answered: only a draft or pending quote is accepted or rejected. Nothing was changed."
 )
@@ -76,7 +76,7 @@ def _lines(quote: Quote, rows: list[QuoteLineIn]) -> list[QuoteLine]:
 
 
 def _priced(index: int, row: QuoteLineIn, on: dt.date, typed_kind: str) -> fiscal.Line:
-    key, category = item_key(row, f"lines.{index}.tax_category_key", on, typed_kind)
+    key, category = item_key(row, f"lines.{index}.tax_category_key", on, typed_kind, retypable=True)
     base = round_half_up(row.quantity * row.unit_price)
     return fiscal.Line(key=key, base=base, tax=0, total=base, category=category)
 

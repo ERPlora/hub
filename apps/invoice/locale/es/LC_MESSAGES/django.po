@@ -883,6 +883,19 @@ msgstr "Esa devolución no existe."
 msgid "There is no tax category “%(category)s”."
 msgstr "No hay ninguna categoría fiscal «%(category)s»."
 
+#: queries/manual_figures.py
+#, python-format
+msgid ""
+"“%(name)s” cannot be sold: its tax category “%(category)s” is deactivated. "
+"Restore it in Taxes › Categories."
+msgstr ""
+"«%(name)s» no se puede vender: su categoría fiscal «%(category)s» está "
+"desactivada. Reactívala en Impuestos › Categorías."
+
+#: queries/manual_figures.py
+msgid "You can also type the tax % of the line again."
+msgstr "También puedes volver a escribir el % de impuesto de la partida."
+
 #: queries/catalog.py
 #, python-format
 msgid ""

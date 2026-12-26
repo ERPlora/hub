@@ -110,7 +110,7 @@ opening the link the chosen status stays. Search by key or by name, or filter by
 rate in force, the "Your taxes" notice shows at the top for whoever can manage them.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a7f9445f8843 -->
+<!-- from WORKBOOK.md sha256:17313a1f5412 -->
 Table with Name, Key, Description, Origin ("System" or "Custom"), Active and the rate in force in the
 business's country ("21.00%", "Exempt"…); when it does not fit, the rate in force and whether it is active are the last
 to leave, and what leaves waits under the opened row. Search "Search key or name…" (key, name and description, stored
@@ -119,7 +119,9 @@ sorted by key at first. Status filter ("Active", "Deactivated", "All"; at first,
 factory ones show with their name in the person's language; the custom ones,
 with the text that was typed. A **+** button that opens the creation panel (Key, Name, Description, "Add").
 Row actions, only on a custom one: "Edit", which opens "Edit tax category" (the Key is shown but not changed; Name,
-Description and "Save"), and "Deactivate"; on a deactivated one, "Edit" and "Restore". A factory one has no actions.
+Description and "Save"), and "Deactivate"; on a deactivated one, "Edit" and "Restore". Deactivating or
+restoring it says what it is now in a notice ("Books: Deactivated", "Books: Active"), also where Active does not fit.
+A factory one has no actions.
 
 ### Rules
 <!-- from WORKBOOK.md sha256:a6d4e5faea7b -->
@@ -366,7 +368,7 @@ of that category are refused until the next one is created.
 Involved: INVOICE-F01, SALE-F01
 
 ### TAX-F08 Deactivate and restore a rule
-<!-- from WORKBOOK.md sha256:236120a980d0 -->
+<!-- from WORKBOOK.md sha256:503243d91c0e -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Rules
@@ -375,6 +377,8 @@ Steps:
    no longer apply to new transactions. Previously issued fiscal documents will not change.").
 2. The rule disappears from the table; to see it, choose Status "Deactivated".
 3. To get it back, in that view tap "Restore" (without confirmation).
+4. A notice says what it is now, also with Status "All" on a tablet or a phone, where Active does not fit:
+   "Restaurant — food: Deactivated" or "Restaurant — food: Active".
 In: the chosen rule.
 Out: the rule inactive or active (`tax.rule.deactivated` / `tax.rule.activated`). Its %, its country, its
 category, its dates and its components do not change. Deactivating a root also stops applying its
@@ -606,15 +610,15 @@ changed."); one that no longer exists, "This tax category does not exist.". Noth
 Involved: none
 
 ### TAX-F21 Deactivate and restore a custom tax category
-<!-- from WORKBOOK.md sha256:c61f9ba27da8 -->
+<!-- from WORKBOOK.md sha256:2c6ab3086605 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Categories
 Steps:
 1. In the row of a "Custom" category tap "Deactivate" and confirm in "Deactivate tax category" with "Deactivate
    category" ("It will no longer be offered when choosing the tax category of a product, a service or a menu, and
-   whatever still has it cannot be sold until it gets another one or you restore this one. What was already sold does
-   not change.").
+   whatever still has it cannot be sold until it gets another one or you restore this one. Quotes and orders that
+   already have it cannot be invoiced until you restore it. What was already sold does not change.").
 2. The category disappears from the table; to see it, choose Status "Deactivated".
 3. To get it back, in that view tap "Restore" (without confirmation).
 In: the chosen category.
@@ -623,13 +627,16 @@ rules do not change. A deactivated one is no longer offered when choosing the ta
 open-price section, a menu or an option, and whatever still has it is not sold until another one is chosen or it is
 restored: Products and Services mark it "Not configured", the till does not add that product, that service, a line of
 that section or that option, nor a menu charged at that rate on the premises (to take away, a menu is always charged per
-dish), and a sales order does not take that product. Restoring it lets it be sold again with its rules. Both reach a till already open at once, with no reload. What was
+dish), and a sales order does not take that product. A quote or a pending order that already had it stays as it is,
+but it is not invoiced until the category is restored: the reason says which line it is and which category to restore
+(INVOICE-F35, SALES_ORDER-F06), and on a quote not yet accepted typing the rate of the line again works too
+(INVOICE-F36). Restoring it lets it be sold again with its rules. Both reach a till already open at once, with no reload. What was
 already sold and already sent to VeriFactu does not change.
 If it fails: a factory one is not deactivated ("A factory tax category cannot be changed."); deactivating one already
 deactivated or restoring one already active: "That tax category is already deactivated." / "That tax category is
 already active."; restoring shows in a notice.
-Involved: COMBO-F02, INVENTORY-F02, MODIFIER-F04, MODIFIER-F07, SALE-F01, SALE-F07, SALE-F09, SALE-F35,
-SALES_ORDER-F02, SERVICE-F01
+Involved: COMBO-F02, INVENTORY-F02, INVOICE-F03, INVOICE-F35, INVOICE-F36, MODIFIER-F04, MODIFIER-F07, SALE-F01, SALE-F07, SALE-F09, SALE-F35,
+SALES_ORDER-F02, SALES_ORDER-F06, SERVICE-F01
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:dc2186d804b5 -->

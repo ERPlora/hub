@@ -1,8 +1,10 @@
 // PRICING-F04, F05 and F16: the three confirmations of a price list. «Make {name} the general list?» says that
 // it will apply to every customer and that the current one stops being general; «Deactivate {name}?» says
 // it stops applying to new sales and keeps its prices; «Delete {name}?» says it disappears with its prices and
-// that sales already made do not change. Confirming runs the command and closes; a refusal stays in the dialog.
-import { describe, expect, it } from 'vitest';
+// that sales already made do not change. Confirming runs the command, closes and says what the list is now;
+// a refusal stays in the dialog.
+import { toastSuccess } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
 
 import { priceList } from '../__tests__/fixtures';
 import { click, mountPricing, settle } from '../__tests__/mount-pricing';
@@ -26,6 +28,7 @@ describe('ListConfirm', () => {
     await click(s.inDoc('pricing-list-default-submit'));
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/pricing/price_lists/set_default', query: {}, body: { id: 'l1' } }]);
     expect(s.wrapper.emitted('update:action')?.at(-1)).toEqual([null]);
+    expect(vi.mocked(toastSuccess).mock.calls).toEqual([['VIP members: General.', { id: 'row-changed' }]]);
     // Only a deletion sends its detail back to the lists.
     expect(s.wrapper.emitted('deleted')).toBeUndefined();
   });
@@ -36,6 +39,7 @@ describe('ListConfirm', () => {
     await click(s.inDoc('pricing-list-deactivate-submit'));
     expect(s.sent()[0]).toMatchObject({ path: '/api/pricing/price_lists/deactivate', body: { id: 'l1' } });
     expect(s.wrapper.emitted('update:action')?.at(-1)).toEqual([null]);
+    expect(vi.mocked(toastSuccess).mock.calls).toEqual([['VIP members: Inactive.', { id: 'row-changed' }]]);
     expect(s.wrapper.emitted('deleted')).toBeUndefined();
   });
 
@@ -48,6 +52,7 @@ describe('ListConfirm', () => {
     expect(s.sent()[0]).toMatchObject({ path: '/api/pricing/price_lists/deactivate', body: { id: 'l1' } });
     expect(s.inDoc('pricing-list-deactivate-error')?.textContent).toContain(message);
     expect(s.wrapper.emitted('update:action')?.at(-1)).not.toEqual([null]);
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('asks before deleting a list, runs it and says it is gone', async () => {
@@ -74,6 +79,9 @@ describe('ListConfirm', () => {
   it('speaks Spanish', async () => {
     const s = await setup('deactivate', 'es');
     expect(s.inDoc('pricing-list-deactivate')?.getAttribute('aria-label')).toBe('¿Desactivar VIP members?');
+    s.answer(200, priceList({ is_active: false }));
+    await click(s.inDoc('pricing-list-deactivate-submit'));
+    expect(toastSuccess).toHaveBeenLastCalledWith('VIP members: Inactiva.', { id: 'row-changed' });
     const deleting = await setup('delete', 'es');
     expect(deleting.inDoc('pricing-list-delete')?.getAttribute('aria-label')).toBe('¿Borrar VIP members?');
     expect(deleting.inDoc('pricing-list-delete')?.textContent).toContain(

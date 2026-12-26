@@ -1,9 +1,10 @@
 // `useRowActivation`: «Activate» of a row in one of Pricing's tables, which runs at once without asking. The tap marks
 // the row as being activated in the live list, and the mark stays until the server lists the row anew, also after it
-// answered; a refusal takes it away and is said in a toast.
+// answered; once done a toast says what the row is now, as the lists fold «Status» away on a narrow screen. A refusal
+// takes the mark away and is said in a toast.
 import { useLive } from '@erplora/ui/sdk';
-import { toastError } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { toastError, toastSuccess } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { rule } from '../__tests__/fixtures';
@@ -50,6 +51,16 @@ describe('useRowActivation', () => {
     expect(toastError).not.toHaveBeenCalled();
   });
 
+  it('once done, says which row and what it is now, and nothing before the server answers', async () => {
+    const s = await setup();
+    const done = s.activation.activate(A);
+    await flush();
+    expect(toastSuccess).not.toHaveBeenCalled();
+    s.replies[0](Response.json({ ...A, is_active: true }));
+    await done;
+    expect(vi.mocked(toastSuccess).mock.calls).toEqual([[`${A.name}: Active.`, { id: 'row-changed' }]]);
+  });
+
   it('a refusal takes the mark away and says the server’s words in a toast', async () => {
     const s = await setup();
     const refused = s.activation.activate(A);
@@ -59,5 +70,6 @@ describe('useRowActivation', () => {
     await flush();
     expect(s.busy()).toEqual([false, false]);
     expect(toastError).toHaveBeenCalledWith('That discount rule is already active.');
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 });

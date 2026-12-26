@@ -115,9 +115,14 @@ export function useSheetProposals(target: Target, options: Options) {
     drop(id);
   }
 
+  /** Nothing waits any more: the sheet starts again. */
+  function clear(): void {
+    waiting.value = [];
+  }
+
   const tool: AssistantPageTool = { ...SHEET_PROPOSE, run: propose };
 
-  return { rows, blocks, customer, count, accept, undo: drop, nameOf, tool };
+  return { rows, blocks, customer, count, accept, undo: drop, clear, nameOf, tool };
 }
 
 export type SheetProposals = ReturnType<typeof useSheetProposals>;

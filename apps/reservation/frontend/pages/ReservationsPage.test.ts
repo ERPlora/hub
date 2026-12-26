@@ -159,20 +159,26 @@ describe('ReservationsPage', () => {
     expect(host.visible(PENDING)).toEqual(['confirm', 'seat', 'cancel', 'no_show', 'edit']);
   });
 
-  it('confirms, seats and completes at once, and says where a party was seated in a toast that leaves the list where it is', async () => {
+  it('confirms, seats and completes at once, and says what became of each in a toast that leaves the list where it is', async () => {
     const s = await setup();
     await s.show([PENDING]);
     s.answer(200, reservationRow({ status: 'confirmed' }));
     await s.action('confirm', PENDING);
     s.answer(200, { ...reservationRow({ status: 'seated', table_session_id: 'ts1' }), check_open: true });
     await s.action('seat', PENDING);
+    s.answer(200, reservationRow({ status: 'completed' }));
+    await s.action('complete', SEATED);
     await flush();
     expect(s.sent().map((call) => [call.path, call.body])).toEqual([
       ['/api/reservation/reservations/confirm', { id: 'r1' }],
       ['/api/reservation/reservations/seat', { id: 'r1' }],
+      ['/api/reservation/reservations/complete', { id: SEATED.id }],
     ]);
-    expect(toastSuccess).toHaveBeenCalledOnce();
-    expect(toastSuccess).toHaveBeenCalledWith('Ana García is seated at table 5 (Terrace): its check is open in Sales.');
+    expect(vi.mocked(toastSuccess).mock.calls.map(([said]) => said)).toEqual([
+      'Ana García: Confirmed.',
+      'Ana García is seated at table 5 (Terrace): its check is open in Sales.',
+      'Ana García: Completed.',
+    ]);
     expect(s.find('reservation-list-outcome').exists()).toBe(false);
   });
 
