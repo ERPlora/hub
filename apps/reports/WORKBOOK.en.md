@@ -184,7 +184,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:afd7544cd8b7 -->
+<!-- from WORKBOOK.md sha256:73efc3f5c338 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -207,7 +207,8 @@ Steps:
    period is the report's, at the top, and holds for all its blocks. Moving the finger or the mouse over the chart shows
    the value of that point. In the
    table and in the values of a chart, the amounts carry the business's currency and its decimals and the percentages
-   their sign, as the figures.
+   their sign, as the figures, and a value of a list is named as its screen names it: a customer's stage is "Lead" or
+   "1st purchase", as in Customers, never "lead" nor another word.
 5. If the calculation adjusted itself, the block says so underneath: "The analysis was adjusted to get this result.".
 6. Ask for the next one: each request adds a block underneath.
 In: what the person asks for and the data they can see, from any app turned on: "Compare the invoices with this month's

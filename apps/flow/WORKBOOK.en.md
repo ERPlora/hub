@@ -729,7 +729,7 @@ run yet.".
 Involved: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
 
 ### FLOW-F17 Ask the assistant for an automation
-<!-- from WORKBOOK.md sha256:4857371019d1 -->
+<!-- from WORKBOOK.md sha256:ee69f4fdaf0a -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: assistant
@@ -753,7 +753,8 @@ Steps:
    or equal to 10000, Create a task"), never how many steps it has. One created with nothing said about it shows by
    the name it will have: "Create in Automations: Untitled automation".
 4. It tells you it has left it waiting in Automations and repeats its doubts; you review it in **Proposed by
-   the assistant** (FLOW-F18).
+   the assistant** (FLOW-F18). If the automation needs a permission it does not have yet, it names it as the
+   **Permissions** tab does ("Create a task"), never by its internal name.
 In: what is asked for, in words, and what the business's automations can use.
 Out: a pending draft (`flow.draft.proposed`). It does **not** create any automation, grant permissions or
 run anything. Only whoever can manage the automations (owner and administrator) can ask for it.

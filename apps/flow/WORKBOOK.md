@@ -738,7 +738,8 @@ Pasos:
    ventas grandes · Pasos: Total mayor o igual que 10000, Crear una tarea»), nunca cuántos pasos lleva. Una que se
    crea sin decir nada de ella sale por el nombre que tendrá: «Crear en Automatizaciones: Automatización sin nombre».
 4. Te dice que lo ha dejado esperando en Automatizaciones y repite sus dudas; lo revisas en **Propuestas por el
-   asistente** (FLOW-F18).
+   asistente** (FLOW-F18). Si la automatización necesita un permiso que aún no tiene, lo nombra como la pestaña
+   **Permisos** («Crear una tarea»), nunca por su nombre interno.
 Entra: lo que se pide, en palabras, y lo que pueden usar las automatizaciones del negocio.
 Sale: un borrador pendiente (`flow.draft.proposed`). **No** crea ninguna automatización, no concede
 permisos y no ejecuta nada. Solo quien puede gestionar las automatizaciones (propietario y administrador) se lo

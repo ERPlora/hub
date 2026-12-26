@@ -21,6 +21,7 @@ from apps.flow.schemas.fields import (
     D_TRIGGER,
     NO_FLOW,
     STARTS_WITH,
+    ActionName,
     In,
     Name,
     PageIn,
@@ -32,7 +33,6 @@ from apps.flow.schemas.fields import (
 )
 from apps.flow.schemas.steps import Steps
 from apps.flow.schemas.triggers import ManualTrigger, Trigger
-from base.schemas.assistant import names
 from base.who_acted import says_platform
 
 
@@ -114,13 +114,7 @@ class EnabledIn(FlowRefIn):
 
 
 class GrantIn(FlowRefIn):
-    operations: list[
-        Annotated[
-            str,
-            StringConstraints(max_length=96),
-            Field(json_schema_extra=names("flow.operation.get", by="operation", name=("label",))),
-        ]
-    ] = Field(
+    operations: list[Annotated[ActionName, StringConstraints(max_length=96)]] = Field(
         max_length=100,
         title=gettext_noop("Permissions"),
         description="The whole list of actions and reads it may run, by name; what is not here is withdrawn.",
@@ -163,9 +157,9 @@ class FlowOut(Schema):
     enabled: bool
     trigger: dict[str, Any]
     steps: list[dict[str, Any]]
-    grants: list[str]
-    required_grants: list[str]
-    missing_grants: list[str]
+    grants: list[ActionName]
+    required_grants: list[ActionName]
+    missing_grants: list[ActionName]
     state: Literal["active", "paused", "unfinished"] = Field(
         description="As its row says it: paused when off; unfinished when on without every permission it asks for, "
         "so it does nothing yet; otherwise active."

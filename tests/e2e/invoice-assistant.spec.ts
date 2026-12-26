@@ -31,7 +31,7 @@ import { CANNOT_RECTIFY, NOT_DONE, type Provider } from './assistant-provider';
 import { ask, askForACard, cancelAtComputerSize, cancelInSpanish, card, confirmedWithTheWord, decide, lastAnswer, openPanel, panel, previewBlock, receipts, type SentCard, sentCard } from './assistant-panel';
 import { emptyMonth } from './assistant-real';
 import { a4, cleanInvoices, ensureIssuer, type InvoiceOut, invoiceOf, issuedIds, snapshotSeries } from './invoice-helpers';
-import { seededProvider } from './provider-helpers';
+import { lastToolResult, seededProvider } from './provider-helpers';
 import { stamp } from './sale-helpers';
 
 const KEY = 'FIX-INVOICE-NO-VOICE-RECTIFY-WITH-ASSISTANT';
@@ -95,11 +95,7 @@ test.beforeEach(() => {
 });
 
 /** What the model was told of the preview: the last tool result the gateway sent the provider, as sent. */
-function toldPreview(): Record<string, unknown> {
-  const chat = provider.seen.filter((seen) => seen.path === '/v1/chat/completions').at(-1)?.body;
-  const messages = (chat?.messages ?? []) as { role: string; content?: unknown }[];
-  return JSON.parse(String(messages.filter((message) => message.role === 'tool').at(-1)?.content ?? '{}')) as Record<string, unknown>;
-}
+const toldPreview = (): Record<string, unknown> => lastToolResult(provider);
 
 /** Euros as the Hub writes them to an English reader, on its screens and to the model: «-€121.00». */
 const euros = (cents: number) => new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' }).format(cents / 100);

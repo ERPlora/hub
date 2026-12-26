@@ -9,7 +9,7 @@ from ninja import Field, Schema
 
 from apps.flow import document
 from apps.flow.models import EVENT_MAX_LENGTH
-from apps.flow.schemas.fields import D_STEPS, D_TRIGGER, D_TRIGGER_IN_WORDS, In
+from apps.flow.schemas.fields import D_STEPS, D_TRIGGER, D_TRIGGER_IN_WORDS, ActionName, In
 from apps.flow.schemas.steps import Step
 from apps.flow.schemas.triggers import Trigger
 from base.schemas.assistant import AssistantFieldOut
@@ -83,7 +83,7 @@ class TestStepOut(Schema):
         "would_ask",
         "would_ask_assistant",
     ]
-    operation: str = ""
+    operation: ActionName = ""
     params: dict[str, Any] = {}
     empty: list[str] = []
     unknown: list[str] = Field(
