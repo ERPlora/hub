@@ -110,6 +110,11 @@ class RecurringUpdateIn(In):
         title=gettext_noop("Applies from"),
         description="The occurrence from which the change applies (this and all following).",
     )
+    moves_to: dt.date | None = Field(
+        None,
+        title=gettext_noop("Moves to"),
+        description="The day that occurrence is taken to, when it changes day: the series repeats from it on.",
+    )
     frequency: Frequency | None = Field(None, description="The new repetition.")
     day_of_week: Weekday | None = Field(None, description="The new weekday, Monday = 0.")
     time: dt.time | None = Field(None, description="The new time.")

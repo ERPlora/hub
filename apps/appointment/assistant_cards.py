@@ -17,7 +17,9 @@ CUSTOMER = ("customer_id", "customer")
 #: When a series repeats, said together: one datum of the line.
 REPEATS = ("start_date", "time", "frequency", "day_of_week")
 #: What a change of a series changes of when it repeats, from the day it is changed, said together.
-REPEATS_FROM = ("from_date", "frequency", "day_of_week", "time", "duration_minutes", "end_date", "max_occurrences")
+REPEATS_FROM = (
+    "from_date", "moves_to", "frequency", "day_of_week", "time", "duration_minutes", "end_date", "max_occurrences",
+)
 
 
 def booking(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:

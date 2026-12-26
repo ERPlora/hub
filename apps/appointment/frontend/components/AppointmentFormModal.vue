@@ -12,11 +12,12 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useCustomerChoice } from '../composables/useCustomerChoice';
+import { useSeriesEdit } from '../composables/useSeriesEdit';
 import { useLocale, useT } from '../composables/useT';
-import { type Chosen, newBooking, noteChanges, refusedFields, seriesChange, slotChanges } from '../lib/booking';
+import { asksScope, type Chosen, newBooking, noteChanges, refusedFields, slotChanges } from '../lib/booking';
 import { dayOf, timeOf, wallInput } from '../lib/clock';
 import { formatMoney, useBusinessMoney } from '../lib/format';
-import { describeUpdate, type OutcomeText } from '../lib/outcome';
+import type { OutcomeText } from '../lib/outcome';
 import { bookedTerms, chosenTerms, eligibleStaff, type ServiceFacts, type Terms } from '../lib/pickers';
 import type { AppointmentOut } from '../operations/appointments';
 import AppointmentHistory from './AppointmentHistory.vue';
@@ -26,7 +27,7 @@ import BookingSummary from './BookingSummary.vue';
 import DurationPicker from './DurationPicker.vue';
 import FoldedSection from './FoldedSection.vue';
 import FreeSlots from './FreeSlots.vue';
-import ScopeDialog from './ScopeDialog.vue';
+import SeriesScopeDialog from './SeriesScopeDialog.vue';
 import ServicesField from './ServicesField.vue';
 import StaffField from './StaffField.vue';
 
@@ -85,8 +86,8 @@ const slotsOff = ref(false);
 
 const create = useCommand('appointment.appointment.create');
 const update = useCommand('appointment.appointment.update');
-const editSeries = useCommand('appointment.recurring.update');
-const pending = computed(() => create.pending.value || update.pending.value || editSeries.pending.value);
+const series = useSeriesEdit();
+const pending = computed(() => create.pending.value || update.pending.value || series.pending.value);
 const failure = ref<ApiError | null>(null);
 const overlap = ref<string | null>(null);
 const scopeOpen = ref(false);
@@ -249,17 +250,13 @@ function saveThis(booked: AppointmentOut, confirmOverlap: boolean): Promise<Appo
   return update.run({ id: booked.id, ...changes, confirm_overlap: confirmOverlap });
 }
 
-async function saveFollowing(): Promise<void> {
-  const booked = props.appointment;
-  if (!booked?.recurring_id || !booked.occurrence_date) return;
-  const change = seriesChange(booked, chosen.value);
-  scopeOpen.value = false;
+async function saveFollowing(booked: AppointmentOut): Promise<void> {
   failure.value = null;
   try {
-    const result = await editSeries.run(change);
+    const outcome = await series.run(booked, slotChanges(booked, chosen.value));
     const notesOnly = noteChanges(booked, chosen.value);
     if (Object.keys(notesOnly).length) await update.run({ id: booked.id, ...notesOnly });
-    emit('outcome', describeUpdate(result, change, t, locale.value));
+    emit('outcome', outcome);
     open.value = false;
   } catch (error) {
     failure.value = error as ApiError;
@@ -272,7 +269,7 @@ async function save(confirmOverlap = false): Promise<void> {
     await attempt(() => bookNew(confirmOverlap));
     return;
   }
-  if (booked.recurring_id && Object.keys(slotChanges(booked, chosen.value)).length && !confirmOverlap) {
+  if (!confirmOverlap && asksScope(booked, slotChanges(booked, chosen.value))) {
     scopeOpen.value = true;
     return;
   }
@@ -284,10 +281,12 @@ async function bookAnyway(): Promise<void> {
   await save(true);
 }
 
-function thisOnly(): void {
-  scopeOpen.value = false;
+/** The question goes with its first answer, so a second press sends nothing. */
+async function chooseScope(scope: 'one' | 'following'): Promise<void> {
   const booked = props.appointment;
-  if (booked) void attempt(() => saveThis(booked, false));
+  if (!booked || !scopeOpen.value) return;
+  scopeOpen.value = false;
+  await (scope === 'one' ? attempt(() => saveThis(booked, false)) : saveFollowing(booked));
 }
 </script>
 
@@ -500,15 +499,11 @@ function thisOnly(): void {
     @confirm="bookAnyway"
     @cancel="overlap = null"
   />
-  <ScopeDialog
+  <SeriesScopeDialog
     v-model:open="scopeOpen"
     testid="appointment-scope"
-    :title="t('appointment.scope.title')"
-    :message="t('appointment.scope.message')"
-    :this-label="t('appointment.scope.thisOnly')"
-    :following-label="t('appointment.scope.following')"
     :pending="pending"
-    @choose="$event === 'one' ? thisOnly() : saveFollowing()"
+    @choose="chooseScope"
   />
 </template>
 

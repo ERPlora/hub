@@ -66,8 +66,19 @@ def _weekday(series: Recurring, data: RecurringUpdateIn, frequency: str) -> int 
     """The weekday it repeats on: only a weekly or biweekly series keeps one."""
     if frequency not in ("weekly", "biweekly"):
         return None
+    if data.moves_to:
+        return data.moves_to.weekday()
     asked = data.day_of_week if "day_of_week" in data.model_fields_set else series.day_of_week
     return data.from_date.weekday() if asked is None else asked
+
+
+def _end_date(series: Recurring, data: RecurringUpdateIn) -> dt.date | None:
+    """The series' last date: never before the day its appointment is taken to."""
+    if "end_date" in data.model_fields_set:
+        return data.end_date
+    if series.end_date and data.moves_to:
+        return max(series.end_date, data.moves_to)
+    return series.end_date
 
 
 def _rule(series: Recurring, data: RecurringUpdateIn, member: Member | None, services: list) -> dict:
@@ -81,7 +92,7 @@ def _rule(series: Recurring, data: RecurringUpdateIn, member: Member | None, ser
         "day_of_week": _weekday(series, data, frequency),
         "time": (data.time or series.time).replace(second=0, microsecond=0),
         "duration_minutes": minutes or series.duration_minutes,
-        "end_date": data.end_date if "end_date" in data.model_fields_set else series.end_date,
+        "end_date": _end_date(series, data),
         "staff": member,
         "staff_name": member.full_name if member else "",
         # A pause stays (by hand, or the customer's data erased); only a series that lost its professional
@@ -104,6 +115,7 @@ def _with_rule(ctx: OperationContext, series: Recurring, data: RecurringUpdateIn
     if data.from_date <= engine.first_date(pattern_of(series)):
         for field, value in rule.items():
             setattr(series, field, value)
+        series.start_date = data.moves_to or series.start_date
         if "max_occurrences" in data.model_fields_set:
             series.max_occurrences = data.max_occurrences
         series.save()
@@ -114,7 +126,7 @@ def _with_rule(ctx: OperationContext, series: Recurring, data: RecurringUpdateIn
     return Recurring.objects.create(
         customer=series.customer,
         customer_name=series.customer_name,
-        start_date=data.from_date,
+        start_date=data.moves_to or data.from_date,
         max_occurrences=remaining,
         split_from=series,
         created_by=_actor(ctx),
@@ -134,12 +146,12 @@ def _cancel(ctx: OperationContext, appointment: Appointment) -> None:
 
 
 def _refit(
-    ctx: OperationContext, appointment: Appointment, target: Recurring, service_refs: list | None
+    ctx: OperationContext, appointment: Appointment, target: Recurring, service_refs: list | None, day: dt.date
 ) -> tuple[bool, str]:
-    """Whether ``appointment`` changed to follow ``target``, and why it could not (empty when it could)."""
+    """Whether ``appointment`` changed to follow ``target`` on ``day``, and why it could not (empty when it could)."""
     if target.staff is None:
         return False, "no_staff"
-    wall = dt.datetime.combine(appointment.occurrence_date, target.time)
+    wall = dt.datetime.combine(day, target.time)
     try:
         moved = _move(
             ctx,
@@ -167,6 +179,22 @@ def _skipped(appointment: Appointment, code: str) -> dict:
     return {"occurrence_date": appointment.occurrence_date, "code": code, "message": message}
 
 
+def _take_to(
+    ctx: OperationContext, appointment: Appointment, target: Recurring, service_refs: list | None, day: dt.date
+) -> bool:
+    """Takes the appointment the edit starts from to its new day (whether it changed); refuses the whole edit when it
+    does not fit there."""
+    held = Appointment.objects.filter(
+        recurring=appointment.recurring_id, occurrence_date=day, deleted_at__isnull=True
+    ).exclude(pk=appointment.pk)
+    moved, code = (False, "overlap") if held.exists() else _refit(ctx, appointment, target, service_refs, day)
+    if code:
+        raise Conflict(_skipped(appointment, code)["message"], code=f"appointment.{code}")
+    appointment.occurrence_date, appointment.recurring = day, target
+    appointment.save(update_fields=["occurrence_date", "recurring", "updated_at"])
+    return moved
+
+
 def _apply(ctx: OperationContext, series: Recurring, target: Recurring, data: RecurringUpdateIn) -> dict:
     """Takes the dates booked from the date on to ``target``, and counts what became of each."""
     affected = appointments_from(series, data.from_date)
@@ -177,12 +205,15 @@ def _apply(ctx: OperationContext, series: Recurring, target: Recurring, data: Re
     for appointment in affected.order_by("occurrence_date"):
         in_pattern = engine.contains(pattern, appointment.occurrence_date)
         reach = reach_of(appointment, moment)
+        if reach is Reach.CHANGES and data.moves_to and appointment.occurrence_date == data.from_date:
+            done["moved"] += _take_to(ctx, appointment, target, data.services, data.moves_to)
+            continue
         if reach is Reach.CHANGES and not in_pattern:
             _cancel(ctx, appointment)
             done["cancelled"] += 1
             continue
         if reach is Reach.CHANGES:
-            moved, code = _refit(ctx, appointment, target, data.services)
+            moved, code = _refit(ctx, appointment, target, data.services, appointment.occurrence_date)
             done["moved"] += moved
             if code:
                 skipped.append(_skipped(appointment, code))
@@ -220,7 +251,8 @@ def _apply(ctx: OperationContext, series: Recurring, target: Recurring, data: Re
             ),
         },
         "description": "Edit a repeating appointment from one of its dates on (this and all following): its time, "
-        "length, repetition, weekday, professional (by name) or services. Before that date nothing changes (the series "
+        "length, repetition, weekday, professional (by name) or services; moves_to takes that date to another day and "
+        "the series follows it. Before that date nothing changes (the series "
         "is split); appointments already charged, with their check open, in progress or completed are left alone; the booked ones that still "
         "fall on the pattern move, the others are cancelled, and the ones that do not fit stay and are listed.",
         "risk": "normal",
@@ -233,7 +265,8 @@ def update_series(ctx: OperationContext, data: RecurringUpdateIn) -> dict:
     if not may_change(ctx, series.staff_id):
         raise PermissionDenied(str(CHANGE_OWN_ONLY))
     # The last date can be neither before the change (a split starts there) nor before the series starts.
-    if data.end_date is not None and data.end_date < max(data.from_date, series.start_date):
+    starts = data.moves_to or max(data.from_date, series.start_date)
+    if data.end_date is not None and data.end_date < starts:
         message = str(END_BEFORE_START)
         raise InvalidPayload(message, fields={"end_date": message})
     member = _who(ctx, series, data)
@@ -251,5 +284,5 @@ def update_series(ctx: OperationContext, data: RecurringUpdateIn) -> dict:
     record_event(ctx, events.RECURRING_UPDATED, {"id": str(series.id)})
     if target is not series:
         record_event(ctx, events.RECURRING_UPDATED, {"id": str(target.id)})
-    booked = _book_window(ctx, target, from_date=data.from_date)["booked"] if target.is_active else 0
+    booked = _book_window(ctx, target, from_date=data.moves_to or data.from_date)["booked"] if target.is_active else 0
     return {"recurring": load_series(target.id), **outcome, "booked": booked}

@@ -70,6 +70,8 @@ export interface RecurringCreateIn {
 export interface RecurringUpdateIn {
   id: string;
   from_date: string;
+  /** The day that date is taken to, when it changes day. */
+  moves_to?: string | null;
   frequency?: Frequency | null;
   day_of_week?: number | null;
   time?: string | null;
