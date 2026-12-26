@@ -13,7 +13,7 @@
 // chosen and not assigned yet: its «Save changes» sends it (`saveTyped`) and its ways out ask before dropping it
 // (`unsaved`). Minutes or a price with nobody chosen belong to no one: «Save changes» asks who and
 // sends nothing.
-import { Combo, type ComboOption, DecimalInput, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole, useFormRefusal } from '@erplora/ui/components';
+import { bringMarkIntoView, Combo, type ComboOption, DecimalInput, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonToggle } from '@ionic/vue';
@@ -56,7 +56,8 @@ const remove = useCommand('service.assignment.remove');
 // «Assign» and the window's «Save changes» wait for each other: the same person is never sent twice.
 const saving = computed(() => update.pending.value || assign.pending.value);
 const failure = ref<ApiError | null>(null);
-const { showsError } = useFormRefusal(useTemplateRef('section'), failure);
+const section = useTemplateRef<HTMLElement>('section');
+const { showsError } = useFormRefusal(section, failure);
 
 interface Newcomer extends Draft {
   member: ComboOption | null;
@@ -183,7 +184,11 @@ async function saveTyped(currency: Money): Promise<boolean> {
   const bodies = rows.value.filter(changed).map((row) => changesOf(row, currency));
   const added = member && assignmentOf(member, currency);
   asksWho.value = missingPerson.value;
-  if (asksWho.value || bodies.includes(null) || (member && !added)) return false;
+  if (asksWho.value || bodies.includes(null) || (member && !added)) {
+    // The «Retry» of a photo, at the top of the window, asks too: what stops it may be out of sight.
+    void bringMarkIntoView(section.value);
+    return false;
+  }
   for (const body of bodies) {
     if (body && !(await act(() => update.run(body), () => update.error.value))) return false;
   }

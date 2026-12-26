@@ -3,7 +3,7 @@
 // asking). «Save changes» saves it with the rest, and closing with it typed asks «Discard changes?». SERVICE-F31: so does
 // whoever is chosen in «Add professional…» and not assigned yet, with their minutes and price (hub#4694).
 import { Combo, InlineFeedback } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { AssignmentOut } from '../operations/assignments';
 import { click, ionValue, mountOpen, page, settle } from '../__tests__/mount-service';
@@ -242,11 +242,17 @@ describe('ServiceFormModal: «Save changes» assigns whoever is chosen in «Add 
     await s.saveChanges();
     await ionValue(s.el('service-professionals-minutes'), '45', 'ionInput');
     const before = s.writes().length;
+    const inView: Element[] = [];
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+      inView.push(this);
+    });
     await click(s.el('service-form-photo-retry'));
     await settle();
     expect(s.writes()).toHaveLength(before);
     expect(s.closed()).toBe(false);
     expect(s.member().props('errorText')).toBe('Choose the professional, or clear their minutes and price.');
+    // «Retry» is at the top of the window and the question far below it: out of sight, nothing seems to happen.
+    expect(inView.some((el) => s.member().element.contains(el))).toBe(true);
   });
 
   it.each([
