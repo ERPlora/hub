@@ -107,6 +107,8 @@ Pasos:
 1. En **Elementos**, pulsa «Nuevo elemento»: se abre el formulario «Nuevo elemento».
 2. Escribe el Nombre; Estado («Abierto» de entrada) y Nota son opcionales.
 3. Pulsa «Guardar». Vuelves a la lista y el elemento sale el primero, «sin líneas».
+4. Salir de «Nuevo elemento» con algo escrito pregunta antes «¿Descartar los cambios?»: «Seguir editando» lo conserva
+   y «Descartar cambios» sale sin él, y «Nuevo elemento», abierto otra vez, sale en blanco.
 Entra: nada de otras apps.
 Sale: el elemento, en un solo paso; Demo avisa de que hay un elemento nuevo
 (`demo.item.created`) y se refrescan la lista y las cifras.
@@ -125,6 +127,9 @@ Pasos:
 3. Vuelves a la ficha con los datos nuevos, y el elemento sube al principio de la lista.
 4. Sin abrir el formulario, en la misma ficha: «Marcar como hecho» (o «Reabrir») cambia el estado y
    sale «Marcado como hecho.» (o «Reabierto.»), y «Guardar nota» guarda la nota escrita.
+5. Salir de «Editar elemento» con un cambio sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando» lo
+   conserva y «Descartar cambios» sale sin él, y el elemento, abierto otra vez para editarlo, sale como está guardado.
+   Un cambio que ya se estaba guardando no se descarta.
 Entra: el elemento tal como está guardado.
 Sale: el elemento cambiado; Demo avisa del cambio (`demo.item.updated`). Guardar sin cambiar nada
 no avisa a nadie.

@@ -30,20 +30,31 @@ function twoWaysIn(condition: Condition | undefined, locale: string): string {
   return values.map((value) => (typeof value === 'string' ? twoWaysText(value, locale) : '')).find(Boolean) ?? '';
 }
 
-/** What is said under each datum of a step «Do something» or «Look something up» that the catalog says is a figure with
- *  decimals and holds one that reads two ways, by its key; a text («1.000» in a task's title) is no figure. */
-function twoWaysParams(step: Step, index: number, p: { locale: string; catalog: CatalogOut | null }): Record<string, string> {
+type Reading = { locale: string; catalog: CatalogOut | null };
+
+/** What is said of `held`, the datum `field` of the action or read `operation`, when the catalog says it is a figure
+ *  with decimals and it holds one that reads two ways; `''` for any other, a text («1.000» in a task's title) too. */
+function twoWaysDatum(held: unknown, at: { operation: string; field: string }, p: Reading): string {
+  const fields = p.catalog?.actions.find((action) => action.name === at.operation)?.fields ?? [];
+  const number = fields.find((candidate) => candidate.name === at.field)?.type === 'number';
+  return number && typeof held === 'string' ? twoWaysText(held, p.locale) : '';
+}
+
+/** What is said under each datum of a step «Do something» or «Look something up» that reads two ways, by its key; and
+ *  beside «Fixed data» of a step «Ask the assistant», the first of its fixed data that does (FLOW-F37). */
+function twoWaysParams(step: Step, index: number, p: Reading): Record<string, string> {
+  if (step.kind === 'assistant') {
+    const data = Object.entries(step.pinned ?? {}).flatMap(([operation, pinned]) => Object.entries(pinned).map(([field, held]) => ({ operation, field, held })));
+    const said = data.map(({ held, ...at }) => twoWaysDatum(held, at, p)).find(Boolean);
+    return said ? { [`steps.${index}.pinned`]: said } : {};
+  }
   if (step.kind !== 'command' && step.kind !== 'query') return {};
-  const fields = p.catalog?.actions.find((action) => action.name === step.operation)?.fields ?? [];
-  const said = fields.map((field) => {
-    const held = step.params[field.name];
-    return [`steps.${index}.params.${field.name}`, field.type === 'number' && typeof held === 'string' ? twoWaysText(held, p.locale) : ''];
-  });
+  const said = Object.entries(step.params).map(([field, held]) => [`steps.${index}.params.${field}`, twoWaysDatum(held, { operation: step.operation, field }, p)]);
   return Object.fromEntries(said.filter(([, text]) => text));
 }
 
 /** A figure of a condition or of a step's datum that reads two ways («1.000»: a thousand or one) is never saved as
- *  either: the save is refused as the server refuses one, with both readings under it (FLOW-F10, FLOW-F11). */
+ *  either: the save is refused as the server refuses one, with both readings under it (FLOW-F10, FLOW-F11, FLOW-F37). */
 export function refuseTwoWays(doc: FlowDocument, p: { locale: string; t: (key: string) => string }, catalog: CatalogOut | null): void {
   const said: Record<string, string> = {};
   const look = (key: string, condition: Condition | undefined): void => {

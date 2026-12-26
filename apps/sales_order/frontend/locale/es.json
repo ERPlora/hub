@@ -95,8 +95,10 @@
     },
     "breakdown": {
       "base": "Base imponible {rate} %",
+      "baseWithSurcharge": "Base imponible {rate} % + {surcharge} %",
       "subtotal": "Total sin IVA",
       "vat": "IVA {rate} %",
+      "surcharge": "Recargo de equivalencia {rate} %",
       "total": "Total",
       "estimate": "Estimado: {count} línea sin pesar | Estimado: {count} líneas sin pesar"
     },

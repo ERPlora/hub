@@ -51,6 +51,20 @@ describe('FlowEditor: what is typed while it saves', () => {
     }
   });
 
+  it('Save waits for what each step takes: it is off while the catalog is on its way, so a figure is never saved unchecked', async () => {
+    let answer!: (response: Response) => void;
+    const s = await mountFlow(FlowEditor, {
+      props: { tab: 'steps', draft: null, flow: FLOW, initial: fromFlow(FLOW) },
+      answers: { '/api/flow/catalog': () => new Promise<Response>((resolve) => (answer = resolve)) },
+    });
+    await settle();
+    const save = s.find('flow-editor-save').element as HTMLElement & { disabled?: boolean };
+    expect(save.disabled).toBe(true);
+    answer(Response.json(CATALOG));
+    await settle();
+    expect(save.disabled).toBe(false);
+  });
+
   it('opened with what was typed while it was created, it shows it, unsaved', async () => {
     const flow = { ...FLOW, enabled: true };
     const s = await setup({ flow, initial: fromFlow(flow), written: { ...fromFlow(flow), name: 'Big sale of the day' } });

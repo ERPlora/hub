@@ -154,6 +154,10 @@ msgstr "total sin IVA"
 msgid "VAT"
 msgstr "IVA"
 
+#: models.py:102
+msgid "equivalence surcharge"
+msgstr "recargo de equivalencia"
+
 #: models.py:43
 msgid "total"
 msgstr "total"
@@ -377,10 +381,10 @@ msgstr ""
 "tus últimos cambios. Ábrelo en Pedidos: si vuelves a facturar, saldrá otro "
 "pedido."
 
-#: models.py
+#: models.py:102
 msgid "attempt key"
 msgstr "clave del intento"
 
-#: models.py
+#: models.py:102
 msgid "attempt content"
 msgstr "contenido del intento"

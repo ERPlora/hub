@@ -69,6 +69,14 @@ describe('OrderViewModal (SALES_ORDER-F09)', () => {
     expect(s.line()).toBe('Tornillo 3,50 € / 100 ud | 250 | 8,75 €');
   });
 
+  it('says the breakdown of an invoiced order as its invoice closed it, the surcharge apart, adding up to its total', async () => {
+    const hinge = lineOut({ id: 'l4', product_id: 'p8', name: 'Bisagra', boxes: 20, unit_price: 237, surcharge_rate: '5.20', amount: 4740 });
+    const rates = [{ rate: '21.00', surcharge_rate: '5.20', base: 4740, tax: 995, surcharge: 246, estimated: false }];
+    const s = await setup(onCredit({ lines: [hinge], rates, base_amount: 4740, tax_amount: 1241, total_amount: 5981 }));
+    const rows = s.wrapper.findAll('[data-testid="sales-order-breakdown-row"]').map((row) => `${row.find('dt').text()} ${row.find('dd').text()}`.replace(/\s+/g, ' '));
+    expect(rows.slice(2)).toEqual(['IVA 21 % 9,95 €', 'Recargo de equivalencia 5,2 % 2,46 €', 'Total 59,81 €']);
+  });
+
   it('says one paid on the spot is paid, and the kilos of a line sold by weight', async () => {
     const loin = lineOut({ id: 'l2', product_id: 'p17', name: 'Lomo de cerdo caja', unit: 'kg', boxes: 2, weighed: true, box_weight: '5.000', kilos: '10.350', unit_price: 810, amount: 8384 });
     const s = await setup(orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000872', payment: 'cash', payment_status: 'paid', lines: [loin] }));

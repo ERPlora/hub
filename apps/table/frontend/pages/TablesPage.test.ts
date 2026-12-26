@@ -11,6 +11,7 @@ import { EMPLOYEE, flush, MANAGER, type MountOptions, mountTable, page } from '.
 import { occupied, tableRow, zoneRow } from '../__tests__/tables';
 import TableFormModal from '../components/TableFormModal.vue';
 import TablesPage from './TablesPage.vue';
+import { itIsAWholeRange } from '../../../../base/frontend/__tests__/whole-filter';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
@@ -151,4 +152,6 @@ describe('a whole-number filter (Seats)', () => {
     const asked = s.list().at(-1) as Record<string, unknown>;
     expect([asked['capacity_min'], asked['capacity_max']]).toEqual([undefined, 6]);
   });
+
+  itIsAWholeRange(setup, 'capacity');
 });

@@ -539,7 +539,7 @@ refusal that names no field goes with the first change.
 Involved: SERVICE-F01, SERVICE-F06, ONLINE_BOOKING-F01
 
 ### SERVICE-F12 Create a voucher
-<!-- from WORKBOOK.md sha256:9eb9665862d2 -->
+<!-- from WORKBOOK.md sha256:bef9cee25ecc -->
 Status: done
 Actor: manager, assistant
 Screen: Packages
@@ -565,6 +565,8 @@ the business has not yet said its currency, because the closed price and the dis
 (without it, "1500" yen would be saved as 150,000); until then, leaving the closed price or the discount keeps it as
 typed, without inventing decimals for it or judging it: "¥9500" or "7,50 zł" are not marked red as "This is not an amount", and as soon as the currency arrives they are read in it. If the currency cannot be read, the window says so ("The business's currency could not be read", with the
 reason) and offers "Retry", which asks for it again; as soon as it arrives, the button lights up.
+Only the discount of the chosen type counts: what was typed in the other one before changing the Discount type is not
+read and does not stop the saving (nor when editing the voucher).
 Involved: SERVICE-F14, SERVICE-F22
 
 ### SERVICE-F13 Edit or delete a voucher
