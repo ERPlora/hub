@@ -1,6 +1,7 @@
 // Ordering ahead for pickup end to end in a browser: a customer without a session opens the business's pickup address
 // on their phone, sees the same menu with «Pickup» above it, adds the run's dish and writes their name, phone and a
-// pickup time today. A time already passed is refused under its field and nothing is saved; a later one sends the
+// pickup time today. Sent without a name nor a time, each field says it is required, the time with the same words as the
+// name, and nothing is saved. A time already passed is refused under its field and nothing is saved; a later one sends the
 // order, which shows as pending on the phone and waits in the staff's Orders with the customer's name and phone,
 // without a table. The business takes orders ahead for pickup and is open all day today for the run (a special day of
 // Schedules), both undone after it, and the run's order, card, dish and zone are removed.
@@ -57,6 +58,20 @@ test('ONLINE_ORDER-F09: a customer orders ahead for pickup and the order waits i
   await phone.setViewportSize({ width: 375, height: 667 });
 
   const sheet = await addDishAndOpenTheOrder(phone, run.productId);
+  await phone.locator('[data-testid=oo-order-sheet-submit]').last().click();
+  for (const field of ['oo-pickup-name', 'oo-pickup-time']) {
+    await expect(sheet.locator(`[data-testid=${field}]`)).toContainText('This field is required.');
+  }
+  expect(psql("select count(*) from online_order_order where channel = 'takeaway' and created_at > now() - interval '1 minute'")).toBe('0');
+  for (const size of THREE_SIZES) {
+    const label = `${size.width}x${size.height}`;
+    await phone.setViewportSize(size);
+    await sheet.locator('[data-testid=oo-pickup-time]').scrollIntoViewIfNeeded();
+    await expect(sheet.locator('[data-testid=oo-pickup-time]')).toBeVisible();
+    await capturedFitting(phone, `ONLINE-ORDER-PICKUP-REQUIRED-${label}`, label);
+  }
+  await phone.setViewportSize({ width: 375, height: 667 });
+
   await sendPickup(phone, sheet, NAME, '00:00');
   await expect(sheet.locator('[data-testid=oo-pickup-time]')).toContainText('That time has already passed');
   expect(psql(`select count(*) from (${ORDERS}) sent`)).toBe('0');

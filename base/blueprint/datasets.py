@@ -14,11 +14,13 @@ from live.errors import OperationError
 from live.meta import module_configs
 
 from base import activation, blueprint_products
+from base.apps_on import active_apps
 from base.blueprint.calls import (
     NO_NAME,
     PAGE,
     ROW_REFUSED,
     Dataset,
+    Identity,
     Loaded,
     _created,
     _money,
@@ -27,9 +29,11 @@ from base.blueprint.calls import (
     call,
     count_of,
     create_each,
+    identity,
     ids_of,
     natural_key,
     pages,
+    pointed,
     reason,
     remover,
     text_of,
@@ -69,14 +73,14 @@ def _inventory_category_rows(ctx: OperationContext) -> list[dict]:
 
 
 def _inventory_category_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = [natural_key(row.name) for row in pages(ctx, "inventory.category.list")]
+    existing = [identity(row.name) for row in pages(ctx, "inventory.category.list")]
 
     def build(row: dict) -> dict:
         fields = {"name": text_of(row, "name"), "tax_category_key": text_of(row, "tax_category_key") or None}
         fields |= {name: row[name] for name in ("description", "icon", "color", "order") if row.get(name) not in (None, "")}
         return fields
 
-    create_each(ctx, rows, loaded, name="inventory.category.create", key=lambda row: natural_key(text_of(row, "name")),
+    create_each(ctx, rows, loaded, name="inventory.category.create", key=lambda row: identity(text_of(row, "name")),
                  existing=existing, build=build, label=lambda row: text_of(row, "name"))
 
 
@@ -193,7 +197,7 @@ def _service_category_rows(ctx: OperationContext) -> list[dict]:
 
 
 def _service_category_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = [natural_key(row.name) for row in pages(ctx, "service.category.list")]
+    existing = [identity(row.name) for row in pages(ctx, "service.category.list")]
     # A parent before its children: the ones without a parent first.
     ordered = sorted(rows, key=lambda row: bool(text_of(row, "parent")))
 
@@ -202,7 +206,7 @@ def _service_category_load(ctx: OperationContext, rows: list[dict], loaded: Load
         fields |= {name: row[name] for name in ("description", "icon", "color", "sort_order") if row.get(name) not in (None, "")}
         return fields
 
-    create_each(ctx, ordered, loaded, name="service.category.create", key=lambda row: natural_key(text_of(row, "name")),
+    create_each(ctx, ordered, loaded, name="service.category.create", key=lambda row: identity(text_of(row, "name")),
                  existing=existing, build=build, label=lambda row: text_of(row, "name"))
 
 
@@ -225,13 +229,40 @@ def _service_rows(ctx: OperationContext) -> list[dict]:
     ]
 
 
-def _service_key(name: str, category: str) -> str:
+def _service_key(name: str, category: str) -> Identity:
     """A service as its screen tells it apart: two may share a name in two categories («Cut» for women and for men)."""
-    return f"{natural_key(category)}\x00{natural_key(name)}" if name.strip() else ""
+    return identity(name, category)
+
+
+#: Where a row of the file that names a service (a voucher's line, a price, a discount rule) keeps that service's
+#: category, to tell it from its namesakes.
+SERVICE_CATEGORY = "service_category"
+
+
+def _offered_services(ctx: OperationContext) -> list:
+    """The services the business offers; none while Services is off, and then a file names a service by its name."""
+    return list(pages(ctx, "service.service.list")) if "service" in active_apps(ctx.scope) else []
+
+
+def service_categories(ctx: OperationContext) -> dict[UUID, str]:
+    """Each service's category by the service's id, to write next to its name where a row of the file names it."""
+    return {row.id: row.category_name or "" for row in _offered_services(ctx)}
+
+
+def known_services(ctx: OperationContext) -> list[tuple[UUID, Identity]]:
+    """Every service the business offers by its id and as a load tells it apart."""
+    return [(row.id, _service_key(row.name, row.category_name or "")) for row in _offered_services(ctx)]
+
+
+def to_service(row: dict, known: list[tuple[UUID, Identity]]) -> dict:
+    """``row``, a row of the file that names a service, with that service by its id when ``known`` tells which of its
+    namesakes it is by its category, which never reaches the app."""
+    named = {name: value for name, value in row.items() if name != SERVICE_CATEGORY}
+    return pointed(named, "service", known, text_of(row, SERVICE_CATEGORY))
 
 
 def _service_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = [_service_key(row.name, row.category_name or "") for row in pages(ctx, "service.service.list")]
+    existing = [have for _, have in known_services(ctx)]
 
     def build(row: dict) -> dict:
         fields = {name: row[name] for name in SERVICE_FIELDS if name in row}
@@ -256,18 +287,19 @@ def _zone_rows(ctx: OperationContext) -> list[dict]:
 
 
 def _zone_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = [natural_key(row.name) for row in pages(ctx, "table.zone.list")]
+    existing = [identity(row.name) for row in pages(ctx, "table.zone.list")]
 
     def build(row: dict) -> dict:
         fields = {"name": text_of(row, "name")}
         return fields | {name: row[name] for name in ("description", "color", "sort_order") if row.get(name) not in (None, "")}
 
-    create_each(ctx, rows, loaded, name="table.zone.create", key=lambda row: natural_key(text_of(row, "name")),
+    create_each(ctx, rows, loaded, name="table.zone.create", key=lambda row: identity(text_of(row, "name")),
                  existing=existing, build=build, label=lambda row: text_of(row, "name"))
 
 
-def _table_key(zone: str, number: str) -> str:
-    return f"{natural_key(zone)}\x00{natural_key(number)}" if number.strip() else ""
+def _table_key(zone: str, number: str) -> Identity:
+    """A table as its screen tells it apart: two may share a number in two zones."""
+    return identity(number, zone)
 
 
 def _table_rows(ctx: OperationContext) -> list[dict]:

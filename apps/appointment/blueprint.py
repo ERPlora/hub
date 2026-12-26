@@ -9,8 +9,8 @@ import datetime as dt
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 
-from base.blueprint.calls import Dataset, Loaded, as_text, count_of, create_each, given, ids_of, natural_key, pages
-from base.blueprint.calls import remover, text_of
+from base.blueprint.calls import Dataset, Identity, Loaded, as_text, count_of, create_each, given, identity, ids_of
+from base.blueprint.calls import pages, remover, text_of
 
 UPCOMING = "appointment.blocked_time.list_upcoming"
 BLOCK_FIELDS = ("title", "block_type", "start", "end", "all_day", "staff", "reason")
@@ -34,14 +34,17 @@ def _block_rows(ctx: OperationContext) -> list[dict]:
     return [_block_row(row) for row in pages(ctx, UPCOMING)]
 
 
-def _block_key(row: dict) -> str:
-    return "\x00".join((natural_key(text_of(row, "title")), text_of(row, "start"), natural_key(text_of(row, "staff"))))
+def _block_key(row: dict) -> Identity:
+    """A blocked time by its title, its start and whose it is, together: two of the same title are two blocks."""
+    if not text_of(row, "title"):
+        return ()
+    return identity(" · ".join(text_of(row, name) for name in ("title", "start", "staff")))
 
 
 def _block_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
     existing = [_block_key(row) for row in _block_rows(ctx)]
     create_each(ctx, rows, loaded, name="appointment.blocked_time.create",
-                key=lambda row: _block_key(row) if text_of(row, "title") else "", existing=existing,
+                key=_block_key, existing=existing,
                 build=lambda row: given(row, BLOCK_FIELDS), label=lambda row: text_of(row, "title"))  # fmt: skip
 
 

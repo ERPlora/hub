@@ -20,10 +20,21 @@ def test_it_does_nothing_until_the_repository_variable_turns_it_on():
 
 def test_only_a_clock_the_ends_of_ci_and_deploy_and_a_person_start_it():
     assert set(EVENTS) == {"schedule", "workflow_run", "workflow_dispatch"}
-    assert EVENTS["workflow_run"] == {"workflows": ["ci", "deploy"], "types": ["completed"],
-                                      "branches": ["pre", "release/**", "gh-readonly-queue/**"]}
+    # Of any branch: GitHub skips most of the clock's turns, and the runs of the working branches make up for them.
+    assert EVENTS["workflow_run"] == {"workflows": ["ci", "deploy"], "types": ["completed"]}
     names = {yaml.safe_load((WORKFLOWS / f"{name}.yml").read_text())["name"] for name in ("ci", "deploy")}
     assert names == set(EVENTS["workflow_run"]["workflows"])
+
+
+def test_nobody_outside_the_repository_can_wake_it():
+    for name in ("ci", "deploy"):
+        events = set(yaml.safe_load((WORKFLOWS / f"{name}.yml").read_text())[True])
+        assert events <= {"push", "merge_group", "workflow_dispatch"}
+
+
+def test_the_step_knows_which_branch_has_just_gone_red():
+    assert STEP["env"]["RED_BRANCH"] == ("${{ github.event.workflow_run.conclusion != 'success'"
+                                         " && github.event.workflow_run.head_branch || '' }}")
 
 
 def test_a_person_may_ask_for_one_of_the_two_branches():

@@ -617,6 +617,9 @@ token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
    con su `/readyz`. Cada una es una PR desde una rama `release/<sha>`; la batería completa la corre una vez por etapa
    la cola de fusión de la rama a la que entra, y fusiona con merge commit, para que las tres ramas no se separen. A `pre`
    sale con seis cambios, o cuando el más antiguo lleva 30 minutos. Un push a `develop` no lanza pruebas.
+   El flujo despierta al acabar cualquier pasada de `ci` o de `deploy`, también las de las ramas de trabajo, porque el
+   reloj de GitHub se salta casi todos sus turnos. Si lo despierta una batería en rojo de la cola, espera hasta un minuto
+   a que la cola saque la promoción.
 4. **El despliegue no repite la batería de la cola** (`.github/scripts/queue-verdict.sh`): la cola deja en `pre` y en
    `main` el mismo commit que ha probado. Si ese commit no pasó por la cola, salió en rojo o algún trabajo pidió un
    runner propio (con `BIG_RUNNERS` distinta de `off`, los trozos de pytest), `deploy.yml` corre la batería entera antes

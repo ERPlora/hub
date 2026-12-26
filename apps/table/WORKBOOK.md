@@ -916,7 +916,7 @@ reserva Sentada con esa cuenta (Reservas la marca al recibir `table.session.open
 reserva», ninguna retención de una reserva gastada; una retención que aún no pintaba la mesa, soltada al sentar
 desde Reservas.
 Si falla: los mismos avisos que al sentar a un grupo en una mesa libre o reservada.
-Implicados: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F15, TABLE-F24, TABLE-F25, TABLE-F30, SALE-F19
+Implicados: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F15, TABLE-F24, TABLE-F25, TABLE-F30, SALE-F19, ONLINE_ORDER-F05
 
 ### TABLE-F29 Caducar las retenciones vencidas
 Estado: hecho

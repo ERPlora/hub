@@ -928,7 +928,7 @@ If it fails: if it is asked twice, nothing changes.
 Involved: RESERVATION-F09, RESERVATION-F10, RESERVATION-F20, TABLE-F25
 
 ### TABLE-F28 Seat the party of a booking
-<!-- from WORKBOOK.md sha256:59728e2241d0 -->
+<!-- from WORKBOOK.md sha256:037d767a7a03 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service); Sales → Sell ("Choose table")
@@ -966,7 +966,7 @@ the booking Seated with that check (Reservations marks it when it receives `tabl
 or `.restored` with its booking); with "No reservation", no booking's hold spent; a hold that did not paint the table yet, released
 when seating from Reservations.
 If it fails: the same notices as when seating a party at a free or reserved table.
-Involved: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F15, TABLE-F24, TABLE-F25, TABLE-F30, SALE-F19
+Involved: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F15, TABLE-F24, TABLE-F25, TABLE-F30, SALE-F19, ONLINE_ORDER-F05
 
 ### TABLE-F29 Expire the holds that are due
 <!-- from WORKBOOK.md sha256:8547eb88bcec -->

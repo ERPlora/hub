@@ -1351,12 +1351,16 @@ Pasos:
      a la AEAT y la activa el dueño desde Apps.
   3. Desmarca las apps que no quiera y pulsa «Importar», o «Elegir otro» para volver. Mientras importa, el botón dice
      «Importando…» con una rueda y otro toque no lo vuelve a cargar.
-  4. Al terminar sale el informe. Lo que ya había en el negocio se queda como estaba: no se
-     duplica ni se sobrescribe. Cada cosa se reconoce como la distingue su pantalla: un servicio por su nombre y su
-     categoría, una tarea por su proyecto, la tarea de la que cuelga y su título, un menú por su nombre y su precio y
-     una automatización por su nombre y cuándo empieza; dos que se llaman igual y faltan vuelven las dos, y cargar otra
-     vez el mismo fichero no duplica nada. Si una app de la plantilla aún se está preparando, lo suyo entra solo en
-     cuanto queda lista, sin volver ni pulsar nada.
+  4. Al terminar sale el informe. Lo que ya había en el negocio se queda como estaba: no se duplica ni se sobrescribe,
+     aunque después de hacer la copia se le haya cambiado el precio, la categoría u otro dato. Cada cosa se reconoce por
+     su nombre (o su código), como la llama su pantalla, y lo que distingue a dos que se llaman igual solo sirve para
+     elegir entre ellas: de un servicio, su categoría; de una tarea, su proyecto y la tarea de la que cuelga; de una
+     mesa, su zona; de un menú, su precio, y de una automatización, cuándo empieza. Dos que se llaman igual y faltan
+     vuelven las dos, de dos que se llaman igual y falta una vuelve esa, y cargar otra vez el mismo fichero no duplica
+     nada. Lo que apunta a otra cosa la encuentra igual: el servicio de un bono, de un precio de una tarifa o de una
+     regla de descuento, por su nombre y su categoría, y la tarea de la que cuelga una subtarea, por su título y su
+     proyecto. Si una app de la plantilla aún se está preparando, lo suyo entra solo en cuanto queda lista, sin volver
+     ni pulsar nada.
 Entra: la plantilla o el fichero y las apps marcadas.
 Sale: las apps marcadas que estaban desactivadas, activadas antes de cargar y dentro del tope de apps del plan,
 cada una elegida por el negocio como si se activara en Apps (`base.app.enabled`): cuentan para el límite de
@@ -1476,7 +1480,7 @@ zonas y las mesas; de Suplementos, los grupos, cada uno con sus opciones y con l
 categorías a los que se aplica; de Menús y combos, los menús, cada uno con su precio cerrado, sus platos, los productos
 a elegir en cada plato (por su código) con su suplemento, y su foto propia dentro; de Impuestos, las categorías fiscales
 propias del negocio, cada una con sus tipos y sus recargos, nunca las de fábrica, que ya trae todo negocio y que un
-archivo no toca; de Servicios, además, los bonos, cada uno con sus servicios por nombre y sus sesiones; de Horarios, la
+archivo no toca; de Servicios, además, los bonos, cada uno con sus servicios por su nombre y su categoría y sus sesiones; de Horarios, la
 semana habitual que el negocio confirmó, los días especiales y los cambios temporales, cada uno con sus horas (la semana
 con la que nace todo negocio, que nadie ha confirmado, no viaja ni cuenta como dato del negocio, y es la que sustituye
 la del archivo; una semana confirmada nunca la pisa un archivo); de Citas, los bloqueos de la agenda que aún no han
@@ -1486,9 +1490,9 @@ activos y las tareas abiertas, con su proyecto, la tarea de la que cuelgan, su p
 y su estado; de Automatizaciones, las automatizaciones, que llegan en pausa y sin ningún permiso dado, para que el dueño
 las revise; de Cocina, los puestos con los productos y las categorías que van a cada uno; de Ventas, las secciones de
 precio libre y las notas rápidas; de Clientes, los grupos, las etiquetas y los campos propios en uso; de
-Tarifas, las tarifas activas, cada una con sus precios (los productos por su código y los servicios por su nombre), su
+Tarifas, las tarifas activas, cada una con sus precios (los productos por su código y los servicios por su nombre y su categoría), su
 grupo de clientes por su nombre, sus fechas y si es la general, y las reglas de descuento activas, con lo que
-descuentan y a qué se aplican por su nombre (una tarifa o una regla de un grupo de clientes que el negocio que carga
+descuentan y a qué se aplican por su nombre (un servicio, también por su categoría; una tarifa o una regla de un grupo de clientes que el negocio que carga
 no tiene no entra y el informe lo dice, para que el precio o el descuento de un grupo nunca llegue a todos; la tarifa
 general del archivo llega como una tarifa más si el negocio ya tiene la suya, y el informe lo dice); de
 Caja, los cajones en uso; de Demo, sus elementos con sus líneas; de Página web, la página tal como se está editando

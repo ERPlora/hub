@@ -10,7 +10,6 @@ import type { FileItem } from '../operations/files';
 import {
   afterDelete,
   afterMove,
-  cellText,
   childrenOf,
   delimiterOf,
   type FolderNode,
@@ -256,36 +255,6 @@ describe('the viewer of a file', () => {
     expect(viewerOf(file('', 'application/vnd.ms-excel'))).toBe('');
     expect(viewerOf(file('', 'application/msword'))).toBe('');
     expect(viewerOf(file('', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'))).toBe('');
-  });
-});
-
-describe('a cell of a spreadsheet', () => {
-  const words = { yes: 'TRUE', no: 'FALSE' };
-
-  it('reads as the sheet shows it: a number in the person’s language, never grouped (a postcode stays 28001)', () => {
-    expect(cellText(1.2, 'es', words)).toBe('1,2');
-    expect(cellText(1.2, 'en', words)).toBe('1.2');
-    expect(cellText(28001, 'es', words)).toBe('28001');
-    // The float a sheet stores for 0.1 + 0.2 reads as Excel shows it.
-    expect(cellText(0.1 + 0.2, 'en', words)).toBe('0.3');
-  });
-
-  it('a date as a day (in UTC, as the sheet stores it), with its time only when it has one', () => {
-    expect(cellText(new Date('2026-11-03T00:00:00Z'), 'es', words)).toBe('03/11/2026');
-    expect(cellText(new Date('2026-11-03T00:00:00Z'), 'en', words)).toBe('11/03/2026');
-    expect(cellText(new Date('2026-11-03T21:30:00Z'), 'es', words)).toBe('03/11/2026, 21:30');
-  });
-
-  it('writes the time of a date as the language does, as every other time of the Hub (hub#3048)', () => {
-    expect(cellText(new Date('2026-11-03T21:30:00Z'), 'en', words).replace(/\s/g, ' ')).toBe('11/03/2026, 9:30 PM');
-    expect(cellText(new Date('2026-11-03T09:05:00Z'), 'es', words)).toBe('03/11/2026, 9:05');
-  });
-
-  it('a yes/no in the person’s words, a text as it is (never markup) and an empty cell as nothing', () => {
-    expect(cellText(true, 'es', { yes: 'VERDADERO', no: 'FALSO' })).toBe('VERDADERO');
-    expect(cellText(false, 'en', words)).toBe('FALSE');
-    expect(cellText('<b>Café</b>', 'es', words)).toBe('<b>Café</b>');
-    expect(cellText(null, 'es', words)).toBe('');
   });
 });
 

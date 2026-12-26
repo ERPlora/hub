@@ -47,6 +47,14 @@ class FakeGitHub:
         else:
             self.released = 1 + [merge["sha"] for merge in self.pre].index(pr["headRefOid"])
 
+    def battery_ends_red(self, *lags, base="pre", reason="failed_checks"):
+        """The battery ends and the queue acts a moment later: each lag is what one more look still shows: in the
+        queue, in it again after an earlier exit, or out with no reason yet."""
+        pr = next(pr for pr in self.prs if pr["queued"] and pr["base"] == base)
+        self.queue_verdict(green=False, base=base, reason=reason)
+        pr["lags"] = [{"queued": lag != "out", "removed": reason if lag == "again" else ""} for lag in lags]
+        return f"gh-readonly-queue/{base}/pr-{pr['number']}-abc"
+
     def deploy_of_pre(self, conclusion, status="completed"):
         self.deploys.insert(0, {"sha": self.pre[-1]["sha"], "status": status, "conclusion": conclusion,
                                 "url": f"https://runs/{len(self.deploys) + 1}"})
@@ -164,8 +172,9 @@ class FakeGitHub:
         if "branch" in given:
             return self.methods[given["branch"]]
         pr = self.find(given["number"])
+        lag = pr["lags"].pop(0) if pr.get("lags") else {}
         return {"mergeable": pr.get("mergeable", "MERGEABLE"), "queued": pr["queued"], "waiting": False,
-                "removed": pr.get("removed", "")}
+                "removed": pr.get("removed", ""), **lag}
 
     def on_pr_create(self, args):
         value = {flag: args[args.index(flag) + 1] for flag in ("--head", "--base", "--title", "--body")}
