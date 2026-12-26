@@ -48,6 +48,18 @@ describe('ProductRows (SALES_ORDER-F02)', () => {
     expect(s.find('sales-order-product-p1-amount').exists()).toBe(false);
   });
 
+  // A count of boxes has no decimals: «1.000» typed in Spanish is a thousand boxes, never one nor the boxes there were.
+  it('takes the boxes typed with the thousands of the page’s language', async () => {
+    const s = await setup();
+    const field = s.find('sales-order-product-p1-quantity-field').element as HTMLInputElement;
+    field.value = '1.000';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect(s.draft.linesIn()).toEqual([{ product_id: 'p1', boxes: 1000, discount: null }]);
+    expect(s.said('sales-order-product-p1-amount')).toBe('15.960,00 €');
+  });
+
   it('says the price of a box for the boxes put down, once they reach a volume price', async () => {
     const s = await setup();
     s.stepper(0).vm.$emit('change', '12');
