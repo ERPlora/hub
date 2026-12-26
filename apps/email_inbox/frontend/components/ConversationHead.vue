@@ -72,7 +72,7 @@ const showAddress = computed(() => !!props.conversation.contact_address && props
   gap: 8px 12px;
 }
 .ei-head__who {
-  flex: 1 1 8rem;
+  flex: 1 1 12rem;
   min-width: 0;
 }
 .ei-head__actions {

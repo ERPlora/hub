@@ -666,6 +666,10 @@ Pasos:
 2. Pulsa **Guardar** («Guardando…» y después «Guardada.»): se guarda el documento y, si el interruptor
    cambió, después se enciende o se pausa. Lo que se cambia mientras se guarda se queda en el editor, sin guardar
    hasta el siguiente **Guardar**, también en una automatización recién creada.
+3. Salir de la automatización con cambios sin guardar, también un secreto a medio escribir en **Secretos**, pregunta
+   antes «¿Descartar los cambios?»: «Seguir editando» los conserva y «Descartar cambios» sale sin ellos, y la
+   automatización, abierta otra vez, sale como está guardada. Abrir otra automatización desde esta no pregunta nada, y
+   al volver los cambios siguen como se dejaron.
 Entra: lo que hay en el editor y sus cambios sin guardar.
 Sale: la automatización guardada (`flow.flow.updated`; `flow.flow.enabled` o `flow.flow.paused` si
 cambió el interruptor). Cambiar el disparador o los pasos sube su versión: lo que ya estaba en marcha
@@ -673,7 +677,7 @@ sigue con la versión con la que empezó.
 Si falla: el mensaje en rojo, junto al paso que no encaja; no se guarda nada. Un fallo que el Hub no
 explica (sin conexión) dice «No se ha podido hacer ahora. Vuelve a intentarlo en un momento.», nunca un
 texto técnico; lo escrito sigue en el editor.
-Implicados: FLOW-F03, FLOW-F12, FLOW-F13, FLOW-F15
+Implicados: FLOW-F03, FLOW-F12, FLOW-F13, FLOW-F15, FLOW-F26
 
 ### FLOW-F15 Ejecutar a mano
 Estado: hecho (servidor y pantalla)
