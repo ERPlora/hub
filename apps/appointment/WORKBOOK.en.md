@@ -401,7 +401,7 @@ written.
 Involved: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:0995566246a5 -->
+<!-- from WORKBOOK.md sha256:4b000ad9d804 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -423,8 +423,8 @@ Steps:
    on the week, to another day or another row). Dragging does not take it to a time already past (that, from the
    panel). On the day, the grip on the bottom edge changes the length, in steps of "Slot interval (minutes)":
    never less than one slot nor past the end of that day's agenda. If the appointment belongs to a series, dropping it
-   asks the same question as the panel (**This appointment only** or **This and all following appointments**,
-   APPOINTMENT-F14); closing it without choosing leaves it where it was. A floating notice that leaves by itself says
+   asks the same question as the panel (**This appointment only** or **This and all following appointments**);
+   closing it without choosing leaves it where it was. A floating notice that leaves by itself says
    "Appointment moved." or "Duration changed.".
 4. The appointment keeps its number and the history says "Time changed", "Duration changed", "Time and duration
    changed", "Professional changed" or "Service changed".

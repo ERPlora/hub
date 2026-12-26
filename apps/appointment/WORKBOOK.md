@@ -396,8 +396,7 @@ Pasos:
    otro día u otra fila). Arrastrando no se lleva a una hora ya pasada (eso, desde el panel). En el día, el tirador
    del borde inferior cambia la duración, en pasos del «Intervalo entre huecos (minutos)»: nunca menos de un hueco
    ni más allá del final de la agenda de ese día. Si la cita es de una serie, al soltarla sale la misma pregunta que
-   en el panel (**Solo esta cita** o **Esta y todas las siguientes**, APPOINTMENT-F14); cerrarla sin elegir la deja
-   en su sitio. Un aviso que flota y se va solo dice «Cita movida.» o
+   en el panel (**Solo esta cita** o **Esta y todas las siguientes**); cerrarla sin elegir la deja en su sitio. Un aviso que flota y se va solo dice «Cita movida.» o
    «Duración cambiada.».
 4. La cita conserva su número y el historial dice «Cambio de hora», «Cambio de duración», «Cambio de hora y
    duración», «Cambio de profesional» o «Cambio de servicio».

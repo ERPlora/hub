@@ -195,6 +195,19 @@ def _take_to(
     return moved
 
 
+def _changed(
+    ctx: OperationContext, appointment: Appointment, target: Recurring, data: RecurringUpdateIn, in_pattern: bool
+) -> tuple[Counter, str]:
+    """Takes one booked appointment to ``target``: what became of it, and why it could not (empty when it could)."""
+    if data.moves_to and appointment.occurrence_date == data.from_date:
+        return Counter(moved=_take_to(ctx, appointment, target, data.services, data.moves_to)), ""
+    if not in_pattern:
+        _cancel(ctx, appointment)
+        return Counter(cancelled=1), ""
+    moved, code = _refit(ctx, appointment, target, data.services, appointment.occurrence_date)
+    return Counter(moved=moved), code
+
+
 def _apply(ctx: OperationContext, series: Recurring, target: Recurring, data: RecurringUpdateIn) -> dict:
     """Takes the dates booked from the date on to ``target``, and counts what became of each."""
     affected = appointments_from(series, data.from_date)
@@ -205,16 +218,9 @@ def _apply(ctx: OperationContext, series: Recurring, target: Recurring, data: Re
     for appointment in affected.order_by("occurrence_date"):
         in_pattern = engine.contains(pattern, appointment.occurrence_date)
         reach = reach_of(appointment, moment)
-        if reach is Reach.CHANGES and data.moves_to and appointment.occurrence_date == data.from_date:
-            done["moved"] += _take_to(ctx, appointment, target, data.services, data.moves_to)
-            continue
-        if reach is Reach.CHANGES and not in_pattern:
-            _cancel(ctx, appointment)
-            done["cancelled"] += 1
-            continue
         if reach is Reach.CHANGES:
-            moved, code = _refit(ctx, appointment, target, data.services, appointment.occurrence_date)
-            done["moved"] += moved
+            counted, code = _changed(ctx, appointment, target, data, in_pattern)
+            done.update(counted)
             if code:
                 skipped.append(_skipped(appointment, code))
         else:
