@@ -124,14 +124,27 @@ describe('NewFlowPage', () => {
       expect(nameOf(m)).toBe('Thank who came');
     });
 
-    it('opened blank, comes back at a draft and shows it', async () => {
+    it.each([false, true])('opened blank, comes back at a draft and shows it (told it is on view first: %s)', async (enterFirst) => {
       const m = await setup('/flow/automations/new');
       await settle();
-      await awayAndBack(m, '/flow/automations/new?draft=d2');
+      await awayAndBack(m, '/flow/automations/new?draft=d2', enterFirst);
       await m.live();
       expect(m.params('flow.draft.list')).toEqual([{ limit: 100 }]);
       await m.result('flow.draft.list', page([DRAFT, OTHER], 2, 100));
       expect(m.wrapper.findComponent(FlowEditor).props('draft')).toEqual(OTHER);
+    });
+
+    it('opened blank, back at a draft and left again, follows nothing under the other screen', async () => {
+      const m = await setup('/flow/automations/new');
+      await settle();
+      await awayAndBack(m, '/flow/automations/new?draft=d2');
+      await m.live();
+      await m.result('flow.draft.list', page([DRAFT, OTHER], 2, 100));
+      await m.router.push('/tax/settings');
+      await settle();
+      pageLeft(m.wrapper);
+      await m.clock.advance(3000);
+      expect(m.params('flow.draft.list')).toEqual([]);
     });
 
     it('on view, keeps what is typed when its address moves to a draft without leaving it', async () => {
