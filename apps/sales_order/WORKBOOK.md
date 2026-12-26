@@ -164,7 +164,8 @@ Estado: hecho
 Actor: empleado, responsable, administrador
 Pantalla: Nuevo pedido
 Pasos:
-1. Abre **Nuevo pedido**: sale «Recientes» y la tabla «Clientes», ordenada por nombre.
+1. Abre **Nuevo pedido**: sale «Recientes» y la tabla «Clientes», ordenada por nombre. También al volver tras salir a
+   otra pantalla con un pedido a medias: lo que tenía se descartó al salir.
 2. Busca por nombre, NIF o empresa en «Buscar cliente o NIF…», o toca uno de los recientes.
 3. Cada cliente dice su último pedido y lo que tiene pendiente de pago; si tiene facturas vencidas, su importe sale en
    rojo como «Vencido».
@@ -356,7 +357,8 @@ Pasos:
    cliente, sus líneas con sus descuentos, su entrega y su nota. Cada línea sale con el precio de hoy, el que se
    guarda, aunque el pedido se tomara con otro; el descuento escrito a mano se queda y el de una regla de Tarifas es el
    de la regla que vale hoy. El cliente no se cambia: para otro, se cancela y se toma un pedido
-   nuevo. El pedido va en la dirección de la pantalla: al recargar vuelve a abrirse, como estaba guardado.
+   nuevo. El pedido va en la dirección de la pantalla: al recargar vuelve a abrirse, como estaba guardado, y también
+   al volver a ella tras salir a otra pantalla descartando los cambios.
 2. Cambia lo que haga falta y pulsa «Guardar pedido»: sale «Pedido P-2026-0142 actualizado». O «Entregar y facturar»
    lo guarda y lo factura a la vez.
 Entra: el pedido pendiente.
