@@ -106,6 +106,17 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
     expect(draft.figures.value.base).toBe(15960 + 5472);
   });
 
+  it('closes the equivalence surcharge of a product apart from its VAT, from the catalog and from a saved order', () => {
+    const hinge = productRow({ product_id: 'p8', name: 'Bisagra', price: 237, surcharge_rate: '5.20' });
+    const draft = useOrderDraft('2026-12-10');
+    draft.setBoxes(hinge, 20);
+    expect([draft.figures.value.rates.map((rate) => [rate.tax, rate.surcharge]), draft.figures.value.total]).toEqual([[[995, 246]], 5981]);
+    draft.load(orderOut({ lines: [lineOut({ product_id: 'p8', boxes: 20, unit_price: 237, surcharge_rate: '5.20' })] }), customerRow());
+    expect(draft.figures.value.total).toBe(5981);
+    draft.reprice([productRow({ product_id: 'p8', price: 237, surcharge_rate: '0.00' })]);
+    expect(draft.figures.value.total).toBe(5735);
+  });
+
   it('keeps a price for a hundred units as it is set, from the catalog, a new price or a saved order', () => {
     const screws = productRow({ product_id: 'p9', name: 'Tornillo', price: 350, price_quantity: '100.000' });
     const draft = useOrderDraft('2026-12-10');

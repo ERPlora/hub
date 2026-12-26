@@ -36,8 +36,22 @@ describe('OrderBreakdown (SALES_ORDER-F04)', () => {
     expect(s.find('sales-order-breakdown-estimate').text()).toBe('Estimado: 1 línea sin pesar');
   });
 
+  it('says the equivalence surcharge of a rate in a row of its own after its VAT, each to the cent', async () => {
+    const hinge: DraftLine = { ...beer, boxes: 20, price: 237, surchargeRate: '5.20' };
+    const s = await setup([hinge]);
+    expect(s.rows()).toEqual([
+      'Base imponible 21 % + 5,2 % 47,40 €',
+      'Total sin IVA 47,40 €',
+      'IVA 21 % 9,95 €',
+      'Recargo de equivalencia 5,2 % 2,46 €',
+      'Total 59,81 €',
+    ]);
+  });
+
   it('reads in English', async () => {
     const s = await setup([beer], 'en');
     expect(s.rows()[0]).toBe('Taxable base 21 % €159.60');
+    const hinge = await setup([{ ...beer, boxes: 20, price: 237, surchargeRate: '5.20' }], 'en');
+    expect(hinge.rows()[3]).toBe('Equivalence surcharge 5.2 % €2.46');
   });
 });

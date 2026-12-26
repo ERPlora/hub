@@ -236,7 +236,7 @@ If it fails: a product that is no longer sold, or does not have its tax rule yet
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Review the order: discount, delivery and note
-<!-- from WORKBOOK.md sha256:6a52797fa003 -->
+<!-- from WORKBOOK.md sha256:a8bae7b01671 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -249,9 +249,10 @@ Steps:
    What is typed prevails over the rule, a 0 too: the line goes down or up and the tag is filled; emptying the field
    gives it back the rule's.
 3. Choose the "Delivery" day (at first, the next one from Monday to Friday; not before today) and write the "Order note" if needed.
-4. The breakdown says the base of each VAT rate, the total without VAT, the VAT and the total. With products sold by
-   weight still to weigh, the figures that depend on them come with "≈" and at the bottom "Estimated: N lines to
-   weigh".
+4. The breakdown says the base of each VAT rate, the total without VAT, the VAT of each rate and the total. A product
+   with the equivalence surcharge has its surcharge in a line of its own, under its VAT ("VAT 21 %" and "Equivalence
+   surcharge 5.2 %"), each rounded to the cent on the same base, as on the invoice. With products sold by weight still
+   to weigh, the figures that depend on them come with "≈" and at the bottom "Estimated: N lines to weigh".
 In: the lines on screen; from Price lists, the discount rule of each one for its boxes.
 Out: the order reviewed, on screen.
 If it fails: a discount out of 0 to 100 or with more than two decimals says under its field "Write a discount from 0 to
@@ -497,14 +498,14 @@ Involved: CUSTOMER-F16
 | Data erased (`customer.customer.erased`) | Customers | Erases the name copied on the card's orders | F14 | `sales_order.order.forget_customer` |
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:abaf84b8cb23 -->
+<!-- from WORKBOOK.md sha256:251e644bcc31 -->
 
 | From | What for | Flows | Service |
 |---|---|---|---|
 | Customers | The customers to choose from and the customer's card | F01, F02 | `customer.customer.list`, `customer.customer.detail` |
 | Inventory | The active products, with their category, their stock, their unit and their weight per box; the categories | F02 | `inventory.product.list`, `inventory.category.list` |
 | Price lists | The price of each product for the customer and its boxes, and the discount of its rule | F02, F05 | `pricing.price.resolve` |
-| Taxes | Each product's VAT rate and, if its price carries VAT, the price without it | F02, F05 | `tax.rate.calculate` |
+| Taxes | Each product's VAT rate and equivalence surcharge and, if its price carries VAT, the price without it | F02, F05 | `tax.rate.calculate` |
 | Sales | Whether the business's prices carry VAT ("Prices include VAT"); without Sales, yes | F02 | `sale.settings.get` |
 | Invoicing | What each customer owes and what is overdue | F01 | `invoice.invoice.owed` |
 | Invoicing | Issuing the invoice and, if it is paid on the spot, marking it paid | F06 | `invoice.invoice.create`, `invoice.invoice.mark_paid` |

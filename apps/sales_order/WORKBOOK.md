@@ -237,7 +237,9 @@ Pasos:
    Compra 2, llévate 1»). Lo que se escribe manda sobre la regla, también un 0: la línea baja o
    sube y la etiqueta se rellena; vaciar el campo le devuelve el de la regla.
 3. Elige el día de «Entrega» (de entrada, el siguiente a hoy de lunes a viernes; no antes de hoy) y escribe la «Nota del pedido» si hace falta.
-4. El desglose dice la base de cada tipo de IVA, el total sin IVA, el IVA y el total. Con productos al peso sin pesar,
+4. El desglose dice la base de cada tipo de IVA, el total sin IVA, el IVA de cada tipo y el total. Un producto con
+   recargo de equivalencia lleva su recargo en una línea propia, debajo de su IVA («IVA 21 %» y «Recargo de equivalencia
+   5,2 %»), cada uno redondeado al céntimo sobre la misma base, como en la factura. Con productos al peso sin pesar,
    las cifras que dependen de ellos salen con «≈» y abajo «Estimado: N líneas sin pesar».
 Entra: las líneas en pantalla; de Tarifas, la regla de descuento de cada una para sus cajas.
 Sale: el pedido revisado, en pantalla.
@@ -474,7 +476,7 @@ Implicados: CUSTOMER-F16
 | Clientes | Los clientes para elegir y la ficha del cliente | F01, F02 | `customer.customer.list`, `customer.customer.detail` |
 | Inventario | Los productos activos, con su categoría, su stock, su unidad y su peso por caja; las categorías | F02 | `inventory.product.list`, `inventory.category.list` |
 | Tarifas | El precio de cada producto para el cliente y sus cajas, y el descuento de su regla | F02, F05 | `pricing.price.resolve` |
-| Impuestos | El tipo de IVA de cada producto y, si su precio lleva IVA, el precio sin él | F02, F05 | `tax.rate.calculate` |
+| Impuestos | El tipo de IVA y el recargo de equivalencia de cada producto y, si su precio lleva IVA, el precio sin él | F02, F05 | `tax.rate.calculate` |
 | Ventas | Si los precios del negocio llevan IVA («Los precios incluyen el IVA»); sin Ventas, sí | F02 | `sale.settings.get` |
 | Facturación | Lo que debe cada cliente y lo que tiene vencido | F01 | `invoice.invoice.owed` |
 | Facturación | Emitir la factura y, si se cobra en el momento, marcarla cobrada | F06 | `invoice.invoice.create`, `invoice.invoice.mark_paid` |
@@ -506,7 +508,9 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
   redondeado al céntimo. Si ese precio lleva el IVA (su tarifa lo dice o, si sigue al negocio, el negocio vende con IVA
   incluido), se le quita con `tax.rate.calculate`. Las líneas van sin IVA, como en todo programa de venta a negocios.
   Importe de una línea = la cantidad × el precio con su descuento, redondeado al céntimo; el IVA, una vez por tipo sobre
-  la base de ese tipo: lo mismo que cierra la factura. La pantalla vuelve a pedir el precio de las líneas
+  la base de ese tipo, y el recargo de equivalencia de ese tipo, aparte y redondeado por su lado sobre la misma base: lo
+  mismo que cierra la factura. La línea guarda el IVA (`tax_rate`, el de la regla raíz de Impuestos) y el recargo
+  (`surcharge_rate`, lo que suman sus componentes), nunca el tipo sumado (21 y 5,2, no 26,2). La pantalla vuelve a pedir el precio de las líneas
   (`sales_order.order.prices`, con sus cajas) al cambiar de cliente o las cajas de una línea.
 - **Descuento de una regla**: el porcentaje escrito en la regla, o en su tramo (`rule_percent` de
   `pricing.price.resolve`), para las cajas de la línea; en una regla que no es un porcentaje («Compra 2, llévate 1», un
@@ -523,13 +527,13 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
 - **Versión**: el pedido sube su `version` con cada cambio de sus líneas, su entrega o su nota; la ventana de entrega
   manda la que leyó (`order_version`) y, si ya hay otra, `sales_order.order_changed` y nada se factura, como el cobro
   del TPV con su `order_version`.
-- **IVA de hoy**: un pedido pendiente se lee (`sales_order.order.get`) con el tipo de IVA de hoy en cada línea y su
+- **IVA de hoy**: un pedido pendiente se lee (`sales_order.order.get`) con el tipo de IVA y el recargo de hoy en cada línea y su
   desglose y total con él, y `tax_changed` dice si alguno cambió desde que se tomó; no se guarda hasta entregarlo. Quien ve los pedidos y no
   Impuestos (`tax.view`) lo lee como se tomó.
 - **Numeración**: `P-<año>-<NNNN>`, con un contador por año (`OrderCounter`) que sube con `UPDATE … RETURNING` en la
   transacción del pedido, nunca con una secuencia.
 - **Entregar y facturar** (`sales_order.order.deliver`) es una sola operación: guarda el pedido si viene de pantalla,
-  da a cada línea el tipo de IVA de hoy de su categoría fiscal (`tax.rate.calculate`, el que toma la factura; sin regla,
+  da a cada línea el tipo de IVA y el recargo de hoy de su categoría fiscal (`tax.rate.calculate`, los que toma la factura; sin regla,
   `sales_order.no_tax_rule` en su línea), emite la factura con `invoice.invoice.create` (una línea por línea del pedido, por las cajas o los kilos, con el precio
   ya descontado y la categoría fiscal del producto; a crédito, `due_date`), la marca cobrada con
   `invoice.invoice.mark_paid` si se cobra en el momento (en efectivo, la factura dice «Efectivo» como forma de pago),

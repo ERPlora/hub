@@ -79,7 +79,7 @@ function weight(line: LineOut): string {
 const figures = computed(() => {
   const order = shown.value;
   if (!order) return null;
-  const rates = order.rates.map((rate) => ({ rate: rate.rate, base: rate.base, tax: rate.tax, estimated: rate.estimated }));
+  const rates = order.rates.map((rate) => ({ rate: rate.rate, surchargeRate: rate.surcharge_rate, base: rate.base, tax: rate.tax, surcharge: rate.surcharge, estimated: rate.estimated }));
   return { rates, base: order.base_amount, tax: order.tax_amount, total: order.total_amount, estimated: order.estimated, toWeigh: order.to_weigh };
 });
 </script>

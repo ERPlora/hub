@@ -1,13 +1,14 @@
 <script setup lang="ts">
 // What an order adds up to (SALES_ORDER-F04): the base of each VAT rate, the total without VAT, the VAT of each rate
-// and the total, with «≈» on what depends on a line sold by weight still to weigh and, then, how many there are.
+// with its equivalence surcharge in a row of its own, and the total, with «≈» on what depends on a line sold by weight
+// still to weigh and, then, how many there are.
 import { formatMoney } from '@erplora/ui/components';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { about } from '../lib/estimated';
-import type { Totals } from '../lib/totals';
+import type { RateFigures, Totals } from '../lib/totals';
 
 const props = defineProps<{ figures: Totals }>();
 
@@ -25,12 +26,29 @@ interface Row {
   total?: boolean;
 }
 
+const surcharged = (rate: RateFigures) => Number(rate.surchargeRate) > 0;
+const keyOf = (rate: RateFigures) => `${rate.rate}+${rate.surchargeRate}`;
+
+function baseRow(rate: RateFigures): Row {
+  const label = surcharged(rate)
+    ? t('sales_order.breakdown.baseWithSurcharge', { rate: percent(rate.rate), surcharge: percent(rate.surchargeRate) })
+    : t('sales_order.breakdown.base', { rate: percent(rate.rate) });
+  return { key: `base-${keyOf(rate)}`, label, value: amount(rate.base, rate.estimated) };
+}
+
+function taxRows(rate: RateFigures): Row[] {
+  const vat = { key: `vat-${keyOf(rate)}`, label: t('sales_order.breakdown.vat', { rate: percent(rate.rate) }), value: amount(rate.tax, rate.estimated) };
+  if (!surcharged(rate)) return [vat];
+  const label = t('sales_order.breakdown.surcharge', { rate: percent(rate.surchargeRate) });
+  return [vat, { key: `surcharge-${keyOf(rate)}`, label, value: amount(rate.surcharge, rate.estimated) }];
+}
+
 const rows = computed((): Row[] => {
   const { rates, base, total, estimated } = props.figures;
   return [
-    ...rates.map((rate) => ({ key: `base-${rate.rate}`, label: t('sales_order.breakdown.base', { rate: percent(rate.rate) }), value: amount(rate.base, rate.estimated) })),
+    ...rates.map(baseRow),
     { key: 'subtotal', label: t('sales_order.breakdown.subtotal'), value: amount(base, estimated), strong: true },
-    ...rates.map((rate) => ({ key: `vat-${rate.rate}`, label: t('sales_order.breakdown.vat', { rate: percent(rate.rate) }), value: amount(rate.tax, rate.estimated) })),
+    ...rates.flatMap(taxRows),
     { key: 'total', label: t('sales_order.breakdown.total'), value: amount(total, estimated), total: true },
   ];
 });

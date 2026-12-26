@@ -35,6 +35,7 @@ class Priced:
     product_id: UUID
     #: Without VAT, in cents: per ``per`` boxes, or per kilo of a product sold by weight.
     price: int
+    #: The VAT, %, without the equivalence surcharge.
     tax_rate: Decimal
     tax_category_key: str
     #: The price list the price comes from; none, the catalog's.
@@ -45,6 +46,8 @@ class Priced:
     rule: str | None = None
     #: The boxes ``price`` is for: those its price is set for (a hundred screws); one box, or a kilo, for most.
     per: Decimal = Decimal(1)
+    #: The equivalence surcharge its tax category adds on top of the VAT, %; 0 without one.
+    surcharge_rate: Decimal = Decimal(0)
 
 
 @dataclass(frozen=True)
@@ -66,13 +69,20 @@ def no_rule(ctx: OperationContext, name: str, key: str) -> str:
     return str(NO_TAX_RULE) % {"name": name, "category": category}
 
 
-def rates_today(ctx: OperationContext, keys) -> dict[str, Decimal | None]:
-    """The VAT rate Taxes applies today to each tax category of ``keys``, the one an invoice issued now takes; none for
-    one that has no rule here today."""
-    rates: dict[str, Decimal | None] = {}
+def vat_and_surcharge(figures) -> tuple[Decimal, Decimal]:
+    """The VAT of Taxes' ``figures`` and the equivalence surcharge its components add on top of it, %, as an invoice
+    keeps them: 21 and 5,2, never a combined 26,2. The root rule is the first component."""
+    vat = figures.components[0].rate_pct if figures.components else figures.tax_rate_pct
+    return vat, figures.tax_rate_pct - vat
+
+
+def rates_today(ctx: OperationContext, keys) -> dict[str, tuple[Decimal, Decimal] | None]:
+    """The VAT and the equivalence surcharge Taxes applies today to each tax category of ``keys``, the ones an invoice
+    issued now takes; none for one that has no rule here today."""
+    rates: dict[str, tuple[Decimal, Decimal] | None] = {}
     for key in set(keys):
         try:
-            rates[key] = call(ctx, "tax.rate.calculate", {"amount": 0, "tax_category_key": key}).tax_rate_pct
+            rates[key] = vat_and_surcharge(call(ctx, "tax.rate.calculate", {"amount": 0, "tax_category_key": key}))
         except OperationError as refused:
             if refused.code != NO_RATE:
                 raise
@@ -142,10 +152,12 @@ class Pricer:
         except OperationError as refused:
             return self.unpriced(product) if refused.code == NO_RATE else None
         discount = rule_discount(line)
+        vat, surcharge = vat_and_surcharge(figures)
         return Priced(
             product_id=product.id,
             price=figures.base,
-            tax_rate=figures.tax_rate_pct,
+            tax_rate=vat,
+            surcharge_rate=surcharge,
             tax_category_key=product.tax_category_key,
             price_list=resolved.price_list_name,
             discount=discount,
