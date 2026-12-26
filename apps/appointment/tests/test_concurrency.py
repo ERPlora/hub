@@ -22,6 +22,7 @@ from django.db import connections
 from django.test import RequestFactory
 from live.context import system_context
 from live.errors import OperationError
+from live.models import OutboxEvent
 from live.operations import atomic, get
 
 from apps.appointment.models.appointments import Appointment
@@ -130,6 +131,7 @@ def test_a_series_sent_three_times_at_once_by_the_same_attempt_is_created_once(s
     assert codes(results) == ["ok", "ok", "ok"]
     assert {result.recurring.id for result in results} == {Recurring.objects.get().id}
     assert Appointment.objects.count() == 2
+    assert OutboxEvent.objects.filter(name="appointment.recurring.created").count() == 1
 
 
 @pytest.mark.parametrize("repeat", [None, {"frequency": "daily", "until": (MONDAY + dt.timedelta(days=1)).isoformat()}])
@@ -141,6 +143,7 @@ def test_a_block_sent_three_times_at_once_by_the_same_attempt_is_made_once(salon
     assert len({result.id for result in results}) == 1
     assert BlockedTime.objects.count() == (1 if repeat is None else 2)
     assert BlockedTimeSeries.objects.count() == (0 if repeat is None else 1)
+    assert OutboxEvent.objects.filter(name="appointment.blocked_time.created").count() == 1
 
 
 def test_two_charges_of_the_same_appointment_at_once_open_one_check(salon):
@@ -415,8 +418,6 @@ def test_a_deleted_appointment_restored_twice_at_once_comes_back_once(salon):
 def test_a_deleted_series_restored_twice_at_once_comes_back_once(salon):
     """The restore holds the series' row while it judges and writes: a second restore of it, from its first read of the
     series, waits, then finds it back in Repeating and answers it as it is, with nothing written."""
-    from live.models import OutboxEvent
-
     series = make_series(salon)
     run("appointment.recurring.delete", {"id": str(series.id)})
     restore = get("appointment.recurring.restore")
