@@ -2077,14 +2077,14 @@ the quick notes and what is refundable can be followed live.
 | Creates, changes and deletes quick notes | settings | F36 | `sale.quick_note.create`, `.update`, `.delete` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:8f77f27ba5e2 -->
+<!-- from WORKBOOK.md sha256:6dd133e1ac39 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
 | Sale charged | Charge | The sale, its number, check, document, amounts in cents, currency, moment, customer and their fiscal copy, who served, appointment, payments (each with what another app added to it apart, and its name) and lines (product or service, quantity, whether it is a service, whether a voucher paid it, amounts) | `sale.sale.completed` |
 | Sale born from an appointment | Charge something of an appointment, one event per appointment | The sale, the appointment, who served and the total | `sale.sale.created_from_appointment` |
-| Sale voided | Void | The sale, its number, reason, who and when, total, customer, check, the appointments it charged and document | `sale.sale.voided` |
-| Sale refunded | Refund | The sale, the refund, the amount, the reason, whether it is left fully refunded, the payments and the refunded lines | `sale.sale.refunded` |
+| Sale voided | Void | The sale, its number, reason, who (by their name) and when, total, customer, check, the appointments it charged and document | `sale.sale.voided` |
+| Sale refunded | Refund | The sale, the refund, the amount, the reason, who (by their name) and when, whether it is left fully refunded, the payments and the refunded lines | `sale.sale.refunded` |
 | Sales re-pointed | Merge records | The record that stays and the absorbed one | `sale.sale.reassigned` |
 | A line paid for a voucher, or no longer | Services grants or voids a voucher saying its sale | The sale and the line | `sale.sale.voucher_line_changed` |
 | A voucher session done outside the checkout | Services spends a session saying who did it | The session and the professional | `sale.voucher_session.recorded` |

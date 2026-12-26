@@ -6,6 +6,7 @@
 // editor knows (hub#969): «Loading…» until the catalog of actions is in, never «nothing to insert» meanwhile; a
 // catalog that could not be read is said here too, with «Retry», since the dialog covers the editor's own notice.
 // Without data of what starts the automation, `NoDataNote` says why.
+import { formatDateTime } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonItem, IonList, IonModal, IonNote, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed } from 'vue';
@@ -56,9 +57,11 @@ function heading(group: string): string {
 
 /** A moment as a datum keeps it (`2026-11-27T23:38:51+00:00`): said at the business's clock. */
 const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+/** A day without an hour (`2026-12-26`): the same day in every time zone. */
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The example of a datum as the screen says it: a yes or a no in words, a value of a list by its words, a moment
- *  at the business's clock; an empty one, or the reference of a record, has none. */
+ *  at the business's clock, a day as the question says it; an empty one, or the reference of a record, has none. */
 function example({ path, example: value }: DataChoice): string {
   if (value === undefined || value === null || value === '' || isRecordId(value)) return '';
   const p = phrasing.value;
@@ -67,6 +70,7 @@ function example({ path, example: value }: DataChoice): string {
   if (listed) said = listed.label;
   else if (typeof value === 'boolean') said = yesNoLabel(value, p);
   else if (typeof value === 'string' && MOMENT.test(value)) said = formatDate(value, p.locale, p.timeZone);
+  else if (typeof value === 'string' && DAY.test(value)) said = formatDateTime(value, p.locale, { only: 'day', timeZone: p.timeZone });
   else said = typeof value === 'object' ? JSON.stringify(value) : figureText(value, p.locale);
   return p.t('flow.picker.example', { value: said });
 }

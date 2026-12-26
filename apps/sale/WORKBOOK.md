@@ -1999,8 +1999,8 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 |---|---|---|---|
 | Venta cobrada | Cobrar | La venta, su número, cuenta, documento, importes en céntimos, moneda, momento, cliente y su copia fiscal, quién atendió, cita, cobros (cada uno con lo que otra app le añadió aparte, y su nombre) y líneas (producto o servicio, cantidad, si es servicio, si la pagó un bono, importes) | `sale.sale.completed` |
 | Venta nacida de una cita | Cobrar algo de una cita, un aviso por cita | La venta, la cita, quién atendió y el total | `sale.sale.created_from_appointment` |
-| Venta anulada | Anular | La venta, su número, motivo, quién y cuándo, total, cliente, cuenta, las citas que cobró y documento | `sale.sale.voided` |
-| Venta devuelta | Devolver | La venta, la devolución, el importe, el motivo, si queda devuelta del todo, los cobros y las líneas devueltas | `sale.sale.refunded` |
+| Venta anulada | Anular | La venta, su número, motivo, quién (por su nombre) y cuándo, total, cliente, cuenta, las citas que cobró y documento | `sale.sale.voided` |
+| Venta devuelta | Devolver | La venta, la devolución, el importe, el motivo, quién (por su nombre) y cuándo, si queda devuelta del todo, los cobros y las líneas devueltas | `sale.sale.refunded` |
 | Ventas re-apuntadas | Unir fichas | La ficha que queda y la absorbida | `sale.sale.reassigned` |
 | Una línea pagó un bono, o ya no | Servicios concede o anula un bono diciendo su venta | La venta y la línea | `sale.sale.voucher_line_changed` |
 | Una sesión de bono hecha fuera del cobro | Servicios gasta una sesión diciendo quién la hizo | La sesión y la profesional | `sale.voucher_session.recorded` |
