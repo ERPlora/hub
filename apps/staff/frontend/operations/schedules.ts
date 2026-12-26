@@ -20,6 +20,8 @@ export interface ScheduleIn {
   days: DayIn[];
   member_id?: string | null;
   member?: string | null;
+  /** The same on a retry, which answers with the schedule the first try made. */
+  attempt_key?: string;
 }
 
 export interface ScheduleUpdateIn {

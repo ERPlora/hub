@@ -46,6 +46,7 @@ from apps.sale.schemas.lines import (
 )
 from apps.tax.schemas.references import ITS_TAX_CATEGORY
 from base.allergens import AllergyInDishOut, AllergyOut
+from base.attempt_key import AttemptIn
 
 SERVED_BY = (
     "Who serves the check (a member of Staff): the kitchen ticket names them and its sales are theirs; empty = whoever "
@@ -115,7 +116,7 @@ class OrderAddServiceLineIn(ServiceLineFields):
     order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
 
 
-class OrderAddComboLineIn(ComboLineFields):
+class OrderAddComboLineIn(AttemptIn, ComboLineFields):
     order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
 
 

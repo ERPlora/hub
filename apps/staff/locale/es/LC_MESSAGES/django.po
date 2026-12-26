@@ -448,3 +448,7 @@ msgstr "contenido del intento"
 #, python-format
 msgid "%(name)s was already added, as they were before your latest changes. Find them in Staff: saving again adds another person."
 msgstr "La ficha de %(name)s ya se creó, tal como estaba antes de tus últimos cambios. Búscala en Personal: si vuelves a guardar se creará otra."
+
+#, python-format
+msgid "The schedule %(name)s was already created, as it was before your latest changes: creating it again creates another one."
+msgstr "El horario %(name)s ya se creó, tal como estaba antes de tus últimos cambios: si vuelves a crearlo, se creará otro."

@@ -5,9 +5,9 @@
 // its opening hours), it says so and «Send order» stays off. Ordered ahead (`ahead`), it also asks who orders, how and
 // when, with the server's reason under each field. For delivery, the zone of the postal code adds its charge to the
 // total, and «Send order» waits while the dishes do not reach the zone's minimum (the server prices both again). What is
-// refused of a line is said under it. While the business's prices do not carry the VAT, the dishes and the total are the
-// server's (`figures`), which the till adds the VAT to once on each rate's lines; «Send order» waits while they are
-// worked out.
+// refused of a line is said under it. While the business's prices do not carry the VAT, or once a price changed while
+// ordering, the dishes and the total are the server's (`figures`); «Send order» waits while they are worked out, and
+// sends the total it shows.
 import {
   EmptyState,
   FormModal,
@@ -45,7 +45,12 @@ const props = defineProps<{
   figures?: OrderFigures | null;
 }>();
 const open = defineModel<boolean>('open', { required: true });
-defineEmits<{ quantity: [key: number, quantity: number]; send: []; 'update:ahead': [details: AheadDetails] }>();
+defineEmits<{
+  quantity: [key: number, quantity: number];
+  /** With the total the sheet shows, which the order goes with. */
+  send: [shownTotal: number | null];
+  'update:ahead': [details: AheadDetails];
+}>();
 
 const { t, locale } = useBaseI18n();
 const money = (minor: number) => formatMoney(minor, locale.value, props.money);
@@ -84,7 +89,7 @@ function picked(line: BasketLine): string {
     :error="error"
     size="md"
     testid="oo-order-sheet"
-    @submit="$emit('send')"
+    @submit="$emit('send', cents)"
   >
     <template #default="{ fieldErrors }">
       <InlineFeedback

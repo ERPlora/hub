@@ -196,7 +196,7 @@ and in Spanish when the browser asks for neither, as a search engine does; what 
 | WEBSITE-F13 | Read the dishes in the visitor's language | not done — the catalog shows the products as they were written (hub#2312) |
 
 ### WEBSITE-F01 Fill in and save the draft
-<!-- from WORKBOOK.md sha256:8889704eaa01 -->
+<!-- from WORKBOOK.md sha256:4e9312f05222 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -220,7 +220,8 @@ too long, a link that does not start with https, «Enter a phone number: digits,
 once.», «Paste the link of your business on Google Maps, or its Place ID.» or «This image was not uploaded to this
 business's website: upload it again.».
 With a refused change not corrected, leaving the screen first asks «Discard changes?»: «Keep editing» stays to
-correct it and «Discard changes» leaves without it.
+correct it and «Discard changes» leaves without it, without sending it again, and the page, opened again, shows the
+saved draft.
 Involved: WEBSITE-F02, WEBSITE-F03, WEBSITE-F04, WEBSITE-F11, WEBSITE-F12
 
 ### WEBSITE-F02 Choose the design, the palette and the background

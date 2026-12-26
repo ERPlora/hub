@@ -29,6 +29,7 @@ from apps.sale.schemas.orders import (
     OrderVoidLineIn,
     SplitLineOut,
 )
+from apps.sale.services.line_attempts import keep_attempt, line_before
 from apps.sale.services.line_vouchers import _release_vouchers
 from apps.sale.services.orders import (
     LINE_NOT_AVAILABLE,
@@ -199,6 +200,9 @@ def add_combo_line(ctx: OperationContext, data: OrderAddComboLineIn) -> dict:
     find_order(data.order_id)
     line = freeze_combo_line(ctx, data)
     order = _open_order(data.order_id)
+    if line_before(data) is not None:
+        return _out(order)
+    keep_attempt(line, data)
     _save_lines(order, [line])
     _touch(ctx, order)
     return _out(order)
@@ -342,6 +346,7 @@ def split_line(ctx: OperationContext, data: OrderLineRefIn) -> dict:
         clone.pk = None
         clone.id = OrderLine._meta.pk.default()
         clone._state.adding = True
+        clone.attempt_key, clone.attempt_digest = None, ""  # the attempt added one line, not its units
         clones.append(clone)
     position = _next_position(order)
     for offset, clone in enumerate(clones):

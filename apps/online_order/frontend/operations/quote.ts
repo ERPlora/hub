@@ -1,5 +1,6 @@
 // Types of apps/online_order/schemas/quote.py for the SDK: what the order a customer is about to send comes to, as the
-// server values it, while the business's prices do not carry the VAT.
+// server values it, while the business's prices do not carry the VAT or once a price changed while ordering; and the
+// total the page showed, which the order goes with.
 import type { PublicCodeIn, SendLineIn } from '../operations';
 
 export interface PublicQuoteIn extends PublicCodeIn {
@@ -18,6 +19,10 @@ export interface PublicQuoteOut {
 }
 
 declare module '../operations' {
+  interface PublicSendIn {
+    /** The total the page showed: when the order comes to another now, nothing is saved (`online_order.shown_changed`). */
+    shown_total?: number;
+  }
   interface PublicMenuOut {
     /** The business's prices do not carry the VAT: each price shown comes with it, and the order's total is asked. */
     quoted_total: boolean;

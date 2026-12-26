@@ -33,6 +33,8 @@ export interface OrderAddServiceLineIn extends ServiceLineIn {
 
 export interface OrderAddComboLineIn extends ComboLineIn {
   order_id: string;
+  /** The same on a retry, which answers with the check the first try made. */
+  attempt_key?: string;
 }
 
 export interface OrderLineRefIn {
