@@ -76,7 +76,7 @@ def _lines(quote: Quote, rows: list[QuoteLineIn]) -> list[QuoteLine]:
 
 
 def _priced(index: int, row: QuoteLineIn, on: dt.date, typed_kind: str) -> fiscal.Line:
-    key, category = item_key(row, f"lines.{index}.tax_category_key", on, typed_kind)
+    key, category = item_key(row, f"lines.{index}.tax_category_key", on, typed_kind, retypable=True)
     base = round_half_up(row.quantity * row.unit_price)
     return fiscal.Line(key=key, base=base, tax=0, total=base, category=category)
 

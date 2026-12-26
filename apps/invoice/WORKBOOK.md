@@ -627,7 +627,9 @@ con los datos del cliente.») o en un negocio de fuera de España («La retenci�
 de fuera de España no la practica.»), un tique por encima del límite de Ventas («Por encima de 3.000,00 € no se puede
 emitir un tique…», RD 1619/2012 art. 4), o la falta de emisor. Una línea con categoría fiscal (por la API o el asistente)
 sin regla vigente en el territorio del negocio se rechaza en el campo de esa línea, con la categoría por el nombre que le
-da Impuestos en el idioma de quien mira (p. ej. «Producto — general») y «Crea su regla en Impuestos › Reglas.». No se
+da Impuestos en el idioma de quien mira (p. ej. «Producto — general») y «Crea su regla en Impuestos › Reglas.». Una cuya
+categoría fiscal se desactivó en Impuestos se rechaza igual en su línea: ««Sala grande» no se puede vender: su
+categoría fiscal «Alquiler» está desactivada. Reactívala en Impuestos › Categorías.». No se
 emite nada ni se gasta número, y lo escrito se queda en la hoja. El mensaje de un campo se va en cuanto se corrige ese
 campo (también si lo rellena la tarjeta de un cliente, y el del NIF si cambia el país o el tipo de documento), el aviso
 que solo señala campos en cuanto se cambia algo, y los dos vuelven si el siguiente intento también se rechaza. Si la
@@ -643,7 +645,7 @@ leer la moneda del negocio», con el motivo) y ofrece «Reintentar», que la vue
 factura» se enciende. Salir de la hoja con algo escrito pregunta antes «¿Descartar los cambios?». Pedida al asistente,
 lo que la emisión rechazaría (una retención en un tique, una fecha posterior a hoy o anterior a la última factura de su
 serie, una serie de rectificativas…) no saca la tarjeta: no se emite nada y el asistente dice por qué.
-Implicados: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
+Implicados: TAX-F18, TAX-F21, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 El cliente pide la factura completa de su tique
 Estado: hecho
@@ -1627,12 +1629,14 @@ Si falla: solo se convierte uno «Aceptado» o «Facturado en parte»: uno en bo
 salir de algo que no es una partida de ese presupuesto, «Esa fila no es una partida de este presupuesto.». Lo demás,
 como al emitir una factura a mano: en una serie de facturas, sin el nombre, el NIF o la dirección del cliente, «Hay partes
 de la factura sin completar.» y cada falta bajo su campo; una serie inactiva, una fecha posterior a hoy o la falta de los
-datos del negocio se dicen en la hoja, bajo su campo cuando son de un campo, y lo escrito se queda. Quien no puede emitir
+datos del negocio se dicen en la hoja, bajo su campo cuando son de un campo, y lo escrito se queda. Si la categoría fiscal
+de una partida se desactivó en Impuestos después de hacer el presupuesto, el motivo sale bajo su fila y dice cuál hay que
+reactivar. Quien no puede emitir
 facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto sigue como estaba. Si la respuesta del
 servidor no llega, «Reintentar» abre la factura que ya había salido, igual que en una factura a mano: esa
 parte del presupuesto no se
 factura dos veces.
-Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
+Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13, TAX-F21
 
 ### INVOICE-F36 Escribir un presupuesto sobre su hoja
 Estado: hecho
@@ -1684,6 +1688,9 @@ Con más de 100 filas no se guarda, y lo dice encima de la hoja y bajo la tabla:
 Cada falta se quita en cuanto se cambia lo que señala, sin volver a pulsar «Guardar»: la del cliente al escribirlo, la de
 la tabla al escribir una partida, la de una fila o un bloque al cambiarlo; el aviso de encima se va con el primer cambio,
 y un nuevo «Guardar» con algo a medias vuelve a decir lo que falte. Lo que rechaza el servidor sale y se quita igual.
+Una partida cuya categoría fiscal se desactivó en Impuestos lo dice bajo su fila, con las dos salidas: ««Sala grande» no se
+puede vender: su categoría fiscal «Alquiler» está desactivada. Reactívala en Impuestos › Categorías. También puedes volver a
+escribir el % de impuesto de la partida.».
 Lo demás, como al hacer un presupuesto. Si no se puede guardar, encima de la hoja sale «No se pudo guardar el presupuesto», el motivo y «Tus cambios
 siguen en la hoja.», con «Reintentar», y lo escrito se queda. Si a un presupuesto nuevo no le llega la respuesta del
 servidor (la conexión se corta), sale «No hemos podido confirmar si el presupuesto se guardó» y «Si pulsas Reintentar no
@@ -1692,7 +1699,7 @@ guardado, no se guarda otro y la hoja dice cuál es: «El presupuesto PRE-2026-0
 antes de tus últimos cambios. Ábrelo en Presupuestos: si vuelves a guardar, saldrá otro presupuesto.». Salir con cambios sin guardar pregunta «¿Descartar los
 cambios?». Uno aceptado, rechazado o facturado no se cambia: «Este presupuesto ya no se puede cambiar: solo se cambia
 mientras está en borrador o pendiente.».
-Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47
+Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47, TAX-F21
 
 ### INVOICE-F37 Pasar un presupuesto de borrador a pendiente
 Estado: hecho

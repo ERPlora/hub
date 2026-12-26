@@ -594,7 +594,8 @@ Pantalla: Categorías
 Pasos:
 1. En la fila de una categoría «Propia» pulsa «Desactivar» y confirma en «Desactivar categoría fiscal» con
    «Desactivar categoría» («Dejará de ofrecerse al elegir la categoría fiscal de un producto, un servicio o un menú, y lo
-   que aún la tenga no se podrá vender hasta que le elijas otra o la reactives. Lo ya vendido no cambia.»).
+   que aún la tenga no se podrá vender hasta que le elijas otra o la reactives. Los presupuestos y los
+   pedidos que ya la lleven no se podrán facturar hasta que la reactives. Lo ya vendido no cambia.»).
 2. La categoría desaparece de la tabla; para verla, elige Estado «Desactivadas».
 3. Para recuperarla, en esa vista pulsa «Reactivar» (sin confirmación).
 Entra: la categoría elegida.
@@ -603,14 +604,16 @@ reglas no cambian. Una desactivada deja de salir al elegir la categoría fiscal 
 del precio libre, un menú o una opción, y lo que todavía la tiene no se vende hasta que se le elija otra o se reactive:
 Productos y Servicios lo marcan «Sin configurar», el TPV no añade ese producto, ese servicio, una línea de esa sección
 ni esa opción, ni un menú que se cobra a ese tipo en el local (para llevar, un menú se cobra siempre por plato), y un
-pedido de venta no lleva ese producto.
+pedido de venta no lleva ese producto. Un presupuesto o un pedido pendiente que ya la llevaba se queda como está, pero no
+se factura hasta reactivarla: el motivo dice qué partida es y qué categoría hay que reactivar (INVOICE-F35,
+SALES_ORDER-F06), y en un presupuesto sin aceptar también vale volver a escribir el tipo de la partida (INVOICE-F36).
 Reactivarla lo deja vender otra vez con sus reglas. Las dos cosas llegan al momento a un TPV ya abierto, sin recargar.
 Lo ya vendido y lo ya enviado a VeriFactu no cambia.
 Si falla: una de fábrica no se desactiva («Una categoría fiscal de fábrica no se puede cambiar.»); desactivar una ya
 desactivada o reactivar una ya activa: «Esa categoría fiscal ya está desactivada.» / «Esa categoría fiscal ya está
 activa.»; reactivar sale en un aviso.
-Implicados: COMBO-F02, INVENTORY-F02, MODIFIER-F04, MODIFIER-F07, SALE-F01, SALE-F07, SALE-F09, SALE-F35,
-SALES_ORDER-F02, SERVICE-F01
+Implicados: COMBO-F02, INVENTORY-F02, INVOICE-F03, INVOICE-F35, INVOICE-F36, MODIFIER-F04, MODIFIER-F07, SALE-F01, SALE-F07, SALE-F09, SALE-F35,
+SALES_ORDER-F02, SALES_ORDER-F06, SERVICE-F01
 
 ## Servicios: lo que entra y lo que sale
 

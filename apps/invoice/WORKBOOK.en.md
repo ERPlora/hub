@@ -570,7 +570,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:a9508d70dc96 -->
+<!-- from WORKBOOK.md sha256:d96ab3a23ab9 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -652,7 +652,9 @@ invoice (F1) with the customer's details.") or in a business outside Spain ("IRP
 business outside Spain does not withhold it."), a receipt above the Sales limit ("Above €3,000.00 a receipt cannot be
 issued…", RD 1619/2012 art. 4), or the missing issuer. A line with a tax category (through the API or the assistant)
 that has no rule in force in the business's territory is refused on that line's field, naming the category as Taxes
-names it in the reader's language (e.g. "Product — generic") and with "Create its rule in Taxes › Rules.". Nothing is
+names it in the reader's language (e.g. "Product — generic") and with "Create its rule in Taxes › Rules.". One whose tax
+category was deactivated in Taxes is refused on its line too: "“Sala grande” cannot be sold: its tax category
+“Alquiler” is deactivated. Restore it in Taxes › Categories.". Nothing is
 issued, no number is used, and what was typed stays on the sheet. A field's message goes as soon as that field is
 corrected (also when a customer's card fills it, and the tax ID's when the country or the document type changes), the
 notice that only points at fields as soon as anything is changed, and both come back if the next try is refused too. If
@@ -668,7 +670,7 @@ could not be read", with the reason) and offers "Retry", which asks for it again
 lights up. Leaving the sheet with something written asks "Discard changes?" first. Asked of the assistant, what
 issuing would refuse (a withholding on a receipt, a date after today or before the last invoice of its series, a
 rectifying series…) brings no card: nothing is issued and the assistant says why.
-Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
+Involved: TAX-F18, TAX-F21, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 The customer asks for the full invoice of their receipt
 <!-- from WORKBOOK.md sha256:8dcdc288951f -->
@@ -1630,7 +1632,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:d2b979d11e8e -->
+<!-- from WORKBOOK.md sha256:1c05f17202f9 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1689,14 +1691,16 @@ one, "Only an accepted or partially invoiced quote is turned into an invoice. No
 comes from something that is not an item of that quote, "That row is not an item of this quote.". The rest, as when
 issuing a manual invoice: on an invoice series, without the customer's name, tax ID or address, "Some parts of the
 invoice are not complete yet." and each gap under its field; an inactive series, a date after today or missing business
-details are said on the sheet, under their field when they are about a field, and what was written stays. Whoever cannot
+details are said on the sheet, under their field when they are about a field, and what was written stays. If the tax category
+of an item was deactivated in Taxes after the quote was made, the reason shows under its row and says which one to
+restore. Whoever cannot
 issue invoices does not see the button. Nothing is issued, no number is spent and the quote stays as it was. If the
 server's answer does not arrive, "Retry" opens the invoice that had already gone out, as with an invoice by hand: that part of the
 quote is not invoiced twice.
-Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
+Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13, TAX-F21
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:dd93414b3f50 -->
+<!-- from WORKBOOK.md sha256:2fe83e23a8ce -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1746,7 +1750,9 @@ rest. With more than 100 rows it is not saved, and it says so above the sheet an
 Each gap goes as soon as what it points at changes, without pressing "Save" again: the customer's when it is
 written, the table's when an item is written, a row's or a block's when it changes; the notice above goes with the first
 change, and a new "Save" with something half done says again what is missing. What the server refuses shows and goes
-the same way. The rest, as when making a quote.
+the same way. An item whose tax category was deactivated in Taxes says so under its row, with the two ways out: "“Sala
+grande” cannot be sold: its tax category “Alquiler” is deactivated. Restore it in Taxes › Categories. You can also type
+the tax % of the line again.". The rest, as when making a quote.
 If it cannot be saved, above the sheet shows "The quote could not be saved", the reason and "Your changes are still on
 the sheet.", with "Retry", and what was written stays. If the server's answer to a new quote does not arrive (the
 connection drops), "We couldn’t confirm whether the quote was saved" and "Retry won’t save it twice." show: if it had
@@ -1755,7 +1761,7 @@ saved, no other is saved and the sheet says which one it is: "Quote PRE-2026-000
 your latest changes. Open it in Quotes: saving again makes another quote.". Leaving with unsaved changes asks "Discard changes?". An
 accepted, rejected or invoiced one is not changed: "This quote can no longer be changed: a quote is changed only while
 it is a draft or pending.".
-Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47
+Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47, TAX-F21
 
 ### INVOICE-F37 Move a quote from draft to pending
 <!-- from WORKBOOK.md sha256:a13a92fd8078 -->

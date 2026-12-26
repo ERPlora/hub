@@ -286,7 +286,8 @@ cantidades entregadas), con el que Inventario baja el stock (INVENTORY-F39).
 Si falla: lo que Facturación rechace (un cliente sin NIF o sin dirección, el emisor sin configurar) sale en la ventana
 y no se guarda nada de la entrega: el pedido sigue como estaba. Un pedido que ya no está pendiente: «Este pedido ya no
 está pendiente de entrega». Un producto cuya categoría fiscal se quedó sin regla no se factura: la ventana dice qué
-regla falta. Con un producto que ya no se vende, desactivado o borrado en Inventario, no se factura, tampoco desde la
+regla falta. Uno cuya categoría fiscal se desactivó en Impuestos tampoco: la ventana dice qué producto es y qué categoría
+hay que reactivar. Con un producto que ya no se vende, desactivado o borrado en Inventario, no se factura, tampoco desde la
 lista: ««Caja de miel» ya no se vende: quítalo del pedido.», y se quita al cambiar el pedido. Si otra persona cambia el pedido mientras su ventana está abierta, no se factura nada: la ventana pone el
 total de ahora y dice «Este pedido ha cambiado mientras se entregaba. No se ha facturado nada: revisa el total y vuelve a
 emitir la factura.». Si la respuesta del servidor no llega (la conexión se corta) en **Nuevo pedido**: «No hemos
@@ -294,7 +295,7 @@ podido confirmar si la factura se emitió. Si vuelves a pulsar Emitir factura no
 mismo pedido con su factura, sin otro pedido ni otra factura. Si antes se cambia algo del pedido, dice qué factura es:
 «Este pedido ya se entregó con la factura FACT-2026-000871, tal como estaba antes de tus últimos cambios. Ábrelo en
 Pedidos: si vuelves a facturar, saldrá otro pedido.».
-Implicados: INVOICE-F03, INVENTORY-F39
+Implicados: INVOICE-F03, INVENTORY-F39, TAX-F21
 
 ### SALES_ORDER-F07 Pesar los productos al peso antes de facturar
 Estado: hecho
