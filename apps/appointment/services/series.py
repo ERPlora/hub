@@ -20,6 +20,7 @@ from apps.appointment.queries.booking import lines_for, margin_of, resolve_servi
 from apps.appointment.queries.business import current_settings, now, today
 from apps.appointment.queries.series import SERIES_DEFAULT_WINDOW, find_series, load_series, pattern_of
 from apps.appointment.schemas.series import MaterializeIn, MaterializeOut, RecurringCreateIn
+from apps.appointment.services.attempts import series_before
 from apps.appointment.services.writes import (
     BOOK_OWN_ONLY,
     _actor,
@@ -29,6 +30,7 @@ from apps.appointment.services.writes import (
     _member_for_booking,
 )
 from apps.service.models.catalog import Service
+from base.attempts import attempt_of
 from base.business import business_zone
 
 #: The most a series books in one run (the current product's 50).
@@ -175,6 +177,9 @@ def _materialize_out(series: Recurring, report: dict) -> dict:
 )
 def create_series(ctx: OperationContext, data: RecurringCreateIn) -> dict:
     customer = _locked_card(ctx, data)
+    if (already := series_before(data)) is not None:
+        # Its dates were booked by the first try: this one books only what is still missing, and says what was.
+        return _materialize_out(already, _book_window(ctx, already))
     services = resolve_services(data.services)
     member = _member_for_booking(ctx, data.staff_id, data.staff, services)
     minutes = data.duration_minutes or sum(
@@ -200,6 +205,7 @@ def create_series(ctx: OperationContext, data: RecurringCreateIn) -> dict:
         end_date=data.end_date,
         max_occurrences=data.max_occurrences,
         created_by=_actor(ctx),
+        **attempt_of(data),
     )
     RecurringService.objects.bulk_create(
         RecurringService(recurring=series, service=service, position=position)

@@ -25,6 +25,7 @@ from live.errors import OperationError
 from live.operations import atomic, get
 
 from apps.appointment.models.appointments import Appointment
+from apps.appointment.models.blocked_times import BlockedTime, BlockedTimeSeries
 from apps.appointment.models.series import Recurring
 from apps.customer.models import Customer
 from apps.customer.tests.conftest import card_protected, reads, writes
@@ -112,6 +113,34 @@ def test_two_runs_of_the_same_series_never_book_a_date_twice(salon):
         )
     )
     assert len(dates) == len(set(dates)) == 2
+
+
+def test_a_series_sent_three_times_at_once_by_the_same_attempt_is_created_once(salon):
+    data = {
+        "customer_id": str(salon.lucia.id),
+        "services": [{"service_id": str(salon.cut.id)}],
+        "staff_id": str(salon.ana.id),
+        "frequency": "weekly",
+        "start_date": MONDAY.isoformat(),
+        "time": "10:00",
+        "max_occurrences": 2,
+        "attempt_key": "attempt-0190c5a0-0042",
+    }
+    results = at_once(*(lambda: run("appointment.recurring.create", data) for _ in range(3)))
+    assert codes(results) == ["ok", "ok", "ok"]
+    assert {result.recurring.id for result in results} == {Recurring.objects.get().id}
+    assert Appointment.objects.count() == 2
+
+
+@pytest.mark.parametrize("repeat", [None, {"frequency": "daily", "until": (MONDAY + dt.timedelta(days=1)).isoformat()}])
+def test_a_block_sent_three_times_at_once_by_the_same_attempt_is_made_once(salon, repeat):
+    data = {"title": "Training", "start": wall(MONDAY, "09:30"), "end": wall(MONDAY, "10:00"), "repeat": repeat,
+            "attempt_key": "attempt-0190c5a0-0043"}
+    results = at_once(*(lambda: run("appointment.blocked_time.create", data) for _ in range(3)))
+    assert codes(results) == ["ok", "ok", "ok"]
+    assert len({result.id for result in results}) == 1
+    assert BlockedTime.objects.count() == (1 if repeat is None else 2)
+    assert BlockedTimeSeries.objects.count() == (0 if repeat is None else 1)
 
 
 def test_two_charges_of_the_same_appointment_at_once_open_one_check(salon):
