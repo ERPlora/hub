@@ -3072,6 +3072,7 @@
       "tag": "Etiqueta",
       "tag_ids": "Etiquetas",
       "taken_from": "Ocupado desde",
+      "taken_off": "Quitado de la cuenta",
       "taken_until": "Ocupado hasta",
       "takes_bookings": "Acepta reservas",
       "target": "Destino",

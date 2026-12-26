@@ -64,12 +64,14 @@ def _till_charges(ctx: OperationContext, appointment: Appointment):
     input=SaleFromAppointmentIn,
     output=ReactionOut,
     ai={
-        "description": "Platform reaction to sale.sale.created_from_appointment: once the last line of its check is "
-        "charged, the appointment is charged with that sale and completed.",
+        "description": "Platform reaction to sale.sale.created_from_appointment and sale.order.completed: once nothing is "
+        "left to charge on its check, the appointment is charged with its last sale and completed.",
         "risk": "normal",
     },
 )
 def mark_charged(ctx: OperationContext, data: SaleFromAppointmentIn) -> dict:
+    if data.appointment_id is None:
+        return {"changed": 0}  # the check of no appointment
     appointment = (
         Appointment.objects.select_for_update().filter(pk=data.appointment_id).first()
     )
@@ -81,16 +83,22 @@ def mark_charged(ctx: OperationContext, data: SaleFromAppointmentIn) -> dict:
         raise Conflict(str(CANNOT["charge"]), code="appointment.cannot_charge")
     if appointment.sale_id:
         return {"changed": 0}  # told again, or one more sale of an appointment already charged
+    return _settled(ctx, _done_by(ctx, data.actor), appointment, data.sale_id)
+
+
+def _settled(ctx: OperationContext, by: OperationContext, appointment: Appointment, told: UUID | None) -> dict:
+    """``appointment`` after a charge or the close of its check, by what the till says of it now (``told``: the sale the
+    event names, all there is to go by once Sales is off)."""
     charges = _till_charges(ctx, appointment)
     if charges is None:
-        return _charged_whole(ctx, _done_by(ctx, data.actor), appointment, data.sale_id)
+        return _charged_whole(ctx, by, appointment, told) if told else {"changed": 0}
     if charges.is_open:
         return {"changed": 0}  # something is left on its check
     if not owed_lines(appointment, charges):
-        return _charged_whole(ctx, _done_by(ctx, data.actor), appointment, charges.sale_id)
+        return _charged_whole(ctx, by, appointment, charges.sale_id)
     if not charges.is_settled:
         return {"changed": 0}  # what was left on its check was voided: «Charge» opens another one with it
-    return _settled_with_a_part_voided(ctx, _done_by(ctx, data.actor), appointment)
+    return _settled_with_a_part_voided(ctx, by, appointment)
 
 
 def _charged_whole(ctx: OperationContext, by: OperationContext, appointment: Appointment, sale_id: UUID) -> dict:

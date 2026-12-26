@@ -8,7 +8,8 @@ hold health data).
 Reactions (WORKBOOK «A qué reacciona»): two cards merged move the absorbed card's appointments and series
 (``customer.customer.merged``), an erased card empties its copies (``customer.customer.erased``), a
 professional who leaves unassigns her upcoming appointments and pauses her series
-(``staff.member.terminated``), a sale from an appointment marks it charged (``sale.sale.created_from_appointment``),
+(``staff.member.terminated``), a sale from an appointment marks it charged (``sale.sale.created_from_appointment``), as does the close of its check when
+what was left on it is taken off (``sale.order.completed``),
 a voided sale unmarks it (``sale.sale.voided``) and a voided open check frees it for a new one
 (``sale.order.voided``); each through an operation of this app run as the
 system, in its own transaction. Archiving a service changes nothing here (the market: Fresha, Phorest,
@@ -98,6 +99,7 @@ CUSTOMER_ERASED = "customer.customer.erased"
 STAFF_MEMBER_TERMINATED = "staff.member.terminated"
 SALE_FROM_APPOINTMENT = "sale.sale.created_from_appointment"
 SALE_VOIDED = "sale.sale.voided"
+SALE_ORDER_COMPLETED = "sale.order.completed"
 SALE_ORDER_VOIDED = "sale.order.voided"
 #: What re-runs the agenda's lanes and the free times: who is on the team and when they work.
 STAFF_EVENTS = [
@@ -137,6 +139,7 @@ REACTIONS = {
     CUSTOMER_ERASED: "appointment.customer.erase",
     STAFF_MEMBER_TERMINATED: "appointment.staff.release",
     SALE_FROM_APPOINTMENT: "appointment.appointment.mark_charged",
+    SALE_ORDER_COMPLETED: "appointment.appointment.mark_charged",
     SALE_VOIDED: "appointment.appointment.unmark_charged",
     SALE_ORDER_VOIDED: "appointment.appointment.release_check",
 }
