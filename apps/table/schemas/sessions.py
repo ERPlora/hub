@@ -180,6 +180,30 @@ class SessionsOut(Schema):
 
 WALK_IN_OR_RESERVATION = _("Say whose reservation the party is, or that it has none: not both.")
 
+#: Whose party sits at a table its reservations paint Reserved: one of them, or a walk-in.
+PartyReservation = Annotated[
+    UUID | None,
+    Field(
+        title=gettext_noop("Reservation"),
+        description="The reservation whose party sits: only its hold of the table is spent, and Reservations marks it "
+        "Seated with this check; empty = every hold already showing the table Reserved.",
+        json_schema_extra=A_RESERVATION,
+    ),
+]
+WalkIn = Annotated[
+    bool,
+    Field(
+        title=gettext_noop("No reservation"),
+        description="The party has no reservation: the reservations keep the table, Reserved again once they leave, "
+        "and neither their guests nor their customer are taken.",
+    ),
+]
+
+
+def _one_party(walk_in: bool, reservation_id: UUID | None) -> None:
+    if walk_in and reservation_id is not None:
+        raise ValueError(str(WALK_IN_OR_RESERVATION))
+
 
 class SessionOpenIn(In):
     table_id: UUID | None = Field(None, description="The table to seat.", json_schema_extra=A_TABLE)
@@ -206,19 +230,8 @@ class SessionOpenIn(In):
         description="The customer's name or phone, when the id is not known.",
         json_schema_extra=A_CUSTOMER_SAID,
     )
-    reservation_id: UUID | None = Field(
-        None,
-        title=gettext_noop("Reservation"),
-        description="The reservation whose party sits: only its hold of the table is spent, and Reservations marks it "
-        "Seated with this check; empty = every hold already showing the table Reserved.",
-        json_schema_extra=A_RESERVATION,
-    )
-    walk_in: bool = Field(
-        False,
-        title=gettext_noop("No reservation"),
-        description="The party has no reservation: the reservations keep the table, Reserved again once they leave, "
-        "and neither their guests nor their customer are taken.",
-    )
+    reservation_id: PartyReservation = None
+    walk_in: WalkIn = False
     # Sales' own words for a check's origin: Tables requires Sales, and the mark only reads its models' metadata.
     source: Literal["pos", "online"] = Field(
         "pos",
@@ -229,8 +242,7 @@ class SessionOpenIn(In):
     @model_validator(mode="after")
     def _said(self):
         _named(self.table_id, self.table, SAY_WHICH_TABLE)
-        if self.walk_in and self.reservation_id is not None:
-            raise ValueError(str(WALK_IN_OR_RESERVATION))
+        _one_party(self.walk_in, self.reservation_id)
         return self
 
 
@@ -259,10 +271,13 @@ class SessionTransferIn(SessionRefIn):
         description="That table's zone, when its number repeats.",
         json_schema_extra=A_DESTINATION_ZONE_SAID,
     )
+    reservation_id: PartyReservation = None
+    walk_in: WalkIn = False
 
     @model_validator(mode="after")
     def _where(self):
         _named(self.to_table_id, self.to_table, SAY_WHERE_TO)
+        _one_party(self.walk_in, self.reservation_id)
         return self
 
 
@@ -318,10 +333,13 @@ class SessionRestoreIn(In):
     zone: Said | None = Field(
         None, description="That table's zone, when its number repeats.", json_schema_extra=A_SEAT_ZONE_SAID
     )
+    reservation_id: PartyReservation = None
+    walk_in: WalkIn = False
 
     @model_validator(mode="after")
     def _said(self):
         _named(self.table_id, self.table, SAY_WHICH_TABLE)
+        _one_party(self.walk_in, self.reservation_id)
         return self
 
 

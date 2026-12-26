@@ -910,7 +910,7 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:b592b433b8f0 -->
+<!-- from WORKBOOK.md sha256:00ec9e6a22c1 -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
@@ -921,7 +921,7 @@ Steps:
    service, the zones' tabs go on top, in their order and with the dot of their colour, and below only
    the tables of the chosen zone: on opening, the zone of the check's table or, if it has none, the
    first; another tab shows its tables at once. With a single zone, or without the permission to see the
-   zones, there are no tabs and all of them show. Below, a search ("Search a table…") that looks in every
+   zones, there are no tabs and all of them show. Below, a search ("Search a table…"; "Table 3" finds the same as "3") that looks in every
    zone: while it searches no tab is marked, and tapping one clears the search. The tables are tiles that
    draw each table as the floor plan does, with its shape, its chairs and the floor plan's colours
    (Available green, Occupied blue, Reserved yellow, Blocked grey), with the number, the zone, the seats
@@ -933,7 +933,7 @@ Steps:
    name says so ("Assign table · Order to accept"). With the device's reduced motion nothing blinks: the
    mark stays, fixed.
 2. Tap an Available or Reserved table: the check on screen sits there and takes its name as its title
-   ("Table 4"); with no check yet, Tables opens one with that title and the POS puts it on screen. A
+   ("Table 4", with its zone if another table has that number); with no check yet, Tables opens one with that title and the POS puts it on screen. A
    check whose table was taken off sits again the same way. The Occupied and Blocked ones cannot be
    tapped (their title says why), except the one with an order from its QR that waits.
    At a table its bookings paint Reserved, a window first opens with the table and its zone
@@ -942,8 +942,7 @@ Steps:
    Picking a booking seats the check with its guests and that booking turns Seated with the check; the
    others keep waiting. "No reservation" seats it without touching any booking, and the table shows
    Reserved again when the party leaves. That window's ✕ goes back to the tables without seating anything.
-   A table set aside by hand, with no booking, asks nothing, and a check whose table was taken off sits
-   again without asking.
+   A table set aside by hand, with no booking, asks nothing.
 3. Tap a table with an order from its QR that waits: it stops blinking and, without leaving Sell, a
    window opens with the table and its zone ("Table 4 · Terrace") and each order that waits, as an order
    ticket: its total, when it arrived ("Arrived at 9:05 PM") and its dishes with their options and their
@@ -962,8 +961,8 @@ In: the tables, their state, the zones and the check's table, from Tables (`tabl
 `table.zone.list`, `table.floor.status`, `table.session.by_order`), and the tables' orders that wait,
 from Online orders (`online_order.order.list`, by its name: Sales does not require Online orders),
 followed live.
-Out: nothing of its own; Tables seats (`table.session.open` with the check and, at a Reserved table, whose
-party it is: `reservation_id` or `walk_in`; `.restore`) or releases
+Out: nothing of its own; Tables seats (`table.session.open` with the check, or `.restore`, and, at a Reserved
+table, whose party it is: `reservation_id` or `walk_in`) or releases
 (`table.session.park`) with the session of whoever serves, and retitles the check (`sale.order.set_label`);
 Online orders accepts or rejects the order (`online_order.order.accept`, `.reject`), also with the
 session of whoever serves.

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { click, ionValue, mountTable, page, settle } from '../__tests__/mount-table';
-import { occupied, sessionRow, tableRow } from '../__tests__/tables';
+import { occupied, reservedByTwo, sessionRow, SETTINGS, tableRow } from '../__tests__/tables';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import RestoreModal from './RestoreModal.vue';
 
@@ -12,7 +12,7 @@ type Control = HTMLElement & { value?: unknown; disabled?: boolean };
 
 async function restore(answers: Record<string, [number, unknown]> = {}) {
   const parked = sessionRow({ id: 's9', status: 'parked', table_id: null, table_number: null });
-  const m = await mountTable(RestoreModal, { props: { open: true, session: parked }, answers });
+  const m = await mountTable(RestoreModal, { props: { open: true, session: parked, timeZone: SETTINGS.timezone }, answers });
   await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
   await m.live();
   const field = (name: string) => m.inDoc(`table-restore-${name}`) as Control;
@@ -52,6 +52,46 @@ describe('RestoreModal', () => {
     await r.result(OP, page([occupied()], 1, 100));
     await settle();
     expect(r.field('none').textContent).toContain('No free table right now.');
+  });
+});
+
+describe('RestoreModal: a table Reserved by reservations (TABLE-F28)', () => {
+  const RESTORE = '/api/table/sessions/restore';
+
+  async function atReserved(answer: [number, unknown] = [200, sessionRow()]) {
+    const r = await restore({ [RESTORE]: answer });
+    await r.result(OP, page([reservedByTwo({ id: 't7', number: '7' })], 1, 100));
+    await settle();
+    await ionValue(r.field('table'), 't7');
+    await click(r.field('submit'));
+    return { ...r, asked: () => r.sent().map((call) => [call.path, call.body]) };
+  }
+
+  it('asks whose party it is before seating anything', async () => {
+    const r = await atReserved();
+    expect(r.asked()).toEqual([]);
+    expect(r.field('party-question').textContent).toContain('Whose party is it?');
+    expect(r.field('party-r-ana').textContent).toContain('Ana · 7:00 PM · 2 pax');
+    expect(r.field('submit')).toBeNull();
+    expect(r.closed()).toBe(false);
+  });
+
+  it('seats it for the reservation picked, or as a walk-in', async () => {
+    const forBea = await atReserved();
+    await click(forBea.field('party-r-bea'));
+    expect(forBea.asked()).toEqual([[RESTORE, { id: 's9', table_id: 't7', reservation_id: 'r-bea' }]]);
+    expect(forBea.closed()).toBe(true);
+    const walkIn = await atReserved();
+    await click(walkIn.field('party-walk-in'));
+    expect(walkIn.asked().at(-1)).toEqual([RESTORE, { id: 's9', table_id: 't7', walk_in: true }]);
+  });
+
+  it('a refusal goes back to the tables, with the reason, to pick another', async () => {
+    const r = await atReserved([409, { error: { code: 'table.table_not_available', message: 'Table out of service.' } }]);
+    await click(r.field('party-r-ana'));
+    expect(r.field('table')).not.toBeNull();
+    expect(r.inDoc('table-restore')?.textContent).toContain('Table out of service.');
+    expect(r.closed()).toBe(false);
   });
 });
 

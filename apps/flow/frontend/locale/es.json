@@ -1669,6 +1669,7 @@
       "staff__time_off__request": "Pedir una ausencia",
       "staff__time_off__today": "Quién falta hoy",
       "table__floor__status": "Leer el plano de mesas",
+      "table__hold__list": "Buscar las mesas apartadas a mano",
       "table__hold__place": "Retener una mesa",
       "table__hold__release": "Liberar una mesa retenida",
       "table__hold__by_reservation": "Buscar la mesa retenida para una reserva",

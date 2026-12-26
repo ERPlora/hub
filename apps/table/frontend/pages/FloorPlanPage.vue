@@ -9,11 +9,13 @@ import { useRouter } from 'vue-router';
 import AddModal from '../components/AddModal.vue';
 import FloorCanvas from '../components/FloorCanvas.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
+import PartyModal from '../components/PartyModal.vue';
 import TableFormModal from '../components/TableFormModal.vue';
 import TableSheet from '../components/TableSheet.vue';
 import ZoneFormModal from '../components/ZoneFormModal.vue';
 import { useFloorViews } from '../composables/useFloorViews';
 import { useNow } from '../composables/useNow';
+import { type Whose, whoseParty } from '../composables/usePartyLines';
 import { useT } from '../composables/useT';
 import { paintedStatus, type PickMode, targetable } from '../lib/floor';
 import { zoneSummary, zoneTabs } from '../lib/floor-summary';
@@ -142,13 +144,32 @@ function refusal(error: unknown, fallback: string): string {
   return (error as ApiError | null)?.message || fallback;
 }
 
-async function finishPick(target: TableOut): Promise<void> {
+/** The table a transfer waits to know whose party sits at. */
+const askingId = ref<string | null>(null);
+const askingOpen = ref(false);
+const asking = computed(() => painted.value.find((table) => table.id === askingId.value) ?? null);
+
+function onDestination(target: TableOut): void {
+  if (pick.value?.mode === 'transfer' && target.reservations.length) {
+    askingId.value = target.id;
+    askingOpen.value = true;
+    return;
+  }
+  void finishPick(target);
+}
+
+async function onParty(choice: string): Promise<void> {
+  if (asking.value) await finishPick(asking.value, whoseParty(choice));
+  askingOpen.value = false;
+}
+
+async function finishPick(target: TableOut, whose?: Whose): Promise<void> {
   const current = pick.value;
   if (!current) return;
   failure.value = '';
   try {
     if (current.mode === 'transfer') {
-      await transfer.run({ id: current.check.id, to_table_id: target.id });
+      await transfer.run({ id: current.check.id, to_table_id: target.id, ...whose });
     } else if (target.id === current.table.id) {
       const other = target.checks.find((check) => check.id !== current.check.id);
       if (!other) return;
@@ -181,7 +202,7 @@ function openCheck(orderId: string): void {
 // A tap on an occupied table goes to its check in Sales, as restaurant tills do; a split one asks which check.
 function onSelect(table: TableOut): void {
   if (pick.value) {
-    void finishPick(table);
+    onDestination(table);
     return;
   }
   failure.value = '';
@@ -326,7 +347,7 @@ function onZoneSaved(zone: ZoneOut): void {
       </div>
 
       <InlineFeedback
-        v-if="failure && !sheetOpen && !formOpen && !addOpen && !zoneOpen"
+        v-if="failure && !askingOpen && !sheetOpen && !formOpen && !addOpen && !zoneOpen"
         tone="danger"
         answers
         dismissible
@@ -423,6 +444,13 @@ function onZoneSaved(zone: ZoneOut): void {
       :intent="sheetIntent"
       @pick="onPick"
       @check="openCheck"
+    />
+    <PartyModal
+      v-model:open="askingOpen"
+      :table="asking"
+      :time-zone="settings.timezone"
+      :pending="transfer.pending.value"
+      @pick="onParty"
     />
     <TableFormModal
       v-model:open="formOpen"

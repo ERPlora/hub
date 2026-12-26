@@ -14,6 +14,7 @@ from apps.table.models import Table
 from .floor import live_sessions, table_rows, tables_now
 from .lookups import find_table, find_zone
 from .paging import _page
+from .said_number import finds_table
 from apps.table.schemas.tables import TableListIn, TableRefIn
 from apps.table.schemas.floor import TableOut, TablePage
 from base.ordering import list_order_for
@@ -110,8 +111,7 @@ def list_tables(ctx: OperationContext, params: TableListIn) -> dict:  # noqa: C9
         )
     )
     if params.search and params.search.strip():
-        text = params.search.strip()
-        rows = rows.filter(contains_text(text, "number", "name"))
+        rows = rows.filter(finds_table(params.search, "number", "name"))
     if params.number:
         rows = rows.filter(contains_text(params.number.strip(), "number"))
     if params.name:

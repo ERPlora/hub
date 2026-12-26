@@ -204,17 +204,18 @@ test('Serve the room with the real till: seat, transfer, merge, charge and close
   const { context, page } = await ownerPage(browser, '/table/floor-plan');
   try {
     // A room of its own, made through the API: the browser smoke runs this test without the ones before it.
+    // Its numbers are in no other zone, so that a check's title is the number alone.
     const zone = await post<{ id: string }>(context, '/table/zones', { name: SERVICE });
-    for (const [number, capacity] of [['1', 6], ['2', 4]] as const) await post(context, '/table/tables', { zone_id: zone.id, number, capacity });
+    for (const [number, capacity] of [['71', 6], ['72', 4]] as const) await post(context, '/table/tables', { zone_id: zone.id, number, capacity });
     const table = (number: string) => tableByNumber(context, number, SERVICE);
     await chooseZone(page, SERVICE);
-    const one = await table('1');
-    const two = await table('2');
+    const one = await table('71');
+    const two = await table('72');
     const coffee = await createProduct(context, { name: `E2E Tbl coffee ${STAMP}`, sku: `E2E-TBL-${STAMP}`, price: 150 });
     const methods = await api<{ rows: { id: string; type: string }[] }>(context, A, 'GET', '/sale/payment_methods');
     const card = methods.data.rows.find((row) => row.type === 'card')!.id;
 
-    // Seat three at table 1: its check opens in Sales titled «Table 1».
+    // Seat three at table 71: its check opens in Sales titled «Table 71».
     await tile(page, one.id).click();
     await expect(sheet(page)).toBeVisible();
     await page.locator('[data-testid=table-guests-quick-3]').click();
@@ -223,29 +224,29 @@ test('Serve the room with the real till: seat, transfer, merge, charge and close
     await expect(tile(page, one.id)).toContainText('3/6 pax');
     await expect(tile(page, one.id)).toContainText('0:00');
     await expect(tile(page, one.id)).toContainText('€0.00');
-    const seated = await table('1');
+    const seated = await table('71');
     const orderId = seated.checks[0].order_id!;
     const check = await api<{ label: string; status: string }>(context, A, 'GET', `/sale/orders/detail?order_id=${orderId}`);
-    expect([check.data.label, check.data.status]).toEqual(['Table 1', 'open']);
+    expect([check.data.label, check.data.status]).toEqual(['Table 71', 'open']);
     await shots(page, 'table-floor-service', async () => {
       await expect(tile(page, one.id)).toContainText('Occupied');
     });
 
-    // Transfer the party to table 2: a long press on the table (a right click here) opens its actions, and the plan picks
+    // Transfer the party to table 72: a long press on the table (a right click here) opens its actions, and the plan picks
     // a free table.
     await tile(page, one.id).click({ button: 'right' });
     await page.locator('[data-testid=table-sheet-action-transfer]').click();
-    await expect(shown(page).locator('[data-testid=table-floor-pick]')).toContainText('Transfer 1 to…');
+    await expect(shown(page).locator('[data-testid=table-floor-pick]')).toContainText('Transfer 71 to…');
     await tile(page, two.id).click();
     await expect(tile(page, two.id)).toContainText('Occupied');
     await expect(tile(page, one.id)).toContainText('Available');
-    expect((await table('2')).checks[0].order_id).toBe(orderId);
+    expect((await table('72')).checks[0].order_id).toBe(orderId);
 
-    // Seat table 1 again and merge it into table 2: one check of Sales with every line.
+    // Seat table 71 again and merge it into table 72: one check of Sales with every line.
     await tile(page, one.id).click();
     await page.locator('[data-testid=table-guests-quick-2]').click();
     await expect(tile(page, one.id)).toContainText('Occupied');
-    const second = (await table('1')).checks[0].order_id!;
+    const second = (await table('71')).checks[0].order_id!;
     for (const id of [orderId, second]) {
       const added = await api(context, A, 'POST', '/sale/orders/add_line', { order_id: id, product_id: coffee.id, quantity: '1' });
       expect(added.status).toBe(200);
@@ -280,7 +281,7 @@ test('Serve the room with the real till: seat, transfer, merge, charge and close
     await expect(tile(plan.page, two.id)).toContainText('Occupied');
     await tile(page, two.id).click();
     const till = shown(page);
-    await expect(till.locator('[data-testid=pos-check-title]')).toHaveValue('Table 2');
+    await expect(till.locator('[data-testid=pos-check-title]')).toHaveValue('Table 72');
     await expect(page).toHaveURL(/\/sale\/pos(\?|$)/);
     await chargeByCard(page, card, /3[.,]00/);
     await expect(tile(plan.page, two.id)).toContainText('Available', { timeout: 15_000 });
@@ -292,7 +293,7 @@ test('Serve the room with the real till: seat, transfer, merge, charge and close
     await tile(page, one.id).click();
     await page.locator('[data-testid=table-guests-quick-1]').click();
     await expect(tile(page, one.id)).toContainText('Occupied');
-    await table('1');
+    await table('71');
     await tile(page, one.id).click({ button: 'right' });
     await page.locator('[data-testid=table-sheet-action-close]').click();
     await page.locator('[data-testid=table-sheet-close-confirm]').click();

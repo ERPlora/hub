@@ -109,6 +109,12 @@ def find_table(
     return table
 
 
+def number_repeats(table: Table) -> bool:
+    """Whether another table has the number of ``table``, in another zone: the number alone does not say which one."""
+    others = Table.objects.filter(is_deleted=False, number__iexact=table.number.strip())
+    return others.exclude(pk=table.pk).exists()
+
+
 def find_session(
     session_id: UUID | None,
     table_said: str | None,

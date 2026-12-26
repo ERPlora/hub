@@ -81,6 +81,8 @@ export interface SessionTransferIn extends SessionRefIn {
   to_table_id?: string | null;
   to_table?: string | null;
   to_zone?: string | null;
+  reservation_id?: string | null;
+  walk_in?: boolean;
 }
 
 export interface SessionMergeIn extends SessionRefIn {
@@ -105,6 +107,8 @@ export interface SessionRestoreIn {
   table_id?: string | null;
   table?: string | null;
   zone?: string | null;
+  reservation_id?: string | null;
+  walk_in?: boolean;
 }
 
 export interface SessionLinkOrderIn extends SessionRefIn {
