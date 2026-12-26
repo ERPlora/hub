@@ -14,7 +14,7 @@ vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tes
 const BUSY = occupied({ id: 't4', number: '4' });
 const RESERVED = reservedByTwo({ id: 't1', number: '1' });
 
-async function transferringTo(target: TableOut, locale: 'en' | 'es' = 'en') {
+async function transferringTo(target: TableOut, locale: 'en' | 'es' = 'en', mode: 'transfer' | 'merge' = 'transfer') {
   const m = await mountTable(FloorPlanPage, { path: '/table/floor-plan', locale });
   await m.live();
   await m.result('table.settings.get', SETTINGS);
@@ -22,7 +22,7 @@ async function transferringTo(target: TableOut, locale: 'en' | 'es' = 'en') {
   await flush();
   await m.reopen();
   await m.result('table.table.list', page([target, BUSY], 2, 100));
-  m.wrapper.findComponent(TableSheet).vm.$emit('pick', { mode: 'transfer', table: BUSY, check: BUSY.checks[0] });
+  m.wrapper.findComponent(TableSheet).vm.$emit('pick', { mode, table: BUSY, check: BUSY.checks[0] });
   await flush();
   m.wrapper.findComponent(FloorCanvas).vm.$emit('select', target);
   await flush();
@@ -83,5 +83,12 @@ describe('FloorPlanPage: whose party a check transferred to a Reserved table is'
   it('a table no reservation paints takes the check at once', async () => {
     const s = await transferringTo(tableRow({ id: 't1', number: '1', status: 'reserved' }));
     expect(s.asked()).toEqual([[TRANSFER, { id: 's1', to_table_id: 't1' }]]);
+  });
+
+  it('merging into a table whose reservations still wait asks nothing: nobody new sits there', async () => {
+    const waiting = occupied({ id: 't1', number: '1', reservations: RESERVED.reservations });
+    const s = await transferringTo(waiting, 'en', 'merge');
+    expect(s.party('question')).toBeNull();
+    expect(s.asked()).toEqual([['/api/table/sessions/merge', { id: 's1', into_table_id: 't1' }]]);
   });
 });

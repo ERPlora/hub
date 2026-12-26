@@ -75,7 +75,7 @@ def _on_day(day: dt.date) -> dict:
         "takes. A reservation of Reservations is not one of them.",
         "asks": {
             "en": (
-                "which tables have we set aside by hand?",
+                "which tables have we set aside manually?",
                 "are we keeping a table for Pedro?",
                 "is table 6 set aside for anyone tomorrow?",
             ),
