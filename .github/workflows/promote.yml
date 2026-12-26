@@ -1,15 +1,17 @@
 name: promote
 
 # Takes develop to pre and what pre has deployed to main (scripts/promote.py), with nobody in front. Each run does one
-# step, in seconds, and waits for nothing: the end of a run of a merge queue or of a deploy of pre wakes it, and the clock
-# catches what they miss. Off until the repository variable PROMOTE is on; PROMOTE_MAIN set to manual keeps main waiting
-# for a run by hand with main.
+# step and never waits for a battery or a deploy: the end of any run of ci or of deploy wakes it. Those of the queue and of
+# pre are the ones it needs; those of the working branches make up for the clock, whose turns GitHub mostly skips.
+# Off until the repository variable PROMOTE is on; PROMOTE_MAIN set to manual keeps main waiting for a run by hand with main.
 # It acts as a GitHub App of its own: what a job's token does starts no workflow (no battery in the queue, no deploy after
 # the merge), and that token can never move a commit that changes a workflow. The App proves who it is with the job's OIDC
 # token, so there is no key to keep: its settings trust only this file, by its name, on main. With an environment, the
 # subject of that token names the environment and not the branch, so the deploy roles of AWS, which trust the branch,
 # refuse it.
-# A push to develop does not start it: that run would be develop's own code.
+# A push to develop does not start it: that run would be develop's own code. Nor does the event of a pull request that
+# leaves the queue: pull_request runs the code of its branch, which the environment and the App refuse, and GitHub blocks
+# pull_request_target in public repositories.
 
 on:
   schedule:
@@ -17,7 +19,6 @@ on:
   workflow_run:
     workflows: [ci, deploy]
     types: [completed]
-    branches: [pre, "release/**", "gh-readonly-queue/**"]
   workflow_dispatch:
     inputs:
       now:
@@ -68,5 +69,6 @@ jobs:
           APP_SLUG: ${{ steps.app.outputs.app-slug }}
           ISSUES_TOKEN: ${{ github.token }}
           NOW: ${{ inputs.now != 'none' && inputs.now || '' }}
+          RED_BRANCH: ${{ github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.head_branch || '' }}
           PROMOTE_MAIN: ${{ vars.PROMOTE_MAIN }}
         run: python3 -m scripts.promote

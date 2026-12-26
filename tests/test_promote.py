@@ -17,8 +17,10 @@ def hub(monkeypatch):
     monkeypatch.setenv("GITHUB_REPOSITORY", "ERPlora/hub")
     monkeypatch.setenv("ISSUES_TOKEN", "the-job-token")
     monkeypatch.setenv("APP_SLUG", "erplora-promotions")
-    for name in ("NOW", "PROMOTE_MAIN"):
+    for name in ("NOW", "PROMOTE_MAIN", "RED_BRANCH"):
         monkeypatch.delenv(name, raising=False)
+    fake.naps = []
+    monkeypatch.setattr(promotion_github, "sleep", fake.naps.append)
     return fake
 
 
@@ -176,6 +178,32 @@ def test_the_closed_pull_request_says_which_run_was_red(hub):
     step()
     assert "https://red/101" in hub.prs[0]["comment"]
     assert "#1, #2, #3, #4, #5, #6" in hub.prs[0]["comment"]
+
+
+@pytest.mark.parametrize("lags", [["in"], ["in", "in", "in"], ["out"], ["in", "out"], ["again"]])
+def test_the_end_of_a_red_battery_closes_the_promotion_though_the_queue_takes_a_moment(hub, monkeypatch, lags):
+    hub.land(6)
+    step()
+    step(monkeypatch, RED_BRANCH=hub.battery_ends_red(*lags))
+    assert hub.promotions("pre") == [("release/0000006", "CLOSED", False), ("release/0000003", "OPEN", True)]
+    assert len(hub.naps) == len(lags)
+
+
+def test_a_promotion_that_never_leaves_the_queue_does_not_hold_the_step(hub, monkeypatch):
+    hub.land(6)
+    step()
+    assert step(monkeypatch, RED_BRANCH=hub.battery_ends_red(*["in"] * 500)) == 0
+    assert hub.promotions("pre") == [("release/0000006", "OPEN", False)]
+    assert 30 < sum(hub.naps) <= 120
+
+
+@pytest.mark.parametrize("red", ["", "release/0000006", "gh-readonly-queue/pre/pr-1-abc", "gh-readonly-queue/pre/pr-1010-abc"])
+def test_a_promotion_whose_battery_has_not_ended_red_is_not_waited_for(hub, monkeypatch, red):
+    hub.land(6)
+    step()
+    step(monkeypatch, RED_BRANCH=red)
+    assert hub.promotions("pre") == [("release/0000006", "OPEN", True)]
+    assert hub.naps == []
 
 
 def test_a_stop_is_told_once_and_holds_until_the_revert(hub):
