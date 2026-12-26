@@ -325,8 +325,6 @@
         "order": "Order",
         "active": "Active"
       },
-      "showActive": "Active",
-      "showInactive": "Not active",
       "new": "New group",
       "editTitle": "Edit · {name}",
       "name": "Name",
@@ -355,8 +353,6 @@
         "customers": "Customers",
         "active": "Active"
       },
-      "showActive": "Active",
-      "showInactive": "Not active",
       "new": "New tag",
       "editTitle": "Edit · {name}",
       "name": "Name",

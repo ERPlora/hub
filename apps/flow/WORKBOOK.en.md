@@ -463,7 +463,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:0c15b956ea62 -->
+<!-- from WORKBOOK.md sha256:1283e8a89d45 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -578,8 +578,9 @@ that is a number with decimals (the stock of "Count a product's stock", a quanti
 two ways, is not saved, neither in **Do something** nor in **Look something up**: pressing **Save** says "Check the
 highlighted details." and, under the piece of data, "This figure can be read in two ways: “1.000” could be 1000 or 1.
 Write one of the two so there is no doubt.", until it is written one way ("1000" or "1"), as in "Only when…".
-If "Which data?"
-opens before the actions of the apps arrive (right after entering the editor), it says "Loading…" and, as soon as
+Right after entering the editor, until the actions of the apps arrive, the data of a step are shown but cannot be
+typed, because what each one takes is not known yet; a piece of data can still be inserted. If "Which data?"
+opens before they arrive, it says "Loading…" and, as soon as
 they arrive, shows the data of the previous steps without closing it; never "There is no data to insert here yet"
 with a step before it. If they cannot be read, it says so inside, in red, with **Retry**. The same while the last
 notice of that kind is being read and if it cannot be read. If that notice has not happened in the business yet,

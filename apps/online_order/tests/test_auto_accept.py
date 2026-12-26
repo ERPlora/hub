@@ -75,11 +75,13 @@ def test_the_next_order_goes_into_the_check_the_first_one_opened(table_code, dis
     assert set(Order.objects.values_list("status", flat=True)) == {"accepted"}
 
 
-def test_it_opens_the_table_with_no_more_than_seating_it_and_writing_in_its_check(held_permissions, table_code, dishes):
+def test_it_opens_the_table_with_no_more_than_seating_it_with_its_customer_and_writing_in_its_check(
+    held_permissions, table_code, dishes
+):
     accept_automatically()
     held = held_permissions()
     send(table_code, dish(dishes["cola"]))
-    assert services.SEAT_WRITES == {"table.add_session", "sale.add_sale"}
+    assert services.SEAT_WRITES == {"table.add_session", "customer.manage", "sale.add_sale"}
     assert held["table.session.open"] == frozenset(
         {"online_order.public"} | services.ORDER_READS | services.SEAT_WRITES
     )

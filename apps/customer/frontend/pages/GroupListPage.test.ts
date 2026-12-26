@@ -92,11 +92,8 @@ describe('GroupListPage', () => {
     expect(s.find('customer-groups-filters-toggle').exists()).toBe(true);
     type Filter = { type: string; options?: Array<{ value: string; label: string }> };
     const columns = s.prop<Array<{ key: string; filter?: Filter }>>('columns');
-    expect(columns.filter((c) => c.filter).map((c) => [c.key, c.filter?.type])).toEqual([['is_active', 'select']]);
-    expect(columns.find((c) => c.key === 'is_active')?.filter?.options).toEqual([
-      { value: 'true', label: 'Active' },
-      { value: 'false', label: 'Not active' },
-    ]);
+    // A yes or a no, as Fields filters its own: the choices are «Yes» and «No», the words its cell paints.
+    expect(columns.filter((c) => c.filter).map((c) => [c.key, c.filter?.type])).toEqual([['is_active', 'boolean']]);
     await s.find('customer-groups-filters-toggle').trigger('click');
     await flush();
     const panel = s.find('customer-groups-filters-panel');
@@ -188,7 +185,8 @@ describe('GroupListPage: «Download»', () => {
     const request = await downloadList(s.wrapper, 'csv');
     expect(exportList).toHaveBeenCalledWith(request);
     expect(request.columns.map((c) => c.key)).toEqual(['name', 'description', 'customer_count', 'sort_order', 'is_active']);
-    expect(request.columns.find((c) => c.key === 'is_active')?.options).toEqual({ true: 'Active', false: 'Not active' });
+    // No words of its own: the file writes the yes or the no as «Yes» or «No», what the column shows.
+    expect(request.columns.find((c) => c.key === 'is_active')).toEqual({ key: 'is_active', label: 'Active' });
   });
 });
 

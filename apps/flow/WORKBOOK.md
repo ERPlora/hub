@@ -572,8 +572,9 @@ puede leer de dos maneras, no se guarda, ni en **Hacer algo** ni en **Consultar 
 «Revisa los datos marcados.» y, bajo el dato, «Esta cifra se puede leer de dos maneras: «1.000» tanto puede ser 1000
 como 1. Escribe una de las dos para que no haya duda.», hasta que se escribe de una sola manera («1000» o «1»), como
 en «Solo cuando…».
-Si «¿Qué dato?» se
-abre antes de que lleguen las acciones de las apps (nada más entrar en el editor), dice «Cargando…» y, en cuanto
+Nada más entrar en el editor, hasta que llegan las acciones de las apps, los datos de un paso se ven pero no se
+escriben, porque aún no se sabe qué admite cada uno; insertar un dato sí se puede. Si «¿Qué dato?» se
+abre antes de que lleguen, dice «Cargando…» y, en cuanto
 llegan, enseña los datos de los pasos anteriores sin cerrarla; nunca «Todavía no hay datos que insertar aquí» con un
 paso delante. Si no se pueden leer, lo dice dentro, en rojo, con **Reintentar**. Lo mismo mientras se lee el último
 aviso de ese tipo y si no se puede leer. Si ese aviso aún no ha pasado en el negocio, «¿Qué dato?» y las condiciones

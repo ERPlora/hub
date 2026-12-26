@@ -405,7 +405,8 @@ Pasos:
    precios de Ventas y se mandan a cocina; el pedido sale de la lista. Desde Vender, esa cuenta queda además en el TPV,
    para seguir atendiendo la mesa. Si la mesa estaba Reservada, quien pide desde ella es el grupo de la reserva: la
    reserva pasa a Sentada con esa cuenta (en Reservas se ve en unos segundos) y, si la pintan dos, la de hora más
-   cercana, mientras la otra sigue esperando. Con «Aceptar los pedidos automáticamente», igual.
+   cercana, mientras la otra sigue esperando; la cuenta lleva el cliente de esa reserva. Con «Aceptar los pedidos
+   automáticamente», igual.
 4. O pulsa **Rechazar** y confirma: el pedido sale de la lista, la cuenta de la mesa no cambia y la mesa vuelve a como
    estaba (Disponible o Reservada), si no espera otro pedido suyo.
 5. Cobrada o anulada la cuenta, el siguiente pedido de esa mesa vuelve a esperar.
@@ -956,8 +957,9 @@ más.
   canal `dine_in`), y la ventana de la mesa llama a `online_order.order.accept` y `.reject` con la sesión de quien
   atiende; al aceptar, el TPV pone en pantalla la cuenta que devuelve (`sale_order_id`). Que una mesa ya se ha tocado en ese dispositivo (deja de parpadear) vive en la pestaña, no en el servidor.
 - Con «Aceptar los pedidos automáticamente» encendido, el envío mete el pedido en la cuenta de la mesa por el mismo
-  `into_check`, y si no la hay la abre `table.session.open` con `order_caller(ctx)` más `table.add_session` y
-  `sale.add_sale`. La mesa se abre sin camarero (`actor` vacío solo para abrirla): nadie del personal la ha sentado, y
+  `into_check`, y si no la hay la abre `table.session.open` con `order_caller(ctx)` más `table.add_session`,
+  `sale.add_sale` y `customer.manage` (con este, Mesas pone en la cuenta el cliente de la reserva que sienta; los datos
+  con que se abre los arma el servidor y la página no nombra a ningún cliente). La mesa se abre sin camarero (`actor` vacío solo para abrirla): nadie del personal la ha sentado, y
   el plano no diría «Atendida por online order». El pedido queda aceptado sin `decided_by`, como el que entra en una
   cuenta abierta. Dos pedidos a la vez de una mesa sin cuenta abren una sola, porque el envío bloquea la fila del código
   de la mesa antes de leerla.
