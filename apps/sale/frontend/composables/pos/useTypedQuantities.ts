@@ -1,6 +1,7 @@
 // What the check holds typed and not saved, line by line: a figure that reads two ways, which the line's stepper keeps
 // and tells of, and the words of a figure the server refused, which the stepper keeps under it. While either is there,
 // what goes on from the check (the round to the kitchen, the charge) does not: it would go on with the figure from before.
+// Only the lines of the check on screen count, so what another check left behind never stops this one.
 import { inject, type InjectionKey, provide, shallowRef } from 'vue';
 
 import type { OrderLineOut, OrderOut } from '../../operations/orders';
@@ -47,12 +48,7 @@ export function createTypedQuantities(t: (key: string) => string) {
     return waiting ? { ok: false, message: t('sale.pos.quantityUnsaved') } : { ok: true };
   }
 
-  function forget(): void {
-    doubts.value = new Set();
-    refusals.value = new Map();
-  }
-
-  return { unsettled, asked, refused, refusalOf, verdict, forget };
+  return { unsettled, asked, refused, refusalOf, verdict };
 }
 
 type LineSide = Pick<TypedQuantities, 'unsettled' | 'refusalOf'>;

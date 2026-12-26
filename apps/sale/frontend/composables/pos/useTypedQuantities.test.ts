@@ -45,11 +45,10 @@ describe('createTypedQuantities', () => {
     expect(typed.verdict(null)).toEqual({ ok: true });
   });
 
-  it('forgets everything when the check goes', () => {
+  it('another check is judged by its own lines only', () => {
     const typed = createTypedQuantities(() => UNSAVED);
     typed.unsettled('l1', true);
     typed.refused(WEIGHED, 'Off the step.');
-    typed.forget();
-    expect([typed.refusalOf('l1'), typed.verdict(CHECK)]).toEqual(['', { ok: true }]);
+    expect(typed.verdict(order({ id: 'o2', lines: [line({ id: 'l9', unit: 'kg' })] }))).toEqual({ ok: true });
   });
 });

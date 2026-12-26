@@ -36,7 +36,6 @@ export function useCheckWrites() {
     check.forget();
     order.value = null;
     pendingLabel.value = '';
-    typed.forget();
   }
 
   /** The check as a write answered it. */
