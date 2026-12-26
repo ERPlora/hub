@@ -15,6 +15,7 @@ from live.outbox import record_event
 from apps.sale import assistant_lines, events
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.models.sales import Sale
+from apps.sale.queries.appointment_sales import appointments_of, open_check_of
 from apps.sale.queries.business import actor
 from apps.sale.queries.checkout import check_total, loose_lines
 from apps.sale.queries.orders import ORDER_CHANGED, find_order, order_detail
@@ -116,11 +117,13 @@ def _touch(ctx: OperationContext, order: Order, *, event: bool = True) -> None:
 
 
 def _close_if_charged(ctx: OperationContext, order: Order) -> None:
-    """A check of an appointment with a part charged, on it or on an earlier check of hers, and nothing left on it ends as
+    """A check of an appointment with a part charged, on it or on another check of hers, and nothing left on it ends as
     if its last line had been charged: left open and empty, the appointment would never be charged."""
-    if order.appointment_id is None or order.lines.live().unpaid().exists():
+    if order.lines.live().unpaid().exists():
         return
-    if not Sale.objects.filter(appointment_id=order.appointment_id).exclude(status=Sale.Status.VOIDED).exists():
+    charged = Sale.objects.exclude(status=Sale.Status.VOIDED).values("id")
+    owners = appointments_of(order)
+    if not any(OrderLine.objects.of_appointment(owner).filter(sale__in=charged).exists() for owner in owners):
         return
     order.status = Order.Status.COMPLETED
     order.closed_at = timezone.now()
@@ -129,8 +132,28 @@ def _close_if_charged(ctx: OperationContext, order: Order) -> None:
 
 
 def _record_completed(ctx: OperationContext, order: Order) -> None:
-    appointment_id = str(order.appointment_id) if order.appointment_id else None
-    record_event(ctx, events.ORDER_COMPLETED, {"order_id": str(order.id), "appointment_id": appointment_id})
+    owners = [str(owner) for owner in appointments_of(order)]
+    record_event(ctx, events.ORDER_COMPLETED, {"order_id": str(order.id), "appointment_ids": owners})
+
+
+def _name_appointment(order: Order, lines: list[OrderLine]) -> None:
+    """``lines`` leaving ``order`` keep the appointment they charge there (the caller saves them)."""
+    for line in lines:
+        line.appointment_id = line.appointment_id or order.appointment_id
+
+
+def _share_check(order: Order, joining: list[OrderLine]) -> None:
+    """A check of an appointment that takes in lines of another one, or of none, is no longer that appointment's alone:
+    each of its lines says whose it is, and what is added to it from then on is nobody's."""
+    if order.appointment_id is not None and any(line.appointment_id != order.appointment_id for line in joining):
+        _let_go(order)
+
+
+def _let_go(order: Order) -> None:
+    """The check stops being an appointment's: only its lines say what they charge."""
+    order.lines.filter(appointment_id=None).update(appointment_id=order.appointment_id)
+    order.appointment_id = None
+    order.save(update_fields=["appointment_id", "updated_at"])
 
 
 def _save_lines(order: Order, lines: list[OrderLine]) -> None:
@@ -152,13 +175,6 @@ def _guard_covered(line: OrderLine) -> None:
         raise Conflict(
             str(LINE_COVERED_BY_VOUCHER), code="sale.line_covered_by_voucher"
         )
-
-
-def _open_check_of(appointment_id) -> Order | None:
-    """The open check of an appointment (one at a time: ``sale_order_one_open_per_appointment``)."""
-    return Order.objects.filter(
-        appointment_id=appointment_id, status=Order.Status.OPEN, source=Order.Source.POS
-    ).first()
 
 
 @operation(
@@ -195,7 +211,7 @@ def _open_check_of(appointment_id) -> Order | None:
 )
 def open_order(ctx: OperationContext, data: OrderOpenIn) -> dict:
     # An appointment has one open check at a time: a second «Charge» answers it as it is (``already``).
-    if data.appointment_id is not None and (existing := _open_check_of(data.appointment_id)):
+    if data.appointment_id is not None and (existing := open_check_of(data.appointment_id)):
         return {**order_detail(existing), "already": True}
     staff_name = member_name(ctx, data.staff_id)
     lines = loose_lines(
@@ -220,7 +236,7 @@ def open_order(ctx: OperationContext, data: OrderOpenIn) -> dict:
             )
     except IntegrityError:
         # The same appointment opened on another device at the same time: that check is the one.
-        existing = _open_check_of(data.appointment_id)
+        existing = open_check_of(data.appointment_id)
         if existing is None:
             raise
         return {**order_detail(existing), "already": True}

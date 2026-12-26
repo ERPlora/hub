@@ -11,6 +11,7 @@ from live.outbox import record_event
 from apps.sale import events
 from apps.sale.models.sales import Sale
 from apps.sale.models.settings import Settings
+from apps.sale.queries.appointment_sales import appointments_of
 from apps.sale.queries.business import actor
 from apps.sale.queries.other_apps import call_services
 from apps.sale.queries.sales import sale_detail, visible_sale
@@ -24,6 +25,11 @@ ALREADY_REFUNDED = _(
 REQUIRES_CREDIT_NOTE = _(
     "This sale carries a full invoice: issue a credit note instead of voiding it."
 )
+
+
+def _charged_for(sale: Sale) -> list:
+    """The appointments a sale charged: several, when their checks were joined."""
+    return appointments_of(sale.order, sale.order_lines.all()) if sale.order else []
 
 
 @operation(
@@ -96,6 +102,7 @@ def void_sale(ctx: OperationContext, data: VoidIn) -> dict:
             "total": sale.total,
             "order_id": str(sale.order_id) if sale.order_id else None,
             "appointment_id": str(sale.appointment_id) if sale.appointment_id else None,
+            "appointment_ids": [str(owner) for owner in _charged_for(sale)],
             "document_type": sale.document_type,
             "customer_id": str(sale.customer_id) if sale.customer_id else None,
         },

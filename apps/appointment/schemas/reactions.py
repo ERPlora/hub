@@ -31,19 +31,25 @@ class AtTheTill(Payload):
 
 
 class SaleFromAppointmentIn(AtTheTill):
-    """A sale of an appointment, or the close of a check, which names no sale and may be of no appointment."""
+    """A sale of an appointment, or the close of a check, which names no sale and the appointments on it, if any."""
 
     sale_id: UUID | None = None
     appointment_id: UUID | None = None
+    appointment_ids: list[UUID] = []
 
 
 class SaleVoidedIn(AtTheTill):
     sale_id: UUID
-    appointment_id: UUID | None = Field(None, description="The appointment that sale charged, whole or in part.")
+    appointment_id: UUID | None = Field(None, description="The first of them.")
+    appointment_ids: list[UUID] = Field([], description="The appointments that sale charged, whole or in part.")
 
 
 class OrderVoidedIn(Payload):
     order_id: UUID
+
+
+class OrderMergedIn(Payload):
+    from_order_id: UUID = Field(description="The check that was joined into another one.")
 
 
 class ReactionOut(Schema):

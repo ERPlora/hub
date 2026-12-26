@@ -441,3 +441,11 @@ def salon(db):
 def refused(make):
     with pytest.raises(IntegrityError), atomic():
         make()
+
+
+@pytest.fixture
+def visit(db):
+    """An appointment of two services: a cut of 20,00 and a colour of 150,00."""
+    from .write_checks import book_cut_and_colour
+
+    return book_cut_and_colour(colour_price=15000)

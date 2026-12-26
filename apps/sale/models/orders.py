@@ -90,6 +90,11 @@ class OrderLineQuerySet(models.QuerySet):
         """Not charged by any sale yet."""
         return self.filter(sale__isnull=True)
 
+    def of_appointment(self, appointment_id) -> "OrderLineQuerySet":
+        """The lines that charge an appointment, on whichever check they are."""
+        checks = Order.objects.filter(appointment_id=appointment_id)
+        return self.filter(Q(appointment_id=appointment_id) | Q(appointment_id=None, order__in=checks))
+
 
 class OrderLine(UUIDModel):
     """A working row of an open check: its price, unit and tax category are frozen when it is added."""
@@ -137,6 +142,9 @@ class OrderLine(UUIDModel):
     gift_reason = models.CharField(_("comp reason"), max_length=200, blank=True)
     notes = models.CharField(_("note"), max_length=255, blank=True)
     staff_id = models.UUIDField(_("served by"), null=True, blank=True)
+    # The appointment it charges, once it is on a check that is not that appointment's (SALE-F23, SALE-F24); empty: its
+    # check's, if it has one.
+    appointment_id = models.UUIDField(_("appointment"), null=True, blank=True)
     # A service of the Services app (an opaque id: Services is no requirement, as Inventory).
     service_id = models.UUIDField(_("service id"), null=True, blank=True)
     # The voucher session of the Services app that pays the line (SALE-F27): its id and its voucher's,
@@ -197,7 +205,10 @@ class OrderLine(UUIDModel):
         verbose_name_plural = _("open check lines")
         ordering = ["position", "id"]
         indexes = [
-            models.Index(fields=["order", "position"], name="sale_orderline_order_idx")
+            models.Index(fields=["order", "position"], name="sale_orderline_order_idx"),
+            models.Index(
+                fields=["appointment_id"], condition=Q(appointment_id__isnull=False), name="sale_orderline_appt_idx"
+            ),
         ]
         constraints = [
             models.CheckConstraint(
