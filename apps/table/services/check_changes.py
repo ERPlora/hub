@@ -17,7 +17,7 @@ from apps.table.queries.sessions import order_is_open, session_out
 from apps.table.schemas.fields import DeletedOut
 from apps.table.schemas.sessions import (
     ByIdIn,
-    ByOrderIn,
+    CheckEndedIn,
     ClosedOut,
     SessionGuestsIn,
     SessionLinkOrderIn,
@@ -248,14 +248,14 @@ def delete_session(ctx: OperationContext, data: ByIdIn) -> dict:
     "table.session.close_by_order",
     kind="command",
     permission=SYSTEM,
-    input=ByOrderIn,
+    input=CheckEndedIn,
     output=ClosedOut,
     ai={
         "description": "Platform only: close the table checks of a check of Sales charged in full or voided.",
         "risk": "normal",
     },
 )
-def close_by_order(ctx: OperationContext, data: ByOrderIn) -> dict:
+def close_by_order(ctx: OperationContext, data: CheckEndedIn) -> dict:
     now = timezone.now()
     sessions = list(
         TableSession.objects.select_for_update().filter(

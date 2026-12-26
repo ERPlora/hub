@@ -40,6 +40,7 @@ from apps.table.schemas.fields import (
     _named,
     _text,
 )
+from apps.table.schemas.holds import Reaction
 from base.who_acted import PersonName
 
 #: The lines of a check that move to the new one when it is split (Sales' own cap).
@@ -351,6 +352,10 @@ class SessionLinkOrderIn(SessionRefIn):
 
 class ByOrderIn(In):
     order_id: UUID = Field(description="The check of Sales.")
+
+
+class CheckEndedIn(Reaction):
+    order_id: UUID = Field(description="The check of Sales charged in full or voided.")
 
 
 class ByOrdersIn(In):

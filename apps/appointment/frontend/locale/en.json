@@ -331,7 +331,7 @@
         "scopeHint": "The change applies from {from}: it reaches {reach}. What is already past stays as it is.",
         "scopeCharged": "{count} already charged will not be touched | {count} already charged will not be touched",
         "scopeOpenCheck": "{count} with its check open at the till will not be touched | {count} with their check open at the till will not be touched",
-        "scopeStarted": "{count} already started or completed will not be touched",
+        "scopeStarted": "{count} already started or completed will not be touched | {count} already started or completed will not be touched",
         "scopeUpcoming": "{count} booked appointment | {count} booked appointments"
       },
       "outcome": {
