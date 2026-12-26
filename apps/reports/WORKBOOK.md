@@ -592,7 +592,9 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   devueltas solo en parte, que siguen completadas. Lo mismo con las líneas: cada una trae `revenue`, su total menos
   su parte de lo devuelto de su venta (repartido como en lo vendido por profesional de Ventas) y 0 si se anuló, y la
   fuente de las líneas dice que lo vendido de un producto o de una categoría es su suma: las líneas de todas las ventas
-  suman lo vendido de Ventas.
+  suman lo vendido de Ventas. Las unidades, igual: cada línea trae `sold_quantity`, su cantidad menos la que volvió con
+  las devoluciones de su venta (en kilos lo que se vende al peso) y 0 si se anuló, y la fuente dice que lo vendido de un
+  producto en unidades es su suma y nunca la de `quantity`, que es lo cobrado.
 - **Los nombres de los registros**: una columna de una lista que guarda el id o la clave de otro registro lleva la
   marca con la que la tarjeta del asistente lo nombra (`refers`, `base.schemas.assistant.names`), y la fuente lleva a
   su lado `<dato>_name` (`<dato>_names` para una lista de ellos; el dato sin `_id`, `_ids` ni `_key`) con su nombre,
