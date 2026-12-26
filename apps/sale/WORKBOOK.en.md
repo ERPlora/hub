@@ -692,7 +692,7 @@ again in a few seconds.", and nothing goes in either.
 Involved: MODIFIER-F06, MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F12 Put together a menu
-<!-- from WORKBOOK.md sha256:6a2ecfa306d5 -->
+<!-- from WORKBOOK.md sha256:302d3d6a250f -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -730,6 +730,11 @@ is sold out."…). A half-made menu does not go into the check, not through the 
 reaches the kitchen without its dishes. A quantity with decimals: "The quantity does not fit the step of the
 product (1 ud).". If the menus cannot be read, above the grid "The menus could not be read. Try again." with
 "Retry", and the products sell just the same. Without Menus and combos active, the POS offers no menus.
+If the server's answer does not arrive when a menu is added to a check already open (the connection drops): "We couldn’t
+confirm whether the menu was added to the check. Adding it again won’t add it twice."; tapping "Add" again, if the menu
+had already gone in, the check keeps that one and no other goes in. If a dish is changed first and it had already gone
+in, nothing else goes in: "Menu of the day was already added to the check, as it was before your latest changes: adding
+it again adds another one.". Closing the sheet and opening it again is another menu.
 Involved: COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F10, COMBO-F11, INVENTORY-F22, SALE-F42
 
 ### SALE-F13 Put a note on a line

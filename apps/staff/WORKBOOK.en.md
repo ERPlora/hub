@@ -466,7 +466,7 @@ If it fails: each app handles it its own way.
 Involved: SALE-F16, APPOINTMENT-F01, SERVICE-F33, TASK-F07
 
 ### STAFF-F13 Create a professional's weekly schedule
-<!-- from WORKBOOK.md sha256:d102c2d05881 -->
+<!-- from WORKBOOK.md sha256:c49f585b78bc -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Schedules
@@ -498,6 +498,11 @@ working day ending at 19:00). "A schedule needs at least one working day with ho
 as soon as any day changes (ticked, unticked, or an hour picked), without saving again. A day's
 reason shows under that day and goes away as soon as that day changes (ticked, unticked, or one of its hours
 picked), without saving again; the other days' reasons stay until those days change.
+If the server's answer does not arrive (the connection drops): "We couldn’t confirm whether the schedule was created.
+Creating it again won’t create it twice."; tapping **Create schedule** again, if the schedule had already been created,
+keeps that one, still the default schedule if it was, and creates no other. If something is changed first and it had
+already been created, nothing else is created: "The schedule Winter was already created, as it was before your latest
+changes: creating it again creates another one.".
 Involved: none
 
 ### STAFF-F14 Edit a schedule
