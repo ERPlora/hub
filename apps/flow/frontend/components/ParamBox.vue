@@ -61,6 +61,7 @@ const shared = computed(() => {
     v-else
     v-bind="{ ...shared, ...takes }"
     :bare="bare"
+    :waiting="!catalog"
     @update:model-value="emit('update:modelValue', $event)"
   />
 </template>

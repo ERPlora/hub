@@ -204,7 +204,7 @@ async function show(): Promise<void> {
   shown.value?.$el.scrollIntoView({ block: 'nearest' });
 }
 
-defineExpose({ flush: draft.flush, written: draft.written, answer: ways.answer, show });
+defineExpose({ flush: draft.flush, written: draft.written, dirty: draft.dirty, answer: ways.answer, show });
 </script>
 
 <template>
