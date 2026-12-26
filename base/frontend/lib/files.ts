@@ -47,23 +47,6 @@ export function viewerOf(file: { preview: FilePreview; content_type: string }): 
 /** A cell of a spreadsheet as `read-excel-file` gives it. */
 export type SheetCell = string | number | boolean | Date | null;
 
-/** A cell as the sheet shows it: a number in the person's language but never grouped (a postcode, an id), rounded as
- *  Excel rounds its floats; a date as a day, in UTC as the sheet stores it, with its time only when it has one; a
- *  yes/no in the person's words (`words`); a text as it is. */
-export function cellText(value: SheetCell, locale: string, words: { yes: string; no: string }): string {
-  if (value === null) return '';
-  if (typeof value === 'boolean') return value ? words.yes : words.no;
-  if (typeof value === 'number') {
-    return new Intl.NumberFormat(locale, { useGrouping: false, maximumSignificantDigits: 15 }).format(value);
-  }
-  if (value instanceof Date) {
-    const day = { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' } as const;
-    const timed = value.getUTCHours() || value.getUTCMinutes() || value.getUTCSeconds();
-    return new Intl.DateTimeFormat(locale, timed ? { ...day, hour: 'numeric', minute: '2-digit' } : day).format(value);
-  }
-  return value;
-}
-
 /** A JSON's tree opens its first levels (the root and what it holds); deeper ones fold. */
 export const JSON_OPEN_DEPTH = 2;
 /** The entries an opened branch of a JSON's tree draws; it says how many more there are. */

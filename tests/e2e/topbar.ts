@@ -179,6 +179,12 @@ export async function openApps(page: Page): Promise<Locator> {
   return sheet;
 }
 
+/** The app whose name reads `name` opened from the «My apps» sheet, from the screen on view. */
+export async function openFromMyApps(page: Page, name: string | RegExp): Promise<void> {
+  const sheet = await openApps(page);
+  await sheet.locator('[data-testid=apps-launcher-app]', { hasText: name }).click();
+}
+
 /** The names «My apps» (the menu of the apps, from the session) lists now. */
 export async function menuApps(page: Page): Promise<string[]> {
   const sheet = await openApps(page);

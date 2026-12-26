@@ -14,9 +14,9 @@ from base.blueprint.calls import (
     count_of,
     create_each,
     given,
+    identity,
     ids_of,
     listed,
-    natural_key,
     pages,
     remover,
     text_of,
@@ -60,8 +60,8 @@ def _fill(ctx: OperationContext, loaded: Loaded, row: dict, pk: str) -> None:
 
 def _group_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
     """Each group the business does not have, by its name, made with its options and hung where it was."""
-    existing = [natural_key(group.name) for group in pages(ctx, "modifier.group.list")]
-    create_each(ctx, rows, loaded, name="modifier.group.create", key=lambda row: natural_key(text_of(row, "name")),
+    existing = [identity(group.name) for group in pages(ctx, "modifier.group.list")]
+    create_each(ctx, rows, loaded, name="modifier.group.create", key=lambda row: identity(text_of(row, "name")),
                 existing=existing, build=lambda row: given(row, GROUP_FIELDS), label=lambda row: text_of(row, "name"),
                 after=lambda row, pk: _fill(ctx, loaded, row, pk))
 

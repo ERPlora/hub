@@ -144,6 +144,12 @@ describe('a spreadsheet', () => {
     expect((await readSheets(fixture('sample.xlsx')))[0].formats).toEqual([]);
   });
 
+  it('reads which cells show a date with its time to the second, and the date the cell holds', async () => {
+    const [clockIns] = await readSheets(fixture('date-times.xlsx'));
+    expect(clockIns.formats).toEqual([undefined, ['date-seconds']]);
+    expect(clockIns.rows[1]).toEqual([new Date('2026-12-25T08:59:45Z'), new Date('2026-12-25T23:59:40Z')]);
+  });
+
   it('reads a big sheet in the page’s own thread: it hands the library the parts stored, never compressed', async () => {
     // fflate's unzip (the library's) hands a compressed part over 512 KB to a Worker started from a blob, which the
     // production CSP refuses; this file's sheet is one (deflated, 1.5 MB unpacked).

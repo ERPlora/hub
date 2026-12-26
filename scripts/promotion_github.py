@@ -11,10 +11,12 @@ import subprocess
 from collections.abc import Iterable
 from dataclasses import dataclass
 from itertools import count
+from time import sleep
 
 SNAPSHOT_PREFIX = "release/"
 UNTESTED = "<!-- untested -->"
 PAGE = 100
+LOOKS, PAUSE_S = 12, 5  # a minute for the queue to take a red promotion out: it needs up to half of one
 HISTORY = 20  # the promotions a step looks back at: more than the halvings and the tries of any batch
 
 COMPARE_JQ = (
@@ -161,6 +163,20 @@ def queue_method(stage: Stage) -> str:
 def queue_view(promotion: Promotion) -> dict:
     return ask_json("api", "graphql", "-f", f"query={QUEUE_QUERY}", *owner_and_name(), "-F",
                     f"number={promotion.number}", "--jq", QUEUE_JQ)
+
+
+def settled_view(promotion: Promotion) -> dict:
+    """Its view once the queue has acted. The end of a red battery starts this step some seconds before the queue takes
+    the promotion out, and for a moment it is out with no reason given."""
+    view = queue_view(promotion)
+    if not re.match(rf"gh-readonly-queue/[^/]+/pr-{promotion.number}-", os.environ.get("RED_BRANCH", "")):
+        return view
+    for _ in range(LOOKS):
+        if not view["queued"] and view["removed"]:
+            break
+        sleep(PAUSE_S)
+        view = queue_view(promotion)
+    return view
 
 
 def deploys_are_frozen() -> bool:

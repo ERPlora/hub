@@ -167,12 +167,13 @@ browser's or the phone's Back closes it and leaves the list as it was.
 | SALES_ORDER-F14 | Erase a customer's personal data (GDPR) | done |
 
 ### SALES_ORDER-F01 Choose the customer and see what they owe
-<!-- from WORKBOOK.md sha256:a90a6e7cc44d -->
+<!-- from WORKBOOK.md sha256:ddef6318e229 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
 Steps:
-1. Open **New order**: "Recent" and the table "Customers" come out, sorted by name.
+1. Open **New order**: "Recent" and the table "Customers" come out, sorted by name. Also on coming back after
+   leaving for another screen with an order half taken: what it had was discarded on the way out.
 2. Search by name, tax ID or company in "Search name or tax ID…", or tap one of the recent ones.
 3. Each customer says their last order and what they still owe; if they have overdue invoices, its amount comes out in
    red as "Overdue".
@@ -367,7 +368,7 @@ If it fails: "This order no longer exists" if the order is not of this business.
 Involved: SALES_ORDER-F06, INVOICE-F08, INVOICE-F19
 
 ### SALES_ORDER-F10 Change a pending order
-<!-- from WORKBOOK.md sha256:83edd0d7dae3 -->
+<!-- from WORKBOOK.md sha256:6a6c5661adfc -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -377,7 +378,7 @@ Steps:
    is saved with, even if the order was taken at another; a discount typed in it stays, and a Price lists rule's is
    the one of the rule that applies today. The customer does not change: for another one, it is
    cancelled and a new order is taken. The order is in the screen's address: on a reload it opens again, as it was
-   saved.
+   saved, and also on coming back to it after leaving for another screen with its changes discarded.
 2. Change what is needed and press "Save order": "Order P-2026-0142 updated" comes out. Or "Deliver and invoice" saves
    it and invoices it at once.
 In: the pending order.
