@@ -106,6 +106,7 @@ async function readForDelivery(id: string, kilos: WeightIn[] = []): Promise<void
 async function openDelivery(row: OrderRow | OrderOut): Promise<void> {
   viewOpen.value = false;
   draft.reset();
+  deliverCommand.error.value = null;
   await readForDelivery(row.id);
 }
 
