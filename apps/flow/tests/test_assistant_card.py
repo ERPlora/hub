@@ -46,7 +46,10 @@ def its_line(fields: list[dict]) -> list[tuple[str, object]]:
 
 
 def when(language: str, key: str, **values) -> str:
-    text = WORDS[language]["trigger"]["describe"][key]
+    """The sentence of ``key`` (a weekly one by its day, «week.6»), its slots filled with ``values``."""
+    name, _, day = key.partition(".")
+    text = WORDS[language]["trigger"]["describe"][name]
+    text = text[int(day)] if day else text
     for name, value in values.items():
         text = text.replace("{" + name + "}", str(value))
     return text
@@ -76,7 +79,7 @@ def test_the_card_of_a_draft_says_its_name_when_it_starts_and_its_steps(language
     ("trigger", "key", "values", "clock"),
     [
         ({"kind": "schedule", "every": "day", "time": "10:00"}, "day", {}, {"es": "10:00", "en": "10:00 AM"}),
-        ({"kind": "schedule", "every": "week", "weekday": 4, "time": "18:00"}, "week", {}, {"es": "18:00", "en": "6:00 PM"}),
+        ({"kind": "schedule", "every": "week", "weekday": 6, "time": "18:00"}, "week.6", {}, {"es": "18:00", "en": "6:00 PM"}),
         ({"kind": "schedule", "every": "month", "day": 1, "time": "09:30"}, "month", {"day": 1}, {"es": "9:30", "en": "9:30 AM"}),
     ],
 )
@@ -85,9 +88,15 @@ def test_a_draft_on_a_schedule_says_it_as_the_list_does(trigger, key, values, cl
     its time on the clock of the language, as the screens write it."""
     arguments = {**REVIEW, "definition": {"trigger": trigger, "steps": [TASK]}}
     for language in ("es", "en"):
-        weekday = {"weekday": WORDS[language]["trigger"]["weekdays"][4]} if key == "week" else {}
         said = dict(its_line(drawn("flow.draft.propose", arguments, language)))["when"]
-        assert re.sub(r"\s", " ", said) == when(language, key, **values, **weekday, time=clock[language])
+        assert re.sub(r"\s", " ", said) == when(language, key, **values, time=clock[language])
+
+
+@pytest.mark.parametrize(("weekday", "said"), [(5, "Todos los sábados a las 9:00"), (6, "Todos los domingos a las 9:00")])
+def test_a_weekly_draft_names_its_day_as_spanish_says_it_every_week(weekday, said):
+    trigger = {"kind": "schedule", "every": "week", "weekday": weekday, "time": "09:00"}
+    arguments = {**REVIEW, "definition": {"trigger": trigger, "steps": [TASK]}}
+    assert dict(its_line(drawn("flow.draft.propose", arguments, "es")))["when"] == said
 
 
 def test_a_draft_with_no_trigger_starts_only_by_hand():

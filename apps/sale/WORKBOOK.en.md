@@ -1168,7 +1168,7 @@ If it fails: Tables will say.
 Involved: TABLE-F15
 
 ### SALE-F26 Charge an appointment from the calendar
-<!-- from WORKBOOK.md sha256:0a45bbbf2397 -->
+<!-- from WORKBOOK.md sha256:5e7d1bce1c62 -->
 Status: done (the calendar's "Charge" button belongs to Appointments: APPOINTMENT-F17)
 Vertical: hair salon
 Actor: employee, manager
@@ -1182,7 +1182,8 @@ Steps:
 2. It is charged as always; if it is parked and retrieved, the check stays tied to the appointment.
 3. Pressing "Charge" again (or on another device at the same time) goes back to the same open check: an
    appointment has a single open check, never two. If only part of it is charged, it goes back to
-   what is left; the appointment is charged with the last line.
+   what is left; the appointment is charged with the last line. If, with a part charged, all that was left is
+   taken off, the check closes by itself, leaves the screen and the appointment is charged with what was paid.
 4. When the whole check is charged, the sale's document offers **Book next appointment**: it closes the
    document and opens the Appointments agenda with **New appointment** already filled in with the customer,
    the services and the professional. It can be closed without booking; charging only part of it offers nothing.
@@ -2058,7 +2059,7 @@ the quick notes and what is refundable can be followed live.
 | Creates, changes and deletes quick notes | settings | F36 | `sale.quick_note.create`, `.update`, `.delete` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:1ee763d93883 -->
+<!-- from WORKBOOK.md sha256:fb65c95bdc23 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -2073,7 +2074,7 @@ the quick notes and what is refundable can be followed live.
 | Check opened | Open or split | The check | `sale.order.opened` |
 | Check changed | Any change of lines, discounts or title, and its first printed bill | The check | `sale.order.changed` |
 | Order sent | Send to the kitchen | The check, its title, the name said for that round if one was given, the channel, the round, who serves and the lines with their notes, their product's and their modifiers' allergens (in a menu, each dish's) and the customer's allergy | `sale.order.fired` |
-| Check closed | Charge the last of a check | The check | `sale.order.completed` |
+| Check closed | Charge the last of a check or, on an appointment's with a part charged, take off what was left | The check and its appointment | `sale.order.completed` |
 | Check voided | Void an open check | The check | `sale.order.voided` |
 | Checks merged | Merge | The absorbed one and the one that stays | `sale.order.merged` |
 | Check with a new title | Change the title of an open check, also when moving it to another table, seating it again or taking its table away | The check | `sale.order.relabeled` |
@@ -2134,7 +2135,7 @@ the quick notes and what is refundable can be followed live.
 | VeriFactu | Whether tickets and invoices can be issued now, and if not, why | F07 | `verifactu.config.get` |
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:08e1a04adaeb -->
+<!-- from WORKBOOK.md sha256:d4bc24aaf83c -->
 
 | App | What for | Service |
 |---|---|---|
@@ -2143,7 +2144,7 @@ the quick notes and what is refundable can be followed live.
 | Services | Does not react to notices: Sales calls its session operations when building, charging, voiding and refunding; Services tells it which line paid for a voucher and who did a session spent outside the checkout, through its internal operations | `service.session.*`, `sale.sale.voucher_sold`, `.voucher_unsold`, `sale.voucher_session.record` |
 | Invoicing | Sales asks it for the document in the same charge, void or refund; its reactions to the notices issue it if it could not then (INVOICE-F06); to issue that of a sale or the corrective invoice of its void it asks Sales for the sale with its lines, and for that of a refund, for the refund with what goes back (Sales requires Invoicing); its public page asks it for the sale of a ticket's code (INVOICE-F04); to give the invoice of a sale it asks it for the sale as whoever asks sees it (INVOICE-F20), and for a refund by its id to name it (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
 | Cash register | Does not react to notices: it reads the sales, voids and refunds of each shift (it requires it); Sales asks it whether the cash register is open | `Sale`, `Refund`, `sale.order.list` |
-| Appointments | Marks the appointment as charged when the last line of its check is, and undoes it when a sale of it is voided; asks which services of the appointment are paid (`sale.sale.of_appointment`); opens an appointment's check (`sale.order.open`) and takes it to the POS through its address | `sale.sale.created_from_appointment`, `sale.sale.voided` |
+| Appointments | Marks the appointment as charged when the last line of its check is, or when the check closes because what was left was taken off, and undoes it when a sale of it is voided; asks which services of the appointment are paid (`sale.sale.of_appointment`); opens an appointment's check (`sale.order.open`) and takes it to the POS through its address | `sale.sale.created_from_appointment`, `sale.order.completed`, `sale.sale.voided` |
 | Tables | Opens, retitles, splits and merges its tables' checks and voids the empty one of a table being closed, through Sales' operations with the session of whoever is on the floor; reads each check's state | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
 | Online orders | Puts on a table's check what the customer orders from their phone and sends it to the kitchen to eat in; the check its order opens, through Tables, carries the origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08). A pickup or delivery order opens its own check with that origin and sends it to the kitchen for takeaway or delivery; the delivery one adds its zone's "Delivery" line at an open price, as a service that does not go to the kitchen (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
 | Kitchen | Opens the kitchen order of each round sent and brings it up to date when the check is charged in full, voided or one of its lines is voided (KITCHEN-F05, KITCHEN-F27 to KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |

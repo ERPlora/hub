@@ -31,8 +31,10 @@ class AtTheTill(Payload):
 
 
 class SaleFromAppointmentIn(AtTheTill):
-    sale_id: UUID
-    appointment_id: UUID
+    """A sale of an appointment, or the close of a check, which names no sale and may be of no appointment."""
+
+    sale_id: UUID | None = None
+    appointment_id: UUID | None = None
 
 
 class SaleVoidedIn(AtTheTill):

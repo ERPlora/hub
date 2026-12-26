@@ -395,8 +395,8 @@ Pasos:
    del borde inferior cambia la duración, en pasos del «Intervalo entre huecos (minutos)»: nunca menos de un hueco
    ni más allá del final de la agenda de ese día. Un aviso que flota y se va solo dice «Cita movida.» o
    «Duración cambiada.».
-4. La cita conserva su número y el historial dice «Cambio de hora», «Cambio de profesional» o «Cambio
-   de servicio».
+4. La cita conserva su número y el historial dice «Cambio de hora», «Cambio de duración», «Cambio de hora y
+   duración», «Cambio de profesional» o «Cambio de servicio».
 Entra: una cita **Pendiente** o **Confirmada**.
 Sale: la cita movida (servicios nuevos traen su nombre y precio del catálogo y su duración, la propia
 del profesional si la tiene; un profesional nuevo conserva el precio y la duración), su historial y el
@@ -504,7 +504,8 @@ Pasos:
    perfil o, sin él, el de su cuenta, o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el
    correo entero; «Lo pidió la clienta» si fue ella; «Lo hizo la plataforma» si no fue una persona: el sistema,
    una automatización o una recuperación desde una copia aparte; una API key, por su nombre) y qué cambió (de qué
-   profesional o servicio a cuál, y la nueva hora). Una cita borrada que el personal de ERPlora devolvió desde una
+   profesional o servicio a cuál, la nueva hora si cambió y, si cambió la duración, la de antes y la de ahora:
+   «Duración: 30 min → 60 min»). Una cita borrada que el personal de ERPlora devolvió desde una
    copia aparte conserva sus líneas y suma «Borrada» y «Recuperada».
 3. Es solo de lectura: un único botón, **Cerrar**.
 Entra: una cita en cualquier estado.
@@ -693,9 +694,10 @@ Pasos:
    cuenta. El día, la hora, la duración y las notas sí se cambian.
 5. Al cobrar la última línea de su cuenta, la cita queda **cobrada** y, si no lo estaba, **Completada**;
    **Cobrar** sale en gris. Si en el TPV se cobra solo una parte, la cita sigue sin cobrar y **Ir a la
-   cuenta** lleva a lo que falta. Si la venta se anula, la cita deja de estar cobrada y **Cobrar** vuelve a
+   cuenta** lleva a lo que falta; si lo que falta se quita de la cuenta en el TPV, la cuenta se cierra y la cita
+   queda cobrada con lo pagado. Si la venta se anula, la cita deja de estar cobrada y **Cobrar** vuelve a
    estar activo; si se cobró en partes y se anula una, la cuenta nueva lleva solo los servicios de esa parte,
-   nunca lo que ya está pagado. En su historial,
+   nunca lo que ya está pagado ni lo que se quitó de la cuenta. En su historial,
    «Cobrada», la «Completada» que trae el cobro y «Venta anulada» dicen quién cobró o anuló la venta en
    el TPV, como el resto de cambios.
 6. Al cobrar la cita entera, el documento de la venta en el TPV ofrece **Reservar la próxima cita**: se abre
@@ -707,7 +709,8 @@ Entra: una cita pendiente, confirmada, en curso o completada que no esté cobrad
 recién cobrada (`appointment.appointment.get`) y los ajustes de Citas, que el TPV lee al abrir el documento
 (`appointment.settings.get`).
 Sale: la cuenta abierta en Venta (`sale.order.opened`) y aquí `appointment.appointment.check_opened`; al
-cobrar, el aviso de Venta `sale.sale.created_from_appointment` y aquí `appointment.appointment.charged`;
+cobrar, el aviso de Venta `sale.sale.created_from_appointment` (o `sale.order.completed`, si la cuenta se cierra al
+quitar lo que faltaba) y aquí `appointment.appointment.charged`;
 al anular la cuenta, `sale.order.voided` y aquí `appointment.appointment.check_closed`.
 Si falla: «Una cita cancelada o no presentada no se cobra.»; ya cobrada, también si el TPV la acaba de
 cobrar y el aviso aún no ha llegado, «Esta cita ya está cobrada.»; un servicio sin categoría fiscal, el aviso de que
@@ -1065,6 +1068,7 @@ Los avisos llevan identificadores, nunca notas ni motivos (pueden llevar datos d
 | `customer.customer.erased` (Clientes) | Vacía los datos de la clienta en citas, series e historial | F24 |
 | `staff.member.terminated` (Personal) | Sus citas futuras pasan a «Sin asignar»; sus series se pausan | F25 |
 | `sale.sale.created_from_appointment` (Venta) | Con la última línea de su cuenta, anota la venta en la cita y la completa; con una parte, o ya cobrada, no cambia nada (409 si la cita está cancelada, no presentada o borrada) | F17 |
+| `sale.order.completed` (Venta) | Si la cuenta de la cita se cerró al quitar lo que faltaba, con una parte ya cobrada, anota la venta en la cita y la completa; la de una cita ya cobrada, o la de ninguna cita, no cambia nada | F17 |
 | `sale.sale.voided` (Venta) | Si deja sin pagar algún servicio de su cita, le quita la marca de cobrada y su cuenta | F17 |
 | `sale.order.voided` (Venta) | Suelta la cuenta anulada: **Cobrar** abre una nueva | F17 |
 
@@ -1079,7 +1083,9 @@ la clienta pueda pagarla (`sale.order.apply_voucher`, SALE-F27); nunca líneas d
 `sale.sale.created_from_appointment` con `sale_id` y `appointment_id`, una vez por cada parte cobrada; anular la
 venta, `sale.sale.voided` con `sale_id` y `appointment_id`. Con cada aviso, y al abrir una cuenta, Citas pregunta a
 Venta qué hay cobrado de la cita (`sale.sale.of_appointment`: si le queda una cuenta abierta, si alguna se cobró
-hasta la última línea y los servicios pagados y anulados) y solo debe lo que ninguna venta paga; anular la cuenta abierta, `sale.order.voided` con `order_id`. La cita guarda su cuenta
+hasta no quedar nada en ella, los servicios pagados y anulados, y los que se quitaron de una cuenta cobrada) y solo debe
+lo que ninguna venta paga, sin lo quitado; quitar lo que faltaba de una cuenta con una parte cobrada la cierra y emite
+`sale.order.completed` con `order_id` y `appointment_id`; anular la cuenta abierta, `sale.order.voided` con `order_id`. La cita guarda su cuenta
 (`order_id`) mientras está abierta: volver a cobrar la consulta con `sale.order.get` y, si sigue abierta,
 la devuelve sin abrir otra (Venta, por su parte, devuelve la cuenta abierta de una cita con
 `already = true`).

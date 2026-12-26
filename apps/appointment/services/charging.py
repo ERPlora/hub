@@ -55,7 +55,8 @@ SALE_UNAVAILABLE = _(
         "description": "Charge an appointment at the till: opens a check in Sales linked to it, in the customer's name, "
         "titled with her and the appointment's number, with a line per service at the price booked and the professional who did it, "
         "so a voucher of the customer can pay one. While that check is open, charging again goes back to it. "
-        "Charging the check's last line marks the appointment charged and completed; if one part of it is voided, "
+        "Charging the check's last line, or taking off what was left after charging a part, marks the appointment charged "
+        "and completed; if one part of it is voided, "
         "charging again opens a check with that part only.",
         "risk": "high",
         "check": "appointment.appointment.find",
@@ -76,7 +77,8 @@ def charge(ctx: OperationContext, data: AppointmentRefIn) -> dict:
             current = _check_of(ctx, appointment.order_id)
             if current is not None and current.status == "open":
                 return _charge_out(appointment, current)
-            if current is not None and current.status == "completed":
+            # Voided before its notice arrived, there is something to charge again.
+            if current is not None and current.status == "completed" and not till_charges(ctx, appointment).voided:
                 raise Conflict(str(ALREADY_CHARGED), code="appointment.already_charged")
         order = _open_check(ctx, appointment)
     except UnknownOperation, AppInactive:

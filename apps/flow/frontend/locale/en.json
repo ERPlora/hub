@@ -307,7 +307,15 @@
         "noEvent": "Choose what has to happen for it to start",
         "manual": "Only when you press Run",
         "day": "Every day at {time}",
-        "week": "Every {weekday} at {time}",
+        "week": [
+          "Every Monday at {time}",
+          "Every Tuesday at {time}",
+          "Every Wednesday at {time}",
+          "Every Thursday at {time}",
+          "Every Friday at {time}",
+          "Every Saturday at {time}",
+          "Every Sunday at {time}"
+        ],
         "month": "Every month on day {day} at {time}",
         "at": "Once, on {date}",
         "noDate": "Once, on a date you choose"
@@ -3064,6 +3072,7 @@
       "tag": "Tag",
       "tag_ids": "Tags",
       "taken_from": "Taken from",
+      "taken_off": "Taken off the check",
       "taken_until": "Taken until",
       "takes_bookings": "Takes bookings",
       "target": "Target",
