@@ -24,7 +24,9 @@ const LATE_EVENING_UTC = new Date('2026-12-25T23:30:00Z');
 
 export function itStepsBackFromAnEmptiedPage(screen: EmptiedPageScreen): void {
   it('a page emptied by changes elsewhere steps back to the last page that has rows', async () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: LATE_EVENING_UTC });
+    // Vitest keeps a clock the caller already faked as it is: only setting its time moves it.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(LATE_EVENING_UTC);
     onTestFinished(() => {
       vi.useRealTimers();
     });
