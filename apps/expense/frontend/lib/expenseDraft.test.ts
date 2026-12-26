@@ -41,9 +41,13 @@ describe('expense drafts', () => {
 
   it('clears an optional due date and category instead of sending empty wire values', () => {
     const draft = draftOf(expenseDetail(), 'en', MONEY);
-    draft.paid = true;
+    draft.due_date = '';
     draft.category = '';
     expect(inputOf(draft)).toMatchObject({ due_date: null, category: null });
+  });
+
+  it('keeps the due date of a paid expense, whose form does not show it', () => {
+    expect(inputOf(draftOf(expenseDetail({ paid: true }), 'en', MONEY))).toMatchObject({ paid: true, due_date: '2026-12-20' });
   });
 
   it('calculates bases plus VAT less withholding and notices a different total', () => {

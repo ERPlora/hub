@@ -11,14 +11,14 @@ import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { BankCharge, LinkCandidate } from '../operations/bank';
 
 const props = defineProps<{ charge: BankCharge }>();
-const emit = defineEmits<{ close: [] }>();
+const open = defineModel<boolean>('open', { default: false });
 
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const client = useLiveClient();
 const linking = useCommand('expense.charge.link');
 const chosen = ref<ComboOption | null>(null);
-const mayClose = useUnsavedFormOnOpen('bank-link', () => chosen.value?.id ?? null, true);
+const mayClose = useUnsavedFormOnOpen('bank-link', () => chosen.value?.id ?? null, open);
 
 const amount = (cents: number) => formatMoney(cents, locale.value, money.value);
 const summary = computed(() =>
@@ -50,13 +50,13 @@ async function link(): Promise<void> {
     return;
   }
   toastSuccess(t('expense.bank.linked'));
-  emit('close');
+  open.value = false;
 }
 </script>
 
 <template>
   <FormModal
-    :open="true"
+    v-model:open="open"
     testid="bank-link"
     :can-dismiss="mayClose"
     :title="$t('expense.bank.linkExpense')"
@@ -65,7 +65,6 @@ async function link(): Promise<void> {
     :error="linking.error.value"
     :submit-disabled="!chosen"
     :submit-hint="$t('expense.bank.linkHint')"
-    @update:open="(value: boolean) => value || emit('close')"
     @submit="link"
   >
     <p

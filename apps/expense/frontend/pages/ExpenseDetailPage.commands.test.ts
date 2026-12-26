@@ -1,3 +1,4 @@
+import { DateField } from '@erplora/ui/components';
 import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
@@ -195,6 +196,22 @@ describe('ExpenseDetailPage commands', () => {
     await flush();
     expect(updates(s).map(({ paid, due_date }) => ({ paid, due_date }))).toEqual([
       { paid: false, due_date: '2026-12-20' }, { paid: false, due_date: '2026-12-20' },
+    ]);
+  });
+
+  it('keeps the due date of a paid expense when another datum is corrected, and shows it again once it is owed', async () => {
+    const s = await setup(expenseDetail({ status: 'confirmed', paid: true, due_date: '2027-01-15' }), []);
+    s.answerBy({ '/api/expense/expenses/update': refused({ number: 'Fill this in' }) });
+    await s.wrapper.get('[data-testid="expense-edit"]').trigger('click');
+    type(s, 'expense-form-supplier', 'Bodegas Ribera');
+    await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
+    await flush();
+    await s.wrapper.get('[data-testid="expense-form-paid"]').trigger('ionChange', { detail: { value: 'false' } });
+    expect(s.wrapper.findAllComponents(DateField).at(-1)?.props('modelValue')).toBe('2027-01-15');
+    await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
+    await flush();
+    expect(updates(s).map(({ paid, due_date }) => ({ paid, due_date }))).toEqual([
+      { paid: true, due_date: '2027-01-15' }, { paid: false, due_date: '2027-01-15' },
     ]);
   });
 
