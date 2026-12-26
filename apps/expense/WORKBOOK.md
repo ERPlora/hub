@@ -724,7 +724,7 @@ Pasos:
    botón de no necesita factura: pasa a «No necesita factura».
 2. Para deshacerlo, en ese cargo pulsa el botón de necesita factura: vuelve a «Sin factura» y busca pareja.
 3. Un aviso dice en qué quedó, también donde la columna Estado no cabe: 
-   «COMISION MANTENIMIENTO: No necesita factura.».
+   «COMISION MANTENIMIENTO: No necesita factura».
 Entra: un cargo.
 Sale: el cargo marcado o desmarcado; Gastos avisa (`expense.charge.updated`). Un cargo que no necesita factura no toca
 ningún gasto.
@@ -741,7 +741,7 @@ Pasos:
 2. El cargo suelta ese gasto, que no vuelve a proponerse para él, y busca otro (EXPENSE-F22); si no lo hay, queda «Sin
    factura».
 3. Un aviso dice en qué quedó, también donde la columna Estado no cabe: 
-   «RECIBO GESTORIA RUIZ: Sin factura.».
+   «RECIBO GESTORIA RUIZ: Sin factura».
 Entra: un cargo con factura.
 Sale: el cargo sin ese gasto; el gasto sigue en Gastos y vuelve a «Pendiente» si fue el emparejamiento quien lo marcó
 como pagado (uno que la persona ya había marcado se queda «Pagada»); Gastos avisa (`expense.charge.updated` y, si

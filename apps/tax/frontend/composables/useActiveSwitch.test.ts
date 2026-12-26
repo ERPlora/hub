@@ -10,7 +10,7 @@ import { useActiveSwitch } from './useActiveSwitch';
 type Row = { key: string };
 
 const WORDS: Record<string, string> = { 'tax.state.active': 'Active', 'tax.state.inactive': 'Deactivated' };
-const t = (key: string, named?: Record<string, unknown>) => WORDS[key] ?? `${String(named?.name)}: ${String(named?.state)}.`;
+const t = (key: string, named?: Record<string, unknown>) => WORDS[key] ?? `${String(named?.name)}: ${String(named?.now)}.`;
 
 function command(fails?: string) {
   const error = ref<unknown>(null);

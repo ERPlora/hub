@@ -110,7 +110,7 @@ opening the link the chosen status stays. Search by key or by name, or filter by
 rate in force, the "Your taxes" notice shows at the top for whoever can manage them.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:980ba45e0c23 -->
+<!-- from WORKBOOK.md sha256:17313a1f5412 -->
 Table with Name, Key, Description, Origin ("System" or "Custom"), Active and the rate in force in the
 business's country ("21.00%", "Exempt"…); when it does not fit, the rate in force and whether it is active are the last
 to leave, and what leaves waits under the opened row. Search "Search key or name…" (key, name and description, stored
@@ -120,7 +120,7 @@ factory ones show with their name in the person's language; the custom ones,
 with the text that was typed. A **+** button that opens the creation panel (Key, Name, Description, "Add").
 Row actions, only on a custom one: "Edit", which opens "Edit tax category" (the Key is shown but not changed; Name,
 Description and "Save"), and "Deactivate"; on a deactivated one, "Edit" and "Restore". Deactivating or
-restoring it says what it is now in a notice ("Books: Deactivated.", "Books: Active."), also where Active does not fit.
+restoring it says what it is now in a notice ("Books: Deactivated", "Books: Active"), also where Active does not fit.
 A factory one has no actions.
 
 ### Rules
@@ -368,7 +368,7 @@ of that category are refused until the next one is created.
 Involved: INVOICE-F01, SALE-F01
 
 ### TAX-F08 Deactivate and restore a rule
-<!-- from WORKBOOK.md sha256:5be4702b0229 -->
+<!-- from WORKBOOK.md sha256:503243d91c0e -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Rules
@@ -378,7 +378,7 @@ Steps:
 2. The rule disappears from the table; to see it, choose Status "Deactivated".
 3. To get it back, in that view tap "Restore" (without confirmation).
 4. A notice says what it is now, also with Status "All" on a tablet or a phone, where Active does not fit:
-   "Restaurant — food: Deactivated." or "Restaurant — food: Active.".
+   "Restaurant — food: Deactivated" or "Restaurant — food: Active".
 In: the chosen rule.
 Out: the rule inactive or active (`tax.rule.deactivated` / `tax.rule.activated`). Its %, its country, its
 category, its dates and its components do not change. Deactivating a root also stops applying its

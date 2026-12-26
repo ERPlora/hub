@@ -1778,7 +1778,7 @@
         "outdated": "this version of the ERPlora app cannot print; update it"
       }
     },
-    "rows": { "changed": "{name}: {state}." },
+    "rows": { "changed": "{name}: {now}." },
     "pageFrame": {
       "loadError": "The document could not be loaded",
       "retry": "Retry"

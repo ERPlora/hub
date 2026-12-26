@@ -6,7 +6,7 @@ import en from '../locale/en.json';
 import es from '../locale/es.json';
 import { sayRowChanged } from './row-changed';
 
-const t = (key: string, named?: Record<string, unknown>) => `${key}(${String(named?.name)}, ${String(named?.state)})`;
+const t = (key: string, named?: Record<string, unknown>) => `${key}(${String(named?.name)}, ${String(named?.now)})`;
 
 describe('sayRowChanged', () => {
   it('names the row and its new state, and the next one takes the place of the last', () => {
@@ -17,11 +17,11 @@ describe('sayRowChanged', () => {
   });
 
   it('a state still going on ends in its own dots', () => {
-    sayRowChanged('Hours', 'Sending…', (_, named) => `${String(named?.name)}: ${String(named?.state)}.`);
+    sayRowChanged('Hours', 'Sending…', (_, named) => `${String(named?.name)}: ${String(named?.now)}.`);
     expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Hours: Sending…', { id: 'row-changed' });
   });
 
   it('has its words in both languages', () => {
-    expect([en.base.rows.changed, es.base.rows.changed]).toEqual(['{name}: {state}.', '{name}: {state}.']);
+    expect([en.base.rows.changed, es.base.rows.changed]).toEqual(['{name}: {now}.', '{name}: {now}.']);
   });
 });

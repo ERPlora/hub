@@ -122,7 +122,7 @@ de la persona; las propias, con el texto que se tecleó. Botón **+** que abre e
 Nombre, Descripción, «Añadir»). Acciones de fila, solo en una propia: «Editar», que abre «Editar categoría fiscal» (la
 Clave se ve pero no se cambia; Nombre, Descripción y «Guardar»), y «Desactivar»; en una
 desactivada, «Editar» y «Reactivar». Al desactivarla o reactivarla, un aviso dice en qué quedó («Libros:
-Desactivada.», «Libros: Activa.»), también donde Activa no cabe. Una de fábrica no tiene acciones.
+Desactivada», «Libros: Activa»), también donde Activa no cabe. Una de fábrica no tiene acciones.
 
 ### Reglas
 Aquí está el tipo de cada categoría en cada país o región y desde qué día se aplica, con su calificación: sujeta,
@@ -367,7 +367,7 @@ Pasos:
 2. La regla desaparece de la tabla; para verla, elige Estado «Desactivadas».
 3. Para recuperarla, en esa vista pulsa «Reactivar» (sin confirmación).
 4. Un aviso dice en qué quedó, también con Estado «Todas» en una tableta o un móvil, donde Activa no cabe:
-   «Restaurante — comida: Desactivada.» o «Restaurante — comida: Activa.».
+   «Restaurante — comida: Desactivada» o «Restaurante — comida: Activa».
 Entra: la regla elegida.
 Sale: la regla inactiva o activa (`tax.rule.deactivated` / `tax.rule.activated`). Su %, su país, su
 categoría, sus fechas y sus componentes no cambian. Desactivar una raíz deja de aplicar también sus
