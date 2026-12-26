@@ -32,6 +32,8 @@ export interface RecordScreen {
   open?: (page: Page) => Promise<void>;
   whole?: string;
   says?: string | RegExp;
+  /** What of the screen is measured, if not all of it. */
+  within?: string;
   /** What to open again at each size: the check of the till is beside the products, and on a phone behind a button. */
   atEach?: (page: Page) => Promise<void>;
 }
@@ -59,9 +61,6 @@ const SCHEDULED = {
   subject: 'Presupuesto de la auditoría de las cuentas anuales',
   text: 'Como hablamos por teléfono, te mando la propuesta revisada con las horas de cada parte del trabajo.',
 };
-/** What a customer asks by email, and when its answer is scheduled: at the end of the thread, its head shares a phone's
- *  width with its time and its three icons. */
-const QUESTION = { from: `Concepción Arrieta <${ADVISER}>`, subject: 'Cena de empresa en la terraza', text: '¿Tenéis sitio el viernes para 20?' };
 const ANSWER = 'Sí, os esperamos el viernes en la terraza.';
 const DRAFT_SUBJECT = '[data-testid=email-inbox-draft-subject]';
 
@@ -92,23 +91,29 @@ async function uploadWithARefusal(page: Page): Promise<void> {
   await toastSaying(page, PROGRAM.name).focus();
 }
 
-const inThreeDays = (): string => new Date(Date.now() + 3 * 86_400_000).toISOString();
+const saveDraft = (context: BrowserContext, mail: object) =>
+  post<{ id: string; version: number }>(context, '/email_inbox/drafts/save', { send_key: randomUUID(), version: 0, to: [{ address: ADVISER }], ...mail }, 200);
 
-/** A draft of the inbox's account, a scheduled email and a customer's email with its answer scheduled, three days ahead.
- *  Disconnecting the account takes them all. Gives the customer's conversation. */
-async function writeDrafts(context: BrowserContext, account: string): Promise<string> {
-  const save = (mail: object) =>
-    post<{ id: string; version: number }>(context, '/email_inbox/drafts/save', { send_key: randomUUID(), version: 0, to: [{ address: ADVISER }], ...mail }, 200);
-  const schedule = async (mail: object): Promise<void> => {
-    const { id, version } = await save(mail);
-    await post(context, '/email_inbox/drafts/schedule', { id, version, send_at: inThreeDays() }, 200);
-  };
-  await save({ account_id: account, ...DRAFT });
-  await schedule({ account_id: account, ...SCHEDULED });
-  await customerWrites(MAILBOX, { ...QUESTION, messageId: `${randomUUID()}@asesoria.example` });
-  const { data } = await api<{ rows: { id: string }[] }>(context, A, 'GET', `/email_inbox/conversations?search=${encodeURIComponent(QUESTION.subject)}`);
-  await schedule({ conversation_id: data.rows[0].id, text: ANSWER });
-  return data.rows[0].id;
+async function scheduleDraft(context: BrowserContext, mail: object): Promise<void> {
+  const { id, version } = await saveDraft(context, mail);
+  await post(context, '/email_inbox/drafts/schedule', { id, version, send_at: new Date(Date.now() + 3 * 86_400_000).toISOString() }, 200);
+}
+
+/** A draft of the inbox's account and a scheduled email, three days ahead. Disconnecting the account takes both. */
+async function writeDrafts(context: BrowserContext, account: string): Promise<void> {
+  await saveDraft(context, { account_id: account, ...DRAFT });
+  await scheduleDraft(context, { account_id: account, ...SCHEDULED });
+}
+
+/** Opens a customer's email whose answer is scheduled: at the end of its thread, its head shares a phone's width with
+ *  its time and its three icons. The email arrives only now: the list of the inbox shortens the start of each. */
+async function openScheduledAnswer(page: Page): Promise<void> {
+  const context = page.context();
+  const subject = 'Cena de empresa en la terraza';
+  await customerWrites(MAILBOX, { from: `Concepción Arrieta <${ADVISER}>`, subject, messageId: `${randomUUID()}@asesoria.example`, text: '¿Tenéis sitio?' });
+  const { data } = await api<{ rows: { id: string }[] }>(context, A, 'GET', `/email_inbox/conversations?search=${encodeURIComponent(subject)}`);
+  await scheduleDraft(context, { conversation_id: data.rows[0].id, text: ANSWER });
+  await page.goto(`${A}/email_inbox/inbox?conversation=${data.rows[0].id}`);
 }
 
 /** Takes away what `seedRecords` puts, also what a run that fell left behind. */
@@ -138,9 +143,9 @@ export async function removeRecords(context: BrowserContext): Promise<void> {
   await api(context, A, 'POST', '/files/delete', { path: FOLDER });
 }
 
-/** Puts a task with its project, a group of extras, a voucher, a pending sales order and an email account with a draft,
- *  a scheduled email and a scheduled answer in the business at `A`, its apps on: the sheet of each, the window that delivers the order, the
- *  inbox, its «Drafts», its «Scheduled» and the answer in its thread. */
+/** Puts a task with its project, a group of extras, a voucher, a pending sales order and an email account with a draft and
+ *  a scheduled email in the business at `A`, its apps on: the sheet of each, the window that delivers the order, the
+ *  inbox, its «Drafts», its «Scheduled» and a scheduled answer in its thread. */
 export async function seedRecords(context: BrowserContext): Promise<RecordScreen[]> {
   fakeMailUp();
   await removeRecords(context);
@@ -152,7 +157,7 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
   const dish = await createProduct(context, DISH);
   const buyer = await post<{ id: string }>(context, '/customer/customers', { name: BUYER });
   const order = await post<{ id: string }>(context, '/sales_order/orders', { customer_id: buyer.id, lines: [{ product_id: dish.id, boxes: 2 }] });
-  const conversation = await writeDrafts(context, await connectAccount(context, MAILBOX));
+  await writeDrafts(context, await connectAccount(context, MAILBOX));
   await post(context, '/files/folder', { parent: '', name: FOLDER }, 200);
   const sheet = (of: string, address: string, says: string, open: RecordScreen['open']): RecordScreen => ({
     screen: `sheet of ${of}`,
@@ -175,9 +180,11 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
     { screen: 'email inbox · scheduled', address: '/email_inbox/inbox?folder=scheduled', whole: DRAFT_SUBJECT, says: SCHEDULED.subject },
     {
       screen: 'email inbox · a scheduled answer in its thread',
-      address: `/email_inbox/inbox?conversation=${conversation}`,
+      address: '/email_inbox/inbox',
+      open: openScheduledAnswer,
       whole: '[data-testid=email-inbox-scheduled]',
       says: ANSWER,
+      within: '[data-testid=email-inbox-conversation]',
     },
     {
       screen: 'notice of an upload',
