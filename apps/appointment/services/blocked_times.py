@@ -23,8 +23,10 @@ from apps.appointment.schemas.blocked_times import (
     BlockedTimeUpdateIn,
 )
 from apps.appointment.schemas.fields import END_BEFORE_START, DeletedOut
+from apps.appointment.services.attempts import block_before
 from apps.appointment.services.writes import _actor
 from apps.staff.queries.reads import resolve_member
+from base.attempts import attempt_of, saved_once
 from base.business import business_zone
 
 WEEKLY = ("weekly", "biweekly")
@@ -108,13 +110,12 @@ def member_of(data, current):
     return None if {"staff_id", "staff"} & data.model_fields_set else current
 
 
-def write_series(data, member, start, end, series: BlockedTimeSeries | None = None) -> BlockedTimeSeries:
-    """The repeating block that follows ``data`` from ``start`` to ``end`` (``series`` itself, emptied, when it is
-    sent), and one block per date of its rule."""
+def series_fields(data, member, start, end) -> dict:
+    """What the repeating block that follows ``data`` from ``start`` to ``end`` keeps."""
     zone = business_zone()
     first = engine.wall(start, zone)
     days = (engine.wall(end, zone).date() - first.date()).days
-    fields = dict(
+    return dict(
         title=data.title,
         block_type=data.block_type,
         staff=member,
@@ -127,6 +128,24 @@ def write_series(data, member, start, end, series: BlockedTimeSeries | None = No
         duration_minutes=days * 24 * 60 if data.all_day else int((end - start).total_seconds() // 60),
         all_day=data.all_day,
     )
+
+
+def dated_blocks(series: BlockedTimeSeries) -> list[BlockedTime]:
+    """One block per date of the rule of ``series``, not saved yet."""
+    pattern = engine.Pattern(series.frequency, series.day_of_week, series.start_date, series.end_date)
+    return [
+        BlockedTime(
+            series=series, title=series.title, block_type=series.block_type, staff=series.staff,
+            reason=series.reason, all_day=series.all_day, **span(series, day),
+        )
+        for day in engine.dates(pattern, series.end_date)[0]
+    ]
+
+
+def write_series(data, member, start, end, series: BlockedTimeSeries | None = None) -> BlockedTimeSeries:
+    """The repeating block that follows ``data`` from ``start`` to ``end`` (``series`` itself, emptied, when it is
+    sent), and one block per date of its rule."""
+    fields = series_fields(data, member, start, end)
     if series is None:
         series = BlockedTimeSeries.objects.create(**fields)
     else:
@@ -134,15 +153,20 @@ def write_series(data, member, start, end, series: BlockedTimeSeries | None = No
         for name, value in fields.items():
             setattr(series, name, value)
         series.save()
-    pattern = engine.Pattern(series.frequency, series.day_of_week, series.start_date, series.end_date)
-    BlockedTime.objects.bulk_create(
-        BlockedTime(
-            series=series, title=series.title, block_type=series.block_type, staff=member,
-            reason=series.reason, all_day=series.all_day, **span(series, day),
-        )
-        for day in engine.dates(pattern, series.end_date)[0]
-    )
+    BlockedTime.objects.bulk_create(dated_blocks(series))
     return series
+
+
+def place(block: BlockedTime, data: BlockedTimeCreateIn) -> None:
+    """Saves a new block: alone, or as the first date of the repetition ``data`` asks for, which so keeps its attempt."""
+    if data.repeat is None:
+        block.save()
+        return
+    series = BlockedTimeSeries.objects.create(**series_fields(data, block.staff, block.start, block.end))
+    first, *rest = dated_blocks(series)
+    block.series, block.start, block.end = series, first.start, first.end
+    block.save()
+    BlockedTime.objects.bulk_create(rest)
 
 
 @operation(
@@ -175,24 +199,20 @@ def write_series(data, member, start, end, series: BlockedTimeSeries | None = No
     },
 )
 def create_blocked_time(ctx: OperationContext, data: BlockedTimeCreateIn) -> dict:
+    if (already := block_before(data)) is not None:
+        return blocked_out(already)
     member = member_of(data, None)
     start, end = block_span(data.start, data.end, data.all_day)
     check_repeat(data.repeat, start)
-    series_id = None
-    if data.repeat is None:
-        block = BlockedTime.objects.create(
-            title=data.title, block_type=data.block_type, start=start, end=end, all_day=data.all_day,
-            staff=member, reason=data.reason, created_by=_actor(ctx),
-        )
-    else:
-        series = write_series(data, member, start, end)
-        series_id = str(series.id)
-        block = first_of(series)
-    record_event(
-        ctx,
-        events.BLOCKED_TIME_CREATED,
-        {"id": str(block.id), "staff_id": str(member.id) if member else None, "series_id": series_id},
+    new = BlockedTime(
+        title=data.title, block_type=data.block_type, start=start, end=end, all_day=data.all_day,
+        staff=member, reason=data.reason, created_by=_actor(ctx), **attempt_of(data),
     )
+    block, now = saved_once(new, lambda: block_before(data), lambda made: place(made, data))
+    if now:
+        series_id = str(block.series_id) if block.series_id else None
+        staff_id = str(member.id) if member else None
+        record_event(ctx, events.BLOCKED_TIME_CREATED, {"id": str(block.id), "staff_id": staff_id, "series_id": series_id})
     return blocked_out(block)
 
 

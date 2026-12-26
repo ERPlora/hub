@@ -39,6 +39,8 @@ export interface BlockedTimeCreateIn {
   staff?: string | null;
   reason?: string;
   repeat?: BlockedTimeRepeat | null;
+  /** The same on a retry, which answers with the block the first try made. */
+  attempt_key?: string;
 }
 
 export interface BlockedTimeUpdateIn {
