@@ -30,6 +30,7 @@ from apps.appointment.schemas.references import (
     Services,
     _named,
 )
+from base.attempt_key import AttemptIn
 from base.weekdays import Weekday
 
 Frequency = Literal["daily", "weekly", "biweekly", "monthly"]
@@ -68,7 +69,7 @@ class RecurringRule(In):
     )
 
 
-class RecurringCreateIn(RecurringRule, CustomerOf):
+class RecurringCreateIn(AttemptIn, RecurringRule, CustomerOf):
     services: Services = Field(description=D_SERVICES)
     staff_id: UUID | None = Field(None, description="The professional's id.", json_schema_extra=A_MEMBER)
     staff: StaffSaid = Field(None, validate_default=True, description="The professional's name.")

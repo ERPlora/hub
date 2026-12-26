@@ -768,3 +768,17 @@ msgid_plural "After %(n)s appointments"
 msgstr[0] "Tras %(n)s cita"
 msgstr[1] "Tras %(n)s citas"
 msgstr[2] "Tras %(n)s citas"
+
+msgid "attempt key"
+msgstr "clave del intento"
+
+msgid "attempt content"
+msgstr "contenido del intento"
+
+#, python-format
+msgid "The repeating appointment for %(name)s was already created, as it was before your latest changes. Find it in Repeating: creating it again creates another one."
+msgstr "La cita periódica de %(name)s ya se creó, tal como estaba antes de tus últimos cambios. Búscala en Periódicas: si vuelves a crearla, se creará otra."
+
+#, python-format
+msgid "The block %(title)s was already made, as it was before your latest changes. Find it in the agenda: blocking the time again makes another block."
+msgstr "El bloqueo %(title)s ya se hizo, tal como estaba antes de tus últimos cambios. Búscalo en la agenda: si vuelves a bloquear el tiempo, se hará otro bloqueo."
