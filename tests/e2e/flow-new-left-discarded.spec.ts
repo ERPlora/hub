@@ -11,7 +11,7 @@ import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { openFromMyApps } from './topbar';
+import { openFromMyApps, pressBarAction } from './topbar';
 import { question } from './unsaved-back-helpers';
 
 const TAG = 'E2E left new flow';
@@ -41,7 +41,7 @@ for (const size of FLEET_SIZES) {
     await nameField(page).fill(`${TAG} ${label}`);
 
     await awayAndBackToTheList(page);
-    await shown(page).locator('[data-testid=flow-new]').click();
+    await pressBarAction(page, 'flow-new');
     await page.waitForURL(/\/flow\/automations\/new$/);
 
     await expect(nameField(page)).toHaveValue('');

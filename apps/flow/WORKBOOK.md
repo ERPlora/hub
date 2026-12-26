@@ -389,7 +389,8 @@ Pantalla: Editor de automatización
 Pasos:
 1. En **Automatizaciones** pulsa **Nueva automatización**.
 2. Se abre el editor vacío: «Automatización sin nombre», «En pausa», el disparador «Solo cuando pulses
-   Ejecutar» y «Todavía no hay pasos…».
+   Ejecutar» y «Todavía no hay pasos…». También al volver tras salir a otra pantalla con una automatización nueva a
+   medias: lo que tenía se descartó al salir.
 3. Escribe el nombre, elige cuándo arranca y añade los pasos.
 4. Pulsa **Guardar**: sale «Guardada.» y el editor sigue abierto sobre ella; ya se le pueden conceder
    permisos.
@@ -762,7 +763,8 @@ Pasos:
 Entra: el borrador pendiente, tal como lo dejó el asistente, con sus notas. Si se lo pides al asistente, su
 tarjeta nombra el borrador por su nombre, nunca por su código.
 Sale: una automatización nueva sin permisos y el borrador usado, con el enlace a ella
-(`flow.flow.created`, `flow.draft.used`). Salir sin guardar deja el borrador en la bandeja.
+(`flow.flow.created`, `flow.draft.used`). Salir sin guardar deja el borrador en la bandeja, y al revisarlo otra vez
+sale como lo escribió el asistente, sin lo que se cambió antes de salir.
 Si falla: si no encaja (una acción que no existe aquí), el mensaje junto al paso y no se crea nada; un
 borrador ya decidido, «Ese borrador ya se decidió.». Si se crea pero no se puede encender, se abre la
 automatización con el motivo y el interruptor sin guardar: sigue en pausa hasta que **Guardar** la encienda, sin
