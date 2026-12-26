@@ -11,6 +11,7 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { insideTheApp, pressBack } from './system-back-helpers';
+import { fromSideMenu } from './topbar';
 
 appsOnForTheFile(['email_inbox']);
 
@@ -46,13 +47,6 @@ async function tapTile(page: Page, path: string): Promise<void> {
   await tile.click();
 }
 
-/** An entry of the side menu: pinned from 992 px, through the hamburger's drawer below. */
-async function fromMenu(page: Page, id: 'home' | 'files'): Promise<void> {
-  const entry = page.locator(`ion-menu.dash-menu [data-testid=nav-${id}]`);
-  if (!(await entry.isVisible())) await shown(page).locator('ion-header.app-topbar ion-menu-button').click();
-  await entry.click();
-}
-
 const topbarBack = (page: Page): Promise<void> => shown(page).locator('ion-header.app-topbar [data-testid=topbar-back]').click();
 
 /** Opens the app from its tile, comes back Home `back`, taps the menu's «Home» on Home, and opens it again. */
@@ -61,7 +55,7 @@ async function reopenAfterMenuHome(page: Page, path: string, back: (page: Page) 
   await appOnView(page, path);
   await back(page);
   await homeOnView(page);
-  await fromMenu(page, 'home');
+  await fromSideMenu(page, 'home');
   await homeOnView(page);
   await tapTile(page, path);
   await appOnView(page, path);
@@ -95,9 +89,9 @@ test('tablet: the email inbox, opened again after a visit to Files, the topbar B
   await reopenAfterMenuHome(page, '/email_inbox/inbox', topbarBack);
   await topbarBack(page);
   await homeOnView(page);
-  await fromMenu(page, 'files');
+  await fromSideMenu(page, 'files');
   await expect(page).toHaveURL(`${A}/files`);
-  await fromMenu(page, 'home');
+  await fromSideMenu(page, 'home');
   await homeOnView(page);
   await reopenAfterMenuHome(page, '/email_inbox/inbox', topbarBack);
 });
