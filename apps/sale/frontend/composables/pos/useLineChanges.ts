@@ -24,7 +24,7 @@ export function useLineChanges({ attempt, typed }: CheckWrites) {
           ? removeLine.run({ order_id: id, line_id: line.id })
           : updateLine.run({ order_id: id, line_id: line.id, quantity }),
       'sale.pos.lineChangeFailed',
-      (words) => (kept = typed.refused(line, words)),
+      { refused: (words) => (kept = typed.refused(line, words)) },
     );
     if (!done.ok && !kept) toastError(done.message);
   }

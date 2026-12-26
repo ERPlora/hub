@@ -58,6 +58,8 @@ export interface Till {
   /** Once every write queued so far has answered: whether every quantity typed on the check is saved (if not, says so).
    *  What goes on from the check (the charge) waits for it. */
   settled(): Promise<boolean>;
+  /** Runs `next` (opens «Bill» or «Park check») only once `settled()` says yes. */
+  whenSettled(next: () => void): Promise<void>;
   toggleGift(line: OrderLineOut): Promise<void>;
   setNote: ReturnType<typeof useLineNote>;
   setLineStaff(line: OrderLineOut, staffId: string | null): Promise<void>;
@@ -67,7 +69,8 @@ export interface Till {
   /** The title of the check, counting one just typed that the hub has not saved yet; empty without one. */
   title: Readonly<Ref<string>>;
   rename(label: string): Promise<void>;
-  /** Parks it under `label`; without one, under the title it has or, with none, the time. */
+  /** Parks it under `label`; without one, under the title it has or, with none, the time. Not while a quantity typed
+   *  on it is not saved: the words say so. */
   park(label?: string): Promise<WriteResult>;
   voidCheck(): Promise<WriteResult>;
   resume(orderId: string): void;
@@ -96,5 +99,8 @@ export function useTill(options: TillOptions): Till {
     ...useFollowCheck(writes, options),
     release: writes.release,
     settled: writes.settled,
+    whenSettled: async (next) => {
+      if (await writes.settled()) next();
+    },
   };
 }
