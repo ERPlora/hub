@@ -33,6 +33,7 @@ from apps.online_order.pickup import ahead_check, customer_card, pickup_moment
 from apps.online_order.sale_check import into_sale_check
 from apps.online_order.queries import ORDER_NOT_FOUND, PUBLIC, code_row, ordering_open, settings_row, table_of
 from apps.online_order.queries.ordering_ahead import current_settings, refuse_while_delivery_off, refuse_while_pickup_off
+from apps.online_order.queries.table_payment import open_checks
 from apps.online_order.schemas import (
     OrderDecidedOut,
     OrderRefIn,
@@ -148,13 +149,13 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     _count(ctx, str(table.id))
     lines, amounts = priced_lines(caller, data.lines, Order.Channel.DINE_IN)
     order = _saved(caller, lines, charged(caller, lines, amounts).total, table_id=table.id)
-    open_checks = [check.order_id for check in table.checks if check.order_id]
-    if open_checks or current_settings().auto_accept:
+    checks = open_checks(table)
+    if checks or current_settings().auto_accept:
         # Nobody of the staff seats the table, writes in its check nor sends its round: Tables and the kitchen name no
         # waiter, never this page's own label.
-        writes = CHECK_WRITES if open_checks else SEAT_WRITES
+        writes = CHECK_WRITES if checks else SEAT_WRITES
         writer = replace(caller, actor="", permissions=caller.permissions | writes)
-        check_id = into_check(writer, order, lines, open_checks[0] if open_checks else None)
+        check_id = into_check(writer, order, lines, table)
         _accepted(caller, order, check_id, decided_by="")
     return {"id": order.id, "status": order.status, "total": order.total}
 
@@ -195,12 +196,26 @@ def _id(value) -> str | None:
     return None if value is None else str(value)
 
 
-def into_check(ctx: OperationContext, order: Order, lines: list[OrderLine], check_id=None):
-    """Puts ``lines`` of ``order`` into the table's check (opening it in Tables, as an online order's, when none is
-    given) at Sales' prices, and sends the check's round to the kitchen to eat in; the check's id. ``ctx``'s actor is
+def _party(table) -> dict:
+    """Whose party sits when the order opens the check of ``table``: whoever orders from its QR already sits there, so
+    at a table its reservations paint Reserved it is the reservation whose time is nearest now."""
+    if not table.reservations:
+        return {}
+    now = timezone.now()
+    nearest = min(table.reservations, key=lambda shown: abs(shown.held_from - now))
+    return {"reservation_id": str(nearest.reservation_id)}
+
+
+def into_check(ctx: OperationContext, order: Order, lines: list[OrderLine], table):
+    """Puts ``lines`` of ``order`` into the check of ``table`` (opening it in Tables, as an online order's, when it has
+    none) at Sales' prices, and sends the check's round to the kitchen to eat in; the check's id. ``ctx``'s actor is
     who Tables names as the table's waiter when it opens it and who the kitchen names as the round's."""
-    if check_id is None:
-        check_id = call(ctx, "table.session.open", {"table_id": str(order.table_id), "source": "online"}).order_id
+    checks = open_checks(table)
+    if checks:
+        check_id = checks[0]
+    else:
+        seat = {"table_id": str(order.table_id), "source": "online", **_party(table)}
+        check_id = call(ctx, "table.session.open", seat).order_id
     into_sale_check(ctx, check_id, lines, Order.Channel.DINE_IN)
     return check_id
 
@@ -266,8 +281,7 @@ def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
         check_id = ahead_check(ctx, order, list(order.lines.all()))
     else:
         table = call(ctx, "table.table.get", {"id": str(order.table_id)})
-        open_checks = [check.order_id for check in table.checks if check.order_id]
-        check_id = into_check(ctx, order, list(order.lines.all()), open_checks[0] if open_checks else None)
+        check_id = into_check(ctx, order, list(order.lines.all()), table)
     _accepted(ctx, order, check_id, decided_by=_who(ctx))
     return {"id": order.id, "status": order.status, "sale_order_id": check_id}
 
