@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The order on screen (SALES_ORDER-F04 to F06): its lines, the delivery day (not before today) and the note, what it
-// adds up to, and «Save order» or «Deliver and invoice». If saving fails, the order stays as it is with «Retry»; while its
-// lines are priced for the customer chosen instead, or if that failed (with «Retry»), it cannot be saved.
+// adds up to, and «Save order» or «Deliver and invoice». If saving fails, or its answer is lost, the order stays as it is
+// with «Retry»; while its lines are priced for the customer chosen instead, or if that failed (with «Retry»), it cannot be
+// saved.
 // While it has something not saved, leaving the screen asks first. While a discount is refused, neither goes on: the
 // person is taken to that discount instead.
 import { DateField, EmptyState, InlineFeedback } from '@erplora/ui/components';
@@ -24,11 +25,13 @@ const props = withDefaults(
     heading?: boolean;
     saving?: boolean;
     failure?: string | null;
+    /** The last save never heard back: `failure` says that it could not be confirmed, not that it failed. */
+    unconfirmed?: boolean;
     /** Its lines, priced for the customer on screen: `loading` while they are read again for another one. */
     pricing?: 'ready' | 'loading' | 'error';
     pricingFailure?: string | null;
   }>(),
-  { heading: false, saving: false, failure: null, pricing: 'ready', pricingFailure: null },
+  { heading: false, saving: false, failure: null, unconfirmed: false, pricing: 'ready', pricingFailure: null },
 );
 const emit = defineEmits<{ save: []; deliver: []; reprice: [] }>();
 useUnsavedScreen(props.draft.unsaved);
@@ -69,7 +72,7 @@ function unlessRefused(then: () => void): void {
         tone="danger"
         answers
         role="alert"
-        :heading="$t('sales_order.panel.saveFailed')"
+        :heading="unconfirmed ? undefined : $t('sales_order.panel.saveFailed')"
       >
         {{ failure }}
         <template #actions>

@@ -157,7 +157,7 @@ access.". With accounts connected but none the viewer has access to: "You have n
 **Go to Settings** for whoever can configure.
 
 #### Conversation
-<!-- from WORKBOOK.md sha256:f62bcdb1c335 -->
+<!-- from WORKBOOK.md sha256:9dda12758e01 -->
 It opens beside the list or on the whole page (see above), with the subject at the top and its button to close it:
 **Close** beside the list, **Back to the list** on the whole page. After the subject, once it has loaded, **Copy
 link** (just the icon) copies the conversation's address, with the list as it was, and says "Link copied". It shows
@@ -634,7 +634,7 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:fa694b7599ee -->
+<!-- from WORKBOOK.md sha256:0abc3407ff69 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner

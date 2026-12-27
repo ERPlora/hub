@@ -83,6 +83,9 @@
       "lineChangeFailed": "That change to the line could not be saved. The line is back as it was.",
       "lineNotSaved": "Couldn't save that item — tap again",
       "menuUnconfirmed": "We couldn’t confirm whether the menu was added to the check. Adding it again won’t add it twice.",
+      "itemUnconfirmed": "We couldn’t confirm whether the item was added to the check. Adding it again won’t add it twice.",
+      "openPriceUnconfirmed": "We couldn’t confirm whether the amount was added to the check. Adding it again won’t add it twice.",
+      "serviceUnconfirmed": "We couldn’t confirm whether the service was added to the check. Adding it again won’t add it twice.",
       "lineStaffFailed": "The line could not be moved to another professional. It stays with the one it had.",
       "staffSaveFailed": "Who serves the check could not be changed. It stays with whoever served it.",
       "discountTicket": "Check discount",
@@ -610,7 +613,8 @@
         "createTitle": "New quick note",
         "editTitle": "Edit quick note",
         "add": "Add",
-        "save": "Save"
+        "save": "Save",
+        "unconfirmed": "We couldn’t confirm whether the quick note was added. Adding it again won’t add it twice."
       },
       "saveFailed": "The quick note could not be saved.",
       "deleteTitle": "Delete quick note",
@@ -643,7 +647,8 @@
         "add": "Add",
         "save": "Save",
         "namePlaceholder": "e.g. Fruit and veg",
-        "taxPlaceholder": "Choose the {tax}"
+        "taxPlaceholder": "Choose the {tax}",
+        "unconfirmed": "We couldn’t confirm whether the section was added. Adding it again won’t add it twice."
       },
       "taxCategoryMissing": "Choose the {tax} this section charges.",
       "saveFailed": "The section could not be saved.",

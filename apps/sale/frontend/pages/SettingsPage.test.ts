@@ -6,7 +6,8 @@
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import { EMPLOYEE, type MountOptions, mountSale } from '../__tests__/mount-sale';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
+import { EMPLOYEE, ionValue, type MountOptions, mountSale } from '../__tests__/mount-sale';
 import SettingsForm from '../components/backoffice/SettingsForm.vue';
 import { settings } from '../components/pos/__tests__/fixtures';
 import SettingsPage from './SettingsPage.vue';
@@ -43,4 +44,11 @@ describe('SettingsPage', () => {
     expect(m.find('sale-settings-read-only').text()).toBe('You do not have permission to change these settings. Ask an administrator if you need to.');
     expect(m.find('sale-settings-save').exists()).toBe(false);
   });
+
+  itReleasesOnLeave(async () => {
+    const m = await setup();
+    await m.result('sale.settings.get', { ...SETTINGS, max_discount_percent: 100 });
+    const discount = () => m.inDoc('sale-settings-field-max_discount_percent') as (Element & { value?: unknown }) | null;
+    return { ...m, change: () => ionValue(discount(), '55', 'ionInput'), shown: () => discount()?.value };
+  }, 'a maximum discount changed and discarded on the way out is back as saved when the settings are opened again');
 });

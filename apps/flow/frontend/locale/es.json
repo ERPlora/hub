@@ -50,6 +50,7 @@
       "bulkEnable": "Encenderla | Encenderlas",
       "bulkPause": "Ponerla en pausa | Ponerlas en pausa",
       "copied": "Copiada, y la copia está en pausa. No lleva ninguno de los permisos de la original: concédele lo que necesite antes de encenderla.",
+      "copyUnknown": "No hemos podido confirmar si la copia se hizo. Si vuelves a copiarla no se duplicará.",
       "deleteTitle": "¿Borrar «{name}»?",
       "deleteMessage": "Esto no se puede deshacer. Su historial se queda.",
       "deleteYes": "Sí, bórrala",
@@ -89,6 +90,7 @@
     },
     "gallery": {
       "heading": "Automatizaciones hechas",
+      "unknown": "No hemos podido confirmar si la automatización se creó. Si vuelves a usarla no se duplicará.",
       "guide": "¿Cómo funciona esto?",
       "sectors": {
         "any": "Cualquier negocio",
@@ -245,6 +247,7 @@
       "save": "Guardar",
       "saving": "Guardando…",
       "saved": "Guardada.",
+      "createUnknown": "No hemos podido confirmar si la automatización se creó. Si vuelves a guardar no se duplicará.",
       "checkMarked": "Revisa los datos marcados.",
       "enable": "Encender esta automatización",
       "tabs": {
@@ -260,6 +263,7 @@
       "runYes": "Sí, ejecútala",
       "runNo": "Cancelar",
       "ran": "Ejecutada. Mírala en Historial.",
+      "runUnknown": "No hemos podido confirmar si la automatización se ejecutó. Si vuelves a ejecutarla no se ejecutará dos veces.",
       "draftBanner": "Esto es un borrador que escribió el asistente. Está apagado, no tiene permisos y no pasa nada hasta que lo actives tú.",
       "draftNotes": "Lo que el asistente no ha podido decidir",
       "draftGone": "Ese borrador ya no está esperando.",

@@ -2,9 +2,11 @@
 // The Vite config is a contract with Django (`packages/live/live/spa.py` and `LIVE["spa"]` in
 // `config/settings/modules.py`): the dev server URLs and the manifest Django reads come from here. In Node, where the config
 // runs: under happy-dom a stand-in for `node:os` never reaches the config's own import of it.
-import { dirname } from 'node:path';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Plugin, PluginOption, Rollup } from 'vite';
+import { createServer, type Plugin, type PluginOption, type Rollup } from 'vite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { business } from './base/frontend/__tests__/business';
@@ -139,6 +141,34 @@ describe('vite.config', () => {
       vi.resetModules();
       await expect(import('./vite.config')).rejects.toThrow(/VITE_DEV_PORT/);
     });
+  });
+
+  it('keeps every Python environment (.venv) out of the dev server watcher, a nested one too, and still watches the frontends', async () => {
+    // The Python packages are some 24 000 files: with a dozen test stacks on one machine, their Vites used up the
+    // system's file watchers (ENOSPC) and the next one died at start.
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'hub-vite-watch-')));
+    for (const file of ['frontend/main.ts', '.venv/lib/site.py', 'packages/live/.venv/lib/site.py', 'packages/live/src/index.ts']) {
+      mkdirSync(join(root, dirname(file)), { recursive: true });
+      writeFileSync(join(root, file), '');
+    }
+    const server = await createServer({
+      configFile: false,
+      root,
+      logLevel: 'silent',
+      server: { watch: config.server?.watch, hmr: false, ws: false },
+      optimizeDeps: { noDiscovery: true },
+    });
+    try {
+      await vi.waitFor(() => expect(server.watcher.getWatched()[join(root, 'packages/live/src')]).toContain('index.ts'));
+      const watched = server.watcher.getWatched();
+      expect(watched[root]).toContain('frontend');
+      expect(watched[root]).not.toContain('.venv');
+      expect(watched[join(root, 'packages/live')]).not.toContain('.venv');
+      expect(Object.keys(watched).filter((dir) => dir.split(sep).includes('.venv'))).toEqual([]);
+    } finally {
+      await server.close();
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('tests the shell entry and every app frontend in happy-dom', () => {

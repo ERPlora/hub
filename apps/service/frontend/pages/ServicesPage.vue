@@ -26,7 +26,7 @@ import { computed, ref, watch } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import ServiceFormModal from '../components/ServiceFormModal.vue';
 import { useLocale, useT } from '../composables/useT';
-import { filterCents, formatMoney, useBusinessMoney } from '../lib/format';
+import { amountFilterErrors, filterCents, formatMoney, useBusinessMoney } from '../lib/format';
 import type { PricingType, ServiceListIn, ServiceOut, ServiceStatus } from '../operations/catalog';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
@@ -49,8 +49,12 @@ const canArchive = computed(() => session.can('service.delete_service'));
 const readsAgenda = computed(() => session.can('appointment.view_own_appointment'));
 
 const filters = ref<DataTableFilters>({});
-/** Under an end of a whole-number filter that holds none, what it cannot be read as (it is not asked for). */
-const filterErrors = computed(() => wholeFilterErrors(filters.value, ['duration_minutes_from', 'duration_minutes_to'], t));
+/** Under an end of a filter that cannot be read (it is not asked for): a price that is no amount of the business's money,
+ *  or reads two ways, and a duration that is no whole number. */
+const filterErrors = computed(() => ({
+  ...amountFilterErrors(filters.value, ['price_from', 'price_to'], { t, locale: locale.value, money: money.value }),
+  ...wholeFilterErrors(filters.value, ['duration_minutes_from', 'duration_minutes_to'], t),
+}));
 const archivedView = computed(() => filters.value.status === 'archived');
 
 /** Minor units of the business's currency of a typed price filter; nothing when it is not an amount. */
@@ -120,7 +124,7 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
     // Stays beside the name on a 360 px phone; the price itself is never cut.
     minWidth: '4.5rem',
     format: (_, row) => formatMoney(row.price, locale.value, money.value),
-    filter: { type: 'range' },
+    filter: { type: 'range', amount: true },
   },
   {
     key: 'duration_minutes',

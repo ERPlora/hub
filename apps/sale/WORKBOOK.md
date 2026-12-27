@@ -605,6 +605,11 @@ tus tipos de IVA, en Impuestos.». Si en «Hace falta una aprobación» se pulsa
 entra y la hoja dice «Esto necesita la aprobación de un encargado.». Una sección cuya categoría fiscal se
 desactivó en Impuestos no añade la línea, como un artículo: ««Sección» no se puede vender: no tiene categoría
 fiscal. Falta configurar su IVA.», hasta que se reactive o se le elija otra.
+Si al añadir el importe a una cuenta ya abierta la respuesta del servidor no llega (la conexión se corta):
+«No hemos podido confirmar si el importe se añadió a la cuenta. Si vuelves a añadirlo no se duplicará.»; al volver a
+pulsar «Añadir», si el importe ya había entrado, la cuenta se queda con esa línea y no entra otra. Si antes se cambia
+el importe o la sección y ya había entrado, no entra nada más: «Frutas ya está en la cuenta, tal como estaba antes de
+tus últimos cambios: si vuelves a añadirlo, se añadirá otro.». Cerrar la hoja y volver a abrirla es otro importe.
 Implicados: TAX-F18, TAX-F21, BASE-F84
 
 ### SALE-F10 Vender por peso, tecleando la cantidad
@@ -660,8 +665,13 @@ suplemento de otro IVA es una línea propia con su base y su cuota; el stock lo 
 Si falla: los motivos de Suplementos salen dentro de la hoja («Elige al menos 1 en «Punto».», «Esta opción
 no se ofrece con este producto.»…), y un grupo obligatorio sin elegir tampoco entra pedido por el
 asistente. Si no se pueden leer los grupos, «No se han podido leer los suplementos de este producto.
-Inténtalo de nuevo.» y no entra nada; sin conexión, «No se pudo conectar con el servidor. Revisa tu conexión y
-vuelve a intentarlo en unos segundos.», y tampoco entra nada.
+Inténtalo de nuevo.» y no entra nada; sin conexión, si es la primera línea de la cuenta, «No se pudo conectar con el
+servidor. Revisa tu conexión y vuelve a intentarlo en unos segundos.», y tampoco entra nada.
+Si al añadir el artículo a una cuenta ya abierta la respuesta del servidor no llega (la conexión se corta):
+«No hemos podido confirmar si el artículo se añadió a la cuenta. Si vuelves a añadirlo no se duplicará.»; al volver a
+pulsar «Añadir», si ya había entrado, la cuenta se queda con esa línea y no entra otra. Si antes se cambia un
+suplemento y ya había entrado, no entra nada más: «Hamburguesa ya está en la cuenta, tal como estaba antes de tus
+últimos cambios: si vuelves a añadirlo, se añadirá otro.». Cerrar la hoja y volver a abrirla es otro artículo.
 Implicados: MODIFIER-F06, MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F12 Componer un menú
@@ -1200,6 +1210,8 @@ vuelve al gastar de nuevo la sesión: si sigue sin valer, lo dice el siguiente �
 por pagar: una línea pagada con bono no cuenta. Sin permiso para gastar sesiones, el hueco no
 aparece. Sin Servicios activa en el negocio el hueco tampoco aparece y, si se apaga con líneas pagadas
 con bono, cobrarlas se rechaza («Servicios no está activa en este negocio…»).
+Si la respuesta de «Deshacer» o de «Separar en N líneas» no llega pero el servidor lo hizo, el motivo de la
+línea se quita en cuanto vuelve a salir sin bono o separada, al volver la conexión.
 Implicados: SERVICE-F22, SERVICE-F23, SERVICE-F24, SERVICE-F25, SALE-F28, STAFF-F21
 
 ### SALE-F28 Consultar el historial y las cifras de ventas
@@ -1492,6 +1504,8 @@ Pasos:
    promocional», «Enviar el tique por correo» y «Compartir el tique». Estos dos últimos están apagados de inicio:
    encendidos, la ventana del tique ofrece enviarlo por correo y compartirlo, los dos en PDF.
 3. Pulsa **Guardar**: sale «Ajustes guardados.».
+4. Salir de **Ventas / TPV → Ajustes** con un cambio sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir
+   editando» lo conserva y «Descartar cambios» sale sin él, y los ajustes, abiertos otra vez, salen como están guardados.
 Entra: nada de otras apps.
 Sale: los ajustes del negocio (una fila). El servidor aplica al cobrar «Permitir efectivo / tarjeta /
 transferencia», «Exigir cliente», «Permitir descuentos», el descuento máximo y los precios con IVA
@@ -1532,6 +1546,11 @@ borró: «Esa sección ya no está en este negocio. Recarga la lista y vuelve a 
 una sección que ya no está, que deja la lista.
 Por el asistente: su tarjeta de confirmación dice la sección por su nombre, nunca por un identificador (una que ya no está
 no sale en la tarjeta), y el IVA que cobra con su tipo de hoy, como la lista («Producto — general · 21 %») (BASE-F97).
+Si al pulsar «Añadir» la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si
+la sección se añadió. Si vuelves a añadirla no se duplicará.»; al volver a pulsar «Añadir», si ya se había añadido,
+queda una sola. Si antes se cambia algo y ya se había añadido, no se añade otra: «La sección Frutas ya se añadió, tal
+como estaba antes de tus últimos cambios: si vuelves a añadirla, se añadirá otra.»; si otro la borró entretanto, «Esa
+sección ya no está en este negocio…». Cerrar la ventana y volver a abrirla es otra sección.
 Implicados: TAX-F01, BASE-F97
 
 ### SALE-F36 Preparar las notas rápidas
@@ -1550,6 +1569,11 @@ Sale: la nota rápida. Borrarla deja de ofrecerla; las notas ya escritas conserv
 Si falla: «No se ha podido guardar la nota rápida.»; una nota que ya no existe: «Esa nota rápida ya
 no está en este negocio. Recarga la lista y vuelve a intentarlo.», también desde su enlace, que deja la lista. El rechazo de un campo sale bajo él y
 se quita en cuanto se corrige ese campo.
+Si al pulsar «Añadir» la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si
+la nota rápida se añadió. Si vuelves a añadirla no se duplicará.»; al volver a pulsar «Añadir», si ya se había añadido,
+queda una sola. Si antes se cambia la nota y ya se había añadido, no se añade otra: «La nota rápida «sin sal» ya se
+añadió, tal como estaba antes de tus últimos cambios: si vuelves a añadirla, se añadirá otra.»; si otro la borró
+entretanto, «Esa nota rápida ya no está en este negocio…». Cerrar la ventana y volver a abrirla es otra nota.
 Implicados: ninguno
 
 ### SALE-F37 Añadir un medio de pago (Bizum, transferencia…)
@@ -1607,6 +1631,12 @@ importe está fuera de lo que admite el servicio (30,00 € – 80,00 €).». U
 la cita: «Ese no es el precio que reservó la cita para este servicio: está cancelada, es de otra clienta, no
 reservó este servicio o lo reservó más barato.». Sin Servicios activa, «Servicios» no sale en la tira y «Todos»
 enseña y cuenta solo los artículos de Inventario.
+Si al añadir un servicio con su importe a una cuenta ya abierta la respuesta del servidor no llega (la conexión
+se corta): «No hemos podido confirmar si el servicio se añadió a la cuenta. Si vuelves a añadirlo no se duplicará.»;
+al volver a pulsar «Añadir», si ya había entrado, la cuenta se queda con esa línea y no entra otra. Si antes se cambia
+el importe y ya había entrado, no entra nada más: «Mechas ya está en la cuenta, tal como estaba antes de tus últimos
+cambios: si vuelves a añadirlo, se añadirá otro.». Cerrar la hoja y volver a abrirla es otro servicio. Tocar un
+servicio de precio fijo suma uno más cada vez.
 Implicados: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Cobrar con lo que añade otra app (la propina)

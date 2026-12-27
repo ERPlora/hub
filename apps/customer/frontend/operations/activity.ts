@@ -36,7 +36,8 @@ declare module '@erplora/ui/sdk' {
       output: ActivityRow;
     };
     'customer.note.add': {
-      input: CustomerOfIn & { content: string; title?: string; author_name?: string };
+      /** `attempt_key`: the same on a retry, which answers with the note the first try added. */
+      input: CustomerOfIn & { content: string; title?: string; author_name?: string; attempt_key?: string };
       output: ActivityRow;
     };
   }

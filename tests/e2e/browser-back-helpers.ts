@@ -1,5 +1,5 @@
 // The browser's own Back (Chrome's on an Android tablet or a phone), in the browser, with no installed app (BASE-F05).
-import { type Dialog, expect, type Page, test, type ViewportSize } from '@playwright/test';
+import { type Dialog, expect, type Locator, type Page, test, type ViewportSize } from '@playwright/test';
 
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -36,6 +36,25 @@ export async function askedByTheBrowser(page: Page, answer: 'leave' | 'stay', le
 export async function firstPage(page: Page, address: string): Promise<void> {
   await page.goto(BEFORE);
   await page.goto(address);
+}
+
+/** The owner signed in, on Home opened as the first page of the visit, with the session kept for the sweep. */
+export async function homeAsFirstPage(page: Page): Promise<void> {
+  await login(page, A, '/');
+  await saveSessionForTheSweep(page.context());
+  await firstPage(page, `${A}/`);
+  await expect(shown(page).locator('[data-testid=home-my-app]').first()).toBeVisible();
+  await untilStill(page);
+}
+
+/** The screen of `path` is the one on view: its address, the only page the outlet shows, and what only it paints
+ *  (`mark`, looked for on the page on view). */
+export async function screenOnView(page: Page, path: string, mark: (onView: Locator) => Locator): Promise<void> {
+  await expect(page).toHaveURL(`${A}${path}`);
+  await expect(page.locator('ion-router-outlet > .ion-page:not(.ion-page-hidden)')).toHaveCount(1);
+  await expect(page.locator('ion-router-outlet > .ion-page.ion-page-invisible')).toHaveCount(0);
+  await expect(mark(shown(page)).first()).toBeVisible();
+  await untilStill(page);
 }
 
 /** A screen opened from Home inside the Hub, as its links do: the history behind it is the app's own. */

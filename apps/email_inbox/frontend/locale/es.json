@@ -138,6 +138,7 @@
       "moveError": "No se pudo mover el correo"
     },
     "composer": {
+      "invite": "Responder…",
       "reply": "Responder",
       "note": "Nota interna",
       "cc": "Cc",

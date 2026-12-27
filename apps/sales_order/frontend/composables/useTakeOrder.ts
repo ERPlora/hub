@@ -1,14 +1,15 @@
 // What the new order's screen sends (SALES_ORDER-F02, F05, F06, F10, F12): it saves the order on screen (a new one, or
 // the pending one being changed), delivers and invoices it in one step, takes a pending order to change it or an order
 // to repeat it, and prices the lines on screen again for their boxes when another customer is chosen or the boxes
-// change, as a volume price depends on them. A refusal keeps the order on screen and says why. A delivery whose answer
-// never came goes again with the key of the same attempt, so the server answers with the order it had delivered instead
-// of delivering another.
+// change, as a volume price depends on them. A refusal keeps the order on screen and says why. A new order saved, or a
+// delivery, whose answer never came goes again with the key of the same attempt, so the server answers with the order it
+// had saved or delivered instead of making another.
 import type { FormModalError } from '@erplora/ui/components';
 import { ApiError, type LiveClient, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { ref, shallowRef, watch } from 'vue';
 
 import { attemptAt } from '../../../../base/frontend/lib/attempt';
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 
 import type { CustomerRow, Payment, Terms } from '../operations';
@@ -112,20 +113,20 @@ function linePrices(client: LiveClient, draft: OrderDraft) {
 
 type LinePrices = ReturnType<typeof linePrices>;
 
-export function useTakeOrder(draft: OrderDraft) {
+const contentOf = (draft: OrderDraft) => ({ lines: draft.linesIn(), delivery_date: draft.delivery.value, note: draft.note.value });
+
+/** «Save order»: the order on screen saved, a new one or the pending one being changed. A new one whose answer was lost
+ *  says that it could not be confirmed, and saving it again is the same attempt. */
+function orderSave(draft: OrderDraft) {
   const { t } = useBaseI18n();
-  const client = useLiveClient();
-  const prices = linePrices(client, draft);
-  const create = useCommand('sales_order.order.create');
+  const create = useAttemptedWrite('sales_order.order.create', 'sales-order-new');
   const update = useCommand('sales_order.order.update');
-  const delivery = useCommand('sales_order.order.deliver');
-  const attempt = attemptAt('sales-order');
   const saving = ref(false);
   const failure = ref<string | null>(null);
-  const refusal = shallowRef<FormModalError | null>(null);
+  /** The last save never heard back: whether the order was saved is unknown, and `failure` says so. */
+  const unconfirmed = ref(false);
   // Why the order was not saved is about what was on screen: changing it takes the notice away.
   watch([draft.customer, draft.items, draft.delivery, draft.note], () => (failure.value = null), { deep: true });
-  const content = () => ({ lines: draft.linesIn(), delivery_date: draft.delivery.value, note: draft.note.value });
 
   /** Saves the order on screen; its number, or `null` when it was refused. */
   async function save(): Promise<string | null> {
@@ -135,16 +136,29 @@ export function useTakeOrder(draft: OrderDraft) {
     saving.value = true;
     failure.value = null;
     try {
-      const saved = editing ? await update.run({ id: editing.id, ...content() }) : await create.run({ customer_id: customer.id, ...content() });
+      const content = contentOf(draft);
+      const saved = editing ? await update.run({ id: editing.id, ...content }) : await create.run({ customer_id: customer.id, ...content });
       draft.reset();
       return saved.number;
     } catch (error) {
-      failure.value = said(error);
+      unconfirmed.value = !editing && create.lost.value;
+      failure.value = unconfirmed.value ? t('sales_order.panel.saveUnknown') : said(error);
       return null;
     } finally {
       saving.value = false;
     }
   }
+
+  return { saving, failure, unconfirmed, save };
+}
+
+export function useTakeOrder(draft: OrderDraft) {
+  const { t } = useBaseI18n();
+  const client = useLiveClient();
+  const prices = linePrices(client, draft);
+  const delivery = useCommand('sales_order.order.deliver');
+  const attempt = attemptAt('sales-order');
+  const refusal = shallowRef<FormModalError | null>(null);
 
   /** Delivers and invoices the order on screen; its invoice's number, or `null` when it was refused. */
   async function deliver(choice: { payment: Payment; days: Terms }): Promise<string | null> {
@@ -154,7 +168,7 @@ export function useTakeOrder(draft: OrderDraft) {
     refusal.value = null;
     const order = editing ? { id: editing.id } : { customer_id: customer.id };
     try {
-      const done = await delivery.run({ ...order, ...content(), weights: draft.weightsIn(), ...choice, attempt_key: attempt.key() });
+      const done = await delivery.run({ ...order, ...contentOf(draft), weights: draft.weightsIn(), ...choice, attempt_key: attempt.key() });
       attempt.done();
       draft.reset();
       return done.invoice_number;
@@ -166,7 +180,7 @@ export function useTakeOrder(draft: OrderDraft) {
   }
 
   const { pricing, pricingFailure, reprice } = prices;
-  return { saving, failure, refusal, delivering: delivery.pending, save, deliver, ...orderLoaders(client, draft, prices), pricing, pricingFailure, reprice };
+  return { ...orderSave(draft), refusal, delivering: delivery.pending, deliver, ...orderLoaders(client, draft, prices), pricing, pricingFailure, reprice };
 }
 
 export type TakeOrder = ReturnType<typeof useTakeOrder>;

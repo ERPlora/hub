@@ -97,14 +97,16 @@ a row to change it and say which professionals perform it, and **Archive** stops
 history.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:2fb4f48bae26 -->
+<!-- from WORKBOOK.md sha256:d99ce7b08c2b -->
 Table with the search box "Search service…", columns **Name** (with the photo's thumbnail before it or, without a photo,
 Services' icon), **Category, Pricing** (Fixed price, Hourly,
 From, Variable, Free), **Price** (in the business's currency), **Duration (min)** and **Status**: **Active**, **Not configured** (with the
 reason below, "No tax category: it cannot be charged") or **Archived**. It sorts by any column and, with
 the **Filters** button, it filters by Name, Category, Pricing, Price (from–to, in the business's currency),
 Duration and Status (the
-Status filter on **Archived** switches to the archived view); 50 per page. It is the same table on a phone: the
+Status filter on **Archived** switches to the archived view): an end that cannot be read says so below its field, in
+the same words as the service's price ("This is not an amount…", "This amount cannot be negative." or the two
+readings of "1.000"), or "Enter a whole number." in the Duration, and does not filter; 50 per page. It is the same table on a phone: the
 name and the price show, and what does not fit shows when the row opens with its arrow.
 
 **New service** opens the form: **Name, Pricing, Price (<currency>)** (in the business's currency and with

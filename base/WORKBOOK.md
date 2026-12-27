@@ -683,7 +683,7 @@ Pasos:
      tras «Seguir editando», la barra de abajo sigue marcando la pestaña de la pantalla y la siguiente salida vuelve a
      preguntar. Sin cambios, sale al momento.
      También sale «Mis apps» en la barra: la hoja empieza por «Inicio», que vuelve al Inicio, y sigue con las apps;
-     tocar una la abre.
+     tocar una la abre. Una palabra que no cabe en su baldosa, como «Automatizaciones», sigue debajo con un guion.
      «Inicio» está ahí aunque la lista aún cargue, esté vacía o no se haya podido leer. La hoja cabe siempre en la
      página, con su título y su «×» a la vista, también en el Chrome de una tableta o de un móvil con la barra de
      direcciones y con el tamaño de la interfaz al 120 %; las apps que no caben se desplazan dentro de la hoja.
@@ -892,10 +892,12 @@ Pasos:
   4. Escanea el código con la cámara del móvil y se abre la dirección de este negocio en su navegador.
   5. Para dejarlo fijo, lo instala desde el menú del navegador: en Chrome de Android, «Instalar app»; en Safari del
      iPhone o del iPad, Compartir → «Añadir a pantalla de inicio». Queda en la pantalla de inicio con su icono y el
-     nombre «ERPlora», y al tocarlo el Hub se abre a pantalla completa, sin la barra del navegador, como una app. No
-     hace falta la app de ERPlora en ese móvil. En el iPhone y el iPad, instalado o en Safari, al tocar un campo la
-     pantalla se ajusta a lo que deja libre el teclado y el campo queda a la vista encima, también los últimos de un
-     formulario, en una ventana o en una página.
+     nombre «ERPlora», y al tocarlo el Hub se abre a pantalla completa, sin la barra del navegador, como una app; la
+     franja de arriba del móvil, la de la hora y la batería, tiene el color de la barra del Hub, con el tema claro y con
+     el oscuro, y cambia con el tema. No hace falta la app de ERPlora en ese móvil. En un teléfono o una tableta,
+     instalado o en el navegador, al tocar un campo la pantalla se ajusta a lo que deja libre el teclado y el campo queda
+     a la vista encima, también los últimos de un formulario, en una ventana o en una página. Al cerrar el teclado, la
+     pantalla vuelve a estar entera.
 Entra: la dirección del negocio.
 Sale: nada guardado en el negocio.
 Si falla: si el código no se puede dibujar, en su lugar sale la dirección para escribirla en el móvil, también encima de
@@ -2533,7 +2535,11 @@ el archivo» con «Puede que esté dañado o guardado en otro formato. Descárga
 dispositivo.»; una hoja o un documento de más de 10 MB (o que al abrirlo ocuparía demasiado) ni se trae:
 «Demasiado grande para la vista previa» con «La vista previa abre archivos de hasta 10 MB. Descárgalo para abrirlo
 con una aplicación de tu dispositivo.». «Descargar» sigue siempre arriba. Si no se pudo descargar, «No se pudo
-descargar «carta.pdf»:» y el motivo.
+descargar «carta.pdf»:» y el motivo. Tras una actualización de ERPlora, con la página aún en la versión anterior, la
+pieza con la que la página lee un PDF, una hoja o un documento puede no llegar: la página se vuelve a cargar sola, en la
+misma carpeta y ya con la versión nueva, y el archivo se abre al pulsarlo otra vez; nunca dice que un archivo bueno está
+dañado. Si el servidor no responde, «No se pudo abrir el archivo» con «No llegó el contenido del archivo. Revisa la
+conexión e inténtalo de nuevo.».
 Implicados: CHAT-F03, BASE-F112 (dentro de la app)
 
 ### BASE-F75 Mover y renombrar un archivo o una carpeta
@@ -2943,7 +2949,10 @@ intentarlo.», «Esa persona no puede aprobarlo: pídeselo a alguien que pueda h
 aprobación»), «Esto ya no necesita aprobación: vuelve a hacerlo.», «Esto no se aprueba con un PIN.» (también si
 mientras tanto el rol de quien lo pide pasó a «No»), la espera tras demasiados intentos o «No se pudo enviar la
 aprobación. Comprueba la conexión y vuelve a intentarlo.». Sin nadie con PIN que pueda: «Aquí nadie puede aprobarlo con
-un PIN. Quien pueda hacerlo puede pasar su placa.». «Cancelar» devuelve a la app su rechazo.
+un PIN. Quien pueda hacerlo puede pasar su placa.». «Cancelar» devuelve a la app su rechazo. Tras una actualización
+de ERPlora, con la página aún en la versión anterior, la ventana puede no llegar: la página se vuelve a cargar sola, ya
+con la versión nueva, y al repetir la acción sale la pregunta. Si el servidor no responde, la app dice su rechazo, como
+con «Cancelar».
 Implicados: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Consultar quién aprobó qué

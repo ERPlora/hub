@@ -16,6 +16,7 @@ from pydantic.json_schema import SkipJsonSchema
 
 from apps.online_order.models_delivery import POSTAL_CODE_LENGTH
 from base.allergens import AllergensOut
+from base.attempt_key import AttemptIn
 from base.sensitive import CUSTOMER_CONTACT
 from base.schemas.assistant import names
 
@@ -242,7 +243,7 @@ class DeliveryIn(PickupIn):
 WHERE = "An order names a table's code, or without one the pickup or the delivery details."
 
 
-class PublicSendIn(PublicCodeIn):
+class PublicSendIn(PublicCodeIn, AttemptIn):
     lines: list[SendLineIn] = Field(min_length=1, max_length=MAX_LINES, description="What the table orders.")
     pickup: PickupIn | None = Field(None, description="Without a table's code: who orders ahead for pickup, and when.")
     delivery: DeliveryIn | None = Field(

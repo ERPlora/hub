@@ -65,6 +65,8 @@ export interface RecurringCreateIn {
   duration_minutes?: number | null;
   end_date?: string | null;
   max_occurrences?: number | null;
+  /** The same on a retry, which answers with the series the first try made. */
+  attempt_key?: string;
 }
 
 export interface RecurringUpdateIn {

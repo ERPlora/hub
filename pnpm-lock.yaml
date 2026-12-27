@@ -9,7 +9,7 @@ patchedDependencies:
     hash: 9c8b7d710c0283f927eaa0d3de78e91c3d22542dba5a91d2304e5087dbad89d7
     path: packages/ui/patches/@ionic__core@8.8.9.patch
   '@ionic/vue-router@8.8.9':
-    hash: 1817d9909dac5e550918cea9f0320bdc1698b41f05d01a86d76f5761948037c4
+    hash: 803d8a0c6bba31664fe30ee2e809678dd4c484e352e83b5fa7b2aafb87a2d83b
     path: packages/ui/patches/@ionic__vue-router@8.8.9.patch
   '@ionic/vue@8.8.9':
     hash: 1a640e5b4cedf7baeb3296aadf01bfa30b0b4279a5073d9eb24bc9fd1b097980
@@ -112,7 +112,7 @@ importers:
         version: 8.8.9(patch_hash=1a640e5b4cedf7baeb3296aadf01bfa30b0b4279a5073d9eb24bc9fd1b097980)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
       '@ionic/vue-router':
         specifier: 8.8.9
-        version: 8.8.9(patch_hash=1817d9909dac5e550918cea9f0320bdc1698b41f05d01a86d76f5761948037c4)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
+        version: 8.8.9(patch_hash=803d8a0c6bba31664fe30ee2e809678dd4c484e352e83b5fa7b2aafb87a2d83b)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@6.4.4(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0))
@@ -2502,7 +2502,7 @@ snapshots:
       ionicons: 8.1.0
       tslib: 2.8.1
 
-  '@ionic/vue-router@8.8.9(patch_hash=1817d9909dac5e550918cea9f0320bdc1698b41f05d01a86d76f5761948037c4)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))':
+  '@ionic/vue-router@8.8.9(patch_hash=803d8a0c6bba31664fe30ee2e809678dd4c484e352e83b5fa7b2aafb87a2d83b)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))':
     dependencies:
       '@ionic/vue': 8.8.9(patch_hash=1a640e5b4cedf7baeb3296aadf01bfa30b0b4279a5073d9eb24bc9fd1b097980)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
     transitivePeerDependencies:

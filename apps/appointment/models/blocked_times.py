@@ -7,6 +7,7 @@ from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 from apps.appointment.models.settings import ACTOR_MAX_LENGTH
+from base.attempts import Attempted
 
 
 def professional() -> models.ForeignKey:
@@ -21,7 +22,7 @@ def professional() -> models.ForeignKey:
     )
 
 
-class BlockedTime(UUIDModel):
+class BlockedTime(Attempted, UUIDModel):
     """A period nobody books: the whole business (no professional) or one professional."""
 
     class BlockType(models.TextChoices):

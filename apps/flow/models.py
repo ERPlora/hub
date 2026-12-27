@@ -9,6 +9,8 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
+from base.attempts import Attempted
+
 #: Longest name of an automation.
 NAME_MAX_LENGTH = 120
 #: An event name of the outbox (``live.models.OutboxEvent.name``).
@@ -19,7 +21,7 @@ RECIPE_MAX_LENGTH = 96
 GALLERY_CARD_MAX_LENGTH = 48
 
 
-class Flow(UUIDModel):
+class Flow(Attempted, UUIDModel):
     """An automation: when it starts (its trigger) and the steps it runs, with what it may do."""
 
     class Trigger(models.TextChoices):
@@ -97,7 +99,7 @@ class Flow(UUIDModel):
         return self.name
 
 
-class FlowRun(UUIDModel):
+class FlowRun(Attempted, UUIDModel):
     """One time an automation ran: what started it, where it is and what each step did."""
 
     class Status(models.TextChoices):

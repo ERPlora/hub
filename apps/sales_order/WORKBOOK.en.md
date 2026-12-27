@@ -261,7 +261,7 @@ removed. While it says so, "Save order" and "Deliver and invoice" do not go on: 
 Involved: SALES_ORDER-F02, PRICING-F10, PRICING-F13
 
 ### SALES_ORDER-F05 Save the order to deliver it later
-<!-- from WORKBOOK.md sha256:12fde7e3b286 -->
+<!-- from WORKBOOK.md sha256:c498a19ed023 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -278,6 +278,11 @@ If it fails: "The order could not be saved" with the reason and "Retry"; the ord
 at once never share a number. With a discount written wrong nothing is saved: the button takes you to
 that discount. With a product whose tax category was left without a rule, it is not saved and its line says which rule
 is missing.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the order was saved. Saving it
+again won’t duplicate it.", without saying that it could not be saved, and the order stays on screen; pressing "Save
+order" or "Retry" again, if it had already been saved, keeps that one, with its number. If the order is changed first and
+it had already been saved, no other one is saved: "Order P-2026-0142 was already saved, as it was before your latest
+changes. Find it in Orders: saving it again makes another one.".
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order

@@ -4,7 +4,7 @@
 // «Editing package — {name}» changes everything but the lines (they cannot change once created) and
 // sends only what changed; empty validity, uses or closed price remove them.
 import { Combo, InlineFeedback } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   expectAmountLeftWaitsForMoney,
@@ -210,11 +210,37 @@ describe('PackageFormModal: fields refused with the same words (hub#888)', () =>
 
 // The server refuses the lines as a whole (a service twice) on the line under them, not under one line: any change the
 // person makes to the lines takes that line away at once, and only that line (hub#888).
+// hub#4087: «Create package» with no service, pressed at the foot of the window, sends nothing and has to show why; the
+// reason under the lines was out of view and the button seemed to do nothing.
+/** Presses «Create package» and answers what it brought into view, by its testid (else its classes). */
+async function scrolledOnPress(s: Awaited<ReturnType<typeof setup>>): Promise<Set<string>> {
+  const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+  await click(s.save());
+  await settle();
+  const contexts = new Set(scrolled.mock.contexts.map((el) => (el as Element).getAttribute('data-testid') || (el as Element).className));
+  scrolled.mockRestore();
+  return contexts;
+}
+const REASON = 'service-package-form-no-lines';
+
+describe('PackageFormModal: what the lines still need comes into view', () => {
+
+  it('«Create package» with a name and no service brings «Add at least one service…» into view and sends nothing', async () => {
+    const s = await setup();
+    await ionValue(s.field('name'), 'Bono', 'ionInput');
+    expect(await scrolledOnPress(s)).toEqual(new Set([REASON]));
+    expect(s.inDoc(REASON)?.textContent?.trim()).toBe('Add at least one service: a package with no lines cannot be redeemed.');
+    expect(s.sent()).toEqual([]);
+  });
+
+});
+
 describe('PackageFormModal: a refusal of the lines as a whole', () => {
   const REPEATED = 'A service is repeated in the lines: each service goes once.';
   const NAME_TAKEN = 'There is already a package with that name. Pick another name.';
 
-  async function refusedLines(fields: Record<string, string> = { items: REPEATED }) {
+  /** «Bono» with the same service on its two lines, the server's refusal of `fields` waiting for the press. */
+  async function sameServiceTwice(fields: Record<string, string> = { items: REPEATED }) {
     const s = await setup();
     await ionValue(s.field('name'), 'Bono', 'ionInput');
     s.lines()[0].vm.$emit('update:modelValue', { id: 's1', label: 'Cut' });
@@ -222,10 +248,20 @@ describe('PackageFormModal: a refusal of the lines as a whole', () => {
     s.lines()[1].vm.$emit('update:modelValue', { id: 's1', label: 'Cut' });
     await settle();
     s.answer(422, { error: { code: 'invalid_payload', message: 'Check the fields.', fields } });
+    return s;
+  }
+
+  async function refusedLines(fields: Record<string, string> = { items: REPEATED }) {
+    const s = await sameServiceTwice(fields);
     await click(s.save());
     const said = () => s.inDoc('service-package-form-no-lines')?.textContent ?? '';
     return { ...s, said };
   }
+
+  it('brings its reason under the lines into view (hub#4087)', async () => {
+    const s = await sameServiceTwice();
+    expect(await scrolledOnPress(s)).toContain(REASON);
+  });
 
   const CHANGES: [string, (s: Awaited<ReturnType<typeof refusedLines>>) => Promise<void>][] = [
     ['choosing a line’s service', async (s) => {

@@ -1,5 +1,6 @@
-"""An order delivered and invoiced twice by the same attempt (SALES_ORDER-F06): the answer of the first was lost on its
-way and «Issue invoice» is pressed again. One order, one invoice and one delivery."""
+"""An order saved (SALES_ORDER-F05), or delivered and invoiced (SALES_ORDER-F06), twice by the same attempt: the answer of
+the first was lost on its way and «Save order» or «Issue invoice» is pressed again. One order, and one invoice and one
+delivery."""
 
 from functools import partial
 
@@ -17,6 +18,7 @@ from .conftest import HUB_DB, lines, run, take
 __all__ = ["factory_data", "plan_with_room"]
 
 KEY = "sales-order-0190c5a0-0001"
+SAVE_KEY = "sales-order-new-0190c5a0-0002"
 
 
 def deliver(shop, boxes=10, **order):
@@ -66,3 +68,49 @@ def test_the_same_new_order_twice_at_once_is_one_order_and_one_invoice(shop):
     results = at_once(*[partial(deliver, shop)] * 2)
     assert len({result.invoice_number for result in results}) == 1
     assert made() == (1, 1, 1)
+
+
+def save(shop, boxes=10, key=SAVE_KEY):
+    """A new order of ``boxes`` cases of beer, saved pending delivery by the attempt ``key``."""
+    return take(shop.plaza, (shop.beer, boxes), attempt_key=key)
+
+
+def saved() -> tuple[int, int]:
+    """The orders and their announcements."""
+    return SalesOrder.objects.count(), OutboxEvent.objects.filter(name="sales_order.order.created").count()
+
+
+@HUB_DB
+def test_an_order_saved_again_by_the_same_attempt_gets_the_order_it_saved(shop):
+    first = save(shop)
+    again = save(shop)
+    assert (again.id, again.number, again.status) == (first.id, first.number, "pending")
+    assert saved() == (1, 1)
+
+
+@HUB_DB
+def test_two_attempts_with_the_same_order_are_two_orders(shop):
+    save(shop)
+    save(shop, key=f"{SAVE_KEY}-other")
+    assert saved() == (2, 2)
+
+
+@HUB_DB
+def test_its_key_with_another_order_is_refused_naming_the_order_already_saved(shop):
+    first = save(shop)
+    with pytest.raises(Conflict) as refused:
+        save(shop, 12)
+    assert refused.value.code == "sales_order.attempt_key_reused"
+    assert refused.value.message == (
+        f"Order {first.number} was already saved, as it was before your latest changes. Find it in Orders: saving it "
+        "again makes another one."
+    )
+    assert saved() == (1, 1)
+
+
+@HUB_DB_COMMITTED
+@pytest.mark.usefixtures("plan_with_room", "factory_data")
+def test_the_same_order_saved_three_times_at_once_is_one_order(shop):
+    results = at_once(*[partial(save, shop)] * 3)
+    assert len({result.number for result in results}) == 1
+    assert saved() == (1, 1)

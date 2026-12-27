@@ -216,6 +216,7 @@ defineExpose({ flush: draft.flush, written: draft.written, dirty: draft.dirty, a
     v-model:mode="mode"
     v-model:note="note"
     :modes="modes"
+    :invite="t('email_inbox.composer.invite')"
     :placeholder="reply ? undefined : t('email_inbox.compose.placeholder')"
     :testid="testid"
     attachable

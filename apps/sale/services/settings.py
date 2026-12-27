@@ -38,6 +38,8 @@ from apps.sale.schemas.settings import (
     SettingsOut,
     SettingsPatchIn,
 )
+from apps.sale.services.settings_attempts import department_before, quick_note_before
+from base.attempts import attempt_of, saved_once
 
 METHOD_EXISTS = _("There is already a payment method with that name.")
 
@@ -184,14 +186,18 @@ def _department_out(ctx: OperationContext, department: Department) -> dict:
     ),
 )
 def create_department(ctx: OperationContext, data: DepartmentIn) -> dict:
-    category = find_tax_category(data.tax_category_key)
-    department = Department.objects.create(
+    if (already := department_before(data)) is not None:
+        return _department_out(ctx, already)
+    department = Department(
         name=data.name,
-        tax_category=category,
+        tax_category=find_tax_category(data.tax_category_key),
         sort_order=data.sort_order,
         created_by=actor(ctx),
+        **attempt_of(data),
     )
-    record_event(ctx, events.DEPARTMENT_CREATED, {"id": str(department.id)})
+    department, now = saved_once(department, lambda: department_before(data), Department.save)
+    if now:
+        record_event(ctx, events.DEPARTMENT_CREATED, {"id": str(department.id)})
     return _department_out(ctx, department)
 
 
@@ -297,10 +303,12 @@ def delete_department(ctx: OperationContext, data: DepartmentRefIn) -> dict:
     ),
 )
 def create_quick_note(ctx: OperationContext, data: QuickNoteIn) -> dict:
-    note = QuickNote.objects.create(
-        text=data.text, sort_order=data.sort_order, created_by=actor(ctx)
-    )
-    record_event(ctx, events.QUICK_NOTE_CREATED, {"id": str(note.id)})
+    if (already := quick_note_before(data)) is not None:
+        return quick_note_row(already)
+    note = QuickNote(text=data.text, sort_order=data.sort_order, created_by=actor(ctx), **attempt_of(data))
+    note, now = saved_once(note, lambda: quick_note_before(data), QuickNote.save)
+    if now:
+        record_event(ctx, events.QUICK_NOTE_CREATED, {"id": str(note.id)})
     return quick_note_row(note)
 
 

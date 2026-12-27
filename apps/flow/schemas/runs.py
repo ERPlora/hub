@@ -11,10 +11,11 @@ from ninja import Field, Schema
 from apps.flow.models import EVENT_MAX_LENGTH
 from apps.flow.schemas.fields import A_RUN, In, Page, PageIn, RunStatus, TriggerKind
 from apps.flow.schemas.flows import FlowRefIn
+from base.attempt_key import AttemptIn
 from base.who_acted import says_platform
 
 
-class RunIn(FlowRefIn):
+class RunIn(AttemptIn, FlowRefIn):
     input: dict[str, Any] = Field(
         default_factory=dict,
         description="What its steps read as `input.…` (empty: nothing).",
