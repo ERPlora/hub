@@ -4,13 +4,9 @@
 // go, and the app chosen next from «My apps» changed the address while the screen under it stayed on view.
 import { expect, type Page, test } from '@playwright/test';
 
-import { browserBack, firstPage, onComputerAndPhone } from './browser-back-helpers';
+import { browserBack, homeAsFirstPage, onComputerAndPhone, screenOnView } from './browser-back-helpers';
 import { capture } from './captures';
 import { appsOnForTheFile } from './local-owner-apps';
-import { login, saveSessionForTheSweep } from './login';
-import { shown } from './page-on-view';
-import { A } from './stack';
-import { untilStill } from './still';
 import { openApps, openFromMyApps } from './topbar';
 
 appsOnForTheFile(['sale', 'table', 'reservation']);
@@ -27,17 +23,8 @@ const SALE: Screen = { path: '/sale/pos', name: /^(Sales & POS|Ventas \/ TPV)$/,
 const TABLE: Screen = { path: '/table/floor-plan', name: /^(Tables|Mesas)$/, mark: '.table-floor' };
 const RESERVATION: Screen = { path: '/reservation/reservations', name: /^(Reservations|Reservas)$/, mark: '[data-testid=reservation-list-empty], .data-table' };
 
-/** The pages the outlet keeps on view: one, the screen in front of the person. */
-const pagesShown = (page: Page) => page.locator('ion-router-outlet > .ion-page:not(.ion-page-hidden)');
-
 /** `screen` is the one on view: its address, the only page the outlet shows, painted. */
-async function onView(page: Page, screen: Screen): Promise<void> {
-  await expect(page).toHaveURL(`${A}${screen.path}`);
-  await expect(pagesShown(page)).toHaveCount(1);
-  await expect(page.locator('ion-router-outlet > .ion-page.ion-page-invisible')).toHaveCount(0);
-  await expect(shown(page).locator(screen.mark).first()).toBeVisible();
-  await untilStill(page);
-}
+const onView = (page: Page, screen: Screen) => screenOnView(page, screen.path, (on) => on.locator(screen.mark));
 
 async function fromMyApps(page: Page, screen: Screen): Promise<void> {
   await openFromMyApps(page, screen.name);
@@ -52,11 +39,7 @@ async function back(page: Page, to: Screen): Promise<void> {
 onComputerAndPhone({ width: 1440, height: 900 }, { width: 375, height: 812 }, () => {
   test('after two Backs of the browser, the app chosen in «My apps» is the screen on view', async ({ page }) => {
     const size = page.viewportSize();
-    await login(page, A, '/');
-    await saveSessionForTheSweep(page.context());
-    await firstPage(page, `${A}/`);
-    await expect(shown(page).locator('[data-testid=home-my-app]').first()).toBeVisible();
-    await untilStill(page);
+    await homeAsFirstPage(page);
 
     await fromMyApps(page, SALE);
     await fromMyApps(page, TABLE);
