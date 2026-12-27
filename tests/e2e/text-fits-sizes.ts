@@ -36,6 +36,11 @@ export const NIGHT_SIZES: readonly Size[] = [SIZES[0], ...[SIZES[1], { label: '8
 /** The sizes every screen of every app is walked at: those of the night and the largest interface. */
 export const WALK_SIZES: readonly Size[] = [...NIGHT_SIZES, LARGEST_INTERFACE];
 
+/** The sizes the window of a «+» is measured at: the three, the phone of 320 and the largest interface, where a rule by
+ *  the screen's width still sees 360 px and the window has 300 («27/12/202» in «Nueva reserva», hub#4965). Not beside
+ *  the assistant: an open window covers the button that docks it. */
+export const WINDOW_SIZES: readonly Size[] = [...SIZES, LARGEST_INTERFACE];
+
 /** A tablet of 11 inches, both ways, where «Automatizaciones» was seen cut in «My apps». */
 export const ELEVEN_INCHES: readonly Size[] = [
   { label: '1120', width: 1120, height: 700 },

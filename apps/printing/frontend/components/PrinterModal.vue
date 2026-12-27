@@ -316,6 +316,8 @@ const canDismiss = useUnsavedFormOnOpen(
 .printing-printer {
   display: grid;
   gap: 12px;
+  /* Measured by its own width: «Interface size» zooms the page, which a rule by the screen's width does not see. */
+  container-type: inline-size;
 }
 .printing-printer__address {
   display: grid;
@@ -324,6 +326,12 @@ const canDismiss = useUnsavedFormOnOpen(
 }
 .printing-printer__port {
   width: 7rem;
+}
+/* Narrower, the address keeps less room than its label beside the port: the port goes under it. */
+@container (width < 20rem) {
+  .printing-printer__address {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .printing-printer__hint {
   margin: 0;
