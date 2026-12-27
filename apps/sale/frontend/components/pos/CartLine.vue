@@ -131,7 +131,10 @@ function onRow(): void {
         :disabled="fired"
         @click.stop="emit('staff')"
       >
-        <HubIcon name="ion:person-circle-outline" />{{ staffLabel }}
+        <HubIcon
+          slot="start"
+          name="ion:person-circle-outline"
+        />{{ staffLabel }}
       </ion-button>
     </div>
     <div class="pos-line__end">
