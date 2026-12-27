@@ -54,7 +54,7 @@ describe('ExpenseList', () => {
   it('paints supplier, register, number, date, base, VAT, total, status and payment, the supplier naming the row', async () => {
     const s = await setup();
     await showRows(s);
-    expect(s.prop<{ key: string }[]>('columns').map((column) => column.key)).toEqual([
+    expect(s.prop<{ key: string; exportOnly?: boolean }[]>('columns').filter((column) => !column.exportOnly).map((column) => column.key)).toEqual([
       'supplier_name', 'registry', 'number', 'issue_date', 'base', 'vat', 'total', 'status', 'paid',
     ]);
     expect(s.prop<{ key: string; align?: string }[]>('columns').filter((column) => ['base', 'vat', 'total'].includes(column.key)).map((column) => column.align)).toEqual(['right', 'right', 'right']);
