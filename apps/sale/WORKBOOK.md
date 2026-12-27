@@ -1682,7 +1682,7 @@ venta.»; si la app está encendida pero quien cobra no tiene permiso para su pa
 al cobro, como una propina: cobra solo la venta.». Si la app del paso se apaga con la hoja abierta, la fila desaparece y se cobra sin ella.
 Tras una actualización de ERPlora, con el TPV aún en la versión anterior, la fila puede no llegar al pulsar «Cobrar»:
 la página se vuelve a cargar sola, ya con la versión nueva, con la misma cuenta abierta, y al pulsar «Cobrar» otra vez
-sale la fila. Si el servidor no responde, la hoja dice «No se ha podido cargar lo que Propinas añade al cobro. Comprueba
+sale la fila. Si el servidor no responde, o si la fila sigue sin llegar tras esa recarga, la hoja dice «No se ha podido cargar lo que Propinas añade al cobro. Comprueba
 la conexión e inténtalo de nuevo.» con «Reintentar», que vuelve a cargar la página en cuanto el servidor responde, y se
 puede cobrar sin la fila; nunca la quita sin decirlo. Si la venta se
 cobra y el paso no consigue guardar lo suyo, la venta queda cobrada, la cuenta de detrás queda vacía y la hoja dice

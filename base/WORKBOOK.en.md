@@ -692,7 +692,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:22868bfd1c75 -->
+<!-- from WORKBOOK.md sha256:0f6f4a3f75d8 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -762,7 +762,9 @@ The same goes for what a screen loads apart, from another app or from the platfo
 "Charge", a panel of the Home, a card of "Usage and plan", a block of the customer's card, the window to open the cash
 session from the charge, "Hub files" in the file picker): if after an update it does not arrive, the page loads again
 by itself, already on the new version, on the same screen and without losing the till's open check; it is never just
-missing. If the server does not answer, the "Charge" sheet says so with "Retry".
+missing. The page loads again by itself once for each piece: if it still does not arrive afterwards, it does not load
+again. If the server does not answer, or if the tip row still does not arrive after the reload, the "Charge" sheet says
+so with "Retry".
 Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
 
 ### BASE-F06 See the apps' panels on the Home

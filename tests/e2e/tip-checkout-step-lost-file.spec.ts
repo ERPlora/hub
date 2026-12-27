@@ -2,7 +2,8 @@
 // server no longer has: the Charge sheet came without the row and without a word, so the waiter charged without
 // offering a tip, until the page was reloaded by hand. Here the server stops serving that file once, as after a deploy:
 // «Charge» loads the page again by itself, the check is still on the till, and «Charge» then shows the row. With no
-// answer from the server the sheet says the tip could not load, with «Retry», and the check can still be charged.
+// answer from the server, or with the file still gone in the page loaded again, the sheet says the tip could not load,
+// with «Retry», and the check can still be charged; the page never loads again twice for the same file.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -74,6 +75,29 @@ for (const size of FLEET_SIZES) {
       await rowBackOnTheSameCheck(page);
       await settled(page);
       await capture(page, `tip-checkout-step-lost-file-reloaded-${label}`);
+    });
+  });
+
+  test(`SALE-F39: the tip row's file still gone after the page loaded again: no second reload, the sheet says so and still charges, at ${label}`, async ({
+    browser,
+  }) => {
+    await onTheTill(browser, size, async (page) => {
+      // No deploy took the file away: the server keeps answering 404 for it, also to the page loaded again.
+      await gone(page, TIP_ROW, Number.POSITIVE_INFINITY);
+      const reloaded = page.waitForEvent('load');
+      await shown(page).locator('[data-testid=pos-charge]').click();
+      await reloaded;
+      expect(await sameDocument(page), 'the page loads again by itself, once').toBe(false);
+
+      await openTillCart(page);
+      await expect(linesOf(page, charges.product), 'the check is still on the till').toHaveCount(1);
+      await markDocument(page);
+      const sheet = await openCharge(page);
+      await expect(sheet.getByTestId('sale-checkout-steps-lost')).toContainText(ROW_LOST);
+      const card = charges.methods.find((method) => method.type === 'card')!;
+      await sheet.locator(`[data-testid=sale-checkout-method-${card.id}]`).click();
+      await expect(sheet.locator('[data-testid=sale-checkout-confirm]')).toContainText(/10[.,]00/);
+      expect(await sameDocument(page), 'the page does not load again for the same file').toBe(true);
     });
   });
 

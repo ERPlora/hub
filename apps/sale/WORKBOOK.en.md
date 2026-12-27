@@ -1711,7 +1711,7 @@ service. Tapping a fixed-price service adds one more each time.
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:8b3803b2347c -->
+<!-- from WORKBOOK.md sha256:fb563e7d9a93 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -1754,7 +1754,7 @@ permission to add anything to a charge, such as a tip: charge the sale alone.". 
 it.
 After an update of ERPlora, with the till still on the previous version, the row may not arrive when "Charge" is
 pressed: the page loads again by itself, already on the new version, with the same check open, and pressing "Charge"
-again shows the row. If the server does not answer, the sheet says "What Tips adds to the charge could not load. Check
+again shows the row. If the server does not answer, or if the row still does not arrive after that reload, the sheet says "What Tips adds to the charge could not load. Check
 the connection and try again." with "Retry", which loads the page again as soon as the server answers, and the sale can
 be charged without the row; it never leaves the row out without saying so.
 If the sale is charged and the step cannot save its own, the sale stays charged, the check behind is left empty and the

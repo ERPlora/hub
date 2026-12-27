@@ -727,7 +727,8 @@ Lo mismo con lo que una pantalla carga aparte de otra app o de la plataforma al 
 «Cobrar», un panel del Inicio, una tarjeta de «Uso y plan», un bloque de la ficha del cliente, la ventana para abrir la
 caja desde el cobro, «Archivos del Hub» en el selector de archivos): si tras una actualización no llega, la página se
 vuelve a cargar sola, ya con la versión nueva, en la misma pantalla y sin perder la cuenta abierta del TPV; nunca falta
-sin más. Si el servidor no responde, la hoja «Cobrar» lo dice con «Reintentar».
+sin más. La página se recarga sola una vez por cada pieza: si después sigue sin llegar, no se recarga otra vez. Si el
+servidor no responde, o si la fila de la propina sigue sin llegar tras la recarga, la hoja «Cobrar» lo dice con «Reintentar».
 Implicados: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
 
 ### BASE-F06 Ver los paneles de las apps en Inicio

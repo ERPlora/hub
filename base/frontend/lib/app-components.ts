@@ -34,10 +34,25 @@ export function preloaded(loader: ComponentLoader): Promise<void> {
   });
 }
 
+/** The files that already loaded the page again in this tab, by the browser's words for each. */
+const LOADED_AGAIN_FOR = 'erplora:piece-loaded-page-again';
+
+/** Loads the page again for the file `error` names, once per file in this tab (true): a deploy gives the file another
+ *  name, so the same one still missing in the page loaded again would load it over and over. False when it already
+ *  did for that file, or while the server does not answer. */
+async function loadedAgainOnce(error: Error): Promise<boolean> {
+  const before: string[] = JSON.parse(sessionStorage.getItem(LOADED_AGAIN_FOR) ?? '[]');
+  if (before.includes(error.message)) return false;
+  sessionStorage.setItem(LOADED_AGAIN_FOR, JSON.stringify([...before, error.message]));
+  if (await reloadAfresh(error)) return true;
+  sessionStorage.setItem(LOADED_AGAIN_FOR, JSON.stringify(before));
+  return false;
+}
+
 /** What `loader` brings: the component itself once `preloaded` has it, else one that loads once it renders; none without
  *  a loader (its app has no such component). When its file is gone after a deploy (a 404), the page loads again with
- *  the new version once the server answers for that file. Otherwise, when the code does not arrive, `failed` hears why
- *  and it renders nothing. */
+ *  the new version once the server answers for that file, once per file. Otherwise, when the code does not arrive,
+ *  `failed` hears why and it renders nothing. */
 export function loadedComponent(loader: ComponentLoader, failed: PieceFailed): Component;
 export function loadedComponent(loader: ComponentLoader | undefined, failed: PieceFailed): Component | null;
 export function loadedComponent(loader: ComponentLoader | undefined, failed: PieceFailed): Component | null {
@@ -48,7 +63,7 @@ export function loadedComponent(loader: ComponentLoader | undefined, failed: Pie
     loader: () => loader().then((module) => module.default),
     onError(error, _retry, fail) {
       void (async () => {
-        if (isViewLoadError(error) && (await reloadAfresh(error))) return;
+        if (isViewLoadError(error) && (await loadedAgainOnce(error))) return;
         failed(error, () => reloadAfresh(error));
         fail();
       })();

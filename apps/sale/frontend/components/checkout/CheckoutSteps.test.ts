@@ -214,7 +214,10 @@ describe('CheckoutSteps: a step whose file is gone after a deploy', () => {
   const WITH_TIPS = { ...MANAGER, menu: [...MANAGER.menu, { id: 'tip', label: 'Tips', items: [] }] };
   const ready = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.emitted('ready')?.length ?? 0;
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+  });
 
   it('loads the page again once the server answers for it, and the tenders never paint without the step', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
