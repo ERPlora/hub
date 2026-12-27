@@ -6,6 +6,7 @@
 // screenshot at each. Nothing is saved: the windows are closed with Cancel.
 import { expect, type Page, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { appsOnForTheFile } from './local-owner-apps';
 import { signedInSpanish } from './login';
@@ -41,7 +42,7 @@ const WINDOWS = [
 
 /** The window of `window`'s «+» open on its screen, at `size`, still: the zoom is painted as «My profile» paints it. */
 async function opened(page: Page, window: (typeof WINDOWS)[number], size: Size): Promise<void> {
-  await page.goto(window.path);
+  await openWhenFree(page, window.path);
   expect(await inRoboto(page), `${window.path} drawn in Roboto`).toBe(true);
   await interfaceSize(page, size.zoom);
   await shown(page).locator(`[data-testid=${window.add}]`).click();
