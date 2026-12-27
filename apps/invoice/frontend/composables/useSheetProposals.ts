@@ -57,9 +57,42 @@ function sheetNow(target: Target, options: Options): ProposalSheet {
   return payment ? { ...sheet, payment } : sheet;
 }
 
+/** What waits on the sheet, and what the person accepted and undid of it, by name, for the model. */
+function waitingOnSheet() {
+  const waiting = shallowRef<Proposal[]>([]);
+  const settled = { accepted: [] as string[], undone: [] as string[] };
+  /** Takes the proposal `id` off what waits, named with what the person `did` with it. */
+  function settle(id: number, did: keyof typeof settled): Proposal | undefined {
+    const proposal = waiting.value.find((kept) => kept.id === id);
+    if (!proposal) return undefined;
+    settled[did].push(proposalNamed(proposal));
+    waiting.value = waiting.value.filter((kept) => kept !== proposal);
+    return proposal;
+  }
+  /** Nothing waits any more, and nothing was accepted nor undone: the sheet starts again. */
+  function clear(): void {
+    waiting.value = [];
+    settled.accepted = [];
+    settled.undone = [];
+  }
+  return { waiting, settled, settle, clear };
+}
+
+/** The sheet's tool. Its description is read at each round of a turn, and ends with what is `now` on the sheet: the
+ *  person accepts and undoes there without telling the model. */
+function sheetTool(run: AssistantPageTool['run'], now: () => string): AssistantPageTool {
+  return {
+    ...SHEET_PROPOSE,
+    get description() {
+      return `${SHEET_PROPOSE.description} ${now()}`;
+    },
+    run,
+  };
+}
+
 export function useSheetProposals(target: Target, options: Options) {
   const { lines, money } = target.lines;
-  const waiting = shallowRef<Proposal[]>([]);
+  const { waiting, settled, settle, clear } = waitingOnSheet();
   let last = 0;
 
   const rows = computed<WaitingRows[]>(() =>
@@ -97,44 +130,17 @@ export function useSheetProposals(target: Target, options: Options) {
     return target.customer.find({ name: wanted.name, taxId: wanted.taxId }).then((card) => (signal.aborted ? undefined : wait(args, read, { customer: wanted, card })));
   }
 
-  /** What the person accepted and undid on the sheet, by name, for the model. */
-  const settled = { accepted: [] as string[], undone: [] as string[] };
-
-  /** Takes the proposal `id` off what waits, named in `done`. */
-  function settle(id: number, done: string[]): Proposal | undefined {
-    const proposal = waiting.value.find((kept) => kept.id === id);
-    if (!proposal) return undefined;
-    done.push(proposalNamed(proposal));
-    waiting.value = waiting.value.filter((kept) => kept !== proposal);
-    return proposal;
-  }
-
   function accept(id: number): void {
-    const proposal = settle(id, settled.accepted);
+    const proposal = settle(id, 'accepted');
     if (!proposal) return;
     if (proposal.kind === 'rows') lines.value = withRows(lines.value, proposal);
     else if (proposal.kind === 'block') target.blocks.value = withBlock(target.blocks.value, proposal);
     else target.customer?.take({ card: proposal.card, name: proposal.customer.name, attention: proposal.customer.attention });
   }
 
-  const undo = (id: number) => void settle(id, settled.undone);
-
-  /** Nothing waits any more: the sheet starts again. */
-  function clear(): void {
-    waiting.value = [];
-    settled.accepted = [];
-    settled.undone = [];
-  }
-
-  const tool: AssistantPageTool = {
-    ...SHEET_PROPOSE,
-    // Read at each round of a turn: the person accepts and undoes on the sheet without telling the model.
-    get description() {
-      const now = onTheSheetNow({ waiting: waiting.value, ...settled, lines: lines.value, money: money.value, locale: options.locale() });
-      return `${SHEET_PROPOSE.description} ${now}`;
-    },
-    run: propose,
-  };
+  const undo = (id: number) => void settle(id, 'undone');
+  const now = () => onTheSheetNow({ waiting: waiting.value, ...settled, lines: lines.value, money: money.value, locale: options.locale() });
+  const tool = sheetTool(propose, now);
 
   return { rows, blocks, customer, count, accept, undo, clear, nameOf, tool };
 }
