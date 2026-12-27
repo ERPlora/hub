@@ -125,6 +125,8 @@ const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`expense.list.${value === 'to_review' ? 'toReview' : value}`) })) },
   },
   { key: 'paid', label: t('expense.list.payment'), cell: 'paid', filter: { type: 'select', options: paymentOptions(t) }, priority: 4, minWidth: '6rem', sortable: true },
+  // «Payment» paints it under a pending one; its own column only in the file.
+  { key: 'due_date', label: t('expense.form.dueDate'), exportOnly: true },
 ]);
 
 const bySupplier = useSearchedFilter({

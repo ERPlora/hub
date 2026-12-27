@@ -19,7 +19,7 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { formatDate } from '../../../invoice/frontend/lib/format';
-import type { BankStatement, StatementSort, StatementStatus } from '../operations/bank';
+import { type BankStatement, STATEMENT_FAILURES, type StatementSort, type StatementStatus } from '../operations/bank';
 
 const emit = defineEmits<{ open: [id: string]; files: [files: File[]] }>();
 const PILL: Record<StatementStatus, { label: string; tone: StatusPillTone }> = {
@@ -41,10 +41,17 @@ const columns = computed<DataTableColumn<BankStatement>[]>(() => [
   { key: 'file_name', label: t('expense.bank.name'), identity: { icon: () => 'ion:document-text-outline' }, sortable: true },
   { key: 'created_at', label: t('expense.bank.uploaded'), cell: 'uploaded', priority: 4, minWidth: '4.5rem', sortable: true },
   { key: 'period_from', label: t('expense.bank.period'), cell: 'period', priority: 2, minWidth: '9rem', sortable: true },
+  // «Period» paints it after the first day; its own column only in the file.
+  { key: 'period_to', label: t('expense.period.end'), exportOnly: true },
   { key: 'charges_read', label: t('expense.bank.chargesRead'), align: 'right', priority: 3, minWidth: '4rem', sortable: true },
   {
     key: 'status', label: t('expense.bank.status'), cell: 'status', priority: 1, minWidth: '7rem',
     exportOptions: (Object.keys(PILL) as StatementStatus[]).map((value) => ({ value, label: t(`expense.bank.${PILL[value].label}`) })),
+  },
+  // «Status» paints it under «Not read»; its own column only in the file.
+  {
+    key: 'reading_failure', label: t('expense.bank.whyNotRead'), exportOnly: true,
+    exportOptions: STATEMENT_FAILURES.map((value) => ({ value, label: t(`expense.bank.failures.${value}`) })),
   },
 ]);
 const actions = computed<DataTableAction<BankStatement>[]>(() => (canManage.value

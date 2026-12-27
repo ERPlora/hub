@@ -29,7 +29,7 @@ describe('ExpenseList: «Download»', () => {
     expect(offeredListTools(s.wrapper)).toEqual(['download']);
     const request = await downloadList(s.wrapper, 'xlsx');
     expect(s.exportList).toHaveBeenCalledWith(request);
-    expect(request.columns.map((column) => column.key)).toEqual(['title', 'registry', 'number', 'issue_date', 'base', 'vat', 'total', 'status', 'paid']);
+    expect(request.columns.map((column) => column.key)).toEqual(['title', 'registry', 'number', 'issue_date', 'base', 'vat', 'total', 'status', 'paid', 'due_date']);
     expect(request.columns.find((column) => column.key === 'status')?.options).toEqual({
       reading: 'Reading',
       to_review: 'To review',
@@ -37,6 +37,15 @@ describe('ExpenseList: «Download»', () => {
       unpaid: 'Pending payment',
       overdue: 'Overdue',
     });
+  });
+
+  it('writes the due date, which «Payment» paints under a pending one, in a column of its own (hub#4939)', async () => {
+    const s = await setup('/expense/expenses');
+    const request = await downloadList(s.wrapper, 'xlsx');
+    expect(request.columns.slice(-2).map((column) => [column.key, column.label])).toEqual([
+      ['paid', 'Payment'],
+      ['due_date', 'Due date'],
+    ]);
   });
 
   it('says the days of the period picked above the table, after its own filters; none with every date', async () => {

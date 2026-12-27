@@ -62,10 +62,12 @@ test('EMAIL_INBOX-F09 — the conversations, searched, come down with their head
   const { page } = await ownerAt(browser);
   await searchedList(page, 'email-inbox', RUN, 1);
   const [headers, ...rows] = await listInEveryFormat(page, 'email-inbox', 'correo', 1);
-  expect(headers).toEqual(['Contacto', 'Asunto', 'Cuenta', 'Asignada a', 'Estado', 'Último correo']);
+  expect(headers).toEqual(['Contacto', 'Asunto', 'Cuenta', 'Asignada a', 'Estado', 'Último correo', 'Sin leer']);
   expect(rows).toHaveLength(1);
   expect(rows[0].slice(0, 5)).toEqual(['Lucía Descarga', subject, ACCOUNT, 'Sin asignar', 'Abierta']);
   expect(rows[0][5]).toBeInstanceOf(Date);
+  // The unread emails the list paints beside the time, in a column of their own (hub#4939).
+  expect(rows[0][6]).toBe(1);
 
   // EMAIL_INBOX-F11: the PDF's heading names the filter as the list does, «Sin asignar», never «none».
   await assignedTo(page, 'Sin asignar');
