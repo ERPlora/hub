@@ -154,6 +154,10 @@ class _GroupFields(Schema):
 
 class GroupOut(_GroupFields):
     ticket_name: str = Field(description="What the kitchen ticket reads: its kitchen name, else its name.")
+    choice_rule: str = Field(
+        description="Its choice rule in the reader's words: «Optional» or «Required (min. 1)», then «max. 2» with a "
+        "ceiling and «repeats» when an option can be chosen more than once."
+    )
     sort_order: int = Field(description="Order in the till.")
     option_count: int = Field(description="How many options it has.")
     default_count: int = Field(description="How many of them come chosen by default.")

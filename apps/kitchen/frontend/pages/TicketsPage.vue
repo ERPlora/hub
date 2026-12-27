@@ -77,7 +77,14 @@ const blocked = computed(() => blockingError(error.value));
 const options = (values: readonly string[], prefix: string) => values.map((value) => ({ value, label: t(`${prefix}.${value}`) }));
 
 const columns = computed<DataTableColumn<TicketRowOut>[]>(() => [
-  { key: 'number', label: t('kitchen.tickets.columns.number'), sortable: true, format: (_, r) => `#${r.short_number} ${r.label}`.trim() },
+  {
+    key: 'number',
+    label: t('kitchen.tickets.columns.number'),
+    sortable: true,
+    exportKey: 'short_number',
+    format: (_, r) => `#${r.short_number} ${r.label}`.trim(),
+  },
+  { key: 'label', label: t('kitchen.tickets.columns.label'), exportOnly: true },
   {
     key: 'order_type',
     label: t('kitchen.tickets.columns.type'),

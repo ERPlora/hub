@@ -266,6 +266,7 @@
         "action": "Action",
         "ticket": "Ticket",
         "dish": "Dish",
+        "station": "Station",
         "who": "Who",
         "notes": "Notes",
         "when": "When"

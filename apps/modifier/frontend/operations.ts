@@ -72,6 +72,8 @@ export interface GroupOut {
   max_choices: number;
   allow_repeat: boolean;
   is_required: boolean;
+  /** Its choice rule in the reader's words: «Required (min. 1) · max. 2». */
+  choice_rule: string;
   sort_order: number;
   option_count: number;
   default_count: number;

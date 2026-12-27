@@ -261,6 +261,10 @@ class RuleOut(Schema):
         description="What it takes off, in the reader's words («10%», «€0.50 per unit», «Buy 2, get 1», «3+: 10%»)."
     )
     applies_to: RuleScope = Field(description=D_SCOPE)
+    applies_to_label: str = Field(
+        description="What it applies to, in the reader's words: its scope («All products»), or the name of its category, "
+        "product or service («Beer», «Beer (deleted)»), with its customer group after it («Beer · VIP»)."
+    )
     category_id: UUID | None = Field(description="The category's id.")
     category_name: str | None = Field(description="The category's name.")
     product_id: UUID | None = Field(description=D_PRODUCT_ID)

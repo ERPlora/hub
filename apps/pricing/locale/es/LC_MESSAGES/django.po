@@ -345,6 +345,18 @@ msgstr "Hasta %(day)s"
 #: queries/labels.py
 #, python-format
 msgctxt "discount rule"
+msgid "%(name)s (deleted)"
+msgstr "%(name)s (borrado)"
+
+#: queries/labels.py
+#, python-format
+msgctxt "discount rule"
+msgid "%(target)s · %(group)s"
+msgstr "%(target)s · %(group)s"
+
+#: queries/labels.py
+#, python-format
+msgctxt "discount rule"
 msgid "%(amount)s per unit"
 msgstr "%(amount)s por unidad"
 

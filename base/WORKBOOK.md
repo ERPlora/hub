@@ -2242,7 +2242,9 @@ Pasos:
   2. En «Datos de la cuenta» cambia «Nombre», «Apellidos» o «Correo electrónico» («Solo para contactarte: no es el
      correo con el que entras.») y pulsa «Guardar mis datos»: «Perfil guardado», y el menú lateral ya dice el nombre nuevo, sin recargar.
      El botón se enciende al cambiar algo, y lo que se cambia mientras se guarda se queda como se escribió, sin
-     guardar hasta que se pulse otra vez.
+     guardar hasta que se pulse otra vez. Salir de **Mi perfil** con un dato cambiado sin guardar pregunta antes
+     «¿Descartar los cambios?»: «Seguir editando» lo conserva y «Descartar cambios» sale sin él, y Mi perfil, abierto
+     otra vez, sale con los datos guardados.
      Mientras no los cambie aquí, «Nombre» y «Apellidos» traen los de su cuenta de erplora.com, cada uno en el suyo.
      Si su cuenta de erplora.com no tiene nombre, «Nombre» trae lo que va antes de la @ de su correo, nunca el correo
      entero.
@@ -2814,6 +2816,8 @@ Pasos:
      lo nota al momento. Debajo, los mismos paneles de «Qué permite»: cada permiso con su frase
      y un interruptor o, en lo que un responsable puede aprobar con su PIN, «Permitido», «Con aprobación» o «No».
   2. Cambia lo que quiera y pulsa «Guardar» al final: «Rol guardado.». Sin nada cambiado, «Guardar» no se puede pulsar.
+     Salir de la pantalla con algo cambiado sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando» lo
+     conserva y «Descartar cambios» sale sin ello, y el rol, abierto otra vez, sale como está guardado.
   3. Si otra persona lo guarda mientras tanto, lo que aquí no se ha tocado se pone al día.
   4. También se pide al asistente: «que el rol Cajero no pueda cobrar ni anular ventas», «llama Caja de tarde al rol
      Cajero». Antes de proponer el cambio lee todo lo que permite el rol, también con muchas apps encendidas, así que
@@ -3959,8 +3963,10 @@ Pasos:
   3. Baja la lista entera tal como está buscada, filtrada y ordenada, de todas sus páginas y no solo la que se ve, con
      las columnas de la tabla y sus cabeceras en su idioma; un estado o un tipo sale con las palabras de la pantalla
      («Pagada», no «paid»), y una celda sin dato, con las que pone la pantalla en su lugar («Sin asignar», «Al bote»,
-     «Sin mesa»); donde la pantalla pone «—», sale vacía. Una columna que su permiso le esconde (el coste de un
-     producto) no sale. En Personal, Roles y el registro de eventos, que se buscan en la propia pantalla, el archivo
+     «Sin mesa»); donde la pantalla pone «—», sale vacía. Una celda dice lo mismo que en la lista aunque la lista la
+     componga con varios datos («Caña de cerveza» en «Se aplica a», no «Un producto»), y lo que la celda enseña de
+     otro dato (la mesa de una comanda, la causa de una exención) sale en su propia columna. Una columna que su permiso
+     le esconde (el coste de un producto) no sale. En Personal, Roles y el registro de eventos, que se buscan en la propia pantalla, el archivo
      lleva la misma búsqueda y los mismos filtros, en el orden de la lista.
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.

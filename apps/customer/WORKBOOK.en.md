@@ -326,7 +326,7 @@ was erased.
 Involved: CUSTOMER-F24, BASE-F119
 
 ### CUSTOMER-F04 Edit the card and its custom fields
-<!-- from WORKBOOK.md sha256:5eac41968149 -->
+<!-- from WORKBOOK.md sha256:8c5f938b33ad -->
 Status: done
 Actor: everyone who manages cards (owner, administrator, manager, employee)
 Screen: Customer card
@@ -341,7 +341,8 @@ Steps:
 3. Tap **Save**. "Customer updated" shows.
 4. Leaving the card with the edit not saved first asks "Discard changes?": "Keep editing" keeps it and "Discard
    changes" leaves without it, and the card, opened again, shows as saved. Opening another card from this one asks
-   nothing, and on coming back the edit is as it was left.
+   nothing, and on coming back the edit is as it was left. Leaving Customers from that other card also asks, and with
+   "Discard changes" the first card, opened again, shows as saved.
 In: the changed details and the value of each custom field. The phone is stored in the international
 format, as when adding.
 Out: the card and its fields saved in a single write, and the card-updated notice

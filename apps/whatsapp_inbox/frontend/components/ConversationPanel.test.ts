@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { click, EMPLOYEE, errorFrame, flush, ionValue, MANAGER, type MountOptions, mountInbox, settle, WITHOUT_CONTACT } from '../__tests__/mount-inbox';
+import { useUnsentWriting } from '../composables/useUnsentWriting';
 import type { ChannelOut } from '../operations/channel';
 import type { ConversationDetailOut } from '../operations/conversations';
 import type { MessageOut } from '../operations/messages';
@@ -88,7 +89,11 @@ const CustomerSearchStub = defineComponent({
 });
 
 async function setup(over: Partial<ConversationDetailOut> = {}, options: MountOptions = {}) {
-  const m = await mountInbox(ConversationPanel, { props: { conversationId: 'c1' }, stubs: { CustomerSearch: CustomerSearchStub }, ...options });
+  const m = await mountInbox(ConversationPanel, {
+    stubs: { CustomerSearch: CustomerSearchStub },
+    ...options,
+    props: { conversationId: 'c1', unsent: useUnsentWriting(), ...options.props },
+  });
   await m.live();
   await m.result(DETAIL, detail(over));
   await m.result(MESSAGES, page([message('m1', '2026-10-15T09:50:00Z')]));
@@ -339,7 +344,7 @@ describe('ConversationPanel: erasing and notes (WHATSAPP_INBOX-F10, F36)', () =>
   });
 
   it('a conversation that cannot be loaded says why', async () => {
-    const m = await mountInbox(ConversationPanel, { props: { conversationId: 'c1' }, stubs: { CustomerSearch: CustomerSearchStub } });
+    const m = await mountInbox(ConversationPanel, { props: { conversationId: 'c1', unsent: useUnsentWriting() }, stubs: { CustomerSearch: CustomerSearchStub } });
     await m.live();
     m.net.lastStream().push(errorFrame(m.subId(DETAIL), 'whatsapp_inbox.conversation_not_found'));
     await flush();

@@ -27,7 +27,6 @@ import GroupFormModal from '../components/GroupFormModal.vue';
 import GroupSheet from '../components/GroupSheet.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
-import { choiceRule } from '../lib/format';
 import type { GroupListIn, GroupOut, GroupSort } from '../operations';
 
 const session = useSession();
@@ -65,9 +64,8 @@ const columns = computed<DataTableColumn<GroupOut>[]>(() => [
     priority: 1,
     // «Obligatorio (mín. 1) · máx. 1» whole.
     minWidth: '14rem',
-    format: (_, row) => choiceRule(row, t),
-    // A file says whether it must be chosen, the yes or no its filter asks.
-    exportKey: 'is_required',
+    format: (_, row) => row.choice_rule,
+    exportKey: 'choice_rule',
     filter: {
       type: 'select',
       key: 'required',

@@ -277,6 +277,10 @@ class ProductOut(AllergensOut):
     )
     cost: ProductCost
     stock: Decimal = Field(description="Current stock, in its unit.")
+    tracked_stock: Decimal | None = Field(
+        description="Its stock as its list shows it: the current stock while stock control applies to it, none while it "
+        "does not."
+    )
     low_stock_threshold: Decimal = Field(description="Low-stock threshold.")
     unit: UnitCode = Field(description="Unit of measure.")
     price_quantity: Decimal = Field(description="Quantity the price refers to.")

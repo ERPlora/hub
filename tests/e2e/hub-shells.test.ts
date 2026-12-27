@@ -3,13 +3,11 @@
 // `OutboxEvent.DoesNotExist`, for a reason that was not the flow. Since each business has its own database, a
 // shell without `--hub` works on control (base/management/commands/shell.py): this keeps that from being an oversight.
 // A call without `--hub` has to be listed here with what it works on, exactly as many times as the file makes it.
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-const E2E_DIR = dirname(fileURLToPath(import.meta.url));
+import { helpersAndSpecs, read } from './e2e-sources';
 
 /** The calls that rightly name no business: the SaaS's own shell has none, and control's registry lives in no hub. */
 const WITHOUT_A_HUB: Record<string, { calls: number; on: string }> = {
@@ -52,9 +50,7 @@ function shellsWithoutHub(source: string): number {
 /** The specs and helpers of the e2e, its subfolders' too (`qa/`, whose specs Playwright runs as well), not Vitest's own
  *  tests, and their text (a subfolder's by its path, `qa/…`), read once while Vitest collects this file, like
  *  raw-screenshots.test.ts: reading ~290 files inside a test can pass Vitest's 5 s with the machine loaded. */
-const E2E_SOURCES: ReadonlyArray<[string, string]> = readdirSync(E2E_DIR, { recursive: true, encoding: 'utf8' })
-  .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
-  .map((name) => [name, readFileSync(join(E2E_DIR, name), 'utf8')]);
+const E2E_SOURCES: ReadonlyArray<[string, string]> = helpersAndSpecs().map((name) => [name, read(name)]);
 
 function callsByFile(): Record<string, number> {
   const found: Record<string, number> = {};

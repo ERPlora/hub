@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { rule } from '../__tests__/fixtures';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import { appliesToLabel, ruleValueLabel, taxBasisLabel } from './rules';
+import { ruleValueLabel, taxBasisLabel } from './rules';
 
 const EUR = { currency: 'EUR', decimals: 2 };
 
@@ -36,24 +36,6 @@ describe('ruleValueLabel', () => {
     const fixed = rule({ rule_type: 'fixed', percent: null, amount: 50 });
     expect(ruleValueLabel(fixed, translator('es'), 'es', { currency: 'PLN', decimals: 2 })).toBe('0,50\u00a0zł por unidad');
     expect(ruleValueLabel(fixed, translator('en'), 'en')).toBe('— per unit');
-  });
-});
-
-describe('appliesToLabel', () => {
-  it('names the scope, or its target, and the group after it', () => {
-    const t = translator('en');
-    expect(appliesToLabel(rule(), t)).toBe('Everything');
-    expect(appliesToLabel(rule({ applies_to: 'services' }), t)).toBe('All services');
-    expect(appliesToLabel(rule({ applies_to: 'category', category_id: 'c1', category_name: 'Colour' }), t)).toBe('Colour');
-    expect(appliesToLabel(rule({ applies_to: 'service', service_id: 's1', service_name: 'Haircut' }), t)).toBe('Haircut');
-    // Inventory deleted its product or category: said until the reaction switches the rule off.
-    const gone = rule({ applies_to: 'product', product_id: 'p1', product_name: 'Shampoo', target_deleted: true });
-    expect(appliesToLabel(gone, t)).toBe('Shampoo (deleted)');
-    expect(appliesToLabel(gone, translator('es'))).toBe('Shampoo (borrado)');
-    expect(appliesToLabel(rule({ customer_group_id: 'g1', customer_group_name: 'VIP' }), t)).toBe('Everything · VIP');
-    // A group deleted in Customers has no name any more: it says so.
-    expect(appliesToLabel(rule({ customer_group_id: 'g1', customer_group_name: null }), t)).toBe('Everything · Deleted group');
-    expect(appliesToLabel(rule({ customer_group_id: 'g1', customer_group_name: null }), translator('es'))).toBe('Todo · Grupo borrado');
   });
 });
 

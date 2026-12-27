@@ -121,7 +121,17 @@ const columns = computed<DataTableColumn<Product>[]>(() => [
     filter: { type: 'range', amount: true, keys: ['price_min', 'price_max'] },
   },
   // Stays beside the name on a 360 px phone; the figure itself is never cut.
-  { key: 'stock', label: t('inventory.common.stock'), sortable: true, priority: 2, minWidth: '4.5rem', align: 'right', cell: 'stock', filter: { type: 'range', amount: true, keys: ['stock_min', 'stock_max'] } },
+  {
+    key: 'stock',
+    label: t('inventory.common.stock'),
+    sortable: true,
+    priority: 2,
+    minWidth: '4.5rem',
+    align: 'right',
+    cell: 'stock',
+    exportKey: 'tracked_stock',
+    filter: { type: 'range', amount: true, keys: ['stock_min', 'stock_max'] },
+  },
   {
     key: 'status',
     label: t('inventory.common.status'),
@@ -335,7 +345,7 @@ async function importFile(file: File): Promise<void> {
       @import="importFile"
     >
       <template #stock="{ row }">
-        <span data-testid="inventory-product-stock">{{ row.tracks_stock ? formatQuantity(row.stock, locale) : '—' }}</span>
+        <span data-testid="inventory-product-stock">{{ row.tracked_stock === null ? '—' : formatQuantity(row.tracked_stock, locale) }}</span>
       </template>
       <template #status="{ row }">
         <!-- The chip is the cell's own box, never inside one that clips: the table measures its whole width. -->

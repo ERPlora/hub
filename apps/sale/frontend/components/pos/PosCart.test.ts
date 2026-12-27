@@ -103,6 +103,14 @@ describe('PosCart', () => {
     expect(m.wrapper.findComponent(CartFooter).props()).toMatchObject({ hasLines: false, total: 0 });
   });
 
+  it('a check the till knows but whose lines are on their way says it loads, never that it is empty nor a total of 0 (hub#4941)', async () => {
+    const m = await setup({ order: null, label: '', total: undefined, marks: [], reading: true, kitchen: true }, 'es');
+    expect(m.find('pos-cart-reading-loading').text()).toBe('Cargando la cuenta…');
+    expect(m.find('pos-cart-empty').exists()).toBe(false);
+    expect(m.find('pos-cart-round-empty').exists()).toBe(false);
+    expect(m.wrapper.findComponent(CartFooter).props()).toMatchObject({ hasLines: false, total: undefined });
+  });
+
   it('a required customer that is missing blocks Charge with its reason', async () => {
     const m = await setup({ needsCustomer: true, customerName: null }, 'es');
     expect(m.wrapper.findComponent(CartFooter).props('blockedReason')).toBe(

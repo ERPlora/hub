@@ -87,28 +87,8 @@ const customer = (row: BookingRow): string => row.customer_name || t('online_boo
 const day = (moment: string): string => formatShortDate(dayOf(moment), locale.value);
 const time = (moment: string): string => formatTime(timeOf(moment), locale.value);
 
-const columns = computed<DataTableColumn<BookingRow>[]>(() => [
-  {
-    key: 'customer_name',
-    label: t('online_booking.bookings.columns.customer'),
-    sortable: true,
-    cell: 'customer',
-    // The cell paints the customer with her phone; this text names the booking for its row actions.
-    format: (_, row) => `${row.number} · ${customer(row)}`,
-    exportOptions: [{ value: '', label: t('online_booking.bookings.erasedCustomer') }],
-    filter: { type: 'text' },
-  },
-  { key: 'number', label: t('online_booking.bookings.columns.number'), sortable: true, priority: 7, minWidth: '11rem', filter: { type: 'text' } },
-  { key: 'service_names', label: t('online_booking.bookings.columns.service'), priority: 5, filter: { type: 'text', key: 'service' } },
-  {
-    key: 'staff_name',
-    label: t('online_booking.bookings.columns.staff'),
-    sortable: true,
-    priority: 6,
-    format: (_, row) => (row.staff_id ? row.staff_name : t('online_booking.bookings.unassigned')),
-    exportOptions: [{ value: '', label: t('online_booking.bookings.unassigned') }],
-    filter: { type: 'text' },
-  },
+/** When it is: its day, which the file writes alone, and its time apart, each in its column. */
+const whenColumns = (): DataTableColumn<BookingRow>[] => [
   {
     key: 'start',
     label: t('online_booking.bookings.columns.date'),
@@ -116,9 +96,37 @@ const columns = computed<DataTableColumn<BookingRow>[]>(() => [
     priority: 2,
     cellType: 'dateTime',
     format: (_, row) => day(row.start),
+    exportKey: 'date',
     filter: { type: 'date', key: 'date' },
   },
-  { key: 'time', label: t('online_booking.bookings.columns.time'), priority: 3, format: (_, row) => time(row.start) },
+  { key: 'time', label: t('online_booking.bookings.columns.time'), priority: 3, format: (_, row) => formatTime(row.time, locale.value) },
+];
+
+// The customer's cell paints her phone under her name, which the file writes in a column of its own; its text names the
+// booking for its row actions.
+const columns = computed<DataTableColumn<BookingRow>[]>(() => [
+  {
+    key: 'customer_name',
+    label: t('online_booking.bookings.columns.customer'),
+    sortable: true,
+    cell: 'customer',
+    format: (_, row) => `${row.number} · ${customer(row)}`,
+    exportOptions: [{ value: '', label: t('online_booking.bookings.erasedCustomer') }],
+    filter: { type: 'text' },
+  },
+  { key: 'customer_phone', label: t('online_booking.bookings.columns.phone'), exportOnly: true, format: (_, row) => formatPhone(row.customer_phone ?? '') },
+  { key: 'number', label: t('online_booking.bookings.columns.number'), sortable: true, priority: 7, minWidth: '11rem', filter: { type: 'text' } },
+  { key: 'service_names', label: t('online_booking.bookings.columns.service'), priority: 5, filter: { type: 'text', key: 'service' } },
+  {
+    key: 'staff_name',
+    label: t('online_booking.bookings.columns.staff'),
+    sortable: true,
+    priority: 6,
+    format: (_, row) => row.staff_name || t('online_booking.bookings.unassigned'),
+    exportOptions: [{ value: '', label: t('online_booking.bookings.unassigned') }],
+    filter: { type: 'text' },
+  },
+  ...whenColumns(),
   {
     key: 'status',
     label: t('online_booking.bookings.columns.status'),
