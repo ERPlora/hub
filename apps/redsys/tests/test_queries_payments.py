@@ -40,7 +40,7 @@ def test_the_ticket_discount_is_said_and_taken_off_the_total():
     order = open_check(1000)
     run("sale.order.set_discount", {"order_id": str(order.id), "discount_percent": "10"})
     said = offer(order.id)
-    assert (said.payable, said.discount, said.total) == (True, 100, 900)
+    assert (said.payable, [line.amount for line in said.lines], said.discount, said.total) == (True, [1000], 100, 900)
 
 
 @pytest.mark.parametrize(

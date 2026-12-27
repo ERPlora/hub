@@ -442,8 +442,9 @@ Pasos:
 3. Al recargar la página siguen ahí los pedidos que ha enviado ese móvil; los de otro móvil de la mesa, no.
 4. Con la cuenta de la mesa abierta, arriba sale **Ver la cuenta · 25,50 €**, con el total de la cuenta. Abre **Tu
    cuenta**: todo lo que lleva la cuenta de la mesa, lo pidiera ese móvil, otro móvil de la mesa o el camarero en el TPV,
-   cada línea con su cantidad, lo que lleva y su importe, el descuento si lo hay y el total: lo mismo que ve el camarero
-   en el TPV. Un pedido que aún espera no está en la cuenta: sigue en **Tus pedidos**. Con la cuenta dividida en dos en
+   cada línea con su cantidad, lo que lleva y su importe, con el descuento propio de esa línea si lo tiene; lo que quita
+   el descuento de la cuenta, si lo hay, y el total: lo mismo que ve el camarero en el TPV. Las líneas menos ese
+   descuento dan el total, y los importes llevan el IVA aunque los precios del negocio no lo incluyan. Un pedido que aún espera no está en la cuenta: sigue en **Tus pedidos**. Con la cuenta dividida en dos en
    el TPV, enseña las dos juntas.
 5. La cuenta se pone al día sola cada pocos segundos, también con **Tu cuenta** abierta: lo que apunta el camarero sale
    sin tocar nada. Si la cuenta se puede pagar desde la mesa, **Tu cuenta** lleva **Pagar con tarjeta**; si no (Redsys
@@ -1073,7 +1074,9 @@ más.
   para pagarla: las cuentas abiertas de la mesa, de Mesas, y cada una valorada por Ventas (`sale.order.get` y
   `sale.checkout.preview`), por su nombre y con `VALUING` (`apps/sale/customer_check.py`, el mismo que usa Redsys)
   añadido solo a esas llamadas. Con Redsys encendida, si la mesa tiene una sola cuenta y Redsys dice que se puede pagar,
-  la cuenta es su respuesta (`redsys.payment.offer`). La página la vuelve a leer cada 10 segundos mientras la mesa tiene
+  la cuenta es su respuesta (`redsys.payment.offer`). Las dos la escriben con `customer_check`, del mismo módulo de
+  Ventas: cada línea con lo que dice su fila de la cuenta impresa (`listed_amount`), antes del descuento de la cuenta, y
+  con precios sin IVA, con el suyo encima, cerrado como cierra el TPV esa cuenta sin el descuento. La página la vuelve a leer cada 10 segundos mientras la mesa tiene
   algo que leer, también sin cuenta abierta (así sale la que abre el camarero), sin decir que carga; un fallo deja lo
   pintado y dice «Reconectando…».
 - Límite de envíos con `base.throttle.allow`, como las lecturas públicas de Página web: 10 pedidos por mesa y 120 en el

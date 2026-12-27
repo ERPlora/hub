@@ -343,7 +343,10 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
       :data-testid="`${testid}-add`"
       @click="add"
     >
-      <HubIcon name="ion:add-outline" />{{ $t('flow.steps.addCondition') }}
+      <HubIcon
+        slot="start"
+        name="ion:add-outline"
+      />{{ $t('flow.steps.addCondition') }}
     </IonButton>
   </div>
 </template>

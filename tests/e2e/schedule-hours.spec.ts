@@ -6,10 +6,10 @@
 // viewports. The week and the settings the hub had before the file are put back after it (`afterAll`).
 import { expect, test } from '@playwright/test';
 
-import { shot } from './captures';
+import { capture, shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
-import { shown, testid } from './page-on-view';
+import { FLEET_SIZES, shown, testid } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
@@ -77,6 +77,19 @@ test('SCHEDULE-F03: «Yes, these are my hours» confirms the default week withou
   const before = await rowTexts(page);
   const notice = shown(page).locator('[data-testid=schedule-hours-default-week]');
   await expect(notice).toBeVisible();
+  // The notice keeps clear of the table under it, as in the other lists (12 px or more).
+  for (const size of FLEET_SIZES) {
+    await page.setViewportSize(size);
+    await weekReady(page);
+    const gap = async () => {
+      const [above, table] = await Promise.all([notice.boundingBox(), shown(page).locator('.data-table').boundingBox()]);
+      return table!.y - (above!.y + above!.height);
+    };
+    await expect.soft.poll(gap, { message: `the notice and the table at ${size.width}`, timeout: 3_000 }).toBeGreaterThanOrEqual(12);
+    await capture(page, `schedule-hours-default-week-gap-${size.width}x${size.height}`);
+  }
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await weekReady(page);
   await notice.locator('[data-testid=schedule-hours-confirm-week]').click();
   await expect(notice).toHaveCount(0);
   expect(await rowTexts(page)).toEqual(before);

@@ -100,8 +100,9 @@ settle, they open its detail to choose it). Whoever cannot decide payments only 
 orders so that tables can pay." to whoever can turn apps on.
 
 #### Payment detail (window)
-<!-- from WORKBOOK.md sha256:252ac16e49a1 -->
-It opens by touching the row: the check and what was paid, line by line with its amount; the amount, the order number and
+<!-- from WORKBOOK.md sha256:5e784eeb1c6b -->
+It opens by touching the row: the check and what was paid, line by line with its amount and, under them, what the
+check's discount took off, if there was one; the amount, the order number and
 the bank's authorisation code; the environment if it is the test one; the sale, with its number, which opens its document
 in Sales for whoever can see it; each refund with its amount, when and how it ended, with **Retry** and **Mark as
 returned** on the one left to settle; and, if a person decided it, who and when. It has its own address: on a reload or
