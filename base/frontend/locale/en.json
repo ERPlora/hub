@@ -740,7 +740,7 @@
         "endedTitle": "Your session has ended",
         "ended": "It expired or it was closed. Enter again.",
         "deviceLimitTitle": "Session opened on another device",
-        "deviceLimit": "Your plan covers one device at a time, so entering on another one closed the session on this one. Enter again to use it here, or add devices to your plan.",
+        "deviceLimit": "Your plan covers one device at a time: enter again to use it here.",
         "upgrade": "Upgrade plan"
       },
       "held": {

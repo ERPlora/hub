@@ -179,6 +179,9 @@ def test_a_professional_who_leaves_has_her_upcoming_appointments_unassigned_and_
     run("staff.member.terminate", {"id": str(ana.id)})
     worker_loop()
     assert delivered_to_appointment("staff.member.terminated") == ("delivered", 1)
+    # Unassigned, it names no professional: the agenda's list and its download say «Unassigned», not who left.
     item = run("appointment.appointment.get", {"id": str(booked.id)})
-    assert (item.staff_id, item.staff_name) == (None, "Ana López")
+    assert (item.staff_id, item.staff_name) == (None, "")
+    paused = run("appointment.recurring.get", {"id": str(series.recurring.id)})
+    assert (paused.staff_id, paused.staff_name) == (None, "")
     assert Recurring.objects.get(pk=series.recurring.id).is_active is False

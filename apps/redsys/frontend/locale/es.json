@@ -43,6 +43,7 @@
         "created_at": "Cuándo",
         "title": "Cuenta",
         "amount": "Importe",
+        "refunded": "Devuelto",
         "order_number": "Pedido",
         "status": "Estado",
         "receipt": "Tique"

@@ -38,7 +38,8 @@ describe('ProductsPage: the list', () => {
   it('paints Name (with its photo), SKU, Price, Stock («—» without stock control) and Status, sortable but Status', async () => {
     const s = await setup();
     await s.show(LIST);
-    expect(s.prop<Array<{ key: string; label: string; sortable?: boolean }>>('columns').map((c) => [c.key, c.label, !!c.sortable])).toEqual([
+    const painted = s.prop<Array<{ key: string; label: string; sortable?: boolean; exportOnly?: boolean }>>('columns').filter((c) => !c.exportOnly);
+    expect(painted.map((c) => [c.key, c.label, !!c.sortable])).toEqual([
       ['name', 'Name', true],
       ['sku', 'SKU', true],
       ['price', 'Price', true],
@@ -321,7 +322,8 @@ describe('ProductsPage', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(LIST);
-    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Nombre', 'SKU', 'Precio', 'Stock', 'Estado']);
+    const painted = s.prop<Array<{ label: string; exportOnly?: boolean }>>('columns').filter((c) => !c.exportOnly);
+    expect(painted.map((c) => c.label)).toEqual(['Nombre', 'SKU', 'Precio', 'Stock', 'Estado']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar producto…');
     expect(s.testid('inventory-products-unconfigured-p3').find('span').text()).toBe('Sin configurar · Falta la categoría fiscal');
     type Column = { key: string; filter?: { options?: Array<{ label: string }> } };

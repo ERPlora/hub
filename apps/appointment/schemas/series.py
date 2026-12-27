@@ -174,7 +174,7 @@ class RecurringOut(Schema):
     customer_id: UUID
     customer_name: str
     staff_id: UUID | None
-    staff_name: str
+    staff_name: str = Field(description="Empty while it has no professional.")
     services: list[RecurringLineOut]
     service_names: str
     frequency: Frequency

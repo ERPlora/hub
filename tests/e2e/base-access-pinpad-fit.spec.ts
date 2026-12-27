@@ -37,9 +37,15 @@ const SIZES = [
   { label: '1440x900', width: 1440, height: 900 },
   { label: '820x1180', width: 820, height: 1180 },
   { label: '375x667', width: 375, height: 667 },
+  /** An iPhone 13 mini with the Hub installed, as measured on it: 375 px wide, where the notice wraps the most. */
+  { label: '375x762', width: 375, height: 762 },
+  /** The same iPhone in Safari, under its address bar and its toolbar. */
+  { label: '375x610', width: 375, height: 610 },
 ] as const;
 /** Where the person enters in the end: the QA's tablet. */
 const TABLET = SIZES[0];
+/** A name that takes two lines over the pad on a phone. */
+const TWO_LINES = 'María de los Ángeles Fernández-Villaverde Rodríguez';
 
 /** The sizes of `SIZES` with these labels. */
 function sizesOf(...labels: string[]): (typeof SIZES)[number][] {
@@ -144,5 +150,34 @@ test('BASE-F57: a session taken by another device says so over the pad, and the 
   for (const size of SIZES) {
     await expectWholePad(page, size);
     await capture(page, `${KEY}-device-limit-${size.label}`);
+  }
+});
+
+test('BASE-F57: under the notice, a name of two lines leaves the pad whole on a phone and on the tablet in landscape', async () => {
+  const { page } = till;
+  const door = '**/api/access/door*';
+  await page.route(door, async (route) => {
+    const answer = await route.fetch();
+    const read = (await answer.json()) as { people: Array<{ name: string }> };
+    await route.fulfill({ response: answer, json: { ...read, people: read.people.map((person) => ({ ...person, name: TWO_LINES })) } });
+  });
+  try {
+    await page.goto(`${A}/login?notice=device_limit`);
+    await expect(shown(page).getByTestId('pin-door-name')).toHaveText(TWO_LINES);
+    for (const size of sizesOf('375x762', '375x610', '375x667', '1280x776', '1280x761', '1280x680')) {
+      await expectWholePad(page, size);
+      if (size.width < 600) {
+        const name = shown(page).getByTestId('pin-door-name');
+        const lines = await name.evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size;
+        });
+        expect(lines, `the name on two lines at ${size.label}`).toBe(2);
+      }
+      await capture(page, `${KEY}-device-limit-two-lines-${size.label}`);
+    }
+  } finally {
+    await page.unroute(door);
   }
 });

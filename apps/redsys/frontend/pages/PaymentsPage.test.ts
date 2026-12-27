@@ -39,7 +39,7 @@ async function setup(options: MountOptions = {}) {
   const m = await mountRedsys(PaymentsPage, options);
   const call = await m.live();
   const table = () => m.wrapper.findComponent(DataTable);
-  const props = () => table().props() as { loading: boolean; columns: { key: string; sortable?: boolean }[]; error?: string };
+  const props = () => table().props() as { loading: boolean; columns: { key: string; sortable?: boolean; exportOnly?: boolean }[]; error?: string };
   const show = async (rows = [PAID], rev = 1) => {
     await m.result(OP, pageOf(rows), {}, rev);
     await flush();
@@ -67,7 +67,7 @@ describe('PaymentsPage: the live list', () => {
     expect(s.props().loading).toBe(true);
     await s.show([PAID, { ...PAID, id: 'p4', refunded: 550, status: 'partly_refunded', receipt_pending: false, receipt: 'printed' }, UNCONFIRMED]);
     expect(s.props().loading).toBe(false);
-    expect(s.props().columns.map((column) => column.key)).toEqual(['created_at', 'title', 'amount', 'order_number', 'status', 'receipt']);
+    expect(s.props().columns.filter((column) => !column.exportOnly).map((column) => column.key)).toEqual(['created_at', 'title', 'amount', 'order_number', 'status', 'receipt']);
     const text = s.wrapper.text();
     for (const shown of ['Table 4', '261200000001', '€25.50', 'Paid', 'To print', 'Printed', 'Refunded €5.50', 'Unconfirmed', '—']) {
       expect(text, shown).toContain(shown);
