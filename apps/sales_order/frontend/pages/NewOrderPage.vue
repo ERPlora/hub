@@ -107,6 +107,7 @@ async function deliver(choice: { payment: Payment; days: Terms }): Promise<void>
         :today="today"
         :saving="take.saving.value"
         :failure="take.failure.value"
+        :unconfirmed="take.unconfirmed.value"
         :pricing="take.pricing.value"
         :pricing-failure="take.pricingFailure.value"
         @save="save"
@@ -146,6 +147,7 @@ async function deliver(choice: { payment: Payment; days: Terms }): Promise<void>
           :today="today"
           :saving="take.saving.value"
           :failure="take.failure.value"
+          :unconfirmed="take.unconfirmed.value"
           :pricing="take.pricing.value"
           :pricing-failure="take.pricingFailure.value"
           heading

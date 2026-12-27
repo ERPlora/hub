@@ -8,6 +8,12 @@ import { useTakeOrder } from './useTakeOrder';
 /** What the lines are priced at once their boxes are put down. */
 const PRICES: Answers = { '/api/sales_order/prices': [200, { rows: [productRow(), LOIN] }] };
 
+/** The keys of writes whose first answer was lost: its retry goes as the same attempt, and every other write as another. */
+function sameAttemptOnlyOnRetry([lost, retry, ...others]: string[]): void {
+  expect(retry).toBe(lost);
+  expect(new Set([lost, ...others]).size).toBe(others.length + 1);
+}
+
 async function setup(answers: Answers = {}) {
   let draft!: ReturnType<typeof useOrderDraft>;
   let take!: ReturnType<typeof useTakeOrder>;
@@ -37,8 +43,32 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
       lines: [{ product_id: 'p1', boxes: 10, discount: '5' }],
       delivery_date: '2026-12-11',
       note: '',
+      attempt_key: expect.stringMatching(/^sales-order-new-[\w-]{36}$/),
     });
     expect([s.draft().customer.value, s.draft().items.value]).toEqual([null, []]);
+  });
+
+  it('an order whose answer was lost says so, and saving it again is the same attempt; the next order is another (hub#4538)', async () => {
+    const s = await setup(PRICES);
+    const save = async (answer: Answers[string]) => {
+      s.answerBy({ '/api/sales_order/orders': answer });
+      s.draft().customer.value = customerRow();
+      s.draft().setBoxes(productRow(), 10);
+      return s.take().save();
+    };
+    const keys = () => s.sent().filter((sent) => sent.path === '/api/sales_order/orders').map((sent) => (sent.body as { attempt_key: string }).attempt_key);
+    const saved: Answers[string] = [201, orderOut({ number: 'P-2026-0143' })];
+    const said = () => [s.take().failure.value, s.take().unconfirmed.value];
+
+    expect(await save([502, 'Bad gateway'])).toBeNull();
+    expect(said()).toEqual(['No hemos podido confirmar si el pedido se guardó. Si vuelves a guardarlo no se duplicará.', true]);
+    expect(await save(saved)).toBe('P-2026-0143');
+    expect(await save(saved)).toBe('P-2026-0143');
+    expect(await save([409, { error: { code: 'sales_order.attempt_key_reused', message: 'Ya está guardado.' } }])).toBeNull();
+    expect(said()).toEqual(['Ya está guardado.', false]);
+    await save(saved);
+
+    sameAttemptOnlyOnRetry(keys());
   });
 
   it('keeps the order on screen and says why when it could not be saved', async () => {
@@ -92,9 +122,7 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     expect(s.take().refusal.value?.message).toBe('Ya se entregó.');
     await deliver(invoiced);
 
-    const [lost, retry, next, reused, another] = keys();
-    expect(retry).toBe(lost);
-    expect(new Set([lost, next, reused, another]).size).toBe(4);
+    sameAttemptOnlyOnRetry(keys());
   });
 
   it('changes a pending order by its id, and delivers it the same way', async () => {

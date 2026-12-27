@@ -5,13 +5,12 @@ delivered of each product, goes to the outbox; Inventory lowers the stock with i
 
 import datetime as dt
 
-from django.db import IntegrityError
 from django.utils import timezone, translation
 from django.utils.translation import gettext, ngettext_lazy
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import atomic, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.sales_order import events
@@ -19,7 +18,7 @@ from apps.sales_order.models import SalesOrder, SalesOrderLine
 from apps.sales_order.prices import no_rule, rates_today
 from apps.sales_order.queries.orders import as_line, find_order, load_order
 from apps.sales_order.schemas.orders import DeliverIn, OrderIn, OrderOut, OrderPatchIn
-from apps.sales_order.services.orders import changed_order, new_order, on_sale, refresh_totals, today
+from apps.sales_order.services.orders import changed_order, made_once, new_order, on_sale, refresh_totals, today
 from apps.sales_order.totals import KILO, delivered_quantity, invoiced_quantity, line_amount, net_price
 from base.attempts import attempt_of, done_before
 from base.business import name_per_quantity
@@ -170,18 +169,9 @@ def _delivered(ctx: OperationContext, order: SalesOrder, lines: list[SalesOrderL
     },
 )
 def deliver_order(ctx: OperationContext, data: DeliverIn) -> dict:
-    already = _delivered_before(data)
-    if already is not None:
-        return load_order(ctx, already)
-    try:
-        with atomic():
-            order = _order(ctx, data)
-    except IntegrityError:
-        # The same attempt delivered this new order while this one waited for its number.
-        already = _delivered_before(data)
-        if already is None:
-            raise
-        return load_order(ctx, already)
+    order, now = made_once(lambda: _delivered_before(data), lambda: _order(ctx, data))
+    if not now:
+        return load_order(ctx, order)
     lines = _weigh(order, data)
     _vat_of_today(ctx, lines)
     refresh_totals(order, lines)
