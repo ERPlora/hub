@@ -2,7 +2,7 @@
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, NotFound, PermissionDenied
+from live.errors import NotFound, PermissionDenied
 from live.operations import operation
 from live.outbox import record_event
 
@@ -12,24 +12,10 @@ from apps.whatsapp_inbox.queries.conversations import find_conversation
 from apps.whatsapp_inbox.queries.notes import NOTE_NOT_FOUND, may_delete_note, note_out
 from apps.whatsapp_inbox.queries.reads import actor_id
 from apps.whatsapp_inbox.schemas.notes import NoteAddIn, NoteDeletedOut, NoteOut, NoteRefIn
-from base.attempts import attempt_of, done_before, saved_once
-from base.queries.people import team_name
+from base.services.inbox_notes import add_internal_note
 from base.services.sessions import acting_hub_user
 
 NOTE_NOT_YOURS = _("You may only delete your own notes.")
-NOTE_REUSED = _(
-    "Your note was already added, as it was before your latest changes: it is in the conversation. Adding a note again "
-    "adds another one."
-)
-
-
-def _note_before(data: NoteAddIn) -> Note | None:
-    """The note this very attempt added: the answer of the first was lost on its way."""
-
-    def reused(_note: Note) -> Conflict:
-        return Conflict(str(NOTE_REUSED), code="whatsapp_inbox.attempt_key_reused")
-
-    return done_before(data, lambda key: Note.objects.filter(attempt_key=key).first(), reused)
 
 
 @operation(
@@ -61,26 +47,10 @@ def _note_before(data: NoteAddIn) -> Note | None:
 def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
     conversation = find_conversation(ctx, data.id, data.conversation)
     author = acting_hub_user(ctx)
-    me = None if author is None else author.pk
-    if (already := _note_before(data)) is not None:
-        return note_out(ctx, already, me)
-    note = Note(
-        conversation=conversation,
-        text=data.text,
-        author=author,
-        author_name=team_name(author),
-        created_at=clock.now(),
-        **attempt_of(data),
-    )
-    note, made = saved_once(note, lambda: _note_before(data), lambda new: new.save())
-    if not made:
-        return note_out(ctx, note, me)
-    record_event(
-        ctx,
-        events.NOTE_ADDED,
-        {"id": str(note.id), "conversation_id": str(conversation.id)},
-    )
-    return note_out(ctx, note, me)
+    note, added = add_internal_note(Note, conversation, data, author, clock.now())
+    if added:
+        record_event(ctx, events.NOTE_ADDED, {"id": str(note.id), "conversation_id": str(conversation.id)})
+    return note_out(ctx, note, None if author is None else author.pk)
 
 
 @operation(
