@@ -26,6 +26,7 @@ interface Size {
 
 const SIZES: readonly Size[] = [
   { label: '375x812-120', width: 375, height: 812, zoom: 120 },
+  { label: '360x800-120', width: 360, height: 800, zoom: 120 },
   { label: '360x780-110', width: 360, height: 780, zoom: 110 },
   { label: '412x915-120', width: 412, height: 915, zoom: 120 },
   { label: '375x667', width: 375, height: 667, zoom: 100 },
