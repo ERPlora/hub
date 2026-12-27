@@ -20,7 +20,6 @@ from apps.staff.schemas.fields import (
     D_ROLE,
     D_ROLE_ID,
     ROLE,
-    Color,
     MemberRefIn,
     Name,
     Page,
@@ -33,6 +32,7 @@ from apps.staff.schemas.fields import (
 )
 from base.attempt_key import AttemptIn
 from base.schemas.assistant import names
+from base.schemas.shapes import Colour
 from base.sensitive import TEAM_CONTACT
 
 INVALID_EMAIL = _("Enter a valid email address.")
@@ -154,7 +154,7 @@ class MemberListIn(PageIn):
     hire_date_to: dt.date | None = Field(
         None, description="Keep the records hired on or before this date."
     )
-    color: Color | None = Field(
+    color: Colour | None = Field(
         None, description="Keep the records with this colour (#RRGGBB)."
     )
     user_id: UUID | None = Field(
@@ -179,7 +179,7 @@ class MemberIn(Schema):
         "active", description="Status the record is born with; active by default."
     )
     is_bookable: bool = Field(True, description=D_BOOKABLE)
-    color: Color = Field("", description=D_COLOR)
+    color: Colour = Field("", description=D_COLOR)
     specialties: str = Field("", description=D_SPECIALTIES)
     bio: str = Field("", description=D_BIO)
     hourly_rate: Cents = Field(0, description=D_HOURLY_RATE)
@@ -218,7 +218,7 @@ class MemberPatchIn(MemberRefIn):
         description="New status: active, on_leave or inactive (inactive refuses live time off).",
     )
     is_bookable: bool | None = Field(None, description=D_BOOKABLE)
-    color: Color | None = Field(None, description=D_COLOR)
+    color: Colour | None = Field(None, description=D_COLOR)
     specialties: str | None = Field(None, description=D_SPECIALTIES)
     bio: str | None = Field(None, description=D_BIO)
     hourly_rate: Cents | None = Field(None, description=D_HOURLY_RATE)

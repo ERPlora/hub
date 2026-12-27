@@ -528,7 +528,7 @@ If it fails: the refusals of the product's edit form.
 Involved: SALE-F01, TAX-F01
 
 ### INVENTORY-F06 Create and edit a category
-<!-- from WORKBOOK.md sha256:cb833d0399b7 -->
+<!-- from WORKBOOK.md sha256:ccf45d1375e8 -->
 Status: done
 Actor: administrator, manager
 Screen: Categories
@@ -548,7 +548,8 @@ not touch what the screen does not show: the description, the icon, the colour a
 through the assistant or the API are kept. Sales
 reads it for the till's category strip, and Kitchen to choose what it sends to each station. A
 category is not turned off: it is created, edited or deleted.
-If it fails: without a Name, "Save" marks the field and saves nothing. A refusal shows inside the panel, with its reason. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
+If it fails: without a Name, "Save" marks the field and saves nothing. A slug with another shape says under its field "Use only
+lowercase letters without accents and digits, with a hyphen (-) instead of each space (for example wines-and-beers).". A refusal shows inside the panel, with its reason. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 The link of a category that no longer exists says "This category no longer exists." and leaves the list; whoever
 cannot change categories sees the list, without the window, and the notice "You do not have permission to open this.".
 If the server's answer to a new category does not arrive (the connection is cut): "We couldn’t confirm whether the

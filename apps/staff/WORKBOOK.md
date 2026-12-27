@@ -260,7 +260,7 @@ comisión es un porcentaje de 0 a 100 con dos decimales. Por la API o el
 asistente también se pueden dar el estado inicial y las notas de RRHH.
 Sale: la ficha; Personal avisa de que hay una ficha nueva (`staff.member.created`).
 Si falla: debajo de cada campo y sin guardar nada: nombre o apellidos vacíos, un email que no lo es,
-un color que no es #RRGGBB, una tarifa negativa, una comisión fuera de 0–100, «Ese rol no está
+un color que no es #RRGGBB («Escribe el color como #RRGGBB (por ejemplo #6366f1).»), una tarifa negativa, una comisión fuera de 0–100, «Ese rol no está
 disponible: no existe en este negocio, o se ha eliminado o retirado.», «Ese usuario del Hub no tiene
 acceso a este negocio.» o la cuenta ya vinculada a otra ficha. Quien no puede ver la
 compensación no puede enviarla: el aviso dice qué permiso le falta. Dos fichas con el mismo
@@ -346,7 +346,7 @@ concede permisos.
 Si falla: «Ya existe un rol con ese nombre.» (sin distinguir mayúsculas), debajo del nombre, que se quita en
 cuanto se corrige el nombre y vuelve si el siguiente intento también se rechaza; «Ese rol no existe en este negocio.»,
 también desde el enlace de un rol que ya no existe, que deja la lista; a quien no puede gestionar los roles, su
-dirección le dice «Sin acceso».
+dirección le dice «Sin acceso». Un color que no es #RRGGBB dice cómo se escribe, debajo de su campo.
 Implicados: TIP-F08
 
 ### STAFF-F05 Desactivar a un profesional

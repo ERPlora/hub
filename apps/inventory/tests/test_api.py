@@ -372,3 +372,20 @@ def test_round_trip(admin_client):
     deleted = post(admin_client, "/inventory/products/delete", {"product": "CAF"})
     assert (deleted.status_code, deleted.json()) == (200, {"id": coffee["id"]})
     assert get(admin_client, "/inventory/products/detail", id=coffee["id"]).status_code == 404
+
+
+@HUB_DB
+@pytest.mark.parametrize(
+    ("language", "words"),
+    [
+        ("en", "Use only lowercase letters without accents and digits, with a hyphen (-) instead of each space (for example "
+         "wines-and-beers)."),
+        ("es", "Usa solo minúsculas sin tilde y números, con un guion (-) en lugar de cada espacio (por ejemplo, "
+         "vinos-y-cervezas)."),
+    ],
+)
+def test_a_slug_of_another_shape_says_what_a_slug_takes(admin_client, language, words):
+    """hub#4976 (INVENTORY-F06): never «Enter a valid value.» under the Slug."""
+    wrong = {"name": "Vinos y cervezas", "slug": "Vinos y cervezas"}
+    response = post(admin_client, "/inventory/categories", wrong, HTTP_ACCEPT_LANGUAGE=language)
+    assert (response.status_code, response.json()["error"]["fields"]) == (422, {"slug": words})

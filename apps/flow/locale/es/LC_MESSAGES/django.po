@@ -740,3 +740,6 @@ msgstr "%(name)s ya se hizo: si vuelves a copiar se hará otra copia."
 
 msgid "%(name)s already ran, as it was before your latest changes: running it again runs it once more."
 msgstr "%(name)s ya se ejecutó, tal como estaba antes de tus últimos cambios: si vuelves a ejecutarla se ejecutará otra vez."
+
+msgid "Write the header's name without spaces or accents, up to 64 characters (for example X-Api-Key)."
+msgstr "Escribe el nombre de la cabecera sin espacios ni tildes, en 64 caracteres como máximo (por ejemplo, X-Api-Key)."

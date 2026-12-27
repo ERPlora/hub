@@ -324,3 +324,6 @@ msgstr "Ver las categorías fiscales, las reglas y el territorio fiscal"
 
 msgid "Create tax categories and rules, and change the tax territory"
 msgstr "Crear categorías fiscales y reglas, y cambiar el territorio fiscal"
+
+msgid "Use only lowercase letters without accents, digits, dots (.) and underscores (_), starting with a letter (for example food.takeaway)."
+msgstr "Usa solo minúsculas sin tilde, números, puntos (.) y guiones bajos (_), empezando por una letra (por ejemplo, comida.llevar)."

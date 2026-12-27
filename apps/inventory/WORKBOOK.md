@@ -529,7 +529,8 @@ que la pantalla no enseña: la descripción, el icono, el color y el orden que s
 asistente o la API se conservan.
 Ventas la lee para la tira de categorías del TPV, y Cocina para elegir qué envía a cada estación.
 Una categoría no se desactiva: se crea, se edita o se elimina.
-Si falla: sin Nombre, «Guardar» marca el campo y no guarda nada. Un rechazo sale dentro del panel, con su
+Si falla: sin Nombre, «Guardar» marca el campo y no guarda nada. Un slug con otra forma dice debajo de su campo «Usa solo
+minúsculas sin tilde y números, con un guion (-) en lugar de cada espacio (por ejemplo, vinos-y-cervezas).». Un rechazo sale dentro del panel, con su
 motivo. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
 El enlace de una categoría que ya no existe dice «Esta categoría ya no existe.» y deja la lista; quien no puede cambiar
 categorías ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
