@@ -7,17 +7,12 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
+import { clicksOfATap, watchClicks } from './touch-clicks';
 
 const SIZES = [
   { label: '1280x800', width: 1280, height: 800 },
   { label: '800x1280', width: 800, height: 1280 },
 ];
-
-declare global {
-  interface Window {
-    clicked?: string[];
-  }
-}
 
 async function touchOwner(browser: Browser, viewport: { width: number; height: number }) {
   const context = await browser.newContext({ baseURL: A, viewport, hasTouch: true, locale: 'en-US' });
@@ -26,29 +21,9 @@ async function touchOwner(browser: Browser, viewport: { width: number; height: n
   return { context, page };
 }
 
-/** Writes down what each click lands on, by its nearest `data-testid`. */
-async function watchClicks(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    window.clicked = [];
-    document.addEventListener(
-      'click',
-      (event) => {
-        const target = event.target as HTMLElement;
-        window.clicked?.push(target.closest('[data-testid]')?.getAttribute('data-testid') ?? target.tagName);
-      },
-      true,
-    );
-  });
-}
-
 /** Taps a button of the bar and returns what the clicks that followed landed on, once anything they opened shows. */
-async function tap(page: Page, testid: string): Promise<string[]> {
-  await page.evaluate(() => {
-    window.clicked = [];
-  });
-  await shown(page).locator(`[data-testid=${testid}]`).tap();
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 600))));
-  return page.evaluate(() => window.clicked ?? []);
+function tap(page: Page, testid: string): Promise<string[]> {
+  return clicksOfATap(page, shown(page).locator(`[data-testid=${testid}]`));
 }
 
 async function nothingOpened(page: Page, after: string): Promise<void> {
