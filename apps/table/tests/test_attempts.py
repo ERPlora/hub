@@ -33,6 +33,14 @@ def test_a_table_added_again_by_the_same_attempt_is_added_once(typed):
     assert payloads(events.TABLE_CREATED) == [{"id": str(first.id)}]
 
 
+def test_the_retry_gets_its_table_though_its_zone_was_renamed_meanwhile():
+    zone = make_zone("Terrace")
+    first = run("table.table.create", {"zone": "Terrace", "attempt_key": KEY})
+    zone.name = "Garden"
+    zone.save()
+    assert run("table.table.create", {"zone": "Terrace", "attempt_key": KEY}).id == first.id
+
+
 def test_tables_added_by_other_attempts_or_without_one_are_added_each_time():
     zone = make_zone()
     add(zone, attempt_key=KEY)
