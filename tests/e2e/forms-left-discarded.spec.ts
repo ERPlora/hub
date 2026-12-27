@@ -3,15 +3,16 @@
 // customer's card with its health and allergies and the tax region, and in the Hub's own screens a person's badge, a
 // device's name in Settings and the PIN of My profile, discarded on the way out through «Mis apps», is gone
 // when that screen is opened again: Ionic keeps the page under the screens opened after it, and opening it again shows
-// that same page. It opens as saved, as the owner of `a`, in Spanish, at the fleet's three sizes. Nothing is saved; the
-// menu and the card the file makes carry the run's tag and go away around the file. Tips' settings form is the page's
-// own and Printing's sits in a part inside the page, as the card's health and allergies do.
-import { type Browser, type BrowserContext, expect, type Locator, test } from '@playwright/test';
+// that same page. The card's edit is gone too when Customers is left from another card opened over it, though Ionic
+// tells the card under it nothing. It opens as saved, as the owner of `a`, in Spanish, at the fleet's three sizes.
+// Nothing is saved; the menu and the cards the file makes carry the run's tag and go away around the file. Tips'
+// settings form is the page's own and Printing's sits in a part inside the page, as the card's health and allergies do.
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { openUserCard } from './access-door';
 
 import { capture } from './captures';
-import { cleanUp as forgetCards, createCard, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
+import { cleanUp as forgetCards, createCard, e2eName, openFromTheList, spanishMobile } from './customer-helpers';
 import { api } from './hub-api';
 import { appsOnForTheFile } from './local-owner-apps';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
@@ -19,6 +20,7 @@ import { EMPLOYEE } from './saas-sign-in';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { openInside } from './router';
 import { pickSelect } from './tax-helpers';
 import { fromSideMenu } from './topbar';
 import { discardedOnTheWayOut } from './unsaved-back-helpers';
@@ -87,6 +89,15 @@ async function onEmployees(browser: Browser, size: { width: number; height: numb
 }
 
 const value = (control: Locator): Promise<unknown> => control.evaluate((element) => (element as HTMLElement & { value?: unknown }).value);
+
+/** Through «Mis apps» to Taxes with the changes discarded, back to Customers and `card` opened again from its list:
+ *  it shows its data, not its edit form. */
+async function cardOpenedAgain(page: Page, card: { id: string; name: string }): Promise<void> {
+  await discardedOnTheWayOut(page, 'Clientes');
+  await page.waitForURL(/\/customer\/customers$/);
+  await openFromTheList(page, card);
+  await expect(shown(page).locator('[data-testid=customer-edit-form]')).toHaveCount(0);
+}
 
 /** A switch of each app's settings, and the name «Mis apps» gives the app. */
 const SETTINGS = [
@@ -185,8 +196,8 @@ for (const size of FLEET_SIZES) {
   test(`CUSTOMER-F04 CUSTOMER-F32 a card's edit and its allergies discarded on the way out are gone when the card is opened again, at ${label}`, async ({ browser }) => {
     test.setTimeout(180_000);
     const { context, page } = await signedInSpanish(browser, size, '/customer/customers');
-    const { id, name } = await cardOfTheFile(context);
-    await page.goto(`${A}/customer/customers/${id}`);
+    const card = await cardOfTheFile(context);
+    await page.goto(`${A}/customer/customers/${card.id}`);
     await saveSessionForTheSweep(context);
     const allergies = shown(page).locator('[data-testid=customer-health-allergies]');
     await expect(allergies).toContainText(ALLERGIES, { timeout: 30_000 });
@@ -195,17 +206,27 @@ for (const size of FLEET_SIZES) {
     await shown(page).locator('[data-testid=customer-health-edit]').click();
     await shown(page).locator('[data-testid=customer-health-allergies-input] textarea').fill('Látex descartado');
 
-    await discardedOnTheWayOut(page, 'Clientes');
-    await page.waitForURL(/\/customer\/customers$/);
-    await searchList(page, 'customer-list', name);
-    await rowNamed(page, 'customer-list', name).click();
-    await page.waitForURL(new RegExp(`/customer/customers/${id}$`));
-
-    await expect(shown(page).locator('[data-testid=customer-facts]')).toBeVisible();
-    await expect(shown(page).locator('[data-testid=customer-edit-form]')).toHaveCount(0);
+    await cardOpenedAgain(page, card);
     await expect(shown(page).locator('[data-testid=customer-health-form]')).toHaveCount(0);
     await expect(allergies).toContainText(ALLERGIES);
     await capture(page, `customer-card-after-discard-${label}`);
+    await context.close();
+  });
+
+  test(`CUSTOMER-F04 a card's edit left under another card is gone once Customers is left from that card, at ${label}`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const { context, page } = await signedInSpanish(browser, size, '/customer/customers');
+    const card = await cardOfTheFile(context);
+    const other = await createCard(context, { name: e2eName('Left discarded, over it') });
+    await page.goto(`${A}/customer/customers/${card.id}`);
+    await saveSessionForTheSweep(context);
+    await shown(page).locator('[data-testid=customer-detail-edit]').click({ timeout: 30_000 });
+    await shown(page).locator('[data-testid=customer-form-city] input').fill('Sevilla descartada');
+    await openInside(page, `/customer/customers/${other.id}`);
+    await expect(shown(page).locator('[data-testid=customer-detail-edit]')).toBeVisible();
+
+    await cardOpenedAgain(page, card);
+    await capture(page, `customer-card-under-another-after-discard-${label}`);
     await context.close();
   });
 

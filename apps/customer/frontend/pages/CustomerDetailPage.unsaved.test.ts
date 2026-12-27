@@ -84,6 +84,24 @@ describe('CustomerDetailPage: left with its changes discarded', () => {
     expect([s.wrapper.findComponent(CustomerForm).props('modelValue')?.city, holds(s)]).toEqual(['Sevilla', true]);
   });
 
+  // The card on top leaves, to another app or to the list of customers; Ionic tells the card under it nothing.
+  it.each(['/tax/settings', '/customer/customers'])(
+    'an edit left under another card is gone once that card is left for %s: leaving asked and it was discarded',
+    async (away) => {
+      const s = await open();
+      await editCity(s, 'Sevilla');
+      await s.router.push('/customer/customers/c2');
+      pageLeft(s.wrapper);
+      await flush();
+      await s.router.push(away);
+      await flush();
+      await s.router.push('/customer/customers/c1');
+      pageEnters(s.wrapper);
+      await flush();
+      expect([s.testid('customer-edit-form').exists(), holds(s)]).toEqual([false, false]);
+    },
+  );
+
   /** Leaves the card while its save is on its way, refuses it once out of sight and opens the card again. */
   async function refusedOutOfSight(s: Card, submit: string): Promise<void> {
     let answer!: (response: Response) => void;
