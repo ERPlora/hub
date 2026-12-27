@@ -12,6 +12,7 @@ import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import '../../../../base/frontend/settings.css';
 import { lineError, newTipOutLine, type RoleOption, type TipOutLine } from '../lib/split';
 import type { TipOutBase } from '../operations/split';
+import './rule-lines.css';
 
 const props = defineProps<{
   lines: TipOutLine[];
@@ -60,7 +61,7 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
     >
       {{ errors.tip_outs }}
     </InlineFeedback>
-    <ion-grid class="ion-no-padding ion-margin-top">
+    <ion-grid class="tip-rule-lines ion-no-padding ion-margin-top">
       <ion-row
         v-for="(line, index) in lines"
         :key="index"
@@ -70,7 +71,7 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
           v-for="end in ENDS"
           :key="end"
           size="6"
-          :class="{ 'ion-padding-end': end === 'from' }"
+          :class="['tip-rule-lines__role', { 'ion-padding-end': end === 'from' }]"
         >
           <ion-select
             :data-testid="`tip-rule-form-${end}-${index}`"
@@ -173,3 +174,4 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
     </div>
   </FieldGroup>
 </template>
+

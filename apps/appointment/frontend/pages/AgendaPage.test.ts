@@ -97,8 +97,10 @@ describe('AgendaPage', () => {
     expect(s.params('appointment.agenda.lanes')).toEqual([{ date_from: day, date_to: day }]);
     expect(s.params('appointment.blocked_time.list')).toEqual([{ date_from: day, date_to: day, limit: 100 }]);
     expect(s.params('appointment.appointment.count_to_confirm')).toEqual([{}]);
-    await s.result(LIST, { ...page([row('a1')], 1, 100), timezone: 'Europe/Madrid' });
-    expect(s.wrapper.findComponent(AppointmentList).props('rows')).toEqual([row('a1')]);
+    // One of the day on screen: the list shows only the range's appointments.
+    const today = row('a1', { start: `${day}T10:00:00+01:00`, end: `${day}T10:30:00+01:00` });
+    await s.result(LIST, { ...page([today], 1, 100), timezone: 'Europe/Madrid' });
+    expect(s.wrapper.findComponent(AppointmentList).props('rows')).toEqual([today]);
   });
 
   it('hands the list the read of its appointments, with the status it filters by, for its «Download»', async () => {

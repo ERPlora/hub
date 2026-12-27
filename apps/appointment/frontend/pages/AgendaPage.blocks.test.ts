@@ -5,27 +5,13 @@ import { InlineFeedback } from '@erplora/ui/components';
 import { toast, toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { onTheGrid } from '../__tests__/agenda-grid';
 import { BOOKED } from '../__tests__/appointment-form';
-import AgendaToolbar from '../components/AgendaToolbar.vue';
 import AppointmentFormModal from '../components/AppointmentFormModal.vue';
-import BlockedTimeModal from '../components/BlockedTimeModal.vue';
 import CancelDialog from '../components/CancelDialog.vue';
-import DayGrid from '../components/DayGrid.vue';
-import SlotMenu from '../components/SlotMenu.vue';
-import { EMPLOYEE, mountAppointment, OWNER, settle } from '../__tests__/mount-appointment';
-import type { LanesOut } from '../operations/agenda';
+import { EMPLOYEE, OWNER, settle } from '../__tests__/mount-appointment';
 import type { BlockedTimeOut } from '../operations/blocked_times';
-import type { SettingsOut } from '../operations/settings';
-import AgendaPage from './AgendaPage.vue';
 
-const SETTINGS = { calendar_start_hour: 9, calendar_end_hour: 19, slot_interval: 15, timezone: 'Europe/Madrid' } as SettingsOut;
-const LANES: LanesOut = {
-  rows: [{ staff_id: 's1', name: 'Ana López', color: '', takes_bookings: true }],
-  unassigned: 0,
-  own_staff_id: 's1',
-  sees_everyone: true,
-  timezone: 'Europe/Madrid',
-};
 const BLOCK: BlockedTimeOut = {
   id: 'b1',
   title: 'Lunch',
@@ -42,20 +28,6 @@ const BLOCK: BlockedTimeOut = {
 /** Blocks time without booking: an agenda manager who does not take appointments. */
 const BLOCKER = { ...OWNER, permissions: OWNER.permissions.filter((p) => !p.startsWith('appointment.add_')) };
 const SLOT = { staffId: 's1', staffName: 'Ana López', time: '10:00' };
-
-async function onTheGrid(session = OWNER) {
-  const m = await mountAppointment(AgendaPage, { session, path: '/appointment/agenda?date=2026-10-19' });
-  await m.live();
-  await m.result('appointment.settings.get', SETTINGS);
-  m.wrapper.findComponent(AgendaToolbar).vm.$emit('update:view', 'staff');
-  await m.reopen();
-  await m.result('appointment.agenda.lanes', LANES);
-  await settle();
-  const grid = () => m.wrapper.getComponent(DayGrid);
-  const blockDialog = () => m.wrapper.getComponent(BlockedTimeModal);
-  const menu = () => m.wrapper.getComponent(SlotMenu);
-  return { ...m, grid, blockDialog, menu };
-}
 
 describe('AgendaPage: blocking time', () => {
   it('«Block time» in the grid’s bar opens the dialog on the day shown', async () => {
