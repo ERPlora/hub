@@ -3,38 +3,13 @@
 // whose reservation a table paints and which tables a transfer or a merge may pick.
 import { describe, expect, it } from 'vitest';
 
+import { tableRow } from '../__tests__/tables';
 import type { TableOut } from '../operations/floor';
 import { BOX, clampPosition, holdName, keyDelta, paintedStatus, planeSize, STATUS_TONE, tablesFrame, targetable } from './floor';
 
+/** A free table 1, as the server answers it. */
 function table(overrides: Partial<TableOut> = {}): TableOut {
-  return {
-    id: 't1',
-    number: '1',
-    label: '1 (Dining room)',
-    name: '',
-    capacity: 4,
-    shape: 'square',
-    status: 'available',
-    blocked: false,
-    is_active: true,
-    zone_id: 'z1',
-    zone_name: 'Dining room',
-    in_service: true,
-    shown_status: 'available',
-    position_x: 16,
-    position_y: 16,
-    width: BOX,
-    height: BOX,
-    guests: null,
-    since: null,
-    waiter_name: '',
-    checks: [],
-    hold: null,
-    reservations: [],
-    amount: null,
-    bill_requested: false,
-    ...overrides,
-  };
+  return tableRow({ number: '1', label: '1 (Dining room)', ...overrides });
 }
 
 describe('planeSize', () => {
