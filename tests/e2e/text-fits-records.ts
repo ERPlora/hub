@@ -7,7 +7,7 @@
 // the only one that says why a file was refused.
 import { randomUUID } from 'node:crypto';
 
-import type { BrowserContext, Page } from '@playwright/test';
+import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { upload } from './base-files-helpers';
 import { cardDeletes } from './customer-helpers';
@@ -18,10 +18,12 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { post, rowAction } from './service-helpers';
 import { A } from './stack';
+import { cutTexts } from './text-cut';
 import { forgetFaces, seedFaces } from './text-fits-faces';
 import { forgetSteps, stepScreens } from './text-fits-steps';
 import { tillScreens } from './text-fits-till';
 import { toastSaying } from './toast-helpers';
+import { openApps } from './topbar';
 
 /** A screen of one record: its address, what to press there to have the record on view, and what must read whole.
  *  `says`: words of the record there (in what must read whole, or on the screen) once it has loaded. A sheet opens
@@ -37,6 +39,24 @@ export interface RecordScreen {
   /** What to open again at each size: the check of the till is beside the products, and on a phone behind a button. */
   atEach?: (page: Page) => Promise<void>;
 }
+
+const APPS_SHEET = '[data-testid=apps-launcher]';
+
+/** The bar's «My apps», opened afresh at each size: a phone opens it from another button. The syllables a long name
+ *  breaks at load with the first opening, so its names are given a moment to read whole. */
+export const MY_APPS: RecordScreen = {
+  screen: 'my apps',
+  address: '/',
+  within: APPS_SHEET,
+  atEach: async (page) => {
+    const open = page.locator(`${APPS_SHEET}:not(.overlay-hidden)`);
+    if (await open.isVisible()) await open.locator('[data-testid=apps-launcher-close]').click();
+    await expect(open).toBeHidden();
+    const sheet = await openApps(page);
+    await expect(sheet.locator('[data-testid=apps-launcher-app][title^=Automa]'), 'the longest name, among every app’s').toBeVisible();
+    await expect.poll(() => cutTexts(page, '', APPS_SHEET), { message: 'names cut in «My apps»' }).toEqual([]);
+  },
+};
 
 /** The apps these records need on. */
 export const RECORD_APPS = ['email_inbox', 'modifier', 'sales_order', 'service', 'task'];

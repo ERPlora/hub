@@ -41,12 +41,12 @@ import { DECLARED, DECLARED_SHEETS } from './text-fits-declared';
 import { appOf, hubApps, measuredApps, recordScreensAmong, registeredRoutes, screensAmong, withoutSample } from './journey-screens';
 import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
 import { chooseInPickers, pickersIn } from './text-fits-pickers';
-import { RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './text-fits-records';
+import { MY_APPS, RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './text-fits-records';
 import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
 import { type Language, TABLE_ROWS, TABLE_TURN } from './text-fits-table';
 import { visitorCuts } from './text-fits-website';
 import { openSection } from './website-helpers';
-import { atSize, NIGHT_SIZES, ONE_SHORT, SIDEWAYS, SIDEWAYS_ASSISTANT, type Size, SIZES, WALK_SIZES } from './text-fits-sizes';
+import { atSize, ELEVEN_INCHES, NIGHT_SIZES, ONE_SHORT, SIDEWAYS, SIDEWAYS_ASSISTANT, type Size, SIZES, WALK_SIZES } from './text-fits-sizes';
 import { addButtons, backClosesTheWindow, refuseWrites, WINDOW, windowOfAdd } from './text-fits-windows';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
@@ -317,6 +317,13 @@ for (const language of LANGUAGES) {
     test.setTimeout(60_000 * (DATA_SECTIONS.length + 2));
     await speaking(language.code);
     expect((await recordCuts(DATA_SECTIONS, DATA_SIZES)).map(described), 'texts cut').toEqual([]);
+  });
+
+  test(`the «My apps» sheet reads the name of every app whole, in ${language.name}, at the three sizes, on a tablet of 11 inches both ways and on a phone of 320 @screens`, async () => {
+    test.skip(!MEASURED.includes('base'), 'the bar is base’s, and base is not among the apps measured');
+    test.setTimeout(120_000);
+    await speaking(language.code);
+    expect((await recordCuts([MY_APPS], [...SIZES, ...ELEVEN_INCHES])).map(described), 'texts cut').toEqual([]);
   });
 }
 

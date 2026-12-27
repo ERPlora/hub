@@ -138,6 +138,7 @@
       "moveError": "The email could not be moved"
     },
     "composer": {
+      "invite": "Write a reply…",
       "reply": "Reply",
       "note": "Internal note",
       "cc": "Cc",
