@@ -18,7 +18,7 @@ import { flatten } from './__tests__/app-catalogues';
 import { fieldsRead, keyedBy, keyedByFormat, keyTemplate, readByFormat, readByRow, rowIn, type Scope, said, saidByFormat, scopeOf, standsInForNothing } from './__tests__/cell-words';
 import { frontendSources, HUB, hubFrontends, scriptBlocks } from './__tests__/frontend-sources';
 import { rowFields } from './__tests__/row-types';
-import { type Column, columnsOf, downloads, filterOf, propsOf, textOf } from './__tests__/table-columns';
+import { type Column, columnsOf, downloads, filterOf, paintedBeside, textOf } from './__tests__/table-columns';
 import { boundWords, painted, slotsNamed } from './__tests__/table-slots';
 import { elements, templateRoot, type TemplateNode } from './__tests__/template-ast';
 import { NO_CLOCK } from '../../vitest.load';
@@ -117,14 +117,6 @@ const writtenBy = (column: Column): string => (textOf(column.props.get('exportKe
 /** What says how an amount is written, which the server takes from the row itself. */
 const HOW_IT_IS_WRITTEN = new Set(['currency', 'currency_decimals']);
 
-/** What `column` paints from its row beside its cell and its text: the line under its name (`identity.subtitle`), the one
- *  under its amount (`secondary`) and its tags. */
-function besideItsText(column: Column): ts.Expression[] {
-  const identity = column.props.get('identity');
-  const subtitle = identity && ts.isObjectLiteralExpression(identity) ? propsOf(identity).get('subtitle') : undefined;
-  return [subtitle, column.props.get('secondary'), column.props.get('tags')].filter((painter) => painter !== undefined);
-}
-
 /** The fields of its row `column` paints, in its cell, in its text and beside it, that the file carries in no column. */
 function lostIn(column: Column, written: string, where: ColumnsIn): string[] {
   const format = column.props.get('format');
@@ -138,7 +130,7 @@ function lostIn(column: Column, written: string, where: ColumnsIn): string[] {
     .flatMap((slot) => [...painted(slot), ...[...elements(slot)].flatMap(boundWords)])
     .flatMap((expression) => fieldsRead(expression, rowIn('row', where.slots)));
   const byFormat = format ? readByFormat(format, where.formats) : { fields: [], value: false };
-  const beside = besideItsText(column).flatMap((painter) => readByRow(painter, where.formats));
+  const beside = paintedBeside(column).flatMap((painter) => readByRow(painter, where.formats));
   const read = new Set([...inCell, ...byFormat.fields, ...beside, ...(byFormat.value ? [column.key] : [])]);
   return [...read].filter((field) => !said.has(field) && !where.carried.has(field) && !HOW_IT_IS_WRITTEN.has(field));
 }
