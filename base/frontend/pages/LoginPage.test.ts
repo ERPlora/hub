@@ -51,7 +51,7 @@ describe('LoginPage — the PIN pad of a shared till', () => {
     const { wrapper } = await login([PIN_DOOR]);
     expect(wrapper.get('[data-testid="access-heading"]').text()).toBe('Enter your business');
     expect(wrapper.find('[data-testid="access-tabs"]').exists()).toBe(true);
-    expect(wrapper.text()).toContain('Enter your PIN');
+    expect(wrapper.get('[data-testid="access-pin-title"]').text()).toBe('Enter your PIN');
     expect(wrapper.get('[data-testid="access-badge-hint"]').text()).toBe('…or pass your badge: no need to choose your name first.');
     expect(wrapper.find('[data-testid="access-logo"]').exists()).toBe(true);
     expect(wrapper.findAll('[data-testid="pin-face"]')).toHaveLength(2);
@@ -200,7 +200,7 @@ describe('LoginPage — what happened', () => {
     const { wrapper } = await login([NO_PIN], '/login?next=%2F&notice=device_limit');
     const notice = wrapper.get('[data-testid="access-notice"]');
     expect(notice.text()).toContain('Session opened on another device');
-    expect(notice.text()).toContain('Your plan covers one device at a time');
+    expect(notice.text()).toContain('Your plan covers one device at a time: enter again to use it here.');
     expect(notice.get('[data-testid="access-upgrade"]').attributes('href')).toBe('https://erplora.example/store/plans');
   });
 
@@ -225,12 +225,14 @@ describe('LoginPage — what happened', () => {
     }
   });
 
-  // On a short screen (a tablet in landscape) the pad under a notice would lose its last row, the 0 and erase.
-  it.each(['ended', 'device_limit'])('a notice («%s») takes the room of the logo and of the badge hint, not of the pad', async (why) => {
+  // On a short screen (a tablet in landscape, a phone) the pad under a notice would lose its last row, the 0 and erase.
+  // The notice says to enter again: the pad's own «Enter your PIN» gives it its room too.
+  it.each(['ended', 'device_limit'])('a notice («%s») takes the room of the logo, the badge hint and the pad’s title, not of the pad', async (why) => {
     const { wrapper } = await login([PIN_DOOR], `/login?next=%2F&notice=${why}`);
     expect(wrapper.find('[data-testid="access-notice"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="access-logo"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="access-badge-hint"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="access-pin-title"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="access-heading"]').text()).toBe('Enter your business');
     expect(wrapper.findAll('[data-testid="pin-face"]')).toHaveLength(2);
   });

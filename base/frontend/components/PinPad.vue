@@ -222,4 +222,13 @@ defineExpose({ clear: () => (digits.value = '') });
     gap: 8px;
   }
 }
+
+/* A very low screen (a phone's browser under its bars, 610 px; a phone in landscape): keys of a finger's size, 48 px,
+   so the pad still fits under a notice and a name of two lines. */
+@media (max-height: 640px) {
+  .pinpad__keys {
+    --pinpad-key: 48px;
+    gap: 6px;
+  }
+}
 </style>
