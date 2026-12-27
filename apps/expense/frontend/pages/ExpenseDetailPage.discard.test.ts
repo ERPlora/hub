@@ -2,6 +2,7 @@ import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expenseDetail } from '../__tests__/fixtures';
+import { browserAt } from '../../../../base/frontend/__tests__/browser-history';
 import { errorFrame } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import { flush } from '../__tests__/mount-expense';
@@ -22,6 +23,18 @@ describe('ExpenseDetailPage discard', () => {
     expect(mocks.confirm).toHaveBeenCalledOnce();
     expect(mounted.sent()).toContainEqual(expect.objectContaining({ method: 'POST', path: '/api/expense/expenses/discard', body: { id: detail.id } }));
     expect(mounted.router.currentRoute.value.path).toBe('/expense/expenses');
+  });
+
+  // Reviewing documents just uploaded, the list is on «All dates» and «To review»: the others, still without a date, only
+  // show there.
+  it('opened from the list, goes back to it with its period and its filter once the expense is discarded', async () => {
+    const detail = expenseDetail();
+    const list = '/expense/expenses?period=all&status=to_review';
+    const { router } = await browserAt(list, `/expense/expenses/${detail.id}`);
+    const mounted = await openReview(detail, [], router);
+    mounted.answerBy({ '/api/expense/expenses/discard': [200, { id: detail.id }] });
+    await mounted.wrapper.get('[data-testid="expense-discard"]').trigger('click');
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe(list));
   });
 
   // The live notice that the expense is gone may arrive before the answer to the discard or on the way back to the
