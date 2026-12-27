@@ -5,6 +5,7 @@ import pytest
 from live.errors import Conflict
 
 from apps.task.models import Comment, Task, TaskCounter
+from base.tests.sent_twice import sent_twice
 
 from .conftest import HUB_DB, make_project, make_task
 from .test_services import as_employee, events, run
@@ -25,7 +26,7 @@ def comment(task, **more):
 def test_a_task_created_again_by_the_same_attempt_is_created_once(inside):
     holder = {"parent_id": make_task, "project_id": make_project}.get(inside)
     named = {inside: str(holder().id)} if holder else {}
-    first, again = (create(**named, attempt_key=KEY) for _ in range(2))
+    first, again = sent_twice("task.task.create", lambda **key: create(**named, **key), KEY)
     assert (again.id, again.number) == (first.id, first.number)
     assert Task.objects.filter(title="Restock").count() == 1
     assert [name for name, _payload in events()] == ["task.task.created"]
@@ -65,7 +66,7 @@ def test_the_task_key_with_other_content_is_refused_naming_the_task_made():
 
 def test_a_comment_added_again_by_the_same_attempt_is_added_once():
     task = make_task()
-    first, again = (comment(task, attempt_key=KEY) for _ in range(2))
+    first, again = sent_twice("task.comment.add", lambda **key: comment(task, **key), KEY)
     assert again.id == first.id
     assert Comment.objects.count() == 1
     assert [name for name, _payload in events()] == ["task.comment.added"]
