@@ -215,6 +215,8 @@ describe('useSheetProposals', () => {
     const s = setup();
     s.run(PAINT);
     s.proposals.accept(s.proposals.rows.value[0].id);
+    s.run({ rows: [{ kind: 'note', description: 'No tips' }] });
+    s.proposals.undo(s.proposals.rows.value[0].id);
     s.proposals.clear();
     expect(plain(s.proposals.tool.description)).toMatch(/Waiting: nothing\. Its total is €296\.45 now\.$/);
   });
