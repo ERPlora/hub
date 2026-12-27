@@ -97,7 +97,7 @@ test('the clock schedules a reply, in its thread, and the conversation goes on; 
   await expect(scheduled(page)).toHaveCount(1);
   await composer(page).locator('[data-testid=email-inbox-composer-discard]').click();
   await page.getByRole('button', { name: 'Descartar', exact: true }).click();
-  // Thrown away, the reply folds back into «Write a reply…».
+  // Thrown away, the reply folds back into «Responder…».
   await expect(composer(page).locator('[data-testid=email-inbox-composer-invite]')).toBeVisible();
   await scheduled(page).locator('[data-testid=email-inbox-scheduled-cancel]').click();
   await expect(scheduled(page)).toHaveCount(0);

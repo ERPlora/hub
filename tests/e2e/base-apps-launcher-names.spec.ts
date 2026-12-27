@@ -1,6 +1,7 @@
 // flow: BASE-F05 — the «My apps» sheet of the bar, in Spanish, with Automations on: «Automatizaciones», the longest
-// word of the apps' Spanish names, stays one word on one line at every size, desktop, tablet in both orientations and
-// phone. A word wider than its tile ends in «…» and the whole name stays the tile's title and accessible name.
+// word of the apps' Spanish names, reads whole at every size, desktop, tablet in both orientations and phone: where it
+// is wider than its tile, it goes on under a hyphen at one of its syllables. The whole name stays the tile's title and
+// accessible name. Every app's name, in both languages, is the walk's of every screen (screens-text-fits.spec.ts).
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
@@ -8,13 +9,15 @@ import { capture } from './captures';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { horizontalOverflow } from './page-on-view';
 import { A } from './stack';
+import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
 import { openApps } from './topbar';
-import { splitWords } from './words';
 
 const SIZES = [
   { label: '1440', width: 1440, height: 900 },
   { label: '1280', width: 1280, height: 800 },
+  { label: '1120', width: 1120, height: 700 },
   { label: '834', width: 834, height: 1194 },
+  { label: '700', width: 700, height: 1120 },
   { label: '375', width: 375, height: 667 },
 ] as const;
 const LONGEST = 'Automatizaciones';
@@ -27,7 +30,9 @@ test.beforeAll(async ({ browser }) => {
   ({ context, page } = await signedInSpanish(browser, { width: 1440, height: 900 }, '/'));
   await saveSessionForTheSweep(context);
   await turnOnMissing(context, A, ['flow'], turnedOn);
+  await measureInOneFont(context);
   await page.reload();
+  expect(await inRoboto(page), 'measured in Roboto').toBe(true);
 });
 
 test.afterAll(async () => {
@@ -35,7 +40,7 @@ test.afterAll(async () => {
   await context.close();
 });
 
-test('BASE-F05: the sheet never splits an app name inside a word, and a name that does not fit ends in «…»', async () => {
+test('BASE-F05: the sheet reads an app name wider than its tile whole, broken at a syllable with a hyphen', async () => {
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
     const sheet = await openApps(page);
@@ -44,12 +49,10 @@ test('BASE-F05: the sheet never splits an app name inside a word, and a name tha
     await expect(tile).toHaveAttribute('title', LONGEST);
     await expect(tile).toHaveAttribute('aria-label', LONGEST);
     await expect(name).toHaveText(LONGEST);
-    await expect.poll(() => splitWords(name), { message: `«${LONGEST}» split inside the word at ${size.label}` }).toEqual([]);
-    const cut = await name.evaluate((el) => ({ wider: el.scrollWidth > el.clientWidth, overflow: getComputedStyle(el).textOverflow }));
-    if (cut.wider) expect(cut.overflow, `a name wider than its tile ends in «…» at ${size.label}`).toBe('ellipsis');
+    await expect.poll(() => cutTexts(page, '', '[data-testid=apps-launcher]'), { message: `names cut at ${size.label}` }).toEqual([]);
     expect(await horizontalOverflow(page), `no sideways scroll at ${size.label}`).toBeLessThanOrEqual(0);
     await tile.scrollIntoViewIfNeeded();
-    await capture(page,`BASE-F05-apps-launcher-names-${size.label}`);
+    await capture(page, `BASE-F05-apps-launcher-names-${size.label}`);
     await sheet.locator('[data-testid=apps-launcher-close]').click();
     await expect(sheet).toBeHidden();
   }

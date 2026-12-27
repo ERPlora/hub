@@ -360,7 +360,7 @@ the card still shows in searches, at the till and on WhatsApp.
 Involved: WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F05 Add a note to the card
-<!-- from WORKBOOK.md sha256:4c165cadac16 -->
+<!-- from WORKBOOK.md sha256:4cc48a10d42f -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customer card
@@ -377,6 +377,10 @@ and the note-added notice (`customer.note.added`). Notes are neither edited nor 
 write notes through the same service.
 If it fails: an empty note shows under the field; the server's reason under the note goes as soon as it is
 typed again; "This customer is no longer available." if the card no longer exists.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the note was added. Adding it
+again won’t duplicate it." under the note, which stays written; tapping **Add** again, if it had already been added, does
+not add another. If the text is changed first and it was already there, no other one is added: "Your note was already
+added, as it was before your latest changes: it is in the activity. Adding a note again adds another one.".
 Involved: CUSTOMER-F32
 
 ### CUSTOMER-F06 Put groups and tags on a card

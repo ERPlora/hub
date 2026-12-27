@@ -119,7 +119,7 @@ describe('useTill: services of Services (SALE-F38)', () => {
       ['', { service_lines: [{ service_id: 's1' }] }],
       ['/add_service_line', { order_id: 'o1', service_id: 's1', staff_id: 'st1' }],
       ['/update_line', { order_id: 'o1', line_id: 'l1', quantity: '2' }],
-      ['/add_service_line', { order_id: 'o1', service_id: 's2', unit_price: 6500 }],
+      ['/add_service_line', { order_id: 'o1', service_id: 's2', unit_price: 6500, attempt_key: expect.stringMatching(/^sale-service-/) }],
     ]);
   });
 
@@ -143,7 +143,7 @@ describe('useTill: open price', () => {
     expect(second).toEqual({ ok: true });
     expect(s.calls()).toEqual([
       ['', { open_lines: [{ unit_price: 300, department_id: 'd1', name: 'Fruit', staff_id: 's1' }] }],
-      ['/add_open_line', { order_id: 'o1', unit_price: 500, tax_category_key: 'food', name: 'Food' }],
+      ['/add_open_line', { order_id: 'o1', unit_price: 500, tax_category_key: 'food', name: 'Food', attempt_key: expect.stringMatching(/^sale-open-price-/) }],
     ]);
   });
 
@@ -153,11 +153,14 @@ describe('useTill: open price', () => {
     await s.till().addProduct(product({ id: 'p1' }), null);
     s.net.onApi(answers(asks('sale.order.add_open_line', 'Sell at an open price')));
     expect(await s.till().addOpenLine({ unit_price: 500, tax_category_key: 'food', name: 'Food' }, null)).toEqual({ ok: true });
-    const body = { order_id: 'o1', unit_price: 500, tax_category_key: 'food', name: 'Food' };
-    expect(s.calls().slice(1)).toEqual([
+    const body = { order_id: 'o1', unit_price: 500, tax_category_key: 'food', name: 'Food', attempt_key: expect.stringMatching(/^sale-open-price-/) };
+    const [refusedFirst, approved] = s.calls().slice(1);
+    expect([refusedFirst, approved]).toEqual([
       ['/add_open_line', body],
       ['/add_open_line', body],
     ]);
+    // The approval repeats the same attempt: nothing went in before it.
+    expect(approved?.[1]).toEqual(refusedFirst?.[1]);
   });
 
   it('with no check yet, an employee opens it empty and the open price waits for the manager’s approval', async () => {
@@ -166,8 +169,8 @@ describe('useTill: open price', () => {
     expect(await s.till().addOpenLine({ unit_price: 300, department_id: 'd1', name: 'Fruit' }, 's1')).toEqual({ ok: true });
     expect(s.calls()).toEqual([
       ['', {}],
-      ['/add_open_line', { order_id: 'o1', unit_price: 300, department_id: 'd1', name: 'Fruit', staff_id: 's1' }],
-      ['/add_open_line', { order_id: 'o1', unit_price: 300, department_id: 'd1', name: 'Fruit', staff_id: 's1' }],
+      ['/add_open_line', { order_id: 'o1', unit_price: 300, department_id: 'd1', name: 'Fruit', staff_id: 's1', attempt_key: expect.stringMatching(/^sale-open-price-/) }],
+      ['/add_open_line', { order_id: 'o1', unit_price: 300, department_id: 'd1', name: 'Fruit', staff_id: 's1', attempt_key: expect.stringMatching(/^sale-open-price-/) }],
     ]);
     expect(s.opened).toEqual(['o1']);
   });

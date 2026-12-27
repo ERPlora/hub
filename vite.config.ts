@@ -103,6 +103,9 @@ export default defineConfig({
     // script is fetched with CORS, and in production this bundle is the page's own origin's.
     cors: { origin: [defaultAllowedOrigins, /^http:\/\/[^/:]+\.test(?::\d+)?$/] },
     hmr: { host: DEV_HOST, port: DEV_PORT },
+    // The Python packages hold no page code, and watching their files ran the machine out of file watchers once a
+    // dozen test stacks ran at once (ENOSPC). Vite adds this to its own `.git`, `node_modules` and `test-results`.
+    watch: { ignored: ['**/.venv/**'] },
   },
   test: {
     environment: 'happy-dom',

@@ -45,12 +45,21 @@ describe('EmailComposer: a reply', () => {
   it('is folded on an empty conversation, with Reply and the internal note as its ways', async () => {
     const m = await mountReply();
     expect(prop(m.composer(), 'open')).toBe(false);
+    expect(m.find('reply-invite').text()).toBe('Write a reply…');
     expect(prop<{ value: string; note?: boolean }[]>(m.composer(), 'modes').map((mode) => [mode.value, mode.note ?? false])).toEqual([
       ['reply', false],
       ['replyAll', false],
       ['forward', false],
       ['note', true],
     ]);
+  });
+
+  it('folded in Spanish, invites with one short word, which fits beside its three icons on a phone', async () => {
+    const props = { target: { conversationId: 'c1' }, zone: 'Europe/Madrid', testid: 'reply' };
+    const m = await mountInbox(EmailComposer, { locale: 'es', props });
+    await m.live();
+    await m.result('email_inbox.draft.for_conversation', { draft: null, reply_to: [LUCIA] });
+    expect(m.find('reply-invite').text()).toBe('Responder…');
   });
 
   it('opens on the person’s own draft, with its fields and when it was saved', async () => {

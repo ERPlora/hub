@@ -265,6 +265,11 @@ Si falla: «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pe
 guardados a la vez nunca comparten número. Con un descuento mal escrito no se guarda nada: el botón
 lleva a ese descuento. Con un producto cuya categoría fiscal se quedó sin regla, no se guarda y su línea dice qué regla
 falta.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si el pedido se guardó. Si vuelves
+a guardarlo no se duplicará.», sin decir que no se pudo guardar, y el pedido sigue en pantalla; al volver a pulsar «Guardar
+pedido» o «Reintentar», si ya se había guardado, se queda ese, con su número. Si antes se cambia el pedido y ya se había
+guardado, no se guarda otro: «El pedido P-2026-0142 ya está guardado, tal como estaba antes de tus últimos cambios. Búscalo
+en Pedidos: si vuelves a guardarlo, saldrá otro.».
 Implicados: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Entregar y facturar un pedido

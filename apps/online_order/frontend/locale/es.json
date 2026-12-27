@@ -92,7 +92,7 @@
       "remove": "Quitar {name}",
       "empty": "Tu pedido está vacío",
       "emptyMessage": "Añade platos de la carta.",
-      "offline": "Sin conexión. Compruébala y vuelve a enviar el pedido.",
+      "unconfirmed": "No hemos podido confirmar si tu pedido se ha enviado. Si vuelves a enviarlo, no se duplicará.",
       "failed": "No se ha podido enviar el pedido.",
       "optionGone": "«{name}» ya no se ofrece con este plato: quítalo de tu pedido y vuelve a añadirlo.",
       "choose": "Elige tus opciones en «{name}» para añadirlo."

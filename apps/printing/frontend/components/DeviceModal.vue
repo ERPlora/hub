@@ -139,6 +139,7 @@ const canDismiss = useUnsavedFormOnOpen('printing-device', () => ({ name: name.v
             v-if="missingPrinters || fieldErrors.printers"
             color="danger"
             data-testid="printing-device-printers-error"
+            :data-missing="missingPrinters || undefined"
           >
             {{ missingPrinters ? $t('printing.devices.modal.choosePrinters') : fieldErrors.printers }}
           </ion-note>

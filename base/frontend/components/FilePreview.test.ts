@@ -319,6 +319,45 @@ describe('FilePreview', () => {
     expect(inDoc('file-preview-pdf')).toBeNull();
   });
 
+  // After a deploy the page still asks for the old reader of PDF, and the server no longer has it (a 404): a piece of the
+  // page that did not arrive, never the file being damaged.
+  describe('its reader of the file did not arrive after a deploy', () => {
+    const lostReader = () =>
+      new TypeError('Failed to fetch dynamically imported module: http://localhost/static/spa/assets/pdf.worker-D37C4zgs.js');
+
+    function stubReload() {
+      const reload = vi.fn();
+      vi.stubGlobal('location', { ...window.location, href: window.location.href, reload });
+      return reload;
+    }
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('loads the page again, with the new version, once the server answers for it: never «damaged»', async () => {
+      arrives(new Uint8Array([37, 80, 68, 70]), 'factura.pdf');
+      mocks.renderPdf.mockRejectedValue(lostReader());
+      vi.stubGlobal('fetch', vi.fn(async () => ({ status: 404 }) as Response));
+      const reload = stubReload();
+      await show(item('factura.pdf', 'pdf', 'application/pdf'), 'es');
+      await flush();
+      expect(reload).toHaveBeenCalledOnce();
+      expect(inDoc('file-preview-damaged')).toBeNull();
+    });
+
+    it('without an answer from the server it says the file did not arrive, with the connection to check', async () => {
+      arrives(new Uint8Array([37, 80, 68, 70]), 'factura.pdf');
+      mocks.renderPdf.mockRejectedValue(lostReader());
+      vi.stubGlobal('fetch', vi.fn(async (): Promise<Response> => Promise.reject(new TypeError('Failed to fetch'))));
+      const reload = stubReload();
+      await show(item('factura.pdf', 'pdf', 'application/pdf'), 'es');
+      await settled();
+      expect(reload).not.toHaveBeenCalled();
+      expect(inDoc('file-preview-damaged')).toBeNull();
+      expect(inDoc('file-preview-error')?.textContent).toContain('No se pudo abrir el archivo');
+      expect(inDoc('file-preview-error')?.textContent).toContain('Revisa la conexión');
+    });
+  });
+
   it('an image that does not load reads as that too', async () => {
     await show(item('foto.png', 'image', 'image/png'));
     inDoc('file-preview-image')?.dispatchEvent(new Event('error'));

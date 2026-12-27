@@ -4,6 +4,7 @@ import type { ApiClient, ApiError } from '@erplora/ui/sdk';
 import { vi } from 'vitest';
 import { type Component, defineComponent, h, type Slots } from 'vue';
 
+import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import TableMenu from '../components/TableMenu.vue';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
@@ -141,3 +142,13 @@ export async function addDish(s: MenuPage, id: string, how: { picks?: string[]; 
   await click(s.inDoc('oo-menu-sheet-submit'));
 }
 
+/** On the page to order ahead, a bread ordered for pickup by Ana García at 13:30 and «Send order» pressed. */
+export async function sendPickup(s: MenuPage): Promise<void> {
+  await addDish(s, 'p2');
+  await click(s.inDoc('oo-order-view'));
+  await ionValue(s.inDoc('oo-pickup-name'), 'Ana García', 'ionInput');
+  await ionValue(s.inDoc('oo-pickup-phone'), '600 111 222', 'ionInput');
+  await pick(s.inDoc('oo-pickup-time')!, '13:30');
+  await click(s.inDoc('oo-order-sheet-submit'));
+  await settle();
+}

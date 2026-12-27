@@ -381,6 +381,15 @@ msgstr ""
 "tus últimos cambios. Ábrelo en Pedidos: si vuelves a facturar, saldrá otro "
 "pedido."
 
+#: services/orders.py
+#, python-format
+msgid ""
+"Order %(number)s was already saved, as it was before your latest changes. "
+"Find it in Orders: saving it again makes another one."
+msgstr ""
+"El pedido %(number)s ya está guardado, tal como estaba antes de tus últimos "
+"cambios. Búscalo en Pedidos: si vuelves a guardarlo, saldrá otro."
+
 #: models.py:102
 msgid "attempt key"
 msgstr "clave del intento"

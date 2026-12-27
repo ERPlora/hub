@@ -103,7 +103,9 @@ Desde, Variable, Gratis), **Precio** (en la moneda del negocio), **Duración (mi
 el motivo debajo, «Sin categoría fiscal: no se puede cobrar») o **Archivado**. Se ordena por
 cualquier columna y, con el botón **Filtros**, se filtra por Nombre, Categoría, Tarifa, Precio
 (desde–hasta, en la moneda del negocio), Duración y Estado (el filtro de Estado en **Archivado** cambia a la vista de
-archivados); 50 por página. Es la misma tabla en el teléfono: se ven el nombre y el precio, y lo que no cabe sale
+archivados): un extremo que no se puede leer lo dice debajo de su campo, con las mismas palabras que el precio del
+servicio («Esto no es un importe…», «Este importe no puede ser negativo.» o las dos lecturas de «1.000»), o «Escribe un
+número entero.» en la Duración, y no filtra; 50 por página. Es la misma tabla en el teléfono: se ven el nombre y el precio, y lo que no cabe sale
 al abrir la fila con su flecha.
 
 **Nuevo servicio** abre el formulario: **Nombre, Tarifa, Precio (<moneda>)** (en la moneda del negocio y

@@ -1,4 +1,5 @@
-// flow: SALE-F28, CUSTOMER-F02, INVOICE-F16, the Cash register's sessions list and Inventory's products — hub#1196:
+// flow: SALE-F28, CUSTOMER-F02, INVOICE-F16, the Cash register's sessions list, Inventory's products and Services' list
+// (hub#4863, whose «Price» filtered nothing and said nothing with «1.000») — hub#1196:
 // the amount filter «from / to» of every list reads what is typed the way any amount field of the Hub reads it (the
 // platform's `parseMoney`, through `filterCents` and `amountFilterErrors` of base). Before, the same text was read with
 // five different rules: «1.000,50» filtered in Customers and Cash register and was «not an amount» in Sales and
@@ -30,6 +31,7 @@ const LISTS = [
   { app: 'sale', path: '/sale/sales', table: 'sales-table', from: 'total_min', op: 'sale.sale.list', param: 'total_min' },
   { app: 'cash_register', path: '/cash_register/sessions', table: 'cash-register-sessions', from: 'opening_min', op: 'cash_register.session.list', param: 'opening_min' },
   { app: 'inventory', path: '/inventory/products', table: 'inventory-products', from: 'price_min', op: 'inventory.product.list', param: 'price_min' },
+  { app: 'service', path: '/service/services', table: 'service-services', from: 'price_from', op: 'service.service.list', param: 'price_min' },
 ] as const;
 const SIZES = [
   { label: '390', viewport: VIEWPORTS.phone },

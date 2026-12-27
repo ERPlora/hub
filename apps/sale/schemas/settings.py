@@ -25,6 +25,7 @@ from apps.sale.schemas.fields import (
     _text,
 )
 from apps.tax.schemas.references import A_TAX_CATEGORY
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import no_limit
 
 
@@ -221,7 +222,7 @@ class DepartmentOut(Schema):
 DepartmentPage = Page[DepartmentOut]
 
 
-class DepartmentIn(Closed):
+class DepartmentIn(AttemptIn, Closed):
     name: _text(60, 1) = Field(
         description="The name the cashier reads, e.g. Fruit and veg."
     )
@@ -273,7 +274,7 @@ class QuickNoteOut(Schema):
 QuickNotePage = Page[QuickNoteOut]
 
 
-class QuickNoteIn(Closed):
+class QuickNoteIn(AttemptIn, Closed):
     text: _text(80, 1) = Field(description="The note, e.g. no salt.")
     sort_order: int = Field(
         0, ge=0, le=100_000, description="Position among the chips."

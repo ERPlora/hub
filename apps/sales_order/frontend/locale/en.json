@@ -84,6 +84,7 @@
       "save": "Save order",
       "deliver": "Deliver and invoice",
       "saveFailed": "The order could not be saved",
+      "saveUnknown": "We couldn’t confirm whether the order was saved. Saving it again won’t duplicate it.",
       "pricesFailed": "The prices for this customer could not be loaded",
       "saved": "Order {number} saved",
       "updated": "Order {number} updated",

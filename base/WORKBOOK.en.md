@@ -691,7 +691,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:37ce3bc0e002 -->
+<!-- from WORKBOOK.md sha256:03f2cb6a3b66 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -719,7 +719,8 @@ Steps:
      changed on this screen has not been saved."): "Keep editing" stays with what was changed and "Discard changes"
      leaves. Any other way out of that screen (the side menu, "My apps", a link, a tab of the bar at the bottom) asks
      the same; after "Keep editing", the bar at the bottom still marks the screen's tab and the next way out asks
-     again. With no changes, it leaves at once. "My apps" in the bar also leads out: the sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
+     again. With no changes, it leaves at once. "My apps" in the bar also leads out: the sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. A word that does not fit its tile, such as
+     "Automatizaciones" in Spanish, goes on below with a hyphen. "Home" is
      there even while the list loads, when it is empty or when it could not be read. The sheet always fits the
      page, with its title and its "×" in view, also in Chrome on a tablet or a phone with the address bar shown and
      with the interface size at 120 %; the apps that do not fit scroll inside the sheet.
@@ -913,7 +914,7 @@ In ERPlora's own business, which has no plan and buys nothing, its owner has nei
 Involved: BASE-F40, BASE-F104, ACCOUNTS-F29, BASE-F132
 
 ### BASE-F132 Open the Hub on a phone with the side menu's code
-<!-- from WORKBOOK.md sha256:2f3331e9d65a -->
+<!-- from WORKBOOK.md sha256:3f155915a0c0 -->
 Status: done
 Actor: anyone who has entered the business
 Screen: The side menu, "Open on your phone"
@@ -931,10 +932,11 @@ Steps:
   4. They scan the code with the phone's camera and this business's address opens in its browser.
   5. To keep it there, they install it from the browser's menu: in Chrome on Android, "Install app"; in Safari on the
      iPhone or the iPad, Share → "Add to Home Screen". It stays on the home screen with its icon and the name
-     "ERPlora", and tapping it opens the Hub full screen, without the browser's bar, like an app. That phone does not
-     need the ERPlora app. On the iPhone and the iPad, installed or in Safari, tapping a field fits the screen to what
-     the keyboard leaves free and the field stays in view above it, the last ones of a form too, in a window or in a
-     page.
+     "ERPlora", and tapping it opens the Hub full screen, without the browser's bar, like an app; the phone's strip at
+     the top, the one with the time and the battery, has the colour of the Hub's bar, with the light theme and with the
+     dark one, and changes with the theme. That phone does not need the ERPlora app. On a phone or a tablet, installed
+     or in the browser, tapping a field fits the screen to what the keyboard leaves free and the field stays in view
+     above it, the last ones of a form too, in a window or in a page. Closing the keyboard brings the whole screen back.
 In: the business's address.
 Out: nothing saved in the business.
 If it fails: if the code cannot be drawn, the address to type on the phone shows in its place, also over the page when
@@ -2594,7 +2596,7 @@ an administrator can change the files.".
 Involved: BASE-F40, BASE-F94
 
 ### BASE-F74 Preview and download a file
-<!-- from WORKBOOK.md sha256:d585c7272dda -->
+<!-- from WORKBOOK.md sha256:96032c0a5031 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2629,6 +2631,10 @@ could not be read" with "It may be damaged or saved in another format. Download 
 device."; a sheet or a document over 10 MB (or one that would take too much once opened) is not even fetched: "Too
 large to preview" with "The preview opens files of up to 10 MB. Download it to open it with an app on your device.".
 "Download" is always at the top. If it could not be downloaded, "Could not download “menu.pdf”:" and the reason.
+After an update of ERPlora, with the page still on the previous version, the piece with which the page reads a PDF, a
+sheet or a document may not arrive: the page loads again by itself, in the same folder and already on the new version,
+and the file opens when tapped again; it never says a good file is damaged. If the server does not answer, "The file
+could not be opened" with "The file's content did not arrive. Check the connection and try again.".
 Involved: CHAT-F03, BASE-F112 (inside the app)
 
 ### BASE-F75 Move and rename a file or a folder
@@ -3022,7 +3028,7 @@ the last it knew, as with the other notices.
 Involved: BASE-F10, BASE-F82, BASE-F128
 
 ### BASE-F84 Approve with a manager's PIN
-<!-- from WORKBOOK.md sha256:2e9ba7e85bd3 -->
+<!-- from WORKBOOK.md sha256:eef350d2fd13 -->
 Status: done
 Actor: employee, manager
 Screen: An approval is needed
@@ -3060,7 +3066,10 @@ again.", "That person cannot approve this: ask somebody who may do it themselves
 approval"), "This no longer needs an approval: do it again.", "This is not approved with a PIN." (also if meanwhile the
 role of whoever asks became "No"), the wait after too many attempts or "Could not send the approval. Check the
 connection and try again.". With nobody with a PIN who may: "Nobody here can approve this
-with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the app back its refusal.
+with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the app back its refusal. After an update
+of ERPlora, with the page still on the previous version, the dialog may not arrive: the page loads again by itself,
+already on the new version, and repeating the action brings up the question. If the server does not answer, the app
+tells its refusal, as with "Cancel".
 Involved: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Look up who approved what

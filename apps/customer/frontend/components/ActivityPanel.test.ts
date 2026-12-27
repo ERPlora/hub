@@ -259,6 +259,49 @@ describe('ActivityPanel: adding a note (F05)', () => {
     expect(s.note().props('errorText') || '').toBe('');
   });
 
+  it('a note whose answer was lost says so and keeps its text; «Add» again is the same attempt, the next note another (hub#4538)', async () => {
+    const s = await setup({}, { locale: 'es' });
+    const keys = () => s.net.api.map((call) => (sent(call).body as { attempt_key: string }).attempt_key);
+    const add = async () => {
+      await s.wrapper.get('[data-testid="customer-note-form"]').trigger('submit');
+      await flush();
+    };
+    s.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
+    await s.note().setValue('Prefers mornings');
+    await add();
+    expect(s.note().props('errorText')).toBe('No hemos podido confirmar si la nota se añadió. Si vuelves a añadirla no se duplicará.');
+    expect(s.note().props('modelValue')).toBe('Prefers mornings');
+    s.net.onApi(() => json(entry('n1', 'note_added'), 201));
+    await add();
+    expect(s.note().props('modelValue')).toBe('');
+    await s.note().setValue('Likes black coffee');
+    await add();
+
+    const [lost, retry, next] = keys();
+    expect(lost).toMatch(/^note-[\w-]{36}$/);
+    expect(retry).toBe(lost);
+    expect(next).not.toBe(lost);
+  });
+
+  it('a note of another card is another attempt, without the notice of the one before (hub#4538)', async () => {
+    const s = await setup({}, { locale: 'es' });
+    const keys = () => s.net.api.map((call) => (sent(call).body as { attempt_key: string }).attempt_key);
+    s.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
+    await s.note().setValue('Prefers mornings');
+    await s.wrapper.get('[data-testid="customer-note-form"]').trigger('submit');
+    await flush();
+    await s.wrapper.setProps({ customerId: 'c2' });
+    await flush();
+    expect(s.note().props('errorText') || '').toBe('');
+    s.net.onApi(() => json(entry('n2', 'note_added', { customer_id: 'c2' }), 201));
+    await s.wrapper.get('[data-testid="customer-note-form"]').trigger('submit');
+    await flush();
+
+    const [first, other] = keys();
+    expect(other).not.toBe(first);
+    expect(sent(s.net.api[1]).body).toMatchObject({ customer_id: 'c2', content: 'Prefers mornings' });
+  });
+
   it('who cannot manage cards sees the activity without the note form', async () => {
     const s = await setup({ canAddNote: false });
     expect(s.wrapper.find('[data-testid="customer-note-form"]').exists()).toBe(false);

@@ -691,6 +691,14 @@ msgstr ""
 "La ficha de %(name)s ya está creada, tal como estaba antes de tus últimos "
 "cambios. Ábrela en Clientes: si vuelves a guardar, saldrá otra ficha."
 
+#: services/activity.py
+msgid ""
+"Your note was already added, as it was before your latest changes: it is in "
+"the activity. Adding a note again adds another one."
+msgstr ""
+"Tu nota ya está puesta, tal como estaba antes de tus últimos cambios: está en "
+"la actividad. Si vuelves a añadir una nota, saldrá otra."
+
 #: models.py
 msgid "attempt key"
 msgstr "clave del intento"
