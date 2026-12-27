@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { click, flush, ionValue, mountInbox, settle } from '../__tests__/mount-inbox';
 import type { TemplateOut } from '../operations/templates';
+import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import TemplateSendModal from './TemplateSendModal.vue';
 
@@ -105,6 +106,28 @@ describe('TemplateSendModal (WHATSAPP_INBOX-F33)', () => {
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
     expect(s.wrapper.emitted('sent')).toHaveLength(1);
+    // Ionic paints the window while it leaves: it closes with the template chosen, never emptied (hub#4973).
+    const leave = leaveOf('whatsapp-inbox-template-form');
+    expect(leave?.leaving.fields).toContain('whatsapp-inbox-template-pick Template=t2');
+    expect(leave?.leaving).toEqual(leave?.pressed);
+  });
+
+  it('opened again after sending, it starts over: no template chosen, and the next one goes with another key', async () => {
+    const s = await setup();
+    await s.result(OP, PAGE);
+    s.answer(201, { id: 'm9', status: 'sent' });
+    await s.pick('t2');
+    await click(s.send());
+    await flush();
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect((s.inDoc('whatsapp-inbox-template-pick') as HTMLElement & { value?: unknown }).value).toBe('');
+    s.answer(201, { id: 'm10', status: 'sent' });
+    await s.pick('t2');
+    await click(s.send());
+    await flush();
+    const [first, next] = s.sent().map((call) => (call.body as { client_message_id: string }).client_message_id);
+    expect(next).not.toBe(first);
   });
 
   it('a refusal stays on top of the dialog, which keeps what was chosen', async () => {
