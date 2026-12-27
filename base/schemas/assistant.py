@@ -42,6 +42,14 @@ def unless_given(mark: dict, *data: str) -> dict:
     return {"refers": {**mark["refers"], "unless": list(data)}}
 
 
+def held_in(mark: dict, **titles: str) -> dict:
+    """``mark`` (``names``) of a record held inside another, which two holders may each have one of with one name (a
+    course in its menu): the card says, right after it, each datum of the read's answer ``titles`` names, under its
+    title (``room_name="Room"``), in their order, as it says the record (base/assistant/card_holders.py). A list of
+    pairs, as a schema keeps the order of a list and not of the keys of an object."""
+    return {"refers": {**mark["refers"], "held_in": [[datum, title] for datum, title in titles.items()]}}
+
+
 #: The mark of a text of a list, or of its lines, that is the person's own words (``live.assistant.OWN_WORDS``): an
 #: option of a select field, the value of a custom field, what an invoice line bills. The card says it as written, so
 #: a list of them is said item by item, never by how many it carries.

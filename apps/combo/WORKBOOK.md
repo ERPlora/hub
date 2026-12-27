@@ -326,7 +326,8 @@ asistente, al cambiar o retirar un plato dicho por su nombre, un nombre que vale
 saca tarjeta, y si antes del «sí» otro plato u otro menú encaja mejor con lo dicho no se toca nada y sale la tarjeta
 nueva. Al añadir un plato, un menú dicho por un nombre que vale para varios menús o para ninguno tampoco saca
 tarjeta: el asistente pregunta cuál. Al añadir u ordenar platos de un menú dicho por su nombre, el «sí» vale solo para
-el menú que enseñó la tarjeta.
+el menú que enseñó la tarjeta. La tarjeta que cambia o retira un plato dice siempre de qué menú es, sacado del propio
+plato, porque dos menús pueden tener cada uno un plato «Bebida»: «Retirar en Menús y combos: Bebida · Menú: Merienda».
 Implicados: COMBO-F15
 
 ### COMBO-F06 Elegir los productos de cada plato y su suplemento
@@ -373,7 +374,10 @@ varias elecciones o para ninguna no saca tarjeta, y si antes del «sí» otra el
 dicho no se toca nada y sale la tarjeta nueva. Al añadir u ordenar elecciones, o al cambiar el producto de una elección,
 un menú, un plato o un producto que el negocio no tiene, o un nombre que vale para varios, tampoco saca tarjeta: el
 asistente lo busca con otro nombre o pregunta cuál es.
-Al añadir u ordenar elecciones, el «sí» vale solo para el menú, el plato y el producto que enseñó la tarjeta.
+Al añadir u ordenar elecciones, el «sí» vale solo para el menú, el plato y el producto que enseñó la tarjeta. La
+tarjeta que añade u ordena las elecciones de un plato dice siempre de qué menú es, y la que cambia o quita una
+elección, su plato y su menú, sacados del propio plato o de la propia elección: «Crear en Menús y combos: Bebida ·
+Menú: Merienda · Productos: Mosto, Agua mineral».
 Implicados: INVENTORY-F27
 
 ### COMBO-F07 Elegir un menú al vender
@@ -812,8 +816,8 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 |---|---|---|---|
 | Los menús, con búsqueda, filtros y orden, en páginas de hasta 100 (en vivo) | ver | F01 | `combo.combo.list` |
 | Un menú con sus platos y sus elecciones, si sale en el TPV y por qué no, y la dirección de la página de los menús (en vivo) | ver | F05, F06, F12, F13, F16, F19 | `combo.combo.get` |
-| Una elección de un menú, por su id o por su producto dentro del menú, con la misma búsqueda con que se cobra: lo que lee la tarjeta del asistente para nombrar un plato por su id, y Ventas para nombrar el plato de una línea de menú y tomar sus modificadores (SALE-F12, SALE-F20, BASE-F97) | ver | F06, F08, F19 | `combo.option.get` |
-| Un plato de un menú con sus elecciones, por su id: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F05, F06 | `combo.group.get` |
+| Una elección de un menú, por su id o por su producto dentro del menú, con la misma búsqueda con que se cobra: lo que lee la tarjeta del asistente para nombrar un plato por su id, con su plato y su menú, y Ventas para nombrar el plato de una línea de menú y tomar sus modificadores (SALE-F12, SALE-F20, BASE-F97) | ver | F06, F08, F19 | `combo.option.get` |
+| Un plato de un menú con sus elecciones, por su id: lo que lee la tarjeta del asistente para nombrarlo con su menú (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F05, F06 | `combo.group.get` |
 | El menú, el plato, la elección o el producto de Inventario que una acción toma por lo dicho, buscado como lo buscará la acción: lo que lee la tarjeta del asistente para nombrarlo y lo que la acción comprueba antes de ella; si lo dicho vale para varios o para ninguno, no sale tarjeta (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar | F05, F06, F19, F20 | `combo.combo.find`, `combo.group.find`, `combo.option.course`, `combo.option.find`, `combo.option.product`, `combo.option.new_product` |
 | Lo que nombran varias elecciones nuevas a la vez: el plato y cada producto, antes de la tarjeta que las añade (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar | F06 | `combo.option.bulk_check` |
 | Lo mismo con los platos de una foto: cada plato del menú y cada producto, antes de la tarjeta que los cambia (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar | F20 | `combo.combo.renew_check` |
@@ -1050,7 +1054,10 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   (`A_PRODUCT`: `product_id`, `new_product_id` y cada elemento de `product_ids`). El `id` lleva el título con la
   palabra de las pantallas («Menú», «Plato», «Elección»; `T_MENU`, `T_COURSE`, `T_CHOICE`, con su español en el
   catálogo de la app), nunca «Registro»; `combo_id`, `group_id` y `product_id` ya salen así por el `verbose_name`
-  de la clave del modelo. Sin persona detrás, sin `combo.view` o `inventory.view_product`, con un id de otro negocio
+  de la clave del modelo. El plato y la elección que llegan por su id van seguidos de lo que los contiene
+  (`base.schemas.assistant.held_in`, que dibuja `base/assistant/card_holders.py`): el plato, del `combo_name` que da
+  `combo.group.get` («Menú»); la elección, del `group_name` y el `combo_name` de `combo.option.get` («Plato» y
+  «Menú»). En una lista (`group_ids`, `option_ids`) no, porque se juntaría con el siguiente. Sin persona detrás, sin `combo.view` o `inventory.view_product`, con un id de otro negocio
   o de algo retirado, el registro queda fuera, nunca su id (`tests/test_assistant_card_records.py`); el trinquete
   `UNNAMED_REFERENCES` de `base/tests/test_assistant_card_values_references.py` impide que entre un dato sin marca. Dicho por
   su nombre, el `combo` de `ComboRefIn` lleva la misma marca leída por ese nombre (`A_MENU_BY_NAME`), y las cuatro
