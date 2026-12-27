@@ -503,7 +503,9 @@
         "customer": "Cliente",
         "payment": "Pago",
         "status": "Estado",
-        "total": "Total"
+        "total": "Total",
+        "refunded": "Devuelto",
+        "leftToRefund": "Por devolver"
       },
       "status": {
         "completed": "Completada",
