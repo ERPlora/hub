@@ -1,9 +1,9 @@
 // What answers «Send order» is seen on the customer's phone, whatever they were looking at (ONLINE_ORDER-F04, F09): a
 // dish taken off the menu while they choose is refused under its own line, in sight, and the menu behind stops offering
-// it; so is an option that is gone, by its name; without a connection, the sheet says so in sight. An order that is sent
-// says so in sight, though the last dish was picked at the end of the menu. An order that was waiting when its option
-// went names the option and its dish to whoever accepts it (ONLINE_ORDER-F05). The run's tables, dishes, group and zone
-// are removed after it.
+// it; so is an option that is gone, by its name; without a connection, the sheet says in sight that it could not confirm
+// whether the order was sent. An order that is sent says so in sight, though the last dish was picked at the end of the
+// menu. An order that was waiting when its option went names the option and its dish to whoever accepts it
+// (ONLINE_ORDER-F05). The run's tables, dishes, group and zone are removed after it.
 // flow: ONLINE_ORDER-F03 ONLINE_ORDER-F04 ONLINE_ORDER-F05 ONLINE_ORDER-F09
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -20,6 +20,7 @@ import {
   runTable,
   sendPickup,
   startPhoneRun,
+  UNCONFIRMED,
 } from './online-order-helpers';
 import { shown } from './page-on-view';
 import { stamp } from './sale-helpers';
@@ -185,7 +186,7 @@ test('ordering ahead, a dish that is gone and a lost connection are said in sigh
     await afterADoubleTap(phone);
     await pressSend(phone);
     const offline = sheet.locator('[data-testid=oo-order-sheet-error]');
-    await expect(offline).toContainText('No connection');
+    await expect(offline).toContainText(UNCONFIRMED);
     await inSight(phone, offline);
     await capturedFitting(phone, 'online-order-ahead-offline-375x667', '375x667');
   } finally {

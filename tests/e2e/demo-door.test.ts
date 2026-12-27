@@ -106,4 +106,11 @@ describe('the README starts the SaaS of a stack with its demo limit raised', () 
     const without = saasRunservers(readme).filter((command) => !command.includes(`DEMO_SPAWN_RATELIMIT=${E2E_DEMO_SPAWN_RATELIMIT} `));
     expect(without).toEqual([]);
   });
+
+  // `a` asks the assistant for the whole pass: past the SaaS's 600 questions an hour for each business, a spec waits for
+  // a card that never comes («Too many questions in a row»).
+  it('every one raises the questions a business asks the assistant in an hour too', () => {
+    const without = saasRunservers(readme).filter((command) => !command.includes('ASSISTANT_TURN_RATELIMIT=6000/h '));
+    expect(without).toEqual([]);
+  });
 });
