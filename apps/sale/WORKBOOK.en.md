@@ -1711,7 +1711,7 @@ service. Tapping a fixed-price service adds one more each time.
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:f37bc5b4d133 -->
+<!-- from WORKBOOK.md sha256:8b3803b2347c -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -1752,6 +1752,11 @@ amount (through the API or the assistant) does not charge: "This business has no
 charge the sale alone."; if the app is turned on but whoever charges has no permission for its step, "You have no
 permission to add anything to a charge, such as a tip: charge the sale alone.". If the step's app is turned off with the sheet open, the row goes away and it charges without
 it.
+After an update of ERPlora, with the till still on the previous version, the row may not arrive when "Charge" is
+pressed: the page loads again by itself, already on the new version, with the same check open, and pressing "Charge"
+again shows the row. If the server does not answer, the sheet says "What Tips adds to the charge could not load. Check
+the connection and try again." with "Retry", which loads the page again as soon as the server answers, and the sale can
+be charged without the row; it never leaves the row out without saying so.
 If the sale is charged and the step cannot save its own, the sale stays charged, the check behind is left empty and the
 sheet says the step's notice with "Retry" and "Close": with either, the **Sale document** opens at the end; the retry uses the same attempt key and never charges twice, and that
 same key with another added amount is another charge: "That attempt key was already used for another charge. Open it
