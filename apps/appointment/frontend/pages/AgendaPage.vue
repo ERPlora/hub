@@ -97,6 +97,8 @@ const blocks = useLive(
   'appointment.blocked_time.list',
   computed(() => ({ ...range.value, limit: 100 })),
 );
+/** The day's appointments or blocks are on their way: the grid says so, and paints only what is of its day meanwhile. */
+const rangeLoading = computed(() => list.status.value === 'loading' || blocks.status.value === 'loading');
 const { data: toConfirm } = useLive('appointment.appointment.count_to_confirm', {});
 /** The business's hours of the range (Schedules): the day grid shades what is closed. */
 const hours = useLive('schedule.hours.for_range', range);
@@ -394,6 +396,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
           :day="day"
           :zone="zone"
           :hours="dayHours"
+          :loading="rangeLoading"
           :lanes="lanes.data.value?.rows ?? []"
           :appointments="list.rows.value"
           :blocks="blocks.data.value?.rows ?? []"

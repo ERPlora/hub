@@ -33,9 +33,12 @@ const t = useT();
 const locale = useLocale();
 const UNASSIGNED = 'unassigned';
 
+/** The week's own appointments: the page may still hold another week's while the new one's answer comes. */
+const inWeek = computed(() => props.appointments.filter((row) => props.days.includes(dayOf(row.start))));
+
 const lanes = computed(() => {
   const out = props.lanes.map((lane) => ({ key: lane.staff_id, staffId: lane.staff_id as string | null, name: lane.name, takes: lane.takes_bookings }));
-  if (props.appointments.some((row) => row.staff_id === null)) {
+  if (inWeek.value.some((row) => row.staff_id === null)) {
     out.push({ key: UNASSIGNED, staffId: null, name: t('appointment.grid.unassigned'), takes: false });
   }
   return out;

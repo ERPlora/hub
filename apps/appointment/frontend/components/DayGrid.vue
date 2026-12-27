@@ -10,12 +10,13 @@
 // (APPOINTMENT-F29) is the page's: the pixels a minute takes down.
 import { InlineFeedback } from '@erplora/ui/components';
 import type { OutputOf } from '@erplora/ui/sdk';
+import { IonProgressBar } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useGridStart } from '../composables/useGridStart';
 import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
-import { formatDay, formatTime, minutesOf, wallLength } from '../lib/clock';
+import { dayOf, formatDay, formatTime, minutesOf, wallLength } from '../lib/clock';
 import { drawnHours } from '../lib/grid-hours';
 import { allows, customerLabel } from '../lib/states';
 import { type Across, sideBySide, type Stretch } from '../lib/tracks';
@@ -32,6 +33,8 @@ const props = defineProps<{
   zone: string;
   /** The day's hours (Schedules): what is closed is shaded and books nothing; `null` = not known yet. */
   hours?: DayHours | null;
+  /** Its appointments or blocks are on their way: a bar over the grid's top edge says so. */
+  loading?: boolean;
   lanes: LaneOut[];
   appointments: AppointmentRow[];
   blocks: BlockedTimeOut[];
@@ -84,6 +87,9 @@ interface Span {
   height: number;
 }
 
+/** The day's own appointments: the page may still hold another day's while the new one's answer comes. */
+const dayRows = computed(() => props.appointments.filter((row) => dayOf(row.start) === props.day));
+
 const lanes = computed<Lane[]>(() => {
   const out: Lane[] = props.lanes.map((lane) => ({
     key: lane.staff_id,
@@ -92,7 +98,7 @@ const lanes = computed<Lane[]>(() => {
     color: lane.color,
     takesBookings: lane.takes_bookings,
   }));
-  if (props.appointments.some((row) => row.staff_id === null)) {
+  if (dayRows.value.some((row) => row.staff_id === null)) {
     out.push({ key: UNASSIGNED, staffId: null, name: t('appointment.grid.unassigned'), color: '', takesBookings: false });
   }
   return out;
@@ -179,7 +185,7 @@ const placedAt = (span: Span, across: Across): Record<string, string> => ({ ...p
 const placed = computed(() => {
   const out = new Map<string, Across>();
   for (const lane of lanes.value) {
-    const rows = props.appointments.filter((row) => laneKeyOf(row) === lane.key);
+    const rows = dayRows.value.filter((row) => laneKeyOf(row) === lane.key);
     const stretches = rows.map((row) => ({ id: row.id, from: minutesOf(row.start), to: minutesOf(row.start) + onTheWall(row) }));
     for (const [id, across] of sideBySide(stretches)) out.set(id, across);
   }
@@ -198,15 +204,16 @@ function blockStyle(row: AppointmentRow): Record<string, string> {
   return { ...style, transform: `translate(${dragged.dx}px, ${snappedMinutes(dragged) * props.pxPerMinute}px)`, zIndex: '5' };
 }
 
-const visibleRows = (lane: Lane) => props.appointments.filter((row) => laneKeyOf(row) === lane.key && spanOf(row));
+const visibleRows = (lane: Lane) => dayRows.value.filter((row) => laneKeyOf(row) === lane.key && spanOf(row));
 
 /** The blocks painted in a column, side by side while they overlap, as its appointments. */
 function laneBlocks(lane: Lane): Array<{ block: BlockedTimeOut; span: Span; style: Record<string, string> }> {
   const painted: Array<{ block: BlockedTimeOut; span: Span; stretch: Stretch }> = [];
   for (const block of props.blocks) {
     if (block.staff_id !== null && block.staff_id !== lane.staffId) continue;
-    const from = block.start.slice(0, 10) < props.day ? 0 : minutesOf(block.start);
-    const to = block.end.slice(0, 10) > props.day ? 24 * 60 : minutesOf(block.end);
+    // A block of another day takes nothing of this one; one across midnight, the part that falls here.
+    const from = minuteOfDay(block.start);
+    const to = minuteOfDay(block.end);
     const span = vertical(from, to - from);
     if (span) painted.push({ block, span, stretch: { id: block.id, from, to } });
   }
@@ -289,6 +296,13 @@ const label = (row: AppointmentRow): string =>
     >
       {{ keptMessage }}
     </InlineFeedback>
+    <ion-progress-bar
+      v-if="loading"
+      type="indeterminate"
+      class="day-grid__loading"
+      data-testid="appointment-grid-loading"
+      :aria-label="$t('appointment.grid.loading')"
+    />
     <div
       ref="scroller"
       class="day-grid__scroller"
@@ -401,6 +415,13 @@ const label = (row: AppointmentRow): string =>
   flex-direction: column;
   gap: 8px;
   min-height: 18rem;
+}
+/* Over the grid's top edge, its height and the gap after it taken back, so that the grid does not move while it shows. */
+.day-grid__loading {
+  position: relative;
+  z-index: 5;
+  height: 4px;
+  margin-bottom: -12px;
 }
 /* The height the page's `fill` stack leaves; it scrolls inside, with the professionals' names and the hours in view. */
 .day-grid__scroller {
