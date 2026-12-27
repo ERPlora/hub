@@ -24,6 +24,7 @@ vi.mock('@erplora/ui/shell', async (importOriginal) => ({
   toastSuccess: vi.fn(),
   applyUserThemePreferences: vi.fn(),
   resetUserThemePreferences: vi.fn(),
+  setThemePersister: vi.fn(),
 }));
 // base's side menu (base/frontend/lib/sidebar.test.ts declares and runs it): here, only that main hands it to the shell.
 // With no entry, the app gate, which reads it, leaves every platform screen open.

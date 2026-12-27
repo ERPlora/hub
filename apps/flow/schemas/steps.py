@@ -15,6 +15,7 @@ from apps.flow.schemas.fields import (
     CALL_ONLY,
     D_CONDITION,
     DUPLICATE_STEP,
+    HEADER_NAME,
     NO_ACTION,
     STEP_READS_LATER,
     STEP_READS_NOTHING,
@@ -25,6 +26,7 @@ from apps.flow.schemas.fields import (
     StepId,
     _text,
 )
+from base.schemas.shapes import says_shape
 
 # What a step's «Only if…» and its failure do is said once, in the description of the steps that hold them.
 D_RUN_IF = "«Only if…»: comparisons as in a condition's `when`."
@@ -102,7 +104,11 @@ class DelayStep(In):
             raise
 
 
-HeaderName = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,64}$")]
+HeaderName = Annotated[
+    str,
+    StringConstraints(pattern=r"^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,64}$"),
+    says_shape(HEADER_NAME),
+]
 #: Headers the Hub writes itself (or that HTTP forbids a caller to set).
 OWN_HEADERS = frozenset({"host", "content-length", "transfer-encoding", "connection"})
 

@@ -4,6 +4,7 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
 from pydantic import StringConstraints
 
@@ -11,6 +12,7 @@ from apps.tax.models import CATEGORY_KEY_MAX_LENGTH, CATEGORY_KEY_RE
 from apps.tax.schemas.fields import DIRECTION, SEARCH, Direction, OperationClass, Page, PageIn
 from apps.tax.schemas.jurisdiction import COUNTRY, REGION, OptionalCountry, OptionalRegion, _RegionOfTheCountry
 from apps.tax.schemas.references import A_TAX_CATEGORY, CATEGORY, CATEGORY_REF, CategoryRef
+from base.schemas.shapes import says_shape
 
 NewCategoryKey = Annotated[
     str,
@@ -19,6 +21,12 @@ NewCategoryKey = Annotated[
         min_length=1,
         max_length=CATEGORY_KEY_MAX_LENGTH,
         pattern=CATEGORY_KEY_RE,
+    ),
+    says_shape(
+        _(
+            "Use only lowercase letters without accents, digits, dots (.) and underscores (_), starting with a letter (for "
+            "example food.takeaway)."
+        )
     ),
 ]
 Name = Annotated[

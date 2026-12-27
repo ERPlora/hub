@@ -172,8 +172,8 @@ que pide PIN, «Cambiar de usuario»; después, solo si se entró con la cuenta 
 cuenta», que abre esa página en erplora.com (en una pestaña nueva; en la app instalada, en el navegador del
 dispositivo), «Soporte», la conversación con el soporte de ERPlora, sin salir del hub (BASE-F135), y «Reportar un
 problema», que abre un formulario en una ventana para avisar de un fallo, también sin salir del hub (BASE-F108); al
-final «Tema» (claro, oscuro o el del sistema) y «Cerrar sesión». Las tres salen también en la app instalada:
-ninguna vende nada.
+final «Tema» (claro, oscuro o el del sistema), que se guarda en su perfil como el de «Mi perfil» (BASE-F64), y «Cerrar
+sesión». Las tres salen también en la app instalada: ninguna vende nada.
 
 ### El aviso «Todavía no puedes facturar»
 Mientras falta un paso que impide facturar, la campana lleva el aviso urgente «Todavía no puedes facturar», en
@@ -2260,7 +2260,8 @@ Pasos:
      los textos que manda el servidor (el menú lateral, «Mis apps», el checklist, los paneles de Inicio y la campana),
      sin recargar ni volver a Inicio, y lo mismo en sus otros dispositivos con la sesión abierta, al momento y al
      recargar, aunque allí se eligiera otro idioma la última vez. Con «Usar el idioma del negocio», el dispositivo donde
-     lo elige pasa al del negocio, y los demás, al recargar.
+     lo elige pasa al del negocio, y los demás, al recargar. El tema se elige también en «Tema» del menú de usuario, y se
+     guarda igual: sigue al recargar y en sus otros dispositivos.
   5. Si se lo pide al asistente («ponme el idioma en inglés»), la tarjeta dice solo lo que ha pedido, con el nombre de
      su dato («Idioma: English», «Paleta de tema: Océano»; lo que vuelve a ser del negocio, por su nombre: «El
      idioma del negocio»). Al confirmarla cambia solo eso, y el tema y la
@@ -2283,7 +2284,9 @@ sin campo, «No se pudo guardar el perfil» encima del botón; una foto de más 
 rechaza debajo de la imagen («La imagen ocupa más de 2 MB. Elige una más pequeña.», «Ese tipo de archivo no se admite.
 Elige un archivo JPEG, PNG o WebP.»), como el logo del negocio; una que el servidor no guarda: «No se pudo guardar la
 foto. Usa JPG, PNG o WebP de hasta 2 MB.»; preferencias: «No se pudieron guardar tus
-preferencias», con el motivo debajo, y el idioma, la paleta o el tema vuelven a lo que había guardado; un navegador
+preferencias», con el motivo debajo, y el idioma, la paleta o el tema vuelven a lo que había guardado; un tema elegido
+en el menú de usuario que no se guarda: el aviso «No se pudieron guardar tus preferencias», y el tema elegido se sigue
+viendo hasta recargar; un navegador
 que no deja guardar el tamaño: «Este dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que
 recargues la página.», y el tamaño elegido se ve igual.
 Implicados: BASE-F51

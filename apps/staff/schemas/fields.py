@@ -9,7 +9,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import StringConstraints, ValidationInfo, field_validator
 
-from base.schemas.assistant import colour, names, unless_given
+from base.schemas.assistant import names, unless_given
 
 T = TypeVar("T")
 
@@ -41,12 +41,6 @@ Name = _text(100, 1)
 Text100 = _text(100)
 Text500 = _text(500)
 Search = _text(100)
-# Empty, or #RRGGBB: the assistant's card paints its swatch beside it.
-Color = Annotated[
-    str,
-    StringConstraints(strip_whitespace=True, pattern=r"^(#[0-9A-Fa-f]{6})?$"),
-    Field(json_schema_extra=colour()),
-]
 MemberName = _text(200, 1)
 
 # Field descriptions shared by several schemas (the assistant reads them).

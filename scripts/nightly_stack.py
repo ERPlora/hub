@@ -222,6 +222,7 @@ class Night:
         self.saas_env = {"DB_NAME": self.saas_db, "VITE_DEV_PORT": str(port + 6),
                          "HUB_INTERNAL_URL": f"http://localhost:{port}", "EMAIL_FILE_PATH": mail,
                          "E2E_RELAX_LOGIN_RATE_LIMIT": "True", "DEMO_SPAWN_RATELIMIT": "100/h",
+                         "ASSISTANT_TURN_RATELIMIT": "6000/h",
                          "HUB_CALLBACK_TEMPLATE": f"http://{{slug}}.localhost:{port}/auth/callback",
                          "HUB_ADMIN_CALLBACK_URL": f"http://hubs.localhost:{port}/auth/callback",
                          "OPENAI_API_KEY": "sk-e2e-0000000000000000000000000000e2e1"}

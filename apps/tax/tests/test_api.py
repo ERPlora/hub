@@ -419,3 +419,20 @@ def test_a_region_the_business_cannot_keep_is_422_on_its_field(admin_client, reg
     response = post(admin_client, "/tax/settings", {"region_code": region})
     error = response.json()["error"]
     assert (response.status_code, error["code"], list(error["fields"])) == (422, code, ["region_code"])
+
+
+@HUB_DB
+@pytest.mark.parametrize(
+    ("language", "words"),
+    [
+        ("en", "Use only lowercase letters without accents, digits, dots (.) and underscores (_), starting with a letter (for "
+         "example food.takeaway)."),
+        ("es", "Usa solo minúsculas sin tilde, números, puntos (.) y guiones bajos (_), empezando por una letra (por "
+         "ejemplo, comida.llevar)."),
+    ],
+)
+def test_a_category_key_of_another_shape_says_what_a_key_takes(admin_client, language, words):
+    """hub#4976 (TAX-F02): never «Enter a valid value.» under the Key."""
+    wrong = {"key": "comida-llevar", "name": "Comida para llevar"}
+    response = post(admin_client, "/tax/categories", wrong, HTTP_ACCEPT_LANGUAGE=language)
+    assert (response.status_code, response.json()["error"]["fields"]) == (422, {"key": words})

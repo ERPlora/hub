@@ -10,6 +10,7 @@
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { createProduct, type Product } from './inventory-helpers';
 import { login } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
@@ -95,6 +96,12 @@ async function stoppedThere(till: Till): Promise<void> {
   await expect(till.field, 'the line is not in the kitchen: its quantity can still change').toBeEditable();
 }
 
+/** The till ready for the next try: what it said gone, and a tap on the same button no longer the repeat of the last. */
+async function nextTry(page: Page): Promise<void> {
+  await dismissToasts(page);
+  await afterADoubleTap(page);
+}
+
 for (const size of FLEET_SIZES) {
   const label = `${size.width}x${size.height}`;
   test(`SALE-F10, SALE-F20: a weight not saved stops «Charge» and «Send order», at ${label}`, async ({ browser }) => {
@@ -108,18 +115,18 @@ for (const size of FLEET_SIZES) {
       await expect(doubt).toHaveText(TWO_WAYS);
       await inViewOverTheFoot(till, doubt, 'the two readings');
       await capture(till.page, `${KEY}-two-ways-charge-${label}`);
-      await dismissToasts(till.page);
+      await nextTry(till.page);
 
       await till.tap('pos-kitchen-send');
       await stoppedThere(till);
-      await dismissToasts(till.page);
+      await nextTry(till.page);
 
       // Typed again as it was, the browser says no `change`: the figure is still in doubt and the till still waits.
       await till.field.fill('1.250');
       await till.tap('pos-charge');
       await stoppedThere(till);
       await expect(doubt).toHaveText(TWO_WAYS);
-      await dismissToasts(till.page);
+      await nextTry(till.page);
 
       await till.field.fill('0,5325');
       await till.tap('pos-charge');
@@ -129,7 +136,7 @@ for (const size of FLEET_SIZES) {
       await expect(refusal).toHaveText(OFF_STEP);
       await inViewOverTheFoot(till, refusal, 'the refusal');
       await capture(till.page, `${KEY}-off-step-charge-${label}`);
-      await dismissToasts(till.page);
+      await nextTry(till.page);
 
       await till.field.fill('1,25');
       await till.tap('pos-charge');

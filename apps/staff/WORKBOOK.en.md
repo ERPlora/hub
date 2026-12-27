@@ -254,7 +254,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 The services each professional performs are in the Services app (SERVICE-F31, F32 and F33).
 
 ### STAFF-F01 Add a professional
-<!-- from WORKBOOK.md sha256:d416b5334860 -->
+<!-- from WORKBOOK.md sha256:00b3ae2b9bdb -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
@@ -271,7 +271,7 @@ from 0 to 100 with two decimals. Through the API or the assistant the initial
 status and the HR notes can also be given.
 Out: the record; Staff announces there is a new record (`staff.member.created`).
 If it fails: under each field and without saving anything: first name or last name empty, an email that
-is not one, a color that is not #RRGGBB, a negative rate, a commission outside 0–100, "That role is not
+is not one, a color that is not #RRGGBB ("Write the colour as #RRGGBB (for example #6366f1)."), a negative rate, a commission outside 0–100, "That role is not
 available: it does not exist in this business, or it has been deleted or retired.", "That Hub user has no
 access to this business." or the account already linked to another record. Whoever cannot see
 the pay cannot send it: the notice says which permission they lack. Two records with the same name, email or
@@ -345,7 +345,7 @@ link it at the same time; "That Hub user has no access to this business.".
 Involved: ATTENDANCE-F01, TASK-F03, BASE-F55
 
 ### STAFF-F04 Create, edit and retire a role
-<!-- from WORKBOOK.md sha256:5ebcd549c821 -->
+<!-- from WORKBOOK.md sha256:badace1eded9 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Roles
@@ -362,7 +362,7 @@ no permissions.
 If it fails: "A role with that name already exists." (case-insensitive), under the name, which goes as soon as
 the name is corrected and comes back if the next try is refused too; "That role does not exist in this business.",
 also from the link of a role that no longer exists, which leaves the list; to whoever cannot manage the roles, its
-address says "No access".
+address says "No access". A color that is not #RRGGBB says how it is written, under its field.
 Involved: TIP-F08
 
 ### STAFF-F05 Deactivate a professional

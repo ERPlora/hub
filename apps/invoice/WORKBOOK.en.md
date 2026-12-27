@@ -1878,7 +1878,7 @@ the administrator see "Save as template"; through the API, the others are told t
 Involved: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
 
 ### INVOICE-F40 Ask the assistant for items and blocks for the open sheet
-<!-- from WORKBOOK.md sha256:82f8b361dd28 -->
+<!-- from WORKBOOK.md sha256:fbcb5211cac1 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Invoices, assistant
@@ -1896,8 +1896,9 @@ Steps:
    totals or, if it is an annex, at the end. What is proposed does not count in the total until it is accepted.
 4. What is still proposed is changed or removed by talking too ("better at €50", "remove that note"): it changes in its
    place and keeps waiting, and the assistant says how it was left.
-5. "Accept" leaves it on the sheet like the rest; "Undo" removes it. Nothing is saved until "Save" (or "Issue invoice"),
-   and what is still proposed then is not saved.
+5. "Accept" leaves it on the sheet like the rest; "Undo" removes it. The assistant knows it in its next answer: it does
+   not give as pending what was already accepted or undone. Nothing is saved until "Save" (or "Issue invoice"), and what
+   is still proposed then is not saved.
 In: what the person asks, with the sheet open.
 Out: the rows and the blocks proposed on the sheet, with their amounts worked out by the app. The assistant saves nothing
 and asks for no confirmation in its panel: what is proposed is accepted on the sheet.

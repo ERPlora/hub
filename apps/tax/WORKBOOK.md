@@ -244,7 +244,8 @@ Sale: la categoría, única por clave en el negocio; Impuestos avisa de que hay 
 (`tax.category.created`). No trae ninguna regla: hasta que se cree una (TAX-F04), una venta de esa
 categoría se rechaza. Inventario también la crea cuando alguien elige «Crear» al importar un fichero
 (TAX-F15).
-Si falla: una clave con otra forma o un nombre vacío salen debajo de su campo; una clave que ya existe,
+Si falla: una clave con otra forma («Usa solo minúsculas sin tilde, números, puntos (.) y guiones bajos (_), empezando
+por una letra (por ejemplo, comida.llevar).») o un nombre vacío salen debajo de su campo; una clave que ya existe,
 «Ya hay una categoría fiscal con esa clave.» debajo de la Clave. El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo. No se guarda nada.
 Implicados: INVENTORY-F09
 
