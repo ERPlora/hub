@@ -168,6 +168,12 @@ describe('onTheSheetNow', () => {
     expect(now([], { accepted: ['row «Paint»'] })).toMatch(/Waiting: nothing\. Accepted, now part of the document: row «Paint»\. Its total is 242,00 € now\.$/);
   });
 
+  it('of much accepted or undone, says the last ones: what the person has just done on the sheet', () => {
+    const said = now([], { accepted: ['row «A»', 'row «B»', 'row «C»', 'row «D»', 'row «E»', 'row «F»'], undone: ['note «G»', 'note «H»', 'note «I»', 'note «J»', 'note «K»'] });
+    expect(said).toContain('Accepted, now part of the document: row «C»; row «D»; row «E»; row «F»; and 2 more.');
+    expect(said).toContain('Undone, taken off the sheet: note «H»; note «I»; note «J»; note «K»; and 1 more.');
+  });
+
   it('keeps the description of the tool under the 4000 characters a turn takes, however much was proposed', () => {
     const long = 'A row of a quote with a very long text to describe what is charged for';
     const many = Array.from({ length: 30 }, (_, id): Proposal => ({ ...PAINT, id, lines: [{ ...PAINT.lines[0], description: `${long} ${id}` }] }));
