@@ -1,5 +1,5 @@
-// flow: CASH_REGISTER-F01 TIP-F01 PRINTING-F06 COMBO-F05 DEMO-F01 CUSTOMER-F04 CUSTOMER-F32 TAX-F11
-// What is written on the settings of Cash register, Tips and Printing, the builder of a menu, «New item» of Demo, a
+// flow: CASH_REGISTER-F01 TIP-F01 PRINTING-F06 SALE-F34 COMBO-F05 DEMO-F01 CUSTOMER-F04 CUSTOMER-F32 TAX-F11
+// What is written on the settings of Cash register, Tips, Printing and Sales & POS, the builder of a menu, «New item» of Demo, a
 // customer's card with its health and allergies and the tax region, discarded on the way out through «Mis apps», is gone
 // when that screen is opened again: Ionic keeps the page under the screens opened after it, and opening it again shows
 // that same page. It opens as saved, as the owner of `a`, in Spanish, at the fleet's three sizes. Nothing is saved; the
@@ -32,7 +32,7 @@ const forget = () =>
     ].join('; '),
   );
 
-appsOnForTheFile(['cash_register', 'tip', 'printing', 'combo', 'demo', 'customer', 'tax']);
+appsOnForTheFile(['cash_register', 'tip', 'printing', 'sale', 'combo', 'demo', 'customer', 'tax']);
 test.beforeAll(forget);
 test.afterAll(forget);
 test.afterAll(() => forgetCards());
@@ -99,6 +99,27 @@ for (const size of FLEET_SIZES) {
       await context.close();
     });
   }
+
+  test(`SALE-F34 a maximum discount changed and discarded on the way out is back as saved when the settings are opened again, at ${label}`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const { context, page } = await signedInSpanish(browser, size, '/sale/settings');
+    await saveSessionForTheSweep(context);
+    const discount = () => shown(page).locator('[data-testid=sale-settings-field-max_discount_percent]');
+    await expect(discount()).toBeVisible({ timeout: 30_000 });
+    const saved = await value(discount());
+    const changed = saved === '55' ? '45' : '55';
+    await discount().locator('input').fill(changed);
+    await expect.poll(() => value(discount())).toBe(changed);
+
+    await discardedOnTheWayOut(page, 'Ventas / TPV');
+    await page.waitForURL(/\/sale\//);
+    await shown(page).locator('[data-testid=tab-settings]').click();
+    await page.waitForURL(/\/sale\/settings$/);
+
+    await expect.poll(() => value(discount())).toBe(saved);
+    await capture(page, `sale-settings-after-discard-${label}`);
+    await context.close();
+  });
 
   test(`COMBO-F05 a course half written and discarded on the way out is gone when the menu is opened again, at ${label}`, async ({ browser }) => {
     test.setTimeout(180_000);
