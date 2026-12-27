@@ -166,7 +166,9 @@ describe('TableFormModal · new', () => {
     expect(f.field('zone').value).toBe('z2');
     await ionValue(f.field('capacity'), '2', 'ionInput');
     await click(f.field('submit'));
-    expect(f.sent()).toEqual([{ method: 'POST', path: '/api/table/tables', query: {}, body: { zone_id: 'z2', capacity: 2 } }]);
+    expect(f.sent().map((call) => [call.path, call.body])).toEqual([
+      ['/api/table/tables', { zone_id: 'z2', capacity: 2, attempt_key: expect.stringMatching(/^table-/) }],
+    ]);
     expect(f.closed()).toBe(true);
   });
 
@@ -179,7 +181,7 @@ describe('TableFormModal · new', () => {
     await ionValue(f.field('width'), '160', 'ionInput');
     await ionValue(f.field('height'), '72', 'ionInput');
     await click(f.field('submit'));
-    expect(f.sent().map((call) => call.body)).toEqual([{ zone_id: 'z2', capacity: 4, width: 160, height: 72 }]);
+    expect(f.sent().map((call) => call.body)).toEqual([{ zone_id: 'z2', capacity: 4, width: 160, height: 72, attempt_key: expect.stringMatching(/^table-/) }]);
   });
 });
 

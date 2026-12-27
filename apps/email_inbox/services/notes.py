@@ -12,7 +12,7 @@ from apps.email_inbox.models import Conversation, Note
 from apps.email_inbox.queries.conversations import actor_id, find_conversation
 from apps.email_inbox.queries.notes import may_delete_note, note_out, reachable_note
 from apps.email_inbox.schemas.notes import NoteAddIn, NoteDeletedOut, NoteOut, NoteRefIn
-from base.queries.people import team_name
+from base.services.inbox_notes import add_internal_note
 from base.services.sessions import acting_hub_user
 
 NOTE_NOT_YOURS = _("You may only delete your own notes.")
@@ -55,14 +55,9 @@ def _told(ctx: OperationContext, name: str, note_id, conversation: Conversation)
 def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
     conversation = find_conversation(ctx, data.id, data.conversation)
     author = acting_hub_user(ctx)
-    note = Note.objects.create(
-        conversation=conversation,
-        text=data.text,
-        author=author,
-        author_name=team_name(author),
-        created_at=timezone.now(),
-    )
-    _told(ctx, events.NOTE_ADDED, note.id, conversation)
+    note, added = add_internal_note(Note, conversation, data, author, timezone.now())
+    if added:
+        _told(ctx, events.NOTE_ADDED, note.id, conversation)
     return note_out(ctx, note, None if author is None else author.pk)
 
 

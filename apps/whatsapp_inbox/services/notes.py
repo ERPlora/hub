@@ -12,7 +12,7 @@ from apps.whatsapp_inbox.queries.conversations import find_conversation
 from apps.whatsapp_inbox.queries.notes import NOTE_NOT_FOUND, may_delete_note, note_out
 from apps.whatsapp_inbox.queries.reads import actor_id
 from apps.whatsapp_inbox.schemas.notes import NoteAddIn, NoteDeletedOut, NoteOut, NoteRefIn
-from base.queries.people import team_name
+from base.services.inbox_notes import add_internal_note
 from base.services.sessions import acting_hub_user
 
 NOTE_NOT_YOURS = _("You may only delete your own notes.")
@@ -47,18 +47,9 @@ NOTE_NOT_YOURS = _("You may only delete your own notes.")
 def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
     conversation = find_conversation(ctx, data.id, data.conversation)
     author = acting_hub_user(ctx)
-    note = Note.objects.create(
-        conversation=conversation,
-        text=data.text,
-        author=author,
-        author_name=team_name(author),
-        created_at=clock.now(),
-    )
-    record_event(
-        ctx,
-        events.NOTE_ADDED,
-        {"id": str(note.id), "conversation_id": str(conversation.id)},
-    )
+    note, added = add_internal_note(Note, conversation, data, author, clock.now())
+    if added:
+        record_event(ctx, events.NOTE_ADDED, {"id": str(note.id), "conversation_id": str(conversation.id)})
     return note_out(ctx, note, None if author is None else author.pk)
 
 

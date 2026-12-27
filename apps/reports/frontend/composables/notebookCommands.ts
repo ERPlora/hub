@@ -1,12 +1,22 @@
 import { useLiveClient } from '@erplora/ui/sdk';
 
+import { useAttempted } from '../../../../base/frontend/lib/attempted';
 import { addToBoard } from '../../../../base/frontend/lib/home-board';
+import { useT } from '../../../../base/frontend/lib/translate';
 import type { BlockOut, ChartView, ReportOut, ReportPeriodIn } from '../operations';
 import { addCopy, keepResult, keepResults, moveBlock, removeBlock } from '../lib/blocks';
 import type { NotebookState } from './notebookState';
 
+/** Copies a block; a copy whose answer is lost says that it could not be confirmed, and asking again makes no other. */
+function useBlockCopy(): (block: BlockOut) => Promise<BlockOut> {
+  const t = useT();
+  const copying = useAttempted('reports.block.duplicate', 'block-copy', () => t('reports.block.duplicateUnknown'));
+  return (block) => copying.run({ id: block.id }, block.id);
+}
+
 export function useNotebookCommands(id: string, state: NotebookState) {
   const client = useLiveClient();
+  const copyOf = useBlockCopy();
   const update = (blocks: BlockOut[]): void => {
     if (state.report.value) state.report.value = { ...state.report.value, blocks };
   };
@@ -23,7 +33,7 @@ export function useNotebookCommands(id: string, state: NotebookState) {
   }
 
   async function duplicate(block: BlockOut): Promise<void> {
-    const copy = await client.api.call('reports.block.duplicate', { id: block.id });
+    const copy = await copyOf(block);
     if (state.report.value) update(addCopy(state.report.value.blocks, keepResult(copy, block)));
   }
 

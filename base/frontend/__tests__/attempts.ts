@@ -16,6 +16,13 @@ export function lastOfIsAnotherAttempt(sent: number, keys: (string | undefined)[
   expect(new Set(keys.slice(0, -1))).toEqual(new Set([first]));
 }
 
+/** An answer that never gets to the page: the connection is cut on its way. */
+export const lostAnswer = (): Promise<Response> => Promise.reject(new TypeError('Failed to fetch'));
+
+/** The key of each write sent to `path`, in order. */
+export const attemptKeys = (sent: { path: string; body: unknown }[], path: string): (string | undefined)[] =>
+  sent.filter((call) => call.path === path).map((call) => (call.body as { attempt_key?: string }).attempt_key);
+
 export async function openedAgain(wrapper: Pick<VueWrapper, 'setProps'>): Promise<void> {
   await wrapper.setProps({ open: false });
   await wrapper.setProps({ open: true });
@@ -53,7 +60,7 @@ export async function pressedWithTheAnswerLost<M extends { net: { onApi: (reply:
   mounted: M,
   window: LostWindow,
 ) {
-  mounted.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
+  mounted.net.onApi(lostAnswer);
   await window.fill();
   await window.press();
   return { ...mounted, ...window, keys: () => window.posts().map((call) => (call.body as { attempt_key?: string }).attempt_key) };

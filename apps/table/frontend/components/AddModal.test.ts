@@ -37,12 +37,12 @@ describe('AddModal', () => {
     const a = await add('z1', { '/api/table/tables': [201, tableRow()] });
     expect(a.field('table-number').placeholder).toBe('Auto-numbered');
     await click(a.field('table-submit'));
-    expect(a.sent().map((call) => call.body)).toEqual([{ zone_id: 'z1' }]);
+    expect(a.sent().map((call) => call.body)).toEqual([{ zone_id: 'z1', attempt_key: expect.stringMatching(/^table-/) }]);
     expect(a.closed()).toBe(true);
     const named = await add('z1', { '/api/table/tables': [201, tableRow()] });
     await ionValue(named.field('table-number'), 'T1', 'ionInput');
     await click(named.field('table-submit'));
-    expect(named.sent().map((call) => call.body)).toEqual([{ zone_id: 'z1', number: 'T1' }]);
+    expect(named.sent().map((call) => call.body)).toEqual([{ zone_id: 'z1', number: 'T1', attempt_key: expect.stringMatching(/^table-/) }]);
   });
 
   it('a refused field it does not mark is said on top, with no promise of marks (hub#833)', async () => {

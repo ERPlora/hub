@@ -1,6 +1,7 @@
 import { defineComponent } from 'vue';
 import { describe, expect, it } from 'vitest';
 
+import { attemptKeys, lastOfIsAnotherAttempt, lostAnswer } from '../../../../base/frontend/__tests__/attempts';
 import { type Answers, flush, mountReports } from '../__tests__/mount-reports';
 import { block, report } from '../__tests__/fixtures';
 import type { BlockOut, ReportOut } from '../operations';
@@ -101,6 +102,25 @@ describe('useNotebook', () => {
     expect(m.notebook.report.value?.blocks.map((item) => item.id)).toEqual(['b2', 'b1', 'copy']);
     await m.notebook.delete('b1');
     expect(m.notebook.report.value?.blocks.map((item) => item.id)).toEqual(['b2', 'copy']);
+  });
+
+  it('a block duplicated again after a lost answer is the same attempt, and its copy shows once', async () => {
+    const copy = { ...block('copy'), position: 2 };
+    const m = await setup({ ...report(), blocks: [block('b1'), { ...block('b2'), position: 2 }] });
+    const shown = () => m.notebook.report.value?.blocks.map((item) => item.id);
+    m.answerBy({
+      '/api/reports/blocks/duplicate': lostAnswer,
+      '/api/reports/reports/save': [200, { ...report(), blocks: [block('b1'), copy, { ...block('b2'), position: 3 }] }],
+    });
+    await expect(m.notebook.duplicate(block('b1'))).rejects.toMatchObject({ code: 'answer_lost' });
+    expect(shown()).toEqual(['b1', 'b2']);
+    // Saving answers with the copy the lost try had made.
+    await m.notebook.save('November');
+    m.answerBy({ '/api/reports/blocks/duplicate': [201, copy] });
+    await m.notebook.duplicate(block('b1'));
+    expect(shown()).toEqual(['b1', 'copy', 'b2']);
+    await m.notebook.duplicate(block('b2'));
+    lastOfIsAnotherAttempt(3, attemptKeys(m.sent(), '/api/reports/blocks/duplicate'), /^block-copy-[0-9a-f-]{36}$/);
   });
 
   it('saves a title and applies a period before recalculating', async () => {

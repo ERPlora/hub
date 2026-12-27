@@ -434,3 +434,16 @@ msgstr "Sesiones de caja"
 #: services/runs.py
 msgid "You have used the assistant's messages in your plan this month."
 msgstr "Has usado los mensajes del asistente de tu plan este mes."
+
+msgid "attempt key"
+msgstr "clave del intento"
+
+msgid "attempt content"
+msgstr "contenido del intento"
+
+#, python-format
+msgid "%(title)s was already made: duplicating again makes another copy."
+msgstr "%(title)s ya se hizo: si vuelves a duplicar se hará otra copia."
+
+msgid "The copy of the block was already made: duplicating again makes another copy."
+msgstr "La copia del bloque ya se hizo: si vuelves a duplicar se hará otra copia."

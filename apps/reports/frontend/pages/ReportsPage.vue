@@ -23,6 +23,8 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
+import { useAttempted } from '../../../../base/frontend/lib/attempted';
+import { actionFailed } from '../lib/action-failed';
 import type { ReportRowOut, ReportSort } from '../operations';
 
 const t = useT();
@@ -40,12 +42,9 @@ const renameOpen = shallowRef(false);
 const renameTitle = shallowRef('');
 const mayCloseRename = useUnsavedFormOnOpen('report-rename-modal', renameTitle, renameOpen);
 const pending = shallowRef(false);
+const duplicating = useAttempted('reports.report.duplicate', 'report-copy', () => t('reports.duplicate.unknown'));
 const inactive = computed(() => error.value?.code === 'app_inactive');
 const forbidden = computed(() => error.value?.code === 'permission_denied');
-
-function reason(failure: unknown): string {
-  return failure instanceof Error ? failure.message : String(failure);
-}
 
 async function run(action: () => Promise<void>): Promise<void> {
   if (pending.value) return;
@@ -53,7 +52,7 @@ async function run(action: () => Promise<void>): Promise<void> {
   try {
     await action();
   } catch (failure) {
-    toastError(t('reports.actionFailed', { reason: reason(failure) }));
+    toastError(actionFailed(t, failure));
   } finally {
     pending.value = false;
   }
@@ -85,7 +84,7 @@ async function rename(): Promise<void> {
 
 async function duplicate(report: ReportRowOut): Promise<void> {
   await run(async () => {
-    await client.api.call('reports.report.duplicate', { id: report.id });
+    await duplicating.run({ id: report.id }, report.id);
     toastSuccess(t('reports.duplicate.done'));
   });
 }

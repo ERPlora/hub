@@ -6,13 +6,14 @@ from uuid import UUID
 from ninja import Field, Schema
 
 from apps.whatsapp_inbox.schemas.fields import A_NOTE, NOTE, ConversationPageIn, ConversationRefIn, Page, _text
+from base.attempt_key import AttemptIn
 
 
 class NoteListIn(ConversationPageIn):
     pass
 
 
-class NoteAddIn(ConversationRefIn):
+class NoteAddIn(AttemptIn, ConversationRefIn):
     text: _text(5000, 1) = Field(description="The note; the customer never sees it.")
 
 

@@ -126,6 +126,7 @@
       "incomplete": "Este correo no se pudo leer entero: esto es lo que se pudo leer.",
       "attachmentError": "No se pudo abrir el adjunto",
       "openAttachment": "Abrir {name}",
+      "noteUnknown": "No hemos podido confirmar si la nota se añadió. Si vuelves a añadirla no se duplicará.",
       "deleteNote": "Borrar nota",
       "deleteNoteTitle": "¿Borrar esta nota?",
       "bcc": "Cco: {addresses}",
