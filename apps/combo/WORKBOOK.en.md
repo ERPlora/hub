@@ -306,7 +306,7 @@ what was said, nothing is withdrawn and the new card comes up.
 Involved: SALE-F12, COMBO-F15
 
 ### COMBO-F05 Set up the courses of a menu
-<!-- from WORKBOOK.md sha256:f873681fed27 -->
+<!-- from WORKBOOK.md sha256:791a043cd3db -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -337,11 +337,13 @@ assistant, when changing or withdrawing a course said by its name, a name that f
 no card, and if before the "yes" another course or another menu fits better what was said, nothing is touched and the
 new card comes up. When adding a course, a menu said by a name that fits several menus or none brings up no card
 either: the assistant asks which one. When adding or reordering courses of a menu said by its name, the "yes" counts
-only for the menu the card showed.
+only for the menu the card showed. The card that changes or withdraws a course always says which menu it is in, taken
+from the course itself, because two menus may each have a course "Drink": "Withdraw in Menus and combos: Drink · Menu:
+Afternoon snack".
 Involved: COMBO-F15
 
 ### COMBO-F06 Choose the products of each course and their supplement
-<!-- from WORKBOOK.md sha256:e7bf6f90c14b -->
+<!-- from WORKBOOK.md sha256:fb1c0b8930dd -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -384,7 +386,10 @@ removing a choice said by its product, a name that fits several choices or none 
 When adding or reordering choices, or when changing the product of a choice, a menu, a course or a product the business
 does not have, or a name that fits several, brings up no card either: the assistant looks it up under another name or
 asks which one it is. When adding or reordering
-choices, the "yes" counts only for the menu, the course and the product the card showed.
+choices, the "yes" counts only for the menu, the course and the product the card showed. The card that adds or
+reorders the choices of a course always says which menu it is in, and the one that changes or removes a choice, its
+course and its menu, taken from the course or the choice itself: "Create in Menus and combos: Drink · Menu: Afternoon
+snack · Products: Grape juice, Mineral water".
 Involved: INVENTORY-F27
 
 ### COMBO-F07 Choose a menu when selling
@@ -840,14 +845,14 @@ menu or another course that comes beside the course's or the choice's, or beside
 to, reordered in or looked for in: the action does not use it and the card does not show it (hub#1278).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:6c7adf099710 -->
+<!-- from WORKBOOK.md sha256:e9bd75d4c3c4 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The menus, with search, filters and order, in pages of up to 100 (live) | view | F01 | `combo.combo.list` |
 | A menu with its courses and its choices, whether it is on the till and why not, and the address of the menus page (live) | view | F05, F06, F12, F13, F16, F19 | `combo.combo.get` |
-| A choice of a menu, by its id or by its product within the menu, with the same search it is charged with: what the assistant's card reads to name a dish by its id, and what Sales reads to name the dish of a menu line and take its modifiers (SALE-F12, SALE-F20, BASE-F97) | view | F06, F08, F19 | `combo.option.get` |
-| A course of a menu with its choices, by its id: what the assistant's card reads to name it (BASE-F97); it is not an assistant tool and has no API route | view | F05, F06 | `combo.group.get` |
+| A choice of a menu, by its id or by its product within the menu, with the same search it is charged with: what the assistant's card reads to name a dish by its id, with its course and its menu, and what Sales reads to name the dish of a menu line and take its modifiers (SALE-F12, SALE-F20, BASE-F97) | view | F06, F08, F19 | `combo.option.get` |
+| A course of a menu with its choices, by its id: what the assistant's card reads to name it with its menu (BASE-F97); it is not an assistant tool and has no API route | view | F05, F06 | `combo.group.get` |
 | The menu, the course, the choice or the Inventory product an action takes by what was said, looked up as the action will look it up: what the assistant's card reads to name it and what the action checks before it; if what was said fits several or none, no card comes up (BASE-F97); it is not an assistant tool and has no API route | manage | F05, F06, F19, F20 | `combo.combo.find`, `combo.group.find`, `combo.option.course`, `combo.option.find`, `combo.option.product`, `combo.option.new_product` |
 | What several new choices at once name: the course and each product, before the card that adds them (BASE-F97); it is not an assistant tool and has no API route | manage | F06 | `combo.option.bulk_check` |
 | The same with the dishes of a photo: each course of the menu and each product, before the card that changes them (BASE-F97); it is not an assistant tool and has no API route | manage | F20 | `combo.combo.renew_check` |

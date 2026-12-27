@@ -3424,7 +3424,10 @@ Pasos:
      2,50 € · Categoría fiscal: Producto — general · 21 %»). Un registro que se dijo con palabras se busca como lo buscará la acción, también
      dentro de otro (un plato dentro de su menú), y sale el que encuentra («Plato: Postres caseros» cuando se dijo
      «postres»); si esas palabras valen para varios o para ninguno, salen tal como se dijeron; y si la acción no las usa
-     porque llega el identificador de su registro, ni se leen ni salen. Tampoco pone la clave con que su app evita hacer dos veces lo mismo si se
+     porque llega el identificador de su registro, ni se leen ni salen. Un registro que vive dentro de otro, y que dos
+     de ellos pueden tener con el mismo nombre, sale seguido de lo que lo contiene, sacado del propio registro: un plato,
+     de su menú, y una elección, de su plato y su menú («Crear en Menús y combos: Bebida · Menú: Merienda · Productos:
+     Mosto, Agua mineral»). Tampoco pone la clave con que su app evita hacer dos veces lo mismo si se
      reintenta (cobrar, enviar un WhatsApp, imprimir): nadie puede juzgarla, y la acción la recibe igual al
      ejecutarse. Todo sale en el idioma de la persona, también el nombre de cada dato
      cuando la tarjeta lo pone en su línea (BASE-F98): el mismo con que lo llama su app, nunca un nombre

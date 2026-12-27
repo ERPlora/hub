@@ -3408,7 +3408,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:d57a7e967a7c -->
+<!-- from WORKBOOK.md sha256:7f90adc19e21 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3539,7 +3539,10 @@ Steps:
      Price: €2.50 · Tax category: Product — generic · 21%"). A record said in words is looked up as the action will
      look it up, also inside another (a course inside its menu), and the one it finds comes up ("Course: Homemade
      desserts" when "desserts" was said); if those words fit several or none, they come up as they were said; and if the action does
-     not use them because its record's identifier comes, they are neither read nor shown. Nor does
+     not use them because its record's identifier comes, they are neither read nor shown. A record that lives inside
+     another, and that two of them may have with the same name, is followed by what holds it, taken from the record
+     itself: a course by its menu, and a choice by its course and its menu ("Create in Menus and combos: Drink · Menu:
+     Afternoon snack · Products: Grape juice, Mineral water"). Nor does
      it put the key its app uses to avoid doing
      the same thing twice on a retry (charging, sending a WhatsApp, printing): nobody can judge it, and the action
      receives it all the same when it runs. Everything shows in the person's language, also the

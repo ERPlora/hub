@@ -70,8 +70,11 @@ A_MENU_OF_CHOICE = assistant.names(
 )
 A_PRODUCT_SAID = assistant.names("combo.option.product", by="product", as_said=True)
 A_NEW_PRODUCT_SAID = assistant.names("combo.option.new_product", by="new_product", as_said=True)
-A_COURSE = assistant.names("combo.group.get")
-A_CHOICE = assistant.names("combo.option.get", name=("product_name",))
+# A course and a choice go with what holds them: two menus may each have a course «Drink».
+A_COURSE = assistant.held_in(assistant.names("combo.group.get"), combo_name=T_MENU)
+A_CHOICE = assistant.held_in(
+    assistant.names("combo.option.get", name=("product_name",)), group_name=T_COURSE, combo_name=T_MENU
+)
 A_PRODUCT = assistant.names("inventory.product.get")
 
 #: Ninety-nine billion euros in cents: far above any price, inside a bigint (Inventory's bound).

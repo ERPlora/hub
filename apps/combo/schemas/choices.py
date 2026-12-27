@@ -160,5 +160,12 @@ class OptionOut(Schema):
     )
 
 
+class ChoiceNamedOut(OptionOut):
+    """A choice as the assistant's card names it: by its product, followed by its course and its menu."""
+
+    group_name: str = Field(description="The name of the course the choice is in.")
+    combo_name: str = Field(description="The name of the menu the choice is in.")
+
+
 class DroppedOut(Schema):
     dropped: int = Field(description="Choices removed.")
