@@ -375,7 +375,7 @@ menu says "This dish is no longer on the menu." when tapped, and leaves it.
 Involved: ONLINE_ORDER-F01, INVENTORY-F26, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 The customer orders from their table
-<!-- from WORKBOOK.md sha256:c6cf17ec6597 -->
+<!-- from WORKBOOK.md sha256:fda4a0958f70 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -386,8 +386,8 @@ Steps:
    the quantity in its unit, as at the till (0.5 kg), and **Add** says what that quantity costs.
 2. Taps **View order**: checks each line and the total, changes how many or takes one out. The phone's Back, with a
    dish, the order or the check open, closes only that sheet: they stay on the menu and their order is not lost.
-3. Taps **Send order**: the order is saved at the restaurant, the page says "Order sent", in sight wherever the customer
-   is on the menu, and the order shows below it, under **Your orders**. If the table has an open
+3. Taps **Send order**: the order is saved at the restaurant, the sheet closes showing the order as it was sent, the
+   page says "Order sent", in sight wherever the customer is on the menu, and the order shows below it, under **Your orders**. If the table has an open
    check, or the business accepts orders automatically, it goes into it; if not, it waits to be accepted, with the
    table «Occupied» meanwhile.
 In: the menu (Inventory and, when they are on, Modifiers and Menus) and the table (Tables).
@@ -535,7 +535,7 @@ If it fails: does not apply; the order itself sets it.
 Involved: ONLINE_ORDER-F05, ONLINE_ORDER-F07, SALE-F19, KITCHEN-F05, KITCHEN-F08, KITCHEN-F10
 
 ### ONLINE_ORDER-F09 The customer orders ahead for pickup
-<!-- from WORKBOOK.md sha256:217ef9b8b3c9 -->
+<!-- from WORKBOOK.md sha256:09f46800bfcf -->
 Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
@@ -545,8 +545,9 @@ Steps:
 2. Builds their order as at a table: dishes and set menus with their modifiers, how many and a note for the kitchen.
 3. Taps **View order**, checks the lines and the total, and writes their **Name**, their **Phone** and the **Pickup
    time**, today and on the business's clock.
-4. Taps **Send order**: the order is saved and waits in the restaurant's **Orders** to be accepted or rejected; the page
-   says "Order sent", in sight, and shows it under **Your orders** as **Pending**.
+4. Taps **Send order**: the order is saved and waits in the restaurant's **Orders** to be accepted or rejected; the
+   sheet closes showing the order as it was sent, and the page says "Order sent", in sight, and shows it under **Your
+   orders** as **Pending**.
 In: the menu (as at a table), today's hours (Schedules) and Customers: the customer is looked up by their phone (the
 one with the same name, if several share it) and, if not found, their card is created with the source "Website".
 Out: the order, each dish and set menu at the menu's price and its total as the till will charge it, with the customer's card and the pickup time, pending in
@@ -668,7 +669,7 @@ will only be able to get deliveries in the factory week (Monday to Friday, 9:00 
 Involved: ONLINE_ORDER-F12, ONLINE_ORDER-F14, SCHEDULE-F03
 
 ### ONLINE_ORDER-F14 The customer orders for delivery
-<!-- from WORKBOOK.md sha256:d334b2dc02ff -->
+<!-- from WORKBOOK.md sha256:e8fa02b8c0ea -->
 Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
@@ -683,8 +684,9 @@ Steps:
    not reach their zone's minimum, it says "The minimum delivery order in your area is €15.00: add something else." right
    above **Send order**, which waits: it is read without scrolling the sheet, also on a low phone or with the keyboard
    open.
-4. Taps **Send order**: the order is saved and waits in the restaurant's **Orders** to be accepted or rejected; on the
-   page it shows under **Your orders** as **Pending**.
+4. Taps **Send order**: the order is saved and waits in the restaurant's **Orders** to be accepted or rejected; the
+   sheet closes showing the order as it was sent, without the minimum's notice, and on the page it shows under **Your
+   orders** as **Pending**.
 In: the menu (as at a table), the delivery zones (ONLINE_ORDER-F13), today's hours (Schedules) and Customers, as when
 ordering ahead for pickup: the customer is looked up by their phone (the one with the same name, if several share it)
 and, if not found, their card is created with the source "Website".

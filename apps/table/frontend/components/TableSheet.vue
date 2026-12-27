@@ -504,6 +504,10 @@ function splitCheck(): void {
   gap: 0.5rem;
   margin-top: 0.6rem;
 }
+.table-sheet__checks {
+  display: grid;
+  gap: 0.5rem;
+}
 .table-sheet__actions ion-button,
 .table-sheet__checks ion-button {
   min-height: 44px;

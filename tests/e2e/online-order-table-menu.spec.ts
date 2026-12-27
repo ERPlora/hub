@@ -88,6 +88,13 @@ test('ONLINE_ORDER-F03: the table’s QR opens its menu on a phone; a regenerate
   await expect(dish).toContainText('€7.50');
   // Its photo, served to a phone without a session.
   await expect.poll(() => dish.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  // With Ionic's gap between the photo and the dish's name, which used to touch it (hub#4955).
+  const photoGap = () =>
+    dish.evaluate((row) => {
+      const photo = row.querySelector('ion-thumbnail')!.getBoundingClientRect();
+      return row.querySelector('ion-label')!.getBoundingClientRect().left - photo.right;
+    });
+  expect(await photoGap()).toBeGreaterThanOrEqual(16);
   const group = view.locator('[data-testid=oo-menu-group]', { has: page.locator(`[data-testid=oo-menu-dish-${productId}]`) });
   await expect(group.locator('ion-list-header')).toHaveText(CATEGORY);
 

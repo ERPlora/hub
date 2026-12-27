@@ -362,8 +362,8 @@ Pasos:
    cantidad en su unidad, como en el TPV (0,5 kg), y **Añadir** dice lo que cuesta esa cantidad.
 2. Pulsa **Ver pedido**: revisa cada línea y el total, cambia cuántos o quita alguna. El Atrás del teléfono, con un
    plato, el pedido o la cuenta abiertos, cierra solo esa hoja: sigue en la carta y su pedido no se pierde.
-3. Pulsa **Enviar pedido**: el pedido queda guardado en el local, la página dice «Pedido enviado», a la vista esté donde
-   esté el cliente en la carta, y el pedido sale debajo, en **Tus pedidos**. Si la mesa tiene la cuenta
+3. Pulsa **Enviar pedido**: el pedido queda guardado en el local, la hoja se cierra enseñando el pedido tal como se
+   envió, la página dice «Pedido enviado», a la vista esté donde esté el cliente en la carta, y el pedido sale debajo, en **Tus pedidos**. Si la mesa tiene la cuenta
    abierta, o el negocio acepta los pedidos automáticamente, entra en ella; si no, espera a que lo acepten, con la mesa
    «Ocupada» mientras tanto.
 Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús) y la mesa (Mesas).
@@ -514,7 +514,8 @@ Pasos:
 3. Pulsa **Ver pedido**, revisa las líneas y el total, y escribe su **Nombre**, su **Teléfono** y la **Hora de recogida**,
    de hoy y a la hora del negocio.
 4. Pulsa **Enviar pedido**: el encargo queda guardado y espera en **Pedidos** del local a que lo acepten o lo rechacen;
-   la página dice «Pedido enviado», a la vista, y lo enseña en **Tus pedidos** como **Pendiente**.
+   la hoja se cierra enseñando el encargo tal como se envió, y la página dice «Pedido enviado», a la vista, y lo enseña
+   en **Tus pedidos** como **Pendiente**.
 Entra: la carta (como en la mesa), el horario de hoy (Horarios) y Clientes: el cliente se busca por su teléfono (con su
 mismo nombre, si varios lo comparten) y, si no está, se crea su ficha con el origen «Web».
 Sale: el encargo, cada plato y cada menú al precio de la carta y su total como lo cobrará el TPV, con la ficha del cliente y la hora de recogida, pendiente
@@ -647,7 +648,8 @@ Pasos:
    mínimo de su zona, dice «El pedido mínimo a domicilio en tu zona es de 15,00 €: añade algo más.» justo encima de
    **Enviar pedido**, que espera: se lee sin desplazar la hoja, también en un teléfono bajo o con el teclado abierto.
 4. Pulsa **Enviar pedido**: el encargo queda guardado y espera en **Pedidos** del local a que lo acepten o lo rechacen;
-   en la página sale en **Tus pedidos** como **Pendiente**.
+   la hoja se cierra enseñando el encargo tal como se envió, sin el aviso del mínimo, y en la página sale en **Tus
+   pedidos** como **Pendiente**.
 Entra: la carta (como en la mesa), las zonas de reparto (ONLINE_ORDER-F13), el horario de hoy (Horarios) y Clientes, como
 al encargar para recoger: el cliente se busca por su teléfono (con su mismo nombre, si varios lo comparten) y, si no
 está, se crea su ficha con el origen «Web».
