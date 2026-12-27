@@ -4,19 +4,13 @@ import type { DeclaredCut } from './declared-cuts';
 import type { Language } from './text-fits-table';
 
 const FISCAL = 'hub#4732';
-const WINDOWS = 'hub#4985';
-const largest = (screen: string, kind: string, text: string, issue = FISCAL): DeclaredCut => ({ screen, size: '360-120', kind, text, issue });
-
-const TIP_RULE = '/tip/split · window of its «+» 1';
+const largest = (screen: string, kind: string, text: string): DeclaredCut => ({ screen, size: '360-120', kind, text, issue: FISCAL });
 
 export const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
   es: [
     largest('/verifactu/config', 'ellipsis', 'Nombre y apellidos de quien firma'),
-    largest(TIP_RULE, 'ellipsis', 'Puntos', WINDOWS),
   ],
-  en: [
-    largest(TIP_RULE, 'ellipsis', 'Points', WINDOWS),
-  ],
+  en: [],
 };
 
 /** The same for the screens of text-fits-records.ts, walked in Spanish. */
