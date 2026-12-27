@@ -98,7 +98,8 @@ la compensación, **Tarifa/h**; **Teléfono** existe pero sale oculto. **Email**
 contacto del equipo (el propietario, el administrador y el responsable; BASE-F119): un empleado ve la tabla sin esas dos
 columnas, sin huecos. Se ordena por cualquier columna salvo Email, Teléfono y Tarifa/h, y se filtra por Nombre,
 Apellidos, Email y Teléfono (quien ve el contacto del equipo), Rol, Estado (**Activo**, **De baja**, **Inactivo**),
-Reservable, fecha de alta, color y usuario; 50 por página. Las fichas dadas de baja no salen.
+Reservable, fecha de alta, color y usuario; 50 por página. Las fichas dadas de baja no salen. La lista descargada
+(BASE-F138) lleva **Tarifa/h** solo a quien la ve en la tabla.
 
 El botón **+** abre **Nuevo**; una fila abre **Editar · {nombre}**. Formulario: **Nombre, Apellidos,
 Email, Teléfono, Nº de empleado, Rol** («Sin rol»), **Usuario del Hub** («Sin acceso al Hub»),
@@ -152,8 +153,8 @@ lista como estaba.
 
 Una ausencia de un solo día con horas las lleva junto al día («10/11/2026 9:00»); una de varios días con horas enseña
 solo los días en **Desde** y **Hasta** y, debajo del primero, las horas que falta cada uno («11:00–14:00 cada día»); en
-su ventana van en **Cada día**. Al descargar la lista, las horas van en dos columnas, **Cada día desde** y **Cada día
-hasta**.
+su ventana van en **Cada día**. Al descargar la lista, si es de día completo va en **Día completo** («Sí» o «No») y las
+horas, en dos columnas, **Cada día desde** y **Cada día hasta**.
 
 ### Horarios
 Selector **Miembro** y la tabla de sus horarios: **Horario, Por defecto, Desde, Hasta, Activo,
@@ -738,11 +739,11 @@ nombre manda sobre el que llega por su id, y la tarjeta enseña ese.
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| El directorio, con búsqueda, filtros y orden por cualquier columna salvo el email y el teléfono, en páginas (hasta 100); el email y el teléfono, vacíos para quien no ve el contacto del equipo, que tampoco busca ni filtra por ellos | ver | F01, F02, F09 | `staff.member.list` |
+| El directorio, con búsqueda, filtros y orden por cualquier columna salvo el email y el teléfono, en páginas (hasta 100); el email y el teléfono, vacíos para quien no ve el contacto del equipo, que tampoco busca ni filtra por ellos; la tarifa por hora, vacía para quien no ve la compensación (la columna Tarifa/h y su descarga) | ver | F01, F02, F09 | `staff.member.list` |
 | La ficha de una persona (sin compensación; el email y el teléfono, vacíos para quien no ve el contacto del equipo) | ver | F02 | `staff.member.detail` |
 | Mi ficha, con mi tarifa, mi comisión, mi email y mi teléfono | ver | F08 | `staff.member.mine` |
 | La ficha de quien tiene la sesión, solo su id y su nombre: a ella atribuye Ventas «Yo» | cualquiera con sesión | SALE-F16 | `staff.member.current` |
-| Tarifa, comisión y notas de RRHH, con los filtros, el orden y las páginas del directorio (la columna Tarifa/h lee las mismas filas) | ver la compensación | F21 | `staff.member.compensation` |
+| Tarifa, comisión y notas de RRHH, con los filtros, el orden y las páginas del directorio | ver la compensación | F21 | `staff.member.compensation` |
 | La hoja de comisiones: quien puede cobrar comisión, con su ficha, su cuenta y su comisión | ver la compensación | F21 | `staff.commission.summary` |
 | Lo que ha ganado cada profesional en un periodo (hoy, ayer, esta semana, este mes o dos días): vendido con lo devuelto restado, comisión y totales; dice si el negocio no tiene Ventas | ver: la fila propia; con ver la compensación y los totales del negocio, las de todo el equipo | F21 | `staff.commission.report` |
 | Las cifras: fichas, activos, de baja, inactivos, ausentes hoy y solicitudes pendientes | ver | F23 | `staff.member.stats` |

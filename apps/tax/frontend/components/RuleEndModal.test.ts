@@ -7,29 +7,13 @@ import { describe, expect, it } from 'vitest';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import type { RuleOut } from '../operations/rules';
+import { ruleRow } from '../__tests__/rules';
 import { click, mountTax, settle } from '../__tests__/mount-tax';
 import RuleEndModal from './RuleEndModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; readonly?: boolean; required?: boolean; fill?: string; errorText?: string; disabled?: boolean };
 
-const RULE: RuleOut = {
-  id: 'r1',
-  country_code: 'ES',
-  region_code: null,
-  tax_category_key: 'restaurant.food',
-  tax_category_name: 'Restaurant — food',
-  rate_pct: '10.00',
-  tax_type: 'vat',
-  operation_class: 'subject',
-  exempt_reason: null,
-  regime_key: null,
-  parent_id: null,
-  component_label: null,
-  valid_from: '2012-09-01',
-  valid_to: null,
-  is_active: true,
-  updated_at: '2026-10-13T10:00:00Z',
-};
+const RULE: RuleOut = ruleRow();
 
 async function setup(rule: RuleOut = RULE, locale: 'en' | 'es' = 'en') {
   const m = await mountTax(RuleEndModal, { props: { open: false, rule }, locale, path: '/tax/rules' });

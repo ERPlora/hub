@@ -34,8 +34,8 @@ export function chargesNoTax(operationClass: OperationClass | null | undefined):
 /** A rule's name: the category a person reads; a component names its root category and its label, under its root. */
 export function ruleName(rule: RuleOut): string {
   const name = rule.tax_category_name.trim() || rule.tax_category_key;
-  const label = rule.component_label?.trim();
-  return rule.parent_id && label ? `↳ ${name} · ${label}` : name;
+  const label = rule.component?.trim();
+  return label ? `↳ ${name} · ${label}` : name;
 }
 
 type NamedCategory = Pick<CategoryOut, 'key' | 'name' | 'display_name'>;

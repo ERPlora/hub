@@ -64,6 +64,7 @@
         "party": "Party",
         "table": "Table",
         "status": "Status",
+        "cancellationReason": "Cancellation reason",
         "source": "Booked through"
       },
       "search": "Search guest or phone…",

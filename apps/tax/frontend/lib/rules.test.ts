@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { RuleOut } from '../operations/rules';
+import { ruleRow } from '../__tests__/rules';
 import {
   categoryDisplayName,
   categoryOptionLabel,
@@ -13,25 +14,7 @@ import {
   TAX_TYPES,
 } from './rules';
 
-const rule = (over: Partial<RuleOut> = {}): RuleOut => ({
-  id: 'r1',
-  country_code: 'ES',
-  region_code: null,
-  tax_category_key: 'restaurant.food',
-  tax_category_name: 'Restauración — comida',
-  rate_pct: '10.00',
-  tax_type: 'vat',
-  operation_class: 'subject',
-  exempt_reason: null,
-  regime_key: null,
-  parent_id: null,
-  component_label: null,
-  valid_from: '2012-09-01',
-  valid_to: null,
-  is_active: true,
-  updated_at: '2026-10-13T10:00:00Z',
-  ...over,
-});
+const rule = (over: Partial<RuleOut> = {}): RuleOut => ruleRow({ tax_category_name: 'Restauración — comida', ...over });
 
 describe('the families and classes a rule may have (schemas.py)', () => {
   it('offers the eight tax families, VAT first, IGIC and IPSI among them', () => {
@@ -52,7 +35,9 @@ describe('the families and classes a rule may have (schemas.py)', () => {
 describe('how a rule is named', () => {
   it('by the category a person reads; a component, by its root category and its label, marked «↳»', () => {
     expect(ruleName(rule())).toBe('Restauración — comida');
-    expect(ruleName(rule({ parent_id: 'root', component_label: 'Recargo' }))).toBe('↳ Restauración — comida · Recargo');
+    expect(ruleName(rule({ parent_id: 'root', component_label: 'Recargo', component: 'Recargo' }))).toBe('↳ Restauración — comida · Recargo');
+    // The label a root rule names its line of a breakdown with is no component.
+    expect(ruleName(rule({ component_label: 'IVA' }))).toBe('Restauración — comida');
     expect(ruleName(rule({ tax_category_name: '' }))).toBe('restaurant.food');
   });
 });

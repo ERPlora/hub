@@ -38,6 +38,10 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
     filter: { type: 'select', options: LEVELS.map((value) => ({ value, label: t(`base.system.log.levels.${value}`) })) },
   },
   { key: 'event', label: t('base.system.log.columns.event'), cell: 'event', minWidth: '14rem', sortable: false, exportKey: 'label' },
+  // What the event's cell paints under its words, each in a column of its own of the file.
+  { key: 'app_name', label: t('base.system.log.columns.app'), exportOnly: true },
+  { key: 'detail', label: t('base.system.log.columns.detail'), exportOnly: true },
+  { key: 'name', label: t('base.system.log.columns.name'), exportOnly: true },
 ]);
 </script>
 

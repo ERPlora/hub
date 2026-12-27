@@ -1,6 +1,8 @@
 """The directory, a record, a person's own, the pay sheet and the statistics of the staff (STAFF-F08, F09, F21, F23)."""
 
+import base64
 import datetime as dt
+import json
 from decimal import Decimal
 
 import pytest
@@ -12,6 +14,8 @@ from apps.staff.models import Member, TimeOff
 from apps.staff.queries.members import list_members
 from apps.staff.schemas.fields import MemberRefIn
 from apps.staff.schemas.members import CompensationListIn, CurrentMemberIn, MemberListIn, MemberStatsIn, MineIn
+
+from base.schemas.list_export import ListExportIn
 
 from .conftest import HUB_DB, LATE_EVENING_UTC, TERMINATED, ctx_for, make_member, make_role, make_time_off, run, t, today
 
@@ -318,6 +322,27 @@ def test_current_names_a_record_that_is_inactive_or_on_leave_and_still_sells(mak
     bea = make_member("Bea", user=idle.person, status=Member.Status.INACTIVE)
     assert run("staff.member.current", CurrentMemberIn(), actor=away).member.id == ana.id
     assert run("staff.member.current", CurrentMemberIn(), actor=idle).member.id == bea.id
+
+
+def directory_file(role: str) -> list[str]:
+    """The directory downloaded as a CSV by ``role``, its name and «Rate/h» asked as the table asks them."""
+    asked = ListExportIn(
+        operation="staff.member.list",
+        params=json.dumps({"sort": "last_name"}),
+        format="csv",
+        columns=json.dumps([{"key": "full_name", "label": "Name"}, {"key": "hourly_rate", "label": "Rate/h"}]),
+    )
+    file = run("base.list.export", asked, role)
+    return [line.replace(";", ",") for line in base64.b64decode(file.content_base64).decode("utf-8-sig").splitlines()]
+
+
+def test_the_downloaded_directory_says_the_hourly_rate_only_to_whoever_sees_the_pay():
+    """The list painted «Rate/h» to whoever sees the pay, and its file had no such column: the pay was another read."""
+    make_member("Ana", "López", hourly_rate=1250)
+    make_member("Bea", "Ruiz")
+    assert directory_file("hub_manager") == ["Name,Rate/h", "Ana López,12.50", "Bea Ruiz,0.00"]
+    assert directory_file("hub_employee") == ["Name", "Ana López", "Bea Ruiz"]
+    assert [row.hourly_rate for row in run("staff.member.list", MemberListIn(), "hub_employee").rows] == [None, None]
 
 
 # staff.member.compensation (STAFF-F21)

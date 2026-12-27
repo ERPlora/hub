@@ -83,11 +83,12 @@ CONTACT_SEARCH = ("email", "phone")
                 "muéstrame la plantilla con sus roles",
             ),
         },
-        "description": "Lists the staff members (the directory) with their status and role; never their pay."
+        "description": "Lists the staff members (the directory) with their status and role, and their hourly rate "
+        "only to whoever may see the pay."
     },
 )
 def list_members(ctx: OperationContext, params: MemberListIn) -> dict:
-    """The directory with the old table's filters and sorts; never the pay (STAFF-F09)."""
+    """The directory with the old table's filters and sorts; its hourly rate only to whoever sees the pay (STAFF-F09)."""
     members = filter_members(live_members(), params, contact=ctx.has(VIEW_TEAM_CONTACT))
     return _page(members.order_by(*list_order_for(params.sort, columns=MEMBER_ORDER, nulls_last=True)), params)
 
