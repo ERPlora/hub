@@ -117,9 +117,12 @@ const columns = computed<DataTableColumn<Product>[]>(() => [
     sortable: true,
     priority: 3,
     align: 'right',
-    format: (value, row) => perUnitPrice(formatMoney(Number(value), locale.value, business.value), row, locale.value),
+    format: (value, row) => perUnitPrice(formatMoney(Number(value), locale.value, business.value), { price_quantity: row.price_quantity, pricing_unit: row.pricing_unit }, locale.value),
     filter: { type: 'range', amount: true, keys: ['price_min', 'price_max'] },
   },
+  // What a price is for, which the price paints after it («/ 100 g»): the download says it in columns of its own.
+  { key: 'price_quantity', label: t('inventory.products.priceQuantity'), exportOnly: true },
+  { key: 'pricing_unit', label: t('inventory.products.pricingUnit'), exportOnly: true },
   // Stays beside the name on a 360 px phone; the figure itself is never cut.
   {
     key: 'stock',
@@ -143,6 +146,8 @@ const columns = computed<DataTableColumn<Product>[]>(() => [
     minWidth: anyUnconfigured.value ? '12rem' : undefined,
     filter: { type: 'select', options: PRODUCT_STATUSES.map((value) => ({ value, label: t(STATUS_LABELS[value]) })) },
   },
+  // The switch the status paints: the download says it beside the status («Sold out» and «No»).
+  { key: 'is_active', label: t('inventory.products.active'), exportOnly: true },
 ]);
 
 const isService = (row: Product): boolean => row.product_type === 'service';

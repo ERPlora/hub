@@ -22,6 +22,9 @@ function formatIn(locale: string, options: Intl.DateTimeFormatOptions): Intl.Dat
   return found;
 }
 
+/** The days of the week as a series stores its own: Monday is 0. */
+export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
+
 const asUtc = (day: string, time = '00:00'): Date => new Date(`${day}T${time}:00Z`);
 const iso = (date: Date): string => date.toISOString().slice(0, 10);
 const pad = (n: number): string => String(n).padStart(2, '0');

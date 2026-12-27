@@ -297,6 +297,7 @@
       "formats": "Excel (.xlsx), CSV, PDF or a photo",
       "date": "Date",
       "description": "Description",
+      "details": "Payee and remarks",
       "amount": "Amount",
       "status": "Status",
       "invoice": "Invoice",

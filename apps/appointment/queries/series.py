@@ -97,7 +97,7 @@ def series_out(series: Recurring) -> dict:
         "customer_id": series.customer_id,
         "customer_name": series.customer_name,
         "staff_id": series.staff_id,
-        "staff_name": series.staff_name,
+        "staff_name": series.staff_name if series.staff_id else "",
         "services": lines,
         "service_names": ", ".join(line["name"] for line in lines),
         "frequency": series.frequency,

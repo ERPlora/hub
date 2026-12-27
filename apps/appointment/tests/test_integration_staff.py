@@ -72,7 +72,7 @@ def test_a_professional_who_leaves_unassigns_her_upcoming_appointments(cast):
     event = OutboxEvent.objects.filter(name="staff.member.terminated").latest("id")
     assert events.react(A, event.name, event.payload).changed == 1
     item = run("appointment.appointment.get", {"id": str(booked.id)})
-    assert (item.staff_id, item.staff_name) == (None, "Ana López")
+    assert (item.staff_id, item.staff_name) == (None, "")
     assert run("appointment.appointment.list", {"date_from": MONDAY, "unassigned": True}).total == 1
     bea = run("staff.member.create", {"first_name": "Bea", "last_name": "Ruiz"})
     handed = run("appointment.appointment.reschedule", {"id": str(booked.id), "staff_id": str(bea.id)})

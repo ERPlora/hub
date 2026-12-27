@@ -16,7 +16,7 @@ const row = (id: string, over: Partial<AppointmentRow> = {}): AppointmentRow =>
   appointmentRow({ id, number: `APT-20261019-000${id}`, service_names: 'Haircut, Colour', total: 6500, ...over });
 
 async function setup(props: Record<string, unknown> = {}) {
-  const rows = [row('1'), row('2', { status: 'cancelled', customer_name: '', staff_id: null, staff_name: 'Ana López' }), row('3', { status: 'completed', sale_id: 's9' })];
+  const rows = [row('1'), row('2', { status: 'cancelled', customer_name: '', staff_id: null, staff_name: '' }), row('3', { status: 'completed', sale_id: 's9' })];
   const m = await mountAppointment(AppointmentList, { props: { rows, canAdd: true, canDelete: true, ...props } });
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;

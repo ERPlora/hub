@@ -90,6 +90,8 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
     format: (_, row) => amount(row.amount),
     secondary: (row) => (row.refunded ? t('redsys.payments.refunded', { amount: amount(row.refunded) }) : undefined),
   },
+  // What the amount paints under it, for the download.
+  { key: 'refunded', label: t('redsys.payments.columns.refunded'), exportOnly: true },
   { key: 'order_number', label: t('redsys.payments.columns.order_number'), priority: 5, sortable: true },
   {
     key: 'status',

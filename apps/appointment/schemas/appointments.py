@@ -97,7 +97,7 @@ class AppointmentRow(Schema):
     staff_id: UUID | None = Field(
         description="Empty = unassigned (its professional left)."
     )
-    staff_name: str
+    staff_name: str = Field(description="Empty while unassigned.")
     start: dt.datetime = Field(description="On the business's clock.")
     end: dt.datetime
     duration_minutes: int

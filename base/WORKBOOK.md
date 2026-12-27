@@ -2088,11 +2088,12 @@ Pasos:
      mientras esperaba, con el nuevo), y en ese momento se cierra la sesión del otro dispositivo: lo que tiene abierto
      deja de ponerse al día.
   5. La siguiente pantalla del otro dispositivo es **Acceso**, que arriba dice «Sesión abierta en otro dispositivo»
-     — «Tu plan cubre un dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar
-     para usarlo aquí, o amplía los dispositivos de tu plan.» con «Mejorar plan» en el navegador (en la app instalada
-     no está: lo que vende solo está en la web). El aviso ocupa el sitio del logotipo y de «…o pasa tu placa…» (la
-     placa sigue entrando), así que el teclado del PIN se ve entero debajo, hasta el 0 y el de borrar, sin desplazar
-     la pantalla: también en una tablet en horizontal (en la app o en su navegador), un portátil o un móvil bajo.
+     — «Tu plan cubre un dispositivo a la vez: vuelve a entrar para usarlo aquí.» con «Mejorar plan» en el navegador
+     (en la app instalada no está: lo que vende solo está en la web). El aviso ocupa el sitio del logotipo, de «…o
+     pasa tu placa…» (la placa sigue entrando) y de «Introduce tu PIN», así que el teclado del PIN se ve entero
+     debajo, hasta el 0 y el de borrar, sin desplazar la pantalla, también con un nombre que ocupa dos líneas: en una
+     tablet en horizontal (en la app o en su navegador), un portátil y un móvil, con el Hub instalado o en su
+     navegador, bajo sus barras (en una pantalla muy baja, las teclas a la medida de un dedo).
   6. Desde ahí puede volver a entrar (con la misma pregunta, y cierra la del otro) o ir a ampliar el plan a
      erplora.com.
 Entra: los dispositivos que cubre el plan y las personas del negocio con su rol, que erplora.com le pasa al negocio;
@@ -2119,7 +2120,7 @@ Pasos:
      persona dejó el negocio, lo que tiene abierto se entera al momento.
   3. En una caja con pinpad, **Acceso** dice arriba «Tu sesión ha terminado» — «Caducó o se cerró. Vuelve a
      entrar.» y, debajo, el teclado entero, sin desplazar la pantalla (también en una tablet en horizontal o un móvil
-     bajo): el aviso ocupa el sitio del logotipo y de «…o pasa tu placa…», y la siguiente persona entra con su PIN. En un dispositivo sin pinpad va a la entrada de erplora.com,
+     bajo): el aviso ocupa el sitio del logotipo, de «…o pasa tu placa…» y de «Introduce tu PIN», y la siguiente persona entra con su PIN. En un dispositivo sin pinpad va a la entrada de erplora.com,
      que la devuelve dentro si su sesión allí sigue abierta. Si la sesión se cerró porque quitaron el dispositivo,
      erplora.com pide siempre la cuenta (BASE-F70).
 Entra: la sesión que ya no existe.

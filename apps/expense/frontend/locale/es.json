@@ -297,6 +297,7 @@
       "formats": "Excel (.xlsx), CSV, PDF o una foto",
       "date": "Fecha",
       "description": "Concepto",
+      "details": "Beneficiario y observaciones",
       "amount": "Importe",
       "status": "Estado",
       "invoice": "Factura",
