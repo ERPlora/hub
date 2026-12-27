@@ -36,7 +36,7 @@ export const NIGHT_SIZES: readonly Size[] = [SIZES[0], ...[SIZES[1], { label: '8
 /** The sizes every screen of every app is walked at: those of the night and the largest interface. */
 export const WALK_SIZES: readonly Size[] = [...NIGHT_SIZES, LARGEST_INTERFACE];
 
-/** A tablet of 11 inches, both ways: «Automatizaciones» was cut there in «My apps» and at none of the sizes above. */
+/** A tablet of 11 inches, both ways, where «Automatizaciones» was seen cut in «My apps». */
 export const ELEVEN_INCHES: readonly Size[] = [
   { label: '1120', width: 1120, height: 700 },
   { label: '700', width: 700, height: 1120 },
