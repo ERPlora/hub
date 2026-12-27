@@ -5,6 +5,7 @@
 // with the server's words on top, a failure without words as «The quick note could not be saved.».
 import { describe, expect, it } from 'vitest';
 
+import { itAnswersALostWrite, pressedWithTheAnswerLost } from '../../../../../base/frontend/__tests__/attempts';
 import { markedOnPress } from '../../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionValue, mountSale, settle } from '../../__tests__/mount-sale';
@@ -71,7 +72,7 @@ describe('QuickNoteFormModal: «New quick note»', () => {
     await s.type('text', '  no ice ');
     await s.type('order', '3');
     await click(s.submit());
-    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/sale/quick_notes', query: {}, body: { text: 'no ice', sort_order: 3 } }]);
+    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/sale/quick_notes', query: {}, body: { text: 'no ice', sort_order: 3, attempt_key: expect.stringMatching(/^sale-quick-note-/) } }]);
     expect(s.closed()).toBe(true);
     await s.wrapper.setProps({ open: true });
     await settle();
@@ -84,7 +85,7 @@ describe('QuickNoteFormModal: «New quick note»', () => {
     await s.type('order', '1,5');
     s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { sort_order: 'Enter a whole number.' } } });
     await click(s.submit());
-    expect(s.sent().at(-1)?.body).toEqual({ text: 'no ice', sort_order: '1,5' });
+    expect(s.sent().at(-1)?.body).toEqual({ text: 'no ice', sort_order: '1,5', attempt_key: expect.stringMatching(/^sale-quick-note-/) });
   });
 
   it('a Position left blank goes as 0, the server’s first place', async () => {
@@ -93,7 +94,7 @@ describe('QuickNoteFormModal: «New quick note»', () => {
     await s.type('text', 'no ice');
     await s.type('order', '');
     await click(s.submit());
-    expect(s.sent()[0].body).toEqual({ text: 'no ice', sort_order: 0 });
+    expect(s.sent()[0].body).toEqual({ text: 'no ice', sort_order: 0, attempt_key: expect.stringMatching(/^sale-quick-note-/) });
   });
 });
 
@@ -154,7 +155,8 @@ describe('QuickNoteFormModal: refusals keep it open with what was typed', () => 
   });
 
   it('a failure without words says «The quick note could not be saved.»', async () => {
-    const s = await setup();
+    // A new note's failure without words may have been saved: it says that it could not be confirmed (below).
+    const s = await setup(NO_SALT);
     s.net.onApi(() => new Response('<html>502</html>', { status: 502 }));
     await s.type('text', 'no ice');
     await click(s.submit());
@@ -191,5 +193,40 @@ describe('QuickNoteFormModal: Android Back with unsaved changes (hub#1020, BASE-
       change: () => s.type('text', 'no ice'),
       restore: () => s.type('text', ''),
     });
+  });
+});
+
+// A new quick note whose answer is lost on its way: the server added it, the connection was cut and pressing «Add»
+// again left the note twice among the chips of a line's note. The window says that it could not be confirmed, and
+// pressing again is the same attempt, which the server answers with the note it had added. Opened again, it is another.
+async function lostOnce(locale: 'en' | 'es' = 'en') {
+  const s = await setup(null, locale);
+  return pressedWithTheAnswerLost(s, {
+    fill: () => s.type('text', 'no ice'),
+    press: () => click(s.submit()),
+    change: () => s.type('text', 'no salt'),
+    error: () => s.inDoc('sale-quick-note-form-error')?.textContent?.trim(),
+    posts: () => s.sent().filter((call) => call.method === 'POST'),
+  });
+}
+
+describe('QuickNoteFormModal: a new quick note whose answer is lost on its way (SALE-F36)', () => {
+  itAnswersALostWrite({
+    said: {
+      en: 'We couldn’t confirm whether the quick note was added. Adding it again won’t add it twice.',
+      es: 'No hemos podido confirmar si la nota rápida se añadió. Si vuelves a añadirla no se duplicará.',
+    },
+    key: /^sale-quick-note-[0-9a-f-]{36}$/,
+    made: [201, { id: 'n9', text: 'no ice', sort_order: 0 }],
+    reused: 'sale.attempt_key_reused',
+    lostOnce,
+  });
+
+  it('editing a quick note sends no key: saving the same change twice changes nothing more', async () => {
+    const s = await setup(NO_SALT);
+    s.answer(200, NO_SALT);
+    await s.type('text', 'no ice');
+    await click(s.submit());
+    expect(s.sent().map((call) => call.body)).toEqual([{ id: 'n1', text: 'no ice' }]);
   });
 });

@@ -5,9 +5,10 @@ from django.utils.translation import gettext_lazy as _
 from live.models import UUIDModel
 
 from apps.sale.models.fields import _actor
+from base.attempts import Attempted
 
 
-class Department(UUIDModel):
+class Department(Attempted, UUIDModel):
     """A department of the open price: the name the cashier reads and the tax category it charges at."""
 
     name = models.CharField(_("name"), max_length=60)
@@ -33,7 +34,7 @@ class Department(UUIDModel):
         return self.name
 
 
-class QuickNote(UUIDModel):
+class QuickNote(Attempted, UUIDModel):
     """A preset note the line-note sheet offers as a chip."""
 
     text = models.CharField(_("note"), max_length=80)

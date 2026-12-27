@@ -100,11 +100,11 @@ class BillNoteOut(Schema):
     )
 
 
-class OrderAddLineIn(ProductLineIn):
+class OrderAddLineIn(AttemptIn, ProductLineIn):
     order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
 
 
-class OrderAddOpenLineIn(OpenLineFields):
+class OrderAddOpenLineIn(AttemptIn, OpenLineFields):
     order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
     # Out of the schema the assistant, the API docs and the automation editor read: only another module sends it.
     is_service: SkipJsonSchema[bool] = Field(
@@ -112,7 +112,7 @@ class OrderAddOpenLineIn(OpenLineFields):
     )
 
 
-class OrderAddServiceLineIn(ServiceLineFields):
+class OrderAddServiceLineIn(AttemptIn, ServiceLineFields):
     order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
 
 

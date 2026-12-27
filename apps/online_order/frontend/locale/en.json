@@ -92,7 +92,7 @@
       "remove": "Take {name} out",
       "empty": "Your order is empty",
       "emptyMessage": "Add dishes from the menu.",
-      "offline": "No connection. Check it and send the order again.",
+      "unconfirmed": "We couldn’t confirm whether your order was sent. Sending it again won’t send it twice.",
       "failed": "The order could not be sent.",
       "optionGone": "“{name}” is no longer offered with this dish: take it out of your order and add it again.",
       "choose": "Choose your options in “{name}” to add it."

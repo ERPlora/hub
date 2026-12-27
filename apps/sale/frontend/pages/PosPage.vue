@@ -188,14 +188,13 @@ async function fromSheet(write: () => Promise<WriteResult>, close: () => void): 
 
 function openSheet(open: () => void): void {
   sheetError.value = null;
+  till.startLines();
   open();
 }
 
 const pricing = shallowRef(false);
 /** Open to everyone: whoever may not sell at an open price gets a manager's approval when it is added (SALE-F09). */
-function openPrice(): void {
-  openSheet(() => (pricing.value = true));
-}
+const openPrice = () => openSheet(() => (pricing.value = true));
 const addOpenLine = (line: OpenLine) =>
   fromSheet(
     () => till.addOpenLine(line, staff.value.id),
@@ -250,7 +249,7 @@ const menuOpen = computed({
   },
 });
 
-const pickCombo = (combo: SaleComboOut) => openSheet(() => { till.startComboLine(); composing.value = combo; });
+const pickCombo = (combo: SaleComboOut) => openSheet(() => (composing.value = combo));
 
 const addCombo = (choices: ComboChoiceIn[]) => {
   const combo = composing.value;
