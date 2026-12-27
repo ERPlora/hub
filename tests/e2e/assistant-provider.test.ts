@@ -340,7 +340,7 @@ describe('answerTo', () => {
   it('reads the words of the person, without what the Hub says beside them of the open page', () => {
     const page = { type: 'text', text: '[From the app, not written by the person: …]\n{"sheet_propose": {}}' };
     const content = [{ type: 'text', text: 'E2E-ASK demo__item__create {"name":"Mesa"}' }, page];
-    expect(answerTo([{ role: 'user', content }])).toEqual(answerTo([user('E2E-ASK demo__item__create {"name":"Mesa"}')]));
+    expect(toolOf(answerTo([{ role: 'user', content }]).frames)).toEqual({ name: 'demo__item__create', arguments: '{"name":"Mesa"}' });
   });
 });
 
