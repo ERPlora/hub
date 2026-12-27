@@ -24,7 +24,8 @@
       "done": "Informe eliminado"
     },
     "duplicate": {
-      "done": "Informe duplicado"
+      "done": "Informe duplicado",
+      "unknown": "No hemos podido confirmar si el informe se duplicó. Si vuelves a duplicarlo no se hará otra copia."
     },
     "actionFailed": "No se ha podido completar la acción: {reason}",
     "card": {
@@ -97,6 +98,7 @@
       },
       "menu": "Acciones del bloque",
       "duplicate": "Duplicar",
+      "duplicateUnknown": "No hemos podido confirmar si el bloque se duplicó. Si vuelves a duplicarlo no se hará otra copia.",
       "up": "Subir",
       "down": "Bajar",
       "delete": "Eliminar",

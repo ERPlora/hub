@@ -1,11 +1,10 @@
-// A write of Automations whose answer may be lost: pressed again for the same automation or card it is the same attempt,
-// for another one it is another, and a lost answer fails with the sentence that says so, as `wording` shows it.
+// A write on one of a screen's records whose answer may be lost: pressed again for the same record it is the same attempt,
+// for another one it is another, and a lost answer fails with the sentence that says so.
 import { ApiError } from '@erplora/ui/sdk';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 
-import { wording } from '../lib/refusal';
-import { useAttempted } from './useAttempted';
+import { useAttempted } from './attempted';
 
 const command = vi.hoisted(() => ({ run: vi.fn(), error: { value: null as unknown } }));
 
@@ -40,7 +39,7 @@ describe('useAttempted', () => {
   it('a lost answer fails with the sentence that says it could not be confirmed', async () => {
     const reason = await setup().failure('f1', lost);
     expect(reason).toBeInstanceOf(ApiError);
-    expect(wording(reason, 'Could not do it now.')).toBe(UNCONFIRMED);
+    expect(reason).toMatchObject({ code: 'answer_lost', message: UNCONFIRMED });
   });
 
   it('a refusal fails as the server said it', async () => {

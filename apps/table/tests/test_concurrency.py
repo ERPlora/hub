@@ -29,6 +29,7 @@ from base.tenancy.tests.concurrency import HOW, at_once, in_a_thread, meanwhile
 from base.tenancy.tests.concurrency import admin_delete as hub_admin_delete
 
 from .conftest import HUB_DB_COMMITTED, ctx_for, make_customer, make_session, make_table, make_zone, open_check, run
+from .test_services import payloads
 
 #: Several sessions of the business at once, each committing: its plan has room for them all.
 pytestmark = [HUB_DB_COMMITTED, pytest.mark.usefixtures("plan_with_room")]
@@ -347,3 +348,13 @@ def test_a_seating_whose_customer_the_hub_admin_deletes_first_seats_without_one(
     assert answer.status_code == 302
     assert session.customer_id is None
     assert TableSession.objects.filter(status="open").count() == 1
+
+
+def test_the_same_new_table_three_times_at_once_is_one_table():
+    zone = make_zone()
+    data = {"zone_id": str(zone.pk), "attempt_key": "attempt-0190c5a0-0001"}
+    results = at_once(*[lambda: run("table.table.create", data)] * 3)
+    assert codes(results) == ["ok"] * 3
+    assert len({result.id for result in results}) == 1
+    assert Table.objects.count() == 1
+    assert payloads("table.table.created") == [{"id": str(results[0].id)}]

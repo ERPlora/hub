@@ -6,6 +6,7 @@ import { toastError } from '@erplora/ui/shell';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
+import { actionFailed } from '../lib/action-failed';
 
 const SUGGESTIONS = [
   ['sales', 'salesMonth'],
@@ -30,7 +31,7 @@ export function useNotebookSuggestions(starting: () => readonly { key: string }[
     try {
       visible.value = (await client.api.call('reports.source.list', {})).sources.map((source) => source.key);
     } catch (failure) {
-      toastError(t('reports.actionFailed', { reason: failure instanceof Error ? failure.message : String(failure) }));
+      toastError(actionFailed(t, failure));
     }
   }
 

@@ -17,8 +17,9 @@ export function replaceBlock(blocks: readonly BlockOut[], changed: BlockOut): Bl
   return blocks.map((block) => (block.id === changed.id ? keepResult(changed, block) : block));
 }
 
+/** A copy already on screen (saving after a lost answer brings it) takes its place again, never twice. */
 export function addCopy(blocks: readonly BlockOut[], copy: BlockOut): BlockOut[] {
-  const next = [...blocks];
+  const next = blocks.filter((block) => block.id !== copy.id);
   next.splice(Math.max(0, Math.min(copy.position - 1, next.length)), 0, copy);
   return numbered(next);
 }

@@ -7,6 +7,7 @@ export interface NoteListIn extends ConversationRefIn, PageIn {}
 
 export interface NoteAddIn extends ConversationRefIn {
   text: string;
+  attempt_key?: string;
 }
 
 export interface NoteRefIn {

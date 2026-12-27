@@ -1043,6 +1043,9 @@ Pasos:
 Entra: el texto de la nota.
 Sale: aviso `whatsapp_inbox.note.added` / `whatsapp_inbox.note.deleted`.
 Si falla: el motivo en el panel; el empleado no borra la nota de otra persona.
+Si al añadirla no llega la respuesta del servidor (la conexión se corta): «No hemos podido confirmar si la nota se añadió.
+Si vuelves a añadirla no se duplicará.», con el texto en su sitio; al volver a pulsar **Añadir nota**, si la nota ya se
+había añadido, se queda esa y no sale otra.
 Implicados: ninguna otra app
 
 ### WHATSAPP_INBOX-F37 Unir la conversación a una ficha o crear la ficha
