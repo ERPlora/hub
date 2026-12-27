@@ -83,6 +83,9 @@
       "lineChangeFailed": "No se ha podido guardar ese cambio de la línea. La línea vuelve a estar como estaba.",
       "lineNotSaved": "No se pudo guardar ese artículo — vuelve a tocarlo",
       "menuUnconfirmed": "No hemos podido confirmar si el menú se añadió a la cuenta. Si vuelves a añadirlo no se duplicará.",
+      "itemUnconfirmed": "No hemos podido confirmar si el artículo se añadió a la cuenta. Si vuelves a añadirlo no se duplicará.",
+      "openPriceUnconfirmed": "No hemos podido confirmar si el importe se añadió a la cuenta. Si vuelves a añadirlo no se duplicará.",
+      "serviceUnconfirmed": "No hemos podido confirmar si el servicio se añadió a la cuenta. Si vuelves a añadirlo no se duplicará.",
       "lineStaffFailed": "No se ha podido mover la línea a otro profesional. Se queda con el que tenía.",
       "staffSaveFailed": "No se ha podido cambiar quién atiende la cuenta. Se queda con quien la atendía.",
       "discountTicket": "Descuento de la cuenta",
@@ -610,7 +613,8 @@
         "createTitle": "Nueva nota rápida",
         "editTitle": "Editar nota rápida",
         "add": "Añadir",
-        "save": "Guardar"
+        "save": "Guardar",
+        "unconfirmed": "No hemos podido confirmar si la nota rápida se añadió. Si vuelves a añadirla no se duplicará."
       },
       "saveFailed": "No se ha podido guardar la nota rápida.",
       "deleteTitle": "Eliminar nota rápida",
@@ -643,7 +647,8 @@
         "add": "Añadir",
         "save": "Guardar",
         "namePlaceholder": "p. ej. Frutas y verduras",
-        "taxPlaceholder": "Elige el {tax}"
+        "taxPlaceholder": "Elige el {tax}",
+        "unconfirmed": "No hemos podido confirmar si la sección se añadió. Si vuelves a añadirla no se duplicará."
       },
       "taxCategoryMissing": "Elige el {tax} que cobra esta sección.",
       "saveFailed": "No se ha podido guardar la sección.",

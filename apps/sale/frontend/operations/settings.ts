@@ -73,11 +73,13 @@ export interface DepartmentOut {
   sort_order: number;
 }
 
+/** `attempt_key`: the same on a retry, which answers with the section the first try made (also in `QuickNoteIn`). */
 export interface DepartmentIn {
   name: string;
   /** Its key, its name or an alias. */
   tax_category_key: string;
   sort_order?: number;
+  attempt_key?: string;
 }
 
 /** Which department: its id or its name. */
@@ -107,6 +109,7 @@ export interface QuickNoteOut {
 export interface QuickNoteIn {
   text: string;
   sort_order?: number;
+  attempt_key?: string;
 }
 
 export interface QuickNoteRefIn {
