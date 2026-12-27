@@ -153,6 +153,13 @@ test('what still waits changes by talking before it is accepted, and the model h
 
 test.describe('through the real gateway', () => {
   const provider = panelSpec();
+  /** What the model hears that waits on the sheet, in the last part of the person's last message. */
+  function sheetTold(body: unknown): string {
+    const { messages } = body as { messages: { role: string; content: { text: string }[] }[] };
+    const [told, data] = messages.findLast(({ role }) => role === 'user')!.content.at(-1)!.text.split('\n');
+    expect(told).toContain('not written by the person');
+    return JSON.stringify((JSON.parse(data) as Record<string, { waiting_to_be_accepted: string[] }>)[TOOL].waiting_to_be_accepted);
+  }
   const spent = () => saasSql("select coalesce(sum(messages), 0) from assistant_assistantusage u join hubs_hub h on h.id = u.hub_id where h.slug = 'a'");
 
   test('the page’s call goes through erplora.com, the round after it spends no message, and a price it cannot read proposes nothing', async ({ page }) => {
@@ -164,6 +171,8 @@ test.describe('through the real gateway', () => {
     const tools = chats(provider()).map(({ body }) => (body as { tools: { function: { name: string } }[] }).tools.map((tool) => tool.function.name));
     expect(tools.length).toBeGreaterThan(1);
     expect(tools.every((names) => names.includes(TOOL))).toBe(true);
+    // Beside the question, the model hears the sheet as it was: also in the round after it proposed, nothing waits.
+    expect(new Set(chats(provider()).map(({ body }) => sheetTold(body)))).toEqual(new Set(['[]']));
 
     await ask(page, `E2E-ASK ${TOOL} ${JSON.stringify({ rows: [{ description: 'Barniz', price: 'barato' }] })}`);
     await expect(lastAnswer(page)).toHaveText(/^(I have not done it\.|No lo he hecho\.)$/);
@@ -171,5 +180,6 @@ test.describe('through the real gateway', () => {
     await expect(sheet(page).locator('.sheet-proposal')).toHaveCount(1);
     await expect(proposal(page, 1)).toContainText('Pintura');
     await expect(total(page)).toContainText(/54[.,]45/);
+    expect(sheetTold(chats(provider()).at(-1)!.body)).toBe('["row «Pintura»"]');
   });
 });
