@@ -154,12 +154,6 @@ const text = (value: unknown): string => (value === null || value === undefined 
   column-gap: 1rem;
 }
 
-/* Ionic's 8px between a row's text and the switch or the choice that ends it: Ionic gives them to a label straight in
-   the row, and here the label is inside this block. */
-.sale-setting__entry:has(+ [slot="end"]) {
-  margin-inline-end: 8px;
-}
-
 .sale-setting__entry > ion-label {
   flex: 1 1 0;
   min-width: 0;
