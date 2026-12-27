@@ -1171,7 +1171,8 @@ Todas las claves son UUIDv7.
   blanco con el tema oscuro). Cerrar o **Esc** dentro del marco mandan un `postMessage` a la web de su mismo origen
   (`base/frontend/lib/public-window.ts`), y la web (`apps/website/frontend/public/chat.ts`) cierra la ventana solo si
   el mensaje viene de su marco y de su origen, también si llega mientras se abre (Bootstrap lo ignoraría); Bootstrap
-  devuelve el foco al botón. Hasta que la página dice que se ve (otro `postMessage`, al montarse), la ventana lleva su
+  devuelve el foco al botón y `chat.ts` deja la web donde estaba al abrirla, porque el teclado del iPhone la baja por
+  debajo de la ventana. Hasta que la página dice que se ve (otro `postMessage`, al montarse), la ventana lleva su
   propio `btn-close` (`data-ep-chat-close`, sobre la esquina del marco) y el foco, donde Esc la cierra: una página que
   tarda, contesta 404 o 503 o no llega no deja atrapado a nadie; una carga del marco que no trae la página lo vuelve a
   enseñar. La web pone la dirección al marco al acercar el puntero, tocar o enfocar el botón o «Chat» (`pointerenter`,

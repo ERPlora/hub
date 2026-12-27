@@ -4,7 +4,8 @@
 //   - under the website's bar, once the keyboard closes the page is back at its top, with the bar, the conversation and
 //     the box in sight: after sending, after closing it without sending (what was written stays) and each time after;
 //   - a customer who had gone up to read earlier messages is still on them when the keyboard closes;
-//   - without a website, and in the website's own window, the conversation and the box are in sight as well.
+//   - without a website, and in the website's own window, the conversation and the box are in sight as well;
+//   - the window closed, the website under it is where the customer had it.
 // The keyboard is the stand-in of ios-keyboard.ts, as tall as measured on an iPhone 13 mini. The Android phone's own
 // tests are in chat-look.spec.ts and chat-customer.spec.ts.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
@@ -14,12 +15,15 @@ import { composerBox, emailField, forgetChatLimits, inSightUncovered, messagesBy
 import { api } from './hub-api';
 import { IPHONE, keyboardDown, keyboardUp, withIphoneKeyboard } from './ios-keyboard';
 import { A } from './stack';
+import { settled } from './still';
 import { baseline, forgetWebsiteAnswer, publishSite } from './website-helpers';
 
 const SCREEN = { width: 375, height: 629 };
 const KEYBOARD = 385;
 /** How far down Safari moves the page to show the box. */
 const MOVED = 405;
+/** How far down the website the customer is when they open its chat window. */
+const READING = 120;
 
 test.describe.configure({ mode: 'serial' });
 
@@ -113,19 +117,30 @@ test('CHAT-F06: on an iPhone, a customer reading earlier messages is still on th
   }
 });
 
-test('CHAT-F20: on an iPhone, in the website’s window, the conversation and the box are in sight once the keyboard closes', async ({ browser }) => {
+test('CHAT-F20: on an iPhone, in the website’s window, the conversation and the box are in sight once the keyboard closes, and the website stays where it was', async ({ browser }) => {
+  const owner = await teamAt(browser, '/');
+  await publishSite(owner.context, baseline('classic'));
   const { context, page } = await iphone(browser);
   try {
     await page.goto(`${A}/`);
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), READING);
     await page.locator('button[data-ep-chat]').tap();
     await expect(page.locator('#ws-chat-window')).toHaveClass(/\bshow\b/);
     const chat = page.frameLocator('#ws-chat-window iframe').locator('body');
     await expect(chat.getByTestId('chat-door-title')).toHaveText('Chat');
+    // Once open the window gives its frame the focus, which would take the cursor from a box tapped sooner.
+    await settled(page);
+    await expect(page.locator('#ws-chat-window iframe')).toBeFocused();
     await firstSent(chat, page, 'ventana');
     await expect(messagesBy(chat, 'customer').last()).toBeInViewport({ ratio: 1 });
     await inSightUncovered(composerBox(chat), 'in the window, after sending');
     await expect(chat.getByTestId('chat-door-close')).toBeInViewport({ ratio: 1 });
     await capture(page, 'chat-iphone-keyboard-window-sent');
+
+    expect(await scrolled(page), 'Safari has moved the website under the window').toBeGreaterThan(READING);
+    await chat.getByTestId('chat-door-close').tap();
+    await expect(page.locator('#ws-chat-window')).toBeHidden();
+    await expect.poll(() => scrolled(page), { message: 'the website where the customer had it' }).toBe(READING);
   } finally {
     await context.close();
   }

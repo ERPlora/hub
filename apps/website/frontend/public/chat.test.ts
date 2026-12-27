@@ -71,6 +71,18 @@ describe('readyChatWindow', () => {
     expect(frame(doc).getAttribute('src')).toBe(`${FRAME}#kept`);
   });
 
+  it('closed, leaves the website where the visitor had it, though an iPhone’s keyboard moved it under the window', () => {
+    const doc = page();
+    ready(doc);
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(480);
+    opening(doc);
+    scrollY.mockReturnValue(840);
+    dialog(doc).dispatchEvent(new Event('hidden.bs.modal'));
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 480, behavior: 'instant' });
+    vi.restoreAllMocks();
+  });
+
   it('closes the window when the page in its frame asks, from this same site', () => {
     const doc = page();
     const hide = ready(doc);
