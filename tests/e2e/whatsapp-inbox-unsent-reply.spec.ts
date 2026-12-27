@@ -15,7 +15,7 @@ import { noHorizontalScroll } from './service-helpers';
 import { A } from './stack';
 import { untilStill } from './still';
 import { openFromMyApps } from './topbar';
-import { askedQuestion, discardedOnTheWayOut, noQuestion } from './unsaved-back-helpers';
+import { askedQuestion, discardedOnTheWayOut, noQuestion, sendsRefusedThenKept } from './unsaved-back-helpers';
 import { cleanUp, e2ePhone, keepPhoto, PREFIX, pushChannel, receive, restorePhoto, template } from './whatsapp-helpers';
 
 const INBOX = `${A}/whatsapp_inbox/inbox`;
@@ -37,18 +37,8 @@ async function openRow(page: Page, id: string, name: string): Promise<void> {
 }
 
 /** What the page sends, answered here: refused first, then taken. Nothing reaches the Hub, let alone a phone. */
-async function answerSends(context: BrowserContext): Promise<unknown[]> {
-  const sent: unknown[] = [];
-  await context.route('**/api/whatsapp_inbox/messages/send', async (route) => {
-    sent.push(route.request().postDataJSON());
-    if (sent.length === 1) {
-      await route.fulfill({ status: 503, json: { error: { code: 'service_unavailable', message: 'El Hub no contesta.' } } });
-    } else {
-      await route.fulfill({ status: 201, json: { id: 'm1', status: 'queued' } });
-    }
-  });
-  return sent;
-}
+const answerSends = (context: BrowserContext) =>
+  sendsRefusedThenKept<{ client_message_id: string }>(context, '**/api/whatsapp_inbox/messages/send', { status: 201, json: { id: 'm1', status: 'queued' } });
 
 test.afterAll(() => {
   cleanUp();
@@ -119,7 +109,7 @@ for (const size of FLEET_SIZES) {
       await part(page, 'composer-retry').click();
       await expect(text(page)).toHaveValue('');
       expect(sent).toMatchObject([{ id: ana, text: REPLY }, { id: ana, text: REPLY }]);
-      const [first, second] = sent as { client_message_id: string }[];
+      const [first, second] = sent;
       expect(second.client_message_id).toBe(first.client_message_id);
 
       // Bea's note still holds the inbox; discarded, it is gone on the way back and nothing asks.
