@@ -41,6 +41,8 @@ const columns = computed<DataTableColumn<BankStatement>[]>(() => [
   { key: 'file_name', label: t('expense.bank.name'), identity: { icon: () => 'ion:document-text-outline' }, sortable: true },
   { key: 'created_at', label: t('expense.bank.uploaded'), cell: 'uploaded', priority: 4, minWidth: '4.5rem', sortable: true },
   { key: 'period_from', label: t('expense.bank.period'), cell: 'period', priority: 2, minWidth: '9rem', sortable: true },
+  // «Period» paints it after the first day; its own column only in the file.
+  { key: 'period_to', label: t('expense.period.end'), exportOnly: true },
   { key: 'charges_read', label: t('expense.bank.chargesRead'), align: 'right', priority: 3, minWidth: '4rem', sortable: true },
   {
     key: 'status', label: t('expense.bank.status'), cell: 'status', priority: 1, minWidth: '7rem',

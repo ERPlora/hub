@@ -1,5 +1,5 @@
 import { DataTable } from '@erplora/ui/components';
-import { columnHeaders, listQueryOf, offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
+import { columnHeaders, downloadList, listQueryOf, offeredRowActions, pressRowAction, provideListTools } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -24,7 +24,7 @@ const STATEMENT: BankStatement = {
 const PAGE = { rows: [STATEMENT], total: 1, limit: 50, offset: 0 };
 
 async function setup(session = BANK_OWNER) {
-  const mounted = await mountExpense(BankStatementList, { session });
+  const mounted = await mountExpense(BankStatementList, { session, provide: provideListTools({ exportList: vi.fn(async () => undefined) }) });
   await mounted.live();
   const table = () => mounted.wrapper.findComponent(DataTable as unknown as Component);
   return { ...mounted, table };
@@ -50,6 +50,17 @@ describe('BankStatementList', () => {
   it('downloads the statements in the order the list has set, never the page', async () => {
     const s = await setup();
     expect(listQueryOf(s.wrapper)).toEqual({ operation: 'expense.statement.list', params: { sort: 'created_at', dir: 'desc' } });
+  });
+
+  it('writes the last day of the period, which «Period» paints after the first, in a column of its own (hub#4939)', async () => {
+    const s = await setup();
+    await s.result('expense.statement.list', PAGE);
+    const request = await downloadList(s.wrapper, 'xlsx');
+    expect(request.columns.map((column) => [column.key, column.label]).slice(2, 4)).toEqual([
+      ['period_from', 'Period'],
+      ['period_to', 'End date'],
+    ]);
+    expect(columnHeaders(s.wrapper)).not.toContain('End date');
   });
 
   it('says how each statement was read, and why one was not', async () => {
