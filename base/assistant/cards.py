@@ -29,7 +29,7 @@ from live.operations import Operation, registry
 
 from base.business import babel_locale, business_zone, currency_decimals
 
-from . import card_items, card_marks, card_reads, card_settings
+from . import card_holders, card_items, card_marks, card_reads, card_settings
 
 # The card's helpers by the names this module reads them by (``live.assistant``'s).
 _LEFT_OUT = LEFT_OUT
@@ -236,7 +236,8 @@ def card(
     with a callable ``ai["summary"]``, its fields are exactly what that callable returns; it receives
     ``(ctx, arguments, fields) -> list[dict]``, with the detailed fields already in ``language``, and runs in it too.
     ``found`` gathers the ids of the records it read to name them (``fingerprint``). Each datum is said as the write
-    takes it, and as its screen says it (``card_marks``); a write of settings says so (``card_settings``)."""
+    takes it, and as its screen says it (``card_marks``); a record held in another, with what holds it (``card_holders``);
+    a write of settings says so (``card_settings``)."""
     taken = card_marks.as_taken(op, arguments)
     shown = _card_details(op, taken, language, ctx, found)
     shown["settings"] = card_settings.changes_settings(op)
@@ -246,6 +247,7 @@ def card(
     summary = op.ai.get("summary") if isinstance(op.ai, dict) else None
     with translation.override(language):
         shown["fields"] = card_items.said(op, ctx, shown["fields"], taken)
+        shown["fields"] = card_holders.said(op, ctx, shown["fields"], taken)
         if callable(summary):
             shown["fields"] = summary(ctx, arguments, shown["fields"])
     return shown
