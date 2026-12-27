@@ -1,11 +1,12 @@
 // The customer card removed from its own screen, by «Delete» (CUSTOMER-F07) or «Erase personal data» (CUSTOMER-F16): the
 // live notice that it is gone races the answer to the removal, on the card and on the panels that follow it by its id.
 import { toastSuccess } from '@erplora/ui/shell';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DETAIL } from '../__tests__/fixtures';
 import { errorFrame, flush, subId } from '../__tests__/mount-customer';
 import { CARD, openCard } from '../__tests__/open-card';
+import { browserAt } from '../../../../base/frontend/__tests__/browser-history';
 import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import ErasePanel from '../components/ErasePanel.vue';
 
@@ -54,6 +55,20 @@ describe('CustomerDetailPage: removed from the card itself', () => {
     expect(goneShown).toBe(false);
     expect(s.router.currentRoute.value.path).toBe('/customer/customers');
     expect(s.testid('customer-detail-gone').exists()).toBe(false);
+  });
+
+  it.each([
+    ['deleted', 'customer-detail-delete', 'customer-delete-confirm-submit'],
+    ['erased', 'customer-detail-erase', 'customer-erase-submit'],
+  ])('opened from a search of the list, %s here goes back to the list with its search', async (_, open, submit) => {
+    const list = '/customer/customers?search=zzqa';
+    const { router } = await browserAt(list, '/customer/customers/c1');
+    const s = await openCard({ router });
+    await s.show(DETAIL);
+    s.net.onApi(() => Response.json({}));
+    await s.click(open);
+    (document.querySelector(`[data-testid="${submit}"]`) as HTMLElement).click();
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe(list));
   });
 
   it('a panel that fails while «Delete» is open here says so once the dialog is cancelled', async () => {

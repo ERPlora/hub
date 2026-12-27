@@ -4,9 +4,10 @@
 import { InlineFeedback } from '@erplora/ui/components';
 import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonTextarea } from '@ionic/vue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { AlertStub, BYE, EMPLOYEE, errorFrame, flush, type MountOptions, mountDemo, subId } from '../__tests__/mount-demo';
+import { browserAt } from '../../../../base/frontend/__tests__/browser-history';
 import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import ItemLines, { type ShownLine } from '../components/ItemLines.vue';
 import ItemDetailPage from './ItemDetailPage.vue';
@@ -346,15 +347,28 @@ describe('ItemDetailPage: edit, status and delete', () => {
     expect(s.net.api).toHaveLength(0);
   });
 
-  it('confirming deletes the item and goes back to the list', async () => {
-    const s = await setup();
+  /** The item shown, «Delete» tapped and confirmed, with the deletion answered. */
+  async function deletedHere(options: MountOptions = {}) {
+    const s = await setup(options);
     await s.show(ITEM);
     s.net.onApi(() => Response.json({ id: 'i1' }));
     await s.click('demo-detail-delete');
     s.wrapper.findComponent(AlertStub).vm.$emit('didDismiss', new CustomEvent('didDismiss', { detail: { role: 'destructive' } }));
     await flush();
+    return s;
+  }
+
+  it('confirming deletes the item and goes back to the list', async () => {
+    const s = await deletedHere();
     expect([s.net.api[0].url, s.body()]).toEqual(['/api/demo/items/delete', { id: 'i1' }]);
     expect(s.router.currentRoute.value.path).toBe('/demo/items');
+  });
+
+  it('opened from a search of the list, deleting goes back to the list with its search', async () => {
+    const list = '/demo/items?search=tea';
+    const { router } = await browserAt(list, '/demo/items/i1');
+    await deletedHere({ router });
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe(list));
   });
 
   // The live notice that the item is gone may arrive before the answer to the deletion or on the way back to the list:

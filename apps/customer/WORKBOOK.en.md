@@ -409,7 +409,7 @@ or tags: "No groups." / "No tags.".
 Involved: CUSTOMER-F01, CUSTOMER-F27, CUSTOMER-F28, CUSTOMER-F33, BASE-F114
 
 ### CUSTOMER-F07 Delete a card
-<!-- from WORKBOOK.md sha256:e743e82449cf -->
+<!-- from WORKBOOK.md sha256:40ec9c39c7d8 -->
 Status: done
 Actor: owner, administrator
 Screen: Customer card
@@ -418,8 +418,9 @@ Steps:
 2. A dialog asks "Delete customer" — "Delete Ana García? They no longer show in the list, at the till or in
    the search by phone. Their sales are kept." with **Cancel** and **Delete**.
 3. On confirming, "Customer Ana García deleted" shows and the card disappears from the list, the till and
-   the search by phone. The card closes and goes back to the list without it or any of its parts (health, consent,
-   activity, other apps' blocks) ever saying that the customer is no longer available.
+   the search by phone. The card closes and goes back to the list as it was left, with its search and its filters,
+   without it or any of its parts (health, consent, activity, other apps' blocks) ever saying that the customer is no
+   longer available.
 In: the card.
 Out: the card marked as deleted KEEPING its details, its activity, its consents, its purchases and its
 linked orders, and the card-deleted notice (`customer.customer.deleted`). A card with purchases is
@@ -649,7 +650,7 @@ manage cards sees the status without buttons.
 Involved: none
 
 ### CUSTOMER-F16 Erase a customer's personal data (GDPR)
-<!-- from WORKBOOK.md sha256:e7cef60ef6c8 -->
+<!-- from WORKBOOK.md sha256:5859f297f9c4 -->
 Status: done
 Actor: owner, administrator
 Screen: Customer card
@@ -659,7 +660,8 @@ Steps:
    their activity, their health data and their custom fields, and cannot be undone. Sales and invoices
    keep their reference. An audit entry records who, when and why." and the field "Reason (kept in the
    audit)".
-3. Tap **Erase personal data**. The card closes and "Personal data erased." shows.
+3. Tap **Erase personal data**. The card closes, goes back to the list as it was left, with its search and its
+   filters, and "Personal data erased." shows.
 In: the card and the reason (optional, up to 500 characters). It also works for a card already deleted or
 merged into another. The duplicate cards that were merged into it (CUSTOMER-F13) are the same person:
 their data is erased in the same step, each with its audit and its notice.
