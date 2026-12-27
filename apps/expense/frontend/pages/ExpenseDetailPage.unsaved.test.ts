@@ -18,6 +18,25 @@ const correctSupplier = (s: Review, value: string) => ionValue(field(s, 'supplie
 const press = (s: Review, button: string) => s.wrapper.get(`[data-testid="expense-${button}"]`).trigger('click');
 const CONFIRMED = expenseDetail({ status: 'confirmed', registry_year: 2026, registry_number: 1 });
 
+/** The review of `e1` with a correction not saved, left under the next expense of the queue. */
+async function leftUnderTheNext() {
+  const s = await openReview(expenseDetail(), [expenseRow(), expenseRow({ id: 'e2', file_name: 'next.pdf' })]);
+  await correctSupplier(s, 'Endesa');
+  await press(s, 'review-next');
+  await flush();
+  expect(s.router.currentRoute.value.path).toBe('/expense/expenses/e2');
+  pageLeft(s.wrapper);
+  return s;
+}
+
+/** `e1` opened again: its supplier, and whether it still holds the correction. */
+async function openedAgain(s: Review): Promise<[string, boolean]> {
+  await s.router.push('/expense/expenses/e1');
+  pageEnters(s.wrapper);
+  await flush();
+  return [field(s, 'supplier').value, holds(s)];
+}
+
 describe('ExpenseDetailPage: leaving the review of an expense', () => {
   it('holds the screen while a correction is not saved', async () => {
     const s = await openReview();
@@ -82,41 +101,22 @@ describe('ExpenseDetailPage: leaving the review of an expense', () => {
     pageLeft(s.wrapper);
     update(Response.json(expenseDetail({ supplier_name: 'Endesa' })));
     await flush();
-    await s.router.push('/expense/expenses/e1');
-    pageEnters(s.wrapper);
-    await flush();
-    expect([field(s, 'supplier').value, holds(s)]).toEqual(['Endesa', false]);
+    expect(await openedAgain(s)).toEqual(['Endesa', false]);
   });
 
   it('a correction not saved stays when the queue moves to the next expense and back: the arrow asks nothing', async () => {
-    const s = await openReview(expenseDetail(), [expenseRow(), expenseRow({ id: 'e2', file_name: 'next.pdf' })]);
-    await correctSupplier(s, 'Endesa');
-    await press(s, 'review-next');
-    await flush();
-    expect(s.router.currentRoute.value.path).toBe('/expense/expenses/e2');
-    pageLeft(s.wrapper);
-    await s.router.push('/expense/expenses/e1');
-    pageEnters(s.wrapper);
-    await flush();
-    expect([field(s, 'supplier').value, holds(s)]).toEqual(['Endesa', true]);
+    const s = await leftUnderTheNext();
+    expect(await openedAgain(s)).toEqual(['Endesa', true]);
   });
 
   // The expense on top leaves, to another app or to the list; Ionic tells the one under it nothing.
   it.each(['/tax/settings', '/expense/expenses'])(
     'a correction left under the next expense of the queue is gone once that one is left for %s: leaving asked and it was discarded',
     async (away) => {
-      const s = await openReview(expenseDetail(), [expenseRow(), expenseRow({ id: 'e2', file_name: 'next.pdf' })]);
-      const saved = field(s, 'supplier').value;
-      await correctSupplier(s, 'Endesa');
-      await press(s, 'review-next');
-      await flush();
-      pageLeft(s.wrapper);
+      const s = await leftUnderTheNext();
       await s.router.push(away);
       await flush();
-      await s.router.push('/expense/expenses/e1');
-      pageEnters(s.wrapper);
-      await flush();
-      expect([field(s, 'supplier').value, holds(s)]).toEqual([saved, false]);
+      expect(await openedAgain(s)).toEqual([expenseDetail().supplier_name, false]);
     },
   );
 
