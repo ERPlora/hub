@@ -181,7 +181,9 @@ describe('ServiceFormModal: «Save changes» assigns whoever is chosen in «Add 
     ]);
     expect(s.closed()).toBe(true);
     // Ionic paints the window while it leaves: «Add professional…» still says Carla, never empty (hub#4973).
-    expect(leaveOf('service-form')?.leaving.fields).toContain('service-professionals-member Add professional…=Carla');
+    const leave = leaveOf('service-form');
+    expect(leave?.leaving.fields).toContain('service-professionals-member Add professional…=Carla');
+    expect(leave?.leaving).toEqual(leave?.pressed);
   });
 
   it('assigned but its photo refused: the window stays with «Add professional…» empty, and Carla is not assigned twice', async () => {

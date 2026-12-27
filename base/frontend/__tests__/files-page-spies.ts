@@ -25,5 +25,6 @@ export function downloadWithSaveSpy() {
 
 export async function ionicWithWindowStubs(importOriginal: () => Promise<typeof import('@ionic/vue')>) {
   const { IonModalStub } = await import('../../../packages/ui/src/components/FormModal/__tests__/ionModalStub');
-  return { ...(await importOriginal()), IonModal: IonModalStub, IonPopover: IonModalStub };
+  const { mockIonicModal } = await import('./modal');
+  return { ...(await mockIonicModal(importOriginal)), IonPopover: IonModalStub };
 }
