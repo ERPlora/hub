@@ -2533,7 +2533,11 @@ el archivo» con «Puede que esté dañado o guardado en otro formato. Descárga
 dispositivo.»; una hoja o un documento de más de 10 MB (o que al abrirlo ocuparía demasiado) ni se trae:
 «Demasiado grande para la vista previa» con «La vista previa abre archivos de hasta 10 MB. Descárgalo para abrirlo
 con una aplicación de tu dispositivo.». «Descargar» sigue siempre arriba. Si no se pudo descargar, «No se pudo
-descargar «carta.pdf»:» y el motivo.
+descargar «carta.pdf»:» y el motivo. Tras una actualización de ERPlora, con la página aún en la versión anterior, la
+pieza con la que la página lee un PDF, una hoja o un documento puede no llegar: la página se vuelve a cargar sola, en la
+misma carpeta y ya con la versión nueva, y el archivo se abre al pulsarlo otra vez; nunca dice que un archivo bueno está
+dañado. Si el servidor no responde, «No se pudo abrir el archivo» con «No llegó el contenido del archivo. Revisa la
+conexión e inténtalo de nuevo.».
 Implicados: CHAT-F03, BASE-F112 (dentro de la app)
 
 ### BASE-F75 Mover y renombrar un archivo o una carpeta
@@ -2943,7 +2947,10 @@ intentarlo.», «Esa persona no puede aprobarlo: pídeselo a alguien que pueda h
 aprobación»), «Esto ya no necesita aprobación: vuelve a hacerlo.», «Esto no se aprueba con un PIN.» (también si
 mientras tanto el rol de quien lo pide pasó a «No»), la espera tras demasiados intentos o «No se pudo enviar la
 aprobación. Comprueba la conexión y vuelve a intentarlo.». Sin nadie con PIN que pueda: «Aquí nadie puede aprobarlo con
-un PIN. Quien pueda hacerlo puede pasar su placa.». «Cancelar» devuelve a la app su rechazo.
+un PIN. Quien pueda hacerlo puede pasar su placa.». «Cancelar» devuelve a la app su rechazo. Tras una actualización
+de ERPlora, con la página aún en la versión anterior, la ventana puede no llegar: la página se vuelve a cargar sola, ya
+con la versión nueva, y al repetir la acción sale la pregunta. Si el servidor no responde, la app dice su rechazo, como
+con «Cancelar».
 Implicados: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Consultar quién aprobó qué
