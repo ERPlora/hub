@@ -50,6 +50,7 @@
       "bulkEnable": "Turn it on | Turn them on",
       "bulkPause": "Pause it | Pause them",
       "copied": "Copied, and the copy is paused. It has none of the original's permissions: allow what it needs before turning it on.",
+      "copyUnknown": "We couldn’t confirm whether the copy was made. Copying again won’t make it twice.",
       "deleteTitle": "Delete “{name}”?",
       "deleteMessage": "This cannot be undone. Its history stays.",
       "deleteYes": "Yes, delete it",
@@ -89,6 +90,7 @@
     },
     "gallery": {
       "heading": "Ready-made automations",
+      "unknown": "We couldn’t confirm whether the automation was created. Using it again won’t create it twice.",
       "guide": "How does this work?",
       "sectors": {
         "any": "Any business",
@@ -245,6 +247,7 @@
       "save": "Save",
       "saving": "Saving…",
       "saved": "Saved.",
+      "createUnknown": "We couldn’t confirm whether the automation was created. Saving again won’t create it twice.",
       "checkMarked": "Check the highlighted details.",
       "enable": "Turn this automation on",
       "tabs": {
@@ -260,6 +263,7 @@
       "runYes": "Yes, run it",
       "runNo": "Cancel",
       "ran": "Run. See it in History.",
+      "runUnknown": "We couldn’t confirm whether the automation ran. Running it again won’t run it twice.",
       "draftBanner": "This is a draft the assistant wrote. It is off, has no permissions and nothing happens until you turn it on.",
       "draftNotes": "What the assistant could not decide",
       "draftGone": "That draft is no longer waiting.",

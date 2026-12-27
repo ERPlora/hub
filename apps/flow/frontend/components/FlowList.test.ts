@@ -309,7 +309,11 @@ describe('FlowList', () => {
 
     s.table().vm.$emit('action', { actionId: 'duplicate', row: flow('f1') });
     await settle();
-    expect(copies().map((call) => call.body)).toEqual([{ id: 'f1' }, { id: 'f1' }]);
+    const [first, again] = copies().map((call) => call.body as { id: string; attempt_key: string });
+    const copyOfF1 = { id: 'f1', attempt_key: expect.stringMatching(/^flow-copy-[0-9a-f-]{36}$/) };
+    expect([first, again]).toEqual([copyOfF1, copyOfF1]);
+    // Copied once, the next copy is another one: its attempt is another.
+    expect(again.attempt_key).not.toBe(first.attempt_key);
   });
 
   it('a row opens the editor', async () => {

@@ -23,6 +23,7 @@ from base import outbound
 from base.business import business_zone
 from base.recovery import brought_back
 
+from .attempts import keep_attempt, run_before
 from .calls import _dispatcher
 from .engine import StepFailed, _advance, _finish, _go_on, _log, _own, _start
 from .writes import DISABLED, _actor
@@ -228,6 +229,9 @@ def resume_due(ctx: OperationContext, data: DueIn) -> dict:
 )
 def run_now(ctx: OperationContext, data: RunIn) -> dict:
     flow = resolve_flow(data.id, data.flow, lock=True)
+    if (already := run_before(ctx, data, flow)) is not None:
+        with translation.override(ctx.language):
+            return run_row(already)
     if not flow.enabled:
         with translation.override(ctx.language):
             raise Conflict(str(DISABLED), code="flow.disabled")
@@ -240,6 +244,7 @@ def run_now(ctx: OperationContext, data: RunIn) -> dict:
         input=data.input,
         now=now,
     )
+    keep_attempt(started, data)
     _advance(ctx, started, flow, now)
     with translation.override(ctx.language):
         return run_row(started)

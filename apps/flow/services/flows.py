@@ -15,8 +15,10 @@ from apps.flow.queries.flows import flow_row, live_flows, resolve_flow
 from apps.flow.queries.problems import HIGH_RISK_CODE, operation_problem
 from apps.flow.queries.reads import MANAGE
 from apps.flow.schemas.fields import UNTITLED, DeletedOut
-from apps.flow.schemas.flows import CreateIn, EnabledIn, FlowOut, FlowRefIn, GrantIn, UpdateIn
+from apps.flow.schemas.flows import CreateIn, DuplicateIn, EnabledIn, FlowOut, FlowRefIn, GrantIn, UpdateIn
+from base.attempts import attempt_of, saved_once
 
+from .attempts import COPY_REUSED, flow_before
 from .drafts import _decide_draft
 from .engine import _finish, _own
 from .flow_document import _apply_trigger, _check, _next_fire, _record_switch, _taken_off
@@ -57,6 +59,8 @@ NUMBERED = "%(name)s (%(n)s)"
     },
 )
 def create_flow(ctx: OperationContext, data: CreateIn) -> dict:
+    if (already := flow_before(ctx, data)) is not None:
+        return flow_row(already)
     now = timezone.now()
     _check(ctx, data.trigger, data.steps, now)
     with translation.override(ctx.language):
@@ -68,10 +72,13 @@ def create_flow(ctx: OperationContext, data: CreateIn) -> dict:
         created_by=_actor(ctx),
         updated_by=_actor(ctx),
         gallery_card=data.gallery_card,
+        **attempt_of(data),
     )
     _apply_trigger(flow, data.trigger)
     flow.next_fire_at = _next_fire(flow, now)
-    flow.save()
+    flow, made = saved_once(flow, lambda: flow_before(ctx, data), lambda new: new.save())
+    if not made:
+        return flow_row(flow)
     record_event(ctx, events.FLOW_CREATED, {"id": str(flow.id)})
     if data.draft_id is not None:
         draft = _decide_draft(ctx, data.draft_id, Draft.Status.USED, flow)
@@ -206,7 +213,7 @@ def _switch(ctx: OperationContext, flow: Flow, enabled: bool) -> None:
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=MANAGE,
-    input=FlowRefIn,
+    input=DuplicateIn,
     output=FlowOut,
     ai={
         "asks": {
@@ -226,7 +233,9 @@ def _switch(ctx: OperationContext, flow: Flow, enabled: bool) -> None:
         "check": "flow.flow.detail",
     },
 )
-def duplicate_flow(ctx: OperationContext, data: FlowRefIn) -> dict:
+def duplicate_flow(ctx: OperationContext, data: DuplicateIn) -> dict:
+    if (already := flow_before(ctx, data, COPY_REUSED)) is not None:
+        return flow_row(already)
     original = resolve_flow(data.id, data.flow)
     with translation.override(ctx.language):
         base = str(COPY_OF) % {"name": original.name}
@@ -248,9 +257,11 @@ def duplicate_flow(ctx: OperationContext, data: FlowRefIn) -> dict:
         language=ctx.language,
         created_by=_actor(ctx),
         updated_by=_actor(ctx),
+        **attempt_of(data),
     )
-    copy.save()
-    record_event(ctx, events.FLOW_CREATED, {"id": str(copy.id)})
+    copy, made = saved_once(copy, lambda: flow_before(ctx, data, COPY_REUSED), lambda new: new.save())
+    if made:
+        record_event(ctx, events.FLOW_CREATED, {"id": str(copy.id)})
     return flow_row(copy)
 
 

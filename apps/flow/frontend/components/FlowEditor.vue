@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // The editor of an automation: «Save» sends the whole document, and a refusal shows next to its step, which opens.
 import { InlineFeedback, StatusPill, useConfirm, useFormRefusal } from '@erplora/ui/components';
-import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { type ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonReorderGroup, IonSegment, IonSegmentButton, IonToggle } from '@ionic/vue';
 import { computed, effectScope, type EffectScope, nextTick, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
+import { useAttempted } from '../composables/useAttempted';
 import { useCatalog } from '../composables/useCatalog';
 import { provideEventSample } from '../composables/useEventSample';
 import { useFlowSave } from '../composables/useFlowSave';
@@ -70,7 +71,7 @@ const phrasing = usePhrasing();
 const { confirm } = useConfirm();
 const { catalog, error: catalogError, loading: catalogLoading, reload: reloadCatalog } = useCatalog();
 const { saving, send } = useFlowSave();
-const runNow = useCommand('flow.flow.run');
+const runNow = useAttempted('flow.flow.run', 'flow-run', () => phrasing.value.t('flow.editor.runUnknown'));
 
 const TABS: readonly Tab[] = ['steps', 'test', 'permissions', 'history'];
 const RAN_NOTICE: Partial<Record<string, string>> = {
@@ -283,7 +284,7 @@ async function run(): Promise<void> {
   if (!yes) return;
   say('');
   try {
-    const ran = await runNow.run({ id: props.flow.id });
+    const ran = await runNow.run({ id: props.flow.id }, props.flow.id);
     if (ran.status === 'failed') say(withAdvice(t('flow.editor.ranFailed', { message: ran.error_message }), ran.error_code, phrasing.value), ran.id);
     // A run parked on «Ask the assistant» waits for the assistant, not for another system (FLOW-F38).
     else if (ran.status === 'calling' && doc.value.steps[ran.step_index]?.kind === 'assistant') toastSuccess(t('flow.editor.ranThinking'));

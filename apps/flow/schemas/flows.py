@@ -33,6 +33,7 @@ from apps.flow.schemas.fields import (
 )
 from apps.flow.schemas.steps import Steps
 from apps.flow.schemas.triggers import ManualTrigger, Trigger
+from base.attempt_key import AttemptIn
 from base.who_acted import says_platform
 
 
@@ -68,7 +69,7 @@ class FlowListIn(PageIn):
     )
 
 
-class CreateIn(In):
+class CreateIn(AttemptIn, In):
     name: Name = Field(
         "",
         description="What the owner reads in the list; empty: the Hub's name for an automation without one, in the "
@@ -91,6 +92,10 @@ class CreateIn(In):
         description="The id of the gallery card whose «Use this one» creates it, sent only by that button: the card "
         "then says how this automation is. Empty for any other.",
     )
+
+
+class DuplicateIn(AttemptIn, FlowRefIn):
+    """The automation to copy: the same attempt sent again answers the copy it made."""
 
 
 class UpdateIn(FlowRefIn):

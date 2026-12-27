@@ -202,7 +202,7 @@ describe('FlowEditor: a saved automation', () => {
     await click(s.find('flow-editor-run').element);
     await settle();
     expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Run it now?', confirmLabel: 'Yes, run it' }));
-    expect(s.sentTo('/api/flow/flows/run')[0].body).toEqual({ id: 'f1' });
+    expect(s.sentTo('/api/flow/flows/run')[0].body).toEqual({ id: 'f1', attempt_key: expect.stringMatching(/^flow-run-[0-9a-f-]{36}$/) });
     expect(mocks.toastSuccess).toHaveBeenCalledWith('Run. See it in History.');
   });
 
@@ -256,7 +256,7 @@ describe('FlowEditor: the switch, a run by hand, the permissions and an unreadab
     await settle();
     expect(s.sent().map((call) => [call.path, call.body])).toEqual([
       ['/api/flow/catalog', undefined],
-      ['/api/flow/flows', { name: '', trigger: { kind: 'manual' }, steps: [] }],
+      ['/api/flow/flows', { name: '', trigger: { kind: 'manual' }, steps: [], attempt_key: expect.stringMatching(/^flow-[0-9a-f-]{36}$/) }],
       ['/api/flow/flows/set_enabled', { id: 'f9', enabled: true }],
     ]);
     expect(s.wrapper.emitted('saved')?.at(-1)?.[0]).toEqual({ ...FLOW, id: 'f9', enabled: true });
