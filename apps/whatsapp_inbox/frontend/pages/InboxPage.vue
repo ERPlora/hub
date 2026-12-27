@@ -23,8 +23,7 @@ import {
   useServerTable,
 } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
-import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
-import { onIonViewDidLeave } from '@ionic/vue';
+import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -33,9 +32,10 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
-import { useUnsentWriting } from '../composables/useUnsentWriting';
+import { useUnsentScreen } from '../../../../base/frontend/lib/unsent-writing';
 import { formatMessageTime } from '../lib/format';
 import { kindLabel } from '../lib/thread';
+import { inboxWriting } from '../lib/writing';
 import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations/conversations';
 import { useAddressWindow } from '../../../../base/frontend/lib/address-window';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -95,10 +95,7 @@ const openId = conversation.openId;
 const open = (row: ConversationOut) => conversation.open(row.id);
 const close = conversation.close;
 
-const unsent = useUnsentWriting();
-useUnsavedScreen(unsent.held);
-// Ionic keeps the inbox mounted under the screen opened over it: what leaving asked about was discarded.
-onIonViewDidLeave(unsent.discard);
+const unsent = useUnsentScreen(inboxWriting);
 
 function onErased(): void {
   unsent.forget(openId.value);
