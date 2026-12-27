@@ -25,6 +25,7 @@ const category = (key: string, over: Partial<CategoryRowOut> = {}): CategoryRowO
   is_active: true,
   rate_pct: '10.00',
   operation_class: 'subject',
+  rate_label: '10%',
   ...over,
 });
 

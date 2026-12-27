@@ -266,7 +266,7 @@ const canDismiss = useUnsavedFormOnOpen(
             class="wa-template__preview"
             data-testid="whatsapp-inbox-template-preview"
           >
-            <span class="wa-template__meta">{{ $t('whatsapp_inbox.templates.preview') }}</span>
+            <span class="wa-template__preview-label">{{ $t('whatsapp_inbox.templates.preview') }}</span>
             <p>{{ preview }}</p>
           </section>
         </template>
@@ -308,10 +308,16 @@ const canDismiss = useUnsavedFormOnOpen(
   font-size: 0.85rem;
   color: var(--ion-color-danger);
 }
+/* As the business's own messages in the conversation. */
 .wa-template__preview {
   border-radius: 12px;
   padding: 0.5rem 0.75rem;
-  background: var(--ion-color-primary-tint, #1a9cd3);
+  background: rgba(var(--ion-color-primary-rgb, 0, 145, 206), 0.1);
+}
+/* In the text's own colour: on the wash no grey reads in every palette. */
+.wa-template__preview-label {
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 .wa-template__preview p {
   margin: 0.2rem 0 0;

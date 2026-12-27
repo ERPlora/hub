@@ -40,7 +40,8 @@ describe('RulesTable: the query of the list', () => {
     expect(request.title).toBe('Discount rules');
     const column = (label: string) => request.columns.find((c) => c.label === label);
     expect(column('Type')).toMatchObject({ key: 'rule_type', options: { percent: 'Percentage', tiered: 'Tiered' } });
-    expect(column('Applies to')).toMatchObject({ key: 'applies_to', options: { category: 'A category' } });
+    // What it applies to, as the list says it: the product's name, not «A product» (hub#4939).
+    expect(column('Applies to')).toMatchObject({ key: 'applies_to_label' });
     // Its yes or no: the status the screen paints is no field of the rule.
     expect(column('Status')).toMatchObject({ key: 'is_active', options: { true: 'Active', false: 'Inactive' } });
   });

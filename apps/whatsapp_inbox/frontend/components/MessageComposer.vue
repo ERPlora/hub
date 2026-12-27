@@ -4,15 +4,17 @@
 // message (the server is the judge; Send also turns off when the window runs out on screen) and «Template» opens the
 // approved ones. WhatsApp sends only text or templates and the hub keeps no drafts of it: no «Attach», assistant,
 // clock or draft state. With the number not connected (or to reconnect: WHATSAPP_INBOX-F02) or no erplora.com,
-// nothing is sent and the reason is said. A refusal keeps the text with its reason, and sending it again carries the
-// same key: never sent twice.
+// nothing is sent and the reason is said. What is written stays in its conversation while the person is in the inbox
+// (`unsent`, the page's). A refusal keeps the text with its reason, and sending it again carries the same key: never
+// sent twice.
 import { formatDateTime, InboxComposer, type InboxComposerMode, InlineFeedback, useConfirm } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
+import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
+import { emptyNote, emptyReply, type UnsentWriting } from '../lib/writing';
 import type { ChannelOut } from '../operations/channel';
 import type { ConversationDetailOut } from '../operations/conversations';
 import TemplateSendModal from './TemplateSendModal.vue';
@@ -20,6 +22,8 @@ import TemplateSendModal from './TemplateSendModal.vue';
 const props = withDefaults(
   defineProps<{
     conversation: ConversationDetailOut;
+    /** What is written and not sent in each conversation. */
+    unsent: UnsentWriting;
     /** The business's number: says whether it is to reconnect when nothing can be sent. */
     channel?: ChannelOut | null;
     /** «Now» for the 24-hour window; the device's clock unless a test pins it. */
@@ -36,9 +40,7 @@ const locale = useLocale();
 const zone = useBusinessZone();
 const { confirm } = useConfirm();
 const open = ref(true);
-const mode = ref('reply');
-const text = ref('');
-const noteText = ref('');
+const writing = shallowRef(props.unsent.of(props.conversation.id));
 const choosing = ref(false);
 const modes = computed<InboxComposerMode[]>(() => [
   { value: 'reply', label: t('whatsapp_inbox.composer.reply'), icon: 'ion:arrow-undo-outline' },
@@ -51,10 +53,6 @@ function chooseTemplate(): void {
   templatesUsed.value = true;
   choosing.value = true;
 }
-/** The key of the message being written: kept until the hub takes it (a failed send may still have
- *  reached it, so a retry — even with the text retouched — goes with the same key and is never sent
- *  twice); a new one once it was taken, discarded or for another conversation. */
-let key = crypto.randomUUID();
 
 const send = useCommand('whatsapp_inbox.message.send');
 const addNote = useCommand('whatsapp_inbox.note.add');
@@ -93,59 +91,47 @@ const closedText = computed(() =>
 const writable = computed(() => !blocked.value && windowOpen.value);
 const until = computed(() => formatDateTime(props.conversation.window_expires_at, locale.value, { timeZone: zone.value }));
 
-// What a reply or a note answers belongs to its own conversation: one that answers after the person moved to another
-// never empties, locks or refuses what is being written there.
-const replying = reactive(new Set<string>());
-const noting = reactive(new Set<string>());
-const sending = computed(() => replying.has(props.conversation.id));
-const sendError = ref('');
-const noteError = ref('');
-
+// What is written, and what the Hub answers to it, belongs to its own conversation: one that answers after the person
+// moved to another never empties, locks or refuses what is being written there.
 async function reply(): Promise<void> {
   const id = props.conversation.id;
-  const body = text.value.trim();
-  if (!body || !writable.value || replying.has(id)) return;
-  replying.add(id);
-  sendError.value = '';
+  const own = writing.value;
+  const body = own.text.trim();
+  if (!body || !writable.value || own.sending) return;
+  own.sending = true;
+  own.sendError = '';
   try {
-    await send.run({ id, text: body, client_message_id: key });
-    if (id !== props.conversation.id) return;
-    text.value = '';
-    key = crypto.randomUUID();
-    emit('written');
-  } catch {
+    await send.run({ id, text: body, client_message_id: own.key });
+    emptyReply(own);
+    if (id === props.conversation.id) emit('written');
+  } catch (error) {
     // The text stays, with why.
-    if (id === props.conversation.id) sendError.value = send.error.value?.message ?? '';
+    own.sendError = (error as ApiError).message;
   } finally {
-    replying.delete(id);
+    own.sending = false;
   }
 }
 
 async function note(body: string): Promise<void> {
   const id = props.conversation.id;
-  noting.add(id);
-  noteError.value = '';
+  const own = writing.value;
+  own.noting = true;
+  own.noteError = '';
   try {
     await addNote.run({ id, text: body });
-    if (id !== props.conversation.id) return;
-    noteText.value = '';
-    emit('written');
-  } catch {
-    if (id === props.conversation.id) noteError.value = addNote.error.value?.message ?? '';
+    emptyNote(own);
+    if (id === props.conversation.id) emit('written');
+  } catch (error) {
+    own.noteError = (error as ApiError).message;
   } finally {
-    noting.delete(id);
+    own.noting = false;
   }
-}
-
-function startAgain(): void {
-  text.value = '';
-  key = crypto.randomUUID();
-  sendError.value = '';
 }
 
 // What was written is lost only once the person says so; with nothing written the composer just folds.
 async function discard(): Promise<void> {
-  if (text.value.trim()) {
+  const own = writing.value;
+  if (own.text.trim()) {
     const yes = await confirm({
       title: t('whatsapp_inbox.composer.discardTitle'),
       message: t('whatsapp_inbox.composer.discardMessage'),
@@ -155,18 +141,16 @@ async function discard(): Promise<void> {
     });
     if (!yes) return;
   }
-  startAgain();
+  emptyReply(own);
   open.value = false;
 }
 
-// Another conversation, another draft, with the box ready to write in.
+// Another conversation, with what was left written in it and the box ready to write in.
 watch(
   () => props.conversation.id,
-  () => {
-    startAgain();
+  (id) => {
+    writing.value = props.unsent.of(id, { mode: writing.value.mode });
     open.value = true;
-    noteText.value = '';
-    noteError.value = '';
   },
 );
 </script>
@@ -174,20 +158,20 @@ watch(
 <template>
   <div class="wa-composer">
     <InboxComposer
-      v-model="text"
+      v-model="writing.text"
       v-model:open="open"
-      v-model:mode="mode"
-      v-model:note="noteText"
+      v-model:mode="writing.mode"
+      v-model:note="writing.note"
       testid="whatsapp-inbox-composer"
       :modes="modes"
       :invite="t('whatsapp_inbox.composer.invite')"
       :placeholder="writable ? t('whatsapp_inbox.composer.placeholder') : ''"
       :maxlength="4096"
       :disabled="!writable"
-      :sending="sending"
-      :error="sendError"
-      :note-pending="noting.has(conversation.id)"
-      :note-error="noteError"
+      :sending="writing.sending"
+      :error="writing.sendError"
+      :note-pending="writing.noting"
+      :note-error="writing.noteError"
       @send="reply"
       @discard="discard"
       @add-note="note"

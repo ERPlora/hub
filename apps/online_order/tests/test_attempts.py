@@ -11,6 +11,7 @@ from apps.online_order.models import Order
 from apps.online_order.services import TABLE_LIMIT
 from apps.sale.models.orders import Order as Check
 from apps.table.models import TableSession
+from base.tests.sent_twice import sent_twice
 
 from .conftest import (
     HUB_DB,
@@ -47,7 +48,7 @@ def open_all_day(noon):
 
 def test_a_table_s_order_sent_again_is_one_order_waiting(table_code, dishes):
     body = {"code": table_code, "lines": [dish(dishes["croquettes"], 2)]}
-    first, again = sent(body), sent(body)
+    first, again = sent_twice("online_order.public.send", lambda attempt_key: sent(body, attempt_key), KEY)
     assert (again.id, again.status, again.total) == (first.id, "pending", 1500)
     assert Order.objects.count() == 1
     assert len(events("online_order.order.sent")) == 1

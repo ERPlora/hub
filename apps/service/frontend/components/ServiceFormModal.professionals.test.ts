@@ -137,6 +137,28 @@ describe('ServiceFormModal: a professional’s row typed and not saved asks befo
       restore: () => ionValue(s.el('service-professionals-price-a2'), '19.50', 'ionInput'),
     });
   });
+
+  // The rows live in the window: closing it drops them, so the window opened again starts from what is saved.
+  it('closed with «Discard changes», opened again: the row and whoever was chosen are as saved, and nothing asks', async () => {
+    const s = await setup();
+    const { answerUnsavedQuestion } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    const { unsavedChangesIn } = await import('../../../../base/frontend/lib/system-back');
+    const shown = () => [s.el('service-professionals-price-a2')?.value, s.member().props('modelValue') ?? null];
+    const saved = shown();
+    await ionValue(s.el('service-professionals-price-a2'), '33', 'ionInput');
+    await s.choose(CARLA);
+    expect(shown()).not.toEqual(saved);
+
+    await click(s.inDoc('service-form')!.querySelector<HTMLElement>('.ep-form-modal__close')!);
+    await answerUnsavedQuestion('discard');
+    expect(s.closed()).toBe(true);
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    await s.result('service.assignment.list', page([ANA, PAULA]));
+
+    expect(shown()).toEqual(saved);
+    expect(unsavedChangesIn(s.inDoc('service-form')!)).toBeUndefined();
+  });
 });
 
 describe('ServiceFormModal: «Save changes» assigns whoever is chosen in «Add professional…» (hub#4694)', () => {

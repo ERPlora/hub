@@ -3,6 +3,7 @@ import { AppPage } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { EMPLOYEE, errorFrame, flush, installedApp, leaveInstalledApp, mountBase, subId, tap } from '../__tests__/mount-base';
+import { itReleasesOnLeave, pageEnters, pageLeft } from '../__tests__/page-view';
 import type { PersonDetail } from '../operations/people';
 import PersonPage from './PersonPage.vue';
 
@@ -246,5 +247,66 @@ describe('PersonPage', () => {
     gone.call.push(errorFrame(subId(gone.client, 'base.person.detail'), 'base.person_not_found'));
     await flush();
     expect(gone.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
+  });
+});
+
+describe('PersonPage: a badge typed and discarded on the way out', () => {
+  async function typed() {
+    const m = await open();
+    await m.result(m.call, 'base.person.detail', detail());
+    const field = () => m.wrapper.get('[data-testid="person-badge-input"]');
+    return { ...m, field, change: async () => type(field(), 'CARD-0004'), shown: () => valueOf(field()) };
+  }
+
+  itReleasesOnLeave(typed, 'a badge typed and discarded on the way out is gone when the person is opened again');
+
+  it('a badge typed stays when another person opens over this one: going to another person asks nothing', async () => {
+    const m = await typed();
+    await m.change();
+    await flush();
+    await m.router.push('/employees/saas:4');
+    pageLeft(m.wrapper);
+    await m.router.push('/employees/saas:3');
+    pageEnters(m.wrapper);
+    await flush();
+    expect(m.shown()).toBe('CARD-0004');
+  });
+
+  async function leftAndBack(m: Awaited<ReturnType<typeof open>>): Promise<void> {
+    await m.router.push('/tax/settings');
+    pageLeft(m.wrapper);
+    await flush();
+    await m.router.push('/employees/saas:3');
+    pageEnters(m.wrapper);
+    await flush();
+  }
+
+  const shownWithItsError = (m: Awaited<ReturnType<typeof typed>>) => [m.shown(), m.wrapper.find('[data-testid="person-badge-error"]').exists()];
+
+  it('a refused badge discarded on the way out is gone, and so is why it was refused', async () => {
+    const m = await typed();
+    m.net.onApi(() => Response.json({ error: { code: 'base.badge_taken', message: 'Taken' } }, { status: 409 }));
+    await m.change();
+    await m.wrapper.get('[data-testid="person-badge-save"]').trigger('click');
+    await flush();
+    await leftAndBack(m);
+    expect(shownWithItsError(m)).toEqual(['', false]);
+  });
+
+  it('a badge on its way as the page is left is not discarded: refused out of sight, it is there with why', async () => {
+    const m = await typed();
+    let refuse!: (response: Response) => void;
+    m.net.onApi(() => new Promise<Response>((resolve) => (refuse = resolve)));
+    await m.change();
+    await m.wrapper.get('[data-testid="person-badge-save"]').trigger('click');
+    await flush();
+    await m.router.push('/tax/settings');
+    pageLeft(m.wrapper);
+    refuse(Response.json({ error: { code: 'base.badge_taken', message: 'Taken' } }, { status: 409 }));
+    await flush();
+    await m.router.push('/employees/saas:3');
+    pageEnters(m.wrapper);
+    await flush();
+    expect(shownWithItsError(m)).toEqual(['CARD-0004', true]);
   });
 });

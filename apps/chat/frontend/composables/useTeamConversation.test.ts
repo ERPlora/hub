@@ -1,12 +1,14 @@
 // A conversation as the team sees it (CHAT-F03, F08, F09, F19): the conversation and its newest messages followed live,
 // the earlier ones read back, opened = read for the whole team (also when a message arrives while it is open), answered
-// with a key of its own per answer, and closed or reopened.
+// with the key of what is written (its own per answer, kept with it while the window comes and goes), and closed or
+// reopened.
 import { ApiError, useLive } from '@erplora/ui/sdk';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Component, defineComponent, h, ref } from 'vue';
 
 import { errorFrame, mountTeam, settle } from '../__tests__/mount-chat';
 import { CONVERSATION, conversationRow, message } from '../__tests__/team';
+import { type ChatWriting, chatWriting } from '../lib/writing';
 import { useTeamConversation } from './useTeamConversation';
 
 const GET = 'chat.conversation.get';
@@ -19,9 +21,10 @@ const DRAFT = { text: 'Sí, a las 10', attachments: [] };
 
 async function setup(row = conversationRow(), messages = [message('m1'), message('m2')], hasMore = false) {
   let conversation!: ReturnType<typeof useTeamConversation>;
+  const writing: ChatWriting = chatWriting.blank();
   const Host = defineComponent({
     setup() {
-      conversation = useTeamConversation(CONVERSATION);
+      conversation = useTeamConversation(CONVERSATION, writing);
       return () => h('div');
     },
   });
@@ -30,7 +33,7 @@ async function setup(row = conversationRow(), messages = [message('m1'), message
   await s.live();
   await s.result(GET, row);
   await s.result(MESSAGES, { messages, has_more: hasMore });
-  return { ...s, conversation };
+  return { ...s, conversation, writing };
 }
 
 const posted = (s: Awaited<ReturnType<typeof setup>>, path: string) => s.sent().filter((call) => call.path === path);
@@ -59,7 +62,7 @@ describe('useTeamConversation', () => {
     const shown = ref(false);
     const Thread: Component = {
       setup() {
-        useTeamConversation(CONVERSATION);
+        useTeamConversation(CONVERSATION, chatWriting.blank());
         return () => h('div');
       },
     };
@@ -119,8 +122,9 @@ describe('useTeamConversation', () => {
     });
   });
 
-  it('an answer goes with a key of its own, the same on a retry, and shows in the thread once kept', async () => {
+  it('an answer goes with the key of what is written, the same on a retry, and shows in the thread once kept', async () => {
     const s = await setup();
+    const key = s.writing.key;
     s.answerBy({ [SEND]: [503, { error: { code: 'internal_error', message: 'Down' } }] });
     await expect(s.conversation.send(DRAFT)).rejects.toBeInstanceOf(ApiError);
     const kept = message('m9', { author: 'agent', author_name: 'Marta', text: DRAFT.text });
@@ -129,8 +133,9 @@ describe('useTeamConversation', () => {
     await s.conversation.send({ text: 'Otra', attachments: [] });
     const [first, retry, next] = posted(s, SEND).map((call) => call.body as Record<string, unknown>);
     expect(first).toMatchObject({ conversation_id: CONVERSATION, ...DRAFT });
-    expect(retry.client_key).toBe(first.client_key);
-    expect(next.client_key).not.toBe(first.client_key);
+    expect([first.client_key, retry.client_key]).toEqual([key, key]);
+    expect(next.client_key).not.toBe(key);
+    expect(s.writing.key).not.toBe(next.client_key);
     expect(s.conversation.thread.value.messages.map((m) => m.id)).toEqual(['m1', 'm2', 'm9']);
   });
 

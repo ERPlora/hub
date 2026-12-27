@@ -79,6 +79,14 @@ export async function backToTheList(page: Page, search: string): Promise<void> {
 export const rowNamed = (page: Page, prefix: string, name: string): Locator =>
   shown(page).locator(`[data-testid=${prefix}-row]`, { hasText: name });
 
+/** `card`, found in Customers' list by its name and opened: its address and its data on view. */
+export async function openFromTheList(page: Page, card: { id: string; name: string }): Promise<void> {
+  await searchList(page, 'customer-list', card.name);
+  await rowNamed(page, 'customer-list', card.name).click();
+  await page.waitForURL(new RegExp(`/customer/customers/${card.id}$`));
+  await expect(shown(page).locator('[data-testid=customer-facts]')).toBeVisible();
+}
+
 /** The text an `ion-input` holds. */
 export const inputOf = (scope: Page | Locator, testid: string): Locator => scope.locator(`[data-testid=${testid}] input`);
 

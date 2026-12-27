@@ -65,6 +65,7 @@ def test_a_row_has_everything_the_screen_and_the_form_show(general):
         "price": 100,
         "cost": 40,
         "stock": Decimal("3.000"),
+        "tracked_stock": Decimal("3.000"),
         "low_stock_threshold": Decimal("10.000"),
         "unit": "ud",
         "price_quantity": Decimal("1.000"),
@@ -162,6 +163,18 @@ def test_filters_narrow_on_the_server(general):
     assert listed(product_type="service") == ["Haircut"]
     assert cut.id in {
         row.id for row in run("inventory.product.list", ProductListIn()).rows
+    }
+
+
+def test_the_stock_its_list_and_its_file_show_is_none_where_stock_control_does_not_apply():
+    """Its list says «—» for an article without stock control, and the file it downloads leaves that cell empty
+    instead of a 0 that reads as sold out (hub#4939)."""
+    product("Counted", stock=Decimal("4"))
+    product("Not counted", track_stock=False, stock=Decimal("4"))
+    rows = run("inventory.product.list", ProductListIn()).rows
+    assert {row.name: (row.stock, row.tracked_stock) for row in rows} == {
+        "Counted": (Decimal("4.000"), Decimal("4.000")),
+        "Not counted": (Decimal("4.000"), None),
     }
 
 

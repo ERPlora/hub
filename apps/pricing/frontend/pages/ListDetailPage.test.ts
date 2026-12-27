@@ -6,9 +6,10 @@
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { browserAt } from '../../../../base/frontend/__tests__/browser-history';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, POLISH, priceItem, priceList } from '../__tests__/fixtures';
 import { click, EMPLOYEE, errorFrame, flush, mountPricing, type MountOptions, page, settle } from '../__tests__/mount-pricing';
@@ -260,6 +261,16 @@ describe('ListDetailPage', () => {
     s.wrapper.findComponent(ListConfirm).vm.$emit('deleted');
     await flush();
     expect(s.router.currentRoute.value.path).toBe('/pricing/lists');
+  });
+
+  it('opened from a search of Price lists, deleted here goes back to Price lists with its search', async () => {
+    const lists = '/pricing/lists?search=vip';
+    const { router } = await browserAt(lists, '/pricing/lists/l1');
+    const s = await setup({ router });
+    await s.result(LIST, VIP);
+    await click(s.find('pricing-detail-delete').element);
+    s.wrapper.findComponent(ListConfirm).vm.$emit('deleted');
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe(lists));
   });
 
   /** The list deleted here, with its prices on screen; `first` pushes the live notice that it is gone before the

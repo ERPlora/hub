@@ -25,6 +25,7 @@ const SAUCES: GroupOut = {
   max_choices: 2,
   allow_repeat: false,
   is_required: true,
+  choice_rule: 'Required (min. 1) · max. 2',
   sort_order: 0,
   option_count: 2,
   default_count: 1,
@@ -163,7 +164,7 @@ describe('GroupSheet', () => {
 
   it('a newer version of the group is painted when it comes', async () => {
     const s = await filled();
-    await s.result('modifier.group.get', { ...SAUCES, name: 'Salsas', max_choices: 0 }, {}, 2);
+    await s.result('modifier.group.get', { ...SAUCES, name: 'Salsas', max_choices: 0, choice_rule: 'Required (min. 1)' }, {}, 2);
     expect(s.text('modifier-sheet-title')).toBe('Group — Salsas');
     expect(s.text('modifier-sheet-rule')).toBe('Required (min. 1)');
   });
@@ -286,7 +287,8 @@ describe('GroupSheet', () => {
   });
 
   it('speaks Spanish', async () => {
-    const s = await filled({ locale: 'es' });
+    // The server says the rule in the reader's language.
+    const s = await filled({ locale: 'es', group: { ...SAUCES, choice_rule: 'Obligatorio (mín. 1) · máx. 2' } });
     expect(s.text('modifier-sheet-title')).toBe('Grupo — Sauces');
     expect(s.text('modifier-sheet-rule')).toBe('Obligatorio (mín. 1) · máx. 2');
     expect(s.prop<Array<{ label: string }>>('modifier-sheet-options', 'columns').map((c) => c.label)).toEqual([

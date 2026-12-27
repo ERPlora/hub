@@ -3,7 +3,7 @@
 // is only for whoever holds its permission (lib/settings-tabs.ts), followed live. The list of devices is an
 // administrator's: whoever does not run the hub reads why instead, and no list is asked for.
 import { AppPage, type ShellTab, useSession } from '@erplora/ui/shell';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import ApiDocsCard from '../components/ApiDocsCard.vue';
@@ -15,6 +15,7 @@ import BusinessPanel from '../components/settings/BusinessPanel.vue';
 import TicketsPanel from '../components/settings/TicketsPanel.vue';
 import DataPanel from '../components/data/DataPanel.vue';
 import { useBaseI18n } from '../lib/i18n';
+import { onLeftUnsaved } from '../lib/left-unsaved';
 import { type SettingsTab, settingsTab, settingsTabsOf } from '../lib/settings-tabs';
 import '../settings.css';
 
@@ -30,6 +31,9 @@ const tab = computed<SettingsTab | undefined>({
   get: () => settingsTab(route.hash, open.value.map((entry) => entry.id)),
   set: (next) => void router.replace({ path: route.path, query: route.query, hash: `#${next}` }),
 });
+/** How many times a device's name changed and discarded on the way out was let go: each time, the list starts again as saved. */
+const released = ref(0);
+onLeftUnsaved(() => (released.value += 1));
 </script>
 
 <template>
@@ -43,7 +47,10 @@ const tab = computed<SettingsTab | undefined>({
     <template v-if="tab === 'general'">
       <DeviceModeCard />
       <PinPolicyCard />
-      <DevicesCard v-if="canManage" />
+      <DevicesCard
+        v-if="canManage"
+        :key="released"
+      />
       <section
         v-else
         class="settings-card"

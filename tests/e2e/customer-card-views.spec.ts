@@ -6,7 +6,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { backToTheList, cleanUp, createCard, customersReady, e2eName, FLOW_VIEWPORTS, openCardTab, rowNamed, searchList, spanishMobile } from './customer-helpers';
+import { backToTheList, cleanUp, createCard, customersReady, e2eName, FLOW_VIEWPORTS, openCardTab, openFromTheList, spanishMobile } from './customer-helpers';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -42,11 +42,8 @@ test('CUSTOMER-F03: the card opens on «Details»; «Purchases» and «Orders» 
   const card = await createCard(context, { name: e2eName('Card tabs'), phone: spanishMobile() });
   purchasesOf(card.id);
   await customersReady(page);
-  await searchList(page, 'customer-list', card.name);
-  await rowNamed(page, 'customer-list', card.name).click();
-  await page.waitForURL(new RegExp(`/customer/customers/${card.id}$`));
+  await openFromTheList(page, card);
 
-  await expect(shown(page).locator('[data-testid=customer-facts]')).toBeVisible();
   await expect(shown(page).locator('[data-testid=customer-detail-view-details]')).toHaveClass(/segment-button-checked/);
   await expect(shown(page).locator('.data-table')).toHaveCount(0);
 

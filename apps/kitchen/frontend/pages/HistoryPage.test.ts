@@ -42,7 +42,7 @@ describe('HistoryPage', () => {
       entry('l2', { action: 'item_voided', item_name: 'Fries', notes: 'Cold', created_at: '2026-10-14T10:58:00Z' }),
       entry('l1', { action: 'item_ready', item_name: 'Burger', actor: 'marta', by_platform: false, who: 'marta', station_name: 'Grill' }),
     ]);
-    expect((prop(s.table(), 'columns') as Array<{ label: string }>).map((c) => c.label)).toEqual(['Action', 'Ticket', 'Dish', 'Who', 'Notes', 'When']);
+    expect((prop(s.table(), 'columns') as Array<{ label: string }>).map((c) => c.label)).toEqual(['Action', 'Ticket', 'Dish', 'Station', 'Who', 'Notes', 'When']);
     const text = s.wrapper.text();
     for (const words of ['Dish voided', 'Fries', 'Cold', '10/14/26, 12:58', 'Dish ready', 'marta', 'System']) expect(text, words).toContain(words);
   });

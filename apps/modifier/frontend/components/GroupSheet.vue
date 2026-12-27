@@ -25,7 +25,7 @@ import { IonButton, IonButtons, IonContent, IonHeader, IonModal, IonTitle, IonTo
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
-import { choiceRule, formatDelta, useBusinessMoney } from '../lib/format';
+import { formatDelta, useBusinessMoney } from '../lib/format';
 import type { GroupOut, OptionOut, OptionSort } from '../operations';
 import OptionFormModal from './OptionFormModal.vue';
 
@@ -59,7 +59,7 @@ const options = useLiveList(
 );
 const optionTotal = computed(() => options.data.value?.total ?? 0);
 
-const rule = computed(() => choiceRule(group.value, t));
+const rule = computed(() => group.value.choice_rule);
 const short = computed(() => !group.value.allow_repeat && optionTotal.value > 0 && optionTotal.value < group.value.min_choices);
 /** The business's currency (its country's), a dash until it answers: never a euro by default. */
 const money = useBusinessMoney();

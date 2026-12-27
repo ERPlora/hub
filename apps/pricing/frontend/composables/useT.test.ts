@@ -17,16 +17,16 @@ describe('useT', () => {
       defineComponent({
         setup() {
           const t = useT();
-          const text = computed(() => `${t('pricing.title')} · ${t('pricing.rules.targetDeleted', { name: 'Gel' })}`);
+          const text = computed(() => `${t('pricing.title')} · ${t('pricing.rules.value.perUnit', { amount: '0,50' })}`);
           return () => h('p', text.value);
         },
       }),
       { global: { plugins: [i18n] } },
     );
-    expect(wrapper.text()).toBe('Price Lists · Gel (deleted)');
+    expect(wrapper.text()).toBe('Price Lists · 0,50 per unit');
     i18n.global.locale.value = 'es';
     await wrapper.vm.$nextTick();
-    expect(wrapper.text()).toBe('Tarifas · Gel (borrado)');
+    expect(wrapper.text()).toBe('Tarifas · 0,50 por unidad');
   });
 
   it('only works inside a component, which is where the app’s translator lives', () => {

@@ -31,14 +31,10 @@ describe('GroupsPage: the query of the list', () => {
     });
   });
 
-  it('downloads whether each group must be chosen in the person’s words, for the column of its rule', async () => {
+  it('downloads each group’s rule in the person’s words, as its column says it (hub#4939)', async () => {
     const s = await setup();
     const request = await downloadList(s.wrapper, 'csv');
     expect(s.exportList).toHaveBeenCalledWith(request);
-    expect(request.columns.find((column) => column.label === 'Choice')).toEqual({
-      key: 'is_required',
-      label: 'Choice',
-      options: { true: 'Required', false: 'Optional' },
-    });
+    expect(request.columns.find((column) => column.label === 'Choice')).toMatchObject({ key: 'choice_rule', label: 'Choice' });
   });
 });

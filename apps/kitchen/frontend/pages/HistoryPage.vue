@@ -71,6 +71,7 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
     priority: 3,
     format: (_, e) => [e.item_name, e.station_name && `(${e.station_name})`].filter(Boolean).join(' ') || '—',
   },
+  { key: 'station_name', label: t('kitchen.history.columns.station'), exportOnly: true },
   { key: 'actor', label: t('kitchen.history.columns.who'), priority: 4, exportKey: 'who', format: (_, e) => e.who },
   { key: 'notes', label: t('kitchen.history.columns.notes'), priority: 5, format: (_, e) => e.notes || '—' },
   {

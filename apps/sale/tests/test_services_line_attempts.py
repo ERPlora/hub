@@ -13,6 +13,7 @@ from apps.sale.models.orders import OrderLine
 from apps.sale.tests.conftest import A, run
 from base.tenancy.tests.business import HUB_DB, HUB_DB_COMMITTED
 from base.tenancy.tests.concurrency import at_once
+from base.tests.sent_twice import sent_twice
 
 pytestmark = HUB_DB
 KEY = "sale-menu-0190c5a0-0001"
@@ -55,13 +56,10 @@ def changed(order_id: str) -> int:
 
 def test_a_menu_added_again_by_the_same_attempt_is_on_the_check_once(menu):
     order_id = open_check()
-    first = add(order_id, menu["HAK"], attempt_key=KEY)
-    said = changed(order_id)
-    again = add(order_id, menu["HAK"], attempt_key=KEY)
+    first, again = sent_twice("sale.order.add_combo_line", lambda **key: add(order_id, menu["HAK"], **key), KEY)
     assert [line.id for line in again.lines] == [line.id for line in first.lines]
     assert (again.version, again.provisional_total) == (first.version, 600)
     assert menu_lines() == 1
-    assert changed(order_id) == said
 
 
 def test_a_menu_without_a_key_or_with_another_is_another_line(menu):

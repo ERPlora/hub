@@ -458,11 +458,16 @@ Pasos:
    quien contesta, y su navegador suena.
 4. Al momento le llega también por correo, con el enlace para seguir la conversación, salvo que se haya dado de baja de
    los correos de esa conversación.
+5. Lo escrito y no enviado sigue en su conversación mientras estás en **Conversaciones**: cerrar la ventana (con su
+   botón o con el Atrás del navegador) o abrir otra conversación no lo borra, y al volver está ahí, con sus archivos.
+   Salir de **Conversaciones** con algo a medias, en la conversación que sea, pregunta «¿Descartar los cambios?», con
+   **Seguir editando** y **Descartar cambios**; al recargar o cerrar la pestaña pregunta el navegador. El Hub no guarda
+   borradores.
 Entra: el texto y los archivos de la respuesta.
 Sale: la respuesta en la conversación, firmada con el nombre de quien contesta, y sus archivos en el espacio de ficheros
 del negocio; aviso `chat.message.sent`. El correo al cliente (CHAT-F10).
-Si falla: si no sale, el motivo encima del cuadro, con lo escrito y sus archivos conservados; repetir no la duplica. Sin
-espacio en el plan para sus archivos, «No queda espacio para ese archivo: tu plan incluye …». Con 3 mensajes seguidos
+Si falla: si no sale, el motivo encima del cuadro, con lo escrito y sus archivos conservados; repetir no la duplica,
+tampoco tras cerrar la ventana y volver a abrirla. Sin espacio en el plan para sus archivos, «No queda espacio para ese archivo: tu plan incluye …». Con 3 mensajes seguidos
 del equipo sin que el cliente haya contestado, no sale hasta que el cliente vuelva a escribir.
 Implicados: CHAT-F10, CHAT-F19, CHAT-F24
 
@@ -728,7 +733,9 @@ Pasos:
    misma ventana (CHAT-F14).
 2. Se abre una ventana con las conversaciones, la del mensaje más reciente arriba con su marca de sin leer.
 3. Toca una: su hilo, con sus archivos y **Abierta / Cerrada**; contesta como en la pantalla del Chat, y **Atrás**
-   vuelve a la lista.
+   vuelve a la lista. Lo escrito y no enviado sigue en su conversación mientras el Hub está abierto: **Atrás**, cerrar
+   la ventana o ir a otra pantalla no lo borra, y al recargar o cerrar la pestaña con algo a medias pregunta el
+   navegador.
 4. Al cerrar la ventana, o con el Atrás del navegador, sigues en la pantalla en la que estabas, con lo que tenías a
    medias (la cuenta de la caja incluida).
 Entra: el permiso del Chat.
@@ -1105,7 +1112,11 @@ Todas las claves son UUIDv7.
   el mismo del chat de soporte, con `side: 'agent'`; el QR de la página es una fuente de la pieza común del QR,
   `chat.page.cards` (`queries/page_qr.py`), que abre `QrCardsWindow` con su imagen, `chat.page.qr`, en `QrShareActions`. La página del cliente pinta su hilo y su cuadro con
   Bootstrap (más abajo) con las mismas reglas de `SupportChat` (días, tandas, enlaces, límites de archivos, desplazamiento).
-  El servidor del chat de soporte de ERPlora no se comparte ni cambia.
+  El servidor del chat de soporte de ERPlora no se comparte ni cambia. Lo escrito y no enviado de cada conversación es
+  de quien muestra la ventana (`writing` de `SupportChat`, con la `client_key` del mensaje), en la pieza común
+  `base/frontend/lib/unsent-writing.ts`, la misma de la Bandeja de WhatsApp: la pantalla la toma con `useUnsentScreen`
+  (pregunta al salir y lo descarta al dejar de verse) y la ventana de la barra superior con `useUnsentWriting` y
+  `useAskBeforeUnload`.
 - **Los archivos** pasan por `base.queries.files.refuse_past_the_plans_space` al guardarse, los del cliente y los del
   equipo, y los sirven solo las operaciones del Chat. A la página del cliente el rechazo le llega con su propio texto,
   no con el del plan del negocio.
@@ -1158,9 +1169,11 @@ Todas las claves son UUIDv7.
   de Bootstrap) y la página baja hasta el resto. En el pie, «Chat» lleva el color del texto en seminegrita, donde los
   demás enlaces van en el secundario, porque Bootstrap no pinta `active` fuera de la barra. La vista
   pide `interactive-widget=resizes-content`, así que en Android el teclado deja a la página solo lo que hay encima y el
-  cuadro sigue a la vista. Un `<main data-ep-page="fill">` (la página sola y la de la ventana) ocupa toda la página
-  aunque un script añada algo al `body` después, como la insignia de Google. Sin web, la puerta sirve `base/public_page.html`, Bootstrap neutro que sigue el claro u
-  oscuro del dispositivo.
+  cuadro sigue a la vista. Safari en el iPhone no lo admite: su teclado tapa la página y Safari la baja para enseñar el
+  cuadro, así que, cuando el teclado se cierra (`visualViewport` recupera su alto), la página vuelve arriba
+  (`useTopAfterKeyboard.ts`), sin mover la conversación de donde se estaba leyendo. Un `<main data-ep-page="fill">` (la
+  página sola y la de la ventana) ocupa toda la página aunque un script añada algo al `body` después, como la insignia de
+  Google. Sin web, la puerta sirve `base/public_page.html`, Bootstrap neutro que sigue el claro u oscuro del dispositivo.
 - **La ventana en la web.** En la dirección del negocio en erplora.com, el botón de la web
   (`apps/website/templates/website/_chat_button.html`) es una ventana de Bootstrap (`modal`, a pantalla completa en el
   teléfono) que se abre por sus atributos `data-bs-*`, sin script en la página, con un `iframe` de `/chat?embed=1`
@@ -1169,7 +1182,8 @@ Todas las claves son UUIDv7.
   blanco con el tema oscuro). Cerrar o **Esc** dentro del marco mandan un `postMessage` a la web de su mismo origen
   (`base/frontend/lib/public-window.ts`), y la web (`apps/website/frontend/public/chat.ts`) cierra la ventana solo si
   el mensaje viene de su marco y de su origen, también si llega mientras se abre (Bootstrap lo ignoraría); Bootstrap
-  devuelve el foco al botón. Hasta que la página dice que se ve (otro `postMessage`, al montarse), la ventana lleva su
+  devuelve el foco al botón y `chat.ts` deja la web donde estaba al abrirla, porque el teclado del iPhone la baja por
+  debajo de la ventana. Hasta que la página dice que se ve (otro `postMessage`, al montarse), la ventana lleva su
   propio `btn-close` (`data-ep-chat-close`, sobre la esquina del marco) y el foco, donde Esc la cierra: una página que
   tarda, contesta 404 o 503 o no llega no deja atrapado a nadie; una carga del marco que no trae la página lo vuelve a
   enseñar. La web pone la dirección al marco al acercar el puntero, tocar o enfocar el botón o «Chat» (`pointerenter`,

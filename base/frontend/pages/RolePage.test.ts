@@ -1,8 +1,10 @@
 import { CopyLinkButton } from '@erplora/ui/components';
 import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Component } from 'vue';
 
 import { errorFrame, flush, ionChecked, mountBase, OWNER, subId } from '../__tests__/mount-base';
+import { inOutlet, itReleasesOnLeave } from '../__tests__/page-view';
 import type { RoleDetail } from '../operations/people';
 import RolePage from './RolePage.vue';
 
@@ -40,8 +42,8 @@ function employee(fields: Partial<RoleDetail> = {}): RoleDetail {
   };
 }
 
-async function open(options: Parameters<typeof mountBase>[1] = {}) {
-  const m = await mountBase(RolePage, { path: '/employees/roles/hub_employee', routes: ['/employees', '/employees/roles/:role'], ...options });
+async function open(options: Parameters<typeof mountBase>[1] = {}, page: Component = RolePage) {
+  const m = await mountBase(page, { path: '/employees/roles/hub_employee', routes: ['/employees', '/employees/roles/:role'], ...options });
   const call = await m.live();
   return { ...m, call };
 }
@@ -185,4 +187,21 @@ describe('RolePage', () => {
     await flush();
     expect(gone.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
   });
+});
+
+describe('RolePage: a role of its own adjusted and discarded on the way out', () => {
+  // The editor is a part of the page, so the page is mounted as the outlet renders it, to hear when it leaves the view.
+  itReleasesOnLeave(async () => {
+    const m = await open({ session: { ...OWNER, permissions: [...OWNER.permissions, 'base.manage_roles'] } }, inOutlet(RolePage));
+    const outlet = m.wrapper;
+    await m.result(m.call, 'base.role.detail', employee({ key: '0199aaaa-0000-7000-8000-000000000001', label: 'Cajero', origin: 'own' }));
+    const take = () => outlet.get('[data-testid="role-switch-sale.take_payment"]').element as HTMLElement & { checked?: boolean };
+    const name = () => (outlet.get('[data-testid="role-name"]').element as HTMLElement & { value?: string }).value;
+    return {
+      ...m,
+      wrapper: outlet.findComponent(RolePage),
+      change: () => ionChecked(take(), false),
+      shown: () => [name(), take().checked],
+    };
+  }, 'what it allows, changed and discarded on the way out, is as saved when the role is opened again');
 });
