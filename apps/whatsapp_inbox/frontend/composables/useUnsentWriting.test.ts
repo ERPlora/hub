@@ -32,17 +32,19 @@ describe('useUnsentWriting', () => {
     expect(unsent.held.value).toBe(false);
   });
 
-  it('discards what is written in every conversation, with its error, and the next message has a new key', () => {
+  it('discards what is written in every conversation, with its error, and the next message and the next note have a new key', () => {
     const unsent = useUnsentWriting();
     const first = unsent.of('c1');
     const key = first.key;
     Object.assign(first, { text: 'Hola', sendError: 'No' });
     Object.assign(unsent.of('c2'), { note: 'Llamar', noteError: 'No' });
+    const attempt = unsent.of('c2').noteAttempt.key();
     unsent.discard();
     expect(unsent.held.value).toBe(false);
     expect(unsent.of('c1')).toMatchObject({ text: '', sendError: '' });
     expect(unsent.of('c1').key).not.toBe(key);
     expect(unsent.of('c2')).toMatchObject({ note: '', noteError: '' });
+    expect(unsent.of('c2').noteAttempt.key()).not.toBe(attempt);
   });
 
   it('leaves alone what is on its way: its answer says whether it was kept', () => {

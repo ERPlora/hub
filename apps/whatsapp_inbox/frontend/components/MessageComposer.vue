@@ -5,8 +5,8 @@
 // approved ones. WhatsApp sends only text or templates and the hub keeps no drafts of it: no «Attach», assistant,
 // clock or draft state. With the number not connected (or to reconnect: WHATSAPP_INBOX-F02) or no erplora.com,
 // nothing is sent and the reason is said. What is written stays in its conversation while the person is in the inbox
-// (`unsent`, the page's). A refusal keeps the text with its reason, and sending it again carries the same key: never
-// sent twice.
+// (`unsent`, the page's). A refusal keeps the text with its reason, and sending it again, or adding again a note whose
+// answer was lost, carries the same key: never twice.
 import { formatDateTime, InboxComposer, type InboxComposerMode, InlineFeedback, useConfirm } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
@@ -118,11 +118,11 @@ async function note(body: string): Promise<void> {
   own.noting = true;
   own.noteError = '';
   try {
-    await addNote.run({ id, text: body });
+    await addNote.run({ id, text: body, attempt_key: own.noteAttempt.key() });
     emptyNote(own);
     if (id === props.conversation.id) emit('written');
   } catch (error) {
-    own.noteError = (error as ApiError).message;
+    own.noteError = own.noteAttempt.lost(error) ? t('whatsapp_inbox.composer.noteUnknown') : (error as ApiError).message;
   } finally {
     own.noting = false;
   }

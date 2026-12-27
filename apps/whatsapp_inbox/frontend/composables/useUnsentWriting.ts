@@ -2,6 +2,8 @@
 // the page's, so it outlives the panel, which comes and goes with the open conversation. The Hub keeps no drafts of it.
 import { computed, reactive } from 'vue';
 
+import { attemptAt } from '../../../../base/frontend/lib/attempt';
+
 function blankReply() {
   return {
     text: '',
@@ -12,7 +14,8 @@ function blankReply() {
   };
 }
 
-const blankNote = () => ({ note: '', noteError: '' });
+/** The note's attempt waits with it: added again after an answer lost on its way, it is not added twice. */
+const blankNote = () => ({ note: '', noteError: '', noteAttempt: attemptAt('note') });
 
 const blank = (mode: string) => ({ mode, ...blankReply(), sending: false, ...blankNote(), noting: false });
 

@@ -41,12 +41,13 @@ export async function setupComposer(
   extra: { channel?: ChannelOut | null; session?: typeof EMPLOYEE } = {},
 ) {
   // The composer follows only the business's zone until «Template» is pressed: a test of the hour opens the stream.
-  const props = { conversation: conversation(over), unsent: useUnsentWriting(), now: NOW, ...(extra.channel !== undefined ? { channel: extra.channel } : {}) };
+  const unsent = useUnsentWriting();
+  const props = { conversation: conversation(over), unsent, now: NOW, ...(extra.channel !== undefined ? { channel: extra.channel } : {}) };
   const m = await mountInbox(MessageComposer, { props, locale, session: extra.session });
   await settle();
   const text = () => m.inDoc('whatsapp-inbox-composer-text') as Control;
   const send = () => m.inDoc('whatsapp-inbox-composer-send') as Control;
   const key = (index: number) => (m.sent()[index].body as { client_message_id: string }).client_message_id;
-  return { ...m, text, send, key };
+  return { ...m, unsent, text, send, key };
 }
 
