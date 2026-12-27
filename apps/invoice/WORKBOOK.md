@@ -1830,8 +1830,9 @@ Pasos:
    si es un anexo, al final. Lo propuesto no cuenta en el total hasta aceptarlo.
 4. Lo que sigue propuesto se cambia o se quita también hablando («mejor a 50 €», «quita esa nota»): cambia en su sitio y
    sigue esperando, y el asistente dice cómo ha quedado.
-5. «Aceptar» lo deja en la hoja como lo demás; «Deshacer» lo quita. Nada se guarda hasta «Guardar» (o «Emitir factura»), y
-   lo que sigue propuesto entonces no se guarda.
+5. «Aceptar» lo deja en la hoja como lo demás; «Deshacer» lo quita. El asistente lo sabe en su respuesta siguiente: no da
+   por pendiente lo que ya se aceptó o se deshizo. Nada se guarda hasta «Guardar» (o «Emitir factura»), y lo que sigue
+   propuesto entonces no se guarda.
 Entra: lo que pide la persona, con la hoja abierta.
 Sale: las filas y los bloques propuestos en la hoja, con sus importes calculados por la app. El asistente no guarda nada
 ni pide confirmación en su panel: lo propuesto se acepta en la hoja.

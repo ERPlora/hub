@@ -9,18 +9,24 @@ import { gated } from '../../base/frontend/lib/history-gate';
 export const ME = { user: { id: 'u1', label: 'Ana' }, permissions: [], menu: [], apps: [], language: 'es' };
 
 /** `@erplora/ui/shell`, whose `createShell` each file sets to hand back its fakes; the session's view of the tools
- *  of every list (`createShellSession`) is the real one. */
+ *  of every list (`createShellSession`) and the user menu's keeper of the theme (`setThemePersister`) are the real ones. */
 export async function shellModule(importOriginal: () => Promise<unknown>) {
-  const real = (await importOriginal()) as { createShellSession: unknown; BACK_LAYER_EVENT: string };
+  const real = (await importOriginal()) as { createShellSession: unknown; BACK_LAYER_EVENT: string; setThemePersister: unknown };
   return {
     BACK_LAYER_EVENT: real.BACK_LAYER_EVENT,
     createShellSession: real.createShellSession,
+    setThemePersister: real.setThemePersister,
     createShell: vi.fn(),
     logout: vi.fn(),
     toastSuccess: vi.fn(),
     applyUserThemePreferences: vi.fn(),
     resetUserThemePreferences: vi.fn(),
   };
+}
+
+/** The real `@erplora/ui/shell` but its boot: `shellModule` over the module as it is. */
+export async function realShellModule(importOriginal: () => Promise<unknown>) {
+  return { ...((await importOriginal()) as object), ...(await shellModule(importOriginal)) };
 }
 
 /** `@erplora/ui/sdk` as it is, with a live client that asks nothing and is provided to no real app. */

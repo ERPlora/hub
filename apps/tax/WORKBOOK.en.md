@@ -239,7 +239,7 @@ Involved: COMBO-F02, INVENTORY-F01, INVENTORY-F02, INVENTORY-F05, INVENTORY-F06,
 SALE-F35, SERVICE-F01
 
 ### TAX-F02 Create a custom tax category
-<!-- from WORKBOOK.md sha256:b82e606d4976 -->
+<!-- from WORKBOOK.md sha256:a5158c13bea8 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Categories
@@ -252,7 +252,8 @@ In: key, name and description that the person types.
 Out: the category, unique by key in the business; Taxes announces that there is a new category
 (`tax.category.created`). It brings no rule: until one is created (TAX-F04), a sale of that category is
 refused. Inventory also creates it when somebody chooses "Create" when importing a file (TAX-F15).
-If it fails: a key with another shape or an empty name show below their field; a key that already exists,
+If it fails: a key with another shape ("Use only lowercase letters without accents, digits, dots (.) and underscores (_),
+starting with a letter (for example food.takeaway).") or an empty name show below their field; a key that already exists,
 "There is already a tax category with that key." below the Key. The reason of a field goes as soon as that field is corrected, even if another one says the same. Nothing is saved.
 Involved: INVENTORY-F09
 

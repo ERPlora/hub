@@ -59,9 +59,9 @@ def get(client, path, host=HOST, **params):
     return client.get(f"/api{path}", params, HTTP_HOST=host)
 
 
-def post(client, path, data, host=HOST):
+def post(client, path, data, host=HOST, **headers):
     return client.post(
-        f"/api{path}", json.dumps(data), content_type="application/json", HTTP_HOST=host
+        f"/api{path}", json.dumps(data), content_type="application/json", HTTP_HOST=host, **headers
     )
 
 
@@ -347,3 +347,21 @@ def test_a_manager_neither_reads_nor_turns_on_recipes(manager_client):
         post(manager_client, "/flow/recipes/enable", {"recipe": "appointment/customer_cancelled"}),
     ):
         assert (response.status_code, response.json()["error"]["code"]) == (403, "permission_denied")
+
+
+@HUB_DB
+@pytest.mark.parametrize("name", ["Mi clave", "Código", "X-Api-Key:", ""])
+@pytest.mark.parametrize(
+    ("language", "words"),
+    [
+        ("en", "Use only letters without accents, digits and hyphens (-) in the header's name, up to 64 characters (for example X-Api-Key)."),
+        ("es", "Usa solo letras sin tilde, números y guiones (-) en el nombre de la cabecera, hasta 64 caracteres (por ejemplo, X-Api-Key)."),
+    ],
+)
+def test_a_header_whose_name_no_call_can_send_says_how_it_is_written(owner_client, name, language, words):
+    """hub#4976 (FLOW-F27): under the headers of the step, never «Enter a valid value.»."""
+    step = {"id": "s1", "kind": "http", "url": "https://example.com/orders", "headers": {name: "1"}}
+    document = {"name": "Orders", "trigger": {"kind": "manual"}, "steps": [step]}
+    response = post(owner_client, "/flow/flows", document, HTTP_ACCEPT_LANGUAGE=language)
+    fields = response.json()["error"]["fields"]
+    assert (response.status_code, fields) == (422, {f"steps.0.http.headers.{name}.[key]": words})

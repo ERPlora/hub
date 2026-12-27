@@ -9,6 +9,7 @@ import { business, click, flush, type MountOptions, mountInvoice, OWNER, page } 
 import { QUOTE } from '../__tests__/quote';
 import { NO_TEMPLATES } from '../__tests__/template';
 import { forgetPageTools, offered, proposeOnPage } from '../__tests__/page-tools';
+import { expectNextTurnHearsSettled } from '../__tests__/settled-proposals';
 import SheetLineRow from '../components/SheetLineRow.vue';
 import { plain } from '../lib/format';
 import type { QuoteLineOut, QuoteOut } from '../operations/quotes';
@@ -66,6 +67,10 @@ describe('QuoteSheetPage and the assistant', () => {
     expect(s.find('sheet-proposal-1').exists()).toBe(false);
     expect(s.text('sheet-totals-total')).toMatch(/€54\.45$/);
     expect(s.sent()).toEqual([]);
+  });
+
+  it('the next turn hears what the person accepted and undid on the sheet, and that nothing waits any more', async () => {
+    await expectNextTurnHearsSettled(await setup(), '€54.45');
   });
 
   it('«Save» keeps what was accepted and not what still waits', async () => {

@@ -161,13 +161,14 @@ the administrator and the manager have it, and only if they came in with their a
 with a PIN or with the badge. It does not sell, so the installed app has it too, except the Google Play one.
 
 ### The user menu
-<!-- from WORKBOOK.md sha256:c32c59c69e80 -->
+<!-- from WORKBOOK.md sha256:c49e5b9b1bf5 -->
 It opens by tapping the person, at the top of the side menu. First "Profile" and, on a shared till of a business
 that asks for a PIN, "Switch user"; then, only if they entered with the account (never in a PIN session), "My
 account", which opens that page on erplora.com (in a new tab; in the installed app, in the device's browser), and
 "Support", the conversation with ERPlora's support, without leaving the hub (BASE-F135), and "Report a problem", which
 opens a form in a window to tell of something that fails, without leaving the hub either (BASE-F108); last "Theme" (light,
-dark or the system's) and "Sign out". The three also show in the installed app: none of them sells anything.
+dark or the system's), kept in their profile as the one of "My profile" is (BASE-F64), and "Sign out". The three also
+show in the installed app: none of them sells anything.
 
 ### The "You cannot issue invoices yet" notice
 <!-- from WORKBOOK.md sha256:506c454662c8 -->
@@ -2322,7 +2323,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:f9015aa7324c -->
+<!-- from WORKBOOK.md sha256:72e08245be5e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2353,7 +2354,8 @@ Steps:
      (the side menu, "My apps", the checklist, the Home's panels and the bell), without reloading or going back to
      Home, and the same on their other devices with the session open, at once and on reloading, even if another
      language was chosen there the last time. With "Use the business’s language", the device where they choose it
-     switches to the business's, and the others, on reloading.
+     switches to the business's, and the others, on reloading. The theme is also chosen in "Theme" of the user menu,
+     and is saved the same way: it stays on reloading and on their other devices.
   5. If they ask the assistant for it ("switch me to English"), the card says only what they asked for, with the name
      of its datum ("Language: English", "Theme palette: Ocean"; what goes back to the business's, by its name: "The
      business's language"). On confirming it only that changes, and
@@ -2377,7 +2379,9 @@ or, with no field, "Could not save the profile" above the button; a photo of mor
 is not uploaded and is refused under the picture ("The image is larger than 2 MB. Choose a smaller one.", "That file
 type is not allowed. Choose a JPEG, PNG, or WebP file."), like the business's logo; one the server does not keep:
 "Could not save the photo. Use a JPG, PNG or WebP of up to 2 MB."; preferences: "Could not save your preferences", with the
-reason under it, and the language, the palette or the theme go back to what was saved; a browser that does not let
+reason under it, and the language, the palette or the theme go back to what was saved; a theme chosen in the user
+menu that is not saved: the notice "Could not save your preferences", and the chosen theme stays on view until the
+page is reloaded; a browser that does not let
 the size be kept: "This device could not keep the interface size: it applies until the page is reloaded.", and the
 chosen size shows all the same.
 Involved: BASE-F51

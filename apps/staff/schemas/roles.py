@@ -9,7 +9,6 @@ from apps.staff.schemas.fields import (
     D_ROLE,
     D_ROLE_ID,
     ROLE,
-    Color,
     Name,
     Page,
     PageIn,
@@ -18,6 +17,7 @@ from apps.staff.schemas.fields import (
     Text500,
     _both_ways,
 )
+from base.schemas.shapes import Colour
 
 #: The largest role order the database column (a 4-byte integer) holds.
 MAX_ORDER = 2_147_483_647
@@ -42,7 +42,7 @@ class RoleListIn(PageIn):
     is_active: bool | None = Field(
         None, description="Keep only the active (true) or the retired (false) roles."
     )
-    color: Color | None = Field(
+    color: Colour | None = Field(
         None, description="Keep the roles with this colour (#RRGGBB)."
     )
     member_count_min: int | None = Field(
@@ -61,7 +61,7 @@ class RoleIn(Schema):
         description="Name of the role, unique in the business (e.g. «Stylist»)."
     )
     description: Text500 = Field("", description="What the role does (optional).")
-    color: Color = Field("", description="Colour as #RRGGBB; empty for none.")
+    color: Colour = Field("", description="Colour as #RRGGBB; empty for none.")
     order: int = Field(0, ge=0, le=MAX_ORDER, description="Position among the roles (0 first).")
 
 
@@ -71,7 +71,7 @@ class RolePatchIn(Schema):
     id: UUID = Field(title=ROLE, description="The role's id.", json_schema_extra=A_ROLE)
     name: Name | None = Field(None, description="New name.")
     description: Text500 | None = Field(None, description="New description.")
-    color: Color | None = Field(None, description="New colour as #RRGGBB.")
+    color: Colour | None = Field(None, description="New colour as #RRGGBB.")
     order: int | None = Field(None, ge=0, le=MAX_ORDER, description="New position among the roles.")
     is_active: bool | None = Field(
         None,
