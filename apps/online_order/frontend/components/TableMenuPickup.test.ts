@@ -5,9 +5,8 @@
 import { ApiError } from '@erplora/ui/sdk';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import { addDish, type MenuPage, MENU, setup, setupPickup } from '../__tests__/menu-page';
-import { click, ionValue, settle } from '../__tests__/mount-online-order';
+import { addDish, MENU, sendPickup, setup, setupPickup } from '../__tests__/menu-page';
+import { click } from '../__tests__/mount-online-order';
 import { words } from '../__tests__/table-page';
 import type { PublicMenuOut } from '../operations';
 
@@ -16,16 +15,6 @@ const PICKUP_MENU: PublicMenuOut = { ...MENU, table_number: null, zone_name: nul
 beforeEach(() => sessionStorage.clear());
 
 const pickupPage = (locale: 'en' | 'es' = 'en') => setupPickup(PICKUP_MENU, locale);
-
-async function fillAndSend(s: MenuPage) {
-  await addDish(s, 'p2');
-  await click(s.inDoc('oo-order-view'));
-  await ionValue(s.inDoc('oo-pickup-name'), 'Ana García', 'ionInput');
-  await ionValue(s.inDoc('oo-pickup-phone'), '600 111 222', 'ionInput');
-  await pick(s.inDoc('oo-pickup-time')!, '13:30');
-  await click(s.inDoc('oo-order-sheet-submit'));
-  await settle();
-}
 
 describe('TableMenu for pickup', () => {
   it('reads the menu without a table’s code and says it is for pickup', async () => {
@@ -43,11 +32,12 @@ describe('TableMenu for pickup', () => {
 
   it('sends the order with the name, the phone and the pickup time, and shows it pending', async () => {
     const s = await pickupPage();
-    await fillAndSend(s);
+    await sendPickup(s);
     expect(s.call).toHaveBeenCalledWith('online_order.public.send', {
       lines: [{ product_id: 'p2', option_ids: [], quantity: 1, notes: '' }],
       pickup: { name: 'Ana García', phone: '600 111 222', time: '13:30' },
       shown_total: 120,
+      attempt_key: expect.stringMatching(/^order-/),
     });
     expect(s.call).toHaveBeenCalledWith('online_order.public.orders', { ids: ['order-1'] });
     expect(s.inDoc('oo-sent-order-order-1')!.getAttribute('data-status')).toBe('pending');
@@ -59,7 +49,7 @@ describe('TableMenu for pickup', () => {
     s.answers['online_order.public.send'] = [
       new ApiError(409, 'online_order.pickup_past', reason, { 'pickup.time': reason }),
     ];
-    await fillAndSend(s);
+    await sendPickup(s);
     expect((s.inDoc('oo-pickup-time') as Element & { errorText?: string }).errorText).toBe(reason);
     expect(s.inDoc('oo-order-line-1')).not.toBeNull();
   });
@@ -86,7 +76,7 @@ describe('TableMenu for pickup, turned off', () => {
     s.answers['online_order.public.send'] = [
       new ApiError(409, 'online_order.pickup_off', 'This business is not taking pickup orders right now.'),
     ];
-    await fillAndSend(s);
+    await sendPickup(s);
     expect(s.inDoc('oo-menu-pickup-off')).not.toBeNull();
     expect(s.inDoc('oo-menu-group')).toBeNull();
   });

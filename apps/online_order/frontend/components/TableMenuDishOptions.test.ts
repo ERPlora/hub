@@ -59,6 +59,7 @@ describe('TableMenu: the options of a dish of a set menu', () => {
       code: CODE,
       lines: [{ combo_id: 'm1', choices: [{ option_id: 'c1', quantity: 1, option_ids: ['o-rare'] }], quantity: 1, notes: '' }],
       shown_total: 1550,
+      attempt_key: expect.stringMatching(/^order-/),
     });
   });
 
