@@ -185,10 +185,11 @@ export async function openFromMyApps(page: Page, name: string | RegExp): Promise
   await sheet.locator('[data-testid=apps-launcher-app]', { hasText: name }).click();
 }
 
-/** The names «My apps» (the menu of the apps, from the session) lists now. */
+/** The names «My apps» (the menu of the apps, from the session) lists now, without the soft hyphens that say where a long
+ *  one may break. */
 export async function menuApps(page: Page): Promise<string[]> {
   const sheet = await openApps(page);
-  const names = (await sheet.locator('[data-testid=apps-launcher-app]').allInnerTexts()).map((name) => name.trim());
+  const names = (await sheet.locator('[data-testid=apps-launcher-app]').allInnerTexts()).map((name) => name.replaceAll('\u00ad', '').trim());
   await sheet.locator('[data-testid=apps-launcher-close]').click();
   await expect(sheet).toBeHidden();
   return names;

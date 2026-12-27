@@ -49,7 +49,7 @@ test('BASE-F138 — Tags found by name download with the name of their color', a
     }
     expect(rows).toEqual([
       ['Nombre', 'Color', 'Clientes', 'Activa'],
-      [name, 'Verde', 0, 'Activas'],
+      [name, 'Verde', 0, 'Sí'],
     ]);
   } finally {
     await api(context, A, 'POST', '/customer/tags/delete', { id: tag.data.id });

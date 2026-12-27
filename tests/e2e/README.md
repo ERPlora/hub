@@ -246,7 +246,9 @@ Lo que no puede comprobar el e2e, y lo pide la receta:
   `demo.spec.ts` abre dos desde `127.0.0.1`, así que la segunda pasada de la hora se quedaba esperando la demo y caía
   con la espera agotada (hub#1048). Sin Valkey, la cuenta vive en la memoria de ese `runserver` y solo se borra al
   reiniciarlo. Si falta, `demo.spec.ts` cae diciendo `state=throttled` y esta variable; `demo-door.test.ts` exige que
-  todo `runserver` del SaaS de este README la lleve.
+  todo `runserver` del SaaS de este README la lleve. Y **`ASSISTANT_TURN_RATELIMIT=6000/h`**, las preguntas al asistente
+  por negocio (600 por hora en producción): `a` gasta las de toda la pasada, y agotadas, el asistente contesta «Too many
+  questions in a row» y la spec cae esperando una tarjeta que no llega (hub#3019).
 - **Una pila por checkout**: dos Vite del mismo checkout comparten `node_modules/.vite` y se rompen el uno al
   otro al optimizar dependencias (la página se queda en blanco). Cada pila sale de su worktree.
 - **Las cuentas de demo, sembradas con los ids que el Hub dio a `a` y `b`**: el SaaS empuja la foto de un negocio a
@@ -279,6 +281,7 @@ env DB_NAME=saas_e2e_8031 HUB_INTERNAL_URL=http://127.0.0.1:8030 uv run python t
 env DB_NAME=saas_e2e_8031 VITE_DEV_PORT=5204 HUB_CALLBACK_TEMPLATE='http://{slug}.localhost:8030/auth/callback' \
   HUB_ADMIN_CALLBACK_URL='http://hubs.localhost:8030/auth/callback' HUB_INTERNAL_URL=http://localhost:8030 \
   EMAIL_FILE_PATH="$PWD/.mail-8031" E2E_RELAX_LOGIN_RATE_LIMIT=True DEMO_SPAWN_RATELIMIT=100/h \
+  ASSISTANT_TURN_RATELIMIT=6000/h \
   uv run python manage.py runserver 127.0.0.1:8031   # su propio Vite en 5204 (saas#38); nunca --novite sobre el Vite de otro árbol
 # 3. El Hub de la pila y la e2e, desde su worktree (en otra terminal, con COMPOSE_FILE y las variables de 1 exportadas)
 cd <hub-wt>
@@ -427,6 +430,7 @@ env DB_NAME=saas_e2e_8871 VITE_DEV_PORT=6071 \
   OPENAI_API_KEY=sk-e2e-0000000000000000000000000000e2e1 HUB_CALLBACK_TEMPLATE='http://{slug}.localhost:8870/auth/callback' \
   HUB_ADMIN_CALLBACK_URL='http://hubs.localhost:8870/auth/callback' HUB_INTERNAL_URL=http://localhost:8870 \
   EMAIL_FILE_PATH="$PWD/.mail-8871" E2E_RELAX_LOGIN_RATE_LIMIT=True DEMO_SPAWN_RATELIMIT=100/h \
+  ASSISTANT_TURN_RATELIMIT=6000/h \
   uv run python manage.py runserver 127.0.0.1:8871
 # Las specs, con las variables de «Varias ejecuciones a la vez» exportadas (Hub en 8870):
 CI=1 pnpm e2e tests/e2e/base-assistant.spec.ts tests/e2e/base-assistant-card.spec.ts \
@@ -873,6 +877,7 @@ env $(node <hub-wt>/tests/e2e/whatsapp-graph.ts 8030 http://localhost:8031) \
   OPENAI_API_KEY=sk-e2e-0000000000000000000000000000e2e1 HUB_CALLBACK_TEMPLATE='http://{slug}.localhost:8030/auth/callback' \
   HUB_ADMIN_CALLBACK_URL='http://hubs.localhost:8030/auth/callback' \
   EMAIL_FILE_PATH="$PWD/.mail-8031" E2E_RELAX_LOGIN_RATE_LIMIT=True DEMO_SPAWN_RATELIMIT=100/h \
+  ASSISTANT_TURN_RATELIMIT=6000/h \
   uv run python manage.py runserver 127.0.0.1:8031
 # Las specs, desde <hub-wt>, con las variables de «Varias ejecuciones a la vez» exportadas y el checkout del SaaS:
 export E2E_SAAS_DIR=<saas-wt>
@@ -923,7 +928,8 @@ correo de la plataforma, que la pila escribe en la consola del Hub. Lo que compr
 `email_status` de `chat_message` (`newestAnswerEmail` de `chat-helpers.ts`); lo que dice el correo lo prueban los tests
 de pytest de la app. El enlace de un correo es la dirección de la página del chat con la llave que guarda el navegador
 del cliente (`keptKey`), y el de la baja añade `&emails=off`. Todas escriben desde `127.0.0.1`, una sola conexión para
-los límites de la página: `forgetChatLimits` los olvida antes de escribir como otro cliente.
+los límites de la página: `forgetChatLimits` los olvida antes de escribir como otro cliente (`throttle-counts.ts`, lo
+mismo que hace `openTodayForPickup` con los pedidos anticipados).
 
 ## La QA maestra (`base-qa-master.spec.ts`)
 

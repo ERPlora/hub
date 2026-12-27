@@ -15,6 +15,7 @@ import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { A } from './stack';
+import { forgetCounts, SIGNED_DEVICE } from './throttle-counts';
 import { type Site, siteBackOffline } from './website-helpers';
 
 export const CHAT_APPS = ['customer', 'chat'] as const;
@@ -409,16 +410,7 @@ export async function sendThroughTheDoor(page: Page, text: string, times: number
 /** What the page's door has counted of this machine and of `a`, forgotten, as when its minutes have passed: every visit
  *  of the run comes from 127.0.0.1, one device, and a run starts more conversations than it may in an hour. */
 export function forgetChatLimits(): void {
-  const code = `
-import hashlib, hmac
-from django.conf import settings
-from django.core.cache import cache
-from base import throttle
-device = hmac.new(settings.SECRET_KEY.encode(), b"127.0.0.1", hashlib.sha256).hexdigest()
-for name in (f"chat:a:{device}:messages", f"chat:a:{device}:conversations", "chat:a:messages"):
-    cache.delete(throttle.KEY_PREFIX + name)
-`;
-  execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], { cwd: HUB_DIR, encoding: 'utf8' });
+  forgetCounts(`chat:a:${SIGNED_DEVICE}:messages`, `chat:a:${SIGNED_DEVICE}:conversations`, 'chat:a:messages');
 }
 
 /** A conversation as the team's list gives it. */

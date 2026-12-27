@@ -7,6 +7,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { turnOnMissing } from './app-commands';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { addDishAndOpenTheOrder, endPhoneRun, newTableCode, type PhoneRun, runTable, startPhoneRun } from './online-order-helpers';
 import { shown } from './page-on-view';
@@ -98,10 +99,12 @@ test('a dish whose price changed twice while ordering is shown and sent at its l
   await expect(said).toContainText(CHANGED);
   await expect(total).toContainText('€15.00');
   await done('/inventory/products/update', { id: run.productId, price: 1800 });
+  await afterADoubleTap(phone);
   await pressSend(phone);
   await expect(said).toContainText(CHANGED);
   await expect(total).toContainText('€18.00');
   expect(ordersOf(tableId)).toBe('');
+  await afterADoubleTap(phone);
   await pressSend(phone);
   await expect(shown(phone).locator('[data-testid^=oo-sent-order-]')).toBeVisible();
   expect(ordersOf(tableId)).toBe('1800');
@@ -128,6 +131,7 @@ test('a supplement of a set menu that changed while ordering is said, and the me
   await expect(sheet.locator('[data-testid=oo-order-sheet-error]')).toContainText(CHANGED);
   await expect(total).toContainText('€15.70');
   expect(ordersOf(tableId)).toBe('');
+  await afterADoubleTap(phone);
   await pressSend(phone);
   await expect(shown(phone).locator('[data-testid^=oo-sent-order-]')).toBeVisible();
   expect(ordersOf(tableId)).toBe('1570');
