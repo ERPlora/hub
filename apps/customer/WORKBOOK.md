@@ -364,6 +364,10 @@ y el aviso de nota añadida (`customer.note.added`). Las notas no se editan ni s
 automatización puede escribir notas por el mismo servicio.
 Si falla: una nota vacía sale debajo del campo; el motivo que da el servidor bajo la nota se quita en cuanto
 se vuelve a escribir; «Este cliente ya no está disponible.» si la ficha ya no existe.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la nota se añadió. Si vuelves a
+añadirla no se duplicará.» bajo la nota, que sigue escrita; al volver a pulsar **Añadir**, si ya se había añadido, no sale
+otra. Si antes se cambia el texto y ya estaba, no se añade otra: «Tu nota ya está puesta, tal como estaba antes de tus
+últimos cambios: está en la actividad. Si vuelves a añadir una nota, saldrá otra.».
 Implicados: CUSTOMER-F32
 
 ### CUSTOMER-F06 Poner grupos y etiquetas a una ficha

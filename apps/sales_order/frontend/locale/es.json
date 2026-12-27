@@ -84,6 +84,7 @@
       "save": "Guardar pedido",
       "deliver": "Entregar y facturar",
       "saveFailed": "No se pudo guardar el pedido",
+      "saveUnknown": "No hemos podido confirmar si el pedido se guardó. Si vuelves a guardarlo no se duplicará.",
       "pricesFailed": "No se pudieron cargar los precios de este cliente",
       "saved": "Pedido {number} guardado",
       "updated": "Pedido {number} actualizado",
