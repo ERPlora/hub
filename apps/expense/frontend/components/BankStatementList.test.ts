@@ -1,5 +1,5 @@
 import { DataTable } from '@erplora/ui/components';
-import { columnHeaders, listQueryOf, offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
+import { columnHeaders, downloadList, listQueryOf, offeredRowActions, pressRowAction, provideListTools } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -24,7 +24,7 @@ const STATEMENT: BankStatement = {
 const PAGE = { rows: [STATEMENT], total: 1, limit: 50, offset: 0 };
 
 async function setup(session = BANK_OWNER) {
-  const mounted = await mountExpense(BankStatementList, { session });
+  const mounted = await mountExpense(BankStatementList, { session, provide: provideListTools({ exportList: vi.fn(async () => undefined) }) });
   await mounted.live();
   const table = () => mounted.wrapper.findComponent(DataTable as unknown as Component);
   return { ...mounted, table };
@@ -52,6 +52,17 @@ describe('BankStatementList', () => {
     expect(listQueryOf(s.wrapper)).toEqual({ operation: 'expense.statement.list', params: { sort: 'created_at', dir: 'desc' } });
   });
 
+  it('writes the last day of the period, which «Period» paints after the first, in a column of its own (hub#4939)', async () => {
+    const s = await setup();
+    await s.result('expense.statement.list', PAGE);
+    const request = await downloadList(s.wrapper, 'xlsx');
+    expect(request.columns.map((column) => [column.key, column.label]).slice(2, 4)).toEqual([
+      ['period_from', 'Period'],
+      ['period_to', 'End date'],
+    ]);
+    expect(columnHeaders(s.wrapper)).not.toContain('End date');
+  });
+
   it('says how each statement was read, and why one was not', async () => {
     const s = await setup();
     const unread = { ...STATEMENT, id: 's2', file_name: 'november.pdf', status: 'not_read' as const, reading_failure: 'cut' as const };
@@ -59,6 +70,24 @@ describe('BankStatementList', () => {
     expect(s.wrapper.text()).toContain('Read');
     expect(s.wrapper.text()).toContain('Not read');
     expect(s.wrapper.text()).toContain('the reading came back cut short');
+  });
+
+  it('writes why a statement was not read, which «Status» paints under «Not read», in a column of its own (hub#4939)', async () => {
+    const s = await setup();
+    await s.result('expense.statement.list', PAGE);
+    const request = await downloadList(s.wrapper, 'xlsx');
+    const why = request.columns.at(-1);
+    expect([why?.key, why?.label]).toEqual(['reading_failure', 'Why it was not read']);
+    expect(why?.options).toEqual({
+      quota: "the assistant's messages of the month are used up",
+      unsupported: 'the file cannot be read',
+      too_large: 'the file is too large to read',
+      unreadable: 'the statement could not be read',
+      unavailable: 'the assistant did not answer',
+      cut: 'the reading came back cut short; upload it in parts or in Excel',
+      empty: 'no charges were found in it',
+    });
+    expect(columnHeaders(s.wrapper)).not.toContain('Why it was not read');
   });
 
   it('opens the charges of a statement', async () => {

@@ -199,11 +199,25 @@ describe('ConversationTable: what «Download» writes', () => {
       ['assigned_to_name', 'Assigned to'],
       ['status', 'Status'],
       ['last_message_at', 'Last email'],
+      ['unread_count', 'Unread'],
     ]);
     expect(columnHeaders(m.wrapper)).not.toContain('Subject');
     expect(m.wrapper.find('.data-table__expand').exists(), 'no row opens only to repeat its subject').toBe(false);
   });
 
+  it('the unread emails «Last email» paints beside the time, in a column of their own the table never paints (hub#4939)', async () => {
+    const exportList = vi.fn(async () => undefined);
+    const m = await mountInbox(ConversationTable, {
+      props: { rows: ROWS, total: 2, loading: false, page: 0, pageSize: 50, showAccount: false, filtered: false, search: '', order: 'newest', query: QUERY, zone: 'Europe/Madrid', filters: {}, filterFields: [] },
+      provide: provideListTools({ exportList }),
+    });
+    const request = await downloadList(m.wrapper, 'csv');
+    expect(request.columns.slice(-2).map((column) => [column.key, column.label])).toEqual([
+      ['last_message_at', 'Last email'],
+      ['unread_count', 'Unread'],
+    ]);
+    expect(columnHeaders(m.wrapper)).not.toContain('Unread');
+  });
 
   it('each status in words', async () => {
     const { table } = await mountTable();

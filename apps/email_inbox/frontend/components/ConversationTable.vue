@@ -112,6 +112,8 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     minWidth: '7rem',
     format: (v) => when(v as string | null),
   },
+  // Painted beside the time of the last email; its own column only in the file.
+  { key: 'unread_count', label: t('email_inbox.inbox.unread'), exportOnly: true },
 ]);
 
 function chooseOrder(value: unknown): void {

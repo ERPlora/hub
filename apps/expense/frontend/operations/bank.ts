@@ -45,7 +45,9 @@ export interface ChargeSummary {
 }
 
 export type StatementStatus = 'reading' | 'read' | 'not_read';
-export type StatementFailure = 'quota' | 'unsupported' | 'too_large' | 'unreadable' | 'unavailable' | 'cut' | 'empty' | '';
+/** Why a statement was not read. */
+export const STATEMENT_FAILURES = ['quota', 'unsupported', 'too_large', 'unreadable', 'unavailable', 'cut', 'empty'] as const;
+export type StatementFailure = (typeof STATEMENT_FAILURES)[number] | '';
 
 export interface BankStatement {
   id: string;

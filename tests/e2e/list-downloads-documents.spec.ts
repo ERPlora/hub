@@ -82,12 +82,14 @@ test('BASE-F138 — an expired quote downloads as expired', async ({ browser }) 
 test('BASE-F138 — Expenses found by number download with their register entry and status in words', async ({ browser }) => {
   const { context, page } = await localOwner(browser, DESK, { language: 'es' });
   const run = stamp();
-  insertExpense(run, `F-${run}`);
+  insertExpense(run, `F-${run}`, { due: 'current_date + 30' });
   try {
     await page.goto(`${A}/expense/expenses`);
     const rows = await downloaded(page, 'expense-table', `F-${run}`, 'gastos');
-    expect(rows[0]).toEqual(['Proveedor', 'Registro', 'Número', 'Fecha', 'Base', 'IVA', 'Total', 'Estado', 'Pago']);
+    expect(rows[0]).toEqual(['Proveedor', 'Registro', 'Número', 'Fecha', 'Base', 'IVA', 'Total', 'Estado', 'Pago', 'Vencimiento']);
     expect([rows[1][1], rows[1][2], rows[1][6], rows[1][7], rows[1][8]]).toEqual(['1990-7', `F-${run}`, 121, 'Confirmado', 'Pendiente']);
+    // The due date «Pago» paints under a pending expense, in a column of its own (hub#4939).
+    expect(rows[1][9]).toBeInstanceOf(Date);
   } finally {
     forgetExpenses([run]);
     await context.close();

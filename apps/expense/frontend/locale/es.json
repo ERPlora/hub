@@ -349,6 +349,7 @@
       },
       "read": "Leído",
       "notRead": "No leído",
+      "whyNotRead": "Por qué no se leyó",
       "statementUploaded": "Extracto subido: se está leyendo.",
       "statementExisting": "Ese extracto ya estaba subido.",
       "statementRead": "«{name}» leído: {summary}.",
