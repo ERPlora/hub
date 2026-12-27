@@ -184,7 +184,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:73efc3f5c338 -->
+<!-- from WORKBOOK.md sha256:18aa1687ac07 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -224,7 +224,8 @@ try one of these:", with the suggested questions and **Retry**, which asks it ag
 the calculation does not come out even adjusted, "This block could not be calculated." with **Retry**, which asks for
 the block again and spends another message. If what was asked
 needs data the block does not read, the block calculates with what it reads and its sentence says which it does not
-read. With the month's messages spent, "You have used the assistant's messages in your plan this month." with **See
+read. If some rows lack a value (the cost of a product that has none set), the block calculates with the rows that have
+it and its sentence says what it leaves out; if none has it, it says that it cannot be calculated, never zero. With the month's messages spent, "You have used the assistant's messages in your plan this month." with **See
 plans**. Offline or with the assistant down, its usual notice with **Retry**.
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 

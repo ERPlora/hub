@@ -823,7 +823,9 @@ Pasos:
 Entra: el libro de movimientos; el número de cada venta y el de su tique o factura, que Inventario
 apunta de Ventas cuando la venta baja el stock, solo para pintarlos y buscarlos.
 Sale: nada: es solo lectura y ningún movimiento se edita ni se borra. Cada movimiento guarda
-también quién lo hizo, aunque esta pantalla no lo enseña.
+también quién lo hizo y lo que costaba la unidad del producto en ese momento, aunque esta pantalla no lo enseña: con
+ese coste contesta Informes cuánto ha costado la merma, y no cambia si después cambia el del producto. El movimiento
+de un producto sin coste se queda sin él.
 Si falla: una venta cuyo número Inventario no llegó a apuntar deja vacía la celda Referencia. Un tique
 que Facturación numera más tarde (por ejemplo, sin los datos del negocio al cobrar) se lee y se busca
 por el número de la venta. Error de carga: el aviso de la tabla con «Reintentar».
@@ -1498,7 +1500,7 @@ el asistente dice cuál no está (en una recepción, en qué línea) o pregunta 
 | El producto que nombra un recuento, una baja de stock o poner o quitar un producto de una categoría, como lo encontrará la acción: lo que el asistente comprueba antes de su tarjeta y lo que la tarjeta dice; no es herramienta del asistente ni tiene ruta en la API | mover stock o cambiar productos | F08, F14, F15 | `inventory.product.check` |
 | Los productos de cada línea de una recepción, todas o ninguna: lo que el asistente comprueba antes de su tarjeta; no es herramienta del asistente ni tiene ruta en la API | mover stock | F13 | `inventory.product.bulk_check` |
 | La categoría en la que se pone o de la que se quita un producto, como la encontrará la acción: lo que el asistente comprueba antes de su tarjeta y lo que la tarjeta dice; no es herramienta del asistente ni tiene ruta en la API | cambiar productos | F08 | `inventory.category.check` |
-| El libro de movimientos: fecha, producto, tipo, cantidad, saldo, motivo, referencia y quién lo hizo | ver stock | F16 | `inventory.movement.list` |
+| El libro de movimientos: fecha, producto, tipo, cantidad, lo que costaba la unidad entonces (vacío para quien no ve los costes), saldo, motivo, referencia y quién lo hizo | ver stock | F16 | `inventory.movement.list` |
 | Las cifras del panel: productos seguidos, en stock, agotados, en stock bajo, valor a coste (vacío para quien no ve los costes) y número de productos activos | ver productos | F17, F28 | `inventory.stock.get_summary` |
 | Las unidades de medida con su escalón | ver productos | F26 | `inventory.unit.list` |
 | Los ajustes del inventario | gestionar ajustes | F19 | `inventory.config.get` |
