@@ -19,7 +19,7 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { formatDate } from '../../../invoice/frontend/lib/format';
-import type { BankStatement, StatementSort, StatementStatus } from '../operations/bank';
+import { type BankStatement, STATEMENT_FAILURES, type StatementSort, type StatementStatus } from '../operations/bank';
 
 const emit = defineEmits<{ open: [id: string]; files: [files: File[]] }>();
 const PILL: Record<StatementStatus, { label: string; tone: StatusPillTone }> = {
@@ -47,6 +47,11 @@ const columns = computed<DataTableColumn<BankStatement>[]>(() => [
   {
     key: 'status', label: t('expense.bank.status'), cell: 'status', priority: 1, minWidth: '7rem',
     exportOptions: (Object.keys(PILL) as StatementStatus[]).map((value) => ({ value, label: t(`expense.bank.${PILL[value].label}`) })),
+  },
+  // «Status» paints it under «Not read»; its own column only in the file.
+  {
+    key: 'reading_failure', label: t('expense.bank.whyNotRead'), exportOnly: true,
+    exportOptions: STATEMENT_FAILURES.map((value) => ({ value, label: t(`expense.bank.failures.${value}`) })),
   },
 ]);
 const actions = computed<DataTableAction<BankStatement>[]>(() => (canManage.value

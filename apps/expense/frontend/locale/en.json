@@ -349,6 +349,7 @@
       },
       "read": "Read",
       "notRead": "Not read",
+      "whyNotRead": "Why it was not read",
       "statementUploaded": "Statement uploaded: it is being read.",
       "statementExisting": "That statement was uploaded already.",
       "statementRead": "“{name}” read: {summary}.",

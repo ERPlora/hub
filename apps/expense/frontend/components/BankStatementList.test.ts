@@ -72,6 +72,24 @@ describe('BankStatementList', () => {
     expect(s.wrapper.text()).toContain('the reading came back cut short');
   });
 
+  it('writes why a statement was not read, which «Status» paints under «Not read», in a column of its own (hub#4939)', async () => {
+    const s = await setup();
+    await s.result('expense.statement.list', PAGE);
+    const request = await downloadList(s.wrapper, 'xlsx');
+    const why = request.columns.at(-1);
+    expect([why?.key, why?.label]).toEqual(['reading_failure', 'Why it was not read']);
+    expect(why?.options).toEqual({
+      quota: "the assistant's messages of the month are used up",
+      unsupported: 'the file cannot be read',
+      too_large: 'the file is too large to read',
+      unreadable: 'the statement could not be read',
+      unavailable: 'the assistant did not answer',
+      cut: 'the reading came back cut short; upload it in parts or in Excel',
+      empty: 'no charges were found in it',
+    });
+    expect(columnHeaders(s.wrapper)).not.toContain('Why it was not read');
+  });
+
   it('opens the charges of a statement', async () => {
     const s = await setup();
     await s.result('expense.statement.list', PAGE);
