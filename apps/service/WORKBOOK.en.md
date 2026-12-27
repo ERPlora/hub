@@ -417,7 +417,7 @@ Edit or Archive and tapping it opens nothing.
 Involved: SERVICE-F04
 
 ### SERVICE-F06 Add many services in one go
-<!-- from WORKBOOK.md sha256:8bac586f0bc1 -->
+<!-- from WORKBOOK.md sha256:64390f26d787 -->
 Status: done (assistant and API; there is no importer on screen)
 Actor: manager, assistant
 Screen: none
@@ -426,7 +426,7 @@ Steps:
    and, if you want, a tax category and a category. The price of each one is always said (0 if it is
    free): if it is missing, the assistant asks for it before the card.
 2. Before creating them, the confirmation card says each service by its name ("Services: Cut, Colour, Blow-dry";
-   with more than four, the first three and how many more) and, below, the categories and the tax categories they
+   every one, also past four) and, below, the categories and the tax categories they
    take, once each ("Category: Hair", "Tax category: Service — generic · 21%").
 3. The assistant answers how many were created.
 In: the list of services.

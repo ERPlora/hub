@@ -3408,7 +3408,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:7f90adc19e21 -->
+<!-- from WORKBOOK.md sha256:941ce377c287 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3464,15 +3464,15 @@ Steps:
      never "Yes · Yes"); a figure with decimals (a percentage, a quantity, a weight, a coordinate) as its screen writes
      it in the person's language, without the zeros it does not need and with the name of its datum in front ("Rate
      (%): 5.2", "Quantity: 0.5", "Counted stock: 1,500.25"; in Spanish, "5,2"), never "2.000" for two; a list that its
-     app (the server) names, by its items
-     one after another ("Printers: Till, Kitchen"; past four, the first three and how many more: "Till, Kitchen, Bar and
-     2 more"; when an item carries a comma, such as a date, separated by semicolons: "Nov 2, 2026, 10:00 AM; Nov 9,
+     app (the server) names, by all its items
+     one after another, also past four, because the card is what is checked before confirming ("Printers: Till,
+     Kitchen"; one it cannot name, because it does not exist or whoever asks may not see it, counts among the "more":
+     "Till, Kitchen and 1 more"; when an item carries a comma, such as a date, separated by semicolons: "Nov 2, 2026, 10:00 AM; Nov 9,
      2026, 10:00 AM"; when an item ends as a sentence, such as the notes of a draft automation, each on its own line);
      the permissions granted to an automation, by each action as its History names it ("Permissions:
      Create a task, Create a customer"); a template of the catalogue, by its name and its language, as in Import
      ("Template: Restaurant (English)"), never by its code, and the apps it loads, by their name ("Apps to load: Sales &
-     POS, Invoicing"), also when none is chosen and it loads all of its own ("Time clock, Cash register, Menus and
-     combos and 17 more"); the rows of a file being imported (products, categories or customers), by the name of each,
+     POS, Invoicing"), also when none is chosen and it loads all of its own, each by its name; the rows of a file being imported (products, categories or customers), by the name of each,
      as the import keeps it ("File rows: Spoons, Stews"; a row without a name counts among the "more", never by
      another of its cells) and, in Inventory, the tax categories they take, once each, by their name and today's rate ("Tax
      category: Restaurant — food · 10%"); the rows of a batch the person dictates, the same way, by the name of each:
@@ -3507,8 +3507,8 @@ Steps:
      milk)", "Cake · Comp: Birthday"); the custom fields of a customer's card, each by its name and its value as the card shows it: a yes
      or no in the person's language, a date as it is written in it and a field that is cleared, with a dash ("Custom
      fields: Table preference · Terrace, VIP · Yes"; "VIP · —"); the special days loaded at once, by their date and
-     their name and, when that day opens, its hours ("Jan 1, 2027 · New Year's Day; Jan 6, 2027 · Epiphany; Mar 26,
-     2027 · Good Friday and 7 more"); a line with two records the card names, by both (the product and who serves it in
+     their name and, when that day opens, its hours, every one ("Jan 1, 2027 · New Year's Day; Jan 6, 2027 · Epiphany;
+     Mar 26, 2027 · Good Friday"); a line with two records the card names, by both (the product and who serves it in
      a sale, "Shampoo · Bea Ruiz · 2"); and any other, such as a line with a record the card cannot name, one with a
      yes or no or a list inside or a list of codes, by how many items it carries; a charge, by its total and how it is paid, as the button of the
      **Charge** sheet: the total, as the POS works it out for whoever asks ("Total: €12.50"), and each payment method
