@@ -12,6 +12,7 @@ import { computed, getCurrentInstance, ref, shallowRef, watch } from 'vue';
 import { sessionChanged } from '../lib/access';
 import { paintAppearance } from '../lib/appearance';
 import { useBaseI18n } from '../lib/i18n';
+import { onLeftUnsaved } from '../lib/left-unsaved';
 import { useBackIfRefused } from '../lib/saved-switch';
 import type { Preferences, Profile, ProfileLanguage, ProfileThemeMode } from '../operations/profile';
 
@@ -145,6 +146,12 @@ useUnsavedScreen(() => Object.values(pin.value).some(Boolean));
 const pinError = shallowRef<(() => string) | null>(null);
 const pinErrorText = computed(() => pinError.value?.() ?? '');
 const pinSaved = ref(false);
+// A PIN already on its way is not discarded: once set, the card says so.
+onLeftUnsaved(() => {
+  if (pinCommand.pending.value) return;
+  pin.value = { current: '', fresh: '', repeat: '' };
+  pinError.value = null;
+});
 
 function setPin(field: 'current' | 'fresh' | 'repeat', value: unknown): void {
   pin.value = { ...pin.value, [field]: value === null || value === undefined ? '' : String(value) };
