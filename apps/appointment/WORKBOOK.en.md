@@ -576,7 +576,7 @@ under the same conditions.
 Involved: APPOINTMENT-F10, BASE-F114
 
 ### APPOINTMENT-F12 Create a repeating appointment
-<!-- from WORKBOOK.md sha256:3a7e7592a075 -->
+<!-- from WORKBOOK.md sha256:51bfaf9c6593 -->
 Status: done
 Actor: employee (for themselves), manager, assistant
 Screen: Repeating
@@ -594,6 +594,13 @@ settings.
 Out: the active series, its appointments and the `appointment.recurring.created` event.
 If it fails: the reason in the panel; if the series was created and some date did not fit, they are listed
 with their reason.
+If the server's answer does not arrive (the connection drops): "We couldn’t confirm whether the repeating appointment
+was created. Creating it again won’t create it twice."; tapping **Create repeating appointment** again, if the series had
+already been created, keeps that one, books no appointment twice and the notice says what was already there ("Nothing
+new to book: its 3 appointments were already booked"). If something is changed first and it had already been created,
+nothing more is created: "The repeating appointment for Lucía Pérez was already created, as it was before your latest
+changes. Find it in Repeating: creating it again creates another one."; if it was deleted meanwhile, "That repeating
+appointment does not exist in this business.".
 Involved: SERVICE-F33, BASE-F114 (ERPlora's staff recover from a separate copy the series the business no longer has
 with this same creation, after its appointments: it books no date that already has an appointment; a deleted one comes
 back the same, APPOINTMENT-F15)
@@ -684,7 +691,7 @@ is created again as a new series.
 Involved: BASE-F114
 
 ### APPOINTMENT-F16 Block time in the agenda
-<!-- from WORKBOOK.md sha256:820e799c904f -->
+<!-- from WORKBOOK.md sha256:4ccf7feb345b -->
 Status: done
 Actor: manager, assistant
 Screen: Agenda (By professional), assistant
@@ -722,6 +729,11 @@ corrected; a repetition that ends before its first day, "A block
 cannot stop repeating before its first day"; changing from a date backwards, "This change starts before the
 date chosen: it would also change earlier blocks"; removing or changing one that is no longer there, "That
 blocked period does not exist in this business.".
+If the server's answer does not arrive (the connection drops): "We couldn’t confirm whether the time was blocked.
+Blocking it again won’t block it twice."; tapping **Block** again, if the block had already been made, keeps that one
+(with all its dates, if it repeats) and makes no other. If something is changed first and it had already been made,
+nothing more is made: "The block Training was already made, as it was before your latest changes. Find it in the
+agenda: blocking the time again makes another block.".
 Involved: none
 
 ### APPOINTMENT-F17 Charge the appointment at the till
