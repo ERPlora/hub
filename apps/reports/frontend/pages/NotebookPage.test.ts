@@ -1,8 +1,9 @@
 import { type AssistantPageTool, AssistantMarkdown, CopyLinkButton, EmptyState } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { reactive, toValue } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { lostAnswer } from '../../../../base/frontend/__tests__/attempts';
 import { business } from '../../../../base/frontend/__tests__/business';
 import { widget } from '../../../../base/frontend/__tests__/home-fixtures';
 import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
@@ -74,8 +75,9 @@ function holdTurn(m: Awaited<ReturnType<typeof mountReports>>, answer: ReturnTyp
   return gates;
 }
 
-async function setup(saved = report(), answers: Answers = {}) {
+async function setup(saved = report(), answers: Answers = {}, locale: 'en' | 'es' = 'en') {
   const m = await mountReports(NotebookPage, {
+    locale,
     props: { id: 'r1' },
     stubs: {
       IonPopover: { props: ['isOpen'], template: '<div v-if="isOpen"><slot /></div>' },
@@ -301,7 +303,7 @@ describe('NotebookPage', () => {
     expect(m.sent().find((call) => call.path === '/api/reports/blocks/chart')?.body).toEqual({ id: 'b1', chart: 'bar' });
     first.vm.$emit('duplicate', block('b1'));
     await flush();
-    expect(m.sent().find((call) => call.path === '/api/reports/blocks/duplicate')?.body).toEqual({ id: 'b1' });
+    expect(m.sent().find((call) => call.path === '/api/reports/blocks/duplicate')?.body).toEqual({ id: 'b1', attempt_key: expect.stringMatching(/^block-copy-[0-9a-f-]{36}$/) });
     first.vm.$emit('down', block('b1'));
     await flush();
     expect(m.sent().find((call) => call.path === '/api/reports/blocks/move')?.body).toEqual({ id: 'b1', position: 2 });
@@ -309,6 +311,16 @@ describe('NotebookPage', () => {
     await flush();
     expect(mocks.confirm).toHaveBeenCalled();
     expect(m.sent().find((call) => call.path === '/api/reports/blocks/delete')?.body).toEqual({ id: 'b1' });
+  });
+
+  it.each([
+    ['en', 'We couldn’t confirm whether the block was duplicated. Duplicating it again won’t make another copy.'],
+    ['es', 'No hemos podido confirmar si el bloque se duplicó. Si vuelves a duplicarlo no se hará otra copia.'],
+  ] as const)('a block whose duplicate got no answer says that it could not be confirmed (%s)', async (locale, said) => {
+    const m = await setup(report(), { '/api/reports/blocks/duplicate': lostAnswer }, locale);
+    m.wrapper.getComponent(ReportBlock).vm.$emit('duplicate', block('b1'));
+    await flush();
+    expect(toastError).toHaveBeenCalledWith(said);
   });
 
   it("puts a saved block on this device's Home and takes it off every Home", async () => {

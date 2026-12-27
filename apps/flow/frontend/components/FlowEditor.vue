@@ -6,7 +6,7 @@ import { toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonReorderGroup, IonSegment, IonSegmentButton, IonToggle } from '@ionic/vue';
 import { computed, effectScope, type EffectScope, nextTick, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
-import { useAttempted } from '../composables/useAttempted';
+import { useAttempted } from '../../../../base/frontend/lib/attempted';
 import { useCatalog } from '../composables/useCatalog';
 import { provideEventSample } from '../composables/useEventSample';
 import { useFlowSave } from '../composables/useFlowSave';

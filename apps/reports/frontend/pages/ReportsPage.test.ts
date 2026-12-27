@@ -2,11 +2,12 @@
 // the most recently changed first, a page at a time, searched by title and sortable by title or change. A row opens
 // its notebook; Rename, Duplicate and Delete are its actions for whoever manages; «+» starts a new report.
 import { DataTable, EmptyState, InlineFeedback } from '@erplora/ui/components';
-import { AppPage, toastError } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { attemptKeys, lastOfIsAnotherAttempt, lostAnswer } from '../../../../base/frontend/__tests__/attempts';
 import { business } from '../../../../base/frontend/__tests__/business';
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
@@ -223,7 +224,25 @@ describe('ReportsPage', () => {
     m.answerBy({ '/api/reports/reports/duplicate': [201, { id: 'copy' }] });
     await pressRowAction(m.wrapper, 'r1', 'duplicate');
     await flush();
-    expect(m.sent().find((call) => call.path === '/api/reports/reports/duplicate')?.body).toEqual({ id: 'r1' });
+    expect(m.sent().find((call) => call.path === '/api/reports/reports/duplicate')?.body).toEqual({ id: 'r1', attempt_key: expect.stringMatching(/^report-copy-[0-9a-f-]{36}$/) });
+  });
+
+  it.each([
+    ['en', 'We couldn’t confirm whether the report was duplicated. Duplicating it again won’t make another copy.'],
+    ['es', 'No hemos podido confirmar si el informe se duplicó. Si vuelves a duplicarlo no se hará otra copia.'],
+  ] as const)('a copy whose answer was lost says so, and duplicating the same report again is the same attempt (%s)', async (locale, said) => {
+    const m = await withRow({ locale });
+    m.answerBy({ '/api/reports/reports/duplicate': lostAnswer });
+    await pressRowAction(m.wrapper, 'r1', 'duplicate');
+    await flush();
+    expect(toastError).toHaveBeenCalledWith(said);
+    m.answerBy({ '/api/reports/reports/duplicate': [201, { id: 'copy' }] });
+    for (let press = 0; press < 2; press += 1) {
+      await pressRowAction(m.wrapper, 'r1', 'duplicate');
+      await flush();
+    }
+    expect(toastSuccess).toHaveBeenCalledTimes(2);
+    lastOfIsAnotherAttempt(3, attemptKeys(m.sent(), '/api/reports/reports/duplicate'), /^report-copy-[0-9a-f-]{36}$/);
   });
 
   it('asks before deleting a report and then deletes it', async () => {

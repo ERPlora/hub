@@ -24,7 +24,7 @@ import { IonButton, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
-import { useAttempted } from '../composables/useAttempted';
+import { useAttempted } from '../../../../base/frontend/lib/attempted';
 import { useFirstAnswer } from '../composables/useFirstAnswer';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
