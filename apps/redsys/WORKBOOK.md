@@ -105,7 +105,8 @@ equis) en uno sin confirmar; **Reintentar** y **Dar por devuelta** (el de la mar
 dice «Enciende Pedidos online para que las mesas puedan pagar.» a quien puede encender apps.
 
 #### Detalle del pago (ventana)
-Se abre al tocar la fila: la cuenta y lo que se pagó, línea a línea con su importe; el importe, el número de pedido y el
+Se abre al tocar la fila: la cuenta y lo que se pagó, línea a línea con su importe y, debajo, lo que quitó el
+descuento de la cuenta, si lo había; el importe, el número de pedido y el
 código de autorización del banco; el entorno si es de pruebas; la venta, con su número, que abre su documento en Ventas a
 quien puede verlo; cada devolución con su importe, cuándo y cómo quedó, con **Reintentar** y **Dar por devuelta** en la
 que está por resolver; y, si lo decidió una persona, quién y cuándo. Tiene su propia dirección: al recargar o al abrir
