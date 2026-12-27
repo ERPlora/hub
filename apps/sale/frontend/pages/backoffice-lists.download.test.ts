@@ -46,6 +46,7 @@ describe('DepartmentsPage: the query of the list', () => {
     expect(listQueryOf(s.wrapper)).toEqual(query);
     const request = await downloadList(s.wrapper, 'xlsx');
     expect(request).toMatchObject({ ...query, format: 'xlsx' });
-    expect(request.columns.map((column) => column.key)).toEqual(['name', 'tax_category_name', 'sort_order']);
+    // The rate «VAT charged» paints beside the name, in a column of its own (hub#4939).
+    expect(request.columns.map((column) => column.key)).toEqual(['name', 'tax_category_name', 'tax_rate_pct', 'sort_order']);
   });
 });

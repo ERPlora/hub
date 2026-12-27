@@ -4,7 +4,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import type { Component } from 'vue';
 import type { Router } from 'vue-router';
 
-import { mountInShell, type MountOptions as ShellMountOptions, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { type BusinessMountOptions, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -34,8 +34,9 @@ export const SERVICES_OUT_OF_REACH: [string, SessionMe][] = [
 /** An employee only views the lists and the rules and asks for prices. */
 export const EMPLOYEE: SessionMe = { ...MANAGER, user: { id: '2', label: 'Bea' }, permissions: ['pricing.view'] };
 
-/** What a pricing test says of the mount, and the browser's own history with the entries below the page (`browserAt`). */
-export interface MountOptions extends ShellMountOptions {
+/** What a pricing test says of the mount (the business its pages follow, too), and the browser's own history with the
+ *  entries below the page (`browserAt`). */
+export interface MountOptions extends BusinessMountOptions {
   router?: Router;
 }
 

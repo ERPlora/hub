@@ -60,9 +60,8 @@ describe.each(SCREENS)('$name: the record open in its window has its own address
   itOpensItsRecordAtItsAddress<{ id: string }>({
     ...screen,
     mount: async (options: MountOptions) => {
-      const m = await mountPricing(screen.component, { path: screen.path, props: { ...screen.props }, ...options });
+      const m = await mountPricing(screen.component, { path: screen.path, props: { ...screen.props }, business: business(), ...options });
       await m.live();
-      await m.result('base.business.get', business());
       for (const [op, data] of screen.lists) await m.result(op as never, data);
       return m;
     },

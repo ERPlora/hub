@@ -171,6 +171,9 @@ const columns = computed<DataTableColumn<SaleRow>[]>(() => [
     format: (_, row) => money(row.total, moneyOf(row)),
     filter: { type: 'range', amount: true, keys: ['total_min', 'total_max'] },
   },
+  // What «Status» paints as «€5.00 left to refund», in columns of their own in the downloaded file.
+  { key: 'refunded_total', label: t('sale.sales.columns.refunded'), exportOnly: true },
+  { key: 'refundable_total', label: t('sale.sales.columns.leftToRefund'), exportOnly: true },
 ]);
 
 
