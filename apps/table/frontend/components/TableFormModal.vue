@@ -13,6 +13,7 @@ import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
@@ -58,7 +59,7 @@ interface Form {
 }
 
 const t = useT();
-const creation = useCommand('table.table.create');
+const creation = useAttemptedWrite('table.table.create', 'table', () => t('table.add.tableUnknown'));
 const update = useCommand('table.table.update');
 const resize = useCommand('table.table.move');
 const removal = useCommand('table.table.delete');
@@ -93,7 +94,7 @@ watch(
   ([isOpen]) => {
     if (!isOpen) return;
     form.value = fromTable(props.table);
-    creation.error.value = null;
+    creation.start();
     update.error.value = null;
     resize.error.value = null;
     removal.error.value = null;

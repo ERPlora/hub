@@ -99,6 +99,7 @@
       "addTable": "Add table",
       "zoneError": "Could not create the zone",
       "tableError": "Could not create the table",
+      "tableUnknown": "We couldn’t confirm whether the table was added. Adding it again won’t create it twice.",
       "zoneMissing": "Type the name of the zone.",
       "zoneFirst": "Add a zone first: every table is in one."
     },

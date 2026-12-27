@@ -16,6 +16,8 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
+from base.attempts import Attempted
+
 ACTOR_MAX_LENGTH = 128
 #: The side of a table box in plan pixels, and the smallest box a person can grab.
 BOX = 72
@@ -130,7 +132,7 @@ class Zone(Audited):
         return self.name
 
 
-class Table(Audited):
+class Table(Attempted, Audited):
     """A table of the room, with its seats, its shape and its box on the plan of its zone."""
 
     class Shape(models.TextChoices):
