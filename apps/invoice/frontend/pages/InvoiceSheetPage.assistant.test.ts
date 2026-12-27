@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ACCEPTED, readySheet, setupQuoteSheet, setupSheet } from '../__tests__/invoice-sheet';
 import { ACCOUNTANT, click, flush } from '../__tests__/mount-invoice';
-import { forgetPageTools, offered, proposeOnPage } from '../__tests__/page-tools';
+import { carried, forgetPageTools, offered, proposeOnPage } from '../__tests__/page-tools';
+import { plain } from '../lib/format';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/page-tools')).componentsCatchingPageTools(importOriginal));
 
@@ -27,6 +28,22 @@ describe('InvoiceSheetPage and the assistant', () => {
     await s.issue();
     expect((s.issuedBodies()[0].lines as { description: string }[]).map((line) => line.description)).toEqual(['Course', 'Paint']);
     expect(offered()).toEqual([]);
+  });
+
+  it('the next turn hears what the person accepted and undid on the sheet, and that nothing waits any more', async () => {
+    const s = await readySheet();
+    proposeOnPage({ rows: [{ description: 'Paint', price: 45 }] });
+    await flush();
+    await click(s.find('sheet-proposal-1-accept').element);
+    proposeOnPage({ rows: [{ kind: 'note', description: 'No tips' }] });
+    await flush();
+    await click(s.find('sheet-proposal-2-undo').element);
+    await flush();
+    const [tool] = carried();
+    expect([tool.name, s.find('sheet-proposal-2').exists()]).toEqual(['invoice_sheet_propose', false]);
+    expect(plain(tool.description)).toContain(
+      'Waiting: nothing. Accepted, now part of the document: row «Paint». Undone, taken off the sheet: note «No tips». Its total is €175.45 now.',
+    );
   });
 
   it('has no payment terms block nor customer to propose: an invoice says its payment and its recipient in its head', async () => {

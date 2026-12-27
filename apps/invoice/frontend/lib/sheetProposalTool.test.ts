@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { EUR, PAINTING as ROWS } from '../__tests__/proposals';
 import { plain } from './format';
-import { IMPORT_ASKS, proposalReport, SHEET_PROPOSE } from './sheetProposalTool';
+import { IMPORT_ASKS, onTheSheetNow, proposalNamed, proposalReport, SHEET_PROPOSE } from './sheetProposalTool';
 import type { Changed } from './sheetProposalChanges';
 import type { Proposal } from './sheetProposals';
 const PAINT: Proposal = {
@@ -147,5 +147,43 @@ describe('proposalReport', () => {
     );
     expect(plainText(said.sheet.total_once_accepted)).toBe(plainText('847,00 €'));
     expect(report([PAINT]).changed).toBeUndefined();
+  });
+});
+
+describe('onTheSheetNow', () => {
+  const now = (waiting: Proposal[], settled: { accepted?: string[]; undone?: string[] } = {}) =>
+    plain(onTheSheetNow({ waiting, accepted: settled.accepted ?? [], undone: settled.undone ?? [], lines: ROWS, money: EUR, locale: 'es' }));
+
+  it('says what still waits, what the person accepted and undid, and the totals now and once all is accepted', () => {
+    expect(now([PAINT, TERMS], { accepted: ['row «Gloss»'], undone: ['note «No tips»'] })).toBe(
+      plain(
+        'On the sheet now, at this turn: the person accepts and undoes proposals there without telling you, so this, and not an earlier answer of this tool, says what still waits. ' +
+          'Waiting: row «Paint»; block «Terms». Accepted, now part of the document: row «Gloss». Undone, taken off the sheet: note «No tips». ' +
+          'Its total is 242,00 € now and 296,45 € once everything waiting is accepted.',
+      ),
+    );
+  });
+
+  it('says that nothing waits, and only the total now', () => {
+    expect(now([], { accepted: ['row «Paint»'] })).toMatch(/Waiting: nothing\. Accepted, now part of the document: row «Paint»\. Its total is 242,00 € now\.$/);
+  });
+
+  it('keeps the description of the tool under the 4000 characters a turn takes, however much was proposed', () => {
+    const long = 'A row of a quote with a very long text to describe what is charged for';
+    const many = Array.from({ length: 30 }, (_, id): Proposal => ({ ...PAINT, id, lines: [{ ...PAINT.lines[0], description: `${long} ${id}` }] }));
+    const names = many.map(proposalNamed);
+    const said = now(many, { accepted: names, undone: names });
+    expect(`${SHEET_PROPOSE.description} ${said}`.length).toBeLessThanOrEqual(4000);
+    expect(said).toContain('and 22 more.');
+    expect(said).toContain(`row «${long.slice(0, 47)}…»`);
+  });
+});
+
+describe('proposalNamed', () => {
+  it('names rows by the kind and text of their first, a block by its title or first line, and a customer by its name', () => {
+    expect([PAINT, UPKEEP, TERMS].map(proposalNamed)).toEqual(['row «Paint»', 'section «Upkeep», 2 rows in all', 'block «Terms»']);
+    expect(proposalNamed({ ...TERMS, block: { ...TERMS.block, title: '', body: 'Half now\nHalf later' } })).toBe('block «Half now»');
+    expect(proposalNamed({ id: 6, kind: 'customer', customer: WEDDINGS, card: CARD })).toBe('customer «Bodas Mar SL»');
+    expect(proposalNamed({ id: 7, kind: 'customer', customer: WEDDINGS, card: null })).toBe('customer «Bodas Mar, S.L.»');
   });
 });

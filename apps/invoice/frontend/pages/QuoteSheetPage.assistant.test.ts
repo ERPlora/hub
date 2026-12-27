@@ -8,7 +8,7 @@ import { customerRow, DETAIL } from '../../../customer/frontend/__tests__/fixtur
 import { business, click, flush, type MountOptions, mountInvoice, OWNER, page } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
 import { NO_TEMPLATES } from '../__tests__/template';
-import { forgetPageTools, offered, proposeOnPage } from '../__tests__/page-tools';
+import { carried, forgetPageTools, offered, proposeOnPage } from '../__tests__/page-tools';
 import SheetLineRow from '../components/SheetLineRow.vue';
 import { plain } from '../lib/format';
 import type { QuoteLineOut, QuoteOut } from '../operations/quotes';
@@ -66,6 +66,22 @@ describe('QuoteSheetPage and the assistant', () => {
     expect(s.find('sheet-proposal-1').exists()).toBe(false);
     expect(s.text('sheet-totals-total')).toMatch(/€54\.45$/);
     expect(s.sent()).toEqual([]);
+  });
+
+  it('the next turn hears what the person accepted and undid on the sheet, and that nothing waits any more', async () => {
+    const s = await setup();
+    proposeOnPage({ rows: [{ description: 'Paint', price: 45 }] });
+    await flush();
+    await click(s.find('sheet-proposal-1-accept').element);
+    proposeOnPage({ rows: [{ kind: 'note', description: 'No tips' }] });
+    await flush();
+    await click(s.find('sheet-proposal-2-undo').element);
+    await flush();
+    const [tool] = carried();
+    expect([tool.name, s.find('sheet-proposal-2').exists()]).toEqual(['invoice_sheet_propose', false]);
+    expect(plain(tool.description)).toContain(
+      'Waiting: nothing. Accepted, now part of the document: row «Paint». Undone, taken off the sheet: note «No tips». Its total is €54.45 now.',
+    );
   });
 
   it('«Save» keeps what was accepted and not what still waits', async () => {

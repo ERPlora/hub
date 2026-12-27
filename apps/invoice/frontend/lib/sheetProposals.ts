@@ -40,6 +40,13 @@ export type Proposal =
   | ({ id: number; kind: 'block' } & ProposedBlock)
   | ({ id: number; kind: 'customer' } & ProposedParty);
 
+/** What its «Accept» and «Undo» are named after: its first row, its block’s title or first line, or its customer. */
+export function nameOf(proposal: Proposal): string {
+  if (proposal.kind === 'rows') return proposal.lines[0]?.description ?? '';
+  if (proposal.kind === 'customer') return proposal.card?.customer_name ?? proposal.customer.name;
+  return proposal.block.title || proposal.block.body.split('\n')[0];
+}
+
 /** What the sheet is now, to read a proposal against. */
 export interface ProposalSheet {
   lines: readonly DraftLine[];
