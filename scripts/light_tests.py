@@ -3,9 +3,10 @@
     uv run --no-project python -m scripts.light_tests --base <ref> --shards <the whole suite's>
 
 A light run fits a few jobs of the small runners and ends in minutes. It runs the guardrails, the changed apps, the
-changed test modules, the tests named after the other changed modules, the tests that hold a closed list of what the
-branch changes (CONTRACTS) and, while the whole stays within BUDGET, the apps that depend on the changed ones and the
-tests that name a changed frontend. Its browser smoke runs, in one job, the @smoke specs named after the apps whose
+changed test modules, the tests named after the other changed modules and, while the whole stays within BUDGET, the apps
+that depend on the changed ones and the tests that name a changed frontend. Beyond BUDGET it runs the tests
+scripts/checks.sh fast chooses besides (scripts/checks.py, ``swept``): those that walk every app, but the platform's slow
+ones, and those that hold a closed list of what the branch changes. Its browser smoke runs, in one job, the @smoke specs named after the apps whose
 screens the branch changes. What it leaves out goes to the run's log, and the merge queue runs everything before a
 promotion reaches main. A promotion's own branch changes nothing, so it runs no test here. Only when it cannot read the
 code, as a syntax newer than the Python it runs on, does it run the whole suite.
@@ -34,7 +35,7 @@ from scripts.affected_tests import (
     server_only,
     testpaths,
 )
-from scripts.checks import named_tests
+from scripts.checks import contracts, named_tests, swept
 
 TEST = re.compile(r"^\s*(?:async )?def test_", re.MULTILINE)
 #: The test functions a light run adds beyond what the branch itself changes: about a fifth of the suite.
@@ -42,14 +43,6 @@ BUDGET = 5000
 #: The test functions of a shard, about eight minutes of a small runner, and the most shards a light run asks for.
 PER_SHARD = 1700
 MOST_SHARDS = 3
-#: The changes no test is named after that a test holding a closed list of them catches: the map of every route, which
-#: the test of base's routes compares with its list; a migration, which the code of before has to survive; and the
-#: operations of an app or of the platform, whose cards' reads need a sample of the data they take.
-CONTRACTS = (
-    (re.compile(r"frontend/generated/operations\.json"), "base/tests/test_api.py"),
-    (re.compile(r"(?:\w+/)+migrations/\d{4}_\w+\.py"), "base/tests/test_migration_safety.py"),
-    (re.compile(r"(?:base|apps/\w+)/(?:services|queries|schemas)(?:/\w+)*\.py"), "base/tests/test_card_reads.py"),
-)
 #: A test of the frontend, which no screen draws.
 FRONTEND_TEST = re.compile(r"(?:.+/)?__tests__/.+|.+\.test\.ts")
 #: An app's screen: its frontend, by the app's name.
@@ -84,25 +77,19 @@ def chosen(root: Path, changed: list[str]) -> set[str]:
     paths |= {str(path.relative_to(root)) for path in (root / "tests").glob("test_guardrails*.py")}
     unnamed = []
     for path in outside:
-        tests = tests_of(root, roots, path) | contracts(root, [path])
+        tests = tests_of(root, roots, path) | contracts([path])
         paths |= tests
         if not tests and not FRONTEND.fullmatch(path):
             unnamed.append(path)
     if unnamed:
         say("notice", f"no test is named after {', '.join(unnamed)}: the merge queue runs the whole suite on it")
-    paths |= contracts(root, changed)
     extras = [{f"{APPS}/{app}" for app in affected(apps, graph)}]
     if any(FRONTEND.fullmatch(path) for path in outside):
         extras.append(frontend_tests(root, roots))
     for extra in extras:
         paths = with_room(root, paths, extra - paths)
-    return paths
-
-
-def contracts(root: Path, changed: list[str]) -> set[str]:
-    """The tests that hold a closed list of what the branch changes (CONTRACTS)."""
-    return {test for pattern, test in CONTRACTS
-            if any(pattern.fullmatch(path) for path in changed) and (root / test).is_file()}
+    # Past the budget, as they take no room from those apps. No test walks a tool's settings or a workflow.
+    return paths | swept([path for path in changed if path.split("/")[0] in roots])
 
 
 def with_room(root: Path, paths: set[str], extra: set[str]) -> set[str]:

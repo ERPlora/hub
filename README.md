@@ -37,7 +37,8 @@ de `pyproject.toml` y `complexipy-snapshot.json`), y el que exige que cada módu
 test con su nombre, el mismo que se corre cuando el módulo cambia (abajo); no cuentan los ficheros solo movidos ni un
 `__init__.py` que solo importa. Con ellos pasa las pruebas que la CI elige para el cambio fuera de la app que cambia,
 con su mismo selector (`scripts/affected_tests.py`) y sin lista propia: las que leen un fichero que toca el
-cambio (los WORKBOOK, los specs del e2e, `.file-size-allow`) y, cuando toca una app o algo que la CI no sabe acotar, las
+cambio (los WORKBOOK, los specs del e2e, `.file-size-allow`), las que guardan una lista cerrada o una regla común de lo
+que toca (`CONTRACTS` en `scripts/checks.py`: las de todos los catálogos si cambia un `.po`…) y, cuando toca una app o algo que la CI no sabe acotar, las
 de la carpeta `tests/` que recorren todas las apps (la fila «Operaciones» de cada README, la ayuda publicada, las
 traducciones de los WORKBOOK…). Ninguna de estas necesita una base de datos aquí
 (`scripts/no_database.py` las salta antes de montar sus fixtures, por su marca o porque una fixture la abre, y el resumen dice cuántas): sin ella se paran en un error en
@@ -602,14 +603,18 @@ token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
 2. **Ese check es ligero** (`ci.yml`, `test.yml` con `light`): unos minutos y en máquinas `ubuntu-latest`, sin la
    suite entera y sin el recorrido de textos. Corre los lints, ESLint, los tipos, el build y Vitest si la rama toca algo
    que lee el frontend, y los tests de Python que elige `scripts/light_tests.py`: los guardarraíles, las apps tocadas, los
-   módulos de prueba tocados, los que llevan el nombre de cada módulo tocado y los que guardan una lista cerrada de lo
-   que la rama cambia: el del mapa de rutas de `base/` (`base/tests/test_api.py`) si cambia el mapa generado
-   `frontend/generated/operations.json`, el de las migraciones que aguanta el código de antes
-   (`base/tests/test_migration_safety.py`) si trae o cambia una migración, y el de las lecturas que hace la ficha de cada
-   escritura del asistente (`base/tests/test_card_reads.py`) si cambia las operaciones de una app o de la plataforma
-   (sus `services`, `queries` o `schemas`). Otra prueba de ese tipo entra en la lista (`CONTRACTS`) cuando se la ve caer
-   en la cola por un cambio que la rama no probó. Con ellos van las apps que dependen de las
-   tocadas y las pruebas que nombran el frontend, mientras quepan en tres trozos. Si la rama cambia la pantalla de una
+   módulos de prueba tocados, los que llevan el nombre de cada módulo tocado y, con la misma función que
+   `scripts/checks.sh fast` (`swept`, en `scripts/checks.py`), los que recorren todas las apps y los que guardan una lista
+   cerrada o una regla común de lo que la rama cambia (`CONTRACTS`): el del mapa de rutas de `base/`
+   (`base/tests/test_api.py`) si cambia el mapa generado `frontend/generated/operations.json`, el de las migraciones que
+   aguanta el código de antes (`base/tests/test_migration_safety.py`) si trae o cambia una migración, el de las lecturas
+   que hace la ficha de cada escritura del asistente (`base/tests/test_card_reads.py`) si cambia las operaciones de una
+   app o de la plataforma (sus `services`, `queries` o `schemas`), y los de los textos de todos los catálogos
+   (`base/tests/test_locale_*.py` y `base/tests/test_po.py`) si cambia un `.po`. Los que recorren todas las apps son los de
+   `tests/` y los de las propias apps, como los de las palabras de Automatizaciones, y se encuentran leyendo su código,
+   sin lista; los de `base/`, `config/` y `control/` tardan mucho más y quedan para la cola. Otra prueba entra en
+   `CONTRACTS` cuando se la ve caer en la cola por un cambio que la rama no probó. Con ellos van las apps que dependen de
+   las tocadas y las pruebas que nombran el frontend, mientras quepan en tres trozos. Si la rama cambia la pantalla de una
    app (su `frontend/`, sin sus pruebas), corre también, en un solo job de las máquinas de GitHub, el humo de navegador
    de esa app: las specs `@smoke` que llevan su nombre (`sale-pos.spec.ts` para `sale`), app a app mientras quepan nueve
    pruebas, lo que corre cada job del humo de la cola. Un cambio de lo que comparten todas las pantallas deja el humo a
