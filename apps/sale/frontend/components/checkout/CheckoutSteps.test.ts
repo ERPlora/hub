@@ -6,8 +6,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, shallowRef } from 'vue';
 
+import { lostFile, serverAnswers, serverSilent, stubReload } from '../../../../../base/frontend/__tests__/lost-file';
 import { appComponent, type ComponentLoader } from '../../../../../base/frontend/lib/app-components';
-import { click, errorFrame, flush, mountSale } from '../../__tests__/mount-sale';
+import { click, errorFrame, flush, MANAGER, type MountOptions, mountSale } from '../../__tests__/mount-sale';
 import type { Added } from '../../lib/checkout/steps';
 import type { SaleOut } from '../../operations/sales';
 import CheckoutSteps from './CheckoutSteps.vue';
@@ -45,7 +46,11 @@ const LOADERS: Record<string, ComponentLoader> = {
       default: fakeStep('step-Round', { adds: () => ({ amount: 30, label: 'Round', issue: '' }), record: recordRound, ready: () => roundReady.value }),
     }),
   Broken: () => Promise.reject(new Error('the chunk did not arrive')),
+  // After a deploy the open page asks for the old file of the step, which the server no longer has (a 404).
+  Gone: () => Promise.reject(lostFile('http://localhost/static/spa/assets/TipStep-Bx1kQ2.js')),
 };
+/** The steps whose code never arrives: none of them is painted. */
+const NEVER_PAINTED = ['Broken', 'Gone'];
 
 afterEach(() => {
   vi.mocked(appComponent).mockReset();
@@ -54,12 +59,12 @@ afterEach(() => {
   roundReady.value = true;
 });
 
-async function setup(steps: (typeof TIP)[] | null = [TIP], props: Record<string, unknown> = {}) {
+async function setup(steps: (typeof TIP)[] | null = [TIP], props: Record<string, unknown> = {}, options: Omit<MountOptions, 'props'> = {}) {
   vi.mocked(appComponent).mockImplementation((_app, name) => LOADERS[name]);
-  const m = await mountSale(CheckoutSteps, { props: { total: 900, discount: 100, method: CARD, tendered: 0, payment: 1, locked: false, ...props } });
+  const m = await mountSale(CheckoutSteps, { ...options, props: { total: 900, discount: 100, method: CARD, tendered: 0, payment: 1, locked: false, ...props } });
   await m.live();
   if (steps) await m.result(OP, { steps });
-  await vi.waitFor(() => expect(m.wrapper.findAll('[data-testid^="step-"]').length).toBe(steps?.filter((s) => s.component !== 'Broken').length ?? 0));
+  await vi.waitFor(() => expect(m.wrapper.findAll('[data-testid^="step-"]').length).toBe(steps?.filter((s) => !NEVER_PAINTED.includes(s.component)).length ?? 0));
   const added = () => m.wrapper.emitted<[Added]>('update:added')?.at(-1)?.[0];
   const charged = async () => {
     (m.wrapper.vm as unknown as { afterCharge: (sale: SaleOut, key: string, charged: Added[]) => void }).afterCharge(SALE, 'sale-key', CHARGED);
@@ -100,11 +105,14 @@ describe('CheckoutSteps: the steps of the apps on', () => {
     expect(s.added()).toEqual({ amount: 0, label: '', issue: '', parts: {} });
   });
 
-  it('a step whose code does not arrive is left out and logged, and the others stay', async () => {
+  it('a step whose code does not arrive is left out, logged and said with «Retry», and the others stay', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const s = await setup([{ key: 'x.broken', app: 'x', component: 'Broken' }, TIP]);
     expect(s.added()).toEqual({ amount: 50, label: 'Tip', issue: '', parts: { 'tip.tip': 50 } });
     await vi.waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('the step x.broken of the charge could not load'), expect.any(Error)));
+    const lost = s.find('sale-checkout-steps-lost');
+    expect(lost.text()).toContain('Something an app adds to the charge could not load. Check the connection and try again.');
+    expect(lost.find('[data-testid="sale-checkout-steps-lost-retry"]').text()).toBe('Retry');
   });
 
   it('a list that cannot be read says the server’s words with «Retry»', async () => {
@@ -197,6 +205,55 @@ describe('CheckoutSteps: ready, so that the sheet paints its tenders with them',
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const s = await setup([{ key: 'x.broken', app: 'x', component: 'Broken' }, TIP]);
     await vi.waitFor(() => expect(ready(s)).toBe(1));
+  });
+});
+
+describe('CheckoutSteps: a step whose file is gone after a deploy', () => {
+  const GONE = { key: 'tip.tip', app: 'tip', component: 'Gone' };
+  /** A session whose menu names the step's app, as the server sends it in the person's language. */
+  const WITH_TIPS = { ...MANAGER, menu: [...MANAGER.menu, { id: 'tip', label: 'Tips', items: [] }] };
+  const ready = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.emitted('ready')?.length ?? 0;
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+  });
+
+  it('loads the page again once the server answers for it, and the tenders never paint without the step', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    serverAnswers(404);
+    const reload = stubReload();
+    const s = await setup([GONE, ROUND], {}, { session: WITH_TIPS });
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
+    expect(s.find('sale-checkout-steps-lost').exists()).toBe(false);
+    expect(ready(s)).toBe(0);
+  });
+
+  it('without an answer from the server it says whose part did not load, with «Retry», which loads the page once the server answers', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fetch = serverSilent();
+    const reload = stubReload();
+    const s = await setup([GONE, ROUND], {}, { session: WITH_TIPS });
+    await vi.waitFor(() => expect(s.find('sale-checkout-steps-lost').exists()).toBe(true));
+    expect(s.find('sale-checkout-steps-lost').text()).toContain('What Tips adds to the charge could not load. Check the connection and try again.');
+    expect(s.find('step-Round').exists()).toBe(true);
+    expect(s.added()).toEqual({ amount: 30, label: 'Round', issue: '', parts: { 'round.round': 30 } });
+    await vi.waitFor(() => expect(ready(s)).toBe(1));
+    expect(reload).not.toHaveBeenCalled();
+
+    fetch.mockResolvedValue({ status: 200 } as Response);
+    await click(s.find('sale-checkout-steps-lost-retry').element);
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
+  });
+
+  it('in Spanish too', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    serverSilent();
+    stubReload();
+    const s = await setup([GONE], {}, { session: { ...WITH_TIPS, menu: [{ id: 'tip', label: 'Propinas', items: [] }] }, locale: 'es' });
+    await vi.waitFor(() => expect(s.find('sale-checkout-steps-lost').exists()).toBe(true));
+    expect(s.find('sale-checkout-steps-lost').text()).toContain('No se ha podido cargar lo que Propinas añade al cobro. Comprueba la conexión e inténtalo de nuevo.');
+    expect(s.find('sale-checkout-steps-lost-retry').text()).toBe('Reintentar');
   });
 });
 
