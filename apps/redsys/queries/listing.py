@@ -124,6 +124,8 @@ def get_payment(ctx: OperationContext, data: PaymentRefIn) -> dict:
     payment = _with_refunded(Payment.objects.filter(pk=found(data.id).pk)).get()
     return _row(payment) | {
         "lines": payment.lines,
+        # The lines are kept as the customer read them, at their price: the rest is what the check's discount took off.
+        "discount": sum(line["amount"] for line in payment.lines) - payment.amount if payment.lines else 0,
         "authorization_code": payment.authorization_code,
         "environment": payment.environment,
         "sale": None if payment.sale_id is None else _sale(ctx, payment.sale_id),

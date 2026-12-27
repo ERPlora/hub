@@ -455,7 +455,7 @@ longer offered with “Coffee”."), and then it is rejected; whoever may not ac
 Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, ONLINE_ORDER-F19, TABLE-F09, TABLE-F10, TABLE-F18, TABLE-F28, SALE-F19, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 The customer sees whether their order was accepted and their table's check
-<!-- from WORKBOOK.md sha256:b85d2a39e75a -->
+<!-- from WORKBOOK.md sha256:d24947cbbe78 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -469,8 +469,9 @@ Steps:
 3. On reloading the page the orders that phone sent are still there; those of another phone at the table are not.
 4. With the table's check open, **See the check · €25.50** shows at the top, with the check's total. It opens **Your
    check**: everything on the table's check, whether that phone, another phone at the table or the waiter at the POS
-   ordered it, each line with its quantity, what it comes with and its amount, the discount if there is one and the
-   total: the same as the waiter sees at the POS. An order that still waits is not on the check: it stays under **Your
+   ordered it, each line with its quantity, what it comes with and its amount, with that line's own discount if it has
+   one; what the check's discount takes off, if there is one, and the total: the same as the waiter sees at the POS. The
+   lines less that discount make the total, and the amounts carry the VAT even when the business's prices do not. An order that still waits is not on the check: it stays under **Your
    orders**. With the check split in two at the POS, it shows both together.
 5. The check updates on its own every few seconds, also with **Your check** open: what the waiter rings up shows
    without touching anything. If the check can be paid from the table, **Your check** has **Pay by card**; if not

@@ -137,6 +137,14 @@ def test_one_payment_has_what_was_paid_its_refunds_and_who_decided_it(now):
     ]
 
 
+@pytest.mark.parametrize(("amount", "discount"), [(450, 50), (500, 0)], ids=["discounted", "kept without its discount"])
+def test_the_lines_of_a_payment_less_the_check_s_discount_make_what_was_paid(amount, discount):
+    line = {"id": "0193e1a0-0000-7000-8000-000000000001", "name": "Caña", "quantity": "2", "unit": "unit",
+            "modifiers": [], "components": [], "is_child": False, "amount": 500}  # fmt: skip
+    payment = make_payment(lines=[line], amount=amount)
+    assert run("redsys.payment.get", {"id": str(payment.id)}).discount == discount
+
+
 def test_an_unknown_payment_is_not_found():
     with pytest.raises(NotFound) as refused:
         run("redsys.payment.get", {"id": "0193e1a0-0000-7000-8000-00000000dead"})
