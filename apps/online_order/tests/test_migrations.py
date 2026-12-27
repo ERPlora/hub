@@ -3,7 +3,7 @@ table sends and their lines, 0003 who decided an order and when, 0004 the settin
 switch of orders ahead for pickup, 0007 the delivery zones with their postal codes and the switch of orders ahead for
 delivery, 0008 the orders ahead for delivery with their address, postal code and charge, 0009 a line's quantity with
 decimals and its unit, for a dish sold by a measure, 0011 the status of an order its customer cancelled, and going back
-undoes each.
+undoes each (0012, the attempt that sent an order, with the others' in ``base/tests/test_attempts_migrations.py``).
 
 They run on a business's own database, cloned from the template for the test, through the migrator's alias as
 ``migrate_hubs`` runs them.
@@ -134,6 +134,7 @@ def test_0009_goes_back_and_forth(database):
 def test_0011_goes_back_and_forth(database):
     """Only the status's choices change: no column does."""
     order = "online_order_order"
+    migrate(database, [("online_order", "0011_order_cancelled_by_the_customer")])
     before = column_types(database, order)
     back = migrate(database, [("online_order", "0010_custom_data")])
     assert "cancelled" not in dict(back.get_model("online_order", "Order")._meta.get_field("status").choices)
@@ -141,3 +142,4 @@ def test_0011_goes_back_and_forth(database):
     forth = migrate(database, [("online_order", "0011_order_cancelled_by_the_customer")])
     assert "cancelled" in dict(forth.get_model("online_order", "Order")._meta.get_field("status").choices)
     assert column_types(database, order) == before
+

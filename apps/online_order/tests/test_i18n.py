@@ -10,7 +10,7 @@ from apps.online_order.queries import set_menus
 from apps.online_order.models import DeliveryPostalCode, DeliveryZone, Order, OrderLine, Settings, TableCode
 from apps.online_order.queries import delivery_zones as zone_reads
 from apps.online_order.queries import ordering_ahead, qr_cards
-from apps.online_order.services import delivery_zones
+from apps.online_order.services import attempts, delivery_zones
 from base.tests.po import (
     catalogue_key,
     compiled_differences,
@@ -50,6 +50,7 @@ def visible_texts() -> set[str]:
         delivery_order.NO_ADDRESS,
         delivery_order.DELIVERY_LINE,
         qr_cards.NO_QR_CODES,
+        attempts.ORDER_REUSED,
     ]
     with translation.override("en"):
         return {catalogue_key(text) for text in lazies}
@@ -97,3 +98,5 @@ def test_spanish_texts():
         assert str(delivery_order.NO_ADDRESS) == "Este encargo ya no tiene dirección de entrega: recházalo."
         assert str(delivery_order.DELIVERY_LINE) == "Envío"
         assert str(pickup.UNNAMED_TITLE["delivery"]) % {"time": "21:30"} == "A domicilio · 21:30"
+        reused = "Tu pedido ya se había enviado, tal como estaba antes de tus últimos cambios. Si lo envías otra vez, llegará otro pedido."
+        assert str(attempts.ORDER_REUSED) == reused

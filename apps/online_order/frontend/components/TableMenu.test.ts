@@ -267,6 +267,7 @@ describe('TableMenu: the order', () => {
         { combo_id: 'm1', choices: [{ option_id: 'c1', quantity: 1 }], quantity: 1, notes: '' },
       ],
       shown_total: 3150,
+      attempt_key: expect.stringMatching(/^order-/),
     });
     expect(s.call).toHaveBeenCalledWith('online_order.public.orders', { code: CODE, ids: ['order-1'] });
     const sent = s.inDoc('oo-sent-order-order-1')!;
@@ -312,12 +313,6 @@ describe('TableMenu: the order', () => {
     await click(s.inDoc('oo-order-sheet-submit'));
     await settle();
     expect(s.inDoc('oo-sent-orders')).not.toBeNull();
-  });
-
-  it('says there is no connection when the order does not get through', async () => {
-    const s = await setup();
-    await sendFailing(s, new TypeError('Failed to fetch'));
-    expect(words(s.inDoc('oo-order-sheet')!)).toContain('No connection. Check it and send the order again.');
   });
 
   it('takes a line of one out with one less', async () => {

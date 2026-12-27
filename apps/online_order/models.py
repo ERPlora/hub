@@ -6,6 +6,7 @@ from live.models import UUIDModel
 from apps.online_order.models_delivery import POSTAL_CODE_LENGTH
 from apps.online_order.models_delivery import DeliveryPostalCode as DeliveryPostalCode
 from apps.online_order.models_delivery import DeliveryZone as DeliveryZone
+from base.attempts import Attempted
 
 
 class TableCode(UUIDModel):
@@ -26,7 +27,7 @@ class TableCode(UUIDModel):
         return self.code
 
 
-class Order(UUIDModel):
+class Order(Attempted, UUIDModel):
     """What a table's customer sends from their phone: it goes into the table's open check, or waits as pending until
     somebody of the staff accepts or rejects it. Ordered ahead for pickup or delivery, it has no table: the customer's
     card and the pickup or delivery time instead, and it always waits. For delivery, also where it goes and the charge
