@@ -10,11 +10,24 @@ from pathlib import Path
 import pytest
 from scratch_git import commit_files, run_git
 
+from scripts import light_tests
+from scripts.checks import swept
+
 ROOT = Path(__file__).resolve().parents[1]
 GUARDRAIL = "tests/test_guardrails_size.py"
 ROUTE_MAP = "base/tests/test_api.py"
 MIGRATIONS = "base/tests/test_migration_safety.py"
 CARD_READS = "base/tests/test_card_reads.py"
+QUOTES = "base/tests/test_locale_quotes.py"
+CATALOGS = {QUOTES, "base/tests/test_locale_plurals.py", "base/tests/test_po.py"}
+#: The server's files of a change to Sales that added a notice whose English text quoted with «…».
+A_NEW_NOTICE = [
+    "apps/sale/WORKBOOK.en.md", "apps/sale/WORKBOOK.md", "apps/sale/frontend/locale/en.json",
+    "apps/sale/frontend/pages/PosPage.vue", "apps/sale/locale/es/LC_MESSAGES/django.mo",
+    "apps/sale/locale/es/LC_MESSAGES/django.po", "apps/sale/schemas/settings.py", "apps/sale/services/settings.py",
+    "apps/sale/services/settings_attempts.py", "apps/sale/tests/test_services_settings_attempts.py",
+    "base/tests/test_attempts_migrations.py", "tests/e2e/sale-lost-answer.spec.ts",
+]
 
 
 def a_smoke_spec(count: int) -> str:
@@ -84,7 +97,51 @@ def test_an_app_most_others_depend_on_runs_alone_and_the_log_says_who_runs_the_r
     assert "apps/invoice" in log and "merge queue" in log
 
 
-def test_the_tests_that_walk_every_app_are_left_to_the_merge_queue(repo):
+def test_a_new_notice_of_an_app_runs_the_tests_that_read_the_texts_of_every_app():
+    paths = light_tests.chosen(ROOT, A_NEW_NOTICE)
+    assert CATALOGS | {"apps/flow/tests/test_field_words.py", "apps/flow/tests/test_action_words.py"} <= paths
+    assert light_tests.tests_in(ROOT, paths) <= light_tests.BUDGET
+
+
+def test_a_light_run_runs_what_the_checks_before_a_push_choose_beyond_the_changed_app():
+    assert swept(A_NEW_NOTICE) <= light_tests.chosen(ROOT, A_NEW_NOTICE)
+
+
+WALKER = "from django.apps import apps\n\nALL = apps.get_app_configs()\n" + a_module_of(1)
+
+
+@pytest.fixture
+def walked(repo):
+    commit_files(repo, {"tests/test_walker.py": WALKER})
+    run_git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    return repo
+
+
+@pytest.mark.parametrize("changed", ["apps/tax/services.py", "base/services/hub.py"])
+def test_a_change_to_the_server_runs_the_tests_of_the_tests_folder_that_walk_every_app(walked, changed):
+    assert "tests/test_walker.py" in select(walked, changed)[0]["paths"]
+
+
+def test_the_tests_that_walk_every_app_take_no_room_from_the_apps_that_depend_on_the_changed_one(repo):
+    commit_files(repo, {"tests/test_walker.py": WALKER + a_module_of(3000)})
+    run_git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    assert {"apps/sale", "apps/table", "tests/test_walker.py"} <= set(select(repo, "apps/sale/services.py")[0]["paths"])
+
+
+@pytest.mark.parametrize("changed", ["uv.lock", ".github/workflows/ci.yml", "frontend/App.vue"])
+def test_a_change_outside_what_they_walk_leaves_those_tests_to_the_merge_queue(walked, changed):
+    assert "tests/test_walker.py" not in select(walked, changed)[0]["paths"]
+
+
+@pytest.mark.parametrize("catalog", ["apps/sale", "base", "control"])
+def test_a_branch_that_changes_a_catalog_runs_every_test_of_the_catalogs(repo, catalog):
+    commit_files(repo, dict.fromkeys((*CATALOGS, "base/tests/test_locale_new.py"), a_module_of(1)))
+    run_git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    paths = set(select(repo, f"{catalog}/locale/es/LC_MESSAGES/django.po")[0]["paths"])
+    assert CATALOGS | {"base/tests/test_locale_new.py"} <= paths
+
+
+def test_the_slow_tests_that_walk_every_app_are_left_to_the_merge_queue(repo):
     assert "base/tests/test_every_app.py" not in select(repo, "apps/website/services.py")[0]["paths"]
 
 
