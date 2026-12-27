@@ -91,6 +91,8 @@ const range = computed(() => ({ date_from: days.value[0], date_to: days.value[da
 const listParams = computed(() => ({ ...range.value, sort: 'start' as const, ...(status.value ? { status: status.value } : {}) }));
 
 const list = useLiveAllRows('appointment.appointment.list', () => listParams.value);
+/** The range's own appointments: the list still holds the previous range's while the new one's answer comes. */
+const rows = computed(() => list.rows.value.filter((row) => days.value.includes(dayOf(row.start))));
 
 const lanes = useLive('appointment.agenda.lanes', range);
 const blocks = useLive(
@@ -316,7 +318,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
     />
     <AppointmentList
       v-else-if="view === 'list'"
-      :rows="list.rows.value"
+      :rows="rows"
       :list-query="{ operation: 'appointment.appointment.list', params: listParams }"
       :can-add="canAdd"
       :can-delete="canDelete"
@@ -398,7 +400,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
           :hours="dayHours"
           :loading="rangeLoading"
           :lanes="lanes.data.value?.rows ?? []"
-          :appointments="list.rows.value"
+          :appointments="rows"
           :blocks="blocks.data.value?.rows ?? []"
           :start-hour="settings?.calendar_start_hour ?? 8"
           :end-hour="settings?.calendar_end_hour ?? 20"
@@ -418,7 +420,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
           v-else
           :days="days"
           :lanes="lanes.data.value?.rows ?? []"
-          :appointments="list.rows.value"
+          :appointments="rows"
           :now="clock"
           :can-book="canAdd"
           :can-move="canChange"

@@ -16,7 +16,7 @@ import { computed, ref } from 'vue';
 import { useGridStart } from '../composables/useGridStart';
 import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
-import { dayOf, formatDay, formatTime, minutesOf, wallLength } from '../lib/clock';
+import { formatDay, formatTime, minutesOf, wallLength } from '../lib/clock';
 import { drawnHours } from '../lib/grid-hours';
 import { allows, customerLabel } from '../lib/states';
 import { type Across, sideBySide, type Stretch } from '../lib/tracks';
@@ -87,9 +87,6 @@ interface Span {
   height: number;
 }
 
-/** The day's own appointments: the page may still hold another day's while the new one's answer comes. */
-const dayRows = computed(() => props.appointments.filter((row) => dayOf(row.start) === props.day));
-
 const lanes = computed<Lane[]>(() => {
   const out: Lane[] = props.lanes.map((lane) => ({
     key: lane.staff_id,
@@ -98,7 +95,7 @@ const lanes = computed<Lane[]>(() => {
     color: lane.color,
     takesBookings: lane.takes_bookings,
   }));
-  if (dayRows.value.some((row) => row.staff_id === null)) {
+  if (props.appointments.some((row) => row.staff_id === null)) {
     out.push({ key: UNASSIGNED, staffId: null, name: t('appointment.grid.unassigned'), color: '', takesBookings: false });
   }
   return out;
@@ -185,7 +182,7 @@ const placedAt = (span: Span, across: Across): Record<string, string> => ({ ...p
 const placed = computed(() => {
   const out = new Map<string, Across>();
   for (const lane of lanes.value) {
-    const rows = dayRows.value.filter((row) => laneKeyOf(row) === lane.key);
+    const rows = props.appointments.filter((row) => laneKeyOf(row) === lane.key);
     const stretches = rows.map((row) => ({ id: row.id, from: minutesOf(row.start), to: minutesOf(row.start) + onTheWall(row) }));
     for (const [id, across] of sideBySide(stretches)) out.set(id, across);
   }
@@ -204,7 +201,7 @@ function blockStyle(row: AppointmentRow): Record<string, string> {
   return { ...style, transform: `translate(${dragged.dx}px, ${snappedMinutes(dragged) * props.pxPerMinute}px)`, zIndex: '5' };
 }
 
-const visibleRows = (lane: Lane) => dayRows.value.filter((row) => laneKeyOf(row) === lane.key && spanOf(row));
+const visibleRows = (lane: Lane) => props.appointments.filter((row) => laneKeyOf(row) === lane.key && spanOf(row));
 
 /** The blocks painted in a column, side by side while they overlap, as its appointments. */
 function laneBlocks(lane: Lane): Array<{ block: BlockedTimeOut; span: Span; style: Record<string, string> }> {

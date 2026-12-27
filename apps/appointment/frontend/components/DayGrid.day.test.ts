@@ -1,14 +1,11 @@
-// APPOINTMENT-F01 and F16 on «By professional · Day»: the grid paints only what falls on the day it shows. The agenda
-// may still hold another day's appointments and blocks (the day before, while the new day's answer comes): none of
-// them is painted, and a block of another day is left out instead of cut to fit this one. A block that runs across
-// midnight is painted for the part that falls on this day.
+// APPOINTMENT-F16 on «By professional · Day»: a block of another day is left out of the grid instead of cut to fit this
+// one (the agenda may still hold the day before's while the new day's answer comes); one that runs across midnight is
+// painted for the part that falls on this day. While its appointments or blocks are on their way, a bar says so.
 import { describe, expect, it } from 'vitest';
 
 import { LUNCH } from '../__tests__/blocks';
 import { mountAppointment, settle } from '../__tests__/mount-appointment';
-import { appointmentRow } from '../__tests__/rows';
 import type { LaneOut } from '../operations/agenda';
-import type { AppointmentRow } from '../operations/appointments';
 import type { BlockedTimeOut } from '../operations/blocked_times';
 import DayGrid from './DayGrid.vue';
 
@@ -17,10 +14,7 @@ const ANA: LaneOut = { staff_id: 's1', name: 'Ana López', color: '', takes_book
 
 const block = (id: string, start: string, end: string): BlockedTimeOut => ({ ...LUNCH, id, title: `Lunch ${id}`, start: `${start}+01:00`, end: `${end}+01:00` });
 
-const cut = (id: string, day: string, over: Partial<AppointmentRow> = {}) =>
-  appointmentRow({ id, start: `${day}T11:00:00+01:00`, end: `${day}T11:30:00+01:00`, ...over });
-
-async function setup(appointments: AppointmentRow[], blocks: BlockedTimeOut[], more: { loading?: boolean; locale?: 'en' | 'es' } = {}) {
+async function setup(blocks: BlockedTimeOut[], more: { loading?: boolean; locale?: 'en' | 'es' } = {}) {
   const m = await mountAppointment(DayGrid, {
     locale: more.locale,
     props: {
@@ -28,7 +22,7 @@ async function setup(appointments: AppointmentRow[], blocks: BlockedTimeOut[], m
       day: DAY,
       zone: 'Europe/Madrid',
       lanes: [ANA],
-      appointments,
+      appointments: [],
       blocks,
       startHour: 9,
       endHour: 19,
@@ -42,39 +36,23 @@ async function setup(appointments: AppointmentRow[], blocks: BlockedTimeOut[], m
   });
   await settle();
   /** Each painted block, its title and where it lies down the grid (top and height, in px from the grid's 09:00). */
-  const blocks_ = () =>
-    m.wrapper.findAll('[data-testid="appointment-grid-block"]').map((painted) => {
-      const style = painted.attributes('style') ?? '';
-      return [painted.text(), /top: ([\d.]+)px/.exec(style)?.[1], /height: ([\d.]+)px/.exec(style)?.[1]];
+  const painted = () =>
+    m.wrapper.findAll('[data-testid="appointment-grid-block"]').map((el) => {
+      const style = el.attributes('style') ?? '';
+      return [el.text(), /top: ([\d.]+)px/.exec(style)?.[1], /height: ([\d.]+)px/.exec(style)?.[1]];
     });
-  /** Each painted appointment, its id and the share of its column it takes. */
-  const appointments_ = () =>
-    m.wrapper
-      .findAll('[data-testid="appointment-grid-appointment"]')
-      .map((el) => [el.attributes('data-id'), /width: ([\d.]+)%/.exec(el.attributes('style') ?? '')?.[1]]);
-  const lanes = () => m.wrapper.findAll('[data-testid="appointment-grid-lane"]').map((el) => el.attributes('data-lane'));
-  return { ...m, blocks: blocks_, appointments: appointments_, lanes };
+  return { ...m, painted };
 }
 
-describe('DayGrid: only what falls on its day', () => {
-  it('another day’s appointments and blocks, still held, are not painted, not even cut to fit this day', async () => {
-    const s = await setup(
-      [cut('a31', '2026-12-31'), cut('a29', '2026-12-29', { staff_id: null, staff_name: '' })],
-      [block('31', '2026-12-31T12:00:00', '2026-12-31T12:30:00'), block('29', '2026-12-29T12:00:00', '2026-12-29T12:30:00')],
-    );
-    expect(s.appointments()).toEqual([]);
-    expect(s.blocks()).toEqual([]);
-    expect(s.lanes(), 'nor an «Unassigned» column for another day’s appointment without professional').toEqual(['s1']);
+describe('DayGrid: the blocks of its day', () => {
+  it('a block of the day before or the day after is left out, not stretched to the opening or the closing', async () => {
+    const s = await setup([block('31', '2026-12-31T12:00:00', '2026-12-31T12:30:00'), block('29', '2026-12-29T12:00:00', '2026-12-29T12:30:00')]);
+    expect(s.painted()).toEqual([]);
   });
 
-  // Coming from the week, the agenda holds the week's appointments: the day's own take their column whole, beside none.
-  it('the day’s own keep their slot, and a block across midnight is painted for the part on this day', async () => {
-    const s = await setup(
-      [cut('a30', DAY), cut('a31', '2026-12-31')],
-      [block('30', `${DAY}T12:00:00`, `${DAY}T12:30:00`), block('night', '2026-12-29T22:00:00', `${DAY}T10:00:00`)],
-    );
-    expect(s.appointments()).toEqual([['a30', '100']]);
-    expect(s.blocks()).toEqual([
+  it('the day’s own keeps its slot, and a block across midnight is painted for the part on this day', async () => {
+    const s = await setup([block('30', `${DAY}T12:00:00`, `${DAY}T12:30:00`), block('night', '2026-12-29T22:00:00', `${DAY}T10:00:00`)]);
+    expect(s.painted()).toEqual([
       ['Lunch 30', '360', '60'],
       ['Lunch night', '0', '120'],
     ]);
@@ -82,7 +60,7 @@ describe('DayGrid: only what falls on its day', () => {
 
   it('while its appointments or blocks are on their way, an indeterminate bar says so, in English and in Spanish', async () => {
     const bar = async (loading: boolean, locale: 'en' | 'es') => {
-      const s = await setup([], [], { loading, locale });
+      const s = await setup([], { loading, locale });
       const found = s.wrapper.find('[data-testid="appointment-grid-loading"]');
       if (!found.exists()) return null;
       // Vue hands `type` to Ionic's element as a property, not as an attribute.

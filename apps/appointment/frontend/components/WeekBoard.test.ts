@@ -97,13 +97,6 @@ describe('WeekBoard', () => {
     expect(s.wrapper.emitted('slot')).toEqual([[nobody], [nobody]]);
   });
 
-  // The agenda may still hold the week it leaves while the new one's answer comes: none of it is this week's.
-  it('an appointment of another week, still held, neither paints nor adds «Unassigned»', async () => {
-    const s = await setup([row('old', null, '2026-10-16', '09:30')]);
-    expect(s.wrapper.findAll('[data-testid="appointment-week-lane"]').map((lane) => lane.text())).toEqual(['Ana López', 'Bea Ruiz']);
-    expect(s.wrapper.findAll('[data-testid="appointment-week-chip"]')).toHaveLength(0);
-  });
-
   it('dragging an appointment to another day and row moves it keeping its time', async () => {
     const item = row('a', 's1', '2026-10-21', '09:30');
     const s = await setup([item]);
