@@ -2294,6 +2294,8 @@ Pasos:
      nadie más; si aún no tienes uno, lo estableces aquí para poder entrar también desde la caja.
   2. Si ya tiene PIN, escribe «PIN actual».
   3. Escribe «PIN nuevo» y «Repite el PIN nuevo» y pulsa «Cambiar PIN» (o «Establecer PIN»): «PIN actualizado».
+  4. Salir de **Mi perfil** con un PIN escrito sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando»
+     lo conserva y «Descartar cambios» sale sin él, y Mi perfil, abierto otra vez, sale con la tarjeta «PIN» vacía.
 Entra: la sesión; los dígitos del PIN del negocio, para el PIN nuevo. El «PIN actual» se escribe con los dígitos que
 tenga, aunque el negocio los haya cambiado después (BASE-F66).
 Sale: el PIN nuevo, guardado cifrado; las cajas lo aceptan al momento.

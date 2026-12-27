@@ -2380,7 +2380,7 @@ chosen size shows all the same.
 Involved: BASE-F51
 
 ### BASE-F65 Change my PIN from My profile
-<!-- from WORKBOOK.md sha256:adf7beaece32 -->
+<!-- from WORKBOOK.md sha256:bda588017295 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2389,6 +2389,8 @@ Steps:
      anybody else doing it; if you do not have one yet, you set it here to also enter from the till.
   2. If they already have a PIN, they type "Current PIN".
   3. They type "New PIN" and "Repeat the new PIN" and tap "Change PIN" (or "Set PIN"): "PIN updated".
+  4. Leaving **My profile** with a PIN typed and not saved first asks "Discard changes?": "Keep editing" keeps it and
+     "Discard changes" leaves without it, and My profile, opened again, shows the "PIN" card empty.
 In: the session; the business's PIN digits, for the new PIN. The "Current PIN" is typed with the digits it has, even
 if the business changed them later (BASE-F66).
 Out: the new PIN, stored encrypted; the tills accept it at once.
