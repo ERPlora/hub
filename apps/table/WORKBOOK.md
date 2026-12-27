@@ -377,6 +377,9 @@ Si falla: número repetido en la zona (sin distinguir mayúsculas ni espacios), 
 añada: «Ya hay una mesa con ese número en esta zona.». Zona borrada mientras tanto: «Esa zona no existe
 en este negocio.». En la ventana de **Mesas** y en el «+» del plano, el motivo de un campo sale debajo de él
 y se quita en cuanto se corrige ese campo.
+Si la respuesta del servidor no llega (la conexión se corta), se añada desde donde se añada: «No hemos podido confirmar si
+la mesa se añadió. Si vuelves a añadirla no se duplicará.»; al volver a pulsar «Añadir mesa», si la mesa ya se había
+añadido, se queda esa y no se crea otra con el número siguiente.
 Implicados: TABLE-F03, TABLE-F04, TABLE-F07, BASE-F01
 
 ### TABLE-F03 Colocar las mesas en el plano

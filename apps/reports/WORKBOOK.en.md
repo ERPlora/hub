@@ -270,7 +270,7 @@ series of values. If the block no longer exists, "This block no longer exists.".
 Involved: REPORTS-F06, REPORTS-F11
 
 ### REPORTS-F05 Repeat, duplicate, move and delete a block
-<!-- from WORKBOOK.md sha256:54e8ae5e1e7e -->
+<!-- from WORKBOOK.md sha256:c13ecb341a2c -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -285,6 +285,9 @@ Out: the notebook changed (`reports.block.calculated`, `reports.block.created`, 
 `reports.block.deleted`). It spends no messages.
 If it fails: repeating the calculation fails as REPORTS-F01, in the block. If the block no longer exists, "This block no
 longer exists.".
+If the server's answer does not arrive when duplicating (the connection is cut): "We couldn’t confirm whether the block was
+duplicated. Duplicating it again won’t make another copy." in a short-lived notice; pressing **Duplicate** again on that
+block shows the copy already made, only once.
 Involved: REPORTS-F01, REPORTS-F06
 
 ### REPORTS-F06 Save the notebook as a report
@@ -305,7 +308,7 @@ longer exists, "This report no longer exists.".
 Involved: REPORTS-F07, REPORTS-F08
 
 ### REPORTS-F07 See, rename, duplicate and delete the reports
-<!-- from WORKBOOK.md sha256:0b751ae634d3 -->
+<!-- from WORKBOOK.md sha256:05ae1495e435 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager; the assistant, with the session of whoever speaks, for the list
@@ -321,6 +324,9 @@ Out: the report changed, copied or deleted; notices `reports.report.updated`, `r
 `reports.report.deleted`.
 If it fails: "The reports could not be loaded." with **Retry**; that of an action, in a short-lived notice with its
 reason ("This report no longer exists.").
+If the server's answer does not arrive when duplicating (the connection is cut): "We couldn’t confirm whether the report was
+duplicated. Duplicating it again won’t make another copy." in a short-lived notice; pressing **Duplicate** again on that
+report leaves only one copy.
 Involved: REPORTS-F06, REPORTS-F08, REPORTS-F13
 
 ### REPORTS-F08 Open a saved report, calculated with the data of now

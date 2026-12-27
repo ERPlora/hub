@@ -126,6 +126,7 @@
       "incomplete": "This email could not be read whole: this is what could be read.",
       "attachmentError": "The attachment could not be opened",
       "openAttachment": "Open {name}",
+      "noteUnknown": "We couldn’t confirm whether the note was added. Adding it again won’t duplicate it.",
       "deleteNote": "Delete note",
       "deleteNoteTitle": "Delete this note?",
       "bcc": "Bcc: {addresses}",

@@ -16,7 +16,7 @@ import { useRoute } from 'vue-router';
 
 import { keptInView } from '../../../../base/frontend/lib/kept-in-view';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { useAttempted } from '../composables/useAttempted';
+import { useAttempted } from '../../../../base/frontend/lib/attempted';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
 import { toPayload } from '../lib/document';

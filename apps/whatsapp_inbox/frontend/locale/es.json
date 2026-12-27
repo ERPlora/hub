@@ -121,6 +121,7 @@
       "template": "Plantilla",
       "sent": "Mensaje enviado",
       "noteAdded": "Nota añadida",
+      "noteUnknown": "No hemos podido confirmar si la nota se añadió. Si vuelves a añadirla no se duplicará.",
       "discardTitle": "¿Descartar el borrador?",
       "discardMessage": "Se borra lo escrito en esta respuesta.",
       "discard": "Descartar",

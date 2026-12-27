@@ -1059,7 +1059,7 @@ If it fails: the reason inside the panel; the status does not change.
 Involved: no other app
 
 ### WHATSAPP_INBOX-F36 Leave an internal note
-<!-- from WORKBOOK.md sha256:8ca04fff4e9e -->
+<!-- from WORKBOOK.md sha256:b08e689e6320 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -1073,6 +1073,9 @@ Steps:
 In: the note's text.
 Out: notice `whatsapp_inbox.note.added` / `whatsapp_inbox.note.deleted`.
 If it fails: the reason in the panel; the employee does not delete someone else's note.
+If the server's answer does not arrive when adding it (the connection is cut): "We couldn’t confirm whether the note was
+added. Adding it again won’t duplicate it.", with the text in its place; when **Add note** is pressed again, if the note had
+already been added, that one stays and no other shows.
 Involved: no other app
 
 ### WHATSAPP_INBOX-F37 Link the conversation to a card or create the card

@@ -870,3 +870,9 @@ msgstr "Cc: %(cc)s"
 
 msgid "reply to all"
 msgstr "responder a todos"
+
+msgid "attempt key"
+msgstr "clave del intento"
+
+msgid "attempt content"
+msgstr "contenido del intento"

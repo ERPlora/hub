@@ -8,6 +8,7 @@ import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonInput } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { judged } from '../../../../base/frontend/lib/judged';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
@@ -22,7 +23,7 @@ const emit = defineEmits<{ zone: [id: string] }>();
 const zoneName = ref('');
 const number = ref('');
 const createZone = useCommand('table.zone.create');
-const createTable = useCommand('table.table.create');
+const createTable = useAttemptedWrite('table.table.create', 'table', () => t('table.add.tableUnknown'));
 const last = ref<'zone' | 'table'>('table');
 const pending = computed(() => createZone.pending.value || createTable.pending.value);
 /** What the last press could not send for want of a field; each press judges it again. */
@@ -35,7 +36,7 @@ watch(open, (isOpen) => {
   number.value = '';
   missing.value = null;
   createZone.error.value = null;
-  createTable.error.value = null;
+  createTable.start();
 });
 
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));

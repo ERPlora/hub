@@ -35,6 +35,7 @@ export interface TableIn {
   position_y?: number | null;
   width?: number | null;
   height?: number | null;
+  attempt_key?: string;
 }
 
 export interface TableBulkIn {

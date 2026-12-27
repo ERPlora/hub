@@ -6,6 +6,8 @@ export interface NoteListIn extends ConversationRefIn, PageIn {}
 
 export interface NoteAddIn extends ConversationRefIn {
   text: string;
+  /** The same on a retry, which answers with the note the first try added. */
+  attempt_key?: string;
 }
 
 export interface NoteOut {

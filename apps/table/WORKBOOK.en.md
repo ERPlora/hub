@@ -365,7 +365,7 @@ of permission.
 Involved: TABLE-F06, TABLE-F09
 
 ### TABLE-F02 Add tables
-<!-- from WORKBOOK.md sha256:11d5b44399a3 -->
+<!-- from WORKBOOK.md sha256:37e2d3daa56e -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Home, Floor plan (Edit plan), Tables; assistant
@@ -394,6 +394,9 @@ If it fails: a number repeated in the zone (regardless of case and spaces), wher
 "There is already a table with that number in this zone.". A zone deleted in the meantime: "That zone
 does not exist in this business.". In the **Tables** window and on the plan's "+", the reason of a field shows under it and
 goes away as soon as that field is corrected.
+If the server's answer does not arrive (the connection is cut), wherever it is added from: "We couldn’t confirm whether the
+table was added. Adding it again won’t create it twice."; when "Add table" is pressed again, if the table had already been
+added, that one stays and no other is created with the next number.
 Involved: TABLE-F03, TABLE-F04, TABLE-F07, BASE-F01
 
 ### TABLE-F03 Place the tables on the plan

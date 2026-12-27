@@ -758,7 +758,7 @@ If it fails: the reason inside the conversation; the status does not change.
 Involved: no other app
 
 ### EMAIL_INBOX-F17 Leave an internal note
-<!-- from WORKBOOK.md sha256:5ed903df4e35 -->
+<!-- from WORKBOOK.md sha256:77869e1910be -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -774,6 +774,10 @@ Out: notice `email_inbox.note.added` / `email_inbox.note.deleted`.
 Leaving with the note half written first asks "Discard changes?"; "Keep editing" brings the note being written into
 view.
 If it fails: the reason in the conversation; the employee does not delete someone else's note.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the note was added. Adding it
+again won’t duplicate it." in the composer, with the note still written; pressing **Add note** again, if it had already been
+added, does not add another. If the text is changed first and it was already there, no other one is added: "Your note was
+already added, as it was before your latest changes: it is in the conversation. Adding a note again adds another one.".
 Involved: no other app
 
 ### EMAIL_INBOX-F18 Link the conversation to a record or create the record

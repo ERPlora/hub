@@ -4,6 +4,7 @@ import { toastError } from '@erplora/ui/shell';
 import { computed, onMounted, shallowRef } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
+import { actionFailed } from '../lib/action-failed';
 import type { BlockRunIn, BlockRunOut, ToolOut } from '../operations';
 
 interface Options {
@@ -39,7 +40,7 @@ export function useNotebookTools(options: Options) {
       specs.value = (await client.api.call('reports.tool.list', { report_id: options.reportId() })).tools;
     } catch (failure) {
       specs.value = [];
-      toastError(t('reports.actionFailed', { reason: failure instanceof Error ? failure.message : String(failure) }));
+      toastError(actionFailed(t, failure));
     }
   }
 
