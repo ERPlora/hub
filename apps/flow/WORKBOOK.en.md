@@ -1214,7 +1214,7 @@ in the automation's history; a file of another business is never sent.
 Involved: FLOW-F11, FLOW-F16, FLOW-F31, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### FLOW-F33 Turn on an automation another app brings
-<!-- from WORKBOOK.md sha256:c948b554ee6f -->
+<!-- from WORKBOOK.md sha256:ec33ea96dbe2 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -1229,7 +1229,7 @@ Steps:
    steps and your permissions. Only if it was left without any permission does it get its app's again.
 5. You can also ask the assistant for it, by its name or by saying what you want to happen on its own: it
    offers to turn it on with a card that says its name, what it does and "What it may do, and why", each permission
-   with its sentence as on this screen (with more than four, the first three and how many more), never just how many
+   with its sentence as on this screen (every one, also past four), never just how many
    there are, and with your yes it is on just as with **Turn it on**. It never sets up a paused copy with no
    permissions in its place.
 In: the automations the business's active apps bring, in the language of whoever turns it on. Today: "Fill

@@ -3343,15 +3343,15 @@ Pasos:
      una cifra con decimales (un porcentaje, una cantidad, un peso, una coordenada) como la escribe su pantalla en el
      idioma de la persona, sin los ceros que no hacen falta y con el nombre de su dato delante («Tipo (%): 5,2»,
      «Cantidad: 0,5», «Stock contado: 1.500,25»; en inglés, «5.2»), nunca «5.2» en español ni «2.000» por dos;
-     una lista que su app (el servidor) nombra, por sus elementos uno tras otro («Impresoras: Caja, Cocina»; con más
-     de cuatro, los tres primeros y cuántos más: «Caja, Cocina, Barra y 2 más»; si un elemento lleva coma, como una
+     una lista que su app (el servidor) nombra, por todos sus elementos uno tras otro, aunque sean más de cuatro,
+     porque la tarjeta es lo que se revisa antes de confirmar («Impresoras: Caja, Cocina»; el que no puede nombrar, porque
+     no existe o quien pregunta no puede verlo, cuenta entre los «más»: «Caja, Cocina y 1 más»; si un elemento lleva coma, como una
      fecha, separados por punto y coma: «2 nov 2026, 10:00; 9 nov 2026, 10:00»; si alguno acaba como una frase, como
      las notas de un borrador de automatización, cada uno en su línea); los permisos que se conceden a una
      automatización, por la acción de cada uno como la nombra su Historial («Permisos: Crear una tarea, Crear un
      cliente»); una plantilla del catálogo, por su nombre y su idioma, como en Importar («Plantilla: Restaurante
      (español)»), nunca por su código, y las apps que carga, por su nombre («Apps que se cargan: Ventas / TPV,
-     Facturación»), también cuando no se elige ninguna y carga todas las suyas («Control horario, Caja, Menús y combos
-     y 17 más»); las filas de un fichero que se importa (productos, categorías o clientes), por el nombre de cada una,
+     Facturación»), también cuando no se elige ninguna y carga todas las suyas, cada una por su nombre; las filas de un fichero que se importa (productos, categorías o clientes), por el nombre de cada una,
      como lo guarda la importación («Filas del fichero: Cucharas, Guisos»; una fila sin nombre cuenta entre los «más»,
      nunca por otra de sus celdas) y, en Inventario, las categorías fiscales que llevan, una vez cada una, por su nombre y su tipo
      de hoy («Categoría fiscal: Restauración — comida · 10 %»); las filas de un alta de golpe que dicta la persona,
@@ -3390,8 +3390,8 @@ Pasos:
      personalizados de una ficha, cada uno por su nombre y su valor como lo enseña la ficha: un sí o un no en el idioma
      de la persona, una fecha como se escribe en él y un campo que se vacía, con una raya («Campos personalizados:
      Preferencia de mesa · Terraza, VIP · Sí»; «VIP · —»); los días especiales que se cargan de golpe, por su fecha y
-     su nombre y, si ese día abre, sus horas («1 ene 2027 · Año Nuevo, 6 ene 2027 · Epifanía del Señor, 26 mar 2027 ·
-     Viernes Santo y 7 más»); una línea con dos registros que la tarjeta nombra, por los dos (el producto y quien lo
+     su nombre y, si ese día abre, sus horas, todos («1 ene 2027 · Año Nuevo, 6 ene 2027 · Epifanía del Señor, 26 mar
+     2027 · Viernes Santo»); una línea con dos registros que la tarjeta nombra, por los dos (el producto y quien lo
      atiende en una venta, «Champú · Bea Ruiz · 2»); y cualquier otra, como una línea con un registro que la tarjeta
      no puede nombrar, una con un sí o un no o una lista dentro o una lista de códigos, por cuántos elementos lleva;
      un cobro,
