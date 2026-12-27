@@ -1,0 +1,21 @@
+/* The lines of a rule of the split, those of its pool (RuleFormModal) and its tip-outs (TipOutsField), measured by their
+   own width: «Interface size» zooms the page, which a rule by the screen's width does not see. */
+.tip-rule-lines {
+  container-type: inline-size;
+}
+
+/* Narrower than on the narrowest phone, a role in part of a row cuts a label («Points» beside it, «Role that receives»
+   beside the role that gives): each role takes a row of its own, and the pool's points and remove button share the
+   next. Ionic sizes a column out of --ion-grid-columns. */
+@container (width < 18rem) {
+  .tip-rule-lines .tip-rule-lines__pool,
+  .tip-rule-lines .tip-rule-lines__role {
+    --ion-grid-columns: 6;
+  }
+  .tip-rule-lines .tip-rule-lines__role {
+    padding-inline-end: 0;
+  }
+  .tip-rule-lines .tip-rule-lines__role:first-child {
+    margin-bottom: var(--ion-margin, 16px);
+  }
+}

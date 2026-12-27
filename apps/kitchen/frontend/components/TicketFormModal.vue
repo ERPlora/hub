@@ -266,6 +266,8 @@ async function save(): Promise<void> {
 .kitchen-ticket-form {
   display: grid;
   gap: 12px;
+  /* Measured by its own width: «Interface size» zooms the page, which a rule by the screen's width does not see. */
+  container-type: inline-size;
 }
 .kitchen-ticket-form__title {
   margin: 4px 0 0;
@@ -300,6 +302,12 @@ async function save(): Promise<void> {
 @media (max-width: 575px) {
   .kitchen-ticket-form__row {
     grid-template-areas: 'quantity . remove' 'note note note';
+  }
+}
+/* Narrower than on the narrowest phone, the dish's product would keep its name under 10 rem: the card's sides give it room. */
+@container (width < 17.5rem) {
+  .kitchen-ticket-form__dish {
+    padding-inline: 6px;
   }
 }
 /* Its «+» alone, at the start of the form's grid rather than stretched across it. */

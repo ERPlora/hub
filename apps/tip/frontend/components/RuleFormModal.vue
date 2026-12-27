@@ -17,6 +17,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import '../../../../base/frontend/settings.css';
 import { lineError, newPoolLine, type PoolLine, roleOptions, type RuleDraft, ruleDraft, ruleInput } from '../lib/split';
 import type { RuleOut, SplitBy } from '../operations/split';
+import './rule-lines.css';
 import TipOutsField from './TipOutsField.vue';
 
 const open = defineModel<boolean>('open', { required: true });
@@ -149,15 +150,15 @@ const canDismiss = useUnsavedFormOnOpen('tip-rule-form', () => JSON.stringify(dr
         >
           {{ fieldErrors.roles }}
         </InlineFeedback>
-        <ion-grid class="ion-no-padding ion-margin-top">
+        <ion-grid class="tip-rule-lines ion-no-padding ion-margin-top">
           <ion-row
             v-for="(line, index) in draft.roles"
             :key="index"
-            class="ion-align-items-center ion-margin-bottom"
+            class="tip-rule-lines__pool ion-align-items-center ion-margin-bottom"
           >
             <ion-col
               size="6"
-              class="ion-padding-end"
+              class="tip-rule-lines__role ion-padding-end"
             >
               <ion-select
                 :data-testid="`tip-rule-form-role-${index}`"
@@ -246,3 +247,4 @@ const canDismiss = useUnsavedFormOnOpen('tip-rule-form', () => JSON.stringify(dr
     </template>
   </FormModal>
 </template>
+
