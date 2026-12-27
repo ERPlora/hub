@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ACCEPTED, readySheet, setupQuoteSheet, setupSheet } from '../__tests__/invoice-sheet';
 import { ACCOUNTANT, click, flush } from '../__tests__/mount-invoice';
 import { forgetPageTools, offered, proposeOnPage } from '../__tests__/page-tools';
+import { expectNextTurnHearsSettled } from '../__tests__/settled-proposals';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/page-tools')).componentsCatchingPageTools(importOriginal));
 
@@ -27,6 +28,10 @@ describe('InvoiceSheetPage and the assistant', () => {
     await s.issue();
     expect((s.issuedBodies()[0].lines as { description: string }[]).map((line) => line.description)).toEqual(['Course', 'Paint']);
     expect(offered()).toEqual([]);
+  });
+
+  it('the next turn hears what the person accepted and undid on the sheet, and that nothing waits any more', async () => {
+    await expectNextTurnHearsSettled(await readySheet(), '€175.45');
   });
 
   it('has no payment terms block nor customer to propose: an invoice says its payment and its recipient in its head', async () => {

@@ -9,7 +9,9 @@ import { say as t } from '../__tests__/sheet';
 import type { DraftLine } from '../components/lines';
 import type { Money } from '../lib/format';
 import type { SheetBlock } from '../lib/sheetBlocks';
+import { plain } from '../lib/format';
 import { sheetFigures } from '../lib/sheetFigures';
+import { SHEET_PROPOSE } from '../lib/sheetProposalTool';
 import { useSheetProposals } from './useSheetProposals';
 
 const ROWS: DraftLine[] = [...PAINTING, { uid: 3, kind: 'section', description: 'Upkeep', quantity: '', price: '', taxRate: '' }];
@@ -195,5 +197,27 @@ describe('useSheetProposals', () => {
     expect(() => s.run({ customer: WEDDINGS, change: [{ row: 'Walls', price: 9 }] })).toThrowError('Change 1: no row waiting is «Walls»');
     expect(customer.find).not.toHaveBeenCalled();
   });
-});
 
+  it('its tool says at each turn what still waits: «Accept» and «Undo» take a proposal off, and it says which of the two', () => {
+    const s = setup();
+    s.run(PAINT);
+    expect(s.proposals.tool.description.startsWith(SHEET_PROPOSE.description)).toBe(true);
+    expect(plain(s.proposals.tool.description)).toContain('Waiting: row «Paint».');
+    s.proposals.accept(s.proposals.rows.value[0].id);
+    s.run({ rows: [{ kind: 'note', description: 'No tips' }] });
+    s.proposals.undo(s.proposals.rows.value[0].id);
+    expect(plain(s.proposals.tool.description)).toContain(
+      'Waiting: nothing. Accepted, now part of the document: row «Paint». Undone, taken off the sheet: note «No tips». Its total is €296.45 now.',
+    );
+  });
+
+  it('opened again, its sheet starts with nothing accepted nor undone', () => {
+    const s = setup();
+    s.run(PAINT);
+    s.proposals.accept(s.proposals.rows.value[0].id);
+    s.run({ rows: [{ kind: 'note', description: 'No tips' }] });
+    s.proposals.undo(s.proposals.rows.value[0].id);
+    s.proposals.clear();
+    expect(plain(s.proposals.tool.description)).toMatch(/Waiting: nothing\. Its total is €296\.45 now\.$/);
+  });
+});

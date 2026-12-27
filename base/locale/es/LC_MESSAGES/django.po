@@ -3396,3 +3396,6 @@ msgstr "Lo hizo la plataforma"
 
 msgid "Your note was already added, as it was before your latest changes: it is in the conversation. Adding a note again adds another one."
 msgstr "Tu nota ya está puesta, tal como estaba antes de tus últimos cambios: está en la conversación. Si vuelves a añadir una nota, saldrá otra."
+
+msgid "Write the colour as #RRGGBB (for example #6366f1)."
+msgstr "Escribe el color como #RRGGBB (por ejemplo #6366f1)."

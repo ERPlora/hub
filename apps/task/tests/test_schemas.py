@@ -136,7 +136,8 @@ def test_a_project_needs_code_and_name_and_a_hex_colour():
     assert "code" in errors(ProjectIn, code="", name="n")
     assert "code" in errors(ProjectIn, code="x" * 41, name="n")
     assert "name" in errors(ProjectIn, code="c", name="x" * 201)
-    assert "color" in errors(ProjectIn, code="c", name="n", color="red; background:url(x)")
+    # Its own words (hub#4976), never the «Enter a valid value.» of a bare pattern.
+    assert errors(ProjectIn, code="c", name="n", color="red; background:url(x)") == {"color": "value_error"}
     assert "name" in errors(ProjectPatchIn, project="c", name=" ")
     assert errors(ProjectPatchIn, name="n") == {"project": "value_error"}
     # An edit never changes the code, the project's key.

@@ -10,7 +10,6 @@ from apps.service.schemas.fields import (
     A_CATEGORY,
     A_PARENT_SAID,
     CategoryRefIn,
-    Color,
     Icon,
     In,
     LongText,
@@ -20,6 +19,7 @@ from apps.service.schemas.fields import (
     PageIn,
     Said,
 )
+from base.schemas.shapes import Colour
 
 CategorySort = Literal[
     "sort_order",
@@ -58,7 +58,7 @@ class CategoryIn(In):
     icon: Icon = Field(
         "", description="An Iconify icon name (ion:cut-outline), or empty."
     )
-    color: Color = Field("", description="A colour #rrggbb, or empty.")
+    color: Colour = Field("", description="A colour #rrggbb, or empty.")
     sort_order: Order = Field(0, description="Order in the lists (lowest first).")
 
 
@@ -72,7 +72,7 @@ class CategoryPatchIn(CategoryRefIn):
     )
     parent: Said | None = Field(None, description="New parent by name.", json_schema_extra=A_PARENT_SAID)
     icon: Icon | None = Field(None, description="New icon.")
-    color: Color | None = Field(None, description="New colour.")
+    color: Colour | None = Field(None, description="New colour.")
     sort_order: Order | None = Field(None, description="New order.")
 
 

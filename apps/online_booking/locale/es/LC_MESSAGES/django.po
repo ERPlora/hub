@@ -148,9 +148,6 @@ msgstr ""
 msgid "The end cannot be before the start."
 msgstr "El final no puede ser anterior al inicio."
 
-msgid "Write the colour as #RRGGBB (for example #6366f1)."
-msgstr "Escribe el color como #RRGGBB (por ejemplo #6366f1)."
-
 msgid "Each service only once."
 msgstr "Cada servicio solo una vez."
 
