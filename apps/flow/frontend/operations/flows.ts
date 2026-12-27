@@ -42,6 +42,8 @@ export interface FlowOut {
   enabled: boolean;
   /** As the document writes it; a schedule carries `weekday` and `day` (null when they do not apply). */
   trigger: Trigger;
+  /** When it starts, in the reader's words, as its row says it under its name. */
+  trigger_label: string;
   steps: Step[];
   grants: string[];
   required_grants: string[];

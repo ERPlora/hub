@@ -15,6 +15,7 @@ const CALL_FLOW: FlowOut = {
   name: 'Ping',
   enabled: false,
   trigger: { kind: 'manual' },
+  trigger_label: 'Only when you press Run',
   steps: [{ id: 's1', kind: 'http', method: 'GET', url: 'http://pre.erplora.com/readyz', headers: {}, body: '', timeout: 10 }],
   grants: [],
   required_grants: [],

@@ -161,6 +161,10 @@ class FlowOut(Schema):
     name: str
     enabled: bool
     trigger: dict[str, Any]
+    trigger_label: str = Field(
+        description="When it starts, in the reader's words, as its row says it under its name: «When a sale is charged», "
+        "«Every Friday at 6:00 PM», «Once, on Nov 2, 2026, 10:00 AM»."
+    )
     steps: list[dict[str, Any]]
     grants: list[ActionName]
     required_grants: list[ActionName]
