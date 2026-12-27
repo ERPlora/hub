@@ -45,6 +45,7 @@ WITHOUT_ATTEMPT = {
     "online_order.delivery_zone.create": REFUSED_AGAIN.format("its postal codes are taken"),
     "pricing.rule.create": REFUSED_AGAIN.format("its code is taken"),
     "reports.report.create": "a person keeps one unsaved notebook: a new one takes the place of the last",
+    "reservation.blocked_date.create": REFUSED_AGAIN.format("that date, or those hours of it, are blocked already"),
     "reservation.time_slot.create": REFUSED_AGAIN.format("it overlaps the first"),
     "sale.payment_method.create": REFUSED_AGAIN.format("its name is taken"),
     "schedule.override.create": REFUSED_AGAIN.format("its dates overlap the first"),
@@ -60,6 +61,7 @@ NOT_YET = {
     "email_inbox.note.add": "hub#4927",
     "reports.block.duplicate": "hub#4927",
     "reports.report.duplicate": "hub#4927",
+    "table.table.create": "hub#4927",
     "whatsapp_inbox.note.add": "hub#4927",
 }
 
@@ -99,14 +101,22 @@ def _fields_of(expression) -> set[str]:
     return set().union(*(_fields_of(inner) for inner in expression.get_source_expressions()))
 
 
+def always_given(schema: dict) -> set[str]:
+    """What the data of a write always carries: what it requires, what has a value of its own when left out, and a
+    record named by its id or by its name (``zone_id`` or ``zone``). A field left empty for the server to fill (the
+    first free number) is not given: sent again, the server fills it with the next one."""
+    fields = schema.get("properties", {})
+    given = set(schema.get("required", ())) | {name for name, field in fields.items() if field.get("default") is not None}
+    return given | {name.removesuffix("_id") for name in fields if name.endswith("_id")}
+
+
 def unique_by_what_it_is_given(write: Operation) -> bool:
     """Whether a unique constraint of the record ``write`` makes stands only on what its data gives (a ``name``, a
     ``zone`` or its ``zone_id``): the same data sent again hits it."""
     model = made_by(write)
     if model is None:
         return False
-    given = set(input_schema(write).get("properties", {}))
-    given |= {name.removesuffix("_id") for name in given}
+    given = always_given(input_schema(write))
     uniques = [{field.name} for field in model._meta.fields if field.unique and not field.primary_key]
     for constraint in model._meta.constraints:
         if isinstance(constraint, UniqueConstraint):
