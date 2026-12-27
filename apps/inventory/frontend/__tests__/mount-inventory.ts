@@ -169,6 +169,7 @@ export function product(overrides: Record<string, unknown> = {}) {
     price: 220,
     cost: 80,
     stock: '5.000',
+    tracked_stock: '5.000',
     low_stock_threshold: '10.000',
     unit: 'ud',
     price_quantity: '1.000',

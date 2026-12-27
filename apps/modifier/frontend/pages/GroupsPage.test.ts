@@ -27,6 +27,7 @@ const group = (id: string, over: Partial<GroupOut> = {}): GroupOut => ({
   max_choices: 1,
   allow_repeat: false,
   is_required: true,
+  choice_rule: 'Required (min. 1) · max. 1',
   sort_order: 1,
   option_count: 3,
   default_count: 1,
@@ -37,7 +38,7 @@ const group = (id: string, over: Partial<GroupOut> = {}): GroupOut => ({
 });
 const ROWS = [
   group('g1'),
-  group('g2', { name: 'Sauces', kitchen_name: '', ticket_name: 'Sauces', min_choices: 0, max_choices: 3, allow_repeat: true, is_required: false, sort_order: 2, option_count: 0, link_count: 0 }),
+  group('g2', { name: 'Sauces', kitchen_name: '', ticket_name: 'Sauces', min_choices: 0, max_choices: 3, allow_repeat: true, is_required: false, choice_rule: 'Optional · max. 3 · repeats', sort_order: 2, option_count: 0, link_count: 0 }),
 ];
 
 async function setup(options: MountOptions = {}) {
@@ -206,7 +207,8 @@ describe('GroupsPage', () => {
 
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
-    await s.show(page(ROWS));
+    // The server says each rule in the reader's language.
+    await s.show(page([group('g1', { choice_rule: 'Obligatorio (mín. 1) · máx. 1' })]));
     expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Buscar…', 'Nuevo grupo']);
     expect(s.cells(0)[2]).toBe('Obligatorio (mín. 1) · máx. 1');
   });

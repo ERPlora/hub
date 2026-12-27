@@ -27,7 +27,7 @@ import { useRowActivation } from '../composables/useRowActivation';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { DEFAULT_STATUS, statusColumn } from '../lib/status';
-import { appliesToLabel, ruleValueLabel } from '../lib/rules';
+import { ruleValueLabel } from '../lib/rules';
 import type { RuleType, Status } from '../operations/fields';
 import type { RuleListIn, RuleOut, RuleScope } from '../operations/rules';
 import PageNotices, { blockingError } from './PageNotices.vue';
@@ -87,7 +87,8 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     key: 'applies_to',
     label: t('pricing.rules.columns.appliesTo'),
     priority: 2,
-    format: (_, row) => appliesToLabel(row, t),
+    exportKey: 'applies_to_label',
+    format: (_, row) => row.applies_to_label || t('pricing.none'),
     filter: { type: 'select', options: SCOPES.map((value) => ({ value, label: t(`pricing.rules.scope.${value}`) })) },
   },
   { key: 'validity', label: t('pricing.rules.columns.validity'), priority: 5 },

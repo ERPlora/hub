@@ -45,4 +45,10 @@ describe('CategoriesPage: the query of the list', () => {
       options: { true: 'System', false: 'Custom' },
     });
   });
+
+  it('downloads the rate of each category as its list says it: the qualification of one that charges no tax (hub#4939)', async () => {
+    const s = await setup();
+    const request = await downloadList(s.wrapper, 'xlsx');
+    expect(request.columns.find((column) => column.label === 'Rate today')).toEqual({ key: 'rate_label', label: 'Rate today' });
+  });
 });

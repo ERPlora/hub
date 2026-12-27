@@ -1,20 +1,9 @@
-// How the modifier screens paint a supplement and a group's rule, in the page language (Intl) and in the
-// business's currency (its country's, with the decimals the server counts it in): a supplement carries its
-// sign («+1,00 zł», «-0,50 €») and 0 is «Free»; until the business answers it is only a dash,
-// never a euro by default. The rule reads as the old screen's Choice column did, «Optional» or
-// «Required (min. N)», plus « · max. N» and « · repeats».
+// How the modifier screens paint a supplement, in the page language (Intl) and in the business's currency (its
+// country's, with the decimals the server counts it in): a supplement carries its sign («+1,00 zł», «-0,50 €») and 0
+// is «Free»; until the business answers it is only a dash, never a euro by default.
 import { describe, expect, it } from 'vitest';
 
-import { choiceRule, formatDelta, type Money } from './format';
-
-const EN: Record<string, string> = {
-  'modifier.rule.optional': 'Optional',
-  'modifier.rule.required': 'Required (min. {min})',
-  'modifier.rule.max': 'max. {max}',
-  'modifier.rule.repeat': 'repeats',
-};
-const t = (key: string, named?: Record<string, unknown>) =>
-  EN[key].replace(/\{(\w+)\}/g, (_, name: string) => String(named?.[name] ?? ''));
+import { formatDelta, type Money } from './format';
 
 const EUR: Money = { currency: 'EUR', decimals: 2 };
 const PLN: Money = { currency: 'PLN', decimals: 2 };
@@ -49,11 +38,5 @@ describe('format', () => {
     expect(spaced(formatDelta(-50, 'es', 'Gratis', PLN))).toBe('-0,50 zł');
     expect(formatDelta(0, 'es', 'Gratis', PLN)).toBe('Gratis');
     expect(formatDelta(0, 'en', 'Free')).toBe('Free');
-  });
-
-  it('reads a group rule as the old Choice column', () => {
-    expect(choiceRule({ min_choices: 0, max_choices: 0, allow_repeat: false }, t)).toBe('Optional');
-    expect(choiceRule({ min_choices: 1, max_choices: 1, allow_repeat: false }, t)).toBe('Required (min. 1) · max. 1');
-    expect(choiceRule({ min_choices: 0, max_choices: 3, allow_repeat: true }, t)).toBe('Optional · max. 3 · repeats');
   });
 });

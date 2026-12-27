@@ -19,4 +19,5 @@ from . import (
     recovery as recovery,
     selection as selection,
     copy_columns as copy_columns,
+    words as words,
 )

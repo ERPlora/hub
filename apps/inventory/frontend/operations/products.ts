@@ -114,6 +114,8 @@ export interface SaleProductOut {
 export interface ProductOut extends SaleProductOut {
   ean13: string | null;
   stock: string;
+  /** Its stock as its list shows it: none while stock control does not apply to it. */
+  tracked_stock: string | null;
   low_stock_threshold: string;
   /** Kilos a box weighs, more or less; `null`: none. The server always sends it; optional only so that the products
    *  other apps' tests typed before it still compile. */

@@ -215,3 +215,11 @@ def test_ties_go_by_id_in_the_lists_own_direction(salon):
 
 def test_a_booking_says_its_time_apart_on_the_businesss_clock(inbox):
     assert [row["time"] for row in listed()["rows"]] == [dt.time(12), dt.time(9), dt.time(10)]
+
+
+def test_a_booking_says_its_day_apart_too_so_its_file_writes_the_day_where_its_list_does(inbox):
+    """«Date» in the list is the day alone, the time has its own column: the file wrote the day with its time
+    (hub#4939)."""
+    rows = listed()["rows"]
+    assert [row["date"] for row in rows] == [row["start"].date() for row in rows]
+    assert all(isinstance(row["date"], dt.date) and not isinstance(row["date"], dt.datetime) for row in rows)
