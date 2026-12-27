@@ -23,7 +23,7 @@ import { computed, ref } from 'vue';
 
 import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useLocale, useT } from '../composables/useT';
-import { formatShortDate, formatTime } from '../lib/clock';
+import { formatShortDate, formatTime, WEEKDAYS } from '../lib/clock';
 import { describeOutcome, describeUpdate, type SeriesChange } from '../lib/outcome';
 import { sayOutcome } from '../lib/say-outcome';
 import type { Frequency, MaterializeOut, RecurringListIn, RecurringOut, RecurringUpdatedOut } from '../operations/series';
@@ -81,6 +81,7 @@ function pattern(row: RecurringOut): string {
 }
 
 const customerOf = (row: RecurringOut): string => row.customer_name || t('appointment.list.erasedCustomer');
+const weekdayWords = () => WEEKDAYS.map((day) => ({ value: String(day), label: t(`appointment.weekday.${day}`) }));
 
 const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
   // The cell paints the customer; this text names the series for its row actions.
@@ -98,7 +99,7 @@ const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
     label: t('appointment.series.columns.staff'),
     priority: 5,
     sortable: true,
-    format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.series.noStaff')),
+    format: (_, row) => row.staff_name || t('appointment.series.noStaff'),
     exportOptions: [{ value: '', label: t('appointment.series.noStaff') }],
   },
   {
@@ -108,6 +109,9 @@ const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
     format: (_, row) => pattern(row),
     filter: { type: 'select', options: FREQUENCIES.map((value) => ({ value, label: t(`appointment.series.frequency.${value}`) })) },
   },
+  // What «Repeats» paints beside its frequency, for the download.
+  { key: 'day_of_week', label: t('appointment.series.form.weekday'), exportOnly: true, exportOptions: weekdayWords() },
+  { key: 'time', label: t('appointment.series.form.time'), exportOnly: true },
   {
     key: 'start_date',
     label: t('appointment.series.columns.starts'),

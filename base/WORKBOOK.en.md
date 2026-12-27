@@ -2154,7 +2154,7 @@ or ask an administrator."; it counts as a failed attempt. The PIN pad stays avai
 Involved: BASE-F55
 
 ### BASE-F57 Lose the session because it was opened on another device
-<!-- from WORKBOOK.md sha256:44055b349a84 -->
+<!-- from WORKBOOK.md sha256:803068a61718 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2174,11 +2174,12 @@ Steps:
      changed while they waited, with the new one), and at that moment the other device's session ends: what it has
      open stops updating.
   5. The other device's next screen is **Access**, which says at the top "Session opened on another device" — "Your
-     plan covers one device at a time, so entering on another one closed the session on this one. Enter again to
-     use it here, or add devices to your plan." with "Upgrade plan" in the browser (in the installed app it is not
-     there: what sells is only on the web). The notice takes the place of the logo and of "…or pass your badge…" (the
-     badge still enters), so the PIN pad shows whole below it, down to the 0 and erase, without scrolling the screen:
-     also on a tablet in landscape (in the app or in its browser), a laptop or a low phone.
+     plan covers one device at a time: enter again to use it here." with "Upgrade plan" in the browser (in the
+     installed app it is not there: what sells is only on the web). The notice takes the place of the logo, of "…or
+     pass your badge…" (the badge still enters) and of "Enter your PIN", so the PIN pad shows whole below it, down to
+     the 0 and erase, without scrolling the screen, also with a name that takes two lines: on a tablet in landscape
+     (in the app or in its browser), a laptop and a phone, with the Hub installed or in its browser, under its bars
+     (on a very low screen, the keys at a finger's size).
   6. From there it can enter again (with the same question, and it closes the other one's) or go to erplora.com to
      extend the plan.
 In: the devices the plan covers and the business's people with their role, which erplora.com passes to the business;
@@ -2195,7 +2196,7 @@ asks nor closes anything.
 Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
-<!-- from WORKBOOK.md sha256:8fadbaaab84d -->
+<!-- from WORKBOOK.md sha256:9fd2b116e112 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2206,8 +2207,8 @@ Steps:
      the person left the business, what they have open finds out at once.
   3. On a till with the PIN pad, **Access** says at the top "Your session has ended" — "It expired or it was
      closed. Enter again." and, below it, the whole keypad, without scrolling the screen (also on a tablet in
-     landscape or a low phone): the notice takes the place of the logo and of "…or pass your badge…", and the next
-     person enters with their PIN. On a device without the PIN pad it goes to erplora.com's sign-in, which brings
+     landscape or a low phone): the notice takes the place of the logo, of "…or pass your badge…" and of "Enter your
+     PIN", and the next person enters with their PIN. On a device without the PIN pad it goes to erplora.com's sign-in, which brings
      them back in if their session there is still open. If the session ended because the device was removed,
      erplora.com always asks for the account (BASE-F70).
 In: the session that no longer exists.

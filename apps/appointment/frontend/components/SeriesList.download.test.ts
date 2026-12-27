@@ -50,4 +50,30 @@ describe('SeriesList: the query of the list', () => {
       { true: 'Yes', false: 'No' },
     ]);
   });
+
+  // «Repeats» paints «Every week · Monday · 11:00»: the file says the day and the hour in columns of their own.
+  it('downloads the day of the week and the hour a series repeats at beside how it repeats', async () => {
+    const s = await setup();
+    const request = await downloadList(s.wrapper, 'xlsx');
+    expect(request.columns.map((column) => [column.key, column.label])).toEqual([
+      ['customer_name', 'Customer'],
+      ['service_names', 'Service'],
+      ['staff_name', 'Professional'],
+      ['frequency', 'Repeats'],
+      ['day_of_week', 'Day of the week'],
+      ['time', 'Time'],
+      ['start_date', 'Starts'],
+      ['ends', 'Ends'],
+      ['is_active', 'Active'],
+    ]);
+    expect(request.columns.find((column) => column.key === 'day_of_week')?.options).toEqual({
+      0: 'Monday',
+      1: 'Tuesday',
+      2: 'Wednesday',
+      3: 'Thursday',
+      4: 'Friday',
+      5: 'Saturday',
+      6: 'Sunday',
+    });
+  });
 });

@@ -61,7 +61,10 @@ function onComplete(pin: string): void {
         size="xl"
         decorative
       />
-      <p class="pin-door__name">
+      <p
+        class="pin-door__name"
+        data-testid="pin-door-name"
+      >
         {{ chosen.name }}
       </p>
       <PinPad
@@ -130,6 +133,7 @@ function onComplete(pin: string): void {
 .pin-door__name {
   margin: 0;
   font-weight: 600;
+  text-align: center;
 }
 
 .pin-door__choose {

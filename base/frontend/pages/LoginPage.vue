@@ -213,7 +213,11 @@ onBeforeUnmount(() => {
               v-if="pinPad && tab === 'pin'"
               class="access__pin"
             >
-              <h2 class="access__title">
+              <h2
+                v-if="!noticed"
+                class="access__title"
+                data-testid="access-pin-title"
+              >
                 {{ t('base.access.pinIntro') }}
               </h2>
               <p

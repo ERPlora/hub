@@ -740,7 +740,7 @@
         "endedTitle": "Tu sesión ha terminado",
         "ended": "Caducó o se cerró. Vuelve a entrar.",
         "deviceLimitTitle": "Sesión abierta en otro dispositivo",
-        "deviceLimit": "Tu plan cubre un dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar para usarlo aquí, o amplía los dispositivos de tu plan.",
+        "deviceLimit": "Tu plan cubre un dispositivo a la vez: vuelve a entrar para usarlo aquí.",
         "upgrade": "Mejorar plan"
       },
       "held": {

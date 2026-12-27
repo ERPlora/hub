@@ -36,6 +36,14 @@ export function columnsOf(file: ts.SourceFile): Column[] {
   return found;
 }
 
+/** What `column` paints from its row beside its cell and its text: the line under its name (`identity.subtitle`), the one
+ *  under its amount (`secondary`) and its tags, each a function of the row. */
+export function paintedBeside(column: Column): ts.Expression[] {
+  const identity = column.props.get('identity');
+  const subtitle = identity && ts.isObjectLiteralExpression(identity) ? propsOf(identity).get('subtitle') : undefined;
+  return [subtitle, column.props.get('secondary'), column.props.get('tags')].filter((painter) => painter !== undefined);
+}
+
 /** The filter of `column` as its properties; none when it has no filter written in place. */
 export const filterOf = (column: Column): Map<string, ts.Expression> => {
   const filter = column.props.get('filter');
