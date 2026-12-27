@@ -403,8 +403,9 @@ Pasos:
 2. Un diálogo pregunta «Eliminar cliente» — «¿Eliminar Ana García? Deja de salir en la lista, en el
    TPV y en la búsqueda por teléfono. Sus ventas se conservan.» con **Cancelar** y **Eliminar**.
 3. Al confirmar sale «Cliente Ana García eliminado» y la ficha desaparece de la lista, del TPV y de la
-   búsqueda por teléfono. La ficha se cierra y vuelve a la lista sin que ella ni ninguna de sus partes (salud,
-   consentimiento, actividad, bloques de otras apps) llegue a decir que el cliente ya no está disponible.
+   búsqueda por teléfono. La ficha se cierra y vuelve a la lista tal como se dejó, con su búsqueda y sus filtros,
+   sin que ella ni ninguna de sus partes (salud, consentimiento, actividad, bloques de otras apps) llegue a decir que
+   el cliente ya no está disponible.
 Entra: la ficha.
 Sale: la ficha marcada como eliminada CONSERVANDO sus datos, su actividad, sus consentimientos, sus
 compras y sus pedidos enlazados, y el aviso de ficha eliminada (`customer.customer.deleted`). Una
@@ -631,7 +632,8 @@ Pasos:
    notas, su actividad, sus datos de salud y sus campos personalizados, y no se puede deshacer. Las ventas y facturas
    conservan su referencia. Queda una entrada de auditoría con quién, cuándo y por qué.» y el campo
    «Motivo (queda en la auditoría)».
-3. Pulsa **Borrar datos personales**. La ficha se cierra y sale «Datos personales borrados.».
+3. Pulsa **Borrar datos personales**. La ficha se cierra, vuelve a la lista tal como se dejó, con su búsqueda y
+   sus filtros, y sale «Datos personales borrados.».
 Entra: la ficha y el motivo (opcional, hasta 500 caracteres). Vale también para una ficha ya
 eliminada o unida a otra. Las fichas duplicadas que se unieron en ella (CUSTOMER-F13) son la misma
 persona: sus datos se borran en el mismo paso, cada una con su auditoría y su aviso.

@@ -4,7 +4,7 @@
 // `expectWaysOutAskOnDirtyForm` walks the window's own ways out the same way (hub#1156): «Cancel», the «×», Escape and
 // a tap outside, in the browser, with no installed app — also of a window that is an `ion-modal` of its own, with its
 // close button as `<form>-close` and no «Cancel» (hub#1233).
-import { expect, type Locator, type Page } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { capture } from './captures';
 import { login } from './login';
@@ -14,6 +14,18 @@ import { openFromMyApps } from './topbar';
 import { presentedDialog, whenPresented } from './inventory-helpers';
 import { rowAction } from './service-helpers';
 import { insideTheApp, pressBack } from './system-back-helpers';
+
+/** What the page sends to `address`, answered here: refused first («El Hub no contesta.»), then `kept`. Nothing reaches
+ *  the Hub, let alone a customer. */
+export async function sendsRefusedThenKept<T>(context: BrowserContext, address: string, kept: { status: number; json: unknown }): Promise<T[]> {
+  const sent: T[] = [];
+  await context.route(address, async (route) => {
+    sent.push(route.request().postDataJSON() as T);
+    const refused = { status: 503, json: { error: { code: 'service_unavailable', message: 'El Hub no contesta.' } } };
+    await route.fulfill(sent.length === 1 ? refused : kept);
+  });
+  return sent;
+}
 
 /** A row action of a DataTable: on its row, or inside the row's «⋮». */
 export interface RowActionOpener {

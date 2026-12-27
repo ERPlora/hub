@@ -2,19 +2,25 @@
 // The team's window of the chat, the whole screen on a phone: a conversation as the team answers it, titled with the
 // customer. Over the conversations' screen it shows the one the address names, with «Copy link» beside its close button;
 // the topbar's window shows its slot (the conversations) until one is picked, and then «Back» to them. Its close button
-// is the only way out, at the top: a «Close» at its foot would sit under the box where the team writes.
+// is the only way out, at the top: a «Close» at its foot would sit under the box where the team writes. What is written
+// in each conversation is the screen's (`unsent`), so closing the window keeps it.
 import { FormModal } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
+import type { UnsentWriting } from '../../../../base/frontend/lib/unsent-writing';
+import type { ChatWriting } from '../lib/writing';
 import TeamConversation from './TeamConversation.vue';
 
-const props = withDefaults(defineProps<{ open: boolean; conversationId: string; testid?: string; copyLink?: boolean }>(), {
-  testid: 'chat-window',
-  copyLink: false,
-});
+const props = withDefaults(
+  defineProps<{ open: boolean; conversationId: string; unsent: UnsentWriting<ChatWriting>; testid?: string; copyLink?: boolean }>(),
+  {
+    testid: 'chat-window',
+    copyLink: false,
+  },
+);
 const emit = defineEmits<{ close: []; back: [] }>();
 defineSlots<{ default?: () => unknown }>();
 
@@ -47,6 +53,7 @@ function onOpen(open: boolean): void {
       v-if="conversationId"
       :key="conversationId"
       :conversation-id="conversationId"
+      :unsent="unsent"
       @named="(said) => (name = said)"
     >
       <template
