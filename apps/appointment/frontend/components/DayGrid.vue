@@ -10,6 +10,7 @@
 // (APPOINTMENT-F29) is the page's: the pixels a minute takes down.
 import { InlineFeedback } from '@erplora/ui/components';
 import type { OutputOf } from '@erplora/ui/sdk';
+import { IonProgressBar } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useGridStart } from '../composables/useGridStart';
@@ -32,6 +33,8 @@ const props = defineProps<{
   zone: string;
   /** The day's hours (Schedules): what is closed is shaded and books nothing; `null` = not known yet. */
   hours?: DayHours | null;
+  /** Its appointments or blocks are on their way: a bar over the grid's top edge says so. */
+  loading?: boolean;
   lanes: LaneOut[];
   appointments: AppointmentRow[];
   blocks: BlockedTimeOut[];
@@ -205,8 +208,9 @@ function laneBlocks(lane: Lane): Array<{ block: BlockedTimeOut; span: Span; styl
   const painted: Array<{ block: BlockedTimeOut; span: Span; stretch: Stretch }> = [];
   for (const block of props.blocks) {
     if (block.staff_id !== null && block.staff_id !== lane.staffId) continue;
-    const from = block.start.slice(0, 10) < props.day ? 0 : minutesOf(block.start);
-    const to = block.end.slice(0, 10) > props.day ? 24 * 60 : minutesOf(block.end);
+    // A block of another day takes nothing of this one; one across midnight, the part that falls here.
+    const from = minuteOfDay(block.start);
+    const to = minuteOfDay(block.end);
     const span = vertical(from, to - from);
     if (span) painted.push({ block, span, stretch: { id: block.id, from, to } });
   }
@@ -289,6 +293,13 @@ const label = (row: AppointmentRow): string =>
     >
       {{ keptMessage }}
     </InlineFeedback>
+    <ion-progress-bar
+      v-if="loading"
+      type="indeterminate"
+      class="day-grid__loading"
+      data-testid="appointment-grid-loading"
+      :aria-label="$t('appointment.grid.loading')"
+    />
     <div
       ref="scroller"
       class="day-grid__scroller"
@@ -401,6 +412,13 @@ const label = (row: AppointmentRow): string =>
   flex-direction: column;
   gap: 8px;
   min-height: 18rem;
+}
+/* Over the grid's top edge, its height and the gap after it taken back, so that the grid does not move while it shows. */
+.day-grid__loading {
+  position: relative;
+  z-index: 5;
+  height: 4px;
+  margin-bottom: -12px;
 }
 /* The height the page's `fill` stack leaves; it scrolls inside, with the professionals' names and the hours in view. */
 .day-grid__scroller {

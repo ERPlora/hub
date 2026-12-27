@@ -147,6 +147,7 @@
       "unassigned": "Sin asignar",
       "noStaff": "Aún no hay profesionales reservables.",
       "staffLoading": "Cargando profesionales…",
+      "loading": "Cargando citas…",
       "staffError": "No se han podido cargar los profesionales.",
       "keptOne": "{names} ya no admite citas nuevas: sus citas del día siguen en su columna para que puedas pasárselas a otra persona del equipo.",
       "keptMany": "{names} ya no admiten citas nuevas: sus citas del día siguen en su columna para que puedas pasárselas a otra persona del equipo.",
