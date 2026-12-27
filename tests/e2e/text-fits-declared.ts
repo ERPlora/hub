@@ -14,8 +14,4 @@ export const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
 };
 
 /** The same for the screens of text-fits-records.ts, walked in Spanish. */
-const INVITE = { screen: 'email inbox · a scheduled answer in its thread', text: 'Escribe una respuesta…', issue: 'hub#3631' };
-export const DECLARED_SHEETS: readonly DeclaredCut[] = [
-  { ...INVITE, size: '375', kind: 'ellipsis' },
-  { ...INVITE, size: '320', kind: 'cut' },
-];
+export const DECLARED_SHEETS: readonly DeclaredCut[] = [];

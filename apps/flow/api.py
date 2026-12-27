@@ -13,7 +13,16 @@ from apps.flow import queries, services
 from apps.flow.schemas.catalog import CatalogIn
 from apps.flow.schemas.drafts import DraftListIn, DraftProposeIn, DraftRefIn
 from apps.flow.schemas.dry_run import SampleIn, TestIn
-from apps.flow.schemas.flows import CreateIn, EnabledIn, FlowListIn, FlowRefIn, GrantIn, StatusIn, UpdateIn
+from apps.flow.schemas.flows import (
+    CreateIn,
+    DuplicateIn,
+    EnabledIn,
+    FlowListIn,
+    FlowRefIn,
+    GrantIn,
+    StatusIn,
+    UpdateIn,
+)
 from apps.flow.schemas.questions import AnswerIn, QuestionRefIn
 from apps.flow.schemas.recipe_flows import BuiltRecipeIn, RecipeListIn, RecipeRefIn
 from apps.flow.schemas.runs import RunIn, RunListIn, RunRefIn
@@ -61,7 +70,7 @@ async def flow_set_enabled(request, data: EnabledIn):
 
 
 @bind(router, "flow.flow.duplicate", "/flow/flows/duplicate", status=201)
-async def flow_duplicate(request, data: FlowRefIn):
+async def flow_duplicate(request, data: DuplicateIn):
     return await run_operation(request, services.flows.duplicate_flow, data)
 
 

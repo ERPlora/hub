@@ -8,7 +8,7 @@
 // hidden and the apps are named below. A link (`?template=<id>`) opens a card and keeps it in view while the page loads.
 // Under its own cards, «Comes with …»: the ready-made automations the apps bring (FLOW-F33 to F35).
 import { InlineFeedback, StatusPill } from '@erplora/ui/components';
-import { type ApiError, useCommand } from '@erplora/ui/sdk';
+import type { ApiError } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
@@ -16,6 +16,7 @@ import { useRoute } from 'vue-router';
 
 import { keptInView } from '../../../../base/frontend/lib/kept-in-view';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useAttempted } from '../composables/useAttempted';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
 import { toPayload } from '../lib/document';
@@ -41,7 +42,7 @@ const props = defineProps<{ catalog: CatalogOut | null; flows: readonly FlowOut[
 const emit = defineEmits<{ created: [flow: FlowOut]; openFlow: [flow: FlowOut]; guide: [] }>();
 const phrasing = usePhrasing();
 const money = useBusinessMoney();
-const create = useCommand('flow.flow.create');
+const create = useAttempted('flow.flow.create', 'flow', () => phrasing.value.t('flow.gallery.unknown'));
 
 const SECTORS: readonly Sector[] = ['any', 'beauty', 'food'];
 const open = ref<string | null>(null);
@@ -100,7 +101,7 @@ async function use(card: FlowTemplate): Promise<void> {
   using.value = card.id;
   errors.value = { ...errors.value, [card.id]: undefined as unknown as ApiError };
   try {
-    const flow = await create.run({ ...toPayload(buildDocument(card, phrasing.value)), gallery_card: card.id });
+    const flow = await create.run({ ...toPayload(buildDocument(card, phrasing.value)), gallery_card: card.id }, card.id);
     emit('created', flow);
   } catch (failure) {
     using.value = null;
