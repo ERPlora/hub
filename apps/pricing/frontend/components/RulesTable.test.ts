@@ -18,15 +18,14 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'pricing.rule.list';
 const TEN = rule();
-const FIX = rule({ id: 'r2', code: 'FIX', name: 'Fifty off', rule_type: 'fixed', percent: null, amount: 50, applies_to: 'product', applies_to_label: 'Shampoo', product_id: 'p1', product_name: 'Shampoo', priority: 5 });
-const OFF = rule({ id: 'r3', code: 'OFF', name: 'Old', rule_type: 'buy_x_get_y', percent: null, buy_quantity: 2, get_quantity: 1, is_active: false, customer_group_id: 'g1', customer_group_name: 'VIP', applies_to_label: 'Everything · VIP', valid_until: '2026-06-30', validity: 'Until Jun 30, 2026' });
+const FIX = rule({ id: 'r2', code: 'FIX', name: 'Fifty off', rule_type: 'fixed', percent: null, amount: 50, value: '€0.50 per unit', applies_to: 'product', applies_to_label: 'Shampoo', product_id: 'p1', product_name: 'Shampoo', priority: 5 });
+const OFF = rule({ id: 'r3', code: 'OFF', name: 'Old', rule_type: 'buy_x_get_y', percent: null, buy_quantity: 2, get_quantity: 1, value: 'Buy 2, get 1', is_active: false, customer_group_id: 'g1', customer_group_name: 'VIP', applies_to_label: 'Everything · VIP', valid_until: '2026-06-30', validity: 'Until Jun 30, 2026' });
 
 
 /** The table live, with the hub's business answered. */
 async function setup(options: MountOptions = {}, owner: Business = business()) {
-  const m = await mountPricing(RulesTable, options);
+  const m = await mountPricing(RulesTable, { business: owner, ...options });
   await m.live();
-  await m.result('base.business.get', owner);
   return tableOf(m, 'pricing-rules', OP);
 }
 
@@ -178,7 +177,7 @@ describe('RulesTable', () => {
 
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
-    await s.show(page([FIX]));
+    await s.show(page([{ ...FIX, value: '0,50\u00a0€ por unidad' }]));
     expect(s.cells(FIX.id).slice(2, 4)).toEqual(['Importe por unidad', '0,50 € por unidad']);
     s.table().vm.$emit('action', { actionId: 'delete', row: FIX });
     await settle();
@@ -190,8 +189,14 @@ describe('RulesTable', () => {
 
   it('an amount per unit is in the business’s currency: in Poland, zlotys and no euro', async () => {
     const s = await setup({ locale: 'es' }, business(POLISH));
-    await s.show(page([FIX]));
-    expect(s.cells(FIX.id).slice(2, 4)).toEqual(['Importe por unidad', '0,50 zł por unidad']);
+    await s.show(page([{ ...FIX, currency: 'PLN', value: '0,50\u00a0PLN por unidad' }]));
+    expect(s.cells(FIX.id).slice(2, 4)).toEqual(['Importe por unidad', '0,50 PLN por unidad']);
     expect(s.wrapper.text()).not.toContain('€');
+  });
+
+  it('paints the value in the server’s words, the ones the downloaded file writes (hub#4939)', async () => {
+    const s = await setup();
+    await s.show(page([rule({ percent: '10.00', value: '10% off each line' })]));
+    expect(s.cells('r1')[3]).toBe('10% off each line');
   });
 });

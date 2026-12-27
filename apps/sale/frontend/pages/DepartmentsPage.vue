@@ -47,6 +47,8 @@ const columns = computed<DataTableColumn<DepartmentOut>[]>(() => [
     exportKey: 'tax_category_name',
     format: (_, row) => taxLabel(row.tax_category_name, row.tax_rate_pct, locale.value, row.tax_category_key),
   },
+  // The rate the cell paints beside the name, in a column of its own in the downloaded file.
+  { key: 'tax_rate_pct', label: t('sale.departments.columns.taxRate', { tax: taxName.value }), exportOnly: true },
   { key: 'sort_order', label: t('sale.departments.columns.sortOrder'), sortable: true, align: 'right', minWidth: '6rem' },
 ]);
 

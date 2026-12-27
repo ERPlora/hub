@@ -4,8 +4,9 @@
 // neither sorted nor filtered, its units differ), Applies to (with the customer
 // group), Validity, Priority and Status —, «Search code or name…», column filters behind the funnel (Status
 // opens on the active ones), 50 a page by name. Whoever manages gets «+» (New discount rule), Edit,
-// Deactivate (asking first), Activate and Delete (asking first). An amount per unit is in the business's currency
-// (its country's). A rule opens in its window with an address of its own, which the table keeps.
+// Deactivate (asking first), Activate and Delete (asking first). The value is the server's words, the ones its
+// downloaded file writes, an amount per unit in the business's currency (its country's). A rule opens in its window
+// with an address of its own, which the table keeps.
 import {
   ConfirmDialog,
   DataTable,
@@ -24,10 +25,8 @@ import { computed, ref } from 'vue';
 
 import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useRowActivation } from '../composables/useRowActivation';
-import { useLocale, useT } from '../composables/useT';
-import { useBusinessMoney } from '../lib/format';
+import { useT } from '../composables/useT';
 import { DEFAULT_STATUS, statusColumn } from '../lib/status';
-import { ruleValueLabel } from '../lib/rules';
 import type { RuleType, Status } from '../operations/fields';
 import type { RuleListIn, RuleOut, RuleScope } from '../operations/rules';
 import PageNotices, { blockingError } from './PageNotices.vue';
@@ -38,8 +37,6 @@ const SCOPES: readonly RuleScope[] = ['all', 'products', 'services', 'category',
 
 const session = useSession();
 const t = useT();
-const locale = useLocale();
-const money = useBusinessMoney();
 const canManage = computed(() => session.can('pricing.manage'));
 
 const filters = ref<DataTableFilters>({ status: DEFAULT_STATUS });
@@ -82,7 +79,7 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     format: (_, row) => t(`pricing.rules.type.${row.rule_type}`),
     filter: { type: 'select', options: TYPES.map((value) => ({ value, label: t(`pricing.rules.type.${value}`) })) },
   },
-  { key: 'value', label: t('pricing.rules.columns.value'), align: 'right', priority: 1, format: (_, row) => ruleValueLabel(row, t, locale.value, money.value) },
+  { key: 'value', label: t('pricing.rules.columns.value'), align: 'right', priority: 1, format: (_, row) => row.value },
   {
     key: 'applies_to',
     label: t('pricing.rules.columns.appliesTo'),
