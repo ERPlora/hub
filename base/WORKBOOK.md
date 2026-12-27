@@ -2389,6 +2389,9 @@ Pasos:
   4. Desde el asistente («ponle Barra a este aparato»), la tarjeta dice qué dispositivo: por su nombre o, sin nombre,
      por lo que es; si además es el que se está usando, lo dice como la lista («Chrome · Linux · El que estás
      usando»), porque varios sin nombre se llaman igual.
+  5. Salir de **Ajustes** con un nombre escrito sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando»
+     lo conserva y «Descartar cambios» sale sin él, y los ajustes, abiertos otra vez, enseñan el dispositivo con el
+     nombre guardado y sin el campo abierto.
 Entra: el nombre.
 Sale: el nombre del dispositivo, el único dato de la fila que decide el negocio.
 Si falla: «No se pudo cambiar el nombre. Comprueba la conexión e inténtalo de nuevo.» o «Ese nombre es demasiado

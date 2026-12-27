@@ -2474,7 +2474,7 @@ with no list. If it does not arrive: "Could not load the devices. Check the conn
 Involved: BASE-F69, BASE-F70, BASE-F71
 
 ### BASE-F69 Name a device
-<!-- from WORKBOOK.md sha256:5705e7aa71a8 -->
+<!-- from WORKBOOK.md sha256:8ed1ff96ec13 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2485,6 +2485,9 @@ Steps:
   4. From the assistant ("call this device Bar"), the card says which device: by its name or, without one, by what it
      is; when it is also the one in use, it says so as the list does ("Chrome · Linux · The one you are using"), since
      several without a name read the same.
+  5. Leaving **Settings** with a name typed and not saved first asks "Discard changes?": "Keep editing" keeps it and
+     "Discard changes" leaves without it, and the settings, opened again, show the device with its saved name and no
+     field open.
 In: the name.
 Out: the device's name, the only detail of the row the business decides.
 If it fails: "Could not change the name. Check the connection and try again." or "That name is too long. Give it

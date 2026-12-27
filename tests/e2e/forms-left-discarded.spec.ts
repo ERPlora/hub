@@ -1,7 +1,7 @@
-// flow: CASH_REGISTER-F01 TIP-F01 PRINTING-F06 SALE-F34 COMBO-F05 DEMO-F01 CUSTOMER-F04 CUSTOMER-F32 TAX-F11 BASE-F79
+// flow: CASH_REGISTER-F01 TIP-F01 PRINTING-F06 SALE-F34 COMBO-F05 DEMO-F01 CUSTOMER-F04 CUSTOMER-F32 TAX-F11 BASE-F79 BASE-F69
 // What is written on the settings of Cash register, Tips, Printing and Sales & POS, the builder of a menu, «New item» of Demo, a
-// customer's card with its health and allergies and the tax region, and in the Hub's own screens a person's
-// badge, discarded on the way out through «Mis apps», is gone
+// customer's card with its health and allergies and the tax region, and in the Hub's own screens a person's badge and a
+// device's name in Settings, discarded on the way out through «Mis apps», is gone
 // when that screen is opened again: Ionic keeps the page under the screens opened after it, and opening it again shows
 // that same page. It opens as saved, as the owner of `a`, in Spanish, at the fleet's three sizes. Nothing is saved; the
 // menu and the card the file makes carry the run's tag and go away around the file. Tips' settings form is the page's
@@ -247,6 +247,24 @@ for (const size of FLEET_SIZES) {
 
     await expect.poll(() => value(badge())).toBe('');
     await capture(page, `person-badge-after-discard-${label}`);
+    await context.close();
+  });
+
+  test(`BASE-F69 a device's name typed and discarded on the way out is back as saved when Settings is opened again, at ${label}`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const { context, page } = await signedInSpanish(browser, size, '/settings');
+    await saveSessionForTheSweep(context);
+    const name = () => shown(page).locator('[data-testid=device-name]');
+    await shown(page).locator('[data-testid=device-rename]').first().click();
+    await name().locator('input').fill('Barra descartada');
+    await expect.poll(() => value(name())).toBe('Barra descartada');
+
+    await discardedOnTheWayOut(page, (to) => fromSideMenu(to, 'settings'));
+    await page.waitForURL(/\/settings(#general)?$/);
+
+    await expect(shown(page).locator('[data-testid=device-row]').first()).toBeVisible();
+    await expect(name()).toHaveCount(0);
+    await capture(page, `settings-devices-after-discard-${label}`);
     await context.close();
   });
 }
