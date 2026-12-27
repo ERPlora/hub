@@ -205,7 +205,7 @@ describe('ProductCategoriesField', () => {
 
   it('speaks Spanish', async () => {
     const s = await setup(['c1'], { locale: 'es' });
-    expect([s.combo().props('label'), s.combo().props('placeholder')]).toEqual(['Categorías', 'Busca una categoría para añadirla']);
+    expect([s.combo().props('label'), s.combo().props('placeholder')]).toEqual(['Categorías', 'Busca una categoría']);
     expect(s.wrapper.find('[aria-label="Quitar Drinks"]').exists()).toBe(true);
   });
 });
