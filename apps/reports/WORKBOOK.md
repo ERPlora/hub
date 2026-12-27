@@ -271,6 +271,9 @@ Sale: el cuaderno cambiado (`reports.block.calculated`, `reports.block.created`,
 `reports.block.deleted`). No gasta mensajes.
 Si falla: repetir el cálculo falla como REPORTS-F01, en el bloque. Si el bloque ya no existe, «Este bloque ya no
 existe.».
+Si al duplicar no llega la respuesta del servidor (la conexión se corta): «No hemos podido confirmar si el bloque se duplicó.
+Si vuelves a duplicarlo no se hará otra copia.» en un aviso efímero; al volver a pulsar **Duplicar** en ese bloque sale la
+copia que ya se había hecho, una sola vez.
 Implicados: REPORTS-F01, REPORTS-F06
 
 ### REPORTS-F06 Guardar el cuaderno como informe
@@ -306,6 +309,9 @@ Sale: el informe cambiado, copiado o borrado; avisos `reports.report.updated`, `
 `reports.report.deleted`.
 Si falla: «No se han podido cargar los informes.» con **Reintentar**; el de una acción, en un aviso efímero con su
 motivo («Este informe ya no existe.»).
+Si al duplicar no llega la respuesta del servidor (la conexión se corta): «No hemos podido confirmar si el informe se
+duplicó. Si vuelves a duplicarlo no se hará otra copia.» en un aviso efímero; al volver a pulsar **Duplicar** en ese informe
+queda una sola copia.
 Implicados: REPORTS-F06, REPORTS-F08, REPORTS-F13
 
 ### REPORTS-F08 Abrir un informe guardado, calculado con los datos de ahora

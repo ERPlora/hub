@@ -149,6 +149,11 @@ export interface ReportCreateIn extends PeriodIn {
   sources?: ReportSourceIn[];
 }
 
+/** A write that copies: the same key on a retry answers with the copy the first try made. */
+export interface AttemptIn {
+  attempt_key?: string;
+}
+
 export interface ReportRefIn {
   id: string;
 }
@@ -240,12 +245,12 @@ declare module '@erplora/ui/sdk' {
     'reports.report.save': { input: ReportTitleIn; output: ReportOut };
     'reports.report.rename': { input: ReportTitleIn; output: ReportOut };
     'reports.report.set_period': { input: ReportPeriodIn; output: ReportOut };
-    'reports.report.duplicate': { input: ReportRefIn; output: ReportOut };
+    'reports.report.duplicate': { input: ReportRefIn & AttemptIn; output: ReportOut };
     'reports.report.delete': { input: ReportRefIn; output: DeletedOut };
     'reports.block.run': { input: BlockRunIn; output: BlockRunOut };
     'reports.block.recalculate': { input: BlockRefIn; output: BlockOut };
     'reports.block.set_chart': { input: BlockChartIn; output: BlockOut };
-    'reports.block.duplicate': { input: BlockRefIn; output: BlockOut };
+    'reports.block.duplicate': { input: BlockRefIn & AttemptIn; output: BlockOut };
     'reports.block.move': { input: BlockMoveIn; output: BlockOut };
     'reports.block.delete': { input: BlockRefIn; output: DeletedOut };
     'reports.block.pin': { input: BlockRefIn; output: BlockOut };

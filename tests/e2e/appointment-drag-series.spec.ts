@@ -8,7 +8,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { stamp } from './sale-helpers';
 import { capturedAtSizes, ownerPage, post } from './service-helpers';
-import { toastWithId } from './toast-helpers';
+import { expectInSight, toastWithId } from './toast-helpers';
 
 const TAG = `e2e Apt Drag ${stamp()}`;
 const plus = (day: string, days: number): string => new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
@@ -167,7 +167,7 @@ test('on the week: a later week that is taken on the new day is said with its da
     await expect(outcome).toContainText(/1 could not be booked: Tuesday, .+ \d{4}: \w+/);
     expect(booked()).toEqual([AS_BOOKED[0], `${TUESDAYS[1]} 10:00 30 Ana`]);
     await capturedAtSizes(page, 'APPOINTMENT-F14-not-booked', REVIEW_SIZES, async () => {
-      await expect(outcome).toBeVisible();
+      await expectInSight(outcome);
     });
   } finally {
     await context.close();

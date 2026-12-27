@@ -496,3 +496,16 @@ msgstr "Cambiar los ajustes"
 msgctxt "duration"
 msgid "%(minutes)s min"
 msgstr "%(minutes)s min"
+
+msgid ""
+"Table %(number)s was already added, as it was before your latest changes. Find it in Tables: adding again makes "
+"another one."
+msgstr ""
+"La mesa %(number)s ya se añadió, como estaba antes de tus últimos cambios. Búscala en Mesas: si vuelves a añadir se "
+"creará otra."
+
+msgid "attempt content"
+msgstr "contenido del intento"
+
+msgid "attempt key"
+msgstr "clave del intento"

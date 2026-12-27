@@ -755,6 +755,10 @@ Sale: aviso `email_inbox.note.added` / `email_inbox.note.deleted`.
 Salir con la nota a medias pregunta antes «¿Descartar los cambios?»; «Seguir editando» deja a la vista la nota que se
 estaba escribiendo.
 Si falla: el motivo en la conversación; el empleado no borra la nota de otra persona.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la nota se añadió. Si vuelves a
+añadirla no se duplicará.» en el redactor, con la nota escrita; al volver a pulsar **Añadir nota**, si ya se había añadido,
+no sale otra. Si antes se cambia el texto y ya estaba, no se añade otra: «Tu nota ya está puesta, tal como estaba antes de
+tus últimos cambios: está en la conversación. Si vuelves a añadir una nota, saldrá otra.».
 Implicados: ninguna otra app
 
 ### EMAIL_INBOX-F18 Unir la conversación a una ficha o crear la ficha

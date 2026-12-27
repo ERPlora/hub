@@ -365,7 +365,7 @@ describe('MessageComposer: internal note (WHATSAPP_INBOX-F36)', () => {
       await ionValue(note, 'Llamar mañana', 'ionInput');
       await click(add);
       await flush();
-      expect(s.sent()).toEqual([{ method: 'POST', path: '/api/whatsapp_inbox/notes', query: {}, body: { id: 'c1', text: 'Llamar mañana' } }]);
+      expect(s.sent()).toEqual([{ method: 'POST', path: '/api/whatsapp_inbox/notes', query: {}, body: { id: 'c1', text: 'Llamar mañana', attempt_key: expect.stringMatching(/^note-/) } }]);
       expect((s.inDoc('whatsapp-inbox-composer-note') as Control).value).toBe('');
       expect(s.wrapper.emitted('written')).toHaveLength(1);
     }

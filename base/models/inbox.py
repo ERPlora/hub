@@ -6,6 +6,8 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.models import UUIDModel
 
+from base.attempts import Attempted
+
 
 class Assignment(models.Model):
     """A person is told of a conversation somebody else gave them, never of one they took: who gave it and when."""
@@ -25,7 +27,7 @@ class Assignment(models.Model):
         abstract = True
 
 
-class InternalNote(UUIDModel):
+class InternalNote(Attempted, UUIDModel):
     """An internal note on a conversation: the team sees it, the other side never. Each inbox adds its ``conversation``."""
 
     text = models.TextField(_("text"))

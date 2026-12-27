@@ -1042,3 +1042,9 @@ msgstr "Conversación de WhatsApp asignada a ti"
 
 msgid "Whoever wrote is waiting for your answer."
 msgstr "Quien escribió espera tu respuesta."
+
+msgid "attempt key"
+msgstr "clave del intento"
+
+msgid "attempt content"
+msgstr "contenido del intento"

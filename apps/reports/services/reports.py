@@ -11,15 +11,18 @@ from apps.reports import events
 from apps.reports.models import Block, Report
 from apps.reports.opening import opening
 from apps.reports.queries import find_report, report_out
+from apps.reports.services.attempts import report_before
 from apps.reports.services.blocks import KEPT
 from apps.reports.schemas import (
     DeletedOut,
     ReportCreateIn,
+    ReportDuplicateIn,
     ReportOut,
     ReportPeriodIn,
     ReportRefIn,
     ReportTitleIn,
 )
+from base.attempts import attempt_of, saved_once
 from base.services.sessions import acting_hub_user
 
 COPY = _("Copy of %(title)s")
@@ -125,18 +128,20 @@ def set_period(ctx: OperationContext, data: ReportPeriodIn) -> dict:
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     permission="reports.manage",
-    input=ReportRefIn,
+    input=ReportDuplicateIn,
     output=ReportOut,
     ai={
         "description": "Not an assistant tool: «Duplicate» on the card of a report.",
         "risk": "high",
     },
 )
-def duplicate_report(ctx: OperationContext, data: ReportRefIn) -> dict:
+def duplicate_report(ctx: OperationContext, data: ReportDuplicateIn) -> dict:
     me = acting_hub_user(ctx)
+    if (already := report_before(data)) is not None:
+        return report_out(already, me)
     original = find_report(me, data.id)
     room = 120 - len(gettext(COPY) % {"title": ""})
-    copy = Report.objects.create(
+    copy = Report(
         title=gettext(COPY) % {"title": original.title[:room]},
         saved_at=timezone.now(),
         saved_by=me,
@@ -145,11 +150,19 @@ def duplicate_report(ctx: OperationContext, data: ReportRefIn) -> dict:
         period=original.period,
         period_from=original.period_from,
         period_to=original.period_to,
+        **attempt_of(data),
     )
-    Block.objects.bulk_create(
-        Block(report=copy, position=block.position, **{field: getattr(block, field) for field in KEPT})
-        for block in original.blocks.order_by("position", "id")
-    )
+
+    def keep(new: Report) -> None:
+        new.save()
+        Block.objects.bulk_create(
+            Block(report=new, position=block.position, **{field: getattr(block, field) for field in KEPT})
+            for block in original.blocks.order_by("position", "id")
+        )
+
+    copy, made = saved_once(copy, lambda: report_before(data), keep)
+    if not made:
+        return report_out(copy, me)
     record_event(ctx, events.REPORT_CREATED, {"id": str(copy.pk)})
     return report_out(copy, me)
 

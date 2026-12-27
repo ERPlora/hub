@@ -121,6 +121,7 @@
       "template": "Template",
       "sent": "Message sent",
       "noteAdded": "Note added",
+      "noteUnknown": "We couldn’t confirm whether the note was added. Adding it again won’t duplicate it.",
       "discardTitle": "Discard the draft?",
       "discardMessage": "What you wrote in this reply is deleted.",
       "discard": "Discard",
