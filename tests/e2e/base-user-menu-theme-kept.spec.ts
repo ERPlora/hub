@@ -8,6 +8,7 @@ import { openUserCard } from './access-door';
 import { capture } from './captures';
 import { signedIn } from './flow-helpers';
 import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
 import { THREE_SIZES } from './page-on-view';
 import { A } from './stack';
 
@@ -43,6 +44,7 @@ for (const size of THREE_SIZES) {
     browser,
   }) => {
     const { context, page } = await signedIn(browser, '/profile', size);
+    await saveSessionForTheSweep(context);
     const before = await kept(context);
     try {
       // As the QA found it: «System» kept in the profile, which every load paints again over the device's last mode.
