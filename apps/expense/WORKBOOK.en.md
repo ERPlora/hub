@@ -307,7 +307,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:b83b5f2296d3 -->
+<!-- from WORKBOOK.md sha256:738003b49b2b -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -344,7 +344,10 @@ it. Tapping "Confirm" again says again what is still missing. If "Confirm" is re
 meanwhile is still in the form. If it may be a duplicate, the warning of EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
 Leaving the review with a correction not saved, also that of a confirmed expense (EXPENSE-F08), first asks "Discard
 changes?": "Keep editing" keeps it and "Discard changes" leaves without it, and the expense, opened again, shows as
-saved.
+saved. Going to another expense with the arrows does not ask, and the correction is still there on coming back to
+it; leaving the review from that other expense does ask about it, and with "Discard changes" the first one also shows
+as saved. When leaving because that other expense is discarded (EXPENSE-F07), "Keep editing" takes you to the first
+one, with its correction.
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decide on a possible duplicate

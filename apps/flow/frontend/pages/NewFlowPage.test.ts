@@ -4,7 +4,7 @@
 import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import { pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
+import { itReleasesOnLeave, pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
 import type { DraftOut } from '../operations/drafts';
 import type { FlowOut } from '../operations/flows';
 import { click, ionChecked, ionValue, mountFlow, page, settle } from '../__tests__/mount-flow';
@@ -97,15 +97,30 @@ describe('NewFlowPage', () => {
     }
     const nameOf = (m: Awaited<ReturnType<typeof setup>>) => (m.find('flow-editor-name').element as HTMLElement & { value: string }).value;
 
-    it('starts blank on coming back', async () => {
+    itReleasesOnLeave(async () => {
       const m = await setup('/flow/automations/new');
       await settle();
-      await ionValue(m.find('flow-editor-name').element, 'Discarded', 'ionInput');
-      await awayAndBack(m, '/flow/automations/new');
-      expect(nameOf(m)).toBe('');
-      expect(m.wrapper.findComponent(FlowEditor).props('initial')).toEqual(emptyDocument());
-      expect(unsavedOn(m.wrapper.findComponent(AppPage).element)).toBe(false);
-    });
+      return { ...m, change: () => ionValue(m.find('flow-editor-name').element, 'Discarded', 'ionInput'), shown: () => nameOf(m) };
+    }, 'starts blank on coming back');
+
+    itReleasesOnLeave(async () => {
+      const call = { id: 's1', kind: 'http', method: 'GET', url: 'https://example.com/', headers: {}, body: '', timeout: 10 };
+      const calling = { ...DRAFT, definition: { ...DRAFT.definition, steps: [call] } } as DraftOut;
+      const m = await setup('/flow/automations/new?draft=d1');
+      const openCall = async () => {
+        await m.result('flow.draft.list', page([calling], 1, 100));
+        await click(m.find('flow-step-open-s1').element);
+        await m.reopen();
+        await m.result('flow.secret.list', { rows: [], available: true });
+      };
+      await openCall();
+      const secret = () => m.find('flow-http-secrets-s1-name').element as HTMLElement & { value?: string };
+      const returned = async () => {
+        await m.reopen();
+        await openCall();
+      };
+      return { ...m, change: () => ionValue(secret(), 'STRIPE_KEY', 'ionInput'), shown: () => secret().value, returned };
+    }, 'a secret half typed in a call of the assistant’s draft is not there on coming back');
 
     it('comes back with the assistant’s draft as it was drafted', async () => {
       const m = await setup('/flow/automations/new?draft=d1');
