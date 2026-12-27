@@ -7,6 +7,7 @@
 // printer, and hands the printer over the same way.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { click, flush, ionValue, mountPrinting, words } from '../__tests__/mount-printing';
 import type { SetupBrand } from '../lib/setup';
@@ -265,7 +266,7 @@ describe('SetUpPrinterModal with a WiFi printer', () => {
     }
   });
 
-  it('forgets the password when the window closes and when another brand is chosen', async () => {
+  it('forgets the password for the next opening and when another brand is chosen', async () => {
     inApp({ erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }), erplora_find_printers_to_set_up: async () => [] });
     const s = await onWifi({ password: 'clave 1' });
     await s.wrapper.setProps({ open: false });
@@ -334,7 +335,7 @@ describe('SetUpPrinterModal with a WiFi printer’s own details', () => {
     expect(s.asked()[1]).toMatchObject({ brand: 'iggual_wifi', ssid: 'Bar Pepe', password: 'clave 1', printer: { ssid: 'HF-A11', password: 'clave 2' } });
   });
 
-  it('forgets the printer’s details and key when the window closes and when another brand is chosen', async () => {
+  it('forgets the printer’s details and key for the next opening and when another brand is chosen', async () => {
     const s = await unreached();
     await click(s.inDoc('printing-setup-details'));
     await ionValue(s.inDoc('printing-setup-printer-password'), 'clave 2', 'ionInput');
@@ -386,7 +387,7 @@ describe('SetUpPrinterModal with each brand the app sends', () => {
     expect(s.find('printing-setup-network-unavailable').findAll('ol > li')).toHaveLength(5);
   });
 
-  it('Epson WiFi asks for the printer’s password from the start, and offers its other details: «Set up» waits for it, and it is forgotten on closing', async () => {
+  it('Epson WiFi asks for the printer’s password from the start, and offers its other details: «Set up» waits for it, and the next opening starts without it', async () => {
     const { invoke, ...s } = await onEpson({ erplora_set_up_wifi_printer: async () => ON_EPSON });
     const key = field(s, 'printing-setup-printer-key') as (Field & { helperText?: string; autocomplete?: string }) | null;
     expect([key?.label, key?.type, key?.autocomplete, key?.helperText]).toEqual([
@@ -409,9 +410,13 @@ describe('SetUpPrinterModal with each brand the app sends', () => {
     });
     expect(s.wrapper.emitted('ready')?.[0]?.[0]).toMatchObject({ address: '192.168.100.176', port: 9100 });
     await s.wrapper.setProps({ open: false });
+    // Ionic paints the window while it leaves: its keys go when it opens again, not as it closes (hub#4973).
+    const leave = leaveOf('printing-setup');
+    expect(leave?.leaving.fields).toContain('printing-setup-printer-key Contraseña de la impresora=k3y-0n-l4bel');
+    expect(leave?.leaving).toEqual(leave?.pressed);
     await s.wrapper.setProps({ open: true });
     await flush();
-    expect(field(s, 'printing-setup-printer-key')?.value ?? '').toBe('');
+    expect([field(s, 'printing-setup-printer-key')?.value ?? '', field(s, 'printing-setup-password')?.value ?? '']).toEqual(['', '']);
   });
 
   it('Epson WiFi’s «could not connect» says how its printer gives out its network instead of the button steps', async () => {
