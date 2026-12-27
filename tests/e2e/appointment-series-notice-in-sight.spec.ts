@@ -242,33 +242,39 @@ for (const [size, when] of [
 }
 
 // Seen on a tablet: the window went and the notice stayed where the window had its buttons, in the middle of the list,
-// and above the top edge of the screen once it was placed again.
-test('APPOINTMENT-F12: a window that goes without saying it closed leaves the notice whole at the foot of the screen', async ({ browser }) => {
-  const { context, page } = await signedIn(browser, SIZES[0]);
-  try {
-    await shown(page).locator('[data-testid=appointment-toolbar-view-series]').click();
-    await shown(page).locator('[data-testid=appointment-series-add]').click();
-    const form = seriesForm(page);
-    await expect(form.locator('[data-testid=series-form-submit]')).toBeVisible();
-    await untilStill(page);
-    await page.evaluate(async (url) => {
-      const ui = (await import(url)) as { toast: (options: object) => string };
-      ui.toast({ id: 'appointment-series-outcome', message: '1 no se ha podido reservar', duration: 0 });
-    }, await shellUrl(page));
-    const notice = toastWithId(page, 'appointment-series-outcome');
-    await expect(notice).toBeVisible();
-    await untilStill(page);
-    const foot = async (): Promise<number> => {
-      const pill = (await notice.boundingBox())!;
-      return pill.y + pill.height;
-    };
-    const overTheButtons = await foot();
-    await form.evaluate((dialog) => dialog.remove());
-    await expect.poll(foot, { message: 'the notice down from where the window had its buttons' }).toBeGreaterThan(overTheButtons + 50);
-    await page.setViewportSize({ width: 1280, height: 780 });
-    await untilStill(page);
-    await expectInSight(notice);
-  } finally {
-    await context.close();
-  }
-});
+// and above the top edge of the screen once it was placed again. With the tablet upright the window is a card in the
+// middle: the notice stood at the edge of the screen, and stayed there over the tabs of the page.
+for (const size of [SIZES[0], SIZES[1]]) {
+  test(`APPOINTMENT-F12 at ${size.label}: a window that goes without saying it closed leaves the notice whole above the bottom bar`, async ({ browser }) => {
+    const { context, page } = await signedIn(browser, size);
+    try {
+      await shown(page).locator('[data-testid=appointment-toolbar-view-series]').click();
+      await shown(page).locator('[data-testid=appointment-series-add]').click();
+      const form = seriesForm(page);
+      await expect(form.locator('[data-testid=series-form-submit]')).toBeVisible();
+      await untilStill(page);
+      await page.evaluate(async (url) => {
+        const ui = (await import(url)) as { toast: (options: object) => string };
+        ui.toast({ id: 'appointment-series-outcome', message: '1 no se ha podido reservar', duration: 0 });
+      }, await shellUrl(page));
+      const notice = toastWithId(page, 'appointment-series-outcome');
+      await expect(notice).toBeVisible();
+      await untilStill(page);
+      /** The room left between the foot of the notice and the bottom bar. */
+      const room = async (): Promise<number> => {
+        const pill = (await notice.boundingBox())!;
+        return (await shown(page).locator('ion-footer').boundingBox())!.y - pill.y - pill.height;
+      };
+      const beside = async (): Promise<boolean> => ((each) => each >= 0 && each < 20)(await room());
+      expect(await beside(), 'placed by the window while it is open').toBe(false);
+      await form.evaluate((dialog) => dialog.remove());
+      await expect.poll(beside, { message: 'the notice right above the bottom bar' }).toBe(true);
+      await page.setViewportSize({ width: size.width, height: size.height - 20 });
+      await untilStill(page);
+      await expectInSight(notice);
+      expect(await beside(), 'still there with the screen a little lower').toBe(true);
+    } finally {
+      await context.close();
+    }
+  });
+}
