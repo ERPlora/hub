@@ -12,31 +12,29 @@ BATCH = 1000
 
 
 def note_costs(apps, schema_editor):
-    alias = schema_editor.connection.alias
-    movements = apps.get_model("inventory", "StockMovement").objects.using(alias)
+    movements = apps.get_model("inventory", "StockMovement").objects.using(schema_editor.connection.alias)
     pending = list(
         movements.filter(movement_type__in=["write_off", "count"], unit_cost=None).only("product_id", "created_at")
     )
     if not pending:
         return
     products = {movement.product_id for movement in pending}
-    said = _costs_said(apps, movements, alias, products)
-    current = dict(
-        apps.get_model("inventory", "Product").objects.using(alias).filter(pk__in=products).values_list("pk", "cost")
-    )
+    said = _costs_said(apps, schema_editor, movements, products)
+    catalog = apps.get_model("inventory", "Product").objects.using(schema_editor.connection.alias)
+    current = dict(catalog.filter(pk__in=products).values_list("pk", "cost"))
     for movement in pending:
         movement.unit_cost = _cost_at(movement.created_at, said[movement.product_id], current[movement.product_id])
     movements.bulk_update([movement for movement in pending if movement.unit_cost], ["unit_cost"], batch_size=BATCH)
 
 
-def _costs_said(apps, movements, alias, products):
+def _costs_said(apps, schema_editor, movements, products):
     """By product, each moment its cost was written down with that cost, the oldest first."""
     said = defaultdict(list)
     received = movements.filter(movement_type="reception", product_id__in=products).exclude(unit_cost=None)
     for product, moment, cost in received.values_list("product_id", "created_at", "unit_cost"):
         said[product].append((moment, cost))
     by_id = {str(product): product for product in products}
-    events = apps.get_model("live", "OutboxEvent").objects.using(alias)
+    events = apps.get_model("live", "OutboxEvent").objects.using(schema_editor.connection.alias)
     changes = events.filter(name__in=["inventory.product.updated", "inventory.product.restored"])
     for product, moment, cost in changes.values_list("payload__id", "created_at", "payload__cost").iterator():
         if product in by_id:
