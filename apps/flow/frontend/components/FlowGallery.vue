@@ -132,7 +132,10 @@ const T = (card: FlowTemplate, key: string): string =>
         data-testid="flow-gallery-guide"
         @click="emit('guide')"
       >
-        <HubIcon name="ion:help-circle-outline" />{{ $t('flow.gallery.guide') }}
+        <HubIcon
+          slot="start"
+          name="ion:help-circle-outline"
+        />{{ $t('flow.gallery.guide') }}
       </IonButton>
     </div>
     <div
