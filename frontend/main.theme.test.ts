@@ -2,10 +2,7 @@
 // profile by the operation «My profile» keeps it with.
 import { afterAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@erplora/ui/shell', async (importOriginal) => ({
-  ...((await importOriginal()) as object),
-  ...(await (await import('./__tests__/main-boot')).shellModule(importOriginal)),
-}));
+vi.mock('@erplora/ui/shell', async (importOriginal) => (await import('./__tests__/main-boot')).realShellModule(importOriginal));
 vi.mock('@erplora/ui/sdk', async (importOriginal) => (await import('./__tests__/main-boot')).sdkModule(importOriginal));
 
 import { chooseThemeMode, createShell, setThemePersister } from '@erplora/ui/shell';

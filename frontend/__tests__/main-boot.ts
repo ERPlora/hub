@@ -24,6 +24,11 @@ export async function shellModule(importOriginal: () => Promise<unknown>) {
   };
 }
 
+/** The real `@erplora/ui/shell` but its boot: `shellModule` over the module as it is. */
+export async function realShellModule(importOriginal: () => Promise<unknown>) {
+  return { ...((await importOriginal()) as object), ...(await shellModule(importOriginal)) };
+}
+
 /** `@erplora/ui/sdk` as it is, with a live client that asks nothing and is provided to no real app. */
 export async function sdkModule(importOriginal: () => Promise<unknown>) {
   return {
