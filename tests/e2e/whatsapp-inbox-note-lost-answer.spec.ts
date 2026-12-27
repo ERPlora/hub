@@ -41,7 +41,7 @@ test('WHATSAPP_INBOX-F36: «Añadir nota» after a lost answer adds the note onc
       await untilStill(page);
     };
     const box = part('composer-note').locator('textarea');
-    const added = part('detail').locator('[data-testid^=whatsapp-inbox-note-]', { hasText: NOTE });
+    const added = part('detail').locator('[data-testid=whatsapp-inbox-note]', { hasText: NOTE });
 
     await openRow(ana, 'Ana');
     await part('composer-mode-note').click();
