@@ -12,6 +12,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { byWhom, whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import CheckDiscountItem from '../../../sale/frontend/components/CheckDiscountItem.vue';
 import CheckLineItems from '../../../sale/frontend/components/CheckLineItems.vue';
 import DocumentModal from '../../../sale/frontend/components/document/DocumentModal.vue';
 import { type Decision, type Settlement, settles, statusTone } from '../lib/payments';
@@ -175,6 +176,12 @@ function resolved(refund: PaymentRefundOut): string {
           :lines="payment.lines"
           :money="money"
           testid="redsys-payment-line"
+        />
+        <CheckDiscountItem
+          :amount="payment.discount"
+          :label="$t('redsys.payments.discount')"
+          :money="money"
+          data-testid="redsys-payment-discount"
         />
       </ion-list>
       <ion-list

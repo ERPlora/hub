@@ -79,7 +79,10 @@ class PaymentRefundOut(Schema):
 
 
 class PaymentOut(PaymentFields):
-    lines: list[CheckLineOut] = Field(description="What the customer paid, line by line.")
+    lines: list[CheckLineOut] = Field(description="What the customer paid, line by line, before the check's discount.")
+    discount: int = Field(
+        description="What the check's discount took off the lines, in cents.", json_schema_extra={"money": True}
+    )
     authorization_code: str = Field(description="The bank's authorisation code; empty without one.")
     environment: EnvironmentCode = Field(description="Redsys's environment it was made in: test or live.")
     sale: PaymentSaleOut | None = Field(description="The sale that charged it.")

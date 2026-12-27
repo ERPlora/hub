@@ -60,6 +60,7 @@ export const DETAIL: PaymentOut = {
       amount: 2550,
     },
   ],
+  discount: 0,
   authorization_code: '283912',
   environment: 'test',
   sale: { id: 's1', number: '20261205-0001', opens: true },

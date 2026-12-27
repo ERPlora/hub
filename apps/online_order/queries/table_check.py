@@ -15,7 +15,7 @@ from live.operations import INTERNAL, operation
 from apps.online_order import queries
 from apps.online_order.queries.table_payment import PUBLIC, open_checks, payer, redsys_on, table_reader
 from apps.online_order.schemas.table_payment import TableCheckIn, TableCheckOut
-from apps.sale.customer_check import VALUING, customer_line
+from apps.sale.customer_check import VALUING, customer_check
 from base.operations import business_currency, call
 
 #: Redsys's reasons for which the page says nothing of paying, also when the table has two checks.
@@ -37,9 +37,8 @@ def _shown(ctx: OperationContext, checks: list, reason: str) -> dict:
         except Conflict:
             # A check Sales cannot value (a line no tax rule applies to) is the staff's to sort out at the till.
             continue
-        said["lines"] += [customer_line(line) for line in valued.lines]
-        said["discount"] += valued.ticket_discount_amount
-        said["total"] += valued.total
+        for name, more in customer_check(valued).items():
+            said[name] += more
     return said
 
 

@@ -8,8 +8,8 @@ import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ion
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import CheckDiscountItem from '../../../sale/frontend/components/CheckDiscountItem.vue';
 import CheckLineItems from '../../../sale/frontend/components/CheckLineItems.vue';
-import { signedMoney } from '../../../sale/frontend/lib/format';
 import type { TableCheckOut } from '../operations/table-payment';
 
 const props = defineProps<{
@@ -80,15 +80,12 @@ const total = computed(() => money(shown.value?.total ?? 0));
         :money="props.money"
         testid="oo-check-line"
       />
-      <ion-item
-        v-if="shown.discount"
+      <CheckDiscountItem
+        :amount="shown.discount"
+        :label="t('online_order.check.discount')"
+        :money="props.money"
         data-testid="oo-check-discount"
-      >
-        <ion-label>{{ t('online_order.check.discount') }}</ion-label>
-        <ion-note slot="end">
-          {{ signedMoney('−', shown.discount, locale, props.money) }}
-        </ion-note>
-      </ion-item>
+      />
       <ion-item
         lines="none"
         data-testid="oo-check-total"

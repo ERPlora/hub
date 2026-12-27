@@ -13,7 +13,7 @@ from apps.redsys.apps import PAY
 from apps.redsys.models import Environment, Payment, Settings
 from apps.redsys.queries.settings import current_settings, on_production, ready
 from apps.redsys.schemas.payments import OfferIn, OfferOut, StatusIn, StatusOut
-from apps.sale.customer_check import VALUING, customer_line
+from apps.sale.customer_check import VALUING, customer_check
 from base.operations import business_currency, call
 
 #: What Redsys's form charges in: the euro (978).
@@ -39,9 +39,8 @@ def _check(ctx: OperationContext, order_id: UUID, refused: dict) -> dict:
     valued = call(reader, "sale.checkout.preview", {"order_id": str(order_id)}) if check.lines else None
     if valued is None or valued.total <= 0:
         return refused | {"reason": "paid"}
-    lines = [customer_line(line) for line in valued.lines]
-    found = {"version": valued.order_version, "lines": lines, "discount": valued.ticket_discount_amount}
-    return refused | found | {"payable": True, "reason": None, "total": valued.total}
+    found = customer_check(valued) | {"version": valued.order_version}
+    return refused | found | {"payable": True, "reason": None}
 
 
 def assessed(ctx: OperationContext, order_id: UUID) -> dict:
