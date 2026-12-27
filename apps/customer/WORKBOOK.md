@@ -328,7 +328,8 @@ Pasos:
 3. Pulsa **Guardar**. Sale «Cliente actualizado».
 4. Salir de la ficha con la edición sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando» la
    conserva y «Descartar cambios» sale sin ella, y la ficha, abierta otra vez, sale como está guardada. Abrir otra ficha
-   desde esta no pregunta nada, y al volver la edición sigue como se dejó.
+   desde esta no pregunta nada, y al volver la edición sigue como se dejó. Salir de Clientes desde esa otra ficha también
+   pregunta, y con «Descartar cambios» la primera, abierta otra vez, sale como está guardada.
 Entra: los datos cambiados y el valor de cada campo personalizado. El teléfono se guarda en formato
 internacional, como en el alta.
 Sale: la ficha y sus campos guardados en una sola escritura, y el aviso de ficha actualizada
