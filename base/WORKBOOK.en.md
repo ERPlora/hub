@@ -2594,7 +2594,7 @@ an administrator can change the files.".
 Involved: BASE-F40, BASE-F94
 
 ### BASE-F74 Preview and download a file
-<!-- from WORKBOOK.md sha256:d585c7272dda -->
+<!-- from WORKBOOK.md sha256:96032c0a5031 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2629,6 +2629,10 @@ could not be read" with "It may be damaged or saved in another format. Download 
 device."; a sheet or a document over 10 MB (or one that would take too much once opened) is not even fetched: "Too
 large to preview" with "The preview opens files of up to 10 MB. Download it to open it with an app on your device.".
 "Download" is always at the top. If it could not be downloaded, "Could not download “menu.pdf”:" and the reason.
+After an update of ERPlora, with the page still on the previous version, the piece with which the page reads a PDF, a
+sheet or a document may not arrive: the page loads again by itself, in the same folder and already on the new version,
+and the file opens when tapped again; it never says a good file is damaged. If the server does not answer, "The file
+could not be opened" with "The file's content did not arrive. Check the connection and try again.".
 Involved: CHAT-F03, BASE-F112 (inside the app)
 
 ### BASE-F75 Move and rename a file or a folder
@@ -3022,7 +3026,7 @@ the last it knew, as with the other notices.
 Involved: BASE-F10, BASE-F82, BASE-F128
 
 ### BASE-F84 Approve with a manager's PIN
-<!-- from WORKBOOK.md sha256:2e9ba7e85bd3 -->
+<!-- from WORKBOOK.md sha256:eef350d2fd13 -->
 Status: done
 Actor: employee, manager
 Screen: An approval is needed
@@ -3060,7 +3064,10 @@ again.", "That person cannot approve this: ask somebody who may do it themselves
 approval"), "This no longer needs an approval: do it again.", "This is not approved with a PIN." (also if meanwhile the
 role of whoever asks became "No"), the wait after too many attempts or "Could not send the approval. Check the
 connection and try again.". With nobody with a PIN who may: "Nobody here can approve this
-with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the app back its refusal.
+with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the app back its refusal. After an update
+of ERPlora, with the page still on the previous version, the dialog may not arrive: the page loads again by itself,
+already on the new version, and repeating the action brings up the question. If the server does not answer, the app
+tells its refusal, as with "Cancel".
 Involved: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Look up who approved what

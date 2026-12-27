@@ -17,6 +17,7 @@ import {
   createCard,
   e2eName,
   FLOW_VIEWPORTS,
+  pickToMerge,
   spanishMobile,
 } from './customer-helpers';
 import { toastSaying } from './toast-helpers';
@@ -55,10 +56,7 @@ for (const viewport of FLOW_VIEWPORTS) {
     const stays = await createCard(owner.context, { name: e2eName('F13 Marta'), phone: spanishMobile() });
     const duplicate = await createCard(owner.context, { name: e2eName('F13 Marta R.'), phone: spanishMobile() });
     await page.goto(`${A}/customer/customers/${stays.id}`);
-    await shown(page).locator('[data-testid=customer-detail-merge]').click();
-    const panel = shown(page).locator('[data-testid=customer-merge]');
-    await panel.locator('[data-testid=customer-picker-search] input').fill(duplicate.name);
-    await panel.locator(`[data-testid=customer-picker-result-${duplicate.id}]`).click();
+    const panel = await pickToMerge(page, duplicate);
     await panel.locator('[data-testid=customer-merge-submit]').click();
     const dialog = approvalDialog(page);
     await expect(dialog).toBeVisible();
