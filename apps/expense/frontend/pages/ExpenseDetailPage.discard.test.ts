@@ -17,12 +17,14 @@ describe('ExpenseDetailPage discard', () => {
   it('goes back to the list of expenses once the expense is discarded', async () => {
     const detail = expenseDetail();
     const mounted = await openReview(detail, []);
+    const back = vi.spyOn(mounted.router, 'back');
     mounted.answerBy({ '/api/expense/expenses/discard': [200, { id: detail.id }] });
     await mounted.wrapper.get('[data-testid="expense-discard"]').trigger('click');
     await flush();
     expect(mocks.confirm).toHaveBeenCalledOnce();
     expect(mounted.sent()).toContainEqual(expect.objectContaining({ method: 'POST', path: '/api/expense/expenses/discard', body: { id: detail.id } }));
     expect(mounted.router.currentRoute.value.path).toBe('/expense/expenses');
+    expect(back).not.toHaveBeenCalled();
   });
 
   // Reviewing documents just uploaded, the list is on «All dates» and «To review»: the others, still without a date, only
