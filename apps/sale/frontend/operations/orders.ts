@@ -19,21 +19,25 @@ export interface OrderRefIn {
   order_id: string;
 }
 
+/** `attempt_key` of a line a sheet adds: the same on a retry, which answers with the check the first try made (also in
+ *  the open price, the service and the menu). */
 export interface OrderAddLineIn extends ProductLineIn {
   order_id: string;
+  attempt_key?: string;
 }
 
 export interface OrderAddOpenLineIn extends OpenLineIn {
   order_id: string;
+  attempt_key?: string;
 }
 
 export interface OrderAddServiceLineIn extends ServiceLineIn {
   order_id: string;
+  attempt_key?: string;
 }
 
 export interface OrderAddComboLineIn extends ComboLineIn {
   order_id: string;
-  /** The same on a retry, which answers with the check the first try made. */
   attempt_key?: string;
 }
 

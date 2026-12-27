@@ -1,10 +1,13 @@
-// The requests of «Save» in the editor: the document, then the switch when it changed.
+// The requests of «Save» in the editor: the document, then the switch when it changed. A new automation goes as an
+// attempt whose lost answer is said as such, and saving again does not make it twice.
 import { useCommand } from '@erplora/ui/sdk';
 import { computed, type ComputedRef } from 'vue';
 
 import { type FlowDocument, toPayload } from '../lib/document';
 import type { DraftOut } from '../operations/drafts';
 import type { FlowOut } from '../operations/flows';
+import { useAttempted } from './useAttempted';
+import { usePhrasing } from './usePhrasing';
 
 export interface FlowSave {
   saving: ComputedRef<boolean>;
@@ -14,7 +17,8 @@ export interface FlowSave {
 }
 
 export function useFlowSave(): FlowSave {
-  const create = useCommand('flow.flow.create');
+  const phrasing = usePhrasing();
+  const create = useAttempted('flow.flow.create', 'flow', () => phrasing.value.t('flow.editor.createUnknown'));
   const update = useCommand('flow.flow.update');
   const switching = useCommand('flow.flow.set_enabled');
 

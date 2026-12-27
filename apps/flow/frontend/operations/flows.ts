@@ -66,6 +66,13 @@ export interface CreateIn {
   steps?: Step[];
   draft_id?: string | null;
   gallery_card?: string;
+  /** The same on a retry, which answers with the automation the first try made. */
+  attempt_key?: string;
+}
+
+/** `attempt_key`: the same on a retry, which answers with the copy the first try made. */
+export interface DuplicateIn extends FlowRefIn {
+  attempt_key?: string;
 }
 
 export interface UpdateIn extends FlowRefIn {
@@ -101,7 +108,7 @@ declare module '@erplora/ui/sdk' {
     'flow.flow.create': { input: CreateIn; output: FlowOut };
     'flow.flow.update': { input: UpdateIn; output: FlowOut };
     'flow.flow.set_enabled': { input: EnabledIn; output: FlowOut };
-    'flow.flow.duplicate': { input: FlowRefIn; output: FlowOut };
+    'flow.flow.duplicate': { input: DuplicateIn; output: FlowOut };
     'flow.flow.delete': { input: FlowRefIn; output: DeletedOut };
     'flow.flow.grant': { input: GrantIn; output: FlowOut };
   }

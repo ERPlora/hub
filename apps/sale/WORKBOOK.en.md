@@ -608,7 +608,7 @@ check stays in **Sell**.
 Involved: CASH_REGISTER-F03, CASH_REGISTER-F04, CASH_REGISTER-F17
 
 ### SALE-F09 Sell at an open price by section
-<!-- from WORKBOOK.md sha256:f94640ae2353 -->
+<!-- from WORKBOOK.md sha256:e4bd5a56f9f6 -->
 Status: done
 Vertical: common
 Actor: manager (employee with the open-price permission); cashier, with a manager's approval
@@ -635,6 +635,12 @@ Set up your VAT first, in Taxes.". If "Cancel" is pressed in "An approval is nee
 and the sheet says "This needs a manager's approval.". A section whose tax category was deactivated in Taxes
 does not add the line, as an item does not: "«Section» cannot be sold: it has no tax category. Its VAT is
 missing.", until it is restored or it gets another one.
+If the server's answer does not arrive when the amount is added to a check already open (the connection drops):
+"We couldn’t confirm whether the amount was added to the check. Adding it again won’t add it twice."; tapping "Add"
+again, if the amount had already gone in, the check keeps that line and no other goes in. If the amount or the section
+is changed first and it had already gone in, nothing else goes in: "Fruit was already added to the check, as it was
+before your latest changes: adding it again adds another one.". Closing the sheet and opening it again is another
+amount.
 Involved: TAX-F18, TAX-F21, BASE-F84
 
 ### SALE-F10 Sell by weight, typing the quantity
@@ -664,7 +670,7 @@ of them saves it and goes on. There is no scale reader.
 Involved: INVENTORY-F26
 
 ### SALE-F11 Choose an article's modifiers
-<!-- from WORKBOOK.md sha256:59349246b7c6 -->
+<!-- from WORKBOOK.md sha256:4fe0a0d08978 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -694,8 +700,13 @@ lowers the stock.
 If it fails: Modifiers' reasons show inside the sheet ("Choose at least 1 in «Doneness».", "This option is
 not offered with this product."…), and a required group left unchosen does not go in when ordered through
 the assistant either. If the groups cannot be read, "The options of this product could not be read. Try
-again." and nothing goes in; with no connection, "Could not connect to the server. Check your connection and try
-again in a few seconds.", and nothing goes in either.
+again." and nothing goes in; with no connection, if it is the first line of the check, "Could not connect to the
+server. Check your connection and try again in a few seconds.", and nothing goes in either.
+If the server's answer does not arrive when the item is added to a check already open (the connection drops):
+"We couldn’t confirm whether the item was added to the check. Adding it again won’t add it twice."; tapping "Add"
+again, if it had already gone in, the check keeps that line and no other goes in. If an option is changed first and it
+had already gone in, nothing else goes in: "Burger was already added to the check, as it was before your latest
+changes: adding it again adds another one.". Closing the sheet and opening it again is another item.
 Involved: MODIFIER-F06, MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F12 Put together a menu
@@ -1222,7 +1233,7 @@ charged; "Continue" gives the POS back as it was.
 Involved: APPOINTMENT-F17, CUSTOMER-F19
 
 ### SALE-F27 Pay a line with a voucher
-<!-- from WORKBOOK.md sha256:bdea39f08362 -->
+<!-- from WORKBOOK.md sha256:49bda9a4c47b -->
 Status: done
 Vertical: hair salon
 Actor: employee, manager
@@ -1262,6 +1273,8 @@ discount without a manager is measured on what is left to pay: a line paid with 
 Without the permission to spend sessions, the slot does not appear. Without Services active in the
 business the slot does not appear either and, if it is turned off with lines paid with a voucher,
 charging them is refused ("Services is not active in this business…").
+If the answer of "Undo" or of "Split into N lines" does not arrive but the server did it, the line's reason
+goes away as soon as it reads again without its voucher or split, when the connection is back.
 Involved: SERVICE-F22, SERVICE-F23, SERVICE-F24, SERVICE-F25, SALE-F28, STAFF-F21
 
 ### SALE-F28 Look up the sales history and figures
@@ -1573,7 +1586,7 @@ a method turned on.
 Involved: REDSYS-F05, SALE-F44, SALE-F45
 
 ### SALE-F35 Add and order the open-price sections
-<!-- from WORKBOOK.md sha256:8f1645ff6058 -->
+<!-- from WORKBOOK.md sha256:cf76a20e704c -->
 Status: done
 Vertical: common
 Actor: manager
@@ -1595,10 +1608,16 @@ already deleted: "That section is no longer in this business. Reload the list an
 of a section that is no longer there, which leaves the list.
 Through the assistant: its confirmation card says the section by its name, never by an id (one that is no longer there
 stays off the card), and the VAT it charges with today's rate, as the list does ("Product — generic · 21%") (BASE-F97).
+If the server's answer does not arrive when "Add" is pressed (the connection drops): "We couldn’t confirm
+whether the section was added. Adding it again won’t add it twice."; pressing "Add" again, if it had already been
+added, there is only one. If something is changed first and it had already been added, no other is added: "The section
+Fruit was already added, as it was before your latest changes: adding it again adds another one."; if someone else
+deleted it meanwhile, "That section is no longer in this business…". Closing the window and opening it again is
+another section.
 Involved: TAX-F01, BASE-F97
 
 ### SALE-F36 Prepare the quick notes
-<!-- from WORKBOOK.md sha256:7ab61fad1e58 -->
+<!-- from WORKBOOK.md sha256:f383f5b97549 -->
 Status: done
 Vertical: common
 Actor: manager
@@ -1614,6 +1633,12 @@ Out: the quick note. Deleting it stops offering it; notes already written keep t
 If it fails: "The quick note could not be saved."; a note that no longer exists: "That quick note is no
 longer in this business. Reload the list and try again.", also from its link, which leaves the list. The refusal of a field shows under it and goes
 away as soon as that field is corrected.
+If the server's answer does not arrive when "Add" is pressed (the connection drops): "We couldn’t confirm
+whether the quick note was added. Adding it again won’t add it twice."; pressing "Add" again, if it had already been
+added, there is only one. If the note is changed first and it had already been added, no other is added: "The quick
+note “no salt” was already added, as it was before your latest changes: adding it again adds another one."; if someone
+else deleted it meanwhile, "That quick note is no longer in this business…". Closing the window and opening it again
+is another note.
 Involved: none
 
 ### SALE-F37 Add a payment method (Bizum, bank transfer…)
@@ -1635,7 +1660,7 @@ If it fails: a repeated name is refused: "There is already a payment method with
 Involved: REDSYS-F05
 
 ### SALE-F38 Sell a service from Services
-<!-- from WORKBOOK.md sha256:e4c79b9e10ae -->
+<!-- from WORKBOOK.md sha256:da63a281a54c -->
 Status: done
 Vertical: hair salon
 Actor: employee, manager
@@ -1674,6 +1699,12 @@ maximum, "That amount is outside what the service allows (€30.00 – €80.00)
 does not match the appointment: "That is not the price the appointment booked for this service: it is
 cancelled, it is another customer's, it did not book this service or it booked it cheaper.". Without
 Services active, "Services" does not show in the strip and "All" shows and counts only Inventory's articles.
+If the server's answer does not arrive when a service is added with its amount to a check already open (the
+connection drops): "We couldn’t confirm whether the service was added to the check. Adding it again won’t add it
+twice."; tapping "Add" again, if it had already gone in, the check keeps that line and no other goes in. If the amount
+is changed first and it had already gone in, nothing else goes in: "Highlights was already added to the check, as it
+was before your latest changes: adding it again adds another one.". Closing the sheet and opening it again is another
+service. Tapping a fixed-price service adds one more each time.
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)

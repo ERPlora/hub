@@ -94,6 +94,44 @@ describe('VoucherLines', () => {
     expect(s.text('voucher-l1-error')).toBe('Esta línea no se puede separar.');
   });
 
+  // The answer of «Undo» or of a split lost on its way after the server did it: the charge's preview reads the line
+  // without its voucher (or of one unit) once the connection is back, and what the slot said about it no longer holds.
+  describe('a write whose answer is lost on its way', () => {
+    const PAID = previewLine('l1', { paid_by_voucher: true, voucher_name: 'Bono', voucher_remaining: 1, line_total: 0 });
+    const lost = (s: Awaited<ReturnType<typeof setup>>) => s.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
+
+    it('«Undo»: the notice goes once the line reads without its voucher, and stays while it still has it', async () => {
+      const s = await setup([PAID]);
+      lost(s);
+      await click(s.find('voucher-l1-undo').element);
+      expect(s.text('voucher-l1-error')).toBe('No se ha podido devolver la sesión de ese bono.');
+      await s.wrapper.setProps({ lines: [{ ...PAID, voucher_remaining: 1 }] });
+      expect(s.text('voucher-l1-error')).toBe('No se ha podido devolver la sesión de ese bono.');
+      await s.wrapper.setProps({ lines: [previewLine('l1')] });
+      expect(s.find('voucher-l1-error').exists()).toBe(false);
+      expect(s.wrapper.findComponent(VoucherChooser).props('lineId')).toBe('l1');
+    });
+
+    it('«Undo»: the notice that went does not come back when a session is spent on the line again', async () => {
+      const s = await setup([PAID]);
+      lost(s);
+      await click(s.find('voucher-l1-undo').element);
+      await s.wrapper.setProps({ lines: [previewLine('l1')] });
+      expect(s.find('voucher-l1-error').exists()).toBe(false);
+      await s.wrapper.setProps({ lines: [PAID] });
+      expect(s.find('voucher-l1-error').exists()).toBe(false);
+    });
+
+    it('a split: the notice goes once the line reads as one unit', async () => {
+      const s = await setup([previewLine('l1', { quantity: '2.000', line_total: 5000 })]);
+      lost(s);
+      await click(s.find('voucher-l1-split').element);
+      expect(s.text('voucher-l1-error')).toBe('No se ha podido separar la línea. La cuenta no ha cambiado.');
+      await s.wrapper.setProps({ lines: [previewLine('l1'), previewLine('l9')] });
+      expect(s.find('voucher-l1-error').exists()).toBe(false);
+    });
+  });
+
   it('without a customer only the lines a voucher already pays are listed', async () => {
     const s = await setup([previewLine('l1'), previewLine('l2', { paid_by_voucher: true, voucher_name: 'Bono', voucher_remaining: 2, line_total: 0 })], null);
     expect(s.find('voucher-line-l1').exists()).toBe(false);

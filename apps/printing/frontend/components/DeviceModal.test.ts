@@ -2,7 +2,7 @@
 // one check each. «Save» sets up the device the page runs on (or saves the one being edited) and says so; what is
 // missing is said before anything is sent, and a refusal is said at its field, in the server's words.
 import { toastSuccess } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { refusedWithTheSameWords, SAME_WORDS, SAME_WORDS_ES } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionToggle, ionValue, mountPrinting } from '../__tests__/mount-printing';
@@ -66,6 +66,17 @@ describe('DeviceModal', () => {
     await ionValue(s.field('name'), 'Counter till', 'ionInput');
     await s.submit();
     expect(s.find('printing-device-printers-error').exists()).toBe(true);
+    expect(s.sent()).toEqual([]);
+  });
+
+  it('«Save» with a name and no printer brings «Choose the printers…» into view, under their list (hub#4087)', async () => {
+    const s = await setup();
+    await ionValue(s.field('name'), 'Counter till', 'ionInput');
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    await s.submit();
+    const brought = scrolled.mock.contexts.map((el) => (el as Element).getAttribute('data-testid'));
+    scrolled.mockRestore();
+    expect(new Set(brought)).toEqual(new Set(['printing-device-printers-error']));
     expect(s.sent()).toEqual([]);
   });
 

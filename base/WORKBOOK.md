@@ -683,7 +683,7 @@ Pasos:
      tras «Seguir editando», la barra de abajo sigue marcando la pestaña de la pantalla y la siguiente salida vuelve a
      preguntar. Sin cambios, sale al momento.
      También sale «Mis apps» en la barra: la hoja empieza por «Inicio», que vuelve al Inicio, y sigue con las apps;
-     tocar una la abre.
+     tocar una la abre. Una palabra que no cabe en su baldosa, como «Automatizaciones», sigue debajo con un guion.
      «Inicio» está ahí aunque la lista aún cargue, esté vacía o no se haya podido leer. La hoja cabe siempre en la
      página, con su título y su «×» a la vista, también en el Chrome de una tableta o de un móvil con la barra de
      direcciones y con el tamaño de la interfaz al 120 %; las apps que no caben se desplazan dentro de la hoja.
@@ -893,9 +893,9 @@ Pasos:
   5. Para dejarlo fijo, lo instala desde el menú del navegador: en Chrome de Android, «Instalar app»; en Safari del
      iPhone o del iPad, Compartir → «Añadir a pantalla de inicio». Queda en la pantalla de inicio con su icono y el
      nombre «ERPlora», y al tocarlo el Hub se abre a pantalla completa, sin la barra del navegador, como una app. No
-     hace falta la app de ERPlora en ese móvil. En el iPhone y el iPad, instalado o en Safari, al tocar un campo la
-     pantalla se ajusta a lo que deja libre el teclado y el campo queda a la vista encima, también los últimos de un
-     formulario, en una ventana o en una página.
+     hace falta la app de ERPlora en ese móvil. En un teléfono o una tableta, instalado o en el navegador, al tocar un
+     campo la pantalla se ajusta a lo que deja libre el teclado y el campo queda a la vista encima, también los últimos de
+     un formulario, en una ventana o en una página. Al cerrar el teclado, la pantalla vuelve a estar entera.
 Entra: la dirección del negocio.
 Sale: nada guardado en el negocio.
 Si falla: si el código no se puede dibujar, en su lugar sale la dirección para escribirla en el móvil, también encima de
