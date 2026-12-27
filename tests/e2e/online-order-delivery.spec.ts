@@ -68,6 +68,32 @@ const readWhole = (part: Locator): Promise<boolean> =>
 
 const send = (phone: Page) => phone.locator('[data-testid=oo-order-sheet-submit]').last();
 
+type Watched = { said: string[]; watcher: MutationObserver };
+
+/** From now on, whatever of `words` the order's sheet paints until `said()` is asked: what the customer would read on
+ *  the sheet while it leaves, however briefly. */
+async function watchTheSheet(phone: Page, words: string[]): Promise<{ said: () => Promise<string[]> }> {
+  await phone.evaluate((watched) => {
+    const said: string[] = [];
+    const look = () => {
+      for (const sheet of document.querySelectorAll('[data-testid=oo-order-sheet]')) {
+        for (const word of watched) if (sheet.textContent?.includes(word) && !said.includes(word)) said.push(word);
+      }
+    };
+    const watcher = new MutationObserver(look);
+    watcher.observe(document.body, { subtree: true, childList: true, characterData: true });
+    (window as unknown as { sheetWatched: Watched }).sheetWatched = { said, watcher };
+  }, words);
+  return {
+    said: () =>
+      phone.evaluate(() => {
+        const { said, watcher } = (window as unknown as { sheetWatched: Watched }).sheetWatched;
+        watcher.disconnect();
+        return said;
+      }),
+  };
+}
+
 test.beforeAll(async ({ browser }) => {
   started = await startPhoneRun(browser, `e2e Domicilio ${RUN}`, { name: `e2e Bravas ${RUN}`, sku: `E2E-DELIVERY-${RUN}`, price: 550 });
   ({ openToday, later } = await openTodayForPickup(started.owner, `e2e Abierto ${RUN}`));
@@ -146,8 +172,11 @@ test('ONLINE_ORDER-F14, F16: a customer orders for delivery with their zone’s 
   await sheet.locator('[data-testid$=-plus][data-testid^=oo-order-qty-]').click();
   await expect(minimum).toHaveCount(0);
   await expect(sheet.locator('[data-testid=oo-order-total]')).toContainText('€19.00');
+  // As it leaves, the sheet still shows the order sent: never that it is empty nor short of the minimum (hub#4951).
+  const leaving = await watchTheSheet(phone, ['Your order is empty', 'The minimum delivery order in your area']);
   await send(phone).click();
   await expect(sheet).toBeHidden();
+  expect(await leaving.said()).toEqual([]);
   const sent = `select channel || ' ' || address || ' ' || postal_code || ' ' || delivery_fee || ' ' || total || ' ' || status from online_order_order where id in (${ORDERS})`;
   expect(psql(sent)).toBe(`delivery ${ADDRESS} ${POSTAL_CODE} 250 1900 pending`);
 

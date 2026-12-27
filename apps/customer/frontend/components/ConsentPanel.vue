@@ -251,6 +251,9 @@ const when = (occurredAt: string, extra: string | null): string =>
 
 .customer-consent__ask {
   flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .customer-consent__notice {

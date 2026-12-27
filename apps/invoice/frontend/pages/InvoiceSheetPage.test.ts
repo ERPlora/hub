@@ -6,6 +6,7 @@
 import { toastSuccess, unsavedOn } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import { expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { CREATED, DEFAULTS, ISSUE, RECIPIENT, SeriesSelectStub } from '../__tests__/invoice-create';
 import { ACCEPTED, readySheet, setupQuoteSheet, setupSheet } from '../__tests__/invoice-sheet';
@@ -63,6 +64,14 @@ describe('InvoiceSheetPage: a new invoice on its sheet', () => {
     expect(inserters.length).toBeGreaterThan(0);
     expect(inserters.map((inserter) => inserter.props('payment'))).not.toContain(true);
   });
+});
+
+describe('InvoiceSheetPage: left with what was written discarded', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setupSheet();
+    const row = () => s.wrapper.findComponent(SheetLinesEditor).props('lines')[0].description;
+    return { ...s, change: () => s.line('Discarded', '100'), shown: row };
+  }, 'a new invoice opens blank again');
 });
 
 describe('InvoiceSheetPage: «Issue invoice»', () => {

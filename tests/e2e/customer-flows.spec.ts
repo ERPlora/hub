@@ -331,6 +331,13 @@ test('CUSTOMER-F14 and F15: consent is recorded with the words read out, and wit
   await shown(page).locator('[data-testid=customer-consent-whatsapp-grant]').click();
   const ask = shown(page).locator('[data-testid=customer-consent-whatsapp-ask]');
   await expect(ask).toContainText(/I want to receive offers|Quiero recibir ofertas/);
+  // «Confirm» and «Cancel» apart, as in «Health and allergies», not touching each other (hub#4955).
+  const buttonsGap = await ask.evaluate((block) => {
+    const confirm = block.querySelector('[data-testid$=-confirm]')!.getBoundingClientRect();
+    const cancel = block.querySelector('[data-testid$=-cancel]')!.getBoundingClientRect();
+    return Math.max(cancel.left - confirm.right, cancel.top - confirm.bottom);
+  });
+  expect(buttonsGap).toBeGreaterThanOrEqual(8);
   await threeShots(page, 'CUSTOMER-F14', () => shown(page).locator('[data-testid=customer-consent-whatsapp-confirm]'));
   await shown(page).locator('[data-testid=customer-consent-whatsapp-confirm]').click();
   await expect(toastSaying(page, /Consent recorded|Consentimiento registrado/)).toBeVisible();
