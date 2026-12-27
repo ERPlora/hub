@@ -932,6 +932,10 @@ Pasos:
    erplora.com lo acepta pasa a «Enviado».
 4. **Descartar** (la papelera) borra lo escrito y pliega el redactor; con algo escrito pregunta antes («¿Descartar el
    borrador?», con **Cancelar** y **Descartar**).
+5. Lo escrito y no enviado sigue en su conversación mientras la persona está en la bandeja: abrir otra conversación
+   o pulsar **Cerrar** no lo borra, y al volver está ahí. Salir de la bandeja con algo a medias, en la conversación
+   que sea, pregunta «¿Descartar los cambios?», con **Seguir editando** y **Descartar cambios**; al recargar o cerrar
+   la pestaña pregunta el navegador. El Hub no guarda borradores.
 Entra: el texto (hasta 4096 caracteres) y una clave del mensaje (la pantalla y el asistente la generan;
 la misma al reintentar).
 Sale: el mensaje guardado en cola y, tras el guardado, entregado a erplora.com; avisos
@@ -1031,7 +1035,8 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. En el panel, pestaña **Nota interna**, también cuando no se puede enviar nada: escribir y pulsar **Añadir nota**
-   (**Cancelar** pliega el redactor).
+   (**Cancelar** pliega el redactor). Una nota a medias sigue en su conversación y pregunta al salir de la bandeja,
+   igual que una respuesta.
 2. La nota sale en el hilo, en amarillo, con su autor (por el nombre con que lo nombra el resto del Hub, nunca su
    correo) y su hora; el cliente nunca la ve.
 3. Quien la escribió, el responsable, el administrador y el propietario pueden **Borrarla**.
