@@ -13,6 +13,7 @@ import { pick as pickDay, picked } from '../../../../base/frontend/__tests__/dat
 import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { CategoryRowOut } from '../operations/categories';
 import type { RuleOut } from '../operations/rules';
+import { ruleRow } from '../__tests__/rules';
 import { click, ionValue, mountTax, settle } from '../__tests__/mount-tax';
 import RuleCreateModal from './RuleCreateModal.vue';
 
@@ -46,25 +47,7 @@ const category = (key: string, display: string): CategoryRowOut => ({
 const CATEGORIES = [category('restaurant.food', 'Restaurant — food'), category('product.generic', 'Product — generic')];
 const CATEGORY_PAGE = { rows: CATEGORIES, total: 2, limit: 50, offset: 0 };
 
-const rule = (over: Partial<RuleOut>): RuleOut => ({
-  id: 'r1',
-  country_code: 'ES',
-  region_code: null,
-  tax_category_key: 'restaurant.food',
-  tax_category_name: 'Restaurant — food',
-  rate_pct: '10.00',
-  tax_type: 'vat',
-  operation_class: 'subject',
-  exempt_reason: null,
-  regime_key: null,
-  parent_id: null,
-  component_label: null,
-  valid_from: '2012-09-01',
-  valid_to: null,
-  is_active: true,
-  updated_at: '2026-10-13T10:00:00Z',
-  ...over,
-});
+const rule = (over: Partial<RuleOut>): RuleOut => ruleRow(over);
 async function setup(locale: 'en' | 'es' = 'en') {
   const m = await mountTax(RuleCreateModal, { props: { open: true }, locale, path: '/tax/rules' });
   await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });

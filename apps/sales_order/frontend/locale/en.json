@@ -138,6 +138,7 @@
         "rep": "Sales rep",
         "delivery": "Delivery",
         "total": "Total",
+        "estimated": "Estimated total",
         "status": "Status"
       },
       "actions": {

@@ -124,6 +124,9 @@ describe('FailedEvents', () => {
       'Attempts',
       'Last error',
       'Internal name',
+      // Only the file writes them: the event's cell says them when it cannot be resent.
+      'Can be resent',
+      'App it is for',
     ]);
     expect(rowCells(m.wrapper, 'd1')).toEqual([
       WHEN,
@@ -298,6 +301,8 @@ describe('FailedEvents', () => {
       'Intentos',
       'Último error',
       'Nombre interno',
+      'Se puede reenviar',
+      'App de destino',
     ]);
     expect(rowCells(m.wrapper, 'd1')[2]).toBe('De Ventas para Facturación');
     expect(m.prop<Array<{ label: string }>>('actions').map((a) => a.label)).toEqual(['Reenviar', 'Descartar']);

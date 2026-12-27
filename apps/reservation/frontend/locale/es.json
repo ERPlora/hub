@@ -64,6 +64,7 @@
         "party": "Pax",
         "table": "Mesa",
         "status": "Estado",
+        "cancellationReason": "Motivo de la cancelación",
         "source": "Origen"
       },
       "search": "Buscar cliente o teléfono…",

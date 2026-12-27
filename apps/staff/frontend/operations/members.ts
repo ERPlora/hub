@@ -132,6 +132,11 @@ export interface MemberOut {
   color: string;
 }
 
+/** A row of the directory: its hourly rate in cents, null for whoever does not see the pay. */
+export interface MemberRowOut extends MemberOut {
+  hourly_rate: number | null;
+}
+
 export interface MemberDetailOut extends MemberOut {
   specialties: string;
   bio: string;
@@ -181,7 +186,7 @@ export interface TerminatedOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    'staff.member.list': { input: MemberListIn; output: Page<MemberOut> };
+    'staff.member.list': { input: MemberListIn; output: Page<MemberRowOut> };
     'staff.member.detail': { input: MemberRefIn; output: MemberDetailOut };
     'staff.member.mine': { input: NoInput; output: MineOut };
     'staff.member.current': { input: NoInput; output: CurrentMemberOut };

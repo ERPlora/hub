@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
+from live.sensitive import REQUIRES
 from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints
 
@@ -34,6 +35,9 @@ from apps.staff.schemas.fields import (
 from base.attempt_key import AttemptIn
 from base.schemas.assistant import names
 from base.sensitive import TEAM_CONTACT
+
+#: The pay on a record, which reaches only whoever holds ``staff.view_compensation`` (``live.sensitive``).
+COMPENSATION = {REQUIRES: "staff.view_compensation"}
 
 INVALID_EMAIL = _("Enter a valid email address.")
 
@@ -302,6 +306,15 @@ class MemberOut(Schema):
     color: str
 
 
+class MemberRowOut(MemberOut):
+    """A row of the directory, with the pay its «Rate/h» column shows to whoever may see it."""
+
+    hourly_rate: int | None = Field(
+        description="Hourly rate in cents; only to whoever sees the pay.",
+        json_schema_extra={**COMPENSATION, "money": True},
+    )
+
+
 class MemberDetailOut(MemberOut):
     specialties: str
     bio: str
@@ -346,7 +359,7 @@ class CompensationOut(Schema):
     notes: str = Field(description="Private HR notes.")
 
 
-MemberPage = Page[MemberOut]
+MemberPage = Page[MemberRowOut]
 CompensationPage = Page[CompensationOut]
 
 

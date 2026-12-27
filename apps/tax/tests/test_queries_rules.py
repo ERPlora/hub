@@ -47,6 +47,7 @@ def test_the_rule_row(no_seed):
         "regime_key": None,
         "parent_id": None,
         "component_label": None,
+        "component": None,
         "valid_from": date(2012, 9, 1),
         "valid_to": None,
         "is_active": True,
@@ -107,6 +108,16 @@ def test_a_component_comes_right_after_its_root(no_seed):
     second = rule(generic, "22", valid_from=date(2027, 1, 1))
     surcharge = rule(generic, "5.2", parent=first, tax_type="surcharge")
     assert [row.id for row in rules().rows] == [first.id, surcharge.id, second.id]
+
+
+def test_only_a_component_says_its_component_the_label_a_root_names_its_breakdown_with_is_none(no_seed):
+    generic = category("product.generic")
+    root = rule(generic, "21", component_label="IVA")
+    rule(generic, "5.2", parent=root, tax_type="surcharge", component_label="Recargo de equivalencia")
+    assert [(row.component_label, row.component) for row in rules().rows] == [
+        ("IVA", None),
+        ("Recargo de equivalencia", "Recargo de equivalencia"),
+    ]
 
 
 def test_rule_pages_are_stable(no_seed):

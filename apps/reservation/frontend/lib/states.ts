@@ -41,7 +41,7 @@ export function statusTone(status: string): StatusPillTone {
 }
 
 /** The reason the book's own release leaves (services.py `UNCONFIRMED`): the screen translates it. */
-const UNCONFIRMED = 'unconfirmed';
+export const UNCONFIRMED = 'unconfirmed';
 
 /**
  * Why a cancelled reservation was cancelled (RESERVATION-F09, F13), as the row and the booking panel say it:

@@ -23,7 +23,7 @@ import {
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import MemberFormModal from '../components/MemberFormModal.vue';
 import MyRecordModal from '../components/MyRecordModal.vue';
@@ -35,7 +35,7 @@ import { MEMBER_STATUSES, memberStatusTone } from '../lib/enums';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import { accountName, accountSearch, roleSearch } from '../lib/pickers';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
-import type { MemberListIn, MemberOut } from '../operations/members';
+import type { MemberListIn, MemberOut, MemberRowOut } from '../operations/members';
 import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -84,12 +84,6 @@ const {
 );
 const blocked = computed(() => blockingError(error.value));
 
-/** The pay of exactly the rows on screen (the Rate/h column): the same query, sort and windows as the
- *  directory, so it follows the list page by page; only for whoever may see it. */
-const pay = canPay
-  ? useLiveList('staff.member.compensation', () => table.query.value, () => table.windows.value).data
-  : shallowRef(undefined);
-const rates = computed(() => new Map((pay.value?.rows ?? []).map((row) => [row.id, row.hourly_rate])));
 /** One's own record, for «My record» (STAFF-F08). */
 const { data: mine } = useLive('staff.member.mine', {});
 
@@ -119,7 +113,7 @@ const filterFields = computed<DataTableFilterField[]>(() => [
 
 const dash = (value: unknown): string => (value === null || value === undefined || value === '' ? '—' : String(value));
 
-const columns = computed<DataTableColumn<MemberOut>[]>(() => [
+const columns = computed<DataTableColumn<MemberRowOut>[]>(() => [
   { key: 'name', label: t('staff.members.columns.name'), sortable: true, exportKey: 'full_name', format: (_, row) => row.full_name },
   { key: 'role_name', label: t('staff.members.columns.role'), sortable: true, priority: 2, minWidth: '9rem', format: dash, filter: byRole.value },
   ...(canContact.value
@@ -145,10 +139,7 @@ const columns = computed<DataTableColumn<MemberOut>[]>(() => [
           label: t('staff.members.columns.hourlyRate'),
           align: 'right' as const,
           priority: 3,
-          format: (_: unknown, row: MemberOut) => {
-            const cents = rates.value.get(row.id);
-            return cents === undefined ? '—' : formatMoney(cents, locale.value, money.value);
-          },
+          format: (_: unknown, row: MemberRowOut) => (row.hourly_rate === null ? '—' : formatMoney(row.hourly_rate, locale.value, money.value)),
         },
       ]
     : []),
