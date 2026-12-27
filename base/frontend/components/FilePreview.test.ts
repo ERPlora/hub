@@ -7,6 +7,7 @@ import { DOMWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { iconOnly, iconOnlyNamed } from '../__tests__/icon-only';
+import { lostFile, serverAnswers, serverSilent, stubReload } from '../__tests__/lost-file';
 import { accessibleName, flush, mountBase } from '../__tests__/mount-base';
 import { OFFICE_PREVIEW_MAX_BYTES } from '../lib/files';
 import type { FileItem } from '../operations/files';
@@ -322,21 +323,14 @@ describe('FilePreview', () => {
   // After a deploy the page still asks for the old reader of PDF, and the server no longer has it (a 404): a piece of the
   // page that did not arrive, never the file being damaged.
   describe('its reader of the file did not arrive after a deploy', () => {
-    const lostReader = () =>
-      new TypeError('Failed to fetch dynamically imported module: http://localhost/static/spa/assets/pdf.worker-D37C4zgs.js');
-
-    function stubReload() {
-      const reload = vi.fn();
-      vi.stubGlobal('location', { ...window.location, href: window.location.href, reload });
-      return reload;
-    }
+    const lostReader = () => lostFile('http://localhost/static/spa/assets/pdf.worker-D37C4zgs.js');
 
     afterEach(() => vi.unstubAllGlobals());
 
     it('loads the page again, with the new version, once the server answers for it: never «damaged»', async () => {
       arrives(new Uint8Array([37, 80, 68, 70]), 'factura.pdf');
       mocks.renderPdf.mockRejectedValue(lostReader());
-      vi.stubGlobal('fetch', vi.fn(async () => ({ status: 404 }) as Response));
+      serverAnswers(404);
       const reload = stubReload();
       await show(item('factura.pdf', 'pdf', 'application/pdf'), 'es');
       await flush();
@@ -347,7 +341,7 @@ describe('FilePreview', () => {
     it('without an answer from the server it says the file did not arrive, with the connection to check', async () => {
       arrives(new Uint8Array([37, 80, 68, 70]), 'factura.pdf');
       mocks.renderPdf.mockRejectedValue(lostReader());
-      vi.stubGlobal('fetch', vi.fn(async (): Promise<Response> => Promise.reject(new TypeError('Failed to fetch'))));
+      serverSilent();
       const reload = stubReload();
       await show(item('factura.pdf', 'pdf', 'application/pdf'), 'es');
       await settled();

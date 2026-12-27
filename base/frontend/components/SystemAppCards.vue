@@ -3,14 +3,15 @@
 // follows `base.system.cards` live — an app turned on brings its cards, one turned off takes them away — and mounts each
 // card's component of its app (`lib/app-components.ts`), in the server's order. What a card says, and how it says it
 // is loading or failing, is its app's: base never learns what is in it. None while the list loads; a card whose
-// component its app lacks, or whose component fails to load, is left out and logged, and the others stay; a list that
+// component its app lacks, or whose component fails to load, is left out and logged, and the others stay (one whose
+// file is gone after a deploy loads the page again); a list that
 // cannot be read hides the cards (the old hub's rule: «the unreadable list of apps leaves the card hidden»), while the
 // rest of the tab says its own.
 import { useLive } from '@erplora/ui/sdk';
-import { type Component, computed, defineAsyncComponent, reactive } from 'vue';
+import { type Component, computed, reactive } from 'vue';
 
 import type { SystemCardDef } from '../operations/home';
-import { appComponent } from '../lib/app-components';
+import { appComponent, loadedComponent } from '../lib/app-components';
 
 const { data, status } = useLive('base.system.cards', {});
 
@@ -26,16 +27,10 @@ function componentOf(card: SystemCardDef): Component | null {
     if (!loader) console.warn(`base: the System card ${card.key} names ${card.component}, which its app does not have`);
     made.set(
       id,
-      loader
-        ? defineAsyncComponent({
-            loader,
-            onError(error, _retry, fail) {
-              console.warn(`base: the System card ${card.key} could not load its component`, error);
-              failed.add(card.key);
-              fail();
-            },
-          })
-        : null,
+      loadedComponent(loader, (error) => {
+        console.warn(`base: the System card ${card.key} could not load its component`, error);
+        failed.add(card.key);
+      }),
     );
   }
   return made.get(id) ?? null;
