@@ -7,6 +7,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
 from apps.email_inbox.schemas.conversations import ConversationPageIn, ConversationRefIn, Page, bounded
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import names
 
 NOTE = gettext_noop("Note")
@@ -18,7 +19,7 @@ class NoteListIn(ConversationPageIn):
     pass
 
 
-class NoteAddIn(ConversationRefIn):
+class NoteAddIn(AttemptIn, ConversationRefIn):
     text: bounded(5000, 1) = Field(description="The note; the other side never sees it.")
 
 

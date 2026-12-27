@@ -3,7 +3,7 @@
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import PermissionDenied
+from live.errors import Conflict, PermissionDenied
 from live.operations import operation
 from live.outbox import record_event
 
@@ -12,10 +12,24 @@ from apps.email_inbox.models import Conversation, Note
 from apps.email_inbox.queries.conversations import actor_id, find_conversation
 from apps.email_inbox.queries.notes import may_delete_note, note_out, reachable_note
 from apps.email_inbox.schemas.notes import NoteAddIn, NoteDeletedOut, NoteOut, NoteRefIn
+from base.attempts import attempt_of, done_before, saved_once
 from base.queries.people import team_name
 from base.services.sessions import acting_hub_user
 
 NOTE_NOT_YOURS = _("You may only delete your own notes.")
+NOTE_REUSED = _(
+    "Your note was already added, as it was before your latest changes: it is in the conversation. Adding a note again "
+    "adds another one."
+)
+
+
+def _note_before(data: NoteAddIn) -> Note | None:
+    """The note this very attempt added: the answer of the first was lost on its way."""
+
+    def reused(_note: Note) -> Conflict:
+        return Conflict(str(NOTE_REUSED), code="email_inbox.attempt_key_reused")
+
+    return done_before(data, lambda key: Note.objects.filter(attempt_key=key).first(), reused)
 
 
 def _told(ctx: OperationContext, name: str, note_id, conversation: Conversation) -> None:
@@ -55,15 +69,22 @@ def _told(ctx: OperationContext, name: str, note_id, conversation: Conversation)
 def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
     conversation = find_conversation(ctx, data.id, data.conversation)
     author = acting_hub_user(ctx)
-    note = Note.objects.create(
+    me = None if author is None else author.pk
+    if (already := _note_before(data)) is not None:
+        return note_out(ctx, already, me)
+    note = Note(
         conversation=conversation,
         text=data.text,
         author=author,
         author_name=team_name(author),
         created_at=timezone.now(),
+        **attempt_of(data),
     )
+    note, made = saved_once(note, lambda: _note_before(data), lambda new: new.save())
+    if not made:
+        return note_out(ctx, note, me)
     _told(ctx, events.NOTE_ADDED, note.id, conversation)
-    return note_out(ctx, note, None if author is None else author.pk)
+    return note_out(ctx, note, me)
 
 
 @operation(
