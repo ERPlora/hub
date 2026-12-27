@@ -22,6 +22,29 @@ def group_label(price_list: PriceList) -> str:
     return pgettext("price list", "Deleted group") if price_list.customer_group_id else ""
 
 
+#: The scopes that name one target, and the field of a rule's row with its name.
+TARGETS = {
+    DiscountRule.Scope.CATEGORY: "category_name",
+    DiscountRule.Scope.PRODUCT: "product_name",
+    DiscountRule.Scope.SERVICE: "service_name",
+}
+
+
+def applies_to_label(rule: dict) -> str:
+    """What a rule's row applies to: its scope, or the name of its target («(deleted)» once Inventory deleted it), with
+    its customer group after it, or «Deleted group» once Customers deleted that one."""
+    scope = rule["applies_to"]
+    if scope in TARGETS:
+        name = rule[TARGETS[scope]] or ""
+        target = pgettext("discount rule", "%(name)s (deleted)") % {"name": name} if rule["target_deleted"] else name
+    else:
+        target = str(DiscountRule.Scope(scope).label)
+    if not rule["customer_group_id"]:
+        return target
+    group = rule["customer_group_name"] or pgettext("price list", "Deleted group")
+    return pgettext("discount rule", "%(target)s · %(group)s") % {"target": target, "group": group}
+
+
 def validity_label(valid_from: dt.date | None, valid_until: dt.date | None) -> str:
     """The days a list or a rule applies: «Always», «From Jul 1, 2026», «Until Aug 31, 2026» or both days."""
     start, end = _day(valid_from), _day(valid_until)

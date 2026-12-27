@@ -554,6 +554,7 @@ onMounted(() => {
         >
           <PosCart
             :order="order"
+            :reading="till.reading.value"
             :label="order ? order.label : till.pendingLabel.value"
             :total="total"
             :preview-error="charging ? null : previewError"

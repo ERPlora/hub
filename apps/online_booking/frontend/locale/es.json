@@ -23,6 +23,7 @@
       "columns": {
         "number": "Nº",
         "customer": "Cliente",
+        "phone": "Teléfono",
         "service": "Servicio",
         "staff": "Profesional",
         "date": "Fecha",

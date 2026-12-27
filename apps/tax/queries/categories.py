@@ -10,7 +10,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
 
-from apps.tax.models import SYSTEM_CATEGORY_LABELS, TaxCategory
+from apps.tax.models import SYSTEM_CATEGORY_LABELS, TaxCategory, TaxRule
 from apps.tax.queries.jurisdiction import asked_jurisdiction, business_jurisdiction, business_today
 from apps.tax.queries.naming import category_by_reference
 from apps.tax.queries.resolution import current_rates
@@ -60,6 +60,16 @@ def category_row(category: TaxCategory) -> dict:
         "is_system": category.is_system,
         "is_active": category.is_active,
     }
+
+
+def rate_today(resolution) -> dict:
+    """What a category charges today where asked: its rate and its qualification, and how its list says them, the rate
+    («21 %») or the qualification of one that charges no tax («Exempt»); empty without a rule in force."""
+    if resolution is None:
+        return {"rate_pct": None, "operation_class": None, "rate_label": ""}
+    charges = resolution.operation_class == TaxRule.OperationClass.SUBJECT
+    said = percent_text(resolution.rate_pct) if charges else str(TaxRule.OperationClass(resolution.operation_class).label)
+    return {"rate_pct": resolution.rate_pct, "operation_class": resolution.operation_class, "rate_label": said}
 
 
 def category_label(category: TaxCategory) -> str:
@@ -121,14 +131,7 @@ def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
         page = list(ordered[params.offset : params.offset + params.limit])
         country_code, region_code = asked_jurisdiction(params.country_code, params.region_code)
         rates = current_rates(page, country_code, region_code, business_today())
-        rows = [
-            {
-                **category_row(category),
-                "rate_pct": rates[category.id].rate_pct if rates[category.id] else None,
-                "operation_class": rates[category.id].operation_class if rates[category.id] else None,
-            }
-            for category in page
-        ]
+        rows = [{**category_row(category), **rate_today(rates[category.id])} for category in page]
         return {"rows": rows, "total": categories.count(), "limit": params.limit, "offset": params.offset}
 
 

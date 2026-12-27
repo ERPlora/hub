@@ -42,11 +42,6 @@ const BY_HAND: Readonly<Record<string, ByHand>> = {
     hole: UNREAD,
     why: 'its exportOptions and its cell both take their words from taxBasisLabel (lib/rules.ts).',
   },
-  'apps/modifier/frontend/pages/GroupsPage.vue min_choices': {
-    // The one word of the file the table does not say alone is the one its cell starts with.
-    hole: /the file says «([^»]+)», the table «\1 \(/,
-    why: 'its cell says the whole rule of choosing («Required (min. 1) · max. 1»), from three fields; the file writes whether it must be chosen (is_required), in the words that rule starts with.',
-  },
 };
 
 /** The column a hole is of, as `BY_HAND` names it. */
@@ -253,9 +248,6 @@ describe('guardrail: the file of a list says a yes or a no as its table does', (
     const expense = 'apps/expense/frontend/components/ExpenseList.vue:127 paid: [es]';
     expect(excused(`${expense} the words of its options cannot be read`)).toBe(true);
     expect(excused(`${expense} the file says «Pago», the table «Pagada», «Pendiente»`)).toBe(false);
-    const choosing = 'apps/modifier/frontend/pages/GroupsPage.vue:61 min_choices: [es]';
-    expect(excused(`${choosing} the file says «Obligatorio», the table «Obligatorio (mín. {min})», «Opcional», «máx. {max}»`)).toBe(true);
-    expect(excused(`${choosing} the file says «Elección», the table «Obligatorio (mín. {min})», «Opcional», «máx. {max}»`)).toBe(false);
     expect(excused('apps/x/frontend/pages/Made.vue:8 is_active: [en] the words of its options cannot be read')).toBe(false);
   });
 

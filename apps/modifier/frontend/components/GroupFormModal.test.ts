@@ -24,6 +24,7 @@ const SAUCES: GroupOut = {
   max_choices: 2,
   allow_repeat: false,
   is_required: true,
+  choice_rule: 'Required (min. 1) · max. 2',
   sort_order: 3,
   option_count: 2,
   default_count: 0,

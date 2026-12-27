@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from live.errors import Conflict, NotFound
 
 from apps.modifier.models import ModifierGroup, ModifierLink, ModifierOption
+from apps.modifier.queries.words import choice_rule
 from base.text_search import contains_text
 
 GROUP_NOT_FOUND = _("This group does not exist.")
@@ -114,6 +115,7 @@ def group_row(group: ModifierGroup) -> dict:
         "max_choices": group.max_choices,
         "allow_repeat": group.allow_repeat,
         "is_required": group.min_choices >= 1,
+        "choice_rule": choice_rule(group),
         "sort_order": group.sort_order,
         "option_count": group.option_count,
         "default_count": group.default_count,

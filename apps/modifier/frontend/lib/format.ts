@@ -1,4 +1,4 @@
-// How the modifier screens paint a supplement and a group's rule (pages never format by hand). An amount is written
+// How the modifier screens paint a supplement (pages never format by hand). An amount is written
 // with the platform's `formatMoney` (`@erplora/ui/components`), in whole minor units of the business's currency
 // (`useBusinessMoney`, the platform's: its country's currency with the decimals the server counts it in, never the
 // browser's Intl, which gives none to the forint). Until the business answers an amount is a dash,
@@ -15,21 +15,4 @@ export function formatDelta(cents: number, locale: string, free: string, money?:
   if (cents === 0) return free;
   const amount = formatMoney(cents, locale, money);
   return cents > 0 && amount !== '—' ? `+${amount}` : amount;
-}
-
-/** What `choiceRule` reads of a group. */
-export interface GroupRule {
-  min_choices: number;
-  max_choices: number;
-  allow_repeat: boolean;
-}
-
-type Translate = (key: string, named?: Record<string, unknown>) => string;
-
-/** «Optional» or «Required (min. N)», then « · max. N» with a ceiling and « · repeats» when it repeats. */
-export function choiceRule(group: GroupRule, t: Translate): string {
-  const parts = [group.min_choices >= 1 ? t('modifier.rule.required', { min: group.min_choices }) : t('modifier.rule.optional')];
-  if (group.max_choices > 0) parts.push(t('modifier.rule.max', { max: group.max_choices }));
-  if (group.allow_repeat) parts.push(t('modifier.rule.repeat'));
-  return parts.join(' · ');
 }

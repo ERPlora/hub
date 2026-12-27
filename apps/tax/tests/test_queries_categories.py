@@ -47,6 +47,9 @@ def test_the_seeded_categories_with_their_rate_in_spain():
     assert (food.rate_pct, food.operation_class) == (Decimal("10.00"), "subject")
     assert (health.rate_pct, health.operation_class) == (Decimal("0.00"), "exempt")
     assert health.display_description.startswith("Asistencia prestada")
+    # What its list says today, and so the file it downloads: the rate, or the qualification of one that charges no
+    # tax, never a 0 % (hub#4939).
+    assert (food.rate_label, health.rate_label) == ("10\xa0%", "Exenta")
 
 
 def test_the_rate_column_follows_the_country_and_the_region(no_seed):

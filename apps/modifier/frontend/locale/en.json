@@ -15,12 +15,6 @@
       "appInactive": "This app is not active in this business",
       "retry": "Retry"
     },
-    "rule": {
-      "optional": "Optional",
-      "required": "Required (min. {min})",
-      "max": "max. {max}",
-      "repeat": "repeats"
-    },
     "groups": {
       "search": "Search…",
       "new": "New group",

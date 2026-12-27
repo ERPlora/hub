@@ -33,14 +33,15 @@ const category = (key: string, over: Partial<CategoryRowOut> = {}): CategoryRowO
   is_active: true,
   rate_pct: '21.00',
   operation_class: 'subject',
+  rate_label: '21%',
   ...over,
 });
 
 const PAGE = {
   rows: [
-    category('restaurant.food', { name: 'Restaurant — food', display_name: 'Restauración — comida', rate_pct: '10.00' }),
-    category('service.health', { display_name: 'Service — health', display_description: 'Exempt (art. 20)', rate_pct: '0.00', operation_class: 'exempt' }),
-    category('product.books', { display_name: 'Books', is_system: false, rate_pct: null, operation_class: null }),
+    category('restaurant.food', { name: 'Restaurant — food', display_name: 'Restauración — comida', rate_pct: '10.00', rate_label: '10%' }),
+    category('service.health', { display_name: 'Service — health', display_description: 'Exempt (art. 20)', rate_pct: '0.00', operation_class: 'exempt', rate_label: 'Exempt' }),
+    category('product.books', { display_name: 'Books', is_system: false, rate_pct: null, operation_class: null, rate_label: '' }),
   ],
   total: 3,
   limit: 50,
@@ -107,7 +108,7 @@ describe('CategoriesPage: the live list', () => {
       ['rate_pct', 'Rate today'],
     ]);
     expect(s.rows().map((r) => r.attributes('data-id'))).toEqual(['restaurant.food', 'service.health', 'product.books']);
-    expect(rowCells(s.wrapper, 'restaurant.food')).toEqual(['Restauración — comida', 'restaurant.food', '—', 'System', 'Yes', '10.00%']);
+    expect(rowCells(s.wrapper, 'restaurant.food')).toEqual(['Restauración — comida', 'restaurant.food', '—', 'System', 'Yes', '10%']);
     expect(rowCells(s.wrapper, 'service.health')).toEqual(['Service — health', 'service.health', 'Exempt (art. 20)', 'System', 'Yes', 'Exempt']);
     expect(rowCells(s.wrapper, 'product.books')).toEqual(['Books', 'product.books', '—', 'Custom', 'Yes', '—']);
     expect(s.rows()[0].find('[data-testid="tax-category-system"] ion-icon').exists()).toBe(true);
@@ -344,7 +345,9 @@ describe('CategoriesPage: the rest', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Impuestos');
-    await s.show(PAGE);
+    // The server says the rate in the reader's language.
+    const said: Record<string, string> = { 'service.health': 'Exenta', 'restaurant.food': '10\u00a0%' };
+    await s.show({ ...PAGE, rows: PAGE.rows.map((row) => ({ ...row, rate_label: said[row.key] ?? row.rate_label })) });
     expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Nombre', 'Clave', 'Descripción', 'Origen', 'Activa', 'Tipo vigente']);
     expect(rowCells(s.wrapper, 'service.health')).toEqual([
       'Service — health',
@@ -354,8 +357,8 @@ describe('CategoriesPage: the rest', () => {
       'Sí',
       'Exenta',
     ]);
-    // The rate as a Spanish reader writes it, not «10.00%».
-    expect(rowCells(s.wrapper, 'restaurant.food').at(-1)?.replace(/\u202f/g, ' ')).toBe('10,00 %');
+    // The rate as the server writes it for a Spanish reader.
+    expect(rowCells(s.wrapper, 'restaurant.food').at(-1)?.replace(/\s/g, ' ')).toBe('10 %');
     expect(s.prop('searchPlaceholder')).toBe('Buscar clave o nombre…');
     expect([s.find('tax-categories-add').text(), accessibleName(s.find('tax-categories-add').element), s.find('tax-categories-add').attributes('title')]).toEqual(['', 'Añadir', 'Añadir']);
   });

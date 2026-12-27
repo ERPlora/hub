@@ -8,7 +8,7 @@ from live.operations import get
 
 from apps.pricing.queries.labels import rule_value
 
-from .conftest import HUB_DB, ctx_for, make_group, make_list, make_rule
+from .conftest import HUB_DB, ctx_for, make_category, make_group, make_list, make_product, make_rule, make_service
 
 pytestmark = HUB_DB
 
@@ -61,3 +61,36 @@ def test_an_amount_per_unit_is_in_the_businesss_currency():
     rule = make_rule("B", "fixed", amount=50)
     with translation.override("es"):
         assert rule_value(rule, "PLN") == "0,50\xa0PLN por unidad"
+
+
+def test_a_rule_says_what_it_applies_to_as_its_list_does_in_its_file_too():
+    """«Applies to» in the list and in the file it downloads: the scope, or the name of its target, with the group after
+    it (hub#4939: the file said «A product» where the list said the product's name)."""
+    beer = make_product("Caña de cerveza")
+    gone = make_group("Gone")
+    make_rule("A")
+    make_rule("B", applies_to="product", product=beer)
+    make_rule("C", applies_to="category", category=make_category("Bebidas"), customer_group_id=make_group("VIP").id)
+    make_rule("D", applies_to="service", service_id=make_service("Corte").id, service_name="Corte")
+    make_rule("E", applies_to="products", customer_group_id=gone.id)
+    make_rule("F", applies_to="product", product=make_product("Tónica", is_deleted=True))
+    gone.delete()
+    said = [row.applies_to_label for row in run("pricing.rule.list", {"sort": "code"}).rows]
+    assert said == [
+        "Everything",
+        "Caña de cerveza",
+        "Bebidas · VIP",
+        "Corte",
+        "All products · Deleted group",
+        "Tónica (deleted)",
+    ]
+    with translation.override("es"):
+        rows = run("pricing.rule.list", {"sort": "code"}).rows
+    assert [row.applies_to_label for row in rows] == [
+        "Todo",
+        "Caña de cerveza",
+        "Bebidas · VIP",
+        "Corte",
+        "Todos los productos · Grupo borrado",
+        "Tónica (borrado)",
+    ]

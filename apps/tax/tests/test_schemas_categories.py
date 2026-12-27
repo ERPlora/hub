@@ -61,7 +61,7 @@ def test_the_rows_carry_the_columns_of_the_screens():
     assert list(CategoryOut.model_fields) == [
         "id", "key", "name", "description", "display_name", "display_description", "is_system", "is_active",
     ]  # fmt: skip
-    assert list(CategoryRowOut.model_fields)[-2:] == ["rate_pct", "operation_class"]
+    assert list(CategoryRowOut.model_fields)[-3:] == ["rate_pct", "operation_class", "rate_label"]
     assert list(CategoryNamedOut.model_fields) == [*CategoryOut.model_fields, "label"]
     assert list(AliasOut.model_fields) == [
         "id", "alias", "tax_category_key", "tax_category_name", "source", "is_active",

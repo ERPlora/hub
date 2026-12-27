@@ -1,7 +1,7 @@
 // What the rules table and a list's row paint (the old module's `rule-value.ts`): the VALUE
 // of a rule with its unit in ONE column («10 %», «0,50 € por unidad», «Compra 2, llévate 1», «3+: 10 % ·
-// 6+: 15 %»), never a bare number whose unit has to be guessed; what it applies to, with its customer
-// group after it (or «Deleted group» when Customers deleted it); and the tax basis of a list, where an empty one follows the business and says so.
+// 6+: 15 %»), never a bare number whose unit has to be guessed; a customer group's name (or «Deleted group» when
+// Customers deleted it); and the tax basis of a list, where an empty one follows the business and says so.
 import type { RuleOut } from '../operations/rules';
 import { formatMoney, formatPercent, formatQuantity, type Money } from './format';
 
@@ -23,24 +23,6 @@ export function ruleValueLabel(rule: RuleOut, t: Translate, locale: string, mone
         )
         .join(' · ');
   }
-}
-
-/** The scope, or the name of its category, product or service; the customer group after it. */
-export function appliesToLabel(rule: RuleOut, t: Translate): string {
-  const named: Partial<Record<RuleOut['applies_to'], string | null>> = {
-    category: rule.category_name,
-    product: rule.product_name,
-    service: rule.service_name,
-  };
-  const own = named[rule.applies_to] ?? t('pricing.none');
-  const target =
-    rule.applies_to in named
-      ? rule.target_deleted
-        ? t('pricing.rules.targetDeleted', { name: own })
-        : own
-      : t(`pricing.rules.scope.${rule.applies_to}`);
-  if (!rule.customer_group_id) return target;
-  return t('pricing.rules.forGroup', { target, group: groupName(rule.customer_group_id, rule.customer_group_name, t) });
 }
 
 /** A customer group's name; «Deleted group» when Customers no longer has it; «—» for none. */

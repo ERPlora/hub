@@ -330,6 +330,7 @@ def _product_row(product: Product, urls: images.Urls) -> dict:
     return {
         **_sale_row(product, urls),
         **{field: getattr(product, field) for field in fields},
+        "tracked_stock": product.stock if product.tracks else None,
         "status": _status(product),
         "category_ids": [link.category_id for link in product.live_links],
     }
