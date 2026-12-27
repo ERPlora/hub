@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { fieldErrors, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, TopbarButton, toastError, toastInfo, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
-import { IonButton, IonFooter, IonSpinner, onIonViewDidLeave } from '@ionic/vue';
+import { IonButton, IonFooter, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { CopyLinkButton, InlineFeedback, useConfirm } from '@erplora/ui/components';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { saveFile } from '../../../../base/frontend/lib/download';
+import { onLeftUnsaved } from '../../../../base/frontend/lib/left-unsaved';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 import ExpenseDocument from '../components/ExpenseDocument.vue';
 import ExpenseForm from '../components/ExpenseForm.vue';
@@ -95,13 +96,14 @@ function cancelEdit(): void {
   update.error.value = null;
   editing.value = false;
 }
-// Ionic keeps this page mounted under the screen opened over it, and opening the same expense again shows this same
-// page: a correction discarded on the way out goes once the page is out of sight, and the expense opens again as saved.
-// One already on its way is not discarded: the form takes it once the Hub has it. Another expense opened over this one
-// (the queue's arrows) asks nothing, so a correction not saved stays for coming back to it.
-onIonViewDidLeave(() => {
-  if (!update.pending.value && !router.currentRoute.value.path.startsWith(REVIEW)) cancelEdit();
-});
+// A correction already on its way is not discarded: the form takes it once the Hub has it. Another expense opened over
+// this one (the queue's arrows) asks nothing, so a correction not saved stays for coming back to it.
+onLeftUnsaved(
+  () => {
+    if (!update.pending.value) cancelEdit();
+  },
+  (path) => path.startsWith(REVIEW),
+);
 
 watch(current, (expense) => {
   if (expense && (expense.id !== draft.value?.id || !dirty.value)) take(expense);
@@ -203,6 +205,8 @@ async function discardCurrent(): Promise<void> {
     settle();
     toastSuccess(t('expense.review.discarded'));
     await backToList();
+    // Not left: the list was refused to keep the correction of the expense under this one, which is gone.
+    if (router.currentRoute.value.path === `${REVIEW}${props.id}`) router.back();
   } catch (error) {
     showFailure(error);
   }

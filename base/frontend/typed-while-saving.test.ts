@@ -2,14 +2,12 @@
 // (@erplora/ui/components) already keeps it, so a form built on it needs nothing else; a component that holds its screen
 // by itself (`useUnsavedScreen`) proves it with `itKeepsWhatIsTypedWhileSaving` in a test beside it, or is listed in
 // ENDS_WITH_THE_SAVE with what the save ends. The list only shrinks.
-import { readdirSync, readFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
-
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import { NO_CLOCK } from '../../vitest.load';
-import { findingsByApp, HUB, hubFrontends, linesWhere } from './__tests__/frontend-sources';
+import { findingsByApp, hubFrontends, linesWhere } from './__tests__/frontend-sources';
+import { callsBeside, callsOf, testsOf } from './__tests__/tests-beside';
 
 const PROVE_IT =
   'build the form on useSettingsForm, or keep what is typed while the save is on its way and prove it with itKeepsWhatIsTypedWhileSaving in a test beside the component';
@@ -35,16 +33,7 @@ const holdsByItself = (text: string, name: string): number[] =>
     ? linesWhere(text, name, (node) => ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'useUnsavedScreen').slice(0, 1)
     : [];
 
-/** The tests of `component` among `files`: `IssuerPage.vue` → `IssuerPage.test.ts`, `IssuerPage.<what>.test.ts`. */
-const testsOf = (component: string, files: string[]): string[] =>
-  files.filter((file) => file.startsWith(component.replace(/vue$/, '')) && file.endsWith('.test.ts'));
-
-const proves = (test: string): boolean => /\bitKeepsWhatIsTypedWhileSaving\(/.test(test);
-
-function proven(component: string): boolean {
-  const folder = join(HUB, dirname(component));
-  return testsOf(basename(component), readdirSync(folder)).some((file) => proves(readFileSync(join(folder, file), 'utf8')));
-}
+const proven = (component: string): boolean => callsBeside(component, 'itKeepsWhatIsTypedWhileSaving') > 0;
 
 async function holders(): Promise<string[]> {
   const found = await findingsByApp(hubFrontends({ ui: false }), holdsByItself);
@@ -58,8 +47,8 @@ describe('guardrail: a screen that stays open after «Save» keeps what is typed
     expect(holdsByItself(vue('const s = useSettingsForm(data, command, {});'), 'Page.vue')).toEqual([]);
     expect(holdsByItself(vue('// useUnsavedScreen(dirty)'), 'Page.vue')).toEqual([]);
     expect(testsOf('Page.vue', ['Page.vue', 'Page.test.ts', 'Page.saving.test.ts', 'PageList.test.ts'])).toEqual(['Page.test.ts', 'Page.saving.test.ts']);
-    expect(proves('  itKeepsWhatIsTypedWhileSaving(async () => {')).toBe(true);
-    expect(proves("import { itKeepsWhatIsTypedWhileSaving } from './typed-while-saving';")).toBe(false);
+    expect(callsOf('itKeepsWhatIsTypedWhileSaving', '  itKeepsWhatIsTypedWhileSaving(async () => {')).toBe(1);
+    expect(callsOf('itKeepsWhatIsTypedWhileSaving', "import { itKeepsWhatIsTypedWhileSaving } from './typed-while-saving';")).toBe(0);
   });
 
   it('every one proves it, but those whose save ends what was being written', async () => {
