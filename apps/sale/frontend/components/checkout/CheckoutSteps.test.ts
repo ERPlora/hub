@@ -6,6 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, shallowRef } from 'vue';
 
+import { lostFile, serverAnswers, serverSilent, stubReload } from '../../../../../base/frontend/__tests__/lost-file';
 import { appComponent, type ComponentLoader } from '../../../../../base/frontend/lib/app-components';
 import { click, errorFrame, flush, MANAGER, type MountOptions, mountSale } from '../../__tests__/mount-sale';
 import type { Added } from '../../lib/checkout/steps';
@@ -46,7 +47,7 @@ const LOADERS: Record<string, ComponentLoader> = {
     }),
   Broken: () => Promise.reject(new Error('the chunk did not arrive')),
   // After a deploy the open page asks for the old file of the step, which the server no longer has (a 404).
-  Gone: () => Promise.reject(new TypeError('Failed to fetch dynamically imported module: http://localhost/static/spa/assets/TipStep-Bx1kQ2.js')),
+  Gone: () => Promise.reject(lostFile('http://localhost/static/spa/assets/TipStep-Bx1kQ2.js')),
 };
 /** The steps whose code never arrives: none of them is painted. */
 const NEVER_PAINTED = ['Broken', 'Gone'];
@@ -211,20 +212,13 @@ describe('CheckoutSteps: a step whose file is gone after a deploy', () => {
   const GONE = { key: 'tip.tip', app: 'tip', component: 'Gone' };
   /** A session whose menu names the step's app, as the server sends it in the person's language. */
   const WITH_TIPS = { ...MANAGER, menu: [...MANAGER.menu, { id: 'tip', label: 'Tips', items: [] }] };
-  const answers = (status: number) => vi.fn(async (): Promise<Response> => ({ status }) as Response);
   const ready = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.emitted('ready')?.length ?? 0;
-
-  function stubReload() {
-    const reload = vi.fn();
-    vi.stubGlobal('location', { ...window.location, href: window.location.href, reload });
-    return reload;
-  }
 
   afterEach(() => vi.unstubAllGlobals());
 
   it('loads the page again once the server answers for it, and the tenders never paint without the step', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    vi.stubGlobal('fetch', answers(404));
+    serverAnswers(404);
     const reload = stubReload();
     const s = await setup([GONE, ROUND], {}, { session: WITH_TIPS });
     await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
@@ -234,8 +228,7 @@ describe('CheckoutSteps: a step whose file is gone after a deploy', () => {
 
   it('without an answer from the server it says whose part did not load, with «Retry», which loads the page once the server answers', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const fetch = vi.fn(async (): Promise<Response> => Promise.reject(new TypeError('Failed to fetch')));
-    vi.stubGlobal('fetch', fetch);
+    const fetch = serverSilent();
     const reload = stubReload();
     const s = await setup([GONE, ROUND], {}, { session: WITH_TIPS });
     await vi.waitFor(() => expect(s.find('sale-checkout-steps-lost').exists()).toBe(true));
@@ -245,14 +238,14 @@ describe('CheckoutSteps: a step whose file is gone after a deploy', () => {
     await vi.waitFor(() => expect(ready(s)).toBe(1));
     expect(reload).not.toHaveBeenCalled();
 
-    fetch.mockImplementation(answers(200));
+    fetch.mockResolvedValue({ status: 200 } as Response);
     await click(s.find('sale-checkout-steps-lost-retry').element);
     await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
   });
 
   it('in Spanish too', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    vi.stubGlobal('fetch', vi.fn(async (): Promise<Response> => Promise.reject(new TypeError('Failed to fetch'))));
+    serverSilent();
     stubReload();
     const s = await setup([GONE], {}, { session: { ...WITH_TIPS, menu: [{ id: 'tip', label: 'Propinas', items: [] }] }, locale: 'es' });
     await vi.waitFor(() => expect(s.find('sale-checkout-steps-lost').exists()).toBe(true));

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { type Component, defineComponent, h } from 'vue';
 
+import { lostFile, serverAnswers, serverSilent, stubReload } from '../__tests__/lost-file';
 import { appComponent, loadedComponent, preloaded } from './app-components';
 
 describe('appComponent', () => {
@@ -70,21 +71,12 @@ describe('loadedComponent', () => {
   // After a deploy the open page still asks for the old file of the piece, and the server no longer has it (a 404).
   describe('its file is gone after a deploy', () => {
     const FILE = 'http://localhost/static/spa/assets/TipStep-Bx1kQ2.js';
-    const gone = () => Promise.reject(new TypeError(`Failed to fetch dynamically imported module: ${FILE}`));
-    const answers = (status: number) => vi.fn(async (): Promise<Response> => ({ status }) as Response);
-    const silent = () => vi.fn(async (): Promise<Response> => Promise.reject(new TypeError('Failed to fetch')));
-
-    function stubReload() {
-      const reload = vi.fn();
-      vi.stubGlobal('location', { ...window.location, href: window.location.href, reload });
-      return reload;
-    }
+    const gone = () => Promise.reject(lostFile(FILE));
 
     afterEach(() => vi.unstubAllGlobals());
 
     it('loads the page again, with the new version, once the server answers for that file, and says nothing', async () => {
-      const fetch = answers(404);
-      vi.stubGlobal('fetch', fetch);
+      const fetch = serverAnswers(404);
       const reload = stubReload();
       const failed = vi.fn();
       within(loadedComponent(gone, failed));
@@ -94,8 +86,7 @@ describe('loadedComponent', () => {
     });
 
     it('without an answer from the server it says so, and loading it again loads the page once the server answers', async () => {
-      const fetch = silent();
-      vi.stubGlobal('fetch', fetch);
+      const fetch = serverSilent();
       const reload = stubReload();
       const failed = vi.fn();
       within(loadedComponent(gone, failed));
@@ -104,13 +95,13 @@ describe('loadedComponent', () => {
       const [, loadAgain] = failed.mock.calls[0] as [unknown, () => Promise<boolean>];
       await expect(loadAgain()).resolves.toBe(false);
       expect(reload).not.toHaveBeenCalled();
-      fetch.mockImplementation(answers(200));
+      fetch.mockResolvedValue({ status: 200 } as Response);
       await expect(loadAgain()).resolves.toBe(true);
       expect(reload).toHaveBeenCalledOnce();
     });
 
     it('a piece whose own code fails never loads the page by itself', async () => {
-      vi.stubGlobal('fetch', answers(200));
+      serverAnswers(200);
       const reload = stubReload();
       const failed = vi.fn();
       within(loadedComponent(() => Promise.reject(new Error('the chunk did not arrive')), failed));
