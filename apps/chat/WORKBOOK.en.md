@@ -460,7 +460,7 @@ kept. If the message does not go out, as when starting to chat.
 Involved: CHAT-F06, CHAT-F09, CHAT-F14, CHAT-F19
 
 ### CHAT-F08 Answer from the Hub
-<!-- from WORKBOOK.md sha256:753ec883a31f -->
+<!-- from WORKBOOK.md sha256:472601ab89d0 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -473,11 +473,16 @@ Steps:
    whoever answers, and their browser rings.
 4. At once it also reaches them by email, with the link to continue the conversation, unless they have unsubscribed
    from that conversation's emails.
+5. What is written and not sent stays in its conversation while you are on **Conversations**: closing the window (with
+   its button or with the browser's Back) or opening another conversation does not erase it, and when you come back it
+   is there, with its files. Leaving **Conversations** with something half written, in whichever conversation, asks
+   "Discard changes?", with **Keep editing** and **Discard changes**; on reloading or closing the tab the browser asks.
+   The Hub keeps no drafts.
 In: the answer's text and files.
 Out: the answer in the conversation, signed with the name of whoever answers, and its files in the business's file
 space; notice `chat.message.sent`. The email to the customer (CHAT-F10).
 If it fails: if it does not go out, the reason above the box, with what was written and its files kept; repeating does
-not duplicate it. Without space in the plan for its files, "There is no space left for that file: your plan includes
+not duplicate it, not even after closing the window and opening it again. Without space in the plan for its files, "There is no space left for that file: your plan includes
 …". With 3 messages in a row from the team without the customer having answered, it does not go out until the customer
 writes again.
 Involved: CHAT-F10, CHAT-F19, CHAT-F24
@@ -756,7 +761,7 @@ carries neither the button nor "Chat".
 Involved: CHAT-F05, CHAT-F06, CHAT-F24, WEBSITE-F10
 
 ### CHAT-F21 Open the chat from the Hub's top bar
-<!-- from WORKBOOK.md sha256:65f9bd5179bc -->
+<!-- from WORKBOOK.md sha256:837da256651c -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -766,7 +771,9 @@ Steps:
    it is in the bar's "⋮" menu, as **Chat**. The bell and the app's notice open the same window (CHAT-F14).
 2. A window opens with the conversations, the one with the latest message on top with its unread mark.
 3. Tap one: its thread, with its files and **Open / Closed**; answer as on Chat's screen, and **Back** goes back to the
-   list.
+   list. What is written and not sent stays in its conversation while the Hub is open: **Back**, closing the window or
+   going to another screen does not erase it, and on reloading or closing the tab with something half written the
+   browser asks.
 4. On closing the window, or with the browser's Back, you stay on the screen you were on, with what you had half done
    (the till's check included).
 In: Chat's permission.

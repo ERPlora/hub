@@ -4,7 +4,7 @@
 // their card for whoever opens the customers, whether they get the answers by email, whether they are blocked, Open /
 // Closed and the «⋮» that blocks or unblocks them; below, the thread and the box from the team's side, and above the
 // box how many answers the team may still send until the customer writes again. A photo of the thread opens over it, in
-// the viewer of Files.
+// the viewer of Files. What is written in the box is the screen's (`unsent`), so it outlives the window.
 import { InlineFeedback, StatusPill, SupportChat, type SupportChatAttachment } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
@@ -20,10 +20,12 @@ import { useAttachments } from '../composables/useAttachments';
 import { useBlocking } from '../composables/useBlocking';
 import { useTeamConversation } from '../composables/useTeamConversation';
 import { attachmentKind } from '../lib/ui-parts';
+import type { UnsentWriting } from '../../../../base/frontend/lib/unsent-writing';
+import type { ChatWriting } from '../lib/writing';
 import type { ConversationStatus } from '../operations';
 import ConversationMenu from './ConversationMenu.vue';
 
-const props = defineProps<{ conversationId: string }>();
+const props = defineProps<{ conversationId: string; unsent: UnsentWriting<ChatWriting> }>();
 /** Who the conversation is with, for the title of the window that shows it. */
 const emit = defineEmits<{ named: [name: string] }>();
 defineSlots<{ lead?: () => unknown }>();
@@ -35,8 +37,11 @@ const STATUSES: readonly ConversationStatus[] = ['open', 'closed'];
 const base = useBaseI18n();
 const session = useSession();
 const { api } = useLiveClient();
-const team = useTeamConversation(props.conversationId);
+const writing = props.unsent.of(props.conversationId);
+const team = useTeamConversation(props.conversationId, writing);
 const { conversation, thread, loading, failed, gone, statusPending, statusError } = team;
+// There is nobody to send it to.
+watch(gone, (why) => why && props.unsent.forget(props.conversationId));
 const blocking = useBlocking(props.conversationId);
 const zone = useBusinessZone();
 const { pending: blockPending, error: blockError } = blocking;
@@ -200,6 +205,7 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
         :attachment-url="attachmentUrl"
         :can-send="repliesLeft > 0"
         :send="team.send"
+        :writing="writing"
         @retry="team.retry"
         @load-more="team.loadEarlier"
         @open-attachment="open"

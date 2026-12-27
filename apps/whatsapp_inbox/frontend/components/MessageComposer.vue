@@ -14,7 +14,7 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
-import { emptyNote, emptyReply, type UnsentWriting } from '../composables/useUnsentWriting';
+import { emptyNote, emptyReply, type UnsentWriting } from '../lib/writing';
 import type { ChannelOut } from '../operations/channel';
 import type { ConversationDetailOut } from '../operations/conversations';
 import TemplateSendModal from './TemplateSendModal.vue';
@@ -149,7 +149,7 @@ async function discard(): Promise<void> {
 watch(
   () => props.conversation.id,
   (id) => {
-    writing.value = props.unsent.of(id, writing.value.mode);
+    writing.value = props.unsent.of(id, { mode: writing.value.mode });
     open.value = true;
   },
 );

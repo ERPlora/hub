@@ -29,7 +29,7 @@ import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useReadWhileOpen } from '../../../../base/frontend/lib/read-while-open';
 import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useT } from '../../../../base/frontend/lib/translate';
-import type { UnsentWriting } from '../composables/useUnsentWriting';
+import type { UnsentWriting } from '../lib/writing';
 import type { ChannelOut } from '../operations/channel';
 import type { NoteOut } from '../operations/notes';
 import MessageComposer from './MessageComposer.vue';
