@@ -21,7 +21,7 @@ import { A } from './stack';
 import { cutTexts } from './text-cut';
 import { forgetFaces, seedFaces } from './text-fits-faces';
 import { forgetSteps, stepScreens } from './text-fits-steps';
-import { tillScreens } from './text-fits-till';
+import { PROFESSIONAL, tillScreens } from './text-fits-till';
 import { toastSaying } from './toast-helpers';
 import { openApps } from './topbar';
 
@@ -59,7 +59,7 @@ export const MY_APPS: RecordScreen = {
 };
 
 /** The apps these records need on. */
-export const RECORD_APPS = ['email_inbox', 'modifier', 'sales_order', 'service', 'task'];
+export const RECORD_APPS = ['email_inbox', 'modifier', 'sales_order', 'service', 'staff', 'task'];
 
 const PROJECT = 'Reforma de la terraza cubierta, fase de toldos e iluminación';
 const TASK = 'Pedir presupuesto de toldos y sombrillas para la terraza del patio';
@@ -154,6 +154,7 @@ export async function removeRecords(context: BrowserContext): Promise<void> {
       `create temp table text_fits_checks as select distinct order_id as id from sale_orderline where sku = '${DISH.sku}'`,
       'delete from sale_orderline where order_id in (select id from text_fits_checks)',
       'delete from sale_order where id in (select id from text_fits_checks)',
+      `delete from staff_member where first_name = '${PROFESSIONAL.first_name}' and last_name = '${PROFESSIONAL.last_name}'`,
     ].join('; '),
   );
   forgetFaces();
