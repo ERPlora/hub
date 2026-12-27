@@ -26,6 +26,7 @@ SHELVES = {SHELF: ("Top", "Pantry"), OTHER_SHELF: ("Top", "Cellar")}
 
 class ShelfRefIn(Schema):
     id: UUID
+    wing: str | None = None
 
 
 class ShelfOut(Schema):
@@ -36,7 +37,7 @@ class ShelfOut(Schema):
 
 def _shelf(context, data: ShelfRefIn) -> dict:
     name, room = SHELVES[str(data.id)]
-    return {"id": data.id, "name": name, "room_name": room}
+    return {"id": data.id, "name": name, "room_name": f"{room}, {data.wing}" if data.wing else room}
 
 
 SHELF_READ = Operation(
@@ -58,6 +59,10 @@ class StockIn(Schema):
     shelf: str | None = Field(None, json_schema_extra=held_in(names("demo.item.shelf", as_said=True), room_name="Menu"))
     shelf_id: UUID | None = Field(None, title=gettext_noop("Course"), json_schema_extra=A_SHELF)
     shelves: list[Annotated[UUID, Field(json_schema_extra=A_SHELF)]] | None = None
+    wing: str | None = None
+    shelf_of_wing: UUID | None = Field(
+        None, json_schema_extra=held_in(names("demo.item.shelf", within=("wing",)), room_name="Menu")
+    )
     quantity: int | None = None
 
 
@@ -143,3 +148,21 @@ def test_a_record_the_card_leaves_out_says_no_holder_either():
 def test_words_the_read_cannot_find_are_said_as_said_without_a_holder():
     """A record said in words that the read finds nowhere goes on the card as said, and nothing holds it."""
     assert [(name, value) for name, _, value in said({"shelf": "the top one"})] == [("shelf", "the top one")]
+
+
+@HUB_DB
+def test_whoever_may_do_the_write_reads_what_holds_its_record_as_they_read_the_record():
+    """The card lends the write's permission to the reads of its own app: whoever may manage and not view is told the
+    record, and what holds it with it."""
+    person = ctx({*ADMIN, "demo.manage"})
+    assert [(name, value) for name, _, value in said({"shelf_id": SHELF}, person=person)] == [
+        ("shelf_id", "Top"),
+        ("room_name", "Pantry"),
+    ]
+
+
+@HUB_DB
+def test_the_holder_is_read_with_the_data_the_record_is_read_with():
+    """A record its read takes with other data of the write (``within``) is read with them for what holds it too."""
+    shown = said({"wing": "north", "shelf_of_wing": SHELF})
+    assert ("room_name", "Pantry, north") in [(name, value) for name, _, value in shown]
