@@ -5,7 +5,7 @@
 // tap on the row) and «Delete» (confirmed with «Delete section»); anyone else sees it read-only.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { rowCells } from '@erplora/ui/testing/data-table';
+import { downloadList, provideListTools, rowCells } from '@erplora/ui/testing/data-table';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -95,6 +95,7 @@ describe('DepartmentsPage: the live list', () => {
     expect(s.prop<Array<{ key: string; label: string; sortable?: boolean }>>('columns').map((c) => [c.key, c.label, !!c.sortable])).toEqual([
       ['name', 'Name', true],
       ['tax_category_key', 'VAT charged', false],
+      ['tax_rate_pct', 'VAT rate today', false],
       ['sort_order', 'Position', true],
     ]);
     expect(s.rows().map((r) => r.attributes('data-id'))).toEqual(['d1', 'd2', 'd3']);
@@ -209,6 +210,21 @@ describe('DepartmentsPage: whoever may change the till settings', () => {
   });
 });
 
+describe('DepartmentsPage: its download', () => {
+  it('writes the rate a section charges today in a column of its own, the one «VAT charged» paints beside the name (hub#4939)', async () => {
+    const exportList = vi.fn(async () => {});
+    const s = await setup({ provide: provideListTools({ exportList }) });
+    await s.show(PAGE);
+    const request = await downloadList(s.wrapper, 'xlsx');
+    expect(request.columns.map((c) => [c.key, c.label])).toEqual([
+      ['name', 'Name'],
+      ['tax_category_name', 'VAT charged'],
+      ['tax_rate_pct', 'VAT rate today'],
+      ['sort_order', 'Position'],
+    ]);
+  });
+});
+
 describe('DepartmentsPage: anyone else', () => {
   it('sees the list without «+», row actions, row taps or form', async () => {
     const s = await setup({ session: EMPLOYEE });
@@ -224,7 +240,7 @@ describe('DepartmentsPage: Spanish', () => {
     expect(s.find('sale-departments-loading').text()).toContain('Cargando secciones…');
     await s.show(PAGE);
     expect(s.prop('searchPlaceholder')).toBe('Buscar una sección…');
-    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Nombre', 'IVA que cobra', 'Posición']);
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Nombre', 'IVA que cobra', 'Tipo de IVA vigente', 'Posición']);
     expect(s.cells(1)).toEqual(['Butchery', 'Reduced food · 10 %', '1']);
   });
 });

@@ -63,6 +63,8 @@ describe('SalesPage: the screen', () => {
       ['payment_method_name', 'Payment', true],
       ['status', 'Status', true],
       ['total', 'Total', true],
+      ['refunded_total', 'Refunded', undefined],
+      ['refundable_total', 'Left to refund', undefined],
     ]);
     const when = plain(formatDateTime('2026-10-14T10:05:00Z', 'en', { timeZone: 'Europe/Madrid' }));
     expect(s.cells(0).slice(0, 6)).toEqual([when, '20261014-0001', 'Lucía Pérez', 'Cash', 'Completed', '€12.50']);
@@ -365,7 +367,7 @@ describe('SalesPage: the rest', () => {
     expect(s.find('sales-title').text()).toBe('Ventas');
     expect(s.find('sales-range').attributes('aria-label')).toBe('Periodo');
     expect(['today', 'week', 'month', 'all'].map((p) => s.chip(p))).toEqual(['Hoy', '7 días', '30 días', 'Todo']);
-    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Fecha', 'Número', 'Cliente', 'Pago', 'Estado', 'Total']);
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Fecha', 'Número', 'Cliente', 'Pago', 'Estado', 'Total', 'Devuelto', 'Por devolver']);
     expect(s.cells(3).slice(4, 6)).toEqual(['Completada Por devolver 5,00 €', '12,50 €']);
     expect(s.prop<Array<{ label: string }>>('actions').map((a) => a.label)).toEqual(['Documento', 'Reimprimir', 'Emitir ahora', 'Anular', 'Devolver']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar número o cliente…');

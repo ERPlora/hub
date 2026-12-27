@@ -98,7 +98,6 @@ function openFlow(flow: FlowOut, tab?: string): void {
            instead of arriving with the count and reopening it. -->
       <FlowList
         v-show="listShown"
-        :catalog="catalog"
         :all-total="total"
         @open="openFlow($event)"
         @ready="listReady = true"

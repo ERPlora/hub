@@ -503,7 +503,9 @@
         "customer": "Customer",
         "payment": "Payment",
         "status": "Status",
-        "total": "Total"
+        "total": "Total",
+        "refunded": "Refunded",
+        "leftToRefund": "Left to refund"
       },
       "status": {
         "completed": "Completed",
@@ -637,6 +639,7 @@
       "columns": {
         "name": "Name",
         "taxCategory": "{tax} charged",
+        "taxRate": "{tax} rate today",
         "sortOrder": "Position"
       },
       "add": "Add",

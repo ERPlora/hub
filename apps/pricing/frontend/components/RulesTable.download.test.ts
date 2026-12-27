@@ -12,9 +12,8 @@ import RulesTable from './RulesTable.vue';
 
 async function setup() {
   const exportList = vi.fn(async () => {});
-  const m = await mountPricing(RulesTable, { provide: provideListTools({ exportList }) });
+  const m = await mountPricing(RulesTable, { provide: provideListTools({ exportList }), business: business() });
   await m.live();
-  await m.result('base.business.get', business());
   await m.result('pricing.rule.list', page([]));
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   return { ...m, exportList, table };
