@@ -7,6 +7,7 @@ from live.errors import Conflict
 from apps.sale.models.voucher_sessions import VoucherSession
 from apps.service.models.catalog import Service
 from apps.service.models.grants import GrantAdjustment, Redemption
+from base.tests.sent_twice import sent_twice
 
 from .conftest import HUB_DB, events, make_customer, make_grant, make_member, make_package, make_service, run
 
@@ -29,8 +30,7 @@ def adjust(grant, **more):
 def test_a_session_spent_again_by_the_same_attempt_is_spent_once(tax):
     grant = voucher(tax)
     ana = make_member("Ana")
-    first = spend(grant, member_id=str(ana.id), attempt_key=KEY)
-    again = spend(grant, member_id=str(ana.id), attempt_key=KEY)
+    first, again = sent_twice("service.grant.redeem", lambda **key: spend(grant, member_id=str(ana.id), **key), KEY)
     assert (again.id, again.remaining, again.member_name) == (first.id, 4, "Ana López")
     assert Redemption.objects.count() == 1
     assert VoucherSession.objects.count() == 1
@@ -67,8 +67,7 @@ def test_the_session_key_with_other_content_is_refused_and_spends_nothing(tax):
 
 def test_an_adjustment_made_again_by_the_same_attempt_is_made_once(tax):
     grant = voucher(tax)
-    first = adjust(grant, attempt_key=KEY)
-    again = adjust(grant, attempt_key=KEY)
+    first, again = sent_twice("service.grant.adjust", lambda **key: adjust(grant, **key), KEY)
     assert (first.remaining, again.remaining) == (6, 6)
     assert GrantAdjustment.objects.count() == 1
     assert events().count("service.grant.adjusted") == 1
@@ -100,7 +99,7 @@ def create(tax, **more):
 
 
 def test_a_service_created_again_by_the_same_attempt_is_created_once(tax):
-    first, again = create(tax, attempt_key=KEY), create(tax, attempt_key=KEY)
+    first, again = sent_twice("service.service.create", lambda **key: create(tax, **key), KEY)
     assert (again.id, again.name, again.price) == (first.id, "Beard", 1200)
     assert Service.objects.count() == 1
     assert events().count("service.service.created") == 1

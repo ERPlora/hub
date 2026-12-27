@@ -13,6 +13,7 @@ from live.operations import registry
 
 from apps.cash_register.models import Count, Movement
 from apps.cash_register.tests.conftest import HUB_DB, events, open_session, run
+from base.tests.sent_twice import sent_twice
 
 pytestmark = HUB_DB
 KEY = "cash-movement-0190c5a0-0001"
@@ -37,7 +38,7 @@ def expected() -> int:
 
 def test_the_same_movement_sent_again_gets_the_one_it_recorded():
     open_session(10000)
-    first, again = add(attempt_key=KEY), add(attempt_key=KEY)
+    first, again = sent_twice("cash_register.movement.add", add, KEY)
     assert again.key == first.key
     assert Movement.objects.count() == 1
     assert expected() == 11000
@@ -80,7 +81,7 @@ def test_its_key_with_other_content_is_refused_and_records_nothing():
 
 def test_the_same_count_sent_again_gets_the_one_it_recorded():
     open_session(10000)
-    first, again = count(attempt_key=KEY), count(attempt_key=KEY)
+    first, again = sent_twice("cash_register.count.add", count, KEY)
     assert again.id == first.id
     assert Count.objects.count() == 1
     assert len(events("cash_register.count.added")) == 1
