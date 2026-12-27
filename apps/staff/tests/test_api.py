@@ -495,3 +495,20 @@ def test_the_hub_user_selector_over_http(boss, client, employee):
     assert {row["user_id"] for row in rows} == {str(boss.person.id), str(employee.person.id)}
     client.force_login(employee)
     assert get(client, "/staff/accounts").status_code == 403
+
+
+@HUB_DB
+@pytest.mark.parametrize(
+    ("path", "record"), [("/staff/members", {"first_name": "Ana", "last_name": "López"}), ("/staff/roles", {"name": "Stylist"})]
+)
+@pytest.mark.parametrize(
+    ("language", "words"),
+    [
+        ("en", "Write the colour as #RRGGBB (for example #6366f1)."),
+        ("es", "Escribe el color como #RRGGBB (por ejemplo #6366f1)."),
+    ],
+)
+def test_a_colour_written_as_a_word_says_how_it_is_written(client, boss, path, record, language, words):
+    """hub#4976 (STAFF-F01, STAFF-F04): never «Enter a valid value.» under the Color."""
+    response = post(client, path, record | {"color": "azul"}, HTTP_ACCEPT_LANGUAGE=language)
+    assert (response.status_code, response.json()["error"]["fields"]) == (422, {"color": words})

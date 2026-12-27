@@ -391,7 +391,8 @@ Pasos:
 2. Pulsa **Crear proyecto**: el proyecto sale **Activo**.
 Entra: el código, el nombre y, si quieres, el color; por la API o el asistente, también el dueño.
 Sale: el proyecto (`task.project.created`).
-Si falla: «Ya hay un proyecto con ese código.» bajo el campo; un color que no es #RRGGBB.
+Si falla: «Ya hay un proyecto con ese código.» bajo el campo; un color que no es #RRGGBB dice
+cómo se escribe, debajo del suyo.
 Implicados: Personal (el dueño)
 
 ### TASK-F13 Abrir y cambiar un proyecto

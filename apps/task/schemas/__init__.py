@@ -33,7 +33,8 @@ from apps.task.schemas.marks import (
     A_ASSIGNEE, A_COMMENTED_TASK, A_MEMBER, A_MEMBER_ASSIGNED, A_NEW_OWNER, A_NEW_TASKS_PROJECT, A_OWNER, A_PARENT_TASK,
     A_PROJECT, A_PROJECT_BY_NAME, A_PROJECT_MOVED_TO, A_TASK, A_TASK_BY_NAME, T_PROJECT, T_TASK,
 )
-from base.schemas.assistant import IN_OWN_WORDS, colour, unless_given
+from base.schemas.assistant import IN_OWN_WORDS, unless_given
+from base.schemas.shapes import Colour
 
 T = TypeVar("T")
 
@@ -130,8 +131,6 @@ Code = _text(40, 1)
 ProjectName = _text(200, 1)
 Tag = Annotated[_text(50, 1), Field(json_schema_extra=IN_OWN_WORDS)]
 Tags = Annotated[list[Tag], AfterValidator(_unique_tags)]
-# Empty, or #RRGGBB: it is painted in a style attribute, so nothing else gets in; the assistant's card paints its swatch.
-Color = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^(#[0-9A-Fa-f]{6})?$"), Field(json_schema_extra=colour())]
 Day = Annotated[dt.date, BeforeValidator(_business_day), AfterValidator(_in_calendar)]
 DueDate = Annotated[Day | None, BeforeValidator(_blank_to_none)]
 
@@ -393,7 +392,7 @@ class ProjectListIn(PageIn):
 class ProjectIn(In):
     code: Code = Field(description="Short code of the project, unique in the business (q3-audit).")
     name: ProjectName = Field(description="Name of the project.")
-    color: Color = Field("", description=D_COLOR)
+    color: Colour = Field("", description=D_COLOR)
     owner_id: UUID | None = Field(
         None, description="Id of the staff member who owns the project.", json_schema_extra=A_MEMBER
     )
@@ -408,7 +407,7 @@ class ProjectPatchIn(ProjectRefIn):
     """Only the fields sent are changed; the code never changes (it is the project's key)."""
 
     name: ProjectName | None = Field(None, description="New name.")
-    color: Color | None = Field(None, description=D_COLOR)
+    color: Colour | None = Field(None, description=D_COLOR)
     is_active: bool | None = Field(
         None, description="false takes the project out of use (its tasks stay); true brings it back."
     )

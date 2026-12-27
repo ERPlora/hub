@@ -395,7 +395,7 @@ card comes up.
 Involved: none
 
 ### TASK-F12 Create a project
-<!-- from WORKBOOK.md sha256:02a003e7d146 -->
+<!-- from WORKBOOK.md sha256:4e15c72d6d5c -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Projects
@@ -406,7 +406,8 @@ Steps:
 2. Tap **Create project**: the project shows as **Active**.
 In: the code, the name and, if you want, the colour; through the API or the assistant, also the owner.
 Out: the project (`task.project.created`).
-If it fails: "There is already a project with that code." under the field; a colour that is not #RRGGBB.
+If it fails: "There is already a project with that code." under the field; a colour that is not #RRGGBB
+says how it is written, under its own.
 Involved: Staff (the owner)
 
 ### TASK-F13 Open and change a project

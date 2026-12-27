@@ -3,6 +3,7 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
 from pydantic import ConfigDict, StringConstraints
 
@@ -20,7 +21,7 @@ from apps.inventory.schemas.fields import (
 )
 from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
 from base.attempt_key import AttemptIn
-from base.schemas.assistant import colour
+from base.schemas.shapes import Colour, says_shape
 
 CategorySort = Literal[
     "name",
@@ -43,12 +44,12 @@ Slug = Annotated[
     StringConstraints(
         strip_whitespace=True, max_length=120, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$|^$"
     ),
-]
-# The assistant's card paints its swatch beside it.
-Color = Annotated[
-    str,
-    StringConstraints(strip_whitespace=True, pattern=r"^#[0-9a-fA-F]{6}$|^$"),
-    Field(json_schema_extra=colour()),
+    says_shape(
+        _(
+            "Use only lowercase letters without accents and digits, with a single hyphen (-) between words (for example "
+            "wines-and-beers)."
+        )
+    ),
 ]
 Icon = _text(64)
 
@@ -92,7 +93,7 @@ class CategoryIn(Schema):
     icon: Icon = Field(
         "ion:cube-outline", description="Iconify icon (e.g. ion:wine-outline) for the till's strip."
     )
-    color: Color = Field("#3880ff", description="Colour #rrggbb for the till's strip.")
+    color: Colour = Field("#3880ff", description="Colour #rrggbb for the till's strip.")
     order: int | None = Field(
         None, ge=0, le=1_000_000, description="Position on the till's strip: lower first, ties by name; empty = after the last one."
     )
@@ -122,7 +123,7 @@ class CategoryPatchIn(CategoryRefIn):
     slug: Slug | None = Field(None, description="New slug.")
     description: Description | None = Field(None, description="New description.")
     icon: Icon | None = Field(None, description="New icon.")
-    color: Color | None = Field(None, description="New colour.")
+    color: Colour | None = Field(None, description="New colour.")
     order: int | None = Field(None, ge=0, le=1_000_000, description="New position on the till's strip.")
     tax_category_key: _text(64) | None = Field(
         None, title=TAX_RATE, description="Key of the new tax category; an empty text removes it.", json_schema_extra=A_TAX_CATEGORY

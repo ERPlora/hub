@@ -1,36 +1,24 @@
 """The settings of the public page and the diary's rules it applies: what the owner changes and what she reads."""
 
-import re
 from typing import Annotated
 
-from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import AfterValidator, StringConstraints
+from pydantic import StringConstraints
 
 from apps.appointment.schemas.settings import AdvanceDays
 from apps.online_booking.schemas.fields import In, _text
 from base.schemas.assistant import colour
+from base.schemas.shapes import NOT_A_COLOUR, says_shape
 
 #: The page's own texts.
 MAX_TEXT = 2000
 
-NOT_A_COLOUR = _("Write the colour as #RRGGBB (for example #6366f1).")
-
-_COLOUR = re.compile(r"^#[0-9A-Fa-f]{6}$")
-
-
-def _colour(value: str) -> str:
-    if not _COLOUR.match(value):
-        raise ValueError(str(NOT_A_COLOUR))
-    return value
-
-
 # The assistant's card paints its swatch beside it.
 Colour = Annotated[
     str,
-    StringConstraints(strip_whitespace=True, max_length=7),
-    AfterValidator(_colour),
+    StringConstraints(strip_whitespace=True, max_length=7, pattern=r"^#[0-9A-Fa-f]{6}$"),
+    says_shape(NOT_A_COLOUR),
     Field(json_schema_extra=colour()),
 ]
 Text = _text(MAX_TEXT)
