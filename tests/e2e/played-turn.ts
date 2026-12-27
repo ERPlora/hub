@@ -2,7 +2,7 @@
 import type { Page } from '@playwright/test';
 
 export type Call = { call_id: string; name: string; arguments: string };
-export type Body = { messages: { role: string; content?: unknown; tool_call_id?: string }[]; page_tools?: { name: string; description?: string }[]; pending?: Call[] };
+export type Body = { messages: { role: string; content?: unknown; tool_call_id?: string }[]; page_tools?: { name: string; description?: string }[]; page_now?: Record<string, Record<string, unknown>>; pending?: Call[] };
 /** How a round is answered: a stream, one written from the round's request, or `null`, held until `release`. */
 export type Answer = string | ((body: Body) => string) | null;
 

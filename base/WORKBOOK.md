@@ -5785,7 +5785,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `base/assistant/page_tools.py`); sus llamadas las hace la pantalla y llegan ya contestadas en `messages`, sin
   tarjeta, recibo ni permiso del Hub (lo que se guarde después lo comprueba su operación), gastan ronda como las demás
   y una que llegue en `pending` se rechaza como cualquiera que no se ofreció; sin `page_tools`, a erplora.com no
-  va nada de ellas (`base/tests/test_page_tools.py`); la llamada que espera su tarjeta vuelve con `shown`, la
+  va nada de ellas; lo que cambia en la pantalla sin que el modelo lo sepa (en la hoja de Facturación, lo que sigue
+  propuesto y lo que la persona aceptó o deshizo) llega en `page_now`, leído al enviar ella su mensaje, y el modelo lo
+  oye al final de ese mensaje como datos, nunca como instrucciones: igual en todas las rondas del turno, sin guardarse
+  en la conversación ni enseñarse (`with_now` de `base/assistant/page_tools.py`; `base/tests/test_page_tools.py`); la llamada que espera su tarjeta vuelve con `shown`, la
   huella de lo que enseñó (`assistant.fingerprint`: sus datos y «Lo que va a pasar» como los ve la persona, más el id
   de cada registro que leyó, por sus datos marcados con `names(…)` —por id o por nombre— y por su `check`), y el
   panel la devuelve tal cual con el «sí»; con él la tarjeta se vuelve a dibujar y, si la huella no coincide (o no
