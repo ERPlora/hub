@@ -206,6 +206,15 @@ describe('the hub setup', { timeout: BUDGET }, () => {
     },
   );
 
+  // Ionic paints a closing window while it leaves: what its page changed before closing it after Save is seen (hub#4973).
+  it('fails the test whose window closed after Save under another title, naming the window and what it showed', () => {
+    const { status, failureMessages } = outcome('closes after Save a window that leaves under another title');
+    expect(status).toBe('failed');
+    expect(failureMessages.join('\n')).toMatch(/a window changed what it shows between Save and its close/);
+    expect(failureMessages.join('\n')).toMatch(/fixture-window:\n {2}when Save was pressed .*"New thing".*\n {2}as it closed .*"Editing thing"/);
+    expect(outcome('closes after Save a window that leaves as it was')).toEqual({ status: 'passed', failureMessages: [] });
+  });
+
   it('clears what a failed test left armed: it never fires into the next test', () => {
     expect(outcome('never runs the timeout the failed test before it left')).toEqual({ status: 'passed', failureMessages: [] });
   });

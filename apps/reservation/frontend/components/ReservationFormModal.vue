@@ -439,6 +439,8 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
 .reservation-form {
   display: grid;
   gap: 14px;
+  /* Measured by its own width: «Interface size» zooms the page, which a rule by the screen's width does not see. */
+  container-type: inline-size;
 }
 .reservation-form__pair,
 .reservation-form__when {
@@ -446,8 +448,8 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
 }
-/* On the narrowest phones the day takes its own row, as half of one cuts its year, and the last field the last row. */
-@media (max-width: 359px) {
+/* Narrower than this form on a phone of 360 px, the day takes its own row, as half of one cuts its year, and the last field the last row. */
+@container (width < 20.5rem) {
   .reservation-form__when > :is(:first-child, :last-child) {
     grid-column: 1 / -1;
   }

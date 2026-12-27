@@ -11,7 +11,9 @@
 // Ionic's elements attach as in a browser (`fillHappyDomGaps`, as packages/ui's own setup does), and an inline modal
 // that is open presents its content as in a browser (the test double of @erplora/ui). The shell's toasts are spies
 // that each test starts with unused (a real toast would leave its timer armed), also those a piece of the library says
-// itself. A file that mocks `@ionic/vue` or `@erplora/ui/shell` itself replaces that mock.
+// itself. A test fails when a window its page closed right after Save showed, as it closed, another title, other buttons
+// or other fields than when Save was pressed (`leaving-window.ts`, hub#4973). A file that mocks `@ionic/vue` or
+// `@erplora/ui/shell` itself replaces that mock.
 // A `vi.waitFor` waits as long as the machine's load says, as each test and hook does (vitest.load.ts, hub#765).
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +23,7 @@ import { enableAutoUnmount } from '@vue/test-utils';
 import { afterEach, beforeEach, inject, vi } from 'vitest';
 import { render, toRaw } from 'vue';
 
+import { changedLeaves, saidOf } from './base/frontend/__tests__/leaving-window';
 import { clearToastSpies } from './base/frontend/__tests__/toast-spies';
 // The hub does not depend on ionicons itself: its registry is global (`window.Ionicons`), so the copy @erplora/ui
 // installs registers the shell's icons, as apps/inventory's and apps/customer's harnesses did; the shell's registry
@@ -109,6 +112,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  const changedWindows = changedLeaves();
   try {
     // What the test itself armed is counted before any tick can run it: on a loaded machine a short timer ran while
     // the setup let the page's teardown run, slipped through and fired into the next test (a 0 ms one always did).
@@ -126,6 +130,7 @@ afterEach(async () => {
     if (outlived.length) {
       throw new Error(`real timers still armed when the test ends (each would fire into the torn-down page):\n${outlived.join('\n')}`);
     }
+    if (changedWindows.length) throw new Error(saidOf(changedWindows));
   } finally {
     // A failed test's leftovers must not fire into the next one.
     for (const id of armed.keys()) real.clearTimeout(id);

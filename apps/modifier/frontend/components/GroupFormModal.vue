@@ -125,13 +125,21 @@ async function saveGroup(): Promise<GroupOut> {
   return Object.keys(changes).length > 1 ? update.run(changes) : group;
 }
 
+/** Closed as it was when all went (Ionic paints it while it leaves): only what it applies to refused keeps it open, on
+ *  the group saved. */
 async function save(): Promise<void> {
   replace.error.value = null;
+  let group: GroupOut;
   try {
-    saved.value = await saveGroup();
-    if (appliesToChanged.value) await replace.run({ group_id: saved.value.id, ...appliesTo.value });
+    group = await saveGroup();
   } catch {
     return; // The dialog paints the error; what was typed and marked stays.
+  }
+  try {
+    if (appliesToChanged.value) await replace.run({ group_id: group.id, ...appliesTo.value });
+  } catch {
+    saved.value = group;
+    return;
   }
   open.value = false;
 }

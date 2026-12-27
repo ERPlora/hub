@@ -6,9 +6,9 @@ import { ApiError } from '@erplora/ui/sdk';
 import { modalController } from '@ionic/vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { IonModalStub } from '../../../packages/ui/src/components/FormModal/__tests__/ionModalStub';
 import { withApproval } from '../lib/approval';
 import { APPROVED_BY_MANAGER, approvalDialog, asksApproval, ionicWithApprovalDialog } from './approval-dialog';
+import { LeaveWatchedModal } from './leaving-window';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('./approval-dialog')).ionicWithApprovalDialog(importOriginal));
 
@@ -35,7 +35,7 @@ describe('ionicWithApprovalDialog', () => {
     expect(await dialog.onDidDismiss()).toEqual(APPROVED_BY_MANAGER);
     expect(approvalDialog.questions).toEqual([question]);
     expect(mocked.modalController.dismiss).toBe(dismiss);
-    expect(mocked.IonModal).toBe(IonModalStub);
+    expect(mocked.IonModal).toBe(LeaveWatchedModal);
     expect(mocked.IonButton).toBe(ionic.IonButton);
   });
 });

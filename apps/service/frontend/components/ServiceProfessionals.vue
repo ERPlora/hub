@@ -12,7 +12,8 @@
 // until the business answers its money, the one an own price is read in (hub#946); «Editing service» says it, with
 // «Retry», if that read fails. What is typed in the rows and not saved is the window's too, and so is whoever is
 // chosen and not assigned yet: its «Save changes» sends it (`saveTyped`) and its ways out ask before dropping it
-// (`unsaved`). Minutes or a price with nobody chosen belong to no one: «Save changes» asks who and
+// (`unsaved`). Assigned that way, «Add professional…» still says who while the window closes (Ionic paints it as it
+// leaves), and empties when the window stays open (`forgetAssigned`). Minutes or a price with nobody chosen belong to no one: «Save changes» asks who and
 // sends nothing.
 import { bringMarkIntoView, Combo, type ComboOption, DecimalInput, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
@@ -155,10 +156,19 @@ function assignmentOf(member: ComboOption, currency: Money): AssignIn | null {
   };
 }
 
-async function sendAssignment(body: AssignIn): Promise<boolean> {
+/** Whoever «Save changes» assigned, still shown in «Add professional…». */
+let assignedBySave = false;
+
+async function sendAssignment(body: AssignIn, empties = true): Promise<boolean> {
   const assigned = await act(() => assign.run(body), () => assign.error.value, NEWCOMER);
-  if (assigned) newcomer.value = nobody();
+  if (assigned && empties) newcomer.value = nobody();
+  assignedBySave = assigned && !empties;
   return assigned;
+}
+
+function forgetAssigned(): void {
+  if (assignedBySave) newcomer.value = nobody();
+  assignedBySave = false;
 }
 
 async function addPerson(): Promise<void> {
@@ -203,10 +213,10 @@ async function saveTyped(currency: Money): Promise<boolean> {
   for (const body of bodies) {
     if (body && !(await act(() => update.run(body), () => update.error.value, body.id))) return false;
   }
-  return !added || sendAssignment(added);
+  return !added || sendAssignment(added, false);
 }
 
-defineExpose({ unsaved, saving, saveTyped });
+defineExpose({ unsaved, saving, saveTyped, forgetAssigned });
 
 const setDraft = (id: string, part: Partial<Draft>) => {
   drafts.value = { ...drafts.value, [id]: { ...drafts.value[id], ...part } };

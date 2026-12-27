@@ -146,13 +146,10 @@ function patch(station: StationOut): StationPatchIn {
 const unchanged = (station: StationOut): boolean => Object.keys(patch(station)).length === 1;
 const created = () => ({ ...form.value, name: form.value.name.trim(), printer_name: form.value.printer_name.trim() });
 
-/** Creates or changes the station and starts again from it as saved; one whose fields are as they were is left alone
- *  when only what it receives changed. */
+/** Creates or changes the station; one whose fields are as they were is left alone when only what it receives changed. */
 async function saveStation(station: StationOut | null): Promise<StationOut> {
   if (station && unchanged(station) && routing.changed.value) return station;
   const saved = station ? await update.run(patch(station)) : await creation.run(created());
-  current.value = saved;
-  savedForm.value = JSON.stringify(form.value);
   stationSaved.value = true;
   return saved;
 }
@@ -163,11 +160,17 @@ async function save(): Promise<void> {
   // The server refuses it too; said here, nothing is saved halfway.
   refusal.value = !form.value.is_active && routing.adds.value ? new ApiError(409, 'kitchen.station_inactive', t('kitchen.stations.form.inactive')) : null;
   if (refusal.value) return;
-  let saved: StationOut;
+  let saved: StationOut | null = null;
   try {
     saved = await saveStation(current.value);
     if (routing.changed.value) saved = await routing.save(saved.id);
   } catch {
+    // What it receives refused once the station saved: the window starts again from the station as saved. Closed, it
+    // closes as it was (Ionic paints it while it leaves).
+    if (saved) {
+      current.value = saved;
+      savedForm.value = JSON.stringify(form.value);
+    }
     return; // The dialog paints the error; what was typed stays.
   }
   emit('saved', saved);

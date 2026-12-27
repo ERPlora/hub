@@ -5,6 +5,7 @@
 import { Combo, InlineFeedback } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
+import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import type { AssignmentOut } from '../operations/assignments';
 import { click, ionValue, mountOpen, page, settle } from '../__tests__/mount-service';
 import { service } from '../__tests__/service';
@@ -178,6 +179,24 @@ describe('ServiceFormModal: «Save changes» assigns whoever is chosen in «Add 
       [ASSIGN, BODY],
       [UPDATE_SERVICE, { id: 's1' }],
     ]);
+    expect(s.closed()).toBe(true);
+    // Ionic paints the window while it leaves: «Add professional…» still says Carla, never empty (hub#4973).
+    const leave = leaveOf('service-form');
+    expect(leave?.leaving.fields).toContain('service-professionals-member Add professional…=Carla');
+    expect(leave?.leaving).toEqual(leave?.pressed);
+  });
+
+  it('assigned but its photo refused: the window stays with «Add professional…» empty, and Carla is not assigned twice', async () => {
+    const s = await setup();
+    const UPLOAD = '/api/service/services/image/upload';
+    s.answerBy({ [UPDATE_SERVICE]: [200, CUT], [ASSIGN]: [200, CARLA_ASSIGNED], [UPLOAD]: [422, { error: { code: 'invalid', message: 'No.' } }] });
+    s.wrapper.findComponent(ImageField).vm.$emit('update:modelValue', { reference: '', url: 'data:image/png;base64,QUJD', data: 'QUJD' });
+    await chooseCarla(s);
+    await s.saveChanges();
+    expect([s.closed(), s.member().props('modelValue'), s.el('service-professionals-minutes').value]).toEqual([false, null, '']);
+    s.answerBy({ [UPDATE_SERVICE]: [200, CUT], [ASSIGN]: [200, CARLA_ASSIGNED], [UPLOAD]: [200, CUT] });
+    await s.saveChanges();
+    expect(s.writes().map((call) => call.path)).toEqual([ASSIGN, UPDATE_SERVICE, UPLOAD, UPDATE_SERVICE, UPLOAD]);
     expect(s.closed()).toBe(true);
   });
 

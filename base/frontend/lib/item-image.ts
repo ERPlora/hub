@@ -1,8 +1,9 @@
 // The image of a product, a service or a set menu. A form keeps a draft while the person chooses (an image of the shared library, a photo of their own read
 // on the device, or none) and sends one step once the record is saved: `set_image` for a library image or none,
 // `upload_image` for a photo of its own (the server makes it a 512 × 512 WebP). The step's refusal is kept for «Retry»:
-// the record saved, the photo not, and it keeps the one it had. The record saved is the one the form edits from then on,
-// so saving again changes it with what was typed since, instead of making another.
+// the record saved, the photo not, and it keeps the one it had. The record saved is then the one the form edits, so
+// saving again changes it with what was typed since, instead of making another. A save whose step went (or had none)
+// closes the form on the record it opened on: Ionic paints it while it leaves, and a new one stays «New …» (hub#4973).
 import { type Ref, shallowRef, watch } from 'vue';
 
 /** The largest photo the Hub takes (`base/images.py` `MAX_UPLOAD_BYTES`). */
@@ -101,8 +102,8 @@ export interface ImageRecord {
 }
 
 export interface ImageSave<R extends ImageRecord> {
-  /** The record the form edits: the one it opened on and, once a save answers, that answer (`null`: a new one, not made
-   *  yet). Saving again edits it, also when its photo was refused. */
+  /** The record the form edits: the one it opened on (`null`: a new one, not made yet) and, once its photo was refused,
+   *  the record that save answered, which saving again edits. */
   record: Ref<R | null>;
   /** The last step refused: the record it was for and the server's message (`''`: none, the form says its own). */
   failure: Ref<{ id: string; reason: string } | null>;
@@ -110,8 +111,8 @@ export interface ImageSave<R extends ImageRecord> {
   pending: Ref<boolean>;
   /** A photo of its own is going up («Uploading photo…»). */
   uploading: Ref<boolean>;
-  /** The record's write answered `saved`: the form edits it from now on, and the draft's step goes for it. Whether the
-   *  image is now as the draft says. */
+  /** The record's write answered `saved`: the draft's step goes for it, and if refused the form edits it from now on.
+   *  Whether the image is now as the draft says. */
   save(saved: R): Promise<boolean>;
   /** The form opens on `record` (`null`: a new one). */
   reset(record: R | null): void;
@@ -132,7 +133,6 @@ export function useImageSave<R extends ImageRecord>(steps: ImageSteps, draft: Re
   });
 
   async function save(saved: R): Promise<boolean> {
-    record.value = saved;
     const step = imageStep(opening, draft.value);
     failure.value = null;
     if (step.kind === 'none') return true;
@@ -143,6 +143,7 @@ export function useImageSave<R extends ImageRecord>(steps: ImageSteps, draft: Re
       else await steps.upload(saved.id, step.data);
       return true;
     } catch (reason) {
+      record.value = saved;
       failure.value = { id: saved.id, reason: reason instanceof Error ? reason.message.trim() : '' };
       return false;
     } finally {

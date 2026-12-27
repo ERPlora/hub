@@ -1,8 +1,9 @@
 // SERVICE-F35: a service saved whose photo was refused is the one the form edits from then on. «Create service» does not
 // make it again: what is changed after goes on that service, with the photo. Another photo chosen takes the refused one's
-// reason away.
+// reason away. A new service that saves closes as it was: Ionic paints it while it leaves, still «New service» (hub#4973).
 import { describe, expect, it, vi } from 'vitest';
 
+import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import type { ServiceOut } from '../operations/catalog';
 import type { SettingsOut } from '../operations/settings';
 import { click, ionValue, mountOpen } from '../__tests__/mount-service';
@@ -48,6 +49,7 @@ describe('ServiceFormModal: a service saved whose photo was refused', () => {
     await click(s.field('submit'));
     await vi.waitFor(() => expect(s.failed()).not.toBeNull());
     expect(s.field('submit').textContent?.trim()).toBe('Save changes');
+    expect(s.inDoc('service-form')?.getAttribute('aria-label')).toBe('Editing service — Beard');
     await ionValue(s.field('price'), '13', 'ionInput');
     s.answerBy({ [UPDATE]: [200, service('s9', { name: 'Beard', price: 1300, duration_minutes: 60 })], [UPLOAD]: [200, service('s9')] });
     await click(s.field('submit'));
@@ -73,5 +75,26 @@ describe('ServiceFormModal: a service saved whose photo was refused', () => {
     await click(s.field('submit'));
     await vi.waitFor(s.closed);
     expect(s.writes().at(-1)).toEqual([UPLOAD, { id: 's1', data_base64: 'R09PRA==' }]);
+  });
+});
+
+describe('ServiceFormModal: a new service that saves', () => {
+  it.each([
+    ['no photo', false],
+    ['a photo of its own', true],
+  ])('with %s, closes showing what it showed when «Create service» was pressed', async (_, photo) => {
+    const s = await setup(null);
+    await ionValue(s.field('name'), 'Beard', 'ionInput');
+    await ionValue(s.field('price'), '12', 'ionInput');
+    if (photo) {
+      await s.chooseFile(new File(['ABC'], 'mine.png', { type: 'image/png' }));
+      await vi.waitFor(() => expect(s.field('image-preview')?.querySelector('img')?.getAttribute('src')).toMatch(/^data:/));
+    }
+    s.answerBy({ [CREATE]: [201, service('s9', { name: 'Beard', price: 1200, duration_minutes: 60 })], [UPLOAD]: [200, service('s9')] });
+    await click(s.field('submit'));
+    await vi.waitFor(s.closed);
+    const leave = leaveOf('service-form');
+    expect([leave?.leaving.title, leave?.leaving.buttons.at(-1)]).toEqual([['New service'], 'Create service']);
+    expect(leave?.leaving).toEqual(leave?.pressed);
   });
 });
