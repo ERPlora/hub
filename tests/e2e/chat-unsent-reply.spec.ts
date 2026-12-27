@@ -23,6 +23,7 @@ import {
   teamAt,
   visitorWrites,
 } from './chat-helpers';
+import { saveSessionForTheSweep } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { noHorizontalScroll } from './service-helpers';
 import { pressBarAction } from './topbar';
@@ -70,6 +71,7 @@ for (const size of FLEET_SIZES) {
   test(`CHAT-F08: what is written stays in its conversation, and leaving Conversations asks (${label})`, async ({ browser }) => {
     test.setTimeout(150_000);
     const { context, page } = await teamAt(browser, '/chat/conversations', size);
+    await saveSessionForTheSweep(context);
     const sent = await answerSends(context);
 
     let window = await openRow(page, ana);
