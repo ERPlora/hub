@@ -43,6 +43,7 @@
         "created_at": "When",
         "title": "Check",
         "amount": "Amount",
+        "refunded": "Refunded",
         "order_number": "Order",
         "status": "Status",
         "receipt": "Receipt"

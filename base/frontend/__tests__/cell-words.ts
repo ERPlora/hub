@@ -222,6 +222,14 @@ export function keyedByFormat(format: ts.Expression, scope: Scope, head?: string
   return found?.[0].body && row && ts.isIdentifier(row) ? keyedBy(found[0].body, rowIn(row.text, found[1]), head) : [];
 }
 
+/** The fields of its row a function of the row alone paints from (a column's `identity.subtitle`, `secondary` or `tags`):
+ *  its first argument's. */
+export function readByRow(painter: ts.Expression, scope: Scope): string[] {
+  const found = formatFunction(painter, scope);
+  const row = found?.[0].parameters[0]?.name;
+  return found?.[0].body && row && ts.isIdentifier(row) ? fieldsRead(found[0].body, rowIn(row.text, found[1])) : [];
+}
+
 /** The fields of its row the `format` of a column paints from (its second argument's), and whether it paints its
  *  value (its first argument), the column's own field. */
 export function readByFormat(format: ts.Expression, scope: Scope): { fields: string[]; value: boolean } {

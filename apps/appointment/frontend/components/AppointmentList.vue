@@ -102,7 +102,7 @@ const columns = computed<DataTableColumn<AppointmentRow>[]>(() => [
     key: 'staff_name',
     label: t('appointment.list.columns.staff'),
     priority: 5,
-    format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.list.unassigned')),
+    format: (_, row) => row.staff_name || t('appointment.list.unassigned'),
     exportOptions: [{ value: '', label: t('appointment.list.unassigned') }],
   },
   { key: 'status', label: t('appointment.list.columns.status'), priority: 3, cell: 'status', minWidth: '9rem', exportKey: 'status_label' },

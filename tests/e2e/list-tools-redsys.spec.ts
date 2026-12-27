@@ -54,8 +54,8 @@ test('BASE-F138 — Online payments downloads its list with the receipt as the s
       if (format === 'xlsx') sheet.push(...(await readXlsxFile(bytes))[0].data);
     }
     const [heading, ...rows] = sheet;
-    expect(heading).toEqual(['Cuándo', 'Cuenta', 'Importe', 'Pedido', 'Estado', 'Tique']);
-    const byOrder = Object.fromEntries(rows.map((row) => [String(row[3]), [row[4], row[5] ?? null]]));
+    expect(heading).toEqual(['Cuándo', 'Cuenta', 'Importe', 'Devuelto', 'Pedido', 'Estado', 'Tique']);
+    const byOrder = Object.fromEntries(rows.map((row) => [String(row[4]), [row[5], row[6] ?? null]]));
     expect(byOrder).toEqual({
       [TO_PRINT]: ['Pagado', 'Por imprimir'],
       [PRINTED]: ['Pagado', 'Impreso'],

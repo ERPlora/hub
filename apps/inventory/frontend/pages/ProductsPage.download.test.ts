@@ -29,4 +29,20 @@ describe('ProductsPage: the file of the list', () => {
     const stock = s.prop<Array<{ key: string; exportKey?: string }>>('columns').find((column) => column.key === 'stock');
     expect(stock?.exportKey).toBe('tracked_stock');
   });
+
+  // The price paints «32,00 € / 100 g» and the status a switch beside «Sold out»: the file says both in columns of their own.
+  it('writes what a price is for and whether the product is on, beside the price and the status', async () => {
+    const s = await setup();
+    const columns = s.prop<Array<{ key: string; label: string; exportOnly?: boolean }>>('columns');
+    expect(columns.map((column) => [column.key, column.label, !!column.exportOnly])).toEqual([
+      ['name', 'Name', false],
+      ['sku', 'SKU', false],
+      ['price', 'Price', false],
+      ['price_quantity', 'Price per', true],
+      ['pricing_unit', 'Price unit', true],
+      ['stock', 'Stock', false],
+      ['status', 'Status', false],
+      ['is_active', 'Active', true],
+    ]);
+  });
 });

@@ -77,7 +77,8 @@ def row(appointment: Appointment) -> dict:
         "customer_id": appointment.customer_id,
         "customer_name": appointment.customer_name,
         "staff_id": appointment.staff_id,
-        "staff_name": appointment.staff_name,
+        # Unassigned names nobody, though the appointment keeps the name of the professional who left.
+        "staff_name": appointment.staff_name if appointment.staff_id else "",
         "start": appointment.start.astimezone(zone),
         "end": appointment.end.astimezone(zone),
         "duration_minutes": appointment.duration_minutes,

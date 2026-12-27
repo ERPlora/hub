@@ -23,5 +23,9 @@ describe('PaymentsPage: the query of the list', () => {
     const options = Object.fromEntries(request.columns.map((column) => [column.key, column.options]));
     expect(options.status).toMatchObject({ paid: 'Paid', unconfirmed: 'Unconfirmed' });
     expect(options.receipt).toEqual({ pending: 'To print', printed: 'Printed' });
+    // «Refunded 4,00 €» under the amount: the file says it in a column of its own, beside the amount.
+    const keys = request.columns.map((column) => column.key);
+    expect(keys.slice(keys.indexOf('amount'), keys.indexOf('amount') + 2)).toEqual(['amount', 'refunded']);
+    expect(request.columns.find((column) => column.key === 'refunded')?.label).toBe('Refunded');
   });
 });

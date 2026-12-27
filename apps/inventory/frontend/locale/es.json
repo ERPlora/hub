@@ -62,6 +62,8 @@
       "noResults": "Ningún producto coincide con la búsqueda o los filtros.",
       "loadError": "No se pudieron cargar los productos",
       "active": "Activo",
+      "priceQuantity": "Precio por",
+      "pricingUnit": "Unidad del precio",
       "updateError": "No se pudo actualizar el producto",
       "deleteError": "No se pudo eliminar el producto",
       "soldOut": "Agotado",

@@ -174,6 +174,14 @@ describe('BankChargeList', () => {
     expect(s.filters()).toEqual({ statement_id: 's9' });
   });
 
+  // The concept paints the payee and the bank's remarks under it: the file says them in a column of their own.
+  it('downloads who was paid and the bank’s remarks, which the list paints under the concept', async () => {
+    const s = await setup();
+    const columns = (s.table().props() as Record<string, unknown>).columns as Array<{ key: string; label: string; exportOnly?: boolean }>;
+    expect(columns.filter((column) => column.exportOnly).map((column) => [column.key, column.label])).toEqual([['details', 'Payee and remarks']]);
+    expect(columns.map((column) => column.key).indexOf('details')).toBe(1);
+  });
+
   it('downloads the charges of the statement, the state and the search on screen, never the page', async () => {
     const s = await setup('/expense/bank?statement_id=s9&status=matched&search=pepe');
     expect(listQueryOf(s.wrapper)).toEqual({
