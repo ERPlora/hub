@@ -284,6 +284,8 @@ Si falla: una cantidad negativa o ilegible se dice debajo de su campo y no cobra
 propina no se guarda (se corta la red), la hoja dice «La venta está cobrada, pero la propina no se ha
 guardado.» con «Reintentar» y «Cerrar», y detrás la cuenta ya está vacía, como en cualquier cobro; el
 reintento no la duplica, y también se puede anotar después (TIP-F03, TIP-F04).
+Si tras una actualización de ERPlora la fila no llega a la hoja, la página se vuelve a cargar sola con la misma cuenta,
+o la hoja dice que no se ha podido cargar con «Reintentar» (SALE-F39); nunca falta la fila sin decirlo.
 Con quien atiende sin ficha en Personal, la propina se guarda «Sin asignar» y entra en el reparto o se asigna
 al ajustarla (TIP-F06). Con el reparto del día ya aprobado, la propina se guarda igual, aparte de lo fijado (TIP-F11).
 Implicados: SALE-F39, SALE-F16, CASH_REGISTER-F18

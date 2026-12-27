@@ -265,7 +265,7 @@ the screen shows locked with "You do not have permission to change these setting
 Involved: SALE-F37
 
 ### TIP-F02 Suggest the tip when charging
-<!-- from WORKBOOK.md sha256:bdf2841f6f74 -->
+<!-- from WORKBOOK.md sha256:f8845c4fe25d -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -295,6 +295,8 @@ If it fails: a negative or unreadable amount is said below its field and it does
 and the tip is not saved (the network drops), the sheet says "The sale is charged, but the tip has not been
 saved." with "Retry" and "Close", and behind it the check is already empty, as in any charge; the retry does not
 duplicate it, and it can also be recorded afterwards (TIP-F03, TIP-F04).
+If after an update of ERPlora the row does not reach the sheet, the page loads again by itself with the same check, or
+the sheet says it could not load with "Retry" (SALE-F39); the row is never missing without a word.
 When whoever serves has no record in Staff, the tip is saved as "Unassigned" and goes into the distribution or is
 assigned when it is adjusted (TIP-F06). With the day's distribution already approved, the tip is saved all the same, apart
 from what is fixed (TIP-F11).
