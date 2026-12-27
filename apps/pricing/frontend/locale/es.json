@@ -159,11 +159,6 @@
         "priority": "Prioridad",
         "status": "Estado"
       },
-      "value": {
-        "perUnit": "{amount} por unidad",
-        "buyGet": "Compra {buy}, llévate {get}",
-        "tier": "{quantity}+: {percent}"
-      },
       "actions": { "edit": "Editar", "deactivate": "Desactivar", "activate": "Activar", "delete": "Borrar" },
       "deactivateConfirm": {
         "title": "¿Desactivar {name}?",

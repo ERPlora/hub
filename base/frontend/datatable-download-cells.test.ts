@@ -60,7 +60,6 @@ const PENDING: ReadonlySet<string> = new Set([
   'apps/flow/frontend/components/FlowList.vue name',
   'apps/inventory/frontend/pages/ProductsPage.vue price',
   'apps/inventory/frontend/pages/ProductsPage.vue status',
-  'apps/pricing/frontend/components/RulesTable.vue value',
   'apps/sale/frontend/pages/DepartmentsPage.vue tax_category_key',
   'apps/sale/frontend/pages/SalesPage.vue status',
 ]);
