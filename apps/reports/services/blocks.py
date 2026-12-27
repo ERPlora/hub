@@ -14,7 +14,18 @@ from live.outbox import record_event
 from apps.reports import events
 from apps.reports.models import Block, Report
 from apps.reports.queries import BLOCK_NOT_FOUND, block_out, find_block, find_report
-from apps.reports.schemas import BlockChartIn, BlockMoveIn, BlockOut, BlockRecordIn, BlockRefIn, DeletedOut, OutcomeIn
+from apps.reports.schemas import (
+    BlockChartIn,
+    BlockDuplicateIn,
+    BlockMoveIn,
+    BlockOut,
+    BlockRecordIn,
+    BlockRefIn,
+    DeletedOut,
+    OutcomeIn,
+)
+from apps.reports.services.attempts import block_before
+from base.attempts import attempt_of
 from base.services.sessions import acting_hub_user
 
 #: What a block keeps beyond its report and its place: a duplicate carries all of it.
@@ -112,21 +123,24 @@ def unpin_block(ctx: OperationContext, data: BlockRefIn) -> dict:
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     permission="reports.manage",
-    input=BlockRefIn,
+    input=BlockDuplicateIn,
     output=BlockOut,
     ai={
         "description": "Not an assistant tool: «Duplicate» in a block's menu.",
         "risk": "high",
     },
 )
-def duplicate_block(ctx: OperationContext, data: BlockRefIn) -> dict:
+def duplicate_block(ctx: OperationContext, data: BlockDuplicateIn) -> dict:
     me = acting_hub_user(ctx)
     original = find_block(me, data.id, lock=True)
+    if (already := block_before(data)) is not None:
+        return block_out(already, me)
     Block.objects.filter(report_id=original.report_id, position__gt=original.position).update(position=F("position") + 1)
     copy = Block.objects.create(
         report_id=original.report_id,
         position=original.position + 1,
         **{field: getattr(original, field) for field in KEPT},
+        **attempt_of(data),
     )
     _touch(original.report)
     record_event(ctx, events.BLOCK_CREATED, {"id": str(copy.pk), "report_id": str(copy.report_id)})

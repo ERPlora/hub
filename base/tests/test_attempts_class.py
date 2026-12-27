@@ -57,13 +57,7 @@ WITHOUT_ATTEMPT = {
     "verifactu.test_invoice.create": "a test invoice for the tax agency's test service, made on purpose each time",
 }
 #: The writes still open to a retry, with the issue that gives them the attempt: each leaves the list with its fix.
-NOT_YET = {
-    "email_inbox.note.add": "hub#4927",
-    "reports.block.duplicate": "hub#4927",
-    "reports.report.duplicate": "hub#4927",
-    "table.table.create": "hub#4927",
-    "whatsapp_inbox.note.add": "hub#4927",
-}
+NOT_YET: dict[str, str] = {}
 
 
 def attempt_marked(write: Operation) -> bool:

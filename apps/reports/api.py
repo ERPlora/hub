@@ -7,10 +7,12 @@ from ninja import Query, Router
 from apps.reports import queries
 from apps.reports.schemas import (
     BlockChartIn,
+    BlockDuplicateIn,
     BlockMoveIn,
     BlockRefIn,
     BlockRunIn,
     ReportCreateIn,
+    ReportDuplicateIn,
     ReportListIn,
     ReportPeriodIn,
     ReportRefIn,
@@ -83,7 +85,7 @@ async def report_period(request, data: ReportPeriodIn):
 
 
 @bind(router, "reports.report.duplicate", "/reports/reports/duplicate", status=201)
-async def report_duplicate(request, data: ReportRefIn):
+async def report_duplicate(request, data: ReportDuplicateIn):
     return await run_operation(request, reports.duplicate_report, data)
 
 
@@ -108,7 +110,7 @@ async def block_chart(request, data: BlockChartIn):
 
 
 @bind(router, "reports.block.duplicate", "/reports/blocks/duplicate", status=201)
-async def block_duplicate(request, data: BlockRefIn):
+async def block_duplicate(request, data: BlockDuplicateIn):
     return await run_operation(request, blocks.duplicate_block, data)
 
 

@@ -19,6 +19,7 @@ from . import (
     files as files,
     fiscal_archive as fiscal_archive,
     hub_registry as hub_registry,
+    inbox_notes as inbox_notes,
     offboarding as offboarding,
     people as people,
     photo as photo,

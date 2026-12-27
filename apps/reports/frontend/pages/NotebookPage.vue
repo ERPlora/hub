@@ -31,6 +31,7 @@ import { useNotebook } from '../composables/useNotebook';
 import { useNotebookAsk } from '../composables/useNotebookAsk';
 import { useNotebookSuggestions } from '../composables/useNotebookSuggestions';
 import { useNotebookTools } from '../composables/useNotebookTools';
+import { actionFailed } from '../lib/action-failed';
 import { REPORT_EXPORT_OPERATIONS, type ReportExportKind, saveReportExport } from '../lib/exports';
 import { periodText } from '../lib/periods';
 import { sourceFilters } from '../lib/sources';
@@ -109,7 +110,7 @@ async function run(action: () => Promise<void>): Promise<void> {
   try {
     await action();
   } catch (failure) {
-    toastError(t('reports.actionFailed', { reason: reason(failure) }));
+    toastError(actionFailed(t, failure));
   } finally {
     acting.value = false;
   }
@@ -181,7 +182,7 @@ async function exportReport(kind: ReportExportKind): Promise<void> {
     const file = await client.api.call(REPORT_EXPORT_OPERATIONS[kind], { id: props.id });
     await saveReportExport(file, t);
   } catch (failure) {
-    toastError(t('reports.actionFailed', { reason: reason(failure) }));
+    toastError(actionFailed(t, failure));
   } finally {
     exporting.value = null;
   }
@@ -191,7 +192,7 @@ async function download(file: Extract<Output, { type: 'file' }>): Promise<void> 
   try {
     await saveFile(file.name, base64ToBlob(file.data, file.media_type), t);
   } catch (failure) {
-    toastError(t('reports.actionFailed', { reason: reason(failure) }));
+    toastError(actionFailed(t, failure));
   }
 }
 

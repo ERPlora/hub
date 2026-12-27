@@ -33,6 +33,7 @@ from apps.table.schemas.fields import (
     _named,
     _text,
 )
+from base.attempt_key import AttemptIn
 
 #: The most tables one bulk create makes (the old module's 100).
 MAX_BULK = 100
@@ -110,7 +111,7 @@ class TableListIn(PageIn):
     )
 
 
-class TableIn(In):
+class TableIn(AttemptIn, In):
     zone_id: UUID | None = Field(None, description="The zone it goes in.", json_schema_extra=A_ZONE)
     zone: Said | None = Field(
         None,

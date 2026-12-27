@@ -3,8 +3,10 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
+from base.attempts import Attempted
 
-class Report(UUIDModel):
+
+class Report(Attempted, UUIDModel):
     """A notebook of blocks. Unsaved (``saved_at`` empty) it belongs to whoever opened it; saved, to the business."""
 
     class Period(models.TextChoices):
@@ -47,7 +49,7 @@ class Report(UUIDModel):
         return self.title
 
 
-class Block(UUIDModel):
+class Block(Attempted, UUIDModel):
     """One answer of the notebook: what was asked, the code that answers it, the data it reads and its last result."""
 
     class Status(models.TextChoices):

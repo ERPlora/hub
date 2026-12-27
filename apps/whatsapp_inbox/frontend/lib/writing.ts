@@ -1,6 +1,7 @@
 // What a conversation of the WhatsApp inbox holds written and not sent (WHATSAPP_INBOX-F32, F36): the reply, with the key
 // of its message, and the internal note, each with why it was refused and whether it is on its way. The inbox keeps one
 // per conversation while the person is in it (`useUnsentScreen`).
+import { attemptAt } from '../../../../base/frontend/lib/attempt';
 import type { UnsentWriting as Unsent, WritingShape } from '../../../../base/frontend/lib/unsent-writing';
 
 function blankReply() {
@@ -13,7 +14,8 @@ function blankReply() {
   };
 }
 
-const blankNote = () => ({ note: '', noteError: '' });
+/** The note's attempt waits with it: added again after an answer lost on its way, it is not added twice. */
+const blankNote = () => ({ note: '', noteError: '', noteAttempt: attemptAt('note') });
 
 const blank = () => ({ mode: 'reply', ...blankReply(), sending: false, ...blankNote(), noting: false });
 

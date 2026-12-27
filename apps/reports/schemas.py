@@ -13,6 +13,7 @@ from pydantic_core import PydanticCustomError, ValidationError
 
 from apps.reports import sources
 from apps.reports.sources import PAGING
+from base.attempt_key import AttemptIn
 from base.who_acted import PersonName
 
 PeriodKey = Literal[
@@ -145,6 +146,10 @@ class BlockKeptIn(Schema):
 
 class BlockRefIn(Schema):
     id: UUID
+
+
+class BlockDuplicateIn(AttemptIn, BlockRefIn):
+    """The block to copy: the same attempt sent again answers the copy it made."""
 
 
 class BlockMoveIn(BlockRefIn):
@@ -331,6 +336,10 @@ class ReportCreateIn(PeriodIn):
 
 class ReportRefIn(Schema):
     id: UUID
+
+
+class ReportDuplicateIn(AttemptIn, ReportRefIn):
+    """The report to copy: the same attempt sent again answers the copy it made."""
 
 
 class ReportTitleIn(ReportRefIn):

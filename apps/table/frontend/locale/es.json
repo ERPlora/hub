@@ -99,6 +99,7 @@
       "addTable": "Añadir mesa",
       "zoneError": "No se pudo crear la zona",
       "tableError": "No se pudo crear la mesa",
+      "tableUnknown": "No hemos podido confirmar si la mesa se añadió. Si vuelves a añadirla no se duplicará.",
       "zoneMissing": "Escribe el nombre de la zona.",
       "zoneFirst": "Añade antes una zona: cada mesa está en una."
     },

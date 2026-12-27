@@ -6,7 +6,7 @@ import { computed, type ComputedRef } from 'vue';
 import { type FlowDocument, toPayload } from '../lib/document';
 import type { DraftOut } from '../operations/drafts';
 import type { FlowOut } from '../operations/flows';
-import { useAttempted } from './useAttempted';
+import { useAttempted } from '../../../../base/frontend/lib/attempted';
 import { usePhrasing } from './usePhrasing';
 
 export interface FlowSave {

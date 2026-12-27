@@ -7,6 +7,7 @@ one gets it, the other is told who has it (WORKBOOK «Reglas que no se rompen»)
 
 import threading
 import uuid
+from functools import partial
 
 import httpx
 import pytest
@@ -16,8 +17,9 @@ from live.errors import Conflict, OperationError
 
 from apps.customer.models import Customer
 from apps.customer.tests.conftest import reads
-from apps.whatsapp_inbox.models.conversations import Conversation, Message
+from apps.whatsapp_inbox.models.conversations import Conversation, Message, Note
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, card, connect, ctx_for, receive, run, system, template
+from apps.whatsapp_inbox.tests.test_attempts import KEY, note
 from base.tenancy.context import current_alias
 from base.tenancy.tests.concurrency import HOW, admin_delete, at_once, in_a_thread, meanwhile
 
@@ -306,3 +308,10 @@ def test_a_join_and_the_hub_admin_deleting_both_its_cards_never_wait_in_a_circle
     assert answer.status_code == 302
     assert not Customer.objects.filter(pk__in=[ana.pk, old.pk]).exists()
     assert Conversation.objects.get().customer_id is None
+
+
+def test_the_same_note_three_times_at_once_is_one_note():
+    receive("wamid.1")
+    results = at_once(*[partial(note, Conversation.objects.get(), attempt_key=KEY)] * 3)
+    assert len({result.id for result in results}) == 1
+    assert Note.objects.count() == 1

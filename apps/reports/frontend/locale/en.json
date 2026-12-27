@@ -24,7 +24,8 @@
       "done": "Report deleted"
     },
     "duplicate": {
-      "done": "Report duplicated"
+      "done": "Report duplicated",
+      "unknown": "We couldn’t confirm whether the report was duplicated. Duplicating it again won’t make another copy."
     },
     "actionFailed": "The action could not be completed: {reason}",
     "card": {
@@ -97,6 +98,7 @@
       },
       "menu": "Block actions",
       "duplicate": "Duplicate",
+      "duplicateUnknown": "We couldn’t confirm whether the block was duplicated. Duplicating it again won’t make another copy.",
       "up": "Move up",
       "down": "Move down",
       "delete": "Delete",

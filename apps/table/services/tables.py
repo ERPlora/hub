@@ -1,5 +1,6 @@
 """The tables of the room and their place on the plan (TABLE-F02 to F05, F07)."""
 
+from functools import partial
 from uuid import UUID
 
 from django.db import IntegrityError
@@ -17,8 +18,10 @@ from apps.table.queries.floor import live_sessions, table_out
 from apps.table.schemas.fields import DeletedOut
 from apps.table.schemas.tables import TableBulkIn, TableIn, TableMoveIn, TablePatchIn, TableRefIn
 from apps.table.schemas.floor import TableOut, TablesOut
+from apps.table.services.attempts import table_before
 from apps.table.services.writes import _stamp, settle
 from base.assistant import card_order
+from base.attempts import attempt_of, saved_once
 
 #: The free spots of a new table on the plan: a grid of 88 px cells, five a row, 16 px from the edge.
 GAP = 16
@@ -92,6 +95,12 @@ def _save_unique(row) -> None:
         raise Conflict(str(NUMBER_TAKEN), code="table.number_taken", fields={"number": str(NUMBER_TAKEN)}) from None
 
 
+def _save_new(table: Table) -> None:
+    if _number_taken(table.number, table.zone):
+        raise Conflict(str(NUMBER_TAKEN), code="table.number_taken", fields={"number": str(NUMBER_TAKEN)})
+    _save_unique(table)
+
+
 @operation(
     "table.table.create",
     kind="command",
@@ -118,17 +127,18 @@ def _save_unique(row) -> None:
     },
 )
 def create_table(ctx: OperationContext, data: TableIn) -> dict:
+    before = partial(table_before, data)
+    already = before()
+    if already is not None:
+        return table_out(already, ctx.scope)
     zone = _zone_of(data.zone_id, data.zone)
-    number = data.number or _next_number(zone)
-    if _number_taken(number, zone):
-        raise Conflict(str(NUMBER_TAKEN), code="table.number_taken", fields={"number": str(NUMBER_TAKEN)})
     width, height = data.width or BOX, data.height or BOX
     x, y = data.position_x, data.position_y
     if x is None or y is None:
         x, y = _free_spot(_boxes(zone), width, height)
     table = Table(
         zone=zone,
-        number=number,
+        number=data.number or _next_number(zone),
         name=data.name,
         capacity=data.capacity,
         shape=data.shape,
@@ -136,10 +146,12 @@ def create_table(ctx: OperationContext, data: TableIn) -> dict:
         position_y=y,
         width=width,
         height=height,
+        **attempt_of(data),
     )
     _stamp(table, ctx, created=True)
-    _save_unique(table)
-    record_event(ctx, events.TABLE_CREATED, {"id": str(table.pk)})
+    table, added = saved_once(table, before, _save_new)
+    if added:
+        record_event(ctx, events.TABLE_CREATED, {"id": str(table.pk)})
     return table_out(table, ctx.scope)
 
 
