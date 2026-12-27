@@ -263,6 +263,9 @@ function textOf(content: unknown): string {
   return '';
 }
 
+/** What the person wrote in `content`, without what the Hub says beside it of the open page (`NOW` of page_tools.py). */
+const wordsOf = (content: unknown) => textOf(Array.isArray(content) ? content.filter((part) => !textOf([part]).startsWith('[From the app')) : content);
+
 /** Whether a tool's result says it did not run: the Hub's envelope for a tool cancelled, refused or failed
  *  (`error_content` of live.assistant, `{"error": {"code": …, "message": …}}`). What ran answers its own output,
  *  whatever words its data carry (a print job is `cancellable`), or comes cut for the model (` …(cut)`). */
@@ -406,7 +409,7 @@ export function answerTo(messages: Message[]): Answer {
   const asked = messages.findLastIndex((message) => message.role === 'user');
   const conversation: Conversation = {
     messages,
-    question: textOf(messages[asked]?.content),
+    question: wordsOf(messages[asked]?.content),
     language: languageOf(messages),
     // The results of this request only: the conversation may have asked for tools before.
     results: messages.slice(asked + 1).filter((message) => message.role === 'tool'),

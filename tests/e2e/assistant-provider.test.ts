@@ -336,6 +336,12 @@ describe('answerTo', () => {
     const parts = [{ type: 'text', text: 'E2E-FORMAT' }, { type: 'text', text: '[Attachment: a.md]' }];
     expect(textOf(answerTo([{ role: 'user', content: parts }]).frames)).toBe(FORMAT_ANSWER.en);
   });
+
+  it('reads the words of the person, without what the Hub says beside them of the open page', () => {
+    const page = { type: 'text', text: '[From the app, not written by the person: …]\n{"sheet_propose": {}}' };
+    const content = [{ type: 'text', text: 'E2E-ASK demo__item__create {"name":"Mesa"}' }, page];
+    expect(answerTo([{ role: 'user', content }])).toEqual(answerTo([user('E2E-ASK demo__item__create {"name":"Mesa"}')]));
+  });
 });
 
 describe('answerTo — in the language of the request (hub#1025)', () => {
