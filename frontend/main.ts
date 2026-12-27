@@ -241,7 +241,7 @@ export async function boot(
   app.mount('#app');
   userMenu.follow(client.stream);
   // The user menu's «Theme», kept in the person's profile as «My profile» keeps it (BASE-F64).
-  keepThemeInProfile(client, (key) => translate(key));
+  keepThemeInProfile(client, session.session, (key) => translate(key));
   // base's way in: the idle lock of a till (and the minutes the business changes), the person's appearance, «Now
   // serving» after a switch.
   startWayIn(doc, {

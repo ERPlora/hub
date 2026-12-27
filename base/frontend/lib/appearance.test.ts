@@ -1,18 +1,22 @@
 // The person's own appearance painted on the open app, as «My profile» and the follower beside the pane paint it:
 // the mode and the palette they chose; empty, the business's. The interface size is the device's: it never changes.
-// The mode chosen in the user menu is kept in their profile, as «My profile» keeps it.
+// The mode chosen in the user menu is kept in their profile, as «My profile» keeps it; on the way in, with nobody signed
+// in, the moon of the door only paints it.
 import {
   chooseThemeMode,
   hasLocalPalette,
+  type SessionMe,
   setThemePersister,
   setThemeScale,
   themeMode,
   themePalette,
   themeScale,
   toastError,
+  toggleTheme,
 } from '@erplora/ui/shell';
 import type { LiveClient } from '@erplora/ui/sdk';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ref } from 'vue';
 
 import { withColourScheme } from '../__tests__/colour-scheme';
 import { keepThemeInProfile, paintAppearance } from './appearance';
@@ -66,6 +70,8 @@ describe('paintAppearance', () => {
 
 describe('keepThemeInProfile', () => {
   const clientWith = (call: ReturnType<typeof vi.fn>) => ({ api: { call } }) as unknown as Pick<LiveClient, 'api'>;
+  const sessionOf = (user: SessionMe['user']) => ref({ user, permissions: [], menu: [], apps: [], language: 'en' } as SessionMe);
+  const ANA = sessionOf({ id: 'u1', label: 'Ana' } as SessionMe['user']);
 
   const consoleError = vi.spyOn(console, 'error');
 
@@ -76,7 +82,7 @@ describe('keepThemeInProfile', () => {
 
   it('a mode chosen in the user menu is saved in their profile, by the operation «My profile» saves it with', () => {
     const call = vi.fn().mockResolvedValue({ language: '', theme_mode: 'dark', palette: '' });
-    keepThemeInProfile(clientWith(call), (key) => key);
+    keepThemeInProfile(clientWith(call), ANA, (key) => key);
 
     chooseThemeMode('dark');
 
@@ -86,7 +92,7 @@ describe('keepThemeInProfile', () => {
 
   it('a save that fails says so, and the mode chosen stays on view', async () => {
     consoleError.mockImplementation(() => undefined);
-    keepThemeInProfile(clientWith(vi.fn().mockRejectedValue(new Error('offline'))), (key) => `«${key}»`);
+    keepThemeInProfile(clientWith(vi.fn().mockRejectedValue(new Error('offline'))), ANA, (key) => `«${key}»`);
 
     chooseThemeMode('light');
 
@@ -94,5 +100,18 @@ describe('keepThemeInProfile', () => {
     expect(consoleError).toHaveBeenCalled();
     expect(themeMode.value).toBe('light');
     expect(html.classList.contains('ion-palette-dark')).toBe(false);
+  });
+
+  it('on the way in, with nobody signed in, the moon only paints the mode: nothing is saved and nothing is said', () => {
+    const call = vi.fn().mockResolvedValue({ language: '', theme_mode: 'dark', palette: '' });
+    keepThemeInProfile(clientWith(call), sessionOf(null), (key) => key);
+    paintAppearance({ ...BUSINESS, theme_mode: 'light' });
+
+    toggleTheme();
+
+    expect(themeMode.value).toBe('dark');
+    expect(html.classList.contains('ion-palette-dark')).toBe(true);
+    expect(call).not.toHaveBeenCalled();
+    expect(toastError).not.toHaveBeenCalled();
   });
 });

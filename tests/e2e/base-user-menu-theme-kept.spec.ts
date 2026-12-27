@@ -2,6 +2,7 @@
 // kept in their profile as «My profile» keeps it: after reloading the page it is still the one chosen, also with the
 // device in the other one. Dark with the device light, then light with the device dark, at the three sizes (below
 // 992 px the menu is a drawer). The owner of `a` gets back the appearance they had, since other specs sign in as them.
+// On the way in, with nobody signed in, the moon of «Access» only paints the mode: there is no profile to keep it in.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { openUserCard } from './access-door';
@@ -65,3 +66,23 @@ for (const size of THREE_SIZES) {
     }
   });
 }
+
+test('BASE-F64: on the way in, the moon paints the other mode and asks to save nothing, without a notice', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-US' });
+  const page = await context.newPage();
+  const saves: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/me/preferences') saves.push(request.method());
+  });
+  try {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto(`${A}/login`);
+    await painting(page, 'light');
+    await page.getByTestId('access-theme').click();
+    await painting(page, 'dark');
+    await expect(page.getByTestId('toast')).toHaveCount(0);
+    expect(saves).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
