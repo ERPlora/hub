@@ -557,6 +557,12 @@ Entra: la clienta, los servicios y el profesional (Clientes, Servicios y Persona
 Citas.
 Sale: la serie activa, sus citas y el aviso `appointment.recurring.created`.
 Si falla: el motivo en el panel; si la serie se creó y alguna fecha no cupo, se listan con su motivo.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la cita periódica se creó. Si
+vuelves a crearla no se duplicará.»; al volver a pulsar **Crear cita periódica**, si la serie ya se había creado, se queda
+esa, no se reserva ninguna cita dos veces y el aviso dice lo que ya estaba («Nada nuevo que reservar: sus 3 citas ya
+estaban reservadas»). Si antes se cambia algo y ya se había creado, no se crea nada más: «La cita periódica de Lucía
+Pérez ya se creó, tal como estaba antes de tus últimos cambios. Búscala en Periódicas: si vuelves a crearla, se creará
+otra.»; si entretanto se borró, «Esa cita periódica no existe en este negocio.».
 Implicados: SERVICE-F33, BASE-F114 (el personal de ERPlora recupera desde una copia aparte la serie que el negocio ya no
 tiene con esta misma creación, después de sus citas: no reserva ninguna fecha que ya tenga cita; una borrada vuelve la
 misma, APPOINTMENT-F15)
@@ -682,6 +688,11 @@ Si falla: «El final no puede ser anterior al inicio.» bajo «Termina», que se
 «Un bloqueo no puede dejar de repetirse antes de su primer día»; cambiar desde una fecha hacia atrás,
 «Este cambio empieza antes de la fecha elegida: también cambiaría bloqueos anteriores»; quitar o cambiar
 uno que ya no está, «Ese bloqueo no existe en este negocio.».
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si el tiempo se bloqueó. Si
+vuelves a bloquearlo no se duplicará.»; al volver a pulsar **Bloquear**, si el bloqueo ya se había hecho, se queda ese
+(con todas sus fechas, si se repite) y no se hace otro. Si antes se cambia algo y ya se había hecho, no se hace nada
+más: «El bloqueo Formación ya se hizo, tal como estaba antes de tus últimos cambios. Búscalo en la agenda: si vuelves a
+bloquear el tiempo, se hará otro bloqueo.».
 Implicados: ninguno
 
 ### APPOINTMENT-F17 Cobrar la cita en el TPV

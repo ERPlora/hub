@@ -3,74 +3,13 @@
 // «Number of appointments (optional)», and «Create repeating appointment» creates it and books its window. «Edit
 // repeating appointment» applies from a date on, says how many booked appointments it reaches and how
 // many charged ones it leaves alone, and «Save from this occurrence on» sends only what changed.
-import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
-import type { RecurringOut } from '../operations/series';
-import { click, ionValue, mountAppointment, page, settle } from '../__tests__/mount-appointment';
-import SeriesFormModal from './SeriesFormModal.vue';
-
-type Control = HTMLElement & { label?: string; value?: unknown; disabled?: boolean; readonly?: boolean; required?: boolean };
-
-const SERIES: RecurringOut = {
-  id: 'r1',
-  customer_id: 'c1',
-  customer_name: 'Lucía Pérez',
-  staff_id: 's1',
-  staff_name: 'Ana López',
-  services: [{ service_id: 'cut', name: 'Haircut' }],
-  service_names: 'Haircut',
-  frequency: 'weekly',
-  day_of_week: 0,
-  time: '10:00:00',
-  duration_minutes: 30,
-  start_date: '2026-10-19',
-  end_date: null,
-  max_occurrences: null,
-  ends: 'No end',
-  is_active: true,
-  split_from_id: null,
-  created_at: '2026-10-14T10:00:00+02:00',
-};
-const OUTCOME = { recurring: SERIES, booked: 13, already_booked: 0, skipped: [], next_from: null, to: '2027-01-12', upcoming_date: null };
-
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
-  const m = await mountAppointment(SeriesFormModal, {
-    props: { open: false, series: null, businessToday: '2026-10-14', ...props },
-    locale,
-  });
-  m.answerBy({
-    '/api/service/services/for_sale': [200, page([{ id: 'cut', name: 'Haircut', price: 2000, duration_minutes: 30, is_bookable: true }])],
-    '/api/staff/members': [200, page([{ id: 's1', full_name: 'Ana López' }])],
-    '/api/service/assignments/eligible': [200, page([])],
-  });
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
-  await m.wrapper.setProps({ open: true });
-  await settle();
-  const field = (name: string) => m.inDoc(`series-form-${name}`) as Control;
-  const submit = () => m.inDoc('series-form-submit') as Control;
-  const combo = (testid: string) => m.wrapper.findAllComponents(Combo).find((c) => c.props('testid') === testid)!;
-  /** A new series' customer (Lucía), service (Haircut) and professional (Ana), as a person picks them. */
-  async function pickWhoAndWhat() {
-    m.wrapper.findComponent(CustomerSearch).vm.$emit('update:modelValue', { customer_id: 'c1', customer_name: 'Lucía Pérez', customer_tax_id: '', customer_address: '', customer_country: '' });
-    await (combo('series-form-service-add').props('search') as (q: string) => Promise<unknown>)('');
-    combo('series-form-service-add').vm.$emit('update:modelValue', { id: 'cut', label: 'Haircut' });
-    combo('series-form-staff').vm.$emit('update:modelValue', { id: 's1', label: 'Ana López' });
-    await settle();
-  }
-  /** Who and what, then every Wednesday from 19 October 2026 at 11:00. */
-  async function weeklyFrom19October() {
-    await pickWhoAndWhat();
-    await ionValue(field('weekday'), 2);
-    await pick(field('start_date'), '2026-10-19');
-    await pick(field('time'), '11:00');
-  }
-  return { ...m, field, submit, combo, pickWhoAndWhat, weeklyFrom19October };
-}
+import { OUTCOME, SERIES, setup } from '../__tests__/series-form';
+import { click, ionValue, page, settle } from '../__tests__/mount-appointment';
 
 describe('SeriesFormModal: New repeating appointment', () => {
   it('proposes the professional’s own minutes for the services (Services · «Who does it»)', async () => {
@@ -119,6 +58,7 @@ describe('SeriesFormModal: New repeating appointment', () => {
           start_date: '2026-10-19',
           time: '11:00',
           max_occurrences: 6,
+          attempt_key: expect.stringMatching(/^appointment-series-[0-9a-f-]{36}$/),
         },
       },
     ]);

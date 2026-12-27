@@ -2,36 +2,13 @@
 // meeting… for one professional or the whole business, from one time to another or whole days, once or repeating until
 // a day. A block opens to change it or remove it; one that repeats asks first «This one only» or «This and the
 // following ones», and a change of its repetition can only apply from its date on. A refusal stays in the dialog.
-import { DateField, FormModal, TimeField } from '@erplora/ui/components';
+import { FormModal } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
+import { PRESET, setup } from '../__tests__/block-form';
 import { LUNCH, REPEATED } from '../__tests__/blocks';
-import { click, ionChecked, ionValue, mountAppointment, settle } from '../__tests__/mount-appointment';
-import BlockedTimeModal from './BlockedTimeModal.vue';
-
-const PRESET = { day: '2026-12-09', time: '14:00', staffId: 's1', staffName: 'Ana López' };
-
-async function setup(props: Record<string, unknown>, locale: 'en' | 'es' = 'en') {
-  const m = await mountAppointment(BlockedTimeModal, { props: { open: false, block: null, preset: null, ...props }, locale });
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
-  await m.wrapper.setProps({ open: true });
-  await settle();
-  /** Chooses `value` in the day or time field `testid`, as its calendar or clock would. */
-  const pick = async (testid: string, value: string) => {
-    const fields = [...m.wrapper.findAllComponents(DateField), ...m.wrapper.findAllComponents(TimeField)];
-    fields.find((field) => (field.props() as { testid?: string }).testid === testid)?.vm.$emit('update:modelValue', value);
-    await settle();
-  };
-  /** The types the dialog offers, each with what it reads. */
-  const kinds = () =>
-    [...(m.inDoc('appointment-block-type')?.querySelectorAll('ion-select-option') ?? [])].map((option) => [
-      (option as HTMLIonSelectOptionElement).value,
-      option.innerHTML.trim(),
-    ]);
-  const sentBodies = () => m.sent().filter((call) => call.path.startsWith('/api/appointment/blocked_times'));
-  return { ...m, pick, kinds, sentBodies };
-}
+import { click, ionChecked, ionValue } from '../__tests__/mount-appointment';
 
 describe('BlockedTimeModal: a new block', () => {
   it('blocks the slot tapped for its professional, an hour long, and says so', async () => {
@@ -54,6 +31,7 @@ describe('BlockedTimeModal: a new block', () => {
           all_day: false,
           staff_id: 's1',
           repeat: null,
+          attempt_key: expect.stringMatching(/^appointment-block-[0-9a-f-]{36}$/),
         },
       },
     ]);

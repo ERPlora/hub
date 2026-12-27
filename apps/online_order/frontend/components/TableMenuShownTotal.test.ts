@@ -60,6 +60,7 @@ describe('TableMenu when a price changes while the customer orders', () => {
       code: CODE,
       lines: [{ product_id: 'p1', option_ids: [], quantity: 2, notes: '' }],
       shown_total: 1500,
+      attempt_key: expect.stringMatching(/^order-/),
     });
   });
 
