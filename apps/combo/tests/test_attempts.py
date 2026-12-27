@@ -6,6 +6,7 @@ from live.errors import Conflict
 
 from apps.combo.models import Combo
 from apps.tax.models import TaxCategory
+from base.tests.sent_twice import sent_twice
 
 from .conftest import FOOD, HUB_DB, events, run
 
@@ -18,7 +19,7 @@ def create(**more):
 
 
 def test_a_menu_created_again_by_the_same_attempt_is_created_once():
-    first, again = create(attempt_key=KEY), create(attempt_key=KEY)
+    first, again = sent_twice("combo.combo.create", create, KEY)
     assert (again.id, again.name, again.price) == (first.id, "Menu of the day", 1350)
     assert Combo.objects.count() == 1
     assert len(events("combo.combo.created")) == 1

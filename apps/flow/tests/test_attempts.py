@@ -8,6 +8,7 @@ from live.models import OutboxEvent
 
 from apps.flow.models import Draft, Flow, FlowRun
 from apps.task.models import Task
+from base.tests.sent_twice import sent_twice
 
 from .conftest import HUB_DB, TASK_STEP, ctx_for, make_draft, make_flow, run
 
@@ -27,7 +28,7 @@ def create(**more):
 
 
 def test_an_automation_created_again_by_the_same_attempt_is_created_once():
-    first, again = create(attempt_key=KEY), create(attempt_key=KEY)
+    first, again = sent_twice("flow.flow.create", create, KEY)
     assert (again.id, again.name) == (first.id, "Weekly order")
     assert Flow.objects.count() == 1
     assert created("flow.flow.created") == 1
@@ -79,7 +80,7 @@ def duplicate(flow: Flow, **more):
 
 def test_a_copy_made_again_by_the_same_attempt_is_made_once():
     flow = make_flow("Welcome")
-    first, again = duplicate(flow, attempt_key=KEY), duplicate(flow, attempt_key=KEY)
+    first, again = sent_twice("flow.flow.duplicate", lambda **key: duplicate(flow, **key), KEY)
     assert (again.id, again.name) == (first.id, "Copy of Welcome")
     assert Flow.objects.count() == 2
     assert created("flow.flow.created") == 1
@@ -110,7 +111,7 @@ def run_now(flow: Flow, **more):
 
 def test_a_run_sent_again_by_the_same_attempt_runs_once():
     flow = make_flow("Weekly order", trigger_kind=Flow.Trigger.MANUAL)
-    first, again = run_now(flow, attempt_key=KEY), run_now(flow, attempt_key=KEY)
+    first, again = sent_twice("flow.flow.run", lambda **key: run_now(flow, **key), KEY)
     assert (again.id, again.status) == (first.id, "succeeded")
     assert FlowRun.objects.count() == 1
     assert Task.objects.count() == 1
