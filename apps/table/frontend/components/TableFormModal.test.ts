@@ -166,7 +166,9 @@ describe('TableFormModal · new', () => {
     expect(f.field('zone').value).toBe('z2');
     await ionValue(f.field('capacity'), '2', 'ionInput');
     await click(f.field('submit'));
-    expect(f.sent().map((call) => [call.path, call.body])).toEqual([['/api/table/tables', { zone_id: 'z2', capacity: 2, attempt_key: expect.stringMatching(/^table-/) }]]);
+    expect(f.sent().map((call) => [call.path, call.body])).toEqual([
+      ['/api/table/tables', { zone_id: 'z2', capacity: 2, attempt_key: expect.stringMatching(/^table-/) }],
+    ]);
     expect(f.closed()).toBe(true);
   });
 
