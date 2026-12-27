@@ -881,10 +881,11 @@ ACTION_WORDS, FIELD_WORDS = "apps/flow/tests/test_action_words.py", "apps/flow/t
     [
         (["apps/inventory/queries.py"], {README_TEST, "tests/test_help_workbooks.py", THROUGH_BASE, ACTION_WORDS}),
         (["apps/inventory/WORKBOOK.md"], {"base/tests/test_api_help.py", "tests/test_workbook_translations.py"}),
+        (["apps/inventory/locale/es/LC_MESSAGES/django.po"], {"base/tests/test_locale_quotes.py", "base/tests/test_po.py"}),
         # The CI runs its whole suite for this one, which it cannot narrow.
         (["frontend/generated/operations.json"], {README_TEST, FIELD_WORDS}),
     ],
-    ids=["an-app-s-operations", "a-workbook", "what-the-ci-cannot-narrow"],
+    ids=["an-app-s-operations", "a-workbook", "a-catalog", "what-the-ci-cannot-narrow"],
 )
 def test_beyond_the_changed_app_the_command_runs_the_tests_the_ci_chooses_but_base_s_and_its_own(monkeypatch, files, chosen):
     """As scripts/affected_tests.py chooses them for the CI, with no list of the command's own: those that read a file

@@ -3,11 +3,12 @@ commit, in a temporary worktree.
 
 1. Every guardrail test of the tests folder (``tests/test_guardrails*.py``), whichever file the change touches: they
    read the repository as text, so no test is related to the change. Beside them, the tests the CI chooses for the
-   change beyond the changed app's own (scripts/affected_tests.py, ``swept``): those that read a file it touches and, on
-   a change to an app or to anything the CI cannot narrow, those of the tests folder that walk every app. They run
-   without a network or a database, on four workers when they are many: the ones that need a database are skipped
-   (scripts/no_database.py), and the CI runs them. Those of the apps that walk every app through an app's code, as
-   the words of every action and datum of Automations' editor do, run on the database with the touched tests (2).
+   change beyond the changed app's own (scripts/affected_tests.py, ``swept``): those that read a file it touches, those
+   that hold a closed list of what it touches (CONTRACTS), as the rules of every catalog's texts, and, on a change to an
+   app or to anything the CI cannot narrow, those of the tests folder that walk every app. They run without a network or
+   a database, on four workers when they are many: the ones that need a database are skipped (scripts/no_database.py),
+   and the CI runs them. Those of the apps that walk every app through an app's code, as the words of every action and
+   datum of Automations' editor do, run on the database with the touched tests (2).
 2. What the change touches: what differs from <since>, uncommitted and untracked files included; by default, where HEAD
    left origin/develop or origin/main, the nearer, or HEAD's parent on that branch itself (the point the guardrails'
    exception lists compare with, scripts/branch_base.py).
@@ -63,6 +64,17 @@ MANY = 10
 WORKBOOK = re.compile(r"WORKBOOK(?:\.[a-z]{2})?\.md")
 #: The repository's tests folder: the tests that read the repository as a whole.
 TESTS = "tests"
+#: The changes no test is named after that a test holding a closed list of them catches, with its path or a pattern of
+#: it: the map of every route, which the test of base's routes compares with its list; a migration, which the code of
+#: before has to survive; the operations of an app or of the platform, whose cards' reads need a sample of the data they
+#: take; and a catalog, whose texts follow the rules of every other's.
+CONTRACTS = (
+    (re.compile(r"frontend/generated/operations\.json"), "base/tests/test_api.py"),
+    (re.compile(r"(?:\w+/)+migrations/\d{4}_\w+\.py"), "base/tests/test_migration_safety.py"),
+    (re.compile(r"(?:base|apps/\w+)/(?:services|queries|schemas)(?:/\w+)*\.py"), "base/tests/test_card_reads.py"),
+    (re.compile(r"(?:\w+/)+locale/.+\.po"), "base/tests/test_locale_*.py"),
+    (re.compile(r"(?:\w+/)+locale/.+\.po"), "base/tests/test_po.py"),
+)
 #: The pytest plugin that leaves out the tests that need a database.
 NO_DATABASE = "scripts.no_database"
 FRONTEND = (".ts", ".vue", ".js", ".mjs")
@@ -135,15 +147,22 @@ def every_app_walkers(root: Path) -> set[str]:
     return {test for test in every_app_tests(root, testpaths(root)) if Path(test).parts[0] in {TESTS, APPS}}
 
 
+def contracts(files: list[str]) -> set[str]:
+    """The tests that hold a closed list of what these changes touch (CONTRACTS)."""
+    return {test.as_posix() for pattern, tests in CONTRACTS
+            if any(pattern.fullmatch(path) for path in files) for test in Path().glob(tests)}
+
+
 def swept(files: list[str]) -> set[str]:
-    """The tests the CI chooses for these changes beyond the changed app's own that this command runs: those that read
-    one of the files (``read_by``), wherever they are, and, when the CI runs the tests that walk every app, those of the
-    tests folder and of the apps. Base's, config's and control's, which walk every app through the assistant, the API
-    and the tenancy, take longer than the whole command and stay with the CI; so do this command's own tests, each of
-    which runs it again."""
+    """The tests the CI chooses for these changes beyond the changed app's own that this command runs, and with it a
+    light run of the CI (scripts/light_tests.py): those that read one of the files (``read_by``), wherever they are,
+    those that hold a closed list of what they touch (``contracts``) and, when the CI runs the tests that walk every
+    app, those of the tests folder and of the apps. Base's, config's and control's, which walk every app through the
+    assistant, the API and the tenancy, take longer than the whole command and stay with the merge queue; so do this
+    command's own tests, each of which runs it again."""
     read = {test for path in files for test in read_by(path) if Path(test).is_file()}
     every = every_app_walkers(Path.cwd()) if walks_every_app(files) else set()
-    return (read | every) - {test.as_posix() for test in named_tests(Path("scripts/checks.py"))}
+    return (read | contracts(files) | every) - {test.as_posix() for test in named_tests(Path("scripts/checks.py"))}
 
 
 def submodules() -> dict[Path, str]:
