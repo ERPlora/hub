@@ -3,8 +3,9 @@
 // waits while it is sent and says why it was refused. With nothing in it, it says the order is empty. Ordered ahead for
 // delivery (ONLINE_ORDER-F14), the postal code's zone adds its delivery charge to the total and its minimum holds the
 // order back.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { holdLeaveAnimations } from '../../../../packages/ui/src/components/FormModal/__tests__/ionModalStub';
 import { click, mountInShell, settle } from '../__tests__/mount-online-order';
 import { MONEY, VISITOR, words } from '../__tests__/table-page';
 import { type AheadDetails, NO_DETAILS, type Way } from '../lib/ahead';
@@ -150,6 +151,51 @@ describe('BasketSheet: ordered ahead for delivery', () => {
     await s.wrapper.setProps({ open: true });
     await settle();
     expect([shown(), words(s.inDoc('oo-order-delivery')!)]).toEqual(['', 'Delivery · €2.50']);
+  });
+
+  // The page empties the order it sent and closes the sheet at once: on its way out the sheet still shows what was sent.
+  describe('while it closes', () => {
+    let endLeaves: () => void = () => {};
+    afterEach(() => endLeaves());
+    const closeEmptied = async (s: Awaited<ReturnType<typeof setup>>) => {
+      endLeaves = holdLeaveAnimations();
+      await s.wrapper.setProps({ lines: [], open: false });
+    };
+
+    it('keeps the order it had: the one just sent never reads empty nor short of the minimum', async () => {
+      const s = await delivery(TO('28001'));
+      await closeEmptied(s);
+      expect(s.inDoc('oo-order-empty')).toBeNull();
+      expect(s.inDoc('oo-order-sheet-hint')).toBeNull();
+      expect(s.inDoc('oo-order-line-1')).not.toBeNull();
+      expect(s.inDoc('oo-order-total')!.textContent).toContain('€18.50');
+    });
+
+    it('keeps the server’s total it showed', async () => {
+      const figures = { dishes: 1761, lines: [1761], delivery_fee: 0, total: 1761, failed: false };
+      const s = await setup([CROQUETTES], { figures });
+      endLeaves = holdLeaveAnimations();
+      await s.wrapper.setProps({ lines: [], open: false, figures: { ...figures, dishes: 0, lines: [], total: 0 } });
+      expect(s.inDoc('oo-order-total')!.textContent).toContain('€17.61');
+    });
+
+    it('sends nothing at a press', async () => {
+      const s = await delivery(TO('28001'));
+      await closeEmptied(s);
+      await click(s.inDoc('oo-order-sheet-submit'));
+      expect(s.wrapper.emitted('send')).toBeUndefined();
+    });
+
+    it('opened again, shows the order as it is now', async () => {
+      const s = await delivery(TO('28001'));
+      await closeEmptied(s);
+      endLeaves();
+      await settle();
+      await s.wrapper.setProps({ open: true });
+      await settle();
+      expect(s.inDoc('oo-order-empty')).not.toBeNull();
+      expect(s.inDoc('oo-order-line-1')).toBeNull();
+    });
   });
 
   it('asks how and where the order goes, and gives back what is typed', async () => {
