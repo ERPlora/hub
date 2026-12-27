@@ -297,6 +297,8 @@
     "checkout": {
       "title": "Charge",
       "close": "Close",
+      "stepLost": "What {app} adds to the charge could not load. Check the connection and try again.",
+      "stepLostUnnamed": "Something an app adds to the charge could not load. Check the connection and try again.",
       "discardPayments": "The payments taken are not saved and the check stays unpaid.",
       "loadingTotal": "Working out the total…",
       "loadingMethods": "Loading the payment methods…",

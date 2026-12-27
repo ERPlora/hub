@@ -4,10 +4,12 @@
 // card ships `apps/<id>/frontend/customer-card/<Block>.vue`, a component with one prop, `customerId`;
 // Customers depends on none of them: it finds them here (like main.ts finds every app's routes),
 // paints only those of apps that are on in this business, each in its own chunk and frame (a block
-// that breaks says so in its place), and tells them nothing but which customer is open.
+// that breaks says so in its place; one whose file is gone after a deploy loads the page again), and
+// tells them nothing but which customer is open.
 import { useSession } from '@erplora/ui/shell';
-import { type Component, computed, defineAsyncComponent } from 'vue';
+import { type Component, computed } from 'vue';
 
+import { loadedComponent } from '../../../../base/frontend/lib/app-components';
 import CardBlockBoundary from './CardBlockBoundary.vue';
 
 type Loader = () => Promise<{ default: Component }>;
@@ -30,8 +32,8 @@ const components = new Map<string, Component>();
 function componentOf(file: string): Component {
   let found = components.get(file);
   if (!found) {
-    const load = props.blocks[file];
-    found = defineAsyncComponent(() => load().then((module) => module.default));
+    // A block whose code does not arrive says so in its own frame (CardBlockBoundary), which hears the failure.
+    found = loadedComponent(props.blocks[file], () => undefined);
     components.set(file, found);
   }
   return found;

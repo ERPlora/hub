@@ -12,6 +12,7 @@ import SystemAppCards from './SystemAppCards.vue';
 vi.mock('../lib/app-components', async (importOriginal) => {
   const real = await importOriginal<typeof import('../lib/app-components')>();
   return {
+    ...real,
     appComponent: (app: string, name: string) =>
       name === 'Broken' ? () => Promise.reject(new Error('the chunk did not arrive')) : real.appComponent(app, name),
   };

@@ -3,12 +3,16 @@
 // the session and the person's language.
 import type { FileSource } from '@erplora/ui/components';
 import type { ShellSession } from '@erplora/ui/shell';
-import { defineAsyncComponent } from 'vue';
+
+import { loadedComponent } from './app-components';
 
 type Translate = (key: string) => string;
 
 const VIEW_FILES = 'base.view_files';
-const HubFilesWindow = defineAsyncComponent(() => import('../components/HubFilesWindow.vue'));
+const HubFilesWindow = loadedComponent(
+  () => import('../components/HubFilesWindow.vue'),
+  (error) => console.error('base: the window of the Hub files did not load', error),
+);
 
 export function hubFileSources(session: ShellSession, translate: Translate): () => FileSource[] {
   return () =>
