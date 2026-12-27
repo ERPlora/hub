@@ -47,7 +47,7 @@ WINDOWS = {
         QuickNote,
         {"text": "no salt"},
         {"text": "no ice"},
-        "The quick note «no salt» was already added, as it was before your latest changes: adding it again adds another "
+        "The quick note “no salt” was already added, as it was before your latest changes: adding it again adds another "
         "one.",
         "That quick note is no longer in this business. Reload the list and try again.",
     ),

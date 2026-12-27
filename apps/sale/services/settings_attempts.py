@@ -16,7 +16,7 @@ DEPARTMENT_REUSED = _(
     "The section %(name)s was already added, as it was before your latest changes: adding it again adds another one."
 )
 QUICK_NOTE_REUSED = _(
-    "The quick note «%(text)s» was already added, as it was before your latest changes: adding it again adds another "
+    "The quick note “%(text)s” was already added, as it was before your latest changes: adding it again adds another "
     "one."
 )
 

@@ -1504,6 +1504,8 @@ Pasos:
    promocional», «Enviar el tique por correo» y «Compartir el tique». Estos dos últimos están apagados de inicio:
    encendidos, la ventana del tique ofrece enviarlo por correo y compartirlo, los dos en PDF.
 3. Pulsa **Guardar**: sale «Ajustes guardados.».
+4. Salir de **Ventas / TPV → Ajustes** con un cambio sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir
+   editando» lo conserva y «Descartar cambios» sale sin él, y los ajustes, abiertos otra vez, salen como están guardados.
 Entra: nada de otras apps.
 Sale: los ajustes del negocio (una fila). El servidor aplica al cobrar «Permitir efectivo / tarjeta /
 transferencia», «Exigir cliente», «Permitir descuentos», el descuento máximo y los precios con IVA
