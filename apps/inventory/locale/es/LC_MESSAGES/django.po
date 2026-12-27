@@ -596,5 +596,5 @@ msgstr "El producto %(name)s ya está creado, tal como estaba antes de tus últi
 msgid "The category %(name)s was already created, as it was before your latest changes. Find it in Categories: saving again creates another one."
 msgstr "La categoría %(name)s ya está creada, tal como estaba antes de tus últimos cambios. Búscala en Categorías: si vuelves a guardar, saldrá otra."
 
-msgid "Use only lowercase letters without accents and digits, with a hyphen (-) instead of each space (for example wines-and-beers)."
-msgstr "Usa solo minúsculas sin tilde y números, con un guion (-) en lugar de cada espacio (por ejemplo, vinos-y-cervezas)."
+msgid "Use only lowercase letters without accents and digits, with a single hyphen (-) between words (for example wines-and-beers)."
+msgstr "Usa solo minúsculas sin tilde y números, con un solo guion (-) entre palabras (por ejemplo, vinos-y-cervezas)."

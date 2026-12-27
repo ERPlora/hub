@@ -378,14 +378,15 @@ def test_round_trip(admin_client):
 @pytest.mark.parametrize(
     ("language", "words"),
     [
-        ("en", "Use only lowercase letters without accents and digits, with a hyphen (-) instead of each space (for example "
+        ("en", "Use only lowercase letters without accents and digits, with a single hyphen (-) between words (for example "
          "wines-and-beers)."),
-        ("es", "Usa solo minúsculas sin tilde y números, con un guion (-) en lugar de cada espacio (por ejemplo, "
+        ("es", "Usa solo minúsculas sin tilde y números, con un solo guion (-) entre palabras (por ejemplo, "
          "vinos-y-cervezas)."),
     ],
 )
-def test_a_slug_of_another_shape_says_what_a_slug_takes(admin_client, language, words):
+@pytest.mark.parametrize("slug", ["Vinos y cervezas", "vinos--cervezas", "vinos-"])
+def test_a_slug_of_another_shape_says_what_a_slug_takes(admin_client, slug, language, words):
     """hub#4976 (INVENTORY-F06): never «Enter a valid value.» under the Slug."""
-    wrong = {"name": "Vinos y cervezas", "slug": "Vinos y cervezas"}
+    wrong = {"name": "Vinos y cervezas", "slug": slug}
     response = post(admin_client, "/inventory/categories", wrong, HTTP_ACCEPT_LANGUAGE=language)
     assert (response.status_code, response.json()["error"]["fields"]) == (422, {"slug": words})

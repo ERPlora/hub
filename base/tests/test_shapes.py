@@ -43,7 +43,6 @@ NOBODY_TYPES = {
     "online_order.time": "picked from the times on offer",
     "printing.currency": "the app that prints says it",
     "redsys.return_path": "the page sends its own address",
-    "service.color": "no screen asks for it",
     "website.accent": "ColorInput says how a colour is written, under the field",
     "website.closes": "picked in the time wheel",
     "website.opens": "picked in the time wheel",
@@ -68,10 +67,19 @@ def shaped_texts(model: type[BaseModel]) -> typing.Iterator[tuple[str, object]]:
                 yield name, kind
 
 
-def said_of(annotation: object, value: str = OF_NO_SHAPE) -> str:
+def of_its_length(annotation: object) -> str:
+    """``OF_NO_SHAPE`` in a length the text takes: one out of range is refused before the pattern is read."""
+    rules = getattr(annotation, "__metadata__", ())
+    least = max((getattr(rule, "min_length", None) or 0 for rule in rules), default=0)
+    text = OF_NO_SHAPE.ljust(least, "?")
+    most = min((rule.max_length for rule in rules if getattr(rule, "max_length", None)), default=len(text))
+    return text if len(text) <= most else "¿á"[:most]
+
+
+def said_of(annotation: object, value: str | None = None) -> str:
     """What a person reads when the text is refused."""
     with pytest.raises(ValidationError) as refused:
-        TypeAdapter(annotation).validate_python(value)
+        TypeAdapter(annotation).validate_python(of_its_length(annotation) if value is None else value)
     return field_message(refused.value.errors()[0])
 
 
@@ -111,11 +119,15 @@ def test_the_check_sees_a_bare_pattern_wherever_it_hides():
         optional: Bare | None = None
         item: list[Bare] = []
         key: dict[Bare, int] = {}
+        long: typing.Annotated[str, StringConstraints(min_length=8, pattern=r"^[a-z]+$")]
+        short: typing.Annotated[str, StringConstraints(max_length=2, pattern=r"^[a-z]+$")]
         worded: Worded
         worded_key: dict[Worded, int] = {}
 
     with translation.override("en"):
-        assert {field.split(".")[1] for field in generic_fields([Made])} == {"plain", "optional", "item", "key"}
+        assert {field.split(".")[1] for field in generic_fields([Made])} == {
+            "plain", "optional", "item", "key", "long", "short"
+        }
 
 
 def test_the_words_change_and_the_rule_does_not():
@@ -141,4 +153,4 @@ def test_another_rule_of_the_same_field_keeps_its_own_words():
 def test_a_colour_says_how_it_is_written(language, words):
     assert [TypeAdapter(Colour).validate_python(value) for value in ("", " #AA3300 ", "#aa3300")] == ["", "#AA3300", "#aa3300"]
     with translation.override(language):
-        assert [said_of(Colour, wrong) for wrong in ("azul", "#12345", "AA3300")] == [words] * 3
+        assert [said_of(Colour, wrong) for wrong in ("azul", "#12345", "#abc", "AA3300")] == [words] * 4

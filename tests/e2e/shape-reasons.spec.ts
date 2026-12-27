@@ -33,7 +33,7 @@ const WINDOWS: FormWindow[] = [
     add: 'inventory-categories-add',
     form: 'inventory-category',
     typed: { slug: 'Vinos y cervezas', name: 'Vinos y cervezas' },
-    says: 'Usa solo minúsculas sin tilde y números, con un guion (-) en lugar de cada espacio (por ejemplo, vinos-y-cervezas).',
+    says: 'Usa solo minúsculas sin tilde y números, con un solo guion (-) entre palabras (por ejemplo, vinos-y-cervezas).',
   },
   { page: '/task/projects', add: 'task-projects-add', form: 'task-project-form', typed: { color: 'azul', code: 'e2e-4976', name: 'Reforma' }, says: COLOUR },
 ];
@@ -80,7 +80,7 @@ async function refusedInACall(page: Page, size: string): Promise<void> {
   await editor.locator('[data-testid=flow-http-header-value-s1-0-text-0]').fill('1');
   await editor.locator('[data-testid=flow-editor-save]').click();
   const reason = editor.locator('[data-testid=flow-http-headers-error-s1]');
-  await expect(reason).toHaveText('Escribe el nombre de la cabecera sin espacios ni tildes, en 64 caracteres como máximo (por ejemplo, X-Api-Key).');
+  await expect(reason).toHaveText('Usa solo letras sin tilde, números y guiones (-) en el nombre de la cabecera, hasta 64 caracteres (por ejemplo, X-Api-Key).');
   await expectReadWhole(reason);
   await capture(page, `shape-reason-flow-header-${size}`);
 }

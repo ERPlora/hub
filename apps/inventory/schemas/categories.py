@@ -46,7 +46,7 @@ Slug = Annotated[
     ),
     says_shape(
         _(
-            "Use only lowercase letters without accents and digits, with a hyphen (-) instead of each space (for example "
+            "Use only lowercase letters without accents and digits, with a single hyphen (-) between words (for example "
             "wines-and-beers)."
         )
     ),

@@ -350,12 +350,12 @@ def test_a_manager_neither_reads_nor_turns_on_recipes(manager_client):
 
 
 @HUB_DB
-@pytest.mark.parametrize("name", ["Mi clave", "Código", ""])
+@pytest.mark.parametrize("name", ["Mi clave", "Código", "X-Api-Key:", ""])
 @pytest.mark.parametrize(
     ("language", "words"),
     [
-        ("en", "Write the header's name without spaces or accents, up to 64 characters (for example X-Api-Key)."),
-        ("es", "Escribe el nombre de la cabecera sin espacios ni tildes, en 64 caracteres como máximo (por ejemplo, X-Api-Key)."),
+        ("en", "Use only letters without accents, digits and hyphens (-) in the header's name, up to 64 characters (for example X-Api-Key)."),
+        ("es", "Usa solo letras sin tilde, números y guiones (-) en el nombre de la cabecera, hasta 64 caracteres (por ejemplo, X-Api-Key)."),
     ],
 )
 def test_a_header_whose_name_no_call_can_send_says_how_it_is_written(owner_client, name, language, words):
