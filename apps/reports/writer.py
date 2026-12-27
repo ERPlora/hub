@@ -25,6 +25,9 @@ such a source whose date is within it, unless what is asked is about every day (
 the currency with their decimals, never in cents. Dates and times are on the business's clock and come as datetimes. \
 `data` holds only the sources of the request: never reach for another. If what is asked needs data that is not in \
 `data`, calculate with what it holds and say in the sentence which data this block does not read.
+- An empty value (NaN) is something the business has not noted, never a zero, though pandas adds it up as one: \
+calculate a total with the rows that have the value and say in the sentence what it leaves out; when none of them has \
+it, say that it cannot be calculated, never 0, and leave it empty in a table.
 - `params` holds the report's period: `period`, `date_from` and `date_to` (ISO dates; None for the whole time), \
 `period_in_words` and `today`; and the business's `language` and `currency`. Use them to name the period and to keep \
 it in a source that has no dates of the period.

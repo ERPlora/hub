@@ -22,7 +22,8 @@ from base.text_search import contains_text
     expose_api=True,
     ai={
         "description": "The stock ledger, never edited: receptions, sales, voids, counts and write-offs, with "
-        "the quantity, the balance left, the reason, the reference (sale or delivery note) and who made it.",
+        "the quantity, what a unit cost then, the balance left, the reason, the reference (sale or delivery note) and "
+        "who made it.",
         "asks": {
             "en": (
                 "show me the history of stock coming in and going out",
