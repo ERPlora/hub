@@ -21,7 +21,7 @@ import { signedInSpanish } from './login';
 import { LOADING, shown } from './page-on-view';
 import { A } from './stack';
 import { settled, untilStill } from './still';
-import { arrivalCoverOf, type Cover, coverOf, type Pair, pairOf } from './toast-cover';
+import { arrivalCoverOf, CARD, coverOf, declared, faults, type Pair, pairOf } from './toast-cover';
 import { dismissToasts, newestToast, shellUrl, toastWithId, vueUrl } from './toast-helpers';
 import { withinTime } from './within-time';
 
@@ -88,31 +88,6 @@ async function toTheFoot(content: Locator): Promise<void> {
   const foot = content.evaluateAll((all: (HTMLElement & { scrollToBottom?: (ms: number) => Promise<void> })[]) => all[0]?.scrollToBottom?.(0));
   await timed('scrolling to the foot', foot);
   await timed('settling at the foot', settled(page));
-}
-
-/** The words a fault says of the notice measured, and of its buttons. */
-const TOAST = { notice: 'the toast', buttons: '«Deshacer»' };
-const CARD = { notice: 'the card of a new notice', buttons: 'a button of the card' };
-type Notice = typeof TOAST;
-
-/** What is wrong with `cover`: a tap the notice takes, a tap a button of it takes on a screen that had room for it, or
- *  a control it covers on a screen that had room clear of them. */
-function faults(where: string, cover: Cover, words: Notice = TOAST): string[] {
-  const out = cover.stolen.map((control) => `${where}: ${words.notice} takes the tap meant for ${control}`);
-  if (!cover.seeThrough) out.push(...cover.takenByButton.map((control) => `${where}: ${words.buttons} takes the tap meant for ${control}`));
-  if (cover.covered.length && (!cover.seeThrough || cover.room)) {
-    out.push(`${where}: ${words.notice} covers ${cover.covered.join(', ')} with room clear of every control on the screen`);
-  }
-  return out;
-}
-
-/** Where a button of the notice lies on a control of a screen with no room for it: declared, it keeps its own tap, and
- *  kept in the report as an annotation. */
-function declared(where: string, cover: Cover, words: Notice = TOAST): void {
-  if (!cover.seeThrough) return;
-  for (const control of cover.takenByButton) {
-    test.info().annotations.push({ type: `${words.buttons} over a control, no room`, description: `${where}: ${control}` });
-  }
 }
 
 /** What is wrong with a toast at each edge at once. */
