@@ -102,6 +102,7 @@
         "rate": "%",
         "type": "Tipo",
         "qualification": "Calificación",
+        "exemptReason": "Causa de exención",
         "regime": "Régimen",
         "validFrom": "Vigente desde",
         "validTo": "Vigente hasta",

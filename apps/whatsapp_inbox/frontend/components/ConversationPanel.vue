@@ -29,6 +29,7 @@ import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useReadWhileOpen } from '../../../../base/frontend/lib/read-while-open';
 import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useT } from '../../../../base/frontend/lib/translate';
+import type { UnsentWriting } from '../lib/writing';
 import type { ChannelOut } from '../operations/channel';
 import type { NoteOut } from '../operations/notes';
 import MessageComposer from './MessageComposer.vue';
@@ -40,6 +41,8 @@ const STATUS_TONES = { open: 'success', pending: 'warning', closed: 'neutral' } 
 const props = withDefaults(
   defineProps<{
     conversationId: string;
+    /** What is written and not sent in each conversation: the page's, which outlives this panel. */
+    unsent: UnsentWriting;
     /** The business's number and its month (the inbox's own `channel.get`): the box says why nothing is sent. */
     channel?: ChannelOut | null;
   }>(),
@@ -55,6 +58,10 @@ const canAssign = computed(() => session.can('whatsapp_inbox.assign'));
 const canErase = computed(() => session.can('whatsapp_inbox.erase'));
 
 const { data: conversation, error: detailError } = useLive('whatsapp_inbox.conversation.detail', () => ({ id: props.conversationId }));
+// Erased meanwhile: there is nobody left to send to what was written, so leaving the inbox does not ask about it.
+watch(detailError, (error) => {
+  if (error?.code === 'whatsapp_inbox.conversation_not_found') props.unsent.forget(props.conversationId);
+});
 
 // The thread: the newest 50 first, «View earlier» follows 50 more (each window its own subscription).
 const pages = ref(1);
@@ -282,6 +289,7 @@ async function removeNote(note: NoteOut): Promise<void> {
       <MessageComposer
         :conversation="conversation"
         :channel="props.channel"
+        :unsent="unsent"
         @written="thread?.stick()"
       />
 

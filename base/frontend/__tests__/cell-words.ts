@@ -160,7 +160,7 @@ function intoCall(call: ts.CallExpression, at: number, where: RowIn): [ts.Concis
 
 /** The fields of the row that `node` reads (`row.status`), also through the functions it hands the whole row to
  *  (`shownStatus(row)`); a function it cannot follow, by its name. */
-function fieldsRead(node: ts.Node, where: RowIn): string[] {
+export function fieldsRead(node: ts.Node, where: RowIn): string[] {
   const found = new Set<string>();
   const visit = (current: ts.Node): void => {
     if (ts.isPropertyAccessExpression(current) && isRow(current.expression, where.row)) {
@@ -208,11 +208,33 @@ export function keyedBy(node: ts.Node, where: RowIn, head?: string): string[] {
   return [...found];
 }
 
+/** The function a column's `format` is: written there, or one named; and the scope it is written in. */
+function formatFunction(format: ts.Expression, scope: Scope): [ts.FunctionLikeDeclaration, Scope] | undefined {
+  const value = bare(format);
+  if (ts.isArrowFunction(value) || ts.isFunctionExpression(value)) return [value, scope];
+  return ts.isIdentifier(value) ? functionNamed(value.text, scope) : undefined;
+}
+
 /** The fields of its row the `format` of a column works its words out from: those its second argument picks them by. */
 export function keyedByFormat(format: ts.Expression, scope: Scope, head?: string): string[] {
-  const value = bare(format);
-  const found: [ts.FunctionLikeDeclaration, Scope] | undefined =
-    ts.isArrowFunction(value) || ts.isFunctionExpression(value) ? [value, scope] : ts.isIdentifier(value) ? functionNamed(value.text, scope) : undefined;
+  const found = formatFunction(format, scope);
   const row = found?.[0].parameters[1]?.name;
   return found?.[0].body && row && ts.isIdentifier(row) ? keyedBy(found[0].body, rowIn(row.text, found[1]), head) : [];
+}
+
+/** The fields of its row the `format` of a column paints from (its second argument's), and whether it paints its
+ *  value (its first argument), the column's own field. */
+export function readByFormat(format: ts.Expression, scope: Scope): { fields: string[]; value: boolean } {
+  const found = formatFunction(format, scope);
+  const body = found?.[0].body;
+  if (!body) return { fields: [], value: false };
+  const [value, row] = found[0].parameters.map((parameter) => parameter.name);
+  const fields = row && ts.isIdentifier(row) ? fieldsRead(body, rowIn(row.text, found[1])) : [];
+  let paints = false;
+  const visit = (node: ts.Node): void => {
+    paints ||= !!value && ts.isIdentifier(value) && ts.isIdentifier(node) && node.text === value.text;
+    if (!paints) ts.forEachChild(node, visit);
+  };
+  visit(body);
+  return { fields, value: paints };
 }

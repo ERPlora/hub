@@ -2242,7 +2242,9 @@ Pasos:
   2. En «Datos de la cuenta» cambia «Nombre», «Apellidos» o «Correo electrónico» («Solo para contactarte: no es el
      correo con el que entras.») y pulsa «Guardar mis datos»: «Perfil guardado», y el menú lateral ya dice el nombre nuevo, sin recargar.
      El botón se enciende al cambiar algo, y lo que se cambia mientras se guarda se queda como se escribió, sin
-     guardar hasta que se pulse otra vez.
+     guardar hasta que se pulse otra vez. Salir de **Mi perfil** con un dato cambiado sin guardar pregunta antes
+     «¿Descartar los cambios?»: «Seguir editando» lo conserva y «Descartar cambios» sale sin él, y Mi perfil, abierto
+     otra vez, sale con los datos guardados.
      Mientras no los cambie aquí, «Nombre» y «Apellidos» traen los de su cuenta de erplora.com, cada uno en el suyo.
      Si su cuenta de erplora.com no tiene nombre, «Nombre» trae lo que va antes de la @ de su correo, nunca el correo
      entero.
@@ -2294,6 +2296,8 @@ Pasos:
      nadie más; si aún no tienes uno, lo estableces aquí para poder entrar también desde la caja.
   2. Si ya tiene PIN, escribe «PIN actual».
   3. Escribe «PIN nuevo» y «Repite el PIN nuevo» y pulsa «Cambiar PIN» (o «Establecer PIN»): «PIN actualizado».
+  4. Salir de **Mi perfil** con un PIN escrito sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando»
+     lo conserva y «Descartar cambios» sale sin él, y Mi perfil, abierto otra vez, sale con la tarjeta «PIN» vacía.
 Entra: la sesión; los dígitos del PIN del negocio, para el PIN nuevo. El «PIN actual» se escribe con los dígitos que
 tenga, aunque el negocio los haya cambiado después (BASE-F66).
 Sale: el PIN nuevo, guardado cifrado; las cajas lo aceptan al momento.
@@ -2389,6 +2393,9 @@ Pasos:
   4. Desde el asistente («ponle Barra a este aparato»), la tarjeta dice qué dispositivo: por su nombre o, sin nombre,
      por lo que es; si además es el que se está usando, lo dice como la lista («Chrome · Linux · El que estás
      usando»), porque varios sin nombre se llaman igual.
+  5. Salir de **Ajustes** con un nombre escrito sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando»
+     lo conserva y «Descartar cambios» sale sin él, y los ajustes, abiertos otra vez, enseñan el dispositivo con el
+     nombre guardado y sin el campo abierto.
 Entra: el nombre.
 Sale: el nombre del dispositivo, el único dato de la fila que decide el negocio.
 Si falla: «No se pudo cambiar el nombre. Comprueba la conexión e inténtalo de nuevo.» o «Ese nombre es demasiado
@@ -2654,6 +2661,8 @@ Pasos:
      desde el 24 nov 2026, 10:30.».
   3. El asistente no da placas, porque una placa es una tarjeta que se pasa por el lector: lo dice y manda a la ficha
      de la persona.
+  4. Salir de la ficha con una placa escrita sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando» la
+     conserva y «Descartar cambios» sale sin ella, y la ficha, abierta otra vez, sale sin la placa escrita.
 Entra: la persona y su placa.
 Sale: la placa de la persona, guardada sin su número (solo lo que permite reconocerla). Evento `base.person.badge_set`.
 Si falla: «Una placa tiene entre 4 y 64 caracteres: letras, dígitos, «-» y «_».», «Esa placa ya la lleva otra
@@ -2807,6 +2816,8 @@ Pasos:
      lo nota al momento. Debajo, los mismos paneles de «Qué permite»: cada permiso con su frase
      y un interruptor o, en lo que un responsable puede aprobar con su PIN, «Permitido», «Con aprobación» o «No».
   2. Cambia lo que quiera y pulsa «Guardar» al final: «Rol guardado.». Sin nada cambiado, «Guardar» no se puede pulsar.
+     Salir de la pantalla con algo cambiado sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando» lo
+     conserva y «Descartar cambios» sale sin ello, y el rol, abierto otra vez, sale como está guardado.
   3. Si otra persona lo guarda mientras tanto, lo que aquí no se ha tocado se pone al día.
   4. También se pide al asistente: «que el rol Cajero no pueda cobrar ni anular ventas», «llama Caja de tarde al rol
      Cajero». Antes de proponer el cambio lee todo lo que permite el rol, también con muchas apps encendidas, así que
@@ -3952,8 +3963,10 @@ Pasos:
   3. Baja la lista entera tal como está buscada, filtrada y ordenada, de todas sus páginas y no solo la que se ve, con
      las columnas de la tabla y sus cabeceras en su idioma; un estado o un tipo sale con las palabras de la pantalla
      («Pagada», no «paid»), y una celda sin dato, con las que pone la pantalla en su lugar («Sin asignar», «Al bote»,
-     «Sin mesa»); donde la pantalla pone «—», sale vacía. Una columna que su permiso le esconde (el coste de un
-     producto) no sale. En Personal, Roles y el registro de eventos, que se buscan en la propia pantalla, el archivo
+     «Sin mesa»); donde la pantalla pone «—», sale vacía. Una celda dice lo mismo que en la lista aunque la lista la
+     componga con varios datos («Caña de cerveza» en «Se aplica a», no «Un producto»), y lo que la celda enseña de
+     otro dato (la mesa de una comanda, la causa de una exención) sale en su propia columna. Una columna que su permiso
+     le esconde (el coste de un producto) no sale. En Personal, Roles y el registro de eventos, que se buscan en la propia pantalla, el archivo
      lleva la misma búsqueda y los mismos filtros, en el orden de la lista.
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.

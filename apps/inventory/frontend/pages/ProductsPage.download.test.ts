@@ -22,3 +22,11 @@ describe('ProductsPage: the query of the list', () => {
     });
   });
 });
+
+describe('ProductsPage: the file of the list', () => {
+  it('writes the stock as the list shows it: empty, never 0, where stock control does not apply (hub#4939)', async () => {
+    const s = await setup();
+    const stock = s.prop<Array<{ key: string; exportKey?: string }>>('columns').find((column) => column.key === 'stock');
+    expect(stock?.exportKey).toBe('tracked_stock');
+  });
+});

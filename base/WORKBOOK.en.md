@@ -2321,7 +2321,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:c07974ad296e -->
+<!-- from WORKBOOK.md sha256:f9015aa7324c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2335,7 +2335,9 @@ Steps:
   2. In "Account details" they change "First name", "Last name" or "Email" ("Only to contact you: it is not the
      email you sign in with.") and tap "Save my details": "Profile saved", and the side menu already says the new name, without reloading.
      The button turns on when something changes, and what is changed while it saves stays as typed, unsaved until
-     it is tapped again.
+     it is tapped again. Leaving **My profile** with a detail changed and not saved first asks "Discard changes?":
+     "Keep editing" keeps it and "Discard changes" leaves without it, and My profile, opened again, shows the saved
+     details.
      Until they change them here, "First name" and "Last name" bring those of their erplora.com account, each in its
      own field. If their erplora.com account has no name, "First name" brings what goes before the @ of their email,
      never the whole address.
@@ -2380,7 +2382,7 @@ chosen size shows all the same.
 Involved: BASE-F51
 
 ### BASE-F65 Change my PIN from My profile
-<!-- from WORKBOOK.md sha256:adf7beaece32 -->
+<!-- from WORKBOOK.md sha256:bda588017295 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2389,6 +2391,8 @@ Steps:
      anybody else doing it; if you do not have one yet, you set it here to also enter from the till.
   2. If they already have a PIN, they type "Current PIN".
   3. They type "New PIN" and "Repeat the new PIN" and tap "Change PIN" (or "Set PIN"): "PIN updated".
+  4. Leaving **My profile** with a PIN typed and not saved first asks "Discard changes?": "Keep editing" keeps it and
+     "Discard changes" leaves without it, and My profile, opened again, shows the "PIN" card empty.
 In: the session; the business's PIN digits, for the new PIN. The "Current PIN" is typed with the digits it has, even
 if the business changed them later (BASE-F66).
 Out: the new PIN, stored encrypted; the tills accept it at once.
@@ -2474,7 +2478,7 @@ with no list. If it does not arrive: "Could not load the devices. Check the conn
 Involved: BASE-F69, BASE-F70, BASE-F71
 
 ### BASE-F69 Name a device
-<!-- from WORKBOOK.md sha256:5705e7aa71a8 -->
+<!-- from WORKBOOK.md sha256:8ed1ff96ec13 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2485,6 +2489,9 @@ Steps:
   4. From the assistant ("call this device Bar"), the card says which device: by its name or, without one, by what it
      is; when it is also the one in use, it says so as the list does ("Chrome · Linux · The one you are using"), since
      several without a name read the same.
+  5. Leaving **Settings** with a name typed and not saved first asks "Discard changes?": "Keep editing" keeps it and
+     "Discard changes" leaves without it, and the settings, opened again, show the device with its saved name and no
+     field open.
 In: the name.
 Out: the device's name, the only detail of the row the business decides.
 If it fails: "Could not change the name. Check the connection and try again." or "That name is too long. Give it
@@ -2744,7 +2751,7 @@ one.
 Involved: BASE-F81, BASE-F55
 
 ### BASE-F79 Give a person a badge
-<!-- from WORKBOOK.md sha256:23d63267b2d8 -->
+<!-- from WORKBOOK.md sha256:58aa53658f4d -->
 Status: done
 Actor: owner, administrator
 Screen: A person's page
@@ -2755,6 +2762,8 @@ Steps:
      since Nov 24, 2026, 10:30 AM.".
   3. The assistant gives no badges, because a badge is a card passed over the reader: it says so and sends to the
      person's page.
+  4. Leaving the person's page with a badge typed and not saved first asks "Discard changes?": "Keep editing" keeps it
+     and "Discard changes" leaves without it, and the page, opened again, shows without the badge typed.
 In: the person and their badge.
 Out: the person's badge, kept without its number (only what lets it be recognised). Event `base.person.badge_set`.
 If it fails: "A badge has 4 to 64 characters: letters, digits, “-” and “_”.", "Somebody else already carries that
@@ -2909,7 +2918,7 @@ it is not made. What is refused is said in the window itself, which stays open. 
 Involved: BASE-F82, BASE-F97, BASE-F128, BASE-F129, BASE-F130
 
 ### BASE-F128 Adjust what a role of your own allows
-<!-- from WORKBOOK.md sha256:592c994da3f0 -->
+<!-- from WORKBOOK.md sha256:605907d04642 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles · What it allows; Assistant
@@ -2919,6 +2928,8 @@ Steps:
      as soon as it is saved. Below, the same panels of "What it allows": each permission
      with its phrase and a switch or, for what a manager can approve with their PIN, "Allowed", "With approval" or "No".
   2. They change what they want and press "Save" at the end: "Role saved.". With nothing changed, "Save" cannot be pressed.
+     Leaving the screen with something changed and not saved first asks "Discard changes?": "Keep editing" keeps it
+     and "Discard changes" leaves without it, and the role, opened again, shows as saved.
   3. If another person saves it meanwhile, what was not touched here is brought up to date.
   4. It is also asked of the assistant: "the Cashier role can't take payments or void sales", "call the Cashier role
      Evening till". Before proposing the change it reads everything the role allows, also with many apps on, so it
@@ -4070,7 +4081,7 @@ Involved: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BA
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F138 Download a list in Excel, PDF or CSV
-<!-- from WORKBOOK.md sha256:2568f7ca3b85 -->
+<!-- from WORKBOOK.md sha256:32d279d31c7c -->
 Status: done
 Actor: anyone of the business who can see that list
 Screen: the lists of the apps (Sales, Invoices, Customers, Products, Categories, Cash register, the email and WhatsApp
@@ -4083,7 +4094,10 @@ Steps:
   3. The whole list comes down as it is searched, filtered and sorted, from all its pages and not only the one on
      screen, with the table's columns and their headers in their language; a status or a type comes out in the
      screen's words ("Paid", not "paid"), and a cell with no value in the words the screen puts in its place
-     ("Unassigned", "To the pool", "No table"); where the screen puts "—", it comes out empty. A column their permission
+     ("Unassigned", "To the pool", "No table"); where the screen puts "—", it comes out empty. A cell says the same as
+     in the list even when the list builds it from several data ("Draught beer" under "Applies to", not "A product"),
+     and what the cell shows of another datum (an order's table, an exemption's reason) comes out in a column of its
+     own. A column their permission
      hides (a product's cost) does not come out. In Staff, Roles and the event log, which are searched on the screen
      itself, the file carries the same search and the same filters, in the list's order.
   4. In the **Excel**, amounts are figures with the format of the business's currency and dates and times are dates, on

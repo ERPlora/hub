@@ -3,59 +3,15 @@ import type { VueWrapper } from '@vue/test-utils';
 
 import { setThemeScale, themeScale } from '@erplora/ui/shell';
 
-import { errorFrame, flush, memoryStorage, mountBase, subId } from '../__tests__/mount-base';
+import { errorFrame, flush, memoryStorage, subId } from '../__tests__/mount-base';
 import { ionValue } from '../__tests__/mount-in-shell';
+import { itReleasesOnLeave, pageEnters, pageLeft } from '../__tests__/page-view';
+import { type Answer, ok, PROFILE, profile } from '../__tests__/profile-page';
 import { itKeepsWhatIsTypedWhileSaving } from '../__tests__/typed-while-saving';
 import { onSessionChanged } from '../lib/access';
-import type { Profile } from '../operations/profile';
-import ProfilePage from './ProfilePage.vue';
 
 const shell = vi.hoisted(() => ({ applyUserThemePreferences: vi.fn(), resetUserThemePreferences: vi.fn() }));
 vi.mock('@erplora/ui/shell', async (original) => ({ ...(await original<typeof import('@erplora/ui/shell')>()), ...shell }));
-
-const PROFILE: Profile = {
-  first_name: 'Ana',
-  last_name: 'López',
-  contact_email: 'ana@bar.example',
-  avatar_url: '',
-  language: '',
-  theme_mode: '',
-  palette: '',
-  role: 'Owner',
-  has_pin: true,
-  current_pin_length: 4,
-  pin_length: 4,
-};
-
-type Answer = (url: string, body: Record<string, unknown> | undefined) => Response;
-const ok: Answer = (url, body) => {
-  if (url.startsWith('/api/me/profile/update')) return Response.json({ ...PROFILE, ...body });
-  if (url.startsWith('/api/me/preferences')) return Response.json({ ...body, language: body?.language || 'es' });
-  if (url.startsWith('/api/me/pin')) return Response.json({ set: true });
-  if (url.startsWith('/api/me/avatar/remove')) return Response.json({ avatar_url: '' });
-  if (url.startsWith('/api/me/avatar')) return Response.json({ avatar_url: '/media/avatars/a.png' });
-  return Response.json({});
-};
-
-async function profile(data: Profile | null = PROFILE, answer: Answer = ok, locale: 'en' | 'es' = 'en') {
-  const mounted = await mountBase(ProfilePage, {
-    path: '/profile',
-    routes: ['/profile'],
-    locale,
-    onApi: ({ url, init }) => answer(url, init.body ? JSON.parse(String(init.body)) : undefined),
-  });
-  const call = await mounted.live();
-  if (data) await mounted.result(call, 'base.profile.get', data);
-  const calls = (path: string) =>
-    mounted.net.api.filter((c) => c.url.startsWith(path)).map((c) => (c.init.body ? JSON.parse(String(c.init.body)) : undefined));
-  const type = async (testid: string, value: string) => {
-    const field = mounted.wrapper.get(`[data-testid="${testid}"]`);
-    (field.element as HTMLInputElement & { value: string }).value = value;
-    field.element.dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
-    await flush();
-  };
-  return { ...mounted, call, calls, type };
-}
 
 async function chooseSpanish(wrapper: Awaited<ReturnType<typeof profile>>['wrapper']): Promise<void> {
   wrapper.get('[data-testid="profile-language"]').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'es' } }));
@@ -398,6 +354,54 @@ describe('ProfilePage — my PIN', () => {
     );
     await type('profile-pin-current', '1111');
     expect(wrapper.find('[data-testid="profile-pin-error"]').exists()).toBe(false);
+  });
+});
+
+describe('ProfilePage — a PIN typed and discarded on the way out', () => {
+  type Opened = Awaited<ReturnType<typeof profile>>;
+  const field = (m: Opened, testid: string) => m.wrapper.get(`[data-testid="${testid}"]`).element as Element & { value?: string };
+  const pinShown = (m: Opened) => [
+    ...['profile-pin-current', 'profile-pin-new', 'profile-pin-repeat'].map((testid) => field(m, testid).value ?? field(m, testid).getAttribute('value')),
+    m.wrapper.find('[data-testid="profile-pin-error"]').exists(),
+  ];
+  const refused = () => Response.json({ error: { code: 'base.pin_taken', message: 'Taken' } }, { status: 409 });
+
+  async function typedAndSaved(m: Opened): Promise<void> {
+    await m.type('profile-pin-current', '4826');
+    await m.type('profile-pin-new', '9071');
+    await m.type('profile-pin-repeat', '9071');
+    await m.wrapper.get('[data-testid="profile-pin-save"]').trigger('click');
+    await flush();
+  }
+
+  async function leftAndBack(m: Opened, outOfSight: () => void = () => {}): Promise<void> {
+    await m.router.push('/tax/settings');
+    pageLeft(m.wrapper);
+    outOfSight();
+    await flush();
+    await m.router.push('/profile');
+    pageEnters(m.wrapper);
+    await flush();
+  }
+
+  itReleasesOnLeave(async () => {
+    const m = await profile();
+    return { ...m, change: () => m.type('profile-pin-new', '9071'), shown: () => pinShown(m) };
+  }, 'a new PIN typed and discarded on the way out is gone when My profile is opened again');
+
+  it('a refused PIN discarded on the way out is gone, and so is why it was refused', async () => {
+    const m = await profile(PROFILE, (url, body) => (url.startsWith('/api/me/pin') ? refused() : ok(url, body)));
+    await typedAndSaved(m);
+    await leftAndBack(m);
+    expect(pinShown(m)).toEqual(['', '', '', false]);
+  });
+
+  it('a PIN on its way as the page is left is not discarded: refused out of sight, it is there with why', async () => {
+    let refuse!: (response: Response) => void;
+    const m = await profile(PROFILE, (url, body) => (url.startsWith('/api/me/pin') ? (new Promise((resolve) => (refuse = resolve)) as never) : ok(url, body)));
+    await typedAndSaved(m);
+    await leftAndBack(m, () => refuse(refused()));
+    expect(pinShown(m)).toEqual(['4826', '9071', '9071', true]);
   });
 });
 

@@ -80,6 +80,8 @@ export interface Till {
   gone(): void;
   /** The check on screen once it is read (`null` with none): a till mounted afresh knows its check before its lines. */
   read(): Promise<OrderOut | null>;
+  /** While the check on screen is known but its lines are still on their way. */
+  reading: Readonly<Ref<boolean>>;
   /** Lets the check go (charged whole, parked, voided): the screen starts empty. */
   release(): void;
 }

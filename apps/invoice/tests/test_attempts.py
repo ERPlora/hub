@@ -12,6 +12,7 @@ from apps.invoice.models import Invoice, InvoiceSeries, Quote
 from apps.invoice.tests.conftest import HUB_DB, ISSUER, run
 from apps.invoice.tests.manual import LINE, RECIPIENT, manual
 from apps.invoice.tests.quoted import WORK, decide, make_quote
+from base.tests.sent_twice import sent_twice
 
 pytestmark = HUB_DB
 KEY = "invoice-0190c5a0-0001"
@@ -41,8 +42,7 @@ def convert(quote, quantity="8", **more):
 
 
 def test_the_same_attempt_sent_again_gets_the_invoice_it_issued():
-    first = manual(attempt_key=KEY)
-    again = manual(attempt_key=KEY)
+    first, again = sent_twice("invoice.invoice.create", manual, KEY)
     assert (again.id, again.number) == (first.id, first.number)
     assert issued() == (1, 1)
     assert OutboxEvent.objects.filter(name="invoice.invoice.issued").count() == 1
@@ -82,8 +82,7 @@ def test_a_refused_attempt_issues_with_the_same_key_once_corrected():
 
 def test_the_same_conversion_sent_again_invoices_that_part_of_the_quote_once():
     quote = accepted()
-    first = convert(quote, attempt_key=KEY)
-    again = convert(quote, attempt_key=KEY)
+    first, again = sent_twice("invoice.quote.convert", lambda **key: convert(quote, **key), KEY)
     assert [invoice.id for invoice in again.invoices] == [invoice.id for invoice in first.invoices]
     assert (again.status, str(again.lines[0].invoiced_quantity)) == ("partially_invoiced", "8.000")
     assert issued() == (1, 1)
@@ -107,7 +106,7 @@ def test_a_conversion_with_its_key_and_other_content_is_refused():
 
 
 def test_the_same_quote_sent_again_is_one_quote_and_one_number():
-    first, again = make_quote(attempt_key=KEY), make_quote(attempt_key=KEY)
+    first, again = sent_twice("invoice.quote.create", make_quote, KEY)
     assert (again.id, again.number) == (first.id, first.number)
     assert Quote.objects.count() == 1
     assert OutboxEvent.objects.filter(name="invoice.quote.created").count() == 1

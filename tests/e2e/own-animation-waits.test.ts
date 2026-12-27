@@ -7,17 +7,18 @@
 // keep the copies out of their own app's files; this one keeps them out of every file of the e2e, as a ratchet:
 // `own-animation-waits.json` holds, for each file that still asks for animations itself, how many times; a file can only
 // lose them (and then its count goes down, or its line away), never gain them, and a new file has none.
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
 import ts from 'typescript';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { NO_CLOCK } from '../../vitest.load';
 import { readTexts } from '../../vitest.offload';
+
+import { E2E_DIR, e2eFiles } from './e2e-sources';
 
 // The real reads, watched: the e2e's files are read (and parsed) once per run (see the warm-up).
 vi.mock('node:fs', async (importOriginal) => {
@@ -31,8 +32,6 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 
 /** How many files this guardrail has read so far. */
 const filesRead = () => vi.mocked(readFileSync).mock.calls.length + vi.mocked(readFile).mock.calls.length;
-
-const E2E_DIR = dirname(fileURLToPath(import.meta.url));
 
 /**
  * The files that ask for animations on purpose, and how many times: the detector itself (`movingInPage`), the spec that
@@ -105,7 +104,7 @@ function readsByFile(dir = E2E_DIR): Promise<Record<string, number>> {
 }
 
 async function scanFolder(dir: string): Promise<Record<string, number>> {
-  const names = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter(scanned);
+  const names = e2eFiles('**/*.{ts,js,mts,mjs,cts,cjs}', dir).filter(scanned);
   const sources = await readTexts(names.map((name) => join(dir, name)));
   const found: Record<string, number> = {};
   names.forEach((name, index) => {
@@ -158,6 +157,22 @@ describe('the e2e waits for «nothing moves» with the one detector of detectors
       expect(await scan).toEqual({ 'zz-one.spec.ts': 1 });
       expect(asked).toEqual([2, 0]);
     } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // whatsapp-graph.test.ts makes and deletes folders in `.artifacts/` while this file runs: a walk that enters there
+  // falls when one goes between being seen and being listed. A folder nobody may list fails that walk every time.
+  it('never enters `.artifacts/`, where another test may be deleting what the walk has just seen', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'own-animation-waits-'));
+    const closed = join(dir, '.artifacts', 'meta-graph-1');
+    try {
+      mkdirSync(closed, { recursive: true });
+      writeFileSync(join(dir, 'zz-one.spec.ts'), 'document.getAnimations();\n');
+      chmodSync(closed, 0o000);
+      expect(await readsByFile(dir)).toEqual({ 'zz-one.spec.ts': 1 });
+    } finally {
+      chmodSync(closed, 0o700);
       rmSync(dir, { recursive: true, force: true });
     }
   });

@@ -4,13 +4,13 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { presentedDialog } from './inventory-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { localOwner } from './reports-local-auth';
 import { rowAction } from './service-helpers';
 import { A } from './stack';
-import { settled } from './still';
 
 const RUN = `link-${Date.now()}`;
 const TABLE = 'expense-bank-charges-table';
@@ -47,10 +47,9 @@ for (const size of FLEET_SIZES) {
       await expect(shown(page).locator(`[data-testid=${TABLE}-row]`)).toHaveCount(CHARGES.length);
       const ids = CHARGES.map((name) => psql(`select id from expense_bankcharge where description = '${name}'`).trim());
       for (const [turn, [way, leave]] of WAYS_OUT.entries()) {
-        await rowAction(page, TABLE, ids[turn % ids.length], 'link');
+        // Ionic ignores a tap outside while the window comes in: the way out is taken once it is up.
+        await presentedDialog(page, 'bank-link', () => rowAction(page, TABLE, ids[turn % ids.length], 'link'));
         await expect(page.getByTestId('bank-link-charge'), `opens before ${way}`).toContainText(CHARGES[turn % ids.length]);
-        // A tap while the window is still coming in is not a person's: it has to be up first.
-        await settled(page);
         if (turn === 1) await capture(page, `expense-link-window-reopens-${size.width}x${size.height}`);
         await expect(page.getByTestId('bank-link-expense')).toBeVisible();
         await leave(page);

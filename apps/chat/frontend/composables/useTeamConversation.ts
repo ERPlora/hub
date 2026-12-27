@@ -1,7 +1,8 @@
 // A conversation as the team sees it, the same in the conversations' screen and in any other window that shows it: the
 // conversation and its newest messages followed live, the earlier ones read back, read for the whole team while it is
-// on screen (also when a message arrives meanwhile), answered with a key of its own per answer (the same on a retry, so
-// the server keeps it once), and closed or reopened.
+// on screen (also when a message arrives meanwhile), answered with the key of what is written (its own per answer, the
+// same on a retry, also after the window was closed and opened again, so the server keeps it once), and closed or
+// reopened.
 import {
   type SupportChatDraft,
   type SupportChatThread,
@@ -13,6 +14,7 @@ import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { computed, onScopeDispose, type Ref, shallowRef, watch } from 'vue';
 
 import { useReadWhileOpen } from '../../../../base/frontend/lib/read-while-open';
+import type { ChatWriting } from '../lib/writing';
 import type { ConversationOut, ConversationStatus, MessageOut } from '../operations';
 
 type Thread = SupportChatThread<MessageOut>;
@@ -66,19 +68,18 @@ function useReadWhileShown(conversation: Readonly<Ref<ConversationOut | undefine
   onScopeDispose(() => document.removeEventListener('visibilitychange', markRead));
 }
 
-export function useTeamConversation(conversationId: string, newKey: () => string = () => globalThis.crypto.randomUUID()) {
+export function useTeamConversation(conversationId: string, writing: Pick<ChatWriting, 'key'>) {
   const { api } = useLiveClient();
   const live = useLive('chat.conversation.get', { conversation_id: conversationId });
   const conversation = computed(() => live.data.value);
   const { thread, loading, failed, loadEarlier, retry, kept } = useThread(conversationId);
   const status = useCommand('chat.conversation.set_status');
-  let clientKey = newKey();
 
   useReadWhileShown(conversation);
 
   async function send(draft: SupportChatDraft): Promise<void> {
-    const message = await api.call('chat.message.send', { conversation_id: conversationId, ...draft, client_key: clientKey });
-    clientKey = newKey();
+    const message = await api.call('chat.message.send', { conversation_id: conversationId, ...draft, client_key: writing.key });
+    writing.key = globalThis.crypto.randomUUID();
     kept(message);
   }
 

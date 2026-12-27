@@ -27,6 +27,7 @@ const group = (id: string, name: string): GroupOut => ({
   max_choices: 1,
   allow_repeat: false,
   is_required: false,
+  choice_rule: 'Optional · max. 1',
   sort_order: 1,
   option_count: 0,
   default_count: 0,

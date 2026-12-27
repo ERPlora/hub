@@ -8,7 +8,8 @@
 // list, kept in the address (`?conversation=`): opening it is a step of the history, which Back undoes. Above
 // it: «Reconnecting…», the number not connected or to reconnect («Go to Settings», where it is connected, for
 // whoever configures), a number erased. A conversation an automatic answer could not answer says «Needs attention»
-// by its name (F20).
+// by its name (F20). What is written and not sent stays in its conversation while the person is in the inbox (F32,
+// F36); leaving it asks the common «Discard changes?».
 import {
   type DataTableAction,
   type DataTableColumn,
@@ -31,8 +32,10 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
+import { useUnsentScreen } from '../../../../base/frontend/lib/unsent-writing';
 import { formatMessageTime } from '../lib/format';
 import { kindLabel } from '../lib/thread';
+import { inboxWriting } from '../lib/writing';
 import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations/conversations';
 import { useAddressWindow } from '../../../../base/frontend/lib/address-window';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -92,7 +95,10 @@ const openId = conversation.openId;
 const open = (row: ConversationOut) => conversation.open(row.id);
 const close = conversation.close;
 
+const unsent = useUnsentScreen(inboxWriting);
+
 function onErased(): void {
+  unsent.forget(openId.value);
   close();
   toastSuccess(t('whatsapp_inbox.inbox.erased'));
 }
@@ -213,6 +219,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
         v-if="openId && !blocked"
         :conversation-id="openId"
         :channel="channel ?? null"
+        :unsent="unsent"
         @close="close"
         @erased="onErased"
       />

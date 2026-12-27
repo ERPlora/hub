@@ -3,6 +3,8 @@
 import type { ChannelOut } from '../operations/channel';
 import type { ConversationDetailOut } from '../operations/conversations';
 import MessageComposer from '../components/MessageComposer.vue';
+import { useUnsentWriting } from '../../../../base/frontend/lib/unsent-writing';
+import { inboxWriting } from '../lib/writing';
 import { type EMPLOYEE, mountInbox, settle } from './mount-inbox';
 
 export const NOW = new Date('2026-10-15T10:00:00Z');
@@ -40,7 +42,7 @@ export async function setupComposer(
   extra: { channel?: ChannelOut | null; session?: typeof EMPLOYEE } = {},
 ) {
   // The composer follows only the business's zone until «Template» is pressed: a test of the hour opens the stream.
-  const props = { conversation: conversation(over), now: NOW, ...(extra.channel !== undefined ? { channel: extra.channel } : {}) };
+  const props = { conversation: conversation(over), unsent: useUnsentWriting(inboxWriting), now: NOW, ...(extra.channel !== undefined ? { channel: extra.channel } : {}) };
   const m = await mountInbox(MessageComposer, { props, locale, session: extra.session });
   await settle();
   const text = () => m.inDoc('whatsapp-inbox-composer-text') as Control;

@@ -7,6 +7,7 @@ from live.models import OutboxEvent
 from live.operations import get
 
 from apps.inventory.models import Category, Product, StockMovement
+from base.tests.sent_twice import sent_twice
 
 from .conftest import HUB_DB, ctx_for, link, product
 
@@ -42,8 +43,7 @@ def create_category(**more):
 def test_goods_received_again_by_the_same_attempt_come_in_once():
     book, pen = product("Book", stock=6), product("Pen", stock=1)
     lines = [{"product_id": str(book.id), "qty": "10", "unit_cost": 50}, {"product_id": str(pen.id), "qty": "4"}]
-    first = receive(*lines, attempt_key=KEY)
-    again = receive(*lines, attempt_key=KEY)
+    first, again = sent_twice("inventory.stock.receive", lambda **key: receive(*lines, **key), KEY)
     assert [row.stock for row in first.rows] == [16, 5]
     assert [(row.id, row.stock) for row in again.rows] == [(book.id, 16), (pen.id, 5)]
     assert StockMovement.objects.count() == 2
@@ -83,7 +83,7 @@ def test_the_reception_key_with_other_content_is_refused_and_brings_nothing_in()
 
 def test_stock_written_off_again_by_the_same_attempt_is_written_off_once():
     book = product("Book", stock=5, track_stock=True)
-    first, again = write_off(book, attempt_key=KEY), write_off(book, attempt_key=KEY)
+    first, again = sent_twice("inventory.stock.write_off", lambda **key: write_off(book, **key), KEY)
     assert (first.stock, again.id, again.stock) == (3, book.id, 3)
     assert StockMovement.objects.count() == 1
     assert recorded("inventory.stock.changed") == 1
@@ -117,7 +117,7 @@ def test_the_write_off_key_with_other_content_is_refused_and_lowers_nothing():
 
 
 def test_a_product_created_again_by_the_same_attempt_is_created_once(general):
-    first, again = (create(initial_stock="6", attempt_key=KEY) for _ in range(2))
+    first, again = sent_twice("inventory.product.create", lambda **key: create(initial_stock="6", **key), KEY)
     assert (first.sku, again.id, again.sku, again.stock) == ("10000", first.id, "10000", 6)
     assert Product.objects.count() == 1
     assert StockMovement.objects.count() == 1
@@ -161,6 +161,11 @@ def test_a_category_created_again_by_the_same_attempt_is_created_once():
     assert (again.id, again.slug, again.product_count) == (first.id, "wines", 1)
     assert Category.objects.count() == 1
     assert recorded("inventory.category.created") == 1
+
+
+def test_a_category_sent_again_writes_nothing_more():
+    first, again = sent_twice("inventory.category.create", create_category, KEY)
+    assert (again.id, again.slug) == (first.id, "wines")
 
 
 def test_a_category_without_a_key_or_with_another_is_another_category():

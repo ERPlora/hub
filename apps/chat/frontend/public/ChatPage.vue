@@ -14,6 +14,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { ownImageUrl } from '../../../../base/frontend/lib/own-image';
 import { closeTheWindow, pageShown } from '../../../../base/frontend/lib/public-window';
 import type { ConversationLink } from '../composables/useConversationKey';
+import { useTopAfterKeyboard } from '../composables/useTopAfterKeyboard';
 import type { ChatDoor } from '../lib/door';
 import type { PublicPageOut } from '../operations';
 import ChatClosedEmails from './ChatClosedEmails.vue';
@@ -69,6 +70,7 @@ onMounted(() => {
   pageShown();
 });
 onBeforeUnmount(() => document.removeEventListener('keydown', escape));
+useTopAfterKeyboard();
 
 void load();
 </script>

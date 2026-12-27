@@ -8,6 +8,7 @@ from live.models import OutboxEvent
 from live.operations import get
 
 from apps.staff.models import Member, Schedule, ScheduleDay
+from base.tests.sent_twice import sent_twice
 
 from .conftest import HUB_DB, WEEK, A, ctx_for, make_member, make_role
 
@@ -25,7 +26,7 @@ def create(**more):
 
 
 def test_a_person_added_again_by_the_same_attempt_is_added_once():
-    first, again = create(attempt_key=KEY), create(attempt_key=KEY)
+    first, again = sent_twice("staff.member.create", create, KEY)
     assert (again.id, again.full_name) == (first.id, "Ana López")
     assert Member.objects.count() == 1
     assert OutboxEvent.objects.filter(name="staff.member.created").count() == 1
@@ -80,7 +81,7 @@ def create_schedule(member: Member, **more):
 
 def test_a_schedule_created_again_by_the_same_attempt_is_created_once_and_stays_the_default():
     ana = make_member()
-    first, again = create_schedule(ana, attempt_key=KEY), create_schedule(ana, attempt_key=KEY)
+    first, again = sent_twice("staff.schedule.create", lambda **key: create_schedule(ana, **key), KEY)
     assert (again.id, again.name, again.is_default) == (first.id, "Winter", True)
     assert Schedule.objects.count() == 1
     assert ScheduleDay.objects.count() == len(WEEK)
