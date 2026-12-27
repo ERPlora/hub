@@ -143,6 +143,22 @@ describe('useTill: the check on screen, once it is read', () => {
     expect(got.check).toEqual(remembered);
   });
 
+  it('says it is reading while the check it knows has not come, and stops once it comes; a new check never reads (hub#4941)', async () => {
+    localStorage.setItem(CURRENT_CHECK_KEY, 'o5');
+    const s = await setup();
+    expect(s.till().reading.value).toBe(true);
+    s.till().follow(order({ id: 'o5', version: 2, lines: [line({ id: 'l5' })] }));
+    expect(s.till().reading.value).toBe(false);
+    s.till().resume('o9');
+    expect(s.till().reading.value).toBe(true);
+    localStorage.removeItem(CURRENT_CHECK_KEY);
+    const fresh = await setup();
+    expect(fresh.till().reading.value).toBe(false);
+    fresh.reply(CHECK);
+    await fresh.till().addProduct(product({ id: 'p1' }), null);
+    expect(fresh.till().reading.value).toBe(false);
+  });
+
   it('a remembered check closed on another device before it was read leaves the screen empty: nothing is on it', async () => {
     localStorage.setItem(CURRENT_CHECK_KEY, 'o5');
     const s = await setup();
