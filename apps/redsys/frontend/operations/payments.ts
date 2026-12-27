@@ -93,6 +93,8 @@ export interface PaymentRefundOut {
 
 export interface PaymentOut extends PaymentFields {
   lines: PaymentLineOut[];
+  /** What the check's discount took off the lines. */
+  discount: number;
   authorization_code: string;
   environment: Environment;
   sale: PaymentSaleOut | null;

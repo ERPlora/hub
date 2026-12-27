@@ -46,6 +46,15 @@ describe('PaymentDetailModal: what it shows', () => {
     expect(line).toContain('2× Menu of the day');
     expect(line).toContain('No salt');
     expect(line).toContain('€25.50');
+    expect(s.inDoc('redsys-payment-discount')).toBeNull();
+  });
+
+  it('paints under the lines what the check’s discount took off them', async () => {
+    const s = await setup();
+    await s.show({ ...DETAIL, amount: 2295, discount: 255 });
+    expect(s.text('redsys-payment-line-l1')).toContain('€25.50');
+    expect(s.text('redsys-payment-discount')).toBe('Discount −€2.55');
+    expect(s.text('redsys-payment-amount')).toContain('€22.95');
   });
 
   it('leaves out a live payment’s environment, an absent authorisation and a decision nobody took', async () => {

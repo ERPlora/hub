@@ -73,7 +73,7 @@ def test_the_check_s_discount_is_shown_and_taken_off_its_total_without_redsys(hu
     rung_up(check_id, dishes["cola"])
     run("sale.order.set_discount", {"order_id": check_id, "discount_percent": "10"}, ctx_for("hub_manager"))
     said = check(code)
-    assert (said.discount, said.total) == (100, 900)
+    assert (shown(said), said.discount, said.total) == ([("Croquettes", 1, 750), ("Cola", 1, 250)], 100, 900)
 
 
 def test_a_check_split_in_two_at_the_table_is_shown_whole(hub_a, table, code, dishes):
