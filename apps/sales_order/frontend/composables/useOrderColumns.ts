@@ -25,6 +25,16 @@ export function useOrderColumns(): ComputedRef<DataTableColumn<OrderRow>[]> {
     { key: 'taken_by_name', label: t('sales_order.orders.columns.rep'), priority: 7 },
     { key: 'delivery_date', label: t('sales_order.orders.columns.delivery'), cell: 'delivery', sortable: true, priority: 5 },
     { key: 'total_amount', label: t('sales_order.orders.columns.total'), cell: 'total', align: 'right', sortable: true, priority: 3 },
+    // The total cell marks an estimate («≈», while a line waits for its kilos); the file says it in words.
+    {
+      key: 'estimated',
+      label: t('sales_order.orders.columns.estimated'),
+      exportOnly: true,
+      exportOptions: [
+        { value: 'true', label: t('sales_order.orders.estimated') },
+        { value: 'false', label: '' },
+      ],
+    },
     {
       key: 'status',
       label: t('sales_order.orders.columns.status'),

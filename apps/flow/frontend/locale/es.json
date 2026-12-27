@@ -2187,6 +2187,7 @@
       "completed_at": "Fecha de finalización",
       "completed_from": "Terminadas desde",
       "completed_to": "Terminadas hasta",
+      "component": "Componente",
       "component_label": "Nombre del componente",
       "components": "Componentes",
       "concept": "Concepto",

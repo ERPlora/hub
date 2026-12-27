@@ -48,6 +48,10 @@ describe('SystemLog', () => {
       ['at', 'Time'],
       ['level', 'Level'],
       ['event', 'Event'],
+      // Only the file writes them: the event's cell paints them under its words.
+      ['app_name', 'App'],
+      ['detail', 'Detail'],
+      ['name', 'Internal name'],
     ]);
     expect(prop(m, 'pageSize')).toBe(20);
     expect(prop(m, 'searchPlaceholder')).toBe('Search event…');
