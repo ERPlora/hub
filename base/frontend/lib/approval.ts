@@ -6,6 +6,7 @@
 // never a second dialog. The same command repeated while the dialog is open (a double tap) gets the result of the one
 // that opened it, and a different one is refused, not stacked.
 import { ApiError } from '@erplora/ui/sdk';
+import { isViewLoadError, reloadAfresh } from '@erplora/ui/shell';
 import { shallowRef } from 'vue';
 
 /** What the hub says can be approved: the command, what it does in words, and that very request's fingerprint. */
@@ -77,14 +78,24 @@ async function approveAndRepeat<T>(run: () => Promise<T>, question: ApprovalQues
 
 /** The dialog «An approval is needed» over the screen, until somebody approves or it is closed. */
 async function askInDialog(question: ApprovalQuestion): Promise<string | null> {
-  const [{ modalController }, { default: ApprovalDialog }] = await Promise.all([
-    import('@ionic/vue'),
-    import('../components/ApprovalDialog.vue'),
-  ]);
+  const parts = await dialogParts();
+  if (!parts) return null;
+  const [{ modalController }, { default: ApprovalDialog }] = parts;
   const modal = await modalController.create({ component: ApprovalDialog, componentProps: { question }, cssClass: APPROVAL_DIALOG_CLASS });
   await modal.present();
   const { data, role } = await modal.onDidDismiss<string>();
   return role === APPROVED && typeof data === 'string' ? data : null;
+}
+
+/** The dialog's code, loaded the first time it asks; `null` when, after a deploy, its file is gone and the page loads
+ *  again with the new version (nobody approved this time). */
+async function dialogParts() {
+  try {
+    return await Promise.all([import('@ionic/vue'), import('../components/ApprovalDialog.vue')]);
+  } catch (error) {
+    if (isViewLoadError(error) && (await reloadAfresh(error))) return null;
+    throw error;
+  }
 }
 
 /** The role the dialog closes with once somebody approved (its data: the pass). */
