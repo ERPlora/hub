@@ -101,6 +101,25 @@ describe('ExpenseDetailPage: leaving the review of an expense', () => {
     expect([field(s, 'supplier').value, holds(s)]).toEqual(['Endesa', true]);
   });
 
+  // The expense on top leaves, to another app or to the list; Ionic tells the one under it nothing.
+  it.each(['/tax/settings', '/expense/expenses'])(
+    'a correction left under the next expense of the queue is gone once that one is left for %s: leaving asked and it was discarded',
+    async (away) => {
+      const s = await openReview(expenseDetail(), [expenseRow(), expenseRow({ id: 'e2', file_name: 'next.pdf' })]);
+      const saved = field(s, 'supplier').value;
+      await correctSupplier(s, 'Endesa');
+      await press(s, 'review-next');
+      await flush();
+      pageLeft(s.wrapper);
+      await s.router.push(away);
+      await flush();
+      await s.router.push('/expense/expenses/e1');
+      pageEnters(s.wrapper);
+      await flush();
+      expect([field(s, 'supplier').value, holds(s)]).toEqual([saved, false]);
+    },
+  );
+
   itKeepsWhatIsTypedWhileSaving(() => savingWhileTyping(expenseDetail({ number: '' })));
   itKeepsWhatIsTypedWhileSaving(() => savingWhileTyping(CONFIRMED, true), 'the edit of a confirmed expense stays open with what is typed while saving');
 
