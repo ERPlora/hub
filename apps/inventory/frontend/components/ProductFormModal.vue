@@ -281,10 +281,14 @@ async function save(): Promise<void> {
   } catch {
     return; // the dialog paints the error and stays open.
   }
-  // Shown as saved: what is typed while a refused photo waits goes on this product, compared with what it has now.
+  // Closed as it was (Ionic paints it while it leaves); with its photo refused it stays on the product saved, and what is
+  // typed meanwhile goes on it, compared with what it has now.
+  if (await photo.save(saved)) {
+    open.value = false;
+    return;
+  }
   original.value = fieldsOf(saved);
   form.value = fieldsOf(saved);
-  if (await photo.save(saved)) open.value = false;
 }
 </script>
 

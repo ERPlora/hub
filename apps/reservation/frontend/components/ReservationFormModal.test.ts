@@ -247,6 +247,8 @@ describe('ReservationFormModal: Edit reservation', () => {
     expect(s.wrapper.findComponent(CustomerSearch).exists()).toBe(false);
     await pick(s.field('time'), '21:30');
     s.tablePicker().vm.$emit('update:modelValue', null);
+    // A person presses Save once the field shows the table taken away.
+    await settle();
     s.answer(200, reservationRow({ time: '21:30:00', table_id: null }));
     await click(s.submit());
     expect(s.bodies('/api/reservation/reservations/update')).toEqual([{ id: 'r1', time: '21:30', no_table: true, overbook: false }]);

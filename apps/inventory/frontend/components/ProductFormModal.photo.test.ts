@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { flush, MANAGER, mountInventory, ok, product, refusal, UNITS, type ApiCall } from '../__tests__/mount-inventory';
 import ProductFormModal from './ProductFormModal.vue';
 import { CATEGORIES, searches, setup } from '../__tests__/product-form';
@@ -71,6 +72,24 @@ describe('ProductFormModal: photo', () => {
     expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
   });
 
+  // Ionic paints a closing window while it leaves: a new product is still «New product» with «Cancel» and «Save», and its
+  // «Initial stock» says what was typed, never «Editing product — Coffee» with «Save changes» (hub#4973).
+  it.each([
+    ['no photo', async () => {}],
+    ['a photo of its own', (s: Awaited<ReturnType<typeof setup>>) => chooseFile(s, new File(['ABC'], 'mine.png', { type: 'image/png' }))],
+  ])('a new product with %s closes showing what it showed when Save was pressed', async (_, choose) => {
+    const s = await setup({}, { api: server({ id: 'p9' }) });
+    await s.fillRequired();
+    await s.type('inventory-product-initial-stock', '12');
+    await choose(s);
+    await s.submit();
+    await vi.waitFor(() => expect(s.wrapper.emitted('update:open')).toEqual([[false]]));
+    const leave = leaveOf('inventory-product-form');
+    expect([leave?.leaving.title, leave?.leaving.buttons]).toEqual([['New product'], ['Close', 'Cancel', 'Save']]);
+    expect(leave?.leaving.fields).toContain('inventory-product-initial-stock Initial stock=12');
+    expect(leave?.leaving).toEqual(leave?.pressed);
+  });
+
   it('a photo of its own goes up after the changes, «Uploading photo…» meanwhile', async () => {
     let release: (r: Response) => void = () => undefined;
     const s = await setup({ product: product(WITH_PHOTO) }, { api: server({}, () => new Promise<Response>((resolve) => (release = resolve))) });
@@ -129,6 +148,8 @@ describe('ProductFormModal: photo', () => {
     await chooseFile(s, new File(['ABC'], 'mine.png', { type: 'image/png' }));
     await s.submit();
     await vi.waitFor(() => expect(s.el('inventory-product-photo-failed')).not.toBeNull());
+    expect(s.el('inventory-product-form')?.getAttribute('aria-label')).toBe('Editing product — Coffee');
+    expect(s.el('inventory-product-form-submit')?.textContent?.trim()).toBe('Save changes');
     expect(s.el('inventory-product-sku')?.disabled).toBe(true);
     await s.type('inventory-product-price', '2,75');
     fail = false;

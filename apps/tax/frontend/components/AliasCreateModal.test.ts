@@ -5,6 +5,7 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { CategoryRowOut } from '../operations/categories';
@@ -90,6 +91,13 @@ describe('AliasCreateModal (TAX-F14)', () => {
       { method: 'POST', path: '/api/tax/aliases', query: {}, body: { alias: 'Comida', tax_category_key: 'restaurant.food', source: 'learned' } },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+    // Ionic paints the window while it leaves: it closes with what was typed, never emptied (hub#4973).
+    const leave = leaveOf('tax-alias-form');
+    expect(leave?.leaving.fields).toContain('tax-alias-form-alias Alias=Comida');
+    expect(leave?.leaving).toEqual(leave?.pressed);
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect([s.field('alias').value, s.combo().props('modelValue')]).toEqual(['', null]);
   });
 
   it('a repeated alias (409) is said under Alias and the dialog stays open', async () => {

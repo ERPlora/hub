@@ -10,15 +10,12 @@ import { capture } from './captures';
 import { api } from './hub-api';
 import { hostPage, login, saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
+import { EVIDENCE_SIZES } from './screen';
 import { A } from './stack';
 import { cutLabels } from './field-labels';
 import { staffCleanUp } from './staff-helpers';
 
-const SIZES = [
-  { label: '375x667', width: 375, height: 667 },
-  { label: '820x1180', width: 820, height: 1180 },
-  { label: '1440x900', width: 1440, height: 900 },
-] as const;
+const SIZES = EVIDENCE_SIZES;
 const LANGS = ['en', 'es'] as const;
 type Lang = (typeof LANGS)[number];
 

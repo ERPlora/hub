@@ -157,6 +157,28 @@ describe('useImageSave', () => {
     expect(photo.failure.value).toEqual({ id: 'p1', reason: '' });
   });
 
+  // The window closes on that answer, and Ionic paints it while it leaves: on the record it opened on, a new one is still
+  // «New product» with «Save», never «Editing product — …» with «Save changes» (hub#4973).
+  it('a save whose image went, or had none to send, leaves the window on the record it opened on, as it closes', async () => {
+    const fresh = opened(null, OWN);
+    expect(await fresh.photo.save({ id: 'p9', image: '' })).toBe(true);
+    const plain = opened(null);
+    expect(await plain.photo.save({ id: 'p8', image: '' })).toBe(true);
+    const edited = opened({ id: 'p1', image: '' });
+    expect(await edited.photo.save({ id: 'p1', image: 'catalog:a/b' })).toBe(true);
+    expect([fresh.photo.record.value, plain.photo.record.value, edited.photo.record.value]).toEqual([null, null, { id: 'p1', image: '' }]);
+  });
+
+  it('while a photo goes up the window is still on the record it opened on', async () => {
+    const { steps, photo } = opened(null, OWN);
+    let release: () => void = () => undefined;
+    steps.upload.mockImplementation(() => new Promise((resolve) => (release = () => resolve({}))));
+    const going = photo.save({ id: 'p9', image: '' });
+    expect(photo.record.value).toBeNull();
+    release();
+    await going;
+  });
+
   it('the record a save answered is the one the window edits from then on, also when its photo was refused', async () => {
     const { steps, photo } = opened(null, OWN);
     expect(photo.record.value).toBeNull();

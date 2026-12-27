@@ -5,6 +5,7 @@
 // TAX-F20 (correct one): with a category it is «Edit tax category», the Key shown but never changed, and «Save».
 import { describe, expect, it } from 'vitest';
 
+import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionValue, mountTax, settle } from '../__tests__/mount-tax';
@@ -55,9 +56,13 @@ describe('CategoryFormModal (TAX-F02)', () => {
       { method: 'POST', path: '/api/tax/categories', query: {}, body: { key: 'product.books', name: 'Books', description: 'Printed books' } },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+    // Ionic paints the window while it leaves: it closes with what was typed, never emptied (hub#4973).
+    const leave = leaveOf('tax-category-form');
+    expect(leave?.leaving.fields).toContain('tax-category-form-name Name=Books');
+    expect(leave?.leaving).toEqual(leave?.pressed);
     await s.wrapper.setProps({ open: true });
     await settle();
-    expect(s.field('key').value).toBe('');
+    expect([s.field('key').value, s.field('name').value, s.field('description').value]).toEqual(['', '', '']);
   });
 
   it('a malformed key (422) is said under Key, the dialog stays open with what was typed', async () => {

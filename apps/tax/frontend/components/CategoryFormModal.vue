@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // TAX-F02 (create a category of the business's own) and TAX-F20 (correct one): Key, Name and Description in a dialog,
 // «Add» for a new one and «Save» for one that exists, whose Key is shown but never changes. The server validates; the
-// dialog closes only when it saved, and the live list paints the row by itself. A refusal stays in the dialog, under
-// its field.
+// dialog closes only when it saved, as it was (Ionic paints it while it leaves), and the live list paints the row by
+// itself; a new one opens blank. A refusal stays in the dialog, under its field.
 import { FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
@@ -29,9 +29,11 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
 watch(
   () => [open.value, props.category?.id] as const,
   ([isOpen]) => {
-    if (!isOpen || !props.category) return;
-    const { key, name, description } = props.category;
-    form.value = { key, name, description };
+    if (!isOpen) return;
+    const opened = props.category;
+    form.value = opened ? { key: opened.key, name: opened.name, description: opened.description } : blank();
+    creation.error.value = null;
+    update.error.value = null;
   },
   { immediate: true },
 );
@@ -49,14 +51,7 @@ async function save(): Promise<void> {
   } catch {
     return; // `error` holds it and the dialog paints it.
   }
-  cancel();
   open.value = false;
-}
-
-function cancel(): void {
-  form.value = blank();
-  creation.error.value = null;
-  update.error.value = null;
 }
 
 const canDismiss = useUnsavedFormOnOpen('tax-category-form', form, open);
@@ -73,7 +68,6 @@ const canDismiss = useUnsavedFormOnOpen('tax-category-form', form, open);
     :error="command.error.value"
     :missing="missingOf({ key: form.key, name: form.name })"
     @submit="save"
-    @cancel="cancel"
   >
     <template #default="{ fieldErrors }">
       <ion-input
