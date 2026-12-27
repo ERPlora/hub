@@ -231,9 +231,10 @@ going through the plan. A new table appears in the first free spot of its zone; 
 use **Edit plan** on the **Floor plan**.
 
 #### Details
-<!-- from WORKBOOK.md sha256:a61a686bd201 -->
-Menu **Tables → Tables**. Table in natural order (2 before 10): Number ("Table 2"), Name, Zone, Capacity, Status;
-search box "Search table…" (number and name; "Table 3", as the list shows it, finds the same as "3"), column filters behind the funnel (zone, status, shape,
+<!-- from WORKBOOK.md sha256:d1825228814f -->
+Menu **Tables → Tables**. Table in natural order (2 before 10): Number ("Table 2"), Name, Zone, Capacity,
+Status (Available, Occupied, Reserved, Blocked or Inactive, the table with "Active" switched off or the one in a zone
+switched off, which does not show on the service plan); search box "Search table…" (number and name; "Table 3", as the list shows it, finds the same as "3"), column filters behind the funnel (zone, status, shape,
 capacity); on a narrow screen, the same table, with Status and Capacity before Zone and Name, and what does not
 fit when the row is opened with its arrow. The "+" opens the panel with Number, Capacity, Width, Height, Zone and
 "Add table". Per row, "Edit" (Number, Name, Capacity, Width, Height, Shape, Zone, Status and Active) and
@@ -417,7 +418,7 @@ If it fails: "Could not save the position" above the plan; the table goes back t
 Involved: TABLE-F02, TABLE-F09
 
 ### TABLE-F04 Edit or delete a table
-<!-- from WORKBOOK.md sha256:fcf37931659c -->
+<!-- from WORKBOOK.md sha256:13dd57996605 -->
 Status: done
 Actor: manager, administrator
 Screen: Floor plan (Edit plan), Tables
@@ -429,7 +430,9 @@ Steps:
    usual table is 72 × 72: a long one for eight, 160 × 72), Name (optional), Shape (Square, Round,
    Rectangular), Status (Available or Blocked), Zone or Active.
 3. Tap "Save": the window closes and the plan changes by itself (if it changed zone, it appears in the
-   other tab in the same spot; with another size, it is painted in its spot with its new box).
+   other tab in the same spot; with another size, it is painted in its spot with its new box). With "Active"
+   switched off, the table leaves the service plan, shows in grey with "Inactive" in "Edit plan" and in **Tables**
+   its Status is "Inactive"; if it had an open check, it stays Occupied until it is charged.
 4. To remove it, tap "Delete" (the administrator only) and confirm it: it disappears from the plan and
    from the list; its history of checks is kept.
 In: the chosen table.

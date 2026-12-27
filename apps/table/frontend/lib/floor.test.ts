@@ -20,6 +20,7 @@ function table(overrides: Partial<TableOut> = {}): TableOut {
     zone_id: 'z1',
     zone_name: 'Dining room',
     in_service: true,
+    shown_status: 'available',
     position_x: 16,
     position_y: 16,
     width: BOX,
@@ -84,8 +85,8 @@ describe('keyDelta', () => {
 });
 
 describe('statuses', () => {
-  it('give each status its own tone', () => {
-    expect(STATUS_TONE).toEqual({ available: 'success', occupied: 'info', reserved: 'warning', blocked: 'neutral' });
+  it('give each status its tone; an inactive table is grey, as a blocked one and an inactive zone', () => {
+    expect(STATUS_TONE).toEqual({ available: 'success', occupied: 'info', reserved: 'warning', blocked: 'neutral', inactive: 'neutral' });
   });
 });
 

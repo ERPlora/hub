@@ -18,6 +18,7 @@ export function tableRow(overrides: Partial<TableOut> = {}): TableOut {
     zone_id: 'z1',
     zone_name: 'Dining room',
     in_service: true,
+    shown_status: 'available',
     position_x: 16,
     position_y: 16,
     width: 72,
@@ -38,6 +39,7 @@ export function tableRow(overrides: Partial<TableOut> = {}): TableOut {
 export function occupied(overrides: Partial<TableOut> = {}): TableOut {
   return tableRow({
     status: 'occupied',
+    shown_status: 'occupied',
     guests: 3,
     since: '2026-10-14T19:05:00Z',
     waiter_name: 'Luis',
