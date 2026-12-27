@@ -3,7 +3,8 @@
 // the professional under a line («Concepción Fernández Rodríguez») lay over the quantity's «−», «Marta» ran past its
 // column, and a product's long word lay over the discount's icon. At 375 and 360, at 100 % and at 120 %, no word of a
 // line touches its amount, its icons or its quantity, nothing runs past the line, and the line reads whole as the walk
-// of whole texts reads it; at 834 and 1440, where there was room, the buttons stay beside the words, as they were.
+// of whole texts reads it; its amount stays on the row of its name and its buttons at its right edge, under it, as on a
+// tablet. At 834 and 1440, where there was room, the buttons stay beside the words, as they were.
 // In Spanish and in Roboto, as an Android phone draws it, with a screenshot at each size. What a run creates, its
 // products `E2E-CARTLINE-<run>`, its check and its two professionals, is deleted after it.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
@@ -121,6 +122,10 @@ interface Layout {
   out: string[];
   /** Whether the buttons sit beside the words, on the same row. */
   beside: boolean;
+  /** Whether the amount sits on the row of the name. */
+  amountByName: boolean;
+  /** Whether the amount and the last button end at the same right edge. */
+  rightAligned: boolean;
 }
 
 /** Where the words of the line `id` lie against its amount and its buttons (each icon, «−», the quantity, «+»). */
@@ -151,7 +156,14 @@ function layoutOf(page: Page, id: string): Promise<Layout> {
       const parts = [...words.map((word) => ({ name: `«${word.text}»`, box: word.box })), ...buttons];
       const out = parts.filter(({ box }) => box.left < room.left - edge || box.right > room.right + edge).map(({ name }) => name);
       const [words_, buttons_] = [label.getBoundingClientRect(), end.getBoundingClientRect()];
-      return { over, out, beside: buttons_.left >= words_.right - edge && buttons_.top < words_.bottom };
+      const [amount, last] = [buttons[0].box, buttons[buttons.length - 1].box];
+      return {
+        over,
+        out,
+        beside: buttons_.left >= words_.right - edge && buttons_.top < words_.bottom,
+        amountByName: amount.top < label.querySelector('h3')!.getBoundingClientRect().bottom,
+        rightAligned: Math.abs(amount.right - last.right) <= 1,
+      };
     },
     { id, edge: EDGE },
   );
@@ -170,6 +182,8 @@ test('On a phone, at 100 % and at 120 %, the words of a line and its buttons eac
         const layout = await layoutOf(page, id);
         expect.soft(layout.over, `nothing of line ${id} over its buttons at ${size.label}`).toEqual([]);
         expect.soft(layout.out, `nothing of line ${id} past its box at ${size.label}`).toEqual([]);
+        expect.soft(layout.amountByName, `the amount of line ${id} on the row of its name at ${size.label}`).toBe(true);
+        expect.soft(layout.rightAligned, `the buttons of line ${id} at its right edge at ${size.label}`).toBe(true);
         expect.soft(await cutTexts(page, '', `.ion-page:not(.ion-page-hidden) [data-testid=pos-line-${id}]`), `line ${id} whole at ${size.label}`).toEqual([]);
       }
     }
