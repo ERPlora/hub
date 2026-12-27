@@ -841,7 +841,7 @@ Writing off again takes more out.".
 Involved: none
 
 ### INVENTORY-F16 Look up the history of movements
-<!-- from WORKBOOK.md sha256:eb22387fb6b5 -->
+<!-- from WORKBOOK.md sha256:41c185399e96 -->
 Status: done
 Actor: administrator, manager, employee, cashier
 Screen: Movements
@@ -857,7 +857,9 @@ Steps:
 In: the ledger of movements; the number of each sale and that of its ticket or invoice, which Inventory
 notes down from Sales when the sale lowers the stock, only to show them and search them.
 Out: nothing: it is read-only and no movement is edited or deleted. Each movement also keeps who made
-it, although this screen does not show it.
+it and what a unit of the product cost at that moment, although this screen does not show it: with that cost Reports
+answers how much the waste cost, and it does not change if the product's changes later. The movement of a product
+without a cost stays without one.
 If it fails: a sale whose number Inventory did not get to note down leaves the Reference cell empty. A
 ticket that Invoicing numbers later (for example, without the business's details when charging) is read
 and searched by the sale's number. Loading error: the table's notice with "Retry".
@@ -1541,7 +1543,7 @@ name that matches several, draws no card: before asking for the yes, Inventory l
 assistant says which one is not there (in a goods receipt, on which line) or asks which one it is.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:271a604bf6fe -->
+<!-- from WORKBOOK.md sha256:88dbedf99903 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1555,7 +1557,7 @@ assistant says which one is not there (in a goods receipt, on which line) or ask
 | The product a stock count, a write-off or putting a product in a category or taking it out names, as the action will find it: what the assistant checks before its card and what the card says; it is not an assistant tool and has no API route | move stock or change products | F08, F14, F15 | `inventory.product.check` |
 | The products of each line of a goods receipt, all of them or none: what the assistant checks before its card; it is not an assistant tool and has no API route | move stock | F13 | `inventory.product.bulk_check` |
 | The category a product is put in or taken out of, as the action will find it: what the assistant checks before its card and what the card says; it is not an assistant tool and has no API route | change products | F08 | `inventory.category.check` |
-| The ledger of movements: date, product, type, quantity, balance, reason, reference and who made it | view stock | F16 | `inventory.movement.list` |
+| The ledger of movements: date, product, type, quantity, what a unit cost then (empty for whoever does not see the costs), balance, reason, reference and who made it | view stock | F16 | `inventory.movement.list` |
 | The dashboard's figures: tracked products, in stock, sold out, in low stock, value at cost (empty for whoever does not see the costs) and number of active products | view products | F17, F28 | `inventory.stock.get_summary` |
 | The units of measure with their step | view products | F26 | `inventory.unit.list` |
 | The inventory settings | manage settings | F19 | `inventory.config.get` |
