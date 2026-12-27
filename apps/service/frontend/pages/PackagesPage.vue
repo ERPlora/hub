@@ -30,7 +30,7 @@ import OrphansSheet from '../components/OrphansSheet.vue';
 import PackageFormModal from '../components/PackageFormModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale, useT } from '../composables/useT';
-import { formatMoney, formatPercentBp, useBusinessMoney } from '../lib/format';
+import { formatMoney, useBusinessMoney } from '../lib/format';
 import type { PackageListIn, PackageOut, PackageStatus } from '../operations/packages';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
@@ -67,14 +67,9 @@ function onFilters(now: DataTableFilters): void {
 const { data: result, status, error, refresh } = useLiveList('service.package.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
-function discount(row: PackageOut): string {
-  if (row.discount_type === 'fixed') return row.discount_amount ? formatMoney(row.discount_amount, locale.value, money.value) : t('service.none');
-  return row.discount_percent_bp ? formatPercentBp(row.discount_percent_bp, locale.value) : t('service.none');
-}
-
 const columns = computed<DataTableColumn<PackageOut>[]>(() => [
   { key: 'name', label: t('service.packages.columns.name'), sortable: true, filter: { type: 'text' } },
-  { key: 'discount', label: t('service.packages.columns.discount'), sortable: false, priority: 4, align: 'right', format: (_, row) => discount(row) },
+  { key: 'discount', label: t('service.packages.columns.discount'), sortable: false, priority: 4, align: 'right', format: (_, row) => row.discount || t('service.none') },
   {
     key: 'fixed_price',
     label: t('service.packages.columns.fixedPrice'),

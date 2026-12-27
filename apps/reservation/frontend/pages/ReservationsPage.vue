@@ -35,7 +35,7 @@ import { listLink } from '../../../../base/frontend/lib/list-link';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 import { formatShortDate, formatTime } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
-import { allows, cancellationNote, type RowAction, shortNote, statusTone } from '../lib/states';
+import { allows, cancellationNote, type RowAction, shortNote, statusTone, UNCONFIRMED } from '../lib/states';
 import type { ReservationOut, ReservationStatus } from '../operations/reservations';
 import { useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -141,6 +141,13 @@ const columns = computed<DataTableColumn<ReservationOut>[]>(() => [
     priority: 2,
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`reservation.status.${value}`) })) },
+  },
+  // The reason the status cell paints under a cancelled one; the book's own release, in its words.
+  {
+    key: 'cancellation_reason',
+    label: t('reservation.list.columns.cancellationReason'),
+    exportOnly: true,
+    exportOptions: [{ value: UNCONFIRMED, label: t('reservation.list.unconfirmed') }],
   },
   {
     key: 'source',

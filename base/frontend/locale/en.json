@@ -566,7 +566,9 @@
           "apps": "Apps",
           "attempts": "Attempts",
           "lastError": "Last error",
-          "name": "Internal name"
+          "name": "Internal name",
+          "resendable": "Can be resent",
+          "app": "App it is for"
         },
         "entity": {
           "one": "failed event",
@@ -578,7 +580,10 @@
         "columns": {
           "at": "Time",
           "level": "Level",
-          "event": "Event"
+          "event": "Event",
+          "app": "App",
+          "detail": "Detail",
+          "name": "Internal name"
         },
         "levels": {
           "info": "Info",

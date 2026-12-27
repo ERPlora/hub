@@ -31,6 +31,8 @@ describe('the columns of the orders (SALES_ORDER-F08)', () => {
       ['taken_by_name', 'Comercial', false],
       ['delivery_date', 'Entrega', true],
       ['total_amount', 'Total', true],
+      // Only the file writes it: the total's cell marks an estimate with «≈».
+      ['estimated', 'Total estimado', false],
       ['status', 'Estado', true],
     ]);
     const status = columns.value.at(-1)!;

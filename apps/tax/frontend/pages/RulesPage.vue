@@ -98,6 +98,8 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     exportKey: 'tax_category_name',
     filter: byCategory.value,
   },
+  // A component's label, which the category's cell paints after its root's category.
+  { key: 'component', label: t('tax.rules.columns.component'), exportOnly: true },
   {
     key: 'country_code',
     label: t('tax.rules.columns.country'),

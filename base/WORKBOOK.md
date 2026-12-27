@@ -894,7 +894,8 @@ Pasos:
      iPhone o del iPad, Compartir → «Añadir a pantalla de inicio». Queda en la pantalla de inicio con su icono y el
      nombre «ERPlora», y al tocarlo el Hub se abre a pantalla completa, sin la barra del navegador, como una app; la
      franja de arriba del móvil, la de la hora y la batería, tiene el color de la barra del Hub, con el tema claro y con
-     el oscuro, y cambia con el tema. No hace falta la app de ERPlora en ese móvil. En un teléfono o una tableta,
+     el oscuro, desde que se abre, al tocar su icono, por su dirección o al recargar, y cambia con el tema (en el iPhone,
+     la próxima vez que se abre). No hace falta la app de ERPlora en ese móvil. En un teléfono o una tableta,
      instalado o en el navegador, al tocar un campo la pantalla se ajusta a lo que deja libre el teclado y el campo queda
      a la vista encima, también los últimos de un formulario, en una ventana o en una página. Al cerrar el teclado, la
      pantalla vuelve a estar entera.
@@ -4971,7 +4972,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`LIVE["spa"]["icons"]` de `live.spa`, estáticos de `base` en `base/static/base/icons/`; nunca por CDN). En la
   misma lista va el manifiesto web (`rel="manifest"`, `base/static/base/manifest.webmanifest`) con el que el navegador
   instala el Hub (BASE-F132): nombre «ERPlora», `display: standalone`, `start_url` y `scope` `/`, y los iconos de 192 y
-  512 px y el de 512 recortable (`maskable`), el mismo dibujo que el de la pestaña. Sin service worker: Chrome ya no lo
+  512 px y el de 512 recortable (`maskable`), el mismo dibujo que el de la pestaña. El color de la franja de la hora no
+  sale del `theme_color` fijo del manifiesto, que la etiqueta de la página pisa: el HTML lleva su
+  `<meta name="theme-color">` antes de pintar (`LIVE["spa"]["theme_colors"]`, el lienzo de cada paleta en claro y en
+  oscuro), en el modo y la paleta que el dispositivo pintó la última vez (cookies `ep_mode` y `ep_palette`), uno por
+  esquema con `media` mientras sigue al sistema, porque el iPhone se queda con el primero que encuentra; la SPA lo
+  repinta al cambiar el tema. Sin service worker: Chrome ya no lo
   pide para instalar, y así no queda ninguna copia vieja de la SPA guardada en el dispositivo. La CSP lo deja cargar
   por `default-src 'self'` (no lleva `manifest-src`). Lo comprueban `base/tests/test_spa.py` y la e2e
   `tests/e2e/base-install-app.spec.ts`, que le pregunta a Chrome por DevTools si el Hub es instalable, en un perfil

@@ -138,6 +138,7 @@
         "rep": "Comercial",
         "delivery": "Entrega",
         "total": "Total",
+        "estimated": "Total estimado",
         "status": "Estado"
       },
       "actions": {
