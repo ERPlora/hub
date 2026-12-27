@@ -1,8 +1,9 @@
 import { useLive } from '@erplora/ui/sdk';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp, h, ref } from 'vue';
-import { createMemoryHistory, createRouter } from 'vue-router';
+import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 
+import { browserAt } from '../__tests__/browser-history';
 import { BYE, errorFrame, flush, mountInShell } from '../__tests__/mount-in-shell';
 import { useRemovedHere, useRemovedPage } from './removed-here';
 
@@ -14,15 +15,20 @@ function sheet() {
   return { record, asking, here };
 }
 
+/** The page of the list `l1` of Price lists, on `router`. */
+function listPage(router: Router, asking: () => boolean = () => false) {
+  const app = createApp({});
+  app.use(router);
+  return app.runWithContext(() => useRemovedPage('/pricing/lists', () => 'l1', asking));
+}
+
+/** The page of the list `l1`, opened by its link: nothing of its list is below it. */
 async function page() {
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:path(.*)*', component: { template: '<div />' } }] });
-  await router.push('/pricing/lists');
   await router.push('/pricing/lists/l1');
   const replace = vi.spyOn(router, 'replace');
   const asking = ref(false);
-  const app = createApp({});
-  app.use(router);
-  const here = app.runWithContext(() => useRemovedPage('/pricing/lists', () => 'l1', () => asking.value));
+  const here = listPage(router, () => asking.value);
   return { router, replace, asking, here };
 }
 
@@ -65,7 +71,7 @@ describe('useRemovedHere', () => {
 });
 
 describe('useRemovedPage', () => {
-  it('goes back to the list in place of the record, and stays removing on the way', async () => {
+  it('opened by its link, goes to the list in place of the record, and stays removing on the way', async () => {
     const { here, asking, replace, router } = await page();
     asking.value = true;
     await here.backToList();
@@ -78,6 +84,17 @@ describe('useRemovedPage', () => {
   it('runs a removal the page sends as the sheet does', async () => {
     const { here } = await page();
     await here.removing(() => Promise.resolve());
+    expect(here.removingHere.value).toBe(true);
+  });
+});
+
+// The list the record was opened from keeps its search, filters, period and page in its address (`list-as-left.ts`).
+describe('useRemovedPage: back to the list as it was left', () => {
+  it('opened from the list, goes back to it with its search, filters and page, and stays removing on the way', async () => {
+    const { router } = await browserAt('/pricing/lists?search=vip&active=yes&page=2', '/pricing/lists/l1');
+    const here = listPage(router);
+    await here.backToList();
+    expect(router.currentRoute.value.fullPath).toBe('/pricing/lists?search=vip&active=yes&page=2');
     expect(here.removingHere.value).toBe(true);
   });
 });

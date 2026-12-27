@@ -105,6 +105,23 @@ export async function shootConfirm(page: Page, key: string, testid: string, open
 /** The dialog of a FormModal or a ConfirmDialog (Ionic moves it to ion-app). */
 export const dialog = (page: Page, testid: string): Locator => page.locator(`ion-modal[data-testid=${testid}]`);
 
+/** «Delete» in the bar of a price list's detail, or in its «⋮» where the bar folds its actions (a phone, a tablet upright),
+ *  then confirmed. The bar has its actions, folded or not, once the list is on view. Price Lists, when the detail was
+ *  opened from it, stays under it with a closed dialog of the same name: only the open one has its buttons. */
+export async function deleteFromDetail(page: Page): Promise<void> {
+  await expect(shown(page).locator('[data-testid=pricing-detail-summary]')).toBeVisible();
+  const more = shown(page).locator('[data-testid=topbar-more]');
+  if (await more.isVisible()) {
+    await more.click();
+    await page.locator('[data-testid=topbar-more-menu] [data-testid=pricing-detail-delete]').click();
+  } else {
+    await shown(page).locator('[data-testid=pricing-detail-delete]').click();
+  }
+  const submit = dialog(page, 'pricing-list-delete').locator('[data-testid=pricing-list-delete-submit]');
+  await expect(submit).toBeVisible();
+  await submit.click();
+}
+
 /** Types into an Ionic field of the open dialog. */
 export async function fill(page: Page, testid: string, value: string): Promise<void> {
   const input = page.locator(`[data-testid=${testid}] input`).first();
