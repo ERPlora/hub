@@ -217,6 +217,9 @@ THE_PERSONS_OWN = {
     ("schemas.fields", "STEP_READS_NOTHING"): "what they wrote between braces, which is no datum",
     ("queries.problems", "NO_SECRET"): "the name of a secret",
     ("queries.flows", "AMBIGUOUS_FLOW"): "what they looked for and the names of their automations",
+    ("services.attempts", "FLOW_REUSED"): "the name of the automation the same attempt created",
+    ("services.attempts", "COPY_REUSED"): "the name of the copy the same attempt made, from the name of its original",
+    ("services.attempts", "RUN_REUSED"): "the name of the automation the same attempt ran",
 }
 #: Not a refusal: the name a copy takes, from the name the person wrote.
 NOT_A_REFUSAL = {("services.flows", "COPY_OF")}

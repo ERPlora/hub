@@ -6,6 +6,8 @@ import type { FlowRefIn } from './flows';
 
 export interface RunIn extends FlowRefIn {
   input?: Record<string, unknown>;
+  /** The same on a retry, which answers with the run the first try started instead of running it again. */
+  attempt_key?: string;
 }
 
 /** One entry of a run's log, as the engine writes it. */

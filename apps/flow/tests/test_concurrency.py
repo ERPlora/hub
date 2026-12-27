@@ -300,3 +300,35 @@ def test_two_people_turning_the_same_recipe_on_at_once_build_one_automation():
     flow = Flow.objects.get(recipe="appointment/customer_cancelled")
     assert (flow.enabled, flow.grants) == (True, ["task.task.create"])
     assert OutboxEvent.objects.filter(name="flow.flow.created").count() == 1
+
+
+# The same attempt sent three times at once: its answer was lost and the screen sent it again (FLOW-F09, F06, F15).
+
+ATTEMPT = "attempt-0190c5a0-0012"
+
+
+def made_once(results, name: str) -> set:
+    assert not [result for result in results if isinstance(result, Exception)], results
+    assert OutboxEvent.objects.filter(name=name).count() == 1
+    return {result.id for result in results}
+
+
+def test_an_automation_sent_three_times_at_once_by_the_same_attempt_is_created_once():
+    data = {"name": "Weekly order", "steps": [TASK_STEP], "attempt_key": ATTEMPT}
+    results = at_once(*(lambda: run("flow.flow.create", data) for _ in range(3)))
+    assert made_once(results, "flow.flow.created") == {Flow.objects.get().id}
+
+
+def test_a_copy_sent_three_times_at_once_by_the_same_attempt_is_made_once():
+    original = make_flow("Welcome")
+    data = {"id": str(original.id), "attempt_key": ATTEMPT}
+    results = at_once(*(lambda: run("flow.flow.duplicate", data) for _ in range(3)))
+    assert made_once(results, "flow.flow.created") == {Flow.objects.get(name="Copy of Welcome").id}
+
+
+def test_a_run_sent_three_times_at_once_by_the_same_attempt_runs_once():
+    flow = make_flow(trigger_kind=Flow.Trigger.MANUAL)
+    data = {"id": str(flow.id), "attempt_key": ATTEMPT}
+    results = at_once(*(lambda: run("flow.flow.run", data) for _ in range(3)))
+    assert made_once(results, "flow.run.started") == {FlowRun.objects.get().id}
+    assert Task.objects.count() == 1

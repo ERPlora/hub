@@ -114,16 +114,18 @@ const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['
     data-node="trigger"
   >
     <div class="flow-card">
-      <button
-        type="button"
-        class="flow-card__open"
-        :aria-expanded="open ? 'true' : 'false'"
-        data-testid="flow-trigger-open"
-        @click="emit('toggle')"
-      >
-        <span class="flow-card__eyebrow">{{ $t('flow.trigger.when') }}</span>
-        <span class="flow-card__title">{{ describeTrigger(trigger, catalog, phrasing) }}</span>
-      </button>
+      <div class="flow-card__row">
+        <button
+          type="button"
+          class="flow-card__open"
+          :aria-expanded="open ? 'true' : 'false'"
+          data-testid="flow-trigger-open"
+          @click="emit('toggle')"
+        >
+          <span class="flow-card__eyebrow">{{ $t('flow.trigger.when') }}</span>
+          <span class="flow-card__title">{{ describeTrigger(trigger, catalog, phrasing) }}</span>
+        </button>
+      </div>
       <div
         v-if="open"
         class="flow-card__panel"

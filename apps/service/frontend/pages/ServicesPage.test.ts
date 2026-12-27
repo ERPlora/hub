@@ -27,6 +27,7 @@ import {
 import { service } from '../__tests__/service';
 import ServiceFormModal from '../components/ServiceFormModal.vue';
 import ServicesPage from './ServicesPage.vue';
+import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests__/amount-filter';
 import { itIsAWholeRange } from '../../../../base/frontend/__tests__/whole-filter';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
@@ -350,4 +351,29 @@ describe('a whole-number filter (Duration)', () => {
   });
 
   itIsAWholeRange(setup, 'duration_minutes');
+});
+
+describe('ServicesPage: «Price» is read as every amount of the Hub', () => {
+  it('filters an amount as it is typed, so the guard over amount filters sees it', async () => {
+    const s = await setup();
+    const price = s.prop<DataTableColumn<ServiceOut>[]>('columns').find((column) => column.key === 'price');
+    expect(price?.filter).toEqual({ type: 'range', amount: true });
+  });
+
+  itReadsAmountFiltersAsTheHub({
+    ends: ['price_from', 'price_to'],
+    params: ['price_min', 'price_max'],
+    async open(money) {
+      const s = await setup({ business: business({ currency: money.currency, currency_decimals: money.decimals }) });
+      await s.show(page(ROWS));
+      return {
+        async filter(values) {
+          s.table().vm.$emit('filtersChange', values);
+          await flush();
+        },
+        query: () => s.list().at(-1) as Record<string, unknown>,
+        says: () => s.prop<Record<string, string>>('filterErrors'),
+      };
+    },
+  });
 });

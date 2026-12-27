@@ -691,7 +691,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:37ce3bc0e002 -->
+<!-- from WORKBOOK.md sha256:03f2cb6a3b66 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -719,7 +719,8 @@ Steps:
      changed on this screen has not been saved."): "Keep editing" stays with what was changed and "Discard changes"
      leaves. Any other way out of that screen (the side menu, "My apps", a link, a tab of the bar at the bottom) asks
      the same; after "Keep editing", the bar at the bottom still marks the screen's tab and the next way out asks
-     again. With no changes, it leaves at once. "My apps" in the bar also leads out: the sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
+     again. With no changes, it leaves at once. "My apps" in the bar also leads out: the sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. A word that does not fit its tile, such as
+     "Automatizaciones" in Spanish, goes on below with a hyphen. "Home" is
      there even while the list loads, when it is empty or when it could not be read. The sheet always fits the
      page, with its title and its "×" in view, also in Chrome on a tablet or a phone with the address bar shown and
      with the interface size at 120 %; the apps that do not fit scroll inside the sheet.
@@ -913,7 +914,7 @@ In ERPlora's own business, which has no plan and buys nothing, its owner has nei
 Involved: BASE-F40, BASE-F104, ACCOUNTS-F29, BASE-F132
 
 ### BASE-F132 Open the Hub on a phone with the side menu's code
-<!-- from WORKBOOK.md sha256:2f3331e9d65a -->
+<!-- from WORKBOOK.md sha256:b4488ebfbb63 -->
 Status: done
 Actor: anyone who has entered the business
 Screen: The side menu, "Open on your phone"
@@ -932,9 +933,9 @@ Steps:
   5. To keep it there, they install it from the browser's menu: in Chrome on Android, "Install app"; in Safari on the
      iPhone or the iPad, Share → "Add to Home Screen". It stays on the home screen with its icon and the name
      "ERPlora", and tapping it opens the Hub full screen, without the browser's bar, like an app. That phone does not
-     need the ERPlora app. On the iPhone and the iPad, installed or in Safari, tapping a field fits the screen to what
+     need the ERPlora app. On a phone or a tablet, installed or in the browser, tapping a field fits the screen to what
      the keyboard leaves free and the field stays in view above it, the last ones of a form too, in a window or in a
-     page.
+     page. Closing the keyboard brings the whole screen back.
 In: the business's address.
 Out: nothing saved in the business.
 If it fails: if the code cannot be drawn, the address to type on the phone shows in its place, also over the page when

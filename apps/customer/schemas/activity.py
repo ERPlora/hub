@@ -11,10 +11,11 @@ from pydantic import field_validator
 from apps.customer.models import Activity
 from apps.customer.schemas.fields import OWN_KIND, CustomerOfIn, Page, PageIn, _decimals, _text
 from apps.customer.schemas.health import NOT_FOR_HEALTH_DATA
+from base.attempt_key import AttemptIn
 from base.who_acted import says_platform
 
 
-class NoteIn(CustomerOfIn):
+class NoteIn(AttemptIn, CustomerOfIn):
     content: _text(5000, 1) = Field(title=gettext_noop("Note"), description="The note.")
     title: _text(200) = Field(
         "", description="A title of the caller's own; empty: the history titles it by its kind, in the reader's language."

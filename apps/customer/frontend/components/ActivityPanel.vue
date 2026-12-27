@@ -3,9 +3,9 @@
 // with «Add» and comes back at the top of the activity by itself (`customer.activity.list` is live
 // and re-runs on `customer.note.added`). The activity keeps keys, never sentences: a kind with a text
 // in the app's catalogue is shown with it; another app's entry shows its own title. An amount is in the currency its
-// entry carries, one without, in the business's (customer-business-currency).
+// entry carries, one without, in the business's (customer-business-currency). A note whose answer is lost on its way says
+// that it could not be confirmed, and adding it again is the same attempt, which adds no other.
 import { formatDateTime, formatMoney, useFormRefusal, useLiveList, windowsOf } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
@@ -13,6 +13,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { recordMoney, useBusinessMoney } from '../lib/money';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { ActivityRow } from '../operations/activity';
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
@@ -65,7 +66,12 @@ function when(row: ActivityRow): string {
 
 // ── Add note ────────────────────────────────────────────────────────────────────────────────────
 const note = ref('');
-const { run: addNote, pending, error: noteError } = useCommand('customer.note.add');
+const noteWrite = useAttemptedWrite('customer.note.add', 'note', () => t('customer.notes.unknown'));
+const { run: addNote, pending, error: noteError } = noteWrite;
+watch(
+  () => props.customerId,
+  () => noteWrite.start(),
+);
 /** The note's reason, of the field or of none, goes as soon as it is typed again. */
 const { fieldErrors: noteRefused, refusedFields, showsError: noteShows } = useFormRefusal(useTemplateRef('noteForm'), noteError);
 const noteFieldError = computed(() => noteRefused.value.content);

@@ -57,6 +57,15 @@ describe('OrderPanel (SALES_ORDER-F04, F05, F06)', () => {
     expect(s.find('sales-order-line-p1').exists()).toBe(true);
   });
 
+  it('says that it could not be confirmed, not that it failed, when the answer was lost, with «Reintentar» (hub#4538)', async () => {
+    const said = 'No hemos podido confirmar si el pedido se guardó. Si vuelves a guardarlo no se duplicará.';
+    const s = await setup({ failure: said, unconfirmed: true });
+    const notice = s.find('sales-order-save-failed').text();
+    expect([notice.includes(said), notice.includes('No se pudo guardar el pedido')]).toEqual([true, false]);
+    await s.find('sales-order-save-retry').trigger('click');
+    expect(s.wrapper.emitted('save')).toHaveLength(1);
+  });
+
   it('neither saves nor delivers while a discount says its reason, and takes the person to that field', async () => {
     const s = await setup({ failure: 'Sin conexión' });
     s.draft.setDiscount('p1', '101');

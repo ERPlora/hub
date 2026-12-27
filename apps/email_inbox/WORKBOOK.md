@@ -181,7 +181,7 @@ va plano, en orden de llegada: un correo que contesta a uno anterior que no es e
 respuesta a Marta · lun 9:05», que lleva a ese correo y lo abre. Las notas internas van en amarillo, con su
 autor y su hora. **Ver anteriores** si hay más.
 
-Al pie del hilo, el redactor, plegado en «Escribe una respuesta…», que lo abre para responder, con el icono de **Nota
+Al pie del hilo, el redactor, plegado en «Responder…», que lo abre para responder, con el icono de **Nota
 interna** al lado. Abierto, elige entre **Responder** y **Nota interna**. Para responder: **De** (la cuenta de la
 conversación, con tu nombre), **Para** en fichas, ya con la dirección de respuesta del correo al que contestas, que se
 quitan con su aspa y crecen al escribir otra dirección (con las fichas de Clientes que coinciden como sugerencia), **Cc**
@@ -626,7 +626,7 @@ Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
-1. Abre la conversación; al pie del hilo, toca «Escribe una respuesta…». **Para** ya trae la dirección de respuesta del
+1. Abre la conversación; al pie del hilo, toca «Responder…». **Para** ya trae la dirección de respuesta del
    correo al que contestas (la que pide el correo, si la trae; si no, la de quien lo envió); en **Para** y en **Cc** se
    puede añadir a alguien más. Una dirección pegada de otro programa de correo con su nombre, «Ana López
    <ana@…>», queda en una sola ficha con ese nombre, y el correo le llega con él. Una lista pegada con una dirección
