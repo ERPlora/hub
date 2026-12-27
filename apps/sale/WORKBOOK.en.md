@@ -1551,7 +1551,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:c68792668f82 -->
+<!-- from WORKBOOK.md sha256:27895b668a14 -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1567,6 +1567,8 @@ Steps:
    text", "Send the receipt by email" and "Share the receipt". These last two start off: turned on, the
    receipt's window offers to send it by email and to share it, both as a PDF.
 3. Press **Save**: "Settings saved." shows.
+4. Leaving **Sales & POS → Settings** with a change not saved first asks "Discard changes?": "Keep editing" keeps it
+   and "Discard changes" leaves without it, and the settings, opened again, show as saved.
 In: nothing from other apps.
 Out: the business's settings (one row). The server applies when charging "Allow cash / card / bank
 transfer", "Require a customer", "Allow discounts", the maximum discount and prices including VAT; the POS
