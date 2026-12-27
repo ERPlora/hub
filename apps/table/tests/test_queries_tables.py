@@ -95,6 +95,7 @@ def test_a_table_out_of_the_service_view_is_listed_inactive_unless_a_check_is_st
     make_table("3", zone=terrace)
     seated = make_table("4", zone=room, is_active=False)
     make_table("5", zone=room, is_active=False, blocked=True)
+    make_table("6", zone=room, blocked=True)
     make_session(seated)
     assert {row["number"]: (row["status"], row["shown_status"]) for row in tables()} == {
         "1": ("available", "available"),
@@ -102,10 +103,18 @@ def test_a_table_out_of_the_service_view_is_listed_inactive_unless_a_check_is_st
         "3": ("available", "inactive"),
         "4": ("occupied", "occupied"),
         "5": ("blocked", "inactive"),
+        "6": ("blocked", "blocked"),
     }
     numbers = lambda **p: [row["number"] for row in tables(**p)]  # noqa: E731
     assert numbers(status="inactive") == ["2", "3", "5"]
     assert numbers(status="available") == ["1"]
     assert numbers(status="occupied") == ["4"]
-    assert numbers(status="blocked") == []
-    assert [row["shown_status"] for row in tables(sort="status")] == ["available", "inactive", "inactive", "inactive", "occupied"]
+    assert numbers(status="blocked") == ["6"]
+    assert [row["shown_status"] for row in tables(sort="status")] == [
+        "available",
+        "blocked",
+        "inactive",
+        "inactive",
+        "inactive",
+        "occupied",
+    ]
