@@ -211,7 +211,8 @@
       "heading": "Añadir nota",
       "label": "Nota",
       "add": "Añadir",
-      "added": "Nota añadida"
+      "added": "Nota añadida",
+      "unknown": "No hemos podido confirmar si la nota se añadió. Si vuelves a añadirla no se duplicará."
     },
     "activity": {
       "heading": "Actividad",

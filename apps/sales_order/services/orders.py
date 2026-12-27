@@ -1,15 +1,18 @@
 """Writes of the orders (SALES_ORDER-F05, F10, F11): an order saved pending delivery, a pending one changed or
-cancelled. Every check runs before anything is written; each line takes the customer's price of today."""
+cancelled. Every check runs before anything is written; each line takes the customer's price of today. An order saved
+again by the same attempt, whose first answer was lost on its way, gets the order the first one saved."""
 
 import datetime as dt
+from collections.abc import Callable
 from uuid import UUID
 
+from django.db import IntegrityError
 from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import INTERNAL, atomic, operation
 from live.outbox import record_event
 
 from apps.sales_order import events
@@ -18,6 +21,7 @@ from apps.sales_order.prices import Priced, Pricer, Unpriced, weighed
 from apps.sales_order.queries.orders import as_line, find_order, load_order
 from apps.sales_order.schemas.orders import LineIn, OrderIn, OrderOut, OrderPatchIn, OrderRefIn
 from apps.sales_order.totals import line_amount, totals
+from base.attempts import attempt_of, done_before
 from base.business import business_zone
 from base.operations import call
 from base.queries.people import acting_name
@@ -27,6 +31,10 @@ PRODUCT_GONE = _("“%(name)s” is no longer sold: take it out of the order.")
 PRODUCT_UNKNOWN = _("A product of the order is no longer sold: take it out of the order.")
 CUSTOMER_GONE = _("That customer is not in this business.")
 DELIVERY_PAST = _("The delivery cannot be before today.")
+SAVED_REUSED = _(
+    "Order %(number)s was already saved, as it was before your latest changes. Find it in Orders: saving it again makes "
+    "another one."
+)
 SATURDAY = 5
 
 
@@ -185,6 +193,29 @@ def new_order(ctx: OperationContext, data: OrderIn, **attempt: str) -> SalesOrde
     return order
 
 
+def made_once(before: Callable[[], SalesOrder | None], make: Callable[[], SalesOrder]) -> tuple[SalesOrder, bool]:
+    """The order of an attempt, and whether it was made now: the one ``before`` finds or, without one, the one ``make``
+    makes. The same attempt sent at the same time waits for its number behind the first one, and then finds it."""
+    already = before()
+    if already is not None:
+        return already, False
+    try:
+        with atomic():
+            return make(), True
+    except IntegrityError:
+        already = before()
+        if already is None:
+            raise
+        return already, False
+
+
+def _saved_before(data: OrderIn) -> SalesOrder | None:
+    def reused(order: SalesOrder) -> Conflict:
+        return Conflict(str(SAVED_REUSED) % {"number": order.number}, code="sales_order.attempt_key_reused")
+
+    return done_before(data, lambda key: SalesOrder.objects.filter(attempt_key=key).first(), reused)
+
+
 def changed_order(ctx: OperationContext, order: SalesOrder, data: OrderPatchIn) -> bool:
     """Changes a pending ``order`` to what ``data`` sends; whether anything changed. Every check first."""
     must_be_pending(order)
@@ -236,7 +267,8 @@ ORDER_ASKS = {
     },
 )
 def create_order(ctx: OperationContext, data: OrderIn) -> dict:
-    return load_order(ctx, new_order(ctx, data))
+    order, _now = made_once(lambda: _saved_before(data), lambda: new_order(ctx, data, **attempt_of(data)))
+    return load_order(ctx, order)
 
 
 @operation(
