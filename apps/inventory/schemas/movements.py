@@ -73,7 +73,8 @@ class MovementOut(Schema):
         "Inventory never learnt it; else the reference itself."
     )
     unit_cost: int | None = Field(
-        description="Cost per unit in cents (receptions); null for whoever does not see the costs.",
+        description="What a unit cost when it moved, in cents; null when the product had no cost, when it was not noted "
+        "and for whoever does not see the costs.",
         json_schema_extra={"money": True, **COSTS},
     )
     actor: str = Field(description="Who made it.")
