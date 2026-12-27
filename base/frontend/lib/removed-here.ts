@@ -7,6 +7,8 @@ import { type LiveClient, provideLiveClient, type SubEvent, useLiveClient } from
 import { computed, type ComputedRef, getCurrentInstance, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { goBackToList } from './list-as-left';
+
 export interface RemovedHere {
   /** While a dialog of the screen removes the record, or once the screen removed it, while it still follows it. */
   removingHere: ComputedRef<boolean>;
@@ -15,7 +17,7 @@ export interface RemovedHere {
 }
 
 export interface RemovedPage extends RemovedHere {
-  /** Back to the list in place of the record, which no longer exists. */
+  /** Back to the list in place of the record, which no longer exists: as it was left, when the record was opened from it. */
   backToList: () => Promise<void>;
 }
 
@@ -77,7 +79,7 @@ export function useRemovedPage(list: string, record: () => string, asking: () =>
     removing,
     backToList: async () => {
       removed.value = record();
-      await router.replace(list);
+      await goBackToList(router, list);
     },
   };
 }

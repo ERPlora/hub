@@ -5,7 +5,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { login } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
-import { cleanPricing, dialog, newList, stamp } from './pricing-helpers';
+import { cleanPricing, deleteFromDetail, newList, stamp } from './pricing-helpers';
 import { psql } from './psql';
 import { holdAnswer, saidMeanwhile } from './removal-race';
 import { A } from './stack';
@@ -20,19 +20,6 @@ async function openList(page: Page, id: string): Promise<void> {
   await expect(shown(page).locator('[data-testid=pricing-detail-summary]')).toBeVisible();
 }
 
-/** «Delete» in the bar, or in its «⋮» where the bar folds its actions (a phone, a tablet upright), then confirmed. */
-async function confirmDelete(page: Page): Promise<void> {
-  const more = shown(page).locator('[data-testid=topbar-more]');
-  if (await more.isVisible()) {
-    await more.click();
-    await page.locator('[data-testid=topbar-more-menu] [data-testid=pricing-detail-delete]').click();
-  } else {
-    await shown(page).locator('[data-testid=pricing-detail-delete]').click();
-  }
-  await expect(dialog(page, 'pricing-list-delete')).toBeVisible();
-  await page.locator('[data-testid=pricing-list-delete-submit]').click();
-}
-
 for (const size of FLEET_SIZES) {
   for (const held of [false, true]) {
     const when = held ? 'with the live notice before the answer' : 'as usual';
@@ -45,7 +32,7 @@ for (const size of FLEET_SIZES) {
       await openList(page, list.id);
       if (held) await holdAnswer(page, '**/api/pricing/price_lists/delete');
       const said = await saidMeanwhile(page, { selector: NOT_FOUND });
-      await confirmDelete(page);
+      await deleteFromDetail(page);
       await expect(page).toHaveURL(`${A}/pricing/lists`);
       await expect(shown(page).locator('[data-testid=pricing-lists-row]', { hasText: list.code })).toHaveCount(0);
       // The way back and the live notice are both over well within this.

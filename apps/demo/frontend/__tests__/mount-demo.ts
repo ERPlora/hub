@@ -2,6 +2,7 @@
 // a test double of ion-alert. Pages are mounted as the shell would.
 import type { SessionMe } from '@erplora/ui/shell';
 import { type Component, defineComponent, h } from 'vue';
+import type { Router } from 'vue-router';
 
 import { mountInShell } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
@@ -33,11 +34,13 @@ export interface MountOptions {
   locale?: 'en' | 'es';
   session?: SessionMe;
   stubs?: Record<string, unknown>;
+  /** The browser's own history with the entries below the page (`browserAt`). */
+  router?: Router;
 }
 
 export async function mountDemo(component: Component, options: MountOptions = {}) {
   const stubs = { IonAlert: AlertStub, ...options.stubs };
-  const mounted = await mountInShell(component, { ...options, stubs }, { path: '/demo/items', session: MANAGER, messages: { en, es } });
+  const mounted = await mountInShell(component, { ...options, stubs }, { path: '/demo/items', session: MANAGER, messages: { en, es }, router: options.router });
   return { ...mounted, result: mounted.resultOn };
 }
 
