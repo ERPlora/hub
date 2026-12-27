@@ -22,6 +22,8 @@ import {
 } from '../__tests__/mount-chat';
 import { BLOCK, CONVERSATION, conversationRow, message, UNBLOCK } from '../__tests__/team';
 import FilePreview from '../../../../base/frontend/components/FilePreview.vue';
+import { useUnsentWriting } from '../../../../base/frontend/lib/unsent-writing';
+import { chatWriting } from '../lib/writing';
 import type { ConversationOut } from '../operations';
 import TeamConversation from './TeamConversation.vue';
 import source from './TeamConversation.vue?raw';
@@ -41,7 +43,7 @@ const ANSWER = message('m9', { author: 'agent', author_name: 'Marta', text: 'Sí
 
 async function setup(row: ConversationOut = conversationRow(), options: BusinessMountOptions = {}) {
   const s = await mountTeam(TeamConversation, {
-    props: { conversationId: CONVERSATION },
+    props: { conversationId: CONVERSATION, unsent: useUnsentWriting(chatWriting) },
     stubs: { IonPopover: PopoverStub },
     ...options,
   });
@@ -269,7 +271,7 @@ describe('TeamConversation', () => {
 
   it('puts what its window gives at the start of its head (the topbar’s «Back»), also once the conversation is gone', async () => {
     const Host = defineComponent(() => () =>
-      h(TeamConversation, { conversationId: CONVERSATION }, { lead: () => h('button', { 'data-testid': 'lead' }, 'Back') }),
+      h(TeamConversation, { conversationId: CONVERSATION, unsent: useUnsentWriting(chatWriting) }, { lead: () => h('button', { 'data-testid': 'lead' }, 'Back') }),
     );
     const s = await mountTeam(Host);
     await s.live();

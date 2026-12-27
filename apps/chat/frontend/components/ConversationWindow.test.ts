@@ -8,15 +8,17 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
+import { useUnsentWriting } from '../../../../base/frontend/lib/unsent-writing';
 import { mountTeam } from '../__tests__/mount-chat';
 import { CONVERSATION, conversationRow, message } from '../__tests__/team';
+import { chatWriting } from '../lib/writing';
 import ConversationWindow from './ConversationWindow.vue';
 import TeamConversation from './TeamConversation.vue';
 
 const OTHER = '01a16000-0000-7000-8000-0000000000c2';
 
 async function setup(conversationId = CONVERSATION, props: Record<string, unknown> = { copyLink: true }) {
-  const s = await mountTeam(ConversationWindow, { props: { open: !!conversationId, conversationId, ...props } });
+  const s = await mountTeam(ConversationWindow, { props: { open: !!conversationId, conversationId, unsent: useUnsentWriting(chatWriting), ...props } });
   if (conversationId) await s.live();
   const modal = () => s.wrapper.findComponent(FormModal);
   return { ...s, modal };
@@ -24,8 +26,9 @@ async function setup(conversationId = CONVERSATION, props: Record<string, unknow
 
 /** The topbar's window: the conversations in its slot until one is picked. */
 async function withList(conversationId = '', locale: 'en' | 'es' = 'en') {
+  const unsent = useUnsentWriting(chatWriting);
   const Host = defineComponent(() => () =>
-    h(ConversationWindow, { open: true, conversationId, testid: 'chat-bar-window' }, () => h('p', { 'data-testid': 'the-list' }, 'List')),
+    h(ConversationWindow, { open: true, conversationId, unsent, testid: 'chat-bar-window' }, () => h('p', { 'data-testid': 'the-list' }, 'List')),
   );
   const s = await mountTeam(Host, { locale });
   if (conversationId) await s.live();

@@ -458,11 +458,16 @@ Pasos:
    quien contesta, y su navegador suena.
 4. Al momento le llega también por correo, con el enlace para seguir la conversación, salvo que se haya dado de baja de
    los correos de esa conversación.
+5. Lo escrito y no enviado sigue en su conversación mientras estás en **Conversaciones**: cerrar la ventana (con su
+   botón o con el Atrás del navegador) o abrir otra conversación no lo borra, y al volver está ahí, con sus archivos.
+   Salir de **Conversaciones** con algo a medias, en la conversación que sea, pregunta «¿Descartar los cambios?», con
+   **Seguir editando** y **Descartar cambios**; al recargar o cerrar la pestaña pregunta el navegador. El Hub no guarda
+   borradores.
 Entra: el texto y los archivos de la respuesta.
 Sale: la respuesta en la conversación, firmada con el nombre de quien contesta, y sus archivos en el espacio de ficheros
 del negocio; aviso `chat.message.sent`. El correo al cliente (CHAT-F10).
-Si falla: si no sale, el motivo encima del cuadro, con lo escrito y sus archivos conservados; repetir no la duplica. Sin
-espacio en el plan para sus archivos, «No queda espacio para ese archivo: tu plan incluye …». Con 3 mensajes seguidos
+Si falla: si no sale, el motivo encima del cuadro, con lo escrito y sus archivos conservados; repetir no la duplica,
+tampoco tras cerrar la ventana y volver a abrirla. Sin espacio en el plan para sus archivos, «No queda espacio para ese archivo: tu plan incluye …». Con 3 mensajes seguidos
 del equipo sin que el cliente haya contestado, no sale hasta que el cliente vuelva a escribir.
 Implicados: CHAT-F10, CHAT-F19, CHAT-F24
 
@@ -728,7 +733,9 @@ Pasos:
    misma ventana (CHAT-F14).
 2. Se abre una ventana con las conversaciones, la del mensaje más reciente arriba con su marca de sin leer.
 3. Toca una: su hilo, con sus archivos y **Abierta / Cerrada**; contesta como en la pantalla del Chat, y **Atrás**
-   vuelve a la lista.
+   vuelve a la lista. Lo escrito y no enviado sigue en su conversación mientras el Hub está abierto: **Atrás**, cerrar
+   la ventana o ir a otra pantalla no lo borra, y al recargar o cerrar la pestaña con algo a medias pregunta el
+   navegador.
 4. Al cerrar la ventana, o con el Atrás del navegador, sigues en la pantalla en la que estabas, con lo que tenías a
    medias (la cuenta de la caja incluida).
 Entra: el permiso del Chat.
@@ -1105,7 +1112,11 @@ Todas las claves son UUIDv7.
   el mismo del chat de soporte, con `side: 'agent'`; el QR de la página es una fuente de la pieza común del QR,
   `chat.page.cards` (`queries/page_qr.py`), que abre `QrCardsWindow` con su imagen, `chat.page.qr`, en `QrShareActions`. La página del cliente pinta su hilo y su cuadro con
   Bootstrap (más abajo) con las mismas reglas de `SupportChat` (días, tandas, enlaces, límites de archivos, desplazamiento).
-  El servidor del chat de soporte de ERPlora no se comparte ni cambia.
+  El servidor del chat de soporte de ERPlora no se comparte ni cambia. Lo escrito y no enviado de cada conversación es
+  de quien muestra la ventana (`writing` de `SupportChat`, con la `client_key` del mensaje), en la pieza común
+  `base/frontend/lib/unsent-writing.ts`, la misma de la Bandeja de WhatsApp: la pantalla la toma con `useUnsentScreen`
+  (pregunta al salir y lo descarta al dejar de verse) y la ventana de la barra superior con `useUnsentWriting` y
+  `useAskBeforeUnload`.
 - **Los archivos** pasan por `base.queries.files.refuse_past_the_plans_space` al guardarse, los del cliente y los del
   equipo, y los sirven solo las operaciones del Chat. A la página del cliente el rechazo le llega con su propio texto,
   no con el del plan del negocio.
