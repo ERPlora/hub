@@ -3,7 +3,7 @@
 // takes instead and those a button of the notice takes («Undo», close), and whether the screen had a band as high as
 // the notice, within the short stretch it may move from its edge and its half of the window, clear of every control.
 // And, with a toast at each edge, whether they overlap and whether a tap on «Undo» reaches it.
-import type { Page } from '@playwright/test';
+import { type Page, test } from '@playwright/test';
 
 /** The room a toast keeps from a control beside it, which a band clear for it has to hold too. */
 const GAP_PX = 12;
@@ -143,6 +143,31 @@ export const coverOf = (page: Page, edge: Edge): Promise<Cover> =>
 /** What the card of a new notice covers of the screen on view now. */
 export const arrivalCoverOf = (page: Page): Promise<Cover> =>
   page.evaluate(coverInPage, { controls: CONTROLS, ...ARRIVAL, gap: GAP_PX, stretch: STRETCH_PX });
+
+/** The words a fault says of the notice measured, and of its buttons. */
+export const TOAST = { notice: 'the toast', buttons: '«Deshacer»' };
+export const CARD = { notice: 'the card of a new notice', buttons: 'a button of the card' };
+export type Notice = typeof TOAST;
+
+/** What is wrong with `cover`: a tap the notice takes, a tap a button of it takes on a screen that had room for it, or
+ *  a control it covers on a screen that had room clear of them. */
+export function faults(where: string, cover: Cover, words: Notice = TOAST): string[] {
+  const out = cover.stolen.map((control) => `${where}: ${words.notice} takes the tap meant for ${control}`);
+  if (!cover.seeThrough) out.push(...cover.takenByButton.map((control) => `${where}: ${words.buttons} takes the tap meant for ${control}`));
+  if (cover.covered.length && (!cover.seeThrough || cover.room)) {
+    out.push(`${where}: ${words.notice} covers ${cover.covered.join(', ')} with room clear of every control on the screen`);
+  }
+  return out;
+}
+
+/** Where a button of the notice lies on a control of a screen with no room for it: declared, it keeps its own tap, and
+ *  kept in the report as an annotation. */
+export function declared(where: string, cover: Cover, words: Notice = TOAST): void {
+  if (!cover.seeThrough) return;
+  for (const control of cover.takenByButton) {
+    test.info().annotations.push({ type: `${words.buttons} over a control, no room`, description: `${where}: ${control}` });
+  }
+}
 
 /** A toast at each edge at once: whether they overlap, whether each keeps to its half of the window, and whether a tap
  *  in the middle of the bottom one's «Undo» reaches it. */
