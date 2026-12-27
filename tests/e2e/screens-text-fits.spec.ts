@@ -1,6 +1,6 @@
 // flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11, BASE-F30, BASE-F35, BASE-F37 — every screen of every app
 // of the Hub (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at
-// the three sizes, on a phone of 320 and, every screen, on one of 360 with the interface at its largest (text-fits-sizes.ts), in Roboto,
+// the three sizes, on a phone of 320 and, every screen and every window of a «+», on one of 360 with the interface at its largest (text-fits-sizes.ts), in Roboto,
 // the font the tablets draw it in, reads its texts whole (text-cut.ts), and so does the
 // window each «+» of its lists opens (text-fits-windows.ts): no text cut by its box with no title to read it whole, no field's hint
 // longer than its field, no word split over two lines with no hyphen, and nothing past the right edge of the page. Every screen
