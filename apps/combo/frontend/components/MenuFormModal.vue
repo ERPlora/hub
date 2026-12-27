@@ -155,9 +155,13 @@ async function save(): Promise<void> {
   } catch {
     return; // The dialog paints the error; what was typed stays.
   }
-  // Shown as saved: what is typed while a refused photo waits goes on this menu, compared with what it has now.
+  // Closed as it was (Ionic paints it while it leaves); with its photo refused it stays on the menu saved, and what is
+  // typed meanwhile goes on it, compared with what it has now.
+  if (await photo.save(saved)) {
+    open.value = false;
+    return;
+  }
   form.value = fromCombo(saved);
-  if (await photo.save(saved)) open.value = false;
 }
 
 // An untouched price follows the business's money when it answers after the window opened: that is no change.

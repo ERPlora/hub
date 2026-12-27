@@ -7,6 +7,7 @@
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
+import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { ComboOut } from '../operations';
@@ -242,6 +243,22 @@ describe('MenuFormModal: photo', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
+  // Ionic paints a closing window while it leaves: a new menu is still «New menu», with the price as it was typed (hub#4973).
+  it('a new menu that saves, its photo with it, closes showing what it showed when Save was pressed', async () => {
+    const s = await setup();
+    s.answerBy({ '/api/combo/combos': [201, { ...DETAIL, price: 1350 }], '/api/combo/combos/image/upload': [200, DETAIL] });
+    await ionValue(s.field('name'), 'Menú del día', 'ionInput');
+    await ionValue(s.field('price'), '13,5', 'ionInput');
+    s.tax().vm.$emit('update:modelValue', { id: 'restaurant.food', label: 'Restaurant — food · 10%' });
+    await chooseFile(s, new File(['ABC'], 'mine.png', { type: 'image/png' }));
+    await click(s.save());
+    await vi.waitFor(() => expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]));
+    const leave = leaveOf('combo-menu-form');
+    expect(leave?.leaving.title).toEqual(['New menu']);
+    expect(leave?.leaving.fields).toContain('combo-menu-form-price Closed price (EUR)=13,5');
+    expect(leave?.leaving).toEqual(leave?.pressed);
+  });
+
   it('a photo of its own that fails: the menu saved, «Save» stays on and «Retry» saves the rest too; in Spanish', async () => {
     const s = await setup(WITH_PHOTO, 'es');
     s.answerBy({
@@ -277,6 +294,7 @@ describe('MenuFormModal: photo', () => {
     await chooseFile(s, new File(['ABC'], 'mine.png', { type: 'image/png' }));
     await click(s.save());
     await vi.waitFor(() => expect(s.inDoc('combo-menu-form-photo-failed')).not.toBeNull());
+    expect(s.inDoc('combo-menu-form')?.getAttribute('aria-label')).toBe('Menu · Menú del día');
     await ionValue(s.field('price'), '14,50', 'ionInput');
     s.answerBy({ '/api/combo/combos/update': [200, { ...MADE, price: 1450 }], '/api/combo/combos/image/upload': [200, MADE] });
     await click(s.save());
