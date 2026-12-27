@@ -249,7 +249,7 @@ delivered, "This business is not taking delivery orders right now") with "Try ag
 under the business's name, with no menu or order; the orders that phone already sent stay under **Your orders**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:a51ad0624f60 -->
+<!-- from WORKBOOK.md sha256:67c660e3b3a5 -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
@@ -257,7 +257,7 @@ under the business's name, with no menu or order; the orders that phone already 
 | Settings | "Loading…"; the zones, loading; while saving, **Save** waits; in the window of the order-ahead address's QR, the shape of the card while it comes, and **Download PDF** and **Print on A4** wait | The settings, not applicable: until saved, the factory ones. Without zones, "No delivery zones yet" with "Add one for each area you deliver to, with its postal codes."; with **Orders ahead for delivery** on, instead, "Without delivery zones, nobody can order for delivery." with **Add zone** | "The settings could not be loaded."; that of saving, in a notice above **Save** with its reason; "The delivery zones could not be loaded." with "Retry"; that of saving a zone, in its window and under its field; that of deleting it, in a passing notice; "The link could not be copied: select it and copy it by hand."; in the QR window, "The link could not be copied.", "The QR could not be downloaded." and what fails when printing or downloading the PDF, with its reason, in a passing notice |
 | Orders | The list loading; while an order is accepted or rejected, its two buttons wait | "No orders to accept", with "The orders of tables without an open check and those ordered ahead will show up here." | The list's, with "Retry"; that of accepting or rejecting, in a passing notice with its reason |
 | Order-ahead page | Those of the Table page | Those of the Table page | Those of the Table page, except the QR's, which there is none of here; with neither pickup nor delivery, "This business is not taking pickup orders right now" (or "… delivery orders right now", if it only delivered) with "Try again later or call the restaurant.", with only the business's name; an empty field of the order, under the field; a phone that is not valid, its reason from Customers; "That time has already passed: pick a later one."; "There is no pickup at that time: pick a time within today's opening hours." ("There is no delivery at that time…", for delivery); "We do not deliver to that postal code.", under **Postal code**; their zone's minimum order, above **Send order**; if the business turns one of the two off while ordering, its reason in the order, which stays with the other one to be sent |
-| Table page | "Loading the menu…"; on a dish's card, "Loading its options…"; while it is sent, **Send order** waits; while an order is cancelled, its **Cancel order** waits; in **Your check**, "Loading your check…" | "No dishes on the menu yet", with "Ask the staff what you can order."; the order with nothing in it, "Your order is empty" with "Add dishes from the menu." | "The menu could not be loaded." with "Retry"; on the card, "Its options could not be loaded." with "Retry"; a QR that no longer works, "This QR is no longer active" with "Ask the staff for help.", with nothing of the business; a refused order, its reason in the order, which stays to be sent again; without a connection, "No connection. Check it and send the order again."; outside the opening hours, if the business only lets orders in within them, "Orders are not being taken right now" with "Ask the staff."; if **Your orders** or the check cannot be brought up to date, "Reconnecting…" and what is painted stays; the check that cannot be read, "Your check could not be loaded." with "Retry"; that of cancelling an order, under **Your orders**: "This order has already been decided." if the restaurant decided it first, with its real status on the order, and without a connection, "No connection. Check it and try again." |
+| Table page | "Loading the menu…"; on a dish's card, "Loading its options…"; while it is sent, **Send order** waits; while an order is cancelled, its **Cancel order** waits; in **Your check**, "Loading your check…" | "No dishes on the menu yet", with "Ask the staff what you can order."; the order with nothing in it, "Your order is empty" with "Add dishes from the menu." | "The menu could not be loaded." with "Retry"; on the card, "Its options could not be loaded." with "Retry"; a QR that no longer works, "This QR is no longer active" with "Ask the staff for help.", with nothing of the business; a refused order, its reason in the order, which stays to be sent again; with no answer when sending it, "We couldn’t confirm whether your order was sent. Sending it again won’t send it twice."; outside the opening hours, if the business only lets orders in within them, "Orders are not being taken right now" with "Ask the staff."; if **Your orders** or the check cannot be brought up to date, "Reconnecting…" and what is painted stays; the check that cannot be read, "Your check could not be loaded." with "Retry"; that of cancelling an order, under **Your orders**: "This order has already been decided." if the restaurant decided it first, with its real status on the order, and without a connection, "No connection. Check it and try again." |
 
 "Reconnecting…" while the live connection recovers (what is painted stays).
 
@@ -375,7 +375,7 @@ menu says "This dish is no longer on the menu." when tapped, and leaves it.
 Involved: ONLINE_ORDER-F01, INVENTORY-F26, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 The customer orders from their table
-<!-- from WORKBOOK.md sha256:dacba0194298 -->
+<!-- from WORKBOOK.md sha256:c6cf17ec6597 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -403,7 +403,11 @@ out of your order and add it again."); a modifier group (also that of a dish of 
 a dish of the set menu sold out (Modifiers' or Menus' reason); too many orders in a row from the same table or in the business ("Too many orders in a
 row. Try again in a few minutes or ask the staff for help."); a QR that no longer works ("This QR is no longer
 active"); outside the opening hours, if the business only lets orders in within them ("Orders are not being taken
-right now. Ask the staff."); without a connection ("No connection. Check it and send the order again."). A quantity
+right now. Ask the staff."). With no answer from the restaurant, because the connection dropped while sending it: "We
+couldn’t confirm whether your order was sent. Sending it again won’t send it twice."; tapping **Send order** again, if
+the first one had arrived, the page says "Order sent" with that same order, which goes into Orders, the table's check
+and the kitchen only once; if the order was changed meanwhile, "Your order was already sent, as it was before your
+latest changes. Sending it again sends another order.". A quantity
 that does not fit the step of its unit is not saved ("The quantity does not fit the step of the product (1 g)."). A
 quantity typed that reads two ways ("1,250", which could be 1250 or 1.25) stays as typed with both readings under it,
 "This figure can be read in two ways: …", and neither **Add** nor **Send order** goes on until one of the two is written. A
@@ -414,13 +418,14 @@ total at today's prices; tapping **Send order** again sends it with that total.
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10, SALE-F42
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:a71003ffebf2 -->
+<!-- from WORKBOOK.md sha256:97f149147490 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
 Screen: Orders; Sales › Sell, "Choose table"
 Steps:
 1. If the table already has an open check, the order goes into it without waiting and is sent to the kitchen with
-   everything the check had not sent yet, also what the waiter had entered at the POS.
+   everything the check had not sent yet, also what the waiter had entered at the POS. It goes in only once, even if the
+   customer sends it again because the answer did not reach them.
 2. If not, the order waits. While it waits, its table shows "Occupied" on the floor plan and in "Choose table" at the
    POS, at once and without reloading, also if it was Reserved; no check is opened and the booking is not touched. It
    waits in **Orders**, with each pending order: the table, what it asks for, its total and when it arrived. The
@@ -530,7 +535,7 @@ If it fails: does not apply; the order itself sets it.
 Involved: ONLINE_ORDER-F05, ONLINE_ORDER-F07, SALE-F19, KITCHEN-F05, KITCHEN-F08, KITCHEN-F10
 
 ### ONLINE_ORDER-F09 The customer orders ahead for pickup
-<!-- from WORKBOOK.md sha256:094a8ec56f2c -->
+<!-- from WORKBOOK.md sha256:217ef9b8b3c9 -->
 Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
@@ -552,7 +557,8 @@ time has already passed: pick a later one."); the business is closed at that tim
 pickup at that time: pick a time within today's opening hours."); too many orders in a row from the same phone or in
 the business ("Too many orders in a row…"); a dish, a set menu or a modifier no longer offered (under its line, as at a table); a
 quantity that reads two ways (as at a table); a price that changed while ordering (as at a table); the business turned orders
-ahead for pickup off while ordering ("This business is not taking pickup orders right now"); no connection.
+ahead for pickup off while ordering ("This business is not taking pickup orders right now"); no answer from the
+restaurant (as at a table: sending it again does not send it twice, even once its time has passed).
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11, ONLINE_ORDER-F12, ONLINE_ORDER-F14,
 SCHEDULE-F10, CUSTOMER-F01
 
@@ -747,7 +753,7 @@ If it fails: without a connection, "Reconnecting…" and what is painted stays u
 Involved: ONLINE_ORDER-F11, ONLINE_ORDER-F14, ONLINE_ORDER-F15, ONLINE_ORDER-F17
 
 ### ONLINE_ORDER-F17 Erase a customer's personal data (GDPR)
-<!-- from WORKBOOK.md sha256:a994639c4243 -->
+<!-- from WORKBOOK.md sha256:258836d988a2 -->
 Status: done
 Actor: system
 Screen: Orders
@@ -755,10 +761,12 @@ Steps:
 1. A card's personal data is erased in Customers.
 2. Its delivery orders are left without an address or a postal code, also those already accepted or rejected. The name
    and the phone are not copied here: they come from the card. **Orders** says "Deleted customer", without an address.
+   Its orders, the pickup ones too, no longer keep the fingerprint of what the customer sent (with their name, their
+   phone and their address), with which an order sent again is recognised.
 3. The delivery time, the lines, the delivery charge, the total and the status are kept. The check of Sales and its
    receipt keep their copy, which is a tax document, as Customers says.
 In: Customers' notice of erased data, with the card's id.
-Out: that card's orders without an address. Repeated, it changes nothing.
+Out: that card's orders without an address or the fingerprint of what was sent. Repeated, it changes nothing.
 If it fails: does not apply; the system does it on its own, and a notice not handled is tried again.
 Involved: ONLINE_ORDER-F15, ONLINE_ORDER-F16, CUSTOMER-F16
 
@@ -847,13 +855,13 @@ which only names it on that card. The same with the delivery zones: the read of 
 only names it on the card of what changes or deletes it, and the zones are given by the list.
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:243ced5e423e -->
+<!-- from WORKBOOK.md sha256:ad16284cdebb -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Gives a table a new code; the previous one stops working at once | regenerate the tables' QR codes (+ see tables) | F01 | `online_order.qr_code.regenerate` |
 | Sends a table's QR card to the receipt printer, with the platform's QR card: a Printing job with the `qr_card` paper ("Scan to order", the table, its zone and the address of its page) for the Receipt function, and says which printer prints it or that it waits in its queue. A table with no QR (409 `online_order.no_qr_code`), Printing off (409 `base.printing_off`) or no printer with the Receipt function (409 `base.no_receipt_printer`) leave nothing in the queue | see the tables' QR codes (+ see tables, print in Printing) | F02 | `online_order.qr_code.print` |
-| Saves the order of the table of a code: each dish with its modifiers and each set menu with its dishes and the modifiers of each one, at the menu's price and with the total the till will charge; if the table has an open check it goes into it and on to the kitchen, if the business accepts orders automatically it also opens the check, and if not, it waits; outside the opening hours, if the business only lets orders in within them, it saves nothing. Without a code, it saves a pickup order with the name, the phone and the pickup time, or a delivery order with the name, the phone, the address, the postal code and the delivery time, which always waits; the delivery one adds to its total the delivery charge of its postal code's zone (without a zone, 409 `online_order.no_delivery_zone`) and its dishes, as the customer sees them, must reach the zone's minimum order (409 `online_order.below_minimum`); with orders ahead for pickup, or delivery orders, off, it saves nothing (409 `online_order.pickup_off` or `online_order.delivery_off`); with the total the page showed (`shown_total`) and another one now, neither (409 `online_order.shown_changed`) | anyone with the table's QR or the order-ahead address, without a session | F04, F05, F07, F09, F12, F14 | `online_order.public.send` |
+| Saves the order of the table of a code: each dish with its modifiers and each set menu with its dishes and the modifiers of each one, at the menu's price and with the total the till will charge; if the table has an open check it goes into it and on to the kitchen, if the business accepts orders automatically it also opens the check, and if not, it waits; outside the opening hours, if the business only lets orders in within them, it saves nothing. Without a code, it saves a pickup order with the name, the phone and the pickup time, or a delivery order with the name, the phone, the address, the postal code and the delivery time, which always waits; the delivery one adds to its total the delivery charge of its postal code's zone (without a zone, 409 `online_order.no_delivery_zone`) and its dishes, as the customer sees them, must reach the zone's minimum order (409 `online_order.below_minimum`); with orders ahead for pickup, or delivery orders, off, it saves nothing (409 `online_order.pickup_off` or `online_order.delivery_off`); with the total the page showed (`shown_total`) and another one now, neither (409 `online_order.shown_changed`); with the key of an attempt already saved (`attempt_key`), it hands back its order and saves no other, and with other content, 409 `online_order.attempt_key_reused` | anyone with the table's QR or the order-ahead address, without a session | F04, F05, F07, F09, F12, F14 | `online_order.public.send` |
 | Cancels an order of a code's table that nobody has accepted or rejected yet, by the id its sending answered: it stops waiting and goes into no check. One already decided, accepted, rejected or cancelled (409 `online_order.order_decided`), another table's or one that does not exist (404 `online_order.order_not_found`), a code that opens no table (404 `online_order.qr_not_active`) or too many cancellations in a row from the table or in the business (429) change nothing | anyone with the table's QR, without a session | F19 | `online_order.public.cancel` |
 | Starts the card payment of the check the customer had before them, if it is still the only open check of a code's table: Redsys records the payment and gives its page and the signed form, which comes back to that table's page; with the check split (409 `online_order.check_split`), if it is no longer the table's open check (409 `online_order.check_changed`), with Redsys off (409 `online_order.pay_with_staff`) or after too many attempts in a row from the table or in the business (429), it starts nothing | anyone with the table's QR, without a session, with Redsys on | REDSYS-F03 | `online_order.public.pay` |
 | Accepts an order that waits: opens its table's check if it has none, puts its lines in it and sends them to the kitchen; a pickup order, into a new takeaway check with its customer and its pickup time; a delivery order, into a new check with its customer and its delivery time, with its zone's "Delivery" line at the delivery tax and the address, the postal code and the phone in its note, and its dishes to the kitchen as delivery, without the delivery charge, which is a service (without an address, because the customer's data was erased, 409 `online_order.no_delivery_address`) | accept or reject the tables' orders (+ open a table's check and write in it; for a pickup order, write in a check and put the customer on it) | F05, F10, F15, SALE-F19 | `online_order.order.accept` |

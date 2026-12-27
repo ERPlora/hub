@@ -67,6 +67,7 @@ describe('TableMenu for delivery', () => {
         postal_code: '28001',
       },
       shown_total: 370,
+      attempt_key: expect.stringMatching(/^order-/),
     });
   });
 

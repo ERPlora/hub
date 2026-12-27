@@ -4,18 +4,20 @@ table decided at once.
 The send holds the row of the table's code until it commits, so a regeneration that has already changed the code makes
 the send wait, and the old code then opens nothing: no order is ever saved for a QR that no longer works. Accepting and
 rejecting hold the same row and then the order's: two orders of a table without a check accepted at once open one
-check, and one order decided by two people at once is decided once, also when its table has no code row any more.
+check, and one order decided by two people at once is decided once, also when its table has no code row any more. The
+same attempt sent twice at once, from a table or ahead, saves one order: the second waits for the first's and gets it.
 """
 
 import pytest
 
+from apps.customer.models import Customer
 from apps.customer.tests.conftest import writes
 from apps.online_order.models import Order, TableCode
 from apps.sale.models.orders import Order as Check
 from apps.table.models import TableSession
 from base.tenancy.tests.concurrency import meanwhile, plan_with_room
 
-from .conftest import HUB_DB_COMMITTED, ctx_for, make_table, regenerate, run, visitor
+from .conftest import HUB_DB_COMMITTED, ctx_for, employee, make_table, regenerate, run, visitor, week
 
 __all__ = ["plan_with_room"]
 
@@ -127,3 +129,30 @@ def test_an_order_cancelled_with_its_qr_while_it_is_regenerated_waits_and_cancel
         run("online_order.qr_code.regenerate", {"id": str(table_id)}, ctx_for())
     assert getattr(other[0], "code", other[0]) == "online_order.qr_not_active"
     assert Order.objects.get().status == "pending"
+
+
+def the_same_attempt_twice_at_once(body: dict):
+    """What the first of two sends of ``body`` with one attempt's key answers, and what the second, sent meanwhile."""
+    def send():
+        return run("online_order.public.send", {**body, "attempt_key": "order-0190c5a0-0002"}, visitor())
+
+    with meanwhile(writes("online_order_order"), send) as other:
+        first = send()
+    return first, other[0]
+
+
+def test_the_same_attempt_sent_twice_at_once_into_a_table_s_check_goes_into_it_once(dishes):
+    table = make_table("4")
+    code = regenerate(table)
+    run("table.session.open", {"table_id": str(table.id)}, employee())
+    first, second = the_same_attempt_twice_at_once({"code": code, "lines": [{"product_id": str(dishes["cola"].id)}]})
+    assert getattr(second, "id", second) == first.id
+    assert (Order.objects.count(), Check.objects.get().lines.count()) == (1, 1)
+
+
+def test_the_same_attempt_for_pickup_sent_twice_at_once_is_one_order_for_one_card(noon, pickup_on, dishes):
+    week()
+    pickup = {"name": "Ana García", "phone": "600111222", "time": "13:30"}
+    first, second = the_same_attempt_twice_at_once({"lines": [{"product_id": str(dishes["cola"].id)}], "pickup": pickup})
+    assert getattr(second, "id", second) == first.id
+    assert (Order.objects.count(), Customer.objects.count()) == (1, 1)
