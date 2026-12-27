@@ -758,6 +758,14 @@ def test_the_marks_of_every_app_are_sound():
         (marking({"read": "base.person.detail", "by": "person", "name": ["name", "nick"]}), "gives no nick"),
         (marking({"read": "base.person.detail", "by": "person", "name": []}), "is not a read, by and name"),
         (
+            marking({"read": "base.person.detail", "by": "person", "name": "name", "held_in": [["team_name", "Team"]]}),
+            "gives no team_name",
+        ),
+        (
+            marking({"read": "base.person.detail", "by": "person", "name": "name", "held_in": {"team_name": "Team"}}),
+            "is not a read, by and name",
+        ),
+        (
             marking({"read": "appointment.appointment.get", "by": "id", "name": "number"}),
             "of appointment, which demo does not require",
         ),

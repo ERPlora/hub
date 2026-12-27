@@ -67,3 +67,9 @@ class GroupOut(Schema):
     allow_repeat: bool
     sort_order: int
     options: list[OptionOut]
+
+
+class CourseNamedOut(GroupOut):
+    """A course as the assistant's card names it: by its name, followed by its menu."""
+
+    combo_name: str = Field(description="The name of the menu the course is in.")

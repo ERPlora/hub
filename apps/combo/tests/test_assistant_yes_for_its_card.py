@@ -642,18 +642,22 @@ def beside_another_s_id() -> dict[str, dict]:
     }
 
 
-#: What each card above shows: the record of the id, and nothing of «Menú infantil».
+#: What holds the course and the choice of the ids, as the card says it after them: «Menú vegano», its own menu.
+OF_THE_COURSE = {"combo_name": "Menú vegano"}
+OF_THE_CHOICE = {"group_name": FOUND["group"], "combo_name": "Menú vegano"}
+
+#: What each card above shows: the record of the id with what holds it, and nothing of «Menú infantil».
 SHOWN_BESIDE_ANOTHER_S_ID = {
-    "combo.group.delete": {"id": FOUND["group"]},
-    "combo.group.update": {"id": FOUND["group"], "max_choices": 2},
-    "combo.option.delete": {"id": FOUND["product"]},
-    "combo.option.delete with its course": {"id": FOUND["product"]},
-    "combo.option.update": {"id": FOUND["product"], "is_available": False},
-    "combo.option.update with its menu and its course": {"id": FOUND["product"], "is_available": False},
-    "combo.option.delete by its product": {"group_id": FOUND["group"], "product": FOUND["product"]},
-    "combo.option.create": {"group_id": FOUND["group"], "product_id": "Natillas"},
-    "combo.option.bulk_create": {"group_id": FOUND["group"], "product_ids": ["Natillas"]},
-    "combo.option.reorder": {"group_id": FOUND["group"], "option_ids": [FOUND["product"]]},
+    "combo.group.delete": {"id": FOUND["group"], **OF_THE_COURSE},
+    "combo.group.update": {"id": FOUND["group"], **OF_THE_COURSE, "max_choices": 2},
+    "combo.option.delete": {"id": FOUND["product"], **OF_THE_CHOICE},
+    "combo.option.delete with its course": {"id": FOUND["product"], **OF_THE_CHOICE},
+    "combo.option.update": {"id": FOUND["product"], **OF_THE_CHOICE, "is_available": False},
+    "combo.option.update with its menu and its course": {"id": FOUND["product"], **OF_THE_CHOICE, "is_available": False},
+    "combo.option.delete by its product": {"group_id": FOUND["group"], **OF_THE_COURSE, "product": FOUND["product"]},
+    "combo.option.create": {"group_id": FOUND["group"], **OF_THE_COURSE, "product_id": "Natillas"},
+    "combo.option.bulk_create": {"group_id": FOUND["group"], **OF_THE_COURSE, "product_ids": ["Natillas"]},
+    "combo.option.reorder": {"group_id": FOUND["group"], **OF_THE_COURSE, "option_ids": [FOUND["product"]]},
 }
 
 

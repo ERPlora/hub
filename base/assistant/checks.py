@@ -123,7 +123,8 @@ def _check_problems(op: Operation, declared: Any) -> list[str]:
 def check_references(app_configs=None, **kwargs) -> list[checks.CheckMessage]:
     """``base.E009``: a datum marked ``REFERS`` names a read of the operation's own app, of ``base`` or of one it
     requires, that takes the datum (``by``) and the data of its own object it is read with (``within``), and answers
-    the record's name (``name``); only text a person says is said as said (``as_said``), never an id."""
+    the record's name (``name``) and what holds it (``held_in``); only text a person says is said as said
+    (``as_said``), never an id."""
     errors: list[checks.CheckMessage] = []
     for op in registry.values():
         schema = _schema(op)
@@ -304,6 +305,7 @@ def _reference_problems(op: Operation, declared: Any) -> list[str]:
         or not isinstance(declared.get("as_said", False), bool)
         or not isinstance(declared.get("unless", []), list)
         or not all(isinstance(name, str) for name in declared.get("unless", []))
+        or not _are_titles(declared.get("held_in", []))
     ):
         return ["is not a read, by and name"]
     read = registry.get(declared["read"])
@@ -321,5 +323,14 @@ def _reference_problems(op: Operation, declared: Any) -> list[str]:
         if name not in read.input.model_fields
     ]
     given = _output_schema(read).get("properties", {})
-    problems += [f"names {read.name}, which gives no {name}" for name in _names(declared) if name not in given]
+    said = [*_names(declared), *(datum for datum, _ in declared.get("held_in", []))]
+    problems += [f"names {read.name}, which gives no {name}" for name in said if name not in given]
     return problems
+
+
+def _are_titles(declared: Any) -> bool:
+    """Whether ``declared`` gives each datum of a read's answer that says what holds a record with its title
+    (``held_in``: ``[[datum, title], …]``)."""
+    return isinstance(declared, list) and all(
+        isinstance(pair, list) and len(pair) == 2 and all(isinstance(text, str) for text in pair) for pair in declared
+    )

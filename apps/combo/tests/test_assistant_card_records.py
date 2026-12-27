@@ -219,7 +219,8 @@ def test_the_record_a_write_names_is_titled_with_the_screens_word_in_each_langua
 @HUB_DB
 def test_a_change_keeps_saying_the_record_beside_what_it_changes():
     """The name is the record's as it is now, before the write runs: a rename says the old name under «Menu» and the
-    new one under its own datum; a choice changed for another product says both."""
+    new one under its own datum; a choice changed for another product says both, with the course and the menu the
+    choice is in."""
     menu = make_menu()
     assert shown("combo.combo.update", {"id": str(menu.combo.id), "name": "Menú de noche"}) == {
         "id": "Menú del día",
@@ -228,8 +229,64 @@ def test_a_change_keeps_saying_the_record_beside_what_it_changes():
     soup = make_product("Sopa", sku="SOP-02", ean13="8410000000031", description="Sopa de la casa")
     assert shown("combo.option.update", {"id": str(menu.choice.id), "new_product_id": str(soup.id)}) == {
         "id": "Lentejas",
+        "group_name": "Primeros",
+        "combo_name": "Menú del día",
         "new_product_id": "Sopa",
     }
+
+
+# ── What holds the course or the choice a write takes by its id ───────────────────────────────────────────────────────
+
+
+def said_in_order(write: str, arguments: dict, language: str = "es") -> list[tuple]:
+    card = assistant.cards.card(get(write), arguments, language, ctx_for())
+    return [(field["name"], field["label"], field["value"]) for field in card["fields"]]
+
+
+def two_menus_with_a_course_called_drink() -> tuple[Menu, Menu]:
+    """Two menus that each have a course «Bebida», as the business where the issue was seen."""
+    afternoon = make_menu("ZZQA Merienda", "Bebida", "ZZQA Mosto", "MOS-01", "8410000000017")
+    day = make_menu("Menú del día", "Bebida", "Agua mineral", "AGU-02", "8410000000024")
+    return afternoon, day
+
+
+@HUB_DB
+@pytest.mark.parametrize(("write", "datum"), ON_A_COURSE)
+def test_a_course_taken_by_its_id_is_followed_by_its_menu(write, datum):
+    """«Bebida · Menú: ZZQA Merienda»: the course's own menu, as the card that made the course said it; the other menu
+    with a course «Bebida» is never said."""
+    for menu in two_menus_with_a_course_called_drink():
+        assert said_in_order(write, {datum: str(menu.course.id)})[:2] == [
+            (datum, "Plato", "Bebida"),
+            ("combo_name", "Menú", menu.combo.name),
+        ], menu.combo.name
+
+
+@HUB_DB
+@pytest.mark.parametrize(("write", "datum"), ON_A_CHOICE)
+def test_a_choice_taken_by_its_id_is_followed_by_its_course_and_its_menu(write, datum):
+    for menu in two_menus_with_a_course_called_drink():
+        assert said_in_order(write, {datum: str(menu.choice.id)})[:3] == [
+            (datum, "Elección", menu.product.name),
+            ("group_name", "Plato", "Bebida"),
+            ("combo_name", "Menú", menu.combo.name),
+        ], menu.combo.name
+
+
+@HUB_DB
+def test_the_card_that_adds_the_choices_of_a_course_says_which_menu_it_is_in():
+    """The card of the issue, «Crear en Menús y combos: Bebida · Menú: ZZQA Merienda · Productos: ZZQA Mosto, Agua
+    mineral», also when the model sends another menu beside the course's id: the write does not use it, and the card
+    says the menu of the course it adds to."""
+    afternoon, day = two_menus_with_a_course_called_drink()
+    arguments = {"group_id": str(afternoon.course.id), "product_ids": [str(afternoon.product.id), str(day.product.id)]}
+    expected = [
+        ("group_id", "Plato", "Bebida"),
+        ("combo_name", "Menú", "ZZQA Merienda"),
+        ("product_ids", "Productos", ["ZZQA Mosto", "Agua mineral"]),
+    ]
+    assert said_in_order("combo.option.bulk_create", arguments) == expected
+    assert said_in_order("combo.option.bulk_create", {"combo_id": str(day.combo.id), **arguments}) == expected
 
 
 @HUB_DB
@@ -263,8 +320,7 @@ def test_a_menu_course_or_choice_is_left_out_for_whoever_may_neither_see_nor_man
     arguments = {datum: id_of(menu, write, datum)}
     assert datum in shown(write, arguments)  # positive control
     said = shown(write, arguments, ctx=without("combo.view", "combo.manage"))
-    assert datum not in said
-    assert no_id(said)
+    assert said == {}
 
 
 @HUB_DB
