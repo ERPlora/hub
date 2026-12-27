@@ -2,6 +2,7 @@
 // its list page and its people.
 import type { SessionMe } from '@erplora/ui/shell';
 import { type Component, defineComponent, h, ref } from 'vue';
+import type { Router } from 'vue-router';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import type { ApiCall } from '../../../../packages/ui/src/sdk/__tests__/live-harness';
@@ -51,6 +52,8 @@ export interface MountOptions {
   provide?: Record<symbol, unknown>;
   /** API answers by path, in place before the page mounts (what a link makes it read). */
   answers?: Answers;
+  /** The browser's own history with the entries below the page (`browserAt`). */
+  router?: Router;
 }
 
 /** A JSON answer of the fake API. */
@@ -73,6 +76,7 @@ export async function mountCustomer(component: Component, options: MountOptions 
     session: OWNER,
     messages: overBase(en, es),
     provide: options.provide,
+    router: options.router,
   });
   return { ...mounted, result: mounted.resultOn };
 }
