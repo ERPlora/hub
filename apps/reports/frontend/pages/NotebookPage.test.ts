@@ -303,7 +303,10 @@ describe('NotebookPage', () => {
     expect(m.sent().find((call) => call.path === '/api/reports/blocks/chart')?.body).toEqual({ id: 'b1', chart: 'bar' });
     first.vm.$emit('duplicate', block('b1'));
     await flush();
-    expect(m.sent().find((call) => call.path === '/api/reports/blocks/duplicate')?.body).toEqual({ id: 'b1', attempt_key: expect.stringMatching(/^block-copy-[0-9a-f-]{36}$/) });
+    expect(m.sent().find((call) => call.path === '/api/reports/blocks/duplicate')?.body).toEqual({
+      id: 'b1',
+      attempt_key: expect.stringMatching(/^block-copy-[0-9a-f-]{36}$/),
+    });
     first.vm.$emit('down', block('b1'));
     await flush();
     expect(m.sent().find((call) => call.path === '/api/reports/blocks/move')?.body).toEqual({ id: 'b1', position: 2 });

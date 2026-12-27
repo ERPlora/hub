@@ -27,12 +27,15 @@ test('EMAIL_INBOX-F17: «Añadir nota» after a lost answer adds the note once',
   await page.getByTestId('email-inbox-composer-mode-note').click();
   const text = composer.locator('[data-testid=email-inbox-composer-note] textarea');
   await text.fill(NOTE);
+  const added = openedConversation(page).locator('[data-testid^=email-inbox-note-]', { hasText: NOTE });
   await pressedTwice(
     page,
     {
       submit: composer.locator('[data-testid=email-inbox-composer-add-note]'),
       notice: composer.locator('[data-testid=email-inbox-composer-note-error]'),
       scrolls: true,
+      // The note reaches the thread on its own and moves the composer down.
+      settled: () => expect(added).toHaveCount(1),
     },
     {
       path: '/email_inbox/notes',
@@ -41,6 +44,6 @@ test('EMAIL_INBOX-F17: «Añadir nota» after a lost answer adds the note once',
       capture: 'email-note',
     },
   );
-  await expect(openedConversation(page).getByText(NOTE)).toHaveCount(1);
+  await expect(added).toHaveCount(1);
   expect(psql(`select count(*) from email_inbox_note where text = '${NOTE}'`)).toBe('1');
 });

@@ -224,7 +224,10 @@ describe('ReportsPage', () => {
     m.answerBy({ '/api/reports/reports/duplicate': [201, { id: 'copy' }] });
     await pressRowAction(m.wrapper, 'r1', 'duplicate');
     await flush();
-    expect(m.sent().find((call) => call.path === '/api/reports/reports/duplicate')?.body).toEqual({ id: 'r1', attempt_key: expect.stringMatching(/^report-copy-[0-9a-f-]{36}$/) });
+    expect(m.sent().find((call) => call.path === '/api/reports/reports/duplicate')?.body).toEqual({
+      id: 'r1',
+      attempt_key: expect.stringMatching(/^report-copy-[0-9a-f-]{36}$/),
+    });
   });
 
   it.each([
