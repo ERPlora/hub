@@ -20,6 +20,7 @@ export const product = (over: Partial<ProductOut> = {}): ProductOut => ({
   price: 150,
   cost: 40,
   stock: '10.000',
+  tracked_stock: '10.000',
   low_stock_threshold: '0.000',
   unit: 'ud',
   price_quantity: '1.000',

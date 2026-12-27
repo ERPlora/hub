@@ -70,6 +70,8 @@ export interface RuleOut {
   /** What it takes off, in words («10%», «Buy 2, get 1»). */
   value: string;
   applies_to: RuleScope;
+  /** What it applies to, in the reader's words: its scope, or its target's name, with its customer group after it. */
+  applies_to_label: string;
   category_id: string | null;
   category_name: string | null;
   product_id: string | null;

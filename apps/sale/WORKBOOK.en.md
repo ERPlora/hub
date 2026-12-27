@@ -874,7 +874,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:8829fa9453c4 -->
+<!-- from WORKBOOK.md sha256:3b0176f5e929 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -890,8 +890,9 @@ Steps:
 4. If there is another check in front with lines and no table, it asks "You have a check in progress":
    "Park it and open", "Delete it and open" or "Cancel". A table's check asks nothing: it stays on its
    table and the other one opens.
-5. On reloading the screen, each device goes back to the check it had open. If someone else charged or
-   closed it in the meantime, it says "That check was closed on another device: the screen starts a new
+5. On reloading the screen, each device goes back to the check it had open. While its lines are on their way
+   (also after "Switch user" or on tapping another check in **Open checks**), the check says "Loading the
+   check…" and the total "—", never that it is empty. If someone else charged or closed it in the meantime, it says "That check was closed on another device: the screen starts a new
    one.", and the new one starts empty, of customer too.
 In: on resuming the check, its customer, from Customers (CUSTOMER-F19); while it is on screen, the customer
 put on it or taken off it elsewhere (its table's window on the floor plan, another device) changes on it at

@@ -141,6 +141,7 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     format: (_, row) => qualification(row),
     filter: { type: 'select', options: OPERATION_CLASSES.map((value) => ({ value, label: t(`tax.classes.${value}`) })) },
   },
+  { key: 'exempt_reason', label: t('tax.rules.columns.exemptReason'), exportOnly: true },
   { key: 'valid_from', label: t('tax.rules.columns.validFrom'), sortable: true, priority: 4, cellType: 'date', format: noDay },
   { key: 'valid_to', label: t('tax.rules.columns.validTo'), sortable: true, priority: 5, cellType: 'date', format: noDay },
   { key: 'is_active', label: t('tax.rules.columns.active'), sortable: true, priority: 8, format: (value) => (value ? t('tax.yes') : t('tax.no')) },

@@ -26,9 +26,7 @@ import StatusSelect from '../components/StatusSelect.vue';
 import { useActiveSwitch } from '../composables/useActiveSwitch';
 import { useListErrors } from '../composables/useListErrors';
 import { useStatusFilter, useStatusScreenFilter } from '../composables/useStatusFilter';
-import { useLocale, useT } from '../composables/useT';
-import { formatPercent } from '../lib/format';
-import { chargesNoTax } from '../lib/rules';
+import { useT } from '../composables/useT';
 import type { CategoryListIn, CategoryOut, CategoryRowOut } from '../operations/categories';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -37,7 +35,6 @@ const tabs = useAppTabs('tax');
 const session = useSession();
 const canManage = computed(() => session.can('tax.manage'));
 const t = useT();
-const locale = useLocale();
 
 const categoryStatus = useStatusFilter();
 const screenFilters = useStatusScreenFilter();
@@ -64,11 +61,6 @@ const { data: result, status, error, refresh } = useLiveList('tax.category.list'
 
 const { blocked, filterErrors, tableError } = useListErrors(error, status);
 
-/** «21.00%» («21,00 %») in force today; a class without tax says its class; no rule, «—». */
-function rateToday(row: CategoryRowOut): string {
-  if (row.rate_pct === null) return '—';
-  return chargesNoTax(row.operation_class) ? t(`tax.classes.${row.operation_class}`) : formatPercent(row.rate_pct, locale.value);
-}
 
 const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
   // Each text filter as long as CategoryListIn takes it.
@@ -108,7 +100,8 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
     priority: 2,
     format: (value) => (value ? t('tax.yes') : t('tax.no')),
   },
-  { key: 'rate_pct', label: t('tax.categories.columns.rate'), align: 'right', priority: 1, format: (_, row) => rateToday(row) },
+  // What it charges today, in the server's words: its rate, or the qualification of one that charges no tax.
+  { key: 'rate_pct', label: t('tax.categories.columns.rate'), align: 'right', priority: 1, exportKey: 'rate_label', format: (_, row) => row.rate_label || '—' },
 ]);
 
 // ── A category of the business's own: edit, deactivate, restore ─────────────────────────────────────────────────────

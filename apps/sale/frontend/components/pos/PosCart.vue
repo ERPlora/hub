@@ -25,10 +25,14 @@ import CartToolbar from './CartToolbar.vue';
 import KitchenSendBar from './KitchenSendBar.vue';
 import KitchenTickets from './KitchenTickets.vue';
 import OpenChecksPopover from './OpenChecksPopover.vue';
+import PosLoadState from './PosLoadState.vue';
 import PreviewFollower from './PreviewFollower.vue';
 
 const props = defineProps<{
   order: OrderOut | null;
+  /** The till knows its check but its lines are on their way (opened afresh, another check resumed): it says it loads,
+   *  never that the check is empty. */
+  reading?: boolean;
   /** The check's title, or the one typed before it exists. */
   label: string;
   /** The preview's total; `undefined` while it is on its way. */
@@ -83,7 +87,7 @@ useSystemBack(checksOpen, () => (checksOpen.value = false));
 
 const lines = computed(() => props.order?.lines ?? []);
 const hasLines = computed(() => lines.value.length > 0);
-const total = computed(() => (hasLines.value ? props.total : 0));
+const total = computed(() => (hasLines.value ? props.total : props.reading ? undefined : 0));
 const blockedReason = computed(() => (props.needsCustomer ? t('sale.pos.customerRequiredCharge') : null));
 
 // ── What Charge takes with lines marked (SALE-F22): the server values them, as the checkout sheet will ──
@@ -216,44 +220,53 @@ function park(): void {
         </ion-segment-button>
       </ion-segment>
       <div class="pos-cart__body">
-        <p
-          v-if="roundMode && pending.length"
-          class="pos-cart__hint"
-          data-testid="pos-cart-round-hint"
-        >
-          {{ t('sale.pos.kitchen.roundHint') }}
-        </p>
-        <div
-          v-if="roundMode && !pending.length"
-          class="pos-cart__all-sent"
-          role="status"
-          data-testid="pos-cart-round-empty"
-        >
-          <strong>{{ t('sale.pos.kitchen.allSent') }}</strong>
-          <span>{{ t('sale.pos.kitchen.allSentHint') }}</span>
-        </div>
-        <CartLines
-          v-else
-          :lines="shownLines"
-          :marks="marks"
-          :staff-names="staffNames"
-          :allow-discounts="settings.allow_discounts"
-          :busy="busy"
-          @mark="emit('mark', $event)"
-          @quantity="(line, quantity) => emit('quantity', line, quantity)"
-          @discount="emit('lineDiscount', $event)"
-          @note="emit('note', $event)"
-          @gift="emit('gift', $event)"
-          @staff="emit('lineStaff', $event)"
-          @void="emit('voidLine', $event)"
-        >
-          <template
-            v-if="kitchenTickets && order"
-            #sent
+        <PosLoadState
+          v-if="reading"
+          :error="null"
+          action=""
+          :loading="t('sale.pos.checkLoading')"
+          testid="pos-cart-reading"
+        />
+        <template v-else>
+          <p
+            v-if="roundMode && pending.length"
+            class="pos-cart__hint"
+            data-testid="pos-cart-round-hint"
           >
-            <KitchenTickets :order-id="order.id" />
-          </template>
-        </CartLines>
+            {{ t('sale.pos.kitchen.roundHint') }}
+          </p>
+          <div
+            v-if="roundMode && !pending.length"
+            class="pos-cart__all-sent"
+            role="status"
+            data-testid="pos-cart-round-empty"
+          >
+            <strong>{{ t('sale.pos.kitchen.allSent') }}</strong>
+            <span>{{ t('sale.pos.kitchen.allSentHint') }}</span>
+          </div>
+          <CartLines
+            v-else
+            :lines="shownLines"
+            :marks="marks"
+            :staff-names="staffNames"
+            :allow-discounts="settings.allow_discounts"
+            :busy="busy"
+            @mark="emit('mark', $event)"
+            @quantity="(line, quantity) => emit('quantity', line, quantity)"
+            @discount="emit('lineDiscount', $event)"
+            @note="emit('note', $event)"
+            @gift="emit('gift', $event)"
+            @staff="emit('lineStaff', $event)"
+            @void="emit('voidLine', $event)"
+          >
+            <template
+              v-if="kitchenTickets && order"
+              #sent
+            >
+              <KitchenTickets :order-id="order.id" />
+            </template>
+          </CartLines>
+        </template>
       </div>
       <KitchenSendBar
         v-if="kitchen && pending.length"

@@ -227,3 +227,21 @@ msgstr "Ver los grupos de suplementos y sus opciones"
 
 msgid "Create, change and delete groups and options, and attach them to products"
 msgstr "Crear, cambiar y borrar grupos y opciones, y engancharlos a productos"
+
+#, python-format
+msgctxt "modifier rule"
+msgid "Required (min. %(min)s)"
+msgstr "Obligatorio (mín. %(min)s)"
+
+msgctxt "modifier rule"
+msgid "Optional"
+msgstr "Opcional"
+
+#, python-format
+msgctxt "modifier rule"
+msgid "max. %(max)s"
+msgstr "máx. %(max)s"
+
+msgctxt "modifier rule"
+msgid "repeats"
+msgstr "se repite"

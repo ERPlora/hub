@@ -104,6 +104,7 @@ export function rule(overrides: Partial<RuleOut> = {}): RuleOut {
     tiers: [],
     value: '10%',
     applies_to: 'all',
+    applies_to_label: 'Everything',
     category_id: null,
     category_name: null,
     product_id: null,

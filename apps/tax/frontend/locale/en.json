@@ -102,6 +102,7 @@
         "rate": "%",
         "type": "Type",
         "qualification": "Qualification",
+        "exemptReason": "Exemption reason",
         "regime": "Regime",
         "validFrom": "Valid from",
         "validTo": "Valid to",

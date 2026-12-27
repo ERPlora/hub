@@ -13,6 +13,7 @@ export const booking = (id: string, over: Partial<BookingRow> = {}): BookingRow 
   services: [{ service_id: 'v1', name: 'Haircut', price: 2000, duration_minutes: 30 }],
   service_names: 'Haircut',
   start: '2030-03-05T10:00:00+01:00',
+  date: '2030-03-05',
   time: '10:00:00',
   end: '2030-03-05T10:30:00+01:00',
   duration_minutes: 30,

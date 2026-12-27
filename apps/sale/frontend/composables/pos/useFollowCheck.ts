@@ -1,5 +1,5 @@
 import { toastError, toastInfo } from '@erplora/ui/shell';
-import { getCurrentScope, watch } from 'vue';
+import { computed, getCurrentScope, watch } from 'vue';
 
 import type { OrderOut } from '../../operations/orders';
 import { useT } from '../useT';
@@ -48,10 +48,13 @@ export function useFollowCheck(writes: CheckWrites, options: Pick<TillOptions, '
     toastError(t('sale.pos.checkGone'));
   }
 
-  /** The check on screen once it is read (`null` with none). A till mounted afresh knows which check the device had
-   *  before its lines come, and until they do it must not pass for an empty screen. */
+  /** A till mounted afresh, or another check opened, knows which check it shows before its lines come, and until they
+   *  do it must not pass for an empty screen. */
+  const reading = computed(() => !!check.id.value && order.value?.id !== check.id.value);
+
+  /** The check on screen once it is read (`null` with none). */
   function read(): Promise<OrderOut | null> {
-    const known = () => !check.id.value || order.value?.id === check.id.value;
+    const known = () => !reading.value;
     if (known()) return Promise.resolve(order.value);
     return new Promise((resolve) => {
       const wait = () =>
@@ -65,5 +68,5 @@ export function useFollowCheck(writes: CheckWrites, options: Pick<TillOptions, '
     });
   }
 
-  return { resume, follow, gone, read };
+  return { resume, follow, gone, read, reading };
 }

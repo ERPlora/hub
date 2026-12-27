@@ -31,5 +31,8 @@ describe('BookingsPage: the query of the list', () => {
     expect(s.exportList).toHaveBeenCalledWith(request);
     expect(request).toMatchObject({ operation: 'online_booking.booking.list', params, format: 'xlsx' });
     expect(request.columns.find((column) => column.key === 'status')?.options).toMatchObject({ pending: 'Pending', confirmed: 'Confirmed' });
+    // As the list says them: the day alone under «Date» and the customer's phone in its own column (hub#4939).
+    const column = (label: string) => request.columns.find((each) => each.label === label);
+    expect([column('Date')?.key, column('Phone')?.key]).toEqual(['date', 'customer_phone']);
   });
 });

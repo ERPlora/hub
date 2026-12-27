@@ -106,6 +106,18 @@ describe('PosPage: selling', () => {
     expect(s.sent().some((c) => c.path === '/api/customer/orders/customer' && c.query.order_id === 'o5')).toBe(true);
   });
 
+  it('after a reload, the check the device had says it loads until its lines come, never «Tap a product» (hub#4941)', async () => {
+    localStorage.setItem(CURRENT_CHECK_KEY, 'o5');
+    const s = await setup();
+    await s.reopen();
+    expect(s.wrapper.findComponent(PosCart).props('reading')).toBe(true);
+    expect(s.find('pos-cart-reading-loading').exists()).toBe(true);
+    expect(s.find('pos-cart-empty').exists()).toBe(false);
+    await s.result('sale.order.get', order({ id: 'o5', lines: [line({ id: 'l5' })] }));
+    expect(s.find('pos-cart-reading-loading').exists()).toBe(false);
+    expect(s.wrapper.findComponent(CartLines).props('lines')).toEqual([expect.objectContaining({ id: 'l5' })]);
+  });
+
   it('the chosen professional opens the check and seals the next lines; the chip says who', async () => {
     const s = await setup();
     await click(s.find('pos-staff-chip').element);

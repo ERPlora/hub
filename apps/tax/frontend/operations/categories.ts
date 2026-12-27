@@ -56,6 +56,9 @@ export interface CategoryRowOut extends CategoryOut {
   /** The rate in force today where asked, components included; `null` without a rule. */
   rate_pct: string | null;
   operation_class: OperationClass | null;
+  /** What it charges today as its list says it: its rate, or the qualification of one that charges no tax; `''`
+   *  without a rule. */
+  rate_label: string;
 }
 
 declare module '@erplora/ui/sdk' {

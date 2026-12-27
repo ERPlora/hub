@@ -3963,8 +3963,10 @@ Pasos:
   3. Baja la lista entera tal como está buscada, filtrada y ordenada, de todas sus páginas y no solo la que se ve, con
      las columnas de la tabla y sus cabeceras en su idioma; un estado o un tipo sale con las palabras de la pantalla
      («Pagada», no «paid»), y una celda sin dato, con las que pone la pantalla en su lugar («Sin asignar», «Al bote»,
-     «Sin mesa»); donde la pantalla pone «—», sale vacía. Una columna que su permiso le esconde (el coste de un
-     producto) no sale. En Personal, Roles y el registro de eventos, que se buscan en la propia pantalla, el archivo
+     «Sin mesa»); donde la pantalla pone «—», sale vacía. Una celda dice lo mismo que en la lista aunque la lista la
+     componga con varios datos («Caña de cerveza» en «Se aplica a», no «Un producto»), y lo que la celda enseña de
+     otro dato (la mesa de una comanda, la causa de una exención) sale en su propia columna. Una columna que su permiso
+     le esconde (el coste de un producto) no sale. En Personal, Roles y el registro de eventos, que se buscan en la propia pantalla, el archivo
      lleva la misma búsqueda y los mismos filtros, en el orden de la lista.
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.

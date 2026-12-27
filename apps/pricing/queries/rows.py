@@ -16,7 +16,7 @@ from live.errors import OperationError
 from apps.customer.models import CustomerGroup
 from apps.pricing.models import DiscountRule, PriceItem, PriceList
 from apps.pricing.queries import resolution
-from apps.pricing.queries.labels import group_label, rule_value, validity_label
+from apps.pricing.queries.labels import applies_to_label, group_label, rule_value, validity_label
 from apps.pricing.schemas.resolution import ResolveIn
 from base import operations as platform
 from base.business import babel_locale
@@ -142,7 +142,7 @@ def rule_row(rule: DiscountRule, currency: str) -> dict:
     of what it applies to when the row lacks them."""
     if not hasattr(rule, "customer_group_name"):
         rule = _rules().get(pk=rule.pk)
-    return {
+    row = {
         "id": rule.id,
         "code": rule.code,
         "name": rule.name,
@@ -175,6 +175,7 @@ def rule_row(rule: DiscountRule, currency: str) -> dict:
         "is_active": rule.is_active,
         "updated_at": rule.updated_at,
     }
+    return {**row, "applies_to_label": applies_to_label(row)}
 
 
 def _status(rows: QuerySet, status: str) -> QuerySet:
