@@ -112,6 +112,8 @@ describe('CartLine: what it shows', () => {
     const staff = m.find('pos-line-l1-staff');
     expect(staff.text()).toBe('Marta');
     expect(staff.attributes('title')).toBe('De quién es esta línea');
+    // In the button's icon slot, where Ionic leaves a gap before the name: loose beside it, they touch.
+    expect(staff.find('ion-icon').attributes('slot')).toBe('start');
   });
 
   it('a comped line strikes through what it gives away, not the 0 it charges (SALE-F15)', async () => {

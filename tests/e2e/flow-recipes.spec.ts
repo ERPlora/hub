@@ -10,7 +10,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
-import { shown } from './page-on-view';
+import { iconTextGap, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { confirmDialog, deleteRecipeFlow, OLDER_RECIPE as OLDER, RECIPE as REF, signedIn } from './flow-helpers';
@@ -18,6 +18,9 @@ import { expectRowShows } from './opened-row';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 
 const FACTORY = 'Fill the gap when a customer cancels';
+
+/** Ionic's margin after the icon of a button is a third of its text's size: less than this and they look glued. */
+const ICON_GAP = 3;
 
 const card = (page: Page, part: string) => shown(page).locator(`[data-testid="flow-recipe-${part}-${REF}"]`);
 const built = (column: string): string =>
@@ -37,6 +40,7 @@ for (const viewport of VIEWPORTS) {
     try {
       // FLOW-F33: under the gallery, what Appointments brings; its card in words; on with exactly its permission.
       await expect(shown(page).locator('[data-testid="flow-recipes-appointment"]')).toContainText('Comes with Appointments');
+      expect.soft(await iconTextGap(shown(page).locator('[data-testid=flow-gallery-guide]')), 'the icon of the guide and its text').toBeGreaterThan(ICON_GAP);
       await card(page, 'open').click();
       const panel = card(page, 'panel');
       await expect(panel).toContainText('This automation comes with Appointments.');
@@ -68,6 +72,7 @@ for (const viewport of VIEWPORTS) {
       await expect(card(page, 'open')).toContainText('New version');
       await card(page, 'open').click();
       await expect(card(page, 'panel')).toContainText('There is a new version of this automation.');
+      expect.soft(await iconTextGap(card(page, 'restore')), 'the icon of «Restore» and its text').toBeGreaterThan(ICON_GAP);
       await card(page, 'restore').click();
       await confirmDialog(page, 'Restore the factory version?');
       await expect(card(page, 'open')).not.toContainText('New version');
@@ -91,6 +96,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto(`${A}/flow/automations/${built('id')}`);
       await shown(page).locator('[data-testid=flow-trigger-open]').click();
       await expect(shown(page).locator('[data-testid^=flow-trigger-filter-row-]')).toHaveCount(1);
+      expect.soft(await iconTextGap(shown(page).locator('[data-testid=flow-trigger-filter-add]')), 'the icon of «Add a condition» and its text').toBeGreaterThan(ICON_GAP);
       expect(built(`trigger_filter::text || ' ' || name || ' ' || enabled::text`)).toBe('{} My gap false');
     } finally {
       await context.close();

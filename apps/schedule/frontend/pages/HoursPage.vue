@@ -100,6 +100,7 @@ async function confirmWeek(): Promise<void> {
     />
     <InlineFeedback
       v-if="unconfirmed"
+      class="ion-margin-bottom"
       tone="warning"
       data-testid="schedule-hours-default-week"
     >
