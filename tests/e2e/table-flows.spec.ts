@@ -406,6 +406,15 @@ test('TABLE-F15, F16, F17: transfer a check, merge two tables and split a check'
       (await api<{ lines: { id: string }[] }>(context, A, 'GET', `/sale/orders/detail?order_id=${orderId}`)).data.lines.map((line) => line.id);
     const split = await Promise.all(halves.map((half) => linesOf(half.order_id)));
     expect(split.map((lines) => lines.length).sort()).toEqual([1, 1]);
+    // With two checks the window asks which one, its buttons apart instead of touching each other (hub#4955).
+    await closeSheet(page);
+    await tile(page, two.id).click({ button: 'right' });
+    await settled(page);
+    const checks = sheet(page).locator('[data-testid^=table-sheet-check-]');
+    await expect(checks).toHaveCount(2);
+    const gap = (one: Element) => one.nextElementSibling!.getBoundingClientRect().top - one.getBoundingClientRect().bottom;
+    expect(await checks.first().evaluate(gap)).toBeGreaterThanOrEqual(8);
+    await flowShots(page, ['TABLE-F17-WHICH-CHECK'], () => expect(checks).toHaveCount(2));
   } finally {
     await context.close();
   }
