@@ -1,6 +1,8 @@
 // The windows of the till that a person reaches with a check on it, for screens-text-fits.spec.ts: its title written as
-// long as the check of an appointment names it, «Choose table» with the seed's reservation painted on its table, and
-// «Charge» split between two methods, its payments taken listed. No screen shows them until they are opened.
+// long as the check of an appointment names it, its line served by a professional named as long as a real one (on a
+// phone the name ran out of its column over the quantity's «−», hub#5013), «Choose table» with the seed's reservation
+// painted on its table, and «Charge» split between two methods, its payments taken listed. No screen shows them until
+// they are opened.
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -13,12 +15,15 @@ import type { RecordScreen } from './text-fits-records';
 
 /** A check's title as Appointments writes it: the customer and the number of the appointment. */
 const TITLE = 'Lucía Fernández-Villaverde de la Concepción · APT-20261223-0014';
+/** Who serves the check's line, in Staff for the walk only (`removeRecords` takes her away). */
+export const PROFESSIONAL = { first_name: 'María Concepción', last_name: 'Fernández Rodríguez' };
 
 /** The till with the check its address names on it, `name` in its lines, at the figure of two of it. */
 const withCheck = (name: string) => async (page: Page): Promise<void> => {
   await tillReady(page);
   await expect(shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: name }).first()).toContainText('25,00');
   await expect(shown(page).locator('[data-testid=pos-check-title]')).toHaveValue(TITLE);
+  await expect(shown(page).locator('[data-testid^=pos-line-][data-testid$=-staff]').first()).toHaveText(`${PROFESSIONAL.first_name} ${PROFESSIONAL.last_name}`);
 };
 
 /** The window of the table of the plan that says `holder`, which asks whose party it is. */
@@ -29,12 +34,15 @@ const openReserved = (holder: string) => (page: Page): Promise<void> =>
 const openOccupied = (holder: string) => (page: Page): Promise<void> =>
   shown(page).locator('[data-testid^=table-floor-tile-]').filter({ has: page.getByRole('button', { name: holder }) }).click({ button: 'right' });
 
-/** An open check with two of the dish `id`, titled long; the ones of an earlier run are voided first. */
+/** An open check with two of the dish `id`, titled long, served by `PROFESSIONAL`; the ones of an earlier run are voided
+ *  first. */
 async function openCheck(context: BrowserContext, id: string): Promise<string> {
   const open = await api<{ rows: { id: string; label: string }[] }>(context, A, 'GET', '/sale/orders?status=open&limit=100');
   for (const { id: left } of open.data.rows.filter((row) => row.label === TITLE)) await post(context, '/sale/orders/void', { order_id: left }, 200);
   const check = await post<{ id: string }>(context, '/sale/orders', { label: TITLE });
-  await post(context, '/sale/orders/add_line', { order_id: check.id, product_id: id, quantity: '2' }, 200);
+  const added = await post<{ lines: { id: string }[] }>(context, '/sale/orders/add_line', { order_id: check.id, product_id: id, quantity: '2' }, 200);
+  const professional = await post<{ id: string }>(context, '/staff/members', PROFESSIONAL);
+  await post(context, '/sale/orders/set_line_staff', { order_id: check.id, line_id: added.lines[0].id, staff_id: professional.id }, 200);
   return check.id;
 }
 

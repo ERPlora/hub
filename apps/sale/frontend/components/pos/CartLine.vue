@@ -142,86 +142,88 @@ function onRow(): void {
         class="pos-line__amount"
         :class="{ 'pos-line__amount--gift': line.is_gift }"
       >{{ formatMoney(amount, locale, business) }}</span>
-      <span class="pos-line__actions">
-        <ion-button
-          v-if="editable && allowDiscounts"
-          fill="clear"
-          class="pos-line__icon"
-          :class="{ 'pos-line__icon--warning': discounted }"
-          :data-testid="`pos-line-${line.id}-discount`"
-          :title="$t('sale.pos.discountLine')"
-          :aria-label="$t('sale.pos.discountLine')"
-          @click.stop="emit('discount')"
-        >
-          <HubIcon :name="discounted ? 'ion:pricetag' : 'ion:pricetag-outline'" />
-        </ion-button>
-        <ion-button
-          v-if="!fired"
-          fill="clear"
-          class="pos-line__icon"
-          :class="{ 'pos-line__icon--primary': !!line.notes }"
-          :data-testid="`pos-line-${line.id}-note`"
-          :title="$t('sale.pos.lineNote')"
-          :aria-label="$t('sale.pos.lineNote')"
-          @click.stop="emit('note')"
-        >
-          <HubIcon name="ion:chatbubbles-outline" />
-        </ion-button>
-        <ion-button
-          v-if="!covered"
-          fill="clear"
-          class="pos-line__icon"
-          :class="{ 'pos-line__icon--success': line.is_gift }"
-          :data-testid="`pos-line-${line.id}-gift`"
-          :title="$t('sale.pos.giftAction')"
-          :aria-label="$t('sale.pos.giftAction')"
-          :aria-pressed="line.is_gift ? 'true' : 'false'"
-          @click.stop="emit('gift')"
-        >
-          <HubIcon :name="line.is_gift ? 'ion:gift' : 'ion:gift-outline'" />
-        </ion-button>
-        <ion-button
-          v-if="fired"
-          fill="clear"
-          class="pos-line__icon pos-line__icon--danger"
-          :data-testid="`pos-line-${line.id}-void`"
-          :title="$t('sale.pos.voidLine')"
-          :aria-label="$t('sale.pos.voidLine')"
-          @click.stop="emit('void')"
-        >
-          <HubIcon name="ion:close-circle-outline" />
-        </ion-button>
-        <ion-button
-          v-else-if="covered"
-          fill="clear"
-          class="pos-line__icon pos-line__icon--danger"
-          :data-testid="`pos-line-${line.id}-remove`"
-          :title="$t('sale.pos.removeLine')"
-          :aria-label="$t('sale.pos.removeLine')"
+      <div class="pos-line__tools">
+        <span class="pos-line__actions">
+          <ion-button
+            v-if="editable && allowDiscounts"
+            fill="clear"
+            class="pos-line__icon"
+            :class="{ 'pos-line__icon--warning': discounted }"
+            :data-testid="`pos-line-${line.id}-discount`"
+            :title="$t('sale.pos.discountLine')"
+            :aria-label="$t('sale.pos.discountLine')"
+            @click.stop="emit('discount')"
+          >
+            <HubIcon :name="discounted ? 'ion:pricetag' : 'ion:pricetag-outline'" />
+          </ion-button>
+          <ion-button
+            v-if="!fired"
+            fill="clear"
+            class="pos-line__icon"
+            :class="{ 'pos-line__icon--primary': !!line.notes }"
+            :data-testid="`pos-line-${line.id}-note`"
+            :title="$t('sale.pos.lineNote')"
+            :aria-label="$t('sale.pos.lineNote')"
+            @click.stop="emit('note')"
+          >
+            <HubIcon name="ion:chatbubbles-outline" />
+          </ion-button>
+          <ion-button
+            v-if="!covered"
+            fill="clear"
+            class="pos-line__icon"
+            :class="{ 'pos-line__icon--success': line.is_gift }"
+            :data-testid="`pos-line-${line.id}-gift`"
+            :title="$t('sale.pos.giftAction')"
+            :aria-label="$t('sale.pos.giftAction')"
+            :aria-pressed="line.is_gift ? 'true' : 'false'"
+            @click.stop="emit('gift')"
+          >
+            <HubIcon :name="line.is_gift ? 'ion:gift' : 'ion:gift-outline'" />
+          </ion-button>
+          <ion-button
+            v-if="fired"
+            fill="clear"
+            class="pos-line__icon pos-line__icon--danger"
+            :data-testid="`pos-line-${line.id}-void`"
+            :title="$t('sale.pos.voidLine')"
+            :aria-label="$t('sale.pos.voidLine')"
+            @click.stop="emit('void')"
+          >
+            <HubIcon name="ion:close-circle-outline" />
+          </ion-button>
+          <ion-button
+            v-else-if="covered"
+            fill="clear"
+            class="pos-line__icon pos-line__icon--danger"
+            :data-testid="`pos-line-${line.id}-remove`"
+            :title="$t('sale.pos.removeLine')"
+            :aria-label="$t('sale.pos.removeLine')"
+            :disabled="busy"
+            @click.stop="emit('quantity', '0')"
+          >
+            <HubIcon name="ion:close-circle-outline" />
+          </ion-button>
+          <span
+            v-if="fired"
+            class="pos-line__qty"
+          >{{ quantity }}</span>
+        </span>
+        <QuantityStepper
+          v-if="editable"
+          :quantity="line.quantity"
+          :unit="line.unit"
+          decimals
           :disabled="busy"
-          @click.stop="emit('quantity', '0')"
-        >
-          <HubIcon name="ion:close-circle-outline" />
-        </ion-button>
-        <span
-          v-if="fired"
-          class="pos-line__qty"
-        >{{ quantity }}</span>
-      </span>
-      <QuantityStepper
-        v-if="editable"
-        :quantity="line.quantity"
-        :unit="line.unit"
-        decimals
-        :disabled="busy"
-        :label="t('sale.pos.quantity')"
-        :decrease-label="t('sale.pos.decrease')"
-        :increase-label="t('sale.pos.increase')"
-        testid="pos-qty"
-        :error-text="typed.refusalOf(line.id)"
-        @unsettled="typed.unsettled(line.id, $event)"
-        @change="emit('quantity', $event)"
-      />
+          :label="t('sale.pos.quantity')"
+          :decrease-label="t('sale.pos.decrease')"
+          :increase-label="t('sale.pos.increase')"
+          testid="pos-qty"
+          :error-text="typed.refusalOf(line.id)"
+          @unsettled="typed.unsettled(line.id, $event)"
+          @change="emit('quantity', $event)"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -229,6 +231,7 @@ function onRow(): void {
 <style scoped>
 .pos-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   margin: 0.35rem 0;
@@ -237,6 +240,7 @@ function onRow(): void {
   border: 1px solid var(--ion-border-color, #e6e3db);
   border-radius: 12px;
   cursor: default;
+  container-type: inline-size;
 }
 .pos-line--marked {
   background: color-mix(in srgb, var(--ion-color-primary, #0091ce) 7%, var(--ion-card-background, #fff));
@@ -244,16 +248,19 @@ function onRow(): void {
 }
 /* Ionic's iOS button is at least 3.1em high, which beats a `height`: without the minimum the line's buttons stood 55 px
    instead of 44 and the line 163 px, too high for a low check (hub#1435). */
-.pos-line__mark {
-  flex: none;
+.pos-line__mark,
+.pos-line__icon {
   width: 2.75rem;
   height: 2.75rem;
   min-height: 2.75rem;
   margin: 0;
-  font-size: 1.35rem;
-  --color: var(--ion-color-primary);
   --padding-start: 0;
   --padding-end: 0;
+}
+.pos-line__mark {
+  flex: none;
+  font-size: 1.35rem;
+  --color: var(--ion-color-primary);
 }
 .pos-line__ring {
   width: 1.1rem;
@@ -274,29 +281,25 @@ function onRow(): void {
   font-size: 0.85rem;
   font-weight: 600;
 }
-.pos-line__round {
-  padding: 0.05rem 0.4rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--ion-color-success-shade, #1e8e3e);
-  background: color-mix(in srgb, var(--ion-color-success, #2dd36f) 15%, transparent);
-  border-radius: 999px;
-}
-.pos-line__gift {
-  padding: 0.05rem 0.4rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--ion-color-success-contrast, #000);
-  background: var(--ion-color-success, #2dd55b);
-  border-radius: 6px;
-}
+.pos-line__round,
+.pos-line__gift,
 .pos-line__voucher {
   padding: 0.05rem 0.4rem;
   font-size: 0.68rem;
   font-weight: 700;
+  border-radius: 6px;
+}
+.pos-line__round,
+.pos-line__voucher {
   color: var(--ion-color-success-shade, #1e8e3e);
   background: color-mix(in srgb, var(--ion-color-success, #2dd36f) 15%, transparent);
-  border-radius: 6px;
+}
+.pos-line__round {
+  border-radius: 999px;
+}
+.pos-line__gift {
+  color: var(--ion-color-success-contrast, #000);
+  background: var(--ion-color-success, #2dd55b);
 }
 .pos-line__meta {
   margin: 0.15rem 0 0;
@@ -322,7 +325,8 @@ function onRow(): void {
 .pos-line__staff:disabled {
   cursor: default;
 }
-.pos-line__end {
+.pos-line__end,
+.pos-line__tools {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -343,31 +347,17 @@ function onRow(): void {
   gap: 0.1rem;
 }
 .pos-line__icon {
-  width: 2.75rem;
-  height: 2.75rem;
-  min-height: 2.75rem;
-  margin: 0;
   font-size: 1.1rem;
   --color: var(--ion-color-medium);
   --border-radius: 8px;
-  --padding-start: 0;
-  --padding-end: 0;
 }
 .pos-line__icon:hover {
   --background: var(--ep-surface-muted);
 }
-.pos-line__icon--warning {
-  --color: var(--ep-warning-text);
-}
-.pos-line__icon--primary {
-  --color: var(--ion-color-primary);
-}
-.pos-line__icon--success {
-  --color: var(--ion-color-success);
-}
-.pos-line__icon--danger {
-  --color: var(--ion-color-danger);
-}
+.pos-line__icon--warning { --color: var(--ep-warning-text); }
+.pos-line__icon--primary { --color: var(--ion-color-primary); }
+.pos-line__icon--success { --color: var(--ion-color-success); }
+.pos-line__icon--danger { --color: var(--ion-color-danger); }
 .pos-line__qty {
   font-weight: 700;
   color: var(--ion-color-medium, #8b897f);
@@ -375,6 +365,16 @@ function onRow(): void {
 @media (max-width: 820px) {
   .pos-line {
     align-items: flex-start;
+  }
+}
+/* The words keep 7rem beside the mark, the icons and the gaps, as a tablet's check leaves them; on a phone they kept 3rem
+   (interface at 120 %, hub#5013): there the amount stays by the words and the buttons wrap onto rows of their own. */
+@container (max-width: 19.2rem) {
+  .pos-line__end { display: contents; }
+  .pos-line__tools {
+    flex: 1 0 100%;
+    flex-flow: row wrap;
+    justify-content: flex-end;
   }
 }
 </style>
