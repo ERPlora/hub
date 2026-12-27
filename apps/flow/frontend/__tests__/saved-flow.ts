@@ -6,6 +6,7 @@ export const SAVED_FLOW: FlowOut = {
   name: 'Big sale',
   enabled: false,
   trigger: { kind: 'event', event: 'sale.sale.completed' },
+  trigger_label: 'When a sale is charged',
   steps: [{ id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Thank them' } }],
   grants: [],
   required_grants: ['task.task.create'],

@@ -55,6 +55,17 @@ describe('SalesPage: the query of the list', () => {
     expect((payment()?.filter as DataTableLookupFilter).selected).toEqual({ value: 'Cash', label: 'Efectivo' });
   });
 
+  it('writes what was refunded and what is left to refund in columns of their own, which «Status» paints as «€5.00 left to refund» (hub#4939)', async () => {
+    const s = await setup({ session: MANAGER, provide: provideListTools({ exportList: vi.fn(async () => undefined) }) });
+    const request = await downloadList(s.wrapper, 'xlsx');
+    expect(request.columns.map((column) => [column.key, column.label]).slice(-4)).toEqual([
+      ['status', 'Status'],
+      ['total', 'Total'],
+      ['refunded_total', 'Refunded'],
+      ['refundable_total', 'Left to refund'],
+    ]);
+  });
+
   it('names the payment a link or a reload brings, which nobody searched for', async () => {
     const s = await setup({ session: MANAGER, provide: provideListTools({ exportList: vi.fn(async () => undefined) }) });
     s.net.onApi(() => Response.json({ rows: [{ name: 'Cash', display_name: 'Efectivo' }], total: 1, limit: 20, offset: 0 }));

@@ -10,7 +10,8 @@ from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
 
-from apps.flow import document, recipes
+from apps.flow import document, phrasing, recipes
+from base.assistant.cards import moment
 from base.ordering import list_order_for
 from base.text_search import contains_text
 from apps.flow.models import Flow, FlowRun
@@ -92,6 +93,14 @@ def trigger_of(flow: Flow) -> dict[str, Any]:
     return {"kind": "manual"}
 
 
+def trigger_label(trigger: dict[str, Any]) -> str:
+    """When an automation starts, in the reader's words, as its row says it under its name: the moment of one that runs
+    once at the business's hour."""
+    said = phrasing.current()
+    at = moment(trigger["at"], "datetime", said.language) if trigger.get("at") else None
+    return phrasing.describe_trigger(trigger, said, at or "")
+
+
 def with_last_run(flows: QuerySet[Flow]) -> QuerySet[Flow]:
     last = FlowRun.objects.filter(flow=OuterRef("pk")).order_by("-started_at", "-id")
     return flows.annotate(
@@ -109,11 +118,13 @@ def flow_row(flow: Flow) -> dict[str, Any]:
     missing = [name for name in required if name not in flow.grants]
     if not hasattr(flow, "last_run_id"):
         flow = with_last_run(Flow.objects.filter(pk=flow.pk)).get()
+    trigger = trigger_of(flow)
     return {
         "id": flow.id,
         "name": flow.name,
         "enabled": flow.enabled,
-        "trigger": trigger_of(flow),
+        "trigger": trigger,
+        "trigger_label": trigger_label(trigger),
         "steps": recipes.fixed_data(flow, flow.steps),
         "grants": flow.grants,
         "required_grants": required,

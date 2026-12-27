@@ -47,16 +47,17 @@ async function downloaded(page: Page, table: string, name: string): Promise<unkn
   return sheets;
 }
 
-test('BASE-F138 — Sections downloads its list with the tax by its name', async ({ browser }) => {
+test('BASE-F138 — Sections downloads its list with the tax by its name and the rate it charges today', async ({ browser }) => {
   const { context, page } = await localOwner(browser, DESK, { language: 'es' });
   try {
     const name = `E2E Sección ${stamp()}`;
     await post(context, '/sale/departments', { name, tax_category_key: 'product.generic' }, 201);
-    const listed = await api<{ rows: { name: string; tax_category_name: string }[] }>(context, A, 'GET', `/sale/departments?search=${encodeURIComponent(name)}`);
+    const listed = await api<{ rows: { name: string; tax_category_name: string; tax_rate_pct: string }[] }>(context, A, 'GET', `/sale/departments?search=${encodeURIComponent(name)}`);
     await searched(page, '/sale/departments', 'sale-departments', name);
     const [heading, row] = await downloaded(page, 'sale-departments', 'secciones');
-    expect(heading).toEqual(['Nombre', expect.stringMatching(/ que cobra$/), 'Posición']);
-    expect(row.slice(0, 2)).toEqual([name, listed.data.rows[0].tax_category_name]);
+    // The rate the list paints beside the tax's name, in a column of its own (hub#4939).
+    expect(heading).toEqual(['Nombre', expect.stringMatching(/ que cobra$/), expect.stringMatching(/^Tipo de .+ vigente$/), 'Posición']);
+    expect(row.slice(0, 3)).toEqual([name, listed.data.rows[0].tax_category_name, Number(listed.data.rows[0].tax_rate_pct)]);
     expect(row[1]).not.toBe('product.generic');
   } finally {
     await context.close();

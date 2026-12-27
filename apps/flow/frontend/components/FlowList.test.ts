@@ -7,7 +7,6 @@ import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import type { CatalogOut } from '../operations/catalog';
 import type { FlowOut } from '../operations/flows';
 import { click, flush, ionChecked, ionValue, mountFlow, page, settle } from '../__tests__/mount-flow';
 import FlowList from './FlowList.vue';
@@ -31,7 +30,6 @@ afterEach(() => {
 });
 
 const OP = 'flow.flow.list';
-const CATALOG = { events: [{ name: 'sale.sale.completed', app: 'sale', app_name: 'Sales' }], actions: [] } as unknown as CatalogOut;
 
 const flow = (id: string, over: Partial<FlowOut> = {}): FlowOut =>
   ({
@@ -39,6 +37,7 @@ const flow = (id: string, over: Partial<FlowOut> = {}): FlowOut =>
     name: `Flow ${id}`,
     enabled: true,
     trigger: { kind: 'event', event: 'sale.sale.completed' },
+    trigger_label: 'When a sale is charged',
     steps: [],
     grants: [],
     required_grants: [],
@@ -53,8 +52,8 @@ const flow = (id: string, over: Partial<FlowOut> = {}): FlowOut =>
     ...over,
   }) as FlowOut;
 
-async function setup(rows: FlowOut[] = [flow('f1'), flow('f2', { enabled: false, name: 'Weekly', trigger: { kind: 'schedule', every: 'day', time: '09:00' }, last_run: { id: 'r1', status: 'failed', started_at: '2026-10-15T09:00:00+02:00' } })], answers: Record<string, [number, unknown]> = {}, { locale = 'en', path }: { locale?: 'en' | 'es'; path?: string } = {}) {
-  const m = await mountFlow(FlowList, { props: { catalog: CATALOG, allTotal: rows.length }, answers, locale, path });
+async function setup(rows: FlowOut[] = [flow('f1'), flow('f2', { enabled: false, name: 'Weekly', trigger: { kind: 'schedule', every: 'day', time: '09:00' }, trigger_label: 'Every day at 9:00 AM', last_run: { id: 'r1', status: 'failed', started_at: '2026-10-15T09:00:00+02:00' } })], answers: Record<string, [number, unknown]> = {}, { locale = 'en', path }: { locale?: 'en' | 'es'; path?: string } = {}) {
+  const m = await mountFlow(FlowList, { props: { allTotal: rows.length }, answers, locale, path });
   await m.live();
   await m.result(OP, page(rows, rows.length));
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
@@ -74,7 +73,7 @@ async function nothingFound() {
 
 describe('FlowList', () => {
   it('says once when its first page is painted, so a link can bring a card below into view (FLOW-F05)', async () => {
-    const m = await mountFlow(FlowList, { props: { catalog: CATALOG, allTotal: 1 } });
+    const m = await mountFlow(FlowList, { props: { allTotal: 1 } });
     await m.live();
     expect(m.wrapper.emitted('ready')).toBeUndefined();
     await m.result(OP, page([flow('f1')], 1));
@@ -102,6 +101,13 @@ describe('FlowList', () => {
     expect(second.text()).toContain('Every day at 9:00 AM');
     expect(second.text()).toContain('Stopped by an error');
     expect(second.text()).toContain('Paused');
+  });
+
+  it('says when it starts in the server’s words, the ones its downloaded file writes (hub#4939)', async () => {
+    const s = await setup([flow('f1', { trigger_label: 'Every Friday at 6:00 PM' })]);
+    const [row] = s.rowsShown();
+    expect(row.find('.flow-list__when').text()).toBe('Every Friday at 6:00 PM');
+    expect(row.find('.flow-list__when').attributes('title')).toBe('Every Friday at 6:00 PM');
   });
 
   it('a long name and when it starts, cut with «…» where they do not fit, are read whole in their tooltip (FLOW-F02)', async () => {
@@ -155,6 +161,8 @@ describe('FlowList', () => {
     const s = await setup();
     const columns = (s.table().props() as { columns: { key: string; exportKey?: string; exportOptions?: unknown }[] }).columns;
     expect(columns.find((c) => c.key === 'last_run')?.exportKey).toBe('last_run.started_at');
+    // When it starts, which its row says under its name, in a column of its own (hub#4939).
+    expect(columns.find((c) => c.key === 'trigger_label')).toMatchObject({ label: 'Starts', exportOnly: true });
     const state = columns.find((c) => c.key === 'enabled');
     expect(state?.exportKey).toBe('state');
     expect(state?.exportOptions).toEqual([
