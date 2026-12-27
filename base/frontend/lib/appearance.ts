@@ -1,4 +1,12 @@
-import { applyUserThemePreferences, resetUserThemePreferences, type ThemeMode, type ThemePalette } from '@erplora/ui/shell';
+import {
+  applyUserThemePreferences,
+  resetUserThemePreferences,
+  setThemePersister,
+  type ThemeMode,
+  type ThemePalette,
+  toastError,
+} from '@erplora/ui/shell';
+import type { LiveClient } from '@erplora/ui/sdk';
 
 import type { Preferences } from '../operations/profile';
 
@@ -11,4 +19,15 @@ export function paintAppearance({ theme_mode, palette }: Appearance): void {
     return;
   }
   applyUserThemePreferences((theme_mode || null) as ThemeMode | null, (palette || null) as ThemePalette | null);
+}
+
+/** The user menu's theme is the person's, as «My profile»'s: the shell paints it at once and this keeps it in their
+ *  profile. A save that fails leaves the mode painted and says so. */
+export function keepThemeInProfile(client: Pick<LiveClient, 'api'>, translate: (key: string) => string): void {
+  setThemePersister((mode) => {
+    client.api.call('base.profile.preferences_set', { theme_mode: mode }).catch((error: unknown) => {
+      console.error('hub: base.profile.preferences_set failed', error);
+      toastError(translate('base.profile.prefs.failed'));
+    });
+  });
 }

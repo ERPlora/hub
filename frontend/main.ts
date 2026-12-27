@@ -26,6 +26,7 @@ import { APP_BLOCKED_ROUTE, appOfRouteFile, createAppGate } from '../base/fronte
 import { installErrorReport } from '../base/frontend/lib/error-report';
 import { exportList } from '../base/frontend/lib/export-list';
 import { approvalPass } from '../base/frontend/lib/approval';
+import { keepThemeInProfile } from '../base/frontend/lib/appearance';
 import { type ComponentLoader, preloaded } from '../base/frontend/lib/app-components';
 import { hubAssistant } from '../base/frontend/lib/assistant-hub';
 import { installBrowserBack } from '../base/frontend/lib/browser-back';
@@ -239,6 +240,8 @@ export async function boot(
   await chrome;
   app.mount('#app');
   userMenu.follow(client.stream);
+  // The user menu's «Theme», kept in the person's profile as «My profile» keeps it (BASE-F64).
+  keepThemeInProfile(client, (key) => translate(key));
   // base's way in: the idle lock of a till (and the minutes the business changes), the person's appearance, «Now
   // serving» after a switch.
   startWayIn(doc, {
