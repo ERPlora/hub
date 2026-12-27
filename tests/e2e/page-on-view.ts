@@ -50,6 +50,15 @@ export const testid = (page: Page, id: string): Locator => shown(page).locator(`
 /** What a selector of Ionic has chosen: its popover and its segment keep it in `value`. */
 export const chosen = (selector: Locator): Promise<unknown> => selector.evaluate((element) => (element as HTMLElement & { value?: unknown }).value);
 
+/** The room, in pixels, between the icon that opens a button and the text after it. */
+export const iconTextGap = (button: Locator): Promise<number> =>
+  button.evaluate((element) => {
+    const icon = element.querySelector('ion-icon')!;
+    const text = document.createRange();
+    text.selectNodeContents([...element.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim())!);
+    return text.getBoundingClientRect().left - icon.getBoundingClientRect().right;
+  });
+
 /** How many times `scrolledTo` looks again for an element the page painted again while it scrolled to it. */
 const SCROLL_REPAINTS = 10;
 

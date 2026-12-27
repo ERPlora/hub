@@ -224,7 +224,10 @@ async function backToFactory(recipe: RecipeOut): Promise<void> {
                 :data-testid="`flow-recipe-restore-${recipe.ref}`"
                 @click="backToFactory(recipe)"
               >
-                <HubIcon name="ion:refresh-outline" />{{ $t('flow.recipes.restore') }}
+                <HubIcon
+                  slot="start"
+                  name="ion:refresh-outline"
+                />{{ $t('flow.recipes.restore') }}
               </IonButton>
               <span
                 v-if="!recipe.installed"
