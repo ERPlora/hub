@@ -61,6 +61,18 @@ def test_the_model_writes_the_code_on_the_hub_s_side_and_the_hub_runs_it(door):
     assert "Sales by day" in asked and "total (amount)" in asked and '"language": "es"' in asked
 
 
+def test_the_model_is_told_that_what_is_missing_is_never_a_zero(door):
+    """pandas adds a missing value up as zero: a cost nobody noted would read as «it cost nothing»."""
+    fake = door(code("show.text('Hecho')"))
+    writer.write("a", ASKED, lambda text: DONE)
+    said = (
+        "An empty value (NaN) is something the business has not noted, never a zero, though pandas adds it up as one: "
+        "calculate a total with the rows that have the value and say in the sentence what it leaves out; when none of "
+        "them has it, say that it cannot be calculated, never 0, and leave it empty in a table."
+    )
+    assert said in fake.sent[0]["instructions"]
+
+
 def test_a_code_that_fails_is_told_to_the_model_which_corrects_it_once(door):
     fake = door(code("wrong", continuation="c-1"), code("show.text('Hecho')", call_id="c2"))
     outcomes = [WRONG, DONE]
