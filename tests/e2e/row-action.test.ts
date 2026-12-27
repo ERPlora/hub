@@ -6,19 +6,9 @@
 // fold came in between; eleven more did the same under other names or written in the test. They are gone: this keeps a
 // second `rowAction` from coming back anywhere in the e2e, and any other helper or spec from building a row's «⋮» hook
 // to open it on its own.
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { describe, expect, it } from 'vitest';
 
-const E2E_DIR = dirname(fileURLToPath(import.meta.url));
-
-/** The e2e's helpers and specs (its `.ts` files, subfolders included), not Vitest's own tests nor what a run leaves. */
-const e2eSources = (): string[] =>
-  readdirSync(E2E_DIR, { recursive: true, encoding: 'utf8' }).filter(
-    (name) => name.endsWith('.ts') && !name.endsWith('.test.ts') && !name.split(sep).some((part) => part === 'node_modules' || part.startsWith('.')),
-  );
+import { helpersAndSpecs, read } from './e2e-sources';
 
 /** The code of `source`, line by line: comment lines left out and a comment at the end of a line cut off. */
 const codeLines = (source: string): string[] =>
@@ -45,14 +35,14 @@ function rowMenuHooks(source: string): string[] {
 
 describe('the e2e has one rowAction, the one of service-helpers.ts', () => {
   it('there are helpers and specs to look at, the shared helper and the specs that call it among them', () => {
-    expect(e2eSources()).toEqual(
+    expect(helpersAndSpecs()).toEqual(
       expect.arrayContaining(['service-helpers.ts', 'reservation-book.spec.ts', 'pricing-flows.spec.ts', 'staff-members.spec.ts']),
     );
   });
 
   it('no helper or spec but service-helpers.ts defines a rowAction of its own', () => {
-    const definitions = e2eSources().flatMap((name) =>
-      rowActionDefinitions(readFileSync(join(E2E_DIR, name), 'utf8')).map((line) => `${name}: ${line.trim()}`),
+    const definitions = helpersAndSpecs().flatMap((name) =>
+      rowActionDefinitions(read(name)).map((line) => `${name}: ${line.trim()}`),
     );
     expect(definitions.map((definition) => definition.split(':')[0])).toEqual(['service-helpers.ts']);
   });
@@ -86,8 +76,8 @@ describe('the e2e has one rowAction, the one of service-helpers.ts', () => {
 
   // hub#1339
   it('no helper or spec but service-helpers.ts builds a row’s «⋮» hook to open it on its own', () => {
-    const hooks = e2eSources().flatMap((name) =>
-      rowMenuHooks(readFileSync(join(E2E_DIR, name), 'utf8')).map((line) => `${name}: ${line.trim()}`),
+    const hooks = helpersAndSpecs().flatMap((name) =>
+      rowMenuHooks(read(name)).map((line) => `${name}: ${line.trim()}`),
     );
     expect([...new Set(hooks.map((hook) => hook.split(':')[0]))]).toEqual(['service-helpers.ts']);
   });

@@ -3,7 +3,7 @@
 // tsconfig.json left tests/e2e/ out, so a type error in a spec or a helper passed CI unseen. These tests read
 // the projects the script checks (one per chained `vue-tsc` run) and prove they hold every .ts of this
 // folder and report an error planted in a helper and in a spec.
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,8 +13,9 @@ import { expect, it } from 'vitest';
 import { NO_CLOCK } from '../../vitest.load';
 import { readProgram, readText, walkAhead, walkingHost } from '../../vitest.offload';
 
+import { E2E_DIR, e2eFiles } from './e2e-sources';
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const e2eDir = join(root, 'tests', 'e2e');
 
 /**
  * Each `vue-tsc` run chained in the `typecheck` script: its tsconfig (`-p`, by default tsconfig.json) with the
@@ -50,10 +51,7 @@ function parse(project: string, options: ts.CompilerOptions): ts.ParsedCommandLi
 const checked = (project: ts.ParsedCommandLine) => new Set(project.fileNames.map((file) => resolve(file)));
 
 /** Every .ts under tests/e2e/, outside dot folders (the screenshots of `.artifacts/`) and node_modules. */
-const e2eFiles = readdirSync(e2eDir, { recursive: true, encoding: 'utf8' })
-  .filter((name) => name.endsWith('.ts'))
-  .filter((name) => !name.split(/[\\/]/).some((part) => part.startsWith('.') || part === 'node_modules'))
-  .map((name) => join(e2eDir, name));
+const ownFiles = e2eFiles('**/*.ts').map((name) => join(E2E_DIR, name));
 
 // It reads the script's tsconfigs and walks their folders, a tenth of a second at rest and as slow as a loaded machine
 // makes each read, which no clock in seconds tells from a walk that never ends. So it names none (hub#777), and the
@@ -61,14 +59,14 @@ const e2eFiles = readdirSync(e2eDir, { recursive: true, encoding: 'utf8' })
 // a file of this folder left out is red at once.
 it('checks every .ts of tests/e2e', async () => {
   const files = new Set((await walkAhead(typecheckProjects)).flatMap((project) => [...checked(project)]));
-  expect(e2eFiles.length).toBeGreaterThan(0);
-  expect(e2eFiles.filter((file) => !files.has(file)).map((file) => relative(root, file))).toEqual([]);
+  expect(ownFiles.length).toBeGreaterThan(0);
+  expect(ownFiles.filter((file) => !files.has(file)).map((file) => relative(root, file))).toEqual([]);
 }, NO_CLOCK);
 
 // The projects walked ahead and the program read ahead, without holding the worker (hub#1315): some 1,500 files, each
 // first open of which waits on its own on a loaded machine. What is left here is TypeScript's own work, the check.
 it('reports a type error planted in a helper and in a spec', async () => {
-  const planted = ['login.ts', 'csp.spec.ts'].map((name) => join(e2eDir, name));
+  const planted = ['login.ts', 'csp.spec.ts'].map((name) => join(E2E_DIR, name));
   const projects = await walkAhead(typecheckProjects);
   const project = projects.find((candidate) => planted.every((file) => checked(candidate).has(file)));
   if (!project) throw new Error('no project of the typecheck script holds tests/e2e/');
