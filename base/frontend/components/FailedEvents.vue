@@ -38,6 +38,9 @@ const columns = computed<DataTableColumn<FailedEvent>[]>(() => [
   { key: 'attempts', label: t('base.system.failed.columns.attempts'), priority: 3, align: 'right' },
   { key: 'last_error', label: t('base.system.failed.columns.lastError'), priority: 4, minWidth: '12rem' },
   { key: 'name', label: t('base.system.failed.columns.name'), priority: 5, cell: 'name' },
+  // The event's cell says when it cannot be resent and which app has to be turned on: the file, in two columns.
+  { key: 'retryable', label: t('base.system.failed.columns.resendable'), exportOnly: true },
+  { key: 'target_app_name', label: t('base.system.failed.columns.app'), exportOnly: true },
 ]);
 
 const actions = computed<DataTableAction<FailedEvent>[]>(() => [

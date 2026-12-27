@@ -102,6 +102,8 @@ export interface RuleOut {
   regime_key: string | null;
   parent_id: string | null;
   component_label: string | null;
+  /** A component's label, under its root; empty on a root rule. */
+  component: string | null;
   valid_from: string | null;
   valid_to: string | null;
   is_active: boolean;

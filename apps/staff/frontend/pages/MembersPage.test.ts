@@ -41,13 +41,11 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.member.list';
 
+// The directory's rows carry their hourly rate to whoever sees the pay (the server gives it null to anyone else).
 const ROWS = [
-  member('m1'),
-  member('m2', { first_name: 'Bea', last_name: 'Ruiz', full_name: 'Bea Ruiz', email: '', role_id: null, role_name: null, status: 'inactive' }),
+  { ...member('m1'), hourly_rate: 1250 },
+  { ...member('m2', { first_name: 'Bea', last_name: 'Ruiz', full_name: 'Bea Ruiz', email: '', role_id: null, role_name: null, status: 'inactive' }), hourly_rate: 0 },
 ];
-const PAY = page([
-  { id: 'm1', user_id: null, full_name: 'Ana López', role_id: 'r1', role_name: 'Stylist', status: 'active', hourly_rate: 1250, commission_rate: '10.00', notes: '' },
-]);
 const ACCOUNTS = page([{ user_id: '4', name: 'Ana López' }]);
 const ROLES = page([{ id: 'r1', name: 'Stylist', description: '', color: '', order: 0, is_active: true, member_count: 1 }]);
 
@@ -108,7 +106,6 @@ describe('MembersPage: the live directory', () => {
   it('paints Name, Role, Email, Status and, for whoever may see the pay, Rate/h; Phone starts hidden', async () => {
     const s = await setup();
     await s.result(BUSINESS, business());
-    await s.result('staff.member.compensation', PAY);
     await s.show(page(ROWS));
     expect(s.prop<Array<{ key: string; label: string; hidden?: boolean }>>('columns').map((c) => [c.key, c.label, !!c.hidden])).toEqual([
       ['name', 'Name', false],
@@ -119,7 +116,7 @@ describe('MembersPage: the live directory', () => {
       ['hourly_rate', 'Rate/h', false],
     ]);
     expect(s.cells(0).slice(0, 5)).toEqual(['Ana López', 'Stylist', 'ana@example.com', 'Active', '€12.50']);
-    expect(s.cells(1).slice(0, 5)).toEqual(['Bea Ruiz', '—', '—', 'Inactive', '—']);
+    expect(s.cells(1).slice(0, 5)).toEqual(['Bea Ruiz', '—', '—', 'Inactive', '€0.00']);
   });
 
   it('writes the phone with its digits grouped, as Customers does, and a dash for none', async () => {
@@ -133,7 +130,6 @@ describe('MembersPage: the live directory', () => {
     layOutPhone();
     const s = await setup({ session: MANAGER });
     await s.result(BUSINESS, business());
-    await s.result('staff.member.compensation', PAY);
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Status']);
     expect(await openRow(s.wrapper, 'm1')).toEqual({ Role: 'Stylist', Email: 'ana@example.com', Phone: '600', 'Rate/h': '€12.50' });
@@ -142,25 +138,14 @@ describe('MembersPage: the live directory', () => {
     expect(columnHeaders(owner.wrapper)).toEqual(['Name', 'Status']);
   });
 
-  it('follows the pay of exactly the rows on screen (same query, sort and windows), only for whoever may see it', async () => {
+  it('reads Rate/h in the directory’s own rows, the ones its file is written from, never in a second read of the pay', async () => {
     const s = await setup();
-    expect(s.params('staff.member.compensation')).toEqual([{ sort: 'name', limit: 50, offset: 0 }]);
-    s.table().vm.$emit('update:search', 'ana');
-    await s.filter({ status: 'active' });
-    s.table().vm.$emit('loadMore');
-    await flush();
-    s.table().vm.$emit('loadMore');
-    await flush();
-    await s.reopen();
-    const windows = [
-      { status: 'active', search: 'ana', sort: 'name', limit: 100, offset: 0 },
-      { status: 'active', search: 'ana', sort: 'name', limit: 50, offset: 100 },
-    ];
-    expect(s.list()).toEqual(windows);
-    expect(s.params('staff.member.compensation')).toEqual(windows);
+    await s.result(BUSINESS, business());
+    await s.show(page(ROWS));
+    expect(s.params('staff.member.compensation')).toEqual([]);
+    expect(s.cells(0)[4]).toBe('€12.50');
     const employee = await setup({ session: EMPLOYEE });
-    expect(employee.params('staff.member.compensation')).toEqual([]);
-    await employee.show(page(ROWS));
+    await employee.show(page(ROWS.map((row) => ({ ...row, hourly_rate: null }))));
     expect(employee.prop<Array<{ key: string }>>('columns').map((c) => c.key)).not.toContain('hourly_rate');
   });
 
@@ -292,8 +277,7 @@ describe('MembersPage: the business\'s currency (staff-business-currency)', () =
   const rate = async (fields: Parameters<typeof business>[0] | null, locale: 'en' | 'es' = 'en', hourly_rate = 1250) => {
     const s = await setup({ locale });
     if (fields) await s.result(BUSINESS, business(fields));
-    await s.result('staff.member.compensation', page([{ ...PAY.rows[0], hourly_rate }]));
-    await s.show(page(ROWS));
+    await s.show(page([{ ...ROWS[0], hourly_rate }, ROWS[1]]));
     return { s, cell: plain(s.cells(0)[4]) };
   };
 

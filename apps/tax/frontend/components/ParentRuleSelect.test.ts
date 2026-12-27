@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { RuleOut } from '../operations/rules';
+import { ruleRow } from '../__tests__/rules';
 import { flush, mountTax } from '../__tests__/mount-tax';
 import ParentRuleSelect from './ParentRuleSelect.vue';
 
@@ -12,25 +13,7 @@ type Control = HTMLElement & { value?: unknown; placeholder?: string; disabled?:
 
 const OP = 'tax.rule.parent_candidates';
 
-const root = (id: string, over: Partial<RuleOut> = {}): RuleOut => ({
-  id,
-  country_code: 'ES',
-  region_code: null,
-  tax_category_key: 'restaurant.food',
-  tax_category_name: 'Restaurant — food',
-  rate_pct: '10.00',
-  tax_type: 'vat',
-  operation_class: 'subject',
-  exempt_reason: null,
-  regime_key: null,
-  parent_id: null,
-  component_label: null,
-  valid_from: '2027-01-01',
-  valid_to: null,
-  is_active: true,
-  updated_at: '2026-10-13T10:00:00Z',
-  ...over,
-});
+const root = (id: string, over: Partial<RuleOut> = {}): RuleOut => ruleRow({ id, valid_from: '2027-01-01', ...over });
 
 const SLOT = { country: 'ES', region: '', category: 'restaurant.food', rate: '' };
 

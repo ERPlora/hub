@@ -264,6 +264,9 @@ class RuleOut(Schema):
         description="The root rule of a component; empty on a root rule."
     )
     component_label: str | None = Field(description="The label of a component.")
+    component: str | None = Field(
+        description="The label of a component as the list names it under its root; empty on a root rule."
+    )
     valid_from: dt.date | None = Field(
         description="First day it applies; empty = since always."
     )

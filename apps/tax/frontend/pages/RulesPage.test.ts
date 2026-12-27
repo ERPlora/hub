@@ -13,6 +13,7 @@ import type { Component } from 'vue';
 
 import type { CategoryRowOut } from '../operations/categories';
 import type { RuleOut } from '../operations/rules';
+import { ruleRow } from '../__tests__/rules';
 import { BYE, click, EMPLOYEE, errorFrame, flush, type MountOptions, mountTax, settle } from '../__tests__/mount-tax';
 import RuleCreateModal from '../components/RuleCreateModal.vue';
 import RuleEndModal from '../components/RuleEndModal.vue';
@@ -24,29 +25,11 @@ import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-bo
 
 const OP = 'tax.rule.list';
 
-const rule = (id: string, over: Partial<RuleOut> = {}): RuleOut => ({
-  id,
-  country_code: 'ES',
-  region_code: null,
-  tax_category_key: 'restaurant.food',
-  tax_category_name: 'Restauración — comida',
-  rate_pct: '10.00',
-  tax_type: 'vat',
-  operation_class: 'subject',
-  exempt_reason: null,
-  regime_key: null,
-  parent_id: null,
-  component_label: null,
-  valid_from: '2012-09-01',
-  valid_to: null,
-  is_active: true,
-  updated_at: '2026-10-13T10:00:00Z',
-  ...over,
-});
+const rule = (id: string, over: Partial<RuleOut> = {}): RuleOut => ruleRow({ id, tax_category_name: 'Restauración — comida', ...over });
 
 const ROWS = [
   rule('r1'),
-  rule('r2', { parent_id: 'r1', component_label: 'Recargo de equivalencia', tax_type: 'surcharge', rate_pct: '1.40', valid_from: null }),
+  rule('r2', { parent_id: 'r1', component_label: 'Recargo de equivalencia', component: 'Recargo de equivalencia', tax_type: 'surcharge', rate_pct: '1.40', valid_from: null }),
   rule('r3', {
     tax_category_key: 'service.health',
     tax_category_name: 'Servicio — sanitario',
@@ -141,6 +124,8 @@ describe('RulesPage: the live list', () => {
     await s.show(PAGE);
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
       ['tax_category_key', 'Category'],
+      // Only the file writes it: the category's cell paints it after a component's root.
+      ['component', 'Component'],
       ['country_code', 'Country'],
       ['region_code', 'Region'],
       ['rate_pct', '%'],
@@ -440,6 +425,7 @@ describe('RulesPage: the rest', () => {
     await s.show(PAGE);
     expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual([
       'Categoría',
+      'Componente',
       'País',
       'Región',
       '%',

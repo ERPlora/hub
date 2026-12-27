@@ -51,6 +51,7 @@ def rule_row(rule: TaxRule) -> dict:
         "regime_key": rule.regime_key or None,
         "parent_id": rule.parent_id,
         "component_label": rule.component_label or None,
+        "component": (rule.component_label or None) if rule.parent_id else None,
         "valid_from": rule.valid_from,
         "valid_to": rule.valid_to,
         "is_active": rule.is_active,

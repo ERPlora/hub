@@ -83,7 +83,8 @@ const byMember = useSearchedFilter({
   search: teamFilter(client),
   nameOf: async (id) => (await client.api.call('staff.member.detail', { id })).full_name,
 });
-const saleOf = (row: TipOut): string => (row.pool ? t('tip.list.pool') : row.sale_number);
+// A tip of no sale is the pool's: the same empty number the file writes in these words.
+const saleOf = (row: TipOut): string => row.sale_number || t('tip.list.pool');
 
 const columns = computed<DataTableColumn<TipOut>[]>(() => [
   {

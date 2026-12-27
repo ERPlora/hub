@@ -26,6 +26,12 @@ import { readTexts } from '../../vitest.offload';
 
 /** The columns the file leaves out on purpose, by component and key, each with why. */
 const LEFT_OUT: Readonly<Record<string, string>> = {
+  'apps/attendance/frontend/pages/RecordsPage.vue break_minutes':
+    'A running break ticks on screen from the moment its rows were read: the file writes its minutes at that moment, the one it is downloaded.',
+  'apps/attendance/frontend/pages/RecordsPage.vue worked':
+    'A running day ticks on screen from the moment its rows were read: the file writes the time worked at that moment, and «In progress» in its status.',
+  'apps/attendance/frontend/pages/RecordsPage.vue location':
+    'Its icons say whether each mark was inside the radius: the file writes the server’s words of both marks («Clocked in inside the radius»).',
   'apps/email_inbox/frontend/components/ConversationTable.vue display_name':
     'The last message’s text under the contact is a glimpse of the conversation, not a datum of the list: the file carries its subject.',
   'apps/email_inbox/frontend/components/DraftsTable.vue recipients':
@@ -47,9 +53,6 @@ const PENDING: ReadonlySet<string> = new Set([
   'apps/appointment/frontend/components/SeriesList.vue customer_name',
   'apps/appointment/frontend/components/SeriesList.vue frequency',
   'apps/appointment/frontend/components/SeriesList.vue staff_name',
-  'apps/attendance/frontend/pages/RecordsPage.vue break_minutes',
-  'apps/attendance/frontend/pages/RecordsPage.vue location',
-  'apps/attendance/frontend/pages/RecordsPage.vue worked',
   'apps/email_inbox/frontend/components/ConversationTable.vue last_message_at',
   'apps/expense/frontend/components/BankStatementList.vue period_from',
   'apps/expense/frontend/components/BankStatementList.vue status',
@@ -58,18 +61,8 @@ const PENDING: ReadonlySet<string> = new Set([
   'apps/inventory/frontend/pages/ProductsPage.vue price',
   'apps/inventory/frontend/pages/ProductsPage.vue status',
   'apps/pricing/frontend/components/RulesTable.vue value',
-  'apps/reservation/frontend/pages/ReservationsPage.vue status',
   'apps/sale/frontend/pages/DepartmentsPage.vue tax_category_key',
   'apps/sale/frontend/pages/SalesPage.vue status',
-  'apps/sales_order/frontend/pages/OrderListPage.vue:apps/sales_order/frontend/composables/useOrderColumns.ts total_amount',
-  'apps/service/frontend/pages/PackagesPage.vue discount',
-  'apps/staff/frontend/pages/MembersPage.vue hourly_rate',
-  'apps/staff/frontend/pages/TimeOffPage.vue end_date',
-  'apps/staff/frontend/pages/TimeOffPage.vue start_date',
-  'apps/tax/frontend/pages/RulesPage.vue tax_category_key',
-  'apps/tip/frontend/pages/TipsPage.vue sale_number',
-  'base/frontend/components/FailedEvents.vue label',
-  'base/frontend/components/SystemLog.vue event',
 ]);
 
 /** Whether the file already has the words of `column`: those of an empty value, a field of the server's own for it, or a

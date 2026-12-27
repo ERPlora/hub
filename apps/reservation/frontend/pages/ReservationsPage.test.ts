@@ -95,6 +95,8 @@ describe('ReservationsPage', () => {
       ['party_size', 'Party'],
       ['table', 'Table'],
       ['status', 'Status'],
+      // Only the file writes it: the status cell paints it under a cancelled one.
+      ['cancellation_reason', 'Cancellation reason'],
       ['source', 'Booked through'],
     ]);
     expect(s.cells(0)).toEqual(['Ana García', '10/15/2026', '9:00 PM', '+34 600 111 222', '4', '5 (Terrace)', 'Pending']);

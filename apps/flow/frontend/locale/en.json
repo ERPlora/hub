@@ -2187,6 +2187,7 @@
       "completed_at": "Completed at",
       "completed_from": "Completed from",
       "completed_to": "Completed to",
+      "component": "Component",
       "component_label": "Component label",
       "components": "Components",
       "concept": "Concept",
