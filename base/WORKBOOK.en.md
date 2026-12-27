@@ -3408,7 +3408,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:7f90adc19e21 -->
+<!-- from WORKBOOK.md sha256:5c19c1979418 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3559,7 +3559,10 @@ Steps:
      Sales & POS: New check, empty and with no table or title", "Create in Tables: New table".
   3. "Run it" does it with the session of whoever asked, with the same permissions and the same checks as the button
      on its screen. "Cancel" or Esc do nothing: the assistant knows the person said no and says it was not done
-     because they cancelled it, without asking them to confirm it, since that card is already closed. After "Run it",
+     because they cancelled it, without asking them to confirm it, since that card is already closed. The no is for
+     that card alone: what the person accepted earlier in the same request it still tells as done, and after "Run it"
+     on the card of a menu and on that of its course and "Cancel" on that of the choices, it says the menu and the
+     course are created and only the choices are missing. After "Run it",
      the assistant knows the person confirmed it: it takes it as done just as asked, says what was done and does not
      offer to undo it unless asked to. In a change (a setting, like the till's, or the data of a record), it also knows
      how the data it sent were, so it never guesses: after "Run it" it says what changed and what was already so ("Done:
