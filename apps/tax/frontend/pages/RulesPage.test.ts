@@ -71,6 +71,7 @@ const category = (key: string, display: string): CategoryRowOut => ({
   is_active: true,
   rate_pct: null,
   operation_class: null,
+  rate_label: '',
 });
 const CATEGORIES = {
   rows: [category('restaurant.food', 'Restauración — comida'), category('service.health', 'Servicio — sanitario')],
@@ -145,6 +146,8 @@ describe('RulesPage: the live list', () => {
       ['rate_pct', '%'],
       ['tax_type', 'Type'],
       ['operation_class', 'Qualification'],
+      // Only the file writes it: the qualification paints it beside «Exempt» (hub#4939).
+      ['exempt_reason', 'Exemption reason'],
       ['valid_from', 'Valid from'],
       ['valid_to', 'Valid to'],
       ['is_active', 'Active'],
@@ -158,7 +161,7 @@ describe('RulesPage: the live list', () => {
   it('sorts on the server by any column; a new sort starts from the first page', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect(s.prop<Array<{ sortable?: boolean }>>('columns').every((c) => c.sortable)).toBe(true);
+    expect(s.prop<Array<{ sortable?: boolean; exportOnly?: boolean }>>('columns').filter((c) => !c.exportOnly).every((c) => c.sortable)).toBe(true);
     s.table().vm.$emit('sortChange', { sort: 'rate_pct', dir: 'desc' });
     await flush();
     expect(s.params()).toEqual([{ status: 'active', sort: 'rate_pct', dir: 'desc', limit: 50, offset: 0 }]);
@@ -442,6 +445,7 @@ describe('RulesPage: the rest', () => {
       '%',
       'Tipo',
       'Calificación',
+      'Causa de exención',
       'Vigente desde',
       'Vigente hasta',
       'Activa',

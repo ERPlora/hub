@@ -4081,7 +4081,7 @@ Involved: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BA
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F138 Download a list in Excel, PDF or CSV
-<!-- from WORKBOOK.md sha256:2568f7ca3b85 -->
+<!-- from WORKBOOK.md sha256:32d279d31c7c -->
 Status: done
 Actor: anyone of the business who can see that list
 Screen: the lists of the apps (Sales, Invoices, Customers, Products, Categories, Cash register, the email and WhatsApp
@@ -4094,7 +4094,10 @@ Steps:
   3. The whole list comes down as it is searched, filtered and sorted, from all its pages and not only the one on
      screen, with the table's columns and their headers in their language; a status or a type comes out in the
      screen's words ("Paid", not "paid"), and a cell with no value in the words the screen puts in its place
-     ("Unassigned", "To the pool", "No table"); where the screen puts "—", it comes out empty. A column their permission
+     ("Unassigned", "To the pool", "No table"); where the screen puts "—", it comes out empty. A cell says the same as
+     in the list even when the list builds it from several data ("Draught beer" under "Applies to", not "A product"),
+     and what the cell shows of another datum (an order's table, an exemption's reason) comes out in a column of its
+     own. A column their permission
      hides (a product's cost) does not come out. In Staff, Roles and the event log, which are searched on the screen
      itself, the file carries the same search and the same filters, in the list's order.
   4. In the **Excel**, amounts are figures with the format of the business's currency and dates and times are dates, on

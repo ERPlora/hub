@@ -132,6 +132,10 @@ class CategoryRowOut(CategoryOut):
     operation_class: OperationClass | None = Field(
         description="Its qualification; empty without a rule."
     )
+    rate_label: str = Field(
+        description="What it charges today as its list says it, in the reader's words: its rate («21 %»), or the "
+        "qualification of one that charges no tax («Exempt»); empty without a rule."
+    )
 
 
 CategoryPage = Page[CategoryRowOut]

@@ -58,6 +58,7 @@ const category = (key: string, display: string): CategoryRowOut => ({
   is_active: true,
   rate_pct: null,
   operation_class: null,
+  rate_label: '',
 });
 const CATEGORIES = { rows: [category('restaurant.food', 'Restauración — comida')], total: 1, limit: 100, offset: 0 };
 

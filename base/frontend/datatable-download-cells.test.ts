@@ -6,13 +6,16 @@
 // with the text of `value: ''`, or a field the server already writes in words. A column the file writes in the words of
 // a closed list (a status) paints the field the file writes and works it out from no other: an overdue invoice painted
 // «Overdue» from two fields of its row (its status and whether it is overdue) was «Issued» in the file, which writes one.
+// And what a cell paints from other fields of its row reaches the file too, in that column or in another: a discount
+// that «applies to» a product said «A product» in the file and its name on screen, a product without stock control «—»
+// on screen and 0 in the file (hub#4939).
 import { dirname, resolve } from 'node:path';
 
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import { flatten } from './__tests__/app-catalogues';
-import { keyedBy, keyedByFormat, keyTemplate, rowIn, type Scope, said, saidByFormat, scopeOf, standsInForNothing } from './__tests__/cell-words';
+import { fieldsRead, keyedBy, keyedByFormat, keyTemplate, readByFormat, rowIn, type Scope, said, saidByFormat, scopeOf, standsInForNothing } from './__tests__/cell-words';
 import { frontendSources, HUB, hubFrontends, scriptBlocks } from './__tests__/frontend-sources';
 import { rowFields } from './__tests__/row-types';
 import { type Column, columnsOf, downloads, filterOf, textOf } from './__tests__/table-columns';
@@ -23,11 +26,48 @@ import { readTexts } from '../../vitest.offload';
 
 /** The columns the file leaves out on purpose, by component and key, each with why. */
 const LEFT_OUT: Readonly<Record<string, string>> = {
-  'apps/staff/frontend/pages/MembersPage.vue hourly_rate':
-    'What each person is paid is no field of the team’s list: it is read apart, with its own permission.',
   'apps/staff/frontend/pages/TimeOffPage.vue reason':
     'Only in «My requests», which reads the person’s own requests and offers no download.',
 };
+
+/** The columns, by component and key, whose file still lacks something their cell paints, listed in hub#4939: each one
+ *  leaves this list in the change that fixes it, and the list only shrinks. */
+const PENDING: ReadonlySet<string> = new Set([
+  'apps/appointment/frontend/components/AppointmentList.vue staff_name',
+  'apps/appointment/frontend/components/SeriesList.vue customer_name',
+  'apps/appointment/frontend/components/SeriesList.vue frequency',
+  'apps/appointment/frontend/components/SeriesList.vue staff_name',
+  'apps/attendance/frontend/pages/RecordsPage.vue break_minutes',
+  'apps/attendance/frontend/pages/RecordsPage.vue location',
+  'apps/attendance/frontend/pages/RecordsPage.vue worked',
+  'apps/email_inbox/frontend/components/ConversationTable.vue display_name',
+  'apps/email_inbox/frontend/components/ConversationTable.vue last_message_at',
+  'apps/email_inbox/frontend/components/DraftsTable.vue recipients',
+  'apps/expense/frontend/components/BankStatementList.vue period_from',
+  'apps/expense/frontend/components/BankStatementList.vue status',
+  'apps/expense/frontend/components/ExpenseList.vue paid',
+  'apps/flow/frontend/components/FlowList.vue name',
+  'apps/inventory/frontend/pages/ProductsPage.vue price',
+  'apps/inventory/frontend/pages/ProductsPage.vue status',
+  'apps/online_booking/frontend/pages/BookingsPage.vue customer_name',
+  'apps/online_booking/frontend/pages/BookingsPage.vue staff_name',
+  'apps/pricing/frontend/components/RulesTable.vue value',
+  'apps/printing/frontend/pages/JobsPage.vue detail',
+  'apps/printing/frontend/pages/JobsPage.vue document',
+  'apps/reservation/frontend/pages/ReservationsPage.vue status',
+  'apps/sale/frontend/pages/DepartmentsPage.vue tax_category_key',
+  'apps/sale/frontend/pages/SalesPage.vue status',
+  'apps/sales_order/frontend/pages/OrderListPage.vue:apps/sales_order/frontend/composables/useOrderColumns.ts total_amount',
+  'apps/service/frontend/pages/PackagesPage.vue discount',
+  'apps/staff/frontend/pages/MembersPage.vue hourly_rate',
+  'apps/staff/frontend/pages/TimeOffPage.vue end_date',
+  'apps/staff/frontend/pages/TimeOffPage.vue start_date',
+  'apps/tax/frontend/pages/RulesPage.vue tax_category_key',
+  'apps/tip/frontend/pages/TipsPage.vue sale_number',
+  'apps/whatsapp_inbox/frontend/pages/InboxPage.vue contact',
+  'base/frontend/components/FailedEvents.vue label',
+  'base/frontend/components/SystemLog.vue event',
+]);
 
 /** Whether the file already has the words of `column`: those of an empty value, a field of the server's own for it, or a
  *  closed list of codes, which is never empty. */
@@ -82,12 +122,37 @@ function slotReads(root: TemplateNode | undefined, name: string, scope: Scope, h
 }
 
 /** Where the columns of a table are read: its template's slots and its component's script (`slots`), the code their
- *  `format` is written in (`formats`: the component's, or the module's it takes them from) and the fields of its rows. */
+ *  `format` is written in (`formats`: the component's, or the module's it takes them from), the fields of its rows and
+ *  those its file carries (`carried`: the one each of its columns writes). */
 interface ColumnsIn {
   root: TemplateNode | undefined;
   slots: Scope;
   formats: Scope;
   fields: ReadonlySet<string>;
+  carried: ReadonlySet<string>;
+}
+
+/** The field of its rows the file writes for `column`: its `key`, or the one `exportKey` names. */
+const writtenBy = (column: Column): string => (textOf(column.props.get('exportKey')) ?? column.key).split('.')[0];
+
+/** What says how an amount is written, which the server takes from the row itself. */
+const HOW_IT_IS_WRITTEN = new Set(['currency', 'currency_decimals']);
+
+/** The fields of its row `column` paints, in its cell and in its text, that the file carries in no column. */
+function lostIn(column: Column, written: string, where: ColumnsIn): string[] {
+  const format = column.props.get('format');
+  // What the platform did, which the server writes in the file in the same words (`base/who_acted.py`).
+  if (/\bwhoDidIt\(/.test(format?.getText() ?? '')) return [];
+  const own = textOf(column.props.get('exportKey'));
+  // A field of the server's own for the column (`status_label` behind `status`) says its code in words.
+  const said = new Set([written, ...(own && !own.includes('.') ? [column.key] : [])]);
+  const cell = textOf(column.props.get('cell'));
+  const inCell = (cell ? slotsNamed(where.root, cell) : [])
+    .flatMap((slot) => [...painted(slot), ...[...elements(slot)].flatMap(boundWords)])
+    .flatMap((expression) => fieldsRead(expression, rowIn('row', where.slots)));
+  const byFormat = format ? readByFormat(format, where.formats) : { fields: [], value: false };
+  const read = new Set([...inCell, ...byFormat.fields, ...(byFormat.value ? [column.key] : [])]);
+  return [...read].filter((field) => !said.has(field) && !where.carried.has(field) && !HOW_IT_IS_WRITTEN.has(field));
 }
 
 /** What the table of a closed list paints its words from, in its cell and in its text, beside the field `written` the
@@ -103,15 +168,17 @@ function paintedFromOthers(column: Column, written: string, where: ColumnsIn): s
 
 /** Why the file would leave `column` out or write it empty, if it would. */
 function holeOf(column: Column, where: ColumnsIn): string | undefined {
-  const written = (textOf(column.props.get('exportKey')) ?? column.key).split('.')[0];
+  const written = writtenBy(column);
   if (!where.fields.has(written)) return 'no field of its rows';
   const others = paintedFromOthers(column, written, where);
   if (others.length) return `another value in the file, painted from ${others.join(', ')}`;
-  if (sayTheFile(column)) return undefined;
+  const lost = lostIn(column, written, where);
+  const notCarried = lost.length ? `painted from ${lost.join(', ')}, which the file carries in no column` : undefined;
+  if (sayTheFile(column)) return notCarried;
   const cell = textOf(column.props.get('cell'));
   const format = column.props.get('format');
   const standsIn = cell ? slotStandsIn(where.root, cell, where.slots) : !!format && standsInForNothing(saidByFormat(format, where.formats));
-  return standsIn ? 'empty in the file' : undefined;
+  return standsIn ? 'empty in the file' : notCarried;
 }
 
 /** A module of the component's own frontend its table takes columns from (`useOrderColumns`): its path, its text and the
@@ -149,17 +216,21 @@ function holes(text: string, path: string, fields: ReadonlySet<string>, words: S
   const [{ code, offset }] = scriptBlocks(text, path);
   const scope = scopeOf(path, code, words);
   const root = templateRoot(text, path);
+  const own = columnsOf(scope.file);
+  const modules = imported.map((module) => ({ ...module, formats: scopeOf(module.path, module.text, words) }));
+  const taken = modules.map((module) => columnsOf(module.formats.file));
+  const carried = new Set([...own, ...taken.flat()].map(writtenBy));
   const found = (columns: Column[], where: ColumnsIn, at: (column: Column) => string) =>
     columns.flatMap((column) => {
       const hole = holeOf(column, where);
       return hole ? [`${at(column)} ${column.key}: ${hole}`] : [];
     });
   return [
-    ...found(columnsOf(scope.file), { root, slots: scope, formats: scope, fields }, (column) => `${column.line + offset}`),
-    ...imported.flatMap((module) => {
-      const formats = scopeOf(module.path, module.text, words);
+    ...found(own, { root, slots: scope, formats: scope, fields, carried }, (column) => `${column.line + offset}`),
+    ...modules.flatMap((module, at) => {
       const named = module.path.slice(HUB.length + 1);
-      return found(columnsOf(formats.file), { root, slots: scope, formats, fields: module.fields }, (column) => `${named}:${column.line}`);
+      const where = { root, slots: scope, formats: module.formats, fields: module.fields, carried };
+      return found(taken[at], where, (column) => `${named}:${column.line}`);
     }),
   ];
 }
@@ -206,6 +277,7 @@ describe('guardrail: the file of a list says in each cell what its table shows',
       '12 group: empty in the file',
       '13 table: empty in the file',
       '14 last: empty in the file',
+      '16 shown: painted from group_id, which the file carries in no column',
     ]);
   });
 
@@ -247,7 +319,41 @@ describe('guardrail: the file of a list says in each cell what its table shows',
       '7 status: another value in the file, painted from overdue',
       '8 status: another value in the file, painted from overdue',
       '9 status: another value in the file, painted from overdue, status',
+      '13 number: painted from overdue, which the file carries in no column',
+      '14 every: painted from day, which the file carries in no column',
       '15 status: another value in the file, painted from overdue, status',
+    ]);
+  });
+
+  it('finds the cells painted from a field the file carries in no column, and passes those another column carries', () => {
+    const path = `${HUB}/apps/rule/frontend/pages/Rules.vue`;
+    const text = [
+      '<script setup lang="ts">',
+      "import type { DataTableColumn } from '@erplora/ui/components';",
+      'interface Rule { id: string; scope: string; product_name: string | null; scope_label: string; stock: number; tracks_stock: boolean; total: number; currency: string; by: string; by_platform: boolean; status: string; status_label: string; due: string | null; paid: boolean }',
+      'const columns = computed<DataTableColumn<Rule>[]>(() => [',
+      "  { key: 'scope', label: 'Applies to', format: (_, row) => row.product_name ?? t(`rule.scope.${row.scope}`), filter: { type: 'select', options } },",
+      "  { key: 'scope', exportKey: 'scope_label', label: 'Applies to', format: (_, row) => row.scope_label },",
+      "  { key: 'stock', label: 'Stock', cell: 'stock' },",
+      "  { key: 'total', label: 'Total', format: (value, row) => money(value, row.currency) },",
+      "  { key: 'by', label: 'By', format: (_, row) => whoDidIt(t, row.by, row.by_platform) },",
+      "  { key: 'status', exportKey: 'status_label', label: 'Status', cell: 'status' },",
+      "  { key: 'paid', label: 'Paid', cell: 'paid', exportOptions: [{ value: 'true', label: 'Paid' }, { value: 'false', label: 'Due' }] },",
+      "  { key: 'due', label: 'Due on', exportOnly: true },",
+      ']);',
+      '</script>',
+      '<template>',
+      '  <DataTable :table="table" :columns="columns">',
+      "    <template #stock=\"{ row }\"><span>{{ row.tracks_stock ? row.stock : '—' }}</span></template>",
+      '    <template #status="{ row }"><StatusPill :label="t(`rule.status.${row.status}`)" /></template>',
+      '    <template #paid="{ row }"><StatusPill :label="row.paid ? t(\'rule.paid\') : t(\'rule.due\')" /><small v-if="row.due">{{ row.due }}</small></template>',
+      '  </DataTable>',
+      '</template>',
+    ].join('\n');
+    const fields = rowFields(new Map([[path, text]])).get(path)!;
+    expect(holes(text, path, fields, (key) => words.get(key))).toEqual([
+      '5 scope: painted from product_name, which the file carries in no column',
+      '7 stock: painted from tracks_stock, which the file carries in no column',
     ]);
   });
 
@@ -308,7 +414,8 @@ describe('guardrail: the file of a list says in each cell what its table shows',
     );
     const leftOut = (hole: string): string => hole.replace(/:\d+ ([^:]+):.*$/, ' $1');
     expect(tables.length).toBeGreaterThan(50);
-    expect(found.filter((hole) => !(leftOut(hole) in LEFT_OUT))).toEqual([]);
+    expect(found.filter((hole) => !(leftOut(hole) in LEFT_OUT) && !PENDING.has(leftOut(hole)))).toEqual([]);
     expect(Object.keys(LEFT_OUT).filter((one) => !found.some((hole) => leftOut(hole) === one)), 'no longer left out: take them off LEFT_OUT').toEqual([]);
+    expect([...PENDING].filter((one) => !found.some((hole) => leftOut(hole) === one)), 'fixed: take them off PENDING').toEqual([]);
   }, NO_CLOCK);
 });
