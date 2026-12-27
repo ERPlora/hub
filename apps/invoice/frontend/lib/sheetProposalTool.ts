@@ -2,7 +2,7 @@
 // hears once it has proposed: what was proposed and where, with the amounts as the sheet paints them, the sheet's sections
 // and totals without what waits, and the total once everything waiting is accepted. A quote's customer and a whole
 // document the person attaches (INVOICE-F41) are proposed with it too, and what still waits is changed or taken off with
-// it by talking. At each turn the model also hears what still waits on the sheet and what the person accepted or undid.
+// it by talking. Beside each message of the person the model hears what still waits and what they accepted or undid.
 import type { DraftLine } from '../components/lines';
 import { centsFromAmount, formatMoney, type Money } from './format';
 import type { Changed } from './sheetProposalChanges';
@@ -109,15 +109,10 @@ export const SHEET_PROPOSE = {
   },
 };
 
-const WAITING =
-  'Nothing is saved. Each proposal waits on the sheet, highlighted, for the person to accept or undo it; the totals count it only once accepted, and the document is kept only when the person saves it on the sheet. What waits at each turn is said at the end of this tool’s description.';
-const NOW = 'On the sheet now, at this turn: the person accepts and undoes proposals there without telling you, so this, and not an earlier answer of this tool, says what still waits.';
+const NOTE =
+  'Proposed just now, and nothing is saved: the person accepts or undoes each proposal on the sheet without telling you. The totals count it only once accepted, and the document is kept only when the person saves it on the sheet. ' +
+  'This answer is no sign, in a later message, that it still waits: what the sheet holds then comes beside that message.';
 const KIND_WORDS: Record<DraftLine['kind'], string> = { item: 'row', section: 'section', note: 'note' };
-/** How much of a name, how many of what waits and how many of what was accepted or undone the model hears: the
- *  description stays under the 4000 characters a turn takes for it. */
-const NAME_CHARS = 48;
-const WAITING_SAID = 8;
-const SETTLED_SAID = 4;
 const BLOCK_PLACES: Record<BlockPlace, string> = { before: 'above the table', after: 'under the totals', end: 'at the end of the document, as an annex' };
 const CUSTOMER_PLACE = 'the customer, at the top of the sheet';
 
@@ -162,8 +157,7 @@ export interface ProposalReport {
   proposed: ProposedSaid[];
   changed?: ChangedSaid[];
   sheet: { sections: { title: string; subtotal: string }[]; base: string; tax: string; total: string; total_once_accepted: string };
-  waiting: string;
-  proposals_waiting: number;
+  note: string;
 }
 
 function rowsSaid(proposed: ProposedRows, said: Said): RowSaid[] {
@@ -232,23 +226,16 @@ export function proposalReport(input: ReportInput): ProposalReport {
     proposed: input.added.map((proposal) => proposedSaid(proposal, lines, input)),
     ...changed,
     sheet: { sections, base: money(now.base), tax: money(now.tax), total: money(now.total), total_once_accepted: money(totalOnceAccepted(lines, input.pending, input)) },
-    waiting: WAITING,
-    proposals_waiting: input.pending.length,
+    note: NOTE,
   };
 }
-
-const clipped = (text: string) => (text.length > NAME_CHARS ? `${text.slice(0, NAME_CHARS - 1)}…` : text);
 
 /** A proposal as the model hears it named: what it is, by its name, and how many rows come with it. */
 export function proposalNamed(proposal: Proposal): string {
   const what = proposal.kind === 'rows' ? KIND_WORDS[proposal.lines[0]?.kind ?? 'item'] : proposal.kind;
   const rows = proposal.kind === 'rows' && proposal.lines.length > 1 ? `, ${proposal.lines.length} rows in all` : '';
-  return `${what} «${clipped(nameOf(proposal).trim())}»${rows}`;
+  return `${what} «${nameOf(proposal).trim()}»${rows}`;
 }
-
-/** `shown` of `names`, with how many more there are. */
-const listed = (names: readonly string[], shown: readonly string[]) =>
-  [...shown, ...(names.length > shown.length ? [`and ${names.length - shown.length} more`] : [])].join('; ');
 
 interface NowInput extends Said {
   waiting: readonly Proposal[];
@@ -258,16 +245,24 @@ interface NowInput extends Said {
   lines: readonly DraftLine[];
 }
 
-/** What the model hears of the sheet at each turn: what still waits, what the person accepted and undid, and its total. */
-export function onTheSheetNow(input: NowInput): string {
+export interface SheetNow {
+  waiting_to_be_accepted: string[];
+  accepted_by_the_person: readonly string[];
+  undone_by_the_person: readonly string[];
+  total: string;
+  total_once_accepted?: string;
+}
+
+/** What the model hears of the sheet beside each message of the person: what still waits, what they accepted and undid
+ *  there, and its total. */
+export function onTheSheetNow(input: NowInput): SheetNow {
   const { waiting, accepted, undone, lines } = input;
   const money = (cents: number) => formatMoney(cents, input.locale, input.money);
-  const named = waiting.map(proposalNamed);
-  const said = [NOW, `Waiting: ${named.length ? listed(named, named.slice(0, WAITING_SAID)) : 'nothing'}.`];
-  if (accepted.length) said.push(`Accepted, now part of the document: ${listed(accepted, accepted.slice(-SETTLED_SAID))}.`);
-  if (undone.length) said.push(`Undone, taken off the sheet: ${listed(undone, undone.slice(-SETTLED_SAID))}.`);
-  const total = money(sheetFigures(lines, input.money, input.locale).total);
-  const once = waiting.some((proposal) => proposal.kind === 'rows') ? ` and ${money(totalOnceAccepted(lines, waiting, input))} once everything waiting is accepted` : '';
-  said.push(`Its total is ${total} now${once}.`);
-  return said.join(' ');
+  return {
+    waiting_to_be_accepted: waiting.map(proposalNamed),
+    accepted_by_the_person: accepted,
+    undone_by_the_person: undone,
+    total: money(sheetFigures(lines, input.money, input.locale).total),
+    ...(waiting.some((proposal) => proposal.kind === 'rows') ? { total_once_accepted: money(totalOnceAccepted(lines, waiting, input)) } : {}),
+  };
 }

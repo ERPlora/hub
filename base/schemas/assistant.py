@@ -161,8 +161,8 @@ class AssistantPageToolIn(Schema):
 class AssistantTurnIn(Schema):
     """A turn of the assistant: the whole conversation (the person's browser keeps it), the tools the model asked for
     that still wait (``pending``) with their ``continuation``, the person's answer to the first one's card, whether
-    the person is setting up the business (``setup``: the checklist goes to the model, read again) and the tools the
-    open page offers (``page_tools``)."""
+    the person is setting up the business (``setup``: the checklist goes to the model, read again), the tools the
+    open page offers (``page_tools``) and what it says of itself (``page_now``)."""
 
     messages: list[dict[str, Any]] = Field(min_length=1, max_length=1000)
     continuation: str | None = Field(default=None, max_length=4096)
@@ -174,6 +174,11 @@ class AssistantTurnIn(Schema):
         max_length=16,
         description="The tools the page open in the browser offers: the model is offered them too, and the page does "
         "their calls, so they come back answered in the conversation and never in the calls that wait.",
+    )
+    page_now: dict[str, Any] = Field(
+        default_factory=dict,
+        description="What the open page said of itself when the person sent the message, by the name of the tool that "
+        "says it: the model hears it beside that message, as data, and the conversation never keeps it.",
     )
 
 

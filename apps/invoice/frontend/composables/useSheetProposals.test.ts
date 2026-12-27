@@ -9,7 +9,6 @@ import { say as t } from '../__tests__/sheet';
 import type { DraftLine } from '../components/lines';
 import type { Money } from '../lib/format';
 import type { SheetBlock } from '../lib/sheetBlocks';
-import { plain } from '../lib/format';
 import { sheetFigures } from '../lib/sheetFigures';
 import { SHEET_PROPOSE } from '../lib/sheetProposalTool';
 import { useSheetProposals } from './useSheetProposals';
@@ -45,7 +44,7 @@ describe('useSheetProposals', () => {
   it('offers the sheet’s tool, whose run proposes', () => {
     const s = setup();
     expect(s.proposals.tool.name).toBe('invoice_sheet_propose');
-    expect(s.run(PAINT)).toMatchObject({ proposed: [{ where: 'at the end of section «Painting»' }], proposals_waiting: 1 });
+    expect(s.run(PAINT)).toMatchObject({ proposed: [{ where: 'at the end of section «Painting»' }] });
   });
 
   it('proposing leaves the sheet as it is: the rows wait at their place, out of the totals', () => {
@@ -111,7 +110,7 @@ describe('useSheetProposals', () => {
     const s = setup({ customer });
     const said = await s.run({ customer: WEDDINGS, rows: [{ description: 'Paint', price: 45 }] });
     expect(customer.find).toHaveBeenCalledWith({ name: 'Bodas Mar, S.L.', taxId: 'B-12345678' });
-    expect(said).toMatchObject({ proposed: [{ rows: [{ description: 'Paint' }] }, { customer: { name: 'Bodas Mar SL', from_customers: true } }], proposals_waiting: 2 });
+    expect(said).toMatchObject({ proposed: [{ rows: [{ description: 'Paint' }] }, { customer: { name: 'Bodas Mar SL', from_customers: true } }] });
     expect(s.proposals.customer.value).toMatchObject({ customer: { name: 'Bodas Mar, S.L.', attention: 'Marta Ríos' }, card: CARD });
     expect(customer.take).not.toHaveBeenCalled();
     s.proposals.accept(s.proposals.customer.value!.id);
@@ -157,7 +156,7 @@ describe('useSheetProposals', () => {
     s.run({ ...PAINT, blocks: [{ title: 'Closing note', body: 'Thanks' }] });
     const [rows] = s.proposals.rows.value;
     const said = s.run({ change: [{ row: 'paint', price: 50 }, { block: 'Closing note', remove: true }] });
-    expect(said).toMatchObject({ proposed: [], changed: [{ changed: 'row «Paint»' }, { changed: 'block «Closing note»', removed: true }], proposals_waiting: 1 });
+    expect(said).toMatchObject({ proposed: [], changed: [{ changed: 'row «Paint»' }, { changed: 'block «Closing note»', removed: true }] });
     expect(s.proposals.rows.value.map((waiting) => [waiting.id, waiting.lines[0].price, waiting.bases.get(1)])).toEqual([[rows.id, '50', 5000]]);
     expect(s.proposals.blocks.value).toEqual([]);
     expect([s.lines.value, s.blocks.value, s.total()]).toEqual([ROWS, BLOCKS, 24200]);
@@ -198,17 +197,20 @@ describe('useSheetProposals', () => {
     expect(customer.find).not.toHaveBeenCalled();
   });
 
-  it('its tool says at each turn what still waits: «Accept» and «Undo» take a proposal off, and it says which of the two', () => {
+  it('its tool says what still waits: «Accept» and «Undo» take a proposal off, and it says which of the two', () => {
     const s = setup();
     s.run(PAINT);
-    expect(s.proposals.tool.description.startsWith(SHEET_PROPOSE.description)).toBe(true);
-    expect(plain(s.proposals.tool.description)).toContain('Waiting: row «Paint».');
+    expect(s.proposals.tool.now?.()).toMatchObject({ waiting_to_be_accepted: ['row «Paint»'] });
     s.proposals.accept(s.proposals.rows.value[0].id);
     s.run({ rows: [{ kind: 'note', description: 'No tips' }] });
     s.proposals.undo(s.proposals.rows.value[0].id);
-    expect(plain(s.proposals.tool.description)).toContain(
-      'Waiting: nothing. Accepted, now part of the document: row «Paint». Undone, taken off the sheet: note «No tips». Its total is €296.45 now.',
-    );
+    expect(s.proposals.tool.now?.()).toEqual({
+      waiting_to_be_accepted: [],
+      accepted_by_the_person: ['row «Paint»'],
+      undone_by_the_person: ['note «No tips»'],
+      total: '€296.45',
+    });
+    expect(s.proposals.tool.description).toBe(SHEET_PROPOSE.description);
   });
 
   it('opened again, its sheet starts with nothing accepted nor undone', () => {
@@ -218,6 +220,6 @@ describe('useSheetProposals', () => {
     s.run({ rows: [{ kind: 'note', description: 'No tips' }] });
     s.proposals.undo(s.proposals.rows.value[0].id);
     s.proposals.clear();
-    expect(plain(s.proposals.tool.description)).toMatch(/Waiting: nothing\. Its total is €296\.45 now\.$/);
+    expect(s.proposals.tool.now?.()).toEqual({ waiting_to_be_accepted: [], accepted_by_the_person: [], undone_by_the_person: [], total: '€296.45' });
   });
 });

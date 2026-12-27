@@ -78,18 +78,6 @@ function waitingOnSheet() {
   return { waiting, settled, settle, clear };
 }
 
-/** The sheet's tool. Its description is read at each round of a turn, and ends with what is `now` on the sheet: the
- *  person accepts and undoes there without telling the model. */
-function sheetTool(run: AssistantPageTool['run'], now: () => string): AssistantPageTool {
-  return {
-    ...SHEET_PROPOSE,
-    get description() {
-      return `${SHEET_PROPOSE.description} ${now()}`;
-    },
-    run,
-  };
-}
-
 export function useSheetProposals(target: Target, options: Options) {
   const { lines, money } = target.lines;
   const { waiting, settled, settle, clear } = waitingOnSheet();
@@ -139,8 +127,9 @@ export function useSheetProposals(target: Target, options: Options) {
   }
 
   const undo = (id: number) => void settle(id, 'undone');
+  // The person accepts and undoes on the sheet without telling the model: it hears it beside their next message.
   const now = () => onTheSheetNow({ waiting: waiting.value, ...settled, lines: lines.value, money: money.value, locale: options.locale() });
-  const tool = sheetTool(propose, now);
+  const tool: AssistantPageTool = { ...SHEET_PROPOSE, run: propose, now };
 
   return { rows, blocks, customer, count, accept, undo, clear, nameOf, tool };
 }
