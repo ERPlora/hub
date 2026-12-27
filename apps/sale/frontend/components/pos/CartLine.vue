@@ -271,7 +271,6 @@ function onRow(): void {
 .pos-line__label {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 .pos-line__label h3 {
   display: flex;
