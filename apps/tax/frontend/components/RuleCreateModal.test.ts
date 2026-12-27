@@ -8,6 +8,7 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick as pickDay, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
@@ -208,6 +209,13 @@ describe('RuleCreateModal: sending the rule', () => {
       },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+    // Ionic paints the window while it leaves: it closes with what was typed, never emptied (hub#4973).
+    const leave = leaveOf('tax-rule-form');
+    expect(leave?.leaving.fields).toContain('tax-rule-form-region_code Region=es-cn');
+    expect(leave?.leaving).toEqual(leave?.pressed);
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect([s.control('region_code').value, s.combo('country_code').props('modelValue'), s.control('valid_from').value]).toEqual(['', null, '']);
   });
 
   it('in Spanish, a rate typed with a comma («5,2») is a rule at 5.2 %, never at 52 %', async () => {
