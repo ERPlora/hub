@@ -2,10 +2,11 @@
 // screen. Open while the address of the screen in view says so (`?chat=`, which the bar's button, the bell and the
 // device's notice put there), it shows the conversations, the newest message first, over that screen, or the one the
 // address names; a row opens its conversation as the team answers it, with «Back» to the list; closing it leaves the
-// screen as it was. Leaving the screen (the customer's card) closes it.
+// screen as it was. Leaving the screen (the customer's card) closes it. What is written in a conversation stays while the
+// Hub is open, and the browser asks before the page goes with it.
 import { describe, expect, it } from 'vitest';
 
-import { flush, mountTeam } from '../__tests__/mount-chat';
+import { flush, mountTeam, settle } from '../__tests__/mount-chat';
 import { CONVERSATION, conversationRow } from '../__tests__/team';
 import ChatBarWindow from './ChatBarWindow.vue';
 import ConversationsTable from './ConversationsTable.vue';
@@ -91,5 +92,37 @@ describe('ChatBarWindow', () => {
     expect(s.window().props('open')).toBe(true);
     await s.at('/customer/customers/1');
     expect(s.window().props('open')).toBe(false);
+  });
+
+  it('what is written in a conversation stays through «Back» to the list and closing the window', async () => {
+    const s = await opened();
+    const box = () => s.inDoc('support-chat-input') as HTMLElement & { value: string };
+    s.list().vm.$emit('open', CONVERSATION);
+    await flush();
+    box().dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'Sí, a las 10' } }));
+    await settle();
+    s.window().vm.$emit('back');
+    await flush();
+    s.list().vm.$emit('open', CONVERSATION);
+    await flush();
+    expect(box().value).toBe('Sí, a las 10');
+    s.window().vm.$emit('close');
+    await flush();
+    await s.at(`${TILL}&chat=${CONVERSATION}`);
+    expect(box().value).toBe('Sí, a las 10');
+  });
+
+  it('the browser asks before the page goes while something is written, and not otherwise', async () => {
+    const s = await setup();
+    await s.at(`${TILL}&chat=${CONVERSATION}`);
+    const leave = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(leave()).toBe(false);
+    s.inDoc('support-chat-input')!.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'Sí, a las 10' } }));
+    await settle();
+    expect(leave()).toBe(true);
   });
 });
