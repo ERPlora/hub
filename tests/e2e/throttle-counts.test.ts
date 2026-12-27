@@ -1,3 +1,4 @@
+// @vitest-environment node
 // flow: ninguno — arnés e2e del Hub (hub#3019)
 // Ten orders ahead in ten minutes from one address close the page's door (429 «Too many orders in a row»), and every
 // spec of a pass orders from 127.0.0.1: the eleventh order of a night failed whichever spec sent it.
