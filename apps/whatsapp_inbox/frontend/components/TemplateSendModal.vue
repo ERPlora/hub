@@ -119,13 +119,13 @@ async function send(): Promise<void> {
   } catch {
     return; // `error` holds it and the dialog paints it.
   }
-  reset();
   open.value = false;
   emit('sent');
 }
 
+// Each opening starts over, with a new key: emptied as it closed, Ionic would paint the empty fields while it leaves.
 watch(open, (isOpen) => {
-  if (!isOpen) reset();
+  if (isOpen) reset();
 });
 
 const canDismiss = useUnsavedFormOnOpen(
@@ -147,7 +147,6 @@ const canDismiss = useUnsavedFormOnOpen(
     :missing="missing"
     :submit-disabled="uploading"
     @submit="send"
-    @cancel="reset"
   >
     <template #default="{ fieldErrors }">
       <div class="wa-template">

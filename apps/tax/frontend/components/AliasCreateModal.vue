@@ -6,7 +6,7 @@
 import { Combo, type ComboOption, FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -48,13 +48,13 @@ async function save(): Promise<void> {
   } catch {
     return; // `error` holds it and the dialog paints it.
   }
-  reset();
   open.value = false;
 }
 
-function cancel(): void {
-  reset();
-}
+// A new one opens blank: emptied as it closed, Ionic would paint the empty fields while it leaves.
+watch(open, (isOpen) => {
+  if (isOpen) reset();
+});
 
 const canDismiss = useUnsavedFormOnOpen('tax-alias-form', form, open);
 </script>
@@ -70,7 +70,6 @@ const canDismiss = useUnsavedFormOnOpen('tax-alias-form', form, open);
     :error="error"
     :missing="missingOf({ alias: form.alias, tax_category_key: form.category })"
     @submit="save"
-    @cancel="cancel"
   >
     <template #default="{ fieldErrors }">
       <div class="tax-form">

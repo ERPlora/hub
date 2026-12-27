@@ -212,12 +212,13 @@ function chooseBrand(id: string): void {
   start();
 }
 
+// Each opening starts with no keys: forgotten as it closed, Ionic would paint the emptied fields while it leaves.
 watch(
   open,
   (now) => {
-    if (now) brand.value = props.brands[0]?.id ?? '';
-    forgetKeys();
     if (!now) return;
+    brand.value = props.brands[0]?.id ?? '';
+    forgetKeys();
     search.value = null;
     ssid.value = '';
     start();

@@ -8,10 +8,7 @@ import OrderViewModal from '../components/OrderViewModal.vue';
 import { flush, mountSalesOrder, orderRow, page } from '../__tests__/mount-sales-order';
 import OrderListPage from './OrderListPage.vue';
 
-vi.mock('@ionic/vue', async (importOriginal) => {
-  const { IonModalStub } = await import('../../../../packages/ui/src/components/FormModal/__tests__/ionModalStub');
-  return { ...(await importOriginal<object>()), IonModal: IonModalStub };
-});
+vi.mock('@ionic/vue', async (importOriginal) => (await import('../../../../base/frontend/__tests__/modal')).mockIonicModal(importOriginal));
 
 const PENDING = orderRow();
 

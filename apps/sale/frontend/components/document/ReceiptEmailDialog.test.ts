@@ -174,7 +174,10 @@ describe('ReceiptEmailDialog', () => {
   it('opened again, it starts over with a new key', async () => {
     const s = await asked();
     await s.list({ emails: [SENT] });
-    await s.wrapper.setProps({ open: false });
+    // Closed as a person closes it once sent: «Close».
+    await s.wrapper.setProps({ 'onUpdate:open': (open: boolean) => s.wrapper.setProps({ open }) });
+    await click(s.inDoc('sale-receipt-email-done'));
+    expect(s.wrapper.props('open')).toBe(false);
     await s.wrapper.setProps({ open: true });
     await flush();
     expect(s.state()).toBeNull();

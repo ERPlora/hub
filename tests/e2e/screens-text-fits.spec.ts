@@ -1,6 +1,6 @@
 // flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11, BASE-F30, BASE-F35, BASE-F37 — every screen of every app
 // of the Hub (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at
-// the three sizes, on a phone of 320 and, every screen, on one of 360 with the interface at its largest (text-fits-sizes.ts), in Roboto,
+// the three sizes, on a phone of 320 and, every screen and every window of a «+», on one of 360 with the interface at its largest (text-fits-sizes.ts), in Roboto,
 // the font the tablets draw it in, reads its texts whole (text-cut.ts), and so does the
 // window each «+» of its lists opens (text-fits-windows.ts): no text cut by its box with no title to read it whole, no field's hint
 // longer than its field, no word split over two lines with no hyphen, and nothing past the right edge of the page. Every screen
@@ -46,7 +46,7 @@ import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './tex
 import { type Language, TABLE_ROWS, TABLE_TURN } from './text-fits-table';
 import { visitorCuts } from './text-fits-website';
 import { openSection } from './website-helpers';
-import { atSize, ELEVEN_INCHES, NIGHT_SIZES, ONE_SHORT, SIDEWAYS, SIDEWAYS_ASSISTANT, type Size, SIZES, WALK_SIZES } from './text-fits-sizes';
+import { atSize, ELEVEN_INCHES, NIGHT_SIZES, ONE_SHORT, SIDEWAYS, SIDEWAYS_ASSISTANT, type Size, SIZES, WALK_SIZES, WINDOW_SIZES } from './text-fits-sizes';
 import { addButtons, backClosesTheWindow, refuseWrites, WINDOW, windowOfAdd } from './text-fits-windows';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
@@ -432,11 +432,11 @@ for (const language of LANGUAGES) {
 const WINDOW_MS = 60_000;
 
 /** The texts cut in what of the page `within` matches (the screen on view, by default) once a person has chosen in each of
- *  its pickers, if it has any. */
-async function chosenCuts(screen: string, within?: string): Promise<SeenCut[]> {
+ *  its pickers, if it has any, at `sizes`. */
+async function chosenCuts(screen: string, within?: string, sizes: readonly Size[] = SIZES): Promise<SeenCut[]> {
   await onDesk(screen);
   const chosen = await withinTime(`choosing in the pickers of ${screen}`, chooseInPickers(page, within ? page.locator(within) : shown(page)), WINDOW_MS);
-  return chosen ? measured(page, `${screen}, chosen in its pickers`, { within }) : [];
+  return chosen ? measured(page, `${screen}, chosen in its pickers`, { within, sizes }) : [];
 }
 
 /** The page at the size of a desk, still. */
@@ -445,7 +445,8 @@ async function onDesk(screen: string): Promise<void> {
   await withinTime(`settling ${screen}`, settled(page), STEP_MS);
 }
 
-/** The texts cut in the window each «+» of the screen at `address` opens, at the three sizes and on a phone of 320. */
+/** The texts cut in the window each «+» of the screen at `address` opens, at the three sizes, on a phone of 320 and with
+ *  the interface at 120 %. */
 async function windowCuts(address: string, screen: string): Promise<SeenCut[]> {
   await onDesk(screen);
   const seen: SeenCut[] = [];
@@ -455,8 +456,8 @@ async function windowCuts(address: string, screen: string): Promise<SeenCut[]> {
     if (index) await opened(address).then(() => onDesk(screen));
     if (await withinTime(`opening the «+» ${index + 1} of ${screen}`, windowOfAdd(page, index), STEP_MS)) {
       const window = `${screen} · window of its «+» ${index + 1}`;
-      seen.push(...(await measured(page, window, { within: WINDOW })));
-      seen.push(...(await chosenCuts(window, WINDOW)));
+      seen.push(...(await measured(page, window, { within: WINDOW, sizes: WINDOW_SIZES })));
+      seen.push(...(await chosenCuts(window, WINDOW, WINDOW_SIZES)));
       await withinTime(`closing the «+» ${index + 1} of ${screen} with Back`, backClosesTheWindow(page, screen), STEP_MS);
     }
   }

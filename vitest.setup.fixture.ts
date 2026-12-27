@@ -1,7 +1,8 @@
 // Not a test of the hub (no `.test.ts`: the suite never collects it): vitest.setup.test.ts runs it on its own,
 // with the hub's config, and reads how each test ended. Each one ends in the state its name says, and the hub
 // setup (vitest.setup.ts) must fail exactly those that leave a real timer armed, paint the shell's icons as the
-// app does, attach Ionic's elements and present an open modal as a browser would, turn the shell's toasts into spies
+// app does, attach Ionic's elements and present an open modal as a browser would, fail those whose window closed after
+// Save showing something else than when Save was pressed, turn the shell's toasts into spies
 // that each test starts with unused, also those a piece of the library says itself, and still end, by their budgets,
 // those that never end.
 import { toastError, toastSuccess } from '@erplora/ui/shell';
@@ -158,6 +159,31 @@ it('presents an inline modal that is open, as a browser does', async () => {
   await nextTick();
   expect(document.body.textContent).toContain('Inside the modal');
 });
+
+/** A window whose Save closes it; `renames` gives it another title in the same tick, which Ionic paints as it leaves. */
+async function pressSaveOfWindowThat(renames: boolean): Promise<void> {
+  const open = ref(true);
+  const title = ref('New thing');
+  const save = () => {
+    if (renames) title.value = 'Editing thing';
+    open.value = false;
+  };
+  mount(
+    () =>
+      h(IonModal, { isOpen: open.value, 'data-testid': 'fixture-window' }, () => [
+        h('ion-header', [h('ion-title', title.value)]),
+        h('ion-footer', [h(IonButton, { class: 'ep-form-modal__submit', onClick: save }, () => 'Save')]),
+      ]),
+    { attachTo: document.body },
+  );
+  await nextTick();
+  (document.querySelector('.ep-form-modal__submit') as HTMLElement).click();
+  await nextTick();
+}
+
+it('closes after Save a window that leaves as it was', () => pressSaveOfWindowThat(false));
+
+it('closes after Save a window that leaves under another title', () => pressSaveOfWindowThat(true));
 
 it('says a success in a toast, which the test reads from the shell', () => {
   toastSuccess('Saved');

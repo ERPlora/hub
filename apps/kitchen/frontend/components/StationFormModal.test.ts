@@ -6,6 +6,7 @@
 // shows in the dialog.
 import { describe, expect, it } from 'vitest';
 
+import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
@@ -201,6 +202,10 @@ describe('StationFormModal: what the station receives (KITCHEN-F04)', () => {
     await addBarWithDrinks(f);
     expect(f.posted().map((call) => [call.path, call.body])).toEqual([BAR_CREATED, BAR_GETS_DRINKS]);
     expect(f.closed()).toBe(true);
+    // Ionic paints the window while it leaves: still «Add station» with «Create station», never «Edit station · Bar».
+    const leave = leaveOf('kitchen-station-form');
+    expect([leave?.leaving.title, leave?.leaving.buttons.at(-1)]).toEqual([['Add station'], 'Create station']);
+    expect(leave?.leaving).toEqual(leave?.pressed);
   });
 
   it('refused after creating, the window edits the new station and says it was saved but what it receives was not', async () => {
