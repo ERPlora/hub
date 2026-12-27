@@ -177,6 +177,21 @@ function patch(service: ServiceOut, price: number): ServicePatchIn {
   return out;
 }
 
+/** The service as the server answers what the window sends: the changes of `record`, or a new one. */
+function send(record: ServiceOut | null, price: number, tax: string): Promise<ServiceOut> {
+  if (record) return update.run(patch(record, price));
+  const f = form.value;
+  return creation.run({
+    name: f.name.trim(),
+    pricing_type: f.pricing,
+    price,
+    ...(f.duration.trim() ? { duration_minutes: whole(f.duration) } : {}),
+    ...(f.buffer.trim() ? { buffer_after: whole(f.buffer) } : {}),
+    category_id: f.category?.id ?? null,
+    tax_category_key: tax,
+  });
+}
+
 async function save(): Promise<void> {
   tried.value = true;
   // No price is read before the business answers its money: «1500» would be read with two decimals, whatever its
@@ -189,26 +204,21 @@ async function save(): Promise<void> {
   const price = read.cents ?? 0;
   // A row or a person that cannot be sent keeps the window open, the reason in its section and the service not sent yet.
   if (professionals.value && !(await professionals.value.saveTyped(business))) return;
-  const record = current.value;
   let saved: ServiceOut;
   try {
-    if (record) saved = await update.run(patch(record, price));
-    else
-      saved = await creation.run({
-        name: f.name.trim(),
-        pricing_type: f.pricing,
-        price,
-        ...(f.duration.trim() ? { duration_minutes: whole(f.duration) } : {}),
-        ...(f.buffer.trim() ? { buffer_after: whole(f.buffer) } : {}),
-        category_id: f.category?.id ?? null,
-        tax_category_key: f.tax.id,
-      });
+    saved = await send(current.value, price, f.tax.id);
   } catch {
+    professionals.value?.forgetAssigned();
     return; // The dialog paints the error; what was typed stays.
   }
-  // Shown as saved: what is typed while a refused photo waits goes on this service, compared with what it has now.
+  // Closed as it was (Ionic paints it while it leaves); with its photo refused it stays on the service saved, and what is
+  // typed meanwhile goes on it, compared with what it has now.
+  if (await photo.save(saved)) {
+    open.value = false;
+    return;
+  }
+  professionals.value?.forgetAssigned();
   form.value = fromService(saved);
-  if (await photo.save(saved)) open.value = false;
 }
 </script>
 
