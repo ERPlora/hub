@@ -5,6 +5,7 @@
 // its field (a taken name, a maximum below the minimum) and what was typed stays.
 import { describe, expect, it } from 'vitest';
 
+import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
@@ -92,6 +93,10 @@ describe('GroupFormModal: New group', () => {
       },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+    // Ionic paints the window while it leaves: still «New group» with «Create», never «Editing group — Sauces» (hub#4973).
+    const leave = leaveOf('modifier-group-form');
+    expect([leave?.leaving.title, leave?.leaving.buttons.at(-1)]).toEqual([['New group'], 'Create']);
+    expect(leave?.leaving).toEqual(leave?.pressed);
   });
 
   it('a refusal goes under its field, and what was typed stays', async () => {
