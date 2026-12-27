@@ -9,7 +9,10 @@ import { defineComponent, h } from 'vue';
 import { appComponent, type ComponentLoader } from '../../../../../base/frontend/lib/app-components';
 import CashSessionWindow from './CashSessionWindow.vue';
 
-vi.mock('../../../../../base/frontend/lib/app-components', () => ({ appComponent: vi.fn() }));
+vi.mock('../../../../../base/frontend/lib/app-components', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../../../base/frontend/lib/app-components')>()),
+  appComponent: vi.fn(),
+}));
 
 /** Cash register's window as far as the sheet sees it: whether it is open, and a session opened on a tap. */
 const OpenSessionWindow = defineComponent({

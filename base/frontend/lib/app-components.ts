@@ -2,10 +2,18 @@
 // card of System › «Usage and plan»; and the one an app mounts from another that its `requires` do not let it import,
 // found by name as that app's operations are. Each is one of `apps/<app>/frontend/components/<name>.vue`, named by its file, and
 // loads on demand in its own chunk; a name its app does not have gives none (a path never names one: the glob's keys
-// are the files themselves), and whoever asked says so.
+// are the files themselves), and whoever asked says so. Every component a screen loads on demand is made here
+// (`on-demand-pieces.test.ts`): after a deploy its old file is gone, and the page loads again with the new version.
+import { isViewLoadError, reloadAfresh } from '@erplora/ui/shell';
 import { type Component, defineAsyncComponent } from 'vue';
 
 export type ComponentLoader = () => Promise<{ default: Component }>;
+
+/** Loads the page again, with what the server has now, once it answers (true); false while nothing answers. */
+export type LoadAgain = () => Promise<boolean>;
+
+/** Hears why a piece's code did not arrive, with how to load the page again for it (a «Retry»). */
+export type PieceFailed = (error: unknown, loadAgain: LoadAgain) => void;
 
 /** Every app's components, loaded on demand. */
 const COMPONENTS = import.meta.glob<{ default: Component }>('../../../apps/*/frontend/components/*.vue');
@@ -26,17 +34,39 @@ export function preloaded(loader: ComponentLoader): Promise<void> {
   });
 }
 
+/** The files that already loaded the page again in this tab, by the browser's words for each. */
+const LOADED_AGAIN_FOR = 'erplora:piece-loaded-page-again';
+
+/** Loads the page again for the file `error` names, once per file in this tab (true): a deploy gives the file another
+ *  name, so the same one still missing in the page loaded again would load it over and over. False when it already
+ *  did for that file, or while the server does not answer. */
+async function loadedAgainOnce(error: Error): Promise<boolean> {
+  const before: string[] = JSON.parse(sessionStorage.getItem(LOADED_AGAIN_FOR) ?? '[]');
+  if (before.includes(error.message)) return false;
+  sessionStorage.setItem(LOADED_AGAIN_FOR, JSON.stringify([...before, error.message]));
+  if (await reloadAfresh(error)) return true;
+  sessionStorage.setItem(LOADED_AGAIN_FOR, JSON.stringify(before));
+  return false;
+}
+
 /** What `loader` brings: the component itself once `preloaded` has it, else one that loads once it renders; none without
- *  a loader (its app has no such component). When the code does not arrive, `failed` hears why and it renders nothing. */
-export function loadedComponent(loader: ComponentLoader | undefined, failed: (error: unknown) => void): Component | null {
+ *  a loader (its app has no such component). When its file is gone after a deploy (a 404), the page loads again with
+ *  the new version once the server answers for that file, once per file. Otherwise, when the code does not arrive,
+ *  `failed` hears why and it renders nothing. */
+export function loadedComponent(loader: ComponentLoader, failed: PieceFailed): Component;
+export function loadedComponent(loader: ComponentLoader | undefined, failed: PieceFailed): Component | null;
+export function loadedComponent(loader: ComponentLoader | undefined, failed: PieceFailed): Component | null {
   if (!loader) return null;
   const ready = arrived.get(loader);
   if (ready) return ready;
   return defineAsyncComponent({
     loader: () => loader().then((module) => module.default),
     onError(error, _retry, fail) {
-      failed(error);
-      fail();
+      void (async () => {
+        if (isViewLoadError(error) && (await loadedAgainOnce(error))) return;
+        failed(error, () => reloadAfresh(error));
+        fail();
+      })();
     },
   });
 }

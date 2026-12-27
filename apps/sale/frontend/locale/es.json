@@ -297,6 +297,8 @@
     "checkout": {
       "title": "Cobrar",
       "close": "Cerrar",
+      "stepLost": "No se ha podido cargar lo que {app} añade al cobro. Comprueba la conexión e inténtalo de nuevo.",
+      "stepLostUnnamed": "No se ha podido cargar algo que una app añade al cobro. Comprueba la conexión e inténtalo de nuevo.",
       "discardPayments": "Los cobros tomados no se guardan y la cuenta sigue sin cobrar.",
       "loadingTotal": "Calculando el total…",
       "loadingMethods": "Cargando las formas de pago…",
