@@ -55,6 +55,7 @@ A_SHELF = held_in(names("demo.item.shelf"), room_name=gettext_noop("Menu"))
 
 class StockIn(Schema):
     room: str | None = Field(None, json_schema_extra=unless_given(A_SHELF, "shelf_id"))
+    shelf: str | None = Field(None, json_schema_extra=held_in(names("demo.item.shelf", as_said=True), room_name="Menu"))
     shelf_id: UUID | None = Field(None, title=gettext_noop("Course"), json_schema_extra=A_SHELF)
     shelves: list[Annotated[UUID, Field(json_schema_extra=A_SHELF)]] | None = None
     quantity: int | None = None
@@ -136,3 +137,9 @@ def test_records_in_a_list_are_said_without_their_holders():
 def test_a_record_the_card_leaves_out_says_no_holder_either():
     """The words beside a record's id are left unread (``unless``): what they would name holds nothing on the card."""
     assert [name for name, _, _ in said({"room": "Pantry", "shelf_id": SHELF})] == ["shelf_id", "room_name"]
+
+
+@HUB_DB
+def test_words_the_read_cannot_find_are_said_as_said_without_a_holder():
+    """A record said in words that the read finds nowhere goes on the card as said, and nothing holds it."""
+    assert [(name, value) for name, _, value in said({"shelf": "the top one"})] == [("shelf", "the top one")]
