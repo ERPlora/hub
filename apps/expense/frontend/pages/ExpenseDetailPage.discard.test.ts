@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { expenseDetail } from '../__tests__/fixtures';
 import { browserAt } from '../../../../base/frontend/__tests__/browser-history';
-import { errorFrame } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { errorFrame, memoryRouter } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import { flush } from '../__tests__/mount-expense';
 import { openReview } from '../__tests__/review-page';
@@ -90,5 +90,18 @@ describe('ExpenseDetailPage discard', () => {
     expect(mocks.confirm).toHaveBeenCalledOnce();
     expect(leaving).toHaveBeenCalledWith('/expense/expenses');
     expect(heldOnLeaving).toEqual([false]);
+  });
+
+  // Leaving for the list asks for the correction of the expense under this one, and «Keep editing» stops the way there.
+  it('goes back to the expense under it when its correction is kept: the one discarded is not left on screen', async () => {
+    const router = memoryRouter();
+    await router.push('/expense/expenses/e1');
+    const detail = expenseDetail({ id: 'e2' });
+    const mounted = await openReview(detail, [], router);
+    router.beforeEach((to) => to.path !== '/expense/expenses');
+    mounted.answerBy({ '/api/expense/expenses/discard': [200, { id: detail.id }] });
+    await mounted.wrapper.get('[data-testid="expense-discard"]').trigger('click');
+    await flush();
+    expect(router.currentRoute.value.path).toBe('/expense/expenses/e1');
   });
 });

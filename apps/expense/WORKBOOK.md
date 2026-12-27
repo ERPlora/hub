@@ -336,7 +336,9 @@ siga faltando. Si «Confirmar» se rechaza, lo que se cambió mientras tanto sig
 Si puede ser un duplicado, sale el aviso de EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
 Salir de la revisión con una corrección sin guardar, también la de un gasto confirmado (EXPENSE-F08), pregunta antes
 «¿Descartar los cambios?»: «Seguir editando» la conserva y «Descartar cambios» sale sin ella, y el gasto, abierto otra
-vez, sale como está guardado.
+vez, sale como está guardado. Pasar a otro gasto con las flechas no pregunta y la corrección sigue ahí al volver a él; salir
+de la revisión desde ese otro gasto sí pregunta por ella, y con «Descartar cambios» el primero también sale como está
+guardado. Si se sale por descartar ese otro gasto (EXPENSE-F07), «Seguir editando» lleva al primero, con su corrección.
 Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decidir sobre un posible duplicado
