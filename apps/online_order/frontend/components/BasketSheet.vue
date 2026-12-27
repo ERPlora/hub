@@ -8,7 +8,8 @@
 // refused of a line is said under it. While the business's prices do not carry the VAT, or once a price changed while
 // ordering, the dishes and the total are the server's (`figures`); «Send order» waits while they are worked out, and
 // sends the total it shows. A quantity typed that reads two ways («1.250») stays as typed with both readings under it,
-// and «Send order» sends nothing until one is written.
+// and «Send order» sends nothing until one is written. While it closes it still shows the order it had: the page empties
+// the order it has just sent as it closes the sheet.
 import {
   EmptyState,
   FormModal,
@@ -19,7 +20,7 @@ import {
   QuantityStepper,
 } from '@erplora/ui/components';
 import { IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { dishLabel } from '../../../sale/frontend/lib/comboChoice';
@@ -55,21 +56,28 @@ const emit = defineEmits<{
 
 const { t, locale } = useBaseI18n();
 const money = (minor: number) => formatMoney(minor, locale.value, props.money);
-const dishes = computed(() => (props.figures ? props.figures.dishes : basketTotal(props.lines)));
+/** The order as the sheet shows it: as it is while open, and as it was while the sheet leaves. */
+const shown = shallowRef({ lines: props.lines, figures: props.figures });
+watch([open, () => props.lines, () => props.figures], ([isOpen, lines, figures]) => {
+  if (isOpen) shown.value = { lines, figures };
+});
+const shownLines = computed(() => shown.value.lines);
+const shownFigures = computed(() => shown.value.figures);
+const dishes = computed(() => (shownFigures.value ? shownFigures.value.dishes : basketTotal(shownLines.value)));
 const zone = computed(() =>
   props.ahead?.way === 'delivery' ? zoneFor(props.zones ?? [], props.ahead.postal_code) : undefined,
 );
 const cents = computed(() =>
-  props.figures ? props.figures.total : basketTotal(props.lines) + (zone.value?.delivery_fee ?? 0),
+  shownFigures.value ? shownFigures.value.total : basketTotal(shownLines.value) + (zone.value?.delivery_fee ?? 0),
 );
 const total = computed(() => (cents.value === null ? null : money(cents.value)));
-const working = computed(() => cents.value === null && !props.figures?.failed);
-const fee = computed(() => props.figures?.delivery_fee ?? zone.value?.delivery_fee ?? 0);
+const working = computed(() => cents.value === null && !shownFigures.value?.failed);
+const fee = computed(() => shownFigures.value?.delivery_fee ?? zone.value?.delivery_fee ?? 0);
 const charge = computed(() =>
   zone.value?.delivery_fee ? t('online_order.delivery.fee', { amount: money(fee.value) }) : t('online_order.delivery.free'),
 );
 /** A line's amount: its share of the server's total, or what the menu's prices make it. */
-const amountOf = (line: BasketLine, index: number) => props.figures?.lines?.[index] ?? lineAmount(line);
+const amountOf = (line: BasketLine, index: number) => shownFigures.value?.lines?.[index] ?? lineAmount(line);
 const belowMinimum = computed(() => !!zone.value && dishes.value !== null && dishes.value < zone.value.min_order);
 /** Why «Send order» waits, in the foot of the sheet: it is read wherever the customer has scrolled to. */
 const minimum = computed(() => (zone.value && belowMinimum.value ? t('online_order.delivery.minimum', { amount: money(zone.value.min_order) }) : ''));
@@ -82,8 +90,9 @@ function hold(key: number, holds: boolean): void {
   else unsettled.delete(key);
 }
 
+/** A press while the sheet leaves would send the order emptied after it was sent. */
 function send(): void {
-  if (!unsettled.size) emit('send', cents.value);
+  if (open.value && !unsettled.size) emit('send', cents.value);
 }
 
 function picked(line: BasketLine): string {
@@ -96,7 +105,7 @@ function picked(line: BasketLine): string {
     v-model:open="open"
     :title="t('online_order.order.title')"
     :submit-label="t('online_order.order.send')"
-    :submit-disabled="!lines.length || closed || belowMinimum || working"
+    :submit-disabled="!shownLines.length || closed || belowMinimum || working"
     :submit-hint="minimum"
     :pending="pending"
     :error="error"
@@ -115,7 +124,7 @@ function picked(line: BasketLine): string {
         {{ t('online_order.menu.closedMessage') }}
       </InlineFeedback>
       <EmptyState
-        v-if="!lines.length"
+        v-if="!shownLines.length"
         icon="ion:cart-outline"
         :heading="t('online_order.order.empty')"
         :message="t('online_order.order.emptyMessage')"
@@ -131,7 +140,7 @@ function picked(line: BasketLine): string {
       >
         <!-- Each line in a box with its reason, which goes as soon as something of that box changes. -->
         <div
-          v-for="(line, index) in lines"
+          v-for="(line, index) in shownLines"
           :key="line.key"
         >
           <ion-item :data-testid="`oo-order-line-${line.key}`">
@@ -198,7 +207,7 @@ function picked(line: BasketLine): string {
         </ion-item>
       </ion-list>
       <AheadFields
-        v-if="ahead && lines.length"
+        v-if="ahead && shownLines.length"
         :model-value="ahead"
         :ways="ways ?? []"
         :field-errors="fieldErrors"
