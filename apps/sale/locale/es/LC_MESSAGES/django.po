@@ -1329,5 +1329,5 @@ msgid "The section %(name)s was already added, as it was before your latest chan
 msgstr "La sección %(name)s ya se añadió, tal como estaba antes de tus últimos cambios: si vuelves a añadirla, se añadirá otra."
 
 #, python-format
-msgid "The quick note «%(text)s» was already added, as it was before your latest changes: adding it again adds another one."
+msgid "The quick note “%(text)s” was already added, as it was before your latest changes: adding it again adds another one."
 msgstr "La nota rápida «%(text)s» ya se añadió, tal como estaba antes de tus últimos cambios: si vuelves a añadirla, se añadirá otra."

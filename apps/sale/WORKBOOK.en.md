@@ -1636,7 +1636,7 @@ away as soon as that field is corrected.
 If the server's answer does not arrive when "Add" is pressed (the connection drops): "We couldn’t confirm
 whether the quick note was added. Adding it again won’t add it twice."; pressing "Add" again, if it had already been
 added, there is only one. If the note is changed first and it had already been added, no other is added: "The quick
-note «no salt» was already added, as it was before your latest changes: adding it again adds another one."; if someone
+note “no salt” was already added, as it was before your latest changes: adding it again adds another one."; if someone
 else deleted it meanwhile, "That quick note is no longer in this business…". Closing the window and opening it again
 is another note.
 Involved: none
