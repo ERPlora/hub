@@ -9,6 +9,15 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 
+/** On a card's page, «Merge with…» with `duplicate` searched and picked: the merge panel, ready to confirm. */
+export async function pickToMerge(page: Page, duplicate: { id: string; name: string }): Promise<Locator> {
+  await shown(page).locator('[data-testid=customer-detail-merge]').click();
+  const panel = shown(page).locator('[data-testid=customer-merge]');
+  await panel.locator('[data-testid=customer-picker-search] input').fill(duplicate.name);
+  await panel.locator(`[data-testid=customer-picker-result-${duplicate.id}]`).click();
+  return panel;
+}
+
 /** Every name a customer spec gives starts like this. */
 export const PREFIX = 'e2e.';
 
