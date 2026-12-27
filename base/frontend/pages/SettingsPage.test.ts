@@ -2,7 +2,9 @@ import { AppPage, type SessionMe } from '@erplora/ui/shell';
 import { nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { EMPLOYEE, type MountOptions, mountBase, OWNER } from '../__tests__/mount-base';
+import { EMPLOYEE, flush, type MountOptions, mountBase, OWNER } from '../__tests__/mount-base';
+import { itReleasesOnLeave } from '../__tests__/page-view';
+import type { DeviceRow } from '../operations/devices';
 import SettingsPage from './SettingsPage.vue';
 
 // The owner holds every permission, Printing's included.
@@ -154,4 +156,36 @@ describe('SettingsPage — General', () => {
     expect(wrapper.text()).toContain('Pinpad');
     expect(wrapper.text()).toContain('Dispositivos');
   });
+});
+
+describe('SettingsPage: a device name discarded on the way out', () => {
+  const BAR: DeviceRow = {
+    id: '0192d5c4-0000-7000-8000-000000000001',
+    name: 'Bar',
+    agent: 'Chrome · Android',
+    label: 'Bar',
+    mode: 'shared',
+    current: true,
+    in_use: true,
+    session_until: null,
+    last_entry_at: '2026-10-24T10:00:00Z',
+    last_user: 'Ana López',
+    created_at: '2026-09-01T09:00:00Z',
+    unused: false,
+  };
+  const LIST = { devices: [BAR], unused: 0 };
+
+  itReleasesOnLeave(async () => {
+    const m = await settings();
+    const call = await m.live();
+    await m.result(call, 'base.device.list', LIST);
+    const field = () => m.wrapper.find('[data-testid="device-name"]');
+    const change = async () => {
+      await m.wrapper.get('[data-testid="device-rename"]').trigger('click');
+      await flush();
+      field().element.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'Cocina' } }));
+    };
+    const shown = () => [field().exists() && (field().element as HTMLInputElement).value, m.wrapper.find('[data-testid="device-row"]').text()];
+    return { ...m, change, shown, returned: () => m.result(call, 'base.device.list', LIST) };
+  }, 'a device being named, discarded on the way out, is back as saved with no field open when the settings are opened again');
 });

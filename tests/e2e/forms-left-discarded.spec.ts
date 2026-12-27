@@ -1,21 +1,26 @@
-// flow: CASH_REGISTER-F01 TIP-F01 PRINTING-F06 SALE-F34 COMBO-F05 DEMO-F01 CUSTOMER-F04 CUSTOMER-F32 TAX-F11
+// flow: CASH_REGISTER-F01 TIP-F01 PRINTING-F06 SALE-F34 COMBO-F05 DEMO-F01 CUSTOMER-F04 CUSTOMER-F32 TAX-F11 BASE-F79 BASE-F69 BASE-F65
 // What is written on the settings of Cash register, Tips, Printing and Sales & POS, the builder of a menu, «New item» of Demo, a
-// customer's card with its health and allergies and the tax region, discarded on the way out through «Mis apps», is gone
+// customer's card with its health and allergies and the tax region, and in the Hub's own screens a person's badge, a
+// device's name in Settings and the PIN of My profile, discarded on the way out through «Mis apps», is gone
 // when that screen is opened again: Ionic keeps the page under the screens opened after it, and opening it again shows
 // that same page. It opens as saved, as the owner of `a`, in Spanish, at the fleet's three sizes. Nothing is saved; the
 // menu and the card the file makes carry the run's tag and go away around the file. Tips' settings form is the page's
 // own and Printing's sits in a part inside the page, as the card's health and allergies do.
-import { type BrowserContext, expect, type Locator, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Locator, test } from '@playwright/test';
+
+import { openUserCard } from './access-door';
 
 import { capture } from './captures';
 import { cleanUp as forgetCards, createCard, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
 import { api } from './hub-api';
 import { appsOnForTheFile } from './local-owner-apps';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { EMPLOYEE } from './saas-sign-in';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { pickSelect } from './tax-helpers';
+import { fromSideMenu } from './topbar';
 import { discardedOnTheWayOut } from './unsaved-back-helpers';
 
 const TAG = 'E2E left discarded';
@@ -64,6 +69,21 @@ async function cardOfTheFile(context: BrowserContext): Promise<{ id: string; nam
     }
   }
   return card;
+}
+
+let employeeEntered = false;
+
+/** The owner of `a` on Employees, and the employee of `a`, who enters once first so the business has them: a fresh e2e
+ *  database has only who entered. */
+async function onEmployees(browser: Browser, size: { width: number; height: number }) {
+  if (!employeeEntered) {
+    const visit = await signedInSpanish(browser, size, '/', EMPLOYEE);
+    await visit.context.close();
+    employeeEntered = true;
+  }
+  const signed = await signedInSpanish(browser, size, '/employees');
+  const staff = await api<{ people: { id: string; role: string }[] }>(signed.context, A, 'GET', '/people');
+  return { ...signed, person: staff.data.people.find((one) => one.role === 'hub_employee')!.id };
 }
 
 const value = (control: Locator): Promise<unknown> => control.evaluate((element) => (element as HTMLElement & { value?: unknown }).value);
@@ -206,6 +226,66 @@ for (const size of FLEET_SIZES) {
 
     await expect.poll(() => value(region())).toBe(saved);
     await capture(page, `tax-settings-after-discard-${label}`);
+    await context.close();
+  });
+
+  test(`BASE-F79 a badge typed and discarded on the way out is gone when the person is opened again, at ${label}`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const { context, page, person } = await onEmployees(browser, size);
+    await saveSessionForTheSweep(context);
+    const open = async () => {
+      await shown(page).locator(`[data-testid=people-row][data-id="${person}"]`).click();
+      await page.waitForURL(/\/employees\/[^/#]+$/);
+    };
+    const badge = () => shown(page).locator('[data-testid=person-badge-input]');
+    await open();
+    await badge().locator('input').fill('DESCARTADA-01');
+    await expect.poll(() => value(badge())).toBe('DESCARTADA-01');
+
+    await discardedOnTheWayOut(page, (to) => fromSideMenu(to, 'employees'));
+    await page.waitForURL(/\/employees(#[\w-]+)?$/);
+    await open();
+
+    await expect.poll(() => value(badge())).toBe('');
+    await capture(page, `person-badge-after-discard-${label}`);
+    await context.close();
+  });
+
+  test(`BASE-F69 a device's name typed and discarded on the way out is back as saved when Settings is opened again, at ${label}`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const { context, page } = await signedInSpanish(browser, size, '/settings');
+    await saveSessionForTheSweep(context);
+    const name = () => shown(page).locator('[data-testid=device-name]');
+    await shown(page).locator('[data-testid=device-rename]').first().click();
+    await name().locator('input').fill('Barra descartada');
+    await expect.poll(() => value(name())).toBe('Barra descartada');
+
+    await discardedOnTheWayOut(page, (to) => fromSideMenu(to, 'settings'));
+    await page.waitForURL(/\/settings(#general)?$/);
+
+    await expect(shown(page).locator('[data-testid=device-row]').first()).toBeVisible();
+    await expect(name()).toHaveCount(0);
+    await capture(page, `settings-devices-after-discard-${label}`);
+    await context.close();
+  });
+
+  test(`BASE-F65 a PIN typed and discarded on the way out is gone when My profile is opened again, at ${label}`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const { context, page } = await signedInSpanish(browser, size, '/profile');
+    await saveSessionForTheSweep(context);
+    const fresh = () => shown(page).locator('[data-testid=profile-pin-new]');
+    await expect(fresh()).toBeVisible({ timeout: 30_000 });
+    await fresh().locator('input').fill('9071');
+    await expect.poll(() => value(fresh())).toBe('9071');
+
+    await discardedOnTheWayOut(page, async (to) => {
+      await openUserCard(to);
+      await to.locator('ion-popover [data-testid="user-menu-profile"]').click();
+    });
+    await page.waitForURL(/\/profile$/);
+
+    await expect.poll(() => value(fresh())).toBe('');
+    await capture(page, `profile-pin-after-discard-${label}`);
     await context.close();
   });
 }
