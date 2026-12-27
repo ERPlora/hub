@@ -23,6 +23,7 @@
       "columns": {
         "number": "No.",
         "customer": "Customer",
+        "phone": "Phone",
         "service": "Service",
         "staff": "Professional",
         "date": "Date",

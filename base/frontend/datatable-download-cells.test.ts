@@ -26,6 +26,16 @@ import { readTexts } from '../../vitest.offload';
 
 /** The columns the file leaves out on purpose, by component and key, each with why. */
 const LEFT_OUT: Readonly<Record<string, string>> = {
+  'apps/email_inbox/frontend/components/ConversationTable.vue display_name':
+    'The last message’s text under the contact is a glimpse of the conversation, not a datum of the list: the file carries its subject.',
+  'apps/email_inbox/frontend/components/DraftsTable.vue recipients':
+    'The draft’s text under its recipients is a glimpse of it: the file carries its subject.',
+  'apps/whatsapp_inbox/frontend/pages/InboxPage.vue contact':
+    'The last message’s text under the contact is a glimpse of the conversation, not a datum of the list.',
+  'apps/printing/frontend/pages/JobsPage.vue document':
+    'The server’s label of a job is the title its screen works out from the same fields.',
+  'apps/printing/frontend/pages/JobsPage.vue detail':
+    'What a job waits for now, worked out on screen as time goes by: the file says its status when it was downloaded.',
   'apps/staff/frontend/pages/TimeOffPage.vue reason':
     'Only in «My requests», which reads the person’s own requests and offers no download.',
 };
@@ -40,20 +50,14 @@ const PENDING: ReadonlySet<string> = new Set([
   'apps/attendance/frontend/pages/RecordsPage.vue break_minutes',
   'apps/attendance/frontend/pages/RecordsPage.vue location',
   'apps/attendance/frontend/pages/RecordsPage.vue worked',
-  'apps/email_inbox/frontend/components/ConversationTable.vue display_name',
   'apps/email_inbox/frontend/components/ConversationTable.vue last_message_at',
-  'apps/email_inbox/frontend/components/DraftsTable.vue recipients',
   'apps/expense/frontend/components/BankStatementList.vue period_from',
   'apps/expense/frontend/components/BankStatementList.vue status',
   'apps/expense/frontend/components/ExpenseList.vue paid',
   'apps/flow/frontend/components/FlowList.vue name',
   'apps/inventory/frontend/pages/ProductsPage.vue price',
   'apps/inventory/frontend/pages/ProductsPage.vue status',
-  'apps/online_booking/frontend/pages/BookingsPage.vue customer_name',
-  'apps/online_booking/frontend/pages/BookingsPage.vue staff_name',
   'apps/pricing/frontend/components/RulesTable.vue value',
-  'apps/printing/frontend/pages/JobsPage.vue detail',
-  'apps/printing/frontend/pages/JobsPage.vue document',
   'apps/reservation/frontend/pages/ReservationsPage.vue status',
   'apps/sale/frontend/pages/DepartmentsPage.vue tax_category_key',
   'apps/sale/frontend/pages/SalesPage.vue status',
@@ -64,7 +68,6 @@ const PENDING: ReadonlySet<string> = new Set([
   'apps/staff/frontend/pages/TimeOffPage.vue start_date',
   'apps/tax/frontend/pages/RulesPage.vue tax_category_key',
   'apps/tip/frontend/pages/TipsPage.vue sale_number',
-  'apps/whatsapp_inbox/frontend/pages/InboxPage.vue contact',
   'base/frontend/components/FailedEvents.vue label',
   'base/frontend/components/SystemLog.vue event',
 ]);

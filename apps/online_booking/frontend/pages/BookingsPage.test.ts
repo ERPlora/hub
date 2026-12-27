@@ -75,6 +75,8 @@ describe('BookingsPage', () => {
     await s.show(page(ROWS));
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
       ['customer_name', 'Customer'],
+      // Only the file writes it: the cell paints it under the customer (hub#4939).
+      ['customer_phone', 'Phone'],
       ['number', 'No.'],
       ['service_names', 'Service'],
       ['staff_name', 'Professional'],
@@ -298,6 +300,7 @@ describe('BookingsPage', () => {
     await s.show(page(ROWS));
     expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual([
       'Cliente',
+      'Teléfono',
       'Nº',
       'Servicio',
       'Profesional',
