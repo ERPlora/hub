@@ -7,7 +7,7 @@
 // Word document as its formatted text. A spreadsheet or document over `OFFICE_PREVIEW_MAX_BYTES` is never fetched.
 import { InlineFeedback } from '@erplora/ui/components';
 import { fetchFile } from '@erplora/ui/sdk';
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, isViewLoadError, reloadAfresh } from '@erplora/ui/shell';
 import { IonButton, IonModal } from '@ionic/vue';
 import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
@@ -113,8 +113,19 @@ async function load(file: PreviewedFile): Promise<void> {
   } catch (error) {
     if (mine !== loading) return;
     console.error('files: the preview could not read the file', error);
-    state.value = error instanceof PreviewTooLarge ? 'tooLarge' : 'damaged';
+    await readFailed(error, mine);
   }
+}
+
+/** Why reading failed: the reader of this kind of file is a piece of the page loaded when needed, and after a deploy the
+ *  old one is gone (the page loads again, with the new version), else the file is too large or could not be read. */
+async function readFailed(error: unknown, mine: number): Promise<void> {
+  if (!isViewLoadError(error)) {
+    state.value = error instanceof PreviewTooLarge ? 'tooLarge' : 'damaged';
+    return;
+  }
+  if ((await reloadAfresh(error)) || mine !== loading) return;
+  state.value = 'error';
 }
 
 /** Reads `blob` as `viewer` shows it, unless a later file took over (`mine`). */

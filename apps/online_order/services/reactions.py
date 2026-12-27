@@ -1,5 +1,5 @@
 """Reactions to Customers (events.py): the orders of a card merged into another move to the one that stays, and those of
-a card whose personal data was erased forget where they were delivered (ONLINE_ORDER-F17)."""
+a card whose personal data was erased forget where they were delivered and what their attempt sent (ONLINE_ORDER-F17)."""
 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
@@ -43,10 +43,11 @@ def reassign_customer(ctx: OperationContext, data: MergedIn) -> dict:
     ai=INTERNAL,
 )
 def erase_customer(ctx: OperationContext, data: ErasedIn) -> dict:
-    """The delivery orders of an erased card lose where they went, also those already decided. The check of Sales keeps
-    its copy: it is a tax document."""
-    delivered = Order.objects.filter(customer_id=data.id).exclude(address="", postal_code="")
-    changed = delivered.update(address="", postal_code="")
+    """The delivery orders of an erased card lose where they went, also those already decided, and every order of the
+    card what its attempt sent, kept as a digest of the name, the phone and the address. The check of Sales keeps its
+    copy: it is a tax document."""
+    hers = Order.objects.filter(customer_id=data.id).exclude(address="", postal_code="", attempt_key__isnull=True)
+    changed = hers.update(address="", postal_code="", attempt_key=None, attempt_digest="")
     if changed:
         record_event(ctx, events.CUSTOMER_ERASED, {"id": str(data.id)})
     return {"changed": changed}

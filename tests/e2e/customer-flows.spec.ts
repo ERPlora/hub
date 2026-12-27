@@ -27,6 +27,7 @@ import {
   FLOW_VIEWPORTS,
   inputOf,
   openCardTab,
+  pickToMerge,
   rowNamed,
   searchList,
   spanishMobile,
@@ -314,10 +315,7 @@ test('CUSTOMER-F13: «Merge with…» says what will happen; merged, the duplica
   const stays = await createCard(context, { name: e2eName('F13 Laura'), email: 'f13.e2e@example.com' });
   const duplicate = await createCard(context, { name: e2eName('F13 Laura P.'), phone: spanishMobile() });
   await openCard(page, stays.id);
-  await shown(page).locator('[data-testid=customer-detail-merge]').click();
-  const panel = shown(page).locator('[data-testid=customer-merge]');
-  await panel.locator('[data-testid=customer-picker-search] input').fill(duplicate.name);
-  await panel.locator(`[data-testid=customer-picker-result-${duplicate.id}]`).click();
+  const panel = await pickToMerge(page, duplicate);
   await expect(panel.locator('[data-testid=customer-merge-confirm]')).toContainText(duplicate.name);
   await threeShots(page, 'CUSTOMER-F13', () => shown(page).locator('[data-testid=customer-merge-submit]'));
   await panel.locator('[data-testid=customer-merge-submit]').click();

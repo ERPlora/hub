@@ -11,7 +11,7 @@ import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { cardOf, cleanUp, createCard, customersReady, e2eName, FLOW_VIEWPORTS, inputOf, rowNamed, searchList, spanishMobile } from './customer-helpers';
+import { cardOf, cleanUp, createCard, customersReady, e2eName, FLOW_VIEWPORTS, inputOf, pickToMerge, rowNamed, searchList, spanishMobile } from './customer-helpers';
 import { rowAction } from './service-helpers';
 import { toastSaying } from './toast-helpers';
 
@@ -207,11 +207,8 @@ test('«Merge with…» folds a duplicate into the open card', async ({ page, co
   const duplicate = await createCard(context, { name: e2eName('Laura P.'), phone: spanishMobile() });
 
   await page.goto(`/customer/customers/${stays.id}`);
-  await shown(page).locator('[data-testid=customer-detail-merge]').click();
-  const panel = shown(page).locator('[data-testid=customer-merge]');
+  const panel = await pickToMerge(page, duplicate);
   await expect(panel).toContainText(/Merge a duplicate customer|Fusionar una ficha duplicada/);
-  await panel.locator('[data-testid=customer-picker-search] input').fill(duplicate.name);
-  await panel.locator(`[data-testid=customer-picker-result-${duplicate.id}]`).click();
   await expect(panel.locator('[data-testid=customer-merge-confirm]')).toContainText(duplicate.name);
   await page.screenshot({ path: shot('customer-card-merge-confirm') });
   await panel.locator('[data-testid=customer-merge-submit]').click();
