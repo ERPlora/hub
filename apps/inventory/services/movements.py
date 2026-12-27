@@ -37,7 +37,8 @@ def _move(  # noqa: PLR0913
     reference: str = "",
     unit_cost: int | None = None,
 ) -> StockMovement:
-    """The balance and its movement, written together; ``product``'s row is already locked."""
+    """The balance and its movement, written together; ``product``'s row is already locked. The movement keeps what a
+    unit cost then: ``unit_cost`` when it is given, else the product's, and none for a product without one (its 0)."""
     product.stock += qty
     product.updated_by = _actor(ctx)
     product.save(update_fields=["stock", "cost", "updated_by", "updated_at"])
@@ -48,7 +49,7 @@ def _move(  # noqa: PLR0913
         stock_after=product.stock,
         reason=reason,
         reference=reference,
-        unit_cost=unit_cost,
+        unit_cost=(product.cost or None) if unit_cost is None else unit_cost,
         actor=_actor(ctx),
     )
     record_event(

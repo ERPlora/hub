@@ -212,7 +212,9 @@ bajo lo pedido, «Esa pregunta no ha dado ningún bloque. Pregúntala de otra fo
 preguntas sugeridas y **Reintentar**, que lo pide otra vez y gasta otro mensaje. Si el cálculo no
 sale ni ajustado, «No se ha podido calcular este bloque.» con **Reintentar**, que vuelve a pedir el bloque y gasta otro
 mensaje. Si lo pedido necesita unos datos que el
-bloque no lee, el bloque calcula con los que lee y su frase dice cuáles no lee. Con los mensajes del mes gastados,
+bloque no lee, el bloque calcula con los que lee y su frase dice cuáles no lee. Si a algunas filas les falta un dato (el
+coste de un producto que no lo tiene puesto), el bloque calcula con las que lo tienen y su frase dice qué deja fuera; si
+no lo tiene ninguna, dice que no se puede calcular, nunca cero. Con los mensajes del mes gastados,
 «Has usado los mensajes del asistente de tu plan este mes.» con **Ver planes**. Sin conexión o con el asistente caído,
 su aviso de siempre con **Reintentar**.
 Implicados: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106

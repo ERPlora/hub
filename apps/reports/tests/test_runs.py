@@ -424,6 +424,36 @@ def test_without_the_function_the_block_fails_with_retry_and_nothing_is_calculat
     assert (block.result.status, block.result.error.reason) == ("failed", "runner_unavailable")
 
 
+# What the waste cost
+
+WASTE_COST = """lost = data["inventory.movement.list"]
+cost = (-lost["qty"] * lost["unit_cost"]).groupby(lost["product_name"]).sum()
+show.table(cost.reset_index(name="Cost"), formats={"Cost": "currency"})"""
+
+
+def test_what_the_waste_cost_is_what_each_product_cost_when_it_was_written_off(function, ana, factory_data):
+    """«How much did this month's waste cost?»: 3 kg of a loin of 10.00 the kilo are 30.00, whatever it costs since and
+    also once it left the catalog; what a product without a cost lost goes without one, never as free."""
+    products = {}
+    for name, cost in (("Loin", 1000), ("Ham", 0)):
+        data = {"name": name, "sku": name.upper(), "price": 2000, "cost": cost, "unit": "kg", "initial_stock": "3.75",
+                "tax_category_key": "restaurant.food"}
+        products[name] = run("inventory.product.create", data, system_context(A)).id
+        run("inventory.stock.write_off", {"product": name, "qty": "3", "reason": "Broken"}, system_context(A))
+    run("inventory.product.update", {"id": products["Loin"], "cost": 1500}, system_context(A))
+    run("inventory.product.delete", {"id": products["Loin"]}, system_context(A))
+    fn = function(done())
+    key = "inventory.movement.list"
+    block = ask(notebook(period="this_month"), person_ctx(ana), code=WASTE_COST, request="What the waste cost", key=key,
+                params={"movement_type": "write_off"})
+    assert block.result.status == "done"
+    rows = {row["product_name"]: row for row in fn.table(source=key)}
+    assert {name: (row["qty"], row["unit_cost"]) for name, row in rows.items()} == {
+        "Loin": ("-3.000", "10.00"),
+        "Ham": ("-3.000", ""),
+    }
+
+
 # What sells most and least
 
 TOP_PRODUCTS = """sold = data["sale_lines"].groupby("name")["quantity"].sum().sort_values(ascending=False)
