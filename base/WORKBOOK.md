@@ -2294,6 +2294,8 @@ Pasos:
      nadie más; si aún no tienes uno, lo estableces aquí para poder entrar también desde la caja.
   2. Si ya tiene PIN, escribe «PIN actual».
   3. Escribe «PIN nuevo» y «Repite el PIN nuevo» y pulsa «Cambiar PIN» (o «Establecer PIN»): «PIN actualizado».
+  4. Salir de **Mi perfil** con un PIN escrito sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando»
+     lo conserva y «Descartar cambios» sale sin él, y Mi perfil, abierto otra vez, sale con la tarjeta «PIN» vacía.
 Entra: la sesión; los dígitos del PIN del negocio, para el PIN nuevo. El «PIN actual» se escribe con los dígitos que
 tenga, aunque el negocio los haya cambiado después (BASE-F66).
 Sale: el PIN nuevo, guardado cifrado; las cajas lo aceptan al momento.
@@ -2389,6 +2391,9 @@ Pasos:
   4. Desde el asistente («ponle Barra a este aparato»), la tarjeta dice qué dispositivo: por su nombre o, sin nombre,
      por lo que es; si además es el que se está usando, lo dice como la lista («Chrome · Linux · El que estás
      usando»), porque varios sin nombre se llaman igual.
+  5. Salir de **Ajustes** con un nombre escrito sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando»
+     lo conserva y «Descartar cambios» sale sin él, y los ajustes, abiertos otra vez, enseñan el dispositivo con el
+     nombre guardado y sin el campo abierto.
 Entra: el nombre.
 Sale: el nombre del dispositivo, el único dato de la fila que decide el negocio.
 Si falla: «No se pudo cambiar el nombre. Comprueba la conexión e inténtalo de nuevo.» o «Ese nombre es demasiado
@@ -2654,6 +2659,8 @@ Pasos:
      desde el 24 nov 2026, 10:30.».
   3. El asistente no da placas, porque una placa es una tarjeta que se pasa por el lector: lo dice y manda a la ficha
      de la persona.
+  4. Salir de la ficha con una placa escrita sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando» la
+     conserva y «Descartar cambios» sale sin ella, y la ficha, abierta otra vez, sale sin la placa escrita.
 Entra: la persona y su placa.
 Sale: la placa de la persona, guardada sin su número (solo lo que permite reconocerla). Evento `base.person.badge_set`.
 Si falla: «Una placa tiene entre 4 y 64 caracteres: letras, dígitos, «-» y «_».», «Esa placa ya la lleva otra

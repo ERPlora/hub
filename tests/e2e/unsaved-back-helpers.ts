@@ -57,12 +57,16 @@ export const QUESTION = /Discard changes\?|¿Descartar los cambios\?/;
 export const noQuestion = (page: Page) => expect(page.locator('ion-modal.ep-confirm-dialog:visible')).toHaveCount(0);
 
 /** Through «Mis apps» to another app (Taxes, unless the screen is Taxes'), the changes discarded on the way out, and
- *  back through «Mis apps» to `app`. */
-export async function discardedOnTheWayOut(page: Page, app: string | RegExp, away = { app: 'Impuestos', at: /\/tax\// }): Promise<void> {
+ *  back through «Mis apps» to `app`, or by `app` itself to a screen of the Hub that «Mis apps» does not list. */
+export async function discardedOnTheWayOut(
+  page: Page,
+  app: string | RegExp | ((page: Page) => Promise<void>),
+  away = { app: 'Impuestos', at: /\/tax\// },
+): Promise<void> {
   await openFromMyApps(page, away.app);
   await question(page).locator('.ep-form-modal__submit').click();
   await page.waitForURL(away.at);
-  await openFromMyApps(page, app);
+  await (typeof app === 'function' ? app(page) : openFromMyApps(page, app));
 }
 
 /** With no window left, a screen reader finds the screen again. */
