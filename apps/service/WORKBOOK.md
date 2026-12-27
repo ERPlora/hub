@@ -334,7 +334,7 @@ Pasos:
 3. Pulsa **Guardar cambios**: se guarda también lo escrito en las filas de «Profesionales que lo hacen» (sus minutos y
    su precio propios) y se asigna a la persona elegida en «Añadir profesional…», el formulario se cierra y la tabla se
    pone al día sola. Cerrar la ventana con algo escrito sin guardar, también en esa sección, pregunta «¿Descartar los
-   cambios?».
+   cambios?»; con «Descartar cambios» se cierra sin ello, y abierta otra vez sale como está guardado, esa sección incluida.
 Entra: el servicio completo.
 Sale: el servicio cambiado (`service.service.updated`); se cambia solo lo que se tocó. Las citas ya
 reservadas conservan el nombre, el precio y la duración que tenían; los bonos ya vendidos no cambian.
@@ -504,6 +504,8 @@ Pasos:
 2. Cambia los campos y pulsa **Guardar**.
 3. Sale «Ajustes guardados.».
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
+4. Salir de **Servicios → Ajustes** con un cambio sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir
+   editando» lo conserva y «Descartar cambios» sale sin él, y los ajustes, abiertos otra vez, salen como están guardados.
 Entra: los ajustes guardados (o los de fábrica).
 Sale: los ajustes (`service.settings.updated`). La duración, el margen después de cada cita, la reserva
 online y la categoría fiscal por defecto los toma todo servicio nuevo que no los diga (formulario,

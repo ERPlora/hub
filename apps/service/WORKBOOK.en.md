@@ -334,7 +334,7 @@ Involved: TAX-F01, BASE-F01, BASE-F119, BASE-F114 (the ERPlora staff get back fr
 each by this same creation)
 
 ### SERVICE-F02 Edit a service
-<!-- from WORKBOOK.md sha256:21c99ad25dda -->
+<!-- from WORKBOOK.md sha256:640fbaab5dbe -->
 Status: done
 Actor: manager, assistant
 Screen: Services
@@ -344,7 +344,8 @@ Steps:
 2. Change Name, Pricing, Price, Duration, Buffer after, Category or Tax category (this one cannot be emptied).
 3. Tap **Save changes**: what is typed in the rows of "Professionals who perform it" (their own minutes and price) is
    saved too and the person chosen in "Add professional…" is assigned, the form closes and the table updates on its own.
-   Closing the window with something typed and not saved, that section included, asks "Discard changes?".
+   Closing the window with something typed and not saved, that section included, asks "Discard changes?"; with
+   "Discard changes" it closes without it, and opened again it shows as saved, that section included.
 In: the whole service.
 Out: the changed service (`service.service.updated`); only what was touched changes. The appointments
 already booked keep the name, the price and the duration they had; the vouchers already sold do not
@@ -519,7 +520,7 @@ Involved: APPOINTMENT-F01, SALE-F01, ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRI
 WHATSAPP_INBOX-F21, INVOICE-F47
 
 ### SERVICE-F11 Change the Services settings
-<!-- from WORKBOOK.md sha256:3919f9f5db86 -->
+<!-- from WORKBOOK.md sha256:24c8822034fa -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
@@ -528,6 +529,8 @@ Steps:
 2. Change the fields and tap **Save**.
 3. "Settings saved." shows.
    What is changed while it is saving is not lost: it stays on screen, still to save.
+4. Leaving **Services → Settings** with a change not saved first asks "Discard changes?": "Keep editing" keeps it and
+   "Discard changes" leaves without it, and the settings, opened again, show as saved.
 In: the saved settings (or the factory ones).
 Out: the settings (`service.settings.updated`). The duration, the buffer after each appointment, the online
 booking and the default tax category are taken by every new service that does not give them (form,

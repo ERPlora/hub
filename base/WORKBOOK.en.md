@@ -2321,7 +2321,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:c07974ad296e -->
+<!-- from WORKBOOK.md sha256:f9015aa7324c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2335,7 +2335,9 @@ Steps:
   2. In "Account details" they change "First name", "Last name" or "Email" ("Only to contact you: it is not the
      email you sign in with.") and tap "Save my details": "Profile saved", and the side menu already says the new name, without reloading.
      The button turns on when something changes, and what is changed while it saves stays as typed, unsaved until
-     it is tapped again.
+     it is tapped again. Leaving **My profile** with a detail changed and not saved first asks "Discard changes?":
+     "Keep editing" keeps it and "Discard changes" leaves without it, and My profile, opened again, shows the saved
+     details.
      Until they change them here, "First name" and "Last name" bring those of their erplora.com account, each in its
      own field. If their erplora.com account has no name, "First name" brings what goes before the @ of their email,
      never the whole address.
@@ -2916,7 +2918,7 @@ it is not made. What is refused is said in the window itself, which stays open. 
 Involved: BASE-F82, BASE-F97, BASE-F128, BASE-F129, BASE-F130
 
 ### BASE-F128 Adjust what a role of your own allows
-<!-- from WORKBOOK.md sha256:592c994da3f0 -->
+<!-- from WORKBOOK.md sha256:605907d04642 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles · What it allows; Assistant
@@ -2926,6 +2928,8 @@ Steps:
      as soon as it is saved. Below, the same panels of "What it allows": each permission
      with its phrase and a switch or, for what a manager can approve with their PIN, "Allowed", "With approval" or "No".
   2. They change what they want and press "Save" at the end: "Role saved.". With nothing changed, "Save" cannot be pressed.
+     Leaving the screen with something changed and not saved first asks "Discard changes?": "Keep editing" keeps it
+     and "Discard changes" leaves without it, and the role, opened again, shows as saved.
   3. If another person saves it meanwhile, what was not touched here is brought up to date.
   4. It is also asked of the assistant: "the Cashier role can't take payments or void sales", "call the Cashier role
      Evening till". Before proposing the change it reads everything the role allows, also with many apps on, so it

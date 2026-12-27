@@ -8,7 +8,8 @@
 // list, kept in the address (`?conversation=`): opening it is a step of the history, which Back undoes. Above
 // it: «Reconnecting…», the number not connected or to reconnect («Go to Settings», where it is connected, for
 // whoever configures), a number erased. A conversation an automatic answer could not answer says «Needs attention»
-// by its name (F20).
+// by its name (F20). What is written and not sent stays in its conversation while the person is in the inbox (F32,
+// F36); leaving it asks the common «Discard changes?».
 import {
   type DataTableAction,
   type DataTableColumn,
@@ -22,7 +23,8 @@ import {
   useServerTable,
 } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
-import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
+import { onIonViewDidLeave } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -31,6 +33,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
+import { useUnsentWriting } from '../composables/useUnsentWriting';
 import { formatMessageTime } from '../lib/format';
 import { kindLabel } from '../lib/thread';
 import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations/conversations';
@@ -92,7 +95,13 @@ const openId = conversation.openId;
 const open = (row: ConversationOut) => conversation.open(row.id);
 const close = conversation.close;
 
+const unsent = useUnsentWriting();
+useUnsavedScreen(unsent.held);
+// Ionic keeps the inbox mounted under the screen opened over it: what leaving asked about was discarded.
+onIonViewDidLeave(unsent.discard);
+
 function onErased(): void {
+  unsent.forget(openId.value);
   close();
   toastSuccess(t('whatsapp_inbox.inbox.erased'));
 }
@@ -213,6 +222,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
         v-if="openId && !blocked"
         :conversation-id="openId"
         :channel="channel ?? null"
+        :unsent="unsent"
         @close="close"
         @erased="onErased"
       />
