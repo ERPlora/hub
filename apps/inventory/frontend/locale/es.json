@@ -125,7 +125,7 @@
       "unit": "Unidad de medida",
       "boxWeight": "Peso aproximado por caja (kg)",
       "categories": "Categorías",
-      "categoriesSearch": "Busca una categoría para añadirla",
+      "categoriesSearch": "Busca una categoría",
       "removeCategory": "Quitar {name}",
       "categoriesLoadError": "No se pudieron cargar las categorías",
       "cancelEdit": "Cancelar edición",
