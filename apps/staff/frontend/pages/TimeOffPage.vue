@@ -161,7 +161,8 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
         },
       ]
     : [
-        // The days of the download carry no hour, so its hours go in columns of their own.
+        // The days of the download carry no hour, so whether it takes the whole day and its hours go in columns of their own.
+        { key: 'is_full_day', label: t('staff.timeOff.filters.fullDay'), exportOnly: true },
         { key: 'start_time', label: t('staff.timeOff.columns.eachDayFrom'), exportOnly: true },
         { key: 'end_time', label: t('staff.timeOff.columns.eachDayUntil'), exportOnly: true },
       ]),

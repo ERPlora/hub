@@ -97,6 +97,7 @@
       },
       "columns": {
         "category": "Categoría",
+        "component": "Componente",
         "country": "País",
         "region": "Región",
         "rate": "%",

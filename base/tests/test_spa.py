@@ -128,6 +128,32 @@ def test_the_shell_paints_every_palette_of_the_ui_and_the_default_for_any_other(
     assert f'data-ep-palette="{painted}"' in response.content.decode()
 
 
+LIGHT, DARK = "(prefers-color-scheme: light)", "(prefers-color-scheme: dark)"
+
+
+@pytest.mark.parametrize(
+    ("mode", "palette", "colours"),
+    [
+        ("dark", "erplora", [("#0b0c0e", None)]),
+        ("light", "erplora", [("#f6f7f9", None)]),
+        ("dark", "terracotta", [("#0B0A09", None)]),
+        ("system", "ocean", [("#F4F8FC", LIGHT), ("#060B14", DARK)]),
+        (None, "erplora", [("#f6f7f9", LIGHT), ("#0b0c0e", DARK)]),
+        ("neon", "erplora", [("#f6f7f9", LIGHT), ("#0b0c0e", DARK)]),
+    ],
+)
+def test_the_shell_tells_the_device_the_colour_of_its_status_bar_before_it_paints(client, mode, palette, colours):
+    """The Hub installed on an iPhone kept the strip of the hour in the colour it found first: the tag the shell added once
+    running came too late, so the HTML names it, in the mode and the palette this device painted last."""
+    client.cookies["ep_palette"] = palette
+    if mode is not None:
+        client.cookies["ep_mode"] = mode
+    html = client.get("/demo/items", HTTP_HOST=HOST).content.decode()
+    head = html[: html.index('<script type="module"')]
+    metas = re.findall(r'<meta name="theme-color" content="([^"]+)"(?: media="([^"]+)")?>', head)
+    assert metas == [(colour, media or "") for colour, media in colours]
+
+
 @pytest.mark.parametrize("slug", [A.key, B.key])
 def test_the_shell_embeds_this_hub_s_name_and_where_its_plan_is_changed_on_the_saas(client, settings, make_user, slug):
     # The Home is headed by the business's name; «Upgrade plan» opens its plan on erplora.com. The user menu's

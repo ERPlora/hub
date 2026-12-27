@@ -73,6 +73,17 @@ LIVE = {
             "ocean",
             "violet",
         ],
+        # The canvas of each palette of packages/ui/src/shell/brandbook.ts, light and dark: the colour of the status bar
+        # of the Hub installed on a phone, which the HTML names before the SPA paints (an iPhone keeps the first one).
+        "theme_colors": {
+            "erplora": {"light": "#f6f7f9", "dark": "#0b0c0e"},
+            "terracotta": {"light": "#FAF8F4", "dark": "#0B0A09"},
+            "corporate": {"light": "#F6F8FB", "dark": "#0A0E14"},
+            "minimal": {"light": "#ffffff", "dark": "#0A0A0A"},
+            "forest": {"light": "#FAF6EE", "dark": "#14110D"},
+            "ocean": {"light": "#F4F8FC", "dark": "#060B14"},
+            "violet": {"light": "#FBF7FA", "dark": "#0D0814"},
+        },
         # The old hub's tab and home-screen icons (its apps/web/public/icons/), static files of base: without a
         # <link>, the browser asks for /favicon.ico, which names a file and is a plain 404 (base.spa.NOT_A_FILE).
         # The web manifest is what lets Chrome install the Hub as an app; no service worker, Chrome no longer needs one.

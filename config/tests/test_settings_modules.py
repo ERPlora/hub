@@ -1,5 +1,7 @@
 """What the modules read: LIVE's operations and SPA, the image's release and the WORKBOOK translation model."""
 
+import re
+
 from django.conf import settings
 
 from config.tests.settings_env import BASE_DIR, DEVELOPMENT_ENV, PRODUCTION_ENV
@@ -23,6 +25,11 @@ def test_live_settings():
         "violet",
     ]
     assert spa["palette_default"] == "erplora"
+    # The status bar of the installed Hub takes the canvas of each palette, in light and in dark, the one the shell paints.
+    brandbook = (BASE_DIR / "packages" / "ui" / "src" / "shell" / "brandbook.ts").read_text()
+    canvases = re.findall(r"id: '(\w+)',.*?light: \{[^}]*canvas: '(#\w+)'.*?dark: \{[^}]*canvas: '(#\w+)'", brandbook, re.S)
+    assert spa["theme_colors"] == {palette: {"light": light, "dark": dark} for palette, light, dark in canvases}
+    assert list(spa["theme_colors"]) == spa["palettes"]
     # Vite runs from the hub's own directory: the repo is its own pnpm workspace (no erplora-next root),
     # on the port this run read (config/settings_pytest.py pins 5173).
     assert live["vite"] == {

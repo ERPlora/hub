@@ -87,7 +87,7 @@ owner and the administrator also deactivate or terminate them from the row. Whoe
 record sees it in **My record**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:78fdc9856e84 -->
+<!-- from WORKBOOK.md sha256:0d72a402e947 -->
 Above the table, three figures: **Active staff**, **On leave today** and **Pending time off**
 (STAFF-F23). Below, the table with the search "Search member…" (first name, last name, employee ID or role, and
 email and phone for whoever sees the team's contact details), columns **Name, Role, Email, Status** and, only for
@@ -95,7 +95,8 @@ whoever can see the pay, **Rate/h**; **Phone** exists but starts hidden. **Email
 sees the team's contact details (the owner, the administrator and the manager; BASE-F119): an employee sees the table
 without those two columns, with no gaps. It sorts by any column but Email, Phone and Rate/h, and filters by First name,
 Last name, Email and Phone (whoever sees the team's contact details), Role, Status (**Active**, **On leave**,
-**Inactive**), Bookable, hire date, color and user; 50 per page. Terminated records do not show.
+**Inactive**), Bookable, hire date, color and user; 50 per page. Terminated records do not show. The downloaded list
+(BASE-F138) carries **Rate/h** only to whoever sees it in the table.
 
 The **+** button opens **New**; a row opens **Edit · {name}**. Form: **First name, Last name, Email,
 Phone, Employee ID, Role** ("No role"), **Hub user** ("No Hub access"), **Status** (only when editing:
@@ -145,7 +146,7 @@ and the notes are only seen by whoever has the permission and by the person them
 time off**, their own with their reason, and a time off opens with its reason and its notes.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:ea85030ce57f -->
+<!-- from WORKBOOK.md sha256:6208185dd32b -->
 A time off opens in a window over the list, with its own address: on a reload or when its link is opened, also in
 another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link** (the
 icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves the list
@@ -153,8 +154,8 @@ as it was.
 
 A time off of a single day with hours has them beside the day ("11/10/2026 9:00 AM"); one of several days with hours
 shows only the days in **From** and **To** and, under the first, the hours it takes from each one ("11:00 AM–2:00 PM
-each day"); in its window they go in **Each day**. When the list is downloaded, the hours go in two columns, **Each day
-from** and **Each day until**.
+each day"); in its window they go in **Each day**. When the list is downloaded, whether it takes the whole day goes in
+**Full day** ("Yes" or "No") and the hours, in two columns, **Each day from** and **Each day until**.
 
 ### Schedules
 <!-- from WORKBOOK.md sha256:af328a2d3801 -->
@@ -764,15 +765,15 @@ what was said better, nothing is touched and the new card shows. When a record i
 over the one that comes by its id, and the card shows that one.
 
 ### What it offers: queries (they read and change nothing; all but the accounts and the session's record can be followed live)
-<!-- from WORKBOOK.md sha256:24f03dd8f1ec -->
+<!-- from WORKBOOK.md sha256:2fb867954a4c -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
-| The directory, with search, filters and sorting by any column but the email and the phone, in pages (up to 100); the email and the phone, empty for whoever does not see the team's contact details, who neither searches nor filters by them | see | F01, F02, F09 | `staff.member.list` |
+| The directory, with search, filters and sorting by any column but the email and the phone, in pages (up to 100); the email and the phone, empty for whoever does not see the team's contact details, who neither searches nor filters by them; the hourly rate, empty for whoever does not see the pay (the Rate/h column and its download) | see | F01, F02, F09 | `staff.member.list` |
 | A person's record (without pay; the email and the phone, empty for whoever does not see the team's contact details) | see | F02 | `staff.member.detail` |
 | My record, with my rate, my commission, my email and my phone | see | F08 | `staff.member.mine` |
 | The record of whoever holds the session, only its id and name: Sales attributes «Me» to it | anyone signed in | SALE-F16 | `staff.member.current` |
-| Rate, commission and HR notes, with the directory's filters, sorting and pages (the Rate/h column reads the same rows) | see the pay | F21 | `staff.member.compensation` |
+| Rate, commission and HR notes, with the directory's filters, sorting and pages | see the pay | F21 | `staff.member.compensation` |
 | The commission sheet: who can earn a commission, with their record, their account and their commission | see the pay | F21 | `staff.commission.summary` |
 | What each professional earned in a period (today, yesterday, this week, this month or two days): sold with refunds taken off, commission and totals; it says if the business has no Sales | see: one's own row; with seeing the pay and the business's totals, the whole team's | F21 | `staff.commission.report` |
 | The figures: records, active, on leave, inactive, away today and pending requests | see | F23 | `staff.member.stats` |

@@ -9,6 +9,7 @@ import pytest
 from django.utils import translation
 from live.assistant import tool_spec
 from live.operations import get
+from live.sensitive import required_permission
 
 from apps.staff.schemas.availability import AvailabilityIn, AvailabilityOut
 from apps.staff.schemas.commissions import CommissionOut, CommissionPage
@@ -26,6 +27,7 @@ from apps.staff.schemas.members import (
     MemberListIn,
     MemberMineOut,
     MemberOut,
+    MemberRowOut,
     MemberPage,
     MemberPatchIn,
     MemberStatsOut,
@@ -81,7 +83,7 @@ def test_page_defaults_and_limits():
 
 
 def test_pages_are_the_generic_page():
-    assert MemberPage is Page[MemberOut]
+    assert MemberPage is Page[MemberRowOut]
     assert CompensationPage is Page[CompensationOut]
     assert CommissionPage is Page[CommissionOut]
     assert RolePage is Page[RoleOut]
@@ -338,7 +340,10 @@ def test_member_outputs():
         "created_at",
         "updated_at",
     ]
-    # Pay and HR notes travel only in the caller's own record and in the compensation sheet.
+    # Pay and HR notes travel only in the caller's own record and in the compensation sheet, and the hourly rate on the
+    # directory's rows, to whoever holds the permission of the pay.
+    assert list(MemberRowOut.model_fields)[len(MemberOut.model_fields) :] == ["hourly_rate"]
+    assert required_permission(MemberRowOut.model_fields["hourly_rate"]) == "staff.view_compensation"
     assert (
         "hourly_rate" not in MemberDetailOut.model_fields
         and "notes" not in MemberDetailOut.model_fields
