@@ -637,6 +637,7 @@
       "columns": {
         "name": "Nombre",
         "taxCategory": "{tax} que cobra",
+        "taxRate": "Tipo de {tax} vigente",
         "sortOrder": "Posición"
       },
       "add": "Añadir",

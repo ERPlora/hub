@@ -637,6 +637,7 @@
       "columns": {
         "name": "Name",
         "taxCategory": "{tax} charged",
+        "taxRate": "{tax} rate today",
         "sortOrder": "Position"
       },
       "add": "Add",
