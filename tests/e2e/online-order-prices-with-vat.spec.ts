@@ -9,6 +9,7 @@
 import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { addDishAndOpenTheOrder, type AheadRun, endAheadRun, sendPickup, sentAs, startAheadRun } from './online-order-helpers';
 import { shown } from './page-on-view';
@@ -75,6 +76,7 @@ test('ONLINE_ORDER-F09: a price that changes while ordering is valued again, and
     await sendPickup(phone, sheet, NAME, later);
     await expect(sheet.locator('[data-testid=oo-order-sheet-error]')).toContainText(CHANGED);
     await expect(total).toContainText(/18[.,]15/);
+    await afterADoubleTap(phone);
     await phone.locator('[data-testid=oo-order-sheet-submit]').last().click();
     await expect(shown(phone).locator('[data-testid^=oo-sent-order-]').filter({ hasText: /18[.,]15/ })).toBeVisible();
   } finally {

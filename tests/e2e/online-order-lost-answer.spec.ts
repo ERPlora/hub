@@ -19,6 +19,7 @@ import {
   sendPickup,
   sentAs,
   startPhoneRun,
+  UNCONFIRMED,
 } from './online-order-helpers';
 import { psql } from './psql';
 import { stamp } from './sale-helpers';
@@ -27,7 +28,6 @@ import { A } from './stack';
 
 const RUN = stamp();
 const NAME = `e2e Lost ${RUN}`;
-const UNCONFIRMED = 'We couldn’t confirm whether your order was sent. Sending it again won’t send it twice.';
 const SEND = '/online_order.public.send';
 
 let started: PhoneRun;

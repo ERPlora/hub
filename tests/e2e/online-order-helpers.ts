@@ -18,10 +18,14 @@ import { createProduct } from './inventory-helpers';
 import { relayPass } from './outbox-relay';
 import { addToTill, drawerOff, restoreDrawer, tillReady } from './sale-helpers';
 import { capturedFitting, THREE_SIZES } from './screen';
+import { forgetCounts } from './throttle-counts';
 
 /** What the table's page shows on its own: it reads the check and a pending order again every 10 seconds. One read,
  *  with room. */
 export const BY_ITSELF = { timeout: 25_000 };
+
+/** What the order's sheet says when the answer to «Send order» never arrived. */
+export const UNCONFIRMED = 'We couldn’t confirm whether your order was sent. Sending it again won’t send it twice.';
 
 /** The owner of `a` signed in on a desk, with Online orders on (recorded in `turnedOn`) and the run's zone `zone`. */
 export async function ownerWithOnlineOrders(browser: Browser, zone: string, turnedOn: string[]) {
@@ -195,6 +199,12 @@ export async function runTable({ owner, run }: PhoneRun, number: string): Promis
   return id;
 }
 
+/** The orders ahead `a` has counted from this machine, forgotten: ten in ten minutes close the door, and the specs before
+ *  this one ordered from the same address. */
+function forgetOrdersAhead(): void {
+  forgetCounts('online_order:send:a', 'online_order:send:a:pickup:127.0.0.1');
+}
+
 /** Today open all day for the pickup run `name` (a special day of Schedules, `openToday` to undo it) with orders ahead
  *  for pickup on, and `later`: half an hour from now on the business's clock, on the picker's five minutes, or empty
  *  past the day's end. */
@@ -216,6 +226,7 @@ export async function openTodayForPickup(
   });
   expect(open.status, JSON.stringify(open.data)).toBe(201);
   await pickupOrders(owner, true, origin);
+  if (origin === A) forgetOrdersAhead();
   return { openToday: open.data.id, later };
 }
 
