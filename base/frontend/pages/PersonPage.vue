@@ -16,6 +16,7 @@ import PersonRoleCard from '../components/PersonRoleCard.vue';
 import { createBadgeReader } from '../lib/access';
 import { type HubHome, readJsonBlock } from '../lib/embedded';
 import { useBaseI18n } from '../lib/i18n';
+import { onLeftUnsaved } from '../lib/left-unsaved';
 import { managementOffered } from '../lib/management';
 import { badgeProblem, roleKey } from '../lib/people';
 import '../settings.css';
@@ -72,6 +73,16 @@ async function confirmRemovePin(): Promise<void> {
 const badge = ref('');
 useUnsavedScreen(() => badge.value.trim() !== '');
 const badgeError = ref('');
+// A badge already on its way is not discarded: once saved, the page says so. Another person opened over this one asks
+// nothing, and what was typed stays for coming back to it.
+onLeftUnsaved(
+  () => {
+    if (setBadge.pending.value) return;
+    badge.value = '';
+    badgeError.value = '';
+  },
+  (path) => /^\/employees\/[^/]+$/.test(path),
+);
 
 const BADGE_ERRORS: Readonly<Record<string, string>> = Object.freeze({
   'base.badge_invalid': 'base.person.badge.invalid',

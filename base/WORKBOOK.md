@@ -2654,6 +2654,8 @@ Pasos:
      desde el 24 nov 2026, 10:30.».
   3. El asistente no da placas, porque una placa es una tarjeta que se pasa por el lector: lo dice y manda a la ficha
      de la persona.
+  4. Salir de la ficha con una placa escrita sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando» la
+     conserva y «Descartar cambios» sale sin ella, y la ficha, abierta otra vez, sale sin la placa escrita.
 Entra: la persona y su placa.
 Sale: la placa de la persona, guardada sin su número (solo lo que permite reconocerla). Evento `base.person.badge_set`.
 Si falla: «Una placa tiene entre 4 y 64 caracteres: letras, dígitos, «-» y «_».», «Esa placa ya la lleva otra

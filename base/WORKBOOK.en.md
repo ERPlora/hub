@@ -2744,7 +2744,7 @@ one.
 Involved: BASE-F81, BASE-F55
 
 ### BASE-F79 Give a person a badge
-<!-- from WORKBOOK.md sha256:23d63267b2d8 -->
+<!-- from WORKBOOK.md sha256:58aa53658f4d -->
 Status: done
 Actor: owner, administrator
 Screen: A person's page
@@ -2755,6 +2755,8 @@ Steps:
      since Nov 24, 2026, 10:30 AM.".
   3. The assistant gives no badges, because a badge is a card passed over the reader: it says so and sends to the
      person's page.
+  4. Leaving the person's page with a badge typed and not saved first asks "Discard changes?": "Keep editing" keeps it
+     and "Discard changes" leaves without it, and the page, opened again, shows without the badge typed.
 In: the person and their badge.
 Out: the person's badge, kept without its number (only what lets it be recognised). Event `base.person.badge_set`.
 If it fails: "A badge has 4 to 64 characters: letters, digits, “-” and “_”.", "Somebody else already carries that
