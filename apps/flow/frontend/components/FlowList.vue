@@ -28,12 +28,11 @@ import { useAttempted } from '../../../../base/frontend/lib/attempted';
 import { useFirstAnswer } from '../composables/useFirstAnswer';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
-import { describeTrigger, formatDate, runStatusPill, statePill } from '../lib/phrasing';
-import type { CatalogOut } from '../operations/catalog';
+import { formatDate, runStatusPill, statePill } from '../lib/phrasing';
 import type { TriggerKind } from '../operations/fields';
 import type { FlowListIn, FlowOut, FlowState } from '../operations/flows';
 
-defineProps<{ catalog: CatalogOut | null; /** Automations of the business, unfiltered. */ allTotal: number }>();
+defineProps<{ /** Automations of the business, unfiltered. */ allTotal: number }>();
 const emit = defineEmits<{ open: [flow: FlowOut]; ready: [] }>();
 const phrasing = usePhrasing();
 const { confirm } = useConfirm();
@@ -161,6 +160,8 @@ function when(iso: string): string {
 const STATES: readonly FlowState[] = ['active', 'paused', 'unfinished'];
 const columns = computed<DataTableColumn<FlowOut>[]>(() => [
   { key: 'name', label: phrasing.value.t('flow.list.columns.name'), cell: 'name', minWidth: '12rem', sortable: true },
+  // When it starts, which its row says under its name, in a column of its own in the downloaded file.
+  { key: 'trigger_label', label: phrasing.value.t('flow.list.columns.starts'), exportOnly: true },
   {
     key: 'last_run',
     exportKey: 'last_run.started_at',
@@ -276,8 +277,8 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
           <strong :title="row.name">{{ row.name }}</strong>
           <span
             class="flow-list__when"
-            :title="describeTrigger(row.trigger, catalog, phrasing)"
-          >{{ describeTrigger(row.trigger, catalog, phrasing) }}</span>
+            :title="row.trigger_label"
+          >{{ row.trigger_label }}</span>
         </span>
       </template>
       <template #lastRun="{ row }">

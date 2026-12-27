@@ -57,7 +57,6 @@ const PENDING: ReadonlySet<string> = new Set([
   'apps/expense/frontend/components/BankStatementList.vue period_from',
   'apps/expense/frontend/components/BankStatementList.vue status',
   'apps/expense/frontend/components/ExpenseList.vue paid',
-  'apps/flow/frontend/components/FlowList.vue name',
   'apps/inventory/frontend/pages/ProductsPage.vue price',
   'apps/inventory/frontend/pages/ProductsPage.vue status',
 ]);
