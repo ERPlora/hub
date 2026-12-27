@@ -35,6 +35,7 @@ from . import (
     refunds as refunds,
     sale_lines as sale_lines,
     settings as settings,
+    settings_attempts as settings_attempts,
     voids as voids,
     vouchers as vouchers,
 )
