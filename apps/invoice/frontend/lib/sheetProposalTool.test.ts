@@ -95,8 +95,15 @@ describe('proposalReport', () => {
     expect(plainText(said.sheet)).toBe(
       plainText({ sections: [{ title: 'Painting', subtotal: '200,00 €' }], base: '200,00 €', tax: '42,00 €', total: '242,00 €', total_once_accepted: '840,95 €' }),
     );
-    expect(said.waiting).toMatch(/nothing is saved/i);
-    expect(said.proposals_waiting).toBe(2);
+  });
+
+  it('says what is proposed as of now, never as what will still wait: the person settles it without telling the model', () => {
+    const said = report([PAINT], [PAINT, UPKEEP]);
+    expect(Object.keys(said)).toEqual(['proposed', 'sheet', 'note']);
+    expect(said.note).toBe(
+      'Proposed just now, and nothing is saved: the person accepts or undoes each proposal on the sheet without telling you. The totals count it only once accepted, and the document is kept only when the person saves it on the sheet. ' +
+        'This answer is no sign, in a later message, that it still waits: what the sheet holds then comes beside that message.',
+    );
   });
 
   it('names a new section, a section asked for and the end of a table without sections', () => {
@@ -151,37 +158,21 @@ describe('proposalReport', () => {
 });
 
 describe('onTheSheetNow', () => {
-  const now = (waiting: Proposal[], settled: { accepted?: string[]; undone?: string[] } = {}) =>
-    plain(onTheSheetNow({ waiting, accepted: settled.accepted ?? [], undone: settled.undone ?? [], lines: ROWS, money: EUR, locale: 'es' }));
+  const now = (waiting: Proposal[], accepted: string[] = [], undone: string[] = []) =>
+    JSON.parse(plainText(onTheSheetNow({ waiting, accepted, undone, lines: ROWS, money: EUR, locale: 'es' }))) as unknown;
 
   it('says what still waits, what the person accepted and undid, and the totals now and once all is accepted', () => {
-    expect(now([PAINT, TERMS], { accepted: ['row «Gloss»'], undone: ['note «No tips»'] })).toBe(
-      plain(
-        'On the sheet now, at this turn: the person accepts and undoes proposals there without telling you, so this, and not an earlier answer of this tool, says what still waits. ' +
-          'Waiting: row «Paint»; block «Terms». Accepted, now part of the document: row «Gloss». Undone, taken off the sheet: note «No tips». ' +
-          'Its total is 242,00 € now and 296,45 € once everything waiting is accepted.',
-      ),
-    );
+    expect(now([PAINT, TERMS], ['row «Gloss»'], ['note «No tips»'])).toEqual({
+      waiting_to_be_accepted: ['row «Paint»', 'block «Terms»'],
+      accepted_by_the_person: ['row «Gloss»'],
+      undone_by_the_person: ['note «No tips»'],
+      total: '242,00 €',
+      total_once_accepted: '296,45 €',
+    });
   });
 
   it('says that nothing waits, and only the total now', () => {
-    expect(now([], { accepted: ['row «Paint»'] })).toMatch(/Waiting: nothing\. Accepted, now part of the document: row «Paint»\. Its total is 242,00 € now\.$/);
-  });
-
-  it('of much accepted or undone, says the last ones: what the person has just done on the sheet', () => {
-    const said = now([], { accepted: ['row «A»', 'row «B»', 'row «C»', 'row «D»', 'row «E»', 'row «F»'], undone: ['note «G»', 'note «H»', 'note «I»', 'note «J»', 'note «K»'] });
-    expect(said).toContain('Accepted, now part of the document: row «C»; row «D»; row «E»; row «F»; and 2 more.');
-    expect(said).toContain('Undone, taken off the sheet: note «H»; note «I»; note «J»; note «K»; and 1 more.');
-  });
-
-  it('keeps the description of the tool under the 4000 characters a turn takes, however much was proposed', () => {
-    const long = 'A row of a quote with a very long text to describe what is charged for';
-    const many = Array.from({ length: 30 }, (_, id): Proposal => ({ ...PAINT, id, lines: [{ ...PAINT.lines[0], description: `${long} ${id}` }] }));
-    const names = many.map(proposalNamed);
-    const said = now(many, { accepted: names, undone: names });
-    expect(`${SHEET_PROPOSE.description} ${said}`.length).toBeLessThanOrEqual(4000);
-    expect(said).toContain('and 22 more.');
-    expect(said).toContain(`row «${long.slice(0, 47)}…»`);
+    expect(now([])).toEqual({ waiting_to_be_accepted: [], accepted_by_the_person: [], undone_by_the_person: [], total: '242,00 €' });
   });
 });
 

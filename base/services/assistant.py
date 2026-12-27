@@ -303,7 +303,7 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
     stop = "assistant.too_many_steps" if rounds > shared.MAX_ROUNDS + 1 else ""
     return {
         # A file for a tool goes to the gateway by its name alone: the model never reads it.
-        "messages": assistant.attachments.for_gateway(messages),
+        "messages": assistant.page_tools.with_now(assistant.attachments.for_gateway(messages), data.page_now),
         "append": append,
         "executed": executed,
         "confirm": card,
