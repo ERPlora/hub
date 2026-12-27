@@ -79,6 +79,7 @@ describe('TableMenu: a weight typed that reads two ways', () => {
       code: CODE,
       lines: [{ product_id: 'p5', option_ids: [], quantity: 1.25, notes: '' }],
       shown_total: 2250,
+      attempt_key: expect.stringMatching(/^order-/),
     });
   });
 
@@ -101,7 +102,7 @@ describe('TableMenu: a weight typed that reads two ways', () => {
     expect(sends(s)).toEqual([
       [
         'online_order.public.send',
-        { code: CODE, lines: [{ product_id: 'p5', option_ids: [], quantity: 1.25, notes: '' }], shown_total: 2250 },
+        { code: CODE, lines: [{ product_id: 'p5', option_ids: [], quantity: 1.25, notes: '' }], shown_total: 2250, attempt_key: expect.stringMatching(/^order-/) },
       ],
     ]);
   });

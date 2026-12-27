@@ -13,7 +13,8 @@
 // picked turns out to be gone, the menu is read again, so that it stops offering it. While the business's prices do not
 // carry the VAT, the order's total is the server's (useOrderQuote). The order goes with the total it shows: a price that
 // changed while ordering is refused, and the page reads the menu again and the server values the order from then on,
-// again at each refusal.
+// again at each refusal. An order whose answer is lost on its way says it could not be confirmed: sending it again is the
+// same attempt, which the server answers with the order the first one saved.
 import { EmptyState, type FormModalError, formatMoney, InlineFeedback, type Money } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
@@ -21,6 +22,7 @@ import { IonButton, IonCol, IonGrid, IonList, IonListHeader, IonRow, IonSpinner,
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { shownChanged } from '../../../../base/frontend/lib/as-shown';
+import { attemptAt } from '../../../../base/frontend/lib/attempt';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useProductGroups } from '../../../sale/frontend/composables/pos/useDishGroups';
 import { useOrderCancel } from '../composables/useOrderCancel';
@@ -163,6 +165,7 @@ watch(ways, (offered) => {
 const basketOpen = ref(false);
 const sending = ref(false);
 const sendError = ref<FormModalError | null>(null);
+const attempt = attemptAt('order');
 /** The order just sent, by its id, until the customer starts another. */
 const justSent = ref<string | null>(null);
 const saysSent = computed(() => {
@@ -224,15 +227,16 @@ async function send(shownTotal: number | null): Promise<void> {
   try {
     const who = ahead.value ? aheadBlock(ahead.value) : {};
     const shown = shownTotal === null ? {} : { shown_total: shownTotal };
-    const sent = await props.api.call('online_order.public.send', { ...where, lines: toSend(lines.value), ...who, ...shown });
+    const order = { ...where, lines: toSend(lines.value), ...who, ...shown, attempt_key: attempt.key() };
+    const sent = await props.api.call('online_order.public.send', order);
+    attempt.done();
     track(sent, lines.value);
     justSent.value = sent.id;
     lines.value = [];
     basketOpen.value = false;
   } catch (error) {
-    // A refusal says why; anything else never reached the restaurant.
-    if (error instanceof ApiError && error.status > 0) refuse(error);
-    else sendError.value = { message: t('online_order.order.offline') };
+    if (error instanceof ApiError && !attempt.lost(error)) refuse(error);
+    else sendError.value = { message: t('online_order.order.unconfirmed') };
   } finally {
     sending.value = false;
   }
