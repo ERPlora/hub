@@ -18,6 +18,7 @@ import {
   conversationRow,
   conversationWindow,
   draftFiles,
+  messagesBy,
   sendButton,
   sendFailed,
   teamAt,
@@ -141,6 +142,7 @@ for (const size of FLEET_SIZES) {
     await pressBarAction(page, 'chat-bar-button');
     await barRow(page, ana).click();
     await expect(composerBox(window)).toHaveValue(REPLY);
+    await expect(messagesBy(window, 'customer')).toHaveCount(1);
     await capture(page, `chat-unsent-bar-${label}`);
     expect(await askedByTheBrowser(page, 'leave', (timeout) => page.reload({ timeout })), 'a reload').toBe(true);
   });
