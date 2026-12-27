@@ -9,6 +9,7 @@ from live.models import OutboxEvent
 from apps.kitchen.models.history import LogEntry
 from apps.kitchen.models.tickets import Ticket, TicketItem
 from apps.printing.models import PrintJob
+from base.tests.sent_twice import sent_twice
 
 from .conftest import HUB_DB, run
 
@@ -21,7 +22,7 @@ def create(**more):
 
 
 def test_a_ticket_created_again_by_the_same_attempt_is_created_once(printers):
-    first, again = create(attempt_key=KEY), create(attempt_key=KEY)
+    first, again = sent_twice("kitchen.ticket.create", create, KEY)
     assert (again.id, again.number, again.label) == (first.id, first.number, "Staff")
     assert (Ticket.objects.count(), TicketItem.objects.count(), LogEntry.objects.count()) == (1, 1, 1)
     assert OutboxEvent.objects.filter(name="kitchen.ticket.created").count() == 1

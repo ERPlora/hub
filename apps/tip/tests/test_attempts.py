@@ -7,6 +7,7 @@ from live.models import OutboxEvent
 
 from apps.cash_register.models import Movement
 from apps.tip.models import Payout, Tip
+from base.tests.sent_twice import sent_twice
 
 from .conftest import CARD, HUB_DB, add_tip, charge, open_session, run, with_cash
 from .test_policy import team
@@ -41,7 +42,7 @@ def recorded(name: str) -> int:
 def test_cash_put_in_the_pool_again_by_the_same_attempt_enters_the_drawer_once():
     with_cash()
     open_session()
-    first, again = to_the_pool(attempt_key=KEY), to_the_pool(attempt_key=KEY)
+    first, again = sent_twice("tip.tip.add", to_the_pool, KEY)
     assert (again.id, again.amount) == (first.id, 1200)
     assert Tip.objects.count() == 1
     assert list(Movement.objects.filter(app="tip").values_list("amount", flat=True)) == [1200]
@@ -77,7 +78,7 @@ def test_the_key_of_a_tip_with_other_content_is_refused_and_records_nothing(coff
 
 
 def test_a_part_paid_again_by_the_same_attempt_leaves_the_drawer_once(team):
-    first, again = pay(team["ana"], attempt_key=KEY), pay(team["ana"], attempt_key=KEY)
+    first, again = sent_twice("tip.payout.add", lambda **key: pay(team["ana"], **key), KEY)
     assert (first.pending, again.id, again.amount, again.pending) == (400, first.id, 200, 400)
     assert again.session_id == first.session_id
     assert Payout.objects.count() == 1
