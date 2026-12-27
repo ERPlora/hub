@@ -17,11 +17,15 @@ from apps.inventory.tests.test_services import (
     create,
     event_names,
     general,
+    line,
     movements,
     outbox,
     receive,
     refused,
+    sell,
     stock_of,
+    update,
+    void,
     write_off,
 )
 
@@ -74,7 +78,7 @@ def test_receiving_without_a_cost_keeps_the_cost_it_had():
     coffee = create("Coffee", cost=500)
     receive((coffee.id, "3"))
     assert Product.objects.get().cost == 500
-    assert StockMovement.objects.get().unit_cost is None
+    assert StockMovement.objects.get().unit_cost == 500
     receive((coffee.id, "2", {"unit_cost": 700}))
     assert (Product.objects.get().cost, stock_of(coffee.id)) == (700, Decimal("5"))
 
@@ -321,3 +325,28 @@ def test_a_write_off_of_half_a_gram_on_a_gram_step_is_refused():
 
 def test_writing_off_a_missing_product_is_not_found():
     refused(NotFound, lambda: write_off(uuid.uuid7(), "1"))
+
+
+# What a unit cost at every movement (INVENTORY-F16)
+
+
+def test_every_movement_keeps_what_the_product_cost_then_whatever_it_costs_later():
+    loin = create("Loin", cost=1000, unit="kg", initial_stock="3.75")
+    write_off(loin.id, "3")
+    update(loin.id, cost=1200)
+    count(loin.id, "0.5")
+    sale = uuid.uuid7()
+    configure(allow_sell_without_stock=True)
+    sell(sale, line(loin.id, "2"))
+    void(sale)
+    kept = StockMovement.objects.order_by("created_at", "id").values_list("movement_type", "unit_cost")
+    assert list(kept) == [("initial", 1000), ("write_off", 1000), ("count", 1200), ("sale", 1200), ("void", 1200)]
+    assert Product.objects.get().cost == 1200
+
+
+def test_a_product_without_a_cost_leaves_its_movements_without_one_and_a_free_delivery_costs_zero():
+    tea = create("Tea", initial_stock="5")
+    write_off(tea.id, "1")
+    receive((tea.id, "2", {"unit_cost": 0}))
+    kept = StockMovement.objects.order_by("created_at", "id").values_list("movement_type", "unit_cost")
+    assert list(kept) == [("initial", None), ("write_off", None), ("reception", 0)]

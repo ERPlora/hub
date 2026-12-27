@@ -566,7 +566,9 @@
           "apps": "Apps",
           "attempts": "Intentos",
           "lastError": "Último error",
-          "name": "Nombre interno"
+          "name": "Nombre interno",
+          "resendable": "Se puede reenviar",
+          "app": "App de destino"
         },
         "entity": {
           "one": "evento caído",
@@ -578,7 +580,10 @@
         "columns": {
           "at": "Hora",
           "level": "Nivel",
-          "event": "Evento"
+          "event": "Evento",
+          "app": "App",
+          "detail": "Detalle",
+          "name": "Nombre interno"
         },
         "levels": {
           "info": "Información",

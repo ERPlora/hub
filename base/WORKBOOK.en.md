@@ -914,7 +914,7 @@ In ERPlora's own business, which has no plan and buys nothing, its owner has nei
 Involved: BASE-F40, BASE-F104, ACCOUNTS-F29, BASE-F132
 
 ### BASE-F132 Open the Hub on a phone with the side menu's code
-<!-- from WORKBOOK.md sha256:3f155915a0c0 -->
+<!-- from WORKBOOK.md sha256:bee220c7df5b -->
 Status: done
 Actor: anyone who has entered the business
 Screen: The side menu, "Open on your phone"
@@ -934,7 +934,8 @@ Steps:
      iPhone or the iPad, Share → "Add to Home Screen". It stays on the home screen with its icon and the name
      "ERPlora", and tapping it opens the Hub full screen, without the browser's bar, like an app; the phone's strip at
      the top, the one with the time and the battery, has the colour of the Hub's bar, with the light theme and with the
-     dark one, and changes with the theme. That phone does not need the ERPlora app. On a phone or a tablet, installed
+     dark one, from the moment it opens, from its icon, by its address or on a reload, and changes with the theme (on the
+     iPhone, the next time it opens). That phone does not need the ERPlora app. On a phone or a tablet, installed
      or in the browser, tapping a field fits the screen to what the keyboard leaves free and the field stays in view
      above it, the last ones of a form too, in a window or in a page. Closing the keyboard brings the whole screen back.
 In: the business's address.
