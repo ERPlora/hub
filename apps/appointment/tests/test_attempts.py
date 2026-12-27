@@ -8,6 +8,7 @@ from live.errors import Conflict, NotFound
 from apps.appointment.models.appointments import Appointment
 from apps.appointment.models.blocked_times import BlockedTime, BlockedTimeSeries
 from apps.appointment.models.series import Recurring
+from base.tests.sent_twice import sent_twice
 
 from .conftest import HUB_DB, MONDAY, TUESDAY, run, wall
 from .write_checks import events, weekly_cuts
@@ -32,8 +33,7 @@ DAILY = {"repeat": {"frequency": "daily", "until": TUESDAY.isoformat()}}
 
 
 def test_a_series_created_again_by_the_same_attempt_is_created_once_and_its_dates_are_booked_once(salon):
-    first = create_series(salon, attempt_key=KEY)
-    again = create_series(salon, attempt_key=KEY)
+    first, again = sent_twice("appointment.recurring.create", lambda **key: create_series(salon, **key), KEY)
     assert first.booked == 3
     assert (again.recurring.id, again.booked, again.already_booked, again.skipped) == (first.recurring.id, 0, 3, [])
     assert (Recurring.objects.count(), Appointment.objects.count()) == (1, 3)
@@ -70,8 +70,7 @@ def test_the_key_of_a_series_with_other_content_is_refused_naming_the_series_mad
 
 @pytest.mark.parametrize("repeat", [{}, DAILY], ids=["once", "repeating"])
 def test_a_block_made_again_by_the_same_attempt_is_made_once(salon, repeat):
-    first = block(attempt_key=KEY, **repeat)
-    again = block(attempt_key=KEY, **repeat)
+    first, again = sent_twice("appointment.blocked_time.create", lambda **key: block(**key, **repeat), KEY)
     assert (again.id, again.title, again.series_id) == (first.id, "Training", first.series_id)
     assert BlockedTime.objects.count() == (2 if repeat else 1)
     assert BlockedTimeSeries.objects.count() == (1 if repeat else 0)

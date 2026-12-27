@@ -35,6 +35,12 @@ export function readyChatWindow(doc: Document = document, deps: ChatWindowDeps =
     opening = true;
     load();
   });
+  // An iPhone's keyboard, up in the window, moves the website under it and leaves it there.
+  let place = 0;
+  dialog.addEventListener('show.bs.modal', () => {
+    place = deps.win.scrollY;
+  });
+  dialog.addEventListener('hidden.bs.modal', () => deps.win.scrollTo({ top: place, behavior: 'instant' }));
   const page = thePageInTheFrame(dialog, frame);
   dialog.addEventListener('shown.bs.modal', () => {
     opening = false;

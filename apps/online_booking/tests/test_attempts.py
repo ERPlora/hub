@@ -8,6 +8,7 @@ from live.errors import Conflict, NotFound
 from apps.appointment.models.appointments import Appointment
 from apps.online_booking.models import Booking
 from apps.online_booking.services.public_booking import VISITOR_PER_HOUR
+from base.tests.sent_twice import sent_twice
 
 from .conftest import HUB_DB, booking_data, ctx_for, events, public, run
 
@@ -16,8 +17,7 @@ KEY = "booking-0190c5a0-0001"
 
 
 def test_a_booking_with_no_preference_sent_again_is_one_appointment_with_a_working_link(salon):
-    first = public("book", booking_data(salon, "12:00", attempt_key=KEY))
-    again = public("book", booking_data(salon, "12:00", attempt_key=KEY))
+    first, again = sent_twice("online_booking.public.book", lambda **key: public("book", booking_data(salon, "12:00", **key)), KEY)
     assert (again.number, again.staff_name, again.start, again.status) == (
         first.number, first.staff_name, first.start, first.status,
     )

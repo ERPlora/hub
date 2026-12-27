@@ -9,6 +9,7 @@ from apps.customer.models import Activity, Customer
 from apps.customer.schemas.activity import NoteIn
 from apps.customer.schemas.cards import CustomerCreateIn
 from apps.customer.schemas.erasing import EraseIn
+from base.tests.sent_twice import sent_twice
 
 from .conftest import HUB_DB, outbox, run
 
@@ -30,7 +31,7 @@ def notes() -> int:
 
 
 def test_the_same_attempt_sent_again_gets_the_card_it_made():
-    first, again = create(attempt_key=KEY), create(attempt_key=KEY)
+    first, again = sent_twice("customer.customer.create", create, KEY)
     assert (again.id, again.phone) == (first.id, "+34600111222")
     assert Customer.objects.count() == 1
     assert [name for name, _ in outbox()] == [events.CUSTOMER_CREATED]
@@ -62,7 +63,7 @@ def test_erasing_the_person_leaves_nothing_of_what_the_attempt_sent():
 
 def test_a_note_sent_again_by_the_same_attempt_gets_the_note_it_added():
     ana = create()
-    first, again = note(ana), note(ana)
+    first, again = sent_twice("customer.note.add", lambda attempt_key: note(ana, key=attempt_key), NOTE_KEY)
     assert (again.id, again.text) == (first.id, "Prefers mornings")
     assert notes() == 1
     assert [name for name, _ in outbox()] == [events.CUSTOMER_CREATED, events.NOTE_ADDED]

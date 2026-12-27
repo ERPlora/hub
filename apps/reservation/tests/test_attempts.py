@@ -7,6 +7,7 @@ from live.errors import Conflict, NotFound
 
 from apps.customer.models import Customer
 from apps.reservation.models import Reservation, WaitlistEntry
+from base.tests.sent_twice import sent_twice
 
 from .conftest import HUB_DB, THURSDAY, TOMORROW, book, events, make_slot, make_table, open_week, run
 
@@ -24,7 +25,7 @@ def add_to_waitlist(**more):
 
 def test_a_reservation_made_again_by_the_same_attempt_is_made_once():
     open_week()
-    first, again = book(attempt_key=KEY), book(attempt_key=KEY)
+    first, again = sent_twice("reservation.reservation.create", book, KEY)
     assert (again.id, again.guest_name, again.party_size) == (first.id, "Ana García", 4)
     assert (Reservation.objects.count(), Customer.objects.count()) == (1, 1)
     assert events() == ["reservation.reservation.created"]
@@ -85,7 +86,7 @@ def test_the_key_of_a_reservation_with_other_content_is_refused_naming_the_reser
 
 
 def test_an_entry_added_again_by_the_same_attempt_is_added_once():
-    first, again = add_to_waitlist(attempt_key=KEY), add_to_waitlist(attempt_key=KEY)
+    first, again = sent_twice("reservation.waitlist.create", add_to_waitlist, KEY)
     assert (again.id, again.guest_name, again.party_size) == (first.id, "Luis Pérez", 3)
     assert (WaitlistEntry.objects.count(), Customer.objects.count()) == (1, 1)
     assert events() == ["reservation.waitlist.created"]

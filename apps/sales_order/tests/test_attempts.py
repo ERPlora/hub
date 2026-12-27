@@ -12,6 +12,7 @@ from apps.invoice.models import Invoice
 from apps.sales_order.models import SalesOrder
 from base.tenancy.tests.business import HUB_DB_COMMITTED, factory_data
 from base.tenancy.tests.concurrency import at_once, plan_with_room
+from base.tests.sent_twice import sent_twice
 
 from .conftest import HUB_DB, lines, run, take
 
@@ -36,8 +37,7 @@ def made() -> tuple[int, int, int]:
 @HUB_DB
 @pytest.mark.usefixtures("issuer", "nothing_leaves")
 def test_a_new_order_sent_again_gets_the_order_it_delivered(shop):
-    first = deliver(shop)
-    again = deliver(shop)
+    first, again = sent_twice("sales_order.order.deliver", lambda attempt_key: deliver(shop), KEY)
     assert (again.number, again.invoice_number, again.status) == (first.number, first.invoice_number, "invoiced")
     assert made() == (1, 1, 1)
 
@@ -82,8 +82,7 @@ def saved() -> tuple[int, int]:
 
 @HUB_DB
 def test_an_order_saved_again_by_the_same_attempt_gets_the_order_it_saved(shop):
-    first = save(shop)
-    again = save(shop)
+    first, again = sent_twice("sales_order.order.create", lambda attempt_key: save(shop, key=attempt_key), SAVE_KEY)
     assert (again.id, again.number, again.status) == (first.id, first.number, "pending")
     assert saved() == (1, 1)
 
