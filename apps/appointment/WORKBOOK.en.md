@@ -577,7 +577,7 @@ under the same conditions.
 Involved: APPOINTMENT-F10, BASE-F114
 
 ### APPOINTMENT-F12 Create a repeating appointment
-<!-- from WORKBOOK.md sha256:51bfaf9c6593 -->
+<!-- from WORKBOOK.md sha256:1b469e897bae -->
 Status: done
 Actor: employee (for themselves), manager, assistant
 Screen: Repeating
@@ -589,7 +589,9 @@ Steps:
 3. Tap **Create repeating appointment**: the series is created and its appointments are booked up to the
    maximum booking notice of the settings.
 4. Through the assistant, the confirmation card puts first the customer, when it repeats (the first day, the time
-   and how often) and the service; then the professional.
+   and how often) and the service; then the professional. Once confirmed, it answers how many appointments were booked
+   and the dates of the first and the last one: three Fridays from 8 January go "from 8 to 22 January", even if the
+   maximum booking notice reaches further.
 In: the customer, the services and the professional (Customers, Services and Staff) and the Appointments
 settings.
 Out: the active series, its appointments and the `appointment.recurring.created` event.
@@ -607,7 +609,7 @@ with this same creation, after its appointments: it books no date that already h
 back the same, APPOINTMENT-F15)
 
 ### APPOINTMENT-F13 Book the appointments of a series
-<!-- from WORKBOOK.md sha256:93081c1b16d9 -->
+<!-- from WORKBOOK.md sha256:6cdd07d12627 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Repeating
@@ -624,6 +626,8 @@ Steps:
 5. If the series still has no date in the window, the notice says there is nothing to book yet because its
    next date is further ahead than the maximum advance booking, and that you tap «Book appointments» on the
    series when it gets closer.
+6. Through the assistant, the answer says how many appointments were booked and the dates of the first and the last one;
+   if there was nothing new to book, it says so without giving dates.
 In: an active series and the maximum advance booking of the settings.
 Out: the booked appointments, each with its `appointment.appointment.created` event.
 If it fails: a paused series asks to reactivate it ("That repeating appointment is paused: reactivate it to book
