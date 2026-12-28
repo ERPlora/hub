@@ -24,12 +24,13 @@ export async function watchClicks(page: Page): Promise<void> {
   });
 }
 
-/** Taps `target` with a finger and returns what the clicks that followed landed on, once the screen has repainted. */
-export async function clicksOfATap(page: Page, target: Locator): Promise<string[]> {
+/** Taps `target` with a finger (at `options.position`, if given) and returns what the clicks that followed landed on,
+ *  once the screen has repainted. */
+export async function clicksOfATap(page: Page, target: Locator, options?: Parameters<Locator['tap']>[0]): Promise<string[]> {
   await page.evaluate(() => {
     window.clicked = [];
   });
-  await target.tap();
+  await target.tap(options);
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 600))));
   return page.evaluate(() => window.clicked ?? []);
 }
