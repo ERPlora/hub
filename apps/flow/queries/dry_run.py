@@ -7,7 +7,6 @@ from typing import Any
 import pydantic
 from live.context import OperationContext
 from live.errors import InvalidPayload
-from live.models import OutboxEvent
 from live.operations import Operation, operation, registry
 
 from apps.flow import document, vault
@@ -17,6 +16,7 @@ from base.validation_messages import refused_fields
 from apps.flow.schemas.dry_run import SampleIn, SampleOut, TestDocumentIn, TestIn, TestOut
 
 from .catalog import catalog_operations, grantable_operations, needs_a_person
+from .event_data import last_event
 from .flows import resolve_flow
 from .pinned import fixed_value
 from .reads import MANAGE
@@ -52,14 +52,6 @@ def _tried_pinned(ctx: OperationContext, step: Any, values: dict, unknown_steps:
             if row["tool"] == tool and row["state"] == "filled":
                 row["said"] = said.get(row["field"])
     return rows
-
-
-def last_event(ctx: OperationContext, name: str) -> OutboxEvent | None:
-    return (
-        OutboxEvent.objects.filter(scope_kind=ctx.scope.kind, name=name)
-        .order_by("-created_at", "-id")
-        .first()
-    )
 
 
 def _no_sample(name: str) -> dict[str, Any]:

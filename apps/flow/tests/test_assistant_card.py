@@ -12,11 +12,12 @@ from pathlib import Path
 
 import pytest
 from django.apps import apps
+from django.utils import translation
 from live.operations import get
 
 from base import assistant
 
-from .conftest import HUB_DB, ctx_for, make_draft, make_flow
+from .conftest import HUB_DB, ctx_for, make_draft, make_flow, run
 from .internal_codes import internal_codes_in
 
 pytestmark = HUB_DB
@@ -248,3 +249,22 @@ def test_a_condition_on_a_listed_datum_of_the_event_says_its_value_in_words(lang
     }
     said = {write: dict(its_line(drawn(write, arguments, language)))["steps"][0] for write, arguments in cards.items()}
     assert said == dict.fromkeys(cards, SAID[language])
+
+
+def test_a_doubt_of_a_draft_names_its_data_as_the_screens_do_on_the_card_and_in_the_draft():
+    """«No he podido comprobar … input.difference» reached the owner with the internal name of the datum."""
+    read = {"id": "s2", "kind": "condition", "when": {"steps.s1.id": {"exists": True}}}
+    arguments = {
+        **REVIEW,
+        "definition": {"trigger": CLOSED, "steps": [TASK, read]},
+        "notes": ["No sé si `input.difference` llega siempre, ni {{input.number}}, ni steps.s1.id.", "Puse prioridad media."],
+    }
+    words = WORDS["es"]
+    said = [
+        f"No sé si «{words['fields']['difference']}» llega siempre, ni «{words['fields']['number']}», "
+        f"ni «1. {action('es', 'task.task.create')} › {words['fields']['id']}».",
+        "Puse prioridad media.",
+    ]
+    assert dict(its_line(drawn("flow.draft.propose", arguments, "es")))["notes"] == said
+    with translation.override("es"):
+        assert run("flow.draft.propose", arguments, ctx_for(language="es")).notes == said
