@@ -3,6 +3,7 @@
 import logging
 import posixpath
 import uuid
+from dataclasses import dataclass
 
 from django.core.files.storage import Storage
 from django.utils.translation import gettext
@@ -15,8 +16,21 @@ from base.files.store import STORE_ERRORS, _keep_folder, _prune, _refuse_taken, 
 logger = logging.getLogger("base.files")  # the name Files has always logged under
 
 
-def rename(store: Storage, hub: uuid.UUID, path: str, name: str) -> dict:
-    """Give the file or folder at ``path`` the name ``name``, in the same folder (a name, never a path)."""
+@dataclass(frozen=True)
+class Relocation:
+    """What a rename or a move changes: the ``path`` and ``kind`` of what it takes, and the ``target`` it ends at."""
+
+    path: str
+    kind: str
+    target: str
+
+    @property
+    def saved(self) -> dict:
+        return {"path": self.target, "name": posixpath.basename(self.target)}
+
+
+def renaming(store: Storage, hub: uuid.UUID, path: str, name: str) -> Relocation:
+    """What giving ``path`` the name ``name`` (a name, never a path) in the same folder would do, or its refusal."""
     path = clean_path(path)
     kind = _require(store, hub, path)
     name = clean_name(name)
@@ -25,12 +39,19 @@ def rename(store: Storage, hub: uuid.UUID, path: str, name: str) -> dict:
     target = _join(posixpath.dirname(path), name)
     if target != path:
         _refuse_taken(store, hub, target, "name")
-        _relocate(store, hub, path, target, kind)
-    return {"path": target, "name": name}
+    return Relocation(path, kind, target)
 
 
-def move(store: Storage, hub: uuid.UUID, path: str, to: str) -> dict:
-    """Put the file or folder at ``path`` into the folder ``to`` (``""``: the root), never over another."""
+def rename(store: Storage, hub: uuid.UUID, path: str, name: str) -> dict:
+    """Give the file or folder at ``path`` the name ``name`` (``renaming``)."""
+    change = renaming(store, hub, path, name)
+    if change.target != change.path:
+        _relocate(store, hub, change.path, change.target, change.kind)
+    return change.saved
+
+
+def moving(store: Storage, hub: uuid.UUID, path: str, to: str) -> Relocation:
+    """What putting ``path`` into the folder ``to`` (``""``: the root) would do, or its refusal: never over another."""
     path = clean_path(path)
     to = clean_path(to)
     kind = _require(store, hub, path)
@@ -39,11 +60,16 @@ def move(store: Storage, hub: uuid.UUID, path: str, to: str) -> dict:
     if to == posixpath.dirname(path):
         raise Conflict(gettext("It is already in that folder."), code="base.file_already_there")
     _require_folder(store, hub, to)
-    name = posixpath.basename(path)
-    target = _join(to, name)
+    target = _join(to, posixpath.basename(path))
     _refuse_taken(store, hub, target, "to")
-    _relocate(store, hub, path, target, kind)
-    return {"path": target, "name": name}
+    return Relocation(path, kind, target)
+
+
+def move(store: Storage, hub: uuid.UUID, path: str, to: str) -> dict:
+    """Put the file or folder at ``path`` into the folder ``to`` (``moving``)."""
+    change = moving(store, hub, path, to)
+    _relocate(store, hub, change.path, change.target, change.kind)
+    return change.saved
 
 
 def _relocate(store: Storage, hub: uuid.UUID, source: str, target: str, kind: str) -> None:

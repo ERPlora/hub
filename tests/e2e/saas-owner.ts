@@ -120,9 +120,8 @@ export async function templateProduct(ok: Awaited<ReturnType<typeof restaurantOn
   return id;
 }
 
-/** `person` joins `business` as an employee: the owner invites them and they accept, through the SaaS's API. Gives the
- *  invitation's id. */
-export async function joinsAsEmployee(owner: SaasOwner, person: SaasOwner, business: SaasBusiness): Promise<string> {
+/** The owner invites `person` to `business` as an employee, through the SaaS's API. Gives the invitation's id. */
+export async function invitesAsEmployee(owner: SaasOwner, person: SaasOwner, business: SaasBusiness): Promise<string> {
   const invited = await saasPost(owner.context, '/hubs/members/invite', {
     hub_id: business.id,
     email: person.credentials.email,
@@ -130,7 +129,13 @@ export async function joinsAsEmployee(owner: SaasOwner, person: SaasOwner, busin
     message: '',
   });
   expect(invited.status(), await invited.text()).toBe(200);
-  const { id } = (await invited.json()) as { id: string };
+  return ((await invited.json()) as { id: string }).id;
+}
+
+/** `person` joins `business` as an employee: the owner invites them and they accept, through the SaaS's API. Gives the
+ *  invitation's id. */
+export async function joinsAsEmployee(owner: SaasOwner, person: SaasOwner, business: SaasBusiness): Promise<string> {
+  const id = await invitesAsEmployee(owner, person, business);
   const accepted = await saasPost(person.context, '/hubs/invitations/accept', { id });
   expect(accepted.status(), await accepted.text()).toBe(200);
   return id;

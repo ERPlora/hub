@@ -289,7 +289,7 @@ def test_the_model_is_told_the_role_of_an_employee_and_what_a_manager_must_appro
     assert "You talk to the «Empleado» of this business: your tools are the ones this role may use" in sent
     assert (
         "say plainly that it is not available to them here, because their role cannot do it or because its app is not "
-        "on, and that a manager or the owner can"
+        "on, and that a «Encargado» or the «Propietario» can"
     ) in sent
     offered = gateway.sent("/internal/assistant/chat/stream")[0].body["tools"]
     assert "demo__item__add_line" in [tool["name"] for tool in offered]
@@ -305,7 +305,7 @@ def test_a_manager_who_may_do_it_is_asked_for_no_approval(client, make_user, gat
 
     sent = _instructions_sent(gateway)
     assert "You talk to the «Manager» of this business" in sent
-    assert "the owner or an administrator can" in sent
+    assert "the «Owner» or an «Admin» can" in sent
     assert "approv" not in sent
 
 

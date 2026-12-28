@@ -1986,15 +1986,24 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Acceso
 Operaciones: ninguna
 Pasos:
-  1. En erplora.com, con la sesión abierta, pulsa entrar en su negocio.
+  1. En erplora.com, con la sesión abierta, pulsa entrar en su negocio o acepta su invitación a él.
   2. El negocio se abre con la persona ya dentro, en **Inicio**, sin pasar por ninguna pantalla de entrada. En una
-     caja del negocio no: antes se identifica ahí, con el PIN en **Acceso** o entrando de nuevo en erplora.com
-     (BASE-F52), salvo que en ese navegador ya haya alguien dentro del negocio: entonces se abre con esa persona,
-     sin pedir el PIN.
-Entra: el pase de un solo uso que da erplora.com.
+     caja del negocio en la que no hay nadie dentro no: antes se identifica ahí, con el PIN en **Acceso** o entrando
+     de nuevo en erplora.com (BASE-F52).
+  3. Si en una caja del negocio ya hay alguien dentro y es la misma persona, el negocio se abre y sigue como estaba,
+     con la misma sesión y sin pedir el PIN. Si es otra, se identifica en **Acceso** como cuando no hay nadie dentro,
+     también si viene de un enlace de fuera; quien estaba sigue dentro hasta que ella entra, y entonces su sesión se
+     cierra en ese navegador, como en «Cambiar de usuario» (BASE-F60).
+  4. Donde no se pide el PIN (un dispositivo personal, o un negocio que no lo usa) entra quien viene de erplora.com,
+     haya o no alguien dentro.
+Entra: el pase de un solo uso que da erplora.com, que dice quién es la persona. Un enlace de las propias páginas del
+negocio no trae pase y se abre con quien ya está dentro; el «Entrar» de una web con dominio propio cuenta como venir
+de fuera.
 Sale: lo mismo que BASE-F52: la sesión y este navegador como dispositivo de confianza del negocio, así que
 después ofrece el pinpad, sale en «Dispositivos» y su modo se puede cambiar.
-Si falla: un pase caducado o ya usado no abre nada: el negocio vuelve a pedir la entrada de erplora.com.
+Si falla: un pase caducado o ya usado no abre nada ni cierra la sesión que hubiera: el negocio vuelve a pedir la entrada
+de erplora.com o, en una caja, muestra **Acceso**. Si en erplora.com ya no hay nadie con la sesión abierta, la pide
+allí, y mientras tanto en el negocio sigue quien estaba.
 Implicados: BASE-F52
 
 ### BASE-F54 Elegir el PIN la primera vez que se entra en una caja
@@ -3234,7 +3243,10 @@ Pasos:
   3. La copia de un negocio no la lee el asistente: si la persona le pide cargarla, el asistente la carga con su
      tarjeta, como Importar (BASE-F31, BASE-F97). Cualquier adjunto, también una foto o un PDF, lo guarda en Archivos
      si se le pide: lo sube a la carpeta con su tarjeta, que lo dice por su nombre, y en la carpeta queda el mismo
-     archivo, como con «Subir archivo» (BASE-F73). También lo adjunta a un correo que escribe desde la Bandeja de
+     archivo, como con «Subir archivo» (BASE-F73). Si esa carpeta no existe, no sale la tarjeta de subirlo: el
+     asistente propone antes crearla, y la persona confirma una sola vez cada cosa. Lo mismo al crear una carpeta,
+     renombrar, mover o borrar desde el chat: lo que Archivos no admitiría (algo que no está, un nombre ya cogido) no
+     llega a la tarjeta. También lo adjunta a un correo que escribe desde la Bandeja de
      correo, con la tarjeta del correo, que lo nombra entre los adjuntos (EMAIL_INBOX-F19). Si la página se recargó
      antes de decir «sí», no carga, ni guarda, ni adjunta nada y pide adjuntarlo otra vez.
 Entra: los archivos (8 MB cada uno; la copia de un negocio, 20 MB como en Importar; y 20 MB entre todos los de una
@@ -3569,7 +3581,9 @@ Pasos:
      herramientas son las de ese rol: si le piden algo que ninguna hace, no busca otro camino ni cuenta el estado de otra
      cosa, sino que dice en una frase que no lo tiene disponible aquí, porque su rol no puede o porque esa app no está
      encendida, y quién puede (al empleado, un encargado o el propietario; al encargado, el propietario o un
-     administrador) o en qué pantalla se hace. Lo que pide existe aunque su rol no lo tenga: si pide una acción de una
+     administrador; y a cualquiera, el propietario o un administrador si es de quien administra el negocio, como
+     encender una app) o en qué pantalla se hace. A cada rol lo llama como las pantallas, en el idioma de la
+     conversación: «encargado», nunca «gestor» ni «gerente». Lo que pide existe aunque su rol no lo tenga: si pide una acción de una
      app encendida que su rol no le deja hacer («Anula mi venta del café solo» a quien su rol dice «No» a anular), el
      asistente sabe cuál es y no hace otra en su lugar (una devolución por una anulación): dice que su rol no le deja y
      quién puede, como la pantalla al pulsar el botón, y otra cosa solo la ofrece preguntando.

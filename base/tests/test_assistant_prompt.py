@@ -119,6 +119,12 @@ def test_the_instructions_write_an_amount_as_the_screens_do_in_the_persons_langu
 # ── Who asks: their role and what it may do (hub#585, BASE-F100) ─────────────────────────────────────────────────
 
 
+#: What an employee is told of who can: most of it a manager may, running the business itself only who administers it.
+RUNS_IT = "running the business itself (its apps, settings, people and devices)"
+EMPLOYEE_ASKS = f"a «Manager» or the «Owner» can ({RUNS_IT}, only the «Owner» or an «Admin»)"
+EMPLEADO_PIDE = f"a «Encargado» or the «Propietario» can ({RUNS_IT}, only the «Propietario» or an «Administrador»)"
+
+
 def _said(language="en", **who):
     text = assistant.prompt.instructions(language=language, currency="EUR", decimals=2, business="Bar Pepe", screens={}, **who)
     return " ".join(text.split())
@@ -149,23 +155,26 @@ def test_the_instructions_name_the_persons_role_in_the_chat_language(role, langu
 
 
 @pytest.mark.parametrize(
-    ("role", "who"),
+    ("role", "language", "who"),
     [
-        (Membership.Role.EMPLOYEE, "a manager or the owner"),
-        (Membership.Role.MANAGER, "the owner or an administrator"),
+        (Membership.Role.EMPLOYEE, "en", EMPLOYEE_ASKS),
+        (Membership.Role.EMPLOYEE, "es", EMPLEADO_PIDE),
+        (Membership.Role.MANAGER, "en", "the «Owner» or an «Admin» can"),
+        (Membership.Role.MANAGER, "es", "the «Propietario» or an «Administrador» can"),
         # The accountancy firm only reads: what it cannot do, whoever runs the business does.
-        (Membership.Role.ACCOUNTANT, "the owner or an administrator"),
+        (Membership.Role.ACCOUNTANT, "es", "the «Propietario» or an «Administrador» can"),
     ],
 )
-def test_a_role_that_cannot_do_something_is_told_who_can_and_no_other_tool_is_tried(role, who):
+def test_a_role_that_cannot_do_something_is_told_who_can_and_no_other_tool_is_tried(role, language, who):
     """A tool may be missing for their role or because its app is off or out of the plan (``active_apps``): the model
-    says it is not available to them here, with both reasons, never that the role alone is to blame."""
-    text = _said(role=role)
+    says it is not available to them here, with both reasons, never that the role alone is to blame. Who can goes by the
+    names of the screens: told «a manager» in English, it said «un gestor», «un gerente» or «un responsable»."""
+    text = _said(language, role=role)
     assert (
         "When they ask for something your tools do not do and your searches do not find, do not try other tools for "
         "it and never tell the state of something else instead: say plainly that it is not available to them here, "
-        f"because their role cannot do it or because its app is not on, and that {who} can, or on which screen it is "
-        "done."
+        f"because their role cannot do it or because its app is not on, and that {who}, or on which screen it is "
+        "done. Name a role as written here, as the screens do."
     ) in text
 
 
@@ -188,7 +197,7 @@ def test_without_a_role_of_the_business_no_role_is_named(role):
 
 
 def _own(invitation) -> str:
-    return " ".join(assistant.prompt.own_role("Cajero sin anulaciones", invitation).split())
+    return " ".join(assistant.prompt.own_role("Cajero sin anulaciones", invitation, "es").split())
 
 
 def test_a_role_of_the_business_is_named_as_the_business_wrote_it():
@@ -200,24 +209,25 @@ def test_a_role_of_the_business_is_named_as_the_business_wrote_it():
 @pytest.mark.parametrize(
     ("invitation", "who"),
     [
-        (Membership.Role.EMPLOYEE, "a manager or the owner"),
-        (Membership.Role.MANAGER, "the owner or an administrator"),
-        (Membership.Role.ACCOUNTANT, "the owner or an administrator"),
+        (Membership.Role.EMPLOYEE, EMPLEADO_PIDE),
+        (Membership.Role.MANAGER, "the «Propietario» or an «Administrador» can"),
+        (Membership.Role.ACCOUNTANT, "the «Propietario» or an «Administrador» can"),
         # A role of the business may give an administrator less than all: above them there is only the owner.
-        (Membership.Role.ADMIN, "the owner"),
+        (Membership.Role.ADMIN, "the «Propietario» can"),
     ],
 )
 def test_who_can_do_what_it_cannot_goes_by_the_rank_of_the_invitation(invitation, who):
-    assert f"and that {who} can, or on which screen it is done." in _own(invitation)
+    assert f"and that {who}, or on which screen it is done." in _own(invitation)
 
 
 def test_a_write_a_manager_approves_is_said_to_ask_for_that_approval():
     """BASE-F100 step 1: an employee is offered the write their app lets a manager approve; the model says it will ask
-    a manager to approve it, instead of running it as if it were theirs or saying they cannot."""
-    text = _said(role=Membership.Role.EMPLOYEE, approvable=["demo.item.add_line", "demo.item.create"])
+    a manager to approve it, by the name the screens give that role, instead of running it as if it were theirs or
+    saying they cannot."""
+    text = _said("es", role=Membership.Role.EMPLOYEE, approvable=["demo.item.add_line", "demo.item.create"])
     assert (
         "This person needs a manager's approval to run `demo__item__add_line`, `demo__item__create`: before you call "
-        "one, say that its card will ask a manager to approve it (their PIN or badge) and that it runs only once "
+        "one, say that its card will ask a «Encargado» to approve it (their PIN or badge) and that it runs only once "
         "approved."
     ) in text
     assert "approv" not in _said(role=Membership.Role.EMPLOYEE)
@@ -239,8 +249,8 @@ def test_the_setup_block_carries_what_is_pending_and_who_does_it():
              "actionable": True, "route": "/apps", "description": ""},
         ],
     }
-    block = assistant.prompt.setup_block(status)
+    block = assistant.prompt.setup_block(status, "es")
     assert "Los datos de tu negocio" in block and "/settings#business" in block
-    assert "Tu numeración" in block and "administrator" in block
+    assert "Tu numeración" in block and "Only the «Propietario» or an «Administrador» can do it." in block
     assert "Tus apps" in block
-    assert "could not be read" in assistant.prompt.setup_block(None)
+    assert "could not be read" in assistant.prompt.setup_block(None, "es")

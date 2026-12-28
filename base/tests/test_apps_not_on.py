@@ -100,7 +100,7 @@ TURN_ON = (
     " never a question in your text; once it is on, go on with what they asked. Blocked: a paid app the business"
     " has no right to, bought on erplora.com. Creating: on in a moment. Failed: it is tried again in Apps."
 )
-ASK_WHO_RUNS_IT = " Whoever runs the business turns it on in Apps."
+ASK_WHO_RUNS_IT = " It is turned on in Apps by the «Propietario» or an «Administrador»."
 
 
 def read_app(context, app: str) -> dict:

@@ -117,14 +117,6 @@ class TestThePinPadOrTheSaas:
         response = client.get("/auth/login", {"next": "/sale/pos"}, HTTP_HOST=HOST)
         assert response["Location"].startswith("/login?")
 
-    def test_open_on_erplora_com_with_somebody_already_in_goes_on_without_the_pin(self, client, ana, hub_a):
-        with use_hub(hub_a):
-            a_device(client)
-            with_pin(ana)
-        client.force_login(ana)
-        response = client.get("/auth/login", {"next": "/sale/pos"}, HTTP_HOST=HOST)
-        assert response["Location"] == "/sale/pos"
-
     def test_open_on_erplora_com_off_a_till_still_enters_as_erplora_com_s_person(self, client, ana, hub_a):
         # Whoever is signed in on erplora.com may be somebody else: their code opens their own session.
         with use_hub(hub_a):

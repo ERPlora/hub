@@ -19,7 +19,7 @@ from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.assistant_context import owner_of_a
 from base.tests.conftest import make_user
 from base.tests.test_app_activation import set_rows
-from base.tests.test_apps_not_on import BOOKING_ON, SALON, person
+from base.tests.test_apps_not_on import ASK_WHO_RUNS_IT, BOOKING_ON, SALON, person
 from base.tests.test_not_theirs import VOIDED, waiter
 from base.tests.test_page_tools import PROPOSE
 from base.tests.test_services_assistant import answered_rounds
@@ -50,7 +50,7 @@ TURNS = {
         lambda make: app_off(make, BOOKING_ON, Membership.Role.OWNER), assistant.apps_not_on.ASK_WHICH
     ),
     "app-off-to-an-employee": (
-        lambda make: app_off(make, SALON, Membership.Role.EMPLOYEE), assistant.apps_not_on.ASK_WHO_RUNS_IT
+        lambda make: app_off(make, SALON, Membership.Role.EMPLOYEE), ASK_WHO_RUNS_IT
     ),
     "action-not-theirs": (
         lambda make: instructions(waiter(make, OFF), {"role": "user", "content": VOIDED}), assistant.not_theirs.HEADER

@@ -14,7 +14,7 @@ from django.utils.translation import gettext
 from live.context import OperationContext
 from live.assistant import label
 from live.errors import PermissionDenied
-from live.operations import AI, get, operation
+from live.operations import get, operation
 from live.outbox import record_event
 
 from base import events, files, queries
@@ -31,6 +31,8 @@ from base.schemas.files import (
     FileUploadIn,
 )
 
+# Each ``ai=`` is a dict: AI has no ``check``, the read run before the card (``base.queries.file_checks``), nor
+# ``summary``, the card's own words (``base.assistant.cards``).
 UPLOAD_FILES = "base.upload_files"
 DELETE_FILES = "base.delete_files"
 
@@ -42,13 +44,13 @@ DELETE_FILES = "base.delete_files"
     input=FileUploadIn,
     output=FileSavedOut,
     expose_api=True,
-    ai=AI(
-        description=(
+    ai={
+        "description": (
             "Keeps a file the person attached in the business's files, in a folder by its path (the folder «Facturas»; "
             "empty: the top). Never overwrites: a taken name becomes «name (1).ext». 25 MB at most; programs are "
             "refused."
         ),
-        asks={
+        "asks": {
             "en": ("upload the contract I attached", "keep this photo in our files", "save this PDF in our files"),
             "es": (
                 "archiva el documento que te adjunto",
@@ -56,7 +58,8 @@ DELETE_FILES = "base.delete_files"
                 "sube el archivo que te he adjuntado",
             ),
         },
-    ),
+        "check": "base.file.check_upload",
+    },
 )
 def file_upload(ctx: OperationContext, data: FileUploadIn) -> dict:
     """Keep the file, numbered when its name is taken, within the plan's space."""
@@ -81,16 +84,17 @@ def file_upload(ctx: OperationContext, data: FileUploadIn) -> dict:
     input=FileFolderCreateIn,
     output=FilePathOut,
     expose_api=True,
-    ai=AI(
-        description=(
+    ai={
+        "description": (
             "Makes a new, empty folder in the business's files, inside another by its path (the folder «Facturas»; "
             "empty: the top). Refused when that name is taken there."
         ),
-        asks={
+        "asks": {
             "en": ("make a folder called Invoices", "create a 2026 folder inside Contracts"),
             "es": ("hazme una carpeta 2026 dentro de Contratos", "crea una carpeta para los contratos"),
         },
-    ),
+        "check": "base.file.check_create_folder",
+    },
 )
 def file_create_folder(ctx: OperationContext, data: FileFolderCreateIn) -> dict:
     """A new folder, never over a file or folder of that name."""
@@ -107,16 +111,17 @@ def file_create_folder(ctx: OperationContext, data: FileFolderCreateIn) -> dict:
     input=FileRenameIn,
     output=FilePathOut,
     expose_api=True,
-    ai=AI(
-        description=(
+    ai={
+        "description": (
             "Gives a file or a folder of the business's files another name, where it is (the file «Facturas/marzo.pdf» "
             "becomes «abril.pdf»). Refused when the new name is taken there."
         ),
-        asks={
+        "asks": {
             "en": ("rename march.pdf to april.pdf", "call that folder Suppliers instead"),
             "es": ("renombra marzo.pdf como abril.pdf", "renombra la carpeta Viejos como «Archivo 2024»"),
         },
-    ),
+        "check": "base.file.check_rename",
+    },
 )
 def file_rename(ctx: OperationContext, data: FileRenameIn) -> dict:
     """A new name in the same folder; a folder takes everything in it along."""
@@ -144,7 +149,6 @@ def _moved_to(ctx: OperationContext, arguments: dict, fields: list[dict]) -> lis
     input=FileMoveIn,
     output=FilePathOut,
     expose_api=True,
-    # A dict, not AI(...): AI has no ``summary``, the card's own words (base.assistant.cards.card).
     ai={
         "description": (
             "Moves a file or a folder of the business's files into another folder, both by their path (the file "
@@ -155,6 +159,7 @@ def _moved_to(ctx: OperationContext, arguments: dict, fields: list[dict]) -> lis
             "en": ("move march.pdf into Invoices", "put the contracts folder inside Legal"),
             "es": ("mueve marzo.pdf a la carpeta Facturas", "mete la carpeta de contratos dentro de Legal"),
         },
+        "check": "base.file.check_move",
         "summary": _moved_to,
     },
 )
@@ -175,17 +180,18 @@ def file_move(ctx: OperationContext, data: FileMoveIn) -> dict:
     input=FileDeleteIn,
     output=FileDeletedOut,
     expose_api=True,
-    ai=AI(
-        description=(
+    ai={
+        "description": (
             "Deletes a file of the business's files, or a folder and everything in it, by its path (the folder "
             "«Facturas/2025»). There is no bin: it cannot be undone."
         ),
-        risk="high",
-        asks={
+        "risk": "high",
+        "asks": {
             "en": ("delete the old 2025 folder", "throw away march.pdf from our files"),
             "es": ("borra la carpeta de 2025", "elimina marzo.pdf de los archivos"),
         },
-    ),
+        "check": "base.file.check_delete",
+    },
 )
 def file_delete(ctx: OperationContext, data: FileDeleteIn) -> dict:
     """The file, or the folder and everything in it; no bin."""
