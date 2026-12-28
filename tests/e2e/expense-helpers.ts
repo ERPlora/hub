@@ -19,8 +19,9 @@ const READING = 'Este gasto aún se está leyendo';
 
 /** The hooks of a spec that uploads documents and has them read: Invoicing and Expenses on for its tests (off again
  *  after them, if it turned them on), the assistant's provider started before them, and none of the month's readings of
- *  `a` spent before each test, so the spec runs again and again without using up the plan's. */
-export function readingSpec(): void {
+ *  `a` spent before each test, so the spec runs again and again without using up the plan's. What it uploads goes away
+ *  before and after it: `documents`, the names of its files, SQL-like (`expense-drop-%.pdf`). */
+export function readingSpec(...documents: [string, ...string[]]): void {
   const turnedOn: string[] = [];
   let provider: Provider | undefined;
 
@@ -29,12 +30,14 @@ export function readingSpec(): void {
     const { context } = await hostPage(browser, A, { next: '/expense/dashboard' });
     await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
     await context.close();
+    forgetDocuments(...documents);
   });
 
   test.beforeEach(() => spend(0));
 
   test.afterAll(async ({ browser }) => {
     try {
+      forgetDocuments(...documents);
       const { context } = await hostPage(browser, A);
       await turnOffTurnedOn(context, A, turnedOn);
       await context.close();

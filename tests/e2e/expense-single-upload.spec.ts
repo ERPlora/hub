@@ -5,7 +5,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { documentPdfs, expectReviewFilledByReading, expectReviewWhileReading, forgetDocuments, readingSpec, uploaded } from './expense-helpers';
+import { documentPdfs, expectReviewFilledByReading, expectReviewWhileReading, readingSpec, uploaded } from './expense-helpers';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { A } from './stack';
@@ -20,8 +20,7 @@ const SIZES = [
   { width: 390, height: 844 },
 ] as const;
 test.describe.configure({ mode: 'serial' });
-readingSpec();
-test.afterAll(() => forgetDocuments('expense-single-%.pdf'));
+readingSpec('expense-single-%.pdf');
 
 async function snap(page: Page, name: string): Promise<void> {
   await settled(page);
@@ -29,7 +28,8 @@ async function snap(page: Page, name: string): Promise<void> {
   await capture(page, name);
 }
 
-/** Discards the reviewed expense: back on the list as it was left, on all dates, it is gone from it at once, and the next size reads its document as no duplicate. */
+/** Discards the reviewed expense: back on the list as it was left, on all dates, it is gone from it at once, and the next
+ *  size reads its document as no duplicate. */
 async function discard(page: Page, name: string): Promise<void> {
   await shown(page).getByTestId('expense-discard').click();
   await page.locator('.ep-confirm-dialog').last().getByRole('button', { name: 'Descartar' }).click();
