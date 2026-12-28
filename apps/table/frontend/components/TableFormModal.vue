@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // «Edit table» and «New table» (WORKBOOK «Plano de sala», «Mesas»; TABLE-F02, F04, F05).
 // - Edit: Number, Capacity, Width and Height of its box on the plan, Name (optional), Shape, Status —
-//   Available or Blocked: occupied and reserved are the room's, not a person's —, Zone and In use; «Save»
+//   Available or Blocked: occupied and reserved are the room's, not a person's —, Zone and Active; «Save»
 //   sends only what changed (`table.table.update`; another zone is `move_to_zone_id`; a new size is
 //   `table.table.move` where the box already is, first, so a refused size saves nothing); «Delete»
 //   (whoever may) asks first.

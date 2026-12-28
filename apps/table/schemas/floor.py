@@ -6,7 +6,7 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
-from apps.table.schemas.fields import Page, Shape, TableStatus
+from apps.table.schemas.fields import Page, Shape, ShownTableStatus, TableStatus
 from base.who_acted import PersonName
 
 
@@ -58,11 +58,15 @@ class TableOut(Schema):
         description="available, occupied, reserved or blocked, right now."
     )
     blocked: bool = Field(description="Out of service.")
-    is_active: bool = Field(description="In use.")
+    is_active: bool = Field(description="Active (switched on).")
     zone_id: UUID | None = Field(description="Its zone.")
     zone_name: str | None = Field(description="Its zone's name.")
     in_service: bool = Field(
         description="Active, in an active zone: it shows in the service view."
+    )
+    shown_status: ShownTableStatus = Field(
+        description="Its status as the list shows it: inactive when it is out of the service view and no check is open "
+        "at it, else its status."
     )
     position_x: int = Field(description="Left edge on the plan.")
     position_y: int = Field(description="Top edge on the plan.")

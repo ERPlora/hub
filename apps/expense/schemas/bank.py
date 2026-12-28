@@ -122,6 +122,7 @@ class ChargeSummaryOut(Schema):
 
 class ChargeExpenseOut(Schema):
     id: UUID
+    title: str = Field(description="How its list names it: its supplier, else the document's file.")
     status: Status
     supplier_name: str
     number: str
@@ -138,6 +139,9 @@ class ChargeOut(Schema):
     amount: int = money("What went out of the account, in cents.")
     status: ChargeStatus
     expense: ChargeExpenseOut | None
+    difference: int | None = money(
+        "The charge less its expense's total, in cents, when they differ (a pair linked by hand); none when they agree."
+    )
     statement_id: UUID
     statement_name: str
 

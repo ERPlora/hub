@@ -21,7 +21,8 @@
       "available": "Available",
       "occupied": "Occupied",
       "reserved": "Reserved",
-      "blocked": "Blocked"
+      "blocked": "Blocked",
+      "inactive": "Inactive"
     },
     "shape": {
       "square": "Square",
@@ -116,7 +117,7 @@
       "status": "Status",
       "zone": "Zone",
       "noZone": "No zone",
-      "active": "In use",
+      "active": "Active",
       "save": "Save",
       "create": "Add table",
       "delete": "Delete",

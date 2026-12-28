@@ -233,7 +233,7 @@ your answer**, with what an automation asks them.
 Involved: FLOW-F02, FLOW-F04, FLOW-F18
 
 ### FLOW-F02 See, search and sort the automations
-<!-- from WORKBOOK.md sha256:9d49f1581619 -->
+<!-- from WORKBOOK.md sha256:8cb05f241257 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -252,7 +252,8 @@ Steps:
 4. Tap a row to open it in the editor. The automation has its own address: with **Copy link**, in the bar, it is sent
    to another person, who opens it as it is.
 5. With **Download** on the table's toolbar the list comes down as it is searched, filtered and sorted, in Excel, PDF
-   or CSV: the name, when it last ran and its state in the words of its row, "Active", "Paused" or "Unfinished".
+   or CSV: the name, when it starts, when it last ran, how it ended and its state, in the words of its row: "Finished
+   well", "Stopped by an error"…, and "Active", "Paused" or "Unfinished".
 In: the business's automations, in pages of up to 100.
 Out: nothing saved. The list updates itself when someone changes one or a run ends.
 If it fails: if the list cannot be read, the message in red at the top with **Retry**; what was already

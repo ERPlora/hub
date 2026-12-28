@@ -15,6 +15,7 @@ from .floor import live_sessions, table_rows, tables_now
 from .lookups import find_table, find_zone
 from .paging import _page
 from .said_number import finds_table
+from apps.table.schemas.fields import SHOWN_STATUS_SAID
 from apps.table.schemas.tables import TableListIn, TableRefIn
 from apps.table.schemas.floor import TableOut, TablePage
 from base.ordering import list_order_for
@@ -32,7 +33,7 @@ TABLE_ORDER = {
     "name": ("name",),
     "zone_name": ("zone__name",),
     "capacity": ("capacity",),
-    "status": ("status_now",),
+    "status": ("shown_now",),
 }
 
 
@@ -86,7 +87,7 @@ def seat_refusal(table: Table):
         "description": "List the tables of the room in natural order (2 before 10), each with its status right now "
         "(available, occupied, reserved, blocked), its guests and since when, who serves it, its customer, what it has "
         "run up, whether it asked for the bill and its next reservation of today or just past midnight. Filter "
-        "by zone, status or number.",
+        "by zone, status (inactive: out of the service view) or number." + SHOWN_STATUS_SAID,
         "asks": {
             "en": (
                 "which tables are free right now?",
@@ -121,7 +122,7 @@ def list_tables(ctx: OperationContext, params: TableListIn) -> dict:  # noqa: C9
     if params.zone:
         rows = rows.filter(zone=find_zone(None, params.zone))
     if params.status:
-        rows = rows.filter(status_now=params.status)
+        rows = rows.filter(shown_now=params.status)
     if params.shape:
         rows = rows.filter(shape=params.shape)
     if params.is_active is not None:
@@ -148,7 +149,8 @@ def list_tables(ctx: OperationContext, params: TableListIn) -> dict:  # noqa: C9
     expose_api=True,
     ai={
         "description": "Get one table by its id or its number («table 4», with its zone if the number repeats): its "
-        "status right now, its open checks (two after a split), guests, waiter, customer and next reservation.",
+        "status right now, its open checks (two after a split), guests, waiter, customer and next reservation."
+        + SHOWN_STATUS_SAID,
         "asks": {
             "en": (
                 "how's table 4 doing?",

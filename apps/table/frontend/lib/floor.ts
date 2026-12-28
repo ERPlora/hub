@@ -5,7 +5,7 @@
 //   when it holds another check: the two halves of a split join back).
 import type { StatusPillTone } from '@erplora/ui/components';
 
-import type { TableStatus } from '../operations/fields';
+import type { ShownTableStatus, TableStatus } from '../operations/fields';
 import type { HoldShownOut, TableOut } from '../operations/floor';
 
 /** The side of a table box in plan pixels (`models.BOX`). */
@@ -75,11 +75,12 @@ export function keyDelta(key: string, shift: boolean): [number, number] | null {
   return [direction[0] * step, direction[1] * step];
 }
 
-export const STATUS_TONE: Readonly<Record<TableStatus, StatusPillTone>> = Object.freeze({
+export const STATUS_TONE: Readonly<Record<ShownTableStatus, StatusPillTone>> = Object.freeze({
   available: 'success',
   occupied: 'info',
   reserved: 'warning',
   blocked: 'neutral',
+  inactive: 'neutral',
 });
 
 /** Whose reservation a table paints: its name, or «Deleted customer» once her data was erased (F31). */

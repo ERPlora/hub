@@ -1012,7 +1012,7 @@
       "retry": "Retry",
       "data": {
         "heading": "Their details",
-        "managed": "Name, email and the role of the invitation are changed on erplora.com.",
+        "managed": "Each person writes their name in “My profile”. The email and the role of the invitation are changed on erplora.com.",
         "open": "Open on erplora.com",
         "notEntered": "Not in this hub yet: their PIN and badge are kept for when they come in.",
         "invitation": "Role of the invitation"

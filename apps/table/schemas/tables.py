@@ -29,7 +29,7 @@ from apps.table.schemas.fields import (
     PageIn,
     Said,
     Shape,
-    TableStatus,
+    ShownTableStatus,
     _named,
     _text,
 )
@@ -91,13 +91,14 @@ class TableListIn(PageIn):
     zone: str | None = Field(
         None, max_length=100, description="Only the tables of the zone with this name."
     )
-    status: TableStatus | None = Field(
+    status: ShownTableStatus | None = Field(
         None,
-        description="Only the tables available, occupied, reserved or blocked right now.",
+        description="Only the tables available, occupied, reserved, blocked or inactive (out of the service view) "
+        "right now, as the list shows them.",
     )
     shape: Shape | None = Field(None, description="Only the tables of this shape.")
     is_active: bool | None = Field(
-        None, description="Only the tables in use (true) or out of use (false)."
+        None, description="Only the active tables (true) or the inactive ones, out of the service view (false)."
     )
     in_service: bool | None = Field(
         None,
@@ -188,7 +189,7 @@ class TablePatchIn(TableRefIn):
         description="Out of service (true: nobody is seated there) or back in service (false).",
     )
     is_active: bool | None = Field(
-        None, description="In use (true) or out of use (false)."
+        None, description="Active (true) or inactive, out of the service view (false)."
     )
 
 

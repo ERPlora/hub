@@ -251,8 +251,8 @@ Pasos:
 4. Toca una fila para abrirla en el editor. La automatización tiene su propia dirección: con **Copiar enlace**, en la
    barra, se manda a otra persona, que la abre tal cual.
 5. Con **Descargar** de la barra de la tabla baja la lista tal como está buscada, filtrada y ordenada, en Excel, PDF o
-   CSV: el nombre, cuándo se ejecutó por última vez y su estado con las palabras de su fila, «Activa», «En pausa» o
-   «Sin terminar».
+   CSV: el nombre, cuándo arranca, cuándo se ejecutó por última vez, cómo acabó y su estado, con las palabras de su
+   fila: «Terminó bien», «Se paró por un error»…, y «Activa», «En pausa» o «Sin terminar».
 Entra: las automatizaciones del negocio, en páginas de hasta 100.
 Sale: nada guardado. La lista se actualiza sola cuando alguien cambia una o termina una ejecución.
 Si falla: si no se puede leer la lista, el mensaje en rojo arriba con **Reintentar**; lo que ya estaba

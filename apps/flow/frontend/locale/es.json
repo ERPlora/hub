@@ -41,6 +41,7 @@
         "name": "Nombre",
         "starts": "Arranca",
         "lastRun": "Última vez",
+        "lastResult": "Último resultado",
         "state": "Estado"
       },
       "neverRan": "No se ha ejecutado nunca",
@@ -4266,6 +4267,7 @@
       "table__table": {
         "available": "Disponible",
         "blocked": "Bloqueada",
+        "inactive": "Inactiva",
         "occupied": "Ocupada",
         "reserved": "Reservada"
       },

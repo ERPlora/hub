@@ -229,7 +229,8 @@ plano. Una mesa nueva aparece en el primer hueco libre de su zona; para llevarla
 
 #### Detalle
 Menú **Mesas → Mesas**. Tabla en orden natural (la 2 antes que la 10): Número («Mesa 2»), Nombre, Zona, Aforo,
-Estado; buscador «Buscar mesa…» (número y nombre; «Mesa 3», como la enseña la lista, encuentra lo mismo que «3»), filtros por columna tras el embudo (zona, estado,
+Estado (Disponible, Ocupada, Reservada, Bloqueada o Inactiva, la mesa con «Activa» apagada o la de una zona apagada,
+que no sale en el plano de servicio); buscador «Buscar mesa…» (número y nombre; «Mesa 3», como la enseña la lista, encuentra lo mismo que «3»), filtros por columna tras el embudo (zona, estado,
 forma, aforo); en una pantalla estrecha, la misma tabla, con Estado y Aforo antes que Zona y Nombre, y lo que no
 cabe al abrir la fila con su flecha. El «+» abre el panel con Número, Aforo, Ancho, Alto, Zona y
 «Añadir mesa». Por fila, «Editar» (Número, Nombre, Aforo, Ancho, Alto, Forma, Zona, Estado y Activa) y
@@ -410,7 +411,9 @@ Pasos:
    siempre mide 72 × 72: una larga para ocho, 160 × 72), Nombre (opcional), Forma (Cuadrada, Redonda,
    Rectangular), Estado (Disponible o Bloqueada), Zona o Activa.
 3. Pulsa «Guardar»: la ventana se cierra y el plano cambia solo (si cambió de zona, aparece en la otra
-   pestaña en el mismo sitio; con otro tamaño, se pinta en su sitio con su caja nueva).
+   pestaña en el mismo sitio; con otro tamaño, se pinta en su sitio con su caja nueva). Con «Activa» apagada, la
+   mesa deja el plano de servicio, sale en gris con «Inactiva» en «Editar plano» y en **Mesas** su Estado es
+   «Inactiva»; si tenía una cuenta abierta, sigue Ocupada hasta cobrarla.
 4. Para quitarla, pulsa «Borrar» (solo el administrador) y confírmalo: desaparece del plano y de la
    lista; su historia de cuentas se conserva.
 Entra: la mesa elegida.
