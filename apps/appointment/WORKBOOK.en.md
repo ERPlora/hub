@@ -738,7 +738,7 @@ agenda: blocking the time again makes another block.".
 Involved: none
 
 ### APPOINTMENT-F17 Charge the appointment at the till
-<!-- from WORKBOOK.md sha256:f3cfc3d2728d -->
+<!-- from WORKBOOK.md sha256:bcec11ac28c0 -->
 Status: done
 Actor: manager, employee (their own appointments), with the right to sell in Sales
 Screen: Agenda
@@ -766,7 +766,7 @@ Steps:
    the till, the check closes and the appointment is charged with what was paid. If the sale is voided, the appointment stops
    being charged and **Charge** is active again; if it was charged in parts and one is voided, the new check
    carries only the services of that part, never what is already paid nor what was taken off the check, not even if it was taken off the new one. If the
-   check is **split** at the till, what goes to the other one is still the appointment's: **Go to the check** takes
+   check is **split** at the till, what goes to the other one is still the appointment's and its customer's: **Go to the check** takes
    you to wherever something of it is left to charge, and the appointment is charged with the last part. If it is
    **merged** with another one, the appointment follows the check that stays and is charged with it; if both were of
    appointments, both are charged. In its history, «Charged», the «Completed» the charge brings and «Sale voided» say who charged

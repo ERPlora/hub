@@ -1143,7 +1143,7 @@ no longer exists does not stay on screen.
 Involved: TABLE-F33
 
 ### SALE-F23 Split a table's check
-<!-- from WORKBOOK.md sha256:c190f9192079 -->
+<!-- from WORKBOOK.md sha256:9d91e1e15ea3 -->
 Status: done — the "Split check" button belongs to Tables' table control (TABLE-F17)
 Vertical: restaurant
 Actor: employee, manager
@@ -1159,7 +1159,10 @@ the lines move with the discount they already had; a fixed amount is shared betw
 proportion to what each one holds, and with the fixed amount right at the maximum discount, the cent of the
 sharing never makes either of them ask for a manager when charged. What a manager authorised is not asked again
 when charging. If the check was an
-appointment's, what moves to the new one is still that appointment's, which is charged when the last of the two is.
+appointment's, what moves to the new one is still that appointment's, which is charged when the last of the two is, and
+the check's customer's: her purchase counts on her card, the receipt says her name and a voucher of hers pays it. On any
+other check (a table's, a walk-in's or one that joins different appointments), and when the new one is born empty, the
+new one is born without a customer, as another diner's, and the till offers "Assign customer".
 If it fails: if another device is charging that check, the split waits and, if it charged it, is refused
 ("The check changed…") without moving anything.
 Involved: TABLE-F17

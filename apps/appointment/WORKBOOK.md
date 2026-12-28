@@ -723,7 +723,7 @@ Pasos:
    queda cobrada con lo pagado. Si la venta se anula, la cita deja de estar cobrada y **Cobrar** vuelve a
    estar activo; si se cobró en partes y se anula una, la cuenta nueva lleva solo los servicios de esa parte,
    nunca lo que ya está pagado ni lo que se quitó de la cuenta, tampoco si se quitó de la cuenta nueva. Si en el TPV
-   la cuenta se **divide**, lo que pasa a la otra sigue siendo de la cita: **Ir a la cuenta** lleva a donde quede
+   la cuenta se **divide**, lo que pasa a la otra sigue siendo de la cita y de su clienta: **Ir a la cuenta** lleva a donde quede
    algo suyo por cobrar y la cita queda cobrada con la última parte. Si se **junta** con otra, la cita sigue a la
    cuenta que queda y se cobra con ella; si las dos eran de citas, quedan cobradas las dos. En su historial,
    «Cobrada», la «Completada» que trae el cobro y «Venta anulada» dicen quién cobró o anuló la venta en
