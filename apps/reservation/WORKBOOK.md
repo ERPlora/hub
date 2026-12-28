@@ -163,7 +163,8 @@ Cliente, Fecha, Hora pref., Teléfono (como en Clientes, solo a quien ve el cont
 Estado (En espera, Convertida); buscador y filtros (fecha, contactado, convertida), y en una pantalla estrecha lo que
 no cabe al abrir la fila, como en Reservas. Acción principal **«Añadir cliente»** (Cliente,
 Nombre, Teléfono, Fecha, Hora, Pax, Notas → «Añadir a la lista de espera»); por fila «Contactado»,
-«Convertir» y «Quitar». Vacía: «Lista de espera vacía.». Cargando: «Cargando…». Error: el mensaje
+«Convertir» y «Quitar». Vacía: «Lista de espera vacía.»; buscando o filtrando sin resultados: «Nadie de la lista de
+espera coincide con la búsqueda o los filtros.». Cargando: «Cargando…». Error: el mensaje
 de la tabla con «Reintentar».
 
 ### Disponibilidad
@@ -186,10 +187,10 @@ pestañas. El menú de Reservas no cambia. Una franja o una fecha bloqueada nuev
   franjas).».
 - **Franjas**: Día (el día y la hora de inicio: «Jueves · 20:00»), Hasta, Máx (de reservas), Máx comensales; «Añadir franja» (Día,
   Desde, Hasta, Máx, Máx comensales —con «Opcional» debajo— → «Crear franja») y «Quitar» por fila.
-  Vacía: «Sin franjas horarias.».
+  Vacía: «Sin franjas horarias.»; filtrando sin resultados: «Ninguna franja horaria coincide con los filtros.».
 - **Fechas bloqueadas**: Fecha, Motivo, Horas (Todo el día, o desde–hasta); «Añadir fecha bloqueada»
   (Fecha, Motivo, Todo el día, Desde, Hasta → «Bloquear fecha») y «Quitar». Vacía: «Sin fechas
-  bloqueadas.».
+  bloqueadas.»; filtrando sin resultados: «Ninguna fecha bloqueada coincide con los filtros.».
 Cada pestaña pinta su propio «Cargando…» y su error con reintento.
 
 ### Ajustes
@@ -210,7 +211,7 @@ en dos líneas y «Guardar» se ve completo al final (hub#906).
 | Pantalla | Cargando | Vacía | Error | Sin permiso | App apagada |
 |---|---|---|---|---|---|
 | Reservas | «Cargando…», cifras en gris | «No hay reservas este día» + «Nueva reserva» | mensaje + «Reintentar» | aviso en lugar de la tabla | aviso en lugar de la tabla |
-| Lista de espera | «Cargando…» | «Lista de espera vacía.» | mensaje + «Reintentar» | aviso | aviso |
+| Lista de espera | «Cargando…» | «Lista de espera vacía.»; buscando o filtrando sin resultados, «Nadie de la lista de espera coincide con la búsqueda o los filtros.» | mensaje + «Reintentar» | aviso | aviso |
 | Disponibilidad | «Cargando…» por pestaña | un texto por pestaña | mensaje + «Reintentar» por pestaña | aviso | aviso |
 | Ajustes | «Cargando…» | — | mensaje + «Reintentar» | aviso | aviso |
 

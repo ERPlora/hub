@@ -8,6 +8,7 @@
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 
+import { tellFieldChanged } from '../../../../base/frontend/lib/group-change';
 import CustomerSearch, { countryOptions, type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useLocale } from '../composables/useT';
 import { defaultIdType, HOME_COUNTRY, ID_TYPES, type Recipient, recipientFrom } from '../lib/recipient';
@@ -57,10 +58,6 @@ const JUDGED_ON: Readonly<Record<string, readonly (keyof Recipient)[]>> = {
   customer_address: ['address'],
 };
 
-function fieldNamed(name: string): Element | undefined {
-  return [...(root.value?.querySelectorAll('ion-input, ion-select') ?? [])].find((el) => (el as { name?: unknown }).name === name);
-}
-
 // Typing tells the form around which field changed; a picked card, or a tax ID judged again under a new
 // country or document type, would not (hub#461). Each field whose judgement changed says it with a native
 // `input`, as typing does (after a keystroke the field says it twice, which changes nothing).
@@ -68,7 +65,7 @@ watch(
   model,
   (now, before) => {
     for (const [name, keys] of Object.entries(JUDGED_ON)) {
-      if (keys.some((key) => now[key] !== before[key])) fieldNamed(name)?.dispatchEvent(new Event('input', { bubbles: true }));
+      if (keys.some((key) => now[key] !== before[key])) tellFieldChanged(root.value, name);
     }
   },
   { flush: 'post' },

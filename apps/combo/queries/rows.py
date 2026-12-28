@@ -8,7 +8,7 @@ from live.context import Scope
 from apps.combo.models import ChoiceGroup, ChoiceOption, Combo
 from base import images
 
-from .offers import blockers, offer_status, takeaway_targets
+from .offers import blockers, offer_status, offered_by_course, takeaway_targets
 
 
 def _options() -> Prefetch:
@@ -97,9 +97,13 @@ def detail_row(combo: Combo, urls: images.Urls) -> dict:
 
 
 def menu_left(combo_id: UUID) -> dict:
-    """How a write of its courses or choices leaves a menu: whether the till offers it and why not."""
+    """How a write of its courses or choices leaves a menu: its courses with the choices each offers now, whether the
+    till offers it and why not."""
     combo = with_tree(Combo.objects.filter(pk=combo_id)).get()
-    return {"id": combo.id, "name": combo.name, **_offer(combo, takeaway_targets())}
+    targets = takeaway_targets()
+    offered = offered_by_course(combo, targets)
+    groups = [{"id": g.id, "name": g.name, "choices_on_offer": len(offered[g.id])} for g in combo.groups.all()]
+    return {"id": combo.id, "name": combo.name, "groups": groups, **_offer(combo, targets)}
 
 
 def _offer(combo: Combo, targets: frozenset[str]) -> dict:

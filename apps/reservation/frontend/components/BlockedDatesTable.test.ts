@@ -82,5 +82,12 @@ describe('BlockedDatesTable', () => {
     expect(hours?.filter).toMatchObject({ options: [{ label: 'Todo el día' }, { label: 'Unas horas' }] });
   });
 
-  itActsLikeAnAvailabilityList(setup, { op: OP, testid: TESTID, add: 'Add blocked date' });
+  itActsLikeAnAvailabilityList(setup, {
+    op: OP,
+    testid: TESTID,
+    add: 'Add blocked date',
+    filter: { is_full_day: 'true' },
+    empty: 'No blocked dates.',
+    noMatches: 'No blocked date matches the filters.',
+  });
 });

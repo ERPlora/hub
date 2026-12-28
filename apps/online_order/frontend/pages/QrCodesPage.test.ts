@@ -3,6 +3,7 @@
 // list stands, and «View QR» of a row the window of its own. «Regenerate QR» asks first, because the printed QR stops
 // working at once; a table without a code gets its first one without asking, and «Generate the missing QR codes»
 // gives one to every table still without.
+import { EmptyState } from '@erplora/ui/components';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, offeredRowActions, openRow, pressRowAction } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -86,6 +87,16 @@ describe('QrCodesPage: the list', () => {
     await flush();
     expect(s.router.currentRoute.value.path).toBe('/table/tables');
     expect(s.printable()).toBe(false);
+  });
+
+  it('a zone filter that leaves no table says that none matches, not that there are no tables', async () => {
+    const s = await setup();
+    await s.show([FOUR]);
+    s.table().vm.$emit('update:filters', { zone_name: 'Garden' });
+    await flush();
+    const empty = s.wrapper.findComponent(EmptyState);
+    expect([empty.props('heading'), empty.props('message')]).toEqual(['No table matches the filter', undefined]);
+    expect(s.find('online-order-qr-to-tables').exists()).toBe(false);
   });
 
   it('whoever may not add tables gets no way to Tables', async () => {

@@ -162,13 +162,14 @@ prefer and their guests. When you call them, you mark them "Contacted"; if there
 reservation with their details, and "Remove" takes them off the list.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:ed4c92ca3dcd -->
+<!-- from WORKBOOK.md sha256:a5190b2afdff -->
 Menu **Reservations → Waitlist**. Table, in the order in which they were added (by day and preferred
 time): Guest, Date, Pref. time, Phone (as in Customers, only for whoever sees the customers' contact details),
 Party, Contacted, Status (Waiting, Converted); search box and filters (date, contacted, converted), and on a narrow
 screen what does not fit when the row opens, as in Reservations. Main action **"Add guest"** (Customer, Name, Phone,
 Date, Time, Party, Notes → "Add to waitlist"); per row "Contacted", "Convert" and "Remove". Empty:
-"Waitlist is empty.". Loading: "Loading…". Error: the table's message with "Retry".
+"Waitlist is empty."; searching or filtering without results: "No one on the waitlist matches your search or
+filters.". Loading: "Loading…". Error: the table's message with "Retry".
 
 ### Availability
 <!-- from WORKBOOK.md sha256:a293b398fc3f -->
@@ -178,7 +179,7 @@ reservations and, if you want, of guests: without slots, that day cannot be book
 whole day or some hours, for example a bank holiday or a private event.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a8109c156dd3 -->
+<!-- from WORKBOOK.md sha256:808d6b2d156d -->
 Menu **Reservations → Availability**. Three tabs above the table, "Occupancy", "Time slots" and "Blocked dates",
 with one table each that fills the screen; it opens on "Occupancy". The tab goes in the address (`?view=slots`,
 `?view=blocked`): reloading or opening the link shows the same one, and the back arrow leaves the screen without
@@ -191,9 +192,11 @@ picked in "Occupancy".
   blocked, its reason. It refreshes by itself when a reservation comes in, changes or is cancelled.
   Empty: "No service that day (no time slots).".
 - **Time slots**: Day (the day and the start time: "Thursday · 8:00 PM"), To, Max (of reservations), Max guests; "Add slot" (Day, From, To, Max,
-  Max guests —with "Optional" below— → "Create slot") and "Remove" per row. Empty: "No time slots.".
+  Max guests —with "Optional" below— → "Create slot") and "Remove" per row. Empty: "No time slots."; filtering without
+  results: "No time slot matches the filters.".
 - **Blocked dates**: Date, Reason, Hours (Whole day, or from–to); "Add blocked date" (Date, Reason,
-  Whole day, From, Until → "Block date") and "Remove". Empty: "No blocked dates.".
+  Whole day, From, Until → "Block date") and "Remove". Empty: "No blocked dates."; filtering without results: "No blocked date
+  matches the filters.".
 Each tab paints its own "Loading…" and its error with retry.
 
 ### Settings
@@ -212,12 +215,12 @@ fits whole, in Spanish and in English: a switch's long sentence breaks onto two 
 the end (hub#906).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:f2b4522ffcce -->
+<!-- from WORKBOOK.md sha256:480dcd009680 -->
 
 | Screen | Loading | Empty | Error | No permission | App off |
 |---|---|---|---|---|---|
 | Reservations | "Loading…", figures in grey | "No reservations this day" + "New reservation" | message + "Retry" | notice instead of the table | notice instead of the table |
-| Waitlist | "Loading…" | "Waitlist is empty." | message + "Retry" | notice | notice |
+| Waitlist | "Loading…" | "Waitlist is empty."; searching or filtering without results, "No one on the waitlist matches your search or filters." | message + "Retry" | notice | notice |
 | Availability | "Loading…" per tab | a text per tab | message + "Retry" per tab | notice | notice |
 | Settings | "Loading…" | — | message + "Retry" | notice | notice |
 

@@ -48,6 +48,8 @@ const canAddTables = computed(() => session.can('table.add_table'));
 const list = useLiveAllRows('online_order.qr_code.list');
 const rows = list.rows;
 const missing = computed(() => rows.value.filter((row) => !row.code));
+/** With none on screen, tables in the list are tables the zone filter hides. */
+const filteredOut = computed(() => rows.value.length > 0);
 
 /** «Table 4»: how the list names a table. */
 const tableName = (row: TableCodeOut): string => t('online_order.sheet.table', { number: row.number });
@@ -227,6 +229,13 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
     >
       <template #empty>
         <EmptyState
+          v-if="filteredOut"
+          data-testid="online-order-qr-no-matches"
+          icon="search-outline"
+          :heading="$t('online_order.qrCodes.noMatches')"
+        />
+        <EmptyState
+          v-else
           data-testid="online-order-qr-empty"
           icon="grid-outline"
           :heading="$t('online_order.qrCodes.empty')"

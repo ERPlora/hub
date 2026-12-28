@@ -172,6 +172,7 @@
         "many": "entradas"
       },
       "empty": "Lista de espera vacía.",
+      "noMatches": "Nadie de la lista de espera coincide con la búsqueda o los filtros.",
       "loadError": "No se ha podido cargar la lista de espera",
       "actions": {
         "contact": "Contactado",
@@ -225,6 +226,8 @@
       "emptyOccupancy": "Sin servicio ese día (sin franjas).",
       "emptySlots": "Sin franjas horarias.",
       "emptyBlocked": "Sin fechas bloqueadas.",
+      "noSlotMatches": "Ninguna franja horaria coincide con los filtros.",
+      "noBlockedMatches": "Ninguna fecha bloqueada coincide con los filtros.",
       "addSlot": "Añadir franja",
       "addBlocked": "Añadir fecha bloqueada",
       "remove": "Quitar",
