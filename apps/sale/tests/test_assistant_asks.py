@@ -213,6 +213,20 @@ def test_whoever_sets_up_the_till_is_offered_the_quick_note_by_para_marcarlo_rap
     assert_offered_with_room(catalog_of(role, "es"), "sale.quick_note.create", phrase, room=TOP)
 
 
+#: The takings of a period told apart by payment method: the figures bring them summed, ticket by ticket nobody asks.
+BY_PAYMENT_METHOD = [
+    ("es", "cuanto he vendido este mes con tarjeta y cuanto en efectivo, ya sin las devoluciones"),
+    ("es", "¿qué parte de las ventas de la semana fue en efectivo?"),
+    ("en", "how much of last week's sales was paid in cash and how much by card?"),
+]
+
+
+@HUB_DB
+@pytest.mark.parametrize(("language", "phrase"), BY_PAYMENT_METHOD)
+def test_the_sales_by_payment_method_bring_the_figures(catalog_of, language, phrase):
+    assert_offered_with_room(catalog_of(Membership.Role.OWNER, language), "sale.sale.stats", phrase, room=TOP)
+
+
 def test_no_qa_probe_is_an_ask():
     """The probes measure that the selection generalises: a probe copied into the asks of its tool ranks its own words,
     layer 2 skips it as a copy of an ask, and a record of the QA's data («Cuenta QA», «Chuches QA») is no phrase a
