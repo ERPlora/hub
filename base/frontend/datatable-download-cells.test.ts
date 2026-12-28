@@ -8,7 +8,8 @@
 // «Overdue» from two fields of its row (its status and whether it is overdue) was «Issued» in the file, which writes one.
 // And what a cell paints from other fields of its row reaches the file too, in that column or in another: a discount
 // that «applies to» a product said «A product» in the file and its name on screen, a product without stock control «—»
-// on screen and 0 in the file.
+// on screen and 0 in the file. A field inside another counts on its own: a charge's invoice painted with its supplier,
+// its number and its date gave the file only the supplier.
 import { dirname, resolve } from 'node:path';
 
 import ts from 'typescript';
@@ -119,8 +120,8 @@ const writtenAt = (column: Column): string => textOf(column.props.get('exportKey
 const writtenBy = (column: Column): string => writtenAt(column).split('.')[0];
 
 /** Whether a file that writes the fields at `paths` carries the one at `path`: the same, one inside it, or the field it
- *  is inside (`expense` holds `expense.number`). Only the same field: `expense.supplier_name` does not carry
- *  `expense.number`. */
+ *  is inside (`expense` holds `expense.number`). A field beside it does not: `expense.supplier_name` leaves
+ *  `expense.number` out. */
 const carries = (paths: ReadonlySet<string>, path: string): boolean =>
   [...paths].some((written) => written === path || written.startsWith(`${path}.`) || path.startsWith(`${written}.`));
 
