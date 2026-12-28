@@ -1,6 +1,6 @@
 // «Edit table» and «New table» (WORKBOOK «Plano de sala», «Mesas»; TABLE-F02, F04, F05): Number,
 // Capacity, Width and Height of its box on the plan, Name (optional), Shape, Status (Available or Blocked:
-// the others are the room's, not a person's), Zone and In use; «Save» sends only what changed, a new size
+// the others are the room's, not a person's), Zone and Active; «Save» sends only what changed, a new size
 // as a move of the box where it is; «Delete» (whoever may) asks first. A new table asks Number (empty = the
 // first free one), Capacity, Width and Height (empty = the standard box) and Zone. Refusals stay in the dialog.
 import { describe, expect, it } from 'vitest';
@@ -137,6 +137,15 @@ describe('TableFormModal · edit', () => {
     expect(f.sent().map((call) => call.path)).toEqual(['/api/table/tables/move', '/api/table/tables/update']);
     expect(f.field('number').errorText).toBe(TAKEN);
     expect(f.field('width').errorText ?? '').toBe('');
+  });
+
+  it.each([
+    ['en', 'Active'],
+    ['es', 'Activa'],
+  ] as const)('names the switch that takes a table off the plan as the zones do (%s)', async (locale, said) => {
+    // «In use» reads as «someone is seated there» in a dining room.
+    const f = await form(tableRow(), {}, {}, locale);
+    expect(f.field('active').textContent?.trim()).toBe(said);
   });
 
   it('takes a table out of use', async () => {

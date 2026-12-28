@@ -84,6 +84,8 @@ A_CUSTOMER_SAID = names("table.session.customer", by="customer", as_said=True, u
 
 Shape = Literal["square", "round", "rectangle"]
 TableStatus = Literal["available", "occupied", "reserved", "blocked"]
+#: A table's status as the list of tables shows it: inactive when it is out of the service view and no check is open at it.
+ShownTableStatus = Literal["available", "occupied", "reserved", "blocked", "inactive"]
 
 
 def _text(max_length: int, min_length: int = 0) -> type[str]:

@@ -4266,6 +4266,7 @@
       "table__table": {
         "available": "Disponible",
         "blocked": "Bloqueada",
+        "inactive": "Inactiva",
         "occupied": "Ocupada",
         "reserved": "Reservada"
       },

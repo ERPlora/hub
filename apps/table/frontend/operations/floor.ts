@@ -1,5 +1,5 @@
 // Types of apps/table/schemas/floor.py for the SDK; what they follow, in ./fields.ts.
-import type { TableShape, TableStatus } from './fields';
+import type { ShownTableStatus, TableShape, TableStatus } from './fields';
 
 export interface HoldShownOut {
   label: string;
@@ -44,6 +44,7 @@ export interface TableOut {
   zone_id: string | null;
   zone_name: string | null;
   in_service: boolean;
+  shown_status: ShownTableStatus;
   position_x: number;
   position_y: number;
   width: number;

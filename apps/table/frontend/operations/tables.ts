@@ -1,6 +1,6 @@
 // Types of apps/table/schemas/tables.py for the SDK; what they follow, in ./fields.ts.
 import type { Page } from '../../../../frontend/sdk-types';
-import type { DeletedOut, PageIn, TableShape, TableStatus } from './fields';
+import type { DeletedOut, PageIn, ShownTableStatus, TableShape } from './fields';
 import type { TableOut, TablesOut } from './floor';
 
 export interface TableRefIn {
@@ -15,7 +15,7 @@ export interface TableListIn extends PageIn {
   name?: string;
   zone_id?: string;
   zone?: string;
-  status?: TableStatus;
+  status?: ShownTableStatus;
   shape?: TableShape;
   is_active?: boolean;
   in_service?: boolean;

@@ -32,7 +32,7 @@ TABLE_ORDER = {
     "name": ("name",),
     "zone_name": ("zone__name",),
     "capacity": ("capacity",),
-    "status": ("status_now",),
+    "status": ("shown_now",),
 }
 
 
@@ -86,7 +86,7 @@ def seat_refusal(table: Table):
         "description": "List the tables of the room in natural order (2 before 10), each with its status right now "
         "(available, occupied, reserved, blocked), its guests and since when, who serves it, its customer, what it has "
         "run up, whether it asked for the bill and its next reservation of today or just past midnight. Filter "
-        "by zone, status or number.",
+        "by zone, status (inactive: out of the service view) or number.",
         "asks": {
             "en": (
                 "which tables are free right now?",
@@ -121,7 +121,7 @@ def list_tables(ctx: OperationContext, params: TableListIn) -> dict:  # noqa: C9
     if params.zone:
         rows = rows.filter(zone=find_zone(None, params.zone))
     if params.status:
-        rows = rows.filter(status_now=params.status)
+        rows = rows.filter(shown_now=params.status)
     if params.shape:
         rows = rows.filter(shape=params.shape)
     if params.is_active is not None:

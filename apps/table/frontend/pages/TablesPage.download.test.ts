@@ -25,6 +25,10 @@ describe('TablesPage: the download of the list', () => {
     });
     const request = await downloadList(m.wrapper, 'csv');
     expect(exportList).toHaveBeenCalledWith(request);
-    expect(request.columns.find((column) => column.key === 'status')?.options).toMatchObject({ available: 'Available', occupied: 'Occupied' });
+    // The status as the list shows it: a table out of the service view is written «Inactive», not «Available».
+    expect(request.columns.find((column) => column.label === 'Status')).toMatchObject({
+      key: 'shown_status',
+      options: { available: 'Available', occupied: 'Occupied', inactive: 'Inactive' },
+    });
   });
 });

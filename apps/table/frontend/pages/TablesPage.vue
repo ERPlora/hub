@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Tables → Tables (WORKBOOK «Pantallas · Mesas»; TABLE-F02, F04, F05): the live `table.table.list` in a
 // server-side DataTable in natural order (2 before 10: the server sorts, so pages are cut right) —
-// Number, Name, Zone, Capacity and Status (right now) —, «Search table…» (number and name), column filters
-// (zone, capacity, status), 50 a page. «+» (whoever may add tables) opens «New table»;
+// Number, Name, Zone, Capacity and Status (right now; Inactive when the table is out of the service view and no check
+// is open at it) —, «Search table…» (number and name), column filters (zone, capacity, status), 50 a page. «+» (whoever may add tables) opens «New table»;
 // Edit and a row (whoever may change them) open «Edit table», at an address of its own that the table keeps; Delete
 // (owner and admin) asks first.
 import {
@@ -26,7 +26,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import TableFormModal from '../components/TableFormModal.vue';
 import { useT } from '../composables/useT';
 import { STATUS_TONE } from '../lib/floor';
-import type { TableStatus } from '../operations/fields';
+import type { ShownTableStatus } from '../operations/fields';
 import type { TableOut } from '../operations/floor';
 import type { TableListIn } from '../operations/tables';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -34,7 +34,7 @@ import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/wh
 
 const tabs = useAppTabs('table');
 
-const STATUSES: readonly TableStatus[] = ['available', 'occupied', 'reserved', 'blocked'];
+const STATUSES: readonly ShownTableStatus[] = ['available', 'occupied', 'reserved', 'blocked', 'inactive'];
 
 const session = useSession();
 const t = useT();
@@ -51,7 +51,7 @@ const query = computed<Partial<TableListIn>>(() => {
     ...(f.number ? { number: f.number } : {}),
     ...(f.name ? { name: f.name } : {}),
     ...(f.zone_id ? { zone_id: f.zone_id } : {}),
-    ...(f.status ? { status: f.status as TableStatus } : {}),
+    ...(f.status ? { status: f.status as ShownTableStatus } : {}),
   };
   const min = wholeFilter(f.capacity_from);
   const max = wholeFilter(f.capacity_to);
@@ -99,6 +99,7 @@ const columns = computed<DataTableColumn<TableOut>[]>(() => [
     sortable: true,
     priority: 1,
     cell: 'status',
+    exportKey: 'shown_status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`table.status.${value}`) })) },
   },
 ]);
@@ -186,8 +187,8 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       <template #status="{ row }">
         <StatusPill
           size="sm"
-          :tone="STATUS_TONE[row.status]"
-          :label="t(`table.status.${row.status}`)"
+          :tone="STATUS_TONE[row.shown_status]"
+          :label="t(`table.status.${row.shown_status}`)"
         />
       </template>
       <template #empty>
