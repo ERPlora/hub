@@ -602,7 +602,7 @@ propina, no se toca nada.
 | Un día del reparto: si está aprobado y lo fijado de cada persona | gestionar | F11 | `tip.pool.get` |
 | Lo pendiente de pagar de cada persona, o de una: lo aprobado, lo pagado y lo que queda | gestionar | F12, F13 | `tip.payout.due` |
 | El informe de un periodo, por persona o por turno, y aparte cuántas propinas anuladas hay en él y cuánto suman | gestionar | F13 | `tip.report.get` |
-| Las propias de quien pregunta, de hoy y de la semana, y lo que se le ha pagado y lo que se le debe | ver propinas | F14 | `tip.report.mine` |
+| Las propias de quien pregunta, de hoy y de la semana, y aparte cuántas suyas anuladas hay y cuánto suman, y lo que se le ha pagado y lo que se le debe | ver propinas | F14 | `tip.report.mine` |
 
 ### Lo que ofrece: acciones (cambian datos)
 

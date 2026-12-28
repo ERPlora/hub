@@ -299,6 +299,8 @@ class MineOut(Schema):
     week_from: date = Field(description="The Monday the week starts on.")
     day: FiguresOut = Field(description="Today's.")
     week: FiguresOut = Field(description="From week_from to today.")
+    day_voided: FiguresOut = Field(description="Their voided tips among today's: not in day.")
+    week_voided: FiguresOut = Field(description="Their voided tips among the week's: not in week.")
     paid: int = Field(description="What was already paid to them in tips, in cents.", json_schema_extra={"money": True})
     pending: int = Field(
         description="What is still to pay them, in cents; negative: they declared more than was left to them.",

@@ -1,6 +1,6 @@
 """The report of the team's tips, by person and by clocked working day (TIP-F13), and an employee's own tips of today and
-of the week (TIP-F14): active tips only, by payment method, with the voided ones of the period told apart in the
-report; a business never reads another's."""
+of the week (TIP-F14): active tips only, by payment method, with the voided ones told apart; a business
+never reads another's."""
 
 import dataclasses
 import datetime as dt
@@ -133,6 +133,8 @@ def test_the_voided_tips_of_another_period_are_not_mixed_in(team, today):
     assert figures(report().voided) == (0, 0, 0, 0, 0)
     assert figures(report(date_from=yesterday, date_to=yesterday).voided) == (900, 0, 0, 900, 1)
     assert figures(report(date_from=yesterday).voided) == (900, 0, 0, 900, 1)
+    before = (today - dt.timedelta(days=2)).isoformat()
+    assert figures(report(date_from=before, date_to=before).voided) == (0, 0, 0, 0, 0)
 
 
 def test_the_voided_tips_are_those_the_list_shows_for_the_same_days(team, today):
@@ -239,6 +241,29 @@ def test_my_tips_of_today_and_of_the_week_by_payment_method_and_only_mine(bea_si
     assert (shown.member_name, shown.today, shown.week_from) == ("Bea Ruiz", today, week_from)
     assert figures(shown.day) == (100, 200, 0, 300, 2)
     assert figures(shown.week) == (100, 200, 0, 300, 2)
+
+
+def test_my_tips_tell_my_voided_ones_apart_and_never_those_of_another(bea_signed_in, team):
+    void_tip(team["tips"]["ana_card"])
+    void_tip(team["tips"]["pool"])
+    shown = mine(bea_signed_in)
+    assert figures(shown.day_voided) == figures(shown.week_voided) == (900, 0, 0, 900, 1)
+    assert figures(shown.day) == figures(shown.week) == (100, 200, 0, 300, 2)
+
+
+def test_my_voided_tips_count_on_the_day_they_were_recorded(bea_signed_in, team, today):
+    void_tip(team["tips"]["bea_cash"])
+    move(team["tips"]["bea_cash"], today.weekday())
+    move(team["tips"]["voided"], today.weekday() + 1)
+    shown = mine(bea_signed_in)
+    on_monday_too = today.weekday() == 0
+    assert figures(shown.day_voided) == ((0, 200, 0, 200, 1) if on_monday_too else (0, 0, 0, 0, 0))
+    assert figures(shown.week_voided) == (0, 200, 0, 200, 1)
+
+
+def test_the_assistant_hears_the_voided_ones_among_my_tips(bea_signed_in):
+    heard = json.loads(tools.run(bea_signed_in, get("tip.report.mine"), "{}").content)
+    assert [(heard[key]["count"], heard[key]["total"]) for key in ("day_voided", "week_voided")] == [(1, "€9.00")] * 2
 
 
 def test_my_tips_of_the_week_start_on_monday(bea_signed_in, team, today):

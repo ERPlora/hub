@@ -36,7 +36,8 @@ la caja la enseña en su propia línea.
   por su nombre (`attendance.record.list`) si está activo; las anotadas fuera de toda jornada, en una línea aparte. Las
   anuladas del periodo van en `voided`, sin contar en ninguna línea ni en el total.
 - **Mis propinas** (F14, `tip.report.mine`): las de la ficha de Personal de quien pregunta, de hoy y de la semana
-  (desde el lunes); sin ficha, 409 `tip.member_not_linked`.
+  (desde el lunes), y aparte las suyas anuladas de esos días (`day_voided`, `week_voided`); sin ficha, 409
+  `tip.member_not_linked`.
 - **Declarar** (F07, `tip.declaration.add`): las propinas en efectivo que quien pregunta recibió en mano en su jornada
   de hoy de Control horario (o en la de ayer aún abierta); una por jornada, la última manda, y no entra en el cajón.
 - **Las reglas del reparto** (F08 y F09, `tip.policy.get`, `tip.rule.{get,create,update,delete}`): el bote de cada

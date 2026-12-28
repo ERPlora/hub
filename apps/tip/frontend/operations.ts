@@ -182,6 +182,9 @@ export interface MineOut {
   week_from: string;
   day: TipFiguresOut;
   week: TipFiguresOut;
+  /** Their voided tips of the same days, not in `day` nor in `week`. */
+  day_voided: TipFiguresOut;
+  week_voided: TipFiguresOut;
   paid: number;
   /** Negative when they declared more than was left to them. */
   pending: number;

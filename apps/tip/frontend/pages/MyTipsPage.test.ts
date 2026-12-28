@@ -25,6 +25,8 @@ const MINE: MineOut = {
   week_from: '2026-11-23',
   day: { card: 300, cash: 200, other: 0, total: 500, count: 2 },
   week: { card: 900, cash: 200, other: 150, total: 1250, count: 5 },
+  day_voided: { card: 0, cash: 0, other: 0, total: 0, count: 0 },
+  week_voided: { card: 300, cash: 0, other: 0, total: 300, count: 1 },
   paid: 0,
   pending: 0,
 };

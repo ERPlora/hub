@@ -431,8 +431,9 @@ def _shift_lines(ctx: OperationContext, first: dt.date, last: dt.date, rows: Que
             "es": ("¿cuánto llevo hoy de propinas?", "enséñame mis propinas de esta semana"),
         },
         "description": "The caller's own active tips, those of their record of the team: today's and this week's (from "
-        "Monday), by card, in cash and any other way, in cents, with how many; and what was already paid to them in "
-        "tips and what is still to pay them, in cents. Refused when the caller's user has no record of the team.",
+        "Monday), by card, in cash and any other way, in cents, with how many; apart, in day_voided and week_voided, "
+        "their voided ones of the same days, which count in neither; and what was already paid to them in tips and "
+        "what is still to pay them, in cents. Refused when the caller's user has no record of the team.",
     },
 )
 def my_tips(ctx: OperationContext, params: EmptyIn) -> dict:
@@ -442,13 +443,17 @@ def my_tips(ctx: OperationContext, params: EmptyIn) -> dict:
     today = business_today()
     week_from = today - dt.timedelta(days=today.weekday())
     own = active_tips(week_from, today).filter(member_id=current.id)
+    voided = _voided(week_from, today).filter(member_id=current.id)
+    since_today = Q(created_at__gte=day_start(today))
     due = next(iter(payouts.pending_rows(current.id)), {"paid": 0, "pending": 0})
     return {
         "member_name": current.full_name,
         "today": today,
         "week_from": week_from,
-        "day": own.filter(created_at__gte=day_start(today)).aggregate(**_figures()),
+        "day": own.filter(since_today).aggregate(**_figures()),
         "week": own.aggregate(**_figures()),
+        "day_voided": voided.filter(since_today).aggregate(**_figures()),
+        "week_voided": voided.aggregate(**_figures()),
         "paid": due["paid"],
         "pending": due["pending"],
     }
