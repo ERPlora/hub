@@ -70,7 +70,7 @@ describe('QuoteSheetPage and the assistant', () => {
   });
 
   it('the next turn hears what the person accepted and undid on the sheet, and that nothing waits any more', async () => {
-    await expectNextTurnHearsSettled(await setup(), '€54.45');
+    await expectNextTurnHearsSettled(await setup(), '€54.45', 'quote');
   });
 
   it('«Save» keeps what was accepted and not what still waits', async () => {
