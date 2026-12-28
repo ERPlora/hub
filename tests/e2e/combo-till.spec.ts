@@ -127,6 +127,17 @@ async function offer(context: BrowserContext, id: string): Promise<Record<string
 
 const lineOf = (page: Page, name: string) => shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: name }).first();
 
+/** On the till, the menu added to the check with the dishes `codes` picked. Returns its choices on offer. */
+async function addMenuWith(page: Page, context: BrowserContext, ...codes: string[]): Promise<Record<string, string>> {
+  await till(page);
+  const picks = await offer(context, menuId);
+  await shown(page).locator(`[data-testid=pos-menu-${menuId}]`).click();
+  const sheet = page.locator('ion-modal[data-testid=pos-menu]');
+  for (const code of codes) await sheet.locator(`[data-testid=pos-menu-dish-${picks[code]}]`).click();
+  await addTheMenu(sheet);
+  return picks;
+}
+
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser }) => {
@@ -283,13 +294,7 @@ test('COMBO-F10: the relay lowers each dish sold, times the picks, and never the
 });
 
 test('COMBO-F11: a menu sent to the kitchen reaches it dish by dish, under its kitchen name', async ({ page, context }) => {
-  await till(page);
-  const picks = await offer(context, menuId);
-  await shown(page).locator(`[data-testid=pos-menu-${menuId}]`).click();
-  const sheet = page.locator('ion-modal[data-testid=pos-menu]');
-  await sheet.locator(`[data-testid=pos-menu-dish-${picks.SAL}]`).click();
-  await sheet.locator(`[data-testid=pos-menu-dish-${picks.HAK}]`).click();
-  await addTheMenu(sheet);
+  await addMenuWith(page, context, 'SAL', 'HAK');
   await expect(lineOf(page, MENU)).toBeVisible();
   await shown(page).locator('[data-testid=pos-cart-tab-round]').click();
   await shown(page).locator('[data-testid=pos-kitchen-send]').click();
@@ -370,13 +375,7 @@ test('SALE-F12: two repeatable dishes taken twice keep each name on its line bes
 });
 
 test('COMBO-F08, SALE-F01: a dish removed from the menu after it was sent to the kitchen does not stop charging the check', async ({ page, context }) => {
-  await till(page);
-  const picks = await offer(context, menuId);
-  await shown(page).locator(`[data-testid=pos-menu-${menuId}]`).click();
-  const sheet = page.locator('ion-modal[data-testid=pos-menu]');
-  await sheet.locator(`[data-testid=pos-menu-dish-${picks.LEN}]`).click();
-  await sheet.locator(`[data-testid=pos-menu-dish-${picks.STK}]`).click();
-  await addTheMenu(sheet);
+  const picks = await addMenuWith(page, context, 'LEN', 'STK');
   await addToTill(page, products.SAL);
   await expect(lineOf(page, products.SAL.name)).toBeVisible();
   await sendRound(page);
