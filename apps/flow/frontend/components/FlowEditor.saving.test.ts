@@ -42,8 +42,8 @@ describe('FlowEditor: what is typed while it saves', () => {
       if (typed) await ionValue(s.name(), typed, 'ionInput');
       answer(Response.json(FLOW));
       await settle();
-      const [flow, written] = s.wrapper.emitted('saved')![0] as [unknown, () => { name: string } | null];
-      expect([flow, written()?.name ?? null]).toEqual([FLOW, typed]);
+      const [flow, left] = s.wrapper.emitted('saved')![0] as [unknown, { written: () => { name: string } | null }];
+      expect([flow, left.written()?.name ?? null]).toEqual([FLOW, typed]);
       // The address changes to the automation's own by itself: nothing is left behind to ask about.
       const page = s.wrapper.element.parentElement as Element;
       page.classList.add('ion-page');

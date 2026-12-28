@@ -8,7 +8,7 @@ import type { Component } from 'vue';
 
 import type { AppointmentRow } from '../operations/appointments';
 import { appointmentRow } from '../__tests__/rows';
-import { mountAppointment } from '../__tests__/mount-appointment';
+import { ionValue, mountAppointment } from '../__tests__/mount-appointment';
 import AppointmentList from './AppointmentList.vue';
 import { layOutPhone, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 
@@ -98,5 +98,35 @@ describe('AppointmentList', () => {
     expect(s.wrapper.emitted('action')).toEqual([[{ actionId: 'confirm', row: s.rows[0] }]]);
     expect(s.wrapper.emitted('add')).toHaveLength(1);
     expect(s.prop('addable')).toBe(true);
+  });
+});
+
+// hub#5071: a search or the agenda's status filter that leaves nothing on screen is not a free day or week.
+describe('AppointmentList: what its empty notice says', () => {
+  const NONE_MATCH = 'No appointments match your search or filter.';
+  const WEEK = 'No appointments this week.';
+  const notice = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.get('[data-testid="appointment-list-empty"]').text();
+  const search = (s: Awaited<ReturnType<typeof setup>>, words: string) => ionValue(s.wrapper.get('ion-searchbar').element, words, 'ionInput');
+
+  it('a search that hides every appointment of the week says none matches, not that the week has none', async () => {
+    const s = await setup({ withDay: true, emptyMessage: WEEK });
+    await search(s, 'zzqa');
+    expect(notice(s)).toBe(NONE_MATCH);
+    await search(s, '');
+    expect(s.wrapper.findAll('[data-testid="appointment-list-row"]')).toHaveLength(3);
+  });
+
+  it('the agenda\'s status filter with no appointment of that status says none matches too', async () => {
+    expect(notice(await setup({ rows: [], filtered: true, emptyMessage: WEEK }))).toBe(NONE_MATCH);
+  });
+
+  it('says it in Spanish too', async () => {
+    const m = await mountAppointment(AppointmentList, { props: { rows: [], canAdd: true, canDelete: true, filtered: true }, locale: 'es' });
+    expect(m.wrapper.get('[data-testid="appointment-list-empty"]').text()).toBe('Ninguna cita coincide con la búsqueda o el filtro.');
+  });
+
+  it('with nothing searched nor filtered, an empty day or week says it has none', async () => {
+    expect(notice(await setup({ rows: [] }))).toBe('No appointments for this day.');
+    expect(notice(await setup({ rows: [], emptyMessage: WEEK }))).toBe(WEEK);
   });
 });

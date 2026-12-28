@@ -42,7 +42,7 @@ describe('FlowEditorPage', () => {
   });
 
   it('just created, it opens saying «Saved.», once (FLOW-F09)', async () => {
-    markSaved('f1', () => null, '');
+    markSaved('f1', { written: () => null, failed: '', tested: false });
     const s = await setup();
     await s.result('flow.flow.detail', FLOW);
     expect(s.wrapper.findComponent(FlowEditor).props('savedNow')).toBe(true);
@@ -52,7 +52,7 @@ describe('FlowEditorPage', () => {
   });
 
   it('just created, it opens with what was typed while it was being created, not saved yet', async () => {
-    markSaved('f1', () => ({ ...fromFlow(FLOW), name: 'Big sale of the day' }), '');
+    markSaved('f1', { written: () => ({ ...fromFlow(FLOW), name: 'Big sale of the day' }), failed: '', tested: false });
     const s = await setup();
     await s.result('flow.flow.detail', FLOW);
     expect((s.find('flow-editor-name').element as HTMLElement & { value?: string }).value).toBe('Big sale of the day');
@@ -60,7 +60,7 @@ describe('FlowEditorPage', () => {
   });
 
   it('created but not turned on, it opens saying why, and «Save» turns that same one on', async () => {
-    markSaved('f1', () => ({ ...fromFlow(FLOW), enabled: true }), 'You cannot turn it on.');
+    markSaved('f1', { written: () => ({ ...fromFlow(FLOW), enabled: true }), failed: 'You cannot turn it on.', tested: false });
     const s = await setup('/flow/automations/f1');
     await s.result('flow.flow.detail', FLOW);
     expect(s.find('flow-editor-error').text()).toBe('You cannot turn it on.');

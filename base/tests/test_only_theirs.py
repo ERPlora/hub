@@ -23,6 +23,12 @@ __all__ = ["in_business_a"]
 
 pytestmark = HUB_DB
 
+#: What the model hears of the figures of a read kept to the person's own, the whole sentence.
+BUSINESS_FIGURES = (
+    "What it adds up is theirs alone: asked for the business's figures (what it invoiced, sold or took in), say their "
+    "role does not let them see the business's figures, never give theirs as the business's."
+)
+
 
 class Person:
     """A signed-in person of the team with no account in the business's database: no staff record of her own."""
@@ -89,6 +95,13 @@ def test_a_read_kept_to_the_callers_own_says_so_beside_its_answer():
     answer = told(operation(kept_to_theirs))
     assert answer[ONLY_THEIRS]
     assert answer["rows"] == ["mine"]
+
+
+def test_a_read_kept_to_the_callers_own_says_its_figures_are_never_the_business_s():
+    """An employee who asked what the business had invoiced got the sum of her own documents as the business's: what a
+    read kept to her own adds up is hers alone, and asked for the business's figures the model says her role does not
+    let her see them (hub#5069)."""
+    assert BUSINESS_FIGURES in told(operation(kept_to_theirs))[ONLY_THEIRS]
 
 
 def test_a_read_kept_to_the_callers_own_says_so_when_it_finds_nothing_of_theirs():
