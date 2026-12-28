@@ -110,8 +110,9 @@ def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
     input=GroupRefIn,
     output=DeletedOut,
     ai={
-        "description": "Delete a modifier group, named by its id or its name, with all its options and the "
-        "products and categories it applied to; what was already ordered keeps its copy.",
+        "description": "Delete a modifier group, named by its id or its name, with all its options. It "
+        "stops applying to its products and categories, which are not deleted and stay in the catalog; what was "
+        "already ordered keeps its copy.",
         "risk": "high",
         "check": "modifier.group.get",
         "asks": {
