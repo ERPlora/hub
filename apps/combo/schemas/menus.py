@@ -25,6 +25,7 @@ from apps.combo.schemas.fields import (
     SupplyKind,
     TaxKey,
 )
+from apps.combo.schemas.on_sale import BlockerOut
 from apps.combo.schemas.references import ComboRefIn
 from apps.tax.schemas.references import A_TAX_CATEGORY
 from base.attempt_key import AttemptIn
@@ -125,15 +126,6 @@ class ComboOut(Schema):
 
 
 ComboPage = Page[ComboOut]
-
-
-class BlockerOut(Schema):
-    code: str = Field(
-        description="combo.not_on_sale, combo.tax_category_inactive, combo.no_choices, combo.group_short or "
-        "combo.no_catalog_price."
-    )
-    message: str
-    group_id: UUID | None
 
 
 class ComboDetailOut(ComboOut):

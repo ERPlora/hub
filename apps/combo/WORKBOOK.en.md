@@ -343,7 +343,7 @@ Afternoon snack".
 Involved: COMBO-F15
 
 ### COMBO-F06 Choose the products of each course and their supplement
-<!-- from WORKBOOK.md sha256:fb1c0b8930dd -->
+<!-- from WORKBOOK.md sha256:cf5691e8cac0 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -390,6 +390,8 @@ choices, the "yes" counts only for the menu, the course and the product the card
 reorders the choices of a course always says which menu it is in, and the one that changes or removes a choice, its
 course and its menu, taken from the course or the choice itself: "Create in Menus and combos: Drink · Menu: Afternoon
 snack · Products: Grape juice, Mineral water".
+After each course or choice it adds, changes or removes, the assistant is told whether the menu is on the till yet and, if
+not, what it lacks: once a menu is set up, it says how the menu is left and not how it was while empty.
 Involved: INVENTORY-F27
 
 ### COMBO-F07 Choose a menu when selling
