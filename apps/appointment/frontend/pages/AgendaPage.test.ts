@@ -232,6 +232,16 @@ describe('AgendaPage', () => {
     expect(again.params(LIST)).toEqual([expect.objectContaining({ status: 'cancelled' })]);
   });
 
+  // hub#5071: the status filter is read by the server, so the list's rows come back already filtered.
+  it('an empty list says none matches while a status is filtered by, and that the day has none without it', async () => {
+    const filtered = await setup(OWNER, '/appointment/agenda?status=cancelled');
+    await filtered.result(LIST, { ...page([], 0, 100), timezone: 'Europe/Madrid' });
+    expect(filtered.wrapper.get('[data-testid="appointment-list-empty"]').text()).toBe('No appointments match your search or filter.');
+    const all = await setup();
+    await all.result(LIST, { ...page([], 0, 100), timezone: 'Europe/Madrid' });
+    expect(all.wrapper.get('[data-testid="appointment-list-empty"]').text()).toBe('No appointments for this day.');
+  });
+
   it('«By professional» paints the day grid with the calendar window, and a week the week board', async () => {
     const s = await setup();
     s.toolbar().vm.$emit('update:view', 'staff');

@@ -326,6 +326,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
       :error="listError"
       :with-day="span === 'week'"
       :empty-message="span === 'week' ? $t('appointment.list.emptyWeek') : undefined"
+      :filtered="!!status"
       route-query
       @action="actions.run($event.actionId, $event.row)"
       @add="openNew()"
