@@ -29,6 +29,7 @@ from apps.combo.schemas.fields import (
     Reference,
     _named,
 )
+from apps.combo.schemas.on_sale import MenuLeftOut
 from apps.combo.schemas.references import OptionRefIn, _ComboOfIn, _GroupOfIn
 from base.schemas import assistant
 
@@ -158,6 +159,12 @@ class OptionOut(Schema):
         description="offered; sold_out (marked here); product_inactive, product_sold_out, product_deleted or "
         "not_by_unit (in Inventory); untaxed (no rate to bill it at in a menu to take away)."
     )
+
+
+class OptionSavedOut(OptionOut):
+    """A choice just added or changed, and how its menu is left."""
+
+    combo: MenuLeftOut
 
 
 class ChoiceNamedOut(OptionOut):

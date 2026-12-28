@@ -13,10 +13,11 @@ from live.outbox import record_event
 from apps.combo import events
 from apps.combo.models import ChoiceGroup, Combo
 from apps.combo.queries.reads import find_combo, find_group
-from apps.combo.queries.rows import load_detail
-from apps.combo.schemas.courses import GroupIn, GroupOut, GroupPatchIn, GroupRecoverIn, GroupReorderIn
-from apps.combo.schemas.fields import CEILING_BELOW_FLOOR, MAX_GROUPS, DeletedOut
+from apps.combo.queries.rows import load_detail, menu_left
+from apps.combo.schemas.courses import GroupIn, GroupPatchIn, GroupRecoverIn, GroupReorderIn, GroupSavedOut
+from apps.combo.schemas.fields import CEILING_BELOW_FLOOR, MAX_GROUPS
 from apps.combo.schemas.menus import ComboDetailOut
+from apps.combo.schemas.on_sale import PartDeletedOut
 from apps.combo.schemas.references import GroupRefIn
 from apps.combo.services.writes import SYSTEM, _group_out, _next_order, _reordered, _saved
 
@@ -48,7 +49,7 @@ def _name_free(combo_id: UUID, name: str, exclude: UUID | None = None) -> None:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="combo.manage",
     input=GroupIn,
-    output=GroupOut,
+    output=GroupSavedOut,
     expose_api=True,
     ai={
         "description": "Add a course to a menu («add Starters to the menu of the day, pick 1»): it goes last. "
@@ -84,7 +85,7 @@ def create_group(ctx: OperationContext, data: GroupIn) -> dict:
     )
     _saved(group.save, lambda: _name_free(combo.id, data.name))
     _group_event(ctx, events.GROUP_CREATED, group)
-    return _group_out(group.id)
+    return {**_group_out(group.id), "combo": menu_left(group.combo_id)}
 
 
 # Not an assistant tool and no route: its one door is the recovery from a separate copy (BASE-F114, COMBO-F15), for a
@@ -95,7 +96,7 @@ def create_group(ctx: OperationContext, data: GroupIn) -> dict:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=SYSTEM,
     input=GroupRecoverIn,
-    output=GroupOut,
+    output=GroupSavedOut,
     ai=INTERNAL,
 )
 def recover_group(ctx: OperationContext, data: GroupRecoverIn) -> dict:
@@ -112,7 +113,7 @@ def recover_group(ctx: OperationContext, data: GroupRecoverIn) -> dict:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="combo.manage",
     input=GroupPatchIn,
-    output=GroupOut,
+    output=GroupSavedOut,
     expose_api=True,
     ai={
         "description": "Change a course: its name, minimum and maximum picks, or whether a choice may repeat. "
@@ -158,7 +159,7 @@ def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
             lambda: _name_free(group.combo_id, group.name, exclude=group.id),
         )
         _group_event(ctx, events.GROUP_UPDATED, group)
-    return _group_out(group.id)
+    return {**_group_out(group.id), "combo": menu_left(group.combo_id)}
 
 
 @operation(
@@ -167,7 +168,7 @@ def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="combo.manage",
     input=GroupRefIn,
-    output=DeletedOut,
+    output=PartDeletedOut,
     expose_api=True,
     ai={
         "description": "Remove a course from its menu, with its choices.",
@@ -190,7 +191,7 @@ def delete_group(ctx: OperationContext, data: GroupRefIn) -> dict:
     _group_event(ctx, events.GROUP_DELETED, group)
     group_id = group.id
     group.delete()
-    return {"id": group_id}
+    return {"id": group_id, "combo": menu_left(group.combo_id)}
 
 
 @operation(

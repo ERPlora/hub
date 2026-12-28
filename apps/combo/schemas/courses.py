@@ -8,6 +8,7 @@ from pydantic import ValidationInfo, field_validator, model_validator
 
 from apps.combo.schemas.choices import OptionOut
 from apps.combo.schemas.fields import D_MAX, D_MIN, D_REPEAT, SAY_WHICH_MENU, GroupIds, Name, Picks, _ceiling, _named
+from apps.combo.schemas.on_sale import MenuLeftOut
 from apps.combo.schemas.references import ComboRefIn, GroupRefIn, _ComboOfIn
 from base.schemas.assistant import no_limit
 
@@ -67,6 +68,12 @@ class GroupOut(Schema):
     allow_repeat: bool
     sort_order: int
     options: list[OptionOut]
+
+
+class GroupSavedOut(GroupOut):
+    """A course just added or changed, or its new choices, and how its menu is left."""
+
+    combo: MenuLeftOut
 
 
 class CourseNamedOut(GroupOut):

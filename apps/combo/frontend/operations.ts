@@ -192,6 +192,12 @@ export interface DeletedOut {
   id: string;
 }
 
+/** The menu a course or a choice was written in, as that write leaves it: whether the till offers it and why not. */
+export type MenuLeftOut = Pick<ComboDetailOut, 'id' | 'name' | 'sellable' | 'blockers'>;
+
+/** What a write of a course or a choice answers: the row, and how its menu is left. */
+type WithMenu<Row> = Row & { combo: MenuLeftOut };
+
 /** A choice the till can sell now, with its dish's allergens (codes, in the regulation's order). */
 export interface SaleOptionOut extends Pick<OptionOut, 'id' | 'product_id' | 'product_name' | 'sku' | 'price_delta'> {
   allergens: string[];
@@ -262,14 +268,14 @@ declare module '@erplora/ui/sdk' {
     'combo.combo.set_image': { input: ComboImageIn; output: ComboDetailOut };
     'combo.combo.upload_image': { input: ComboImageUploadIn; output: ComboDetailOut };
     'combo.combo.suggest_image': { input: ComboImageSuggestIn; output: ComboImageSuggestOut };
-    'combo.group.create': { input: GroupIn; output: GroupOut };
-    'combo.group.update': { input: GroupPatchIn; output: GroupOut };
-    'combo.group.delete': { input: GroupRefIn; output: DeletedOut };
+    'combo.group.create': { input: GroupIn; output: WithMenu<GroupOut> };
+    'combo.group.update': { input: GroupPatchIn; output: WithMenu<GroupOut> };
+    'combo.group.delete': { input: GroupRefIn; output: WithMenu<DeletedOut> };
     'combo.group.reorder': { input: GroupReorderIn; output: ComboDetailOut };
-    'combo.option.create': { input: OptionIn; output: OptionOut };
-    'combo.option.bulk_create': { input: OptionBulkIn; output: GroupOut };
-    'combo.option.update': { input: OptionPatchIn; output: OptionOut };
-    'combo.option.delete': { input: OptionRefIn; output: DeletedOut };
+    'combo.option.create': { input: OptionIn; output: WithMenu<OptionOut> };
+    'combo.option.bulk_create': { input: OptionBulkIn; output: WithMenu<GroupOut> };
+    'combo.option.update': { input: OptionPatchIn; output: WithMenu<OptionOut> };
+    'combo.option.delete': { input: OptionRefIn; output: WithMenu<DeletedOut> };
     'combo.option.reorder': { input: OptionReorderIn; output: GroupOut };
   }
 }
