@@ -140,7 +140,16 @@ async def invoice_category_rates(request, params: Query[CategoryRatesIn]):
     return await run_operation(request, queries.category_rates.category_rates, params)
 
 
-@bind(router, "invoice.catalog_item.search", "/invoice/catalog_items")
+@bind(
+    router,
+    "invoice.catalog_item.search",
+    "/invoice/catalog_items",
+    description="The products (Inventory) and services (Services) a quote or a manual invoice can take as an item line: "
+    "each with its description, its unit_price without tax in cents and the rate and key of its tax category; one no tax "
+    "rule applies to comes without price or rate, and no_tax_rule gives the reason. sources lists which of the two "
+    "catalogs the caller can take from, and apps_not_on which of the two apps is not on in the business: nothing of it "
+    "was searched.",
+)
 async def catalog_item_list(request, params: Query[CatalogItemListIn]):
     return await run_operation(request, queries.catalog.list_catalog_items, params)
 
