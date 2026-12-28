@@ -3199,6 +3199,8 @@
       "unread_conversations": "Unread conversations",
       "unread_count": "Unread count",
       "upcoming": "Upcoming",
+      "first_booked": "First date booked",
+      "last_booked": "Last date booked",
       "upcoming_date": "Upcoming date",
       "updated_at": "Updated at",
       "updated_by": "Updated by",

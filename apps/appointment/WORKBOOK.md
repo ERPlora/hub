@@ -553,7 +553,9 @@ Pasos:
 3. Pulsa **Crear cita periódica**: se crea la serie y se reservan sus citas hasta la antelación máxima de
    los ajustes.
 4. Por el asistente, la tarjeta de confirmación pone delante la clienta, cuándo se repite (el primer día, la hora y
-   cada cuánto) y el servicio; después, la profesional.
+   cada cuánto) y el servicio; después, la profesional. Al confirmarla, contesta cuántas citas se han reservado y las
+   fechas de la primera y la última: tres viernes desde el 8 de enero van «del 8 al 22 de enero», aunque la antelación
+   máxima llegue más lejos.
 Entra: la clienta, los servicios y el profesional (Clientes, Servicios y Personal) y los ajustes de
 Citas.
 Sale: la serie activa, sus citas y el aviso `appointment.recurring.created`.
@@ -585,6 +587,8 @@ Pasos:
 5. Si la serie aún no tiene ninguna fecha en la ventana, el aviso dice que todavía no hay nada que reservar
    porque su próxima fecha queda más lejos que la antelación máxima, y que pulses «Reservar citas» en la
    serie cuando se acerque.
+6. Por el asistente, la respuesta dice cuántas citas se han reservado y las fechas de la primera y la última; si no
+   había nada nuevo que reservar, lo dice sin dar fechas.
 Entra: una serie activa y la antelación máxima de los ajustes.
 Sale: las citas reservadas, cada una con su aviso `appointment.appointment.created`.
 Si falla: una serie pausada pide reactivarla («Esa cita periódica está pausada: reactívala para reservar sus
