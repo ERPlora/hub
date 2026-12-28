@@ -15,6 +15,7 @@ from .floor import live_sessions, table_rows, tables_now
 from .lookups import find_table, find_zone
 from .paging import _page
 from .said_number import finds_table
+from apps.table.schemas.fields import SHOWN_STATUS_SAID
 from apps.table.schemas.tables import TableListIn, TableRefIn
 from apps.table.schemas.floor import TableOut, TablePage
 from base.ordering import list_order_for
@@ -86,7 +87,7 @@ def seat_refusal(table: Table):
         "description": "List the tables of the room in natural order (2 before 10), each with its status right now "
         "(available, occupied, reserved, blocked), its guests and since when, who serves it, its customer, what it has "
         "run up, whether it asked for the bill and its next reservation of today or just past midnight. Filter "
-        "by zone, status (inactive: out of the service view) or number.",
+        "by zone, status (inactive: out of the service view) or number." + SHOWN_STATUS_SAID,
         "asks": {
             "en": (
                 "which tables are free right now?",
@@ -148,7 +149,8 @@ def list_tables(ctx: OperationContext, params: TableListIn) -> dict:  # noqa: C9
     expose_api=True,
     ai={
         "description": "Get one table by its id or its number («table 4», with its zone if the number repeats): its "
-        "status right now, its open checks (two after a split), guests, waiter, customer and next reservation.",
+        "status right now, its open checks (two after a split), guests, waiter, customer and next reservation."
+        + SHOWN_STATUS_SAID,
         "asks": {
             "en": (
                 "how's table 4 doing?",
