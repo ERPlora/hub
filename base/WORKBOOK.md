@@ -3537,6 +3537,10 @@ Pasos:
      cambio hecho en el turno. Tampoco lo saca contar cómo encontró lo que solo ha consultado en el turno («el cliente
      ya está registrado», tras leer los clientes), ni contar cómo está algo en una respuesta que dice que no ha cambiado
      nada cuando no se intentó ningún cambio; lo que el asistente dice que hizo él («he creado…») lo saca igual.
+     Tampoco lo saca contar lo que hizo antes en la misma conversación («¿qué has creado?» → «He creado la etiqueta
+     VIP»), también tras recargar: el panel lo busca entre las acciones que sí se hicieron, por el nombre del registro,
+     lo que se le hizo y las cifras que da. Si no se hizo nunca, o lo que se hizo fue otra cosa (se creó y dice que lo
+     borró, o cambió el precio a otra cifra), el aviso sale.
   3. Si escribe un identificador que ninguna consulta del turno devolvió y que la persona no escribió: «Esta
      respuesta muestra un identificador que el asistente no ha leído de verdad. No te fíes de él.». Con una dirección
      web, lo mismo: el asistente solo da las que ha consultado en el turno (una búsqueda en la web, un tipo de cambio o
