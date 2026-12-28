@@ -2117,7 +2117,8 @@ Pasos:
   1. La sesión termina: acaba el turno (12 horas en un dispositivo compartido, 30 días en uno personal, 1 hora si
      el negocio pide siempre el PIN), un administrador quita el dispositivo o la persona deja el negocio.
   2. Lo siguiente que abre la lleva a la entrada; si la sesión se cerró porque quitaron el dispositivo o la
-     persona dejó el negocio, lo que tiene abierto se entera al momento.
+     persona dejó el negocio, lo que tiene abierto se entera al momento. Mientras la página vuelve a cargar, no enseña
+     ningún error: la lista que abría sigue como estaba y la acción que pidió no contesta.
   3. En una caja con pinpad, **Acceso** dice arriba «Tu sesión ha terminado» — «Caducó o se cerró. Vuelve a
      entrar.» y, debajo, el teclado entero, sin desplazar la pantalla (también en una tablet en horizontal o un móvil
      bajo): el aviso ocupa el sitio del logotipo, de «…o pasa tu placa…» y de «Introduce tu PIN», y la siguiente persona entra con su PIN. En un dispositivo sin pinpad va a la entrada de erplora.com,
@@ -2125,7 +2126,9 @@ Pasos:
      erplora.com pide siempre la cuenta (BASE-F70).
 Entra: la sesión que ya no existe.
 Sale: nada guardado; la venta a medias la conserva su app.
-Si falla: sin red, la pantalla no da la sesión por terminada.
+Si falla: sin red, la pantalla no da la sesión por terminada. Si la página ya volvió a cargar por lo mismo hace menos de
+30 segundos, no vuelve a cargar: la lista dice, en el idioma de la persona, «Inicia sesión para continuar.» con
+«Reintentar».
 Implicados: BASE-F13, BASE-F70
 
 ### BASE-F59 Cerrar la sesión de una caja que nadie toca
