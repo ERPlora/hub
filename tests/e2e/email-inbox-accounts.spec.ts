@@ -13,6 +13,7 @@ import { capture } from './captures';
 import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { EVIDENCE_SIZES } from './screen';
 import { A } from './stack';
 import { eachSpecOwnsTheInbox, emailAccounts, FAKE_MAIL, ownerAt, writeServers } from './email-inbox-helpers';
 import { capturedAtSizes, REVIEW_SIZES, rowAction } from './service-helpers';
@@ -141,13 +142,10 @@ test('the servers the Hub writes in once the address is corrected lose the reaso
   // The lookup, answered in the browser: a mistyped domain finds nothing, Gmail's finds Google's servers.
   await page.route('**/api/email_inbox/accounts/discover', async (route) => {
     const { address } = route.request().postDataJSON() as { address: string };
-    const at = (host: string) => ({ host, username: address });
-    const imap = at('imap.gmail.com');
-    const smtp = at('smtp.gmail.com');
-    const found = address.endsWith('@gmail.com')
-      ? { found: true, is_gmail: true, imap_host: imap.host, imap_port: 993, imap_security: 'ssl', imap_username: imap.username, smtp_host: smtp.host, smtp_port: 465, smtp_security: 'ssl', smtp_username: smtp.username }
-      : { found: false, is_gmail: false };
-    await route.fulfill({ json: found });
+    const google = { imap_host: 'imap.gmail.com', imap_port: 993, imap_security: 'ssl', imap_username: address };
+    const sending = { smtp_host: 'smtp.gmail.com', smtp_port: 465, smtp_security: 'ssl', smtp_username: address };
+    const atGoogle = address.endsWith('@gmail.com');
+    await route.fulfill({ json: atGoogle ? { found: true, is_gmail: true, ...google, ...sending } : { found: false, is_gmail: false } });
   });
   await page.goto('/email_inbox/settings');
   await shown(page).locator('[data-testid=email-inbox-settings-connect-first]').click();
@@ -157,15 +155,20 @@ test('the servers the Hub writes in once the address is corrected lose the reaso
   await expect(connect.locator('[data-testid=email-inbox-connect-not-found]')).toBeVisible({ timeout: 30_000 });
   await connect.locator('[data-testid=email-inbox-connect-submit]').click();
   const hosts = [connect.locator('[data-testid=email-inbox-imap-host]'), connect.locator('[data-testid=email-inbox-smtp-host]')];
-  for (const host of hosts) await expect(host.locator('.error-text')).toHaveText('Este campo es obligatorio.');
+  // On a phone the servers are below the fold of the window: the capture brings them into view.
+  await capturedAtSizes(page, 'email-inbox-connect-servers-refused', EVIDENCE_SIZES, async () => {
+    for (const host of hosts) await expect(host.locator('.error-text')).toHaveText('Este campo es obligatorio.');
+    await hosts[1].scrollIntoViewIfNeeded();
+  });
 
   await field(page, 'email-inbox-connect-address').fill('zzp.prueba@gmail.com');
   await expect(field(page, 'email-inbox-imap-host')).toHaveValue('imap.gmail.com', { timeout: 30_000 });
-  await capturedAtSizes(page, 'email-inbox-connect-found-after-refusal', FLOW_VIEWPORTS, async () => {
+  await capturedAtSizes(page, 'email-inbox-connect-found-after-refusal', EVIDENCE_SIZES, async () => {
     for (const host of hosts) {
       await expect(host).not.toHaveClass(/ion-invalid/);
       await expect(host.getByText('Este campo es obligatorio.')).toHaveCount(0);
     }
     await expect(field(page, 'email-inbox-smtp-host')).toHaveValue('smtp.gmail.com');
+    await hosts[1].scrollIntoViewIfNeeded();
   });
 });
