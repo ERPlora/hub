@@ -260,6 +260,24 @@ describe('guardrail: the file of a list says in each cell what its table shows',
   ].join('\n');
   const words = new Map(Object.entries({ 'tip.nobody': 'Unassigned', 'tip.everybody': 'Everybody', 'tip.none': '—', 'tip.yes': 'Yes', 'tip.no': 'No', 'tip.never': 'Never' }));
 
+  /** A component whose one DataTable downloads: the lines of its script after it imports the type of the columns, and
+   *  the slots of its table. Its columns start on line 3. */
+  const withTable = (script: readonly string[], slots: readonly string[]): string =>
+    [
+      '<script setup lang="ts">',
+      "import type { DataTableColumn } from '@erplora/ui/components';",
+      ...script,
+      '</script>',
+      '<template>',
+      '  <DataTable :table="table" :columns="columns">',
+      ...slots,
+      '  </DataTable>',
+      '</template>',
+    ].join('\n');
+
+  /** The holes of the component `text` at `path`, with the fields of its rows. */
+  const holesIn = (path: string, text: string): string[] => holes(text, path, rowFields(new Map([[path, text]])).get(path)!, (key) => words.get(key));
+
   it('finds the columns the file would leave out or write empty, and only those', () => {
     const fields = rowFields(new Map([[`${HUB}/apps/tip/frontend/pages/Made.vue`, page]])).get(`${HUB}/apps/tip/frontend/pages/Made.vue`)!;
     expect(holes(page, `${HUB}/apps/tip/frontend/pages/Made.vue`, fields, (key) => words.get(key))).toEqual([
@@ -318,9 +336,7 @@ describe('guardrail: the file of a list says in each cell what its table shows',
 
   it('finds the cells painted from a field the file carries in no column, also under the name or the amount, and passes those another column carries', () => {
     const path = `${HUB}/apps/rule/frontend/pages/Rules.vue`;
-    const text = [
-      '<script setup lang="ts">',
-      "import type { DataTableColumn } from '@erplora/ui/components';",
+    const script = [
       'interface Rule { id: string; scope: string; product_name: string | null; scope_label: string; stock: number; tracks_stock: boolean; total: number; currency: string; by: string; by_platform: boolean; status: string; status_label: string; due: string | null; paid: boolean; title: string; note: string; refunded: string }',
       'const columns = computed<DataTableColumn<Rule>[]>(() => [',
       "  { key: 'scope', label: 'Applies to', format: (_, row) => row.product_name ?? t(`rule.scope.${row.scope}`), filter: { type: 'select', options } },",
@@ -334,17 +350,13 @@ describe('guardrail: the file of a list says in each cell what its table shows',
       "  { key: 'title', label: 'Title', identity: { icon: () => 'ion:card-outline', subtitle: (row) => row.note || undefined } },",
       "  { key: 'total', label: 'Total', cellType: 'amount', format: (value) => String(value), secondary: (row) => row.refunded },",
       ']);',
-      '</script>',
-      '<template>',
-      '  <DataTable :table="table" :columns="columns">',
+    ];
+    const slots = [
       "    <template #stock=\"{ row }\"><span>{{ row.tracks_stock ? row.stock : '—' }}</span></template>",
       '    <template #status="{ row }"><StatusPill :label="t(`rule.status.${row.status}`)" /></template>',
       '    <template #paid="{ row }"><StatusPill :label="row.paid ? t(\'rule.paid\') : t(\'rule.due\')" /><small v-if="row.due">{{ row.due }}</small></template>',
-      '  </DataTable>',
-      '</template>',
-    ].join('\n');
-    const fields = rowFields(new Map([[path, text]])).get(path)!;
-    expect(holes(text, path, fields, (key) => words.get(key))).toEqual([
+    ];
+    expect(holesIn(path, withTable(script, slots))).toEqual([
       '5 scope: painted from product_name, which the file carries in no column',
       '7 stock: painted from tracks_stock, which the file carries in no column',
       '13 title: painted from note, which the file carries in no column',
@@ -354,9 +366,7 @@ describe('guardrail: the file of a list says in each cell what its table shows',
 
   it('finds the cells painted from a field inside an object of the row that the file carries in no column', () => {
     const path = `${HUB}/apps/bank/frontend/pages/Charges.vue`;
-    const text = [
-      '<script setup lang="ts">',
-      "import type { DataTableColumn } from '@erplora/ui/components';",
+    const script = [
       'interface Charge { id: string; amount: number; bill: { supplier: string; number: string; total: number } | null; run: { status: string; at: string } | null; done: { status: string; at: string } | null }',
       "const billName = (row: Charge): string => [row.bill?.supplier, row.bill?.number].filter(Boolean).join(' ');",
       'const gap = (row: Charge): number => (row.bill ? row.amount - row.bill.total : 0);',
@@ -367,17 +377,13 @@ describe('guardrail: the file of a list says in each cell what its table shows',
       "  { key: 'done', exportKey: 'done.at', label: 'Done', cell: 'done', exportOptions: [{ value: '', label: t('tip.never') }] },",
       "  { key: 'done.status', label: 'Result', exportOnly: true },",
       ']);',
-      '</script>',
-      '<template>',
-      '  <DataTable :table="table" :columns="columns">',
+    ];
+    const slots = [
       '    <template #bill="{ row }"><span v-if="row.bill">{{ billName(row) }}<small v-if="gap(row)">{{ gap(row) }}</small></span><span v-else>—</span></template>',
       '    <template #run="{ row }"><span v-if="row.run"><StatusPill v-bind="pillOf(row.run.status)" /><span>{{ when(row.run.at) }}</span></span></template>',
       '    <template #done="{ row }"><span v-if="row.done"><StatusPill v-bind="pillOf(row.done.status)" /><span>{{ when(row.done.at) }}</span></span></template>',
-      '  </DataTable>',
-      '</template>',
-    ].join('\n');
-    const fields = rowFields(new Map([[path, text]])).get(path)!;
-    expect(holes(text, path, fields, (key) => words.get(key))).toEqual([
+    ];
+    expect(holesIn(path, withTable(script, slots))).toEqual([
       '8 bill: painted from bill.number, bill.total, which the file carries in no column',
       '9 run: painted from run.status, which the file carries in no column',
     ]);
