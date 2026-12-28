@@ -98,7 +98,7 @@ def declared_tax_kind(sales) -> str | None:
                 "how are we doing this month?",
                 "what's the average ticket this week?",
                 "what VAT did we charge last quarter?",
-                "how much have I sold by card and how much in cash this month?",
+                "how much have I sold by card this month?",
             ),
             "es": (
                 "¿cómo vamos este mes?",

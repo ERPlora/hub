@@ -218,6 +218,7 @@ BY_PAYMENT_METHOD = [
     ("es", "cuanto he vendido este mes con tarjeta y cuanto en efectivo, ya sin las devoluciones"),
     ("es", "¿qué parte de las ventas de la semana fue en efectivo?"),
     ("en", "how much of last week's sales was paid in cash and how much by card?"),
+    ("en", "how much have I sold by card and how much in cash this month?"),
 ]
 
 
