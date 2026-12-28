@@ -6,6 +6,7 @@ import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { useTemplateRef, watch } from 'vue';
 
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { tellFieldChanged } from '../../../../base/frontend/lib/group-change';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { AccountServers } from '../operations/accounts';
 
@@ -29,10 +30,8 @@ function set(field: keyof AccountServers, value: unknown): void {
 // from outside (the servers the Hub found, the user that follows the address) says so the same way, from each changed
 // field that still shows a reason: one the person just typed in no longer does.
 watch(servers, (now, before) => {
-  const changed = (Object.keys(now) as (keyof AccountServers)[]).filter((field) => now[field] !== before[field] && props.errors[field]);
-  const fields = [...(root.value?.querySelectorAll('ion-input, ion-select') ?? [])];
-  for (const name of changed) {
-    fields.find((field) => (field as Element & { name?: unknown }).name === name)?.dispatchEvent(new Event('input', { bubbles: true }));
+  for (const field of Object.keys(now) as (keyof AccountServers)[]) {
+    if (now[field] !== before[field] && props.errors[field]) tellFieldChanged(root.value, field);
   }
 });
 </script>
