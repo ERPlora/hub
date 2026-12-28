@@ -3,6 +3,7 @@ Each adds up the sales the caller counts (``SALES.counted``): the whole business
 business totals, else their own (SALE-F28)."""
 
 import datetime as dt
+from collections import Counter
 from decimal import Decimal
 from fractions import Fraction
 from itertools import groupby
@@ -15,7 +16,7 @@ from django.db.models.functions import Coalesce
 from live.context import OperationContext
 from live.operations import AI, operation
 
-from apps.invoice.queries.refunds import taken_off
+from apps.invoice.queries.refunds import taken_off, taken_off_each
 from apps.sale import pricing
 from apps.sale.models.refunds import Refund, RefundLine
 from apps.sale.models.sales import Sale, SaleLine
@@ -32,6 +33,23 @@ COUNTED = [Sale.Status.COMPLETED, Sale.Status.REFUNDED]
 def revenue_of(sale: Sale) -> int:
     """What ``sale`` counts as sold in these figures, in cents: its total minus what went back, nothing when voided."""
     return sale.total - sale.refunded_total if sale.status in COUNTED else 0
+
+
+def taxed_revenue_of(sales: list[Sale]) -> dict[UUID, tuple[int, int]]:
+    """The taxable base and the tax each of ``sales`` counts as sold in these figures, in cents, by sale: its own minus
+    what its refunds' rectifying invoices took off, as ``stats`` takes them off; nothing when voided."""
+    sale_of = dict(Refund.objects.filter(sale__in=[sale.id for sale in sales]).values_list("id", "sale_id"))
+    base_back: Counter[UUID] = Counter()
+    tax_back: Counter[UUID] = Counter()
+    for refund_id, (base, tax) in taken_off_each(sale_of).items():
+        base_back[sale_of[refund_id]] += base
+        tax_back[sale_of[refund_id]] += tax
+    return {
+        sale.id: (sale.subtotal - base_back[sale.id], sale.tax_total - tax_back[sale.id])
+        if sale.status in COUNTED
+        else (0, 0)
+        for sale in sales
+    }
 
 
 def _period(sales, period: PeriodIn):
