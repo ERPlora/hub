@@ -3053,6 +3053,7 @@
       "station_id": "Station",
       "station_name": "Station name",
       "position": "Position",
+      "menu_left": "How the menu is left",
       "menu_name": "Menu",
       "menu_line_id": "Menu line",
       "menus": "Menus",

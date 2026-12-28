@@ -89,13 +89,22 @@ def detail_row(combo: Combo, urls: images.Urls) -> dict:
     """The menu (with its prefetched tree), whether the till offers it and why not."""
     groups = list(combo.groups.all())
     targets = takeaway_targets()
-    found = blockers(combo, targets)
     return {
         **combo_row(combo, len(groups), urls),
         "groups": [group_row(group, targets) for group in groups],
-        "sellable": not found,
-        "blockers": found,
+        **_offer(combo, targets),
     }
+
+
+def menu_left(combo_id: UUID) -> dict:
+    """How a write of its courses or choices leaves a menu: whether the till offers it and why not."""
+    combo = with_tree(Combo.objects.filter(pk=combo_id)).get()
+    return {"id": combo.id, "name": combo.name, **_offer(combo, takeaway_targets())}
+
+
+def _offer(combo: Combo, targets: frozenset[str]) -> dict:
+    found = blockers(combo, targets)
+    return {"sellable": not found, "blockers": found}
 
 
 def _page(rows: list, total: int, params) -> dict:

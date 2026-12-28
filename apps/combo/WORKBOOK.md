@@ -378,6 +378,8 @@ Al añadir u ordenar elecciones, el «sí» vale solo para el menú, el plato y 
 tarjeta que añade u ordena las elecciones de un plato dice siempre de qué menú es, y la que cambia o quita una
 elección, su plato y su menú, sacados del propio plato o de la propia elección: «Crear en Menús y combos: Bebida ·
 Menú: Merienda · Productos: Mosto, Agua mineral».
+Tras cada plato o elección que añade, cambia o quita, el asistente recibe si el menú sale ya en el TPV y, si no, qué le
+falta: al terminar de montar un menú, lo cuenta como queda y no como estaba vacío.
 Implicados: INVENTORY-F27
 
 ### COMBO-F07 Elegir un menú al vender
@@ -1023,6 +1025,10 @@ vende, y si Menús no está activo el TPV no ofrece menús.
 - **Reparto** (`queries.lines.split_amount`): proporcional al `precio de catálogo × cantidad`, resto mayor,
   empate al primero; partir solo si `goods` y hay más de una categoría fiscal. Sin redondeos de más:
   enteros en céntimos.
+- **Cómo queda el menú** (`queries.rows.menu_left`): crear, cambiar o quitar un plato o una elección, y añadir varias,
+  responden además `menu_left` (`id`, `name`, `sellable` y `blockers`), con la misma cuenta que `combo.combo.get`. Quien
+  monta un menú paso a paso, como el asistente tarjeta a tarjeta, sabe por la última respuesta si ya se vende
+  (`tests/test_offer_after_writes.py`). Ordenar no lo cambia y no lo dice.
 - Asistente: toda operación declara `ai={"description"…}` (`risk` en las acciones; `high` al retirar
   un menú, un plato o una elección, y al cambiar un menú, porque puede cambiar cómo se factura: el riesgo
   es por operación, no por campo; ponerlo a la venta o quitarlo del TPV es su propia acción, `combo.combo.set_active`,
