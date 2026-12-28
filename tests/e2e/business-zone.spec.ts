@@ -7,6 +7,7 @@
 // flow: FLOW-F29 SCHEDULE-F09 ATTENDANCE-F01 ATTENDANCE-F07 ATTENDANCE-F08 ATTENDANCE-F10 TASK-F04 WHATSAPP_INBOX-F05
 import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
 
+import { formatDateTime } from '../../packages/ui/src/components/format/dateTime';
 import { correctClockIn } from './attendance-helpers';
 import { api } from './hub-api';
 import { login } from './login';
@@ -36,8 +37,8 @@ const clock = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, hourCycle: 'h23', ...options });
 /** An instant as the screens say it on the business's clock, as a time field writes it («9:30 AM»). */
 const hour = (iso: string): string => timeAsShown(wall(iso, 'T').slice(11));
-/** The same, with its day: `15/10/2026, 9:30 AM`, as Tasks says a moment. */
-const moment = (iso: string): string => `${clock({ day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso))}, ${hour(iso)}`;
+/** The same, with its day, as Tasks says a moment with the Hub's shared formatter: `Oct 15, 2026, 9:30 AM`. */
+const moment = (iso: string): string => formatDateTime(iso, 'en-US', { timeZone: ZONE });
 /** The same in the form of the CSV and of a `datetime-local` field, `YYYY-MM-DD<separator>HH:MM`. */
 function wall(iso: string, separator: string): string {
   const parts = Object.fromEntries(
