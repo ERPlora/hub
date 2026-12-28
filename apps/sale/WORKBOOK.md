@@ -1104,7 +1104,10 @@ nueva nace con el mismo porcentaje de «Descuento de la cuenta» que la original
 las líneas pasan con el descuento que ya tenían; un importe fijo se reparte entre las dos en proporción
 a lo que lleva cada una, y con el importe fijo justo en el descuento máximo, el céntimo del reparto no hace que
 ninguna de las dos pida un responsable al cobrarla. Lo que autorizó un responsable no se vuelve a pedir al cobrar. Si la cuenta era de una
-cita, lo que pasa a la nueva sigue siendo de esa cita, que queda cobrada al cobrar la última de las dos.
+cita, lo que pasa a la nueva sigue siendo de esa cita, que queda cobrada al cobrar la última de las dos, y de la
+clienta que lleva la cuenta: su compra suma en su ficha, el tique dice su nombre y un bono suyo la paga. En cualquier
+otra cuenta (la de una mesa, la de quien no tiene cita o una que junta citas distintas) y si la nueva nace vacía, la
+nueva nace sin cliente, como la de otro comensal, y el TPV ofrece «Asignar cliente».
 Si falla: si otro dispositivo está cobrando esa cuenta, la división espera y, si la cobró, se rechaza
 («La cuenta ha cambiado…») sin mover nada.
 Implicados: TABLE-F17

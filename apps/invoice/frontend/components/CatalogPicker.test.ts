@@ -19,7 +19,7 @@ const SHAMPOO: CatalogItemOut = { source: 'product', id: 'p1', description: 'Sha
 const HAIRCUT: CatalogItemOut = { source: 'service', id: 's1', description: 'Haircut', sku: '', unit_price: 1500, tax_rate: '21.00', tax_category_key: 'service.generic', no_tax_rule: '' };
 const MISSING = '“Tax advice” cannot be added yet: no tax rule applies to its tax category “Service — general” here. Create its rule in Taxes › Rules.';
 const ADVICE: CatalogItemOut = { ...HAIRCUT, id: 's2', description: 'Tax advice', unit_price: null, tax_rate: null, no_tax_rule: MISSING };
-const BOTH: CatalogItemsOut = { sources: ['product', 'service'], rows: [HAIRCUT, SHAMPOO] };
+const BOTH: CatalogItemsOut = { sources: ['product', 'service'], rows: [HAIRCUT, SHAMPOO], apps_not_on: [] };
 
 function seller(apps: SessionMe['apps'], permissions: string[]): SessionMe {
   return { ...OWNER, apps, permissions: [...OWNER.permissions, ...permissions] };
@@ -100,6 +100,15 @@ describe('CatalogPicker', () => {
     const s = await setup({ answers: { [PATH]: [200, { sources: [], rows: [] }] } });
     expect(s.asked()).toHaveLength(1);
     expect(s.find('sheet-add-catalog').exists()).toBe(false);
+  });
+
+  it('stays the same when the answer names the apps that are not on', async () => {
+    const inventory = { name: 'Inventory', summary: '', may_turn_on: true };
+    const none = await setup({ answers: { [PATH]: [200, { sources: [], rows: [], apps_not_on: [inventory] }] } });
+    expect(none.find('sheet-add-catalog').exists()).toBe(false);
+    const services = await setup({ answers: { [PATH]: [200, { sources: ['service'], rows: [HAIRCUT], apps_not_on: [inventory] }] } });
+    expect(services.find('sheet-add-catalog').exists()).toBe(true);
+    expect(document.body.textContent).not.toContain('Inventory');
   });
 
   it('still offers it when that first question fails: the search says so itself', async () => {

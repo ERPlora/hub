@@ -50,15 +50,22 @@ const opened = ref<number | null>(null);
 watch(() => JSON.stringify(data.value?.windows ?? []), () => (opened.value = null));
 const shown = computed(() => opened.value ?? defaultWindow(groups.value, props.date, props.selected));
 const shownSlots = computed(() => groups.value[shown.value]?.slots ?? []);
+/** What the open tab says with no times: of its span while another one has some, of the whole day when none has. */
+const noneLeft = computed(() => {
+  const group = groups.value[shown.value];
+  if (!group || groups.value.every((each) => !each.slots.length)) return t('appointment.slots.empty');
+  return t('appointment.slots.emptySpan', { span: spanOf(group) });
+});
 const marked = computed(() => shownSlots.value.some((slot) => slot.within_notice));
 
 const clock = (moment: string): string => formatTime(timeOf(moment), locale.value);
+const spanOf = (group: WindowGroup): string => t('appointment.slots.span', { start: clock(group.start), end: clock(group.end) });
 const range = (group: WindowGroup): string => `${clock(group.start)} – ${clock(group.end)}`;
 const isToday = computed(() => props.date === props.today);
 
 const shift = computed(() => {
   const spans = new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(
-    groups.value.map((group) => t('appointment.slots.span', { start: clock(group.start), end: clock(group.end) })),
+    groups.value.map(spanOf),
   );
   const named = { name: props.staffName, spans, day: formatDayMonth(props.date, locale.value) };
   return t(isToday.value ? 'appointment.slots.worksToday' : 'appointment.slots.worksOn', named);
@@ -155,7 +162,7 @@ function openTab(value: unknown): void {
         tone="info"
         data-testid="appointment-slots-empty"
       >
-        {{ $t('appointment.slots.empty') }}
+        {{ noneLeft }}
       </InlineFeedback>
       <div
         v-else

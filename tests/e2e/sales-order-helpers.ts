@@ -72,6 +72,9 @@ export async function shopFor(context: BrowserContext, tag: string): Promise<Sho
 export const hook = (scope: Page | Locator, id: string): Locator =>
   ('goto' in scope ? shown(scope) : scope).locator(`[data-testid="${id}"]`);
 
+/** «Entregar y facturar» while it is open. */
+export const deliverWindow = (page: Page): Locator => page.locator('ion-modal[data-testid=sales-order-deliver-modal]:not(.overlay-hidden)');
+
 /** The order beside the products on a wide screen, or in the window «Revisar pedido» opens on a narrow one. */
 export async function orderPanel(page: Page): Promise<Locator> {
   const review = hook(page, 'sales-order-review');
