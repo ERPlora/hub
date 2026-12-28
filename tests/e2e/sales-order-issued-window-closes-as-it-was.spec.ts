@@ -7,7 +7,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { THREE_SIZES } from './page-on-view';
-import { hook, invoicingOrders, made, orderPanel, ordersOfTheBar, pickBar, shopFor, typeBoxes } from './sales-order-helpers';
+import { deliverWindow, hook, invoicingOrders, made, orderPanel, ordersOfTheBar, pickBar, shopFor, typeBoxes } from './sales-order-helpers';
 import { rowAction } from './service-helpers';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
@@ -17,7 +17,6 @@ invoicingOrders();
 
 const WHO = 'sales-order-deliver-who';
 const [PHONE, , DESK] = THREE_SIZES;
-const deliverWindow = (page: Page) => page.locator('ion-modal[data-testid=sales-order-deliver-modal]:not(.overlay-hidden)');
 
 /** «Emitir factura» pressed in `dialog`: what its header said on each frame until it was gone, and what it said before. */
 async function issue(page: Page, dialog: Locator): Promise<{ before: string; seen: string[] }> {

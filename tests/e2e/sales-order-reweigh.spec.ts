@@ -5,18 +5,16 @@
 // boxes, never by those of two.
 // Every row carries the run's tag; the orders and the invoices go away after the file.
 // flow: SALES_ORDER-F07 SALES_ORDER-F04
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { THREE_SIZES } from './page-on-view';
-import { hook, invoicingOrders, orderPanel, pickBar, savedOrderOf, searchTheRun, shopFor, snapOrder, typeBoxesOf } from './sales-order-helpers';
+import { deliverWindow, hook, invoicingOrders, orderPanel, pickBar, savedOrderOf, searchTheRun, shopFor, snapOrder, typeBoxesOf } from './sales-order-helpers';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 
 invoicingOrders();
-
-const deliverWindow = (page: Page) => page.locator('ion-modal[data-testid=sales-order-deliver-modal]:not(.overlay-hidden)');
 
 for (const { label: width, ...viewport } of THREE_SIZES) {
   test(`a weighed line whose boxes change is weighed again before it is invoiced, at ${width}`, async ({ browser }) => {
