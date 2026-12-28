@@ -120,7 +120,7 @@ test('Services searched downloads its pricing and its status in words', async ({
   }
 });
 
-test('MODIFIER-F01 — Modifier groups searched downloads whether each must be chosen in words', async ({ browser }) => {
+test('MODIFIER-F01 — Modifier groups searched downloads whether each must be chosen, and how many, in words', async ({ browser }) => {
   const { context, page } = await localOwner(browser, SIZES[2], { language: 'es' });
   try {
     const name = `E2E Grupo ${stamp()}`;
@@ -130,7 +130,7 @@ test('MODIFIER-F01 — Modifier groups searched downloads whether each must be c
     expect(sheet[0]).toEqual(['Nombre', 'En la comanda', 'Elección', 'Opciones', 'Se aplica a', 'Orden']);
     expect(sheet).toHaveLength(2);
     // No kitchen name of its own: the kitchen reads the group's name, as the screen says and the file too.
-    expect(sheet[1].slice(0, 5)).toEqual([name, name, 'Opcional', 0, 0]);
+    expect(sheet[1].slice(0, 5)).toEqual([name, name, 'Opcional · máx. 2', 0, 0]);
   } finally {
     await context.close();
   }
