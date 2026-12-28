@@ -12,6 +12,7 @@ from live.operations import get
 
 from apps.invoice.tests.conftest import HUB_DB, A, run
 from base import activation
+from base.api_keys import KeyCaller, key_permissions
 from base.models import Membership
 from base.models.activation import AppActivation
 from base.permissions import access_for
@@ -86,6 +87,20 @@ def test_whoever_may_not_turn_apps_on_hears_they_are_off_and_that_it_is_not_thei
     assert [app["may_turn_on"] for app in result["apps_not_on"]] == [False, False]
 
 
+@pytest.mark.parametrize("role", [Membership.Role.OWNER, Membership.Role.EMPLOYEE])
+def test_an_api_key_hears_of_both_as_its_maker_does_and_turns_none_on(make_user, role):
+    """A key does not hold what sees the products (it also prints labels), but reads them on the way as its maker."""
+    set_rows(**INVOICING)
+    user = make_user("olga", host=A.key, role=role)
+    held = access_for(user, A)
+    allowed = key_permissions(get(SEARCH), held)
+    key = KeyCaller(
+        key_id="k1", name="Shop", prefix="erpk_live_ab", permissions=allowed, owner="olga", maker_holds=held
+    )
+    result = run(SEARCH, {}, OperationContext(scope=A, actor=key, permissions=allowed, language="es"))
+    assert [(app.name, app.may_turn_on) for app in result.apps_not_on] == [(INVENTORY, False), (SERVICES, False)]
+
+
 @pytest.mark.parametrize("state", ["on*", "off"])
 def test_whoever_may_not_see_the_products_nor_the_services_hears_of_neither_app(state):
     """Turning them on would not give this person their catalog."""
@@ -129,7 +144,7 @@ def test_the_description_tells_the_model_what_to_say_of_an_app_not_on():
         "apps_not_on says which of the two apps is not on in this business, with its name and what it is for: nothing "
         "of it was searched, so say that app keeps its products or services and that it is not on, never "
         "that there are none, that the catalog is empty or that they are created elsewhere. With may_turn_on=true, turn "
-        "it on with base.app.enable, whose card is where the person says yes (search for that tool if you do not have "
+        "it on with base.app.enable, which asks the person before it does (search for that tool if you do not have "
         "it). With may_turn_on=false, do not offer it: say that whoever runs the business sees to it in Apps."
     )
 

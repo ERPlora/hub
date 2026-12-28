@@ -22,6 +22,7 @@ from apps.invoice.schemas.catalog import CatalogItemListIn, CatalogItemsOut
 from apps.tax.queries.calculation import split_amount
 from apps.tax.queries.categories import tax_category_name
 from apps.tax.queries.resolution import resolve_tax
+from base.api_keys import reading_on_the_way
 from base.business import name_per_quantity
 from base.operations import answer_if_on, prices_carry_tax
 
@@ -66,7 +67,7 @@ NO_RULE_YET = _(
         "apps_not_on says which of the two apps is not on in this business, with its name and what it is for: nothing "
         "of it was searched, so say that app keeps its products or services and that it is not on, never "
         "that there are none, that the catalog is empty or that they are created elsewhere. With may_turn_on=true, turn "
-        "it on with base.app.enable, whose card is where the person says yes (search for that tool if you do not have "
+        "it on with base.app.enable, which asks the person before it does (search for that tool if you do not have "
         "it). With may_turn_on=false, do not offer it: say that whoever runs the business sees to it in Apps.",
     },
 )
@@ -90,7 +91,8 @@ def _app_not_on(ctx: OperationContext, name: str) -> list[dict]:
     """The app of the read ``name``, which gave no catalog, when that is because it is not on, as the platform tells it
     (``base.app.get``). None when the person may not read it: turning it on would not give them its catalog."""
     read = get_operation(name)
-    app = answer_if_on(ctx, APP, {"app": read.app_label}) if ctx.has(read.permission) else None
+    may_read = reading_on_the_way(ctx, read).has(read.permission)
+    app = answer_if_on(ctx, APP, {"app": read.app_label}) if may_read else None
     if app is None or app.state == "on":
         return []
     may_turn_on = app.state == "off" and ctx.has(get_operation(TURN_ON).permission)
