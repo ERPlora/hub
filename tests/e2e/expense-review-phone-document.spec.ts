@@ -15,7 +15,6 @@ import {
 } from './expense-helpers';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
-import { psql } from './psql';
 import { settled } from './still';
 
 const PHONE = { width: 375, height: 667 };
@@ -24,15 +23,11 @@ const NAME = `expense-phone-${RUN}.pdf`;
 /** A confirmed invoice with the supplier, number and year the reading gives the upload: it makes it a possible duplicate. */
 const TWIN = `phone-twin-${RUN}`;
 
-readingSpec();
+readingSpec(NAME);
 
 test.beforeAll(() => insertExpense(TWIN, 'E2E-2026-01', { supplier: 'Iberdrola Clientes', day: "'2026-12-05'" }));
 
-test.afterAll(() => {
-  psql(`delete from expense_expensetaxline where expense_id in (select id from expense_expense where file_name = '${NAME}')`);
-  psql(`delete from expense_expense where file_name = '${NAME}'`);
-  forgetExpenses([TWIN]);
-});
+test.afterAll(() => forgetExpenses([TWIN]));
 
 /** Whether what the page shows at the middle of `part` is `part` itself, and not something laid over it. */
 function onTop(part: Locator): Promise<boolean> {

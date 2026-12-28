@@ -4997,8 +4997,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   sale del `theme_color` fijo del manifiesto, que la etiqueta de la página pisa: el HTML lleva su
   `<meta name="theme-color">` antes de pintar (`LIVE["spa"]["theme_colors"]`, el lienzo de cada paleta en claro y en
   oscuro), en el modo y la paleta que el dispositivo pintó la última vez (cookies `ep_mode` y `ep_palette`), uno por
-  esquema con `media` mientras sigue al sistema, porque el iPhone se queda con el primero que encuentra; la SPA lo
-  repinta al cambiar el tema. Sin service worker: Chrome ya no lo
+  esquema con `media` mientras sigue al sistema; la SPA lo repinta al cambiar el tema. El iPhone, además, pinta esa
+  franja con el fondo que la página tiene la primera vez que se pinta, así que el modo oscuro va ya en el `<html>` que
+  llega (la clase `ion-palette-dark`, de `live.spa`): lo escribe el servidor si se eligió, y un script de la cabecera
+  lo pregunta al dispositivo mientras se sigue al sistema. Sin service worker: Chrome ya no lo
   pide para instalar, y así no queda ninguna copia vieja de la SPA guardada en el dispositivo. La CSP lo deja cargar
   por `default-src 'self'` (no lleva `manifest-src`). Lo comprueban `base/tests/test_spa.py` y la e2e
   `tests/e2e/base-install-app.spec.ts`, que le pregunta a Chrome por DevTools si el Hub es instalable, en un perfil

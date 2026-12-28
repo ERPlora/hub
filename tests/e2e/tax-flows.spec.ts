@@ -41,7 +41,7 @@ test('TAX-F01: the owner finds a category by what it reads, with the rate it cha
   await expect(shown(page).locator('[data-testid=tax-setup]')).toHaveCount(0);
   await shown(page).locator('[data-testid=tax-categories-search] input').fill('food');
   const food = () => shown(page).locator('[data-testid=tax-categories-row][data-id="restaurant.food"]');
-  await expect(food()).toContainText('10.00%');
+  await expect(food()).toContainText('10%');
   await expect(food()).toContainText('System');
   await threeShots(page, 'TAX-F01', food);
 });

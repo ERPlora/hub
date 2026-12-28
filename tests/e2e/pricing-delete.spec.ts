@@ -72,7 +72,8 @@ test('PRICING-F16: «Delete» asks first and the list goes with its prices, from
   await bin.click();
   await expect(dialog(page, 'pricing-list-delete')).toContainText(`${list.name} disappears with all its prices.`);
   await page.locator('[data-testid=pricing-list-delete-submit]').click();
-  await expect(page).toHaveURL(`${A}/pricing/lists`);
+  // Back on the list as it was left: still searching for the code.
+  await expect(page).toHaveURL(`${A}/pricing/lists?search=${list.code}`);
   expect(psql(`select count(*) from pricing_pricelist where id = '${again.id}'`)).toBe('0');
   await page.setViewportSize(DESKTOP);
 });

@@ -19,8 +19,9 @@ const READING = 'Este gasto aún se está leyendo';
 
 /** The hooks of a spec that uploads documents and has them read: Invoicing and Expenses on for its tests (off again
  *  after them, if it turned them on), the assistant's provider started before them, and none of the month's readings of
- *  `a` spent before each test, so the spec runs again and again without using up the plan's. */
-export function readingSpec(): void {
+ *  `a` spent before each test, so the spec runs again and again without using up the plan's. What it uploads goes away
+ *  before and after it: `documents`, the names of its files, SQL-like (`expense-drop-%.pdf`). */
+export function readingSpec(...documents: [string, ...string[]]): void {
   const turnedOn: string[] = [];
   let provider: Provider | undefined;
 
@@ -29,12 +30,14 @@ export function readingSpec(): void {
     const { context } = await hostPage(browser, A, { next: '/expense/dashboard' });
     await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
     await context.close();
+    forgetDocuments(...documents);
   });
 
   test.beforeEach(() => spend(0));
 
   test.afterAll(async ({ browser }) => {
     try {
+      forgetDocuments(...documents);
       const { context } = await hostPage(browser, A);
       await turnOffTurnedOn(context, A, turnedOn);
       await context.close();
@@ -110,6 +113,13 @@ export function expenseToReview(key: string, kind: 'invoice' | 'receipt', suppli
 
 export function forgetExpenses(keys: readonly string[]): void {
   psql(`delete from expense_expense where file_key in (${keys.map((key) => `'e2e/${key}.pdf'`).join(', ')})`);
+}
+
+/** Removes the expenses whose document's name is SQL-like one of `names`, with the VAT its reading gave them: one left to
+ *  review joins the queue of every spec that comes after. */
+export function forgetDocuments(...names: string[]): void {
+  const documents = `select id from expense_expense where ${names.map((name) => `file_name like '${name}'`).join(' or ')}`;
+  psql(`delete from expense_expensetaxline where expense_id in (${documents}); delete from expense_expense where id in (${documents})`);
 }
 
 export async function snapAtSizes(page: Page, name: string, scheme: 'light' | 'dark', sizes: readonly ViewportSize[]): Promise<void> {
