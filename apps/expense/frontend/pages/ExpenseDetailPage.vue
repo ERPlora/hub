@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { fieldErrors, useCommand, useLive } from '@erplora/ui/sdk';
+import { fieldErrors, onPageReturn, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, TopbarButton, toastError, toastInfo, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonFooter, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -114,6 +114,11 @@ watch(() => update.error.value, (refused) => {
 });
 watch(() => live.data.value, () => {
   locallySaved.value = undefined;
+});
+// Ionic keeps this page mounted under the screens opened over it and shows it again when its address is opened:
+// «All reviewed» is only the moment the last expense of the queue is confirmed.
+onPageReturn(() => {
+  complete.value = false;
 });
 watch(() => props.id, () => {
   complete.value = false;
