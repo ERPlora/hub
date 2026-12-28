@@ -306,6 +306,39 @@ def test_combo_f08_a_removed_choice_is_refused_through_the_api_and_the_assistant
     assert run("sale.order.get", {"order_id": order}).lines == []
 
 
+def sell_the_steak_by_weight():
+    Product.objects.filter(sku="STK").update(unit="kg", pricing_unit="kg")
+
+
+def deactivate_the_tax_category_of_the_menu():
+    setup("tax.category.deactivate", {"tax_category_key": "own.menus"})
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        (sell_the_steak_by_weight, "combo.product_not_by_unit"),
+        (deactivate_the_tax_category_of_the_menu, "combo.tax_category_missing"),
+    ],
+)
+def test_combo_f08_what_menus_still_checks_at_the_charge_stops_it(day_menu, change, code):
+    """The portions and the tax data are asked again at the charge (COMBO-F09): a refusal of those is not a menu that
+    changed, so the check is not charged with what it froze."""
+    setup("tax.category.create", {"key": "own.menus", "name": "Menus"})
+    setup("tax.rule.create", {"country_code": "ES", "tax_category_key": "own.menus", "rate_pct": "10"})
+    setup("combo.combo.update", {"combo": "Menu of the day", "tax_category_key": "own.menus"})
+    order = open_check()
+    add_menu(order, picks(day_menu, "LEN", "STK", "WAT"))
+    change()
+
+    with pytest.raises(Conflict) as previewed:
+        run("sale.checkout.preview", {"order_id": order})
+    with pytest.raises(Conflict) as charged:
+        charge("f08-still-checked", order_id=order)
+
+    assert (previewed.value.code, charged.value.code) == (code, code)
+
+
 def test_combo_f08_a_removed_choice_does_not_stop_charging_the_rest_of_the_check_nor_a_part_of_it(day_menu):
     """The menu and a product sold on its own, each charged apart: the parts add up to the check."""
     product("Cake", "CAK", 410)
