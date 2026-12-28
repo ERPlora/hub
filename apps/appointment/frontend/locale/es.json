@@ -107,6 +107,7 @@
       "search": "Buscar cliente, servicio…",
       "empty": "Sin citas para este día.",
       "emptyWeek": "Sin citas esta semana.",
+      "noMatches": "Ninguna cita coincide con la búsqueda o el filtro.",
       "loadError": "Error cargando citas",
       "entity": {
         "one": "cita",

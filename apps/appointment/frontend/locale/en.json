@@ -107,6 +107,7 @@
       "search": "Search customer, service…",
       "empty": "No appointments for this day.",
       "emptyWeek": "No appointments this week.",
+      "noMatches": "No appointments match your search or filter.",
       "loadError": "Error loading appointments",
       "entity": {
         "one": "appointment",
