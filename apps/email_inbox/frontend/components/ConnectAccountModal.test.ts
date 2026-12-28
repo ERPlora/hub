@@ -9,6 +9,7 @@ import type { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
+import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { flush, ionChecked, ionValue, marked, mountInbox, prop } from '../__tests__/mount-inbox';
 import type { MicrosoftReturn } from '../composables/useMicrosoftReturn';
 import ConnectAccountModal from './ConnectAccountModal.vue';
@@ -34,8 +35,9 @@ const FOUND = {
   smtp_username: 'reservas@salon.example',
 };
 
-async function mountConnect(answers: Answers = {}, returned: MicrosoftReturn | null = null) {
+async function mountConnect(answers: Answers = {}, returned: MicrosoftReturn | null = null, locale: 'en' | 'es' = 'en') {
   const m = await mountInbox(ConnectAccountModal, {
+    locale,
     props: { isOpen: true, returned },
     api: ({ url }) => {
       const path = new URL(url, 'http://a.localhost').pathname;
@@ -234,6 +236,46 @@ describe('ConnectAccountModal', () => {
     expect(marked(m.find('email-inbox-connect-password'))).toEqual(['This field is required.', true]);
     expect(marked(m.find('email-inbox-connect-address'))).toEqual(['Enter a valid email address.', true]);
     expect(m.find('email-inbox-connect-error').text()).toBe('Check the highlighted details.');
+  });
+
+  const REQUIRED = 'This field is required.';
+  const NOT_PUBLIC = 'That server cannot be used: it is not a public internet address.';
+  it.each([
+    ['empty', '', { imap_host: REQUIRED, smtp_host: REQUIRED }],
+    ['on the internal network', '10.0.0.5', { imap_host: NOT_PUBLIC, smtp_host: NOT_PUBLIC }],
+  ])('takes the reason away from a server %s once the Hub writes in the one it found, and keeps the others', async (_case, typed, fields) => {
+    let discovered: object = { found: false, is_gmail: false };
+    const m = await mountConnect({
+      [DISCOVER]: async () => Response.json(discovered),
+      '/api/email_inbox/accounts/connect': [422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { ...fields, password: REQUIRED } } }],
+    });
+    await m.fill('email-inbox-connect-address', 'zzp@gmial-zzp.es');
+    await ionValue(m.find('email-inbox-imap-host').element, typed, 'ionInput');
+    await ionValue(m.find('email-inbox-smtp-host').element, typed, 'ionInput');
+    await m.submit();
+    expect([marked(m.find('email-inbox-imap-host')), marked(m.find('email-inbox-smtp-host'))]).toEqual([
+      [fields.imap_host, true],
+      [fields.smtp_host, true],
+    ]);
+    discovered = { ...FOUND, is_gmail: true, imap_host: 'imap.gmail.com', smtp_host: 'smtp.gmail.com' };
+    await m.fill('email-inbox-connect-address', 'zzp.prueba@gmail.com');
+    expect(held(m.find('email-inbox-imap-host').element)).toBe('imap.gmail.com');
+    expect([marked(m.find('email-inbox-imap-host')), marked(m.find('email-inbox-smtp-host'))]).toEqual([
+      ['', false],
+      ['', false],
+    ]);
+    expect(marked(m.find('email-inbox-connect-password'))).toEqual([REQUIRED, true]);
+  });
+
+  itTellsTheCorrectedFieldApart(['imap_host', 'smtp_host'], async (locale, refusal) => {
+    const m = await mountConnect(
+      { [DISCOVER]: [200, { found: false, is_gmail: false }], '/api/email_inbox/accounts/connect': [422, refusal] },
+      null,
+      locale,
+    );
+    await m.fill('email-inbox-connect-address', 'hola@peluqueria.example');
+    const field = (key: string) => m.find(`email-inbox-${key.replace('_', '-')}`).element;
+    return { field, send: m.submit, settle: flush };
   });
 
   it('says what the server answered, and connects nothing', async () => {

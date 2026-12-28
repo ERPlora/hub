@@ -3,15 +3,17 @@
 // security and its user. A refused field says why under it.
 import { DecimalInput, serverWhole } from '@erplora/ui/components';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { useTemplateRef, watch } from 'vue';
 
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { AccountServers } from '../operations/accounts';
 
 const servers = defineModel<AccountServers>({ required: true });
-withDefaults(defineProps<{ errors?: Readonly<Record<string, string>> }>(), { errors: () => ({}) });
+const props = withDefaults(defineProps<{ errors?: Readonly<Record<string, string>> }>(), { errors: () => ({}) });
 
 const t = useT();
+const root = useTemplateRef<HTMLElement>('root');
 const SIDES = [
   { side: 'imap', label: 'email_inbox.connect.imapHost' },
   { side: 'smtp', label: 'email_inbox.connect.smtpHost' },
@@ -22,10 +24,24 @@ function set(field: keyof AccountServers, value: unknown): void {
   const parsed = field.endsWith('_port') ? (serverWhole(text) ?? 0) : text;
   servers.value = { ...servers.value, [field]: parsed };
 }
+
+// The form takes a field's reason away when it hears that field change, and it hears typing by itself. A value written in
+// from outside (the servers the Hub found, the user that follows the address) says so the same way, from each changed
+// field that still shows a reason: one the person just typed in no longer does.
+watch(servers, (now, before) => {
+  const changed = (Object.keys(now) as (keyof AccountServers)[]).filter((field) => now[field] !== before[field] && props.errors[field]);
+  const fields = [...(root.value?.querySelectorAll('ion-input, ion-select') ?? [])];
+  for (const name of changed) {
+    fields.find((field) => (field as Element & { name?: unknown }).name === name)?.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+});
 </script>
 
 <template>
-  <div class="ei-servers">
+  <div
+    ref="root"
+    class="ei-servers"
+  >
     <FieldGroup
       v-for="{ side, label } in SIDES"
       :key="side"

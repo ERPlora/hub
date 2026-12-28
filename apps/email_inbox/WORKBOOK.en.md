@@ -353,7 +353,7 @@ and what was written stays.
 | EMAIL_INBOX-F34 | Send with a blind copy (Bcc) | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
-<!-- from WORKBOOK.md sha256:8e1117d31909 -->
+<!-- from WORKBOOK.md sha256:d438172ef054 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -392,7 +392,8 @@ address, that does not answer or that does not answer over an encrypted connecti
 used, and the search goes on without a word. An address already connected in this business: "This account is already
 connected.". If this Hub cannot store passwords safely, connecting is refused: "Email accounts cannot be connected right now.". A demo cannot connect any account. A field left
 empty or mistyped is marked in its box with its reason: an empty password, "This field is required."; an address that
-is no email, "Enter a valid email address.".
+is no email, "Enter a valid email address.". The reason of a box goes as soon as that box changes, even if another
+says the same, also when the Hub fills it in: the server it finds once the address is corrected.
 With the email at Google, if its page does not let you create an app password, it is because 2-Step Verification is
 not turned on, the account only signs in with security keys, it has Advanced Protection or its Google Workspace
 organisation does not allow it (whoever manages it changes that). The app password is created with the Google account
