@@ -79,8 +79,8 @@ test.afterAll(async ({ browser }) => {
   await context.close();
 });
 
-/** The price a person reads in the row: the catalog's, without tax, as typed in English. */
-const typedPrice = (item: Offered): string => String(item.unit_price / 100);
+/** The price a person reads in the row: the catalog's, without tax, as typed in English, with both decimals. */
+const typedPrice = (item: Offered): string => (item.unit_price / 100).toFixed(2);
 
 /** The table's buttons and the search open under them, in sight. */
 async function searchOpen(page: Page): Promise<void> {

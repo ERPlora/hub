@@ -27,7 +27,7 @@ const linesOf = (waiting: Proposal[]) => waiting.flatMap((proposal) => (proposal
 describe('changeWaiting: the rows waiting', () => {
   it('changes the price of a waiting item as the sheet types it, keeping the rest of it and its proposal', () => {
     const { waiting, changed } = change({ row: ' hour of WORK ', price: 45.5 });
-    expect(linesOf(waiting)[1]).toEqual([2, 'Hour of work', '10', '45,5', '21']);
+    expect(linesOf(waiting)[1]).toEqual([2, 'Hour of work', '10', '45,50', '21']);
     expect(waiting.map((proposal) => proposal.id)).toEqual([1, 2, 3, 4]);
     expect(changed).toEqual([{ target: 'row', was: 'Hour of work', rows: waiting[0], uid: 2 }]);
   });
@@ -57,7 +57,7 @@ describe('changeWaiting: the rows waiting', () => {
 
   it('makes the changes in their order', () => {
     const { waiting } = change({ row: 'Hosting', description: 'Server' }, { row: 'Server', price: 150 });
-    expect(linesOf(waiting)[3]).toEqual([4, 'Server', '1', '150', '21']);
+    expect(linesOf(waiting)[3]).toEqual([4, 'Server', '1', '150,00', '21']);
   });
 });
 
@@ -97,7 +97,7 @@ describe('changeWaiting: what it cannot do', () => {
 
   it('keeps what the model sends as null, which is a value not given', () => {
     const { waiting } = changeWaiting({ change: [{ row: 'Hour of work', price: 45, quantity: null, tax_rate: null, description: null }, { block: 'Closing note', body: 'Thank you', title: null }] }, WAITING, { ...SHEET, defaultRate: '10' });
-    expect(linesOf(waiting)[1]).toEqual([2, 'Hour of work', '10', '45', '21']);
+    expect(linesOf(waiting)[1]).toEqual([2, 'Hour of work', '10', '45,00', '21']);
     expect(waiting[1]).toEqual({ ...CLOSING, block: { ...CLOSING.block, body: 'Thank you' } });
   });
 

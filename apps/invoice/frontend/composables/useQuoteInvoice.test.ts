@@ -101,7 +101,7 @@ describe('useQuoteInvoice', () => {
 
   it('starts a quote invoiced in part with what is left of it, each item naming the quote’s item it invoices', async () => {
     const s = await setup({ quote: PARTLY });
-    expect(s.draft.lines.lines.value).toEqual([{ uid: 1, kind: 'item', description: 'Hours of work', quantity: '12', price: '40', taxRate: '21', source: 1 }]);
+    expect(s.draft.lines.lines.value).toEqual([{ uid: 1, kind: 'item', description: 'Hours of work', quantity: '12', price: '40.00', taxRate: '21', source: 1 }]);
     expect(s.draft.dirty.value).toBe(false);
   });
 

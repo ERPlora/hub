@@ -146,7 +146,7 @@ describe('CatalogPicker', () => {
     s.combo().vm.$emit('update:modelValue', { id: 'p1', label: 'Shampoo' });
     await flush();
     expect(s.wrapper.emitted('pick')).toEqual([
-      [{ kind: 'item', description: 'Shampoo', quantity: '1', price: '10', taxRate: '21', taxCategoryKey: 'product.generic', productId: 'p1' }],
+      [{ kind: 'item', description: 'Shampoo', quantity: '1', price: '10.00', taxRate: '21', taxCategoryKey: 'product.generic', productId: 'p1' }],
     ]);
     expect(s.combo().props('modelValue')).toBeNull();
   });

@@ -157,7 +157,7 @@ describe('useSheetProposals', () => {
     const [rows] = s.proposals.rows.value;
     const said = s.run({ change: [{ row: 'paint', price: 50 }, { block: 'Closing note', remove: true }] });
     expect(said).toMatchObject({ proposed: [], changed: [{ changed: 'row «Paint»' }, { changed: 'block «Closing note»', removed: true }] });
-    expect(s.proposals.rows.value.map((waiting) => [waiting.id, waiting.lines[0].price, waiting.bases.get(1)])).toEqual([[rows.id, '50', 5000]]);
+    expect(s.proposals.rows.value.map((waiting) => [waiting.id, waiting.lines[0].price, waiting.bases.get(1)])).toEqual([[rows.id, '50.00', 5000]]);
     expect(s.proposals.blocks.value).toEqual([]);
     expect([s.lines.value, s.blocks.value, s.total()]).toEqual([ROWS, BLOCKS, 24200]);
   });
