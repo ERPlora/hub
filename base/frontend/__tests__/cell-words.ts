@@ -158,20 +158,37 @@ function intoCall(call: ts.CallExpression, at: number, where: RowIn): [ts.Concis
   return [found[0].body, { row: parameter.text, scope: found[1], depth: where.depth - 1 }];
 }
 
-/** The fields of the row that `node` reads (`row.status`), also through the functions it hands the whole row to
- *  (`shownStatus(row)`); a function it cannot follow, by its name. */
-export function fieldsRead(node: ts.Node, where: RowIn): string[] {
+/** The access the code goes on with after `node` (`.number` after `row.bill?` or `row.bill!`), unless it calls a method
+ *  of it (`row.note.trim()`). */
+function readOn(node: ts.Node): ts.PropertyAccessExpression | undefined {
+  let current = node;
+  while (ts.isNonNullExpression(current.parent)) current = current.parent;
+  const next = current.parent;
+  if (!ts.isPropertyAccessExpression(next) || next.expression !== current) return undefined;
+  return ts.isCallExpression(next.parent) && next.parent.expression === next ? undefined : next;
+}
+
+/** The path inside the row that `access` (`row.bill`) leads to: `bill.number` in `row.bill?.number`. */
+function pathFrom(access: ts.PropertyAccessExpression): string {
+  const parts = [access.name.text];
+  for (let next = readOn(access); next; next = readOn(next)) parts.push(next.name.text);
+  return parts.join('.');
+}
+
+/** The fields of the row that `node` reads, a field inside another by its path (`bill.number` in `row.bill?.number`),
+ *  also through the functions it hands the whole row to (`shownStatus(row)`); a function it cannot follow, by its name. */
+export function pathsRead(node: ts.Node, where: RowIn): string[] {
   const found = new Set<string>();
   const visit = (current: ts.Node): void => {
     if (ts.isPropertyAccessExpression(current) && isRow(current.expression, where.row)) {
-      found.add(current.name.text);
+      found.add(pathFrom(current));
       return;
     }
     if (ts.isCallExpression(current)) {
       current.arguments.forEach((argument, at) => {
         if (!isRow(argument, where.row)) return;
         const inside = intoCall(current, at, where);
-        (inside ? fieldsRead(...inside) : [`${calledAs(current) || 'a function'}(…)`]).forEach((field) => found.add(field));
+        (inside ? pathsRead(...inside) : [`${calledAs(current) || 'a function'}(…)`]).forEach((field) => found.add(field));
       });
     }
     ts.forEachChild(current, visit);
@@ -179,6 +196,9 @@ export function fieldsRead(node: ts.Node, where: RowIn): string[] {
   visit(node);
   return [...found];
 }
+
+/** The fields of the row that `node` reads (`row.status`), as `pathsRead` finds them but each by its own name only. */
+export const fieldsRead = (node: ts.Node, where: RowIn): string[] => [...new Set(pathsRead(node, where).map((path) => path.split('.')[0]))];
 
 /** The template of the key of a translation `node` makes, if it is one: `t(`invoice.status.${code}`)`. */
 export function keyTemplate(node: ts.Node): ts.TemplateExpression | undefined {
@@ -222,22 +242,22 @@ export function keyedByFormat(format: ts.Expression, scope: Scope, head?: string
   return found?.[0].body && row && ts.isIdentifier(row) ? keyedBy(found[0].body, rowIn(row.text, found[1]), head) : [];
 }
 
-/** The fields of its row a function of the row alone paints from (a column's `identity.subtitle`, `secondary` or `tags`):
- *  its first argument's. */
+/** The fields of its row, each by its path, a function of the row alone paints from (a column's `identity.subtitle`,
+ *  `secondary` or `tags`): its first argument's. */
 export function readByRow(painter: ts.Expression, scope: Scope): string[] {
   const found = formatFunction(painter, scope);
   const row = found?.[0].parameters[0]?.name;
-  return found?.[0].body && row && ts.isIdentifier(row) ? fieldsRead(found[0].body, rowIn(row.text, found[1])) : [];
+  return found?.[0].body && row && ts.isIdentifier(row) ? pathsRead(found[0].body, rowIn(row.text, found[1])) : [];
 }
 
-/** The fields of its row the `format` of a column paints from (its second argument's), and whether it paints its
- *  value (its first argument), the column's own field. */
+/** The fields of its row, each by its path, the `format` of a column paints from (its second argument's), and whether
+ *  it paints its value (its first argument), the column's own field. */
 export function readByFormat(format: ts.Expression, scope: Scope): { fields: string[]; value: boolean } {
   const found = formatFunction(format, scope);
   const body = found?.[0].body;
   if (!body) return { fields: [], value: false };
   const [value, row] = found[0].parameters.map((parameter) => parameter.name);
-  const fields = row && ts.isIdentifier(row) ? fieldsRead(body, rowIn(row.text, found[1])) : [];
+  const fields = row && ts.isIdentifier(row) ? pathsRead(body, rowIn(row.text, found[1])) : [];
   let paints = false;
   const visit = (node: ts.Node): void => {
     paints ||= !!value && ts.isIdentifier(value) && ts.isIdentifier(node) && node.text === value.text;

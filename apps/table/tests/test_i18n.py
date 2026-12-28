@@ -42,6 +42,7 @@ def visible_texts() -> set[str]:
     lazies = [
         *config_texts(config),
         *(text for step in config.setup for text in (step.title, step.description)),
+        *(name for names in config.choices.values() for _code, name in names),
     ]
     lazies += module_texts(queries, services, schemas)
     lazies += model_texts(MODELS)

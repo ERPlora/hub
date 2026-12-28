@@ -21,7 +21,8 @@
       "available": "Disponible",
       "occupied": "Ocupada",
       "reserved": "Reservada",
-      "blocked": "Bloqueada"
+      "blocked": "Bloqueada",
+      "inactive": "Inactiva"
     },
     "shape": {
       "square": "Cuadrada",
@@ -116,7 +117,7 @@
       "status": "Estado",
       "zone": "Zona",
       "noZone": "Sin zona",
-      "active": "En uso",
+      "active": "Activa",
       "save": "Guardar",
       "create": "Añadir mesa",
       "delete": "Borrar",

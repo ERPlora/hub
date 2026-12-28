@@ -143,8 +143,9 @@ CSV, PDF o foto); en el ordenador, el extracto también se arrastra y se suelta 
 
 - **Cargos**: las salidas de los extractos subidos, de la más reciente a la más antigua: Fecha, Concepto (con el
   beneficiario y las observaciones del banco debajo, cuando el extracto los trae), Importe, Estado («Sin factura», «Con
-  factura» o «No necesita factura»), Factura (el proveedor y el número del gasto con el que casa) y Extracto. Se abre en
-  «Sin factura»; buscador por concepto, beneficiario u observaciones y filtros de estado, extracto y fechas, que van en
+  factura» o «No necesita factura»), Factura (el gasto con el que casa, con el nombre que le da Gastos —su proveedor
+  o, si aún no se ha leído, su documento—, su número y su fecha, y debajo la diferencia si su importe no es el del
+  cargo) y Extracto. Se abre en «Sin factura»; buscador por concepto, beneficiario u observaciones y filtros de estado, extracto y fechas, que van en
   la dirección, como la lista abierta. Fecha,
   Concepto e Importe la ordenan. En el teléfono quedan a la vista el concepto y el importe. Acciones de icono: en un
   cargo sin factura, **subir la factura**, **vincular con un gasto** y **no necesita factura**; en uno con factura, **No

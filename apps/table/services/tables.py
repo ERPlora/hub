@@ -15,7 +15,7 @@ from apps.table import events
 from apps.table.models import BOX, Hold, Table, TableSession, Zone
 from apps.table.queries.lookups import find_table, find_zone
 from apps.table.queries.floor import live_sessions, table_out
-from apps.table.schemas.fields import DeletedOut
+from apps.table.schemas.fields import SHOWN_STATUS_SAID, DeletedOut
 from apps.table.schemas.tables import TableBulkIn, TableIn, TableMoveIn, TablePatchIn, TableRefIn
 from apps.table.schemas.floor import TableOut, TablesOut
 from apps.table.services.attempts import table_before
@@ -220,7 +220,7 @@ def bulk_create_tables(ctx: OperationContext, data: TableBulkIn) -> dict:
     expose_api=True,
     ai={
         "description": "Change a table (by its id or number): its number, name, seats, shape, zone, whether it is out "
-        "of service (blocked) or in use. Only what is sent changes.",
+        "of service (blocked) or in use. Only what is sent changes." + SHOWN_STATUS_SAID,
         "risk": "normal",
         "check": ("table.table.get", "table.table.new_zone"),
         "asks": {

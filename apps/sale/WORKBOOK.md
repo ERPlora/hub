@@ -692,7 +692,8 @@ Pasos:
    más los suplementos. Púlsalo: el menú entra en la cuenta como una línea, con sus platos debajo del
    nombre. Cada menú es una línea propia; su cantidad se cambia por unidades enteras.
 5. Cobra como siempre: el menú cobra el importe que tenía al pedirlo aunque después suba de precio,
-   se agote un plato o el menú se retire (también con Menús y combos apagada: cobra lo que congeló). «En el
+   se agote un plato, se quite del menú lo que se eligió o el menú se retire (también con Menús y combos apagada: cobra
+   lo que congeló). «En el
    local» sale en una línea al IVA del menú; «Para llevar» con platos de distinto
    IVA sale en una línea por plato, con el importe repartido según el precio de catálogo de cada uno (6,00 €
    de bocadillo y caña: 4,15 € al 10 % y 1,85 € al 21 %), y sin línea del menú con dinero.

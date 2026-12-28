@@ -41,6 +41,7 @@
         "name": "Name",
         "starts": "Starts",
         "lastRun": "Last run",
+        "lastResult": "Last result",
         "state": "State"
       },
       "neverRan": "Never ran",
@@ -4266,6 +4267,7 @@
       "table__table": {
         "available": "Available",
         "blocked": "Blocked",
+        "inactive": "Inactive",
         "occupied": "Occupied",
         "reserved": "Reserved"
       },

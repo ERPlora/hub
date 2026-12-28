@@ -10,6 +10,7 @@ from django.db.models import (
     CharField,
     Exists,
     ExpressionWrapper,
+    F,
     OuterRef,
     Q,
     Subquery,
@@ -76,7 +77,8 @@ def reserving_holds(now: dt.datetime):
 
 def tables_now(now: dt.datetime, scope: Scope):
     """The tables in use or not (never the deleted ones), each with its status right now: Occupied also while an order
-    from its QR waits to be accepted (Online orders), whatever it was; once the order is decided, what Tables says."""
+    from its QR waits to be accepted (Online orders), whatever it was; once the order is decided, what Tables says. The
+    list of tables shows one out of the service view as inactive, unless a check is still open at it."""
     return Table.objects.filter(is_deleted=False).annotate(
         occupied=Exists(live_sessions().filter(table=OuterRef("pk"))),
         reserving=Exists(reserving_holds(now).filter(table=OuterRef("pk"))),
@@ -90,6 +92,11 @@ def tables_now(now: dt.datetime, scope: Scope):
         serving=ExpressionWrapper(
             Q(is_active=True) & (Q(zone__isnull=True) | Q(zone__is_active=True)),
             output_field=BooleanField(),
+        ),
+        shown_now=Case(
+            When(Q(serving=True) | Q(status_now="occupied"), then=F("status_now")),
+            default=Value("inactive"),
+            output_field=CharField(),
         ),
     )
 
@@ -172,6 +179,7 @@ def table_rows(tables: list[Table], now: dt.datetime) -> list[dict]:
                 "zone_id": table.zone_id,
                 "zone_name": table.zone.name if table.zone_id else None,
                 "in_service": table.serving,
+                "shown_status": table.shown_now,
                 "position_x": table.position_x,
                 "position_y": table.position_y,
                 "width": table.width,

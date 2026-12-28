@@ -19,6 +19,10 @@ def tables(**params) -> list[dict]:
     ]
 
 
+def numbers(**params) -> list[str]:
+    return [row["number"] for row in tables(**params)]
+
+
 NATURAL_ORDER = [
     ["S1", "S2", "S3", "S9", "S10", "S11", "S12"],
     ["1", "2", "3", "10", "21"],
@@ -47,7 +51,6 @@ def test_the_tables_filter_by_zone_status_search_and_service():
     make_table("4", zone=terrace)
     make_table("5", zone=room, is_deleted=True, deleted_at=timezone.now())
     make_session(one)
-    numbers = lambda **p: [row["number"] for row in tables(**p)]  # noqa: E731
     assert numbers() == ["1", "2", "3", "4"]
     assert numbers(zone_id=str(room.id)) == ["1", "2", "3"]
     assert numbers(zone="terrace") == ["4"]
@@ -83,3 +86,37 @@ def test_a_table_whose_own_name_says_table_is_found_by_it():
     make_table("2", name="Window")
     assert [row["number"] for row in tables(search="table by")] == ["1"]
     assert [row["number"] for row in tables(search="Tableau")] == []
+
+
+def test_a_table_out_of_the_service_view_is_listed_inactive_unless_a_check_is_still_open_at_it():
+    """A table switched off, or in a zone switched off, leaves the service view: the list says it is inactive, finds it
+    by that status and no longer counts it as available. A check still open at one keeps it occupied until it is paid,
+    as when a table is blocked."""
+    room, terrace = make_zone("Dining room"), make_zone("Terrace", is_active=False)
+    make_table("1", zone=room)
+    make_table("2", zone=room, is_active=False)
+    make_table("3", zone=terrace)
+    seated = make_table("4", zone=room, is_active=False)
+    make_table("5", zone=room, is_active=False, blocked=True)
+    make_table("6", zone=room, blocked=True)
+    make_session(seated)
+    assert {row["number"]: (row["status"], row["shown_status"]) for row in tables()} == {
+        "1": ("available", "available"),
+        "2": ("available", "inactive"),
+        "3": ("available", "inactive"),
+        "4": ("occupied", "occupied"),
+        "5": ("blocked", "inactive"),
+        "6": ("blocked", "blocked"),
+    }
+    assert numbers(status="inactive") == ["2", "3", "5"]
+    assert numbers(status="available") == ["1"]
+    assert numbers(status="occupied") == ["4"]
+    assert numbers(status="blocked") == ["6"]
+    assert [row["shown_status"] for row in tables(sort="status")] == [
+        "available",
+        "blocked",
+        "inactive",
+        "inactive",
+        "inactive",
+        "occupied",
+    ]

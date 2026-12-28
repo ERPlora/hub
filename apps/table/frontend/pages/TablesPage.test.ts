@@ -109,11 +109,29 @@ describe('TablesPage', () => {
     expect([employee.prop('addable'), employee.prop('rowClickable'), employee.prop<unknown[]>('actions')]).toEqual([false, false, []]);
   });
 
+  it('says «Inactive» of a table out of the service view and finds it by that status', async () => {
+    // Switched off, or in a zone switched off, it is not on the service plan: «Available» would promise a seat.
+    const s = await setup();
+    await s.show(page([...ROWS, tableRow({ id: 't3', number: '3', is_active: false, in_service: false, shown_status: 'inactive' })]));
+    expect(s.cells(2)[4]).toBe('Inactive');
+    const status = s.prop<Array<{ key: string; filter?: { options?: Array<{ value: string; label: string }> } }>>('columns').find((c) => c.key === 'status');
+    expect(status?.filter?.options).toEqual([
+      { value: 'available', label: 'Available' },
+      { value: 'occupied', label: 'Occupied' },
+      { value: 'reserved', label: 'Reserved' },
+      { value: 'blocked', label: 'Blocked' },
+      { value: 'inactive', label: 'Inactive' },
+    ]);
+    s.table().vm.$emit('filtersChange', { status: 'inactive' });
+    await flush();
+    expect(s.list().at(-1)).toEqual({ sort: 'number', status: 'inactive', limit: 50, offset: 0 });
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
-    await s.show(page(ROWS));
+    await s.show(page([...ROWS, tableRow({ id: 't3', number: '3', is_active: false, in_service: false, shown_status: 'inactive' })]));
     expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Buscar mesa…', 'Nueva mesa']);
-    expect(s.cells(1)[4]).toBe('Ocupada');
+    expect([s.cells(1)[4], s.cells(2)[4]]).toEqual(['Ocupada', 'Inactiva']);
   });
 });
 

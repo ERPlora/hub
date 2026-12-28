@@ -102,3 +102,19 @@ def test_a_charge_shows_and_is_found_by_its_details():
     make_charge(description="ADEUDO A SU CARGO", details="SEGUROS LA AMABLE")
     page = charges(search="amable")
     assert [(row.description, row.details) for row in page.rows] == [("ADEUDO A SU CARGO", "SEGUROS LA AMABLE")]
+
+
+def test_a_charge_names_its_expense_as_the_expenses_list_does_its_supplier_else_its_document():
+    make_charge(description="RECIBO IBERDROLA", expense=make_expense(supplier_name="Iberdrola", file_name="iberdrola.pdf"))
+    make_charge(description="PAGO CON TARJETA", expense=make_expense(supplier_name="", file_name="ticket-gasolinera.jpg"))
+    names = {row.description: row.expense.title for row in charges().rows}
+    assert names == {"RECIBO IBERDROLA": "Iberdrola", "PAGO CON TARJETA": "ticket-gasolinera.jpg"}
+
+
+def test_a_charge_says_how_far_it_is_from_its_expenses_total_only_when_they_differ():
+    make_charge(description="RECIBO", amount=4840, expense=make_expense(total=4840))
+    make_charge(description="POR REVISAR", amount=6050, expense=make_expense(total=0))
+    make_charge(description="DE MENOS", amount=1000, expense=make_expense(total=1210))
+    make_charge(description="SIN FACTURA", amount=1550)
+    gaps = {row.description: row.difference for row in charges().rows}
+    assert gaps == {"RECIBO": None, "POR REVISAR": 6050, "DE MENOS": -210, "SIN FACTURA": None}

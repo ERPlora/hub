@@ -15,7 +15,7 @@ import BankChargeList from './BankChargeList.vue';
 
 const CHARGE: BankCharge = {
   id: 'c1', date: '2026-10-03', description: 'RECIBO IBERDROLA', details: '', amount: 12100, status: 'missing', expense: null,
-  statement_id: 's1', statement_name: 'october.xlsx',
+  difference: null, statement_id: 's1', statement_name: 'october.xlsx',
 };
 
 it('refuses the invoice of a charge over 25 MB without sending it', async () => {

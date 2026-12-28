@@ -7,7 +7,7 @@ import BankChargeLinkModal from './BankChargeLinkModal.vue';
 
 const CHARGE: BankCharge = {
   id: 'c1', date: '2026-10-24', description: 'COMPRA CLOUD HOSTING', details: '', amount: 1032, status: 'missing',
-  expense: null, statement_id: 's1', statement_name: 'october.csv',
+  expense: null, difference: null, statement_id: 's1', statement_name: 'october.csv',
 };
 const HOSTING: LinkCandidate = {
   id: 'e1', status: 'to_review', supplier_name: 'Cloud Hosting LLC', number: 'INV-77', issue_date: '2026-10-23', total: 1085,

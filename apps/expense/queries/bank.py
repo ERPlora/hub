@@ -98,6 +98,7 @@ def charge_row(charge: BankCharge) -> dict:
         "amount": charge.amount,
         "status": getattr(charge, "status", None) or status_of(charge),
         "expense": None if expense is None else _expense_of(expense),
+        "difference": None if expense is None or expense.total == charge.amount else charge.amount - expense.total,
         "statement_id": charge.statement_id,
         "statement_name": charge.statement.file_name,
     }
@@ -106,6 +107,7 @@ def charge_row(charge: BankCharge) -> dict:
 def _expense_of(expense) -> dict:
     return {
         "id": expense.pk,
+        "title": expense.title,
         "status": expense.status,
         "supplier_name": expense.supplier_name,
         "number": expense.number,

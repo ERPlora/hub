@@ -1012,7 +1012,7 @@
       "retry": "Reintentar",
       "data": {
         "heading": "Sus datos",
-        "managed": "El nombre, el email y el rol de la invitación se cambian en erplora.com.",
+        "managed": "Cada persona escribe su nombre en «Mi perfil». El email y el rol de la invitación se cambian en erplora.com.",
         "open": "Abrir en erplora.com",
         "notEntered": "Aún no ha entrado en este hub: su PIN y su placa se guardan para cuando entre.",
         "invitation": "Rol de la invitación"

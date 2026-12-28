@@ -6,12 +6,13 @@
 import { ChoiceButton, ChoiceGroup, ImageUpload, type ImageUploadValue, InlineFeedback, SettingsFormFooter, UserAvatar, useSettingsForm } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, setThemeScale, THEME_PALETTES, THEME_SCALES, type ThemePalette, themeScale, useUnsavedScreen } from '@erplora/ui/shell';
-import { IonButton, IonInput, IonRange, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
+import { IonButton, IonInput, IonRange, IonSelect, IonSelectOption, IonSpinner, type RangeCustomEvent } from '@ionic/vue';
 import { computed, getCurrentInstance, ref, shallowRef, watch } from 'vue';
 
 import { sessionChanged } from '../lib/access';
 import { paintAppearance } from '../lib/appearance';
 import { useBaseI18n } from '../lib/i18n';
+import { keepTapOn } from '../lib/keep-tap-on';
 import { onLeftUnsaved } from '../lib/left-unsaved';
 import { useBackIfRefused } from '../lib/saved-switch';
 import type { Preferences, Profile, ProfileLanguage, ProfileThemeMode } from '../operations/profile';
@@ -134,9 +135,10 @@ async function applyPrefs(change: Partial<Preferences>): Promise<boolean> {
 
 const savePrefs = (change: Partial<Preferences>): Promise<void> => backIfRefused(applyPrefs(change));
 
-function chooseScale(scale: number): void {
+function chooseScale(event: RangeCustomEvent): void {
+  keepTapOn(event.target);
   prefsCommand.error.value = null;
-  scaleNotKept.value = !setThemeScale(scale);
+  scaleNotKept.value = !setThemeScale(Number(event.detail.value));
 }
 
 // ── PIN ──
@@ -414,7 +416,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
             :aria-label="t('base.profile.prefs.scale')"
             v-bind="SCALES"
             :value="themeScale"
-            @ion-change="chooseScale(Number($event.detail.value))"
+            @ion-change="chooseScale"
           />
           <p
             class="profile__note"

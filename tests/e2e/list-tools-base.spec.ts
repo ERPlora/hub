@@ -70,11 +70,15 @@ test('REPORTS-F07 — the saved reports, searched, come down with their headers 
   }
 });
 
-test('FLOW-F02 — the automations, searched, come down with their headers and their state in Spanish, «Sin terminar» too', async ({ browser }) => {
+test('FLOW-F02 — the automations, searched, come down with their headers, how each last ran and their state in Spanish, «Sin terminar» too', async ({ browser }) => {
   const { context, page } = await localOwner(browser, DESK, { language: 'es' });
   try {
     const name = `E2E Descarga ${RUN}`;
-    await manualFlow(context, name, [], []);
+    const id = await manualFlow(context, name, [], []);
+    // Run once: its row paints how it ended beside when, and the file says both, each in its column.
+    const ran = await api<{ status: string }>(context, A, 'POST', '/flow/flows/run', { id });
+    expect(ran.status, JSON.stringify(ran.data)).toBe(200);
+    expect(ran.data.status).toBe('succeeded');
     // On, but without the permission its step asks for: it does nothing yet, and its row says so.
     const step = { id: 's1', kind: 'command', operation: 'task.task.create', params: { title: name } };
     await manualFlow(context, `${name} a medias`, [step], []);
@@ -86,11 +90,11 @@ test('FLOW-F02 — the automations, searched, come down with their headers and t
     }
     await page.setViewportSize(DESK);
     const [headers, ...rows] = await listInEveryFormat(page, 'flow-list', 'automatizaciones', 2);
-    expect(headers).toEqual(['Nombre', 'Última vez', 'Estado']);
-    expect(rows.sort((one, other) => String(one[0]).localeCompare(String(other[0])))).toEqual([
-      [name, 'No se ha ejecutado nunca', 'Activa'],
-      [`${name} a medias`, 'No se ha ejecutado nunca', 'Sin terminar'],
-    ]);
+    expect(headers).toEqual(['Nombre', 'Arranca', 'Última vez', 'Último resultado', 'Estado']);
+    const [done, unfinished] = rows.sort((one, other) => String(one[0]).localeCompare(String(other[0])));
+    expect(done[2]).toBeInstanceOf(Date);
+    expect([done[0], done[1], done[3], done[4]]).toEqual([name, 'Solo cuando pulses Ejecutar', 'Terminó bien', 'Activa']);
+    expect(unfinished).toEqual([`${name} a medias`, 'Solo cuando pulses Ejecutar', 'No se ha ejecutado nunca', null, 'Sin terminar']);
   } finally {
     await context.close();
   }

@@ -28,8 +28,8 @@ import { useAttempted } from '../../../../base/frontend/lib/attempted';
 import { useFirstAnswer } from '../composables/useFirstAnswer';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
-import { formatDate, runStatusPill, statePill } from '../lib/phrasing';
-import type { TriggerKind } from '../operations/fields';
+import { formatDate, runStatusPill, stateWords } from '../lib/phrasing';
+import { RUN_STATUSES, type TriggerKind } from '../operations/fields';
 import type { FlowListIn, FlowOut, FlowState } from '../operations/flows';
 
 defineProps<{ /** Automations of the business, unfiltered. */ allTotal: number }>();
@@ -170,6 +170,13 @@ const columns = computed<DataTableColumn<FlowOut>[]>(() => [
     cell: 'lastRun',
     priority: 3,
   },
+  // How it ended, which its row paints beside when it last ran, in a column of its own with the same words.
+  {
+    key: 'last_run.status',
+    label: phrasing.value.t('flow.list.columns.lastResult'),
+    exportOnly: true,
+    exportOptions: RUN_STATUSES.map((value) => ({ value, label: runStatusPill(value, phrasing.value).label })),
+  },
   {
     key: 'enabled',
     label: phrasing.value.t('flow.list.columns.state'),
@@ -302,7 +309,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
           class="flow-list__state"
           @click.stop
         >
-          <StatusPill v-bind="statePill(row, phrasing)" />
+          <StatusPill v-bind="stateWords(row.state, phrasing)" />
           <IonToggle
             :key="repaint"
             :checked="row.enabled"

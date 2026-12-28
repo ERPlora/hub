@@ -42,6 +42,7 @@ const flow = (id: string, over: Partial<FlowOut> = {}): FlowOut =>
     grants: [],
     required_grants: [],
     missing_grants: [],
+    state: 'active',
     version: 1,
     next_fire_at: null,
     created_at: '2026-10-15T10:00:00+02:00',
@@ -52,7 +53,7 @@ const flow = (id: string, over: Partial<FlowOut> = {}): FlowOut =>
     ...over,
   }) as FlowOut;
 
-async function setup(rows: FlowOut[] = [flow('f1'), flow('f2', { enabled: false, name: 'Weekly', trigger: { kind: 'schedule', every: 'day', time: '09:00' }, trigger_label: 'Every day at 9:00 AM', last_run: { id: 'r1', status: 'failed', started_at: '2026-10-15T09:00:00+02:00' } })], answers: Record<string, [number, unknown]> = {}, { locale = 'en', path }: { locale?: 'en' | 'es'; path?: string } = {}) {
+async function setup(rows: FlowOut[] = [flow('f1'), flow('f2', { enabled: false, state: 'paused', name: 'Weekly', trigger: { kind: 'schedule', every: 'day', time: '09:00' }, trigger_label: 'Every day at 9:00 AM', last_run: { id: 'r1', status: 'failed', started_at: '2026-10-15T09:00:00+02:00' } })], answers: Record<string, [number, unknown]> = {}, { locale = 'en', path }: { locale?: 'en' | 'es'; path?: string } = {}) {
   const m = await mountFlow(FlowList, { props: { allTotal: rows.length }, answers, locale, path });
   await m.live();
   await m.result(OP, page(rows, rows.length));
@@ -101,6 +102,11 @@ describe('FlowList', () => {
     expect(second.text()).toContain('Every day at 9:00 AM');
     expect(second.text()).toContain('Stopped by an error');
     expect(second.text()).toContain('Paused');
+  });
+
+  it('says the state of each automation the server says, the one its downloaded file writes (hub#4939)', async () => {
+    const s = await setup([flow('f1', { enabled: true, missing_grants: [], state: 'unfinished' })]);
+    expect(s.rowsShown()[0].find('.flow-list__state').text()).toBe('Unfinished');
   });
 
   it('says when it starts in the server’s words, the ones its downloaded file writes (hub#4939)', async () => {
@@ -163,6 +169,22 @@ describe('FlowList', () => {
     expect(columns.find((c) => c.key === 'last_run')?.exportKey).toBe('last_run.started_at');
     // When it starts, which its row says under its name, in a column of its own (hub#4939).
     expect(columns.find((c) => c.key === 'trigger_label')).toMatchObject({ label: 'Starts', exportOnly: true });
+    // How its last run ended, which its row paints beside when, in a column of its own with the same words (hub#4939).
+    expect(columns.map((c) => c.key)).toEqual(['name', 'trigger_label', 'last_run', 'last_run.status', 'enabled']);
+    expect(columns.find((c) => c.key === 'last_run.status')).toMatchObject({
+      label: 'Last result',
+      exportOnly: true,
+      exportOptions: [
+        { value: 'running', label: 'Running' },
+        { value: 'waiting', label: 'Waiting' },
+        { value: 'calling', label: 'Calling another system' },
+        { value: 'asking', label: 'Waiting for an answer' },
+        { value: 'succeeded', label: 'Finished well' },
+        { value: 'stopped', label: 'Finished: a condition did not hold' },
+        { value: 'failed', label: 'Stopped by an error' },
+        { value: 'cancelled', label: 'Cancelled' },
+      ],
+    });
     const state = columns.find((c) => c.key === 'enabled');
     expect(state?.exportKey).toBe('state');
     expect(state?.exportOptions).toEqual([
@@ -232,7 +254,7 @@ describe('FlowList', () => {
   });
 
   it('the switch turns one on, and warns when it lacks its permissions', async () => {
-    const s = await setup(undefined, { '/api/flow/flows/set_enabled': [200, flow('f2', { enabled: true, missing_grants: ['task.task.create'] })] });
+    const s = await setup(undefined, { '/api/flow/flows/set_enabled': [200, flow('f2', { enabled: true, missing_grants: ['task.task.create'], state: 'unfinished' })] });
     await ionChecked(s.find('flow-list-toggle-f2').element, true);
     await settle();
     expect(s.sent().map((call) => [call.path, call.body])).toEqual([['/api/flow/flows/set_enabled', { id: 'f2', enabled: true }]]);

@@ -2,9 +2,19 @@
 (WORKBOOK.md)."""
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep
 
 from apps.table.events import TABLE_EVENTS
+
+#: A table's status as the list of tables says it, which no model field holds.
+SHOWN_STATUSES = (
+    ("available", pgettext_lazy("table status", "Available")),
+    ("occupied", pgettext_lazy("table status", "Occupied")),
+    ("reserved", pgettext_lazy("table status", "Reserved")),
+    ("blocked", pgettext_lazy("table status", "Blocked")),
+    ("inactive", pgettext_lazy("table status", "Inactive")),
+)
 
 
 class TableConfig(LiveAppConfig):
@@ -16,6 +26,8 @@ class TableConfig(LiveAppConfig):
         "SessionMove": "history",
         "Hold": "history",
     }
+    # Only the shown status: named too, the plain one would tell the assistant «Available» of a table shown «Inactive».
+    choices = {"shown_status": SHOWN_STATUSES}
     kind = "app"
     verbose_name = _("Tables")
     # Registered in the shell (ION_ICONS); `map-outline` waits in UI-REQUESTS.md.

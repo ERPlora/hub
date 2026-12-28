@@ -89,7 +89,11 @@ const columns = computed<DataTableColumn<BankCharge>[]>(() => [
     key: 'status', label: t('expense.bank.status'), cell: 'status', priority: 2, minWidth: '7.5rem',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`expense.bank.${PILL[value].label}`) })) },
   },
-  { key: 'expense', label: t('expense.bank.invoice'), cell: 'expense', priority: 4, minWidth: '8rem', exportKey: 'expense.supplier_name' },
+  { key: 'expense', label: t('expense.bank.invoice'), cell: 'expense', priority: 4, minWidth: '8rem', exportKey: 'expense.title' },
+  // What the invoice paints beside its name, each in a column of its own of the download.
+  { key: 'expense.number', label: t('expense.bank.invoiceNumber'), exportOnly: true },
+  { key: 'expense.issue_date', label: t('expense.bank.invoiceDate'), exportOnly: true },
+  { key: 'difference', label: t('expense.bank.invoiceDifference'), exportOnly: true },
   { key: 'statement_name', label: t('expense.bank.statement'), priority: 5, minWidth: '7rem' },
 ]);
 const filterFields = computed<DataTableFilterField[]>(() =>
@@ -115,11 +119,9 @@ const emptyHeading = computed(() => {
 
 const amount = (value: number) => formatMoney(value, locale.value, money.value);
 const expenseName = (row: BankCharge) => {
-  const name = [row.expense?.supplier_name, row.expense?.number].filter(Boolean).join(' ') || row.expense?.file_name;
+  const name = [row.expense?.title, row.expense?.number].filter(Boolean).join(' ');
   return row.expense?.issue_date ? `${name} · ${formatDate(row.expense.issue_date, locale.value)}` : name;
 };
-/** What the charge and its expense's total are apart, for a pair linked by hand with another amount. */
-const difference = (row: BankCharge) => (row.expense && row.expense.total !== row.amount ? row.amount - row.expense.total : 0);
 
 async function act(event: DataTableActionEvent<BankCharge>): Promise<void> {
   if (event.actionId === 'upload_invoice') {
@@ -224,11 +226,11 @@ async function picked([file]: File[]): Promise<void> {
             {{ expenseName(row) }}
           </RouterLink>
           <small
-            v-if="difference(row)"
+            v-if="row.difference"
             class="bank-charges__difference"
             data-testid="bank-charge-difference"
           >
-            {{ $t('expense.bank.difference', { amount: amount(difference(row)) }) }}
+            {{ $t('expense.bank.difference', { amount: amount(row.difference) }) }}
           </small>
         </span>
         <span v-else>—</span>

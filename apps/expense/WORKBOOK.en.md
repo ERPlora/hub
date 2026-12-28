@@ -138,14 +138,16 @@ fills the screen. On top, beside close, **Copy link** (only the icon) copies tha
 browser's or the phone's back closes it and leaves the list as it was.
 
 ### Statements
-<!-- from WORKBOOK.md sha256:fa22baff51e9 -->
+<!-- from WORKBOOK.md sha256:ae243a24f529 -->
 Two lists chosen at the top, "Charges" and "Statements", with an icon button to **upload a statement**
 (Excel, CSV, PDF or photo); on the computer, the statement can also be dragged and dropped anywhere on the screen.
 
 - **Charges**: what went out in the statements uploaded, newest first: Date, Description (with who was paid and
   the bank's remarks under it, when the statement brings them), Amount, Status ("No invoice", "With invoice" or "No
-  invoice needed"), Invoice (the supplier and the number of the expense it matches) and Statement. It opens on "No
-  invoice"; search by description, payee or remarks and filters of status, statement and dates, which go in the
+  invoice needed"), Invoice (the expense it matches, named as Expenses names it, by its supplier or, while it is not
+  read yet, by its document, with its number and its date, and under it the difference when its amount is not the
+  charge's) and Statement. It opens on "No invoice";
+  search by description, payee or remarks and filters of status, statement and dates, which go in the
   address, as the list open does. Date, Description and Amount sort it. On the phone the description and the
   amount stay in sight. Icon actions: on a charge without invoice, **upload the invoice**, **link to an expense**
   and **no invoice needed**; on one with an invoice, **Not this one**, and its invoice opens the expense; on one that

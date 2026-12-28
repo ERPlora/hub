@@ -5,6 +5,8 @@
 
 export type TableShape = 'square' | 'round' | 'rectangle';
 export type TableStatus = 'available' | 'occupied' | 'reserved' | 'blocked';
+/** As the list of tables shows it: inactive when out of the service view and no check is open at it. */
+export type ShownTableStatus = TableStatus | 'inactive';
 
 export interface PageIn {
   limit?: number;

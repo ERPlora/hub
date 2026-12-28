@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// A person's page, for whoever runs the business. Their name, email and the role of their invitation belong to
-// erplora.com and are changed there; here their role in this business, their PIN and their badge. A badge reader's burst fills the field wherever the focus is. What this
+// A person's page, for whoever runs the business. Their name is the one they write in their «My profile»; their email
+// and the role of their invitation are changed on erplora.com; here their role in this business, their PIN and their badge. A badge reader's burst fills the field wherever the focus is. What this
 // administrator may not change (the owner's way in, one's own badge) is said instead of offered. «Open on erplora.com»
 // leaves the Hub by `openExternalLink` (the installed app opens nothing on a `_blank` link) and is never offered in the
 // Google Play copy (`managementOffered`). Whoever the server refuses it gets «No access», as on any screen their role
