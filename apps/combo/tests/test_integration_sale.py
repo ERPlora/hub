@@ -338,6 +338,21 @@ def test_combo_f08_a_line_whose_choice_was_removed_changes_its_quantity_and_move
     assert charge("f08-stayed", order_id=order).total == 3100
 
 
+def test_combo_f08_a_check_whose_menu_lost_a_choice_goes_to_another_table_and_is_charged_there(day_menu):
+    setup("table.zone.create", {"name": "Room"})
+    for number in ("4", "5"):
+        setup("table.table.create", {"zone": "Room", "number": number})
+    order = open_check()
+    add_menu(order, picks(day_menu, "LEN", "STK", "WAT"))
+    seated = run("table.session.open", {"table": "4", "order_id": order})
+    remove_choice()
+
+    moved = run("table.session.transfer", {"id": str(seated.id), "to_table": "5"})
+
+    assert str(moved.order_id) == order
+    assert charge("f08-table", order_id=order).total == 1550
+
+
 def test_combo_f08_the_kitchen_the_stock_the_ticket_and_the_figures_follow_what_was_ordered(day_menu):
     order = open_check()
     add_menu(order, picks(day_menu, "LEN", "STK", "WAT"), quantity="2")
