@@ -2063,21 +2063,29 @@ hub"); the business keeps nothing until it comes back with the person identified
 Involved: BASE-F13, BASE-F57
 
 ### BASE-F53 Enter from the erplora.com panel without typing the password again
-<!-- from WORKBOOK.md sha256:f3b1fe068ac6 -->
+<!-- from WORKBOOK.md sha256:c259c49cf76f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
 Operations: none
 Steps:
-  1. At erplora.com, with the session open, they tap enter their business.
+  1. At erplora.com, with the session open, they tap enter their business or accept their invitation to it.
   2. The business opens with the person already in, on **Home**, without going through any sign-in screen. Not on a
-     till of the business: there they identify themselves first, with the PIN on **Access** or by signing in to
-     erplora.com again (BASE-F52), unless somebody is already in the business in that browser: then it opens with
-     that person, without asking for the PIN.
-In: the one-time pass erplora.com gives.
+     till of the business with nobody in: there they identify themselves first, with the PIN on **Access** or by
+     signing in to erplora.com again (BASE-F52).
+  3. If somebody is already in on a till of the business and it is the same person, the business opens and they go on as
+     they were, with the same session and without being asked for the PIN. Another person identifies themselves on
+     **Access** as when nobody is in, also when they come from an outside link; whoever was in stays in until they
+     enter, and then that session ends in that browser, as in "Switch user" (BASE-F60).
+  4. Where the PIN is not asked for (a personal device, or a business that does not use it) whoever comes from
+     erplora.com enters, whether or not somebody is in.
+In: the one-time pass erplora.com gives, which says who the person is. A link of the business's own pages brings no pass
+and opens with whoever is already in; the "Log in" of a website with its own domain counts as coming from outside.
 Out: the same as BASE-F52: the session and this browser as a trusted device of the business, so it then offers
 the PIN pad, shows in "Devices" and its mode can be changed.
-If it fails: an expired or already used pass opens nothing: the business asks for erplora.com's sign-in again.
+If it fails: an expired or already used pass opens nothing and ends no session that was open: the business asks for
+erplora.com's sign-in again or, on a till, shows **Access**. If nobody is signed in at erplora.com any more, it asks
+there, and meanwhile whoever was in the business stays in.
 Involved: BASE-F52
 
 ### BASE-F54 Choose the PIN the first time one enters a till
@@ -3339,7 +3347,7 @@ does not undo an action that had already been done.
 Involved: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
 ### BASE-F94 Attach a file
-<!-- from WORKBOOK.md sha256:2f8bdb0e7da6 -->
+<!-- from WORKBOOK.md sha256:78fc9c809e98 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3353,7 +3361,10 @@ Steps:
   3. The assistant does not read the copy of a business: if the person asks it to load it, the assistant loads it
      with its card, as Import does (BASE-F31, BASE-F97). Any attachment, a photo or a PDF too, it keeps in Files when
      asked: it uploads it to the folder with its card, which says it by its name, and the very same file is in the
-     folder, as with "Upload file" (BASE-F73). It also attaches it to an email it writes from the Email inbox, with
+     folder, as with "Upload file" (BASE-F73). If that folder does not exist, no card to upload it shows: the
+     assistant first proposes to make it, and the person confirms each thing only once. The same when making a folder,
+     renaming, moving or deleting from the chat: what Files would not take (something that is not there, a name already
+     taken) never reaches the card. It also attaches it to an email it writes from the Email inbox, with
      the email's card, which names it among the attachments (EMAIL_INBOX-F19). If the page was reloaded before saying
      "yes", it loads, keeps and attaches nothing and asks for it to be attached again.
 In: the files (8 MB each; the copy of a business, 20 MB as in Import; and 20 MB among all those of a question).
@@ -3675,7 +3686,7 @@ anything, it is that action that has to say so. If the turn ends in an error, th
 Involved: BASE-F96, BASE-F97, BASE-F106
 
 ### BASE-F100 What the assistant can do depending on who asks: permissions and a manager's PIN
-<!-- from WORKBOOK.md sha256:4e13e74f69ad -->
+<!-- from WORKBOOK.md sha256:02cc112824fb -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3689,8 +3700,9 @@ Steps:
      BASE-F130) and that its tools are that role's: asked for something none
      of them does, it neither looks for another way nor tells the state of something else, but says in one sentence
      that it is not available to them here, because their role cannot do it or because that app is not on, and who
-     can (to an employee, a manager or the owner; to a manager, the owner or an administrator) or on which screen it
-     is done. What they ask for exists even when their role lacks it: asked for an action of an app that is on that
+     can (to an employee, a manager or the owner; to a manager, the owner or an administrator; and to anyone, the
+     owner or an administrator when it belongs to whoever administers the business, like turning an app on) or on which
+     screen it is done. It calls each role as the screens do, in the language of the conversation. What they ask for exists even when their role lacks it: asked for an action of an app that is on that
      their role does not let them do ("Void my sale of the black coffee" to someone whose role says "No" to voiding),
      the assistant knows which one it is and does not do another in its place (a refund for a void): it says their role
      does not let them and who can, as the screen does on tapping the button, and offers something else only as a

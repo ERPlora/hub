@@ -10,10 +10,15 @@ from base.files.names import _key, clean_path
 from base.files.store import _keep_folder, _prune, _require, _store, scan
 
 
+def deleting(store: Storage, hub: uuid.UUID, path: str) -> tuple[str, str]:
+    """The path a delete takes and whether it is a file or a folder, or its refusal."""
+    path = clean_path(path)
+    return path, _require(store, hub, path)
+
+
 def delete(store: Storage, hub: uuid.UUID, path: str) -> dict:
     """Delete the file at ``path``, or the folder and everything in it; there is no bin."""
-    path = clean_path(path)
-    kind = _require(store, hub, path)
+    path, kind = deleting(store, hub, path)
     try:
         with _store():
             if kind == "file":

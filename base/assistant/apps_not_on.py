@@ -22,7 +22,7 @@ from live.context import OperationContext
 from live.operations import Operation, get
 
 from base import home
-from base.assistant import relevance, tools
+from base.assistant import relevance, tools, who_can
 
 #: The apps not on a turn names at most: the ones whose tools rank first say which does it, and each one more is
 #: tokens in every call of the request.
@@ -43,7 +43,7 @@ TURN_ON = (
     " never a question in your text; once it is on, go on with what they asked. Blocked: a paid app the business"
     " has no right to, bought on erplora.com. Creating: on in a moment. Failed: it is tried again in Apps."
 )
-ASK_WHO_RUNS_IT = " Whoever runs the business turns it on in Apps."
+ASK_WHO_RUNS_IT = " It is turned on in Apps by {who}."
 
 
 def named(ctx: OperationContext, texts: Iterable[str], searched: Iterable[str]) -> list[dict]:
@@ -118,7 +118,9 @@ def said(ctx: OperationContext, apps: list[dict]) -> str:
     if not apps:
         return ""
     lines = [HEADER, *(_line(app) for app in apps)]
-    return "\n".join([*lines, DOES_IT + (TURN_ON if ctx.has(get(ENABLE).permission) else ASK_WHO_RUNS_IT)])
+    if ctx.has(get(ENABLE).permission):
+        return "\n".join([*lines, DOES_IT + TURN_ON])
+    return "\n".join([*lines, DOES_IT + ASK_WHO_RUNS_IT.format(who=who_can.who_runs_it(ctx.language))])
 
 
 def _line(app: dict) -> str:

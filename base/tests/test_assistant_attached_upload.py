@@ -14,7 +14,7 @@ from base.models import Hub, Membership
 from base.schemas.assistant import AN_ATTACHED_FILE
 from base.storage import hub_prefix
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
-from base.tests.assistant_context import asked, turn
+from base.tests.assistant_context import asked, said_yes, turn
 from base.tests.test_services_data import person
 
 __all__ = ["in_business_a"]
@@ -80,8 +80,7 @@ def test_the_files_attached_earlier_are_kept_in_the_folder_with_each_card_and_th
         assert card["operation"] == "base.file.upload"
         # The card names the file the person attached, never its bytes.
         assert [field["value"] for field in card["fields"] if field["name"] == "content_base64"] == [name]
-        yes = {"call_id": drawn["pending"][0]["call_id"], "accepted": True, "typed": card["confirm_word"]}
-        done = turn(owner, messages, drawn["pending"], decision=yes)
+        done = said_yes(owner, messages, drawn)
         ran += [(row["name"], row["outcome"]) for row in done["executed"]]
         pending = done["pending"]
 

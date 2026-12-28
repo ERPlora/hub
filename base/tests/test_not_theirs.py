@@ -71,12 +71,16 @@ def waiter(make_user, void: str, language: str = "es") -> OperationContext:
     return OperationContext(scope=A, actor=member, permissions=access_for(member, A), language=language)
 
 
-def said_of(name: str, language: str = "es") -> str:
-    """How the instructions name an action: its app as the person's menu says it, and what it does."""
+A_MANAGER = {"es": "Who can: a «Encargado» or the «Propietario».", "en": "Who can: a «Manager» or the «Owner»."}
+WHO_RUNS_IT = {"es": "Who can: the «Propietario» or an «Administrador»."}
+
+
+def said_of(name: str, language: str = "es", who: dict[str, str] = A_MANAGER) -> str:
+    """How the instructions name an action: its app as the person's menu says it, what it does and who can."""
     op = get(name)
     with translation.override(language):
         app = str(apps.get_app_config(op.app_label).verbose_name)
-    return f"- «{app}»: {shared.description(op)}"
+    return f"- «{app}»: {shared.description(op)} {who[language]}"
 
 
 def offered(plan: dict) -> list[str]:
@@ -97,7 +101,7 @@ def test_a_void_the_role_says_no_to_is_named_with_who_can_and_never_offered(make
     plan = turn(context, user(said))
     lines = told(plan)
     assert lines[0] == said_of(VOID, language)
-    assert lines[-1] == assistant.not_theirs.RULE.format(who_can="a manager or the owner")
+    assert lines[-1] == assistant.not_theirs.RULE
     assert shared.tool_name(VOID) not in offered(plan)
     assert shared.tool_name(VOID) not in plan["instructions"]
 
@@ -136,8 +140,19 @@ def test_what_an_employee_may_do_names_nothing_and_offers_the_same_tools(make_us
 def test_who_can_goes_by_the_role_above_theirs(make_user):
     """The accountancy firm only reads: what it asks to change is done by the owner or an administrator."""
     plan = turn(person(make_user, Membership.Role.ACCOUNTANT), user("crea el producto Café con leche a 2 euros"))
-    assert said_of(CREATE_PRODUCT) in told(plan)
-    assert told(plan)[-1] == assistant.not_theirs.RULE.format(who_can="the owner or an administrator")
+    assert said_of(CREATE_PRODUCT, who=WHO_RUNS_IT) in told(plan)
+
+
+def test_what_only_who_administers_the_business_may_do_is_never_sent_to_a_manager(make_user):
+    """Asked by an employee to turn an app on, it sent them to «un gestor» or «un gerente»: a manager may not either."""
+    plan = turn(person(make_user, Membership.Role.EMPLOYEE), user("Activa la app Pedidos de venta"))
+    named = [line for line in told(plan) if line.startswith(f"- «Apps»: {shared.description(get('base.app.enable'))}")]
+    assert [line.endswith(WHO_RUNS_IT["es"]) for line in named] == [True]
+
+
+def test_what_a_manager_may_do_is_said_theirs_by_the_name_of_the_screens(make_user):
+    plan = turn(person(make_user, Membership.Role.EMPLOYEE), user("Quiero borrar el producto Flan casero"))
+    assert said_of("inventory.product.delete") in told(plan)
 
 
 def test_at_most_three_actions_are_named_the_best_first(make_user):
@@ -151,7 +166,7 @@ def test_at_most_three_actions_are_named_the_best_first(make_user):
     leading = itertools.takewhile(lambda name: name not in mine, ranked)
     first = [name for name in leading if "create" in name.rsplit(".", 1)[1].split("_")]
     assert len(first) > 3  # positive control: more than three creates not theirs rank before any tool of theirs
-    assert told(turn(context, user(said)))[:-1] == [said_of(name) for name in first[:3]]
+    assert told(turn(context, user(said)))[:-1] == [said_of(name, who=WHO_RUNS_IT) for name in first[:3]]
 
 
 def test_an_action_the_models_search_finds_is_named_in_the_round_that_follows(make_user):

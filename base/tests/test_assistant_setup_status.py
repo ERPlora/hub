@@ -43,6 +43,6 @@ def test_in_setup_the_instructions_name_the_list_by_its_title_in_the_language_of
     step = {"state": "pending", "title": "Tu equipo", "description": "Añade a las personas.", "level": "recommended",
             "actionable": True, "route": "/employees"}
     status = {"title": "Termina de configurar tu negocio", "total": 1, "pending": 1, "unavailable": 0, "items": [step]}
-    said = setup_block(status)
+    said = setup_block(status, "en")
     assert "«Termina de configurar tu negocio»" in said
     assert "Finish setting up" not in said

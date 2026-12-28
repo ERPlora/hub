@@ -15,6 +15,7 @@ from . import (
     devices as devices,
     due_work as due_work,
     dumps as dumps,
+    file_checks as file_checks,
     files as files,
     health as health,
     home as home,

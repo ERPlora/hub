@@ -1075,7 +1075,7 @@ msgstr "Ese archivo o carpeta ya no existe. Actualiza la lista."
 msgid "That file weighs more than %(mb)s MB, the most Files takes."
 msgstr "Ese archivo pesa más de %(mb)s MB, lo máximo que admite Archivos."
 
-#: base/files/listing.py base/files/store.py
+#: base/files/app_folders.py base/files/listing.py
 msgid "That folder no longer exists. Refresh the list."
 msgstr "Esa carpeta ya no existe. Actualiza la lista."
 
@@ -1094,6 +1094,11 @@ msgstr "El archivo no llegó entero. Vuelve a subirlo."
 #: base/files/store.py
 msgid "The file store did not answer. Try again in a moment."
 msgstr "El almacén de archivos no ha respondido. Inténtalo de nuevo en un momento."
+
+#: base/files/store.py
+#, python-format
+msgid "There is no folder “%(folder)s” in Files."
+msgstr "No hay ninguna carpeta «%(folder)s» en Archivos."
 
 #: base/files/create.py base/files/store.py
 msgid "There is already a file or folder with that name here."

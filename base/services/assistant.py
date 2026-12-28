@@ -389,14 +389,14 @@ def _assistant_instructions(
         approvable=[op.name for op in offered if not ctx.has(op.permission)],
     )
     if held and held.own:
-        text += "\n" + assistant.prompt.own_role(held.own.name, held.invitation)
+        text += "\n" + assistant.prompt.own_role(held.own.name, held.invitation, ctx.language)
     if any(op.name == assistant.relevance.FIND_TOOLS for op in offered):
         text += "\n" + assistant.prompt.SEARCH_FIRST
     text += "\n\n" + assistant.business_facts.block(ctx, business, apps, now=timezone.now())
     for block in said:
         text += "\n\n" + block
     if setup:
-        text += "\n\n" + assistant.prompt.setup_block(_assistant_read(ctx, "base.setup.status"))
+        text += "\n\n" + assistant.prompt.setup_block(_assistant_read(ctx, "base.setup.status"), ctx.language)
     return text + "\n\n" + assistant.prompt.language_rule(ctx.language)
 
 
