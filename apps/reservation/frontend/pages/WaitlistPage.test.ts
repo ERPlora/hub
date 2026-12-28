@@ -212,6 +212,20 @@ describe('WaitlistPage', () => {
     expect([form.props('open'), form.props('day')]).toEqual([true, '2026-10-15']);
   });
 
+  it('a search or a filter that finds no one says that no one matches, not that the waitlist is empty', async () => {
+    const s = await setup();
+    await s.result(OP, page([WAITING]));
+    s.table().vm.$emit('update:search', 'nadie');
+    await flush();
+    await s.result(OP, page([]));
+    expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('No one on the waitlist matches your search or filters.');
+    s.table().vm.$emit('update:search', '');
+    s.table().vm.$emit('filtersChange', { is_converted: 'true' });
+    await flush();
+    await s.result(OP, page([]));
+    expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('No one on the waitlist matches your search or filters.');
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.result(OP, page([WAITING]));

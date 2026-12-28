@@ -26,10 +26,13 @@ def codes(menu: dict) -> list[str]:
 
 
 def left(name: str, data: dict, combo) -> list[str]:
-    """Why the till does not offer ``combo`` as ``name`` answers it (empty: it does), the same ``combo.combo.get`` says."""
+    """Why the till does not offer ``combo`` as ``name`` answers it (empty: it does), the same ``combo.combo.get`` says,
+    and its courses with the choices each offers, as that read counts them."""
     menu = run(name, data).menu_left
     read = run("combo.combo.get", {"id": combo.id})
     assert (menu.id, menu.name, menu.sellable, menu.blockers) == (read.id, read.name, read.sellable, read.blockers)
+    on_offer = [(g.id, g.name, sum(o.status == "offered" for o in g.options)) for g in read.groups]
+    assert [(g.id, g.name, g.choices_on_offer) for g in menu.groups] == on_offer
     assert menu.sellable is not bool(menu.blockers)
     return [blocker.code for blocker in menu.blockers]
 
@@ -41,8 +44,26 @@ def test_a_menu_set_up_card_by_card_is_said_on_the_till_after_the_last_one():
     course = said("combo.group.create", {"combo": "Tea", "name": "Sweet"})
     assert (course["menu_left"]["sellable"], codes(course["menu_left"])) == (False, ["combo.no_choices"])
     choices = said("combo.option.bulk_create", {"group_id": course["id"], "product_ids": [str(flan.id), str(custard.id)]})
-    assert choices["menu_left"] == {"id": menu["id"], "name": "Tea", "sellable": True, "blockers": []}
+    assert choices["menu_left"] == {
+        "id": menu["id"],
+        "name": "Tea",
+        "groups": [{"id": course["id"], "name": "Sweet", "choices_on_offer": 2}],
+        "sellable": True,
+        "blockers": [],
+    }
     assert run("combo.combo.for_sale", {}).total == 1
+
+
+def test_a_course_added_to_an_empty_menu_is_heard_in_it_with_no_choice_on_offer():
+    """After a yes to the menu and to its course and a no to the choices, the last word the model has of the menu is the
+    course's answer: it names the course, so the course is not told as missing."""
+    said("combo.combo.create", {"name": "Tea", "price": 650, "tax_category_key": FOOD})
+    course = said("combo.group.create", {"combo": "Tea", "name": "Sweet"})
+    drink = said("combo.group.create", {"combo": "Tea", "name": "Drink", "min_choices": 0})
+    assert drink["menu_left"]["groups"] == [
+        {"id": course["id"], "name": "Sweet", "choices_on_offer": 0},
+        {"id": drink["id"], "name": "Drink", "choices_on_offer": 0},
+    ]
 
 
 def test_a_menu_still_short_of_choices_is_said_off_the_till_with_the_course_it_lacks():

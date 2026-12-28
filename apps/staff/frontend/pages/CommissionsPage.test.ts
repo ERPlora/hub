@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { pick as pickIn, picked } from '../../../../base/frontend/__tests__/date-time-fields';
+import { ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { BUSINESS, business, EMPLOYEE, errorFrame, JAPANESE, type MountOptions, mountStaff, POLISH } from '../__tests__/mount-staff';
 import type { CommissionReportOut } from '../operations/commissions';
 import CommissionsPage from './CommissionsPage.vue';
@@ -181,6 +182,14 @@ describe('CommissionsPage', () => {
     const s = await setup();
     await s.show({ ...REPORT, rows: [], total_sold: 0, total_commission: 0 });
     expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('No one on the team can earn a commission yet.');
+  });
+
+  it('a search that finds no one says nothing matches, not that no one can earn a commission', async () => {
+    const s = await setup();
+    await s.show({ ...REPORT, rows: REPORT.rows.slice(0, 1) });
+    await ionValue(s.wrapper.get('ion-searchbar').element, 'zzqa', 'ionInput');
+    const empty = s.wrapper.findComponent(EmptyState);
+    expect([empty.props('heading'), empty.props('message')]).toEqual(['No results', 'Nothing matches your search or filters.']);
   });
 
   it('loading, then a failure the list says with «Retry»', async () => {

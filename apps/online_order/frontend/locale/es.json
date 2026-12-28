@@ -19,6 +19,7 @@
       },
       "empty": "Aún no hay mesas",
       "emptyMessage": "Da de alta las mesas de tu sala en Mesas: cada una tendrá su propio QR.",
+      "noMatches": "Ninguna mesa coincide con el filtro",
       "goToTables": "Ir a Mesas",
       "loadError": "No se han podido cargar las mesas.",
       "retry": "Reintentar",

@@ -1,14 +1,16 @@
 // FormModal takes a refusal away when it hears the field of that name change. A refusal about a group of controls
 // (a rule's tiers, a schedule's week, the customer chosen in her own search) has no field of its name: the group's
 // `<fieldset name="<key>">` (or the FieldGroup that paints one) says each change the person makes to it, and only that
-// refusal goes.
+// refusal goes. A field written in from outside (a picked card, a server found for an address) says it the same way, from
+// the control of its name.
 import { FormModal, type FormModalError } from '@erplora/ui/components';
+import { IonInput } from '@ionic/vue';
 import { describe, expect, it } from 'vitest';
-import { type Component, defineComponent, h, nextTick } from 'vue';
+import { type Component, defineComponent, h, nextTick, useTemplateRef } from 'vue';
 
 import { flush, mountBase } from '../__tests__/mount-base';
 import FieldGroup from '../components/FieldGroup.vue';
-import { useGroupChange } from './group-change';
+import { tellFieldChanged, useGroupChange } from './group-change';
 
 const RISING = 'Each tier starts at a higher quantity than the one before.';
 const TAKEN = 'That code is taken.';
@@ -67,6 +69,61 @@ describe('useGroupChange', () => {
     const w = await refusedWindow(undefined);
     await w.change();
     expect([w.said('rule-tiers-error'), w.said('rule-code-error')]).toEqual([RISING, TAKEN]);
+    w.unmount();
+  });
+});
+
+describe('tellFieldChanged', () => {
+  const REQUIRED = 'This field is required.';
+  const BOTH: FormModalError = { message: 'Check the fields.', code: 'invalid_payload', fields: { imap_host: REQUIRED, smtp_host: REQUIRED } };
+
+  /** A window refused under `imap_host` and `smtp_host` with the same words, each an `ion-input` of that name;
+   *  `tell(name)` is what a value written in from outside calls. */
+  async function refusedFields() {
+    let tell: (name: string) => void = () => undefined;
+    const Window = defineComponent({
+      setup() {
+        const fields = useTemplateRef<Element>('fields');
+        tell = (name) => tellFieldChanged(fields.value, name);
+        return () =>
+          h(
+            FormModal,
+            { open: true, title: 'Connect', testid: 'connect', error: BOTH },
+            {
+              default: ({ fieldErrors }: { fieldErrors: Record<string, string> }) => [
+                h('div', { ref: 'fields' }, ['imap_host', 'smtp_host'].map((name) => h(IonInput, { name, value: 'x', errorText: fieldErrors[name] ?? '', 'data-testid': name }))),
+              ],
+            },
+          );
+      },
+    });
+    const m = await mountBase(Window);
+    await nextTick();
+    await flush();
+    const words = (name: string) => (document.querySelector(`[data-testid="${name}"]`) as (Element & { errorText?: string }) | null)?.errorText ?? '';
+    return {
+      said: () => [words('imap_host'), words('smtp_host')],
+      tell: async (name: string) => {
+        tell(name);
+        await nextTick();
+        await flush();
+      },
+      unmount: () => m.wrapper.unmount(),
+    };
+  }
+
+  it('the field of that name loses its refusal, and the other saying the same words keeps it', async () => {
+    const w = await refusedFields();
+    expect(w.said()).toEqual([REQUIRED, REQUIRED]);
+    await w.tell('imap_host');
+    expect(w.said()).toEqual(['', REQUIRED]);
+    w.unmount();
+  });
+
+  it('a name no field goes by takes nothing away', async () => {
+    const w = await refusedFields();
+    await w.tell('imap_port');
+    expect(w.said()).toEqual([REQUIRED, REQUIRED]);
     w.unmount();
   });
 });

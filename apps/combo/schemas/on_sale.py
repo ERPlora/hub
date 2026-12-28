@@ -22,11 +22,20 @@ class BlockerOut(Schema):
     group_id: UUID | None
 
 
+class CourseLeftOut(Schema):
+    """A course of that menu, and how many of its choices the till offers now."""
+
+    id: UUID
+    name: str
+    choices_on_offer: int = Field(description="Its choices the till offers now: available, and their product on sale.")
+
+
 class MenuLeftOut(Schema):
     """The menu a course or a choice was written in, as that write leaves it."""
 
     id: UUID
     name: str
+    groups: list[CourseLeftOut] = Field(description="Its courses, in their order.")
     sellable: bool = Field(description="Whether the till offers it now.")
     blockers: list[BlockerOut] = Field(description="Why the till does not offer it.")
 
