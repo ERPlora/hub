@@ -3443,7 +3443,10 @@ Pasos:
      sin mesa ni título», «Crear en Mesas: Nueva mesa».
   3. «Ejecutar» lo hace con la sesión de quien preguntó, con los mismos permisos y las mismas comprobaciones que el
      botón de su pantalla. «Cancelar» o Esc no hacen nada: el asistente sabe que la persona dijo que no y dice que no
-     se hizo porque lo canceló, sin pedirle que lo confirme, porque esa tarjeta ya está cerrada. Tras «Ejecutar», el
+     se hizo porque lo canceló, sin pedirle que lo confirme, porque esa tarjeta ya está cerrada. El no es solo de esa
+     tarjeta: lo que la persona aceptó antes en la misma petición lo sigue contando como hecho, y tras «Ejecutar» en la
+     tarjeta de un menú y en la de su plato y «Cancelar» en la de las opciones, dice que el menú y el plato están
+     creados y que solo faltan las opciones. Tras «Ejecutar», el
      asistente sabe que la persona lo confirmó: lo da por hecho tal como se pidió, dice lo que quedó hecho y no propone
      deshacerlo salvo que se lo pidan. En un cambio (un ajuste, como los de la caja, o los datos de un registro), sabe
      además cómo estaban los datos que mandó, así que nunca lo supone: tras «Ejecutar» dice lo que cambió y lo que ya
