@@ -244,6 +244,26 @@ msgstr "Reserva"
 msgid "By hand"
 msgstr "A mano"
 
+msgctxt "table status"
+msgid "Available"
+msgstr "Disponible"
+
+msgctxt "table status"
+msgid "Occupied"
+msgstr "Ocupada"
+
+msgctxt "table status"
+msgid "Reserved"
+msgstr "Reservada"
+
+msgctxt "table status"
+msgid "Blocked"
+msgstr "Bloqueada"
+
+msgctxt "table status"
+msgid "Inactive"
+msgstr "Inactiva"
+
 msgctxt "table hold"
 msgid "Held"
 msgstr "Retenida"
