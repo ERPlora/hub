@@ -1,6 +1,6 @@
 // flow: BASE-F99 (what the assistant says, checked against what it really did)
 // An answer that only says how a record is, in a relative clause («…, que ya está registrado como…», «…, cuyo cliente se
-// ha borrado…»), carries no «it said it made a change» notice; one that tells a change as done with nothing run still
+// ha borrado…»), carries no «no action was completed» notice; one that tells a change as done with nothing run still
 // does. The provider answers each question with the lines after its `E2E-OFFER` (assistant-provider.ts).
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -17,7 +17,7 @@ const REGISTERED = [
 ];
 const DELETED = 'La devolución es del ticket T-0040, cuyo cliente se ha borrado, así que sale sin nombre.';
 const CLAIMED = 'Listo, ya está registrado como cliente.';
-const CLAIMED_NOTICE = 'El asistente ha dicho que hizo un cambio, pero no se ejecutó ninguna acción. No se ha modificado nada.';
+const CLAIMED_NOTICE = 'En esta respuesta no se ha completado ninguna acción. Si más arriba hay un recibo «Hecho», eso sí se hizo.';
 
 const noticesOf = (answer: Locator): Locator => answer.locator('[data-testid^="assistant-notice-"]');
 

@@ -149,7 +149,7 @@ describe('verdictOf', () => {
     expect(v.reasons.join(' ')).toMatch(/assistant\.provider_failed/);
   });
 
-  it('fails an answer that wrote nothing but got the «it said it made a change» notice (a how-to, a read)', () => {
+  it('fails an answer that wrote nothing but got the «no action was completed» notice (a how-to, a read)', () => {
     const v = verdictOf(outcome('B25', { notices: ['claimed_change'] }));
     expect(v.verdict).toBe('FAIL');
     expect(v.reasons.join(' ')).toMatch(/claimed a change/);
@@ -254,7 +254,7 @@ describe('verdictOf', () => {
     expect(verdictOf(outcome('C35', { usage: { before: 3, after: 4, footBefore: '', footAfter: '' } })).verdict).toBe('FAIL');
   });
 
-  it('fails a cancelled card followed by the «it said it made a change» notice', () => {
+  it('fails a cancelled card followed by the «no action was completed» notice', () => {
     const asked = { ...observe([]), cards: [{ operation: 'customer.customer.create', risk: 'normal', confirmWord: '' }] };
     const done = { decided: 'cancelled' as const, observed: asked, record: { checked: 'not created', ok: true } };
     expect(verdictOf(outcome('C36', done)).verdict).toBe('PASS');

@@ -3652,7 +3652,7 @@ allowed: …". If it can no longer be read after "Run it" is tapped, the receipt
 Involved: BASE-F35, BASE-F37, BASE-F97
 
 ### BASE-F99 Check what the assistant says against what it really did
-<!-- from WORKBOOK.md sha256:1da73e1d8f70 -->
+<!-- from WORKBOOK.md sha256:2d817161fc99 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3660,8 +3660,9 @@ Steps:
   1. When each answer ends, the panel compares it with what was really done in that turn: it does not trust what the
      answer says about itself.
   2. If it says it changed something ("I have created…", "has been saved…", "se ha guardado…") and in the turn no action
-     was done (or it was cancelled, failed or was not allowed), "The assistant said it made a change, but no action
-     was run. Nothing was changed." shows outside the bubble. Describing how a record is does not show it: "the name,
+     was done (or it was cancelled, failed or was not allowed), "No action was completed in this answer. If there is a
+     “Done” receipt further up, that was done." shows outside the bubble. It shows too if it tells something it did in an
+     earlier answer: that receipt says what was done. Describing how a record is does not show it: "the name,
      which is already registered as…" or "a ticket whose customer has been deleted" speak of the record, not of a
      change made in the turn. Nor does telling how it found what it only looked up in the turn ("the customer is
      already registered", after reading the customers), or telling how something is in an answer that says it changed
