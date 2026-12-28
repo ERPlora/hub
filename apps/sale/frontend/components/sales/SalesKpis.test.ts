@@ -23,7 +23,6 @@ const STATS: StatsOut = {
   refunded_total: 500,
   voided_count: 3,
   tax_kind: 'vat',
-  by_payment_method: [{ name: 'Cash', type: 'cash', gross_total: 1250550, refunded_total: 500, total_revenue: 1250050 }],
 };
 /** The figures of a period without a sale: the server names its tax by the territory's. */
 const NO_SALES: StatsOut = {
@@ -36,7 +35,6 @@ const NO_SALES: StatsOut = {
   refunded_total: 0,
   voided_count: 0,
   tax_kind: 'vat',
-  by_payment_method: [],
 };
 
 const KEYS = ['tickets', 'revenue', 'avg-ticket', 'tax', 'discounts', 'voided'];
