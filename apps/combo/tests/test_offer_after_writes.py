@@ -26,10 +26,13 @@ def codes(menu: dict) -> list[str]:
 
 
 def left(name: str, data: dict, combo) -> list[str]:
-    """Why the till does not offer ``combo`` as ``name`` answers it (empty: it does), the same ``combo.combo.get`` says."""
+    """Why the till does not offer ``combo`` as ``name`` answers it (empty: it does), the same ``combo.combo.get`` says,
+    and its courses with the choices each offers, as that read counts them."""
     menu = run(name, data).menu_left
     read = run("combo.combo.get", {"id": combo.id})
     assert (menu.id, menu.name, menu.sellable, menu.blockers) == (read.id, read.name, read.sellable, read.blockers)
+    on_offer = [(g.id, g.name, sum(o.status == "offered" for o in g.options)) for g in read.groups]
+    assert [(g.id, g.name, g.choices_on_offer) for g in menu.groups] == on_offer
     assert menu.sellable is not bool(menu.blockers)
     return [blocker.code for blocker in menu.blockers]
 
