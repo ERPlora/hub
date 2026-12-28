@@ -277,13 +277,24 @@ describe('FilesPage · delete', () => {
     expect(posted(m)).toEqual([]);
   });
 
-  it('a session that ended reads as that', async () => {
+  it('a session that ended shows no notice: the page is going to the way in (BASE-F58)', async () => {
     mocks.confirm.mockResolvedValue(true);
     const m = await open({ onApi: () => reply(401, { error: { code: 'unauthorized', message: 'x' } }) });
     await menu(m, 'marzo.pdf', 'delete');
     await flush();
+    expect(posted(m)).toHaveLength(1);
+    expect(toastError).not.toHaveBeenCalled();
+  });
+});
+
+describe('FilesPage · a session that ended', () => {
+  it('reads as that where the page stays (a download does not reload it)', async () => {
+    vi.mocked(fetchFile).mockRejectedValue(Object.assign(new Error('x'), { code: 'unauthorized' }));
+    const m = await open();
+    await menu(m, 'marzo.pdf', 'download');
+    await flush();
     expect(toastError).toHaveBeenCalledWith(
-      'Could not delete: Your session has expired. Sign in again and try once more.',
+      'Could not download “marzo.pdf”: Your session has expired. Sign in again and try once more.',
     );
   });
 });
