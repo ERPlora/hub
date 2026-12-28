@@ -11,6 +11,8 @@ from live.errors import Conflict, NotFound
 from live.operations import AI, atomic, operation
 from live.outbox import record_event
 
+from apps.customer.queries.orders import linked_customer_id
+from apps.customer.services.writes import lock_customers
 from apps.sale import events
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.queries.business import actor
@@ -33,12 +35,14 @@ from apps.sale.services.discounts import keep_discounts_when_joining, keep_disco
 from apps.sale.services.line_vouchers import _release_vouchers
 from apps.sale.services.orders import (
     ORDER_UNAVAILABLE,
+    _appointment_customer,
     _next_position,
     _close_if_charged,
     _let_go,
     _name_appointment,
     _open_order,
     _out,
+    _put_customer,
     _share_check,
     _still_open,
     _touch,
@@ -172,6 +176,8 @@ def fire(ctx: OperationContext, data: OrderFireIn) -> dict:
     ),
 )
 def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
+    # Her card before the check, the order a charge and a write of Customers take them in.
+    lock_customers(filter(None, [linked_customer_id(data.order_id)]))
     order = _open_order(data.order_id)
     moving = []
     if data.line_ids:
@@ -188,6 +194,7 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
         label=data.label, staff_id=order.staff_id, staff_name=order.staff_name, created_by=actor(ctx)
     )
     keep_discounts_when_splitting(order, new_order, moving)
+    customer_id = _appointment_customer(order, moving)
     _name_appointment(order, moving)
     for position, line in enumerate(moving, start=1):
         line.order = new_order
@@ -198,6 +205,8 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
         events.ORDER_OPENED,
         {"order_id": str(new_order.id), "lines_count": len(moving)},
     )
+    if customer_id:
+        _put_customer(ctx, new_order, customer_id)
     _touch(ctx, order)
     _touch(ctx, new_order)
     _close_if_charged(ctx, order)
