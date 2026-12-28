@@ -1986,15 +1986,21 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Acceso
 Operaciones: ninguna
 Pasos:
-  1. En erplora.com, con la sesión abierta, pulsa entrar en su negocio.
+  1. En erplora.com, con la sesión abierta, pulsa entrar en su negocio o acepta su invitación a él.
   2. El negocio se abre con la persona ya dentro, en **Inicio**, sin pasar por ninguna pantalla de entrada. En una
-     caja del negocio no: antes se identifica ahí, con el PIN en **Acceso** o entrando de nuevo en erplora.com
-     (BASE-F52), salvo que en ese navegador ya haya alguien dentro del negocio: entonces se abre con esa persona,
-     sin pedir el PIN.
-Entra: el pase de un solo uso que da erplora.com.
+     caja del negocio en la que no hay nadie dentro no: antes se identifica ahí, con el PIN en **Acceso** o entrando
+     de nuevo en erplora.com (BASE-F52).
+  3. Si en ese navegador ya hay alguien dentro del negocio, se abre con quien viene de erplora.com, también en una
+     caja y sin pedir el PIN. Si es la misma persona, sigue como estaba. Si es otra, entra con su nombre y su rol, y la
+     sesión de quien estaba se cierra en ese navegador, como en «Cambiar de usuario» (BASE-F60); si aún no tiene PIN,
+     en una caja antes le pide elegirlo (BASE-F54).
+Entra: el pase de un solo uso que da erplora.com, que dice quién es la persona.
 Sale: lo mismo que BASE-F52: la sesión y este navegador como dispositivo de confianza del negocio, así que
-después ofrece el pinpad, sale en «Dispositivos» y su modo se puede cambiar.
-Si falla: un pase caducado o ya usado no abre nada: el negocio vuelve a pedir la entrada de erplora.com.
+después ofrece el pinpad, sale en «Dispositivos» y su modo se puede cambiar. Si ya había alguien dentro, la sesión de
+erplora.com sigue abierta en ese navegador, también en una caja.
+Si falla: un pase caducado o ya usado no abre nada ni cierra la sesión que hubiera: el negocio vuelve a pedir la entrada
+de erplora.com. Si en erplora.com ya no hay nadie con la sesión abierta, la pide allí, y mientras tanto en el negocio
+sigue quien estaba.
 Implicados: BASE-F52
 
 ### BASE-F54 Elegir el PIN la primera vez que se entra en una caja

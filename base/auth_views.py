@@ -52,7 +52,7 @@ from django.views.decorators.http import require_POST, require_safe
 from live.errors import OperationError
 
 from base import access, auth, entry_hold, platform_hub, queries, services
-from base.account_jump import account_jump
+from base.account_jump import account_jump, is_in_already, opens_as_whoever_is_in
 from base.services import demos, sessions, support_entry
 from base.chosen_language import supported_language, with_language_cookie
 from base.models import Membership
@@ -95,12 +95,16 @@ def auth_login(request: HttpRequest) -> HttpResponseRedirect:
         if _is_demo(request):
             return auth.demo_login_redirect(slug, next_path)
         return account_jump(request, slug, next_path, sign_in_again=True)
-    return HttpResponseRedirect(next_path) if _already_in(request) else way_in(request, next_path)
+    if not _already_in(request):
+        return way_in(request, next_path)
+    if _is_demo(request) or opens_as_whoever_is_in(request):
+        return HttpResponseRedirect(next_path)
+    # Not a till's jump: erplora.com keeps its session, of somebody who may be at work in its panel.
+    return auth.login_redirect(HostScopeResolver().resolve(request).key, next_path)
 
 
 def _already_in(request: HttpRequest) -> bool:
-    """Whether the PIN pad would ask somebody whose session is open («Open» on erplora.com). Where the PIN is not
-    offered the jump goes on: it enters without asking, as whoever is signed in on erplora.com."""
+    """Whether the PIN pad would ask somebody whose session is open («Open» on erplora.com)."""
     return request.user.is_authenticated and queries.access.pin_door_open(request, HostScopeResolver().resolve(request).key)
 
 
@@ -139,11 +143,13 @@ def auth_callback(request: HttpRequest) -> HttpResponse:
     result = auth.redeem_code(request.POST.get("code"), slug)
     if not result.ok:
         return (result.refused and _refused_attempt(request)) or account_jump(request, slug, next_path, result.error)
+    back = is_in_already(request, result.user)
     answer = _open_session(request, result.user, slug, next_path)
     if answer is not None:
         return answer
     landing, language = account_landing(request, result.user, slug, next_path)
-    return with_device(request, auth.forget_state(with_language(HttpResponseRedirect(landing), language)))
+    response = HttpResponseRedirect(next_path if back else landing)
+    return with_device(request, auth.forget_state(with_language(response, language)))
 
 
 def account_landing(request: HttpRequest, user: auth.RedeemedUser, slug: str, next_path: str) -> tuple[str, str]:
