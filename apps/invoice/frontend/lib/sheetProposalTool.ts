@@ -109,8 +109,11 @@ export const SHEET_PROPOSE = {
   },
 };
 
-const NOTE =
-  'Proposed just now, and nothing is saved: the person accepts or undoes each proposal on the sheet without telling you. The totals count it only once accepted, and the document is kept only when the person saves it on the sheet. ' +
+/** The document open on the sheet, as the model names it to the person. */
+export type SheetDocument = 'quote' | 'invoice';
+
+const noteOn = (document: SheetDocument) =>
+  `Proposed just now, and nothing is saved: the person accepts or undoes each proposal on the sheet without telling you. The totals count it only once accepted, and the ${document} is kept only when the person saves it on the sheet. ` +
   'This answer is no sign, in a later message, that it still waits: what the sheet holds then comes beside that message.';
 const KIND_WORDS: Record<DraftLine['kind'], string> = { item: 'row', section: 'section', note: 'note' };
 const BLOCK_PLACES: Record<BlockPlace, string> = { before: 'above the table', after: 'under the totals', end: 'at the end of the document, as an annex' };
@@ -154,6 +157,7 @@ export interface ChangedSaid {
 }
 
 export interface ProposalReport {
+  document: SheetDocument;
   proposed: ProposedSaid[];
   changed?: ChangedSaid[];
   sheet: { sections: { title: string; subtotal: string }[]; base: string; tax: string; total: string; total_once_accepted: string };
@@ -203,6 +207,7 @@ function changedSaid(change: Changed, said: Said): ChangedSaid {
 }
 
 interface ReportInput extends Said {
+  document: SheetDocument;
   added: readonly Proposal[];
   changed?: readonly Changed[];
   pending: readonly Proposal[];
@@ -223,10 +228,11 @@ export function proposalReport(input: ReportInput): ProposalReport {
   const sections = lines.filter((line) => line.kind === 'section').map((line) => ({ title: line.description.trim(), subtotal: money(now.subtotals.get(line.uid) ?? 0) }));
   const changed = input.changed?.length ? { changed: input.changed.map((change) => changedSaid(change, input)) } : {};
   return {
+    document: input.document,
     proposed: input.added.map((proposal) => proposedSaid(proposal, lines, input)),
     ...changed,
     sheet: { sections, base: money(now.base), tax: money(now.tax), total: money(now.total), total_once_accepted: money(totalOnceAccepted(lines, input.pending, input)) },
-    note: NOTE,
+    note: noteOn(input.document),
   };
 }
 
@@ -238,6 +244,7 @@ export function proposalNamed(proposal: Proposal): string {
 }
 
 interface NowInput extends Said {
+  document: SheetDocument;
   waiting: readonly Proposal[];
   /** The names of what the person accepted and undid, the last one at the end. */
   accepted: readonly string[];
@@ -246,6 +253,7 @@ interface NowInput extends Said {
 }
 
 export interface SheetNow {
+  document: SheetDocument;
   waiting_to_be_accepted: string[];
   accepted_by_the_person: readonly string[];
   undone_by_the_person: readonly string[];
@@ -253,12 +261,13 @@ export interface SheetNow {
   total_once_accepted?: string;
 }
 
-/** What the model hears of the sheet beside each message of the person: what still waits, what they accepted and undid
- *  there, and its total. */
+/** What the model hears of the sheet beside each message of the person: the document open, what still waits, what they
+ *  accepted and undid there, and its total. */
 export function onTheSheetNow(input: NowInput): SheetNow {
   const { waiting, accepted, undone, lines } = input;
   const money = (cents: number) => formatMoney(cents, input.locale, input.money);
   return {
+    document: input.document,
     waiting_to_be_accepted: waiting.map(proposalNamed),
     accepted_by_the_person: accepted,
     undone_by_the_person: undone,

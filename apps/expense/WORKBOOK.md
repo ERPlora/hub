@@ -317,7 +317,9 @@ Pasos:
    cifras del idioma («21», «5,2»).
 3. Pulsa «Confirmar», o Intro en un campo de texto. El gasto recibe su número de registro, el siguiente
    del año, y cuenta desde ese momento en el balance. En «Tipo de documento» y «Pago», Intro solo elige la
-   opción, y en la fecha abre el calendario.
+   opción, y en la fecha abre el calendario. Confirmado, se abre el siguiente por revisar; tras el último sale
+   «Todo revisado», con cuántos gastos se han registrado en esa tanda, su total y su IVA soportado. Es solo de ese
+   momento: el gasto, abierto otra vez, sale con su documento y sus datos.
 4. Si el proveedor no tenía ficha (por su NIF; sin NIF, por su nombre), se da de alta.
 Entra: el gasto «Por revisar».
 Sale: el gasto confirmado, con su año y su número de registro; Gastos avisa

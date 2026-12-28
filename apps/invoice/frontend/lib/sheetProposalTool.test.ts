@@ -24,7 +24,7 @@ const TERMS: Proposal = { id: 3, kind: 'block', place: 'after', block: { uid: 0,
 const WEDDINGS = { name: 'Bodas Mar, S.L.', taxId: 'B-12345678', address: 'Calle Mayor 1', attention: 'Marta Ríos' };
 const CARD = { customer_id: 'c1', customer_name: 'Bodas Mar SL', customer_tax_id: 'B12345678', customer_address: 'Calle Mayor 1, 36201 Vigo, Spain', customer_country: 'ES' };
 
-const report = (added: Proposal[], pending = added, lines = ROWS, changed: Changed[] = []) => proposalReport({ added, changed, pending, lines, money: EUR, locale: 'es' });
+const report = (added: Proposal[], pending = added, lines = ROWS, changed: Changed[] = []) => proposalReport({ added, changed, pending, lines, money: EUR, locale: 'es', document: 'quote' });
 const plainText = (value: unknown) => plain(JSON.stringify(value));
 
 describe('SHEET_PROPOSE', () => {
@@ -99,9 +99,18 @@ describe('proposalReport', () => {
 
   it('says what is proposed as of now, never as what will still wait: the person settles it without telling the model', () => {
     const said = report([PAINT], [PAINT, UPKEEP]);
-    expect(Object.keys(said)).toEqual(['proposed', 'sheet', 'note']);
+    expect(Object.keys(said)).toEqual(['document', 'proposed', 'sheet', 'note']);
     expect(said.note).toBe(
-      'Proposed just now, and nothing is saved: the person accepts or undoes each proposal on the sheet without telling you. The totals count it only once accepted, and the document is kept only when the person saves it on the sheet. ' +
+      'Proposed just now, and nothing is saved: the person accepts or undoes each proposal on the sheet without telling you. The totals count it only once accepted, and the quote is kept only when the person saves it on the sheet. ' +
+        'This answer is no sign, in a later message, that it still waits: what the sheet holds then comes beside that message.',
+    );
+  });
+
+  it('names the document open on the sheet, a quote or an invoice, never one for the other (hub#5063)', () => {
+    const onInvoice = proposalReport({ added: [PAINT], pending: [PAINT], lines: ROWS, money: EUR, locale: 'es', document: 'invoice' });
+    expect([report([PAINT]).document, onInvoice.document]).toEqual(['quote', 'invoice']);
+    expect(onInvoice.note).toBe(
+      'Proposed just now, and nothing is saved: the person accepts or undoes each proposal on the sheet without telling you. The totals count it only once accepted, and the invoice is kept only when the person saves it on the sheet. ' +
         'This answer is no sign, in a later message, that it still waits: what the sheet holds then comes beside that message.',
     );
   });
@@ -158,11 +167,12 @@ describe('proposalReport', () => {
 });
 
 describe('onTheSheetNow', () => {
-  const now = (waiting: Proposal[], accepted: string[] = [], undone: string[] = []) =>
-    JSON.parse(plainText(onTheSheetNow({ waiting, accepted, undone, lines: ROWS, money: EUR, locale: 'es' }))) as unknown;
+  const now = (waiting: Proposal[], accepted: string[] = [], undone: string[] = [], document: 'quote' | 'invoice' = 'quote') =>
+    JSON.parse(plainText(onTheSheetNow({ waiting, accepted, undone, lines: ROWS, money: EUR, locale: 'es', document }))) as unknown;
 
   it('says what still waits, what the person accepted and undid, and the totals now and once all is accepted', () => {
     expect(now([PAINT, TERMS], ['row «Gloss»'], ['note «No tips»'])).toEqual({
+      document: 'quote',
       waiting_to_be_accepted: ['row «Paint»', 'block «Terms»'],
       accepted_by_the_person: ['row «Gloss»'],
       undone_by_the_person: ['note «No tips»'],
@@ -172,7 +182,11 @@ describe('onTheSheetNow', () => {
   });
 
   it('says that nothing waits, and only the total now', () => {
-    expect(now([])).toEqual({ waiting_to_be_accepted: [], accepted_by_the_person: [], undone_by_the_person: [], total: '242,00 €' });
+    expect(now([])).toEqual({ document: 'quote', waiting_to_be_accepted: [], accepted_by_the_person: [], undone_by_the_person: [], total: '242,00 €' });
+  });
+
+  it('says which document is open on the sheet beside each message, a quote or an invoice (hub#5063)', () => {
+    expect(now([], [], [], 'invoice')).toMatchObject({ document: 'invoice' });
   });
 });
 

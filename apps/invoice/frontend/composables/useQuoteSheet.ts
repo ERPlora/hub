@@ -62,7 +62,7 @@ export function useQuoteSheet(id: () => string | undefined) {
   };
   const sheet = useSheetBlocks({ blocks: draft.blocks, noteShown: draft.noteShown, notes: draft.notes }, { t, payment });
   const customer = { find: useCustomerMatch().find, take: draft.takeCustomer };
-  const proposals = useSheetProposals({ lines: draft.lines, blocks: draft.blocks, customer }, { t, locale: () => locale.value, payment });
+  const proposals = useSheetProposals({ lines: draft.lines, blocks: draft.blocks, customer }, { t, locale: () => locale.value, document: 'quote', payment });
 
   if (!id()) draft.load(null);
   const templates = useSheetTemplates(draft, { fresh: !id(), own: () => quote.value?.template?.id, logo });
