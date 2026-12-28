@@ -1,6 +1,6 @@
 // flow: BASE-F58 (base/WORKBOOK.md)
-// The owner of `a` on Demo's list, with the Hub in Spanish, when their session ends (its row goes, as when the shift
-// is over): the next thing they open there (a search, which follows a new query) finds no session, and the page reloads
+// The owner of `a` on Demo's list, with the Hub in Spanish, when their session expires (as when the shift is over): the
+// next thing they open there (a search, which follows a new query) finds no session, and the page reloads
 // by itself (`@erplora/ui`, `host-closed.ts`), through the SaaS and back in. On a tablet that reload takes a few
 // seconds, so here it is held: meanwhile the list never shows a load error, and once it goes on, the page is back on
 // the list. Each size leaves a capture of the list while the reload is held.
@@ -62,8 +62,8 @@ test('BASE-F58: the session ends, and the list opened next shows no load error w
     const host = new URL(A).hostname;
     const session = (await context.cookies(A)).find((cookie) => cookie.name === 'sessionid' && cookie.domain === host)?.value;
     expect(session, 'the hub session of this browser').toBeTruthy();
-    psql(`DELETE FROM django_session WHERE session_key = '${session}'`);
-    expect(psql(`SELECT count(*) FROM django_session WHERE session_key = '${session}'`)).toBe('0');
+    psql(`UPDATE django_session SET expire_date = now() - interval '1 minute' WHERE session_key = '${session}'`);
+    expect(psql(`SELECT count(*) FROM django_session WHERE session_key = '${session}' AND expire_date > now()`)).toBe('0');
 
     await watchLoadErrors(page);
     const reload = await holdReloads(page);
