@@ -102,6 +102,15 @@ describe('CatalogPicker', () => {
     expect(s.find('sheet-add-catalog').exists()).toBe(false);
   });
 
+  it('stays the same when the answer names the apps that are not on', async () => {
+    const inventory = { id: 'inventory', name: 'Inventory', summary: '', state: 'off', mandatory: false, may_turn_on: true };
+    const none = await setup({ answers: { [PATH]: [200, { sources: [], rows: [], apps_not_on: [inventory] }] } });
+    expect(none.find('sheet-add-catalog').exists()).toBe(false);
+    const services = await setup({ answers: { [PATH]: [200, { sources: ['service'], rows: [HAIRCUT], apps_not_on: [inventory] }] } });
+    expect(services.find('sheet-add-catalog').exists()).toBe(true);
+    expect(document.body.textContent).not.toContain('Inventory');
+  });
+
   it('still offers it when that first question fails: the search says so itself', async () => {
     const s = await setup({ answers: { [PATH]: [500, { error: { code: 'server_error', message: 'Down' } }] } });
     expect(s.find('sheet-add-catalog').exists()).toBe(true);
