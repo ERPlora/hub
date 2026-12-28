@@ -154,9 +154,14 @@ class FileOut(Schema):
     preview: FilePreview
 
 
-class FileUploadIn(Schema):
+class FilePlaceIn(Schema):
+    """Where an upload goes: what its check reads, without the file."""
+
     folder: str = file_path(gettext_noop("Folder"))
     name: str = Field(max_length=1000, description="The file's name, «marzo.pdf»; a taken one becomes «marzo (1).pdf».")
+
+
+class FileUploadIn(FilePlaceIn):
     content_base64: str = Field(
         max_length=FILE_UPLOAD_BASE64_MAX,
         title=gettext_noop("File"),

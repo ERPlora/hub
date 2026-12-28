@@ -105,7 +105,8 @@ def _folder_exists(store: Storage, hub: uuid.UUID, folder: str) -> bool:
 
 def _require_folder(store: Storage, hub: uuid.UUID, folder: str) -> None:
     if not _folder_exists(store, hub, folder):
-        raise NotFound(gettext("That folder no longer exists. Refresh the list."), code="base.file_folder_missing")
+        message = gettext("There is no folder “%(folder)s” in Files.") % {"folder": folder}
+        raise NotFound(message, code="base.file_folder_missing")
 
 
 def _require(store: Storage, hub: uuid.UUID, path: str) -> Literal["file", "folder"]:
