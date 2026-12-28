@@ -19,6 +19,7 @@
       },
       "empty": "No tables yet",
       "emptyMessage": "Add the tables of your room in Tables: each one gets its own QR.",
+      "noMatches": "No table matches the filter",
       "goToTables": "Go to Tables",
       "loadError": "The tables could not be loaded.",
       "retry": "Retry",
