@@ -33,7 +33,8 @@ la caja la enseña en su propia línea.
   por su id o por el número de su venta (la activa). Un empleado ve solo las suyas.
 - **El informe** (F13, `tip.report.get`): las propinas activas de un periodo, con tarjeta, en efectivo y de otras
   formas, por persona (las sin asignar y las del bote, al final) o por jornada fichada en Control horario, que se lee
-  por su nombre (`attendance.record.list`) si está activo; las anotadas fuera de toda jornada, en una línea aparte.
+  por su nombre (`attendance.record.list`) si está activo; las anotadas fuera de toda jornada, en una línea aparte. Las
+  anuladas del periodo van en `voided`, sin contar en ninguna línea ni en el total.
 - **Mis propinas** (F14, `tip.report.mine`): las de la ficha de Personal de quien pregunta, de hoy y de la semana
   (desde el lunes); sin ficha, 409 `tip.member_not_linked`.
 - **Declarar** (F07, `tip.declaration.add`): las propinas en efectivo que quien pregunta recibió en mano en su jornada

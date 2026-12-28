@@ -171,6 +171,8 @@ export interface ReportOut {
   shifts_available: boolean;
   rows: ReportRowOut[];
   totals: TipFiguresOut;
+  /** The period's voided tips, in no row nor in `totals`. */
+  voided: TipFiguresOut;
 }
 
 /** `MineOut`: the caller's own tips of today and of the week, from Monday. */

@@ -618,7 +618,7 @@ assistant says so before the "yes". The "yes" holds only for what the card showe
 confirming, nothing is touched.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:709958ea9e29 -->
+<!-- from WORKBOOK.md sha256:44985469c7ac -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -636,7 +636,7 @@ confirming, nothing is touched.
 | The distribution preview of a day | manage | F10 | `tip.policy.preview` |
 | A day of the distribution: whether it is approved and each person's fixed share | manage | F11 | `tip.pool.get` |
 | Each person's pending payout, or one person's: what was approved, what was paid and what is left | manage | F12, F13 | `tip.payout.due` |
-| The report of a period, by person or by shift | manage | F13 | `tip.report.get` |
+| The report of a period, by person or by shift, and apart how many voided tips it has and how much they come to | manage | F13 | `tip.report.get` |
 | The own tips of whoever asks, of today and of the week, and what was paid to them and what is owed to them | view tips | F14 | `tip.report.mine` |
 
 ### What it offers: actions (they change data)

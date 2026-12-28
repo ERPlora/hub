@@ -386,8 +386,10 @@ def _by_shift(shifts: list, rows: QuerySet[Tip]) -> list[dict]:
         "description": "The team's active tips of a period of business days (today when none is said), by card, in "
         "cash and any other way, in cents, with how many: a line per person (the unassigned and the pool's last) or, by "
         "shift, a line per working day clocked in Time clock with the tips of its person recorded while it ran and one "
-        "line with those recorded outside every working day; and the period's totals. Without Time clock on, by shift "
-        "gives no lines and shifts_available is false.",
+        "line with those recorded outside every working day; and the period's totals. The tips voided among those of the "
+        "period come apart, in voided, and count in no line nor total. A tip to the pool has no person: the line "
+        "without one adds the pool's active tips to the unassigned ones, and voided includes the pool's voided ones. "
+        "Without Time clock on, by shift gives no lines and shifts_available is false.",
     },
 )
 def get_report(ctx: OperationContext, params: ReportIn) -> dict:
@@ -402,7 +404,13 @@ def get_report(ctx: OperationContext, params: ReportIn) -> dict:
         "shifts_available": lines is not None,
         "rows": lines or [],
         "totals": rows.aggregate(**_figures()),
+        "voided": _voided(first, last).aggregate(**_figures()),
     }
+
+
+def _voided(first: dt.date, last: dt.date) -> QuerySet[Tip]:
+    """The voided tips of the period, those the list shows filtered by that status and those days."""
+    return _filtered(TipListIn(status=Tip.Status.VOIDED, date_from=first, date_to=last))
 
 
 def _shift_lines(ctx: OperationContext, first: dt.date, last: dt.date, rows: QuerySet[Tip]) -> list[dict] | None:

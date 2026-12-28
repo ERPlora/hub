@@ -288,6 +288,9 @@ class ReportOut(Schema):
     )
     rows: list[ReportRowOut] = Field(description="By person, the unassigned last; by shift, the outside ones last.")
     totals: FiguresOut = Field(description="The period's active tips.")
+    voided: FiguresOut = Field(
+        description="The voided tips among those recorded in the period, the pool's too: in no line nor in totals."
+    )
 
 
 class MineOut(Schema):
