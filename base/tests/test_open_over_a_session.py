@@ -1,8 +1,9 @@
 """«Open» and «Accept and enter» on erplora.com in a browser where somebody is already in the business (BASE-F53).
 
-The business opens as whoever is signed in on erplora.com, never as whoever happened to be in: the jump goes on to
-erplora.com's one-time code and the callback compares the two. The same person keeps the session they had (no PIN,
-nothing asked, their other tabs untouched); another person's entry ends the session that was open and opens theirs.
+The business never opens as whoever happened to be in. On a till the jump goes on to erplora.com only to know who comes:
+the same person goes on with their session untouched, and anybody else identifies themselves on the Access page, as with
+nobody in, since a session of erplora.com left behind on a till opens nothing by itself. Where the PIN is not offered,
+whoever comes enters, as with nobody in.
 
 Javi is in, by PIN, on a till of ``hub_a``; Bea is the one erplora.com vouches for.
 """
@@ -15,12 +16,13 @@ from django.contrib.sessions.models import Session
 from django.utils import timezone
 
 from base import access
+from base.auth import STATE_COOKIE
 from base.models import Hub, Membership
 from base.models.access import AccessSettings, TrustedDevice
 from base.models.sessions import SessionOwner
 from base.tenancy.context import use_hub
 from base.tests.test_access_account import enter
-from base.tests.test_access_entry import SAAS_LOGIN, TILL_ACCOUNT, a_device, as_a_browser, page, query, till_asks, with_pin
+from base.tests.test_access_entry import TILL_ACCOUNT, a_device, as_a_browser, page, query, till_asks, with_pin
 from base.tests.test_auth_views import A, B, HOST, ON_HUB_A, host_of
 
 pytestmark = ON_HUB_A
@@ -68,50 +70,108 @@ def who_is_in(client) -> tuple[str, str] | None:
     return user["label"], Membership.objects.get(user__username=username, host=A).role
 
 
-class TestAnotherPersonIsIn:
-    @pytest.mark.parametrize("known", [False, True], ids=["accepting the invitation", "opening the business"])
-    def test_whoever_comes_from_erplora_com_enters_with_their_role(self, client, javi_in, make_user, fake_saas, known):
-        if known:
-            make_user("saas:2", host=A, role="hub_manager", first_name="Bea")
-        fake_saas(body=BEA)
-        jump = to_open(client, "/sale/pos")
-        assert jump["Location"].startswith(f"{SAAS_LOGIN}?hub={A}&next=/sale/pos&state=")
-        answer = back_from(client, jump, "/sale/pos")
-        # The business enters its tills by PIN and Bea has none yet: she chooses it on her way in.
-        assert answer["Location"] == "/pin/setup?next=%2Fsale%2Fpos"
-        assert who_is_in(client) == ("Bea", "hub_manager")
+def assert_only_session(client, ended: str, saas_user_id: str) -> None:
+    """The session ``ended`` left nothing behind: the only one of the browser is ``saas_user_id``'s."""
+    assert not Session.objects.filter(session_key=ended).exists()
+    [owner] = SessionOwner.objects.all()
+    assert (owner.session_id, owner.saas_user_id) == (client.session.session_key, saas_user_id)
 
-    def test_the_session_that_was_open_ends_and_leaves_nothing_behind(self, client, javi_in, fake_saas):
-        fake_saas(body=BEA)
-        back_from(client, to_open(client))
-        assert not Session.objects.filter(session_key=javi_in).exists()
-        [owner] = SessionOwner.objects.all()
-        assert (owner.session_id, owner.saas_user_id) == (client.session.session_key, "2")
 
-    def test_the_session_that_was_open_is_whole_until_the_other_person_is_identified(self, client, javi_in, fake_saas):
-        fake_saas(body=BEA)
-        to_open(client)
+class TestAnotherPersonIsInOnATill:
+    """They identify themselves as on a till with nobody in: the pass alone opens nothing."""
+
+    @pytest.fixture
+    def bea(self, make_user, hub_a):
+        """Bea, the owner, who has a PIN of her own."""
+        bea = make_user("saas:2", host=A, role="hub_owner", first_name="Bea")
+        with use_hub(hub_a):
+            return str(with_pin(bea, "9071").pk)
+
+    @pytest.mark.parametrize("site", FROM_OUTSIDE.values(), ids=FROM_OUTSIDE)
+    def test_the_owner_s_pass_does_not_open_her_session_whoever_sent_the_browser_there(
+        self, client, javi_in, bea, fake_saas, site
+    ):
+        fake_saas(body={**BEA, "role": "hub_owner"})
+        answer = back_from(client, to_open(client, "/sale/pos", site), "/sale/pos")
+        assert answer["Location"] == "/login?next=%2Fsale%2Fpos"
         assert client.session.session_key == javi_in
         assert who_is_in(client) == ("Javi", "hub_employee")
 
-    @pytest.mark.parametrize("mode", access.DEVICE_MODES)
-    @pytest.mark.parametrize("policy", [access.PER_SHIFT, access.NEVER])
-    def test_on_every_kind_of_device(self, client, javi_in, hub_a, fake_saas, mode, policy):
+    def test_a_form_that_arrives_without_the_till_s_own_cookies_does_not_open_it_either(
+        self, client, javi_in, bea, fake_saas
+    ):
+        # Where erplora.com and the hub are two sites, as in development, only the jump's own cookie comes with it.
+        fake_saas(body=BEA)
+        jump = to_open(client)
+        for name in [name for name in client.cookies if name != STATE_COOKIE]:
+            del client.cookies[name]
+        assert back_from(client, jump)["Location"] == "/login?next=%2F"
+        assert Session.objects.get().session_key == javi_in
+
+    def test_whoever_just_accepted_their_invitation_identifies_themselves_too(self, client, javi_in, fake_saas):
+        fake_saas(body=BEA)
+        assert back_from(client, to_open(client))["Location"] == "/login?next=%2F"
+        assert who_is_in(client) == ("Javi", "hub_employee")
+
+    def test_a_pass_that_comes_back_once_the_session_ended_opens_nothing_either(self, client, javi_in, bea, fake_saas):
+        jump = to_open(client)
+        as_a_browser(client, client.post("/auth/logout", HTTP_HOST=HOST))
+        fake_saas(body=BEA)
+        assert back_from(client, jump)["Location"].startswith("/login?")
+        assert who_is_in(client) is None
+
+    def test_her_pin_there_ends_the_other_session_and_opens_hers(self, client, javi_in, bea, fake_saas):
+        fake_saas(body=BEA)
+        back_from(client, to_open(client))
+        body = json.dumps({"person": bea, "pin": "9071", "next": "/"})
+        assert client.post("/auth/pin", body, content_type="application/json", HTTP_HOST=HOST).status_code == 200
+        assert who_is_in(client) == ("Bea", "hub_owner")
+        assert_only_session(client, javi_in, "2")
+
+    def test_her_account_there_asks_for_the_credentials_and_opens_hers(self, client, javi_in, fake_saas):
+        fake_saas(body=BEA)
+        back_from(client, to_open(client))
+        jump = client.get("/auth/login", {"next": "/", "account": "1"}, HTTP_HOST=HOST)
+        assert till_asks(jump) == TILL_ACCOUNT
+        # The business enters its tills by PIN and Bea has none yet: she chooses it on her way in.
+        assert back_from(client, jump)["Location"] == "/pin/setup?next=%2F"
+        assert who_is_in(client) == ("Bea", "hub_manager")
+        assert_only_session(client, javi_in, "2")
+
+
+class TestAnotherPersonIsInWhereThePinIsNotOffered:
+    @pytest.mark.parametrize(
+        ("mode", "policy"),
+        [(access.PERSONAL, access.PER_SHIFT), (access.PERSONAL, access.NEVER), (access.SHARED, access.NEVER)],
+    )
+    def test_whoever_comes_enters_as_with_nobody_in(self, client, javi_in, hub_a, fake_saas, mode, policy):
         with use_hub(hub_a):
             TrustedDevice.objects.update(mode=mode)
             AccessSettings.objects.create(pin_policy=policy)
         fake_saas(body=BEA)
-        back_from(client, to_open(client))
+        assert back_from(client, to_open(client))["Location"] == "/"
         assert who_is_in(client) == ("Bea", "hub_manager")
+        assert_only_session(client, javi_in, "2")
 
 
 class TestTheSamePersonIsIn:
-    def test_the_business_opens_with_the_session_they_had_and_nothing_asked(self, client, javi_in, fake_saas):
+    def test_the_business_opens_with_the_session_they_had_untouched(self, client, javi_in, fake_saas):
+        ends = client.session["_session_expiry"]
         fake_saas(body=JAVI)
         answer = back_from(client, to_open(client, "/sale/pos"), "/sale/pos")
         assert (answer.status_code, answer["Location"]) == (302, "/sale/pos")
         assert client.session.session_key == javi_in
+        assert client.session["_session_expiry"] == ends
+        assert client.session["credential"] == SessionOwner.Credential.PIN
+        assert SessionOwner.objects.get().credential == SessionOwner.Credential.PIN
         assert who_is_in(client) == ("Javi", "hub_employee")
+
+    def test_their_pass_opens_nothing_once_the_session_ended_on_the_way(self, client, javi_in, fake_saas):
+        jump = to_open(client)
+        as_a_browser(client, client.post("/auth/logout", HTTP_HOST=HOST))
+        fake_saas(body=JAVI)
+        back_from(client, jump)
+        assert who_is_in(client) is None
 
     def test_somebody_who_left_their_pin_for_later_is_not_asked_for_it_again(self, client, javi, hub_a, make_user, fake_saas):
         with use_hub(hub_a):
@@ -148,13 +208,6 @@ class TestNobodyIsIn:
         as_a_browser(client, client.post("/auth/logout", HTTP_HOST=HOST))
         assert to_open(client, site=site)["Location"] == "/login?next=%2F"
 
-    def test_whose_session_ended_on_the_way_enters_with_the_account(self, client, javi_in, fake_saas):
-        jump = to_open(client)
-        Session.objects.all().delete()
-        fake_saas(body=JAVI)
-        back_from(client, jump)
-        assert who_is_in(client) == ("Javi", "hub_employee")
-
 
 class TestWithoutComingFromErploraCom:
     def test_the_address_of_the_business_opens_as_whoever_is_in(self, client, javi_in, spa_manifest):
@@ -181,7 +234,7 @@ class TestWhatDoesNotIdentifyAnybody:
     def test_a_spent_or_expired_pass_leaves_the_session_that_was_open(self, client, javi_in, fake_saas):
         fake_saas(status=400, body={"error": {"code": "invalid_code", "message": "Used"}})
         answer = back_from(client, to_open(client))
-        assert query(answer)["error"] == "invalid_code"
+        assert answer["Location"] == "/login?next=%2F"
         assert client.session.session_key == javi_in
         assert who_is_in(client) == ("Javi", "hub_employee")
 

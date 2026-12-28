@@ -21,6 +21,11 @@ def account_jump(
     return auth.login_redirect(slug, next_path, error=error, asks=asks)
 
 
+def is_in_on_a_till(request: HttpRequest, slug: str) -> bool:
+    """Whether somebody's session is open where the PIN pad would ask them («Open» on erplora.com)."""
+    return request.user.is_authenticated and queries.access.pin_door_open(request, slug)
+
+
 def opens_as_whoever_is_in(request: HttpRequest) -> bool:
     """Whether ``/auth/login`` was reached from a page of this hub itself («Log in» on its website, the shell's gate).
     From anywhere else (erplora.com's «Open», an invitation) the person who comes may be another one. An installed web
@@ -28,6 +33,7 @@ def opens_as_whoever_is_in(request: HttpRequest) -> bool:
     return request.headers.get("Sec-Fetch-Site") == "same-origin"
 
 
-def is_in_already(request: HttpRequest, user: auth.RedeemedUser) -> bool:
-    """Whether the person of erplora.com's code is the one whose session this browser has open."""
-    return request.user.get_username() == sessions.username_for(user.user_id)
+def ask_who_comes(request: HttpRequest, slug: str, next_path: str) -> HttpResponseRedirect:
+    """The jump from a till with somebody in. Not a till's jump: erplora.com keeps its session, of somebody who may be
+    at work in its panel."""
+    return auth.who_comes_redirect(slug, next_path, request.session.get(sessions.SAAS_USER_ID_SESSION_KEY, ""))

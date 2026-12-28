@@ -1,7 +1,7 @@
 // flow: BASE-F53 (base/WORKBOOK.md) · HUBS-F11, HUBS-F25 of the SaaS (hubs/WORKBOOK.md)
 // A till where the owner is in the business and a new employee signs in on erplora.com in the same browser: «Accept and
-// enter» and «Open» enter as the employee, never as the owner who was in; with the employee already in, «Open» goes on
-// without the PIN; and a link of the business's own pages keeps whoever is in.
+// enter» and «Open» lead to Access, where the employee identifies themselves, and the owner stays in until then; with the
+// employee already in, «Open» goes on without the PIN; and a link of the business's own pages keeps whoever is in.
 // The real Hub and the real SaaS of this run's stack, with fresh accounts and a business of its own; everything happens
 // in the owner's browser, the till.
 import { expect, type Page, test } from '@playwright/test';
@@ -43,13 +43,20 @@ async function whoIsIn(): Promise<string> {
   return me.data.user?.label ?? '';
 }
 
-/** The entry of erplora.com on the till, and its button `testId` pressed. */
-async function pressOnErploraCom(testId: string): Promise<void> {
+/** «Open» on erplora.com's entry, on the till. */
+async function openFromErploraCom(): Promise<void> {
   await till.goto(`${SAAS}/launch`);
-  await till.getByTestId(testId).click();
+  await till.getByTestId('launch-open').click();
 }
 
-test('HUBS-F25: «Accept and enter» with the owner in the business enters as the employee', async () => {
+/** Access on the till, with the owner still in the business. */
+async function accessWithTheOwnerIn(): Promise<void> {
+  await expect(till).toHaveURL(`${origin}/login?next=%2F`, { timeout: loginTimeout() });
+  await expect(shown(till).getByTestId('access-tabs')).toBeVisible();
+  expect(await whoIsIn()).toContain(OWNER_NAME);
+}
+
+test('HUBS-F25: «Accept and enter» with the owner in the business asks the employee to identify themselves', async () => {
   expect(await whoIsIn()).toContain(OWNER_NAME);
   // The owner signed out of erplora.com and still in the business; the employee signs in on erplora.com.
   await till.context().clearCookies({ domain: new URL(SAAS).hostname });
@@ -58,6 +65,11 @@ test('HUBS-F25: «Accept and enter» with the owner in the business enters as th
   await signInOnView(till, origin, employee.credentials);
 
   await till.getByTestId('launch-accept').click();
+  await accessWithTheOwnerIn();
+  await shown(till).getByTestId('access-tab-account').click();
+  await shown(till).getByTestId('access-account').click();
+  await expect(till.getByTestId('login-form')).toBeVisible({ timeout: loginTimeout() });
+  await signInOnView(till, origin, employee.credentials);
   await expect(till).toHaveURL(`${origin}/pin/setup?next=%2F`, { timeout: loginTimeout() });
   expect(await whoIsIn()).toContain(EMPLOYEE_NAME);
   await choosePin(till, EMPLOYEE_PIN);
@@ -65,12 +77,15 @@ test('HUBS-F25: «Accept and enter» with the owner in the business enters as th
 });
 
 test('BASE-F53: «Open» with the same person in lands on the Home without the PIN', async () => {
-  await pressOnErploraCom('launch-open');
+  // Entering on a till left no session on erplora.com: the employee signs in there again.
+  await till.goto(`${SAAS}/launch`);
+  await signInOnView(till, origin, employee.credentials);
+  await openFromErploraCom();
   await expect(till).toHaveURL(`${origin}/`, { timeout: loginTimeout() });
   expect(await whoIsIn()).toContain(EMPLOYEE_NAME);
 });
 
-test('HUBS-F11: «Open» with another person in enters as whoever is signed in on erplora.com', async () => {
+test('HUBS-F11: «Open» with the owner in asks the employee for their PIN', async () => {
   await userMenu(till, 'switch-user');
   await shown(till).getByTestId('pin-face').filter({ hasText: OWNER_NAME }).click();
   await pressPin(till, OWNER_PIN);
@@ -81,7 +96,10 @@ test('HUBS-F11: «Open» with another person in enters as whoever is signed in o
   await expect(till).toHaveURL(`${origin}/profile`);
   expect(await whoIsIn()).toContain(OWNER_NAME);
 
-  await pressOnErploraCom('launch-open');
-  await expect(till).toHaveURL(`${origin}/`, { timeout: loginTimeout() });
+  await openFromErploraCom();
+  await accessWithTheOwnerIn();
+  await shown(till).getByTestId('pin-face').filter({ hasText: EMPLOYEE_NAME }).click();
+  await pressPin(till, EMPLOYEE_PIN);
+  await expect(till).toHaveURL(`${origin}/`);
   expect(await whoIsIn()).toContain(EMPLOYEE_NAME);
 });

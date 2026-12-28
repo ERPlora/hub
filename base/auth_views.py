@@ -52,7 +52,7 @@ from django.views.decorators.http import require_POST, require_safe
 from live.errors import OperationError
 
 from base import access, auth, entry_hold, platform_hub, queries, services
-from base.account_jump import account_jump, is_in_already, opens_as_whoever_is_in
+from base.account_jump import account_jump, ask_who_comes, is_in_on_a_till, opens_as_whoever_is_in
 from base.services import demos, sessions, support_entry
 from base.chosen_language import supported_language, with_language_cookie
 from base.models import Membership
@@ -89,23 +89,17 @@ def auth_login(request: HttpRequest) -> HttpResponseRedirect:
     if getattr(request, "platform_host", False):
         return _admin_login(request)
     next_path = safe_next(request.GET.get("next"))
+    slug = HostScopeResolver().resolve(request).key
     if request.GET.get("account"):
         # «Enter with your account» of the hub's Access page: erplora.com's sign-in, whatever the device offers.
-        slug = HostScopeResolver().resolve(request).key
         if _is_demo(request):
             return auth.demo_login_redirect(slug, next_path)
         return account_jump(request, slug, next_path, sign_in_again=True)
-    if not _already_in(request):
+    if not is_in_on_a_till(request, slug):
         return way_in(request, next_path)
     if _is_demo(request) or opens_as_whoever_is_in(request):
         return HttpResponseRedirect(next_path)
-    # Not a till's jump: erplora.com keeps its session, of somebody who may be at work in its panel.
-    return auth.login_redirect(HostScopeResolver().resolve(request).key, next_path)
-
-
-def _already_in(request: HttpRequest) -> bool:
-    """Whether the PIN pad would ask somebody whose session is open («Open» on erplora.com)."""
-    return request.user.is_authenticated and queries.access.pin_door_open(request, HostScopeResolver().resolve(request).key)
+    return ask_who_comes(request, slug, next_path)
 
 
 def _is_demo(request: HttpRequest) -> bool:
@@ -141,15 +135,19 @@ def auth_callback(request: HttpRequest) -> HttpResponse:
     if _is_demo(request):
         return _demo_callback(request, request.hub, next_path)
     result = auth.redeem_code(request.POST.get("code"), slug)
+    if auth.who_was_in(request) is not None:
+        return _who_came(request, result, next_path)
     if not result.ok:
         return (result.refused and _refused_attempt(request)) or account_jump(request, slug, next_path, result.error)
-    back = is_in_already(request, result.user)
-    answer = _open_session(request, result.user, slug, next_path)
-    if answer is not None:
-        return answer
-    landing, language = account_landing(request, result.user, slug, next_path)
-    response = HttpResponseRedirect(next_path if back else landing)
-    return with_device(request, auth.forget_state(with_language(response, language)))
+    return _open_session(request, result.user, slug, next_path)
+
+
+def _who_came(request: HttpRequest, result: auth.RedeemResult, next_path: str) -> HttpResponse:
+    """The till goes on as it was with the same person; anybody else identifies themselves, as with nobody in."""
+    if result.ok and result.user.user_id == auth.who_was_in(request):
+        return auth.forget_state(HttpResponseRedirect(next_path))
+    access_page = HttpResponseRedirect(f"{ACCESS_PAGE}?{urlencode({'next': next_path})}")
+    return (result.refused and _refused_attempt(request)) or auth.forget_state(access_page)
 
 
 def account_landing(request: HttpRequest, user: auth.RedeemedUser, slug: str, next_path: str) -> tuple[str, str]:
@@ -167,8 +165,8 @@ def account_language(user: auth.RedeemedUser, slug: str) -> str:
     return queries.profile.language_of(username, slug) or user.locale
 
 
-def _open_session(request: HttpRequest, user: auth.RedeemedUser, slug: str, next_path: str) -> HttpResponse | None:
-    """The session of the code's person on ``slug``: a member's, or ERPlora's support's; else the response that
+def _open_session(request: HttpRequest, user: auth.RedeemedUser, slug: str, next_path: str) -> HttpResponse:
+    """Opens the session of the code's person on ``slug``, a member's or ERPlora's support's; else the response that
     refuses it, or the Access page holding a member's entry that would sign another device out (``base.entry_hold``)."""
     if user.role != Membership.SUPPORT and entry_hold.leaves_others_out(request, slug):
         entry_hold.hold_account(request, slug, user, next_path)
@@ -184,7 +182,8 @@ def _open_session(request: HttpRequest, user: auth.RedeemedUser, slug: str, next
     except support_entry.SupportAccessOff:
         logger.info("Support entry on hub %r refused: the business does not let support in.", slug)
         return auth.forget_state(_support_access_off(next_path, user.locale))
-    return None
+    landing, language = account_landing(request, user, slug, next_path)
+    return with_device(request, auth.forget_state(with_language(HttpResponseRedirect(landing), language)))
 
 
 def _support_access_off(next_path: str, locale: str) -> HttpResponseForbidden:

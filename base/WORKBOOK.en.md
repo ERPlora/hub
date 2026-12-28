@@ -2063,7 +2063,7 @@ hub"); the business keeps nothing until it comes back with the person identified
 Involved: BASE-F13, BASE-F57
 
 ### BASE-F53 Enter from the erplora.com panel without typing the password again
-<!-- from WORKBOOK.md sha256:513fcf27b27c -->
+<!-- from WORKBOOK.md sha256:c259c49cf76f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2073,17 +2073,19 @@ Steps:
   2. The business opens with the person already in, on **Home**, without going through any sign-in screen. Not on a
      till of the business with nobody in: there they identify themselves first, with the PIN on **Access** or by
      signing in to erplora.com again (BASE-F52).
-  3. If somebody is already in the business in that browser, it opens with whoever comes from erplora.com, on a till too
-     and without asking for the PIN. The same person goes on as they were. Another person enters with their own name
-     and role, and the session of whoever was in ends in that browser, as in "Switch user" (BASE-F60); if they have
-     no PIN yet, a till asks them to choose it first (BASE-F54).
-In: the one-time pass erplora.com gives, which says who the person is.
+  3. If somebody is already in on a till of the business and it is the same person, the business opens and they go on as
+     they were, with the same session and without being asked for the PIN. Another person identifies themselves on
+     **Access** as when nobody is in, also when they come from an outside link; whoever was in stays in until they
+     enter, and then that session ends in that browser, as in "Switch user" (BASE-F60).
+  4. Where the PIN is not asked for (a personal device, or a business that does not use it) whoever comes from
+     erplora.com enters, whether or not somebody is in.
+In: the one-time pass erplora.com gives, which says who the person is. A link of the business's own pages brings no pass
+and opens with whoever is already in; the "Log in" of a website with its own domain counts as coming from outside.
 Out: the same as BASE-F52: the session and this browser as a trusted device of the business, so it then offers
-the PIN pad, shows in "Devices" and its mode can be changed. If somebody was already in, erplora.com's session stays
-open in that browser, on a till too.
+the PIN pad, shows in "Devices" and its mode can be changed.
 If it fails: an expired or already used pass opens nothing and ends no session that was open: the business asks for
-erplora.com's sign-in again. If nobody is signed in at erplora.com any more, it asks there, and meanwhile whoever was in
-the business stays in.
+erplora.com's sign-in again or, on a till, shows **Access**. If nobody is signed in at erplora.com any more, it asks
+there, and meanwhile whoever was in the business stays in.
 Involved: BASE-F52
 
 ### BASE-F54 Choose the PIN the first time one enters a till

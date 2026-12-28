@@ -76,6 +76,8 @@ STATE_COOKIE = "hub_login_state"
 STATE_COOKIE_PATH = "/auth/callback"
 STATE_MAX_AGE = 600
 _STATE_SALT = "base.auth.login_state"
+#: Between the ``state`` and who was in, in the cookie of a :func:`who_comes_redirect`; a ``state`` has no dots.
+_WHO_WAS_IN = "."
 
 # Error codes the SaaS's login page receives back in ``?error=``.
 INVALID_CODE = "invalid_code"
@@ -195,13 +197,26 @@ def demo_failed_url() -> str:
     return f"{saas_url(DEMO_DOOR_PATH)}?{urlencode({'state': 'failed'})}"
 
 
-def _jump(url_for: Callable[[str], str]) -> HttpResponseRedirect:
-    """A redirect to ``url_for(state)`` with a fresh ``state``, left in this browser's cookie for the callback."""
+def who_comes_redirect(slug: str, next_path: str, who_is_in: str) -> HttpResponseRedirect:
+    """The jump from a till where somebody (erplora.com's ``who_is_in``) is already in: its callback only compares them
+    with who comes and opens no session. They go in the cookie, never in the address: the callback may arrive without
+    the till's session."""
+    return _jump(lambda state: login_url(slug, next_path, state=state), noted=f"{_WHO_WAS_IN}{who_is_in}")
+
+
+def who_was_in(request: HttpRequest) -> str | None:
+    """Who was in at this browser's jump, if it was a :func:`who_comes_redirect`; ``None`` from any other jump."""
+    _, noted, who = _state_cookie(request).partition(_WHO_WAS_IN)
+    return who if noted else None
+
+
+def _jump(url_for: Callable[[str], str], noted: str = "") -> HttpResponseRedirect:
+    """A redirect to ``url_for(state)`` with a fresh ``state``, left (and ``noted``) in this browser's cookie."""
     state = secrets.token_urlsafe(32)
     response = HttpResponseRedirect(url_for(state))
     response.set_signed_cookie(
         STATE_COOKIE,
-        state,
+        state + noted,
         salt=_STATE_SALT,
         max_age=STATE_MAX_AGE,
         path=STATE_COOKIE_PATH,
@@ -214,10 +229,14 @@ def _jump(url_for: Callable[[str], str]) -> HttpResponseRedirect:
 
 def state_matches(request: HttpRequest, state: str | None) -> bool:
     """Whether ``state`` is the one of this browser's jump: its cookie, signed by the Hub less than 600 s ago."""
-    expected = request.get_signed_cookie(STATE_COOKIE, default=None, salt=_STATE_SALT, max_age=STATE_MAX_AGE)
+    expected = _state_cookie(request).partition(_WHO_WAS_IN)[0]
     if not expected or not state:
         return False
     return secrets.compare_digest(expected.encode(), state.encode())
+
+
+def _state_cookie(request: HttpRequest) -> str:
+    return request.get_signed_cookie(STATE_COOKIE, default="", salt=_STATE_SALT, max_age=STATE_MAX_AGE)
 
 
 def forget_state(response: HttpResponse) -> HttpResponse:

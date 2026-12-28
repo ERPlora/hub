@@ -1990,17 +1990,20 @@ Pasos:
   2. El negocio se abre con la persona ya dentro, en **Inicio**, sin pasar por ninguna pantalla de entrada. En una
      caja del negocio en la que no hay nadie dentro no: antes se identifica ahí, con el PIN en **Acceso** o entrando
      de nuevo en erplora.com (BASE-F52).
-  3. Si en ese navegador ya hay alguien dentro del negocio, se abre con quien viene de erplora.com, también en una
-     caja y sin pedir el PIN. Si es la misma persona, sigue como estaba. Si es otra, entra con su nombre y su rol, y la
-     sesión de quien estaba se cierra en ese navegador, como en «Cambiar de usuario» (BASE-F60); si aún no tiene PIN,
-     en una caja antes le pide elegirlo (BASE-F54).
-Entra: el pase de un solo uso que da erplora.com, que dice quién es la persona.
+  3. Si en una caja del negocio ya hay alguien dentro y es la misma persona, el negocio se abre y sigue como estaba,
+     con la misma sesión y sin pedir el PIN. Si es otra, se identifica en **Acceso** como cuando no hay nadie dentro,
+     también si viene de un enlace de fuera; quien estaba sigue dentro hasta que ella entra, y entonces su sesión se
+     cierra en ese navegador, como en «Cambiar de usuario» (BASE-F60).
+  4. Donde no se pide el PIN (un dispositivo personal, o un negocio que no lo usa) entra quien viene de erplora.com,
+     haya o no alguien dentro.
+Entra: el pase de un solo uso que da erplora.com, que dice quién es la persona. Un enlace de las propias páginas del
+negocio no trae pase y se abre con quien ya está dentro; el «Entrar» de una web con dominio propio cuenta como venir
+de fuera.
 Sale: lo mismo que BASE-F52: la sesión y este navegador como dispositivo de confianza del negocio, así que
-después ofrece el pinpad, sale en «Dispositivos» y su modo se puede cambiar. Si ya había alguien dentro, la sesión de
-erplora.com sigue abierta en ese navegador, también en una caja.
+después ofrece el pinpad, sale en «Dispositivos» y su modo se puede cambiar.
 Si falla: un pase caducado o ya usado no abre nada ni cierra la sesión que hubiera: el negocio vuelve a pedir la entrada
-de erplora.com. Si en erplora.com ya no hay nadie con la sesión abierta, la pide allí, y mientras tanto en el negocio
-sigue quien estaba.
+de erplora.com o, en una caja, muestra **Acceso**. Si en erplora.com ya no hay nadie con la sesión abierta, la pide
+allí, y mientras tanto en el negocio sigue quien estaba.
 Implicados: BASE-F52
 
 ### BASE-F54 Elegir el PIN la primera vez que se entra en una caja
