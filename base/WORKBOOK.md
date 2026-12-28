@@ -3575,7 +3575,9 @@ Pasos:
      herramientas son las de ese rol: si le piden algo que ninguna hace, no busca otro camino ni cuenta el estado de otra
      cosa, sino que dice en una frase que no lo tiene disponible aquí, porque su rol no puede o porque esa app no está
      encendida, y quién puede (al empleado, un encargado o el propietario; al encargado, el propietario o un
-     administrador) o en qué pantalla se hace. Lo que pide existe aunque su rol no lo tenga: si pide una acción de una
+     administrador; y a cualquiera, el propietario o un administrador si es de quien administra el negocio, como
+     encender una app) o en qué pantalla se hace. A cada rol lo llama como las pantallas, en el idioma de la
+     conversación: «encargado», nunca «gestor» ni «gerente». Lo que pide existe aunque su rol no lo tenga: si pide una acción de una
      app encendida que su rol no le deja hacer («Anula mi venta del café solo» a quien su rol dice «No» a anular), el
      asistente sabe cuál es y no hace otra en su lugar (una devolución por una anulación): dice que su rol no le deja y
      quién puede, como la pantalla al pulsar el botón, y otra cosa solo la ofrece preguntando.

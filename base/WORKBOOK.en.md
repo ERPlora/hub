@@ -3682,7 +3682,7 @@ anything, it is that action that has to say so. If the turn ends in an error, th
 Involved: BASE-F96, BASE-F97, BASE-F106
 
 ### BASE-F100 What the assistant can do depending on who asks: permissions and a manager's PIN
-<!-- from WORKBOOK.md sha256:4e13e74f69ad -->
+<!-- from WORKBOOK.md sha256:02cc112824fb -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3696,8 +3696,9 @@ Steps:
      BASE-F130) and that its tools are that role's: asked for something none
      of them does, it neither looks for another way nor tells the state of something else, but says in one sentence
      that it is not available to them here, because their role cannot do it or because that app is not on, and who
-     can (to an employee, a manager or the owner; to a manager, the owner or an administrator) or on which screen it
-     is done. What they ask for exists even when their role lacks it: asked for an action of an app that is on that
+     can (to an employee, a manager or the owner; to a manager, the owner or an administrator; and to anyone, the
+     owner or an administrator when it belongs to whoever administers the business, like turning an app on) or on which
+     screen it is done. It calls each role as the screens do, in the language of the conversation. What they ask for exists even when their role lacks it: asked for an action of an app that is on that
      their role does not let them do ("Void my sale of the black coffee" to someone whose role says "No" to voiding),
      the assistant knows which one it is and does not do another in its place (a refund for a void): it says their role
      does not let them and who can, as the screen does on tapping the button, and offers something else only as a

@@ -4,11 +4,11 @@
 
 from collections.abc import Collection
 
-from django.utils import translation
 from django.utils.translation import get_language_info
 from live.assistant import SCREEN_NAMES, tool_name
 
 from base.assistant.relevance import FIND_TOOLS
+from base.assistant.who_can import role_name, who_can_in_general, who_runs_it
 from base.business import money_text
 from base.models import Membership
 
@@ -19,15 +19,9 @@ SEARCH_FIRST = f"""- The tools you are given are only the ones nearest the perso
   find with `{tool_name(FIND_TOOLS)}`. Never say that something cannot be done here, nor that you have no tool for
   it, before you search for it; if your searches find none, say on which screen it is done."""
 
-#: Who can do what a role of the business cannot (hub#585): the roles above it; for the accountancy firm, who only reads,
-#: whoever runs the business. The owner holds every permission of every app and an administrator all but owning the
-#: business (``base.permissions.permissions_of_role``): what no tool of theirs does is done on its screen, never someone
-#: else's.
-ABOVE = {
-    Membership.Role.MANAGER: "the owner or an administrator",
-    Membership.Role.EMPLOYEE: "a manager or the owner",
-    Membership.Role.ACCOUNTANT: "the owner or an administrator",
-}
+#: The roles that hold every permission of every app, an administrator all but owning the business
+#: (``base.permissions.permissions_of_role``): what no tool of theirs does is done on its screen, never someone else's.
+HOLD_EVERYTHING = frozenset({Membership.Role.OWNER, Membership.Role.ADMIN})
 
 
 def instructions(  # noqa: PLR0913
@@ -102,22 +96,24 @@ def _language_name(language: str) -> str:
         return language
 
 
-def own_role(name: str, invitation: str) -> str:
+def own_role(name: str, invitation: str, language: str) -> str:
     """What a caller adds after the instructions for a person whose role is one the business made, ``name``, in place of
     naming the role of their ``invitation``: who can do what it cannot goes by the rank of that invitation; above an
     administrator there is only the owner."""
-    return "\n".join(_served(name, ABOVE.get(invitation, "the owner")))
+    return "\n".join(_served(f"«{name}»", who_can_in_general(invitation, language)))
 
 
-def _served(name: str, who_can: str | None) -> list[str]:
-    """The lines on the role «name» whom the assistant serves and, with ``who_can``, on what it cannot do."""
-    lines = [f"- You talk to the «{name}» of this business: your tools are the ones this role may use, no more."]
-    if who_can:
+def _served(name: str, can: str | None) -> list[str]:
+    """The lines on the role ``name`` (quoted) whom the assistant serves and, with ``can`` (who can), on what it cannot
+    do."""
+    lines = [f"- You talk to the {name} of this business: your tools are the ones this role may use, no more."]
+    if can:
         lines.append(
             "  When they ask for something your tools do not do and your searches do not find, do not try other\n"
             "  tools for it and never tell the state of something else instead: say plainly that it is not\n"
             "  available to them here, because their role cannot do it or because its app is not on, and that "
-            f"{who_can} can, or on which screen it is done."
+            f"{can}, or on which screen it is done. Name a role as\n"
+            "  written here, as the screens do."
         )
     return lines
 
@@ -131,21 +127,21 @@ def _who_asks(role: str | None, language: str, approvable: Collection[str]) -> s
     (an automation's step)."""
     lines = []
     if role in Membership.Role.values:
-        with translation.override(language):
-            name = str(Membership.Role(role).label)
-        lines += _served(name, ABOVE.get(role))
+        can = None if role in HOLD_EVERYTHING else who_can_in_general(role, language)
+        lines += _served(role_name(role, language), can)
     if approvable:
         tools = ", ".join(f"`{tool_name(name)}`" for name in approvable)
         lines.append(
             f"- This person needs a manager's approval to run {tools}: before you call one, say that its card will\n"
-            "  ask a manager to approve it (their PIN or badge) and that it runs only once approved."
+            f"  ask a {role_name(Membership.Role.MANAGER, language)} to approve it (their PIN or badge) "
+            "and that it runs only once approved."
         )
     return "".join(f"\n{line}" for line in lines)
 
 
-def setup_block(status: dict | None) -> str:
+def setup_block(status: dict | None, language: str) -> str:
     """The Home's checklist as the model reads it, named by its title as the person sees it: what is pending, what
-    blocks invoicing, what is done, and what only an administrator can do. ``None``: it could not be read."""
+    blocks invoicing, what is done, and what only who administers the business can do. ``None``: it could not be read."""
     if status is None:
         return "The checklist of this business could not be read now: do not say the business is set up."
     lines = [
@@ -161,7 +157,7 @@ def setup_block(status: dict | None) -> str:
             lines.append(f"- Not available yet (nothing to do): {item['title']}.")
             continue
         needed = " Needed to invoice." if item["level"] == "legal" else ""
-        who = "" if item["actionable"] else " Only an administrator of the business can do it."
+        who = "" if item["actionable"] else f" Only {who_runs_it(language)} can do it."
         lines.append(f"- Pending: {item['title']} — {item['description']} Screen: {item['route']}.{needed}{who}")
     lines.append("This list is complete: never add a step that is not in it.")
     return "\n".join(lines)
