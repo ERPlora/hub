@@ -7,7 +7,7 @@ from live.errors import Conflict, NotFound
 from live.operations import operation
 from live.outbox import record_event
 
-from apps.flow import assistant_card, events
+from apps.flow import assistant_card, events, phrasing
 from apps.flow.models import Draft, Flow
 from apps.flow.queries.drafts import DRAFT_NOT_FOUND, draft_row
 from apps.flow.queries.reads import MANAGE
@@ -59,16 +59,19 @@ def _decide_draft(
         "wants their own. It does not run, holds no permissions and waits in Automations for a person to review it and turn "
         "it on. Steps are command, condition or delay only; money is in cents (100,00 € = 10000); use "
         "the event and action names of `flow.catalog.read`. Put what you guessed in `notes`, then say it "
-        "is waiting in Automations and repeat your doubts.",
+        "is waiting in Automations and repeat your doubts, each datum by its name on the screens («Difference»), never by "
+        "its path (`input.difference`).",
         "risk": "normal",
         "summary": assistant_card.draft,
     },
 )
 def propose_draft(ctx: OperationContext, data: DraftProposeIn) -> dict:
+    definition = data.definition.model_dump(mode="json", exclude_none=True)
+    said = phrasing.Phrasing(ctx.language, tuple(definition["steps"]))
     draft = Draft.objects.create(
         name=data.name,
-        definition=data.definition.model_dump(mode="json", exclude_none=True),
-        notes=list(data.notes),
+        definition=definition,
+        notes=[phrasing.data_in_words(note, said) for note in data.notes],
         created_by=_actor(ctx),
     )
     record_event(ctx, events.DRAFT_PROPOSED, {"id": str(draft.id)})

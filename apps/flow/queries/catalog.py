@@ -19,6 +19,7 @@ from base import assistant as hub_assistant
 from apps.flow import phrasing
 from apps.flow.schemas.catalog import CatalogIn, CatalogOut
 
+from .event_data import brought
 from .reads import VIEW
 
 #: What needs a person in front that an automation may still be granted, only for an «Ask the assistant» step that
@@ -347,7 +348,11 @@ def in_part(data: CatalogIn, app: str, name: str) -> bool:
         "(`sale.sale.completed`…) and the actions and reads it can be granted, with the data each one asks for. "
         "One with `ask_first` only goes in an `assistant` step whose `mode` is `ask`. A business with many apps "
         "has more than you can read at once: first read the names in the apps you need (`apps` and `only_names`), "
-        "then read whole only the events and actions you will use, by name (`names`)."
+        "then read whole only the events and actions you will use, by name (`names`). "
+        "An event read by name comes with its `data`: what it brought the last time it happened here, by path, each "
+        "with its name on the screens. Use those paths as they are, with no doubt about them. An event may "
+        "bring at times a datum its last one did not: never say that it does not exist, that is a guess too. Empty "
+        "`data`: it has not happened here yet, or brought nothing. Put each guess in the draft's `notes`."
     },
 )
 def read_catalog(ctx: OperationContext, data: CatalogIn) -> dict:
@@ -356,7 +361,13 @@ def read_catalog(ctx: OperationContext, data: CatalogIn) -> dict:
         # Read once per app: asked event by event, each one would walk every installed app again.
         listed = {label: declared_choices(config) for label, config in apps.items()}
         events = [
-            {"name": name, "app": config.label, "app_name": str(config.verbose_name), "choices": _worded(listed[config.label].get(name, {}))}
+            {
+                "name": name,
+                "app": config.label,
+                "app_name": str(config.verbose_name),
+                "choices": _worded(listed[config.label].get(name, {})),
+                "data": brought(ctx, name) if name in (data.names or ()) else None,
+            }
             for name, config in _events_of(apps).items()
             if in_part(data, config.label, name)
         ]
