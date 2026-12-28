@@ -19,8 +19,9 @@ ROUTE_MAP = "base/tests/test_api.py"
 MIGRATIONS = "base/tests/test_migration_safety.py"
 CARD_READS = "base/tests/test_card_reads.py"
 SCREEN_NAMES = "base/tests/test_assistant_screen_names.py"
-#: The tests that hold a closed list of what every operation answers.
-OF_THE_OPERATIONS = {CARD_READS, SCREEN_NAMES}
+SCREEN_QUOTES = "base/tests/test_assistant_screen_quotes.py"
+#: The tests that hold a closed list of what every operation answers or says of itself to the assistant.
+OF_THE_OPERATIONS = {CARD_READS, SCREEN_NAMES, SCREEN_QUOTES}
 QUOTES = "base/tests/test_locale_quotes.py"
 CATALOGS = {QUOTES, "base/tests/test_locale_plurals.py", "base/tests/test_po.py"}
 #: The server's files of a change to Sales that added a notice whose English text quoted with «…».
