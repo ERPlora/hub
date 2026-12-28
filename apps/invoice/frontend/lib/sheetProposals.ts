@@ -6,7 +6,7 @@
 import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import type { DraftLine } from '../components/lines';
 import { centsFromAmount, type Money, typedRate } from './format';
-import { typed } from './quote';
+import { typed, typedPrice } from './quote';
 import { type FreeKind, type FreeSheetBlock, insertBlock, newBlock, type SheetBlock } from './sheetBlocks';
 import { RATE } from './sheetFigures';
 
@@ -109,7 +109,7 @@ export function priceOf(row: Args, at: string, sheet: ProposalSheet): string {
   if (cents === undefined) {
     throw new Error(`${at}: the price «${row.price}» is not an amount in ${money.currency} with up to ${money.decimals} decimals: ask the person.`);
   }
-  return typed(cents / 10 ** money.decimals, sheet.locale, money.decimals);
+  return typedPrice(cents, sheet.locale, money);
 }
 
 /** An item's tax rate as the sheet types it: the business's general rate when not said. */

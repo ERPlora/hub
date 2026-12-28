@@ -25,7 +25,7 @@ export interface QuoteCustomer {
 
 /** The proposals of a sheet with `lines` and `blocks` (and a quote's `customer`); `propose` runs the assistant's tool on it. */
 export function sheetProposals(lines: Ref<DraftLine[]>, blocks: Ref<SheetBlock[]> = ref([{ uid: 1, kind: 'lines' }]), customer?: QuoteCustomer) {
-  const proposals = useSheetProposals({ lines: { lines, money: ref(EUR), defaultRate: ref('21') }, blocks, ...(customer ? { customer } : {}) }, { t: say, locale: () => 'en' });
+  const proposals = useSheetProposals({ lines: { lines, money: ref(EUR), defaultRate: ref('21') }, blocks, ...(customer ? { customer } : {}) }, { t: say, locale: () => 'en', document: customer ? 'quote' : 'invoice' });
   const propose = (args: Record<string, unknown>) => proposals.tool.run(args, new AbortController().signal, PAGE_CALL);
   return { proposals, propose };
 }

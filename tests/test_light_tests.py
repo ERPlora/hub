@@ -18,6 +18,9 @@ GUARDRAIL = "tests/test_guardrails_size.py"
 ROUTE_MAP = "base/tests/test_api.py"
 MIGRATIONS = "base/tests/test_migration_safety.py"
 CARD_READS = "base/tests/test_card_reads.py"
+SCREEN_NAMES = "base/tests/test_assistant_screen_names.py"
+#: The tests that hold a closed list of what every operation answers.
+OF_THE_OPERATIONS = {CARD_READS, SCREEN_NAMES}
 QUOTES = "base/tests/test_locale_quotes.py"
 CATALOGS = {QUOTES, "base/tests/test_locale_plurals.py", "base/tests/test_po.py"}
 #: The server's files of a change to Sales that added a notice whose English text quoted with «…».
@@ -211,22 +214,22 @@ def test_a_branch_with_a_migration_runs_the_test_that_the_code_of_before_survive
     assert MIGRATIONS in select(repo, migration)[0]["paths"]
 
 
-def with_the_card_reads(repo: Path) -> Path:
-    commit_files(repo, {CARD_READS: a_module_of(1)})
+def with_the_tests_of_the_operations(repo: Path) -> Path:
+    commit_files(repo, dict.fromkeys(OF_THE_OPERATIONS, a_module_of(1)))
     run_git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
     return repo
 
 
 @pytest.mark.parametrize("door", ["apps/sale/services.py", "apps/sale/services/orders.py", "apps/sale/queries.py",
                                   "apps/sale/schemas/orders.py", "base/services/hub.py"])
-def test_a_branch_that_changes_the_operations_of_an_app_runs_the_test_of_the_reads_each_card_makes(repo, door):
-    assert CARD_READS in select(with_the_card_reads(repo), door)[0]["paths"]
+def test_a_branch_that_changes_the_operations_of_an_app_runs_the_reads_of_the_cards_and_the_names_of_the_answers(repo, door):
+    assert set(select(with_the_tests_of_the_operations(repo), door)[0]["paths"]) >= OF_THE_OPERATIONS
 
 
 @pytest.mark.parametrize("changed", ["apps/sale/frontend/pages/SalePage.vue", "apps/sale/models.py",
                                      "apps/sale/tests/test_sale.py", "base/tenancy/services.py"])
-def test_a_change_that_declares_no_operation_leaves_the_reads_of_the_cards_to_the_merge_queue(repo, changed):
-    assert CARD_READS not in select(with_the_card_reads(repo), changed)[0]["paths"]
+def test_a_change_that_declares_no_operation_leaves_the_tests_of_the_operations_to_the_merge_queue(repo, changed):
+    assert not set(select(with_the_tests_of_the_operations(repo), changed)[0]["paths"]) & OF_THE_OPERATIONS
 
 
 def test_a_change_to_an_app_s_screen_runs_the_smoke_tests_named_after_that_app_in_one_job(repo):
