@@ -4,16 +4,13 @@
 // a touch phone the card never shows.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { turnOffTurnedOn, turnOnMissing } from './app-commands';
-import type { Provider } from './assistant-provider';
 import { capture } from './captures';
-import { documentPdfs, expectReviewFilledByReading, expectReviewWhileReading, uploaded } from './expense-helpers';
+import { documentPdfs, expectReviewFilledByReading, expectReviewWhileReading, readingSpec, uploaded } from './expense-helpers';
 import { type DraggedFile, dragFiles, middleOf, type Point, watchDrops } from './file-drop';
-import { hostPage, login, signedInSpanish } from './login';
+import { login, signedInSpanish } from './login';
 import { relayPassAndWait } from './outbox-relay';
 import { shown } from './page-on-view';
 import { psql } from './psql';
-import { seededProvider } from './provider-helpers';
 import { A } from './stack';
 import { settled } from './still';
 
@@ -21,27 +18,9 @@ const LIST = '/expense/expenses?period=all';
 // A month with no expenses: the list is empty whatever other specs left in the business.
 const EMPTY_LIST = '/expense/expenses?period=2020-01';
 const DROP_TEXT = 'Suelta aquí tus facturas y tiques';
-const turnedOn: string[] = [];
-let provider: Provider | undefined;
 
 test.describe.configure({ mode: 'serial' });
-
-test.beforeAll(async ({ browser }) => {
-  provider = await seededProvider();
-  const { context } = await hostPage(browser, A, { next: '/expense/dashboard' });
-  await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
-  await context.close();
-});
-
-test.afterAll(async ({ browser }) => {
-  try {
-    const { context } = await hostPage(browser, A);
-    await turnOffTurnedOn(context, A, turnedOn);
-    await context.close();
-  } finally {
-    await provider?.close();
-  }
-});
+readingSpec('expense-drop-%.pdf');
 
 // The notice lies on the body, out of the page: it is found in the whole document.
 const notice = (page: Page) => page.getByTestId('expense-table-file-drop');

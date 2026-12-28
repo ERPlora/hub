@@ -88,14 +88,18 @@ for (const language of ['es', 'en'] as const) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await cancel(page);
 
-    // «Cambia las lentejas por la sopa»: a write that is not dangerous is said in one line, the choice and the product
-    // that replaces it by their names.
+    // «Cambia las lentejas por la sopa»: a write that is not dangerous is said in one line, the choice followed by the
+    // course and the menu it is in, and the product that replaces it, by their names.
     const changed = await fieldsOf(page, 'combo__option__update', { id: choice.id, new_product_id: soup.id });
     expect(changed.map((field) => [field.name, field.label, field.value])).toEqual([
       ['id', words.choice, lentils.name],
+      ['group_name', words.course, starters.name],
+      ['combo_name', words.menu, menu.name],
       ['new_product_id', words.newProduct, soup.name],
     ]);
     await expect(card(page)).toContainText(lentils.name);
+    await expect(card(page)).toContainText(`${words.course}: ${starters.name}`);
+    await expect(card(page)).toContainText(`${words.menu}: ${menu.name}`);
     await expect(card(page)).toContainText(soup.name);
     await expect(card(page)).not.toContainText(lentils.sku);
     await cancel(page);
