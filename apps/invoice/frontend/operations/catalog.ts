@@ -24,10 +24,23 @@ export interface CatalogItemOut {
   no_tax_rule: string;
 }
 
+/** Inventory or Services while it is not on in the business. */
+export interface CatalogAppNotOn {
+  id: string;
+  name: string;
+  summary: string;
+  state: 'on' | 'off' | 'blocked' | 'creating' | 'failed';
+  mandatory: boolean;
+  /** It is off and this person may turn it on. */
+  may_turn_on: boolean;
+}
+
 export interface CatalogItemsOut {
   /** The catalogs this person can take items from. */
   sources: CatalogSource[];
   rows: CatalogItemOut[];
+  /** The apps whose catalog was not searched because they are not on. */
+  apps_not_on: CatalogAppNotOn[];
 }
 
 declare module '@erplora/ui/sdk' {

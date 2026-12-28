@@ -7,6 +7,7 @@ from uuid import UUID
 from ninja import Field, Schema
 
 from apps.tax.schemas.references import ITS_TAX_CATEGORY
+from base.schemas.apps import AppRefOut
 
 Source = Literal["product", "service"]
 #: Its values are named by the app's closed list of where a catalog item comes from.
@@ -44,9 +45,18 @@ class CatalogItemOut(Schema):
     )
 
 
+class CatalogAppNotOn(AppRefOut):
+    """Inventory or Services while it is not on, as the platform tells an app, for whoever could read its catalog."""
+
+    may_turn_on: bool = Field(description="It is off and this person may turn it on.")
+
+
 class CatalogItemsOut(Schema):
     sources: list[Source] = Field(
         description="The catalogs this person can take items from: the apps on that they may read.",
         json_schema_extra=SOURCE_NAMES,
     )
     rows: list[CatalogItemOut] = Field(description="The items found, by name.")
+    apps_not_on: list[CatalogAppNotOn] = Field(
+        description="Inventory or Services when it is not on in this business: its catalog was not searched."
+    )

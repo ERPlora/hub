@@ -1984,8 +1984,8 @@ Implicados: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Añadir a un presupuesto o a una factura un producto o un servicio del catálogo
 Estado: hecho
-Actor: empleado, responsable, administrador
-Pantalla: Hoja del presupuesto, Hoja de la factura
+Actor: empleado, responsable, administrador, asistente
+Pantalla: Hoja del presupuesto, Hoja de la factura, asistente, API
 Pasos:
 1. En la hoja de un presupuesto o de una factura, junto a «Partida», «Sección» y «Nota», el botón con el icono de buscar,
    «Añadir del catálogo», abre debajo de la tabla el buscador «Producto o servicio», con los primeros del catálogo a la
@@ -2013,6 +2013,10 @@ Pasos:
 6. El tipo de esas partidas es el de la fecha del documento: al cambiarla, cambian con ella y el total enseña lo que se
    guardará o se emitirá. Si la regla de la categoría lleva recargo de equivalencia, los totales lo suman en su propia
    fila, «Recargo de equivalencia 5,2 %», con su base.
+7. Al asistente se le pregunta por lo mismo con palabras («¿hay algún producto llamado Lomo en este negocio?»). Si Inventario
+   o Servicios no están activadas, no da el catálogo por vacío: dice qué app lleva los productos o los servicios y que
+   está desactivada. A quien administra el negocio le ofrece activarla, con la tarjeta de siempre (BASE-F24); a quien no puede
+   activar apps le dice que la activa quien administra el negocio.
 Entra: lo que se busca; los productos de Inventario y los servicios de Servicios, pedidos por su nombre
 (`inventory.product.list`, `service.service.list`) solo si la app está encendida y con los permisos de quien escribe; y
 «Precios con IVA incluido» de Ventas (`sale.settings.get`) si Ventas está encendida.
@@ -2021,7 +2025,7 @@ la factura con su producto (`product_id`) o su servicio (`service_id`) y su cate
 factura que sale de una venta lleva también el servicio de cada línea, como ya lleva su producto. No descuenta
 existencias, no aplica los precios de Tarifas y no cambia el producto ni el servicio.
 Si falla: sin Inventario ni Servicios encendidas, o sin permiso para ver sus productos ni sus servicios, el botón no sale y
-la hoja queda como ahora. Si nada coincide, «Sin coincidencias». Si el catálogo no contesta,
+la hoja queda como ahora; el asistente y la API dicen cuál de las dos no está activada, a quien podría ver lo suyo. Si nada coincide, «Sin coincidencias». Si el catálogo no contesta,
 el buscador dice «No se han podido cargar las opciones», con «Reintentar», y la partida se sigue escribiendo a mano. Un producto o un
 servicio sin categoría fiscal no sale: se completa en su ficha. Al elegir uno al que le falta su regla de impuestos no se
 añade nada y el buscador dice por qué: «“Asesoría fiscal” no se puede añadir todavía: ninguna regla fiscal se aplica
@@ -2072,7 +2076,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | El PDF que llevaba un correo de una factura, el mismo fichero que recibió el cliente | ver | F43 | `invoice.email.copy` |
 | La rectificativa que emitiría rectificar una factura, sin emitirla ni gastar número (lo que el asistente enseña antes de su confirmación y dentro de ella) | rectificar | F08 | `invoice.invoice.rectification_preview` |
 | El tipo con que empieza una línea tecleada: el general del territorio, de su propia regla en Impuestos (vacío sin ella) | emitir | F03 | `invoice.invoice.line_defaults` |
-| Los productos de Inventario y los servicios de Servicios que puede llevar una partida, con búsqueda y hasta 50: su descripción, su precio sin impuesto, el tipo y la categoría fiscal; y de qué catálogos puede tomarlos quien escribe | emitir | F47 | `invoice.catalog_item.search` |
+| Los productos de Inventario y los servicios de Servicios que puede llevar una partida, con búsqueda y hasta 50: su descripción, su precio sin impuesto, el tipo y la categoría fiscal; de qué catálogos puede tomarlos quien escribe y cuál de las dos apps no está activada | emitir | F47 | `invoice.catalog_item.search` |
 | El tipo con que empieza una línea tecleada en la hoja de un presupuesto, el mismo que en una factura a mano; no es herramienta del asistente | hacer presupuestos | F36 | `invoice.quote.line_defaults` |
 | Los productos y los servicios que puede llevar una partida de un presupuesto, los mismos que en una factura; no es herramienta del asistente | hacer presupuestos | F47 | `invoice.quote.catalog` |
 | El tipo y el recargo de equivalencia que da cada categoría fiscal a una partida en la fecha de la factura; no es herramienta del asistente | emitir | F47 | `invoice.invoice.category_rates` |
@@ -2232,7 +2236,8 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
   logo, el que enseña un modelo sin logo propio y el A4 de un documento sin modelo (INVOICE-F39).
 - **Inventario y Servicios** (por nombre, sin requisito): `inventory.product.list` y `service.service.list`, con los
   permisos de quien escribe, para buscar los productos y los servicios que puede llevar una partida (INVOICE-F47); con
-  la app apagada o sin permiso para ver lo suyo, ese catálogo no sale.
+  la app apagada o sin permiso para ver lo suyo, ese catálogo no sale; de una apagada se dice su nombre y su estado
+  (`base.app.get`).
 - **Impresión** (por nombre, sin requisito): `printing.job.create` con la página A4 de una factura para la
   impresora del sistema (F18), en un punto de guardado propio; sin Impresión encendida, sin impresora del
   sistema o si la rechaza, no se encola nada y la imprime el dispositivo.
