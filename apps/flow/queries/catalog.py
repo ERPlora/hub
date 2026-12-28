@@ -350,7 +350,7 @@ def in_part(data: CatalogIn, app: str, name: str) -> bool:
         "has more than you can read at once: first read the names in the apps you need (`apps` and `only_names`), "
         "then read whole only the events and actions you will use, by name (`names`). "
         "An event read by name comes with its `data`: what it brought the last time it happened here, by path, each "
-        "with its name on the screens. Use those paths as they are, with no doubt about them. An event may "
+        "with its name on the screens. Use those paths unchanged, with no doubt about them. An event may "
         "bring at times a datum its last one did not: never say that it does not exist, that is a guess too. Empty "
         "`data`: it has not happened here yet, or brought nothing. Put each guess in the draft's `notes`."
     },
