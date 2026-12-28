@@ -32,10 +32,10 @@ import DeliverModal from '../components/DeliverModal.vue';
 import OrderViewModal from '../components/OrderViewModal.vue';
 import { useOrderColumns } from '../composables/useOrderColumns';
 import { useMayDeliver } from '../composables/useMayDeliver';
-import { useOrderDraft } from '../composables/useOrderDraft';
+import { type DraftItem, useOrderDraft } from '../composables/useOrderDraft';
 import { about } from '../lib/estimated';
 import { statusIcon, statusTone } from '../lib/status';
-import type { OrderListIn, OrderOut, OrderRow, OrderStatus, Payment, Terms, WeightIn } from '../operations';
+import type { OrderListIn, OrderOut, OrderRow, OrderStatus, Payment, Terms } from '../operations';
 
 type Sort = NonNullable<OrderListIn['sort']>;
 
@@ -95,19 +95,25 @@ const actions = computed<DataTableAction<OrderRow>[]>(() => [
 
 const amount = (row: OrderRow) => about(formatMoney(row.total_amount, locale.value, money.value), row.estimated);
 
-/** The order to deliver as it is now, with the kilos already weighed of its lines that are still there. */
-async function readForDelivery(id: string, kilos: WeightIn[] = []): Promise<void> {
+/** The order to deliver as it is now, with the kilos already `weighed` of each line that still has the boxes they were
+ *  weighed for: with other boxes, the line is weighed again. */
+async function readForDelivery(id: string, weighed: DraftItem[] = []): Promise<void> {
   const order = await client.api.call('sales_order.order.get', { id });
   draft.load(order, { id: order.customer_id, name: order.customer_name, tax_id: '', city: '', last_order_at: null, owed: null, overdue: null, overdue_count: null });
-  for (const weight of kilos) draft.setKilos(weight.product_id, weight.kilos);
+  for (const item of weighed) {
+    const same = order.lines.some((line) => line.product_id === item.productId && line.boxes === item.boxes);
+    if (same && item.kilos !== null) draft.setKilos(item.productId, item.kilos);
+  }
   delivering.value = order;
 }
 
 async function openDelivery(row: OrderRow | OrderOut): Promise<void> {
   viewOpen.value = false;
+  // The kilos weighed for this same order in a delivery closed without invoicing are still its own.
+  const weighed = draft.editing.value?.id === row.id ? [...draft.items.value] : [];
   draft.reset();
   deliverCommand.error.value = null;
-  await readForDelivery(row.id);
+  await readForDelivery(row.id, weighed);
 }
 
 async function deliver(choice: { payment: Payment; days: Terms }): Promise<void> {
@@ -120,7 +126,7 @@ async function deliver(choice: { payment: Payment; days: Terms }): Promise<void>
   } catch {
     // The window says why (its `error`) and stays open; an order someone changed meanwhile shows as it is now.
     if (deliverCommand.error.value?.code === 'sales_order.order_changed') {
-      await readForDelivery(order.id, draft.weightsIn()).catch((failure: unknown) => toastError(failure instanceof Error ? failure.message : String(failure)));
+      await readForDelivery(order.id, [...draft.items.value]).catch((failure: unknown) => toastError(failure instanceof Error ? failure.message : String(failure)));
     }
   }
 }
