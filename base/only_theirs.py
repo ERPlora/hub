@@ -1,8 +1,9 @@
 """A read that the caller's role keeps to their own («view own / view all»), told to the assistant's model.
 
-The model never sees that rule: an answer without a colleague's rows reads to it as «she has none». So whatever decides
-that a read keeps the caller to their own calls ``only_theirs`` (an ``Owned`` declaration does it by itself), and the
-tool's result says the answer holds only the person's own (``told``)."""
+The model never sees that rule: an answer without a colleague's rows reads to it as «she has none», and what those rows
+add up reads as the business's figures. So whatever decides that a read keeps the caller to their own calls
+``only_theirs`` (an ``Owned`` declaration does it by itself), and the tool's result says the answer holds only the
+person's own (``told``)."""
 
 import json
 from collections.abc import Iterator
@@ -16,7 +17,9 @@ ONLY_THEIRS = "only_theirs"
 #: What it says.
 SAID = (
     "Only the person's own: their role hides everyone else's. Asked about another person, say you can only see "
-    "theirs, never that the other has none."
+    "theirs, never that the other has none. What it adds up is theirs alone: asked for the business's figures (what it "
+    "invoiced, sold or took in), say their role does not let them see the business's figures, never give theirs as the "
+    "business's."
 )
 
 _HEARD: ContextVar[list[bool] | None] = ContextVar("only_theirs", default=None)

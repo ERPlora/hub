@@ -69,7 +69,7 @@ describe('FlowEditorPage: left with its changes discarded', () => {
   }, 'a secret half typed in a call, discarded on the way out, is not there when the call is opened again');
 
   it('just created, what was typed while it was being created goes too: it opens again as saved, without «Saved.»', async () => {
-    markSaved(SAVED_FLOW.id, () => ({ ...fromFlow(SAVED_FLOW), name: 'Big sale of the day' }), '');
+    markSaved(SAVED_FLOW.id, { written: () => ({ ...fromFlow(SAVED_FLOW), name: 'Big sale of the day' }), failed: '', tested: false });
     const m = await open();
     const editor = () => m.wrapper.findComponent(FlowEditor);
     expect([nameOf(m), holds(m), editor().props('savedNow')]).toEqual(['Big sale of the day', true, true]);

@@ -2196,7 +2196,7 @@ asks nor closes anything.
 Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
-<!-- from WORKBOOK.md sha256:9fd2b116e112 -->
+<!-- from WORKBOOK.md sha256:ed152a9c0477 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2204,7 +2204,8 @@ Steps:
   1. The session ends: the shift is over (12 hours on a shared device, 30 days on a personal one, 1 hour if the
      business always asks for the PIN), an administrator removes the device or the person leaves the business.
   2. The next thing they open takes them to the way in; if the session ended because the device was removed or
-     the person left the business, what they have open finds out at once.
+     the person left the business, what they have open finds out at once. While the page loads again, it shows no
+     error: the list being opened stays as it was and the action asked for gets no answer.
   3. On a till with the PIN pad, **Access** says at the top "Your session has ended" — "It expired or it was
      closed. Enter again." and, below it, the whole keypad, without scrolling the screen (also on a tablet in
      landscape or a low phone): the notice takes the place of the logo, of "…or pass your badge…" and of "Enter your
@@ -2213,7 +2214,9 @@ Steps:
      erplora.com always asks for the account (BASE-F70).
 In: the session that no longer exists.
 Out: nothing saved; the half-made sale is kept by its app.
-If it fails: without a network, the screen does not take the session as ended.
+If it fails: without a network, the screen does not take the session as ended. If the page already loaded again for the
+same reason less than 30 seconds ago, it does not load again: the list says, in the person's language, "Sign in to
+continue." with "Retry".
 Involved: BASE-F13, BASE-F70
 
 ### BASE-F59 Close the session of a till nobody touches
@@ -3672,7 +3675,7 @@ anything, it is that action that has to say so. If the turn ends in an error, th
 Involved: BASE-F96, BASE-F97, BASE-F106
 
 ### BASE-F100 What the assistant can do depending on who asks: permissions and a manager's PIN
-<!-- from WORKBOOK.md sha256:6271c0912347 -->
+<!-- from WORKBOOK.md sha256:4e13e74f69ad -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3703,7 +3706,9 @@ Steps:
   5. What the assistant tells (lists, figures) is what that person may read. If their role lets them see only their
      own (their appointments, their commission, their tasks, their clock-ins, their tips, their sales), the assistant
      knows it: asked about someone else's, it says it can only see theirs ("I can only see your appointments, not
-     Ana's"), never that the other person has none.
+     Ana's"), never that the other person has none. What it adds up from them is theirs alone: asked for the
+     business's figures (what it invoiced, sold or took in), it says their role does not let them see the business's
+     figures, never giving theirs as the business's (INVOICE-F46).
 In: the session of whoever asks, which signs each action; for what a manager approves, their PIN or their badge.
 Out: the action done with that person as its author. The approval is good for that action of that conversation, once
 and for two minutes, and it is spent together with the action (BASE-F84). One a manager could approve and the person may
