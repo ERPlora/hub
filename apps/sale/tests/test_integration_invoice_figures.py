@@ -115,9 +115,40 @@ def test_a_refund_waiting_for_its_rectifying_invoice_takes_its_tax_off_once_it_i
     sale = charge("fig-waiting", {"product": "CAN", "quantity": "2"})
     give_back(sale, 220, (sale.lines[0], "1"), document="pending")
     assert sales_figures() == (220, 400, 40)
+    assert listed_base_and_tax() == {sale.id: (400, 40)}
     run("invoice.issuer.update", ISSUER)
     run("sale.sale.issue_documents", {"sale_id": str(sale.id)})
     assert sales_figures() == (220, 200, 20) == home_figures()
+    assert listed_base_and_tax() == {sale.id: (200, 20)}
+
+
+def listed_base_and_tax() -> dict:
+    """Each sale of the sales list with the taxable base and the tax it counts as sold."""
+    return {row.id: (row.revenue_base, row.revenue_tax) for row in run("sale.sale.list", {}).rows}
+
+
+@issues
+def test_each_sale_of_the_list_says_its_base_and_tax_left_and_the_list_adds_up_to_the_sales_figures():
+    """Reports adds up the tax of what was sold from the sales list: each sale came with the tax it was charged, what
+    its refunds gave back left in, while its revenue took that off (144,19 € of VAT for 346,10 € of revenue, where Sales
+    says 31,46 €). Each sale says the taxable base and the tax it counts as sold, as the figures count them: what its
+    refunds' rectifying invoices took off, by the rate of what came back; nothing of a voided sale."""
+    mixed = charge("list-mixed", {"product": "COF"}, {"product": "STK"})
+    give_back(mixed, 121, (next(line for line in mixed.lines if line.name == "Coffee"), "1"))
+    whole = charge("list-whole", {"product": "COF"})
+    give_back(whole, 121, (whole.lines[0], "1"))
+    kept = charge("list-kept", {"product": "CAN", "quantity": "2"})
+    voided = charge("list-voided", {"product": "TAP"})
+    run("sale.sale.void", {"sale_id": str(voided.id), "reason": "Wrong table"})
+    assert listed_base_and_tax() == {
+        mixed.id: (1636, 164),
+        whole.id: (0, 0),
+        kept.id: (400, 40),
+        voided.id: (0, 0),
+    }
+    _revenue, base, tax = sales_figures()
+    listed = listed_base_and_tax().values()
+    assert (sum(row[0] for row in listed), sum(row[1] for row in listed)) == (base, tax) == (2036, 204)
 
 
 def two_canes_each_and_one_given_back_by_the_manager(people) -> None:

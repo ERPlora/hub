@@ -14,7 +14,7 @@ from live.operations import AI, operation
 from apps.sale.models.payments import SalePayment
 from apps.sale.models.refunds import Refund, RefundLine
 from apps.sale.models.sales import FiscalStatus, Sale, SaleLine
-from apps.sale.queries.figures import revenue_of
+from apps.sale.queries.figures import revenue_of, taxed_revenue_of
 from apps.sale.queries.ownership import SALES
 from apps.sale.queries.payment_methods import factory_names, method_display_name
 from apps.sale.queries.receipt_codes import paper_code
@@ -279,7 +279,8 @@ def _paid_with(said: str) -> Exists:
     return Exists(SalePayment.objects.filter(named, sale=OuterRef("pk")))
 
 
-def sale_row(sale: Sale) -> dict:
+def sale_row(sale: Sale, taxed: dict[UUID, tuple[int, int]]) -> dict:
+    revenue_base, revenue_tax = taxed[sale.id]
     return {
         "id": sale.id,
         "number": sale.number,
@@ -299,6 +300,8 @@ def sale_row(sale: Sale) -> dict:
         "refunded_total": sale.refunded_total,
         "refundable_total": sale.refundable_total,
         "revenue": revenue_of(sale),
+        "revenue_base": revenue_base,
+        "revenue_tax": revenue_tax,
         "sessions_to_return": sale.voucher_lines_left
         if sale.status == Sale.Status.COMPLETED
         else 0,
@@ -351,11 +354,14 @@ def list_sales(ctx: OperationContext, params: SaleListIn) -> dict:
         if params.sort == "payment_method_name"
         else _SALE_SORT.get(params.sort, (params.sort,))
     )
-    page = sales.order_by(*list_order(*columns, descending=params.dir == "desc")).prefetch_related("payments")[
-        params.offset : params.offset + params.limit
-    ]
+    page = list(
+        sales.order_by(*list_order(*columns, descending=params.dir == "desc")).prefetch_related("payments")[
+            params.offset : params.offset + params.limit
+        ]
+    )
+    taxed = taxed_revenue_of(page)
     with translation.override(ctx.language):
-        rows = [sale_row(sale) for sale in page]
+        rows = [sale_row(sale, taxed) for sale in page]
     return {
         "rows": rows,
         "total": sales.count(),
