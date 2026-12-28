@@ -7,7 +7,7 @@ import { type Browser, type BrowserContext, expect, type Page, test } from '@pla
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import type { Provider } from './assistant-provider';
 import { capture } from './captures';
-import { documentPdfs, expectReviewFilledByReading, expectReviewWhileReading, uploaded } from './expense-helpers';
+import { documentPdfs, expectReviewFilledByReading, expectReviewWhileReading, forgetDocuments, uploaded } from './expense-helpers';
 import { type DraggedFile, dragFiles, middleOf, type Point, watchDrops } from './file-drop';
 import { hostPage, login, signedInSpanish } from './login';
 import { relayPassAndWait } from './outbox-relay';
@@ -23,6 +23,7 @@ const EMPTY_LIST = '/expense/expenses?period=2020-01';
 const DROP_TEXT = 'Suelta aquí tus facturas y tiques';
 const turnedOn: string[] = [];
 let provider: Provider | undefined;
+const wipe = () => forgetDocuments('expense-drop-%.pdf');
 
 test.describe.configure({ mode: 'serial' });
 
@@ -31,10 +32,12 @@ test.beforeAll(async ({ browser }) => {
   const { context } = await hostPage(browser, A, { next: '/expense/dashboard' });
   await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
   await context.close();
+  wipe();
 });
 
 test.afterAll(async ({ browser }) => {
   try {
+    wipe();
     const { context } = await hostPage(browser, A);
     await turnOffTurnedOn(context, A, turnedOn);
     await context.close();

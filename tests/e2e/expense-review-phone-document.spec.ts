@@ -8,6 +8,7 @@ import {
   documentPdfs,
   expectReviewFilledByReading,
   expectReviewWhileReading,
+  forgetDocuments,
   forgetExpenses,
   insertExpense,
   readingSpec,
@@ -15,7 +16,6 @@ import {
 } from './expense-helpers';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
-import { psql } from './psql';
 import { settled } from './still';
 
 const PHONE = { width: 375, height: 667 };
@@ -29,8 +29,7 @@ readingSpec();
 test.beforeAll(() => insertExpense(TWIN, 'E2E-2026-01', { supplier: 'Iberdrola Clientes', day: "'2026-12-05'" }));
 
 test.afterAll(() => {
-  psql(`delete from expense_expensetaxline where expense_id in (select id from expense_expense where file_name = '${NAME}')`);
-  psql(`delete from expense_expense where file_name = '${NAME}'`);
+  forgetDocuments(NAME);
   forgetExpenses([TWIN]);
 });
 

@@ -112,6 +112,13 @@ export function forgetExpenses(keys: readonly string[]): void {
   psql(`delete from expense_expense where file_key in (${keys.map((key) => `'e2e/${key}.pdf'`).join(', ')})`);
 }
 
+/** Removes the expenses whose document's name is SQL-like one of `names`, with the VAT its reading gave them: one left to
+ *  review joins the queue of every spec that comes after. */
+export function forgetDocuments(...names: string[]): void {
+  const documents = `select id from expense_expense where ${names.map((name) => `file_name like '${name}'`).join(' or ')}`;
+  psql(`delete from expense_expensetaxline where expense_id in (${documents}); delete from expense_expense where id in (${documents})`);
+}
+
 export async function snapAtSizes(page: Page, name: string, scheme: 'light' | 'dark', sizes: readonly ViewportSize[]): Promise<void> {
   for (const size of sizes) {
     await page.setViewportSize(size);

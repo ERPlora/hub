@@ -5,9 +5,10 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { documentPdfs, expectReviewFilledByReading, expectReviewWhileReading, readingSpec, uploaded } from './expense-helpers';
+import { documentPdfs, expectReviewFilledByReading, expectReviewWhileReading, forgetDocuments, readingSpec, uploaded } from './expense-helpers';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
 import { settled } from './still';
 
 const LIST = '/expense/expenses?period=all';
@@ -20,6 +21,7 @@ const SIZES = [
 ] as const;
 test.describe.configure({ mode: 'serial' });
 readingSpec();
+test.afterAll(() => forgetDocuments('expense-single-%.pdf'));
 
 async function snap(page: Page, name: string): Promise<void> {
   await settled(page);
@@ -27,11 +29,11 @@ async function snap(page: Page, name: string): Promise<void> {
   await capture(page, name);
 }
 
-/** Discards the reviewed expense: it leaves the list at once, and the next size reads its document as no duplicate. */
+/** Discards the reviewed expense: back on the list as it was left, on all dates, it is gone from it at once, and the next size reads its document as no duplicate. */
 async function discard(page: Page, name: string): Promise<void> {
   await shown(page).getByTestId('expense-discard').click();
   await page.locator('.ep-confirm-dialog').last().getByRole('button', { name: 'Descartar' }).click();
-  await expect(page).toHaveURL(/\/expense\/expenses$/);
+  await expect(page).toHaveURL(`${A}${LIST}`);
   await expect(shown(page).locator('.data-table')).toBeVisible();
   await expect(shown(page).getByTestId('expense-reading-progress')).toHaveCount(0, { timeout: AT_ONCE });
   await expect(shown(page).getByText(name)).toHaveCount(0, { timeout: AT_ONCE });
