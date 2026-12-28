@@ -3,7 +3,8 @@
 // next thing they open there (a search, which follows a new query) finds no session, and the page reloads
 // by itself (`@erplora/ui`, `host-closed.ts`), through the SaaS and back in. On a tablet that reload takes a few
 // seconds, so here it is held: meanwhile the list never shows a load error, and once it goes on, the page is back on
-// the list. Each size leaves a capture of the list while the reload is held.
+// the list. Each size leaves a capture of the list back in. A held reload freezes Playwright's calls into the page (an
+// evaluate, and so a capture, waits for the new document): the page itself reports a load error, through a binding.
 import { expect, type Page, type Route, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -17,19 +18,21 @@ import { A } from './stack';
 /** How long the list is watched while the reload is held: longer than a reload takes on a tablet. */
 const WATCHED_MS = 3000;
 
-/** The page from now on records whether a list's load error was ever on it (`[data-role=load-error]`). */
-async function watchLoadErrors(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    const seen = () => document.querySelector('[data-role=load-error]') !== null;
-    Object.assign(window, { e2eLoadErrorSeen: seen() });
-    new MutationObserver(() => {
-      if (seen()) Object.assign(window, { e2eLoadErrorSeen: true });
-    }).observe(document.body, { subtree: true, childList: true });
+/** Whether a list's load error (`[data-role=load-error]`) has been on the page since this was called. */
+async function watchLoadErrors(page: Page): Promise<() => boolean> {
+  let seen = false;
+  await page.exposeFunction('e2eLoadErrorSeen', () => {
+    seen = true;
   });
+  await page.evaluate(() => {
+    const report = () => {
+      if (document.querySelector('[data-role=load-error]')) void (window as unknown as { e2eLoadErrorSeen: () => Promise<void> }).e2eLoadErrorSeen();
+    };
+    report();
+    new MutationObserver(report).observe(document.body, { subtree: true, childList: true });
+  });
+  return () => seen;
 }
-
-const loadErrorSeen = (page: Page): Promise<boolean> =>
-  page.evaluate(() => (window as { e2eLoadErrorSeen?: boolean }).e2eLoadErrorSeen === true);
 
 /** The page's document loads, held until `release()`: the page asked to reload but stays on view. */
 async function holdReloads(page: Page): Promise<{ held: Route[]; release: () => Promise<void> }> {
@@ -65,24 +68,23 @@ test('BASE-F58: the session ends, and the list opened next shows no load error w
     psql(`UPDATE django_session SET expire_date = now() - interval '1 minute' WHERE session_key = '${session}'`);
     expect(psql(`SELECT count(*) FROM django_session WHERE session_key = '${session}' AND expire_date > now()`)).toBe('0');
 
-    await watchLoadErrors(page);
+    const loadErrorSeen = await watchLoadErrors(page);
     const reload = await holdReloads(page);
     await shown(page).locator('[data-testid=demo-items-search] input').fill('session ended');
 
     await expect.poll(() => reload.held.length, { message: 'the page asked to reload' }).toBeGreaterThan(0);
-    await page.evaluate((ms) => new Promise((watched) => setTimeout(watched, ms)), WATCHED_MS);
-    expect(await loadErrorSeen(page), 'a load error on the list while the page reloads').toBe(false);
-    for (const size of THREE_SIZES) {
-      await page.setViewportSize(size);
-      await capture(page, `BASE-F58-list-while-leaving-${size.width}x${size.height}`);
-    }
-    expect(await loadErrorSeen(page), 'a load error on the list while the page reloads').toBe(false);
+    await new Promise((watched) => setTimeout(watched, WATCHED_MS));
+    expect(loadErrorSeen(), 'a load error on the list while the page reloads').toBe(false);
 
-    await page.setViewportSize({ width: 1440, height: 900 });
     await reload.release();
     await expect(page).toHaveURL(new RegExp(`^${A}/demo/items`), { timeout: 30_000 });
     await listReady(page);
     await expect(shown(page).locator('[data-role=load-error]')).toHaveCount(0);
+    for (const size of THREE_SIZES) {
+      await page.setViewportSize(size);
+      await listReady(page);
+      await capture(page, `BASE-F58-list-back-in-${size.width}x${size.height}`);
+    }
   } finally {
     await context.close();
   }
