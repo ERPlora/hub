@@ -356,12 +356,24 @@ class SaleRow(Schema):
     currency: str = Field(description="ISO 4217 currency it was charged in.")
     currency_decimals: int = Field(description="The decimals of its currency as the server counts them (0 in JPY).")
     total: int = Field(description="Total in cents.", json_schema_extra={"money": True})
-    tax_total: int = Field(description="Tax in cents.", json_schema_extra={"money": True})
+    tax_total: int = Field(
+        description="Tax in cents, as charged: what its refunds gave back left in.", json_schema_extra={"money": True}
+    )
     refunded_total: int = Field(description="Refunded in cents.", json_schema_extra={"money": True})
     refundable_total: int = Field(description="Still refundable, in cents.", json_schema_extra={"money": True})
     revenue: int = Field(
         description="What it counts as sold, in cents, as the sales figures count it: its total minus what was refunded, "
         "also in part; 0 when voided.",
+        json_schema_extra={"money": True},
+    )
+    revenue_base: int = Field(
+        description="The taxable base of what it counts as sold, in cents, as the sales figures count it: its taxable "
+        "base minus what its refunds' rectifying invoices took off; 0 when voided.",
+        json_schema_extra={"money": True},
+    )
+    revenue_tax: int = Field(
+        description="The tax of what it counts as sold, in cents, as the sales figures count it: its tax minus what its "
+        "refunds' rectifying invoices took off; 0 when voided.",
         json_schema_extra={"money": True},
     )
     sessions_to_return: int = Field(

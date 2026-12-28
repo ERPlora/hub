@@ -2944,6 +2944,8 @@
       "retried_by_platform": "Retried by the platform",
       "retryable": "Retryable",
       "revenue": "Revenue",
+      "revenue_base": "Taxable base of revenue",
+      "revenue_tax": "Tax of revenue",
       "role": "Role",
       "role_id": "Role",
       "from_role": "Role that gives",

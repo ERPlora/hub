@@ -162,10 +162,11 @@ UNSCOPED_READS: dict[tuple[str, str], tuple[str, str]] = {
         "The document of a sale the caller reached through its declaration (by_source asks Sales for it with "
         "sale.sale.get), and the one Sales' void and refund rectify.",
     ),
-    ("apps/invoice/queries/refunds.py", "taken_off"): (
+    ("apps/invoice/queries/refunds.py", "_rectifying"): (
         REACHED_THROUGH,
-        "The rectifying invoices of the refunds of the sales a caller's figures already count (Sales' SALES.counted), "
-        "so filtering them again by whose an invoice is would only leave out refunds of sales they count.",
+        "The rectifying invoices of the refunds of the sales a caller already reached through Sales' declaration (the "
+        "ones its figures count, SALES.counted, or the page of its sales list, SALES.visible), so filtering them again "
+        "by whose an invoice is would only leave out refunds of sales they count.",
     ),
     ("apps/invoice/queries/series.py", "series_started"): (
         NO_ROW_READ,
