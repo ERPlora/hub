@@ -553,7 +553,7 @@ on the till and the builder's notice says so. An open check with a dish already 
 Involved: COMBO-F07, INVENTORY-F29
 
 ### COMBO-F13 When a product leaves the catalogue
-<!-- from WORKBOOK.md sha256:83de431d55f9 -->
+<!-- from WORKBOOK.md sha256:5d924bcc01ba -->
 Status: done
 Actor: system, owner, administrator, manager, assistant
 Screen: Menu builder
@@ -564,7 +564,7 @@ Steps:
    menus that offered it, and the open builder shows it at once. Meanwhile they come marked
    "No longer in the catalogue" and the till neither offers them nor do they go into a check (from its screens a
    deleted product does not come back; if ERPlora's staff recover it from a separate copy, its choices come back
-   with it). An open check that already had it is charged as it was ordered (COMBO-F08).
+   with it). An open check that already had it is charged as it was ordered.
 3. Look at the notice at the top of the builder: if a compulsory course has been left without enough
    choices, it says why the menu is no longer on the till; add another choice to that course.
 In: the product deactivated or deleted in Inventory.

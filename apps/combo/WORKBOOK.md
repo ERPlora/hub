@@ -545,7 +545,7 @@ Pasos:
    menús que lo ofrecían, y el constructor abierto lo enseña al momento. Mientras tanto salen marcadas
    «Ya no está en el catálogo» y el TPV no las ofrece ni entran en una cuenta (desde sus pantallas un producto
    eliminado no vuelve; si el personal de ERPlora lo recupera desde una copia aparte, sus elecciones vuelven
-   con él). Una cuenta abierta que ya lo llevaba se cobra como se pidió (COMBO-F08).
+   con él). Una cuenta abierta que ya lo llevaba se cobra como se pidió.
 3. Mira el aviso de arriba del constructor: si un plato obligatorio se ha quedado sin bastantes
    elecciones, dice por qué el menú ya no sale en el TPV; añade otra elección a ese plato.
 Entra: el producto desactivado o eliminado en Inventario.
