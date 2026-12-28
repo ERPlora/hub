@@ -214,4 +214,11 @@ describe('useQuoteSheet', () => {
     const [before, after] = s.sent().filter((sent) => sent.path === '/api/invoice/quotes').map((sent) => (sent.body as { attempt_key: string }).attempt_key);
     expect(after).not.toBe(before);
   });
+
+  it('tells the assistant the document open is a quote, when it proposes and beside each message (hub#5063)', async () => {
+    const { proposals } = (await openNew()).sheet();
+    const said = await proposals.tool.run({ rows: [{ description: 'Paint', price: 45 }] }, new AbortController().signal, PAGE_CALL);
+    expect(said).toMatchObject({ document: 'quote', note: expect.stringContaining('the quote is kept only when the person saves it on the sheet') });
+    expect(proposals.tool.now?.()).toMatchObject({ document: 'quote' });
+  });
 });

@@ -13,7 +13,7 @@ import type { Money } from '../lib/format';
 import { type SheetBlock } from '../lib/sheetBlocks';
 import { sheetFigures } from '../lib/sheetFigures';
 import { changeWaiting } from '../lib/sheetProposalChanges';
-import { onTheSheetNow, proposalNamed, proposalReport, SHEET_PROPOSE } from '../lib/sheetProposalTool';
+import { onTheSheetNow, proposalNamed, proposalReport, SHEET_PROPOSE, type SheetDocument } from '../lib/sheetProposalTool';
 import { nameOf, type Proposal, type ProposalSheet, type ProposedParty, readProposal, rowsAt, withBlock, withRows } from '../lib/sheetProposals';
 
 type Say = (key: string, params?: Record<string, unknown>) => string;
@@ -39,6 +39,8 @@ interface Target {
 interface Options {
   t: Say;
   locale: () => string;
+  /** The document the sheet is, which the model names to the person. */
+  document: SheetDocument;
   /** The business’s payment details, which the payment terms of a quote say; none on an invoice. */
   payment?: () => string;
 }
@@ -103,7 +105,7 @@ export function useSheetProposals(target: Target, options: Options) {
     ];
     const kept = party ? changed.filter((proposal) => proposal.kind !== 'customer') : changed;
     waiting.value = [...kept, ...added];
-    return proposalReport({ added, changed: made, pending: waiting.value, lines: lines.value, money: money.value, locale: options.locale() });
+    return proposalReport({ document: options.document, added, changed: made, pending: waiting.value, lines: lines.value, money: money.value, locale: options.locale() });
   }
 
   /** What the model asks, waiting on the sheet: at once, or once its customer is looked up in Customers. «Stop» meanwhile
@@ -128,7 +130,7 @@ export function useSheetProposals(target: Target, options: Options) {
 
   const undo = (id: number) => void settle(id, 'undone');
   // The person accepts and undoes on the sheet without telling the model: it hears it beside their next message.
-  const now = () => onTheSheetNow({ waiting: waiting.value, ...settled, lines: lines.value, money: money.value, locale: options.locale() });
+  const now = () => onTheSheetNow({ document: options.document, waiting: waiting.value, ...settled, lines: lines.value, money: money.value, locale: options.locale() });
   const tool: AssistantPageTool = { ...SHEET_PROPOSE, run: propose, now };
 
   return { rows, blocks, customer, count, accept, undo, clear, nameOf, tool };

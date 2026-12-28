@@ -89,7 +89,7 @@ describe('useInvoiceDraft', () => {
     });
     expect(d.terms.recipient.value).toMatchObject({ customerId: 'c1', name: 'Reformas Lema SL', taxId: '', address: '' });
     expect([d.contact.value, d.noteShown.value, d.notes.value]).toEqual(['Luis Lema', true, 'Materials not included']);
-    expect(d.lines.lines.value).toEqual([{ uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40', taxRate: '21', source: 1 }]);
+    expect(d.lines.lines.value).toEqual([{ uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40.00', taxRate: '21', source: 1 }]);
     expect(d.blocks.value.map((block) => block.kind)).toEqual(['text', 'lines', 'annex']);
     expect(d.dirty.value).toBe(false);
     d.blocks.value = d.blocks.value.filter((block) => block.kind !== 'annex');
@@ -100,7 +100,7 @@ describe('useInvoiceDraft', () => {
     const d = await setup();
     d.load({ ...QUOTE, status: 'accepted', lines: [{ ...QUOTE.lines[0], product_id: 'p1', tax_category_key: 'product.generic' }] });
     expect(d.lines.lines.value).toEqual([
-      { uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40', taxRate: '21', source: 1, productId: 'p1', taxCategoryKey: 'product.generic' },
+      { uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40.00', taxRate: '21', source: 1, productId: 'p1', taxCategoryKey: 'product.generic' },
     ]);
     expect(d.payload()?.lines).toEqual([
       { description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21', tax_category_key: 'product.generic', product_id: 'p1', quote_position: 1 },

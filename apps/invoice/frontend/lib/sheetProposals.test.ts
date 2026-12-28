@@ -21,15 +21,15 @@ describe('readProposal: the rows', () => {
   it('reads an item as the sheet types it: one unit at the general rate when not said, the price in the business’s money', () => {
     expect(rowsOf({ rows: [{ description: ' Paint ', price: 45 }] })).toEqual({
       section: null,
-      lines: [{ uid: 1, kind: 'item', description: 'Paint', quantity: '1', price: '45', taxRate: '21' }],
+      lines: [{ uid: 1, kind: 'item', description: 'Paint', quantity: '1', price: '45,00', taxRate: '21' }],
     });
   });
 
   it('writes decimals with the mark of the page’s language, and takes the numbers written as text', () => {
     const [item] = rowsOf({ rows: [{ kind: 'item', description: 'Hours', quantity: '1.5', price: 45.5, tax_rate: '10' }] })!.lines;
-    expect([item.quantity, item.price, item.taxRate]).toEqual(['1,5', '45,5', '10']);
+    expect([item.quantity, item.price, item.taxRate]).toEqual(['1,5', '45,50', '10']);
     const [english] = rowsOf({ rows: [{ description: 'Hours', quantity: 2.25, price: '12.50', tax_rate: 5.5 }] }, { locale: 'en' })!.lines;
-    expect([english.quantity, english.price, english.taxRate]).toEqual(['2.25', '12.5', '5.5']);
+    expect([english.quantity, english.price, english.taxRate]).toEqual(['2.25', '12.50', '5.5']);
   });
 
   it('writes a quantity of three decimals so that the sheet reads the same figure back, in each language', () => {

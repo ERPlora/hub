@@ -105,7 +105,7 @@ for (const size of SIZES) {
     await tid(page, 'quote-sheet-save').click();
     await saved;
     await page.reload();
-    await expect(tid(page, 'sheet-row-1-price')).toHaveValue(new RegExp(`^${size.width},50?$`));
+    await expect(tid(page, 'sheet-row-1-price')).toHaveValue(`${size.width},50`);
   });
 
   test(`INVOICE-F35 and F38 at ${size.width}: «Convertir en factura» and «Emitir factura» are in sight too`, async ({ browser }) => {

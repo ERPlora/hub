@@ -61,8 +61,8 @@ describe('draftLinesOf', () => {
   it('types each line again as a person would, in the page’s language', () => {
     const lines = draftLinesOf([line(), line({ position: 2, description: 'Paint', quantity: '1.500', unit_price: '1250.00', tax_rate: '10.00' })], 'es', EUR);
     expect(lines).toEqual([
-      { uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40', taxRate: '21' },
-      { uid: 2, kind: 'item', description: 'Paint', quantity: '1,5', price: '12,5', taxRate: '10' },
+      { uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40,00', taxRate: '21' },
+      { uid: 2, kind: 'item', description: 'Paint', quantity: '1,5', price: '12,50', taxRate: '10' },
     ]);
   });
 
@@ -75,7 +75,7 @@ describe('draftLinesOf', () => {
     );
     expect(lines.map(({ uid, kind, description, quantity, price, taxRate }) => [uid, kind, description, quantity, price, taxRate])).toEqual([
       [1, 'section', 'Kitchen', '', '', ''],
-      [2, 'item', 'Hours of work', '20', '40', '21'],
+      [2, 'item', 'Hours of work', '20', '40.00', '21'],
       [3, 'note', 'Tiles apart', '', '', ''],
     ]);
     expect(linesReady(lines, 'en')).toBe(true);
@@ -104,6 +104,11 @@ describe('draftLinesOf', () => {
   it('writes a price in the decimals of the business’s money', () => {
     const [typed] = draftLinesOf([line({ unit_price: '1200.00' })], 'en', YEN);
     expect(typed.price).toBe('1200');
+  });
+
+  it('writes a saved price with every decimal of the business’s money, its trailing zeros too', () => {
+    const prices = ['220.00', '4000.00', '200.00', '318.00', '826.45', '826.50'].map((unitPrice) => draftLinesOf([line({ unit_price: unitPrice })], 'es', EUR)[0].price);
+    expect(prices).toEqual(['2,20', '40,00', '2,00', '3,18', '8,26', '8,27']);
   });
 });
 

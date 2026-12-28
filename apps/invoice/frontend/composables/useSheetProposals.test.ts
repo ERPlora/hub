@@ -33,7 +33,7 @@ function setup(options: { payment?: string; customer?: ReturnType<typeof quoteCu
   const payment = options.payment;
   const proposals = useSheetProposals(
     { lines: { lines, money, defaultRate: ref('21') }, blocks, ...(options.customer ? { customer: options.customer } : {}) },
-    { t, locale: () => 'en', ...(payment === undefined ? {} : { payment: () => payment }) },
+    { t, locale: () => 'en', document: options.customer ? 'quote' : 'invoice', ...(payment === undefined ? {} : { payment: () => payment }) },
   );
   const run = (args: Record<string, unknown>, stop = signal) => proposals.tool.run(args, stop, PAGE_CALL);
   const total = () => sheetFigures(lines.value, money.value, 'en').total;
@@ -157,7 +157,7 @@ describe('useSheetProposals', () => {
     const [rows] = s.proposals.rows.value;
     const said = s.run({ change: [{ row: 'paint', price: 50 }, { block: 'Closing note', remove: true }] });
     expect(said).toMatchObject({ proposed: [], changed: [{ changed: 'row «Paint»' }, { changed: 'block «Closing note»', removed: true }] });
-    expect(s.proposals.rows.value.map((waiting) => [waiting.id, waiting.lines[0].price, waiting.bases.get(1)])).toEqual([[rows.id, '50', 5000]]);
+    expect(s.proposals.rows.value.map((waiting) => [waiting.id, waiting.lines[0].price, waiting.bases.get(1)])).toEqual([[rows.id, '50.00', 5000]]);
     expect(s.proposals.blocks.value).toEqual([]);
     expect([s.lines.value, s.blocks.value, s.total()]).toEqual([ROWS, BLOCKS, 24200]);
   });
@@ -205,6 +205,7 @@ describe('useSheetProposals', () => {
     s.run({ rows: [{ kind: 'note', description: 'No tips' }] });
     s.proposals.undo(s.proposals.rows.value[0].id);
     expect(s.proposals.tool.now?.()).toEqual({
+      document: 'invoice',
       waiting_to_be_accepted: [],
       accepted_by_the_person: ['row «Paint»'],
       undone_by_the_person: ['note «No tips»'],
@@ -220,6 +221,6 @@ describe('useSheetProposals', () => {
     s.run({ rows: [{ kind: 'note', description: 'No tips' }] });
     s.proposals.undo(s.proposals.rows.value[0].id);
     s.proposals.clear();
-    expect(s.proposals.tool.now?.()).toEqual({ waiting_to_be_accepted: [], accepted_by_the_person: [], undone_by_the_person: [], total: '€296.45' });
+    expect(s.proposals.tool.now?.()).toEqual({ document: 'invoice', waiting_to_be_accepted: [], accepted_by_the_person: [], undone_by_the_person: [], total: '€296.45' });
   });
 });

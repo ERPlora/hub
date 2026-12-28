@@ -27,7 +27,7 @@ export function useInvoiceSheet(quoteId: () => string | undefined = () => undefi
   const source = id ? useQuoteInvoice(id, draft) : null;
   const issue = useInvoiceIssue(draft, source?.convert);
   const sheet = useSheetBlocks({ blocks: draft.blocks, noteShown: draft.noteShown, notes: draft.notes }, { t });
-  const proposals = useSheetProposals({ lines: draft.lines, blocks: draft.blocks }, { t, locale: () => locale.value });
+  const proposals = useSheetProposals({ lines: draft.lines, blocks: draft.blocks }, { t, locale: () => locale.value, document: 'invoice' });
   const quote = computed(() => source?.quote.value ?? null);
   const templates = useSheetTemplates(draft, { fresh: !source, fixed: !!source, own: () => quote.value?.template?.id, logo });
   const ready = computed(() => (source ? !!quote.value : templates.ready.value));

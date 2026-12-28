@@ -64,14 +64,18 @@ MANY = 10
 WORKBOOK = re.compile(r"WORKBOOK(?:\.[a-z]{2})?\.md")
 #: The repository's tests folder: the tests that read the repository as a whole.
 TESTS = "tests"
+#: The files that declare the operations of an app or of the platform: its doors and the schemas they answer with.
+OPERATIONS = re.compile(r"(?:base|apps/\w+)/(?:services|queries|schemas)(?:/\w+)*\.py")
 #: The changes no test is named after that a test holding a closed list of them catches, with its path or a pattern of
 #: it: the map of every route, which the test of base's routes compares with its list; a migration, which the code of
 #: before has to survive; the operations of an app or of the platform, whose cards' reads need a sample of the data they
-#: take; and a catalog, whose texts follow the rules of every other's.
+#: take and whose answers' closed lists the assistant tells with the names the screens give them; and a catalog, whose
+#: texts follow the rules of every other's.
 CONTRACTS = (
     (re.compile(r"frontend/generated/operations\.json"), "base/tests/test_api.py"),
     (re.compile(r"(?:\w+/)+migrations/\d{4}_\w+\.py"), "base/tests/test_migration_safety.py"),
-    (re.compile(r"(?:base|apps/\w+)/(?:services|queries|schemas)(?:/\w+)*\.py"), "base/tests/test_card_reads.py"),
+    (OPERATIONS, "base/tests/test_card_reads.py"),
+    (OPERATIONS, "base/tests/test_assistant_screen_names.py"),
     (re.compile(r"(?:\w+/)+locale/.+\.po"), "base/tests/test_locale_*.py"),
     (re.compile(r"(?:\w+/)+locale/.+\.po"), "base/tests/test_po.py"),
 )
