@@ -2,7 +2,9 @@
 // keeps every screen visited mounted under the next one, each with its own top bar, and the help's «?» of every bar
 // comes and goes with the screen in view: Reports has no help, Customers does. A button that left a bar used to stay
 // in memory with its icon, its listeners and its Vue component; twenty trips left the page holding hundreds of nodes
-// more. Measured as Chrome counts it once garbage is collected. Nothing is written.
+// more. Measured as Chrome counts it once garbage is collected.
+// Safari also kept the styles of every window opened, about 2 MB each, when a script had written the window's `style`:
+// no window opened on its own carries one, from the moment it opens until it has closed. Nothing is saved.
 import { expect, type CDPSession, type Page, test } from '@playwright/test';
 
 import { appsOnForTheFile } from './local-owner-apps';
@@ -65,6 +67,30 @@ test('going back and forth between two screens keeps the page holding what it he
     const added = `held before ${JSON.stringify(before)}, after twenty trips ${JSON.stringify(after)}`;
     expect(after.jsEventListeners - before.jsEventListeners, added).toBeLessThanOrEqual(10);
     expect(after.nodes - before.nodes, added).toBeLessThanOrEqual(50);
+  } finally {
+    await context.close();
+  }
+});
+
+test('a window opened on its own never carries a style written by a script', async ({ browser }) => {
+  const { context, page } = await localOwner(browser, { width: 375, height: 667 }, { language: 'es' });
+  try {
+    await openInside(page, WITH_HELP);
+    await page.evaluate(() => {
+      const written = ((window as unknown as { written: string[] }).written = []) as string[];
+      new MutationObserver((changes) => {
+        for (const { target } of changes) {
+          const style = (target as HTMLElement).getAttribute('style');
+          if ((target as HTMLElement).localName === 'ion-modal' && style !== null) written.push(style);
+        }
+      }).observe(document.body, { subtree: true, attributeFilter: ['style'] });
+    });
+    await shown(page).getByRole('button', { name: 'Añadir', exact: true }).click();
+    const form = page.getByTestId('customer-create');
+    await expect(form).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(form).toBeHidden();
+    expect(await page.evaluate(() => (globalThis as unknown as { written: string[] }).written)).toEqual([]);
   } finally {
     await context.close();
   }
