@@ -103,6 +103,29 @@ describe('FreeSlots', () => {
     expect(s.wrapper.emitted('off')?.at(-1)).toEqual([false]);
   });
 
+  // The other span of the day still has times: only the one looked at is out of them.
+  it.each([
+    ['en', 'No free times from 10:00 AM to 2:00 PM for this professional. You can still pick a time.', 'No free times from 4:00 PM to 8:00 PM for this professional. You can still pick a time.'],
+    ['es', 'No quedan horas libres de 10:00 a 14:00 para este profesional. Puedes elegir una hora igualmente.', 'No quedan horas libres de 16:00 a 20:00 para este profesional. Puedes elegir una hora igualmente.'],
+  ] as const)('says which span has nothing left while another one of the day has (%s)', async (locale, morning, afternoon) => {
+    const s = await setup({ selected: '11:00' }, locale);
+    await s.result(OP, answer([MORNING, AFTERNOON], [slot('16:00')]));
+    expect(s.find('appointment-slots-empty').text()).toBe(morning);
+    await ionValue(s.find('appointment-slots-windows').element, '1');
+    expect(s.find('appointment-slots-empty').exists()).toBe(false);
+    await s.result(OP, answer([MORNING, AFTERNOON], [slot('10:00')]));
+    expect(s.find('appointment-slots-empty').text()).toBe(afternoon);
+  });
+
+  it('says the day has nothing left when none of its spans has, whichever is open', async () => {
+    const s = await setup();
+    await s.result(OP, answer([MORNING, AFTERNOON], []));
+    const day = 'No free times that day for this professional. You can still pick a time.';
+    expect(s.find('appointment-slots-empty').text()).toBe(day);
+    await ionValue(s.find('appointment-slots-windows').element, '1');
+    expect(s.find('appointment-slots-empty').text()).toBe(day);
+  });
+
   it('speaks Spanish: the shift, the free ones of each span and a day off on another date', async () => {
     const s = await setup({}, 'es');
     await s.result(OP, SPLIT);

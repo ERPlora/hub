@@ -224,12 +224,12 @@ need and tap **Save**.
 automatically" and "Offer to book the next appointment when charging one"; **Save** button.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:1d6290690e31 -->
+<!-- from WORKBOOK.md sha256:61209d427420 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives; on moving to another day or week, nothing of the day or week left behind shows while the new one's arrives: **List** shows as loading and "By professional · Day" has a loading bar on the top edge of the agenda; under Services and Professional, "Loading services…" / "Loading professionals…"; in the free times of the appointment panel, "Looking for free times…" over grey buttons. |
-| Empty | In **List**, "No appointments for this day." or, in **Week**, "No appointments this week."; with a search or **Filter by status** that leaves none, "No appointments match your search or filter."; "No repeating appointments yet."; with no bookable professionals, "No bookable professionals yet."; in the new appointment, "There are no bookable services yet. Add them in Services." and "There are no bookable professionals yet. Add them in Staff.", which stay while typing; with services or professionals to offer, a text in **Services** or **Professional** that matches none, "No matches". In the free times: while services, professional or day are missing, "Pick the services, a professional and a day to see the free times."; with no times, "No free times that day for this professional. You can still pick a time."; if the professional does not work that day, that they do not work and "Pick another day or another professional.". |
+| Empty | In **List**, "No appointments for this day." or, in **Week**, "No appointments this week."; with a search or **Filter by status** that leaves none, "No appointments match your search or filter."; "No repeating appointments yet."; with no bookable professionals, "No bookable professionals yet."; in the new appointment, "There are no bookable services yet. Add them in Services." and "There are no bookable professionals yet. Add them in Staff.", which stay while typing; with services or professionals to offer, a text in **Services** or **Professional** that matches none, "No matches". In the free times: while services, professional or day are missing, "Pick the services, a professional and a day to see the free times."; with no times in any span, "No free times that day for this professional. You can still pick a time.", and with none only in the open span, "No free times from 9:00 AM to 1:00 PM for this professional. You can still pick a time."; if the professional does not work that day, that they do not work and "Pick another day or another professional.". |
 | Error | The notice of the table, the grid or the free times with "Retry". A refusal of a form shows inside the form, each reason under its field, without losing what was typed, and each refused field loses its reason as soon as that field is corrected, even if another one says the same (hub#888), the pickers too (**Services**, when one is added, and **Professional**, when another one is chosen). A conflict (409) shows above the button and in a notice. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not available in this business" (BASE-F26). |
@@ -335,7 +335,7 @@ booking; a deleted one comes back the same, APPOINTMENT-F11), APPOINTMENT-F17 (w
 charged, the till asks for the next one)
 
 ### APPOINTMENT-F02 See which times are still free
-<!-- from WORKBOOK.md sha256:0cd5f1073e82 -->
+<!-- from WORKBOOK.md sha256:e818cdcbe31a -->
 Status: done
 Actor: employee, assistant, customer
 Screen: Agenda (new appointment and editing)
@@ -374,8 +374,9 @@ In: the business's opening hours, the shift and the time off, the blocks, the ap
 service and the settings.
 Out: the list of times and the spans of the day the professional works; it saves nothing.
 If it fails: "The free times could not be loaded. You can still pick a time." with
-**Retry**; the picked time is judged when saving. With no times: "No free times that day for this
-professional. You can still pick a time.". If they do not work that day: "Pablo does not work on Thursday, November 26."
+**Retry**; the picked time is judged when saving. With no times in any span of the day: "No free times that day for this
+professional. You can still pick a time."; if only the open span has none and another one does, the notice speaks of
+that span: "No free times from 9:00 AM to 1:00 PM for this professional. You can still pick a time.". If they do not work that day: "Pablo does not work on Thursday, November 26."
 and "Pick another day or another professional.", with no times and no **Enter another time**, because any time of that
 day would be refused when saving; with no time yet, **Add appointment** saves nothing and marks **Day** with "That
 professional does not work that day. Pick another day or another professional.".
