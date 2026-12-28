@@ -14,7 +14,7 @@ import { useNotBroughtNotice } from '../composables/useNotBrought';
 import { provideTriggerEvent } from '../composables/useTriggerEvent';
 import { usePhrasing } from '../composables/usePhrasing';
 import { withAdvice } from '../lib/advice';
-import type { Written } from '../lib/justSaved';
+import type { Left } from '../lib/justSaved';
 import { wording } from '../lib/refusal';
 import { correctedReasons, refuseTwoWays } from '../lib/stepReasons';
 import {
@@ -62,9 +62,11 @@ const props = defineProps<{
   savedNow?: boolean;
   /** Why the one just created could not be turned on. */
   failed?: string;
+  /** «Try it» was opened before the one just created was saved, in this same visit. */
+  tried?: boolean;
 }>();
 /** `saving`: a save is on its way (`true`) or was refused (`false`); one that went well ends in `saved`. */
-const emit = defineEmits<{ saving: [on: boolean]; saved: [flow: FlowOut, written: Written, failed: string] }>();
+const emit = defineEmits<{ saving: [on: boolean]; saved: [flow: FlowOut, left: Left] }>();
 
 const client = useLiveClient();
 const phrasing = usePhrasing();
@@ -102,10 +104,8 @@ watch(
 );
 
 const tab = ref<Tab>((TABS as readonly string[]).includes(props.tab) ? (props.tab as Tab) : 'steps');
-const tested = ref(tab.value === 'test');
-watch(tab, (now) => {
-  if (now === 'test') tested.value = true;
-});
+const tested = ref(tab.value === 'test' || props.tried === true);
+watch(tab, (now) => (tested.value ||= now === 'test'));
 const openStep = ref<string | null>(null);
 /** The last save's refusal: a step's reason goes as soon as its field is typed again, as in a form window. */
 const refused = shallowRef<ApiError | null>(null);
@@ -262,7 +262,8 @@ async function save(): Promise<void> {
     saved.value = snapshot({ ...sent, enabled: flow.enabled });
     notice.value = phrasing.value.t('flow.editor.saved');
     created.value = !props.flow;
-    emit('saved', flow, () => (dirty.value ? doc.value : null), wording(failure, phrasing.value.t('flow.errors.action')));
+    const written = () => (dirty.value ? doc.value : null);
+    emit('saved', flow, { written, failed: wording(failure, phrasing.value.t('flow.errors.action')), tested: tested.value });
   } catch (failure) {
     emit('saving', false);
     refused.value = failure as ApiError;

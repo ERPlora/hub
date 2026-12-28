@@ -33,13 +33,15 @@ const props = withDefaults(
     /** The rows may be of any day (the bookings to confirm): the time says its whole date. */
     withDate?: boolean;
     emptyMessage?: string;
+    /** A filter of the agenda's own bar (its status) narrows the rows before they get here. */
+    filtered?: boolean;
     /** The read of the rows (the agenda's range and status): the table's «Download» reads it with the search typed. */
     listQuery?: DataTableListQuery;
     /** The table's state in the address, as `DataTable` takes it: the agenda's list and the bookings to confirm each
      *  under their own names. */
     routeQuery?: boolean | string;
   }>(),
-  { loading: false, error: undefined, withDay: false, withDate: false, emptyMessage: undefined, listQuery: undefined, routeQuery: undefined },
+  { loading: false, error: undefined, withDay: false, withDate: false, emptyMessage: undefined, filtered: false, listQuery: undefined, routeQuery: undefined },
 );
 
 const emit = defineEmits<{ action: [event: { actionId: string; row: AppointmentRow }]; add: []; retry: [] }>();
@@ -55,6 +57,11 @@ const tableLink: DataTableLink = {
     return { ...props.listQuery, params: { ...props.listQuery.params, ...(words ? { search: words } : {}) } };
   }),
 };
+
+/** Nothing on screen because of a search or a filter is not a free day or week. */
+const emptyHeading = computed(() =>
+  props.filtered || search.value.trim() ? t('appointment.list.noMatches') : (props.emptyMessage ?? t('appointment.list.empty')),
+);
 
 /** The agenda's own bar filters the list by them, outside the table. */
 const screenFilters = computed<DataTableFilterField[]>(() => [
@@ -166,7 +173,7 @@ const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
       <EmptyState
         data-testid="appointment-list-empty"
         icon="calendar-outline"
-        :heading="emptyMessage ?? $t('appointment.list.empty')"
+        :heading="emptyHeading"
       />
     </template>
   </DataTable>
