@@ -1,6 +1,8 @@
 import { ChoiceButton, DecimalInput, FormModal } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { holdLeaveAnimations } from '../../../../packages/ui/src/components/FormModal/__tests__/ionModalStub';
+
 import { useOrderDraft } from '../composables/useOrderDraft';
 import { flush, LOIN, mountSalesOrder, productRow } from '../__tests__/mount-sales-order';
 import DeliverModal from './DeliverModal.vue';
@@ -118,3 +120,61 @@ describe('DeliverModal: closing with a way to pay chosen and not delivered (BASE
   });
 });
 
+describe('DeliverModal: the invoice issued, while the window closes (SALES_ORDER-F06)', () => {
+  const said = (s: Awaited<ReturnType<typeof setup>>) =>
+    s
+      .find('sales-order-deliver-who')
+      .findAll('span, strong')
+      .map((part) => part.text().replace(/\s+/g, ' '))
+      .join(' | ');
+
+  /** «Issue invoice» pressed and the invoice issued: the page lets go of the order and closes the window, which Ionic keeps
+   *  painted while it leaves. */
+  async function issued(s: Awaited<ReturnType<typeof setup>>): Promise<void> {
+    await s.submit();
+    s.draft.reset();
+    await s.wrapper.setProps({ customerName: '', number: '', taxChanged: undefined, open: false });
+    await flush();
+  }
+
+  it('keeps saying the customer, the number and the total the invoice was issued for', async () => {
+    const endLeaves = holdLeaveAnimations();
+    try {
+      const s = await setup(false);
+      expect(said(s)).toBe('Restaurante La Huerta · P-2026-0142 | 193,12 €');
+      await issued(s);
+      expect(said(s)).toBe('Restaurante La Huerta · P-2026-0142 | 193,12 €');
+    } finally {
+      endLeaves();
+    }
+  });
+
+  it('keeps the notice that the VAT changed since the order was taken', async () => {
+    const endLeaves = holdLeaveAnimations();
+    try {
+      const s = await setup(false, { taxChanged: true });
+      await issued(s);
+      expect(s.find('sales-order-deliver-tax-changed').exists()).toBe(true);
+    } finally {
+      endLeaves();
+    }
+  });
+
+  it('opened again for another order, says that one', async () => {
+    const s = await setup(false);
+    await issued(s);
+    s.draft.setBoxes(productRow(), 1);
+    await s.wrapper.setProps({ customerName: 'Bar La Plaza', number: 'P-2026-0143', open: true });
+    await flush();
+    expect(said(s)).toBe('Bar La Plaza · P-2026-0143 | 19,31 €');
+  });
+
+  it('refused, says the order as its page has it now', async () => {
+    const s = await setup(false);
+    await s.submit();
+    s.draft.setBoxes(productRow(), 1);
+    await s.wrapper.setProps({ error: { code: 'sales_order.order_changed', message: 'Someone changed this order.', status: 409 } });
+    await flush();
+    expect(said(s)).toBe('Restaurante La Huerta · P-2026-0142 | 19,31 €');
+  });
+});

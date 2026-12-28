@@ -14,7 +14,7 @@ import {
   InlineFeedback,
 } from '@erplora/ui/components';
 import { IonButton, IonIcon } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
@@ -52,6 +52,19 @@ const payment = ref<Payment>('credit');
 const days = ref<Terms>(30);
 const mayClose = useUnsavedFormOnOpen('sales-order-deliver-modal', () => [typed.value, payment.value, days.value], open);
 
+/** Once «Issue invoice» is pressed, the header keeps the order it was pressed for: when the invoice is issued, the page
+ *  lets go of the order while Ionic still paints the window leaving. A refusal, or opening it again, says it as it is. */
+const asked = shallowRef<{ name: string; number: string; total: number; taxChanged: boolean } | null>(null);
+const header = computed(
+  () => asked.value ?? { name: props.customerName, number: props.number, total: props.draft.figures.value.total, taxChanged: props.taxChanged },
+);
+watch(
+  () => props.error,
+  (error) => {
+    if (error) asked.value = null;
+  },
+);
+
 const weighed = computed(() => props.draft.items.value.filter((item) => item.weighed));
 const rest = computed(() => props.draft.items.value.filter((item) => !item.weighed));
 const toWeigh = computed(() => props.draft.figures.value.toWeigh);
@@ -66,6 +79,7 @@ watch(
   open,
   (isOpen) => {
     if (!isOpen) return;
+    asked.value = null;
     step.value = weighed.value.length ? 'weigh' : 'charge';
     missing.value = false;
     payment.value = 'credit';
@@ -82,6 +96,7 @@ function kilos(item: DraftItem, text: string): void {
 
 function submit(): void {
   if (step.value === 'charge') {
+    asked.value = { ...header.value };
     emit('confirm', { payment: payment.value, days: days.value });
     return;
   }
@@ -110,8 +125,8 @@ const estimated = (item: DraftItem) => item.kilos === null;
         data-testid="sales-order-deliver-who"
         class="deliver-modal__who"
       >
-        <span>{{ customerName || $t('sales_order.deletedCustomer') }}<template v-if="number"> · {{ number }}</template></span>
-        <strong v-if="step === 'charge'">{{ price(draft.figures.value.total) }}</strong>
+        <span>{{ header.name || $t('sales_order.deletedCustomer') }}<template v-if="header.number"> · {{ header.number }}</template></span>
+        <strong v-if="step === 'charge'">{{ price(header.total) }}</strong>
       </p>
 
       <template v-if="step === 'weigh'">
@@ -156,7 +171,7 @@ const estimated = (item: DraftItem) => item.kilos === null;
 
       <template v-else>
         <InlineFeedback
-          v-if="taxChanged"
+          v-if="header.taxChanged"
           data-testid="sales-order-deliver-tax-changed"
           tone="warning"
         >
