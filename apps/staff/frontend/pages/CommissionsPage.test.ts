@@ -186,7 +186,7 @@ describe('CommissionsPage', () => {
 
   it('a search that finds no one says nothing matches, not that no one can earn a commission', async () => {
     const s = await setup();
-    await s.show(REPORT);
+    await s.show({ ...REPORT, rows: REPORT.rows.slice(0, 1) });
     await ionValue(s.wrapper.get('ion-searchbar').element, 'zzqa', 'ionInput');
     const empty = s.wrapper.findComponent(EmptyState);
     expect([empty.props('heading'), empty.props('message')]).toEqual(['No results', 'Nothing matches your search or filters.']);

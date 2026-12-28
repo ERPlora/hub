@@ -5,13 +5,15 @@
 // the inbox with no account yet; Settings › «Connect an account»: Google's app password step by step for a Gmail
 // address, then the servers written in «Advanced settings» (a domain whose servers are not found, which opens it by
 // itself), the server's refusal of a wrong password said in the window, and «Who sees it» in the same window;
-// «Correct» and «Disconnect». Each screen captured in the three sizes, in Spanish.
+// «Correct» and «Disconnect»; a server the Hub writes in once a mistyped address is corrected loses the reason «Connect»
+// marked it with. Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { EVIDENCE_SIZES } from './screen';
 import { A } from './stack';
 import { eachSpecOwnsTheInbox, emailAccounts, FAKE_MAIL, ownerAt, writeServers } from './email-inbox-helpers';
 import { capturedAtSizes, REVIEW_SIZES, rowAction } from './service-helpers';
@@ -132,5 +134,41 @@ test('«Connect» with a mistyped address and no password marks each in its box,
     await expect(password.locator('.error-text')).toHaveText('Este campo es obligatorio.');
     await expect(password).toHaveClass(/ion-invalid/);
     await expect(connect.locator('[data-testid=email-inbox-connect-error]')).toHaveText('Revisa los datos marcados.');
+  });
+});
+
+test('the servers the Hub writes in once the address is corrected lose the reason «Connect» marked them with', async ({ browser }) => {
+  const page = (await ownerAt(browser, '/email_inbox/settings')).page;
+  // The lookup, answered in the browser: a mistyped domain finds nothing, Gmail's finds Google's servers.
+  await page.route('**/api/email_inbox/accounts/discover', async (route) => {
+    const { address } = route.request().postDataJSON() as { address: string };
+    const google = { imap_host: 'imap.gmail.com', imap_port: 993, imap_security: 'ssl', imap_username: address };
+    const sending = { smtp_host: 'smtp.gmail.com', smtp_port: 465, smtp_security: 'ssl', smtp_username: address };
+    const atGoogle = address.endsWith('@gmail.com');
+    await route.fulfill({ json: atGoogle ? { found: true, is_gmail: true, ...google, ...sending } : { found: false, is_gmail: false } });
+  });
+  await page.goto('/email_inbox/settings');
+  await shown(page).locator('[data-testid=email-inbox-settings-connect-first]').click();
+  const connect = dialog(page, 'email-inbox-connect');
+  await field(page, 'email-inbox-connect-address').fill('zzp@gmial-zzp.es');
+  await field(page, 'email-inbox-connect-password').fill('x');
+  await expect(connect.locator('[data-testid=email-inbox-connect-not-found]')).toBeVisible({ timeout: 30_000 });
+  await connect.locator('[data-testid=email-inbox-connect-submit]').click();
+  const hosts = [connect.locator('[data-testid=email-inbox-imap-host]'), connect.locator('[data-testid=email-inbox-smtp-host]')];
+  // On a phone the servers are below the fold of the window: the capture brings them into view.
+  await capturedAtSizes(page, 'email-inbox-connect-servers-refused', EVIDENCE_SIZES, async () => {
+    for (const host of hosts) await expect(host.locator('.error-text')).toHaveText('Este campo es obligatorio.');
+    await hosts[1].scrollIntoViewIfNeeded();
+  });
+
+  await field(page, 'email-inbox-connect-address').fill('zzp.prueba@gmail.com');
+  await expect(field(page, 'email-inbox-imap-host')).toHaveValue('imap.gmail.com', { timeout: 30_000 });
+  await capturedAtSizes(page, 'email-inbox-connect-found-after-refusal', EVIDENCE_SIZES, async () => {
+    for (const host of hosts) {
+      await expect(host).not.toHaveClass(/ion-invalid/);
+      await expect(host.getByText('Este campo es obligatorio.')).toHaveCount(0);
+    }
+    await expect(field(page, 'email-inbox-smtp-host')).toHaveValue('smtp.gmail.com');
+    await hosts[1].scrollIntoViewIfNeeded();
   });
 });

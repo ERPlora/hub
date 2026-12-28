@@ -91,7 +91,7 @@ describe('QrCodesPage: the list', () => {
 
   it('a zone filter that leaves no table says that none matches, not that there are no tables', async () => {
     const s = await setup();
-    await s.show([FOUR, TEN]);
+    await s.show([FOUR]);
     s.table().vm.$emit('update:filters', { zone_name: 'Garden' });
     await flush();
     const empty = s.wrapper.findComponent(EmptyState);
