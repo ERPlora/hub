@@ -199,7 +199,7 @@ test('an answer that says it changed something nothing changed is flagged, outsi
   await ask(page, 'E2E-CLAIM crea la mesa 9');
   await expect(lastAnswer(page)).toHaveText(CLAIM_ANSWER.en);
   await expect(panel(page).locator('[data-testid="assistant-notice-claimed_change"]')).toContainText(
-    'The assistant said it made a change, but no action was run. Nothing was changed.',
+    'No action was completed in this answer. If there is a “Done” receipt further up, that was done.',
   );
   await shots(page, 'BASE-G117');
 });
