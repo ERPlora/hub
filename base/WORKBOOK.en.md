@@ -3649,7 +3649,7 @@ allowed: …". If it can no longer be read after "Run it" is tapped, the receipt
 Involved: BASE-F35, BASE-F37, BASE-F97
 
 ### BASE-F99 Check what the assistant says against what it really did
-<!-- from WORKBOOK.md sha256:fe4bbc27beb1 -->
+<!-- from WORKBOOK.md sha256:1da73e1d8f70 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3663,10 +3663,6 @@ Steps:
      change made in the turn. Nor does telling how it found what it only looked up in the turn ("the customer is
      already registered", after reading the customers), or telling how something is in an answer that says it changed
      nothing when no change was tried; what the assistant says it did itself ("I have created…") still shows it.
-     Nor does telling what it did earlier in the same conversation ("what have you created?" → "I have created the tag
-     VIP"), also after reloading: the panel looks for it among the actions that were really done, by the name of the
-     record, what was done to it and the figures it gives. If it was never done, or what was done was something else (it
-     was created and the answer says it was deleted, or its price was changed to another figure), the notice shows.
   3. If it writes an identifier that no lookup of the turn returned and that the person did not write: "This answer
      shows an identifier the assistant did not really read. Do not trust it.". The same with a web address: the
      assistant only gives the ones it looked up in the turn (a web search, an exchange rate or what a tool returned),
