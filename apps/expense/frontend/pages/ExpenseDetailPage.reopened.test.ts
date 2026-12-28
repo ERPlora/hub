@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
-import { expenseDetail } from '../__tests__/fixtures';
+import { expenseDetail, expenseRow } from '../__tests__/fixtures';
 import { flush } from '../__tests__/mount-expense';
 import { openReview } from '../__tests__/review-page';
 
@@ -40,5 +40,20 @@ describe('ExpenseDetailPage: an expense whose page Ionic kept, opened again', ()
     expect(completeShown(s).exists()).toBe(false);
     expect(s.wrapper.getComponent({ name: 'ExpenseReadonly' }).props('expense')).toMatchObject({ id: 'e1', status: 'confirmed' });
     expect(s.wrapper.find('[data-testid="expense-edit"]').exists()).toBe(true);
+  });
+
+  it('counts in «All reviewed» every expense the queue confirmed before reaching it', async () => {
+    const s = await openReview(expenseDetail(), [expenseRow()]);
+    await leftForTheList(s);
+    // The review of e2 confirmed it and moved on to e1, carrying the batch so far.
+    await s.router.push('/expense/expenses/e2');
+    await s.router.replace({ path: '/expense/expenses/e1', state: { expenseReviewSummary: { count: 1, total: 12100, vat: 2100 } } });
+    pageEnters(s.wrapper);
+    await flush();
+    await confirmLast(s);
+    const complete = completeShown(s).text();
+    expect(complete).toContain('2 expenses registered');
+    expect(complete).toContain('€242.00');
+    expect(complete).toContain('Input VAT €42.00');
   });
 });

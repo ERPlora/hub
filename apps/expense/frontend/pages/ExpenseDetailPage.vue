@@ -51,8 +51,10 @@ interface ReviewSummary {
   total: number;
   vat: number;
 }
-const carried = router.options.history.state.expenseReviewSummary as ReviewSummary | undefined;
-const summary = ref<ReviewSummary>(carried ?? { count: 0, total: 0, vat: 0 });
+/** The batch the queue carried to this address from the expense confirmed before; none when opened from elsewhere. */
+const carried = (): ReviewSummary =>
+  (router.options.history.state.expenseReviewSummary as ReviewSummary | undefined) ?? { count: 0, total: 0, vat: 0 };
+const summary = ref<ReviewSummary>(carried());
 const canManage = computed(() => session.can('expense.manage'));
 const current = computed(() => locallySaved.value?.id === props.id ? locallySaved.value : live.data.value?.id === props.id ? live.data.value : undefined);
 const dirty = computed(() => draft.value !== undefined && JSON.stringify(draft.value) !== synced.value);
@@ -116,9 +118,11 @@ watch(() => live.data.value, () => {
   locallySaved.value = undefined;
 });
 // Ionic keeps this page mounted under the screens opened over it and shows it again when its address is opened:
-// «All reviewed» is only the moment the last expense of the queue is confirmed.
+// «All reviewed» is only the moment the last expense of the queue is confirmed, and the batch is the one its address
+// carries now.
 onPageReturn(() => {
   complete.value = false;
+  summary.value = carried();
 });
 watch(() => props.id, () => {
   complete.value = false;
