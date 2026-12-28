@@ -172,6 +172,7 @@
         "many": "entries"
       },
       "empty": "Waitlist is empty.",
+      "noMatches": "No one on the waitlist matches your search or filters.",
       "loadError": "Could not load the waitlist",
       "actions": {
         "contact": "Contacted",
@@ -225,6 +226,8 @@
       "emptyOccupancy": "No service that day (no time slots).",
       "emptySlots": "No time slots.",
       "emptyBlocked": "No blocked dates.",
+      "noSlotMatches": "No time slot matches the filters.",
+      "noBlockedMatches": "No blocked date matches the filters.",
       "addSlot": "Add slot",
       "addBlocked": "Add blocked date",
       "remove": "Remove",

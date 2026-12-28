@@ -261,7 +261,7 @@ async function confirmRemove(): Promise<void> {
         <EmptyState
           data-testid="reservation-waitlist-empty"
           icon="people-outline"
-          :heading="$t('reservation.waitlist.empty')"
+          :heading="table.filtered.value ? $t('reservation.waitlist.noMatches') : $t('reservation.waitlist.empty')"
         />
       </template>
     </DataTable>

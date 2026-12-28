@@ -1,12 +1,13 @@
 // What the tests of Availability's views check alike: how a test reads the view's one table, the host who only looks
-// at the slots and the blocked dates, the «Add» named after what it adds, and the app off here giving way to its notice.
-import { DataTable } from '@erplora/ui/components';
+// at the slots and the blocked dates, the «Add» named after what it adds, a filter without matches told from a list with
+// none, and the app off here giving way to its notice.
+import { DataTable, type DataTableFilters, EmptyState } from '@erplora/ui/components';
 import type { OpName } from '@erplora/ui/sdk';
 import { rowCells } from '@erplora/ui/testing/data-table';
 import { expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import { EMPLOYEE, errorFrame, flush, type MountOptions, type mountReservation } from './mount-reservation';
+import { EMPLOYEE, errorFrame, flush, type MountOptions, type mountReservation, page } from './mount-reservation';
 
 type Mounted = Awaited<ReturnType<typeof mountReservation>>;
 type ListSetup = (options?: MountOptions) => Promise<Mounted & ReturnType<typeof tableOf> & { show: () => Promise<void> }>;
@@ -20,11 +21,33 @@ export function tableOf(m: Mounted, testid: string) {
   return { table, tprop, rows, cells };
 }
 
-/** The checks the time slots and the blocked dates share: «Add» named `add`, the host who only looks, the app off. */
-export function itActsLikeAnAvailabilityList(setup: ListSetup, list: { op: OpName; testid: string; add: string }): void {
+/** What a list's filter that leaves no row says (`noMatches`), and what the list with none says (`empty`). */
+interface NoMatches {
+  filter: DataTableFilters;
+  empty: string;
+  noMatches: string;
+}
+
+/** The checks the time slots and the blocked dates share: «Add» named `add`, the host who only looks, a filter without
+ *  matches, the app off. */
+export function itActsLikeAnAvailabilityList(setup: ListSetup, list: { op: OpName; testid: string; add: string } & NoMatches): void {
   itNamesItsAdd(setup, list.add);
   itOnlyLooksForTheHost(setup);
+  itTellsNoMatchesFromNone(setup, list.op, list);
   itGivesWayToTheAppOff(setup, list.op, list.testid);
+}
+
+function itTellsNoMatchesFromNone(setup: ListSetup, op: OpName, list: NoMatches): void {
+  it('a filter that leaves no row says that none matches; the empty text is for a list with none', async () => {
+    const s = await setup();
+    const notice = () => s.wrapper.findComponent(EmptyState).props('heading');
+    await s.result(op, page([]));
+    expect(notice()).toBe(list.empty);
+    s.table().vm.$emit('filtersChange', list.filter);
+    await flush();
+    await s.result(op, page([]));
+    expect(notice()).toBe(list.noMatches);
+  });
 }
 
 function itOnlyLooksForTheHost(setup: ListSetup): void {

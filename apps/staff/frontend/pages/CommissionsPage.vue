@@ -122,6 +122,8 @@ const totals = computed(() => {
 });
 
 const withoutSales = computed(() => data.value?.sales_available === false);
+/** With none on screen, people in the report are people the search hides. */
+const searchedOut = computed(() => (data.value?.rows.length ?? 0) > 0);
 const blocked = computed(() => blockingError(error.value));
 </script>
 
@@ -275,8 +277,8 @@ const blocked = computed(() => blockingError(error.value));
             <EmptyState
               data-testid="staff-commissions-empty"
               icon="wallet-outline"
-              :heading="$t('staff.commissions.empty')"
-              :message="$t('staff.commissions.emptyMessage')"
+              :heading="searchedOut ? $t('staff.noResults') : $t('staff.commissions.empty')"
+              :message="searchedOut ? $t('staff.noResultsMessage') : $t('staff.commissions.emptyMessage')"
             />
           </template>
         </DataTable>

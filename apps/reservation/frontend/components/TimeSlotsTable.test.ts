@@ -66,5 +66,12 @@ describe('TimeSlotsTable', () => {
     expect(s.cells(0)[0]).toBe('Jueves · 20:00');
   });
 
-  itActsLikeAnAvailabilityList(setup, { op: OP, testid: TESTID, add: 'Add slot' });
+  itActsLikeAnAvailabilityList(setup, {
+    op: OP,
+    testid: TESTID,
+    add: 'Add slot',
+    filter: { day_of_week: '1' },
+    empty: 'No time slots.',
+    noMatches: 'No time slot matches the filters.',
+  });
 });

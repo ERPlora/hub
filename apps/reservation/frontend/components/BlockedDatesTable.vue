@@ -113,7 +113,7 @@ const removeMessage = computed(() =>
       <template #empty>
         <EmptyState
           icon="calendar-outline"
-          :heading="$t('reservation.availability.emptyBlocked')"
+          :heading="table.filtered.value ? $t('reservation.availability.noBlockedMatches') : $t('reservation.availability.emptyBlocked')"
         />
       </template>
     </DataTable>
