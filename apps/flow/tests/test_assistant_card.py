@@ -15,6 +15,7 @@ from django.apps import apps
 from django.utils import translation
 from live.operations import get
 
+from apps.flow import phrasing
 from base import assistant
 
 from .conftest import HUB_DB, ctx_for, make_draft, make_flow, run
@@ -268,3 +269,20 @@ def test_a_doubt_of_a_draft_names_its_data_as_the_screens_do_on_the_card_and_in_
     assert dict(its_line(drawn("flow.draft.propose", arguments, "es")))["notes"] == said
     with translation.override("es"):
         assert run("flow.draft.propose", arguments, ctx_for(language="es")).notes == said
+
+
+@pytest.mark.parametrize("language", ("es", "en"))
+@pytest.mark.parametrize(
+    ("note", "said"),
+    (
+        ("Filtro `input.difference != 0`.", "Filtro `{datum} != 0`."),
+        ('Título: "Caja input.difference".', 'Título: "Caja {datum}".'),
+        ("«input.difference» o “input.difference”", "{datum} o {datum}"),
+        ("Escribe a ana@input.es o mira www.input.com/input.html", None),
+        ("Sigue los steps.Luego guarda", None),
+    ),
+)
+def test_a_doubt_keeps_its_own_marks_and_the_texts_that_only_look_like_a_datum(note, said, language):
+    words = phrasing.Phrasing(language)
+    datum = words.words["quoted"].replace("{text}", words.words["fields"]["difference"])
+    assert phrasing.data_in_words(note, words) == (said or note).replace("{datum}", datum)

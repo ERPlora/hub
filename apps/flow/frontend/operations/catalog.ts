@@ -13,7 +13,7 @@ export interface CatalogEventOut {
   /** The data it brings that only take the values of a list, by name (`direction`); absent or empty: none. */
   choices?: Record<string, EventChoiceOut[]>;
   /** Of an event read by its name (`names`), the data it brought the last time, by path, each with its name on the
-   *  screens; empty: it has not happened here; `null` or absent: not read by its name. */
+   *  screens; empty: it has not happened here or brought nothing; `null` or absent: not read by its name. */
   data?: Record<string, string> | null;
 }
 

@@ -52,7 +52,7 @@ class CatalogEventOut(Schema):
     data: dict[str, str] | None = Field(
         None,
         description="Of an event read by its name (`names`), the data it brought the last time it happened here, by path "
-        "(`input.difference`), each with its name on the screens; empty when it has not happened yet.",
+        "(`input.difference`), each with its name on the screens; empty when it has not happened yet or brought nothing.",
     )
 
 

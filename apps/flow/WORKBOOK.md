@@ -763,8 +763,8 @@ Pasos:
    de los avisos y las acciones de las apps del caso, y después lee enteros, con los datos que pide cada acción,
    solo los que va a usar: también en un negocio con muchas apps llega a cualquier acción y usa los nombres y los
    datos reales, sin avisarte de que no los pudo comprobar. Los datos que trae un aviso los sabe por la última vez que
-   pasó en tu negocio; de uno que aún no ha pasado no los sabe, y esa duda te la cuenta con el nombre que el dato tiene
-   en las pantallas («Diferencia»), nunca con el interno. Antes de dejarlo te enseña su tarjeta y espera tu
+   pasó en tu negocio; los de uno que aún no ha pasado, o uno que esa vez no vino, los supone, y esa duda te la cuenta
+   con el nombre que el dato tiene en las pantallas («Diferencia»), nunca con el interno. Antes de dejarlo te enseña su tarjeta y espera tu
    sí, como cualquier cambio que te pide. La tarjeta dice el nombre, cuándo arranca y cada paso con las mismas
    frases que la lista y el editor («Cuando se cierra una caja», «Todos los días a las 10:00», «Crear una
    tarea», «Esperar 1 hora»), nunca los códigos de su definición; igual si le pides que cree la automatización
