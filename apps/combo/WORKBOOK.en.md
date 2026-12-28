@@ -425,7 +425,7 @@ also seen and sold.
 Involved: SALE-F12, SALE-F42, MODIFIER-F06
 
 ### COMBO-F08 Charge the menu: closed price and supplements
-<!-- from WORKBOOK.md sha256:d20d07e37ccc -->
+<!-- from WORKBOOK.md sha256:658b70220604 -->
 Status: done
 Actor: employee, manager
 Screen: Sales: Sell
@@ -436,7 +436,10 @@ Steps:
 2. Charge as always: the ticket puts the menu's name with its amount and, under it, each chosen dish.
 3. In an open check, the menu charges the amount it had when it was ordered even if afterwards it goes up
    in price, a dish runs out (the last flan served), it is taken off sale or it is withdrawn: when charging,
-   Menus only checks again the dishes, the portions and how it is billed (COMBO-F09).
+   Menus only checks again the portions and how it is billed (COMBO-F09). If a choice or a whole course of the menu
+   has been removed or changed (by hand, with a photo or because its product was deleted in Inventory), or a course
+   has other rules, the check is charged with the amount, the dishes and the VAT it kept when it was ordered. Ordering
+   today what the menu no longer offers is refused, also in that same check.
 In: the menu (by id or by name) and the choices (by id, or by the product's name or SKU,
 with the course if needed), with how many of each one and the Modifiers options of each one, already priced by
 Modifiers (SALE-F42), whose price adds to the amount; when charging an open check, the amount ordered.
@@ -550,7 +553,7 @@ on the till and the builder's notice says so. An open check with a dish already 
 Involved: COMBO-F07, INVENTORY-F29
 
 ### COMBO-F13 When a product leaves the catalogue
-<!-- from WORKBOOK.md sha256:fae2dbac4c11 -->
+<!-- from WORKBOOK.md sha256:83de431d55f9 -->
 Status: done
 Actor: system, owner, administrator, manager, assistant
 Screen: Menu builder
@@ -559,9 +562,9 @@ Steps:
    "Deactivated in Inventory", and the till does not offer them until it is reactivated.
 2. Someone deletes a product in Inventory: in a few seconds its choices leave on their own all the
    menus that offered it, and the open builder shows it at once. Meanwhile they come marked
-   "No longer in the catalogue" and the till neither offers them nor can they be charged (from its screens a
+   "No longer in the catalogue" and the till neither offers them nor do they go into a check (from its screens a
    deleted product does not come back; if ERPlora's staff recover it from a separate copy, its choices come back
-   with it).
+   with it). An open check that already had it is charged as it was ordered (COMBO-F08).
 3. Look at the notice at the top of the builder: if a compulsory course has been left without enough
    choices, it says why the menu is no longer on the till; add another choice to that course.
 In: the product deactivated or deleted in Inventory.
@@ -927,7 +930,7 @@ To a recovered product it does not react: its choices come back from the copy (F
 | Platform | The recovery from a separate copy (BASE-F114), to which Menus says which menus, courses and choices it gives back | F15 | what its app module declares (recoverable_from_copy) |
 
 ### Contract with Sales
-<!-- from WORKBOOK.md sha256:2d4773f88e93 -->
+<!-- from WORKBOOK.md sha256:2359afbc4d9f -->
 
 Sales does not require Menus: it calls it by the operation's name (`call_app`), with the session of
 whoever sells, and if Menus is not active the till offers no menus.
@@ -959,7 +962,8 @@ whoever sells, and if Menus is not active the till offers no menus.
   it multiplies the quantities by that of the line; it passes on Menus' 409s as they are, so a menu with
   a compulsory course not chosen never goes into the check nor reaches the kitchen; in a refund it sends
   the components × the quantity refunded as lines of `sale.sale.refunded`. A menu that Menus no longer
-  knows when charging (withdrawn, or Menus turned off) is charged with what was frozen. The till does not send `channel`:
+  knows when charging (withdrawn, or Menus turned off), or that is no longer the one ordered (a choice or a course
+  removed or changed), is charged with what was frozen. The till does not send `channel`:
   the check has no channel (the "What is left out" of Sales), so the menu's setting rules.
 
 ### Contract with Inventory

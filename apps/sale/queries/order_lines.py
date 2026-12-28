@@ -68,6 +68,16 @@ def inventory_units(ctx: OperationContext) -> dict:
 MODIFIER_RESOLVE = "modifier.selection.resolve"
 #: Menus' check and pricing of a menu line (COMBO-F08, F09), asked by name.
 COMBO_RESOLVE = "combo.combo.resolve"
+#: Menus' answers that mean the menu is no longer the one ordered (withdrawn, a choice or a course gone, a course with
+#: other rules) or that Menus is off: an open check charges what its line froze.
+MENU_NOT_AS_ORDERED = frozenset({
+    "combo.combo_missing",
+    "combo.option_not_in_combo",
+    "combo.group_incomplete",
+    "combo.group_too_many",
+    "combo.group_no_repeat",
+    "sale.combo_unavailable",
+})
 #: What Menus takes of an option of Modifiers to price a dish's options (SALE-F42).
 DISH_OPTION_FIELDS = ("option_id", "name", "kitchen_name", "price_delta", "tax_category_key", "own_line", "allergens")
 
@@ -168,10 +178,10 @@ def freeze_combo_line(ctx: OperationContext, data: ComboLineFields) -> OrderLine
 
 def refresh_combos(ctx: OperationContext, lines: Iterable[OrderLine]) -> None:
     """Charging an open check asks Menus again for each of its menus with the amount ordered (COMBO-F08):
-    it does not ask for the dishes to be on offer again, only checks the courses, the portions and the tax
-    data, and splits that amount (or not, and at which tax category) as it says today. Only the charge's copy
-    of each line changes: the line of the check keeps what it froze. A menu Menus no longer knows (withdrawn
-    since) or Menus off since: the check charges what it froze, as a ticket already issued keeps its copy."""
+    it does not ask for the dishes to be on offer again, only checks the portions and the tax data, and splits that
+    amount (or not, and at which tax category) as it says today. Only the charge's copy of each line changes: the line
+    of the check keeps what it froze. A menu that is no longer the one ordered (``MENU_NOT_AS_ORDERED``, or a choice
+    that is another product now) is charged as the line froze it, as a ticket already issued keeps its copy."""
     for line in lines:
         if line.combo_id is None:
             continue
@@ -188,11 +198,18 @@ def refresh_combos(ctx: OperationContext, lines: Iterable[OrderLine]) -> None:
                 },
             )
         except Conflict as refused:
-            if refused.code in ("combo.combo_missing", "sale.combo_unavailable"):
+            if refused.code in MENU_NOT_AS_ORDERED:
                 continue
             raise
+        if _products(answer) != _products(line.combo):
+            continue
         line.combo = answer
         line.tax_category_key = answer["tax_category_key"] or ""
+
+
+def _products(menu: dict) -> dict[str, str]:
+    """The product of each dish of a menu line, by its choice of Menus."""
+    return {dish["option_id"]: dish["product_id"] for dish in menu["components"]}
 
 
 def _frozen_options(dish: dict) -> list[dict]:

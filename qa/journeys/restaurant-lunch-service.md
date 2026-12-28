@@ -55,7 +55,7 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 30. TABLE-F11 — se vuelve a la mesa 4 a por los postres: una tarta de queso.
 31. TABLE-F34 — la mesa 4 pide la cuenta.
 32. SALE-F21, PRINTING-F09 — la precuenta de la mesa 4.
-33. COMBO-F08, COMBO-F09 — los menús y el suplemento del entrecot, en la cuenta de la mesa 4.
+33. COMBO-F08, COMBO-F09 — los menús y el suplemento del entrecot, en la cuenta de la mesa 4; con la mesa aún sentada se quita del menú una elección que ya pidió: su cuenta se sigue pudiendo cobrar con lo pedido, y la elección se vuelve a añadir después.
 34. SALE-F01, PRINTING-F07, PRINTING-F13 — la mesa 4 paga en efectivo con un billete de 100 €.
 35. TABLE-F18, CASH_REGISTER-F13 — la mesa 4 queda libre y el cobro, en la caja.
 36. BASE-F08 — en el móvil del propietario, los paneles de Inicio se ponen al día con ese cobro.

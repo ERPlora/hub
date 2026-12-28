@@ -422,7 +422,10 @@ Pasos:
 2. Cobra como siempre: el tique pone el nombre del menú con su importe y, debajo, cada plato elegido.
 3. En una cuenta abierta, el menú cobra el importe que tenía al pedirlo aunque después suba de precio,
    se agote un plato (el último flan servido), se quite de la venta o se retire: al cobrar, Menús solo
-   vuelve a comprobar los platos, las raciones y cómo se factura (COMBO-F09).
+   vuelve a comprobar las raciones y cómo se factura (COMBO-F09). Si al menú se le ha quitado o cambiado una
+   elección o un plato entero (a mano, con una foto o porque su producto se eliminó en Inventario), o un plato
+   tiene otras reglas, la cuenta se cobra con el importe, los platos y el IVA que guardó al pedirlo. Pedir hoy lo que
+   el menú ya no ofrece se rechaza, también en esa misma cuenta.
 Entra: el menú (por id o por nombre) y las elecciones (por id, o por el nombre o el SKU del producto,
 con el plato si hace falta), con cuántas de cada una y las opciones de Suplementos de cada una, ya valoradas por
 Suplementos (SALE-F42), que suman su precio al importe; al cobrar una cuenta abierta, el importe pedido.
@@ -540,9 +543,9 @@ Pasos:
    «Desactivado en Inventario», y el TPV no las ofrece hasta que se reactive.
 2. Alguien elimina un producto en Inventario: en unos segundos sus elecciones salen solas de todos los
    menús que lo ofrecían, y el constructor abierto lo enseña al momento. Mientras tanto salen marcadas
-   «Ya no está en el catálogo» y el TPV no las ofrece ni se pueden cobrar (desde sus pantallas un producto
+   «Ya no está en el catálogo» y el TPV no las ofrece ni entran en una cuenta (desde sus pantallas un producto
    eliminado no vuelve; si el personal de ERPlora lo recupera desde una copia aparte, sus elecciones vuelven
-   con él).
+   con él). Una cuenta abierta que ya lo llevaba se cobra como se pidió (COMBO-F08).
 3. Mira el aviso de arriba del constructor: si un plato obligatorio se ha quedado sin bastantes
    elecciones, dice por qué el menú ya no sale en el TPV; añade otra elección a ese plato.
 Entra: el producto desactivado o eliminado en Inventario.
@@ -919,7 +922,8 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   multiplica las cantidades por la de la línea; propaga los 409 de Menús tal cual, así que un menú con
   un plato obligatorio sin elegir nunca entra en la cuenta ni llega a cocina; en una devolución manda
   los componentes × la cantidad devuelta como líneas de `sale.sale.refunded`. Un menú que Menús ya no
-  conoce al cobrar (retirado, o Menús apagada) se cobra con lo que congeló. El TPV no manda `channel`:
+  conoce al cobrar (retirado, o Menús apagada), o que ya no es el que se pidió (una elección o un plato quitados o
+  cambiados), se cobra con lo que congeló. El TPV no manda `channel`:
   la cuenta no tiene canal («Lo que queda fuera» de Ventas), así que manda el ajuste del menú.
 
 ### Contrato con Inventario

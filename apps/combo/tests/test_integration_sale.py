@@ -12,13 +12,21 @@ Traps of the old product: no sale with a supplement or a menu could be charged; 
 before charging, from the same arithmetic that charges it.
 """
 
+import json
+
 import pytest
 from live.context import system_context
 from live.errors import Conflict
+from live.operations import get
 
+from apps.combo import events
 from apps.combo.models import ChoiceGroup, ChoiceOption, Combo
+from apps.inventory.models import Product
+from apps.sale import paper
+from base.assistant import tools
 
-from .conftest import A, ALCOHOL, FOOD, HUB_DB, run
+from .conftest import A, ALCOHOL, FOOD, HOST, HUB_DB, ctx_for, run
+from .conftest import events as notices
 
 pytestmark = HUB_DB
 
@@ -46,7 +54,7 @@ def day_menu():
         ("Beer", "BEE", 250, ALCOHOL),
         ("Coffee", "COF", 150, FOOD),
     ):
-        product(name, sku, price, tax)
+        product(name, sku, price, tax, initial_stock="10")
     setup("combo.combo.create", {"name": "Menu of the day", "kitchen_name": "MENU", "price": 1350, "tax_category_key": FOOD})
     for group, minimum, maximum, repeat in (
         ("Starters", 1, 1, False),
@@ -192,6 +200,177 @@ def test_combo_f04_a_menu_withdrawn_after_ordering_is_charged_as_it_was_ordered(
 
     assert lines_of(sale) == [("Menu of the day", 1350, FOOD, 10, 1227, 123, 1350)]
     assert [dish.product_name for dish in sale.lines[0].components] == ["Lentils", "Hake", "Beer"]
+
+
+# ── COMBO-F08: an open check is charged as it was ordered, whatever its menu became since ─────────────
+
+
+def remove_choice():
+    setup("combo.option.delete", {"combo": "Menu of the day", "group": "Mains", "product": "STK"})
+
+
+def remove_course():
+    setup("combo.group.delete", {"combo": "Menu of the day", "group": "Mains"})
+
+
+def delete_product():
+    """The steak deleted in Inventory, and what its notice runs next in Menus (COMBO-F13)."""
+    steak = Product.objects.get(sku="STK")
+    setup("inventory.product.delete", {"product": "STK"})
+    events.react(A, "inventory.product.deleted", {"id": str(steak.id), "sku": "STK", "name": "Steak"})
+    assert not ChoiceOption.objects.filter(product=steak).exists()
+
+
+def delete_product_before_its_notice_arrives():
+    setup("inventory.product.delete", {"product": "STK"})
+
+
+def add_compulsory_course():
+    setup("combo.group.create", {"combo": "Menu of the day", "name": "Bread"})
+
+
+def take_one_coffee_at_most():
+    setup("combo.group.update", {"combo": "Menu of the day", "group": "Coffee", "max_choices": 1})
+
+
+def refuse_the_same_coffee_twice():
+    setup("combo.group.update", {"combo": "Menu of the day", "group": "Coffee", "allow_repeat": False})
+
+
+def give_the_choice_another_product():
+    product("Ribs", "RIB", 1600)
+    option = ChoiceOption.objects.get(product__sku="STK")
+    setup("combo.option.update", {"id": str(option.id), "new_product": "RIB"})
+
+
+CHANGES = [
+    remove_choice,
+    remove_course,
+    delete_product,
+    delete_product_before_its_notice_arrives,
+    add_compulsory_course,
+    take_one_coffee_at_most,
+    refuse_the_same_coffee_twice,
+    give_the_choice_another_product,
+]
+ORDERED = ("LEN", "STK", "WAT", "COF", "COF")
+DISHES = [("Lentils", 1), ("Steak", 1), ("Water", 1), ("Coffee", 2)]
+
+
+def dishes_of(line) -> list[tuple[str, int]]:
+    return [(dish.product_name, dish.quantity) for dish in line.components]
+
+
+@pytest.mark.parametrize("change", CHANGES)
+def test_combo_f08_an_open_check_is_charged_as_ordered_though_its_menu_changed(day_menu, change):
+    order = open_check()
+    add_menu(order, picks(day_menu, *ORDERED))
+    change()
+
+    preview = run("sale.checkout.preview", {"order_id": order})
+    sale = charge("f08-changed", order_id=order)
+
+    # 13,50 € + 2,00 € (steak) + 2 × 0,50 € (coffees), at the menu's 10 %.
+    assert (preview.total, sale.total) == (1650, 1650)
+    assert lines_of(sale) == [("Menu of the day", 1650, FOOD, 10, 1500, 150, 1650)]
+    assert dishes_of(sale.lines[0]) == DISHES
+
+
+@pytest.mark.parametrize("change", [remove_choice, remove_course, delete_product])
+def test_combo_f08_what_the_menu_no_longer_offers_is_refused_on_a_new_line(day_menu, change):
+    """The line already on the check is charged; the same dish asked for today is not, by its id nor by its name."""
+    order = open_check()
+    add_menu(order, picks(day_menu, "LEN", "STK", "WAT"))
+    change()
+    by_name = [{"product": "LEN"}, {"product": "STK"}, {"product": "WAT"}]
+    for asked in (picks(day_menu, "LEN", "STK", "WAT"), by_name):
+        with pytest.raises(Conflict) as added:
+            add_menu(order, asked)
+        with pytest.raises(Conflict) as sold:
+            charge("f08-counter", combo_lines=[{"combo": "Menu of the day", "choices": asked}])
+        assert (added.value.code, sold.value.code) == ("combo.option_not_in_combo", "combo.option_not_in_combo")
+    assert len(run("sale.order.get", {"order_id": order}).lines) == 1
+
+
+def test_combo_f08_a_removed_choice_is_refused_through_the_api_and_the_assistant(day_menu, make_user, client):
+    order = open_check()
+    remove_choice()
+    asked = {"order_id": order, "combo": "Menu of the day", "choices": picks(day_menu, "LEN", "STK", "WAT")}
+
+    client.force_login(make_user("ana", role="hub_employee"))
+    answer = client.post("/api/sale/orders/add_combo_line", asked, content_type="application/json", HTTP_HOST=HOST)
+    heard = tools.run(ctx_for(), get("sale.order.add_combo_line"), json.dumps(asked))
+
+    assert (answer.status_code, answer.json()["error"]["code"]) == (409, "combo.option_not_in_combo")
+    assert heard.outcome != "ok" and "combo.option_not_in_combo" in heard.content
+    assert run("sale.order.get", {"order_id": order}).lines == []
+
+
+def test_combo_f08_a_removed_choice_does_not_stop_charging_the_rest_of_the_check_nor_a_part_of_it(day_menu):
+    """The menu and a product sold on its own, each charged apart: the parts add up to the check."""
+    product("Cake", "CAK", 410)
+    order = open_check()
+    (menu,) = add_menu(order, picks(day_menu, "LEN", "STK", "WAT")).lines
+    cake = run("sale.order.add_line", {"order_id": order, "product": "CAK"}).lines[-1]
+    remove_choice()
+    assert run("sale.checkout.preview", {"order_id": order}).total == 1550 + 410
+
+    first = charge("f08-part-menu", order_id=order, line_ids=[str(menu.id)])
+    rest = charge("f08-part-cake", order_id=order, line_ids=[str(cake.id)])
+
+    assert (first.total, rest.total) == (1550, 410)
+    assert dishes_of(first.lines[0]) == [("Lentils", 1), ("Steak", 1), ("Water", 1)]
+
+
+def test_combo_f08_a_line_whose_choice_was_removed_changes_its_quantity_and_moves_to_another_check(day_menu):
+    order = open_check()
+    (line,) = add_menu(order, picks(day_menu, "LEN", "STK", "WAT")).lines
+    remove_choice()
+
+    more = run("sale.order.update_line", {"order_id": order, "line_id": str(line.id), "quantity": "3"})
+    assert more.lines[0].line_total == 4650
+    units = run("sale.order.split_line", {"order_id": order, "line_id": str(line.id)})
+    moved = run("sale.order.split", {"order_id": order, "line_ids": [str(units.new_line_ids[0])]}).new_order
+    other = str(run("sale.order.open", {"label": "Table 5"}).id)
+    run("sale.order.merge", {"from_order_id": str(moved.id), "to_order_id": other})
+
+    assert charge("f08-moved", order_id=other).total == 1550
+    assert charge("f08-stayed", order_id=order).total == 3100
+
+
+def test_combo_f08_the_kitchen_the_stock_the_ticket_and_the_figures_follow_what_was_ordered(day_menu):
+    order = open_check()
+    add_menu(order, picks(day_menu, "LEN", "STK", "WAT"), quantity="2")
+    remove_choice()
+
+    run("sale.order.fire", {"order_id": order})
+    (fired,) = notices("sale.order.fired")[-1]["items"]
+    sale = charge("f08-followed", order_id=order)
+    completed = notices("sale.sale.completed")[-1]
+    run("inventory.stock.apply_sale", completed, system_context(A))
+    _kind, ticket = paper.receipt(sale, letterhead={"name": "Bar Ana SL", "tax_id": "", "lines": []}, footer="", duplicate=False)
+
+    asked = [("Lentils", "2.000"), ("Steak", "2.000"), ("Water", "2.000")]
+    assert [(dish["product_name"], dish["quantity"]) for dish in fired["components"]] == asked
+    assert [(dish["product_name"], dish["quantity"]) for dish in completed["items"][0]["components"]] == asked
+    assert Product.objects.get(sku="STK").stock == 8
+    assert [(item["name"], item["total"]) for item in ticket["items"]] == [("Menu of the day", 31.0)]
+    assert "Steak" in str(ticket)
+    (sold,) = run("sale.sale_line.list", {}).rows
+    assert (sold.name, sold.revenue, sold.sold_quantity) == ("Menu of the day", 3100, 2)
+
+
+def test_combo_f09_a_pack_that_lost_a_choice_keeps_the_split_and_the_vat_it_was_ordered_with(pack):
+    order = open_check()
+    add_menu(order, [{"product": "SAN"}, {"product": "BTG"}], combo="Sandwich and beer")
+    setup("combo.option.delete", {"combo": "Sandwich and beer", "group": "Drink", "product": "BTG"})
+
+    sale = charge("f09-pack-changed", order_id=order)
+
+    assert [(line.name, line.unit_price, line.tax_category_key, line.tax_rate) for line in sale.lines] == [
+        ("Sandwich", 415, FOOD, 10),
+        ("Beer to go", 185, "retail.alcohol", 21),
+    ]
 
 
 # ── COMBO-F09: the VAT of a menu, as Sales bills it ──────────────────────────────────────────────────
