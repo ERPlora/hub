@@ -71,7 +71,7 @@ describe('NewFlowPage', () => {
   it('once saved, the address is the automation’s', async () => {
     const m = await setup('/flow/automations/new');
     await settle();
-    m.wrapper.findComponent(FlowEditor).vm.$emit('saved', { id: 'f9' } as FlowOut, () => ({ ...emptyDocument(), name: 'Typed meanwhile' }));
+    m.wrapper.findComponent(FlowEditor).vm.$emit('saved', { id: 'f9' } as FlowOut, { written: () => ({ ...emptyDocument(), name: 'Typed meanwhile' }), failed: '', tested: false });
     await settle();
     expect(m.router.currentRoute.value.fullPath).toBe('/flow/automations/f9');
     expect(takeSaved('f9')?.written?.name).toBe('Typed meanwhile');
@@ -221,7 +221,7 @@ describe('NewFlowPage', () => {
       expect(m.gone()).toBe(false);
       await m.answer(200, { ...CREATED, enabled: true });
       expect([m.gone(), m.address()]).toEqual([false, '/flow/automations/f9']);
-      expect(takeSaved('f9')).toEqual({ written: null, failed: '' });
+      expect(takeSaved('f9')).toEqual({ written: null, failed: '', tested: false });
     });
 
     it('paused, opens its automation though the list without the draft comes before the answer', async () => {

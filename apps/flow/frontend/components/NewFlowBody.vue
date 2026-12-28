@@ -9,7 +9,7 @@ import { computed, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { emptyDocument, type FlowDocument } from '../lib/document';
-import { markSaved, type Written } from '../lib/justSaved';
+import { type Left, markSaved } from '../lib/justSaved';
 import type { DraftOut } from '../operations/drafts';
 import type { FlowOut } from '../operations/flows';
 import FlowEditor from './FlowEditor.vue';
@@ -46,8 +46,8 @@ function onSaving(on: boolean): void {
   beingSaved.value = on ? draft.value : null;
 }
 
-function onSaved(flow: FlowOut, written: Written, failed: string): void {
-  markSaved(flow.id, written, failed);
+function onSaved(flow: FlowOut, left: Left): void {
+  markSaved(flow.id, left);
   void router.replace(`/flow/automations/${flow.id}`);
 }
 </script>
