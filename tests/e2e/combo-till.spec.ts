@@ -386,10 +386,13 @@ test('COMBO-F08, SALE-F01: a dish removed from the menu after it was sent to the
   await builder.setViewportSize({ width: 1440, height: 900 });
   await builder.goto(`/combo/menus/${menuId}`);
   await shown(builder).locator(`[data-testid=combo-choice-${picks.STK}-delete]`).click();
-  await builder.locator('[data-testid=combo-choice-delete-confirm]').click();
+  await builder.locator('[data-testid=combo-choice-delete-submit]').click();
   await expect(shown(builder).locator(`[data-testid=combo-choice-${picks.STK}]`)).toHaveCount(0);
   await builder.close();
 
+  // Back to the check: its total is asked again.
+  await page.reload();
+  await expect(shown(page).locator('[data-testid=pos-charge]')).toContainText(/20[.,]00/);
   const checkout = await openCharge(page);
   // The menu as ordered, 13,50 + 2,00 (steak), and the salad on its own, 4,50.
   await shots(page, 'COMBO-F08-CHOICE-REMOVED', async () => {
