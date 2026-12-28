@@ -710,7 +710,7 @@ changes: adding it again adds another one.". Closing the sheet and opening it ag
 Involved: MODIFIER-F06, MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F12 Put together a menu
-<!-- from WORKBOOK.md sha256:302d3d6a250f -->
+<!-- from WORKBOOK.md sha256:506a4ff9e0ca -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -728,8 +728,8 @@ Steps:
    with the set price plus the extra charges. Press it: the menu goes into the check as one line, with
    its courses under the name. Each menu is a line of its own; its quantity changes by whole units.
 5. Charge as always: the menu charges the amount it had when ordered even if its price goes
-   up later, a dish sells out or the menu is withdrawn (also with Menus and combos turned off: it charges
-   what it froze). "Eat in" shows on one line at the menu's VAT; "Take away" with dishes of different
+   up later, a dish sells out, what was picked is removed from the menu or the menu is withdrawn (also with Menus and
+   combos turned off: it charges what it froze). "Eat in" shows on one line at the menu's VAT; "Take away" with dishes of different
    VAT shows one line per dish, with the amount shared out according to each one's catalog price (€6.00
    for sandwich and small beer: €4.15 at 10 % and €1.85 at 21 %), and no menu line with money.
 In: Menus and combos' menus; Menus checks the dishes chosen and sets the price when the line is added
