@@ -3233,7 +3233,10 @@ Pasos:
   3. La copia de un negocio no la lee el asistente: si la persona le pide cargarla, el asistente la carga con su
      tarjeta, como Importar (BASE-F31, BASE-F97). Cualquier adjunto, también una foto o un PDF, lo guarda en Archivos
      si se le pide: lo sube a la carpeta con su tarjeta, que lo dice por su nombre, y en la carpeta queda el mismo
-     archivo, como con «Subir archivo» (BASE-F73). También lo adjunta a un correo que escribe desde la Bandeja de
+     archivo, como con «Subir archivo» (BASE-F73). Si esa carpeta no existe, no sale la tarjeta de subirlo: el
+     asistente propone antes crearla, y la persona confirma una sola vez cada cosa. Lo mismo al crear una carpeta,
+     renombrar, mover o borrar desde el chat: lo que Archivos no admitiría (algo que no está, un nombre ya cogido) no
+     llega a la tarjeta. También lo adjunta a un correo que escribe desde la Bandeja de
      correo, con la tarjeta del correo, que lo nombra entre los adjuntos (EMAIL_INBOX-F19). Si la página se recargó
      antes de decir «sí», no carga, ni guarda, ni adjunta nada y pide adjuntarlo otra vez.
 Entra: los archivos (8 MB cada uno; la copia de un negocio, 20 MB como en Importar; y 20 MB entre todos los de una

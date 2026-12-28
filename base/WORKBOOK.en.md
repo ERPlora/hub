@@ -3339,7 +3339,7 @@ does not undo an action that had already been done.
 Involved: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
 ### BASE-F94 Attach a file
-<!-- from WORKBOOK.md sha256:2f8bdb0e7da6 -->
+<!-- from WORKBOOK.md sha256:78fc9c809e98 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3353,7 +3353,10 @@ Steps:
   3. The assistant does not read the copy of a business: if the person asks it to load it, the assistant loads it
      with its card, as Import does (BASE-F31, BASE-F97). Any attachment, a photo or a PDF too, it keeps in Files when
      asked: it uploads it to the folder with its card, which says it by its name, and the very same file is in the
-     folder, as with "Upload file" (BASE-F73). It also attaches it to an email it writes from the Email inbox, with
+     folder, as with "Upload file" (BASE-F73). If that folder does not exist, no card to upload it shows: the
+     assistant first proposes to make it, and the person confirms each thing only once. The same when making a folder,
+     renaming, moving or deleting from the chat: what Files would not take (something that is not there, a name already
+     taken) never reaches the card. It also attaches it to an email it writes from the Email inbox, with
      the email's card, which names it among the attachments (EMAIL_INBOX-F19). If the page was reloaded before saying
      "yes", it loads, keeps and attaches nothing and asks for it to be attached again.
 In: the files (8 MB each; the copy of a business, 20 MB as in Import; and 20 MB among all those of a question).

@@ -49,11 +49,8 @@ def upload(  # noqa: PLR0913
     store: Storage, hub: uuid.UUID, folder: str, name: str, content: bytes, *, limit_bytes: int | None = None
 ) -> dict:
     """Keep ``content`` as ``name`` in ``folder``, numbered («name (1).ext») when the name is taken."""
-    folder = clean_path(folder)
-    name = clean_name(name)
-    _refuse_program(name)
     refuse_too_large(content)
-    _require_folder(store, hub, folder)
+    folder, name = upload_place(store, hub, folder, name)
     refuse_past_the_space(store, hub, len(content), limit_bytes=limit_bytes)
     # The free name is worked out, then written only if nobody wrote it meanwhile (another upload of the same name at
     # the same moment): if somebody did, the next free name, never over the other's file.
@@ -64,6 +61,15 @@ def upload(  # noqa: PLR0913
             _changed(hub, uploaded=len(content))
             return {"path": path, "name": final, "size": len(content)}
     raise Conflict(gettext("There is already a file or folder with that name here."), code="base.file_exists")
+
+
+def upload_place(store: Storage, hub: uuid.UUID, folder: str, name: str) -> tuple[str, str]:
+    """The folder and the name an upload is kept with, before the name is numbered when taken, or its refusal."""
+    folder = clean_path(folder)
+    name = clean_name(name)
+    _refuse_program(name)
+    _require_folder(store, hub, folder)
+    return folder, name
 
 
 def _create(store: Storage, key: str, content: bytes) -> bool:
@@ -121,16 +127,22 @@ def _free_name(store: Storage, hub: uuid.UUID, folder: str, name: str) -> str:
     return candidate
 
 
-def create_folder(store: Storage, hub: uuid.UUID, parent: str, name: str) -> dict:
-    """A new, empty folder ``name`` in ``parent``; never over a file or folder that is there."""
+def new_folder(store: Storage, hub: uuid.UUID, parent: str, name: str) -> dict:
+    """Where a new folder ``name`` goes in ``parent``, or its refusal: never over a file or folder that is there."""
     parent = clean_path(parent)
     name = clean_name(name, max_chars=MAX_FOLDER_NAME)
     _require_folder(store, hub, parent)
     path = _join(parent, name)
     _refuse_taken(store, hub, path, "name")
+    return {"path": path, "name": name}
+
+
+def create_folder(store: Storage, hub: uuid.UUID, parent: str, name: str) -> dict:
+    """A new, empty folder ``name`` in ``parent`` (``new_folder``)."""
+    made = new_folder(store, hub, parent, name)
     try:
         with _store():
-            store.save(_key(hub, f"{path}/{MARKER}"), ContentFile(b""))
+            store.save(_key(hub, f"{made['path']}/{MARKER}"), ContentFile(b""))
     finally:
         _changed(hub)
-    return {"path": path, "name": name}
+    return made
