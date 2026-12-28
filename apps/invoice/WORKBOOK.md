@@ -2236,7 +2236,7 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
   logo, el que enseña un modelo sin logo propio y el A4 de un documento sin modelo (INVOICE-F39).
 - **Inventario y Servicios** (por nombre, sin requisito): `inventory.product.list` y `service.service.list`, con los
   permisos de quien escribe, para buscar los productos y los servicios que puede llevar una partida (INVOICE-F47); con
-  la app apagada o sin permiso para ver lo suyo, ese catálogo no sale; de una apagada se dice su nombre y su estado
+  la app apagada o sin permiso para ver lo suyo, ese catálogo no sale; de una apagada se dice su nombre y para qué sirve
   (`base.app.get`).
 - **Impresión** (por nombre, sin requisito): `printing.job.create` con la página A4 de una factura para la
   impresora del sistema (F18), en un punto de guardado propio; sin Impresión encendida, sin impresora del

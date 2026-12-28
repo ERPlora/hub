@@ -4,6 +4,8 @@ off: which of the two is not on and whether this person may turn it on, so that 
 import json
 
 import pytest
+from django.apps import apps
+from django.utils import translation
 from live import assistant as shared
 from live.context import OperationContext, system_context
 from live.operations import get
@@ -23,8 +25,8 @@ SEARCH = "invoice.catalog_item.search"
 ENABLE = "base.app.enable"
 #: A business born to invoice: neither Inventory nor Services is on.
 INVOICING = {"invoice": "on*", "tax": "on", "customer": "on"}
-INVENTORY = ("inventory", "Inventario", "off")
-SERVICES = ("service", "Servicios", "off")
+INVENTORY = "Inventario"
+SERVICES = "Servicios"
 QUESTION = {"role": "user", "content": "¿Hay algún producto llamado Lomo en este negocio?"}
 
 
@@ -44,8 +46,8 @@ def heard(ctx: OperationContext) -> dict:
     return json.loads(plan["append"][0]["content"])
 
 
-def not_on(result: dict) -> list[tuple]:
-    return [(app["id"], app["name"], app["state"]) for app in result["apps_not_on"]]
+def not_on(result: dict) -> list[str]:
+    return [app["name"] for app in result["apps_not_on"]]
 
 
 def test_with_both_off_the_model_hears_both_by_name_and_that_the_owner_may_turn_them_on(someone):
@@ -54,6 +56,9 @@ def test_with_both_off_the_model_hears_both_by_name_and_that_the_owner_may_turn_
     assert (result["sources"], result["rows"]) == ([], [])
     assert not_on(result) == [INVENTORY, SERVICES]
     assert [app["may_turn_on"] for app in result["apps_not_on"]] == [True, True]
+    with translation.override("es"):
+        summaries = [str(apps.get_app_config(label).summary) for label in ("inventory", "service")]
+    assert [app["summary"] for app in result["apps_not_on"]] == summaries
 
 
 @pytest.mark.parametrize(
@@ -93,12 +98,12 @@ def test_whoever_may_not_see_the_products_nor_the_services_hears_of_neither_app(
 
 
 @pytest.mark.parametrize("state", ["creating", "failed"])
-def test_an_app_being_set_up_or_that_failed_comes_with_its_state_and_is_not_offered_on(someone, state):
+def test_an_app_being_set_up_or_that_failed_is_named_and_not_offered_on(someone, state):
     set_rows(**INVOICING, staff="on", inventory="on*", service="on*")
     AppActivation.objects.filter(host=A.key, app="inventory").update(state=state)
     activation.forget(A.key)
     [app] = heard(someone())["apps_not_on"]
-    assert (app["id"], app["state"], app["may_turn_on"]) == ("inventory", state, False)
+    assert (app["name"], app["may_turn_on"]) == (INVENTORY, False)
 
 
 def test_an_app_turned_on_a_moment_ago_is_never_said_to_be_off(someone, monkeypatch):
@@ -121,12 +126,11 @@ def test_the_search_the_description_asks_for_brings_the_switch_only_to_whoever_m
 
 def test_the_description_tells_the_model_what_to_say_of_an_app_not_on():
     assert get(SEARCH).ai["description"].endswith(
-        "apps_not_on says which of the two apps is not on in this business, with its name, what it is for and its "
-        "state: nothing of it was searched, so say that app keeps its products or services and that it is not on, never "
+        "apps_not_on says which of the two apps is not on in this business, with its name and what it is for: nothing "
+        "of it was searched, so say that app keeps its products or services and that it is not on, never "
         "that there are none, that the catalog is empty or that they are created elsewhere. With may_turn_on=true, turn "
         "it on with base.app.enable, whose card is where the person says yes (search for that tool if you do not have "
-        "it). With may_turn_on=false, do not offer it: one off is turned on in Apps by whoever runs the business, one "
-        "creating is on in a moment and one failed is tried again in Apps."
+        "it). With may_turn_on=false, do not offer it: say that whoever runs the business sees to it in Apps."
     )
 
 

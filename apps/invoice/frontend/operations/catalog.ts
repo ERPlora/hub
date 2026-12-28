@@ -26,11 +26,9 @@ export interface CatalogItemOut {
 
 /** Inventory or Services while it is not on in the business. */
 export interface CatalogAppNotOn {
-  id: string;
   name: string;
+  /** What it is for. */
   summary: string;
-  state: 'on' | 'off' | 'blocked' | 'creating' | 'failed';
-  mandatory: boolean;
   /** It is off and this person may turn it on. */
   may_turn_on: boolean;
 }

@@ -2279,7 +2279,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 8… seconds up to 8 times; after that, it comes out with "Issue now" (INVOICE-F06).
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:20ae2daaae9e -->
+<!-- from WORKBOOK.md sha256:9250e60515cb -->
 
 - **Sales** (by name, not a requirement: it is Sales that requires Invoicing, and a business can invoice without the
   POS): `sale.sale.invoice_source`, by name and with the platform's permission, to issue
@@ -2320,7 +2320,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 - **Inventory and Services** (by name, without requirement): `inventory.product.list` and `service.service.list`, with
   the permissions of whoever writes, to search the products and the services an item can carry (INVOICE-F47); with the
   app turned off or without permission to see what is theirs, that catalog does not come out; one turned off is told by
-  its name and its state (`base.app.get`).
+  its name and what it is for (`base.app.get`).
 - **Printing** (by name, without requirement): `printing.job.create` with the A4 page of an invoice for
   the system printer (F18), in a savepoint of its own; without Printing turned on, without a system
   printer or if it refuses it, nothing is queued and the device prints it.

@@ -63,12 +63,11 @@ NO_RULE_YET = _(
         "as an item line: each with its description, its unit_price without tax in cents and the rate and key of its "
         "tax category, as they go into a line; one no tax rule applies to comes without price or rate, and "
         "no_tax_rule says what is missing. sources says which of the two catalogs this person can take from. "
-        "apps_not_on says which of the two apps is not on in this business, with its name, what it is for and its "
-        "state: nothing of it was searched, so say that app keeps its products or services and that it is not on, never "
+        "apps_not_on says which of the two apps is not on in this business, with its name and what it is for: nothing "
+        "of it was searched, so say that app keeps its products or services and that it is not on, never "
         "that there are none, that the catalog is empty or that they are created elsewhere. With may_turn_on=true, turn "
         "it on with base.app.enable, whose card is where the person says yes (search for that tool if you do not have "
-        "it). With may_turn_on=false, do not offer it: one off is turned on in Apps by whoever runs the business, one "
-        "creating is on in a moment and one failed is tried again in Apps.",
+        "it). With may_turn_on=false, do not offer it: say that whoever runs the business sees to it in Apps.",
     },
 )
 def list_catalog_items(ctx: OperationContext, params: CatalogItemListIn) -> dict:
@@ -95,7 +94,7 @@ def _app_not_on(ctx: OperationContext, name: str) -> list[dict]:
     if app is None or app.state == "on":
         return []
     may_turn_on = app.state == "off" and ctx.has(get_operation(TURN_ON).permission)
-    return [{**app.model_dump(), "may_turn_on": may_turn_on}]
+    return [{"name": app.name, "summary": app.summary, "may_turn_on": may_turn_on}]
 
 
 def _pricer(*, tax_included: bool):

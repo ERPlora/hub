@@ -103,7 +103,7 @@ describe('CatalogPicker', () => {
   });
 
   it('stays the same when the answer names the apps that are not on', async () => {
-    const inventory = { id: 'inventory', name: 'Inventory', summary: '', state: 'off', mandatory: false, may_turn_on: true };
+    const inventory = { name: 'Inventory', summary: '', may_turn_on: true };
     const none = await setup({ answers: { [PATH]: [200, { sources: [], rows: [], apps_not_on: [inventory] }] } });
     expect(none.find('sheet-add-catalog').exists()).toBe(false);
     const services = await setup({ answers: { [PATH]: [200, { sources: ['service'], rows: [HAIRCUT], apps_not_on: [inventory] }] } });
