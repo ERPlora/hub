@@ -112,9 +112,13 @@ function unlessRefused(then: () => void): void {
         :heading="$t('sales_order.panel.empty')"
       />
       <template v-else>
+        <!-- The window opens on the lines, not in the boxes of the first one: a phone would raise its keyboard over them. -->
         <OrderLines
           ref="lines"
           :draft="draft"
+          data-autofocus
+          tabindex="-1"
+          data-testid="sales-order-lines"
         />
         <DateField
           :model-value="draft.delivery.value"

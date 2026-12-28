@@ -59,8 +59,8 @@ def _decide_draft(
         "wants their own. It does not run, holds no permissions and waits in Automations for a person to review it and turn "
         "it on. Steps are command, condition or delay only; money is in cents (100,00 € = 10000); use "
         "the event and action names of `flow.catalog.read`. Put what you guessed in `notes`, then say it "
-        "is waiting in Automations and repeat your doubts, each datum by its name on the screens («Difference»), never by "
-        "its path (`input.difference`).",
+        "is waiting in Automations and repeat your doubts, each datum by its name on the screens, never by its path "
+        "(`input.difference`).",
         "risk": "normal",
         "summary": assistant_card.draft,
     },

@@ -2273,6 +2273,7 @@
       "date_to": "Date to",
       "day": "Day",
       "day_of_week": "Day of week",
+      "day_voided": "Voided today",
       "days": "Days",
       "days_added": "Days added",
       "days_delta": "Days delta",
@@ -3604,6 +3605,7 @@
       "validity": "Validity",
       "last_error_text": "Last error, in words",
       "ticket_name": "Name on the ticket",
+      "week_voided": "Voided this week",
       "who": "Who did it, in words",
       "cards": "Cards"
     },
