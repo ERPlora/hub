@@ -19,7 +19,7 @@ from live.context import OperationContext
 from live.operations import Operation
 
 from base.assistant import cards, relevance, tools
-from base.assistant.prompt import ABOVE
+from base.assistant.who_can import who_can
 from base.permissions import role_held
 
 #: The actions a turn names at most: the first say which it is, and each one more is tokens in every call of the request.
@@ -32,7 +32,7 @@ HEADER = (
 )
 RULE = (
     "If what they ask is one of them, never do it, nor anything in its place, with another tool: say in one sentence "
-    "that their role does not let them do it and that {who_can} can. Offer another way only as a question."
+    "that their role does not let them do it and who can, as its line says. Offer another way only as a question."
 )
 
 
@@ -53,12 +53,17 @@ def named(
 
 
 def said(ctx: OperationContext, actions: list[Operation]) -> str:
-    """The lines of the instructions on ``actions`` (``named``), each with its app and what it does, and what the model
-    does with them: who can is the role above the person's invitation. Nothing when there are none."""
+    """The lines of the instructions on ``actions`` (``named``), each with its app, what it does and who can (the roles
+    above the person's invitation that hold its permission), and what the model does with them. Nothing when there
+    are none."""
     if not actions:
         return ""
     held = role_held(ctx.actor, ctx.scope)
-    who_can = ABOVE.get(held.invitation if held else "", "the owner")
+    invitation = held.invitation if held else ""
     with translation.override(ctx.language):
-        lines = [f"- «{cards.app_name(op)}»: {shared.description(op)}" for op in actions]
-    return "\n".join([HEADER, *lines, RULE.format(who_can=who_can)])
+        lines = [
+            f"- «{cards.app_name(op)}»: {shared.description(op)}"
+            f" Who can: {who_can(invitation, op.permission, ctx.language)}."
+            for op in actions
+        ]
+    return "\n".join([HEADER, *lines, RULE])

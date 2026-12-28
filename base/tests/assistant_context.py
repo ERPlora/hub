@@ -51,3 +51,11 @@ def turn(ctx: OperationContext, messages: list[dict], pending: list[dict], decis
     op = get("base.assistant.turn")
     data = op.input.model_validate({"messages": messages, "pending": pending, "decision": decision})
     return op(ctx, data).model_dump(mode="json")
+
+
+def said_yes(ctx: OperationContext, messages: list[dict], drawn: dict) -> dict:
+    """The turn after the person's yes to the card of ``drawn``, with its word typed when it asks for one."""
+    [call, *_] = drawn["pending"]
+    typed = drawn["confirm"]["confirm_word"] or ""
+    decision = {"call_id": call["call_id"], "accepted": True, "typed": typed}
+    return turn(ctx, messages, drawn["pending"], decision=decision)
