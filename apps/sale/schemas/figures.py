@@ -6,7 +6,6 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
-from apps.sale.schemas.fields import MethodType
 from apps.tax.schemas.jurisdiction import TerritoryTaxKind
 
 
@@ -16,20 +15,6 @@ class PeriodIn(Schema):
     )
     date_to: date | None = Field(
         None, description="Up to this business day (inclusive); empty = up to today."
-    )
-
-
-class MethodTotal(Schema):
-    name: str = Field(description="The payment method, in the reader's language.")
-    type: MethodType = Field(description="cash, card, transfer or other.")
-    gross_total: int = Field(description="Charged with it, in cents.", json_schema_extra={"money": True})
-    refunded_total: int = Field(
-        description="Given back with it, in cents: a refund may leave by another method than the charge's.",
-        json_schema_extra={"money": True},
-    )
-    total_revenue: int = Field(
-        description="What it charged minus what it gave back, in cents; below zero when it gave back more.",
-        json_schema_extra={"money": True},
     )
 
 
@@ -46,10 +31,6 @@ class StatsOut(Schema):
         description="The tax the period's sales were declared with, what its tax figure is named by: vat, igic "
         "or ipsi when they all declared it; empty when they declared more than one (or another tax). Without "
         "sales, the business territory's."
-    )
-    by_payment_method: list[MethodTotal] = Field(
-        description="One row per payment method that moved money, the one that charged most first; what they are left "
-        "with adds up to the revenue."
     )
 
 

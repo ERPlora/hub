@@ -1948,7 +1948,6 @@
     "fields": {
       "added": "Added",
       "bank_charge": "Bank charge",
-      "by_payment_method": "By payment method",
       "charge": "Bank charge",
       "charges_read": "Charges read",
       "combos": "Menus",

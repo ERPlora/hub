@@ -1948,7 +1948,6 @@
     "fields": {
       "added": "Añadidos",
       "bank_charge": "Cargo del banco",
-      "by_payment_method": "Por forma de pago",
       "charge": "Cargo del banco",
       "charges_read": "Cargos leídos",
       "combos": "Menús",

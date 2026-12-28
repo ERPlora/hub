@@ -1282,7 +1282,7 @@ goes away as soon as it reads again without its voucher or split, when the conne
 Involved: SERVICE-F22, SERVICE-F23, SERVICE-F24, SERVICE-F25, SALE-F28, STAFF-F21
 
 ### SALE-F28 Look up the sales history and figures
-<!-- from WORKBOOK.md sha256:9137286a648c -->
+<!-- from WORKBOOK.md sha256:fd52c99b810a -->
 Status: done
 Vertical: common
 Actor: employee (the history and the figures of their sales), manager (everyone's)
@@ -1305,10 +1305,7 @@ Steps:
    days", under the figures, what was sold on each of those days, from oldest to today ("Wed 14 ·
    €120.50"). They are the whole business's figures for the manager, the owner and the administrator,
    who see everyone's sales and the business totals; whoever lacks those two permissions, like the
-   employee, sees those of their own sales, the same ones the table gives them. Asked how much was sold with each
-   payment method ("how much have I sold by card and how much in cash this month?"), the assistant gives what each
-   one charged, what was refunded and what is left, and what is left of them all adds up to the period's "Revenue". A
-   refund comes off the payment method the money left by, even if the sale was charged with another.
+   employee, sees those of their own sales, the same ones the table gives them.
 3. The table: Date, Number, Customer, Payment, Status (Completed, Voided, Refunded; with "€5.00 left to
    refund" if part was refunded) and Total. A sale charged with several methods shows them all under
    "Payment", once each and in the order they were charged: "Cash + Card". Search with "Search
