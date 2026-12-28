@@ -112,8 +112,10 @@ test('BASE-F138 — Kitchen: a ticket searched downloads in Excel with its statu
     await post(context, '/sale/orders/add_line', { order_id: order.id, product_id: dish.id, quantity: '1' });
     const ticket = await post<{ number: string }>(context, '/kitchen/tickets/send', { order_id: order.id });
     const sheet = await downloadedSheet(page, '/kitchen/tickets', 'kitchen-tickets', MARK);
-    expect(sheet[0]).toEqual(expect.arrayContaining(['Comanda', 'Tipo', 'Prioridad', 'Estado', 'Total']));
-    expect(cellsOf(sheet, ['Comanda', 'Prioridad', 'Estado', 'Total'])).toEqual([ticket.number, 'Normal', 'Por preparar', 12]);
+    expect(sheet[0]).toEqual(expect.arrayContaining(['Comanda', 'Destino', 'Tipo', 'Prioridad', 'Estado', 'Total']));
+    // The two halves of the cell the screen paints, «#0132 Mesa 3»: the ticket's last four digits and where it goes.
+    const said = ['Comanda', 'Destino', 'Prioridad', 'Estado', 'Total'];
+    expect(cellsOf(sheet, said)).toEqual([ticket.number.slice(-4), MARK, 'Normal', 'Por preparar', 12]);
   } finally {
     await context.close();
   }
