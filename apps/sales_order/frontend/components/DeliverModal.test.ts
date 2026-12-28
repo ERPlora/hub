@@ -120,6 +120,34 @@ describe('DeliverModal: closing with a way to pay chosen and not delivered (BASE
   });
 });
 
+describe('DeliverModal: closing it after weighing (SALES_ORDER-F07)', () => {
+  it('asks nothing, as the kilos typed stay in the order while its boxes do not change', async () => {
+    const s = await setup();
+    s.wrapper.findComponent(DecimalInput).vm.$emit('update:modelValue', '10,35');
+    await flush();
+    const { expectUntouchedWindowClosesAtOnce } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUntouchedWindowClosesAtOnce(s, 'sales-order-deliver-modal');
+    expect(s.draft.weightsIn()).toEqual([{ product_id: 'p17', kilos: '10.35' }]);
+  });
+
+  it('asks «Discard changes?» for kilos the order could not take, which are not there when it opens again', async () => {
+    const s = await setup();
+    const kilos = () => s.wrapper.findComponent(DecimalInput);
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('sales-order-deliver-modal'),
+      change: async () => {
+        kilos().vm.$emit('update:modelValue', '0');
+        await flush();
+      },
+      restore: async () => {
+        kilos().vm.$emit('update:modelValue', '');
+        await flush();
+      },
+    });
+  });
+});
+
 describe('DeliverModal: the invoice issued, while the window closes (SALES_ORDER-F06)', () => {
   const said = (s: Awaited<ReturnType<typeof setup>>) =>
     s

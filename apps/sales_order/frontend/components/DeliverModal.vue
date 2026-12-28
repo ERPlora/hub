@@ -50,7 +50,6 @@ const missing = ref(false);
 const typed = ref<Record<string, string>>({});
 const payment = ref<Payment>('credit');
 const days = ref<Terms>(30);
-const mayClose = useUnsavedFormOnOpen('sales-order-deliver-modal', () => [typed.value, payment.value, days.value], open);
 
 /** Once «Issue invoice» is pressed, the header keeps the order it was pressed for: when the invoice is issued, the page
  *  lets go of the order while Ionic still paints the window leaving. A refusal, or opening it again, says it as it is. */
@@ -66,6 +65,10 @@ watch(
 );
 
 const weighed = computed(() => props.draft.items.value.filter((item) => item.weighed));
+/** Kilos typed that the order could not take (a zero, more than three decimals): closing loses them. The ones it took are
+ *  already in the order and stay while its boxes do not change, so closing asks only for these and how it is paid. */
+const notTaken = computed(() => weighed.value.filter((item) => item.kilos === null && (typed.value[item.productId] ?? '').trim() !== '').map((item) => item.productId));
+const mayClose = useUnsavedFormOnOpen('sales-order-deliver-modal', () => [notTaken.value, payment.value, days.value], open);
 const rest = computed(() => props.draft.items.value.filter((item) => !item.weighed));
 const toWeigh = computed(() => props.draft.figures.value.toWeigh);
 const price = (cents: number) => formatMoney(cents, locale.value, money.value);
