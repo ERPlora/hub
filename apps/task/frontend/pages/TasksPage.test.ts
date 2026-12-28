@@ -94,7 +94,7 @@ describe('TasksPage · All', () => {
       ['assignee_name', 'Assignee', false],
       ['project_name', 'Project', true],
     ]);
-    expect(s.cells(0)).toEqual(['Clean the store room', 'TSK-20261015-0001', 'To Do', 'Urgent', '01/01/2020', 'Ana López']);
+    expect(s.cells(0)).toEqual(['Clean the store room', 'TSK-20261015-0001', 'To Do', 'Urgent', 'Jan 1, 2020', 'Ana López']);
     expect(s.cells(1)[4]).toBe('—');
     const due = s.rows()[0].find('[data-testid="task-due"]');
     expect(due.attributes('aria-label')).toBe('Overdue');

@@ -2,6 +2,7 @@
 what their rectifying invoices took off, which Sales' figures take off as the Home's income does."""
 
 from dataclasses import replace
+from uuid import UUID
 
 from babel.numbers import get_currency_precision
 from django.db.models import Sum
@@ -71,7 +72,16 @@ def taken_off(refund_ids) -> tuple[int, int]:
     query of them) took off, the same documents the Home's income adds up. The refunds are those of the sales the
     caller's figures count, so their documents are not filtered again by whose an invoice is. A refund whose
     rectifying invoice is not issued yet takes off nothing until it is."""
-    figures = Invoice.objects.filter(source_refund_id__in=refund_ids).aggregate(
-        base=Coalesce(Sum("base_amount"), 0), tax=Coalesce(Sum("tax_amount"), 0)
-    )
+    figures = _rectifying(refund_ids).aggregate(base=Coalesce(Sum("base_amount"), 0), tax=Coalesce(Sum("tax_amount"), 0))
     return -figures["base"], -figures["tax"]
+
+
+def taken_off_each(refund_ids) -> dict[UUID, tuple[int, int]]:
+    """What ``taken_off`` adds up, refund by refund: the base and the tax each of ``refund_ids`` took off, by refund;
+    one whose rectifying invoice is not issued yet is not there."""
+    rows = _rectifying(refund_ids).values_list("source_refund_id", "base_amount", "tax_amount")
+    return {refund_id: (-base, -tax) for refund_id, base, tax in rows}
+
+
+def _rectifying(refund_ids):
+    return Invoice.objects.filter(source_refund_id__in=refund_ids)

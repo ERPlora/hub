@@ -218,6 +218,7 @@
       "hint": "Elige los servicios, un profesional y un día para ver las horas libres.",
       "loading": "Buscando horas libres…",
       "empty": "No quedan horas libres ese día para este profesional. Puedes elegir una hora igualmente.",
+      "emptySpan": "No quedan horas libres {span} para este profesional. Puedes elegir una hora igualmente.",
       "error": "No se han podido cargar las horas libres. Puedes elegir una hora igualmente.",
       "withinNotice": "dentro de la antelación mínima",
       "worksToday": "{name} trabaja hoy {spans}.",

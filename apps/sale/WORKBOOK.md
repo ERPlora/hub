@@ -1104,7 +1104,10 @@ nueva nace con el mismo porcentaje de «Descuento de la cuenta» que la original
 las líneas pasan con el descuento que ya tenían; un importe fijo se reparte entre las dos en proporción
 a lo que lleva cada una, y con el importe fijo justo en el descuento máximo, el céntimo del reparto no hace que
 ninguna de las dos pida un responsable al cobrarla. Lo que autorizó un responsable no se vuelve a pedir al cobrar. Si la cuenta era de una
-cita, lo que pasa a la nueva sigue siendo de esa cita, que queda cobrada al cobrar la última de las dos.
+cita, lo que pasa a la nueva sigue siendo de esa cita, que queda cobrada al cobrar la última de las dos, y de la
+clienta que lleva la cuenta: su compra suma en su ficha, el tique dice su nombre y un bono suyo la paga. En cualquier
+otra cuenta (la de una mesa, la de quien no tiene cita o una que junta citas distintas) y si la nueva nace vacía, la
+nueva nace sin cliente, como la de otro comensal, y el TPV ofrece «Asignar cliente».
 Si falla: si otro dispositivo está cobrando esa cuenta, la división espera y, si la cobró, se rechaza
 («La cuenta ha cambiado…») sin mover nada.
 Implicados: TABLE-F17
@@ -1954,7 +1957,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Las ventas, con búsqueda por número o cliente, filtros (estado, pago, cliente, profesional, días, total), orden y páginas (hasta 100); cada una dice si tiene algún documento fiscal pendiente y lo que cuenta como vendido, como las cifras (`revenue`: su total menos lo devuelto, 0 si se anuló) | ver ventas | F28, F29 | `sale.sale.list` |
+| Las ventas, con búsqueda por número o cliente, filtros (estado, pago, cliente, profesional, días, total), orden y páginas (hasta 100); cada una dice si tiene algún documento fiscal pendiente y lo que cuenta como vendido, como las cifras (`revenue`: su total menos lo devuelto, 0 si se anuló), con su base imponible y su IVA (`revenue_base` y `revenue_tax`: los suyos menos lo que quitaron las rectificativas de sus devoluciones, 0 si se anuló) | ver ventas | F28, F29 | `sale.sale.list` |
 | Las líneas de las ventas, una por fila: su venta (número, día, hora y estado), lo vendido (producto, nombre y categoría), la cantidad, el precio, el descuento, el total, lo que cuenta como vendido, como las cifras (`revenue`: su total menos su parte de lo devuelto, 0 si se anuló), y en cantidad (`sold_quantity`: su cantidad menos la devuelta, 0 si se anuló), y quién atendió la venta; con los filtros de la lista de ventas, una búsqueda también por lo vendido, orden y páginas (hasta 100) | ver ventas | F43 | `sale.sale_line.list` |
 | Una venta entera: cabecera, cliente con su NIF y domicilio (en una factura), líneas, cobros, desglose de IVA y lo devuelto | ver ventas | F29 | `sale.sale.get` |
 | El negocio tal como lo nombra el papel: nombre, NIF y líneas (domicilio y cabecera del recibo); de una venta, los de su documento fiscal | ver ventas | F21, F29 | `sale.letterhead.get` |

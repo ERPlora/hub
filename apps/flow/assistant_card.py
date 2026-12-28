@@ -22,8 +22,8 @@ _unnamed = card_order.unnamed("flow.flow.create", UNTITLED, "name", "trigger", "
 
 
 def draft(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
-    """A draft's name, when it starts and its steps, in place of its definition. Data the write refuses keep the card
-    as they came."""
+    """A draft's name, when it starts and its steps, in place of its definition, and its doubts with each datum by its
+    words. Data the write refuses keep the card as they came."""
     try:
         data = DraftProposeIn.model_validate(arguments)
     except ValidationError:
@@ -32,6 +32,9 @@ def draft(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[di
     # A draft without a trigger starts only by hand: that is said too.
     when = _when(definition.get("trigger"), phrasing.current(), _said_at(fields, "definition", "trigger"))
     each = _steps_in_words(definition["steps"], _event(definition.get("trigger")))
+    whose = phrasing.current(definition["steps"])
+    doubts = [phrasing.data_in_words(note, whose) for note in data.notes]
+    fields = [{**field, "value": doubts} if doubts and field["name"] == "notes" else field for field in fields]
     said = {"name": "steps", "label": gettext(STEPS), "kind": "list", "named": True, "value": each}
     return card_order.put_first(fields, ("name",), when, said, dropped=("definition",))
 

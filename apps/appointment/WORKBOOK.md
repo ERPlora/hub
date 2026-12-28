@@ -217,7 +217,7 @@ reserva la clienta» y «Ofrecer reservar la próxima cita al cobrar una»; bot�
 | Estado | Qué ve la persona |
 |---|---|
 | Cargando | «Cargando…» mientras llega el primer resultado; al cambiar de día o de semana no se ve nada del día o la semana que se deja mientras llega lo del nuevo: **Lista** sale cargando y «Por profesional · Día» lleva una barra de carga en el borde de arriba de la agenda; bajo Servicios y Profesional, «Cargando servicios…» / «Cargando profesionales…»; en las horas libres del panel de la cita, «Buscando horas libres…» sobre los botones en gris. |
-| Vacío | En **Lista**, «Sin citas para este día.» o, en **Semana**, «Sin citas esta semana.»; con una búsqueda o **Filtrar por estado** que no deja ninguna, «Ninguna cita coincide con la búsqueda o el filtro.»; «Todavía no hay citas periódicas.»; sin profesionales reservables, «Aún no hay profesionales reservables.»; en el alta, «Todavía no hay servicios reservables. Dalos de alta en Servicios.» y «Todavía no hay profesionales reservables. Dalos de alta en Personal.», que se quedan aunque se escriba algo; con servicios o profesionales que ofrecer, lo escrito en **Servicios** o en **Profesional** que no coincide con ninguno, «Sin coincidencias». En las horas libres: mientras falten servicios, profesional o día, «Elige los servicios, un profesional y un día para ver las horas libres.»; sin horas, «No quedan horas libres ese día para este profesional. Puedes elegir una hora igualmente.»; si el profesional no trabaja ese día, que no trabaja y «Elige otro día u otro profesional.». |
+| Vacío | En **Lista**, «Sin citas para este día.» o, en **Semana**, «Sin citas esta semana.»; con una búsqueda o **Filtrar por estado** que no deja ninguna, «Ninguna cita coincide con la búsqueda o el filtro.»; «Todavía no hay citas periódicas.»; sin profesionales reservables, «Aún no hay profesionales reservables.»; en el alta, «Todavía no hay servicios reservables. Dalos de alta en Servicios.» y «Todavía no hay profesionales reservables. Dalos de alta en Personal.», que se quedan aunque se escriba algo; con servicios o profesionales que ofrecer, lo escrito en **Servicios** o en **Profesional** que no coincide con ninguno, «Sin coincidencias». En las horas libres: mientras falten servicios, profesional o día, «Elige los servicios, un profesional y un día para ver las horas libres.»; sin horas en ningún tramo, «No quedan horas libres ese día para este profesional. Puedes elegir una hora igualmente.», y sin horas solo en el tramo abierto, «No quedan horas libres de 9:00 a 13:00 para este profesional. Puedes elegir una hora igualmente.»; si el profesional no trabaja ese día, que no trabaja y «Elige otro día u otro profesional.». |
 | Error | El aviso de la tabla, de la rejilla o de las horas libres con «Reintentar». Un rechazo de un formulario sale dentro del formulario, cada motivo bajo su campo, sin perder lo tecleado, y cada campo rechazado pierde su motivo en cuanto se corrige ese campo, aunque otro diga lo mismo (hub#888), también en los buscadores (**Servicios**, al añadir uno, y **Profesional**, al elegir otro). Un conflicto (409) sale encima del botón y en un aviso. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
 | App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
@@ -351,8 +351,9 @@ Entra: el horario del negocio, el turno y las ausencias, los bloqueos, las citas
 ajustes.
 Sale: la lista de horas y los tramos del día en que trabaja el profesional; no guarda nada.
 Si falla: «No se han podido cargar las horas libres. Puedes elegir una hora igualmente.» con
-**Reintentar**; la hora elegida se juzga al guardar. Sin horas: «No quedan horas libres ese día para este
-profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo no trabaja el jueves, 26 de noviembre.»
+**Reintentar**; la hora elegida se juzga al guardar. Sin horas en ningún tramo del día: «No quedan horas libres ese día para este
+profesional. Puedes elegir una hora igualmente.»; si solo faltan en el tramo abierto y otro las tiene, el aviso habla de
+ese tramo: «No quedan horas libres de 9:00 a 13:00 para este profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo no trabaja el jueves, 26 de noviembre.»
 y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
 ese día se rechazaría al guardar; si aún no hay hora, **Añadir cita** no guarda y marca **Día** con «Ese profesional
 no trabaja ese día. Elige otro día u otro profesional.».
@@ -722,7 +723,7 @@ Pasos:
    queda cobrada con lo pagado. Si la venta se anula, la cita deja de estar cobrada y **Cobrar** vuelve a
    estar activo; si se cobró en partes y se anula una, la cuenta nueva lleva solo los servicios de esa parte,
    nunca lo que ya está pagado ni lo que se quitó de la cuenta, tampoco si se quitó de la cuenta nueva. Si en el TPV
-   la cuenta se **divide**, lo que pasa a la otra sigue siendo de la cita: **Ir a la cuenta** lleva a donde quede
+   la cuenta se **divide**, lo que pasa a la otra sigue siendo de la cita y de su clienta: **Ir a la cuenta** lleva a donde quede
    algo suyo por cobrar y la cita queda cobrada con la última parte. Si se **junta** con otra, la cita sigue a la
    cuenta que queda y se cobra con ella; si las dos eran de citas, quedan cobradas las dos. En su historial,
    «Cobrada», la «Completada» que trae el cobro y «Venta anulada» dicen quién cobró o anuló la venta en
