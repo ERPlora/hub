@@ -14,11 +14,16 @@ export interface BankCharge {
   amount: number;
   status: ChargeStatus;
   expense: {
-    id: string; status: ExpenseStatus; supplier_name: string; number: string; issue_date: string | null;
+    id: string;
+    /** How Expenses names it: its supplier, else the document's file. */
+    title: string;
+    status: ExpenseStatus; supplier_name: string; number: string; issue_date: string | null;
     /** In cents: unlike the charge's amount when it was linked by hand. */
     total: number;
     file_name: string;
   } | null;
+  /** The charge less its expense's total, in cents, when they differ (a pair linked by hand); null when they agree. */
+  difference: number | null;
   statement_id: string;
   statement_name: string;
 }

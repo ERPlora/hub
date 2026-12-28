@@ -10,6 +10,7 @@ import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
 import type { Condition, Step, Trigger } from '../operations/document';
 import type { ClauseOut } from '../operations/dry_run';
 import type { RunStatus } from '../operations/fields';
+import type { FlowState } from '../operations/flows';
 import type { LogEntry } from '../operations/runs';
 import { callOrigin, conditionRows, delayParts, type DelayUnit, valueToParts } from './document';
 import { figureText, joined } from './figures';
@@ -284,9 +285,13 @@ export function waitsForAssistant(status: RunStatus, log: readonly LogEntry[]): 
   return status === 'calling' && log.at(-1)?.kind === 'assistant';
 }
 
-/** Active, paused, or on without the permissions it asks for («Unfinished»). */
+const STATE_TONES: Record<FlowState, StatusPillTone> = { active: 'success', paused: 'neutral', unfinished: 'warning' };
+
+/** The pill of a state: active, paused, or on without the permissions it asks for («Unfinished»). */
+export const stateWords = (state: FlowState, p: Phrasing): { tone: StatusPillTone; label: string } => ({ tone: STATE_TONES[state], label: p.t(`flow.${state}`) });
+
+/** The pill of an automation whose state is not read from the server (one being edited), worked out as it does. */
 export function statePill(flow: { enabled: boolean; missing_grants: readonly string[] }, p: Phrasing): { tone: StatusPillTone; label: string } {
-  if (!flow.enabled) return { tone: 'neutral', label: p.t('flow.paused') };
-  if (flow.missing_grants.length) return { tone: 'warning', label: p.t('flow.unfinished') };
-  return { tone: 'success', label: p.t('flow.active') };
+  if (!flow.enabled) return stateWords('paused', p);
+  return stateWords(flow.missing_grants.length ? 'unfinished' : 'active', p);
 }
