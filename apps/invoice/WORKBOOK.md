@@ -2015,7 +2015,7 @@ Pasos:
    fila, «Recargo de equivalencia 5,2 %», con su base.
 7. Al asistente se le pregunta por lo mismo con palabras («¿hay algún producto llamado Lomo en este negocio?»). Si Inventario
    o Servicios no están activadas, no da el catálogo por vacío: dice qué app lleva los productos o los servicios y que
-   está desactivada. A quien administra el negocio le ofrece activarla, con la tarjeta de siempre (BASE-F24); a quien no puede
+   está desactivada. A quien administra el negocio le ofrece activarla, con la tarjeta de siempre; a quien no puede
    activar apps le dice que la activa quien administra el negocio.
 Entra: lo que se busca; los productos de Inventario y los servicios de Servicios, pedidos por su nombre
 (`inventory.product.list`, `service.service.list`) solo si la app está encendida y con los permisos de quien escribe; y

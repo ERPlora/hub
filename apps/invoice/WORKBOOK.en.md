@@ -2058,7 +2058,7 @@ the business totals (an employee) it says they have no permission to see the bus
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:1a376ffb530e -->
+<!-- from WORKBOOK.md sha256:e2239325c8d5 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -2090,7 +2090,7 @@ Steps:
    "Equivalence surcharge 5.2%", with its base.
 7. The assistant is asked for the same in words ("is there a product called Lomo in this business?"). If Inventory or
    Services is not on, it does not take the catalog for an empty one: it says which app keeps the products or the services
-   and that it is off. Whoever runs the business is offered to turn it on, with the usual card (BASE-F24); whoever cannot
+   and that it is off. Whoever runs the business is offered to turn it on, with the usual card; whoever cannot
    turn apps on is told that whoever runs the business does it.
 In: what is searched; the products of Inventory and the services of Services, asked by their name
 (`inventory.product.list`, `service.service.list`) only if the app is on and with the permissions of whoever writes; and
