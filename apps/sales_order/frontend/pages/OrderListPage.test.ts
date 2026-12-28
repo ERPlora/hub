@@ -1,4 +1,4 @@
-import { DataTable, EmptyState } from '@erplora/ui/components';
+import { DataTable, DecimalInput, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -153,6 +153,47 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
     modal().vm.$emit('confirm', { payment: 'cash', days: 30 });
     await flush();
     expect(s.sent().filter((call) => call.path === '/api/sales_order/orders/deliver').map((call) => (call.body as { order_version: number }).order_version)).toEqual([1, 2]);
+  });
+
+  describe('the kilos weighed in a delivery closed without invoicing, opened again from its row (SALES_ORDER-F07)', () => {
+    const loin = (boxes: number) =>
+      lineOut({ id: 'l2', product_id: 'p17', name: 'Lomo', unit: 'kg', weighed: true, box_weight: '5.000', unit_price: 810, tax_rate: '10.00', boxes, amount: 810 * 5 * boxes });
+
+    /** The delivery of the pending order opened, its loin weighed at 10,35 kg and closed; `reads` are what reading the
+     *  order answers, one after another. */
+    async function weighedAndClosed(reads: ReturnType<typeof orderOut>[]) {
+      const s = await setup({ answers: { '/api/sales_order/orders/detail': () => Response.json(reads.length > 1 ? reads.shift() : reads[0]) } });
+      const modal = () => s.wrapper.findComponent(DeliverModal);
+      await s.act('deliver');
+      await flush();
+      modal().findComponent(DecimalInput).vm.$emit('update:modelValue', '10,35');
+      await flush();
+      modal().vm.$emit('update:open', false);
+      await flush();
+      /** What the delivery shows once opened again from the row of `row`. */
+      const openedAgain = async (row = PENDING) => {
+        await s.act('deliver', row);
+        await flush();
+        return { weights: (modal().props('draft') as { weightsIn: () => unknown[] }).weightsIn(), field: modal().findComponent(DecimalInput).props('modelValue') };
+      };
+      return { ...s, openedAgain };
+    }
+
+    it('keeps them while the line has the same boxes', async () => {
+      const s = await weighedAndClosed([orderOut({ lines: [lineOut(), loin(2)] })]);
+      expect(await s.openedAgain()).toEqual({ weights: [{ product_id: 'p17', kilos: '10.35' }], field: '10,35' });
+    });
+
+    it('opened for another order with the same product, starts it unweighed', async () => {
+      const other = { id: 'o143', number: 'P-2026-0143' };
+      const s = await weighedAndClosed([orderOut({ lines: [lineOut(), loin(2)] }), orderOut({ ...other, lines: [loin(2)] })]);
+      expect(await s.openedAgain(orderRow(other))).toEqual({ weights: [], field: '' });
+    });
+
+    it('weighs the line again if someone changed its boxes meanwhile', async () => {
+      const s = await weighedAndClosed([orderOut({ lines: [lineOut(), loin(2)] }), orderOut({ version: 2, lines: [lineOut(), loin(3)] })]);
+      expect(await s.openedAgain()).toEqual({ weights: [], field: '' });
+    });
   });
 
   it('opens the delivery of another order without the notice of the one that could not be invoiced (hub#4749)', async () => {

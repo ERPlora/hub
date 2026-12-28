@@ -1,6 +1,7 @@
 """Opening a check, and the steps every write on an open check shares: locking it, its pending lines, its total and
 its version."""
 
+from dataclasses import replace
 from uuid import UUID
 
 from django.db import IntegrityError
@@ -12,6 +13,7 @@ from live.errors import Conflict
 from live.operations import atomic, operation
 from live.outbox import record_event
 
+from apps.customer.queries.orders import linked_customer_id
 from apps.sale import assistant_lines, events
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.models.sales import Sale
@@ -23,6 +25,7 @@ from apps.sale.queries.people import member_name
 from apps.sale.queries.service_lines import Booking
 from apps.sale.schemas.orders import OrderOpenIn, OrderOut
 from base.assistant import card_order
+from base.operations import call
 
 #: What the assistant's card says of a new check with nothing on it, which the till calls «New check».
 BLANK_CHECK = _("New check, empty and with no table or title")
@@ -143,6 +146,21 @@ def _name_appointment(order: Order, lines: list[OrderLine]) -> None:
     """``lines`` leaving ``order`` keep the appointment they charge there (the caller saves them)."""
     for line in lines:
         line.appointment_id = line.appointment_id or order.appointment_id
+
+
+def _appointment_customer(order: Order, lines: list[OrderLine]) -> UUID | None:
+    """The customer of a check every line of which charges one same appointment, for the ``lines`` that leave it: as
+    they stay that appointment's, they stay hers. On any other check (a table's, a walk-in's, two appointments joined)
+    they are somebody else's: nobody's until the till says whose."""
+    owners = {line.appointment_id or order.appointment_id for line in order.lines.all()} if lines else set()
+    return linked_customer_id(order.id) if len(owners) == 1 and None not in owners else None
+
+
+def _put_customer(ctx: OperationContext, order: Order, customer_id: UUID) -> None:
+    """The check is that customer's in Customers, as the till's «Assign customer» leaves it. She was already on the
+    check it comes from, so whoever splits it needs no right to assign customers."""
+    teller = replace(ctx, permissions=ctx.permissions | {"customer.manage"})
+    call(teller, "customer.order.link", {"order_id": str(order.id), "customer_id": str(customer_id)})
 
 
 def _share_check(order: Order, joining: list[OrderLine]) -> None:

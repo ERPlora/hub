@@ -270,6 +270,17 @@ def _templated(text: Any, p: Phrasing) -> str:
     return TEMPLATE_RE.sub(lambda match: _quoted(path_label(match[1], p), p), text).strip()
 
 
+_DATUM = r"((?:input|steps\.[A-Za-z_]\w*)(?:\.[A-Za-z_]\w*)+)"
+#: A datum's path inside a sentence, with the pair of marks around it alone (`input.difference`, {{input.number}}) or
+#: bare; never a piece of an address (ana@input.es, www.input.com).
+_WRITTEN_PATH = re.compile(rf"\{{\{{\s*{_DATUM}\s*\}}\}}|`{_DATUM}`|«{_DATUM}»|“{_DATUM}”|\"{_DATUM}\"|(?<![\w.@/-]){_DATUM}")
+
+
+def data_in_words(text: str, p: Phrasing) -> str:
+    """``text``, a sentence written for a person, with each datum it names by its path said by its words."""
+    return _WRITTEN_PATH.sub(lambda match: _quoted(path_label(match[match.lastindex], p), p), text)
+
+
 def _delay(step: dict, p: Phrasing) -> str:
     seconds = int(step.get("seconds") or 0)
     unit, amount = next(

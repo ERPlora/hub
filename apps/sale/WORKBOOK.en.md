@@ -1143,7 +1143,7 @@ no longer exists does not stay on screen.
 Involved: TABLE-F33
 
 ### SALE-F23 Split a table's check
-<!-- from WORKBOOK.md sha256:c190f9192079 -->
+<!-- from WORKBOOK.md sha256:9d91e1e15ea3 -->
 Status: done — the "Split check" button belongs to Tables' table control (TABLE-F17)
 Vertical: restaurant
 Actor: employee, manager
@@ -1159,7 +1159,10 @@ the lines move with the discount they already had; a fixed amount is shared betw
 proportion to what each one holds, and with the fixed amount right at the maximum discount, the cent of the
 sharing never makes either of them ask for a manager when charged. What a manager authorised is not asked again
 when charging. If the check was an
-appointment's, what moves to the new one is still that appointment's, which is charged when the last of the two is.
+appointment's, what moves to the new one is still that appointment's, which is charged when the last of the two is, and
+the check's customer's: her purchase counts on her card, the receipt says her name and a voucher of hers pays it. On any
+other check (a table's, a walk-in's or one that joins different appointments), and when the new one is born empty, the
+new one is born without a customer, as another diner's, and the till offers "Assign customer".
 If it fails: if another device is charging that check, the split waits and, if it charged it, is refused
 ("The check changed…") without moving anything.
 Involved: TABLE-F17
@@ -2035,11 +2038,11 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:3518da227c4e -->
+<!-- from WORKBOOK.md sha256:4bb0e5129378 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
-| The sales, with search by number or customer, filters (status, payment, customer, professional, days, total), sorting and pages (up to 100); each one says whether it has some fiscal document pending and what it counts as sold, as the figures do (`revenue`: its total minus what was refunded, 0 when voided) | see sales | F28, F29 | `sale.sale.list` |
+| The sales, with search by number or customer, filters (status, payment, customer, professional, days, total), sorting and pages (up to 100); each one says whether it has some fiscal document pending and what it counts as sold, as the figures do (`revenue`: its total minus what was refunded, 0 when voided), with its taxable base and its tax (`revenue_base` and `revenue_tax`: its own minus what its refunds' rectifying invoices took off, 0 when voided) | see sales | F28, F29 | `sale.sale.list` |
 | The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total, what it counts as sold, as the figures do (`revenue`: its total minus its share of what was refunded, 0 when voided), and in quantity (`sold_quantity`: its quantity minus what came back, 0 when voided), and who served the sale; with the sales list's filters, a search by what was sold too, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
 | A whole sale: header, customer with its tax ID and address (on an invoice), lines, payments, VAT breakdown and what was refunded | see sales | F29 | `sale.sale.get` |
 | The business as the paper names it: name, tax ID and lines (address and receipt header); for a sale, those of its fiscal document | see sales | F21, F29 | `sale.letterhead.get` |

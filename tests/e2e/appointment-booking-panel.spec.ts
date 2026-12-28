@@ -254,6 +254,33 @@ test('APPOINTMENT-F04: with a change, her name asks first; «Keep editing» stay
   }
 });
 
+for (const [size, viewport] of Object.entries(VIEWPORTS)) {
+  test(`APPOINTMENT-F02 at ${size}: with nothing left in the span looked at, it says that span, not the day`, async ({ browser }) => {
+    dropAppointments();
+    const { context, page } = await ownerPage(browser, '/appointment/agenda', viewport);
+    try {
+      await openNew(page);
+      await chooseWhatAndWhen(page, DAY);
+      // Three hours and a half fit in the morning, not in the afternoon.
+      await form(page).locator('[data-testid=appointment-form-duration-other]').click();
+      await form(page).locator('[data-testid=appointment-form-minutes] input').fill('210');
+      const tabs = slots(page).locator('[data-testid=appointment-slots-window]');
+      await expect(tabs.nth(1)).toContainText('none free');
+      await expect(time(page, /^9:00\sAM$/)).toBeVisible();
+      await tabs.nth(1).click();
+      const none = slots(page).locator('[data-testid=appointment-slots-empty]');
+      await expect(none).toHaveText('No free times from 3:00 PM to 6:00 PM for this professional. You can still pick a time.');
+      await none.scrollIntoViewIfNeeded();
+      await fitsItsWidth(page, size);
+      await capture(page, `APPOINTMENT-F02-span-empty-${size}`);
+      await tabs.nth(0).click();
+      await expect(none).toBeHidden();
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 /** The day of `DAY` as the shift's sentence writes it, in the page's language. */
 function dayInWords(page: Page): Promise<string> {
   return page.evaluate(

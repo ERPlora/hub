@@ -83,7 +83,7 @@ With **+** you create a task; from its row you start it or complete it, and tapp
 its comments, where you also assign it, edit it or delete it. If you are an employee, you only see your own.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1bc65d3cb36d -->
+<!-- from WORKBOOK.md sha256:d30d2e3a1f55 -->
 At the top, the **All / My tasks** tabs ("My tasks" only shows to whoever has a linked record). The tab chosen goes
 in the address: on a reload or when its link is opened, the same one comes back.
 
@@ -97,7 +97,8 @@ filters set; 50 per page. The employee only sees their own.
 
 - The **priority** shows as a coloured tag with its name: Low (grey), Medium (blue), High
   (amber), Urgent (red).
-- **Due** shows in the language's format (`01/09/2026`): in red and with the text "Overdue" if it has
+- **Due** shows in the Hub's date format, in the person's language (`Sep 1, 2026`; in Spanish,
+  `1 sept 2026`): in red and with the text "Overdue" if it has
   already passed, in amber with "Due today" if it is today; a done or cancelled task never shows as overdue. Without
   a date, a dash.
 - Row actions: **Detail**, **Start** (only if it is to do or blocked) and **Complete**

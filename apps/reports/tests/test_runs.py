@@ -22,6 +22,7 @@ from live.operations import get
 
 from apps.customer.models import Customer
 from apps.expense.models import Expense
+from apps.invoice.tests.conftest import ISSUER
 from apps.reports import events, runner
 from apps.reports.models import Block, Report
 from apps.reports.schemas import RunnerAnswer
@@ -656,6 +657,41 @@ def test_the_units_sold_of_a_product_leave_out_those_that_came_back_and_those_of
     assert sum(Decimal(row["sold_quantity"]) for row in rows) == Decimal(2)
     assert sum(Decimal(row["revenue"]) for row in rows) == Decimal("2.00")
     assert LINES_UNITS in door.sent[0]["messages"][0]["content"]
+
+
+#: What the model that writes the code hears of the taxable base and the tax of what was sold.
+SALES_TAX = (
+    "Its `revenue_base` and `revenue_tax` are the taxable base and the tax of what it counts as sold, as the Sales "
+    "figures count them: what its refunds gave back already taken off, and 0 when it was voided. The taxable base and "
+    "the tax of what was sold are the sums of `revenue_base` and of `revenue_tax`, never of `tax_total`, which is the "
+    "tax it was charged with what went back left in."
+)
+
+
+@pytest.mark.usefixtures("nothing_leaves")
+def test_the_tax_of_what_was_sold_is_what_sales_counts_with_a_sale_given_back_in_part(function, door, ana, factory_data):
+    """«How many tickets, how much revenue and how much VAT» said 144,19 € of VAT for 346,10 € of revenue, where Sales
+    says 31,46 €: each sale came with the tax it was charged, what its refunds gave back left in, so the code added it
+    up or took it off by its own reckoning. The sales come with the base and the tax they count as sold, and the code
+    is told to add those up."""
+    run("invoice.issuer.update", ISSUER)
+    products()
+    kept, given_back = (charge(f"sold-tax-000{n}", ("WAT", "2")) for n in range(1, 3))
+    (water,) = Sale.objects.get(pk=given_back.id).lines.all()
+    allocation = {"payment_id": str(given_back.payments[0].id), "amount": 100}
+    back = {"line_id": str(water.id), "quantity": "1"}
+    run("sale.sale.refund", {"sale_id": str(given_back.id), "reason": "Cold", "allocations": [allocation], "lines": [back]})
+    fn = function(done({"type": "figure", "label": "VAT", "value": 0.27, "format": "currency"}))
+    asked = "How many tickets, how much revenue and how much VAT of the sales"
+    block = ask(notebook(period="this_month"), person_ctx(ana), key="sales", request=asked)
+    assert block.result.status == "done"
+    rows = fn.table(source="sales")
+    figures = run("sale.sale.stats", {})
+    tax = sum(Decimal(row["revenue_tax"]) for row in rows)
+    base = sum(Decimal(row["revenue_base"]) for row in rows)
+    assert (base, tax) == (Decimal(figures.net_total) / 100, Decimal(figures.tax_total) / 100)
+    assert tax < sum(Decimal(row["tax_total"]) for row in rows)
+    assert SALES_TAX in door.sent[0]["messages"][0]["content"]
 
 
 # A code that only looks at the data

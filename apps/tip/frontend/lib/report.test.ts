@@ -59,6 +59,7 @@ const report = (by: 'person' | 'shift', rows: ReportRowOut[]): ReportOut => ({
   shifts_available: true,
   rows,
   totals: { card: 0, cash: 0, other: 0, total: 0, count: 0 },
+  voided: { card: 0, cash: 0, other: 0, total: 0, count: 0 },
 });
 
 describe('a line of the report', () => {

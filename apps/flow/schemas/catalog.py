@@ -49,6 +49,11 @@ class CatalogEventOut(Schema):
         description="The data it brings that only take the values of a list, by name (`direction`), each value as it "
         "is compared (`inbound`) with its words.",
     )
+    data: dict[str, str] | None = Field(
+        None,
+        description="Of an event read by its name (`names`), the data it brought the last time it happened here, by path "
+        "(`input.difference`), each with its name on the screens; empty when it has not happened yet or brought nothing.",
+    )
 
 
 class ItemOut(Schema):

@@ -100,7 +100,8 @@ filtros puestos; 50 por página. El empleado solo ve las suyas.
 
 - La **prioridad** sale como etiqueta de color con su nombre: Baja (gris), Media (azul), Alta
   (ámbar), Urgente (rojo).
-- **Vence** sale en el formato del idioma (`01/09/2026`): en rojo y con el texto «Vencida» si ya
+- **Vence** sale con el formato de fecha del Hub en el idioma de la persona (`1 sept 2026`; en inglés,
+  `Sep 1, 2026`): en rojo y con el texto «Vencida» si ya
   pasó, en ámbar con «Vence hoy» si es hoy; una tarea hecha o cancelada nunca sale como vencida. Sin
   fecha, un guion.
 - Acciones de fila: **Detalle**, **Iniciar** (solo si está por hacer o bloqueada) y **Completar**
