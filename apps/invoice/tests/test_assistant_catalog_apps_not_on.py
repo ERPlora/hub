@@ -101,6 +101,14 @@ def test_an_app_being_set_up_or_that_failed_comes_with_its_state_and_is_not_offe
     assert (app["id"], app["state"], app["may_turn_on"]) == ("inventory", state, False)
 
 
+def test_an_app_turned_on_a_moment_ago_is_never_said_to_be_off(someone, monkeypatch):
+    """Which apps are off is kept for a while (``activation.off_apps``); its state is read anew."""
+    set_rows(**INVOICING, staff="on", inventory="on*", service="on*")
+    monkeypatch.setattr(activation, "off_apps", lambda scope: frozenset({"inventory"}))
+    result = heard(someone())
+    assert (result["sources"], result["apps_not_on"]) == (["service"], [])
+
+
 @pytest.mark.parametrize(
     ("role", "offered"), [(Membership.Role.OWNER, True), (Membership.Role.EMPLOYEE, False)]
 )
