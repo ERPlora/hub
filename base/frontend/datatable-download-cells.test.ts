@@ -15,7 +15,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import { flatten } from './__tests__/app-catalogues';
-import { fieldsRead, keyedBy, keyedByFormat, keyTemplate, readByFormat, readByRow, rowIn, type Scope, said, saidByFormat, scopeOf, standsInForNothing } from './__tests__/cell-words';
+import { keyedBy, keyedByFormat, keyTemplate, pathsRead, readByFormat, readByRow, rowIn, type Scope, said, saidByFormat, scopeOf, standsInForNothing } from './__tests__/cell-words';
 import { frontendSources, HUB, hubFrontends, scriptBlocks } from './__tests__/frontend-sources';
 import { rowFields } from './__tests__/row-types';
 import { type Column, columnsOf, downloads, filterOf, paintedBeside, textOf } from './__tests__/table-columns';
@@ -102,7 +102,7 @@ function slotReads(root: TemplateNode | undefined, name: string, scope: Scope, h
 
 /** Where the columns of a table are read: its template's slots and its component's script (`slots`), the code their
  *  `format` is written in (`formats`: the component's, or the module's it takes them from), the fields of its rows and
- *  those its file carries (`carried`: the one each of its columns writes). */
+ *  those its file carries (`carried`: the one each of its columns writes, by its path). */
 interface ColumnsIn {
   root: TemplateNode | undefined;
   slots: Scope;
@@ -111,28 +111,38 @@ interface ColumnsIn {
   carried: ReadonlySet<string>;
 }
 
-/** The field of its rows the file writes for `column`: its `key`, or the one `exportKey` names. */
-const writtenBy = (column: Column): string => (textOf(column.props.get('exportKey')) ?? column.key).split('.')[0];
+/** The field of its rows the file writes for `column`, by its path: its `key`, or the one `exportKey` names
+ *  (`expense.supplier_name`, a field inside another). */
+const writtenAt = (column: Column): string => textOf(column.props.get('exportKey')) ?? column.key;
+
+/** The field of its rows the file writes `column` from. */
+const writtenBy = (column: Column): string => writtenAt(column).split('.')[0];
+
+/** Whether a file that writes the fields at `paths` carries the one at `path`: the same, one inside it, or the field it
+ *  is inside (`expense` holds `expense.number`). Only the same field: `expense.supplier_name` does not carry
+ *  `expense.number`. */
+const carries = (paths: ReadonlySet<string>, path: string): boolean =>
+  [...paths].some((written) => written === path || written.startsWith(`${path}.`) || path.startsWith(`${written}.`));
 
 /** What says how an amount is written, which the server takes from the row itself. */
 const HOW_IT_IS_WRITTEN = new Set(['currency', 'currency_decimals']);
 
 /** The fields of its row `column` paints, in its cell, in its text and beside it, that the file carries in no column. */
-function lostIn(column: Column, written: string, where: ColumnsIn): string[] {
+function lostIn(column: Column, where: ColumnsIn): string[] {
   const format = column.props.get('format');
   // What the platform did, which the server writes in the file in the same words (`base/who_acted.py`).
   if (/\bwhoDidIt\(/.test(format?.getText() ?? '')) return [];
   const own = textOf(column.props.get('exportKey'));
   // A field of the server's own for the column (`status_label` behind `status`) says its code in words.
-  const said = new Set([written, ...(own && !own.includes('.') ? [column.key] : [])]);
+  const said = new Set([writtenAt(column), ...(own && !own.includes('.') ? [column.key] : [])]);
   const cell = textOf(column.props.get('cell'));
   const inCell = (cell ? slotsNamed(where.root, cell) : [])
     .flatMap((slot) => [...painted(slot), ...[...elements(slot)].flatMap(boundWords)])
-    .flatMap((expression) => fieldsRead(expression, rowIn('row', where.slots)));
+    .flatMap((expression) => pathsRead(expression, rowIn('row', where.slots)));
   const byFormat = format ? readByFormat(format, where.formats) : { fields: [], value: false };
   const beside = paintedBeside(column).flatMap((painter) => readByRow(painter, where.formats));
   const read = new Set([...inCell, ...byFormat.fields, ...beside, ...(byFormat.value ? [column.key] : [])]);
-  return [...read].filter((field) => !said.has(field) && !where.carried.has(field) && !HOW_IT_IS_WRITTEN.has(field));
+  return [...read].filter((field) => !carries(said, field) && !carries(where.carried, field) && !HOW_IT_IS_WRITTEN.has(field));
 }
 
 /** What the table of a closed list paints its words from, in its cell and in its text, beside the field `written` the
@@ -152,7 +162,7 @@ function holeOf(column: Column, where: ColumnsIn): string | undefined {
   if (!where.fields.has(written)) return 'no field of its rows';
   const others = paintedFromOthers(column, written, where);
   if (others.length) return `another value in the file, painted from ${others.join(', ')}`;
-  const lost = lostIn(column, written, where);
+  const lost = lostIn(column, where);
   const notCarried = lost.length ? `painted from ${lost.join(', ')}, which the file carries in no column` : undefined;
   if (sayTheFile(column)) return notCarried;
   const cell = textOf(column.props.get('cell'));
@@ -199,7 +209,7 @@ function holes(text: string, path: string, fields: ReadonlySet<string>, words: S
   const own = columnsOf(scope.file);
   const modules = imported.map((module) => ({ ...module, formats: scopeOf(module.path, module.text, words) }));
   const taken = modules.map((module) => columnsOf(module.formats.file));
-  const carried = new Set([...own, ...taken.flat()].map(writtenBy));
+  const carried = new Set([...own, ...taken.flat()].map(writtenAt));
   const found = (columns: Column[], where: ColumnsIn, at: (column: Column) => string) =>
     columns.flatMap((column) => {
       const hole = holeOf(column, where);
@@ -338,6 +348,37 @@ describe('guardrail: the file of a list says in each cell what its table shows',
       '7 stock: painted from tracks_stock, which the file carries in no column',
       '13 title: painted from note, which the file carries in no column',
       '14 total: painted from refunded, which the file carries in no column',
+    ]);
+  });
+
+  it('finds the cells painted from a field inside an object of the row that the file carries in no column', () => {
+    const path = `${HUB}/apps/bank/frontend/pages/Charges.vue`;
+    const text = [
+      '<script setup lang="ts">',
+      "import type { DataTableColumn } from '@erplora/ui/components';",
+      'interface Charge { id: string; amount: number; bill: { supplier: string; number: string; total: number } | null; run: { status: string; at: string } | null; done: { status: string; at: string } | null }',
+      "const billName = (row: Charge): string => [row.bill?.supplier, row.bill?.number].filter(Boolean).join(' ');",
+      'const gap = (row: Charge): number => (row.bill ? row.amount - row.bill.total : 0);',
+      'const columns = computed<DataTableColumn<Charge>[]>(() => [',
+      "  { key: 'amount', label: 'Amount' },",
+      "  { key: 'bill', exportKey: 'bill.supplier', label: 'Bill', cell: 'bill' },",
+      "  { key: 'run', exportKey: 'run.at', label: 'Last', cell: 'run', exportOptions: [{ value: '', label: t('tip.never') }] },",
+      "  { key: 'done', exportKey: 'done.at', label: 'Done', cell: 'done', exportOptions: [{ value: '', label: t('tip.never') }] },",
+      "  { key: 'done.status', label: 'Result', exportOnly: true },",
+      ']);',
+      '</script>',
+      '<template>',
+      '  <DataTable :table="table" :columns="columns">',
+      '    <template #bill="{ row }"><span v-if="row.bill">{{ billName(row) }}<small v-if="gap(row)">{{ gap(row) }}</small></span><span v-else>—</span></template>',
+      '    <template #run="{ row }"><span v-if="row.run"><StatusPill v-bind="pillOf(row.run.status)" /><span>{{ when(row.run.at) }}</span></span></template>',
+      '    <template #done="{ row }"><span v-if="row.done"><StatusPill v-bind="pillOf(row.done.status)" /><span>{{ when(row.done.at) }}</span></span></template>',
+      '  </DataTable>',
+      '</template>',
+    ].join('\n');
+    const fields = rowFields(new Map([[path, text]])).get(path)!;
+    expect(holes(text, path, fields, (key) => words.get(key))).toEqual([
+      '8 bill: painted from bill.number, bill.total, which the file carries in no column',
+      '9 run: painted from run.status, which the file carries in no column',
     ]);
   });
 

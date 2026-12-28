@@ -6,7 +6,8 @@
 // strings.
 
 export type TriggerKind = 'event' | 'schedule' | 'at' | 'manual';
-export type RunStatus = 'running' | 'waiting' | 'calling' | 'asking' | 'succeeded' | 'stopped' | 'failed' | 'cancelled';
+export const RUN_STATUSES = ['running', 'waiting', 'calling', 'asking', 'succeeded', 'stopped', 'failed', 'cancelled'] as const;
+export type RunStatus = (typeof RUN_STATUSES)[number];
 export type QuestionRole = '' | 'manager' | 'employee';
 
 export interface DeletedOut {

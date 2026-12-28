@@ -41,6 +41,7 @@
         "name": "Name",
         "starts": "Starts",
         "lastRun": "Last run",
+        "lastResult": "Last result",
         "state": "State"
       },
       "neverRan": "Never ran",

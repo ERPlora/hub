@@ -26,9 +26,10 @@ export function painted(node: TemplateNode): ts.Expression[] {
   return [...(node.type === INTERPOLATION ? expressionOf(node) : []), ...(node.children ?? []).flatMap(painted)];
 }
 
-/** The texts a person reads that an element is bound. */
+/** The texts a person reads that an element is bound: each by its name (`:label`), or all its props at once
+ *  (`v-bind="runPill(row.run.status)"`), its words among them. */
 export function boundWords(node: TemplateNode): ts.Expression[] {
   return (node.props ?? [])
-    .filter((prop) => prop.type === DIRECTIVE && prop.name === 'bind' && WORDS.has(prop.arg?.content ?? ''))
+    .filter((prop) => prop.type === DIRECTIVE && prop.name === 'bind' && (!prop.arg || WORDS.has(prop.arg.content ?? '')))
     .flatMap((prop) => expressionOf({ content: { content: prop.exp?.content ?? '' } } as unknown as TemplateNode));
 }

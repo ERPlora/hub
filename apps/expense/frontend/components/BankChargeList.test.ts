@@ -17,14 +17,15 @@ import BankChargesCard from './BankChargesCard.vue';
 function charge(fields: Partial<BankCharge> = {}): BankCharge {
   return {
     id: 'c1', date: '2026-10-03', description: 'RECIBO IBERDROLA', details: '', amount: 12100, status: 'missing', expense: null,
-    statement_id: 's1', statement_name: 'october.xlsx', ...fields,
+    difference: null, statement_id: 's1', statement_name: 'october.xlsx', ...fields,
   };
 }
 
 const MATCHED = charge({
   id: 'c2', status: 'matched',
   expense: {
-    id: 'e1', status: 'to_review', supplier_name: 'Iberdrola', number: 'F-12', file_name: 'bill.pdf', issue_date: '2026-10-01', total: 12100,
+    id: 'e1', title: 'Iberdrola', status: 'to_review', supplier_name: 'Iberdrola', number: 'F-12', file_name: 'bill.pdf', issue_date: '2026-10-01',
+    total: 12100,
   },
 });
 const NOT_NEEDED = charge({ id: 'c3', status: 'not_needed', description: 'COMISION', amount: 900 });
@@ -153,9 +154,24 @@ describe('BankChargeList', () => {
 
   it('tells the difference between a charge and the total of the expense it was linked with', async () => {
     const s = await setup();
-    const linked = charge({ id: 'c4', status: 'matched', amount: 1032, expense: { ...MATCHED.expense!, total: 1085 } });
+    const linked = charge({ id: 'c4', status: 'matched', amount: 1032, expense: { ...MATCHED.expense!, total: 1085 }, difference: -53 });
     await s.result('expense.charge.list', page([linked, MATCHED]));
     expect(s.wrapper.findAll('[data-testid="bank-charge-difference"]').map((cell) => cell.text())).toEqual(['Difference: -€0.53']);
+  });
+
+  // The file writes the difference the server works out: the list paints that one, never its own sum (hub#4939).
+  it('paints the difference the server says, the one its downloaded file writes', async () => {
+    const s = await setup();
+    await s.result('expense.charge.list', page([{ ...MATCHED, difference: 250 }]));
+    expect(s.wrapper.get('[data-testid="bank-charge-difference"]').text()).toBe('Difference: €2.50');
+  });
+
+  // An invoice whose supplier was not read yet is named by its document, as in Expenses and in the file (hub#4939).
+  it('names the invoice of a charge as Expenses does: its supplier, else its document, and its number', async () => {
+    const s = await setup();
+    const unread = { ...MATCHED.expense!, title: 'ticket-gasolinera.jpg', supplier_name: '', number: 'T-88', file_name: 'ticket-gasolinera.jpg', issue_date: null };
+    await s.result('expense.charge.list', page([charge({ id: 'c5', status: 'matched', expense: unread })]));
+    expect(s.wrapper.get('[data-testid="bank-charge-expense"]').text()).toBe('ticket-gasolinera.jpg T-88');
   });
 
   it('opens the expense of a charge with an invoice from its name', async () => {
@@ -174,12 +190,24 @@ describe('BankChargeList', () => {
     expect(s.filters()).toEqual({ statement_id: 's9' });
   });
 
-  // The concept paints the payee and the bank's remarks under it: the file says them in a column of their own.
-  it('downloads who was paid and the bank’s remarks, which the list paints under the concept', async () => {
+  // The concept paints the payee and the bank's remarks under it, and the invoice its number, its date and the difference
+  // beside its name: the file says each in a column of its own, next to the one it is painted in.
+  it('downloads who was paid, the bank’s remarks and the invoice as the list paints them, each in a column', async () => {
     const s = await setup();
-    const columns = (s.table().props() as Record<string, unknown>).columns as Array<{ key: string; label: string; exportOnly?: boolean }>;
-    expect(columns.filter((column) => column.exportOnly).map((column) => [column.key, column.label])).toEqual([['details', 'Payee and remarks']]);
-    expect(columns.map((column) => column.key).indexOf('details')).toBe(1);
+    const columns = (s.table().props() as Record<string, unknown>).columns as Array<{ key: string; label: string; exportKey?: string; exportOnly?: boolean }>;
+    expect(columns.map((column) => [column.exportKey ?? column.key, column.label])).toEqual([
+      ['description', 'Description'],
+      ['details', 'Payee and remarks'],
+      ['date', 'Date'],
+      ['amount', 'Amount'],
+      ['status', 'Status'],
+      ['expense.title', 'Invoice'],
+      ['expense.number', 'Invoice number'],
+      ['expense.issue_date', 'Invoice date'],
+      ['difference', 'Difference'],
+      ['statement_name', 'Statement'],
+    ]);
+    expect(columns.filter((column) => column.exportOnly).map((column) => column.key)).toEqual(['details', 'expense.number', 'expense.issue_date', 'difference']);
   });
 
   it('downloads the charges of the statement, the state and the search on screen, never the page', async () => {
