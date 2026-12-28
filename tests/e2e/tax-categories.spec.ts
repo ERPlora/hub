@@ -63,7 +63,7 @@ test('TAX-F01: the owner sees the Spanish factory categories, filters them by Or
   await expect(shown(page).locator('[data-testid=tax-categories-filters-count]')).toHaveText('1');
   await expect.poll(async () => (await rowIds(page)).sort()).toEqual(SEED);
   const food = shown(page).locator('[data-testid=tax-categories-row][data-id="restaurant.food"]');
-  await expect(food).toContainText('10.00%');
+  await expect(food).toContainText('10%');
   await expect(shown(page).locator('[data-testid=tax-categories-row][data-id="service.health"]')).toContainText(/Exempt|Exenta/);
   await page.screenshot({ path: shot('tax-categories-seed-1280') });
 

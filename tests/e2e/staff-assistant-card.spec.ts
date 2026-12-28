@@ -26,11 +26,11 @@ const WEEK = [{ weekday: 0, start_time: '09:00', end_time: '17:00' }];
 const WORDS = {
   es: {
     member: 'Miembro del personal', members: 'Miembros del personal', create: 'Crear en Personal', role: 'Rol', schedule: 'Horario', timeOff: 'Ausencia',
-    vacation: 'Vacaciones', days: '2 nov 2026 – 5 nov 2026', more: (items: string, count: number) => `${items} y ${count} más`,
+    vacation: 'Vacaciones', days: '2 nov 2026 – 5 nov 2026',
   },
   en: {
     member: 'Staff member', members: 'Staff members', create: 'Create in Staff', role: 'Role', schedule: 'Schedule', timeOff: 'Time off',
-    vacation: 'Vacation', days: 'Nov 2, 2026 – Nov 5, 2026', more: (items: string, count: number) => `${items} and ${count} more`,
+    vacation: 'Vacation', days: 'Nov 2, 2026 – Nov 5, 2026',
   },
 };
 /** The word the card calls a record by when nothing titles it, in each language. */
@@ -124,7 +124,7 @@ for (const language of ['es', 'en'] as const) {
     await cancel(page);
 
     // «Da de alta a Carla Ruiz, Diego Martín y Elena Sanz» (hub#2619): each person by their names, whatever else the
-    // row says, never «3 items»; five, the first three and how many more. A normal write's line says them first, as
+    // row says, never «3 items»; five, all five, never «and 2 more». A normal write's line says them first, as
     // what the write is about.
     const people = ['Carla Ruiz QA', 'Diego Martín QA', 'Elena Sanz QA', 'Fran Gil QA', 'Gema Mora QA'].map((full) => {
       const [first, ...last] = full.split(' ');
@@ -145,7 +145,7 @@ for (const language of ['es', 'en'] as const) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await cancel(page);
     await datumOf(page, 'staff__member__bulk_create', { members: people }, 'members');
-    await expect(card(page)).toContainText(`${words.create}: ${words.more(said.slice(0, 3).join(', '), 2)}`);
+    await expect(card(page)).toContainText(`${words.create}: ${said.join(', ')}`);
     await capture(page, `hub-2619-batch-more-${language}`);
     await cancel(page);
 
