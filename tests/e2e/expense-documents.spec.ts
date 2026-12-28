@@ -3,7 +3,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import type { Provider } from './assistant-provider';
 import { capture } from './captures';
-import { documentPdf, expectReviewFilledByReading, expectReviewWhileReading } from './expense-helpers';
+import { documentPdf, expectReviewFilledByReading, expectReviewWhileReading, forgetDocuments } from './expense-helpers';
 import { hostPage, signedInSpanish } from './login';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { relayPassAndWait } from './outbox-relay';
@@ -21,10 +21,7 @@ let provider: Provider | undefined;
 test.describe.configure({ mode: 'serial' });
 
 /** What this spec uploads, by its documents' names: wiped before and after it, as the expenses it confirms stay to pay. */
-function wipe(): void {
-  const uploaded = `select id from expense_expense where file_name like 'expense-%.pdf' or file_name in ('weekly-cleaning-plan.pdf', 'hosting-invoice-usd.pdf')`;
-  psql(`delete from expense_expensetaxline where expense_id in (${uploaded}); delete from expense_expense where id in (${uploaded});`);
-}
+const wipe = () => forgetDocuments('expense-%.pdf', 'weekly-cleaning-plan.pdf', 'hosting-invoice-usd.pdf');
 
 test.beforeAll(async ({ browser }) => {
   provider = await seededProvider();

@@ -105,8 +105,10 @@ test('BASE-F138 — the online bookings download with their status in words', as
   const { context, page } = await owner(browser);
   try {
     const { headers, rows } = await searchedExcel(page, '/online_booking/bookings', 'ob-bookings', SALON);
-    expect(headers).toEqual(['Cliente', 'Nº', 'Servicio', 'Profesional', 'Fecha', 'Hora', 'Estado', 'Reservada']);
+    expect(headers).toEqual(['Cliente', 'Teléfono', 'Nº', 'Servicio', 'Profesional', 'Fecha', 'Hora', 'Estado', 'Reservada']);
     expect(rows).toHaveLength(1);
+    // Her phone, which the screen paints under her name: as the Hub keeps it, like in the file of every list.
+    expect(rows[0][1]).toMatch(/^\+346\d{8}$/);
     expect(rows[0]).toEqual(expect.arrayContaining([`${SALON} Lucía`, `${SALON} Corte`, 'Confirmada']));
   } finally {
     await context.close();
@@ -134,9 +136,11 @@ test('BASE-F138 — the book of reservations downloads with its status and how i
   try {
     await bookingOn({ day: madridDay(3), sentinel: SENTINEL, reason: `${BOOK} abierto` })(context, `${BOOK} Ana`);
     const { headers, rows } = await searchedExcel(page, '/reservation/reservations', 'reservation-list', BOOK);
-    expect(headers).toEqual(['Cliente', 'Fecha', 'Hora', 'Teléfono', 'Pax', 'Mesa', 'Estado', 'Origen']);
+    expect(headers).toEqual(['Cliente', 'Fecha', 'Hora', 'Teléfono', 'Pax', 'Mesa', 'Estado', 'Motivo de la cancelación', 'Origen']);
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toEqual(expect.arrayContaining([`${BOOK} Ana`, 2, 'Pendiente', 'Teléfono']));
+    expect(rows[0]).toEqual(expect.arrayContaining([`${BOOK} Ana`, 2]));
+    // Not cancelled: no reason under its status on screen, and an empty cell in the file.
+    expect(rows[0].slice(6)).toEqual(['Pendiente', null, 'Teléfono']);
   } finally {
     await context.close();
   }
@@ -147,9 +151,9 @@ test('BASE-F138 — the team downloads with each whole name and its status in wo
   try {
     const member = await post<{ full_name: string }>(context, '/staff/members', { first_name: TEAM, last_name: 'Ruiz' });
     const { headers, rows } = await searchedExcel(page, '/staff/members', 'staff-members', TEAM);
-    expect(headers).toEqual(['Nombre', 'Rol', 'Email', 'Teléfono', 'Estado']);
+    expect(headers).toEqual(['Nombre', 'Rol', 'Email', 'Teléfono', 'Estado', 'Tarifa/h']);
     expect(rows).toHaveLength(1);
-    expect([rows[0][0], rows[0].at(-1)]).toEqual([member.full_name, 'Activo']);
+    expect([rows[0][0], ...rows[0].slice(4)]).toEqual([member.full_name, 'Activo', 0]);
   } finally {
     await context.close();
   }
