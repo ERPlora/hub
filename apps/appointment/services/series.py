@@ -62,6 +62,12 @@ def _series_services(series: Recurring) -> list[Service]:
     ]
 
 
+def _count_booked(report: dict, day: dt.date) -> None:
+    report["booked"] += 1
+    report["first_booked"] = report["first_booked"] or day
+    report["last_booked"] = day
+
+
 def _book_window(
     ctx: OperationContext,
     series: Recurring,
@@ -140,9 +146,7 @@ def _book_window(
             settings=settings,
         )
         agenda = replace(agenda, busy=[*agenda.busy, engine.Period(start, end, id=appointment.id, margin=agenda.margin)])
-        report["booked"] += 1
-        report["first_booked"] = report["first_booked"] or day
-        report["last_booked"] = day
+        _count_booked(report, day)
     return report
 
 
