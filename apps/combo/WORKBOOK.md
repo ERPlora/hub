@@ -1026,7 +1026,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   empate al primero; partir solo si `goods` y hay más de una categoría fiscal. Sin redondeos de más:
   enteros en céntimos.
 - **Cómo queda el menú** (`queries.rows.menu_left`): crear, cambiar o quitar un plato o una elección, y añadir varias,
-  responden además `combo` (`id`, `name`, `sellable` y `blockers`), con la misma cuenta que `combo.combo.get`. Quien
+  responden además `menu_left` (`id`, `name`, `sellable` y `blockers`), con la misma cuenta que `combo.combo.get`. Quien
   monta un menú paso a paso, como el asistente tarjeta a tarjeta, sabe por la última respuesta si ya se vende
   (`tests/test_offer_after_writes.py`). Ordenar no lo cambia y no lo dice.
 - Asistente: toda operación declara `ai={"description"…}` (`risk` en las acciones; `high` al retirar

@@ -87,7 +87,7 @@ def _lock_group(group_id: UUID) -> None:
 
 def _option_out(option_id: UUID) -> dict:
     option = ChoiceOption.objects.select_related("product__tax_category", "group__combo").get(pk=option_id)
-    return {**option_row(option, takeaway_targets()), "combo": menu_left(option.group.combo_id)}
+    return {**option_row(option, takeaway_targets()), "menu_left": menu_left(option.group.combo_id)}
 
 
 def _product_free(
@@ -194,7 +194,7 @@ def bulk_create_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
         option = ChoiceOption(group=group, product=product, sort_order=start + offset)
         _saved(option.save, lambda product=product: _product_free(group, product, "product_ids"))
         _option_event(ctx, events.OPTION_CREATED, option)
-    return {**_group_out(group.id), "combo": menu_left(group.combo_id)}
+    return {**_group_out(group.id), "menu_left": menu_left(group.combo_id)}
 
 
 @operation(
@@ -300,7 +300,7 @@ def delete_option(ctx: OperationContext, data: OptionRefIn) -> dict:
     _option_event(ctx, events.OPTION_DELETED, option)
     option_id = option.id
     option.delete()
-    return {"id": option_id, "combo": menu_left(option.group.combo_id)}
+    return {"id": option_id, "menu_left": menu_left(option.group.combo_id)}
 
 
 @operation(

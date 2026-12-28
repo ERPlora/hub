@@ -196,7 +196,7 @@ export interface DeletedOut {
 export type MenuLeftOut = Pick<ComboDetailOut, 'id' | 'name' | 'sellable' | 'blockers'>;
 
 /** What a write of a course or a choice answers: the row, and how its menu is left. */
-type WithMenu<Row> = Row & { combo: MenuLeftOut };
+type WithMenu<Row> = Row & { menu_left: MenuLeftOut };
 
 /** A choice the till can sell now, with its dish's allergens (codes, in the regulation's order). */
 export interface SaleOptionOut extends Pick<OptionOut, 'id' | 'product_id' | 'product_name' | 'sku' | 'price_delta'> {

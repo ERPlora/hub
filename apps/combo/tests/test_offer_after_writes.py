@@ -27,7 +27,7 @@ def codes(menu: dict) -> list[str]:
 
 def left(name: str, data: dict, combo) -> list[str]:
     """Why the till does not offer ``combo`` as ``name`` answers it (empty: it does), the same ``combo.combo.get`` says."""
-    menu = run(name, data).combo
+    menu = run(name, data).menu_left
     read = run("combo.combo.get", {"id": combo.id})
     assert (menu.id, menu.name, menu.sellable, menu.blockers) == (read.id, read.name, read.sellable, read.blockers)
     assert menu.sellable is not bool(menu.blockers)
@@ -39,9 +39,9 @@ def test_a_menu_set_up_card_by_card_is_said_on_the_till_after_the_last_one():
     menu = said("combo.combo.create", {"name": "Tea", "price": 650, "tax_category_key": FOOD})
     assert (menu["sellable"], codes(menu)) == (False, ["combo.no_choices"])
     course = said("combo.group.create", {"combo": "Tea", "name": "Sweet"})
-    assert (course["combo"]["sellable"], codes(course["combo"])) == (False, ["combo.no_choices"])
+    assert (course["menu_left"]["sellable"], codes(course["menu_left"])) == (False, ["combo.no_choices"])
     choices = said("combo.option.bulk_create", {"group_id": course["id"], "product_ids": [str(flan.id), str(custard.id)]})
-    assert choices["combo"] == {"id": menu["id"], "name": "Tea", "sellable": True, "blockers": []}
+    assert choices["menu_left"] == {"id": menu["id"], "name": "Tea", "sellable": True, "blockers": []}
     assert run("combo.combo.for_sale", {}).total == 1
 
 
@@ -51,8 +51,8 @@ def test_a_menu_still_short_of_choices_is_said_off_the_till_with_the_course_it_l
     said("combo.group.create", {"combo": "Tea", "name": "Sweet"})
     drink = said("combo.group.create", {"combo": "Tea", "name": "Drink"})
     choice = said("combo.option.create", {"combo": "Tea", "group": "Sweet", "product": "Flan"})
-    assert (choice["combo"]["id"], choice["combo"]["sellable"]) == (menu["id"], False)
-    assert [(b["code"], b["group_id"]) for b in choice["combo"]["blockers"]] == [("combo.group_short", drink["id"])]
+    assert (choice["menu_left"]["id"], choice["menu_left"]["sellable"]) == (menu["id"], False)
+    assert [(b["code"], b["group_id"]) for b in choice["menu_left"]["blockers"]] == [("combo.group_short", drink["id"])]
     assert run("combo.combo.for_sale", {}).total == 0
 
 
@@ -61,7 +61,7 @@ def test_one_choice_added_marked_sold_out_put_back_or_removed_says_how_its_menu_
     course = make_group(combo, "Sweet")
     make_product("Flan")
     option = run("combo.option.create", {"group_id": course.id, "product": "Flan"})
-    assert option.combo.sellable is True
+    assert option.menu_left.sellable is True
     assert left("combo.option.update", {"id": option.id, "is_available": False}, combo) == ["combo.no_choices"]
     assert left("combo.option.update", {"id": option.id, "is_available": True}, combo) == []
     assert left("combo.option.delete", {"id": option.id}, combo) == ["combo.no_choices"]

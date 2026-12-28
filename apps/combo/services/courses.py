@@ -85,7 +85,7 @@ def create_group(ctx: OperationContext, data: GroupIn) -> dict:
     )
     _saved(group.save, lambda: _name_free(combo.id, data.name))
     _group_event(ctx, events.GROUP_CREATED, group)
-    return {**_group_out(group.id), "combo": menu_left(group.combo_id)}
+    return {**_group_out(group.id), "menu_left": menu_left(group.combo_id)}
 
 
 # Not an assistant tool and no route: its one door is the recovery from a separate copy (BASE-F114, COMBO-F15), for a
@@ -159,7 +159,7 @@ def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
             lambda: _name_free(group.combo_id, group.name, exclude=group.id),
         )
         _group_event(ctx, events.GROUP_UPDATED, group)
-    return {**_group_out(group.id), "combo": menu_left(group.combo_id)}
+    return {**_group_out(group.id), "menu_left": menu_left(group.combo_id)}
 
 
 @operation(
@@ -191,7 +191,7 @@ def delete_group(ctx: OperationContext, data: GroupRefIn) -> dict:
     _group_event(ctx, events.GROUP_DELETED, group)
     group_id = group.id
     group.delete()
-    return {"id": group_id, "combo": menu_left(group.combo_id)}
+    return {"id": group_id, "menu_left": menu_left(group.combo_id)}
 
 
 @operation(

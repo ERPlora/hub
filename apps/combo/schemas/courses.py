@@ -73,7 +73,7 @@ class GroupOut(Schema):
 class GroupSavedOut(GroupOut):
     """A course just added or changed, or its new choices, and how its menu is left."""
 
-    combo: MenuLeftOut
+    menu_left: MenuLeftOut
 
 
 class CourseNamedOut(GroupOut):

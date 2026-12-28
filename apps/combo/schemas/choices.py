@@ -164,7 +164,7 @@ class OptionOut(Schema):
 class OptionSavedOut(OptionOut):
     """A choice just added or changed, and how its menu is left."""
 
-    combo: MenuLeftOut
+    menu_left: MenuLeftOut
 
 
 class ChoiceNamedOut(OptionOut):
