@@ -1823,6 +1823,10 @@ msgctxt "base"
 msgid "System"
 msgstr "Sistema"
 
+#: base/assistant/gateway.py
+msgid "I could not answer this. Try asking it another way."
+msgstr "No he podido contestar a esto. Prueba a preguntarlo de otra forma."
+
 #: base/services.py
 msgid "Sign in to talk to the assistant."
 msgstr "Entra para hablar con el asistente."

@@ -388,7 +388,7 @@ En el panel del asistente:
 | Estado | Qué ve la persona |
 |---|---|
 | Cargando | Tres puntos que se mueven en la burbuja del asistente hasta que llega el primer texto («El asistente está escribiendo» para el lector de pantalla). |
-| Vacío | Los destellos, «Pregúntame por tus ventas, tu inventario o cualquier cosa de tu negocio.» (abierto desde la puesta en marcha, «Revisa la configuración de tu negocio. Elige una opción o escribe tu duda.») y los atajos. Una respuesta que acaba sin decir nada: «(sin respuesta)». |
+| Vacío | Los destellos, «Pregúntame por tus ventas, tu inventario o cualquier cosa de tu negocio.» (abierto desde la puesta en marcha, «Revisa la configuración de tu negocio. Elige una opción o escribe tu duda.») y los atajos. Una respuesta que acaba sin decir nada: «No he podido contestar a esto. Prueba a preguntarlo de otra forma.». |
 | Error | En la burbuja, con su salida: «No se pudo contactar con el asistente. Comprueba la conexión y vuelve a intentarlo.», «El asistente no está disponible ahora mismo. Vuelve a intentarlo en unos minutos.» o «La respuesta se cortó.», con «Reintentar»; «El asistente no está disponible para este negocio: contacta con el soporte de ERPlora.», sin «Reintentar»; «Esta conversación es demasiado larga: empieza una nueva.» con «Nueva conversación»; «Tu sesión ha terminado. Vuelve a entrar para seguir hablando.» con «Volver a entrar». Sin Internet, en el pie, «Sin conexión: puedes escribir y enviar cuando vuelva.». |
 | Sin permiso | Lo que la persona no puede hacer con sus botones, el asistente tampoco: no se le ofrece y, si lo intenta, el recibo dice «No se hizo, sin permiso: …». Con los mensajes del mes agotados, quien no es el propietario ve «Pídele al propietario del negocio que mejore el plan.» en lugar de «Mejorar plan»; en el negocio de ERPlora, que no tiene plan, nadie ve ninguna de las dos: «Este es el negocio de ERPlora: no tiene plan.». |
 
@@ -3192,7 +3192,8 @@ Pasos:
      del Hub, como el Inicio o los avisos, y los planes) y contesta solo con lo que dice, y termina la respuesta con
      una línea «Fuente: …» que nombra la sección de la que sale (sus títulos o, si no los tiene, su ruta), para que la
      persona pueda comprobarla y leer más; si la documentación no lo cubre, lo dice en lugar de inventarlo.
-  6. Si el asistente acaba sin decir nada, la burbuja dice «(sin respuesta)».
+  6. Si el asistente acaba sin decir nada, la burbuja dice «No he podido contestar a esto. Prueba a preguntarlo de
+     otra forma.».
   7. «Detener» corta lo que faltaba: lo ya escrito se queda, con «Detenido.» debajo.
   8. Si le pide algo que se hace con los datos del negocio («sube un 5 % las bebidas», «da de alta la tónica a
      2,50 €»), el asistente lo hace con las mismas acciones que esa persona tiene en las pantallas de sus apps, y lo

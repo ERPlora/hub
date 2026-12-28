@@ -17,6 +17,7 @@ import httpx
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.http import StreamingHttpResponse
+from django.utils.translation import gettext
 from live.assistant import tool_name
 from live.context import OperationContext, Scope, get_builder
 from live.operations import get
@@ -393,12 +394,20 @@ async def stream_turn(
     yield said.done()
 
 
-async def turn_frames(scope: Scope, plan: dict) -> AsyncIterator[bytes]:
+def _in_words(frame: dict, no_answer: str) -> list[dict]:
+    """``frame``, or, for the ``done`` of an answer that ended with neither text nor a tool asked for, ``no_answer``
+    said and kept as that answer: the model's provider refuses a conversation with an empty one."""
+    if frame["type"] != "done" or frame["append"] != [_assistant_message("", [])]:
+        return [frame]
+    return [{"type": "text", "text": no_answer}, {**frame, "append": [_assistant_message(no_answer, [])]}]
+
+
+async def turn_frames(scope: Scope, plan: dict, *, no_answer: str) -> AsyncIterator[bytes]:
     """The answer of ``base.assistant.turn`` (``plan``, the operation's output) as the panel reads it: what ran
     (``executed``), then the card of a write that waits (``confirm``), why it stops (``assistant.too_many_steps``) or
     the gateway's turn; the closing ``done`` always carries the tools' results to keep before the model's message, and
     says ``web: false`` when the round never reached the gateway (no pages: without the word, the browser would not know
-    where the whole answer came from)."""
+    where the whole answer came from). An answer that says nothing says ``no_answer``."""
     for row in plan["executed"]:
         yield sse({"type": "executed", **row})
     if plan["confirm"] is not None:
@@ -418,10 +427,11 @@ async def turn_frames(scope: Scope, plan: dict) -> AsyncIterator[bytes]:
         instructions=plan["instructions"],
         continuation=plan["continuation"],
     ):
-        if frame["type"] == "done":
-            closed = True
-            frame = {**frame, "append": [*plan["append"], *frame["append"]]}
-        yield sse(frame)
+        for said in _in_words(frame, no_answer):
+            if said["type"] == "done":
+                closed = True
+                said = {**said, "append": [*plan["append"], *said["append"]]}
+            yield sse(said)
     if not closed:
         yield sse({"type": "done", "append": plan["append"], "pending": [], "continuation": None, "web": False})
 
@@ -429,7 +439,10 @@ async def turn_frames(scope: Scope, plan: dict) -> AsyncIterator[bytes]:
 def turn_response(request: Any, plan: dict) -> StreamingHttpResponse:
     """The streamed answer of a turn: never cached nor held by a proxy, read by the panel piece by piece."""
     scope = HostScopeResolver().resolve(request)
-    response = StreamingHttpResponse(turn_frames(scope, plan), content_type="text/event-stream; charset=utf-8")
+    # Said now: the stream is read once the request, and its language, are gone.
+    no_answer = gettext("I could not answer this. Try asking it another way.")
+    frames = turn_frames(scope, plan, no_answer=no_answer)
+    response = StreamingHttpResponse(frames, content_type="text/event-stream; charset=utf-8")
     response["Cache-Control"] = "no-cache"
     response["X-Accel-Buffering"] = "no"
     return response

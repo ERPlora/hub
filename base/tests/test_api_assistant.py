@@ -129,6 +129,42 @@ def test_on_the_last_round_the_model_answers_without_tools(client, make_user, ga
     assert gateway.sent("/internal/assistant/chat/stream")[0].body["tools"] == []
 
 
+#: A turn of the model that ends with neither a word nor a tool asked for.
+NOTHING_SAID = {"type": "response", "output": [], "usage": {}, "continuation": None}
+
+
+@pytest.mark.parametrize(
+    ("language", "words"),
+    [
+        ("en", "I could not answer this. Try asking it another way."),
+        ("es", "No he podido contestar a esto. Prueba a preguntarlo de otra forma."),
+    ],
+)
+def test_an_answer_that_ends_saying_nothing_says_so_in_words(client, make_user, gateway, language, words):
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    gateway.turn(NOTHING_SAID)
+    got = frames(post(client, "/assistant/turn", {"messages": [ASK]}, HTTP_ACCEPT_LANGUAGE=language))
+    assert got[0] == {"type": "text", "text": words}
+    # Kept in the conversation too: an answer with no text is refused by the model at the next question.
+    assert (got[-1]["type"], got[-1]["append"]) == ("done", [{"role": "assistant", "content": words}])
+
+
+def test_a_round_that_only_asks_for_a_tool_adds_no_words(client, make_user, gateway):
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    gateway.turn({"type": "function_call", "name": "demo__item__list", "call_id": "c1", "arguments": "{}"}, NOTHING_SAID)
+    got = frames(post(client, "/assistant/turn", {"messages": [ASK]}))
+    assert [frame["type"] for frame in got] == ["done"]
+    assert got[-1]["append"][0]["content"] == "" and got[-1]["pending"][0]["call_id"] == "c1"
+
+
+def test_a_turn_that_failed_says_its_error_alone(client, make_user, gateway):
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    gateway.turn({"type": "error", "code": "assistant.provider_unavailable", "retriable": True})
+    got = frames(post(client, "/assistant/turn", {"messages": [ASK]}))
+    assert [frame["type"] for frame in got] == ["error", "done"]
+    assert got[-1]["append"] == []
+
+
 def test_a_read_asked_for_past_the_last_round_never_runs_and_the_model_answers(client, make_user, gateway):
     client.force_login(make_user("ana", host=A.key, role="hub_employee"))
     gateway.turn({"type": "text_delta", "text": "Hecho."}, {"type": "response", "output": [], "usage": {}, "continuation": None})
