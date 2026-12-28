@@ -29,8 +29,8 @@ for (const size of THREE_SIZES) {
       await shown(page).locator('[data-testid=flow-editor-save]').click();
 
       await page.waitForURL(/\/flow\/automations\/[0-9a-f-]+$/);
-      // «Copiar enlace» is only on the page of a saved automation, once it is read: the editor there is on view.
-      await expect(shown(page).locator('[data-testid=flow-editor-copy-link]')).toBeVisible();
+      // «Ejecutar ahora» is only on the page of a saved automation that is on, once it is read: that editor is on view.
+      await expect(shown(page).locator('[data-testid=flow-editor-run]')).toBeVisible();
       await expect(shown(page).locator('[data-testid=flow-editor-state]')).toContainText('Activa');
       await expect(shown(page).locator('[data-testid=flow-editor-notice]')).toHaveText('Guardada.');
       await expect(shown(page).locator('[data-testid=flow-editor-warning]')).toHaveCount(0);
