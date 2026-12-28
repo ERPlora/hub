@@ -1,6 +1,6 @@
 // The page on view: the one the router shows (never a dialog over it), the screen under its windows, what it marks,
-// what it shows while it loads, the sizes it is seen at, scrolling to what it paints again and how far it runs past
-// its right edge.
+// what has the focus, what it shows while it loads, the sizes it is seen at, scrolling to what it paints again and how
+// far it runs past its right edge.
 import type { Locator, Page } from '@playwright/test';
 
 /** The three sizes the e2e looks at a screen in: a phone, a tablet and a desk. */
@@ -46,6 +46,13 @@ export const LOADING = ['ion-spinner', 'ion-loading', 'ion-skeleton-text', '[ari
 
 /** What the page on screen marks with this `data-testid`. */
 export const testid = (page: Page, id: string): Locator => shown(page).locator(`[data-testid="${id}"]`);
+
+/** What has the focus, by its `data-testid`, and the outline around it: `none` is no ring. */
+export const focusedAndRing = (page: Page): Promise<string> =>
+  page.evaluate(() => {
+    const box = document.activeElement;
+    return box ? `${box.getAttribute('data-testid')} ${getComputedStyle(box).outlineStyle}` : '';
+  });
 
 /** What a selector of Ionic has chosen: its popover and its segment keep it in `value`. */
 export const chosen = (selector: Locator): Promise<unknown> => selector.evaluate((element) => (element as HTMLElement & { value?: unknown }).value);

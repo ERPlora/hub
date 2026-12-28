@@ -48,6 +48,7 @@ const BY_PERSON: ReportOut = {
   shifts_available: true,
   rows: [line('Bea'), line(null, { card: 0, cash: 1200, total: 1200, count: 1 })],
   totals: TOTALS,
+  voided: { card: 300, cash: 0, other: 0, total: 300, count: 1 },
 };
 const BY_SHIFT: ReportOut = {
   ...BY_PERSON,

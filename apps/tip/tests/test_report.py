@@ -1,16 +1,20 @@
 """The report of the team's tips, by person and by clocked working day (TIP-F13), and an employee's own tips of today and
-of the week (TIP-F14): active tips only, by payment method; a business never reads another's."""
+of the week (TIP-F14): active tips only, by payment method, with the voided ones told apart; a business
+never reads another's."""
 
 import dataclasses
 import datetime as dt
+import json
 
 import pytest
 from django.utils import timezone
 from live.errors import Conflict, PermissionDenied
+from live.operations import get
 
 from apps.attendance.models import Record
 from apps.tip.models import Pool, PoolShare, Tip
 from base import activation
+from base.assistant import tools
 from base.business import business_zone
 from base.models import Membership
 from base.services.sessions import ensure_hub_user
@@ -81,6 +85,70 @@ def test_the_period_is_today_unless_said_and_counts_business_days(team, today):
     yesterday = (today - dt.timedelta(days=1)).isoformat()
     assert figures(report(date_from=yesterday, date_to=yesterday).totals) == (300, 0, 0, 300, 1)
     assert figures(report(date_from=(today - dt.timedelta(days=6)).isoformat()).totals) == (400, 700, 50, 1150, 5)
+
+
+# The voided tips of the period, told apart (hub#5124)
+
+
+def void_tip(tip) -> None:
+    run("tip.tip.void", {"id": str(tip.id), "reason": "typed twice"})
+
+
+@pytest.mark.parametrize("by", ["person", "shift"])
+def test_the_report_tells_the_voided_tips_of_the_period_apart_and_never_counts_them(team, by):
+    shown = report(by=by)
+    assert figures(shown.voided) == (900, 0, 0, 900, 1)
+    assert figures(shown.totals) == (400, 700, 50, 1150, 5)
+
+
+def test_a_voided_tip_to_the_pool_is_among_the_voided_ones(team):
+    void_tip(team["tips"]["pool"])
+    shown = report()
+    assert figures(shown.voided) == (900, 500, 0, 1400, 2)
+    assert figures(shown.totals) == (400, 200, 50, 650, 4)
+    assert [row.member_name for row in shown.rows] == ["Ana Ruiz", "Bea Ruiz"]
+
+
+def test_a_period_with_every_tip_voided_has_no_lines_and_still_tells_them(team):
+    for name, tip in team["tips"].items():
+        if name != "voided":
+            void_tip(tip)
+    shown = report()
+    assert (shown.rows, figures(shown.totals)) == ([], (0, 0, 0, 0, 0))
+    assert figures(shown.voided) == (1300, 700, 50, 2050, 6)
+
+
+def test_a_period_without_voided_tips_says_none(coffee):
+    open_session()
+    add_tip(100, "card", sale_id=str(charge(payments=CARD).id))
+    shown = report()
+    assert figures(shown.voided) == (0, 0, 0, 0, 0)
+    assert figures(shown.totals) == (100, 0, 0, 100, 1)
+
+
+def test_the_voided_tips_of_another_period_are_not_mixed_in(team, today):
+    """A tip counts on the business day it was recorded on, as the list filters it, whenever it was voided."""
+    move(team["tips"]["voided"], 1)
+    yesterday = (today - dt.timedelta(days=1)).isoformat()
+    assert figures(report().voided) == (0, 0, 0, 0, 0)
+    assert figures(report(date_from=yesterday, date_to=yesterday).voided) == (900, 0, 0, 900, 1)
+    assert figures(report(date_from=yesterday).voided) == (900, 0, 0, 900, 1)
+    before = (today - dt.timedelta(days=2)).isoformat()
+    assert figures(report(date_from=before, date_to=before).voided) == (0, 0, 0, 0, 0)
+
+
+def test_the_voided_tips_are_those_the_list_shows_for_the_same_days(team, today):
+    void_tip(team["tips"]["pool"])
+    listed = run("tip.tip.list", {"status": "voided", "date_from": today.isoformat(), "date_to": today.isoformat()})
+    voided = report().voided
+    assert (voided.count, voided.total) == (listed.total, sum(row.amount for row in listed.rows))
+
+
+def test_the_assistant_hears_how_many_tips_were_voided_and_how_much_they_come_to(team):
+    """What the model is given to answer with: silent about the voided ones, it said there were none."""
+    heard = tools.run(ctx_for(), get("tip.report.get"), json.dumps({"by": "person"}))
+    voided = json.loads(heard.content)["voided"]
+    assert (voided["count"], voided["total"]) == (1, "€9.00")
 
 
 def test_by_shift_each_clocked_working_day_with_the_tips_of_its_person_while_it_ran(team):
@@ -173,6 +241,29 @@ def test_my_tips_of_today_and_of_the_week_by_payment_method_and_only_mine(bea_si
     assert (shown.member_name, shown.today, shown.week_from) == ("Bea Ruiz", today, week_from)
     assert figures(shown.day) == (100, 200, 0, 300, 2)
     assert figures(shown.week) == (100, 200, 0, 300, 2)
+
+
+def test_my_tips_tell_my_voided_ones_apart_and_never_those_of_another(bea_signed_in, team):
+    void_tip(team["tips"]["ana_card"])
+    void_tip(team["tips"]["pool"])
+    shown = mine(bea_signed_in)
+    assert figures(shown.day_voided) == figures(shown.week_voided) == (900, 0, 0, 900, 1)
+    assert figures(shown.day) == figures(shown.week) == (100, 200, 0, 300, 2)
+
+
+def test_my_voided_tips_count_on_the_day_they_were_recorded(bea_signed_in, team, today):
+    void_tip(team["tips"]["bea_cash"])
+    move(team["tips"]["bea_cash"], today.weekday())
+    move(team["tips"]["voided"], today.weekday() + 1)
+    shown = mine(bea_signed_in)
+    on_monday_too = today.weekday() == 0
+    assert figures(shown.day_voided) == ((0, 200, 0, 200, 1) if on_monday_too else (0, 0, 0, 0, 0))
+    assert figures(shown.week_voided) == (0, 200, 0, 200, 1)
+
+
+def test_the_assistant_hears_the_voided_ones_among_my_tips(bea_signed_in):
+    heard = json.loads(tools.run(bea_signed_in, get("tip.report.mine"), "{}").content)
+    assert [(heard[key]["count"], heard[key]["total"]) for key in ("day_voided", "week_voided")] == [(1, "€9.00")] * 2
 
 
 def test_my_tips_of_the_week_start_on_monday(bea_signed_in, team, today):

@@ -2058,10 +2058,10 @@ the business totals (an employee) it says they have no permission to see the bus
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:c226e6d34cea -->
+<!-- from WORKBOOK.md sha256:e2239325c8d5 -->
 Status: done
-Actor: employee, manager, administrator
-Screen: Quote sheet, Invoice sheet
+Actor: employee, manager, administrator, assistant
+Screen: Quote sheet, Invoice sheet, assistant, API
 Steps:
 1. On the sheet of a quote or an invoice, next to "Item", "Section" and "Note", the button with the search icon, "Add from
    the catalog", opens the "Product or service" search under the table, with the first of the catalog in sight; pressing
@@ -2088,6 +2088,10 @@ Steps:
 6. The rate of those items is the one of the document's date: when it changes, they change with it and the total shows what
    will be saved or issued. If the category's rule carries an equivalence surcharge, the totals add it on a row of its own,
    "Equivalence surcharge 5.2%", with its base.
+7. The assistant is asked for the same in words ("is there a product called Lomo in this business?"). If Inventory or
+   Services is not on, it does not take the catalog for an empty one: it says which app keeps the products or the services
+   and that it is off. Whoever runs the business is offered to turn it on, with the usual card; whoever cannot
+   turn apps on is told that whoever runs the business does it.
 In: what is searched; the products of Inventory and the services of Services, asked by their name
 (`inventory.product.list`, `service.service.list`) only if the app is on and with the permissions of whoever writes; and
 "Prices include VAT" of Sales (`sale.settings.get`) if Sales is on.
@@ -2096,7 +2100,7 @@ invoice with its product (`product_id`) or its service (`service_id`) and its ta
 invoice of a sale also carries the service of each line, as it already carries its product. It does not take stock off,
 does not apply the prices of Price Lists and does not change the product or the service.
 If it fails: without Inventory or Services on, or without permission to see their products or their services, the button
-is not there and the sheet stays as now. If nothing matches, "No matches". If the catalog
+is not there and the sheet stays as now; the assistant and the API say which of the two is not on, to whoever could see what is theirs. If nothing matches, "No matches". If the catalog
 does not answer, the search says "Could not load the options", with "Retry", and the item is still written by hand. A product or
 a service without a tax category does not come up: it is completed on its card. Choosing one whose tax rule is missing adds
 nothing and the search says why: "“Tax advice” cannot be added yet: no tax rule applies to its tax category “Product —
@@ -2130,7 +2134,7 @@ asks which one. The "yes" holds only for what the card showed: if before confirm
 better, nothing is touched and the new card comes up.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:1b7e704d48cc -->
+<!-- from WORKBOOK.md sha256:68db0654642b -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -2149,7 +2153,7 @@ better, nothing is touched and the new card comes up.
 | The PDF an email of an invoice carried, the very file the customer received | view | F43 | `invoice.email.copy` |
 | The rectifying invoice that rectifying an invoice would issue, without issuing it or using a number (what the assistant shows before its confirmation and inside it) | rectify | F08 | `invoice.invoice.rectification_preview` |
 | The rate a typed line starts with: the territory's general rate, from its own rule in Taxes (empty without it) | issue | F03 | `invoice.invoice.line_defaults` |
-| The products of Inventory and the services of Services an item can carry, with search and up to 50: its description, its price without tax, the rate and the tax category; and which catalogs whoever writes may take them from | issue | F47 | `invoice.catalog_item.search` |
+| The products of Inventory and the services of Services an item can carry, with search and up to 50: its description, its price without tax, the rate and the tax category; which catalogs whoever writes may take them from and which of the two apps is not on | issue | F47 | `invoice.catalog_item.search` |
 | The rate a typed line starts with on a quote's sheet, the same as on a manual invoice; not an assistant tool | make quotes | F36 | `invoice.quote.line_defaults` |
 | The products and the services an item of a quote can carry, the same as on an invoice; not an assistant tool | make quotes | F47 | `invoice.quote.catalog` |
 | The rate and the equivalence surcharge each tax category gives an item on the invoice's date; not an assistant tool | issue | F47 | `invoice.invoice.category_rates` |
@@ -2275,7 +2279,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 8… seconds up to 8 times; after that, it comes out with "Issue now" (INVOICE-F06).
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:16d906a9f98c -->
+<!-- from WORKBOOK.md sha256:9250e60515cb -->
 
 - **Sales** (by name, not a requirement: it is Sales that requires Invoicing, and a business can invoice without the
   POS): `sale.sale.invoice_source`, by name and with the platform's permission, to issue
@@ -2315,7 +2319,8 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
   (INVOICE-F39).
 - **Inventory and Services** (by name, without requirement): `inventory.product.list` and `service.service.list`, with
   the permissions of whoever writes, to search the products and the services an item can carry (INVOICE-F47); with the
-  app turned off or without permission to see what is theirs, that catalog does not come out.
+  app turned off or without permission to see what is theirs, that catalog does not come out; one turned off is told by
+  its name and what it is for (`base.app.get`).
 - **Printing** (by name, without requirement): `printing.job.create` with the A4 page of an invoice for
   the system printer (F18), in a savepoint of its own; without Printing turned on, without a system
   printer or if it refuses it, nothing is queued and the device prints it.

@@ -10,7 +10,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
-import { shown } from './page-on-view';
+import { focusedAndRing, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
@@ -175,11 +175,7 @@ test('ONLINE_ORDER-F03, ONLINE_ORDER-F04: the dish and the order open on what th
   const code = await regenerate();
   await page.setViewportSize(SIZES[0]);
   await page.goto(`${A}/p/a/order/${code}`);
-  const focused = () =>
-    page.evaluate(() => {
-      const box = document.activeElement;
-      return box ? `${box.getAttribute('data-testid')} ${getComputedStyle(box).outlineStyle}` : '';
-    });
+  const focused = () => focusedAndRing(page);
   // Ionic's item and button press with Enter on their own native button.
   await shown(page).locator(`[data-testid=oo-menu-dish-${productId}] button`).press('Enter');
   await expect.poll(focused).toBe('oo-dish-about none');
