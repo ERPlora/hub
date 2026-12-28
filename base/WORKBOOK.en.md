@@ -2196,7 +2196,7 @@ asks nor closes anything.
 Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
-<!-- from WORKBOOK.md sha256:9fd2b116e112 -->
+<!-- from WORKBOOK.md sha256:ed152a9c0477 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2204,7 +2204,8 @@ Steps:
   1. The session ends: the shift is over (12 hours on a shared device, 30 days on a personal one, 1 hour if the
      business always asks for the PIN), an administrator removes the device or the person leaves the business.
   2. The next thing they open takes them to the way in; if the session ended because the device was removed or
-     the person left the business, what they have open finds out at once.
+     the person left the business, what they have open finds out at once. While the page loads again, it shows no
+     error: the list being opened stays as it was and the action asked for gets no answer.
   3. On a till with the PIN pad, **Access** says at the top "Your session has ended" — "It expired or it was
      closed. Enter again." and, below it, the whole keypad, without scrolling the screen (also on a tablet in
      landscape or a low phone): the notice takes the place of the logo, of "…or pass your badge…" and of "Enter your
@@ -2213,7 +2214,9 @@ Steps:
      erplora.com always asks for the account (BASE-F70).
 In: the session that no longer exists.
 Out: nothing saved; the half-made sale is kept by its app.
-If it fails: without a network, the screen does not take the session as ended.
+If it fails: without a network, the screen does not take the session as ended. If the page already loaded again for the
+same reason less than 30 seconds ago, it does not load again: the list says, in the person's language, "Sign in to
+continue." with "Retry".
 Involved: BASE-F13, BASE-F70
 
 ### BASE-F59 Close the session of a till nobody touches
