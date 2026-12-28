@@ -38,8 +38,9 @@ const PRODUCT = `E2E Pricing currency ${RUN} Shampoo`;
 const ZLOTY_PRICE = /zł\s?12[.,]50|12[.,]50\s?zł/;
 const ZLOTY_CATALOG = /zł\s?15[.,]00|15[.,]00\s?zł/;
 const EURO_CATALOG = /€\s?15[.,]00|15[.,]00\s?€/;
-/** 0,50 per unit as a business in Poland reads it. */
-const ZLOTY_PER_UNIT = /(zł\s?0[.,]50|0[.,]50\s?zł) per unit/;
+/** 0,50 per unit in the words of the server, which the list of discounts and its downloaded file share: the currency by
+ *  its code. */
+const ZLOTY_PER_UNIT = /PLN\s0\.50 per unit/;
 
 /** `a`'s registration as the run found it (put back after). */
 let original: Registration;

@@ -40,7 +40,8 @@ const WINDOWS: FormWindow[] = [
 
 /** Every line of `reason` is on view: not cut by its box, by the window nor by the bar of its buttons. */
 async function expectReadWhole(reason: Locator): Promise<void> {
-  await expect(reason).toBeInViewport({ ratio: 1 });
+  // Brought just inside the edge of the window, it can miss a fraction of a pixel; each line is judged below.
+  await expect(reason).toBeInViewport({ ratio: 0.99 });
   await expect
     .poll(() =>
       reason.evaluate((node) => {

@@ -74,7 +74,7 @@ LIVE = {
             "violet",
         ],
         # The canvas of each palette of packages/ui/src/shell/brandbook.ts, light and dark: the colour of the status bar
-        # of the Hub installed on a phone, which the HTML names before the SPA paints (an iPhone keeps the first one).
+        # of the Hub installed on a phone, which the HTML names before the SPA paints.
         "theme_colors": {
             "erplora": {"light": "#f6f7f9", "dark": "#0b0c0e"},
             "terracotta": {"light": "#FAF8F4", "dark": "#0B0A09"},
