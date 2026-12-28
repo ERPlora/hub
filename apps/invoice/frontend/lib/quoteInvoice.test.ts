@@ -108,7 +108,7 @@ describe('invoiceLinesOf', () => {
     const lines = invoiceLinesOf([text(1, 'section', 'Labour'), item(2, 'Hours', '20.000', '8.000')], 'es', EUR);
     expect(lines).toEqual([
       { uid: 1, kind: 'section', description: 'Labour', quantity: '', price: '', taxRate: '' },
-      { uid: 2, kind: 'item', description: 'Hours', quantity: '12', price: '40', taxRate: '21', source: 2 },
+      { uid: 2, kind: 'item', description: 'Hours', quantity: '12', price: '40,00', taxRate: '21', source: 2 },
     ]);
   });
 });

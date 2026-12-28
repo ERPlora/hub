@@ -1,6 +1,6 @@
 // What the quote screens say about a quote (INVOICE-F28 to F31), the same in the list and on its page: the status a
 // person reads, its colour, the statuses the list filters by, and its lines typed again for the form that changes it.
-import type { DataTableFilters, StatusPillTone } from '@erplora/ui/components';
+import { type DataTableFilters, moneyFieldText, type StatusPillTone } from '@erplora/ui/components';
 
 import type { DraftLine } from '../components/lines';
 import type { QuoteLineOut, QuoteListIn, QuoteRowOut, ShownQuoteStatus } from '../operations/quotes';
@@ -32,8 +32,9 @@ export function typed(value: number, locale: string, decimals: number): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: decimals, useGrouping: false }).format(value);
 }
 
-/** A price in minor units of `money` as a person types it. */
-export const typedPrice = (cents: string | number, locale: string, money: Money): string => typed(Number(cents) / 10 ** money.decimals, locale, money.decimals);
+/** A price in minor units of `money` (a stored one may carry a fraction of one) as the amount fields write it, with
+ *  every decimal of the money: 2,20. */
+export const typedPrice = (cents: string | number, locale: string, money: Money): string => moneyFieldText(Math.round(Number(cents)), locale, money);
 
 /** The product or the service an item was taken from and its tax category, those it has. */
 function catalogRefs(line: QuoteLineOut): Pick<DraftLine, 'productId' | 'serviceId' | 'taxCategoryKey'> {

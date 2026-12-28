@@ -26,9 +26,13 @@ describe('catalogLine', () => {
   });
 
   it('names the service a service comes from, its price in the business’s own decimals', () => {
-    expect(catalogLine(HAIRCUT, 'en', EUR)).toMatchObject({ price: '15', taxRate: '21', serviceId: 's1' });
+    expect(catalogLine(HAIRCUT, 'en', EUR)).toMatchObject({ price: '15.00', taxRate: '21', serviceId: 's1' });
     expect(catalogLine(HAIRCUT, 'en', EUR)).not.toHaveProperty('productId');
     expect(catalogLine({ ...HAIRCUT, unit_price: 1200 }, 'en', { currency: 'JPY', decimals: 0 })?.price).toBe('1200');
+  });
+
+  it('types its price with every decimal of the business’s money, its trailing zeros too', () => {
+    expect(catalogLine({ ...SAFFRON, unit_price: 220 }, 'es', EUR)?.price).toBe('2,20');
   });
 
   it('makes no item of one whose tax category has no rule: it has neither a price without tax nor a rate', () => {

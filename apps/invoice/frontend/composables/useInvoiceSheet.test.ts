@@ -162,4 +162,11 @@ describe('useInvoiceSheet', () => {
     await flush();
     expect([s.sheet.ready.value, s.sheet.draft.notes.value]).toEqual([true, 'Changed since']);
   });
+
+  it('tells the assistant the document open is an invoice, when it proposes and beside each message (hub#5063)', async () => {
+    const { sheet } = await setup();
+    const said = await sheet.proposals.tool.run({ rows: [{ description: 'Paint', price: 45 }] }, new AbortController().signal, PAGE_CALL);
+    expect(said).toMatchObject({ document: 'invoice', note: expect.stringContaining('the invoice is kept only when the person saves it on the sheet') });
+    expect(sheet.proposals.tool.now?.()).toMatchObject({ document: 'invoice' });
+  });
 });

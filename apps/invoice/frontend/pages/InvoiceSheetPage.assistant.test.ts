@@ -31,7 +31,7 @@ describe('InvoiceSheetPage and the assistant', () => {
   });
 
   it('the next turn hears what the person accepted and undid on the sheet, and that nothing waits any more', async () => {
-    await expectNextTurnHearsSettled(await readySheet(), '€175.45');
+    await expectNextTurnHearsSettled(await readySheet(), '€175.45', 'invoice');
   });
 
   it('has no payment terms block nor customer to propose: an invoice says its payment and its recipient in its head', async () => {
