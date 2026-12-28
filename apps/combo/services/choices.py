@@ -15,12 +15,13 @@ from apps.combo.models import ChoiceGroup, ChoiceOption
 from apps.combo.queries.new_choices import field_refusal, product_said
 from apps.combo.queries.offers import sold_by_unit, takeaway_targets
 from apps.combo.queries.reads import find_group, find_option
-from apps.combo.queries.rows import option_row
+from apps.combo.queries.rows import menu_left, option_row
 from apps.combo.schemas.choices import (
-    DroppedOut, DropProductIn, OptionBulkIn, OptionIn, OptionOut, OptionPatchIn, OptionReorderIn,
+    DroppedOut, DropProductIn, OptionBulkIn, OptionIn, OptionPatchIn, OptionReorderIn, OptionSavedOut,
 )
-from apps.combo.schemas.courses import GroupOut
-from apps.combo.schemas.fields import MAX_OPTIONS, DeletedOut
+from apps.combo.schemas.courses import GroupOut, GroupSavedOut
+from apps.combo.schemas.fields import MAX_OPTIONS
+from apps.combo.schemas.on_sale import PartDeletedOut
 from apps.combo.schemas.references import OptionRefIn
 from apps.combo.services.writes import SYSTEM, _group_out, _next_order, _reordered, _saved
 from apps.inventory import queries as inventory
@@ -86,7 +87,7 @@ def _lock_group(group_id: UUID) -> None:
 
 def _option_out(option_id: UUID) -> dict:
     option = ChoiceOption.objects.select_related("product__tax_category", "group__combo").get(pk=option_id)
-    return option_row(option, takeaway_targets())
+    return {**option_row(option, takeaway_targets()), "menu_left": menu_left(option.group.combo_id)}
 
 
 def _product_free(
@@ -106,7 +107,7 @@ def _product_free(
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="combo.manage",
     input=OptionIn,
-    output=OptionOut,
+    output=OptionSavedOut,
     expose_api=True,
     ai={
         "description": "Offer a product as a choice of a course («put the lentils in Starters of the menu of the "
@@ -153,7 +154,7 @@ def create_option(ctx: OperationContext, data: OptionIn) -> dict:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="combo.manage",
     input=OptionBulkIn,
-    output=GroupOut,
+    output=GroupSavedOut,
     expose_api=True,
     ai={
         "description": "Offer several products at once in a course, without supplement, in the order given; all "
@@ -193,7 +194,7 @@ def bulk_create_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
         option = ChoiceOption(group=group, product=product, sort_order=start + offset)
         _saved(option.save, lambda product=product: _product_free(group, product, "product_ids"))
         _option_event(ctx, events.OPTION_CREATED, option)
-    return _group_out(group.id)
+    return {**_group_out(group.id), "menu_left": menu_left(group.combo_id)}
 
 
 @operation(
@@ -202,7 +203,7 @@ def bulk_create_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="combo.manage",
     input=OptionPatchIn,
-    output=OptionOut,
+    output=OptionSavedOut,
     expose_api=True,
     ai={
         "description": "Change a choice: its supplement, mark it sold out («no flan today in the menu of the "
@@ -268,7 +269,7 @@ def update_option(ctx: OperationContext, data: OptionPatchIn) -> dict:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="combo.manage",
     input=OptionRefIn,
-    output=DeletedOut,
+    output=PartDeletedOut,
     expose_api=True,
     ai={
         "description": "Remove a choice from its course.",
@@ -299,7 +300,7 @@ def delete_option(ctx: OperationContext, data: OptionRefIn) -> dict:
     _option_event(ctx, events.OPTION_DELETED, option)
     option_id = option.id
     option.delete()
-    return {"id": option_id}
+    return {"id": option_id, "menu_left": menu_left(option.group.combo_id)}
 
 
 @operation(
