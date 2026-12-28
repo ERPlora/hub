@@ -37,16 +37,19 @@ async function watchLoadErrors(page: Page): Promise<() => boolean> {
 /** The page's document loads, held until `release()`: the page asked to reload but stays on view. */
 async function holdReloads(page: Page): Promise<{ held: Route[]; release: () => Promise<void> }> {
   const held: Route[] = [];
+  let holding = true;
   const handler = async (route: Route) => {
-    if (route.request().isNavigationRequest()) held.push(route);
+    if (holding && route.request().isNavigationRequest()) held.push(route);
     else await route.fallback();
   };
   await page.route('**/*', handler);
   return {
     held,
+    // The held loads go on first: unrouting before would hand them on by itself.
     release: async () => {
-      await page.unroute('**/*', handler);
+      holding = false;
       for (const route of held) await route.continue();
+      await page.unroute('**/*', handler);
     },
   };
 }
