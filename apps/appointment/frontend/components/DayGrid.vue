@@ -432,6 +432,8 @@ const label = (row: AppointmentRow): string =>
 .day-grid__canvas {
   display: grid;
   grid-template-columns: max-content repeat(var(--day-grid-columns), minmax(12rem, 1fr));
+  /* As wide as its columns: the hours, sticky inside it, would leave with its right edge if it were the screen's width. */
+  min-width: min-content;
 }
 .day-grid__corner,
 .day-grid__head {
