@@ -58,7 +58,9 @@ test('BASE-F58: the session ends, and the list opened next shows no load error w
     await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
     await listReady(page);
 
-    const session = (await context.cookies(A)).find((cookie) => cookie.name === 'sessionid')?.value;
+    // The hub's own session, not the SaaS's, which the browser also sends to it.
+    const host = new URL(A).hostname;
+    const session = (await context.cookies(A)).find((cookie) => cookie.name === 'sessionid' && cookie.domain === host)?.value;
     expect(session, 'the hub session of this browser').toBeTruthy();
     psql(`DELETE FROM django_session WHERE session_key = '${session}'`);
     expect(psql(`SELECT count(*) FROM django_session WHERE session_key = '${session}'`)).toBe('0');
