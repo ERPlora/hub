@@ -112,8 +112,21 @@ describe('PersonPage', () => {
     const cards = m.wrapper.findAll('section.settings-card').map((card) => card.attributes('data-testid'));
     expect(cards.slice(0, 2)).toEqual(['person-data', 'person-role']);
     expect(m.wrapper.get('[data-testid="person-data"]').text()).toContain('Rol de la invitación');
-    expect(m.wrapper.get('[data-testid="person-data"]').text()).toContain('El nombre, el email y el rol de la invitación se cambian en erplora.com.');
+    expect(m.wrapper.get('[data-testid="person-data"]').text()).toContain('El email y el rol de la invitación se cambian en erplora.com.');
     expect(m.client.stream.subscriptions('base.role.list')).toHaveLength(1);
+  });
+
+  // The name shown is the one the person writes in their «My profile»; erplora.com's «Members» has nowhere to write it.
+  it('says each person writes their own name in «My profile», and that the email and the invitation’s role are changed on erplora.com', async () => {
+    for (const [locale, said] of [
+      ['es', 'Cada persona escribe su nombre en «Mi perfil». El email y el rol de la invitación se cambian en erplora.com.'],
+      ['en', 'Each person writes their name in “My profile”. The email and the role of the invitation are changed on erplora.com.'],
+    ] as const) {
+      const m = await open({ locale });
+      await m.result(m.call, 'base.person.detail', detail());
+      expect(m.wrapper.get('[data-testid="person-data"]').text()).toContain(said);
+      m.wrapper.unmount();
+    }
   });
 
   it('«Remove the PIN» asks first, then the PIN goes', async () => {
