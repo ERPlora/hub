@@ -160,6 +160,7 @@ class TestTheSamePersonIsIn:
         fake_saas(body=JAVI)
         answer = back_from(client, to_open(client, "/sale/pos"), "/sale/pos")
         assert (answer.status_code, answer["Location"]) == (302, "/sale/pos")
+        assert client.cookies[STATE_COOKIE].value == ""
         assert client.session.session_key == javi_in
         assert client.session["_session_expiry"] == ends
         assert client.session["credential"] == SessionOwner.Credential.PIN
