@@ -192,8 +192,11 @@ export interface DeletedOut {
   id: string;
 }
 
-/** The menu a course or a choice was written in, as that write leaves it: whether the till offers it and why not. */
-export type MenuLeftOut = Pick<ComboDetailOut, 'id' | 'name' | 'sellable' | 'blockers'>;
+/** The menu a course or a choice was written in, as that write leaves it: its courses with the choices each offers
+ * now, whether the till offers it and why not. */
+export interface MenuLeftOut extends Pick<ComboDetailOut, 'id' | 'name' | 'sellable' | 'blockers'> {
+  groups: (Pick<GroupOut, 'id' | 'name'> & { choices_on_offer: number })[];
+}
 
 /** What a write of a course or a choice answers: the row, and how its menu is left. */
 type WithMenu<Row> = Row & { menu_left: MenuLeftOut };

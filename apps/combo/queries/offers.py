@@ -62,6 +62,14 @@ def offer_status(option: ChoiceOption, targets: frozenset[str]) -> str:  # noqa:
     return "offered"
 
 
+def offered_by_course(combo: Combo, targets: frozenset[str]) -> dict:
+    """The choices the till offers now in each course of ``combo``, by course id. Reads its prefetched tree."""
+    return {
+        group.id: [o for o in group.options.all() if offer_status(o, targets) == "offered"]
+        for group in combo.groups.all()
+    }
+
+
 def blockers(combo: Combo, targets: frozenset[str]) -> list[dict]:
     """Why the till does not offer ``combo`` (empty: it does). Reads its prefetched tree."""
     found: list[dict] = []
@@ -82,10 +90,7 @@ def blockers(combo: Combo, targets: frozenset[str]) -> list[dict]:
             }
         )
     groups = list(combo.groups.all())
-    offered = {
-        group.id: [o for o in group.options.all() if offer_status(o, targets) == "offered"]
-        for group in groups
-    }
+    offered = offered_by_course(combo, targets)
     if not any(offered.values()):
         found.append(
             {

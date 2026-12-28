@@ -1030,9 +1030,11 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   empate al primero; partir solo si `goods` y hay más de una categoría fiscal. Sin redondeos de más:
   enteros en céntimos.
 - **Cómo queda el menú** (`queries.rows.menu_left`): crear, cambiar o quitar un plato o una elección, y añadir varias,
-  responden además `menu_left` (`id`, `name`, `sellable` y `blockers`), con la misma cuenta que `combo.combo.get`. Quien
-  monta un menú paso a paso, como el asistente tarjeta a tarjeta, sabe por la última respuesta si ya se vende
-  (`tests/test_offer_after_writes.py`). Ordenar no lo cambia y no lo dice.
+  responden además `menu_left` (`id`, `name`, `groups`, `sellable` y `blockers`), con la misma cuenta que
+  `combo.combo.get`; `groups` son sus platos en su orden, cada uno con `id`, `name` y `choices_on_offer` (las elecciones
+  que el TPV ofrece ahora). Quien monta un menú paso a paso, como el asistente tarjeta a tarjeta, sabe por la última
+  respuesta si ya se vende y qué platos tiene: si cancela la tarjeta de las elecciones, la respuesta del plato ya dice
+  que el plato está en el menú, sin elecciones (`tests/test_offer_after_writes.py`). Ordenar no lo cambia y no lo dice.
 - Asistente: toda operación declara `ai={"description"…}` (`risk` en las acciones; `high` al retirar
   un menú, un plato o una elección, y al cambiar un menú, porque puede cambiar cómo se factura: el riesgo
   es por operación, no por campo; ponerlo a la venta o quitarlo del TPV es su propia acción, `combo.combo.set_active`,
