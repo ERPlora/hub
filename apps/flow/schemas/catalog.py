@@ -97,6 +97,10 @@ class CatalogActionOut(Schema):
         description="The `outputs` that only take the values of a list, by name (`priority`), each value as it is "
         "compared (`high`) with its words.",
     )
+    yes_no: list[str] = Field(
+        default_factory=list,
+        description="The `outputs` that are a yes or a no (`is_active`), compared with `true` or `false`.",
+    )
     #: Whether «Ask the assistant» may use it (its ``ai=`` offers it to the assistant).
     assistant: bool = False
     #: Whether it needs a person's yes first: only an «Ask the assistant» step with «Ask me first» may use it.
@@ -115,3 +119,5 @@ class CatalogOut(Schema):
     action_names: list[str] = []
     #: The installed apps that are off in the business: what a saved automation may still name (hub#1054).
     off_apps: list[CatalogAppOut]
+    #: How a yes and a no are written, in lower case: what a condition saved before with one typed opens as.
+    yes_no_words: dict[str, bool] = {}
