@@ -13,7 +13,8 @@
 //   (the card of a datum outside the screen's own list);
 // - `E2E-CHAIN <name>`: reads the items (`demo.item.list`), then asks to create one with that name, then says so;
 // - `E2E-STEPS <name>`: the same chain, speaking in every round (`STEPS_SAID` before the read, then before the write):
-//   each round's words, their own paragraph of the one bubble (BASE-F101);
+//   both are working notes the panel takes out, only the answer after the card is left (BASE-F101);
+// - `E2E-NOTE`: a working note in English beside a read, whatever the language, then the answer (provider-note.ts);
 // - `E2E-READS`: asks for two reads in one answer, the items and how many are open, then says what each gave
 //   (`READS_SAID`), each by the result that answers its own call (BASE-F101);
 // - `E2E-CLOSE-CASH <cents>`: closes the drawer as CASH_REGISTER-F09 asks — reads the close's summary
@@ -34,6 +35,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
 import { type ProviderAnswer as Answer, call, calls, text, type Asked } from './provider-answer';
+import { noteAnswer } from './provider-note';
 import { refusal } from './provider-refusals';
 
 /** The languages it answers in (the Hub's), English the source. */
@@ -402,7 +404,7 @@ const SAID: readonly (readonly [string, (language: Language) => Answer])[] = [
 const saidAnswer = ({ question, language }: Conversation): Answer | undefined => SAID.find(([marker]) => question.includes(marker))?.[1](language);
 
 /** Who answers, in this order: the first that has an answer for the conversation. */
-const ANSWERS = [chainAnswer, stepsAnswer, closeCashAnswer, rectifyAnswer, readsAnswer, expenseAnswer, outcomeAnswer, offerAnswer, askAnswer, saidAnswer];
+const ANSWERS = [chainAnswer, stepsAnswer, closeCashAnswer, rectifyAnswer, readsAnswer, noteAnswer, expenseAnswer, outcomeAnswer, offerAnswer, askAnswer, saidAnswer];
 
 /** The answer to a conversation, as the frames of a stream (or a status for a failure). */
 export function answerTo(messages: Message[]): Answer {
