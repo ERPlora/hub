@@ -262,6 +262,9 @@ msgstr "contado el"
 msgid "counted by"
 msgstr "contado por"
 
+msgid "counter's account"
+msgstr "cuenta de quien contó"
+
 msgid "cash count"
 msgstr "arqueo de caja"
 

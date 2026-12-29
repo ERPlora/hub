@@ -396,7 +396,7 @@ before your latest changes: it is in the session's detail. Recording again recor
 Involved: CASH_REGISTER-F09
 
 ### CASH_REGISTER-F07 Blind count: who sees the expected cash
-<!-- from WORKBOOK.md sha256:77ef442216ff -->
+<!-- from WORKBOOK.md sha256:3e16ff947b81 -->
 Status: done
 Vertical: common
 Actor: administrator, manager, employee
@@ -406,13 +406,16 @@ Steps:
 2. During the shift, in the open session, the employee sees the Expected column empty; in the detail they
    see the float and "—" in Expected, Sales, Refunds, Cash in, Cash out and Comps, and in the list of
    movements only the cash in and out recorded by hand: neither the sales, nor the voids, nor the refunds,
-   nor what another app records, as the tips, so there is nothing to add up the expected cash with. The manager,
+   nor what another app records, as the tips, so there is nothing to add up the expected cash with. In
+   "Counts" they see only the ones they made: a colleague's, which would give the expected cash, does not show
+   to them until the session is closed. The manager,
    the owner and the administrator see everything: the table,
-   the detail, the list and the close window. Nor does the assistant tell it to whoever may not see it:
+   the detail, the lists and the close window. Nor does the assistant tell it to whoever may not see it:
    the close's summary and its confirmation reach them without expected nor difference, and the
-   assistant does not know them.
+   assistant does not know them. If the setting is turned on with the detail open, what they may no longer
+   see goes away by itself.
 3. The cashier counts the drawer and closes the session without seeing the expected cash.
-4. On closing, expected, counted and difference appear for everyone.
+4. On closing, expected, counted and difference appear for everyone, and so do everyone's counts.
 In: the "Blind count" setting and the permission to see the expected cash (manager, owner and
 administrator).
 Out: nothing new; what each one sees changes. The negative balance rule keeps working with the real
@@ -753,7 +756,7 @@ when none is open. The "yes" only holds for what the card showed: if before conf
 another took the one said, or the open shift is already another one, nothing is touched and the new card comes up.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:3a33be683bd3 -->
+<!-- from WORKBOOK.md sha256:5eda7fc50956 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -764,7 +767,7 @@ another took the one said, or the open shift is already another one, nothing is 
 | The open session with its expected cash (if whoever asks may see it), whether the cash register is turned on and the sale lines in no shift (how many and their cash) | view sessions | F04, F10, F12–F15, F17 | `cash_register.session.current` |
 | A session (by id or number) with its summary: sales by payment method, refunds, cash in, cash out, what other apps record (tips), comps, expected, counted and difference | view sessions | F11, F13–F16, F18 | `cash_register.session.get` |
 | The movements of a session (or the sale lines in no shift), each sale with the number of its document, with search (by concept, document or sale number), filters and pages; with the blind count, to whoever cannot see the expected cash, only those recorded by hand in the open session | view movements | F07, F11, F13–F15, F17 | `cash_register.movement.list` |
-| The counts of a session, with pages | view counts | F06, F09, F11 | `cash_register.count.list` |
+| The counts of a session, with pages; with the blind count, to whoever cannot see the expected cash, only their own while the session is open | view counts | F06, F07, F09, F11 | `cash_register.count.list` |
 | The close's summary of a session (the open one if none is said) with the counted cash: its number, the counted cash and, if whoever asks may see it, the expected cash and the difference, and what the shift review finds open; it closes nothing | close | F08, F09 | `cash_register.session.closing_summary` |
 | The business's currency, its decimals and its notes and coins | view sessions | F06, F12 | `cash_register.currency.get` |
 | The session a count, a cash in or out or a close goes to, as the action looks for it: the one said or, if none is said, the open one, always open and not past its cut-off; what the assistant's card reads to name it and what it checks before showing it; it is no tool of the assistant and has no route in the API; it asks for what those actions ask for, any of their three permissions | count, record or close | F05, F06, F09 | `cash_register.session.find` |

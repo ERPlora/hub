@@ -13,6 +13,7 @@ from apps.cash_register.queries.sessions import session_to_close
 from apps.cash_register.schemas.counts import CountAddIn, CountOut
 from apps.cash_register.services.attempts import record, recorded_before
 from apps.sale.queries.business import business_currency
+from base.queries.ownership import reads_as
 
 
 @operation(
@@ -62,6 +63,7 @@ def add_count(ctx: OperationContext, data: CountAddIn) -> dict:
         total=total,
         notes=data.notes,
         counted_by=actor(ctx),
+        counted_by_username=reads_as(ctx) or "",
     )
     if not now:
         return count_row(count)
