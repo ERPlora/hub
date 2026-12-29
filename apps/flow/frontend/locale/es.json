@@ -2895,6 +2895,7 @@
       "rectifying_series": "Serie rectificativa",
       "recurring": "Periódico",
       "recurring_id": "Serie periódica",
+      "recurring_state": "Estado de la cita periódica",
       "recurring_yearly": "Se repite cada año",
       "redeemable": "Canjeable",
       "redeemed_at": "Fecha del canje",

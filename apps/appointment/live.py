@@ -29,19 +29,20 @@ AVAILABILITY = [
     *SERVICE_EVENTS,
 ]
 
-live("appointment.appointment.list", on=APPOINTMENT_EVENTS)
-live("appointment.appointment.get", on=APPOINTMENT_EVENTS)
+# An appointment says how the repeating one it comes from stands.
+live("appointment.appointment.list", on=[*APPOINTMENT_EVENTS, *RECURRING_EVENTS])
+live("appointment.appointment.get", on=[*APPOINTMENT_EVENTS, *RECURRING_EVENTS])
 live("appointment.appointment.history", on=APPOINTMENT_EVENTS)
 live(
     "appointment.appointment.list_for_customer",
-    on=[*APPOINTMENT_EVENTS, *CUSTOMER_GONE],
+    on=[*APPOINTMENT_EVENTS, *RECURRING_EVENTS, *CUSTOMER_GONE],
 )
 live(
     "appointment.appointment.count_active_for_service",
     on=[*APPOINTMENT_EVENTS, "service.service.archived"],
 )
 live("appointment.appointment.count_to_confirm", on=APPOINTMENT_EVENTS)
-live("appointment.appointment.list_to_confirm", on=APPOINTMENT_EVENTS)
+live("appointment.appointment.list_to_confirm", on=[*APPOINTMENT_EVENTS, *RECURRING_EVENTS])
 # What the customer did herself; an erased card empties the name it shows.
 live("appointment.appointment.notices", on=[*APPOINTMENT_EVENTS, *CUSTOMER_GONE])
 # A professional kept on the agenda, or a new one taking bookings, changes its rows.

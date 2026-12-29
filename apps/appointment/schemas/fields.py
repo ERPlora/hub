@@ -57,6 +57,7 @@ Status = Literal[
     "pending", "confirmed", "in_progress", "completed", "cancelled", "no_show"
 ]
 Source = Literal["counter", "phone", "online", "whatsapp"]
+SeriesState = Literal["active", "paused", "finished", "deleted"]
 
 
 def _text(max_length: int, min_length: int = 0) -> type[str]:

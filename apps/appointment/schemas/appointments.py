@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
 from pydantic import ValidationInfo, field_validator
 
-from apps.appointment.schemas.fields import AN_APPOINTMENT, NUMBER_SAID, T_APPOINTMENT, In, Page, Source, Status, _text
+from apps.appointment.schemas.fields import AN_APPOINTMENT, NUMBER_SAID, T_APPOINTMENT, In, Page, SeriesState, Source, Status, _text
 from apps.appointment.schemas.references import CustomerOf, ServiceRefIn, _named
 from apps.customer.schemas.contact import EMAIL, PHONE
 from base.who_acted import says_platform
@@ -115,6 +115,10 @@ class AppointmentRow(Schema):
         description="The check open in the till (Sales) to charge it; empty = none. Charging again goes back to it."
     )
     recurring_id: UUID | None
+    recurring_state: SeriesState | None = Field(
+        description="How the repeating appointment it comes from stands: active, paused, finished (no dates left) or "
+        "deleted (it no longer exists: only its appointments are kept); empty = it comes from none."
+    )
     occurrence_date: dt.date | None
 
 
