@@ -1618,6 +1618,13 @@
           "other": "Hacer esto"
         },
         "operations": {
+          "chat": {
+            "conversation": {
+              "block": "Bloquear",
+              "read": "Marcar como leída",
+              "unblock": "Desbloquear"
+            }
+          },
           "sales_order": {
             "order": {
               "deliver": "Entregar y facturar"

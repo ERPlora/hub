@@ -9,5 +9,6 @@ from . import messages as messages
 from . import page_qr as page_qr
 from . import public as public
 from . import reply_emails as reply_emails
+from . import reply_limit as reply_limit
 from . import settings as settings
 from . import team_alerts as team_alerts

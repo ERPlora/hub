@@ -11,7 +11,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound, OperationError
-from live.operations import INTERNAL, operation
+from live.operations import AI, INTERNAL, operation
 
 from apps.chat.models import Attachment, Conversation
 from apps.chat.queries.conversations import REPLY, find_conversation
@@ -66,10 +66,29 @@ def public_attachment(ctx: OperationContext, data: PublicAttachmentIn) -> dict:
         return handed(ctx, _of(by_key(data.key), data.attachment_id, opened_by(data.key, "message__conversation__")))
 
 
-# Not an assistant tool (see chat.settings.get).
-@operation("chat.attachment.get", kind="query", permission=REPLY, input=AttachmentIn, output=AttachmentOut, ai=INTERNAL)
+@operation(
+    "chat.attachment.get",
+    kind="query",
+    permission=REPLY,
+    input=AttachmentIn,
+    output=AttachmentOut,
+    ai=AI(
+        description="A photo or a file a visitor of the business's website and the team sent each other, for the person "
+        "to keep. Reading what they said gives its id.",
+        asks={
+            "en": (
+                "fetch the photo Noelia sent in the website chat",
+                "give me the file from Noelia's website chat",
+            ),
+            "es": (
+                "bájame la foto que mandó Noelia por el chat de la web",
+                "pásame el archivo del chat de la web de Noelia",
+            ),
+        },
+    ),
+)
 def attachment_get(ctx: OperationContext, data: AttachmentIn) -> dict:
-    return handed(ctx, _of(find_conversation(data.conversation_id), data.attachment_id))
+    return handed(ctx, _of(find_conversation(ctx, data), data.attachment_id))
 
 
 def _of(conversation: Conversation, attachment_id: UUID, only: Q | None = None) -> Attachment:

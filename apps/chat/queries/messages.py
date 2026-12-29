@@ -5,7 +5,7 @@ from uuid import UUID
 
 from django.db.models import Prefetch, Q
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import AI, operation
 
 from apps.chat.models import PREVIEW_LENGTH, Attachment, Conversation, Message
 from apps.chat.queries.conversations import REPLY, find_conversation
@@ -48,7 +48,27 @@ def messages_page(conversation: Conversation, before: UUID | None, limit: int, o
     return {"messages": [message_out(row) for row in reversed(found[:limit])], "has_more": len(found) > limit}
 
 
-# Not an assistant tool (see chat.settings.get).
-@operation("chat.message.list", kind="query", permission=REPLY, input=MessagesIn, output=MessagesOut, ai=INTERNAL)
+@operation(
+    "chat.message.list",
+    kind="query",
+    permission=REPLY,
+    input=MessagesIn,
+    output=MessagesOut,
+    ai=AI(
+        description="The chat of a visitor of the business's website with the team, whole, by the visitor's name or "
+        "email, oldest first: each text with its author, when it was sent, and its photos and files. Reading it "
+        "here does not mark it as read.",
+        asks={
+            "en": (
+                "what did Noelia write in the website chat?",
+                "read me the messages of Noelia's website chat",
+            ),
+            "es": (
+                "¿qué ha escrito Noelia en el chat de la web?",
+                "léeme los mensajes del chat de la web de Noelia",
+            ),
+        },
+    ),
+)
 def message_list(ctx: OperationContext, data: MessagesIn) -> dict:
-    return messages_page(find_conversation(data.conversation_id), data.before, data.limit)
+    return messages_page(find_conversation(ctx, data), data.before, data.limit)

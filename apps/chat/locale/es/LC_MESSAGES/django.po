@@ -370,6 +370,36 @@ msgstr "No puedes escribir en este chat."
 msgid "This conversation no longer exists."
 msgstr "Esta conversación ya no existe."
 
+#: queries/conversations.py
+#, python-format
+msgid "No conversation of the chat matches “%(said)s”."
+msgstr "Ninguna conversación del chat coincide con «%(said)s»."
+
+#: queries/conversations.py
+#, python-format
+msgid ""
+"Several conversations of the chat match “%(said)s”: %(matches)s. Say which "
+"one."
+msgstr ""
+"Varias conversaciones del chat coinciden con «%(said)s»: %(matches)s. Di "
+"cuál."
+
+#: schemas/__init__.py
+msgid "Say which conversation: the customer's name or their email."
+msgstr "Di qué conversación: el nombre del cliente o su correo."
+
+#: schemas/__init__.py
+msgid "Conversation"
+msgstr "Conversación"
+
+#: schemas/__init__.py
+msgid "Open to customers"
+msgstr "Abierta a los clientes"
+
+#: schemas/__init__.py
+msgid "Chat button on the website"
+msgstr "Botón del chat en la web"
+
 #: queries/page_qr.py:29
 msgctxt "QR card"
 msgid "Chat"

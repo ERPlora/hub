@@ -2,7 +2,7 @@
 button."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import AI, operation
 
 from apps.chat.models import Settings
 from apps.chat.schemas import NoIn, SettingsOut
@@ -35,8 +35,20 @@ def settings_out(ctx: OperationContext, row: Settings | None) -> dict:
     return {"open": is_open(row), "page_url": page_url(ctx), "website_button": row is not None and row.website_button}
 
 
-# Not an assistant tool, like every operation of the Chat: «el chat de Raúl» is a conversation of an inbox, and a tool
-# of an app named Chat would draw every such phrase to it.
-@operation("chat.settings.get", kind="query", permission=MANAGE, input=NoIn, output=SettingsOut, ai=INTERNAL)
+@operation(
+    "chat.settings.get",
+    kind="query",
+    permission=MANAGE,
+    input=NoIn,
+    output=SettingsOut,
+    ai=AI(
+        description="Whether the page where the visitors of the business's website reach the team is open now, its address "
+        "and whether the website shows its button.",
+        asks={
+            "en": ("is the website chat open to customers?", "what's the link of the website chat?"),
+            "es": ("¿está abierto el chat de la web a los clientes?", "¿cuál es el enlace del chat de la web?"),
+        },
+    ),
+)
 def settings_get(ctx: OperationContext, data: NoIn) -> dict:
     return settings_out(ctx, settings_row())

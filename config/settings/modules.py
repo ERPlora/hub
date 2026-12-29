@@ -120,6 +120,7 @@ LIVE_ASSISTANT_ASKS_REQUIRED = (
     "attendance",
     "base",
     "cash_register",
+    "chat",
     "combo",
     "customer",
     "demo",

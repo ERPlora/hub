@@ -1860,6 +1860,7 @@
       "chat__conversation__notices": "Leer los últimos mensajes del chat sin leer",
       "chat__conversation__read": "Marcar como leída una conversación del chat",
       "chat__message__list": "Leer el hilo de una conversación del chat",
+      "chat__message__check": "Comprobar si se puede contestar en una conversación del chat",
       "chat__attachment__get": "Abrir un archivo de una conversación del chat",
       "redsys__settings__get": "Leer los ajustes de Redsys",
       "redsys__settings__update": "Cambiar los ajustes de Redsys",

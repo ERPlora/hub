@@ -1618,6 +1618,13 @@
           "other": "Do this"
         },
         "operations": {
+          "chat": {
+            "conversation": {
+              "block": "Block",
+              "read": "Mark as read",
+              "unblock": "Unblock"
+            }
+          },
           "sales_order": {
             "order": {
               "deliver": "Deliver and invoice"

@@ -1860,6 +1860,7 @@
       "chat__conversation__notices": "Read the latest unread chat messages",
       "chat__conversation__read": "Mark a chat conversation as read",
       "chat__message__list": "Read the thread of a chat conversation",
+      "chat__message__check": "Check whether a chat conversation can be answered",
       "chat__attachment__get": "Open a file of a chat conversation",
       "redsys__settings__get": "Read the Redsys settings",
       "redsys__settings__update": "Change the Redsys settings",

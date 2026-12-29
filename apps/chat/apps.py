@@ -3,7 +3,7 @@ the team answers from the Hub. Its conversations are joined to the card of Clien
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy, pgettext_lazy
-from live.meta import BellCounter, Category, DeviceNotice, LiveAppConfig, Nav
+from live.meta import BellCounter, Category, DeviceNotice, Help, LiveAppConfig, Nav
 
 from apps.chat.events import CONVERSATION_ERASED, CONVERSATION_READ, MESSAGE_RECEIVED
 
@@ -35,6 +35,19 @@ class ChatConfig(LiveAppConfig):
         "Message": "history",
         "Attachment": "history",
         "BlockedEmail": "history",
+    }
+    help = Help()
+    # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). People also call a WhatsApp or an
+    # email a «chat»: named beside what only this app counts, «el chat de Raúl» does not make every tool of this app the
+    # first ones offered, and the other inboxes keep their place in the turn.
+    assistant_synonyms = (("chat", "chats", "unread"),)
+    # The codes the operations answer that no field of a model names, as the assistant says them.
+    choices = {
+        "message_author": (
+            ("customer", pgettext_lazy("chat author", "Customer")),
+            ("agent", pgettext_lazy("chat author", "Team")),
+        ),
+        "format": (("png", "PNG"), ("svg", "SVG")),
     }
     default_auto_field = "django.db.models.BigAutoField"
     # ``chat.receive``, which the system's operations ask, is declared by no app: no role holds it.

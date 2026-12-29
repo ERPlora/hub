@@ -6,11 +6,13 @@ import uuid
 from django.apps import apps
 from django.conf import settings
 from django.utils import translation
-from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
+from live.assistant import risk
+from live.meta import Category, Help, LiveAppConfig, module_configs, permissions_for_role
 from live.operations import registry
 
 from apps.chat.keys import key_for
 from base import public_door
+from base.assistant.tools import is_tool
 from base.home.shown_modules import shell_icon
 
 
@@ -40,10 +42,38 @@ def test_chat_comes_after_clients_in_the_installed_apps():
     assert settings.INSTALLED_APPS.index("apps.chat") > settings.INSTALLED_APPS.index("apps.customer")
 
 
-def test_chat_gives_the_assistant_no_tool():
-    # «El chat de Raúl» is a conversation of an inbox: a tool of the Chat app would make every such phrase about it.
-    assert "chat" not in settings.LIVE_ASSISTANT_ASKS_REQUIRED
-    assert [op.name for op in registry.values() if op.app_label == "chat" and op.ai_spec()] == []
+def test_the_assistant_does_what_the_team_does_on_its_screens():
+    assert "chat" in settings.LIVE_ASSISTANT_ASKS_REQUIRED
+    assert sorted(op.name for op in registry.values() if op.app_label == "chat" and is_tool(op)) == [
+        "chat.attachment.get",
+        "chat.conversation.block",
+        "chat.conversation.count_unread",
+        "chat.conversation.get",
+        "chat.conversation.list",
+        "chat.conversation.notices",
+        "chat.conversation.read",
+        "chat.conversation.set_status",
+        "chat.conversation.unblock",
+        "chat.message.list",
+        "chat.message.send",
+        "chat.page.qr",
+        "chat.settings.get",
+        "chat.settings.update",
+    ]
+
+
+def test_no_automation_answers_closes_or_blocks_alone():
+    asks_a_person = {op.name for op in registry.values() if op.app_label == "chat" and risk(op) == "high"}
+    assert asks_a_person == {
+        "chat.conversation.block",
+        "chat.conversation.set_status",
+        "chat.conversation.unblock",
+        "chat.message.send",
+    }
+
+
+def test_the_help_window_has_its_help():
+    assert isinstance(chat().help, Help)
 
 
 def test_the_chat_page_is_a_public_page_of_its_own_at_the_root_of_the_business_s_address_with_a_light_bundle():

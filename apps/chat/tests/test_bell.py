@@ -7,13 +7,14 @@ import uuid
 from django.apps import apps
 from django.utils import timezone, translation
 from live.meta import BellCounter, DeviceNotice
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat import events
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.schemas import NoIn
 from apps.chat.schemas.conversations import NoticesIn, NoticesOut, UnreadCountOut
 from apps.customer.models import Customer
+from base.assistant.tools import is_tool
 
 from .conftest import HUB_DB, Browser, conversation, run, team, written
 
@@ -43,7 +44,7 @@ def test_declarations():
     ]:
         op = get(name)
         assert (op.kind, op.permission, op.input, op.output) == ("query", "chat.reply", op_input, op_output)
-        assert op.ai_spec() == INTERNAL
+        assert is_tool(op)
 
 
 def test_the_bell_counts_the_conversations_with_something_unread():

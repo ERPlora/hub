@@ -4,11 +4,12 @@ from pathlib import Path
 
 from django.apps import apps
 from django.utils import translation
+from django.utils.translation import gettext_lazy
 
 from apps.chat.models import Attachment, BlockedEmail, Conversation, Message, Settings
 from apps.chat.queries import attachments, blocking, conversations
 from apps.chat.queries import public as page
-from apps.chat.schemas import messages, public
+from apps.chat.schemas import CONVERSATION, OPEN_TO_CUSTOMERS, WEBSITE_BUTTON, WHICH_CONVERSATION, messages, public
 from apps.chat.services import sending
 from base.tests.po import catalogue_key, compiled_differences, config_texts, missing_from_catalogue, model_texts, untranslated
 
@@ -23,6 +24,12 @@ def visible_texts() -> set[str]:
         *(text for counter in config.bell for text in (counter.label, counter.title, counter.body, counter.action_label)),
         *(title for notice in config.notices for title in notice.title),
         conversations.GONE,
+        conversations.NO_CONVERSATION_MATCHES,
+        conversations.SEVERAL_CONVERSATIONS_MATCH,
+        WHICH_CONVERSATION,
+        gettext_lazy(CONVERSATION),
+        gettext_lazy(OPEN_TO_CUSTOMERS),
+        gettext_lazy(WEBSITE_BUTTON),
         attachments.UNREADABLE,
         attachments.FILE_GONE,
         messages.EMPTY_MESSAGE,

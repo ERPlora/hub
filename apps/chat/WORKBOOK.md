@@ -33,6 +33,10 @@ Con cada respuesta, el cliente recibe un correo con el enlace para seguir la con
 - **Contestas desde cualquier pantalla.** El botón del chat de la barra superior, la campana y el aviso de la app abren
   las conversaciones en una ventana encima de lo que estés haciendo (la caja, la agenda), y al cerrarla sigues donde
   estabas, con la cuenta a medias.
+- **Se lo pides al asistente.** El asistente del Hub lee las conversaciones, te dice quién ha escrito y qué, y contesta,
+  cierra o bloquea por ti: dile de quién es la conversación por el nombre del cliente o su correo («contesta a Raúl por
+  el chat de la web que abrimos a las nueve»). Antes de cada cambio te enseña una tarjeta con a quién va y el texto
+  entero, y no hace nada sin tu sí.
 - **Te enteras al momento.** La campana del Hub cuenta las conversaciones con algo sin leer, cada Hub abierto suena con
   el timbre de la pantalla de Cocina y la app de ERPlora instalada enseña un aviso mientras está abierta. Si un mensaje
   lleva 5 minutos sin que nadie lo lea, sale un correo a quienes contestan el chat.
@@ -303,6 +307,8 @@ Pasos:
 3. Para cerrarlo, apaga el interruptor y pulsa **Guardar**: «Ajustes guardados.». La página del chat deja de dejar
    escribir y la web deja de enseñar el botón del chat.
 4. Para abrirlo otra vez, enciende el interruptor y pulsa **Guardar**.
+5. Por el asistente («cierra el chat de la web a los clientes»), la tarjeta dice si queda abierta a los clientes, y el
+   cambio se guarda con tu sí.
 Entra: el interruptor de la página del chat.
 Sale: los ajustes guardados; aviso `chat.settings.updated`. Las conversaciones no cambian: el equipo las sigue viendo y
 contestando con el chat cerrado.
@@ -321,6 +327,8 @@ Pasos:
 2. Busca por el correo o el nombre del cliente, o abre **Filtros**, elige **Estado** o **Sin leer** y pulsa
    **Aplicar**.
 3. Al llegar un mensaje, su conversación sube arriba sola, con la marca de sin leer.
+4. Por el asistente («enséñame las conversaciones del chat de la web»), la respuesta dice con quién es cada una, lo
+   último que se escribió y cuáles están sin leer o cerradas.
 Entra: la búsqueda y los filtros. Quien no ve el contacto de los clientes ve la lista sin el correo de nadie
 (BASE-F119).
 Sale: nada cambia.
@@ -345,6 +353,9 @@ Pasos:
 3. Al abrirla, la marca de sin leer se va para todo el equipo, la campana baja en todas las pantallas y ya no sale el
    correo al equipo por esa conversación.
 4. **Cerrar** la ventana vuelve a la lista.
+5. Por el asistente, pide lo que ha escrito el cliente («¿qué ha escrito Raúl en el chat de la web?») o un archivo que
+   mandó, que sale debajo de la respuesta para descargarlo. Que el asistente la lea no la da por leída: pídeselo
+   («marca como leído el chat de la web de Raúl») y confirma su tarjeta.
 Entra: la conversación elegida. Quien no ve el contacto de los clientes la lee sin ver el correo del cliente
 (BASE-F119).
 Sale: la conversación leída para todo el equipo; aviso `chat.conversation.read`.
@@ -366,7 +377,9 @@ Pasos:
    el mostrador, la mesa o el escaparate.
 3. Al pie de la ventana, además, **Copiar enlace** y el QR en **PNG** o **SVG**, para ponerlo donde quieras.
 4. Quien escanea el QR o abre el enlace llega a la página del chat y escribe con su correo; si ese correo ya tiene
-   conversación, la sigue con el enlace que le llega a ese correo (CHAT-F11).
+   conversación, la sigue con el enlace que le llega a ese correo.
+5. Por el asistente («dame el código QR del chat de la web»), el QR sale debajo de la respuesta, en PNG o en SVG,
+   para descargarlo; también te dice el enlace.
 Entra: la dirección de la página del chat, que no cambia, y el nombre del negocio.
 Sale: la tarjeta del QR, impresa o en PDF («QR de la página del chat.pdf»), o su imagen («qr-chat-<negocio>.png» o
 «.svg», «chat-qr-…» en inglés). Nada más cambia en el Hub.
@@ -387,6 +400,7 @@ Pasos:
    icono del chat, sin texto (con el nombre del negocio en su etiqueta y su título), que abre la página del chat en una
    ventana encima de la web; la barra y el pie de la web llevan «Chat», que abre la misma ventana.
 3. Oculto, con el chat cerrado o con el Chat apagado, la web no enseña ni el botón ni «Chat».
+4. Por el asistente («pon el botón del chat en la web»), la tarjeta dice cómo queda el botón, y se guarda con tu sí.
 Entra: la web publicada (Página web) y si el chat está abierto.
 Sale: el ajuste guardado; aviso `chat.settings.updated`. La web lo enseña u oculta en menos de un minuto.
 Si falla: sin web publicada no hay dónde enseñarlo: el interruptor se guarda igual y vale cuando se publique.
@@ -407,10 +421,10 @@ Pasos:
 4. En **Chat → Conversaciones** aparece una conversación nueva, abierta y sin leer, con su correo, o con el nombre de
    su ficha de Clientes si ese correo es el de una sola ficha.
 5. El navegador recuerda la conversación: al volver a la página la ve, hasta que alguien la abre con el enlace del
-   correo o escribe con ese correo sin el enlace (CHAT-F11).
+   correo o escribe con ese correo sin el enlace.
 6. Si ese correo ya tiene una conversación con el negocio, el mensaje entra en ella y le llega al negocio igual, pero la
-   página no la enseña ni guarda su enlace: encima del correo dice «Mensaje enviado. Te hemos enviado a <correo> el
-   enlace para seguir esta conversación.», y el enlace le llega a ese correo (CHAT-F11).
+   página no la enseña ni guarda su enlace: encima del correo dice «Mensaje enviado. Te hemos enviado a…», con ese
+   correo, y el enlace para seguir la conversación le llega a él.
 Entra: el correo, el texto y los archivos del cliente; el idioma de su navegador.
 Sale: la conversación con su primer mensaje y su llave provisional, que guarda el navegador (el enlace del correo solo
 sale en los correos); avisos `chat.conversation.started` y `chat.message.received`. La campana, el sonido y el aviso de
@@ -463,12 +477,16 @@ Pasos:
    Salir de **Conversaciones** con algo a medias, en la conversación que sea, pregunta «¿Descartar los cambios?», con
    **Seguir editando** y **Descartar cambios**; al recargar o cerrar la pestaña pregunta el navegador. El Hub no guarda
    borradores.
+6. Por el asistente («contesta a Raúl por el chat de la web: abrimos a las nueve»), la tarjeta dice a quién va, el texto
+   entero y el nombre de los archivos que le hayas adjuntado al asistente. Sale cuando escribes la palabra que pide y
+   aceptas, firmada con tu nombre. Si el nombre vale para varias conversaciones o para ninguna, pregunta cuál.
 Entra: el texto y los archivos de la respuesta.
 Sale: la respuesta en la conversación, firmada con el nombre de quien contesta, y sus archivos en el espacio de ficheros
 del negocio; aviso `chat.message.sent`. El correo al cliente (CHAT-F10).
 Si falla: si no sale, el motivo encima del cuadro, con lo escrito y sus archivos conservados; repetir no la duplica,
 tampoco tras cerrar la ventana y volver a abrirla. Sin espacio en el plan para sus archivos, «No queda espacio para ese archivo: tu plan incluye …». Con 3 mensajes seguidos
-del equipo sin que el cliente haya contestado, no sale hasta que el cliente vuelva a escribir.
+del equipo sin que el cliente haya contestado, no sale hasta que el cliente vuelva a escribir, y el asistente te lo
+dice sin enseñar la tarjeta.
 Implicados: CHAT-F10, CHAT-F19, CHAT-F24
 
 ### CHAT-F09 Cerrar y reabrir una conversación
@@ -480,6 +498,8 @@ Pasos:
 1. En la ventana de la conversación, pulsa **Cerrada** (resuelta) o **Abierta**.
 2. La lista lo enseña al momento en todas las pantallas.
 3. Si el cliente vuelve a escribir, la conversación vuelve a **Abierta** sola.
+4. Por el asistente («cierra el chat de la web de Raúl»), la tarjeta dice de quién es y cómo queda; se hace cuando
+   escribes la palabra que pide y aceptas.
 Entra: el estado elegido.
 Sale: aviso `chat.conversation.status_changed`. El cliente no ve el estado y puede seguir escribiendo.
 Si falla: el motivo dentro de la ventana; el estado no cambia.
@@ -525,11 +545,11 @@ Pasos:
 2. Desde otro dispositivo, o si su navegador la ha olvidado, toca **Seguir en el chat** en cualquier correo con una
    respuesta: se abre esa conversación, y ese navegador la recuerda desde entonces.
 3. Si en otro navegador, sin el enlace, escribe con su correo, el mensaje entra en su conversación, pero la página no la
-   enseña: dice «Mensaje enviado. Te hemos enviado a <correo> el enlace para seguir esta conversación.», y a ese correo
-   le llega «Tu conversación con <negocio>», con el enlace, como mucho uno por hora (CHAT-F10). Con ese enlace se abre la
+   enseña: dice «Mensaje enviado. Te hemos enviado a…», con ese correo, y a él le llega «Tu conversación con…», con el
+   nombre del negocio y el enlace, como mucho uno por hora. Con ese enlace se abre la
    conversación entera, con ese mensaje. Quien escribe con un correo que no es el suyo no ve nada de la conversación.
-4. Abrir el enlace del correo confirma ese correo: desde entonces los correos de las respuestas llevan su texto
-   (CHAT-F10), también si ese navegador ya recordaba la conversación. Abrirlo, o escribir con el correo sin el enlace
+4. Abrir el enlace del correo confirma ese correo: desde entonces los correos de las respuestas llevan su texto,
+   también si ese navegador ya recordaba la conversación. Abrirlo, o escribir con el correo sin el enlace
    (paso 3), hace que el navegador que empezó la conversación sin el enlace deje de verla en unos segundos, con lo que
    se escribió después, y su página vuelve al principio con «El enlace para seguir esta conversación está en tu
    correo.». Si es el mismo navegador el que abre el enlace, sigue en la conversación sin notar nada.
@@ -572,7 +592,7 @@ Pasos:
 2. La web deja de enseñar el botón del chat.
 3. El equipo sigue viendo y contestando las conversaciones que ya había; al cliente le llegan sus respuestas por correo.
 4. El enlace «Dejar de recibir estos correos» de esos correos sigue funcionando: bajo el aviso del chat cerrado, la
-   página pregunta y da de baja como con el chat abierto (CHAT-F18), sin enseñar la conversación.
+   página pregunta y da de baja como con el chat abierto, sin enseñar la conversación.
 5. Al abrirlo otra vez, la página vuelve a dejar escribir y el botón vuelve a la web.
 Entra: el interruptor de la página del chat.
 Sale: la página cerrada. Con la app desactivada en **Apps**, la página no existe, como las demás páginas públicas de una
@@ -590,7 +610,7 @@ Pantalla: Conversaciones
 Pasos:
 1. Al llegar un mensaje de un cliente, la campana del Hub cuenta las conversaciones con algo sin leer («2 conversaciones
    del chat sin leer») y llega una tarjeta con el aviso; su botón **Leer las conversaciones**, en la tarjeta y en la
-   campana, abre la ventana del chat de la barra superior encima de la pantalla en la que estás (CHAT-F21).
+   campana, abre la ventana del chat de la barra superior encima de la pantalla en la que estás.
 2. Cada Hub abierto suena con el timbre de la pantalla de Cocina. El navegador solo deja sonar a una página que alguien
    ha tocado desde que se abrió: hasta ese primer toque o tecla, el sonido espera.
 3. En la app de ERPlora instalada, en el ordenador y en Android, sale un aviso del sistema mientras está abierta, con
@@ -598,6 +618,8 @@ Pasos:
    que estés.
 4. En cuanto alguien abre la conversación, la campana baja en todas las pantallas. Al cerrar la ventana sigues en la
    pantalla en la que estabas, con lo que tenías a medias: en la caja, la cuenta y su total siguen ahí.
+5. Por el asistente («¿tengo mensajes en el chat de la web?»), la respuesta dice cuántas conversaciones están sin leer,
+   de quién son y lo último que han escrito.
 Entra: los mensajes de los clientes.
 Sale: el contador de la campana y los avisos del dispositivo; nada cambia.
 Si falla: sin conexión, la campana y los avisos se ponen al día al volver; un sonido perdido mientras tanto no se repite.
@@ -670,7 +692,7 @@ Pasos:
 6. Para volver a pedirlos, pulsa **Volver a recibirlos**: le llega el correo de la siguiente respuesta, no los de
    mientras tanto.
 7. Con el chat cerrado el enlace funciona igual: la página dice que el chat no está disponible, no enseña la
-   conversación y, debajo, pregunta y da de baja (CHAT-F13).
+   conversación y, debajo, pregunta y da de baja.
 Entra: la llave del enlace de los correos de la conversación y lo que elige el cliente.
 Sale: la conversación con sus correos o sin ellos; con la baja puesta tampoco sale el correo con su enlace (CHAT-F11).
 Si falla: si no se puede guardar, el motivo encima de la pregunta o del estado, sin cambiar nada, y se puede repetir.
@@ -713,7 +735,7 @@ Pasos:
 4. El chat se carga al acercar el puntero al botón o a «Chat», al tocarlos o al llegar a ellos con el teclado, para que
    esté listo al abrir la ventana; una visita que no se acerca no lo carga.
 5. En el dominio propio del negocio no hay ventana: el botón y «Chat» llevan a la página del chat, en la dirección del
-   negocio en erplora.com (`<negocio>.erplora.com/chat`), con el aspecto de la web, cuya flecha vuelve a la web del
+   negocio en erplora.com, con el aspecto de la web, cuya flecha vuelve a la web del
    dominio propio.
 Entra: la web publicada, el botón visible y el chat abierto.
 Sale: lo mismo que en la página del chat.
@@ -730,7 +752,7 @@ Pantalla: Conversaciones (desde el botón de la barra superior, la campana o el 
 Pasos:
 1. Con el Chat encendido, en cualquier pantalla del Hub, toca el botón del chat de la barra superior, solo con su icono;
    en una pantalla estrecha está en el menú «⋮» de la barra, como **Chat**. La campana y el aviso de la app abren la
-   misma ventana (CHAT-F14).
+   misma ventana.
 2. Se abre una ventana con las conversaciones, la del mensaje más reciente arriba con su marca de sin leer.
 3. Toca una: su hilo, con sus archivos y **Abierta / Cerrada**; contesta como en la pantalla del Chat, y **Atrás**
    vuelve a la lista. Lo escrito y no enviado sigue en su conversación mientras el Hub está abierto: **Atrás**, cerrar
@@ -757,7 +779,9 @@ Pasos:
    escrito conservado; quien escribe con ese correo desde otro navegador lo ve debajo del campo del correo.
 3. La conversación sigue en la lista, con lo que se escribió, y el equipo puede seguir contestándola.
 4. Para desbloquearlo, abre el menú «⋮» de la misma conversación y pulsa **Desbloquear**: vuelve a poder escribir.
-5. Borrar los datos del cliente en Clientes quita también su bloqueo (CHAT-F17).
+5. Borrar los datos del cliente en Clientes quita también su bloqueo.
+6. Por el asistente («bloquea a Raúl en el chat de la web», «desbloquea a Raúl en el chat de la web»), la tarjeta dice
+   de quién es la conversación; se hace cuando escribes la palabra que pide y aceptas.
 Entra: la conversación y su correo.
 Sale: el correo bloqueado, con quién lo bloqueó y cuándo, o desbloqueado; aviso `chat.conversation.blocked` o
 `chat.conversation.unblocked`. Bloquearlo otra vez no cambia nada.
@@ -800,23 +824,26 @@ Implicados: CHAT-F08, CHAT-F14, CHAT-F20
 
 ## Servicios: lo que entra y lo que sale
 
-El asistente no tiene herramientas del Chat: cuando alguien le habla del «chat de Raúl» habla de una conversación de la
-Bandeja de WhatsApp o de la de correo, que sí las tienen. La página del chat llama a sus propias operaciones por la
-puerta pública del Hub, sin sesión, y solo a esas.
+El asistente hace lo mismo que el equipo en sus pantallas, con los permisos de quien se lo pide. Una conversación se dice
+por el nombre de la ficha del cliente o por su correo, enteros o en parte: si vale para varias, dice cuáles y pregunta.
+La página del chat llama a sus propias operaciones por la puerta pública del Hub, sin sesión, y solo a esas; ninguna es
+del asistente.
 
 El correo del cliente solo sale a quien ve el contacto de los clientes (BASE-F119): a cualquier otro le llega vacío, la
 lista nombra una conversación sin ficha por el correo enmascarado («a•••@gmail.com») y la búsqueda solo mira los
-nombres de las fichas.
+nombres de las fichas. El asistente oye lo mismo que ve en pantalla quien le pregunta, y sus tarjetas nombran la
+conversación como la lista.
 
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
 | Operación | Qué devuelve | Flujos |
 |---|---|---|
 | `chat.settings.get` | Si el chat está abierto a los clientes, la dirección de su página y si la web enseña el botón | F01, F04, F05 |
-| `chat.page.cards` | La tarjeta del QR de la página del chat, «Escanea para escribirnos» con el nombre del negocio y su dirección, que la ventana común del QR enseña, baja en PDF y saca por la impresora de tiques | F04 |
+| `chat.page.cards` | La tarjeta del QR de la página del chat, «Escanea para escribirnos» con el nombre del negocio y su dirección, que la ventana común del QR enseña, baja en PDF y saca por la impresora de tiques | BASE-F141 |
 | `chat.page.qr` | El QR de la página del chat como imagen, PNG o SVG | F04 |
 | `chat.conversation.list` | Las conversaciones, la del mensaje más reciente arriba, con búsqueda por correo o nombre de la ficha y filtros de estado y sin leer, y si el cliente de cada una está bloqueado | F02, F21, F22 |
 | `chat.conversation.get` | Una conversación: el cliente, su correo, la ficha unida, el estado, si tiene algo sin leer, si el cliente recibe los correos, si está bloqueado, y cuántos mensajes le quedan al equipo hasta que el cliente conteste | F03, F09, F18, F19, F21, F22 |
+| `chat.message.check` | Si la respuesta se puede mandar: que su conversación existe y que el equipo no lleva ya 3 seguidas. La usa la tarjeta del asistente antes de salir; no tiene ruta | F08, F19 |
 | `chat.message.list` | Los mensajes de una conversación por páginas, del más nuevo hacia atrás, con quién los escribió y sus archivos | F03, F08, F21 |
 | `chat.attachment.get` | Un archivo de un mensaje, para abrirlo o descargarlo | F03 |
 | `chat.conversation.count_unread` | Cuántas conversaciones tienen algo sin leer: lo cuenta la campana | F14 |
@@ -1131,14 +1158,21 @@ Todas las claves son UUIDv7.
   (`useConfirm`) y desbloquear no. El equipo sigue contestando, y sus correos salen salvo baja.
   Borrar los datos del cliente (F17) o el borrado al año (F23) quitan también el bloqueo de su correo, que no tiene
   otra conversación.
-- **Fuera del asistente.** Todas las operaciones llevan `ai=INTERNAL`; `chat.message.send`,
-  `chat.conversation.set_status`, `chat.conversation.block` y `chat.conversation.unblock`, además, `risk: high` con
-  una descripción «Not an assistant tool…», para que tampoco las haga sola una automatización.
+- **El asistente.** Son herramientas suyas las 14 operaciones con ruta del equipo, con sus frases en inglés y en español,
+  que dicen «el chat de la web» para no chocar con WhatsApp ni con el correo; no lo son `chat.public.*`, las del sistema,
+  `chat.page.cards` (la fuente de la tarjeta del QR) ni `chat.message.check`. `chat.message.send`,
+  `chat.conversation.set_status`, `chat.conversation.block` y `chat.conversation.unblock` llevan `risk: high`: su
+  tarjeta pide escribir una palabra, y una automatización no las hace sola. Las del equipo toman la conversación con
+  `ConversationRefIn`, por su id o por el cliente (`conversation`), y `find_conversation` busca igual para la operación,
+  para la tarjeta y para la comprobación previa: lo dicho entero gana a lo dicho en parte, varias dan 409
+  `chat.conversation_ambiguous` con sus nombres y ninguna, 404. La foto o el archivo de un mensaje y el QR se entregan
+  para descargar (`A_HANDED_FILE`), y los archivos de una respuesta son los que la persona adjuntó al asistente
+  (`AN_ATTACHED_FILE`).
 - **Errores**: el sobre único en el idioma del visitante; 400 `recaptcha_failed` (reCAPTCHA no ve a una persona), 403
   `chat.blocked` (una conversación o un correo bloqueados), 404 `chat.conversation_not_found` (una llave que no abre
   ninguna conversación) y
-  `chat.file_not_found`, 409 `chat.closed` (la página cerrada) y `chat.reply_limit` (el cuarto mensaje seguido del
-  equipo), 422 por campo (`email`, `text`, `attachments`), 429 `chat.too_many_messages` y `chat.busy`, y 503
+  `chat.file_not_found`, 409 `chat.closed` (la página cerrada), `chat.conversation_ambiguous` (un nombre de varias
+  conversaciones) y `chat.reply_limit` (el cuarto mensaje seguido del equipo), 422 por campo (`email`, `text`, `attachments`), 429 `chat.too_many_messages` y `chat.busy`, y 503
   `chat.file_not_kept` y `chat.file_unavailable` cuando el almacén de ficheros no guarda o no da un archivo; en el Hub,
   409 `base.file_no_space` sin espacio en el plan.
 - **La página del cliente, ligera.** No es una pantalla de la SPA: el Chat declara en `public_entries` su paquete

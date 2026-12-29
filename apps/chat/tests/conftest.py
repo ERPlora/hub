@@ -23,6 +23,7 @@ from apps.chat.keys import hash_key, key_for
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries.attachments import stored
 from apps.chat.schemas import NoIn
+from apps.sale.tests.conftest import make_user
 from base import business_mail
 from base.operations import hub_id
 from base.schemas.scheduler import PendingOut
@@ -32,7 +33,7 @@ from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in
 from control.models.hubs import Hub
 
 #: The marks, scopes and fixtures of the businesses' own databases that these tests take from here.
-__all__ = ["B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "in_business_a"]
+__all__ = ["B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "in_business_a", "make_user"]
 
 #: Where a visitor of the tests comes from, as the door reads it.
 VISITOR_ADDRESS = "203.0.113.7"

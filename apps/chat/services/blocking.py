@@ -10,14 +10,8 @@ from apps.chat import events
 from apps.chat.models import BlockedEmail
 from apps.chat.queries.blocking import blocks_of
 from apps.chat.queries.conversations import REPLY, conversation_out, find_conversation
-from apps.chat.schemas import ConversationRef
+from apps.chat.schemas import ConversationRefIn
 from apps.chat.schemas.conversations import ConversationOut
-
-A_PERSON_DECIDES = {
-    "description": "Not an assistant tool: blocks or unblocks a visitor of the business's chat; a person of the team "
-    "does it, never the assistant or an automation alone.",
-    "risk": "high",
-}
 
 
 @operation(
@@ -25,12 +19,21 @@ A_PERSON_DECIDES = {
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     permission=REPLY,
-    input=ConversationRef,
+    input=ConversationRefIn,
     output=ConversationOut,
-    ai=A_PERSON_DECIDES,
+    ai={
+        "description": "Blocks a visitor of the business's website, by their name or email: neither they nor whoever "
+        "gives their email reaches the team there again, until unblocked. What they said stays.",
+        "risk": "high",
+        "check": "chat.conversation.get",
+        "asks": {
+            "en": ("block Noelia in the website chat", "stop Noelia from writing in the website chat"),
+            "es": ("bloquea a Noelia en el chat de la web", "que Noelia no pueda escribir más en el chat de la web"),
+        },
+    },
 )
-def block(ctx: OperationContext, data: ConversationRef) -> dict:
-    row = find_conversation(data.conversation_id, lock=True)
+def block(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    row = find_conversation(ctx, data, lock=True)
     email = row.email.strip()
     # Another conversation of the same email may block it at the same moment: the email is kept once.
     _kept, created = BlockedEmail.objects.get_or_create(
@@ -47,12 +50,21 @@ def block(ctx: OperationContext, data: ConversationRef) -> dict:
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     permission=REPLY,
-    input=ConversationRef,
+    input=ConversationRefIn,
     output=ConversationOut,
-    ai=A_PERSON_DECIDES,
+    ai={
+        "description": "Unblocks a visitor of the business's website, by their name or email: they can reach the team "
+        "there again.",
+        "risk": "high",
+        "check": "chat.conversation.get",
+        "asks": {
+            "en": ("unblock Noelia in the website chat", "let Noelia write in the website chat again"),
+            "es": ("desbloquea a Noelia en el chat de la web", "deja que Noelia vuelva a escribir en el chat de la web"),
+        },
+    },
 )
-def unblock(ctx: OperationContext, data: ConversationRef) -> dict:
-    row = find_conversation(data.conversation_id, lock=True)
+def unblock(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    row = find_conversation(ctx, data, lock=True)
     removed, _by_model = blocks_of(row.email).delete()
     if removed:
         record_event(ctx, events.CONVERSATION_UNBLOCKED, {"id": str(row.id)})
