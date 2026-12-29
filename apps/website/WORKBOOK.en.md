@@ -283,7 +283,7 @@ is accepted anyway.
 Involved: WEBSITE-F01, WEBSITE-F11
 
 ### WEBSITE-F05 Show the catalog
-<!-- from WORKBOOK.md sha256:c72800809bc8 -->
+<!-- from WORKBOOK.md sha256:88d02959d02a -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -293,7 +293,8 @@ Steps:
    website) or **Services** (those
    offered); only those of the apps on in the business are offered.
 3. If you want, choose the **Categories** (none = **All categories**; one that is deleted stops counting, and when none
-   is left they all show) and whether prices show with **Show prices**. It saves by itself, like the rest of the draft.
+   is left they all show; one made or renamed in its app is offered as it is on coming back to Website) and whether
+   prices show with **Show prices**. It saves by itself, like the rest of the draft.
 In: the source, the chosen categories and whether prices show.
 Out: on the preview and, once published, on the page: the catalog grouped by category in their order (what has no
 category, last), up to 200 items, with pills to jump between categories when there are two or more. Each product carries
