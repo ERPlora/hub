@@ -13,7 +13,7 @@ import type { Money } from '../lib/format';
 import { type SheetBlock } from '../lib/sheetBlocks';
 import { sheetFigures } from '../lib/sheetFigures';
 import { changeWaiting } from '../lib/sheetProposalChanges';
-import { onTheSheetNow, proposalNamed, proposalReport, SHEET_PROPOSE, type SheetDocument } from '../lib/sheetProposalTool';
+import { onTheSheetNow, proposalNamed, proposalReport, SHEET_PROPOSE, type SheetDocument, wholeOrNothing } from '../lib/sheetProposalTool';
 import { nameOf, type Proposal, type ProposalSheet, type ProposedParty, readProposal, rowsAt, withBlock, withRows } from '../lib/sheetProposals';
 
 type Say = (key: string, params?: Record<string, unknown>) => string;
@@ -97,7 +97,7 @@ export function useSheetProposals(target: Target, options: Options) {
   /** Makes the changes `args` asks on what waits, then leaves `read` waiting (a customer in place of the one that
    *  waited), and says it all to the model; a change it cannot make leaves everything as it was. */
   function wait(args: Record<string, unknown>, read: ReturnType<typeof readProposal>, party: ProposedParty | null) {
-    const { waiting: changed, changed: made } = changeWaiting(args, waiting.value, sheetNow(target, options));
+    const { waiting: changed, changed: made } = wholeOrNothing(() => changeWaiting(args, waiting.value, sheetNow(target, options)));
     const added: Proposal[] = [
       ...(read.rows ? [{ id: ++last, kind: 'rows' as const, ...read.rows }] : []),
       ...read.blocks.map((block) => ({ id: ++last, kind: 'block' as const, ...block })),
@@ -112,9 +112,8 @@ export function useSheetProposals(target: Target, options: Options) {
    *  leaves nothing waiting. */
   function propose(args: Record<string, unknown>, signal: AbortSignal) {
     const sheet = sheetNow(target, options);
-    const read = readProposal(args, sheet);
-    // Tried before Customers is searched, so a change it cannot make is heard at once; made on what waits by then.
-    changeWaiting(args, waiting.value, sheet);
+    // Its changes are tried before Customers is searched, so one it cannot make is heard at once; made on what waits by then.
+    const [read] = wholeOrNothing(() => [readProposal(args, sheet), changeWaiting(args, waiting.value, sheet)]);
     const wanted = read.customer;
     if (!wanted || !target.customer) return wait(args, read, null);
     return target.customer.find({ name: wanted.name, taxId: wanted.taxId }).then((card) => (signal.aborted ? undefined : wait(args, read, { customer: wanted, card })));

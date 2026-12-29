@@ -197,6 +197,20 @@ describe('useSheetProposals', () => {
     expect(customer.find).not.toHaveBeenCalled();
   });
 
+  it('a row accepted while Customers is searched is no longer changed, and nothing that came with the change waits', async () => {
+    let found!: (card: CustomerSnapshot | null) => void;
+    const s = setup({ customer: quoteCustomer(() => new Promise((resolve) => (found = resolve))) });
+    s.run(PAINT);
+    const asked = s.run({ customer: WEDDINGS, change: [{ row: 'Paint', price: 9 }] });
+    s.proposals.accept(s.proposals.rows.value[0].id);
+    found(CARD);
+    await expect(asked).rejects.toThrowError(
+      'Change 1: no row waiting is «Paint»; none waits. What the person already accepted is changed by hand on the sheet. ' +
+        'Nothing in this call was done, neither this nor the rest: send all of it again, with this put right or left out.',
+    );
+    expect(s.proposals.count.value).toBe(0);
+  });
+
   it('its tool says what still waits: «Accept» and «Undo» take a proposal off, and it says which of the two', () => {
     const s = setup();
     s.run(PAINT);

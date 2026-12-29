@@ -116,3 +116,48 @@ describe('a conversation with a sheet open', () => {
     expect(JSON.stringify(chat.state.thread)).not.toMatch(/proposals_waiting|waiting_to_be_accepted|undone_by_the_person/);
   });
 });
+
+describe('a call that fails in a part', () => {
+  const NOTHING_DONE = 'Nothing in this call was done, neither this nor the rest: send all of it again, with this put right or left out.';
+  const HOURS = 'Hours of work (cleaning included)';
+  const FILLED = {
+    rows: [{ description: HOURS, price: 45 }, { kind: 'note', description: NOTE }],
+    blocks: [{ title: 'Closing note', body: 'Thanks' }],
+  };
+  const OFF = { block: 'Closing note', remove: true };
+  const MORE_HOURS = { row: HOURS, quantity: 2 };
+  const MISNAMED = { row: 'Hours of work', price: 38 };
+  const notWaiting = (n: number) =>
+    `Change ${n}: no row waiting is «Hours of work»; the rows waiting: «${HOURS}», «${NOTE}». What the person already accepted is changed by hand on the sheet.`;
+
+  /** What the model reads of a call that proposes `args` on a sheet filled before, which stays as it was. */
+  async function refusal(args: unknown) {
+    const { proposals } = openSheet();
+    const { ask } = openChat();
+    await ask('Fill the sheet with this quote.', FILLED);
+    const waiting = () => JSON.stringify([proposals.rows.value, proposals.blocks.value, proposals.tool.now?.()]);
+    const before = waiting();
+    const [, { messages }] = await ask('Take the closing note off and raise the hourly price to €38.', args);
+    expect(waiting()).toBe(before);
+    return JSON.parse(messages.at(-1)!.content as string) as unknown;
+  }
+  const heardOf = (why: string) => ({ error: { code: 'assistant.page_tool_failed', message: `${why} ${NOTHING_DONE}` } });
+
+  it.each([
+    ['the first', 1, [MISNAMED, OFF, MORE_HOURS]],
+    ['the one in the middle', 2, [OFF, MISNAMED, MORE_HOURS]],
+    ['the last', 3, [OFF, MORE_HOURS, MISNAMED]],
+    ['the only one', 1, [MISNAMED]],
+  ])('of a list of changes, when %s cannot be made the model reads that none was and to send them all again', async (_, n, change) => {
+    expect(await refusal({ change })).toEqual(heardOf(notWaiting(n)));
+  });
+
+  it('a change that cannot be made leaves out the new rows that come with it, and the model reads it', async () => {
+    expect(await refusal({ change: [MISNAMED], ...PAINT })).toEqual(heardOf(notWaiting(1)));
+  });
+
+  it('a row without a price leaves the whole document out, and the model reads it', async () => {
+    const rows = [{ description: 'Paint', price: 45 }, { description: 'Gloss' }];
+    expect(await refusal({ rows, blocks: [{ body: 'Half now' }] })).toEqual(heardOf('Row 2 has no price: ask the person how much it costs.'));
+  });
+});
