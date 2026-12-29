@@ -61,8 +61,14 @@ class ExpenseConfig(LiveAppConfig):
         "hub_employee": [],
         "hub_accountant": ["expense.view", "expense.view_balance"],
     }
-    # Closed lists no model field holds: the balance's periods.
-    choices = {"period": PERIOD_NAMES}
+    # Closed lists no model field holds: the balance's periods and what its result is.
+    choices = {
+        "period": PERIOD_NAMES,
+        "result_is": (
+            ("vat_due_taken_off", _("What the business is left with, the VAT to pay already taken off")),
+            ("vat_to_offset_counted", _("What the business is left with, the VAT to offset already counted")),
+        ),
+    }
     # The readings that stopped half-way go out again (cron in UTC), only while one is waiting (its ``pending``).
     scheduled_tasks = [
         {
