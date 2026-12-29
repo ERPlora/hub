@@ -758,7 +758,8 @@ Pasos:
 1. En **Ventas → Cuentas abiertas** se elimina la cuenta de una mesa.
 2. La cuenta de mesa queda «Cerrada» y la mesa libre si no le queda otra cuenta.
 Entra: de Ventas, la cuenta anulada.
-Sale: la cuenta de mesa cerrada; la mesa libre.
+Sale: la cuenta de mesa cerrada; la mesa libre. A Ventas, si se lo pregunta al anularla, cómo queda la mesa en el
+plano, que es lo que el asistente cuenta (SALE-F18).
 Si falla: como TABLE-F18.
 Implicados: TABLE-F21, SALE-F18
 
@@ -1193,7 +1194,7 @@ Lo que Reservas manda al llamar (los mismos nombres que sus avisos `status_chang
 
 | App | Para qué | Servicio |
 |---|---|---|
-| Ventas | «Elegir mesa» del TPV (SALE-F19): las mesas y su estado, sentar o volver a sentar la cuenta de pantalla, quitarle la mesa y seguir la mesa de una cuenta; la tarjeta del asistente dice la cuenta de una mesa por su mesa, y los pedidos enlazados de una ficha de Clientes, por su mesa | `table.table.list`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order`, `table.session.by_orders` |
+| Ventas | «Elegir mesa» del TPV (SALE-F19): las mesas y su estado, sentar o volver a sentar la cuenta de pantalla, quitarle la mesa y seguir la mesa de una cuenta; la tarjeta del asistente dice la cuenta de una mesa por su mesa, y los pedidos enlazados de una ficha de Clientes, por su mesa; al anular la cuenta de una mesa, cómo queda la mesa | `table.table.list`, `table.table.get`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order`, `table.session.by_orders` |
 | Reservas | Retener, mover y soltar la mesa de una reserva y sentarla, dentro de su operación | `table.hold.sync_reservation`, `table.hold.move_reservation`, `table.hold.release`, `table.session.open` |
 | Plataforma (Inicio) | El paso «Tus mesas» de «Termina de configurar tu negocio» (TABLE-F02) | `table.floor.status` |
 | Pedidos online | Lee las mesas y su cuenta abierta, y sienta la mesa de un pedido aceptado con una cuenta de origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `table.table.list`, `table.table.get`, `table.session.open` |

@@ -13,6 +13,7 @@ from . import (
     appointment_sales as appointment_sales,
     business as business,
     check_names as check_names,
+    check_table as check_table,
     checkout as checkout,
     checkout_steps as checkout_steps,
     departments as departments,

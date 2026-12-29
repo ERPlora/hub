@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 import type { Page } from '@playwright/test';
 
+import { hubMounted } from './router';
+
 const HUB_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const JOURNEYS = join(HUB_DIR, 'qa', 'journeys');
 /** The journeys of the two kinds of business the product sells to. */
@@ -85,7 +87,7 @@ export const withoutSample = (records: string[], addresses: string[]): string[] 
 
 /** The routes the Hub's router registered, read from the mounted app in the page. */
 export async function registeredRoutes(page: Page): Promise<RouteInfo[]> {
-  await page.waitForFunction(() => !!(document.querySelector('#app') as { __vue_app__?: unknown } | null)?.__vue_app__);
+  await hubMounted(page);
   return page.evaluate(() => {
     const mounted = document.querySelector('#app') as (Element & { __vue_app__?: { config: { globalProperties: Record<string, unknown> } } }) | null;
     const router = mounted?.__vue_app__?.config.globalProperties.$router as

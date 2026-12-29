@@ -4,7 +4,7 @@
 // takes the table off the check: the table frees and the check stays on the till. The sheet in three
 // viewports, also with an occupied table, drawn in the floor plan's blue. And «Merge» from Tables (TABLE-F16, SALE-F24) with the till still behind it (hub#459): the
 // till's check is the one absorbed, and back on the till it says it was joined and shows the one that stays, never
-// «closed on another device». Last, with a second zone of the run, «Choose table» shows one zone at a time from
+// «already closed». Last, with a second zone of the run, «Choose table» shows one zone at a time from
 // its tabs, and its search looks in every zone. What a run creates — its zone «E2E Tbl <stamp> Till», its tables, the table
 // checks and their moves, its checks and lines, its product — is deleted after it.
 import { expect, type Page, test } from '@playwright/test';
@@ -165,7 +165,7 @@ test('SALE-F19: an occupied table in «Choose table» is the floor plan’s blue
   });
 });
 
-test('TABLE-F16, SALE-F24: merging the table of the till check from Tables says it was joined, not closed on another device', async ({ page, context }) => {
+test('TABLE-F16, SALE-F24: merging the table of the till check from Tables says it was joined, never that it is already closed', async ({ page, context }) => {
   const absorbed = await coffeeOnACheck(page);
   const seated = await api<TableCheck>(context, A, 'POST', '/table/sessions/open', { table_id: tableId, order_id: absorbed });
   expect(seated.status, `seat the till's check ${JSON.stringify(seated.data)}`).toBe(201);
@@ -199,20 +199,20 @@ test('TABLE-F16, SALE-F24: merging the table of the till check from Tables says 
   });
 
   // A screen left under another follows nothing: back on the till, it says the check was joined (neutral), never that
-  // it was closed on another device, and shows the check that stays, with both coffees, and nothing lost.
+  // it is already closed, and shows the check that stays, with both coffees, and nothing lost.
   await page.goBack();
   const till = shown(page);
   await till.locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
   await expect(toastSaying(page, 'That check was joined with another one')).toBeVisible();
   // Counted once, not waited for: a retrying count would pass as soon as a wrong red toast left by itself.
-  expect(await toasts(page).filter({ hasText: 'closed on another device' }).count()).toBe(0);
+  expect(await toasts(page).filter({ hasText: 'already closed' }).count()).toBe(0);
   await expect(till.locator('[data-testid=pos-check-title]')).toHaveValue(`Table ${other}`);
   expect(await page.evaluate((key) => localStorage.getItem(key), CURRENT_CHECK_KEY)).toBe(stays);
   await expect(till.locator('[data-testid^=pos-line-]').filter({ hasText: coffee.name })).not.toHaveCount(0);
   const joined = await api<{ status: string; lines: { sku: string }[] }>(context, A, 'GET', `/sale/orders/detail?order_id=${stays}`);
   expect(joined.data.status).toBe('open');
   expect(joined.data.lines.filter((line) => line.sku === SKU)).toHaveLength(2);
-  expect(await toasts(page).filter({ hasText: 'closed on another device' }).count()).toBe(0);
+  expect(await toasts(page).filter({ hasText: 'already closed' }).count()).toBe(0);
 });
 
 /** The sizes the fleet checks a screen at: desk, tall tablet and low phone. */

@@ -115,7 +115,7 @@ describe('PosPage + the real checkout sheet', () => {
     await click(s.find('sale-checkout-close').element);
     await settle();
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBeNull();
-    expect(toastError).toHaveBeenCalledWith('That check was closed on another device: the screen starts a new one.');
+    expect(toastError).toHaveBeenCalledWith('That check is already closed: the screen starts a new one.');
   });
 
   it('while the sheet is open the cart does not say the check changed and nothing was charged: the sheet says how it ended', async () => {

@@ -874,7 +874,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:3b0176f5e929 -->
+<!-- from WORKBOOK.md sha256:95819dc4bcdc -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -892,8 +892,9 @@ Steps:
    table and the other one opens.
 5. On reloading the screen, each device goes back to the check it had open. While its lines are on their way
    (also after "Switch user" or on tapping another check in **Open checks**), the check says "Loading the
-   check…" and the total "—", never that it is empty. If someone else charged or closed it in the meantime, it says "That check was closed on another device: the screen starts a new
-   one.", and the new one starts empty, of customer too.
+   check…" and the total "—", never that it is empty. If it was charged or closed in the meantime, on
+   another device or on this very one (from Tables or with the assistant), it says "That check is already closed: the
+   screen starts a new one.", never where, and the new one starts empty, of customer too.
 In: on resuming the check, its customer, from Customers (CUSTOMER-F19); while it is on screen, the customer
 put on it or taken off it elsewhere (its table's window on the floor plan, another device) changes on it at
 once (TABLE-F32).
@@ -907,7 +908,7 @@ read. Choose them again if the sale needs one." and the check stays as it was.
 Involved: CUSTOMER-F19, TABLE-F11, TABLE-F33
 
 ### SALE-F18 Delete an open check
-<!-- from WORKBOOK.md sha256:dd2d813c2362 -->
+<!-- from WORKBOOK.md sha256:597b387dd74c -->
 Status: done
 Vertical: common
 Actor: manager; an empty check, also the employee; one with something ordered, the cashier with a manager's approval
@@ -931,7 +932,9 @@ void or a manager's approval. If "Cancel" is pressed in "An approval is needed",
 the list and "This needs a manager's approval." is read on top.
 Through the assistant: "delete table 3's check" (or "remove it", "void it") brings the card "Void in Sales & POS" with
 the check by its table ("3 (Dining room)"); once confirmed, the check is voided as from Open checks and the table is
-left free (TABLE-F20). If the check has something ordered or charged and whoever asks lacks the permission to void, that
+left free (TABLE-F20). With the void the assistant is told how that table is on the floor plan at that moment:
+"Available", or "Occupied" if it has another check open or an order from its QR not yet accepted. If the check had no
+table, Tables is off or whoever asks may not see the tables, it is told of none. If the check has something ordered or charged and whoever asks lacks the permission to void, that
 card does not come: the assistant hears first that the permission is needed and offers the one to void it with a
 manager's approval, who approves it with their PIN as on the screen (BASE-F100); if their role does not let them void,
 it tells them so.
@@ -1168,7 +1171,7 @@ If it fails: if another device is charging that check, the split waits and, if i
 Involved: TABLE-F17
 
 ### SALE-F24 Merge the checks of two tables
-<!-- from WORKBOOK.md sha256:c5a739f2e0d1 -->
+<!-- from WORKBOOK.md sha256:8766fc50208f -->
 Status: done — the "Merge" button belongs to Tables' table control (TABLE-F16)
 Vertical: restaurant
 Actor: employee, manager
@@ -1185,8 +1188,8 @@ leaves it at −19 %), and one's never lowers the other's lines. Fixed amounts a
 authorised is not asked again when charging. A line left this way with more discount than the business's
 maximum, with nobody having authorised it, asks for a manager's approval when charging. The absorbed one is left voided and says which one it was merged with: the
 POS that had it on screen, on this device or another, moves to the one that stays with the notice "That
-check was joined with another one: the screen shows the joined check.", never "closed on another
-device"; if at that moment it was saving a change on it, it first finishes that change. Each line
+check was joined with another one: the screen shows the joined check.", never "already
+closed"; if at that moment it was saving a change on it, it first finishes that change. Each line
 is still of the appointment it had: charging the merged check charges every appointment on it. Repeating it
 changes nothing (announces: checks merged, with the absorbed one and the one that stays).
 If it fails: if one of the two is no longer open, it is refused without moving anything.
