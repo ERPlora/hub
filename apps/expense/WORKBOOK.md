@@ -77,8 +77,8 @@ balance dentro, y también se abre desde el panel del balance del Inicio.
 ### Panel
 El informe de la app para el periodo que elijas (mes, trimestre, semestre, año o entre dos fechas): lo que entra, lo
 que sale, el resultado y lo pendiente de pagar a los proveedores, con el IVA a pagar como estimación. Debajo, lo que
-queda por revisar, los gastos por mes y por categoría, los proveedores con más gasto y los próximos vencimientos; cada
-cifra abre la lista con esos gastos.
+queda por revisar, los gastos por mes y por categoría, los proveedores con más gasto y los próximos vencimientos; las
+cifras de gastos, una categoría o un proveedor abren la lista con esos gastos.
 
 #### Detalle
 El informe de la app, con un solo periodo para toda la página: Mes, Trimestre, Semestre o Año, con flechas al

@@ -73,11 +73,11 @@ only for whoever may change the settings); the review of an expense opens from t
 report, with the balance in it, and it also opens from the balance panel on the Home.
 
 ### Dashboard
-<!-- from WORKBOOK.md sha256:411c1bc78734 -->
+<!-- from WORKBOOK.md sha256:4e933177ed21 -->
 The app's report for the period you choose (month, quarter, half-year, year or between two dates): what comes in, what
 goes out, the result and what is pending payment to suppliers, with the VAT to pay as an estimate. Below, what is left
-to review, the expenses by month and by category, the suppliers you spent most on and the next due dates; each figure
-opens the list with those expenses.
+to review, the expenses by month and by category, the suppliers you spent most on and the next due dates; the expense
+figures, a category or a supplier open the list with those expenses.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:dc8d50b27001 -->
