@@ -10,7 +10,8 @@ outOfTheAppAfterEach();
 
 const CSV = '﻿Nombre;SKU\nCaña;BEB-01\n';
 
-const handed = () => new Blob([CSV], { type: 'text/csv' });
+// It comes in base64, as every file a read hands.
+const handed = () => new Blob([btoa(String.fromCharCode(...new TextEncoder().encode(CSV)))], { type: 'text/csv' });
 
 describe('a file the assistant hands, saved by the Hub', () => {
   it('in a browser, it goes to its downloads under its own name, whole', async () => {

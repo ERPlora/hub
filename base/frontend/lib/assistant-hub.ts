@@ -98,9 +98,9 @@ export function hubApproval(ask?: AskApproval): AssistantApproval {
   };
 }
 
-/** The file a read handed, as a screen saves it: a text as it comes, any other type from its base64. */
+/** The file a read handed, as a screen saves it: every type comes in base64, a text too (base/assistant/handed_files.py). */
 async function handedBytes(file: Blob): Promise<Blob> {
-  return file.type.startsWith('text/') ? file : base64ToBlob(await file.text(), file.type);
+  return base64ToBlob(await file.text(), file.type);
 }
 
 /** base's modules are read when each piece runs, never when this is built: a test that mocks one of them (an app's
