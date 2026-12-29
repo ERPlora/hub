@@ -17,11 +17,12 @@ app), **Only continue if…** (a condition: if it is not met, the automation end
 at their time or on their date (FLOW-F21, F22), and also with **Run now**.
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:0ae9e1b80604 -->
+<!-- from WORKBOOK.md sha256:75ce73dd16ec -->
 
 Only the **owner** and the **administrator** see, build and change the automations: an automation acts
 on behalf of the business with nobody in front of it. The **manager** and the **employee** only answer
 what an automation asks them, in **Waiting for your answer** (FLOW-F29): it is all they see of the app.
+The bell and the installed app tell them when there is something to answer (FLOW-F40).
 
 ### With the assistant
 <!-- from WORKBOOK.md sha256:51161bf8c617 -->
@@ -172,7 +173,7 @@ know whether it worked" and "What it cannot do yet". The bar's back arrow goes b
 | App inactive | "This app is not available in this business" (BASE-F26) |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:3e158a62284a -->
+<!-- from WORKBOOK.md sha256:1bdfcda18786 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -215,6 +216,7 @@ know whether it worked" and "What it cannot do yet". The bar's back arrow goes b
 | FLOW-F37 | "Ask the assistant" step | done |
 | FLOW-F38 | The assistant does its step inside an automation | done |
 | FLOW-F39 | The SaaS serves an automation's AI step | done |
+| FLOW-F40 | Learn that an automation is waiting for your answer | done |
 
 ### FLOW-F01 Open Automations
 <!-- from WORKBOOK.md sha256:d7b9fe169d6d -->
@@ -476,7 +478,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:e4947f2bacef -->
+<!-- from WORKBOOK.md sha256:e1998f519169 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -519,8 +521,9 @@ Steps:
      shows as a pill with "Remove this data". A number with decimals is typed with a comma or a point ("2,5" and
      "2.5" are two and a half) and shows again with the mark of the language; in "one of", the values are separated by
      commas or, if one has a decimal comma, by semicolons ("2,5; 3"); "contains" looks for the text as it is typed. A piece of data that is a yes or a no (what a step leaves, such
-     as "Failed", or one the notice brings as such, such as "By customer") is compared with "Yes" or "No",
-     chosen, and one a step leaves that only takes the values of a list (the priority and the status of a task), by
+     as "Failed" or the "Active" of the customer a query found, or one the notice brings as such, such as "By customer")
+     is compared with "Yes" or "No", chosen, or with both in "one of"; one saved before with "Yes" or "No" typed by hand
+     holds the same and opens already chosen. And one a step leaves that only takes the values of a list (the priority and the status of a task), by
      choosing from it by their names ("Priority equal to High"), as those of the notice; the conditions of the trigger's "Only when…" are the same rows. If not all of them are met, the
      automation ends there without an error. Closed, the step says its conditions in one line ("Only continue
      if Total greater than 10000"), as a step's "Only if:" and the assistant's card do, with each value in
@@ -726,7 +729,7 @@ already ran, as it was before your latest changes: running it again runs it once
 Involved: FLOW-F14, FLOW-F16, FLOW-F21
 
 ### FLOW-F16 See what it did and why it failed
-<!-- from WORKBOOK.md sha256:db62f2205ac8 -->
+<!-- from WORKBOOK.md sha256:4561fc24a780 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -757,7 +760,7 @@ by a schedule or whose assistant read the card), also one that has already ended
 and the free texts of its history that may carry her name: an answer's note, what the assistant or the app that did the action answered
 (also about each field, and its technical text) and the title of the question in a "no" or a silence. Each one says "[erased with the
 customer's personal data]"; what happened stays (how it ended, who answered and what). The other customers' runs
-do not change.
+do not change. The same goes for those that name a WhatsApp conversation when its data are erased (WHATSAPP_INBOX-F10).
 If it fails: if the history cannot be read, the message in red with **Retry**; with no runs, "It has not
 run yet.".
 Involved: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
@@ -1059,7 +1062,7 @@ to 30 are not saved: the reason shows under the field, which still says what was
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F26
 
 ### FLOW-F28 Ask someone first
-<!-- from WORKBOOK.md sha256:7523f8e3520a -->
+<!-- from WORKBOOK.md sha256:188919fcfa6c -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1088,10 +1091,10 @@ erase. To cancel a reservation or an appointment when someone says yes, ask the 
 If it fails: an empty question, or a wait of less than an hour or more than 30 days ("1.000" in Spanish is a
 thousand hours, not one), is not saved, with the reason in red under its field, which still says what was typed; a
 question that names a secret is not either.
-Involved: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38
+Involved: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38, FLOW-F40
 
 ### FLOW-F29 Answer what an automation asks
-<!-- from WORKBOOK.md sha256:7b39da98ded8 -->
+<!-- from WORKBOOK.md sha256:cd1aaae6bedc -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Automations
@@ -1131,10 +1134,10 @@ done.", "This question was asked of someone else: you cannot answer it."; with t
 (or a no that carries on) is refused in your language with "This automation is paused: turn it on to run
 it." and the question waits; a no that stops the run is accepted. Deleting the automation cancels its
 questions.
-Involved: FLOW-F16, FLOW-F28, FLOW-F30
+Involved: FLOW-F16, FLOW-F28, FLOW-F30, FLOW-F40
 
 ### FLOW-F30 Close what nobody answered in time
-<!-- from WORKBOOK.md sha256:7b93c93ccfe7 -->
+<!-- from WORKBOOK.md sha256:2537ab1ebb37 -->
 Status: done
 Actor: system
 Screen: none
@@ -1151,7 +1154,7 @@ whoever reads the history) or carried on, with "Expired" for a later "Only conti
 If it fails: an overdue question the pass has not closed yet can no longer be answered; if the automation is
 paused and it was due to carry on, the run is cancelled ("Cancelled: the automation was paused while it
 waited."). If someone answers just as the pass closes it, only one wins.
-Involved: FLOW-F16, FLOW-F28, FLOW-F29
+Involved: FLOW-F16, FLOW-F28, FLOW-F29, FLOW-F40
 
 ### FLOW-F31 Send a message to a customer
 <!-- from WORKBOOK.md sha256:d3fa8d3d122d -->
@@ -1392,7 +1395,7 @@ request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:374af8aa0dfb -->
+<!-- from WORKBOOK.md sha256:0129c18da605 -->
 Status: done
 Actor: the platform, assistant
 Screen: none (it is seen in History)
@@ -1438,7 +1441,8 @@ Steps:
      Cancelling a reservation or an appointment is never offered to it this way.
 5. When it answers without asking for anything else, the history says "The assistant answered:" and, below it,
    what it answered, with the same format as in its panel: tables, lists, quotes and links to the business's
-   screens (BASE-F95). The run carries on with the steps after it.
+   screens (BASE-F95). The run carries on with the steps after it. What it answers is handed over apart from what it
+   says to itself while it works, which is neither kept nor sent to anybody.
 In: the request, what the step names and the automation has been granted, and the run's data.
 Out: what it answered in the end, after the changes, for the steps after it and in the history; with "Ask me
 first", also the person's last answer. What it looks up or changes notifies as if the automation did it.
@@ -1459,7 +1463,7 @@ over while it thinks, it asks again after 5 minutes, from what it had already do
 the action is no longer granted, it is not done, and the notice names it as the history does: ""…" is no
 longer allowed or available, so the assistant's change was not made."; if the action no longer exists, "That
 action is no longer allowed or available, so the assistant's change was not made.".
-Involved: APPOINTMENT-F06, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F39
+Involved: APPOINTMENT-F06, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F39, FLOW-F40
 
 ### FLOW-F39 The SaaS serves an automation's AI step
 <!-- from WORKBOOK.md sha256:657c1d83a4d1 -->
@@ -1487,6 +1491,29 @@ offered, nothing is searched: it gets the reason back, to say it, without the Hu
 spending anything of the business's searches.
 Involved: FLOW-F37, FLOW-F38
 
+### FLOW-F40 Learn that an automation is waiting for your answer
+<!-- from WORKBOOK.md sha256:5717569988e2 -->
+Status: done
+Actor: owner, administrator, manager, employee
+Screen: Automations
+Steps:
+1. An automation stops to ask, or the assistant wants to make a change with "Ask me first". The Hub's
+   bell counts the questions you can answer, the same ones **Waiting for your answer** shows: "1
+   automation is waiting for your answer" ("2 automations are waiting for your answer"), with "Nothing goes ahead
+   until you say yes or no."; the ring of the bell shows how long is left until the first one expires.
+2. "Answer now" opens **Automations**, with **Waiting for your answer** at the very top.
+3. In the installed app a system notification alerts too, one per question: "An automation is waiting for your
+   answer", with the automation and what it asks ("Answer on WhatsApp · Book a table"; in a change by the assistant,
+   its action in your language). Tapping it opens **Automations**.
+4. When someone answers it, when it expires or when the automation is deleted, the bell stops counting it
+   by itself; with none, it does not show.
+In: the questions waiting and what the person can answer.
+Out: the count (`flow.question.count_pending`) and the notices (`flow.question.notices`); nothing changes.
+If it fails: the bell keeps the last thing it read and says so with **Retry**; the question is still in **Waiting for
+your answer**. With notifications denied on the device, only the bell tells.
+Involved: the bell in the top bar, the installed app's notifications, BASE-F113, FLOW-F28, FLOW-F29, FLOW-F30,
+FLOW-F38
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:c2685f993ae6 -->
 
@@ -1511,7 +1538,7 @@ shows. The "yes" is only for what the card showed: if before confirming another 
 nothing is touched and the new card shows.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:21716e10b51c -->
+<!-- from WORKBOOK.md sha256:5c0935d1a9f4 -->
 
 | What it gives | Who may | Flows | Service |
 |---|---|---|---|
@@ -1528,11 +1555,13 @@ nothing is touched and the new card shows.
 | The names of the business's secrets, never their value, and whether the server can keep them (live) | manage | F26, F27 | `flow.secret.list` |
 | The questions this person is waiting to answer, those that expire first at the top, up to 100, and of each change by the assistant its action and its data in words, read as that person and in their language (live) | answer | F01, F29, F38 | `flow.question.list` |
 | A question waiting for an answer, as it shows in "Waiting for your answer", only for whoever can answer it | answer (their role) | F29 | `flow.question.get` |
+| How many questions are waiting for this person's answer and when the first one expires: the bell counts it; it is no tool of the assistant (live) | answer | F40 | `flow.question.count_pending` |
+| The questions waiting for their answer asked lately, newest first, with their automation and what they ask: the device's notices; it is no tool of the assistant (live) | answer | F40 | `flow.question.notices` |
 | The ready-made automations the active apps bring, with what they do, their permissions and why, and the one set up from each (on, "New version", what it would repair); and those the business cannot use, with their reason (live; the assistant reads on with `offset` where an answer too long to be told at once was cut) | see | F01, F33–F36 | `flow.recipe.list` |
 | The automation built from one another app brings: what the assistant's card reads to name it when pausing it, restoring it or repairing it, and what those actions check before showing it; it is not a tool of the assistant and has no route in the API | see | F34–F36 | `flow.recipe.automation` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:fc67ed817046 -->
+<!-- from WORKBOOK.md sha256:f2dc6cbc8001 -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
@@ -1546,7 +1575,7 @@ nothing is touched and the new card shows.
 | Leaves an assistant's draft | manage | F17 | `flow.draft.propose` |
 | Discards a draft | manage | F19 | `flow.draft.dismiss` |
 | Starts the automations of a notice | only the platform | F21 | `flow.run.react` |
-| When a customer's data are erased, cancels the runs that could still go on with hers and makes every run that names her card, also one that has ended, forget what it read and the free texts of its history (CUSTOMER-F16) | only the platform | F23 | `flow.customer.erase` |
+| When a customer's data are erased, cancels the runs that could still go on with hers and makes every run that names her card, or the erased WhatsApp conversation, also one that has ended, forget what it read and the free texts of its history (CUSTOMER-F16) | only the platform | F23 | `flow.customer.erase` |
 | Starts the scheduled or dated ones that are due | only the platform | F22 | `flow.schedule.fire_due` |
 | Carries on the runs whose wait is over | only the platform | F23 | `flow.run.resume_due` |
 | Resumes a run stopped by an error at the step that failed | manage | F24 | `flow.run.retry` |
@@ -1589,7 +1618,7 @@ nothing is touched and the new card shows.
 Notices carry ids, never names or contents.
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:02348b741259 -->
+<!-- from WORKBOOK.md sha256:e536265db5dc -->
 - **To all the notices of the active apps** (FLOW-F21), except its own: it is the only app that listens to
   any notice. It does other apps' actions and queries **by their name** (`task.task.create`), with their
   rules and their messages, never touching their data; that is why it needs no app (`requires` empty): an
@@ -1606,7 +1635,8 @@ Notices carry ids, never names or contents.
   business.
 - **To its own `flow.run.parked`**: when a run waits for "Call another system", the worker makes the call
   (`flow.run.call`, FLOW-F27); never the request that left it waiting.
-- **To the erasure of a customer's data** (`customer.customer.erased`, CUSTOMER-F16): before starting what waits
+- **To the erasure of a customer's data** (`customer.customer.erased`, CUSTOMER-F16) **and of a
+  WhatsApp conversation** (`whatsapp_inbox.conversation.erased`, WHATSAPP_INBOX-F10): before starting what waits
   for that notice, and in the same delivery, it cancels the runs that wait, call, ask or can be resumed and whose
   kept data name that card (`flow.customer.erase`, FLOW-F23 and F24); what their steps read and their questions'
   texts are emptied. In the same pass, every run that names the card, also one that has already ended, forgets the

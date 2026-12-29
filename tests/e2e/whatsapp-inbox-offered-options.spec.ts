@@ -1,7 +1,7 @@
 // A guest picks one of the times offered by writing its number (apps/whatsapp_inbox/WORKBOOK.md WHATSAPP_INBOX-F19). The
 // owner turns «Book a table» on (WHATSAPP_INBOX-F15) with the book reviewing new reservations; a guest asks for 21:00, there
-// is no room and the answer offers a short numbered list; the guest writes «el 2» and, since the answer hears the list it
-// last wrote them, the second time waits for the owner's «Approve» in «Waiting for your answer» and the Reservations book
+// is no room and the answer offers a short numbered list; the guest writes «el 2» and, since the answer hears what was
+// said before, the second time waits for the owner's «Approve» in «Waiting for your answer» and the Reservations book
 // shows it (WHATSAPP_INBOX-F24). The inbox shows the list and the «el 2» in the guest's conversation.
 // End to end with the real dependencies, as reservation-whatsapp.spec.ts does: the Hub of this stack, its SaaS's gateway
 // and, behind it, the e2e's provider (assistant-provider.ts, started by this spec; the SaaS seeded with it, README «El
@@ -55,7 +55,7 @@ for number in PhoneNumber.objects.filter(phone_number_id='${NUMBER_ID}'):
 }
 
 /** The guest writes `text` from `phone` and the answer asks the assistant once: what the user turn of that request
- *  said (the Hub's prompt, with her words and what the business last wrote her). */
+ *  said (the Hub's prompt, with her words and what was said before). */
 async function writes(phone: string, text: string): Promise<string> {
   await customerWrites(phone, text, GUEST);
   const before = chats(provider()).length;
@@ -100,14 +100,14 @@ for (const viewport of VIEWPORTS) {
       const booking = { guest_name: GUEST, date: DAY.date, time: '21:30', party_size: 4, source: 'whatsapp' };
       const list = ['No table at 21:00, sorry. I have:', '1. 20:00', '2. 21:30', `E2E-ASK reservation__reservation__create ${JSON.stringify(booking)}`];
       const first = await writes(phone, `Table for 4 at 21:00, please\nE2E-OFFER ${list.join(' | ')}`);
-      expect(first).toContain('———\\n\\n———'); // nothing was offered to her before
+      expect(first).toContain('———\\n\\n———'); // nothing was said before
       expect(lastWritten(phone)).toBe(list.join('\n'));
       expect(psql(`select count(*) from flow_question where flow_id in (select id from flow_flow where recipe = '${ANSWER}')`)).toBe('0');
 
       // She writes «el 2»: the answer hears the list it wrote her, and the second time waits for the owner's yes.
       const second = await writes(phone, 'el 2');
-      expect(second).toContain('———\\nel 2\\n———');
-      expect(second).toContain(JSON.stringify(list.join('\n')).slice(1, -1));
+      expect(second).toContain('] Customer: el 2\\n———');
+      expect(second).toContain(JSON.stringify(list.join('\n  ')).slice(1, -1));
       await page.goto('/flow/automations');
       const question = shown(page)
         .locator('[data-testid=flow-inbox] article')

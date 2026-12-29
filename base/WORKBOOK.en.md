@@ -3295,7 +3295,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F05, BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:72859c36b3f1 -->
+<!-- from WORKBOOK.md sha256:b5d81e9d9571 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3309,8 +3309,12 @@ Steps:
   3. Their message shows on the right just as they wrote it. Below, the assistant's bubble, with three dots that move
      until the first text arrives. In Spanish, the assistant addresses them with «tú» or «usted» as they write to it
      (when it does not show, «tú», as the screens do) and keeps it to the end of the answer, never mixing the two.
-     Everything it writes is in the person's language, also what it says while it looks things up or before it shows
-     a card: not a sentence in English nor words of another alphabet; records' names, as they are written.
+     Everything it writes is in the person's language: not a sentence in English nor words of another alphabet;
+     records' names, as they are written. What it writes just before it looks something up on its own or shows the
+     card of a change is its working note, not the answer: it leaves the bubble as soon as the lookup or the card comes
+     (if nothing written is left, the three dots come back) and is not kept in the conversation. Only what it says
+     before the card of a dangerous action, the summary the person checks before confirming it (BASE-F97), and the
+     warning that the card will ask a manager for their approval (BASE-F100) stay.
   4. While it answers, "Send" becomes "Stop", "Attach a file" turns off and the answer keeps
      appearing; the conversation scrolls down by itself. They can already write the next question, but it is not
      sent until this one ends.
@@ -3737,7 +3741,7 @@ failed: …" and the assistant tells it.
 Involved: BASE-F13, BASE-F84, BASE-F85, BASE-F97, BASE-F130
 
 ### BASE-F101 Ask it for several things in a row
-<!-- from WORKBOOK.md sha256:b63066914a0f -->
+<!-- from WORKBOOK.md sha256:d91d82470fcc -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3745,7 +3749,9 @@ Steps:
   1. The person asks for a chain ("create the category Drinks and the product Draught beer at €2.50").
   2. The assistant solves it in rounds: it reads what it needs without asking (several things in the same round, if it
      needs them), asks for an action, it is done and it goes on. All it says goes to the same bubble, and what each
-     round says in its own paragraph: never glued to the previous one.
+     round says in its own paragraph: never glued to the previous one. What it writes beside a lookup or the card of a
+     change is its working note and leaves the bubble (BASE-F93); what it says beside the card of a dangerous action,
+     the warning that a card will ask a manager for their approval (BASE-F100) and what it answers at the end stay.
   3. Each action that changes something asks for its own card (BASE-F97), one after the other, also those it asks for
      in the same round: accepting or cancelling the first does not answer for the next ones. If more wait behind it,
      the card carries "Cancel all", which cancels this one and those left.
@@ -4255,14 +4261,15 @@ somebody else entered in another one (BASE-F60), it leaves without asking.
 Involved: BASE-F05, BASE-F58, BASE-F59, BASE-F60, INVOICE-F03, INVOICE-F36
 
 ### BASE-F113 Keep warning with the screen off (Android app)
-<!-- from WORKBOOK.md sha256:a0d41ca37d4c -->
+<!-- from WORKBOOK.md sha256:6952f661b97b -->
 Status: done
 Actor: system
 Screen: none; on Android, the ongoing notification "ERPlora is listening"
 Steps:
   1. In the ERPlora app, a person signs in to the business and hears some notice (a new kitchen ticket, an
      appointment the customer booked, a customer waiting for an answer on WhatsApp or a customer's email in the Email
-     inbox, a conversation of either inbox someone else assigned to them), and Android has not refused the notices.
+     inbox, a conversation of either inbox someone else assigned to them, an automation waiting for their answer), and
+     Android has not refused the notices.
   2. After the question about notices, when it is due (HUB_APP-F07), the Hub asks the app to stay listening, with the
      words of its ongoing notification in the person's language: "ERPlora is listening" and "You'll be warned when
      something needs your attention, even with the screen off.", in the channel "Notices with the screen off".
@@ -4280,7 +4287,7 @@ Hub does not know yet whether there is something to warn about, it asks the app 
 stops it nor turns it on again. Signing out never waits for the app more than 2 seconds. In a browser there is no app
 to ask. Refused notices are turned back on from "System" (BASE-F133).
 Involved: BASE-F135, HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133,
-WHATSAPP_INBOX-F07, WHATSAPP_INBOX-F09, EMAIL_INBOX-F05, EMAIL_INBOX-F15;
+WHATSAPP_INBOX-F07, WHATSAPP_INBOX-F09, EMAIL_INBOX-F05, EMAIL_INBOX-F15, FLOW-F40;
 hub#836
 
 ### BASE-F133 Turn this device's notices back on (Android app)

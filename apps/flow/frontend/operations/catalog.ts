@@ -50,6 +50,8 @@ export interface CatalogActionOut {
   outputs: string[];
   /** The `outputs` that only take the values of a list, by name (`priority`), each with its words; absent: none. */
   output_choices?: Record<string, EventChoiceOut[]>;
+  /** The `outputs` that are a yes or a no (`is_active`, a read's `found`); absent: none. */
+  yes_no?: string[];
   /** Whether «Ask the assistant» may use it (absent: it may not). */
   assistant?: boolean;
   /** Whether it needs a person's yes first: only «Ask the assistant» with «Ask me first» may use it (absent: no). */
@@ -66,6 +68,8 @@ export interface CatalogOut {
   actions: CatalogActionOut[];
   /** The installed apps that are off in the business: what a saved automation may still name (hub#1054). */
   off_apps: CatalogAppOut[];
+  /** How a yes and a no are written in the languages of the Hub, in lower case (`sí`, `true`), each with its value. */
+  yes_no_words?: Record<string, boolean>;
 }
 
 declare module '@erplora/ui/sdk' {

@@ -6,10 +6,10 @@ import json
 from apps.customer.models import Customer
 from apps.flow.models import Flow, Question
 from base.models import Hub
+from base.tests.assistant_turns import said, wants
 from base.tests.fake_gateway import gateway
 
 from .conftest import CHAT, HUB_DB, NOON, A, make_flow
-from .test_services_assistant_step import said, wants
 
 __all__ = ["gateway"]
 pytestmark = HUB_DB

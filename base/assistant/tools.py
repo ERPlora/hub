@@ -20,7 +20,7 @@ from base.operations import business_currency
 from base.only_theirs import hearing, told
 from base.permissions import refused_outright
 
-from . import cards, read_pages
+from . import cards, on_behalf, read_pages, screen_words
 from .relevance import FIND_TOOLS
 
 #: Never from the chat (the old hub's «destructive actions of the hub itself»): emptying the business; a file.
@@ -57,18 +57,21 @@ def catalog(ctx: OperationContext, *, active_labels: Collection[str] | None = No
 def run(ctx: OperationContext, op: Operation, arguments: str) -> shared.ToolOutcome:
     """``op`` run for ``ctx`` with the model's ``arguments`` (``live.assistant.run_tool``), its result told as the screens
     write it in the person's language: its hours on the business's clock, each amount by ``money_text``, in the
-    currency of the record that names one, else in the business's, and each record it names by its key by the name a
-    card gives it (``record_name``); a page it answers, without its images (``read_pages``). A read the person's role
+    currency of the record that names one, else in the business's, each record it names by its key by the name a card
+    gives it (``record_name``) and each code its screens name by that name in place of the code, a name the model gives
+    back taken as its code (``screen_words``); a page it answers, without its images (``read_pages``). A read the person's role
     kept to their own says so (``only_theirs``)."""
     try:
         business = business_currency(ctx.scope)
     except NotFound:
         business = DEFAULT_CURRENCY
-    with hearing() as heard:
+    with hearing() as heard, on_behalf.running():
         words = shared.ResultWords(
             zone=business_zone(),
             money=lambda value, named: money_text(value, named or business, language=ctx.language),
             reference=lambda value, prop: cards.record_name(op, ctx, value, prop),
+            by_name=screen_words.told_by_name,
         )
-        outcome = shared.run_tool(ctx, read_pages.in_words(op), arguments, words=words)
+        given = screen_words.given_as_codes(ctx, op, arguments)
+        outcome = shared.run_tool(ctx, read_pages.in_words(op), given, words=words)
     return told(outcome) if heard and op.kind == "query" else outcome

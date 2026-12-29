@@ -29,7 +29,7 @@ en su fecha (FLOW-F21, F22), y también con **Ejecutar ahora**.
 Solo el **propietario** y el **administrador** ven, montan y cambian las automatizaciones: una
 automatización actúa en nombre del negocio sin nadie delante. El **responsable** y el **empleado** solo
 contestan lo que una automatización les pregunta, en **Esperan tu respuesta** (FLOW-F29): es lo único que
-ven de la app.
+ven de la app. La campana y la app instalada les avisan cuando hay algo que contestar (FLOW-F40).
 
 ### Con el asistente
 
@@ -216,6 +216,7 @@ la barra vuelve a las automatizaciones (FLOW-F08).
 | FLOW-F37 | Paso «Pedírselo al asistente» | hecho |
 | FLOW-F38 | El asistente hace el paso que le toca dentro de una automatización | hecho |
 | FLOW-F39 | El SaaS atiende el paso de IA de una automatización | hecho |
+| FLOW-F40 | Enterarse de que una automatización espera tu respuesta | hecho |
 
 ### FLOW-F01 Entrar en Automatizaciones
 Estado: hecho (servidor y pantalla)
@@ -509,7 +510,9 @@ Pasos:
      sale como pastilla con «Quitar este dato». Un número con decimales se escribe con coma o con punto («2,5» y
      «2.5» son dos y medio) y se vuelve a ver con la marca del idioma; en «uno de», los valores se separan con comas o,
      si alguno lleva decimales, con punto y coma («2,5; 3»); «contiene» busca el texto tal como se escribe. Un dato que es un sí o un no (lo que deja un paso, como
-     «Falló», o uno del aviso que llega así, como «Por cliente») se compara con «Sí» o «No», elegido, y uno que deja
+     «Falló» o el «Activo» del cliente que encontró una consulta, o uno del aviso que llega así, como «Por cliente») se
+     compara con «Sí» o «No», elegido, o con los dos en «uno de»; uno guardado antes con «Sí» o «No» escritos a mano
+     se cumple igual y se abre ya elegido. Y uno que deja
      un paso y solo toma los valores de una lista (la prioridad y el estado de una tarea), eligiendo en ella por sus
      nombres («Prioridad igual a Alta»), como los del aviso; las
      condiciones del «Solo cuando…» del disparador son las mismas filas. Si no se cumplen todas, la
@@ -743,7 +746,8 @@ olvida en ese momento los nombres que traía lo que la arrancó y los textos lib
 llevar su nombre: la nota de
 una respuesta, lo que contestó el asistente o la app que hizo la acción (también de cada campo, y su texto
 técnico) y el título de la pregunta en un «no» o en un silencio. Cada uno dice «[borrado con los datos personales del cliente]»; lo que pasó
-se queda (cómo terminó, quién contestó y qué). Las de los demás clientes no cambian.
+se queda (cómo terminó, quién contestó y qué). Las de los demás clientes no cambian. Igual con las que nombran una
+conversación de WhatsApp cuando se borran sus datos (WHATSAPP_INBOX-F10).
 Si falla: si no se puede leer el historial, el mensaje en rojo con **Reintentar**; sin ejecuciones,
 «Todavía no se ha ejecutado.».
 Implicados: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
@@ -1063,7 +1067,7 @@ lo pregunte» (FLOW-F37, F38).
 Si falla: una pregunta vacía, o una espera de menos de una hora o de más de 30 días («1.000» son mil horas, no
 una), no se guarda, con el motivo en rojo debajo de su campo, que sigue diciendo lo escrito; una pregunta que nombra
 un secreto tampoco.
-Implicados: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38
+Implicados: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38, FLOW-F40
 
 ### FLOW-F29 Contestar lo que pregunta una automatización
 Estado: hecho
@@ -1105,7 +1109,7 @@ hecho nada.», «Esta pregunta se le hizo a otra persona: tú no puedes contesta
 en pausa, un sí (o un no que sigue) se niega en tu idioma con «Esta automatización está en pausa:
 enciéndela para ejecutarla.» y la pregunta espera; un no que para la ejecución sí se acepta. Borrar la
 automatización cancela sus preguntas.
-Implicados: FLOW-F16, FLOW-F28, FLOW-F30
+Implicados: FLOW-F16, FLOW-F28, FLOW-F30, FLOW-F40
 
 ### FLOW-F30 Cerrar lo que nadie contestó a tiempo
 Estado: hecho
@@ -1124,7 +1128,7 @@ a tiempo». Un segundo repaso no vuelve a cerrar nada.
 Si falla: una pregunta vencida que aún no ha cerrado el repaso ya no se puede contestar; si la automatización
 está en pausa y tocaba seguir, la ejecución se cancela («Cancelada: la automatización se puso en pausa
 mientras esperaba.»). Si alguien contesta justo cuando la cierra el repaso, gana uno solo.
-Implicados: FLOW-F16, FLOW-F28, FLOW-F29
+Implicados: FLOW-F16, FLOW-F28, FLOW-F29, FLOW-F40
 
 ### FLOW-F31 Mandar un mensaje a un cliente
 Estado: hecho
@@ -1395,7 +1399,8 @@ Pasos:
      Anular una reserva o una cita nunca se le ofrece así.
 5. Cuando contesta sin pedir nada más, el historial dice «El asistente ha contestado:» y, debajo, lo que contestó,
    con el mismo formato que en su panel: tablas, listas, citas y enlaces a pantallas del negocio (BASE-F95). La
-   ejecución sigue con los pasos de después.
+   ejecución sigue con los pasos de después. Lo que contesta lo entrega aparte de lo que se dice a sí mismo mientras
+   trabaja, que ni se guarda ni se manda a nadie.
 Entra: el encargo, lo que el paso nombra y la automatización tiene concedido, y los datos de la ejecución.
 Sale: lo que contestó al final, después de los cambios, para los pasos de después y en el historial; con «Que me
 lo pregunte», además, la última respuesta de la persona. Lo que consulta o cambia avisa como si lo hiciera la
@@ -1417,7 +1422,7 @@ los 5 minutos, desde lo que ya había hecho. Si alguien dice que sí cuando la a
 hace, y el aviso la nombra como el historial: ««…» ya no está permitida o disponible, así que el cambio del
 asistente no se ha hecho.»; si la acción ya no existe, «Esa acción ya no está permitida o disponible, así que el
 cambio del asistente no se ha hecho.».
-Implicados: APPOINTMENT-F06, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F39
+Implicados: APPOINTMENT-F06, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F39, FLOW-F40
 
 ### FLOW-F39 El SaaS atiende el paso de IA de una automatización
 Estado: hecho
@@ -1441,6 +1446,28 @@ un negocio que no funciona o una petición que no cuadra, no. Las automatizacion
 cupo del mes. Si el asistente pide buscar en la web aunque no se le ofrezca, no se busca: recibe el motivo, para
 decirlo, sin que el Hub vea nada ni se gaste nada de las búsquedas del negocio.
 Implicados: FLOW-F37, FLOW-F38
+
+### FLOW-F40 Enterarse de que una automatización espera tu respuesta
+Estado: hecho
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Automatizaciones
+Pasos:
+1. Una automatización se para a preguntar, o el asistente quiere hacer un cambio con «Que me lo pregunte». La campana
+   del Hub cuenta las preguntas que puedes contestar tú, las mismas que enseña **Esperan tu respuesta**: «1 automatización espera tu respuesta» («2 automatizaciones esperan tu respuesta»), con
+   «Nada sigue adelante hasta que digas que sí o que no.»; el aro de la campana enseña lo que queda para que caduque
+   la primera.
+2. «Contestar ahora» abre **Automatizaciones**, con **Esperan tu respuesta** arriba del todo.
+3. En la app instalada avisa además una notificación del sistema, una por pregunta: «Una automatización espera tu
+   respuesta», con la automatización y lo que pregunta («Contestar por WhatsApp · Reservar una mesa»; en un cambio
+   del asistente, su acción en tu idioma). Al tocarla se abre **Automatizaciones**.
+4. Al contestarla alguien, al caducar o al borrar la automatización, la campana deja de contarla sola; sin
+   ninguna, no sale.
+Entra: las preguntas que esperan y lo que la persona puede contestar.
+Sale: el recuento (`flow.question.count_pending`) y los avisos (`flow.question.notices`); nada cambia.
+Si falla: la campana conserva lo último que leyó y lo dice con **Reintentar**; la pregunta sigue en **Esperan tu
+respuesta**. Con las notificaciones negadas en el dispositivo, avisa solo la campana.
+Implicados: la campana de la barra superior, los avisos de la app instalada, BASE-F113, FLOW-F28, FLOW-F29, FLOW-F30,
+FLOW-F38
 
 ## Servicios: lo que entra y lo que sale
 
@@ -1481,6 +1508,8 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Los nombres de los secretos del negocio, nunca su valor, y si el servidor puede guardarlos (en vivo) | gestionar | F26, F27 | `flow.secret.list` |
 | Las preguntas que espera contestar esta persona, las que caducan antes primero, hasta 100, y de cada cambio del asistente su acción y sus datos en palabras, leídos como esa persona y en su idioma (en vivo) | contestar | F01, F29, F38 | `flow.question.list` |
 | Una pregunta que espera respuesta, como sale en «Esperan tu respuesta», solo para quien puede contestarla | contestar (su rol) | F29 | `flow.question.get` |
+| Cuántas preguntas esperan la respuesta de esta persona y cuándo caduca la primera: lo cuenta la campana; no es herramienta del asistente (en vivo) | contestar | F40 | `flow.question.count_pending` |
+| Las preguntas que esperan su respuesta hechas hace poco, de la más nueva a la más antigua, con su automatización y qué preguntan: los avisos del dispositivo; no es herramienta del asistente (en vivo) | contestar | F40 | `flow.question.notices` |
 | Las automatizaciones hechas que traen las apps activas, con lo que hacen, sus permisos y por qué, y la que se montó de cada una (encendida, «Versión nueva», qué repararía); y las que el negocio no puede usar, con su motivo (en vivo; el asistente sigue leyendo con `offset` donde se cortó una respuesta que no le cabía de una vez) | ver | F01, F33–F36 | `flow.recipe.list` |
 | La automatización que se montó desde una que trae otra app: lo que lee la tarjeta del asistente para nombrarla al pausarla, restaurarla o repararla, y lo que esas acciones comprueban antes de enseñarla; no es una herramienta del asistente ni tiene ruta en la API | ver | F34–F36 | `flow.recipe.automation` |
 
@@ -1498,7 +1527,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Deja un borrador del asistente | gestionar | F17 | `flow.draft.propose` |
 | Descarta un borrador | gestionar | F19 | `flow.draft.dismiss` |
 | Arranca las automatizaciones de un aviso | solo la plataforma | F21 | `flow.run.react` |
-| Al borrar los datos de un cliente, cancela las ejecuciones que aún podían seguir con lo suyo y hace olvidar lo que leyeron y los textos libres de su historial a toda ejecución que nombra su ficha, también a las terminadas (CUSTOMER-F16) | solo la plataforma | F23 | `flow.customer.erase` |
+| Al borrar los datos de un cliente, cancela las ejecuciones que aún podían seguir con lo suyo y hace olvidar lo que leyeron y los textos libres de su historial a toda ejecución que nombra su ficha, o la conversación de WhatsApp borrada, también a las terminadas (CUSTOMER-F16, WHATSAPP_INBOX-F10) | solo la plataforma | F23 | `flow.customer.erase` |
 | Arranca las de horario o fecha que toca | solo la plataforma | F22 | `flow.schedule.fire_due` |
 | Sigue las ejecuciones cuya espera terminó | solo la plataforma | F23 | `flow.run.resume_due` |
 | Reanuda una ejecución parada por un error en el paso que falló | gestionar | F24 | `flow.run.retry` |
@@ -1555,7 +1584,8 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   (`whatsapp_inbox.template_sample.detail`); al ejecutarse, la bandeja manda solo un archivo de este negocio.
 - **A su propio `flow.run.parked`**: cuando una ejecución espera a «Llamar a otro sistema», el worker hace la
   llamada (`flow.run.call`, FLOW-F27); nunca la petición que la dejó esperando.
-- **Al borrado de los datos de un cliente** (`customer.customer.erased`, CUSTOMER-F16): antes de arrancar lo que
+- **Al borrado de los datos de un cliente** (`customer.customer.erased`, CUSTOMER-F16) **y de una
+  conversación de WhatsApp** (`whatsapp_inbox.conversation.erased`, WHATSAPP_INBOX-F10): antes de arrancar lo que
   espera ese aviso, y en la misma entrega, cancela las ejecuciones que esperan, llaman, preguntan o se pueden
   reanudar y cuyo dato guardado nombra esa ficha (`flow.customer.erase`, FLOW-F23 y F24); lo que leyeron sus pasos y
   los textos de sus preguntas se vacían. En la misma pasada, toda ejecución que nombra la ficha, también una ya
@@ -1852,6 +1882,11 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   LOCKED` y luego su pregunta; nunca coge la automatización, así que no se cruza con quien contesta. Un paso
   posterior lee `steps.<id>.approved`, `.expired`, `.note` y `.answered_by`. Borrar la automatización cancela
   sus ejecuciones `asking` y sus preguntas. Este paso no pide permiso: no hace nada fuera de la app.
+- **Quién se entera** (FLOW-F40): la campana (`bell` de `apps.py`) lee `flow.question.count_pending` y los avisos del
+  dispositivo (`notices`), `flow.question.notices`, con `at` = cuándo se preguntó. Las dos (`queries/notices.py`)
+  comparten con `flow.question.list` la única definición de lo que una persona puede contestar (`pending_for`) y se
+  refrescan con `WAITING_EVENTS` de `events.py`: las preguntas y `flow.run.finished`, porque cancelar una ejecución
+  cierra la suya.
 - **Retención** (hub#699: 90 días fijos, sin ajuste por hub): la tarea programada
   `flow.run.prune` (`17 * * * *`, como mucho una vez por hora y solo cuando hay algo que olvidar) borra como
   mucho `PRUNE_BATCH` (500) ejecuciones terminadas (`succeeded`, `stopped`, `failed`, `cancelled`) cuya hora de
@@ -1895,6 +1930,10 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   ámbito del negocio, y `claim_assistant` y `claim_call` dejan que solo uno lo haga: ni dos turnos ni dos llamadas, caiga
   el tick en el minuto que caiga. Lo prueba `tests/test_worker_parked_runs.py` por el camino real del worker, con dos
   negocios con BD propia.
+- **La respuesta del asistente se entrega con su propia herramienta** (`assistant_answer.py`, FLOW-F38): todo turno ofrece,
+  además de las del paso, `answer`, y su `text` es lo único que leen los pasos siguientes. Si contesta con texto suelto,
+  se le pide otra vez obligándole a usarla (`once.fill`; cuesta un mensaje del mes). Su texto suelto no sale nunca: si esa
+  petición falla, falla el paso, y si vuelve sin nada que leer, la respuesta queda vacía. Las automatizaciones ya encendidas lo tienen sin actualizarse: lo hace el motor.
 - **Lo que ya no se puede leer** (hub#1766): un «Solo cuando…» o un «Solo sigue si…» guardado con una
   forma que el motor no entiende (escrito en crudo desde el admin o por una versión anterior) nunca se
   evalúa como «no se cumple»: la ejecución se para con `flow.filter_unreadable` o

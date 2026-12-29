@@ -13,7 +13,7 @@ import { type ComboOption, ConfirmDialog, type FormModalError, InlineFeedback, m
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { HubIcon, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonReorder, IonReorderGroup } from '@ionic/vue';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { judged } from '../../../../base/frontend/lib/judged';
 import { useLocale, useT } from '../composables/useT';
@@ -139,11 +139,14 @@ function resetForm(): void {
   update.error.value = null;
 }
 
+const choiceAdder = useTemplateRef<HTMLElement>('choiceAdder');
 function startEdit(choice: OptionOut): void {
   resetForm();
   editing.value = choice;
   article.value = { id: choice.product_id, label: choice.product_name };
   delta.value = choice.price_delta ? moneyFieldText(choice.price_delta, locale.value, money.value) : '';
+  // The form is below every choice of the course: bring it to whoever pressed «Edit».
+  void nextTick(() => choiceAdder.value?.scrollIntoView({ block: 'nearest' }));
 }
 
 // The business answers (or its currency changes) while a choice is being edited: a supplement the person has not
@@ -374,7 +377,10 @@ async function save(): Promise<void> {
       </ion-reorder-group>
     </div>
 
-    <template v-if="canManage">
+    <div
+      v-if="canManage"
+      ref="choiceAdder"
+    >
       <p
         v-if="editing"
         class="combo-course__editing"
@@ -427,7 +433,7 @@ async function save(): Promise<void> {
       <p class="combo-course__muted">
         {{ $t('combo.choices.deltaHelp') }}
       </p>
-    </template>
+    </div>
     <InlineFeedback
       v-if="courseError"
       tone="danger"

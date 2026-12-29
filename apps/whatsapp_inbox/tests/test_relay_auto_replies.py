@@ -39,6 +39,7 @@ from apps.reservation.tests.conftest import make_reservation, open_week, set_rul
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, A, connect, ctx_for, receive, run
 from base.models.scheduler import TaskSchedule
+from base.tests.assistant_turns import offered, said, wants
 from base.tests.fake_gateway import gateway, signed  # noqa: F401 - the fixture
 from base.tenancy.context import current_alias
 
@@ -46,23 +47,11 @@ pytestmark = HUB_DB_COMMITTED
 
 CHAT = "/internal/assistant/chat"
 SEND = "/internal/whatsapp/send"
-QUOTA = {"used": 1, "limit": 300, "resets_at": "2026-11-01T00:00:00Z", "demo": False}
 TABLE_REF = "whatsapp_inbox/reservation_from_whatsapp"
 BOOKING_REF = "whatsapp_inbox/appointment_from_whatsapp"
 LUCIA = "+34600111222"
 THANKS = "Thanks for writing! Let me check the reservations book and I will come straight back to you."
-SORRY = (
-    "Sorry, I cannot check the reservations right now. Someone from the team will answer you here as soon as they can."
-)
-
-
-def said(text: str) -> dict:
-    return {"output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}], "continuation": None, "quota": QUOTA}
-
-
-def wants(name: str, arguments: dict) -> dict:
-    call = {"type": "function_call", "call_id": "call_1", "name": name.replace(".", "__"), "arguments": json.dumps(arguments)}
-    return {"output": [call], "continuation": "token-1", "quota": QUOTA}
+SORRY = "Sorry, I cannot answer you right now. Someone from the team will write to you here as soon as they can."
 
 
 def door_takes(gateway, times: int) -> None:  # noqa: F811 - the fixture
@@ -74,8 +63,9 @@ def outbound() -> list[str]:
     return list(Message.objects.filter(direction="outbound").order_by("created_at", "id").values_list("body", flat=True))
 
 
-def offered(seen) -> list[str]:
-    return [tool["name"] for tool in seen.body["tools"]]
+def said_before(prompt: str) -> str:
+    """The conversation the assistant was told, between its two lines (the message's own come first)."""
+    return prompt.split("\n———\n")[3]
 
 
 def answer_yes(django_capture_on_commit_callbacks) -> Question:
@@ -114,7 +104,7 @@ def test_a_guest_with_no_card_gets_one_from_whatsapp_and_the_assistant_hears_the
     tick()
 
     card, asked, prompt = card_made_and_what_was_asked(gateway)
-    assert "\n———\nMesa para 4 el sábado a las 21\n———\n" in prompt  # their words alone on their lines
+    assert "] Customer: Mesa para 4 el sábado a las 21\n———\n" in prompt  # their words alone on their lines
     assert LUCIA in prompt and str(card.id) not in prompt  # their card is fixed on a booking, never told
     assert outbound() == [THANKS, "¿Para cuántas personas?"]
 
@@ -217,6 +207,7 @@ def test_a_guest_asks_for_a_table_and_after_the_owner_s_yes_it_is_booked_with_th
         "reservation__reservation__update",
         "reservation__reservation__cancel",
         "reservation__waitlist__create",
+        "answer",
     ]
     assert Reservation.objects.count() == 0
 
@@ -237,7 +228,7 @@ def test_a_guest_who_answers_the_2nd_of_the_times_offered_is_booked_at_it_after_
     gateway, tick, django_capture_on_commit_callbacks  # noqa: F811 - the fixture
 ):
     """F19: with no room at the time asked, the assistant offers a short numbered list; when the guest then writes «el 2»,
-    the assistant hears that list again (what the business last wrote them, between its two lines), so it books the 2nd
+    the assistant hears that list again (in what was said before, between its two lines), so it books the 2nd
     after the owner's yes instead of asking again."""
     restaurant()
     door_takes(gateway, 4)
@@ -262,8 +253,8 @@ def test_a_guest_who_answers_the_2nd_of_the_times_offered_is_booked_at_it_after_
     first, second = gateway.sent(CHAT)
     assert "\n———\n\n———\n" in first.body["messages"][0]["content"]  # nothing was offered before her first message
     prompt = second.body["messages"][0]["content"]
-    assert "\n———\nel 2\n———\n" in prompt
-    assert f"\n———\n{offer}\n———\n" in prompt  # the list she answers, on its own lines
+    assert "] Customer: el 2\n———\n" in prompt
+    assert said_before(prompt).endswith("Business: " + offer.replace("\n", "\n  "))  # the list she answers
     answer_yes(django_capture_on_commit_callbacks)
     tick()
 
@@ -624,7 +615,6 @@ RESCHEDULE_APPOINTMENT = "appointment.appointment.reschedule"
 CANCEL_APPOINTMENT = "appointment.appointment.cancel"
 SLOTS = "appointment.availability.slots"
 DIARY_THANKS = "Thanks for writing! Let me check the diary and I will come straight back to you."
-DIARY_SORRY = "Sorry, I cannot check the diary right now. Someone from the team will answer you here as soon as they can."
 
 
 def salon():
@@ -658,13 +648,14 @@ def test_she_has_no_card_asks_for_an_appointment_and_after_the_owner_s_yes_it_is
 
     assert outbound() == [DIARY_THANKS]
     card, asked, prompt = card_made_and_what_was_asked(gateway)
-    assert "\n———\n¿Tenéis hueco el lunes a las 10 para un corte?\n———\n" in prompt  # her words alone on their lines
+    assert "] Customer: ¿Tenéis hueco el lunes a las 10 para un corte?\n———\n" in prompt  # her words alone on their lines
     assert LUCIA in prompt and str(card.id) not in prompt  # her card is fixed on a booking, never told
     assert offered(asked) == [
         "appointment__availability__slots",
         "appointment__appointment__create",
         "appointment__appointment__reschedule",
         "appointment__appointment__cancel",
+        "answer",
     ]
     assert not {"customer_id", "source"} & tool_inputs(asked, CREATE_APPOINTMENT)  # never the assistant's to say
     assert "for_customer" not in tool_inputs(asked, SLOTS)
@@ -789,7 +780,7 @@ def test_the_free_times_she_is_offered_are_a_customer_s_and_nothing_waits_for_th
 def test_she_answers_the_2nd_of_the_times_offered_and_the_assistant_hears_that_list(
     gateway, tick, anytime, django_capture_on_commit_callbacks  # noqa: F811 - the fixture
 ):
-    """F19: when she writes «el 2», the assistant hears the list again (what the salon last wrote her, on its own lines)."""
+    """F19: when she writes «el 2», the assistant hears the list again (in what was said before)."""
     cut, ana = salon()
     door_takes(gateway, 4)
     offer = "Tengo:\n1. Lunes a las 10:00\n2. Lunes a las 11:30"
@@ -805,8 +796,8 @@ def test_she_answers_the_2nd_of_the_times_offered_and_the_assistant_hears_that_l
 
     _first, second = gateway.sent(CHAT)
     prompt = second.body["messages"][0]["content"]
-    assert "\n———\nel 2\n———\n" in prompt
-    assert f"\n———\n{offer}\n———\n" in prompt
+    assert "] Customer: el 2\n———\n" in prompt
+    assert said_before(prompt).endswith("Business: " + offer.replace("\n", "\n  "))
     answer_yes(django_capture_on_commit_callbacks)
     tick()
 
@@ -824,7 +815,7 @@ def test_when_the_assistant_fails_she_gets_the_diary_s_apology_and_her_conversat
 
     tick()
 
-    assert outbound() == [DIARY_THANKS, DIARY_SORRY]
+    assert outbound() == [DIARY_THANKS, SORRY]
     assert Conversation.objects.get().needs_attention is True
     assert Appointment.objects.count() == 0
 

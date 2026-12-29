@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // CategoryPicker — which categories of the catalog's source the website shows: none chosen = every category (the
 // usual default of Shopify's and Square's online catalogs). The categories are read from `website.catalog.categories`
-// (the website's own read of Inventory or Services, never their operations from here) each time the source changes;
-// while they load the select waits, and a failed read says so.
-import { type ApiError, useLiveClient } from '@erplora/ui/sdk';
+// (the website's own read of Inventory or Services, never their operations from here) each time the source changes
+// and each time the page comes back on view, where a category may have been made or renamed meanwhile; while they load
+// the select waits, and a failed read says so.
+import { type ApiError, onPageReturn, useLiveClient } from '@erplora/ui/sdk';
 import { IonNote, IonSelect, IonSelectOption } from '@ionic/vue';
 import { ref, shallowRef, watch } from 'vue';
 
@@ -28,26 +29,25 @@ const loading = ref(false);
 const failed = ref<ApiError | null>(null);
 let asked = 0;
 
-watch(
-  () => props.source,
-  async (source) => {
-    const mine = ++asked;
-    loading.value = true;
-    failed.value = null;
-    try {
-      const answer = await client.api.call('website.catalog.categories', { source });
-      if (mine === asked) categories.value = answer.categories;
-    } catch (error) {
-      if (mine === asked) {
-        categories.value = [];
-        failed.value = error as ApiError;
-      }
-    } finally {
-      if (mine === asked) loading.value = false;
+async function read(source: CatalogSource): Promise<void> {
+  const mine = ++asked;
+  loading.value = true;
+  failed.value = null;
+  try {
+    const answer = await client.api.call('website.catalog.categories', { source });
+    if (mine === asked) categories.value = answer.categories;
+  } catch (error) {
+    if (mine === asked) {
+      categories.value = [];
+      failed.value = error as ApiError;
     }
-  },
-  { immediate: true },
-);
+  } finally {
+    if (mine === asked) loading.value = false;
+  }
+}
+
+watch(() => props.source, read, { immediate: true });
+onPageReturn(() => void read(props.source));
 
 function pick(value: unknown): void {
   emit('update:modelValue', Array.isArray(value) ? value.map(String) : []);

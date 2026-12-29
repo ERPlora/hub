@@ -19,6 +19,7 @@ class WhatsappInboxConfig(LiveAppConfig):
         "Conversation": "history",
         "Message": "history",
         "Note": "history",
+        "Settings": "settings",
         "TemplateSample": "outside",
         "Template": "outside",
     }

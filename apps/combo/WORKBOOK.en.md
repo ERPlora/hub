@@ -306,7 +306,7 @@ what was said, nothing is withdrawn and the new card comes up.
 Involved: SALE-F12, COMBO-F15
 
 ### COMBO-F05 Set up the courses of a menu
-<!-- from WORKBOOK.md sha256:791a043cd3db -->
+<!-- from WORKBOOK.md sha256:7ae83ee41b54 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -320,7 +320,7 @@ Steps:
    menu).
 4. Tap "Save": the course goes in last, which is the last one asked.
 5. To change the order the courses are asked in, drag the handle or use "Move up" and "Move down": the new
-   order is saved whole at once. "Edit details" opens the course in the form and keeps its place. "Withdraw" removes it with
+   order is saved whole at once. "Edit details" opens the course in the form, which the screen brings into view with the cursor on the name, and keeps its place. "Withdraw" removes it with
    its choices, after confirming it.
 6. Leaving the builder with a course half written, or with one opened in "Edit details" and changed, first asks
    "Discard changes?": "Keep editing" keeps it and "Discard changes" leaves without it, and the menu, opened again,
@@ -343,7 +343,7 @@ Afternoon snack".
 Involved: COMBO-F15
 
 ### COMBO-F06 Choose the products of each course and their supplement
-<!-- from WORKBOOK.md sha256:cf5691e8cac0 -->
+<!-- from WORKBOOK.md sha256:2d7c9bf8a84e -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -358,8 +358,8 @@ Steps:
    they were ticked). For
    a whole category, choose it in "Category": the list shows its products and "Tick all of
    “Desserts” (6)" ticks the ones the course does not offer yet.
-4. To change the product or the supplement of a choice, tap its pencil: the form says
-   "Editing «Flan». It keeps its position in the course.". With the handle, move up or move down
+4. To change the product or the supplement of a choice, tap its pencil: the form, which the screen brings into
+   view, says "Editing «Flan». It keeps its position in the course.". With the handle, move up or move down
    it is reordered; the bin removes it, after confirming it.
 5. Leaving the builder with a product picked or a supplement typed and not added first asks "Discard changes?", as a
    course half written does, and the menu, opened again, shows without them.
