@@ -7,8 +7,9 @@
 // Name, Language, Category, Status in Meta (Meta's reason, where it is on its way to Meta, and that one made in
 // WhatsApp Manager the Hub cannot fill is not sent nor edited here) and Text;
 // «Add template» and a row open the form (F29, F30), a template at its own address over the list, Delete asks first
-// (F31), «Send to Meta again» hands over again what did not get there. Between the number and the templates, «What do
-// you use it for?» (AutoReplyCards, F14–F18), only for a business with Citas or Reservas on.
+// (F31), «Send to Meta again» hands over again what did not get there. Between the number and the templates, «Your
+// messages» (MessageSettings, F40) and, only for a business with Citas or Reservas on, «What do you use it for?»
+// (AutoReplyCards, F14–F18).
 import {
   ConfirmDialog,
   type DataTableAction,
@@ -25,6 +26,7 @@ import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import AutoReplyCards from './AutoReplyCards.vue';
+import MessageSettings from './MessageSettings.vue';
 import NumberConnection from './NumberConnection.vue';
 import TemplateFormModal from './TemplateFormModal.vue';
 
@@ -182,6 +184,14 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
       >
         {{ $t('whatsapp_inbox.loading') }}
       </p>
+    </section>
+
+    <section
+      class="wa-settings__block"
+      data-testid="whatsapp-inbox-settings-messages"
+    >
+      <h2>{{ $t('whatsapp_inbox.settings.messages.title') }}</h2>
+      <MessageSettings />
     </section>
 
     <!-- «What do you use it for?» (F14–F18): only where an answer can book, so nobody else asks Automatizaciones. -->
