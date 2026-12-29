@@ -56,10 +56,6 @@
     "service.service.restore": {"status": ["active", "archived", "unconfigured"]},
     "service.service.set_image": {"status": ["active", "archived", "unconfigured"]},
     "service.service.update": {"status": ["active", "archived", "unconfigured"]},
-    "tax.alias.resolve": {"matched_by": ["alias", "key", "name"]},
-    "tax.rate.calculate": {"tax_operation_class": ["exempt", "not_subject", "not_subject_location", "subject", "subject_reverse"], "source": ["fallback_zero", "rule"]},
-    "tax.settings.get": {"tax_kind": ["igic", "ipsi", "vat"]},
-    "tax.settings.update": {"tax_kind": ["igic", "ipsi", "vat"]},
     "verifactu.certificate.remove": {"representation.status": ["approved", "none", "returned", "revoked", "submitted"], "representation.submission.document_type": ["dni", "nie"], "representation.submission.documents[]": ["id_copy", "representation_proof", "signature_sample", "signed_model"], "representation.history[].status": ["approved", "none", "returned", "revoked", "submitted"]},
     "verifactu.config.back_to_testing": {"representation.status": ["approved", "none", "returned", "revoked", "submitted"], "representation.submission.document_type": ["dni", "nie"], "representation.submission.documents[]": ["id_copy", "representation_proof", "signature_sample", "signed_model"], "representation.history[].status": ["approved", "none", "returned", "revoked", "submitted"]},
     "verifactu.config.get": {"representation.status": ["approved", "none", "returned", "revoked", "submitted"], "representation.submission.document_type": ["dni", "nie"], "representation.submission.documents[]": ["id_copy", "representation_proof", "signature_sample", "signed_model"], "representation.history[].status": ["approved", "none", "returned", "revoked", "submitted"]},
@@ -101,17 +97,6 @@
     "invoice.series.create": ["invoice_type"],
     "invoice.series.get": ["invoice_type"],
     "invoice.series.list": ["rows[].invoice_type"],
-    "invoice.series.update": ["invoice_type"],
-    "tax.rate.calculate": ["components[].tax_type"],
-    "tax.rule.activate": ["country_code"],
-    "tax.rule.bulk_create": ["rules[].country_code"],
-    "tax.rule.create": ["country_code"],
-    "tax.rule.deactivate": ["country_code"],
-    "tax.rule.end": ["country_code"],
-    "tax.rule.list": ["rows[].country_code"],
-    "tax.rule.parent_candidates": ["rows[].country_code"],
-    "tax.rule.status": ["country_code"],
-    "tax.settings.get": ["country_code"],
-    "tax.settings.update": ["country_code"]
+    "invoice.series.update": ["invoice_type"]
   }
 }

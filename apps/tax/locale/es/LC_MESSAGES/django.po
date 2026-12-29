@@ -327,3 +327,43 @@ msgstr "Crear categorías fiscales y reglas, y cambiar el territorio fiscal"
 
 msgid "Use only lowercase letters without accents, digits, dots (.) and underscores (_), starting with a letter (for example food.takeaway)."
 msgstr "Usa solo minúsculas sin tilde, números, puntos (.) y guiones bajos (_), empezando por una letra (por ejemplo, comida.llevar)."
+
+msgctxt "tax operation class"
+msgid "Subject"
+msgstr "Sujeta"
+
+msgctxt "tax operation class"
+msgid "Reverse charge"
+msgstr "Inversión del sujeto pasivo"
+
+msgctxt "tax operation class"
+msgid "Exempt"
+msgstr "Exenta"
+
+msgctxt "tax operation class"
+msgid "Not subject"
+msgstr "No sujeta"
+
+msgctxt "tax operation class"
+msgid "Not subject (place of supply)"
+msgstr "No sujeta (reglas de localización)"
+
+msgctxt "tax category found by"
+msgid "Key"
+msgstr "Clave"
+
+msgctxt "tax category found by"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "tax category found by"
+msgid "Alias"
+msgstr "Alias"
+
+msgctxt "tax rate set by"
+msgid "Rule"
+msgstr "Regla"
+
+msgctxt "tax rate set by"
+msgid "No rule: 0 %"
+msgstr "Sin regla: 0 %"

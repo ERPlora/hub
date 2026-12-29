@@ -15,7 +15,7 @@ from base.business import country_name
 def test_every_country_a_rule_takes_is_declared():
     """A code the schemas take and the app does not label would reach the card as its code."""
     assert [code for code, _ in COUNTRY_LABELS] == list(COUNTRY_CODES)
-    assert CHOICES == {"country_code": COUNTRY_LABELS}
+    assert CHOICES["country_code"] == COUNTRY_LABELS
 
 
 def test_the_app_declares_them_for_the_assistant():

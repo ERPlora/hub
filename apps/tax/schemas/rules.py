@@ -30,6 +30,7 @@ from apps.tax.schemas.fields import (
     _blank_to_none,
 )
 from apps.tax.schemas.jurisdiction import (
+    COUNTRY_LIST,
     COUNTRY,
     REGION,
     CountryCode,
@@ -249,7 +250,7 @@ class RuleEndIn(RuleRefIn):
 
 class RuleOut(Schema):
     id: UUID = Field(description="The rule's id.")
-    country_code: str = Field(description=COUNTRY)
+    country_code: str = Field(description=COUNTRY, json_schema_extra=COUNTRY_LIST)
     region_code: str | None = Field(description=REGION)
     tax_category_key: str = Field(description="The key of its category.")
     tax_category_name: str = Field(
@@ -294,7 +295,7 @@ class RuleBulkOut(Schema):
 
 
 class RuleStatusOut(Schema):
-    country_code: str = Field(description="The country counted: the one asked, or the business's.")
+    country_code: str = Field(description="The country counted: the one asked, or the business's.", json_schema_extra=COUNTRY_LIST)
     matching_rules: int = Field(
         description="Active root rules in force today in that country (another country's never count)."
     )
