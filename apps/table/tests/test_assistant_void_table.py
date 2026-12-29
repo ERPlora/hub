@@ -6,7 +6,9 @@ import json
 
 import pytest
 from live.context import OperationContext
+from live.errors import Conflict
 
+from apps.sale.models.orders import Order
 from apps.table.queries import floor
 from base import activation
 from base.tests import card_turn
@@ -126,3 +128,17 @@ def test_whoever_may_not_see_the_tables_hears_of_none_and_still_voids(void, tabl
     session = seat(table)
     asking = ctx_for(permissions=set(ctx_for().permissions) - {missing}, language="es")
     assert heard(void, session.order_id, asking)["table"] is None
+
+
+@pytest.mark.parametrize("failure", [Conflict("The floor cannot be read.", code="table.unreadable"), RuntimeError("boom")])
+def test_a_floor_that_cannot_be_read_names_no_table_and_the_check_stays_voided(void, table, monkeypatch, caplog, failure):
+    session = seat(table)
+
+    def unreadable(scope):
+        raise failure
+
+    monkeypatch.setattr(floor, "waiting_tables", unreadable)
+    answer = heard(void, session.order_id)
+    assert (answer["status"], answer["table"]) == ("voided", None)
+    assert Order.objects.get(pk=session.order_id).status == Order.Status.VOIDED
+    assert "table.table.get" in caplog.text
