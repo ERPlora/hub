@@ -20,6 +20,7 @@ from apps.flow import queries
 from apps.flow.apps import RUN_ACTOR
 from apps.flow.models import Flow, FlowRun, Question
 from apps.task.models import Task
+from base.models import Hub
 from base.tests.fake_gateway import gateway, signed  # noqa: F401 - the fixture
 
 from .conftest import A, CHAT, HUB_DB, NOON, QUOTA, ctx_for, make_flow, run
@@ -78,6 +79,22 @@ def test_run_now_answers_at_once_and_the_worker_asks_the_assistant(gateway, cloc
     assert Task.objects.get().title == "Call Ana back tomorrow"
     assert [entry["outcome"] for entry in done.log] == ["thinking", "assistant_answered", "done"]
     assert done.log[1]["text"] == "Call Ana back tomorrow"
+
+
+def test_the_step_is_told_the_business_s_clock_and_the_next_days_with_their_names(gateway, clock, worker):
+    # FLOW-F38, BASE-F93: «look for a free slot tomorrow» needs the same days the chat is told, on the same clock.
+    clock(dt.datetime(2026, 12, 29, 0, 8, tzinfo=dt.UTC))
+    Hub.objects.update_or_create(slug=A.key, defaults={"name": "Bar A", "timezone": "Europe/Madrid"})
+    flow = manual([step()])
+    gateway.reply(CHAT, json=said("Nothing to do"))
+    start(worker, flow)
+    worker()
+    [seen] = gateway.sent(CHAT)
+    told = seen.body["instructions"]
+    assert "- Time zone: Europe/Madrid. Now there: Tuesday 2026-12-29 01:08 (UTC+01:00)." in told
+    assert "tomorrow, Wednesday 2026-12-30; Thursday 2026-12-31; Friday 2027-01-01; " in told
+    # What changes each minute goes last, behind what the provider's cache may reuse.
+    assert told.index("nobody is watching") < told.index("Now there: ")
 
 
 def test_only_the_tools_the_step_names_and_the_automation_was_granted_are_offered(gateway, clock, worker):

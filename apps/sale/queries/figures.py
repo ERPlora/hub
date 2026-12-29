@@ -20,6 +20,7 @@ from apps.invoice.queries.refunds import taken_off, taken_off_each
 from apps.sale import pricing
 from apps.sale.models.refunds import Refund, RefundLine
 from apps.sale.models.sales import Sale, SaleLine
+from apps.sale.queries.method_totals import by_payment_method
 from apps.sale.queries.ownership import SALES, VOUCHER_SESSIONS
 from apps.sale.schemas.fields import EmptyIn
 from apps.sale.schemas.figures import ByStaffOut, LastDaysOut, PeriodIn, StatsOut, TodayOut
@@ -90,18 +91,20 @@ def declared_tax_kind(sales) -> str | None:
     ai=AI(
         description="How the business is doing in a period of business days (a week, a month, a quarter; inclusive; "
         "empty = all): tickets, revenue, taxable base and tax (refunds taken off), average ticket, discounts, refunds "
-        "and voided sales, in cents; and the tax the sales were declared with (VAT, IGIC, IPSI; empty when they mix "
-        "taxes).",
+        "and voided sales, in cents; what each payment method took, gave back and is left with; and the "
+        "tax the sales were declared with (VAT, IGIC, IPSI; empty when they mix taxes).",
         asks={
             "en": (
                 "how are we doing this month?",
                 "what's the average ticket this week?",
                 "what VAT did we charge last quarter?",
+                "how much have I sold by card this month?",
             ),
             "es": (
                 "¿cómo vamos este mes?",
                 "¿cuál es el ticket medio de la semana?",
                 "¿cuánto IVA hemos cobrado este trimestre?",
+                "¿cuánto he vendido con tarjeta y cuánto en efectivo este mes?",
             ),
         },
     ),
@@ -131,6 +134,7 @@ def stats(ctx: OperationContext, params: PeriodIn) -> dict:
         "refunded_total": counted["refunded"],
         "voided_count": sales.filter(status=Sale.Status.VOIDED).count(),
         "tax_kind": declared_tax_kind(charged),
+        "by_payment_method": by_payment_method(charged, ctx.language),
     }
 
 

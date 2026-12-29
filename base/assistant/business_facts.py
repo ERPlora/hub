@@ -1,6 +1,7 @@
 """What the Hub's assistant knows of the business from the start of every conversation (``block``): its country, its
-clock and the moment it is there, its language and the one the person chose, its sector, its apps on, for who runs it
-its plan with the apps it counts, and the settings of each app on that the person may read (``SETTINGS_HOOK``).
+clock with the moment it is there and the next days, its language and the one the person chose, its sector, its apps
+on, for who runs it its plan with the apps it counts, and the settings of each app on that the person may read
+(``SETTINGS_HOOK``).
 
 Each is one short line, read from what the platform already keeps: ``base.business.get``, the registry's row of the
 business at work and the SaaS's last photo on it, the person's «My profile», the apps on and the reads of their
@@ -29,21 +30,18 @@ from base.tenancy.context import current_hub
 #: no data (``assistant_settings = ("cash_register.settings.get",)``): what each answers, as the tool would, is told in
 #: every turn of a business where the app is on, to whoever may run it, so the model need not read them to answer.
 SETTINGS_HOOK = "assistant_settings"
+#: How many days after today are told with their names: a week, so «next Tuesday» is among them on any day.
+NEXT_DAYS = 7
 
 
 def block(ctx: OperationContext, business: Mapping, apps: Mapping[str, LiveAppConfig], *, now: dt.datetime) -> str:
     """The lines of the instructions on the business ``ctx`` works in, ``now``: ``business`` is what
     ``base.business.get`` read (empty when it could not), ``apps`` the apps on (``base.assistant.tools.active_apps``)."""
     hub = current_hub()
-    zone = business_zone()
-    local = timezone.localtime(now, zone)
     lines = ["The business, read now:"]
     if business.get("country"):
         lines.append(f"- Country: {business.get('country_name') or business['country']} ({business['country']}).")
-    lines.append(
-        f"- Time zone: {zone_name(zone)}. Now there: {local:%A %Y-%m-%d %H:%M} (UTC{local.isoformat()[-6:]}).\n"
-        "  Tell every date and time on this clock: your tools give them on it."
-    )
+    lines.append(clock(now))
     lines += _languages(ctx, business)
     if hub is not None and hub.vertical:
         lines.append(f"- Sector: {hub.vertical}.")
@@ -55,6 +53,19 @@ def block(ctx: OperationContext, business: Mapping, apps: Mapping[str, LiveAppCo
         lines.append(f"- Plan: {plan}. {_apps_counted(ctx, hub)}")
     lines += _settings(ctx, apps)
     return "\n".join(lines)
+
+
+def clock(now: dt.datetime) -> str:
+    """The business's zone, ``now`` on its clock and the ``NEXT_DAYS`` with their names, which the model gets wrong when
+    it works them out."""
+    zone = business_zone()
+    local = timezone.localtime(now, zone)
+    days = "; ".join(f"{local.date() + dt.timedelta(days=ahead):%A %Y-%m-%d}" for ahead in range(1, NEXT_DAYS + 1))
+    return (
+        f"- Time zone: {zone_name(zone)}. Now there: {local:%A %Y-%m-%d %H:%M} (UTC{local.isoformat()[-6:]}).\n"
+        f"  The next days, each with its name (say it as written here, never work it out): tomorrow, {days}.\n"
+        "  Tell every date and time on this clock: your tools give them on it."
+    )
 
 
 def _languages(ctx: OperationContext, business: Mapping) -> list[str]:
