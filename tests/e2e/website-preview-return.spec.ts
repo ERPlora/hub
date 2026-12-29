@@ -5,7 +5,7 @@
 // once the owner is back, without pressing «Recargar la vista previa». One change at each of the three sizes (on a
 // phone or a tablet, on the «Vista previa» tab), with its capture, as the owner of `a` in Spanish. Hub `a`'s site and
 // its products are put back after, also when the test fails.
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
@@ -61,16 +61,25 @@ test('WEBSITE-F06: a dish hidden, shown again or renamed in Inventory is in the 
     };
     await expect(shown(page).getByTestId('website-editor')).toBeVisible({ timeout: 30_000 });
     await onThePreview(page);
-    await expect(cards(page).filter({ hasText: DISH })).toBeVisible();
-    const pricedBefore = await cards(page).filter({ hasText: DISH }).innerText();
+    const card = (name: string) => cards(page).filter({ hasText: name });
+    await expect(card(DISH)).toBeVisible();
+    const pricedBefore = await card(DISH).innerText();
 
-    const steps: [string, Record<string, unknown>, () => Promise<void>][] = [
-      ['hidden', { show_on_website: false }, () => expect(cards(page).filter({ hasText: DISH })).toHaveCount(0)],
-      ['shown-again', { show_on_website: true, price: 625 }, async () => {
-        await expect(cards(page).filter({ hasText: DISH })).toBeVisible();
-        await expect(cards(page).filter({ hasText: DISH })).not.toHaveText(pricedBefore);
+    // Each change, and the card that shows it in the preview, brought into sight for the capture.
+    const steps: [string, Record<string, unknown>, () => Promise<Locator>][] = [
+      ['hidden', { show_on_website: false }, async () => {
+        await expect(card(DISH)).toHaveCount(0);
+        return card(BESIDE);
       }],
-      ['renamed', { name: RENAMED }, () => expect(cards(page).filter({ hasText: RENAMED })).toBeVisible()],
+      ['shown-again', { show_on_website: true, price: 625 }, async () => {
+        await expect(card(DISH)).toBeVisible();
+        await expect(card(DISH)).not.toHaveText(pricedBefore);
+        return card(DISH);
+      }],
+      ['renamed', { name: RENAMED }, async () => {
+        await expect(card(RENAMED)).toBeVisible();
+        return card(RENAMED);
+      }],
     ];
     for (const [index, [name, fields, check]] of steps.entries()) {
       const size = THREE_SIZES[index];
@@ -78,7 +87,7 @@ test('WEBSITE-F06: a dish hidden, shown again or renamed in Inventory is in the 
       await page.setViewportSize(size);
       await changeInInventory(page, () => update(fields));
       await onThePreview(page);
-      await check();
+      await (await check()).scrollIntoViewIfNeeded();
       expect(await horizontalOverflow(page), `sideways scroll at ${label}`).toBeLessThanOrEqual(1);
       await atRest(page);
       await capture(page, `APP-WEBSITE-PREVIEW-RETURN-${name}-${label}`);
