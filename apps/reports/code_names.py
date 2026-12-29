@@ -59,7 +59,8 @@ def _codes(op: Operation, name: str, mark: str | None, prop: dict) -> tuple:
 
 
 def _named(op: Operation, name: str, mark: str | None, codes: tuple) -> bool:
-    return any(shared.screen_name(op, name, mark, code) is not None for code in codes)
+    """Whether the screens name any of ``codes``; a yes or no is none: a block paints it as it is."""
+    return any(shared.screen_name(op, name, mark, code) is not None for code in codes if not isinstance(code, bool))
 
 
 def told(coding: Coding) -> str:
