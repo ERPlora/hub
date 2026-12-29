@@ -1,0 +1,48 @@
+"""Changing the inbox's settings (WHATSAPP_INBOX-F40): saving the same records nothing."""
+
+from live.context import OperationContext
+from live.operations import operation
+from live.outbox import record_event
+
+from apps.whatsapp_inbox import events
+from apps.whatsapp_inbox.models.settings import Settings
+from apps.whatsapp_inbox.schemas.settings import SettingsOut, SettingsUpdateIn
+from base.services.single_row import locked_single_row
+
+
+@operation(
+    "whatsapp_inbox.settings.update",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
+    permission="whatsapp_inbox.configure",
+    input=SettingsUpdateIn,
+    output=SettingsOut,
+    expose_api=True,
+    ai={
+        "asks": {
+            "en": (
+                "sign our WhatsApp messages with the name of whoever writes them",
+                "stop signing the WhatsApp messages",
+                "put each person's name on the WhatsApp messages they send",
+            ),
+            "es": (
+                "firma los mensajes de WhatsApp con el nombre de quien escribe",
+                "quita la firma de los mensajes de WhatsApp",
+                "que salga en cada WhatsApp el nombre de quien escribe",
+            ),
+        },
+        "description": "Changes the settings of the WhatsApp inbox: sign, or stop signing, each text a person writes in "
+        "it with their name on the first line, so that the customer knows who answers. Automatic answers and templates "
+        "are never signed.",
+        "risk": "normal",
+        "check": "whatsapp_inbox.settings.get",
+    },
+)
+def settings_update(ctx: OperationContext, data: SettingsUpdateIn) -> dict:
+    row = locked_single_row(Settings)
+    if data.sign_messages is not None and data.sign_messages != row.sign_messages:
+        row.sign_messages = data.sign_messages
+        row.updated_by = str(ctx.actor or "")
+        row.save()
+        record_event(ctx, events.SETTINGS_UPDATED, {"id": str(row.id)})
+    return {"sign_messages": row.sign_messages}

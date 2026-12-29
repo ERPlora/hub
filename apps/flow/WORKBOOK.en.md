@@ -729,7 +729,7 @@ already ran, as it was before your latest changes: running it again runs it once
 Involved: FLOW-F14, FLOW-F16, FLOW-F21
 
 ### FLOW-F16 See what it did and why it failed
-<!-- from WORKBOOK.md sha256:db62f2205ac8 -->
+<!-- from WORKBOOK.md sha256:4561fc24a780 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -760,7 +760,7 @@ by a schedule or whose assistant read the card), also one that has already ended
 and the free texts of its history that may carry her name: an answer's note, what the assistant or the app that did the action answered
 (also about each field, and its technical text) and the title of the question in a "no" or a silence. Each one says "[erased with the
 customer's personal data]"; what happened stays (how it ended, who answered and what). The other customers' runs
-do not change.
+do not change. The same goes for those that name a WhatsApp conversation when its data are erased (WHATSAPP_INBOX-F10).
 If it fails: if the history cannot be read, the message in red with **Retry**; with no runs, "It has not
 run yet.".
 Involved: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
@@ -1395,7 +1395,7 @@ request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:d06ba12534fc -->
+<!-- from WORKBOOK.md sha256:0129c18da605 -->
 Status: done
 Actor: the platform, assistant
 Screen: none (it is seen in History)
@@ -1441,7 +1441,8 @@ Steps:
      Cancelling a reservation or an appointment is never offered to it this way.
 5. When it answers without asking for anything else, the history says "The assistant answered:" and, below it,
    what it answered, with the same format as in its panel: tables, lists, quotes and links to the business's
-   screens (BASE-F95). The run carries on with the steps after it.
+   screens (BASE-F95). The run carries on with the steps after it. What it answers is handed over apart from what it
+   says to itself while it works, which is neither kept nor sent to anybody.
 In: the request, what the step names and the automation has been granted, and the run's data.
 Out: what it answered in the end, after the changes, for the steps after it and in the history; with "Ask me
 first", also the person's last answer. What it looks up or changes notifies as if the automation did it.
@@ -1560,7 +1561,7 @@ nothing is touched and the new card shows.
 | The automation built from one another app brings: what the assistant's card reads to name it when pausing it, restoring it or repairing it, and what those actions check before showing it; it is not a tool of the assistant and has no route in the API | see | F34–F36 | `flow.recipe.automation` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:fc67ed817046 -->
+<!-- from WORKBOOK.md sha256:f2dc6cbc8001 -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
@@ -1574,7 +1575,7 @@ nothing is touched and the new card shows.
 | Leaves an assistant's draft | manage | F17 | `flow.draft.propose` |
 | Discards a draft | manage | F19 | `flow.draft.dismiss` |
 | Starts the automations of a notice | only the platform | F21 | `flow.run.react` |
-| When a customer's data are erased, cancels the runs that could still go on with hers and makes every run that names her card, also one that has ended, forget what it read and the free texts of its history (CUSTOMER-F16) | only the platform | F23 | `flow.customer.erase` |
+| When a customer's data are erased, cancels the runs that could still go on with hers and makes every run that names her card, or the erased WhatsApp conversation, also one that has ended, forget what it read and the free texts of its history (CUSTOMER-F16) | only the platform | F23 | `flow.customer.erase` |
 | Starts the scheduled or dated ones that are due | only the platform | F22 | `flow.schedule.fire_due` |
 | Carries on the runs whose wait is over | only the platform | F23 | `flow.run.resume_due` |
 | Resumes a run stopped by an error at the step that failed | manage | F24 | `flow.run.retry` |
@@ -1617,7 +1618,7 @@ nothing is touched and the new card shows.
 Notices carry ids, never names or contents.
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:02348b741259 -->
+<!-- from WORKBOOK.md sha256:e536265db5dc -->
 - **To all the notices of the active apps** (FLOW-F21), except its own: it is the only app that listens to
   any notice. It does other apps' actions and queries **by their name** (`task.task.create`), with their
   rules and their messages, never touching their data; that is why it needs no app (`requires` empty): an
@@ -1634,7 +1635,8 @@ Notices carry ids, never names or contents.
   business.
 - **To its own `flow.run.parked`**: when a run waits for "Call another system", the worker makes the call
   (`flow.run.call`, FLOW-F27); never the request that left it waiting.
-- **To the erasure of a customer's data** (`customer.customer.erased`, CUSTOMER-F16): before starting what waits
+- **To the erasure of a customer's data** (`customer.customer.erased`, CUSTOMER-F16) **and of a
+  WhatsApp conversation** (`whatsapp_inbox.conversation.erased`, WHATSAPP_INBOX-F10): before starting what waits
   for that notice, and in the same delivery, it cancels the runs that wait, call, ask or can be resumed and whose
   kept data name that card (`flow.customer.erase`, FLOW-F23 and F24); what their steps read and their questions'
   texts are emptied. In the same pass, every run that names the card, also one that has already ended, forgets the
