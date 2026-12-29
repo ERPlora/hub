@@ -32,7 +32,6 @@ from base.services import auto_reply
 from base.services.sessions import acting_hub_user
 
 from .deliveries import deliver
-from .signing import signed
 from .writes import (
     NOT_A_NUMBER,
     _after_commit,
@@ -218,7 +217,7 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
     # Somebody of the business answers from the inbox: she waits no more (F20); an automation's notice leaves the mark.
     conversation.needs_attention = False
     auto_reply.pause_for_writer(ctx, conversation, at=now)
-    text = signed(ctx, whatsapp_text(data.text))
+    text = whatsapp_text(data.text)
     return _queue_message(ctx, conversation, text, template, variables, data.client_message_id, now, sample)
 
 

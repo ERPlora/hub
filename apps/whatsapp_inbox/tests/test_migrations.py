@@ -232,11 +232,11 @@ def test_0015_leaves_the_plan_s_figures_in_the_database_only_and_goes_back(datab
     assert (row.version, row.monthly_limit, row.monthly_usage, row.usage_month) == (4, 0, 0, "")
 
 
-PAUSE_BEFORE = [(APP, "0017_settings")]
-PAUSE_AFTER = [(APP, "0018_conversation_auto_reply_paused_until")]
+PAUSE_BEFORE = [(APP, "0016_attempt_key")]
+PAUSE_AFTER = [(APP, "0017_conversation_auto_reply_paused_until")]
 
 
-def test_0018_leaves_no_conversation_paused_and_goes_back(database):
+def test_0017_leaves_no_conversation_paused_and_goes_back(database):
     old = migrate(database, PAUSE_BEFORE)
     old.get_model(APP, "Conversation").objects.using(database.alias).create(phone="+34600111222")
 

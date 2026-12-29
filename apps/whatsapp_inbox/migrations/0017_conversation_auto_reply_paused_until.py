@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('whatsapp_inbox', '0017_settings'),
+        ('whatsapp_inbox', '0016_attempt_key'),
     ]
 
     operations = [

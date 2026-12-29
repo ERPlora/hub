@@ -74,7 +74,6 @@ def test_each_screen_and_its_events():
         "whatsapp_inbox.note.list": [E.NOTE_ADDED, E.NOTE_DELETED, E.ERASED],
         "whatsapp_inbox.template.list": [E.CHANNEL_SYNCED, E.TEMPLATE_CREATED, E.TEMPLATE_UPDATED, E.TEMPLATE_DELETED],
         "whatsapp_inbox.channel.get": CHANNEL,
-        "whatsapp_inbox.settings.get": [E.SETTINGS_UPDATED],
         # WHATSAPP_INBOX-F09: who waits for an answer, for the bell and the device's notices (a card's name is the
         # notice's title).
         "whatsapp_inbox.conversation.count_awaiting_reply": AWAITING,

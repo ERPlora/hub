@@ -17,7 +17,6 @@ from . import (
     reasons as reasons,
     said as said,
     scheduled_pending as scheduled_pending,
-    settings as settings,
     template_samples as template_samples,
     templates as templates,
     turns as turns,
