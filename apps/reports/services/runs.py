@@ -232,7 +232,7 @@ def _calculate(ready: _Ready, code: str) -> dict:
     except runner.RunnerUnavailable:
         return _failed("runner_unavailable", gettext(UNAVAILABLE))
     if answer.ok and any(_readable(output) for output in answer.outputs):
-        outputs = [output.model_dump() for output in answer.outputs]
+        outputs = [_as_read(output.model_dump(), ready.params["period_in_words"]) for output in answer.outputs]
         return {"status": "done", "outputs": outputs, "stdout": answer.stdout, "duration_ms": answer.duration_ms}
     error = answer.error or SHOWED_NOTHING
     return {
@@ -247,6 +247,13 @@ def _calculate(ready: _Ready, code: str) -> dict:
 def _readable(output) -> bool:
     """Whether ``output`` shows the person something: any piece but a blank sentence."""
     return output.type != "text" or bool(output.text.strip())
+
+
+def _as_read(output: dict, period: str | None) -> dict:
+    """``output`` as the person reads it: a sentence names ``period`` with one preposition."""
+    if output["type"] != "text":
+        return output
+    return {**output, "text": periods.with_one_preposition(output["text"], period)}
 
 
 def _failed(code: str, message: str) -> dict:
