@@ -21,8 +21,8 @@ describe('useTill: the check', () => {
 });
 
 describe('useTill: following the check live', () => {
-  async function withCheck() {
-    const s = await setup({ locale: 'en' });
+  async function withCheck(locale: 'en' | 'es' = 'en') {
+    const s = await setup({ locale });
     s.reply(CHECK);
     await s.till().addProduct(product({ id: 'p1' }), null);
     return s;
@@ -42,14 +42,18 @@ describe('useTill: following the check live', () => {
     expect(s.till().order.value?.id).toBe('o1');
   });
 
-  it('a check closed on another device lets the screen go and says so', async () => {
-    const s = await withCheck();
+  // It may have been closed on this very device, from Tables or by the assistant.
+  it.each([
+    ['en', 'That check is already closed: the screen starts a new one.'],
+    ['es', 'Esa cuenta ya está cerrada: la pantalla empieza una nueva.'],
+  ] as const)('a check closed elsewhere lets the screen go and says so, never where it was closed (%s)', async (locale, said) => {
+    const s = await withCheck(locale);
     s.till().follow(order({ id: 'o1', version: 5, status: 'completed' }));
     expect(s.till().orderId.value).toBeNull();
-    expect(toastError).toHaveBeenCalledWith('That check was closed on another device: the screen starts a new one.');
+    expect(toastError).toHaveBeenCalledWith(said);
   });
 
-  it('a closed check arriving while this screen voids it is left to that write: no «closed on another device»', async () => {
+  it('a closed check arriving while this screen voids it is left to that write: no «already closed»', async () => {
     const s = await withCheck();
     const answer = deferred();
     s.net.onApi(() => answer.promise);
@@ -63,7 +67,7 @@ describe('useTill: following the check live', () => {
     expect(toastError).not.toHaveBeenCalled();
   });
 
-  it('a check joined with another one (Tables «Merge», here or on another device) is not «closed on another device»: the till follows the one that stays (hub#459)', async () => {
+  it('a check joined with another one (Tables «Merge», here or on another device) is not «already closed»: the till follows the one that stays (hub#459)', async () => {
     const s = await withCheck();
     s.till().follow(order({ id: 'o1', version: 5, status: 'voided', merged_into_id: 'o2', lines: [] }));
     expect(toastError).not.toHaveBeenCalled();
@@ -105,7 +109,7 @@ describe('useTill: following the check live', () => {
     await renaming;
     await flush();
     expect(s.till().orderId.value).toBeNull();
-    expect(toastError).toHaveBeenCalledWith('That check was closed on another device: the screen starts a new one.');
+    expect(toastError).toHaveBeenCalledWith('That check is already closed: the screen starts a new one.');
   });
 
   it('a check that no longer exists lets the screen go too', async () => {

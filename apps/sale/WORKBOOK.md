@@ -850,8 +850,9 @@ Pasos:
    en su mesa y se abre la otra.
 5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta. Mientras llegan sus líneas
    (también tras «Cambiar de usuario» o al tocar otra cuenta en **Cuentas abiertas**), la cuenta dice «Cargando la
-   cuenta…» y el total «—», nunca que está vacía. Si otra persona la cobró o la cerró mientras tanto, avisa «Esa cuenta se ha cerrado en otro dispositivo: la pantalla empieza una
-   nueva.», y la nueva empieza vacía, también de cliente.
+   cuenta…» y el total «—», nunca que está vacía. Si mientras tanto se cobró o se cerró, en otro dispositivo
+   o en este mismo (desde Mesas o con el asistente), avisa «Esa cuenta ya está cerrada: la pantalla empieza una nueva.»,
+   sin decir dónde, y la nueva empieza vacía, también de cliente.
 Entra: al retomar la cuenta, su cliente, de Clientes (CUSTOMER-F19); mientras está en pantalla, el cliente que
 se le pone o se le quita desde otro sitio (la ventana de su mesa en el plano de sala, otro dispositivo) cambia
 en ella al momento (TABLE-F32).
@@ -1129,7 +1130,7 @@ en −19 %), y el de una nunca rebaja las líneas de la otra. Los importes fijos
 autorizó un responsable no se vuelve a pedir al cobrar. Una línea que así queda con más descuento que el
 máximo del negocio sin que nadie lo autorizara pide la aprobación de un responsable al cobrar. La absorbida queda anulada y dice con cuál se juntó: el TPV que la tenía en
 pantalla, en este dispositivo o en otro, pasa a la que queda con el aviso «Esa cuenta se ha juntado
-con otra: la pantalla muestra la cuenta juntada.», nunca «se ha cerrado en otro dispositivo»; si en
+con otra: la pantalla muestra la cuenta juntada.», nunca «ya está cerrada»; si en
 ese momento guardaba un cambio en ella, primero termina ese cambio. Cada línea sigue siendo de la cita que tenía:
 al cobrar la cuenta juntada quedan cobradas todas las citas que lleve. Repetirlo no cambia nada (avisa:
 cuentas juntadas, con la absorbida y la que queda).

@@ -874,7 +874,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:3b0176f5e929 -->
+<!-- from WORKBOOK.md sha256:95819dc4bcdc -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -892,8 +892,9 @@ Steps:
    table and the other one opens.
 5. On reloading the screen, each device goes back to the check it had open. While its lines are on their way
    (also after "Switch user" or on tapping another check in **Open checks**), the check says "Loading the
-   check…" and the total "—", never that it is empty. If someone else charged or closed it in the meantime, it says "That check was closed on another device: the screen starts a new
-   one.", and the new one starts empty, of customer too.
+   check…" and the total "—", never that it is empty. If it was charged or closed in the meantime, on
+   another device or on this very one (from Tables or with the assistant), it says "That check is already closed: the
+   screen starts a new one.", never where, and the new one starts empty, of customer too.
 In: on resuming the check, its customer, from Customers (CUSTOMER-F19); while it is on screen, the customer
 put on it or taken off it elsewhere (its table's window on the floor plan, another device) changes on it at
 once (TABLE-F32).
@@ -1168,7 +1169,7 @@ If it fails: if another device is charging that check, the split waits and, if i
 Involved: TABLE-F17
 
 ### SALE-F24 Merge the checks of two tables
-<!-- from WORKBOOK.md sha256:c5a739f2e0d1 -->
+<!-- from WORKBOOK.md sha256:8766fc50208f -->
 Status: done — the "Merge" button belongs to Tables' table control (TABLE-F16)
 Vertical: restaurant
 Actor: employee, manager
@@ -1185,8 +1186,8 @@ leaves it at −19 %), and one's never lowers the other's lines. Fixed amounts a
 authorised is not asked again when charging. A line left this way with more discount than the business's
 maximum, with nobody having authorised it, asks for a manager's approval when charging. The absorbed one is left voided and says which one it was merged with: the
 POS that had it on screen, on this device or another, moves to the one that stays with the notice "That
-check was joined with another one: the screen shows the joined check.", never "closed on another
-device"; if at that moment it was saving a change on it, it first finishes that change. Each line
+check was joined with another one: the screen shows the joined check.", never "already
+closed"; if at that moment it was saving a change on it, it first finishes that change. Each line
 is still of the appointment it had: charging the merged check charges every appointment on it. Repeating it
 changes nothing (announces: checks merged, with the absorbed one and the one that stays).
 If it fails: if one of the two is no longer open, it is refused without moving anything.

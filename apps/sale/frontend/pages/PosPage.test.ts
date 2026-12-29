@@ -245,12 +245,12 @@ describe('PosPage: charging', () => {
     s.wrapper.findComponent({ name: 'CheckoutSheet' }).vm.$emit('update:open', false);
     await settle();
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBeNull();
-    expect(toastError).toHaveBeenCalledWith('That check was closed on another device: the screen starts a new one.');
+    expect(toastError).toHaveBeenCalledWith('That check is already closed: the screen starts a new one.');
   });
 });
 
 describe('PosPage: a check joined with another one (TABLE-F16, SALE-F24)', () => {
-  it('the check on screen joined from Tables (on this device or another) is not «closed on another device»: the till shows the one that stays, with its customer (hub#459)', async () => {
+  it('the check on screen joined from Tables (on this device or another) is not «already closed»: the till shows the one that stays, with its customer (hub#459)', async () => {
     const s = await setup();
     await s.addProduct();
     await s.chooseCustomer();
