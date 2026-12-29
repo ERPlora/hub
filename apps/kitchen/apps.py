@@ -20,6 +20,13 @@ class KitchenConfig(LiveAppConfig):
         "TicketItem": "history",
         "LogEntry": "history",
     }
+    # What a route sends to the kitchen, as its form says it.
+    choices = {
+        "kind": (
+            ("product", pgettext_lazy("kitchen route of", "Product")),
+            ("category", pgettext_lazy("kitchen route of", "Category")),
+        )
+    }
     kind = "app"
     verbose_name = _("Kitchen")
     # Registered in the shell (ION_ICONS); `restaurant-outline` waits in UI-REQUESTS.md.

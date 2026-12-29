@@ -365,3 +365,11 @@ msgstr "%(amount)s por unidad"
 msgctxt "discount rule"
 msgid "Buy %(buy)s, get %(get)s"
 msgstr "Compra %(buy)s, llévate %(get)s"
+
+msgctxt "price item kind"
+msgid "Product"
+msgstr "Producto"
+
+msgctxt "price item kind"
+msgid "Service"
+msgstr "Servicio"

@@ -402,7 +402,8 @@ class PersonOut(Schema):
     id: UUID
     name: str
     status: str = Field(
-        description="The staff record's status (active, inactive, on_leave, terminated)."
+        description="The staff record's status (active, inactive, on_leave, terminated).",
+        json_schema_extra={"choices_of": "staff.status", "enum": ["active", "inactive", "on_leave", "terminated"]},
     )
 
 
@@ -415,7 +416,7 @@ class ExportOut(Schema):
 
 class SettingsOut(Schema):
     require_location: bool
-    geofence_radius_m: int
+    geofence_radius_m: Radius
     workplace_lat: float | None
     workplace_lng: float | None
     auto_close_after_hours: int

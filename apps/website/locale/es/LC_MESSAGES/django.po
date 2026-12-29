@@ -659,3 +659,23 @@ msgstr "Escanea para ver nuestro catálogo"
 msgctxt "QR card"
 msgid "Catalog"
 msgstr "Catálogo"
+
+msgctxt "google reviews state"
+msgid "No link"
+msgstr "Sin enlace"
+
+msgctxt "google reviews state"
+msgid "Waiting for Google"
+msgstr "Esperando a Google"
+
+msgctxt "google reviews state"
+msgid "Shown"
+msgstr "Se muestran"
+
+msgctxt "google reviews state"
+msgid "Google did not answer"
+msgstr "Google no respondió"
+
+msgctxt "google reviews state"
+msgid "Not available yet"
+msgstr "Aún no disponibles"

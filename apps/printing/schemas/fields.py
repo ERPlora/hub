@@ -1,7 +1,7 @@
 """What the schemas of the printing app share: the types and limits of their fields, the titles and record marks
 the assistant's card reads, pages and the closed input."""
 
-from typing import Annotated, Any, Generic, Literal, TypeVar
+from typing import Annotated, Any, Generic, Literal, TypeVar, get_args
 from uuid import UUID
 
 from django.utils.translation import gettext_noop
@@ -76,6 +76,8 @@ DocumentType = Literal[
     "qr_card",
     "generic",
 ]
+#: A job's document as the queue answers it: one of those, or empty for a test page or the drawer.
+DOCUMENT_TYPE_OR_NONE = {"enum": ["", *get_args(DocumentType)]}
 SortDir = Literal["asc", "desc"]
 
 

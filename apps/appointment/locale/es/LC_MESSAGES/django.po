@@ -798,3 +798,11 @@ msgstr "Terminada"
 msgctxt "repeating appointment state"
 msgid "Deleted"
 msgstr "Borrada"
+
+msgctxt "appointment notice"
+msgid "Booked"
+msgstr "Reservada"
+
+msgctxt "appointment notice"
+msgid "Cancelled"
+msgstr "Cancelada"

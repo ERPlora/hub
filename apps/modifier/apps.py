@@ -2,6 +2,7 @@
 a price supplement, and the products or categories of Inventory each group is linked to (WORKBOOK.md)."""
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.meta import Category, Help, LiveAppConfig, Nav
 
 from base.allergens import ALLERGENS
@@ -34,7 +35,13 @@ class ModifierConfig(LiveAppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     # An option's allergens by their names: no field of the models labels them, so the assistant's card would say their
     # codes.
-    choices = {"allergens": ALLERGENS}
+    choices = {
+        "allergens": ALLERGENS,
+        "target_kind": (
+            ("product", pgettext_lazy("modifier group linked to", "Product")),
+            ("category", pgettext_lazy("modifier group linked to", "Category")),
+        ),
+    }
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). The «predeterminada» option is the one a
     # group brings chosen, its default (is_default), as the descriptions say it in English. Never «por defecto»: it is
     # also the default of a shift, a working day or a threshold (Staff's and Inventory's settings), whose asks would

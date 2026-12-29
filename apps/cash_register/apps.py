@@ -3,6 +3,7 @@ out recorded by hand, the counts by notes and coins, and the close that compares
 the counted one (WORKBOOK.md). The sale lines of a shift are read from sale, its requirement."""
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep, Widget
 
 from apps.cash_register.events import SESSION_EVENTS, SETTINGS_UPDATED
@@ -29,6 +30,13 @@ class CashRegisterConfig(LiveAppConfig):
         "Session": "history",
         "Movement": "history",
         "Count": "history",
+    }
+    # The report a session prints, as the session's screen says it.
+    choices = {
+        "report": (
+            ("x", pgettext_lazy("cash register report", "Partial report (X)")),
+            ("z", pgettext_lazy("cash register report", "Cash closing (Z)")),
+        )
     }
     kind = "app"
     verbose_name = _("Cash register")

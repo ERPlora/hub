@@ -178,7 +178,7 @@ class RecurringOut(Schema):
     services: list[RecurringLineOut]
     service_names: str
     frequency: Frequency
-    day_of_week: int | None
+    day_of_week: Weekday | None
     time: dt.time
     duration_minutes: int
     start_date: dt.date

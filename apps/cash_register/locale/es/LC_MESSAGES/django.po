@@ -453,3 +453,11 @@ msgstr "Ninguna impresora de recibos recibe este informe: abre la sesión para i
 
 msgid "Drawers"
 msgstr "Cajones"
+
+msgctxt "cash register report"
+msgid "Partial report (X)"
+msgstr "Informe parcial (X)"
+
+msgctxt "cash register report"
+msgid "Cash closing (Z)"
+msgstr "Cierre de caja (Z)"

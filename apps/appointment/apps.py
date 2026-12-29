@@ -40,7 +40,12 @@ class AppointmentConfig(LiveAppConfig):
         "scope": (
             ("one", _("This one only")),
             ("following", _("This and the following ones")),
-        )
+        ),
+        # What a notice of the bell says happened to an appointment.
+        "kind": (
+            ("booked", pgettext_lazy("appointment notice", "Booked")),
+            ("cancelled", pgettext_lazy("appointment notice", "Cancelled")),
+        ),
     }
     kind = "app"
     verbose_name = _("Appointments")

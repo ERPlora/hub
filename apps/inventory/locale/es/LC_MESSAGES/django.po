@@ -604,3 +604,19 @@ msgstr "Control de stock: activado"
 
 msgid "Stock control: off"
 msgstr "Control de stock: desactivado"
+
+msgctxt "bulk creation row"
+msgid "To create"
+msgstr "Por crear"
+
+msgctxt "bulk creation row"
+msgid "Created"
+msgstr "Se creó"
+
+msgctxt "bulk creation row"
+msgid "Already existed"
+msgstr "Ya existía"
+
+msgctxt "bulk creation row"
+msgid "Failed"
+msgstr "Falló"

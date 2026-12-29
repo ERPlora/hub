@@ -55,7 +55,8 @@ class TableOut(Schema):
     capacity: int = Field(description="Seats.")
     shape: Shape = Field(description="Shape.")
     status: TableStatus = Field(
-        description="available, occupied, reserved or blocked, right now."
+        description="available, occupied, reserved or blocked, right now.",
+        json_schema_extra={"choices_of": "shown_status"},
     )
     blocked: bool = Field(description="Out of service.")
     is_active: bool = Field(description="Active (switched on).")
