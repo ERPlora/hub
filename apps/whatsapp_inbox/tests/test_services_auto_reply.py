@@ -9,6 +9,7 @@ from live.errors import Conflict, PermissionDenied
 
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, NOW, A, connect, conv, ctx_for, events, ready, receive, run, send
+from base.assistant import on_behalf
 
 pytestmark = HUB_DB
 
@@ -88,6 +89,13 @@ def test_what_an_automation_sends_or_assigns_does_not_pause_it(make_user):
     run("whatsapp_inbox.message.notify", {"phone": "+34600111222", "text": "Confirmada"}, robot)
     run("whatsapp_inbox.conversation.assign", {"id": str(conversation.id), "assignee_id": str(luis.person.pk)}, robot)
     answer()
+    assert not paused()
+
+
+def test_what_the_assistant_sends_for_a_person_does_not_pause_it(luis):
+    conversation = ready()
+    with on_behalf.running():
+        send({"id": str(conversation.id), "text": "Tu pedido está listo"}, luis)
     assert not paused()
 
 

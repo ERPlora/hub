@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from live.context import OperationContext, system_context
 
 from apps.whatsapp_inbox.models.conversations import Conversation as Row
+from base.assistant import on_behalf
 from base.services import auto_reply
 from base.tenancy.tests.business import A
 
@@ -55,6 +56,15 @@ def test_what_an_automation_or_the_platform_does_never_pauses_it(actor):
     ctx = system_context(A) if actor == "system" else OperationContext(scope=A, actor=actor, permissions=frozenset({"*"}))
     assert auto_reply.pause_for_person(ctx, row, at=NOW) == ()
     assert not paused_for(row, 0)
+
+
+def test_what_the_assistant_writes_for_a_person_does_not_pause_it_and_what_the_person_writes_does():
+    row = Row()
+    with on_behalf.running():
+        assert auto_reply.pause_for_writer(person(), row, at=NOW) == ()
+    assert not paused_for(row, 0)
+    auto_reply.pause_for_writer(person(), row, at=NOW)
+    assert paused_for(row, 1)
 
 
 def test_resuming_it_ends_the_pause_at_once():

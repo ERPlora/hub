@@ -129,19 +129,21 @@ the conversation"; a photo or a voice note that does not load: "The image could 
 could not be loaded.", with **Open the attachment**.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:f0b4f4392e15 -->
+<!-- from WORKBOOK.md sha256:ca8b3550f4de -->
 For the owner and the administrator only. In **Your number** you connect, reconnect or disconnect the business's
-WhatsApp and see that Meta charges you for the messages; in **What do you use it for?** (with
+WhatsApp and see that Meta charges you for the messages; in **Your messages** you decide whether each message a person
+of the team writes starts with their name, so the customer knows who is answering; in **What do you use it for?** (with
 Appointments or Reservations) you turn on the automatic answers that book appointments or tables; and in **Meta
 templates** you create, edit and delete the templates and see what Meta says about each one.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:bc9c92af782a -->
-Menu **WhatsApp inbox → Settings** (title "Channel settings"), owner and administrator only. Two blocks: **Your
+<!-- from WORKBOOK.md sha256:aaf9fa238ba8 -->
+Menu **WhatsApp inbox → Settings** (title "Channel settings"), owner and administrator only. Three blocks: **Your
 number** ("Connected" with the number and the business's name, "Not connected" or "Needs reconnecting"; underneath,
 always, "Meta charges your business for its WhatsApp messages: to send templates, your Meta account needs a payment
 method."; not connected or to be reconnected, "Checking with erplora.com…" and then **Connect WhatsApp** or
 **Reconnect**, or the reason it cannot be done yet; connected or to be reconnected, **Disconnect**, which asks first);
+**Your messages**, with the switch **Sign messages with the name of whoever writes them**, off from the start (F40);
 and **Meta templates**: a
 table with **Name**, **Language**, **Category** (Utility, Marketing, Authentication), **Status in Meta** (Not sent to
 Meta, Approved, In review, Rejected, Paused by Meta, Disabled by Meta, Deleted in WhatsApp Manager; underneath, when
@@ -186,7 +188,7 @@ something typed or chosen has not been saved: "Keep editing" keeps it and "Disca
 without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:a290143796eb -->
+<!-- from WORKBOOK.md sha256:201902028ee8 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -228,6 +230,7 @@ without saving. With the window as it opened, Back closes it without asking (BAS
 | WHATSAPP_INBOX-F37 | Link the conversation to a card or create the card | done | common |
 | WHATSAPP_INBOX-F38 | Know which question what the customer taps answers | done | common |
 | WHATSAPP_INBOX-F39 | The appointment reminder goes out by WhatsApp with Confirm and Cancel | not done | hair salon |
+| WHATSAPP_INBOX-F40 | Sign messages with the name of whoever writes them | done | common |
 | WHATSAPP_INBOX-F41 | The automatic answer goes quiet when a person answers | done | common |
 
 ### WHATSAPP_INBOX-F01 Connect the business's WhatsApp number
@@ -975,7 +978,7 @@ back, even if it keeps listing it until deleting it; a new one with the same nam
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F32 Answer from the inbox
-<!-- from WORKBOOK.md sha256:70bd85c05464 -->
+<!-- from WORKBOOK.md sha256:42c27b0f433a -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -996,7 +999,8 @@ Out: the message saved in the queue and, after saving, handed to erplora.com; no
 and, when erplora.com answers, `whatsapp_inbox.message.status_changed`.
 A text with Markdown's marks goes out with WhatsApp's, also the one the assistant or an automatic answer writes (F21,
 F22, F24, F25): the bold `**like this**` as `*like this*`, the strikethrough with one tilde on each side instead of two
-and a heading as a bold line. The bubble shows the text as the customer gets it.
+and a heading as a bold line. The bubble shows the text as the customer gets it, with the signature of whoever writes if
+it is on (F40).
 If it fails: if it cannot even be saved, the composer keeps the text with "Couldn’t send. What you wrote is still
 here.", the reason and **Retry**, which sends it with the same key: more than 24 hours have passed since the
 customer's last message ("More than 24 hours have passed…"), the customer has not written yet ("This customer hasn't
@@ -1007,7 +1011,7 @@ connected, the Hub says so in its own words ("WhatsApp is not connected: connect
 never as Meta's reason. If erplora.com does not answer, does not confirm or asks to go slower, the bubble says "Not
 sent" with **Retry**, which hands it over again with the same key: it never goes out twice. It always goes out
 through the business's number, whoever retries it.
-Involved: erplora.com, Meta, WHATSAPP_INBOX-F41
+Involved: erplora.com, Meta, WHATSAPP_INBOX-F40, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F33 Send a template
 <!-- from WORKBOOK.md sha256:f56a514d3eae -->
@@ -1181,8 +1185,30 @@ Involved: APPOINTMENT-F03, APPOINTMENT-F06, APPOINTMENT-F30, CUSTOMER-F11, FLOW-
 WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33,
 WHATSAPP_INBOX-F38
 
+### WHATSAPP_INBOX-F40 Sign messages with the name of whoever writes them
+<!-- from WORKBOOK.md sha256:3b37b937c02a -->
+Status: done
+Actor: owner, administrator; employee, manager (when answering); customer
+Screen: Settings; Inbox
+Steps:
+1. In **Settings → Your messages**, turn on **Sign messages with the name of whoever writes them**. It is off from the
+   start, it is saved at once and it applies to the whole business.
+2. From then on, each text a person sends from the inbox reaches the customer with their name in bold on the first
+   line and the message underneath. The name is the one the Hub shows for them: the one in "My profile"; if not, the one
+   on their Staff record; if not, their account's. The bubble shows it as the customer gets it.
+3. What no person writes in the inbox goes out unsigned: the automatic answers and the notices, what the assistant sends,
+   what an API key sends and the templates, whose text Meta approves.
+4. When it is turned off, the next messages go out without a name; the ones already sent do not change.
+In: the switch, on or off.
+Out: the setting saved; notice `whatsapp_inbox.settings.updated`. The message is saved already signed, so **Retry** hands
+over the same text, with a single signature.
+If it fails: "Could not save the setting. Try again.", and the switch goes back to how it was. The signature counts towards
+the 4096 characters WhatsApp takes: if the message goes over with it, nothing is sent, the composer keeps the text and
+says how many characters fit.
+Involved: WHATSAPP_INBOX-F32, STAFF-F01
+
 ### WHATSAPP_INBOX-F41 The automatic answer goes quiet when a person answers
-<!-- from WORKBOOK.md sha256:aeeba3cdbe6b -->
+<!-- from WORKBOOK.md sha256:100debadca8e -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox; WhatsApp: the customer's chat
@@ -1190,14 +1216,14 @@ Steps:
 1. With an automatic answer turned on, someone on the team steps into a conversation: they write to the
    customer from the inbox or from the phone, take it or assign it to someone else.
 2. From then on the automatic answer does not answer in that conversation, not even what the assistant had half done. It
-   keeps answering in the others. What the automatic answer itself, another automation or an API key sends does not
-   pause it; what a person asks the assistant to answer and confirms does.
+   keeps answering in the others. What the automatic answer itself, another automation, the assistant or an API
+   key sends does not pause it.
 3. Opening the conversation shows, above the thread, "The automatic answer is paused in this conversation. The pause
    ends: 18:30." (with the day, if it is not today), with **Resume the automatic answer** (only the icon).
 4. It comes back by itself 4 hours after the last thing the team did in it (each message counts from zero again) or when
    the conversation is left **Closed**. With **Resume the automatic answer** it comes back at once.
-5. Once back, it answers from the customer's next message on, with what was said before, also what the team wrote them
-  : what came during the pause is not answered afterwards.
+5. Once back, it answers from the customer's next message on, with what was said before, also what the team wrote
+   them: what came during the pause is not answered afterwards.
 In: who writes or assigns. To take a conversation without writing yet, **Assign to me** is enough.
 Out: the pause of that conversation and when it ends; on resuming it, the notice
 `whatsapp_inbox.conversation.auto_reply_resumed`. While it lasts, a customer who writes counts among those waiting for an
@@ -1220,7 +1246,7 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 (FLOW-F12), so its notices and answers by WhatsApp keep reading the number.
 
 ### What it offers: reads (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:66e41774a1bc -->
+<!-- from WORKBOOK.md sha256:75f30b91835b -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
@@ -1242,9 +1268,10 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 | `whatsapp_inbox.channel.get` | The number's status, the number and its name | F01, F02 |
 | `whatsapp_inbox.channel.health` | Whether the number is connected (`ok`), WhatsApp asks to reconnect it (`no_signal`) or there is no number (`not_configured`): what the Home's row of how the business is working reads, with "Connect WhatsApp" towards the settings (`WhatsappInboxConfig.health`); it is not a tool of the assistant and has no route in the API | BASE-F02 |
 | `whatsapp_inbox.agent.list` | The business's people a conversation can be assigned to | F07 |
+| `whatsapp_inbox.settings.get` | Whether the messages go out signed with the name of whoever writes them | F40 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:f7cc32667b60 -->
+<!-- from WORKBOOK.md sha256:50225241b933 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -1268,6 +1295,7 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 | `whatsapp_inbox.channel.prepare` | Asks erplora.com what to open Meta's window with and says whether it can be opened yet (it saves nothing; it is an action because it waits for erplora.com outside any transaction) | F01 |
 | `whatsapp_inbox.channel.connect` | Connects the number Meta's window chose, with its one-time code just as it arrived | F01, F02 |
 | `whatsapp_inbox.channel.disconnect` | Disconnects the business's number; the conversations stay | F02 |
+| `whatsapp_inbox.settings.update` | Turns the signature of the messages on or off | F40 |
 
 The system's (with no public route):
 
@@ -1286,7 +1314,7 @@ The system's (with no public route):
 | `whatsapp_inbox.conversation.erase_for_customer` | the reactions to Customers | F11 |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:8ef3b77a933b -->
+<!-- from WORKBOOK.md sha256:237bd5c7c45b -->
 
 `whatsapp_inbox.message.received` (with the Hub's message it answers and the option tapped, F38, and whether the
 automatic answer is paused in its conversation, F41),
@@ -1296,7 +1324,7 @@ automatic answer is paused in its conversation, F41),
 `whatsapp_inbox.conversation.auto_reply_resumed`, `whatsapp_inbox.conversation.erased`,
 `whatsapp_inbox.note.added`, `whatsapp_inbox.note.deleted`, `whatsapp_inbox.channel.synced`,
 `whatsapp_inbox.channel.connected`, `whatsapp_inbox.channel.disconnected`, `whatsapp_inbox.template.created`, `whatsapp_inbox.template.updated`, `whatsapp_inbox.template.deleted`,
-`whatsapp_inbox.template_sample.uploaded`.
+`whatsapp_inbox.template_sample.uploaded`, `whatsapp_inbox.settings.updated`.
 They carry identifiers, never a number, a name or a text of the conversation.
 
 ### What it reacts to and what it needs from other apps
@@ -1339,14 +1367,14 @@ They carry identifiers, never a number, a name or a text of the conversation.
   it and it said it could not). For the assistant, a "template" and a "message" are this inbox's.
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:825934a0c19f -->
+<!-- from WORKBOOK.md sha256:c2c830565661 -->
 
 | Permission | Owner | Administrator | Manager | Employee |
 |---|---|---|---|---|
 | `whatsapp_inbox.view` (read, mark as read) | yes | yes | yes | yes |
 | `whatsapp_inbox.reply` (send, also choosing the file of a template's header; notify an exact number, resume the automatic answer, retry, notes, status, card, assign a free one to yourself) | yes | yes | yes | yes |
 | `whatsapp_inbox.assign` (assign to someone else, take it from someone else, delete other people's notes) | yes | yes | yes | no |
-| `whatsapp_inbox.configure` (Settings; connect, reconnect and disconnect the number; create, edit, resend and delete templates) | yes | yes | no | no |
+| `whatsapp_inbox.configure` (Settings; connect, reconnect and disconnect the number; sign the messages; create, edit, resend and delete templates) | yes | yes | no | no |
 | `whatsapp_inbox.erase` (erase a number's data) | yes | yes | no | no |
 
 The system's operations ask for `whatsapp_inbox.receive`, which no role has.

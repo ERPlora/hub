@@ -6,6 +6,7 @@ import datetime as dt
 
 from live.context import OperationContext
 
+from base.assistant import on_behalf
 from base.models.inbox import AutoReplyPause
 from base.permissions import is_a_person
 
@@ -24,6 +25,11 @@ def pause(row: AutoReplyPause, *, at: dt.datetime) -> tuple[str, ...]:
 def pause_for_person(ctx: OperationContext, row: AutoReplyPause, *, at: dt.datetime) -> tuple[str, ...]:
     """``pause`` when a signed-in person does it; an automation, an API key or the platform leaves the reply on."""
     return pause(row, at=at) if is_a_person(ctx.actor) else ()
+
+
+def pause_for_writer(ctx: OperationContext, row: AutoReplyPause, *, at: dt.datetime) -> tuple[str, ...]:
+    """``pause_for_person`` for a message: what the assistant sends for somebody is not a person answering."""
+    return () if on_behalf.of_a_person() else pause_for_person(ctx, row, at=at)
 
 
 def resume(row: AutoReplyPause) -> tuple[str, ...]:
