@@ -134,6 +134,7 @@ export interface Balance {
   income: number | null;
   expenses: number | null;
   result: number | null;
+  result_is: 'vat_due_taken_off' | 'vat_to_offset_counted' | null;
   vat_output: number | null;
   vat_input: number | null;
   vat_due: number | null;

@@ -57,6 +57,7 @@ export function balance(fields: Partial<Balance> = {}): Balance {
     income: 500000,
     expenses: 100000,
     result: 400000,
+    result_is: 'vat_due_taken_off',
     vat_output: 105000,
     vat_input: 21000,
     vat_due: 84000,

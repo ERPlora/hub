@@ -3582,6 +3582,7 @@
       "supplier_tax_id": "Supplier's tax ID",
       "vat": "VAT",
       "vat_breakdown": "VAT breakdown",
+      "result_is": "What the result is",
       "vat_due": "VAT to pay",
       "vat_input": "Input VAT",
       "vat_output": "Output VAT",
