@@ -105,3 +105,20 @@ def test_a_code_a_free_text_and_what_names_nothing_are_given_as_they_came():
     for arguments in ('{"status": "open"}', '{"status": "Abierto", "note": "Abierto"}', '{"status": "zzz"}', "[1]", "{"):
         expected = '{"status": "open", "note": "Abierto"}' if "note" in arguments else arguments
         assert given_as_codes(ctx("es"), figures(), arguments) == expected
+
+
+@HUB_DB
+def test_a_tool_run_for_the_model_anywhere_takes_the_name_it_gives_back_as_its_code():
+    """An automation's assistant step runs its tools without the chat's card: the name the model read still runs."""
+    echo = Operation(
+        name="demo.item.echo",
+        kind="query",
+        permission="demo.view",
+        input=StatusIn,
+        output=StatusIn,
+        expose_api=False,
+        ai={"description": "Answers what it was given."},
+        fn=lambda ctx, data: {"status": data.status, "note": data.status or ""},
+    )
+    outcome = assistant.tools.run(ctx(), echo, '{"status": "Hecho"}')
+    assert json.loads(outcome.content) == {"status": "Hecho", "statuses": [], "note": "done"}
