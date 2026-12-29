@@ -173,7 +173,7 @@
       "processed": "{sent}, {accepted}, {rejected}, {waiting}.",
       "processFailed": "No se pudo procesar la cola",
       "search": "Buscar factura o error…",
-      "empty": "Cola vacía: todo está en la AEAT.",
+      "empty": "Cola vacía: no queda nada esperando para salir.",
       "loading": "Cargando…",
       "loadError": "No se ha podido cargar la cola",
       "entity": {

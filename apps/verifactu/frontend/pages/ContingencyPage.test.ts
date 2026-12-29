@@ -79,10 +79,10 @@ describe('ContingencyPage', () => {
     expect(cells[5]).toContain('could not present it');
   });
 
-  it('an empty queue says everything is in the AEAT', async () => {
+  it('an empty queue says only that nothing waits to go out: a rejected record is never in it', async () => {
     const s = await setup();
     await s.result(OP, { rows: [], total: 0, limit: 50, offset: 0 });
-    expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('Queue empty: everything is in the AEAT.');
+    expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('Queue empty: nothing is waiting to go out.');
   });
 
   it('«Process queue» runs the pass and says what came of it', async () => {

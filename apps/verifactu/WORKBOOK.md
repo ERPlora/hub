@@ -161,7 +161,7 @@ Error al abrir: «Registro no encontrado» o el mensaje del fallo.
 La cola de los registros que aún no están en la AEAT, en el orden en que van a salir, con sus intentos, el próximo
 intento y el último error. El sistema los envía solo, en orden, y lo que vuelve a fallar espera un poco más antes del
 siguiente intento. «Procesar cola» hace la pasada en ese momento y «Reintentar» pone un registro a salir en la
-siguiente. Vacía, todo está en la AEAT.
+siguiente. Vacía, no queda nada esperando para salir (un registro rechazado no está en la cola).
 
 #### Detalle
 Menú **VeriFactu → Contingencia**. Título «Cola de contingencia» y botón «Procesar cola» («Procesando…»
@@ -169,7 +169,7 @@ mientras trabaja). Tabla de los registros que aún no están en la AEAT: «Factu
 «Estado», «Próximo intento» y «Último error», en el orden en que salen (cada columna se ordena); buscador «Buscar
 factura o error…». Por fila: «Reintentar» (lo
 pone a salir en la siguiente pasada) y «Ver». Debajo de la tabla, el resultado de la última pasada a mano.
-Vacía: «Cola vacía: todo está en la AEAT.». Cargando: «Cargando…». Error: el mensaje encima de la tabla.
+Vacía: «Cola vacía: no queda nada esperando para salir.». Cargando: «Cargando…». Error: el mensaje encima de la tabla.
 
 ### Eventos
 Lo que ha pasado con tus registros y con la conexión a la AEAT, lo más reciente primero: cada registro creado, cada

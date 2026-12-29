@@ -173,7 +173,7 @@
       "processed": "{sent}, {accepted}, {rejected}, {waiting}.",
       "processFailed": "The queue could not be processed",
       "search": "Search invoice or error…",
-      "empty": "Queue empty: everything is in the AEAT.",
+      "empty": "Queue empty: nothing is waiting to go out.",
       "loading": "Loading…",
       "loadError": "The queue could not be loaded",
       "entity": {

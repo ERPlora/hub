@@ -158,19 +158,19 @@ queue, "Correct" (VERIFACTU-F24) and "Cancel record" (VERIFACTU-F30). A refusal 
 Error on opening: "Record not found" or the failure's message.
 
 ### Contingency
-<!-- from WORKBOOK.md sha256:3e85a70c1e35 -->
+<!-- from WORKBOOK.md sha256:072d4679a875 -->
 The queue of the records that are not at the AEAT yet, in the order they will go out, with their attempts, the next
 attempt and the last error. The system sends them by itself, in order, and whatever fails again waits a little
 longer before the next attempt. "Process queue" does the pass at that moment and "Retry" sets a record to go out
-with the next one. Empty, everything is at the AEAT.
+with the next one. Empty, nothing is waiting to go out (a rejected record is not in the queue).
 
 #### Detail
-<!-- from WORKBOOK.md sha256:7f441fbbb58a -->
+<!-- from WORKBOOK.md sha256:08e99d89c7b3 -->
 Menu **VeriFactu → Contingency**. Title "Contingency queue" and button "Process queue" ("Processing…" while it
 works). Table of the records not yet at the AEAT: "Invoice", "Environment", "Attempts", "Status", "Next attempt"
 and "Last error", in the order they go out (every column sorts); search box "Search invoice or error…". Per row:
 "Retry" (sets it to go out with the next pass) and "View". Under the table, the result of the last manual pass.
-Empty: "Queue empty: everything is in the AEAT.". Loading: "Loading…". Error: the message above the table.
+Empty: "Queue empty: nothing is waiting to go out.". Loading: "Loading…". Error: the message above the table.
 
 ### Events
 <!-- from WORKBOOK.md sha256:22f21975f195 -->
