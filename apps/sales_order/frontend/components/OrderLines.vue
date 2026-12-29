@@ -198,4 +198,30 @@ function boxes(item: DraftItem, text: string): void {
 .order-lines__grow {
   flex: 1;
 }
+
+/* A discount being typed comes into view with room for its reason under it (part of the field once it is said). */
+.order-lines .order-lines__line > ion-input {
+  scroll-margin-bottom: 2.75rem;
+}
+
+.order-lines .order-lines__line > ion-input.ion-invalid {
+  scroll-margin-bottom: 0;
+}
+
+/* Under the keyboard of a phone or a tablet (the nearest box with a height: the order or its window, in OrderPanel, or the
+   page) the field typed in comes into view with its line's name over it: the discount goes before the boxes, or the name,
+   both and the reason would not fit. */
+@container (max-height: 24.5rem) {
+  .order-lines__controls {
+    order: 1;
+  }
+
+  .order-lines__controls :deep(input) {
+    scroll-margin-top: 6.25rem;
+  }
+
+  .order-lines .order-lines__line > ion-input {
+    scroll-margin-top: 4.75rem;
+  }
+}
 </style>
