@@ -19,6 +19,7 @@ from ninja import Field, Schema
 
 from apps.demo.models import Item
 from base import assistant
+from base.assistant.screen_words import closed_codes
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.test_assistant_card_values_amounts import tools
 
@@ -58,7 +59,7 @@ def closed_lists(op: Operation) -> list[ClosedList]:
         mark = prop.get(shared.CHOICES_OF, mark)
         if depth > 8:
             return
-        values = _values(op, name, mark, prop)
+        values = closed_codes(op, name, mark, prop)
         if values is not None:
             found.append(ClosedList(path, name, mark, values, "enum" in prop))
         if isinstance(prop.get("items"), dict):
@@ -69,22 +70,6 @@ def closed_lists(op: Operation) -> list[ClosedList]:
     for name, prop in schema.get("properties", {}).items():
         walk(name, prop, name, None, 0)
     return found
-
-
-def _values(op: Operation, name: str, mark: str | None, prop: dict) -> tuple | None:
-    """The codes of the datum ``name`` when it is a closed list: the ones its schema declares, else its field's choices
-    or the list its app declares; ``None`` when it is none."""
-    if "enum" in prop:
-        return tuple(value for value in prop["enum"] if value not in ("", None) and not isinstance(value, bool))
-    if prop.get("type") not in ("integer", "string") or "format" in prop:
-        return None
-    app_label, field_name = shared.choices_of(op.app_label, name, {shared.CHOICES_OF: mark} if mark else {})
-    for field in shared.model_fields(app_label, op.name.split(".")[1], field_name):
-        if getattr(field, "flatchoices", None):
-            return tuple(code for code, _label in field.flatchoices if code not in ("", None))
-    config = shared.config_of(app_label)
-    declared = config.choices.get(field_name) if config is not None else None
-    return tuple(code for code, _label in declared) if declared else None
 
 
 def unnamed(operations) -> dict[str, dict[str, list[str]]]:
