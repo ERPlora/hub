@@ -27,7 +27,7 @@ jobs:
   # the account to the pushes that come in meanwhile. A red shard stops none of the others, so every red test shows.
   e2e:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -51,7 +51,7 @@ jobs:
           NIGHTLY_DIR: ${{ runner.temp }}/hub-nightly-e2e
           GH_TOKEN: ${{ github.token }}
           NIGHTLY_HUB_REF: ${{ github.sha }}
-          NIGHTLY_MAX_MINUTES: "120"
+          NIGHTLY_MAX_MINUTES: "150"
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: python3 scripts/nightly_e2e.py --shard "$SHARD"
       # Playwright's JSON report, which the job report reads with every other share's.

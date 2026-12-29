@@ -1,8 +1,9 @@
 // flow: assistant-card (BASE-F97 SALE-F01 INVENTORY-F02 INVENTORY-F26 BASE-F75 WEBSITE-F01)
 // The card says what the write does not send in so many words, as each screen says it: a cash charge, what was handed
 // over and the change, as the charge sheet; a new price alone of a product sold by the kilo, per kg, as the till; a move
-// to the top folder, where it goes, as the «Move to…» dialog of Files; and a save of the website, only the sections
-// that change, though the assistant sends each photo by its id alone. Each card is cancelled: nothing changes.
+// to the top folder of a file the run puts in a folder of its own, where it goes, as the «Move to…» dialog of Files (a
+// path that does not exist gets no card, as Files would refuse it); and a save of the website, only the sections that
+// change, though the assistant sends each photo by its id alone. Each card is cancelled: nothing changes.
 import { expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -51,8 +52,13 @@ test('BASE-F97 — in Spanish the card says what the write does not send, as eac
   await seenAtEachSize(page, /E2E Gambas al peso · Precio por kg: 50,00\s€/, 'price-per-kg');
   await post(context, '/inventory/products/delete', { id: prawns.id }, 200);
 
-  await askForACard(page, `E2E-ASK base__file__move ${JSON.stringify({ path: 'Facturas/E2E marzo.pdf', to: '' })}`);
-  await seenAtEachSize(page, literally('Facturas/E2E marzo.pdf · Mover a: Archivos'), 'top-folder');
+  const folder = `Facturas E2E ${Date.now().toString(36)}`;
+  expect((await api(context, A, 'POST', '/files/folder', { parent: '', name: folder })).status).toBe(200);
+  const march = { folder, name: 'E2E marzo.pdf', content_base64: Buffer.from('%PDF-1.4\n% E2E marzo\n').toString('base64') };
+  expect((await api(context, A, 'POST', '/files/upload', march)).status).toBeLessThan(300);
+  await askForACard(page, `E2E-ASK base__file__move ${JSON.stringify({ path: `${folder}/E2E marzo.pdf`, to: '' })}`);
+  await seenAtEachSize(page, literally(`${folder}/E2E marzo.pdf · Mover a: Archivos`), 'top-folder');
+  expect((await api(context, A, 'POST', '/files/delete', { path: folder })).status).toBe(200);
 
   const found = await api<Site>(context, A, 'GET', '/website/site');
   expect(found.status).toBe(200);
