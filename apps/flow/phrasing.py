@@ -5,11 +5,9 @@ and verbs for the rest, and the raw words for what nobody wrote down yet."""
 
 import dataclasses
 import datetime as dt
-import functools
 import json
 import re
 from collections.abc import Callable, Iterable
-from pathlib import Path
 from typing import Any
 
 from babel.dates import format_time
@@ -19,19 +17,12 @@ from django.utils import translation
 from live.operations import Operation, registry
 
 from apps.flow.document import TEMPLATE_RE, is_path, literal_origin, number
+from apps.flow.words import screen_words
 from base import assistant as hub_assistant
 from base.business import babel_locale
 
-#: The words of the app's screens, by language.
-LOCALES = Path(__file__).resolve().parent / "frontend" / "locale"
 #: The units a wait is said in, the largest that divides it (``delayParts`` of ``frontend/lib/document.ts``).
 UNIT_SECONDS = (("days", 86400), ("hours", 3600))
-
-
-@functools.cache
-def screen_words(language: str) -> dict:
-    path = LOCALES / f"{language}.json"
-    return json.loads((path if path.exists() else LOCALES / "en.json").read_text(encoding="utf-8"))["flow"]
 
 
 @dataclasses.dataclass(frozen=True)
