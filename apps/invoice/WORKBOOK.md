@@ -1868,7 +1868,7 @@ Si falla: un fichero que no se puede abrir (protegido o dañado), el asistente l
 que encajan, sin permiso para ver los clientes o sin poder leer Clientes, sale solo el nombre, y la ficha se elige con
 «Asignar cliente». La hoja de una factura a mano no recibe el cliente del asistente: su destinatario va en su cabecera.
 Lo ya aceptado no se cambia hablando: el asistente lo dice y se cambia a mano.
-Si de varios ajustes pedidos a la vez uno no se puede hacer, no se hace ninguno, como en INVOICE-F40.
+Si de varios ajustes pedidos a la vez uno no se puede hacer, la hoja no hace ninguno y el asistente lo sabe.
 Implicados: INVOICE-F28, INVOICE-F36, INVOICE-F37, INVOICE-F40, INVOICE-F42
 
 ### INVOICE-F42 Cambiar hablando lo que ya está en la hoja

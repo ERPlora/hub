@@ -1912,7 +1912,7 @@ does not take any of the others as done until the sheet does them.
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F36, INVOICE-F38, INVOICE-F41, INVOICE-F42
 
 ### INVOICE-F41 Bring a quote in PDF, Word or Excel onto the sheet with the assistant
-<!-- from WORKBOOK.md sha256:dfebf7825e06 -->
+<!-- from WORKBOOK.md sha256:74d91a55617a -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, assistant
@@ -1938,7 +1938,8 @@ With two cards that match, without permission to see customers or when Customers
 and the card is picked with "Assign customer". The sheet of a manual invoice does not take the customer from the
 assistant: its recipient goes in its head. What is already accepted is not changed by talking: the assistant says so
 and it is changed by hand.
-If one of several adjustments asked for at once cannot be made, none is made, as in INVOICE-F40.
+If one of several adjustments asked for at once cannot be made, the sheet makes none of them and the assistant
+knows it.
 Involved: INVOICE-F28, INVOICE-F36, INVOICE-F37, INVOICE-F40, INVOICE-F42
 
 ### INVOICE-F42 Change by talking what is already on the sheet
