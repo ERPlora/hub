@@ -43,22 +43,21 @@ def test_each_shown_status_is_named_as_the_list_of_tables_says_it(language):
 def test_a_table_out_of_the_service_view_reaches_the_model_with_one_name_the_one_its_row_shows():
     make_table("2", zone=make_zone("Dining room"), is_active=False)
     answer = told("table.table.get", {"table": "2"})
-    assert (answer["status"], answer["shown_status"]) == ("available", "inactive")
-    assert answer[SCREEN_NAMES]["shown_status"] == {"inactive": "Inactiva"}
-    assert "status" not in answer[SCREEN_NAMES]
+    assert (answer["status"], answer["shown_status"]) == ("available", "Inactiva")
+    assert SCREEN_NAMES not in answer
 
 
 @HUB_DB
-def test_the_list_of_tables_names_each_shown_status_it_answers():
+def test_the_list_of_tables_tells_each_shown_status_by_its_name():
     room = make_zone("Dining room")
     make_table("1", zone=room)
     make_table("2", zone=room, is_active=False)
     make_table("3", zone=room, blocked=True)
     make_session(make_table("4", zone=room))
-    names = told("table.table.list", {})[SCREEN_NAMES]
+    answer = told("table.table.list", {})
     said = on_screen("es")
-    assert names["rows.shown_status"] == {code: said[code] for code in ("available", "inactive", "blocked", "occupied")}
-    assert "rows.status" not in names
+    assert sorted(row["shown_status"] for row in answer["rows"]) == sorted(said[code] for code in ("available", "inactive", "blocked", "occupied"))
+    assert SCREEN_NAMES not in answer
 
 
 @pytest.mark.parametrize("name", ["table.table.list", "table.table.get", "table.table.update"])

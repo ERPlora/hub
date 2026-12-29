@@ -13,7 +13,8 @@
 //   (the card of a datum outside the screen's own list);
 // - `E2E-CHAIN <name>`: reads the items (`demo.item.list`), then asks to create one with that name, then says so;
 // - `E2E-STEPS <name>`: the same chain, speaking in every round (`STEPS_SAID` before the read, then before the write):
-//   each round's words, their own paragraph of the one bubble (BASE-F101);
+//   both are working notes the panel takes out, only the answer after the card is left (BASE-F101);
+// - `E2E-NOTE`: a working note in English beside a read, whatever the language, then the answer (provider-note.ts);
 // - `E2E-READS`: asks for two reads in one answer, the items and how many are open, then says what each gave
 //   (`READS_SAID`), each by the result that answers its own call (BASE-F101);
 // - `E2E-CLOSE-CASH <cents>`: closes the drawer as CASH_REGISTER-F09 asks — reads the close's summary
@@ -25,7 +26,7 @@
 //   why and asks for nothing;
 // - `E2E-OFFER <line> | <line> | …`: answers with those lines, one under the other (a numbered list of options); a write
 //   named in it as `E2E-ASK` is only asked by the next question that hears the list (WHATSAPP_INBOX-F19: the guest's
-//   «the 2nd» comes with what the business last wrote them);
+//   «the 2nd» comes with what was said before, their first message and the list);
 // - `E2E-CLAIM`: says it created something without running anything;
 // - `E2E-LINK`: gives as its source a web address that nothing of the turn looked up;
 // - `E2E-DOWN`: the provider fails (500);
@@ -33,7 +34,8 @@
 // - anything else: a short greeting. A call of the model without its result is refused, as real providers do.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
-import { type ProviderAnswer as Answer, call, calls, text, type Asked } from './provider-answer';
+import { type ProviderAnswer as Answer, call, calls, handedOver, text, type Asked } from './provider-answer';
+import { noteAnswer } from './provider-note';
 import { refusal } from './provider-refusals';
 
 /** The languages it answers in (the Hub's), English the source. */
@@ -372,7 +374,10 @@ function outcomeAnswer({ messages, language }: Conversation): Answer | undefined
 
 function offerAnswer({ question }: Conversation): Answer | undefined {
   const offer = /E2E-OFFER (.+)$/m.exec(question);
-  return offer ? text(offer[1].split(' | ').join('\n')) : undefined;
+  if (!offer) return undefined;
+  const lines = offer[1].split(' | ');
+  // A question that hears the list already given is an answer to it.
+  return question.includes(lines.slice(0, 2).join('\n  ')) ? undefined : text(lines.join('\n'));
 }
 
 /** The markers that ask for one write by what the question says. */
@@ -402,7 +407,7 @@ const SAID: readonly (readonly [string, (language: Language) => Answer])[] = [
 const saidAnswer = ({ question, language }: Conversation): Answer | undefined => SAID.find(([marker]) => question.includes(marker))?.[1](language);
 
 /** Who answers, in this order: the first that has an answer for the conversation. */
-const ANSWERS = [chainAnswer, stepsAnswer, closeCashAnswer, rectifyAnswer, readsAnswer, expenseAnswer, outcomeAnswer, offerAnswer, askAnswer, saidAnswer];
+const ANSWERS = [chainAnswer, stepsAnswer, closeCashAnswer, rectifyAnswer, readsAnswer, noteAnswer, expenseAnswer, outcomeAnswer, offerAnswer, askAnswer, saidAnswer];
 
 /** The answer to a conversation, as the frames of a stream (or a status for a failure). */
 export function answerTo(messages: Message[]): Answer {
@@ -463,7 +468,7 @@ export async function startProvider(port: number): Promise<Provider> {
       });
     }
     if (path === '/v1/chat/completions') {
-      const answer = answerTo((body?.messages as Message[] | undefined) ?? []);
+      const answer = handedOver(answerTo((body?.messages as Message[] | undefined) ?? []), body?.tools);
       if (answer.status !== 200) return json(answer.status, { error: { message: 'e2e: the provider is down' } });
       response.writeHead(200, { 'Content-Type': 'text/event-stream' });
       for (const frame of answer.frames) {

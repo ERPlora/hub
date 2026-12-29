@@ -124,6 +124,8 @@
     "expense.statement.upload"
   ],
   "flow": [
+    "flow.question.count_pending",
+    "flow.question.notices",
     "flow.secret.set"
   ],
   "inventory": [

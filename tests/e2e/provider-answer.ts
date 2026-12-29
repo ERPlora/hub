@@ -27,3 +27,16 @@ export function calls(asked: readonly Asked[], said = ''): ProviderAnswer {
 }
 
 export const call = (name: string, args: Record<string, unknown>, said = '') => calls([[name, args]], said);
+
+interface Said {
+  choices: { delta: { content?: string }; finish_reason: string | null }[];
+}
+
+/** `answer` as a turn of an automation's step gives it: its words with the `answer` tool, when `tools` offer it. */
+export function handedOver(answer: ProviderAnswer, tools: unknown): ProviderAnswer {
+  const offered = Array.isArray(tools) && tools.some((tool: { function?: { name?: string } }) => tool.function?.name === 'answer');
+  const choices = (answer.frames as Said[]).flatMap((frame) => frame.choices);
+  if (!offered || !choices.some((choice) => choice.finish_reason === 'stop')) return answer;
+  const words = choices.map((choice) => choice.delta.content ?? '').join('');
+  return { ...call('answer', { text: words }), delayMs: answer.delayMs };
+}
