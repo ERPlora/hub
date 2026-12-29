@@ -5,9 +5,9 @@ import { unseenAnswers } from './unseen-answers';
 
 const FILE = 'apps/x/frontend/pages/NotePage.vue';
 const page = (script: string, template: string): string => `<script setup lang="ts">\n${script}\n</script>\n\n<template>\n${template}\n</template>\n`;
-const scanOf = (script: string, template: string): string[] => {
+const scanOf = (script: string, template: string, others: Record<string, string> = {}): string[] => {
   const source = page(script, template);
-  return unseenAnswers(FILE, (path) => (path === FILE ? source : undefined));
+  return unseenAnswers(FILE, (path) => (path === FILE ? source : others[path]));
 };
 
 const COMMAND = "const save = useCommand('x.note.save');";
@@ -67,5 +67,81 @@ describe('unseenAnswers: a refusal painted where the person who pressed may not 
     expect(scanOf(COMMAND, `<FormModal>${notice('')}</FormModal>`)).toEqual([]);
     expect(scanOf("const { error } = useLive('x.note.list', {});", '<InlineFeedback v-if="error" tone="danger">{{ error.message }}</InlineFeedback>')).toEqual([]);
     expect(scanOf(COMMAND, '<InlineFeedback v-if="save.error.value" tone="info">{{ save.error.value.message }}</InlineFeedback>')).toEqual([]);
+  });
+});
+
+describe('unseenAnswers: whatever a press changes, wherever the page paints it', () => {
+  const PRINT = "const sent = ref<string | null>(null);\nasync function print() {\n  sent.value = await queue();\n}";
+  const sheet = (more: string, main = ''): string =>
+    `<FormModal${main}><InlineFeedback v-if="sent"${more}>{{ sent }}</InlineFeedback><template #footer><ion-button @click="print">Print</ion-button></template></FormModal>`;
+
+  it('sees a notice of a window that answers one of its other buttons: the window only brings its main one into view', () => {
+    expect(scanOf(PRINT, sheet(''))).toEqual([`${FILE}#sent`]);
+    expect(scanOf(PRINT, sheet(' answers'))).toEqual([]);
+  });
+
+  it('sees a notice worked out from what a press kept, whatever its tone', () => {
+    const worked = `${PRINT}\nconst said = computed(() => (sent.value ? { tone: 'warning' as const, text: sent.value } : null));`;
+    const notice = (more: string): string => `<InlineFeedback v-if="said" :tone="said.tone"${more}>{{ said.text }}</InlineFeedback><ion-button @click="print">Print</ion-button>`;
+    expect(scanOf(worked, notice(''))).toEqual([`${FILE}#sent`]);
+    expect(scanOf(worked, notice(' answers'))).toEqual([]);
+  });
+
+  it('sees the error of a command a button runs, in a window too', () => {
+    const run = "const mark = useCommand('x.note.mark');";
+    const template = (more: string): string =>
+      `<FormModal><InlineFeedback v-if="mark.error.value" tone="danger"${more}>{{ mark.error.value.message }}</InlineFeedback><template #footer><ion-button @click="mark.run({})">Mark</ion-button></template></FormModal>`;
+    expect(scanOf(run, template(''))).toEqual([`${FILE}#mark.error`]);
+    expect(scanOf(run, template(' answers'))).toEqual([]);
+  });
+
+  it('leaves alone a type written before a value, and a refusal that knows where its form is', () => {
+    const typed = "async function print() {\n  const names: string[] = [];\n  await queue(names);\n}";
+    expect(scanOf(typed, '<InlineFeedback v-if="string">{{ string }}</InlineFeedback><ion-button @click="print">Print</ion-button>')).toEqual([]);
+    const known = `${COMMAND}\n${BY_THE_FORM}\nfunction press() {\n  void save.run({});\n}`;
+    expect(scanOf(known, `${notice('', 'showsError')}<ion-button @click="press">Save</ion-button>`)).toEqual([]);
+  });
+
+  it('leaves alone what no press writes: something the page read by itself', () => {
+    const read = "const { error } = useLive('x.note.list', {});\nfunction open() {\n  shown.value = true;\n}";
+    expect(scanOf(read, '<InlineFeedback v-if="error" tone="danger">{{ error.message }}</InlineFeedback><ion-button @click="open">Open</ion-button>')).toEqual([]);
+  });
+
+  it('leaves alone a notice of what the person types, though a button writes it too: it would jump at each key', () => {
+    const form = "const form = ref({ name: '', lines: [] });\nfunction addLine() {\n  form.value = { ...form.value, lines: [...form.value.lines, {}] };\n}";
+    const warning = '<InlineFeedback v-if="form.lines.length > 9" tone="warning">Many</InlineFeedback><ion-button @click="addLine">Add</ion-button>';
+    expect(scanOf(form, `<ion-input v-model="form.name" />${warning}`)).toEqual([]);
+    expect(scanOf(form, `<ion-input :value="form.name" @ion-input="form = { ...form, name: $event.detail.value }" />${warning}`)).toEqual([]);
+    expect(scanOf(form, warning)).toEqual([`${FILE}#form`]);
+    const watched = `${form}\nconst many = ref(false);\nwatch(form, () => {\n  many.value = form.value.lines.length > 9;\n});`;
+    expect(scanOf(watched, warning.replace('form.lines.length > 9', 'many'))).toEqual([]);
+  });
+
+  it('still sees a notice a watch only clears, when what it is about changes', () => {
+    const cleared = `${"const sent = ref<string | null>(null);\nasync function print() {\n  sent.value = await queue();\n}"}\nwatch(() => props.id, () => {\n  sent.value = null;\n});`;
+    expect(scanOf(cleared, '<InlineFeedback v-if="sent">{{ sent }}</InlineFeedback><ion-button @click="print">Print</ion-button>')).toEqual([`${FILE}#sent`]);
+  });
+
+  const EDIT = 'const editing = ref<Course | null>(null);';
+  const FORM = 'apps/x/frontend/components/CourseForm.vue';
+  const formOf = (script: string): Record<string, string> => ({ [FORM]: page(script, '<ion-input ref="nameField" />') });
+  const builder = "<ion-list><CourseCard v-for=\"course in courses\" :key=\"course.id\" @edit=\"editing = course\" /></ion-list><CourseForm :course=\"editing\" />";
+  const IMPORTS = "import CourseCard from '../components/CourseCard.vue';\nimport CourseForm from '../components/CourseForm.vue';";
+
+  it('sees a form a press fills away from the button, which nothing brings into view', () => {
+    expect(scanOf(`${IMPORTS}\n${EDIT}`, builder, formOf('const props = defineProps<{ course: Course | null }>();'))).toEqual([`${FILE}#CourseForm`]);
+  });
+
+  it('leaves alone a form that comes into view by itself, or that the press brings', () => {
+    const focused = "const props = defineProps<{ course: Course | null }>();\nwatch(() => props.course, () => nameField.value?.$el.setFocus());";
+    expect(scanOf(`${IMPORTS}\n${EDIT}`, builder, formOf(focused))).toEqual([]);
+    const brought = `${IMPORTS}\n${EDIT}\nfunction edit(course: Course) {\n  editing.value = course;\n  void bringIntoView(formEl.value);\n}`;
+    expect(scanOf(brought, builder.replace('editing = course', 'edit(course)'), formOf(''))).toEqual([]);
+  });
+
+  it('leaves alone a form that opens beside its button, or in a window', () => {
+    const adding = 'const adding = ref(false);';
+    expect(scanOf(adding, '<div><ion-button @click="adding = true">Add</ion-button><div v-if="adding"><ion-textarea /></div></div>')).toEqual([]);
+    expect(scanOf(adding, '<div><ion-button @click="adding = true">Add</ion-button></div><section><FormModal v-model:open="adding"><ion-input /></FormModal></section>')).toEqual([]);
   });
 });

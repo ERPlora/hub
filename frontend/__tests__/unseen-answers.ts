@@ -2,11 +2,15 @@
 // the page says why it did nothing, so whatever says it is brought into view. A FormModal does it by itself. Elsewhere, a
 // form's refusal does it once it knows where the form is (`useFormRefusal`, or `useRefusal` with `inView`), and a notice
 // that answers a tap says so (`<InlineFeedback answers>`), be it a refusal or a warning over what went through.
-import { bound, hubFile, readWhole, type Reader, SOURCES, walk } from './form-modal-field-names';
+import { dirname, join } from 'node:path';
+
+import { bound, hubFile, ownFunctions, readWhole, type Reader, SOURCES, walk } from './form-modal-field-names';
 import { isNotice, namesSaidBy, reasonsAt, whileItHasSomethingToSay } from './held-notices';
+import { CHANGES, reads } from './held-reasons';
 import { argumentsOf } from './refusal-sinks';
 
 type Element = Parameters<typeof bound>[0];
+type Nodes = Element['children'];
 
 const has = (element: Element, name: string): boolean =>
   element.props.some((p) => ('arg' in p && p.name === 'bind' ? p.arg?.content === name : p.name === name));
@@ -40,6 +44,147 @@ function pressWarning(element: Element, script: string): string | undefined {
   return isWarning && kept && /\buseCommand\(/.test(script) ? when : undefined;
 }
 
+/** The events that are no press: a field's change, the window's own life, scrolling, the pointer passing by. */
+const NOT_A_PRESS =
+  /^(?:ion-?(?:focus|blur|scroll\w*|infinite|refresh|item-?reorder|breakpoint-?did-?change)|focus|blur|scroll|key\w*|pointer\w*|mouse\w*|touch\w*|load|error|(?:did|will)-?\w+|\w+-?(?:present|dismiss))$/i;
+/** The windows and sheets: what opens in one comes into view with it. */
+const WINDOWS = new Set(['FormModal', 'ion-modal', 'IonModal', 'PosSheet', 'SheetModal', 'PaperModal', 'ConfirmDialog', 'ion-popover', 'ion-action-sheet']);
+/** What brings something into view: the platform's helpers, a composable of an app's own (`useChosenInView`) or a focus. */
+const BRINGS = /IntoView\b|InView\b|\bsetFocus\(|\.focus\(/;
+const FIELDS = new Set(['ion-input', 'ion-textarea', 'ion-select', 'input', 'textarea', 'select']);
+const IDENTIFIER = /(?<![\w$.])[A-Za-z_$][\w$]*/g;
+
+interface Press {
+  /** The element the press is bound on, and the one that holds it. */
+  on: Element;
+  holder: Element | undefined;
+  /** What runs: the handler, with the script's own functions it reaches. */
+  runs: string;
+}
+
+/** `text` with the bodies of the script's own functions it reaches. */
+function reached(text: string, own: ReadonlyMap<string, string>, seen = new Set<string>()): string {
+  const more = [...text.matchAll(IDENTIFIER)].flatMap(([name]) => {
+    const body = own.get(name);
+    if (body === undefined || seen.has(name)) return [];
+    seen.add(name);
+    return [reached(body, own, seen)];
+  });
+  return [text, ...more].join('\n');
+}
+
+function walkWithHolder(nodes: Nodes, visit: (element: Element, holders: readonly Element[]) => void, holders: readonly Element[] = []): void {
+  for (const node of nodes) {
+    if (node.type !== 1) continue;
+    const element = node as Element;
+    visit(element, holders);
+    walkWithHolder(element.children, visit, [...holders, element]);
+  }
+}
+
+/** Every press of the template (a click, a submit, an event of a component of its own) and what it runs. */
+function pressesOf(nodes: Nodes, script: string): Press[] {
+  const own = ownFunctions(script);
+  const found: Press[] = [];
+  walkWithHolder(nodes, (element, holders) => {
+    for (const p of element.props) {
+      if (!('arg' in p) || p.name !== 'on' || !p.exp?.content) continue;
+      const event = p.arg?.content ?? '';
+      if (CHANGES.test(event) || NOT_A_PRESS.test(event)) continue;
+      found.push({ on: element, holder: holders.at(-1), runs: reached(p.exp.content, own) });
+    }
+  });
+  return found;
+}
+
+/** Each name given a value with `operator` (`sent.value =`, `editing =`, `rows.value[0].done =`): not a declaration, nor
+ *  the type a declaration writes before its value (`names: string[] = []`). */
+const assignments = (operator: string): RegExp =>
+  new RegExp(String.raw`(?<![\w$.]|(?:const|let|var)\s+|:\s*)([A-Za-z_$][\w$]*)(?:\.value)?(?:\??\.[\w$]+|\[[^\]]*\])*\s*` + operator, 'g');
+
+/** What `runs` writes: the refs it assigns (`sent.value = …`, `editing = course`) and the commands it runs (`mark.run(…)`),
+ *  whose error and answer it writes. */
+function writtenBy(runs: string): Set<string> {
+  const assigned = [...runs.matchAll(assignments(String.raw`(?:=(?![=>])|\+\+|--|[-+*/]=)`))];
+  const commands = [...runs.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\.(?:run|mutate)\(/g)];
+  return new Set([...assigned.map(([, name]) => name), ...commands.flatMap(([, name]) => [`${name}.error`, `${name}.data`])]);
+}
+
+const touches = (names: ReadonlySet<string>, written: ReadonlySet<string>): string[] => [...names].filter((name) => written.has(name));
+
+/** A value that empties a notice: what a watch writes when what it was about changes. */
+const EMPTY = /^\s*(?:''|""|null|undefined|false|0|\[\]|\{\})\s*(?:[;,)}\n]|$)/;
+
+/** The refs that follow what the person types: bound with `v-model`, or given a value by a field's change or by a watch. */
+function typedNames(nodes: Nodes, script: string): Set<string> {
+  const own = ownFunctions(script);
+  const texts = [...script.matchAll(/\bwatch(?:Effect)?\s*\(/g)].map((call) => argumentsOf(script, call.index + call[0].length).map(({ text }) => reached(text, own)).join('\n'));
+  const typed = new Set<string>();
+  walk(nodes, (element) => {
+    for (const p of element.props) {
+      if (!('arg' in p)) continue;
+      if (p.name === 'model') typed.add(/^\s*([\w$]+)/.exec(p.exp?.content ?? '')?.[1] ?? '');
+      if (p.name === 'on' && CHANGES.test(p.arg?.content ?? '')) texts.push(reached(p.exp?.content ?? '', own));
+    }
+  });
+  for (const text of texts) {
+    for (const match of text.matchAll(assignments('=(?![=>])'))) {
+      if (!EMPTY.test(text.slice(match.index + match[0].length))) typed.add(match[1]);
+    }
+  }
+  return typed;
+}
+
+/** What only a press writes: not what follows what the person types, which a notice would chase key by key. */
+function onlyPressed(nodes: Nodes, script: string, presses: readonly Press[]): Set<string> {
+  const typed = typedNames(nodes, script);
+  return new Set(presses.flatMap((press) => [...writtenBy(press.runs)]).filter((name) => !typed.has(name)));
+}
+
+/** The notices a press writes that do not come into view by themselves, by the names they are painted from. */
+function pressedNotices(nodes: Nodes, script: string, written: ReadonlySet<string>): string[] {
+  const found: string[] = [];
+  walk(nodes, (element) => {
+    if (element.tag !== 'InlineFeedback' || has(element, 'answers')) return;
+    const names = new Set([...namesSaidBy(element, script), ...reads(bound(element, 'tone') ?? '', script, new Set())]);
+    const said = touches(names, written);
+    if (said.length > 0 && !(whileItHasSomethingToSay(names) && knowsItsForm(script))) found.push(said.join(', '));
+  });
+  return found;
+}
+
+const isForm = (element: Element): boolean => {
+  if (/^[A-Z]\w*Form$/.test(element.tag)) return true;
+  let fields = false;
+  walk(element.children, (inside) => (fields ||= FIELDS.has(inside.tag)));
+  return fields && element.props.some((p) => 'arg' in p && (p.name === 'if' || p.name === 'show'));
+};
+
+/** What decides what `element` shows: its condition and what it is handed. */
+const shownBy = (element: Element): string =>
+  element.props.flatMap((p) => ('arg' in p && ['if', 'else-if', 'show', 'bind'].includes(p.name) ? [p.exp?.content ?? ''] : [])).join(' ; ');
+
+/** The forms a press opens or fills away from its button, which nothing brings into view. */
+function pressedForms(path: string, nodes: Nodes, script: string, presses: readonly Press[], readFile: Reader, imports: Record<string, string>): string[] {
+  const written = onlyPressed(nodes, script, presses);
+  const found = new Set<string>();
+  walkWithHolder(nodes, (element, holders) => {
+    if (WINDOWS.has(element.tag) || holders.some((holder) => WINDOWS.has(holder.tag)) || !isForm(element)) return;
+    const names = reads(shownBy(element), script, new Set());
+    const component = imports[element.tag];
+    const own = component ? readFile(join(dirname(path), component)) : undefined;
+    for (const press of presses) {
+      const beside = press.holder !== undefined && press.holder === holders.at(-1);
+      const within = holders.includes(press.on) || press.on === element;
+      let inside = false;
+      walk(element.children, (child) => (inside ||= child === press.on));
+      if (beside || within || inside || BRINGS.test(press.runs) || BRINGS.test(own ?? '')) continue;
+      if (touches(names, writtenBy(press.runs)).some((name) => written.has(name))) found.add(element.tag);
+    }
+  });
+  return [...found];
+}
+
 /** Each answer of the component at `path` that may stay out of view, as `<file>#<what says it>`. */
 export function unseenAnswers(path: string, readFile: Reader): string[] {
   const whole = readWhole(path, readFile);
@@ -60,6 +205,9 @@ export function unseenAnswers(path: string, readFile: Reader): string[] {
     const said = [...reasons].filter((name) => names.has(name));
     if (said.length > 0 && !(whileItHasSomethingToSay(names) && knowsItsForm(script))) found.add(said.join(', '));
   });
+  const presses = pressesOf(template.nodes, script);
+  for (const said of pressedNotices(template.nodes, script, onlyPressed(template.nodes, script, presses))) found.add(said);
+  for (const form of pressedForms(path, template.nodes, script, presses, readFile, template.imports)) found.add(form);
   if (marksFields(script) && !knowsItsForm(script)) found.add('useRefusal');
   if (/\buseMissingFields\(/.test(script) && !showsWhatIsMissing(script)) found.add('useMissingFields');
   return [...found].map((what) => `${path}#${what}`);
