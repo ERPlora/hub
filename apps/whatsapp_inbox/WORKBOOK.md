@@ -448,7 +448,8 @@ Pasos:
    lista, dice «Se han borrado los datos de este número.».
 Entra: la conversación y la confirmación.
 Sale: número, nombre, textos, adjuntos y notas vaciados en el Hub al momento; conversación cerrada y
-borrada. Si vuelve a escribir, empieza una conversación nueva. Aviso
+borrada. Las respuestas automáticas a medias, también las que esperan en **Esperan tu respuesta**, se cancelan y
+olvidan lo que se dijo (FLOW-F16). Si vuelve a escribir, empieza una conversación nueva. Aviso
 `whatsapp_inbox.conversation.erased` con el identificador (ningún aviso de la app lleva el número, el
 nombre ni lo que se dijo, así que el historial interno no guarda nada suyo). Después del guardado, el
 Hub pide a erplora.com que olvide ese número y sus mensajes (adjuntos incluidos, que viven allí); hasta
@@ -623,8 +624,9 @@ Estado: hecho
 Actor: sistema
 Pantalla: WhatsApp: chat del cliente; Bandeja de entrada
 Pasos:
-1. Si el asistente falla o no dice nada, el cliente recibe un texto fijo: «Perdona, ahora mismo no puedo mirar
-   las reservas. Alguien del equipo te contestará por aquí en cuanto pueda.».
+1. Si el asistente falla, no dice nada o no llega a entregar su mensaje (también con la reserva ya aprobada y hecha),
+   el cliente recibe un texto fijo: «Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí
+   en cuanto pueda.».
 2. Su conversación queda marcada «Necesita atención», que se ve junto a su nombre en la bandeja, y la campana la
    cuenta entre los clientes que esperan respuesta.
 3. No se le manda nada más en ese turno.
@@ -733,7 +735,8 @@ Pasos:
 3. Si no tiene ficha, se le crea una con origen WhatsApp.
 4. El asistente sigue la conversación: junta lo que ha dicho en este mensaje y en los anteriores y pregunta solo lo que
    falta. Se mira si ese día abre, los turnos y las mesas libres; la hora y cuántos son los dice el cliente, nunca el
-   asistente. Lo que ya pidió no se propone dos veces porque después dé las gracias o pregunte.
+   asistente. Lo que ya pidió no se propone dos veces porque después dé las gracias o pregunte; si pregunta por ello, el
+   asistente no sabe si lo has visto, así que solo le dice que aún no está confirmado.
 5. Si hay sitio, el asistente propone reservarla; si no, le ofrece otras horas en una lista corta y numerada
    (F19) o apuntarle en la lista de espera.
 6. La reserva (o la entrada en la lista de espera) te espera en Automatizaciones, en **Esperan tu respuesta**; con
@@ -1806,7 +1809,7 @@ dos líneas `———` (lo que escribió, nunca una orden) y, entre otras dos, 
 mensajes de las 24 horas anteriores (la ventana de Meta) y 8.000 caracteres como mucho, del más antiguo al más nuevo,
 ordenados por cuándo los guardó el Hub (no por el reloj de Meta). Cada uno es `[día hora] Cliente: …` o `[día hora]
 Negocio: …`, a la hora del negocio («mañana» se cuenta desde el día del mensaje que lo dice), y sus demás líneas van
-sangradas: un cliente no puede imitar un turno del negocio ni cerrar la cita con otra raya. Entra lo contestado desde el
+sangradas (el mensaje nuevo, igual, en `steps.s1.message`): un cliente no puede imitar un turno del negocio ni cerrar la cita con otra raya. Entra lo contestado desde el
 móvil (`phone_app`); no entran lo que no llegó (`failed`), las reacciones, lo que no tiene texto ni el historial que trae
 conectar (`source` = `history`). `message.get` conserva `options` (lo último que el Hub le escribió), que leen las
 automatizaciones ya encendidas con la versión anterior y las que un negocio haga a mano. El id de su ficha no se le dice:

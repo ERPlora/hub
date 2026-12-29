@@ -13,7 +13,7 @@ from apps.whatsapp_inbox.queries.channel import channel, send_blocked
 from apps.whatsapp_inbox.queries.conversations import display_name, find_conversation
 from apps.whatsapp_inbox.queries.reads import page
 from apps.whatsapp_inbox.queries.reasons import message_reason
-from apps.whatsapp_inbox.queries.turns import earlier_turns
+from apps.whatsapp_inbox.queries.turns import earlier_turns, turn_of
 from apps.whatsapp_inbox.schemas.messages import MessageGetOut, MessageListIn, MessagePage, MessageRefIn
 from base.queries.people import team_name_at, with_shown_names
 
@@ -116,6 +116,7 @@ def get_message(ctx: OperationContext, data: MessageRefIn) -> dict:
         "display_name": display_name(ctx, row.conversation),
         "can_send": send_blocked(channel(ctx.scope)) is None,
         "options": last_offered(row),
+        "message": turn_of(row),
         "history": earlier_turns(row),
     }
 

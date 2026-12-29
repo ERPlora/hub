@@ -6,6 +6,7 @@ import json
 import pytest
 
 from apps.flow.assistant_answer import ANSWER
+from apps.flow.models import FlowRun
 from apps.task.models import Task
 
 from .conftest import CHAT, HUB_DB, NOON, QUOTA, ctx_for, run
@@ -56,12 +57,40 @@ def test_an_answer_in_plain_words_is_asked_for_again_with_the_tool_alone(answere
     assert again.body["messages"][1] == {"role": "assistant", "content": f"{THOUGHT}\n{FOR_HER}"}
 
 
+def refusal(status: int, code: str) -> dict:
+    return {"status": status, "json": {"error": {"code": code, "message": "x", "retriable": False}}}
+
+
 @pytest.mark.parametrize(
-    "refused",
-    [{"status": 503, "json": {"error": {"code": "assistant.tool_choice_unsupported", "message": "x", "retriable": False}}}, words("Hm")],
+    ("refused", "code"),
+    [
+        (refusal(429, "assistant.quota_exceeded"), "flow.assistant_quota_exceeded"),
+        (refusal(502, "assistant.provider_unavailable"), "flow.assistant_unavailable"),
+        (refusal(503, "assistant.tool_choice_unsupported"), "flow.assistant_refused"),
+    ],
 )
-def test_a_model_that_cannot_be_obliged_to_use_the_tool_still_answers_in_its_words(answered, refused):
-    assert answered(words("Nothing to do"), refused) == "Nothing to do"
+def test_plain_words_nobody_handed_over_fail_the_step_and_go_nowhere(gateway, clock, worker, refused, code):
+    clock(NOON)
+    gateway.reply(CHAT, json=words(f"{THOUGHT}\n{FOR_HER}"))
+    gateway.reply(CHAT, **refused)
+    left = {"title": "What it left", "description": "{{steps.s1.text}}"}
+    ran = start(worker, manual([step(), {"id": "s2", "kind": "command", "operation": "task.task.create", "params": left}]))
+    worker()
+    row = FlowRun.objects.get(pk=ran.id)
+    assert (row.status, row.error_code) == (FlowRun.Status.FAILED, code)
+    assert not Task.objects.exists()
+    assert THOUGHT not in json.dumps(row.log)
+
+
+def unreadable() -> dict:
+    turn = said("x")
+    turn["output"][0]["arguments"] = '{"text": '
+    return turn
+
+
+@pytest.mark.parametrize("again", [said(""), unreadable(), words(THOUGHT)])
+def test_a_tool_that_comes_back_with_nothing_to_read_says_nothing(answered, again):
+    assert answered(words(f"{THOUGHT}\n{FOR_HER}"), again) == ""
 
 
 def test_saying_nothing_is_not_asked_again(answered, gateway):

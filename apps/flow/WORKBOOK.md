@@ -745,7 +745,8 @@ olvida en ese momento los nombres que traía lo que la arrancó y los textos lib
 llevar su nombre: la nota de
 una respuesta, lo que contestó el asistente o la app que hizo la acción (también de cada campo, y su texto
 técnico) y el título de la pregunta en un «no» o en un silencio. Cada uno dice «[borrado con los datos personales del cliente]»; lo que pasó
-se queda (cómo terminó, quién contestó y qué). Las de los demás clientes no cambian.
+se queda (cómo terminó, quién contestó y qué). Las de los demás clientes no cambian. Igual con las que nombran una
+conversación de WhatsApp cuando se borran sus datos (WHATSAPP_INBOX-F10).
 Si falla: si no se puede leer el historial, el mensaje en rojo con **Reintentar**; sin ejecuciones,
 «Todavía no se ha ejecutado.».
 Implicados: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
@@ -1501,7 +1502,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Deja un borrador del asistente | gestionar | F17 | `flow.draft.propose` |
 | Descarta un borrador | gestionar | F19 | `flow.draft.dismiss` |
 | Arranca las automatizaciones de un aviso | solo la plataforma | F21 | `flow.run.react` |
-| Al borrar los datos de un cliente, cancela las ejecuciones que aún podían seguir con lo suyo y hace olvidar lo que leyeron y los textos libres de su historial a toda ejecución que nombra su ficha, también a las terminadas (CUSTOMER-F16) | solo la plataforma | F23 | `flow.customer.erase` |
+| Al borrar los datos de un cliente, cancela las ejecuciones que aún podían seguir con lo suyo y hace olvidar lo que leyeron y los textos libres de su historial a toda ejecución que nombra su ficha, o la conversación de WhatsApp borrada, también a las terminadas (CUSTOMER-F16, WHATSAPP_INBOX-F10) | solo la plataforma | F23 | `flow.customer.erase` |
 | Arranca las de horario o fecha que toca | solo la plataforma | F22 | `flow.schedule.fire_due` |
 | Sigue las ejecuciones cuya espera terminó | solo la plataforma | F23 | `flow.run.resume_due` |
 | Reanuda una ejecución parada por un error en el paso que falló | gestionar | F24 | `flow.run.retry` |
@@ -1558,7 +1559,8 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   (`whatsapp_inbox.template_sample.detail`); al ejecutarse, la bandeja manda solo un archivo de este negocio.
 - **A su propio `flow.run.parked`**: cuando una ejecución espera a «Llamar a otro sistema», el worker hace la
   llamada (`flow.run.call`, FLOW-F27); nunca la petición que la dejó esperando.
-- **Al borrado de los datos de un cliente** (`customer.customer.erased`, CUSTOMER-F16): antes de arrancar lo que
+- **Al borrado de los datos de un cliente** (`customer.customer.erased`, CUSTOMER-F16) **y de una
+  conversación de WhatsApp** (`whatsapp_inbox.conversation.erased`, WHATSAPP_INBOX-F10): antes de arrancar lo que
   espera ese aviso, y en la misma entrega, cancela las ejecuciones que esperan, llaman, preguntan o se pueden
   reanudar y cuyo dato guardado nombra esa ficha (`flow.customer.erase`, FLOW-F23 y F24); lo que leyeron sus pasos y
   los textos de sus preguntas se vacían. En la misma pasada, toda ejecución que nombra la ficha, también una ya
@@ -1900,8 +1902,8 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   negocios con BD propia.
 - **La respuesta del asistente se entrega con su propia herramienta** (`assistant_answer.py`, FLOW-F38): todo turno ofrece,
   además de las del paso, `answer`, y su `text` es lo único que leen los pasos siguientes. Si contesta con texto suelto,
-  se le pide otra vez obligándole a usarla (`once.fill`; cuesta un mensaje del mes), y solo si el modelo no admite que se
-  le obligue vale su texto. Las automatizaciones ya encendidas lo tienen sin actualizarse: lo hace el motor.
+  se le pide otra vez obligándole a usarla (`once.fill`; cuesta un mensaje del mes). Su texto suelto no sale nunca: si esa
+  petición falla, falla el paso, y si vuelve sin nada que leer, la respuesta queda vacía. Las automatizaciones ya encendidas lo tienen sin actualizarse: lo hace el motor.
 - **Lo que ya no se puede leer** (hub#1766): un «Solo cuando…» o un «Solo sigue si…» guardado con una
   forma que el motor no entiende (escrito en crudo desde el admin o por una versión anterior) nunca se
   evalúa como «no se cumple»: la ejecución se para con `flow.filter_unreadable` o

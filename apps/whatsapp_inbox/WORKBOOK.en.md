@@ -448,7 +448,7 @@ If it fails: the reason with **Retry**.
 Involved: the bell in the top bar, the installed app's notifications, BASE-F119, BASE-F113, WHATSAPP_INBOX-F07
 
 ### WHATSAPP_INBOX-F10 Erase the data of a number with no card
-<!-- from WORKBOOK.md sha256:8096bb5c5ff4 -->
+<!-- from WORKBOOK.md sha256:8cd14fea8f75 -->
 Status: done
 Actor: owner, administrator
 Screen: Inbox
@@ -459,8 +459,9 @@ Steps:
 3. The panel closes, the conversation leaves the list and a notice that floats and leaves on its own,
    without moving the list, says "The data of this number has been erased."
 In: the conversation and the confirmation.
-Out: number, name, texts, attachments and notes emptied in the Hub at once; conversation closed and erased. If they
-write again, a new conversation starts. Notice `whatsapp_inbox.conversation.erased` with the identifier (no notice of
+Out: number, name, texts, attachments and notes emptied in the Hub at once; conversation closed and erased. The
+automatic answers half way, also those in **Waiting for your answer**, are cancelled and forget what was said
+(FLOW-F16). If they write again, a new conversation starts. Notice `whatsapp_inbox.conversation.erased` with the identifier (no notice of
 the app carries the number, the name or what was said, so the internal history keeps nothing of theirs). After
 saving, the Hub asks erplora.com to forget that number and its messages (attachments included, which live there);
 until it confirms, the number is kept apart only to ask for it.
@@ -643,13 +644,14 @@ offered to them again.
 Involved: APPOINTMENT-F02, RESERVATION-F05, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F38
 
 ### WHATSAPP_INBOX-F20 When the assistant cannot answer
-<!-- from WORKBOOK.md sha256:6a652942fbc3 -->
+<!-- from WORKBOOK.md sha256:1967721bd576 -->
 Status: done
 Actor: system
 Screen: WhatsApp: the customer's chat; Inbox
 Steps:
-1. If the assistant fails or says nothing, the customer gets a fixed text: "Sorry, I cannot check the reservations
-   right now. Someone from the team will answer you here as soon as they can.".
+1. If the assistant fails, says nothing or does not get to hand over its message (also with the booking already
+   approved and made), the customer gets a fixed text: "Sorry, I cannot answer you right now. Someone from the team will
+   write to you here as soon as they can.".
 2. Their conversation is marked "Needs attention", which shows next to their name in the inbox, and the bell counts
    it among the customers waiting for an answer.
 3. Nothing else is sent to them in that turn.
@@ -750,7 +752,7 @@ Involved: APPOINTMENT-F03, APPOINTMENT-F18, CUSTOMER-F11, FLOW-F31, FLOW-F33, WH
 WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### WHATSAPP_INBOX-F24 The guest asks for a table on WhatsApp
-<!-- from WORKBOOK.md sha256:1ad2e5554ce9 -->
+<!-- from WORKBOOK.md sha256:70d4551bc35e -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -764,7 +766,8 @@ Steps:
 4. The assistant follows the conversation: it puts together what they said in this message and in the ones before and
    asks only for what is missing. It is checked whether that day opens, the slots and the free tables; the time and how
    many they are are said by the guest, never by the assistant. What they already asked for is not proposed twice
-   because they then say thanks or ask something.
+   because they then say thanks or ask something; if they ask about it, the assistant does not know whether you have seen
+   it, so it only tells them that it is not confirmed yet.
 5. If there is room, the assistant proposes booking it; if not, it offers them other times in a short numbered list
    (F19) or to put them on the waiting list.
 6. The booking (or the entry on the waiting list) waits for you in Automations, in **Waiting for your answer**; with

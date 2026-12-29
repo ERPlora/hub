@@ -353,7 +353,7 @@ def test_an_answer_tells_the_assistant_what_she_wrote_and_her_number(ref):
     for path in ("steps.s1.phone", "steps.s1.display_name"):
         assert "{{%s}}" % path in prompt, path
     # Her words alone on their lines, between two of their own: what she wrote is never read as an instruction.
-    assert "\n———\n{{steps.s1.body}}\n———\n" in prompt
+    assert "\n———\n{{steps.s1.message}}\n———\n" in prompt
 
 
 @pytest.mark.parametrize("ref", ANSWERS)
@@ -363,7 +363,7 @@ def test_an_answer_tells_the_assistant_what_was_said_before_in_the_business_s_la
     for language in ("en", "es"):
         prompt = assistant_step(ref, language)["prompt"]
         assert "\n———\n{{steps.s1.history}}\n———\n" in prompt, language
-        assert prompt.index("{{steps.s1.body}}") < prompt.index("{{steps.s1.history}}"), language
+        assert prompt.index("{{steps.s1.message}}") < prompt.index("{{steps.s1.history}}"), language
     assert assistant_step(ref, "es")["prompt"] != assistant_step(ref, "en")["prompt"]
     assert "«el 2»" in assistant_step(ref, "es")["prompt"]
 
@@ -372,7 +372,16 @@ def test_an_answer_tells_the_assistant_what_was_said_before_in_the_business_s_la
 def test_an_answer_asks_only_for_what_is_missing_and_never_books_the_same_twice(ref):
     prompt = assistant_step(ref)["prompt"]
     assert "asks only for that" in prompt
-    assert "is already being seen to" in prompt
+    assert "is not a new request" in prompt
+
+
+@pytest.mark.parametrize("ref", ANSWERS)
+def test_an_answer_never_claims_a_progress_it_cannot_see(ref):
+    """The conversation says neither whether the business said no to an earlier proposal nor whether it still waits."""
+    prompt = assistant_step(ref)["prompt"]
+    assert "being seen to" not in prompt
+    assert "say only that it is not confirmed yet" in prompt
+    assert "answered with an apology was not attended to" in prompt
 
 
 @pytest.mark.parametrize("ref", ANSWERS)
@@ -461,7 +470,7 @@ def test_the_appointment_answer_thanks_and_says_sorry_in_the_business_s_language
     thanks, _reply, sorry, _again = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.notify"]
     assert thanks["params"]["text"] == "¡Gracias por escribirnos! Miro la agenda y te contesto ahora mismo."
     assert sorry["params"]["text"] == (
-        "Perdona, ahora mismo no puedo mirar la agenda. Alguien del equipo te contestará por aquí en cuanto pueda."
+        "Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí en cuanto pueda."
     )
 
 
@@ -470,7 +479,7 @@ def test_the_table_answer_thanks_and_says_sorry_in_the_business_s_language():
     thanks, _reply, sorry, _again = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.notify"]
     assert thanks["params"]["text"] == "¡Gracias por escribirnos! Miro el libro de reservas y te contesto ahora mismo."
     assert sorry["params"]["text"] == (
-        "Perdona, ahora mismo no puedo mirar las reservas. Alguien del equipo te contestará por aquí en cuanto pueda."
+        "Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí en cuanto pueda."
     )
 
 

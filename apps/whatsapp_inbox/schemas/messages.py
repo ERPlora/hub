@@ -73,6 +73,9 @@ class MessageGetOut(MessageOut):
         description="What the business last wrote her from the Hub in the 24 hours before this message, where the "
         "options she may be answering by their number («the 2nd») were offered; empty when it wrote her nothing."
     )
+    message: str = Field(
+        description="This message as one more turn of the conversation: its date and time, who wrote it and what it says."
+    )
     history: str = Field(
         description="What was said in the conversation in the 24 hours before this message, by the customer and by the "
         "business (from the Hub or from the phone): its last written messages, oldest first, each with its date and "

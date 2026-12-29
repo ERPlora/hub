@@ -51,9 +51,7 @@ TABLE_REF = "whatsapp_inbox/reservation_from_whatsapp"
 BOOKING_REF = "whatsapp_inbox/appointment_from_whatsapp"
 LUCIA = "+34600111222"
 THANKS = "Thanks for writing! Let me check the reservations book and I will come straight back to you."
-SORRY = (
-    "Sorry, I cannot check the reservations right now. Someone from the team will answer you here as soon as they can."
-)
+SORRY = "Sorry, I cannot answer you right now. Someone from the team will write to you here as soon as they can."
 
 
 def said(text: str) -> dict:
@@ -121,7 +119,7 @@ def test_a_guest_with_no_card_gets_one_from_whatsapp_and_the_assistant_hears_the
     tick()
 
     card, asked, prompt = card_made_and_what_was_asked(gateway)
-    assert "\n———\nMesa para 4 el sábado a las 21\n———\n" in prompt  # their words alone on their lines
+    assert "] Customer: Mesa para 4 el sábado a las 21\n———\n" in prompt  # their words alone on their lines
     assert LUCIA in prompt and str(card.id) not in prompt  # their card is fixed on a booking, never told
     assert outbound() == [THANKS, "¿Para cuántas personas?"]
 
@@ -270,7 +268,7 @@ def test_a_guest_who_answers_the_2nd_of_the_times_offered_is_booked_at_it_after_
     first, second = gateway.sent(CHAT)
     assert "\n———\n\n———\n" in first.body["messages"][0]["content"]  # nothing was offered before her first message
     prompt = second.body["messages"][0]["content"]
-    assert "\n———\nel 2\n———\n" in prompt
+    assert "] Customer: el 2\n———\n" in prompt
     assert said_before(prompt).endswith("Business: " + offer.replace("\n", "\n  "))  # the list she answers
     answer_yes(django_capture_on_commit_callbacks)
     tick()
@@ -632,7 +630,6 @@ RESCHEDULE_APPOINTMENT = "appointment.appointment.reschedule"
 CANCEL_APPOINTMENT = "appointment.appointment.cancel"
 SLOTS = "appointment.availability.slots"
 DIARY_THANKS = "Thanks for writing! Let me check the diary and I will come straight back to you."
-DIARY_SORRY = "Sorry, I cannot check the diary right now. Someone from the team will answer you here as soon as they can."
 
 
 def salon():
@@ -666,7 +663,7 @@ def test_she_has_no_card_asks_for_an_appointment_and_after_the_owner_s_yes_it_is
 
     assert outbound() == [DIARY_THANKS]
     card, asked, prompt = card_made_and_what_was_asked(gateway)
-    assert "\n———\n¿Tenéis hueco el lunes a las 10 para un corte?\n———\n" in prompt  # her words alone on their lines
+    assert "] Customer: ¿Tenéis hueco el lunes a las 10 para un corte?\n———\n" in prompt  # her words alone on their lines
     assert LUCIA in prompt and str(card.id) not in prompt  # her card is fixed on a booking, never told
     assert offered(asked) == [
         "appointment__availability__slots",
@@ -814,7 +811,7 @@ def test_she_answers_the_2nd_of_the_times_offered_and_the_assistant_hears_that_l
 
     _first, second = gateway.sent(CHAT)
     prompt = second.body["messages"][0]["content"]
-    assert "\n———\nel 2\n———\n" in prompt
+    assert "] Customer: el 2\n———\n" in prompt
     assert said_before(prompt).endswith("Business: " + offer.replace("\n", "\n  "))
     answer_yes(django_capture_on_commit_callbacks)
     tick()
@@ -833,7 +830,7 @@ def test_when_the_assistant_fails_she_gets_the_diary_s_apology_and_her_conversat
 
     tick()
 
-    assert outbound() == [DIARY_THANKS, DIARY_SORRY]
+    assert outbound() == [DIARY_THANKS, SORRY]
     assert Conversation.objects.get().needs_attention is True
     assert Appointment.objects.count() == 0
 

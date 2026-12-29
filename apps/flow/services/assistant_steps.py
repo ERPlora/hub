@@ -169,10 +169,10 @@ def dispatch_assistant(scope: Scope, run_id: uuid.UUID) -> None:
             answer = once.turn(
                 scope.key, messages=messages, tools=claimed.tools, instructions=claimed.instructions, continuation=continuation
             )
+            final = assistant_answer.given(scope.key, answer, messages=messages, instructions=claimed.instructions)
         except once.Failed as failed:
             get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, failure=failed.code))
             return
-        final = assistant_answer.given(scope.key, answer, messages=messages, instructions=claimed.instructions)
         if final is not None:
             get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, text=final))
             return

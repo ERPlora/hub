@@ -106,7 +106,7 @@ for (const viewport of VIEWPORTS) {
 
       // She writes «el 2»: the answer hears the list it wrote her, and the second time waits for the owner's yes.
       const second = await writes(phone, 'el 2');
-      expect(second).toContain('———\\nel 2\\n———');
+      expect(second).toContain('] Customer: el 2\\n———');
       expect(second).toContain(JSON.stringify(list.join('\n  ')).slice(1, -1));
       await page.goto('/flow/automations');
       const question = shown(page)

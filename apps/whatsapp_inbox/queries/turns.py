@@ -32,7 +32,7 @@ def earlier_turns(message: Message) -> str:
     turns: list[str] = []
     room = MAX_CHARACTERS
     for row in rows:
-        turn = _turn(row)
+        turn = turn_of(row)
         room -= len(turn) + 1
         if room < 0:
             break
@@ -40,7 +40,7 @@ def earlier_turns(message: Message) -> str:
     return "\n".join(reversed(turns))
 
 
-def _turn(row: Message) -> str:
+def turn_of(row: Message) -> str:
     """``[2026-10-15 12:00] Customer: …``, by the clock of the business: «tomorrow» counts from its own message. Its
     other lines go indented, so nothing she writes reads as a message of the business or as the end of the quotation."""
     inbound = row.direction == Message.Direction.INBOUND

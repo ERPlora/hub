@@ -727,7 +727,7 @@ already ran, as it was before your latest changes: running it again runs it once
 Involved: FLOW-F14, FLOW-F16, FLOW-F21
 
 ### FLOW-F16 See what it did and why it failed
-<!-- from WORKBOOK.md sha256:db62f2205ac8 -->
+<!-- from WORKBOOK.md sha256:4561fc24a780 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -758,7 +758,7 @@ by a schedule or whose assistant read the card), also one that has already ended
 and the free texts of its history that may carry her name: an answer's note, what the assistant or the app that did the action answered
 (also about each field, and its technical text) and the title of the question in a "no" or a silence. Each one says "[erased with the
 customer's personal data]"; what happened stays (how it ended, who answered and what). The other customers' runs
-do not change.
+do not change. The same goes for those that name a WhatsApp conversation when its data are erased (WHATSAPP_INBOX-F10).
 If it fails: if the history cannot be read, the message in red with **Retry**; with no runs, "It has not
 run yet.".
 Involved: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
@@ -1548,7 +1548,7 @@ nothing is touched and the new card shows.
 | Leaves an assistant's draft | manage | F17 | `flow.draft.propose` |
 | Discards a draft | manage | F19 | `flow.draft.dismiss` |
 | Starts the automations of a notice | only the platform | F21 | `flow.run.react` |
-| When a customer's data are erased, cancels the runs that could still go on with hers and makes every run that names her card, also one that has ended, forget what it read and the free texts of its history (CUSTOMER-F16) | only the platform | F23 | `flow.customer.erase` |
+| When a customer's data are erased, cancels the runs that could still go on with hers and makes every run that names her card, or the erased WhatsApp conversation, also one that has ended, forget what it read and the free texts of its history (CUSTOMER-F16) | only the platform | F23 | `flow.customer.erase` |
 | Starts the scheduled or dated ones that are due | only the platform | F22 | `flow.schedule.fire_due` |
 | Carries on the runs whose wait is over | only the platform | F23 | `flow.run.resume_due` |
 | Resumes a run stopped by an error at the step that failed | manage | F24 | `flow.run.retry` |
@@ -1608,7 +1608,8 @@ Notices carry ids, never names or contents.
   business.
 - **To its own `flow.run.parked`**: when a run waits for "Call another system", the worker makes the call
   (`flow.run.call`, FLOW-F27); never the request that left it waiting.
-- **To the erasure of a customer's data** (`customer.customer.erased`, CUSTOMER-F16): before starting what waits
+- **To the erasure of a customer's data** (`customer.customer.erased`, CUSTOMER-F16) **and of a
+  WhatsApp conversation** (`whatsapp_inbox.conversation.erased`, WHATSAPP_INBOX-F10): before starting what waits
   for that notice, and in the same delivery, it cancels the runs that wait, call, ask or can be resumed and whose
   kept data name that card (`flow.customer.erase`, FLOW-F23 and F24); what their steps read and their questions'
   texts are emptied. In the same pass, every run that names the card, also one that has already ended, forgets the
