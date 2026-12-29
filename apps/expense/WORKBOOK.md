@@ -496,7 +496,8 @@ Sale: nada guardado. Las cifras:
 - Ingresos: los de Facturación del periodo, sin IVA.
 - Gastos: de cada factura confirmada, sus bases; de cada tique confirmado, su total, porque su IVA no se
   deduce.
-- Resultado: ingresos menos gastos.
+- Resultado: ingresos menos gastos. Ya va sin el IVA repercutido ni el soportado: ni se le resta el IVA a pagar
+  ni se le suma el IVA a compensar.
 - IVA repercutido (de Facturación), IVA soportado (las cuotas de las facturas confirmadas, nunca de los
   tiques) y su resta, como estimación: «IVA a pagar» si el repercutido es mayor, o «IVA a compensar», en
   positivo, si es mayor el soportado.
@@ -559,7 +560,9 @@ Pasos:
 2. Pide un cambio, por ejemplo «marca como pagada la factura de Iberdrola de marzo»: el asistente enseña
    la tarjeta y lo hace al decirle que sí.
 Entra: los gastos, los proveedores y el balance que la persona puede ver.
-Sale: lo de cada flujo que pide (EXPENSE-F04, EXPENSE-F07, EXPENSE-F08, EXPENSE-F09, EXPENSE-F11).
+Sale: lo de cada flujo que pide (EXPENSE-F04, EXPENSE-F07, EXPENSE-F08, EXPENSE-F09, EXPENSE-F11). Si pregunta
+cuánto le ha quedado, el resultado del balance y, si acaso, el IVA a pagar o a compensar aparte, como en
+EXPENSE-F12.
 Si falla: lo mismo que en cada flujo; sin permiso, el asistente no ofrece lo que no se puede hacer.
 Implicados: EXPENSE-F04, EXPENSE-F09, EXPENSE-F12
 

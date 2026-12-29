@@ -489,7 +489,7 @@ whoever only sees the suppliers (the accountant) sees the list, without the wind
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses
-<!-- from WORKBOOK.md sha256:84b72793e72a -->
+<!-- from WORKBOOK.md sha256:6ea24276cf53 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Dashboard
@@ -511,7 +511,8 @@ Out: nothing saved. The figures:
 - Income: Invoicing's for the period, without VAT.
 - Expenses: of each confirmed invoice, its bases; of each confirmed receipt, its total, because its VAT
   is not deducted.
-- Result: income less expenses.
+- Result: income less expenses. Output and input VAT are already left out: the VAT to pay is not taken off it,
+  nor the VAT to offset added to it.
 - Output VAT (from Invoicing), input VAT (the VAT of the confirmed invoices, never of receipts) and their
   difference, as an estimate: "VAT to pay" if the output VAT is larger, or "VAT to offset", as a
   positive amount, if the input VAT is larger.
@@ -566,7 +567,7 @@ If it fails: the same as BASE-F72.
 Involved: BASE-F136, BASE-F72, EXPENSE-F08
 
 ### EXPENSE-F15 Ask the assistant about the expenses and the balance
-<!-- from WORKBOOK.md sha256:226f397eedd6 -->
+<!-- from WORKBOOK.md sha256:0f7440e54fb7 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: the assistant
@@ -577,7 +578,8 @@ Steps:
 2. Ask for a change, for example "mark Iberdrola's March invoice as paid": the assistant shows the card
    and does it when you say yes.
 In: the expenses, the suppliers and the balance the person can see.
-Out: that of each flow it asks for (EXPENSE-F04, EXPENSE-F07, EXPENSE-F08, EXPENSE-F09, EXPENSE-F11).
+Out: that of each flow it asks for (EXPENSE-F04, EXPENSE-F07, EXPENSE-F08, EXPENSE-F09, EXPENSE-F11). Asked how
+much is left, the balance's result and, if at all, the VAT to pay or to offset apart, as in EXPENSE-F12.
 If it fails: the same as in each flow; without permission, the assistant does not offer what cannot be
 done.
 Involved: EXPENSE-F04, EXPENSE-F09, EXPENSE-F12

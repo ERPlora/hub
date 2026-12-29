@@ -598,3 +598,9 @@ msgstr "La categoría %(name)s ya está creada, tal como estaba antes de tus úl
 
 msgid "Use only lowercase letters without accents and digits, with a single hyphen (-) between words (for example wines-and-beers)."
 msgstr "Usa solo minúsculas sin tilde y números, con un solo guion (-) entre palabras (por ejemplo, vinos-y-cervezas)."
+
+msgid "Stock control: on"
+msgstr "Control de stock: activado"
+
+msgid "Stock control: off"
+msgstr "Control de stock: desactivado"

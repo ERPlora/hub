@@ -918,7 +918,7 @@ neither lost nor sent twice. If the movement does not get saved, the notice does
 Involved: FLOW-F21
 
 ### INVENTORY-F19 Set up the inventory
-<!-- from WORKBOOK.md sha256:60e3182b11ba -->
+<!-- from WORKBOOK.md sha256:c4106203651b -->
 Status: done
 Actor: administrator, manager
 Screen: Settings
@@ -936,6 +936,10 @@ Steps:
 5. Tap "Save" (off until you change something): only what you changed is sent and "Settings saved."
    shows above the button.
    What is changed while it is saving is not lost: it stays on screen, still to save.
+6. Through the assistant ("how is my inventory set up?", "warn me of low stock when fewer than 12 are left"), the
+   answer says the settings as they are now; it receives the one of "Track stock" already by its name, in the person's
+   language: "Stock control: on" or "Stock control: off". The same with that of each product it reads, creates or
+   changes.
 In: the business's saved settings (one per business); if they were never saved, the factory ones apply.
 Out: the settings, which apply from the next movement. They only tell the open screens (the Dashboard and
 the lists refresh); no other app reacts.

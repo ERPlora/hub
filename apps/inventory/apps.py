@@ -14,6 +14,8 @@ PRODUCT_STATUSES = (
     ("needs_tax_setup", pgettext_lazy("product status", "Not configured")),
     ("sold_out", pgettext_lazy("product status", "Sold out")),
 )
+#: Stock control on or off, as the assistant's model reads it beside the datum: it translated «track_stock» by itself.
+STOCK_CONTROL = ((True, _("Stock control: on")), (False, _("Stock control: off")))
 
 VIEW = "inventory.view_product"
 #: How a quantity of goods is said in a unit: what the assistant reads as goods and as their stock.
@@ -75,7 +77,12 @@ class InventoryConfig(LiveAppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     # The allergens by their names, and the product's status as its list names it: no field of the models labels them,
     # so the assistant's card would say their codes.
-    choices = {"allergens": ALLERGENS, "product_status": PRODUCT_STATUSES}
+    choices = {
+        "allergens": ALLERGENS,
+        "product_status": PRODUCT_STATUSES,
+        "track_stock": STOCK_CONTROL,
+        "tracks_stock": STOCK_CONTROL,
+    }
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). The «unidades» are the units of measure
     # (inventory.unit), and a «albarán», the «mercancía» or what «entran» (never «entrada»: its stem is that of «entre»)
     # is the goods inventory.stock.receive records, and so is an order told as arrived. So are «20 kilos de» or «5 cajas
