@@ -26,6 +26,8 @@ from urllib.parse import quote, urlsplit
 
 from dateutil import rrule
 
+from apps.flow.words import yes_no_words
+
 ROOTS = ("input", "steps")
 OPERATORS = ("eq", "neq", "in", "exists", "contains", "gt", "gte", "lt", "lte")
 #: Most steps one automation holds; most automations are one trigger and one action.
@@ -220,6 +222,16 @@ def _compared_with(expected: Any, data: dict) -> tuple[bool, Any]:
     return True, resolve(expected, data)
 
 
+def _written(expected: Any, actual: Any) -> Any:
+    """What a person wrote in a comparison, a yes or a no in words («Sí») as one when ``actual``, the datum, is one; what
+    names another datum is left as it is: only the condition's own words are read so."""
+    if not isinstance(actual, bool):
+        return expected
+    if isinstance(expected, list):
+        return [_written(one, actual) for one in expected]
+    return yes_no_words().get(expected.strip().lower(), expected) if isinstance(expected, str) else expected
+
+
 def failed_clauses(condition: dict, data: dict) -> list[dict]:
     """The comparisons of ``condition`` that do not hold for ``data``, as ``{path, op, value}`` (the value
     as written: a path stays a path, for the words that name it)."""
@@ -227,7 +239,7 @@ def failed_clauses(condition: dict, data: dict) -> list[dict]:
     for path, comparisons in condition.items():
         found, actual = lookup(path, data)
         for operator, expected in comparisons.items():
-            there, value = _compared_with(expected, data)
+            there, value = _compared_with(_written(expected, actual), data)
             if not (there and _compare(found, actual, operator, value)):
                 failed.append({"path": path, "op": operator, "value": expected})
     return failed
