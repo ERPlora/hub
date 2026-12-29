@@ -18,7 +18,7 @@ def pattern_of(series: Recurring) -> engine.Pattern:
     )
 
 
-def _is_finished(series: Recurring) -> bool:
+def is_finished(series: Recurring) -> bool:
     """It has no date left from today on, so there is nothing to book."""
     if series.end_date is None and series.max_occurrences is None:
         return False
@@ -32,6 +32,6 @@ def series_state(series: Recurring | None) -> str | None:
         return None
     if series.deleted_at is not None:
         return "deleted"
-    if _is_finished(series):
+    if is_finished(series):
         return "finished"
     return "active" if series.is_active else "paused"

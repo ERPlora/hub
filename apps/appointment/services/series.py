@@ -19,7 +19,7 @@ from apps.appointment.queries.agenda import load_agenda, verdict_message
 from apps.appointment.queries.booking import lines_for, margin_of, resolve_services
 from apps.appointment.queries.business import current_settings, now, today
 from apps.appointment.queries.series import SERIES_DEFAULT_WINDOW, find_series, load_series
-from apps.appointment.queries.series_state import pattern_of
+from apps.appointment.queries.series_state import is_finished, pattern_of
 from apps.appointment.schemas.series import MaterializeIn, MaterializeOut, RecurringCreateIn
 from apps.appointment.services.attempts import series_before
 from apps.appointment.services.writes import (
@@ -262,10 +262,7 @@ def materialize(ctx: OperationContext, data: MaterializeIn) -> dict:
     if not may_book_for(ctx, series.staff_id):
         raise PermissionDenied(str(BOOK_OWN_ONLY))
     _bookable_series(series)
-    remaining, upcoming = engine.dates(
-        pattern_of(series), until=_window(current_settings())[1]
-    )
-    if not [day for day in remaining if day >= today()] and upcoming is None:
+    if is_finished(series):
         raise Conflict(str(RECURRING_ENDED), code="appointment.recurring_ended")
     return _materialize_out(
         series,
