@@ -13,6 +13,7 @@ from apps.whatsapp_inbox.models.conversations import Message
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, answering, ctx_for, key, ready, run, send, stored
 from base.assistant import tools
 from base.models.profile import Profile
+from base.tests import card_turn
 
 pytestmark = HUB_DB
 
@@ -61,6 +62,15 @@ def test_the_name_is_the_one_the_hub_shows_for_the_person(delivered, luis, signi
 
 
 @respx.mock
+def test_a_name_with_nothing_left_to_show_signs_nothing(delivered, luis, signing):
+    Profile.objects.create(username="luis", first_name="***", last_name="")
+    c = ready()
+    route = answering()
+    delivered(lambda: send({"id": str(c.id), "text": "Hola"}, luis))
+    assert body_sent(route)["text"] == "Hola"
+
+
+@respx.mock
 def test_sent_again_with_the_same_key_or_handed_over_again_it_is_signed_once(delivered, luis, signing):
     c = ready()
     route = answering(503, {"error": {"code": "whatsapp.meta_unavailable", "message": "x"}})
@@ -99,6 +109,20 @@ def test_what_the_assistant_sends_for_a_person_is_not_signed(delivered, luis, si
     payload = {"id": str(c.id), "text": "Hola", "client_message_id": key()}
     outcome = delivered(lambda: tools.run(luis, get("whatsapp_inbox.message.send"), json.dumps(payload)))
     assert (outcome.outcome, body_sent(route)["text"]) == ("ok", "Hola")
+
+
+@respx.mock
+def test_a_message_the_assistant_sends_with_the_person_s_yes_to_its_card_is_not_signed(delivered, luis, signing):
+    c = ready()
+    route = answering()
+    asked = card_turn.call("whatsapp_inbox.message.send", {"id": str(c.id), "text": "Hola", "client_message_id": key()})
+    said = "responde a Ana: Hola"
+    drawn = card_turn.turn(luis, asked, said=said)
+    assert drawn["confirm"] is not None and route.call_count == 0
+    yes = {"call_id": "c1", "accepted": True, "typed": drawn["confirm"]["confirm_word"]}
+    done = delivered(lambda: card_turn.turn(luis, drawn["pending"][0], said=said, decision=yes))
+    assert [(ran["name"], ran["outcome"]) for ran in done["executed"]] == [("whatsapp_inbox.message.send", "ok")]
+    assert body_sent(route)["text"] == "Hola"
 
 
 @respx.mock

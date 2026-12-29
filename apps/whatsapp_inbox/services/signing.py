@@ -20,6 +20,8 @@ def signed(ctx: OperationContext, text: str | None) -> str | None:
         return text
     # An asterisk of the name would close WhatsApp's bold before its end.
     name = " ".join(team_name(acting_hub_user(ctx)).replace("*", "").split())
+    if not name:
+        return text
     signature = f"*{name}*\n"
     if len(signature) + len(text) > MAX_TEXT:
         fits = MAX_TEXT - len(signature)

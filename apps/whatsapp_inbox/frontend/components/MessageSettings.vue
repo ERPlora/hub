@@ -3,7 +3,7 @@
 // their name, read live and saved at once; a failed save says so and goes back to how it was.
 import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { IonToggle } from '@ionic/vue';
+import { IonNote, IonToggle } from '@ionic/vue';
 import { ref, watch } from 'vue';
 
 const { data: settings, error: loadError } = useLive('whatsapp_inbox.settings.get', {});
@@ -27,7 +27,7 @@ async function sign(on: boolean): Promise<void> {
 </script>
 
 <template>
-  <div class="wa-messages">
+  <div class="ep-form-fields">
     <InlineFeedback
       v-if="loadError"
       tone="danger"
@@ -36,13 +36,12 @@ async function sign(on: boolean): Promise<void> {
     >
       {{ loadError.message }}
     </InlineFeedback>
-    <p
+    <ion-note
       v-else-if="!settings"
-      class="wa-messages__hint"
       data-testid="whatsapp-inbox-settings-sign-loading"
     >
       {{ $t('whatsapp_inbox.loading') }}
-    </p>
+    </ion-note>
     <ion-toggle
       v-if="settings"
       data-testid="whatsapp-inbox-settings-sign"
@@ -62,15 +61,3 @@ async function sign(on: boolean): Promise<void> {
     />
   </div>
 </template>
-
-<style scoped>
-.wa-messages {
-  display: grid;
-  gap: 8px;
-}
-
-.wa-messages__hint {
-  margin: 0;
-  color: var(--ion-color-medium-shade);
-}
-</style>
