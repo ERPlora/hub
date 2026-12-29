@@ -68,6 +68,8 @@ export interface CatalogOut {
   actions: CatalogActionOut[];
   /** The installed apps that are off in the business: what a saved automation may still name (hub#1054). */
   off_apps: CatalogAppOut[];
+  /** How a yes and a no are written in the languages of the Hub, in lower case (`sí`, `true`), each with its value. */
+  yes_no_words?: Record<string, boolean>;
 }
 
 declare module '@erplora/ui/sdk' {

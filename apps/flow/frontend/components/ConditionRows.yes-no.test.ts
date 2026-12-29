@@ -13,8 +13,10 @@ describe('a datum of yes or no a look-up or an action leaves', () => {
     { id: 's1', kind: 'query', operation: 'customer.customer.list', params: {}, result: 'first' },
     { id: 's2', kind: 'command', operation: 'schedule.day.copy', params: {} },
   ] as Step[];
+  // «Oui»: a language the screen has no word of; the server says how a yes and a no are written.
   const catalog = {
     off_apps: [],
+    yes_no_words: { true: true, false: false, yes: true, no: false, sí: true, si: true, oui: true },
     events: [],
     actions: [
       { name: 'customer.customer.list', outputs: ['name', 'is_active', 'card.opt_in', 'found', 'count'], yes_no: ['is_active', 'card.opt_in', 'found'] },
@@ -46,7 +48,7 @@ describe('a datum of yes or no a look-up or an action leaves', () => {
     expect(s.last()).toEqual({ [`steps.s1.${name}`]: { eq: false } });
   });
 
-  it.each([['Sí', 'true'], ['Yes', 'true'], ['true', 'true'], ['No', 'false']])('one saved as «%s», typed, opens as its Yes or No', async (saved, chosen) => {
+  it.each([['Sí', 'true'], ['Yes', 'true'], ['Oui', 'true'], ['true', 'true'], ['No', 'false']])('one saved as «%s», typed, opens as its Yes or No', async (saved, chosen) => {
     const s = await rows({ 'steps.s1.is_active': { eq: saved } });
     expect([s.chosen(), s.last()]).toEqual([chosen, undefined]);
   });

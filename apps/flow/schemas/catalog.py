@@ -119,3 +119,5 @@ class CatalogOut(Schema):
     action_names: list[str] = []
     #: The installed apps that are off in the business: what a saved automation may still name (hub#1054).
     off_apps: list[CatalogAppOut]
+    #: How a yes and a no are written, in lower case: what a condition saved before with one typed opens as.
+    yes_no_words: dict[str, bool] = {}

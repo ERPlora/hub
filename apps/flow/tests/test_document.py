@@ -215,6 +215,18 @@ def test_a_text_that_says_yes_stays_a_text():
     assert doc.holds({"input.answer": {"eq": True}}, data) is False
 
 
+@pytest.mark.parametrize("text", ["Sí", "true"])
+def test_a_yes_or_no_and_a_text_of_another_datum_are_never_equal(text):
+    """Only what a person wrote in the condition is read as a yes or a no, never the text another datum brings."""
+    data = {"input": {"flag": True, "flags": [True], "text": text}, "steps": {}}
+    for left, right in (("input.flag", "input.text"), ("input.text", "input.flag")):
+        assert doc.holds({left: {"eq": right}}, data) is False
+        assert doc.holds({left: {"neq": right}}, data) is True
+        assert doc.holds({left: {"in": [right]}}, data) is False
+    assert doc.holds({"input.flag": {"eq": "{{input.text}}"}}, data) is False
+    assert doc.holds({"input.flags": {"contains": text}}, data) is False
+
+
 def test_an_empty_condition_always_holds():
     assert doc.holds({}, DATA) is True
 

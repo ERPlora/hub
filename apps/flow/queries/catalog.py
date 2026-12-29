@@ -18,6 +18,7 @@ from base import apps_on
 from base import assistant as hub_assistant
 from apps.flow import phrasing
 from apps.flow.schemas.catalog import CatalogIn, CatalogOut
+from apps.flow.words import yes_no_words
 
 from .event_data import brought
 from .reads import VIEW
@@ -387,6 +388,7 @@ def read_catalog(ctx: OperationContext, data: CatalogIn) -> dict:
         "actions": sorted(actions, key=lambda action: (action["app"], action["name"])),
         "action_names": sorted(chosen, key=lambda name: (chosen[name].app_label, name)) if data.only_names else [],
         "off_apps": sorted(off, key=lambda app: app["app"]),
+        "yes_no_words": yes_no_words(),
     }
 
 

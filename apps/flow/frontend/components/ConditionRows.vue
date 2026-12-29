@@ -84,7 +84,7 @@ function asksYesNo(row: ConditionRow): boolean {
 
 /** The Yes or No chosen in row `index`, or those of «one of». */
 function choose(index: number, chosen: string | string[]): void {
-  patch(index, { value: asYesNo(rows.value[index].op, chosen) });
+  patch(index, { value: Array.isArray(chosen) ? chosen.map((one) => one === 'true') : chosen === 'true' });
 }
 
 /** The values row `row` is chosen from when its datum takes those of a list, with the one it already has if it is not among them. */
@@ -107,7 +107,7 @@ function keptOnMove(from: string, to: string, value: unknown): unknown {
 function setPath(index: number, path: string): void {
   const row = rows.value[index];
   let value = keptOnMove(row.path, path, row.value);
-  if (chosenAsYesNo(row) && isYesNo(path)) value = asYesNo(row.op, value);
+  if (chosenAsYesNo(row) && isYesNo(path)) value = asYesNo(row.op, value, props.catalog);
   else if (row.op !== 'exists' && !isYesNo(path)) value = withoutYesNo(value);
   patch(index, { path, value });
 }
@@ -128,7 +128,7 @@ function setOp(index: number, op: Operator): void {
   else if (row.op === 'exists') value = '';
   else if (op === 'in' && !Array.isArray(value)) value = value === '' ? [] : [value];
   else if (op !== 'in' && Array.isArray(value)) value = value[0] ?? '';
-  if (isYesNo(row.path) && chosenAsYesNo({ ...row, op, value })) return patch(index, { op, value: asYesNo(op, value) });
+  if (isYesNo(row.path) && chosenAsYesNo({ ...row, op, value })) return patch(index, { op, value: asYesNo(op, value, props.catalog) });
   patch(index, { op, value: Array.isArray(value) ? value.map((one) => heldFor(op, one)) : heldFor(op, value) });
 }
 
@@ -239,7 +239,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
         <IonSelect
           v-if="asksYesNo(row)"
           :data-testid="`${testid}-value-${index}`"
-          :value="chosenYesNo(row)"
+          :value="chosenYesNo(row, catalog)"
           :multiple="row.op === 'in'"
           :label="$t('flow.steps.value')"
           label-placement="floating"
