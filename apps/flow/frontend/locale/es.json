@@ -3069,6 +3069,7 @@
       "status": "Estado",
       "status_at": "Fecha del estado",
       "status_label": "Estado, en texto",
+      "status_now": "Estado actual",
       "stock": "Stock",
       "stock_after": "Stock después",
       "stock_max": "Stock máximo",
