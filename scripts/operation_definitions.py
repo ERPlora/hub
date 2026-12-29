@@ -4,13 +4,14 @@
 
 It writes in the output folder:
 
-- ``index.json``: each app with its operations, and the method, the path and the kind (read or write) of each one;
+- ``index.json``: each app with its operations, and the method and the path of each one with what the
+  server declares of it: its kind (read or write), and its risk and its description for the assistant, null without one;
 - ``<app>.d.ts``: the input and output types of the app's operations, with every type they use, shared ones included.
 
 Then it compiles each file on its own and prints what does not match between the types and
 frontend/generated/operations.json, and the size of every file. It exits with 1 when a file does not compile.
 
-It needs the dependencies of the frontend (`pnpm install`).
+It needs the dependencies of the frontend (`pnpm install`) and the settings of the Hub (`.env`), never its database.
 """
 
 import argparse
@@ -24,6 +25,8 @@ import tempfile
 import textwrap
 from collections import defaultdict
 from pathlib import Path
+
+import django
 
 ROOT = Path(__file__).resolve().parent.parent
 ROUTES = ROOT / "frontend/generated/operations.json"
@@ -185,13 +188,37 @@ def write_apps(declarations: Path, out: Path, root: Path) -> dict[str, list[str]
     return {app: sorted(names) for app, names in sorted(typed.items())}
 
 
-def build_index(routes: dict[str, dict[str, str]]) -> list[dict]:
+def declared(operation) -> dict[str, str | None]:
+    """What the server says of an operation, as it says it: `ai` is a dict, an `AI` or `INTERNAL`, which says nothing."""
+    ai = operation.ai if isinstance(operation.ai, dict) else getattr(operation.ai, "__dict__", {})
+    kind = "read" if operation.kind == "query" else "write"
+    return {"kind": kind, "risk": ai.get("risk"), "description": ai.get("description")}
+
+
+def server_operations() -> dict[str, dict[str, str | None]]:
+    sys.path.insert(0, str(ROOT))
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+    django.setup()
+    # Importable only once Django is set up, which is also what fills it.
+    from live.operations import registry
+
+    return {name: declared(operation) for name, operation in registry.items()}
+
+
+def build_index(routes: dict[str, dict[str, str]], server: dict[str, dict]) -> list[dict]:
     apps = defaultdict(list)
     for name, route in sorted(routes.items()):
-        kind = "read" if route["method"] == "get" else "write"
-        operation = {"name": name, "method": route["method"].upper(), "path": route["path"], "kind": kind}
+        operation = {"name": name, "method": route["method"].upper(), "path": route["path"], **server[name]}
         apps[name.partition(".")[0]].append(operation)
     return [{"app": app, "operations": operations} for app, operations in apps.items()]
+
+
+def kind_mismatches(routes: dict[str, dict[str, str]], server: dict[str, dict]) -> list[str]:
+    return [
+        f"{name}: {route['method'].upper()}, and the server declares it a {server[name]['kind']}"
+        for name, route in sorted(routes.items())
+        if (route["method"] == "get") != (server[name]["kind"] == "read")
+    ]
 
 
 def mismatches(routes: dict, typed: set[str]) -> list[str]:
@@ -232,11 +259,12 @@ def main(argv: list[str] | None = None) -> int:
         declarations = Path(folder).resolve() / "declarations"
         emit_declarations(ROOT, declarations)
         typed = write_apps(declarations, out, ROOT)
-    index = json.dumps(build_index(routes), separators=(",", ":"))
+    server = server_operations()
+    index = json.dumps(build_index(routes, server), ensure_ascii=False, separators=(",", ":"))
     (out / "index.json").write_text(index)
 
     names = {name for operations in typed.values() for name in operations}
-    warnings, errors = mismatches(routes, names), compile_errors(out, ROOT)
+    warnings, errors = mismatches(routes, names) + kind_mismatches(routes, server), compile_errors(out, ROOT)
     print(f"{len(routes)} operations in operations.json, {len(routes.keys() & names)} with types")
     print("\n".join([f"{len(warnings)} warnings", *(f"  {warning}" for warning in warnings)]))
     print(f"{len(typed) - len(errors)} of {len(typed)} files compile on their own")
