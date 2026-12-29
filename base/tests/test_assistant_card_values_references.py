@@ -632,7 +632,7 @@ TITLED_IN_SPANISH = {
     **{f"tip.tip.{action}:id": "Propina" for action in ("update", "void")},
     **{f"tip.rule.{action}:id": "Regla" for action in ("update", "delete")},
     **{f"whatsapp_inbox.conversation.{action}:id": "Conversación" for action in (
-        "assign", "erase", "flag", "link_customer", "mark_read", "set_status",
+        "assign", "erase", "flag", "link_customer", "mark_read", "resume_auto_reply", "set_status",
     )},
     "whatsapp_inbox.message.retry:id": "Mensaje",
     "whatsapp_inbox.message.send:id": "Conversación",
