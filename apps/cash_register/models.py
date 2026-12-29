@@ -387,6 +387,8 @@ class Count(Attempted, UUIDModel):
     counted_by = models.CharField(
         _("counted by"), max_length=ACTOR_MAX_LENGTH, blank=True
     )
+    # Whose count it is: a name changes and two people may share it. Empty when no one is behind it.
+    counted_by_username = models.CharField(_("counter's account"), max_length=150, blank=True, default="", db_default="")
 
     class Meta:
         verbose_name = _("cash count")
