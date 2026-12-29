@@ -292,11 +292,17 @@ class BalanceOut(Schema):
     date_to: dt.date
     income: int | None = total("What was invoiced, without VAT, in cents.")
     expenses: int | None = total("The confirmed expenses, without the VAT that is deducted, in cents.")
-    result: int | None = total("Income less expenses, in cents.")
+    result: int | None = total("Income less expenses, in cents, with output and input VAT already left out.")
     vat_output: int | None = total("The VAT charged on what was invoiced, in cents.")
     vat_input: int | None = total("The VAT of the confirmed invoices received, in cents.")
-    vat_due: int | None = total("Output VAT less input VAT when it is more, an estimate of the VAT to pay, in cents; else 0.")
-    vat_to_offset: int | None = total("Input VAT less output VAT when it is more, the VAT left to offset, in cents; else 0.")
+    vat_due: int | None = total(
+        "Output VAT less input VAT when it is more, an estimate of the VAT to pay, in cents; else 0. It is not taken off "
+        "the result."
+    )
+    vat_to_offset: int | None = total(
+        "Input VAT less output VAT when it is more, the VAT left to offset, in cents; else 0. It is not added to the "
+        "result."
+    )
     payable: int | None = total("What the confirmed unpaid expenses add up to, of any date, in cents.")
     payable_count: int
     expense_count: int
