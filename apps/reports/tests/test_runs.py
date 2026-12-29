@@ -418,6 +418,19 @@ def test_the_code_hears_the_period_in_the_businesss_words_to_name_it_inside_its_
     assert event["params"]["period_in_words"] == "entre el 1 de enero y el 25 de diciembre de 2026"
 
 
+def test_a_sentence_that_repeats_the_periods_preposition_is_kept_with_one_also_when_recalculated(function, ana, hub_a):
+    """«Entre entre el 1 de diciembre y el 29 de diciembre de 2026 se han vendido…»: the code puts its own before."""
+    Hub.objects.filter(pk=hub_a.pk).update(language="es")
+    Customer.objects.create(name="Ana García")
+    doubled = {"type": "text", "text": "Entre entre el 1 de diciembre y el 29 de diciembre de 2026 se han vendido 257,20 €."}
+    function(done(doubled, FIGURE), done(doubled, FIGURE))
+    report = notebook(period="custom", period_from=dt.date(2026, 12, 1), period_to=dt.date(2026, 12, 29))
+    asked = ask(report, person_ctx(ana))
+    again = recalculate(asked.id, person_ctx(ana))
+    read = "Entre el 1 de diciembre y el 29 de diciembre de 2026 se han vendido 257,20 €."
+    assert [block.result.outputs[0].text for block in (asked, again)] == [read, read]
+
+
 def test_without_the_function_the_block_fails_with_retry_and_nothing_is_calculated_in_the_hub(settings, ana):
     settings.REPORTS_RUNNER_FUNCTION = ""
     Customer.objects.create(name="Ana García")
