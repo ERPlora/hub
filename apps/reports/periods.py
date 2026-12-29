@@ -2,6 +2,7 @@
 starts on Monday (ISO 8601). And the period in the words of a sentence, in the business's language."""
 
 import datetime as dt
+import re
 from collections.abc import Callable
 
 from babel.dates import format_date, format_skeleton
@@ -13,6 +14,14 @@ from base.business import babel_locale
 #: How a sentence names a period of a day and of several, with its preposition.
 ON_DAY = _("on %(day)s")
 BETWEEN_DAYS = _("between %(start)s and %(end)s")
+#: By the word a period starts with, the words a sentence cannot have right before it: «Entre entre el 1…», «On on…».
+#: In English some only at the start of a sentence: inside it they may be the verb's («clocked in on December 29…»).
+NEVER_BEFORE = {
+    "el": "el|en|entre",
+    "entre": "a lo largo del?|de|del|desde|durante|el|en|entre|para",
+    "between": "between|during|from|of|(?-i:For|In|On)",
+    "on": "between|during|from|of|on|(?-i:For|In)",
+}
 
 now: Callable[[], dt.datetime] = timezone.now
 
@@ -73,3 +82,28 @@ def in_words(start: dt.date | None, end: dt.date | None, language: str) -> str |
         same_year = start.year == end.year
         first = format_skeleton("MMMMd", start, locale=locale) if same_year else format_date(start, "long", locale=locale)
         return str(BETWEEN_DAYS) % {"start": first, "end": last}
+
+
+def with_one_preposition(sentence: str, period: str | None) -> str:
+    """``sentence`` with ``period`` (its ``in_words``) said once with its own preposition, whatever the code of the
+    block wrote before it: «Entre entre el 1…» is «Entre el 1…», and «del el 29…», «del 29…»."""
+    if period is None:
+        return sentence
+    first, days = period.split(" ", 1)
+    # «entre el 29 de diciembre de 2026 y el 5 de enero» names two days, and only the first one is the period.
+    other_day = r"(?! y el \d)" if first == "el" else ""
+    if first == "el":
+        sentence = re.sub(rf"\b([Dd])el? el (?={re.escape(days)})", r"\1el ", sentence)
+    words = NEVER_BEFORE[first]
+    repeated = rf"(?<!\w)(?P<before>(?i:{words})(?: (?:{words}))*) (?P<own>(?i:{first}) {re.escape(days)}){other_day}"
+    return re.sub(repeated, _own_words, sentence)
+
+
+def _own_words(found: re.Match) -> str:
+    """The period alone, with the capital of the word it takes the place of. A capital inside a sentence is a name's
+    («3 raciones de Entre Entre»), which stays."""
+    inside = re.search(r"[\w,] $", found.string[: found.start()])
+    before, own = found["before"], found["own"]
+    if before[0].isupper() and inside:
+        return found[0]
+    return (own[0].upper() if before[0].isupper() else own[0].lower()) + own[1:]
