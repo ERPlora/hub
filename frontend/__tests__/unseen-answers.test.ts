@@ -88,6 +88,11 @@ describe('unseenAnswers: whatever a press changes, wherever the page paints it',
     expect(scanOf(PRINT, '<header><ion-button @click="print">Print</ion-button></header><InlineFeedback v-if="sent">{{ sent }}</InlineFeedback>')).toEqual([`${FILE}#sent`]);
   });
 
+  it('leaves alone a default of a parameter, which writes nothing', () => {
+    const said = "const run = ref('');\nfunction say(text: string, run = '') {\n  shown.value = text;\n}";
+    expect(scanOf(said, '<InlineFeedback v-if="run">{{ run }}</InlineFeedback><header><ion-button @click="say(\'x\')">Say</ion-button></header>')).toEqual([]);
+  });
+
   it('leaves alone a notice the component brings into view itself', () => {
     const brought = `${PRINT.replace('sent.value = await queue();', 'sent.value = await queue();\n  await nextTick();\n  sentNotice.value?.$el.scrollIntoView({ block: "nearest" });')}`;
     expect(scanOf(brought, '<InlineFeedback v-if="sent" ref="sentNotice">{{ sent }}</InlineFeedback><ion-button @click="print">Print</ion-button>')).toEqual([]);
@@ -159,6 +164,10 @@ describe('unseenAnswers: whatever a press changes, wherever the page paints it',
     expect(scanOf(adding, '<div><ion-button @click="adding = true">Add</ion-button></div><section><FormModal v-model:open="adding"><ion-input /></FormModal></section>')).toEqual([]);
     const row = '<ion-list><ion-item v-for="device in devices" :key="device.id"><div class="row"><ion-button @click="naming = device.id">Rename</ion-button></div><form v-if="naming === device.id"><ion-input /></form></ion-item></ion-list>';
     expect(scanOf('const naming = ref<string | null>(null);', row)).toEqual([]);
+    const swapped = '<section><form v-if="adding"><ion-input /></form><div v-else><p>…</p><ion-button @click="adding = true">Edit</ion-button></div></section>';
+    expect(scanOf(adding, swapped)).toEqual([]);
+    const editable = "import ExpenseForm from '../components/ExpenseForm.vue';\nconst editing = ref(false);";
+    expect(scanOf(editable, '<ExpenseForm :readonly="!editing" /><footer><ion-button @click="editing = true">Edit</ion-button></footer>', { 'apps/x/frontend/components/ExpenseForm.vue': page('', '<ion-input />') })).toEqual([]);
     const far = '<header><ion-button @click="adding = true">Add</ion-button></header><article><p>…</p><form v-if="adding"><ion-input /></form></article>';
     expect(scanOf(adding, far)).toEqual([`${FILE}#form`]);
   });

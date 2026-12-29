@@ -98,9 +98,9 @@ function pressesOf(nodes: Nodes, script: string): Press[] {
 }
 
 /** Each name given a value with `operator` (`sent.value =`, `editing =`, `rows.value[0].done =`): not a declaration, nor
- *  the type a declaration writes before its value (`names: string[] = []`). */
+ *  the type a declaration writes before its value (`names: string[] = []`), nor the default of a parameter. */
 const assignments = (operator: string): RegExp =>
-  new RegExp(String.raw`(?<![\w$.]|(?:const|let|var)\s+|:\s*)([A-Za-z_$][\w$]*)(?:\.value)?(?:\??\.[\w$]+|\[[^\]]*\])*\s*` + operator, 'g');
+  new RegExp(String.raw`(?<![\w$.]|(?:const|let|var)\s+|:\s*|[(,]\s*)([A-Za-z_$][\w$]*)(?:\.value)?(?:\??\.[\w$]+|\[[^\]]*\])*\s*` + operator, 'g');
 
 /** What `runs` writes: the refs it assigns (`sent.value = …`, `editing = course`) and the commands it runs (`mark.run(…)`),
  *  whose error and answer it writes. */
@@ -169,6 +169,10 @@ const isForm = (element: Element): boolean => {
   return fields && element.props.some((p) => 'arg' in p && (p.name === 'if' || p.name === 'show'));
 };
 
+/** Whether `runs` gives `name` something to show (`editing = course`), not just a switch (`editing = true`). */
+const handsARecord = (runs: string, name: string): boolean =>
+  [...runs.matchAll(assignments('=(?![=>])'))].some((match) => match[1] === name && !/^\s*(?:true|false|null|undefined)\b/.test(runs.slice(match.index + match[0].length)));
+
 /** What decides what `element` shows: its condition and what it is handed. */
 const shownBy = (element: Element): string =>
   element.props.flatMap((p) => ('arg' in p && ['if', 'else-if', 'show', 'bind'].includes(p.name) ? [p.exp?.content ?? ''] : [])).join(' ; ');
@@ -177,9 +181,21 @@ const shownBy = (element: Element): string =>
  *  in the same row of a list. */
 function beside(press: Press, shown: Element, holders: readonly Element[]): boolean {
   if (press.on === shown || holders.includes(press.on) || press.holders.includes(shown)) return true;
+  if (swaps(shown, press, holders)) return true;
   const shared = holders.filter((holder) => press.holders.includes(holder));
   const nearest = shared.at(-1);
   return nearest !== undefined && (nearest === press.holders.at(-1) || shared.some((holder) => holder.props.some((p) => 'arg' in p && p.name === 'for')));
+}
+
+const branch = (element: Element): string | undefined =>
+  element.props.flatMap((p) => ('arg' in p && ['if', 'else-if', 'else'].includes(p.name) ? [p.name] : []))[0];
+
+/** Whether `shown` and the block the press is in are two branches of one `v-if`: it opens where the button was. */
+function swaps(shown: Element, press: Press, holders: readonly Element[]): boolean {
+  const parent = holders.at(-1);
+  if (!parent || !branch(shown)) return false;
+  const branches = parent.children.filter((node): node is Element => node.type === 1 && branch(node as Element) !== undefined);
+  return branches.some((other) => other !== shown && (other === press.on || press.holders.includes(other)));
 }
 
 /** A form by its component, or by its tag and test id. */
@@ -195,11 +211,13 @@ function pressedForms(path: string, nodes: Nodes, script: string, presses: reado
   walkWithHolder(nodes, (element, holders) => {
     if (WINDOWS.has(element.tag) || holders.some((holder) => WINDOWS.has(holder.tag)) || !isForm(element)) return;
     const names = reads(shownBy(element), script, new Set());
+    const revealed = element.props.some((p) => 'arg' in p && ['if', 'else-if', 'show'].includes(p.name));
     const component = imports[element.tag];
     const own = component ? readFile(join(dirname(path), component)) : undefined;
     for (const press of presses) {
       if (beside(press, element, holders) || BRINGS.test(press.runs) || BRINGS.test(own ?? '')) continue;
-      if (touches(names, writtenBy(press.runs)).some((name) => written.has(name))) found.add(nameOf(element));
+      const handed = touches(names, writtenBy(press.runs)).filter((name) => written.has(name) && (revealed || handsARecord(press.runs, name)));
+      if (handed.length > 0) found.add(nameOf(element));
     }
   });
   return [...found];
