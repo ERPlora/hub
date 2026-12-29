@@ -194,8 +194,15 @@ const branch = (element: Element): string | undefined =>
 function swaps(shown: Element, press: Press, holders: readonly Element[]): boolean {
   const parent = holders.at(-1);
   if (!parent || !branch(shown)) return false;
-  const branches = parent.children.filter((node): node is Element => node.type === 1 && branch(node as Element) !== undefined);
-  return branches.some((other) => other !== shown && (other === press.on || press.holders.includes(other)));
+  const chains: Element[][] = [];
+  for (const node of parent.children) {
+    if (node.type !== 1) continue;
+    const kind = branch(node as Element);
+    if (kind === 'if') chains.push([node as Element]);
+    else if (kind && chains.length > 0) chains.at(-1)?.push(node as Element);
+  }
+  const chain = chains.find((one) => one.includes(shown)) ?? [];
+  return chain.some((other) => other !== shown && (other === press.on || press.holders.includes(other)));
 }
 
 /** A form by its component, or by its tag and test id. */
