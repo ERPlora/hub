@@ -1242,7 +1242,10 @@ Pasos:
    debajo de las cifras, lo vendido cada uno de esos días, de más antiguo a hoy («mié 14 · 120,50 €»).
    Son las cifras de todo el negocio para el responsable, el propietario y el administrador, que ven las
    ventas de todos y los totales del negocio; quien no tiene esos dos permisos, como el empleado, ve las de
-   sus ventas, las mismas que le da la tabla.
+   sus ventas, las mismas que le da la tabla. Si se le pregunta al asistente cuánto se ha vendido con cada forma
+   de pago («¿cuánto he vendido con tarjeta y cuánto en efectivo este mes?»), da lo cobrado, lo devuelto y lo que
+   queda de cada una, y lo que queda de todas suma los «Ingresos» del periodo. Una devolución resta de la forma de
+   pago por la que salió el dinero, aunque la venta se cobrara con otra.
 3. La tabla: Fecha, Número, Cliente, Pago, Estado (Completada, Anulada, Devuelta; con «Por devolver
    5,00 €» si se devolvió una parte) y Total. Una venta cobrada con varios medios dice en «Pago»
    todos, una vez cada uno y en el orden en que se cobraron: «Efectivo + Tarjeta». Busca con
