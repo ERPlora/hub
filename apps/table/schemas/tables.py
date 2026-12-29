@@ -95,6 +95,7 @@ class TableListIn(PageIn):
         None,
         description="Only the tables available, occupied, reserved, blocked or inactive (out of the service view) "
         "right now, as the list shows them.",
+        json_schema_extra={"choices_of": "shown_status"},
     )
     shape: Shape | None = Field(None, description="Only the tables of this shape.")
     is_active: bool | None = Field(

@@ -63,6 +63,7 @@ class BookingListIn(In):
     status: Status | None = Field(
         None,
         description="Only this status: pending, confirmed, in_progress, completed, cancelled or no_show.",
+        json_schema_extra=OF_STATUS,
     )
     date_from: dt.date | None = Field(
         None, description="Only bookings from this business day (YYYY-MM-DD)."

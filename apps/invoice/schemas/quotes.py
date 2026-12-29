@@ -256,6 +256,7 @@ class QuoteListIn(PageIn):
         None,
         description="Only those in this status: draft (not sent yet), pending (expired or not), accepted, rejected or "
         "invoiced; or expired: pending once their validity has passed.",
+        json_schema_extra={"choices_of": "shown_status"},
     )
     customer_id: UUID | None = Field(None, description="Only those of this customer card.")
     date_from: dt.date | None = Field(None, description="Dated this day or later (YYYY-MM-DD).")

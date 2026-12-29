@@ -83,6 +83,7 @@ class InvoiceFiltersIn(Schema):
         description="Only those in this status: issued (not paid yet, overdue or not), paid or cancelled; pending: still "
         "to be collected (issued and not paid, without rectifying invoices, tickets replaced by a full invoice or what "
         "erplora.com already collected); or overdue: still to be collected once their due date has passed.",
+        json_schema_extra={"choices_of": "invoice_shown_status"},
     )
     invoice_type: InvoiceTypeCode | None = Field(
         None, description="Only this type: F1, F2, F3 or R1–R5."
