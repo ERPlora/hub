@@ -3210,17 +3210,20 @@ Pasos:
      pantalla se hace. Si lo pedido lo hace una app que el negocio no tiene activada, dice qué app es y ofrece
      activarla (BASE-F24).
   9. El asistente sabe de entrada dónde está el negocio y qué hora es allí: su país, su zona horaria con la fecha y la
-     hora de ese momento, el idioma del negocio y el que la persona eligió en «Mi perfil», su sector, las apps que
-     tiene encendidas, a quien lo administra su plan y cuántas apps le cuenta (solo las que eligió el negocio, como
-     dice Apps) y, a quien puede verlos, los ajustes de Ventas / TPV, Caja y Reservas cuando están encendidas (cómo se
-     cobra, cómo se abre y se cierra la caja, si cada reserva pide teléfono); no tiene que buscarlos en cada pregunta. Toda fecha y hora que dice va en la hora del negocio, la misma que enseñan las
-     pantallas, nunca en UTC: en un bar de Madrid, lo que pasó a las 16:18 lo cuenta a las 16:18, no a las 15:18. Todo
-     importe que dice va en la moneda y con los decimales que enseñan las pantallas: lo que la ficha de un cliente dice
-     «3,60 €» lo cuenta como 3,60 €, nunca como 360,00 €. Una opción de una lista cerrada la dice con el nombre
-     que le dan las pantallas en su idioma, nunca con su código: de una clienta recién dada de alta dice que ha quedado en
-     la etapa «Contacto» y con origen «En el local», no «lead» ni «walk_in». Una categoría fiscal la dice por su
-     nombre, el de Impuestos, nunca por su clave: de un producto recién dado de alta dice «Restauración — comida», no
-     «restaurant.food».
+     hora de ese momento y los siete días siguientes con su nombre, el idioma del negocio y el que la persona eligió
+     en «Mi perfil», su sector, las apps que tiene encendidas, a quien lo administra su plan y cuántas apps le cuenta
+     (solo las que eligió el negocio, como dice Apps) y, a quien puede verlos, los ajustes de Ventas / TPV, Caja y
+     Reservas cuando están encendidas (cómo se cobra, cómo se abre y se cierra la caja, si cada reserva pide
+     teléfono); no tiene que buscarlos en cada pregunta. Toda fecha y hora que dice va en la hora del negocio, la
+     misma que enseñan las pantallas, nunca en UTC: en un bar de Madrid, lo que pasó a las 16:18 lo cuenta a las
+     16:18, no a las 15:18. El día de la semana lo dice como es: un martes 29 de diciembre, «mañana» es el miércoles
+     30 de diciembre. Hoy es la fecha que marca el reloj del negocio, también pasada la medianoche con el local aún
+     abierto. Todo importe que dice va en la moneda y con los decimales que enseñan las pantallas: lo que la ficha de
+     un cliente dice «3,60 €» lo cuenta como 3,60 €, nunca como 360,00 €. Una opción de una lista cerrada la dice con
+     el nombre que le dan las pantallas en su idioma, nunca con su código: de una clienta recién dada de alta dice que
+     ha quedado en la etapa «Contacto» y con origen «En el local», no «lead» ni «walk_in». Una categoría fiscal la
+     dice por su nombre, el de Impuestos, nunca por su clave: de un producto recién dado de alta dice «Restauración —
+     comida», no «restaurant.food».
 Entra: lo que escribe la persona; la conversación entera viaja con cada pregunta (BASE-F102).
 Sale: la pregunta a erplora.com, que la responde y la cuenta en los mensajes del mes (BASE-F104).
 Si falla: sin conexión, con el servicio caído, sin plan o sin mensajes: BASE-F106 y BASE-F104. Si la documentación no
@@ -5847,7 +5850,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   instrucciones con las pantallas que puede enlazar (las de la plataforma, cada pestaña que la persona puede abrir con
   el nombre que le da `base/platform_screens.py`, y las del menú de cada app encendida;
   `base/tests/test_assistant_screen_links.py`), lo que sabe del negocio (`base/assistant/business_facts.py`: país,
-  zona y hora de allí, el idioma del negocio y el de «Mi perfil» de la persona (`base.profile.get`), sector, apps
+  zona y hora de allí con los siete días siguientes por su nombre (`clock`, que llevan también las instrucciones del
+  paso «Pedírselo al asistente» de Automatizaciones, FLOW-F38), el idioma del negocio y el de «Mi perfil» de la
+  persona (`base.profile.get`), sector, apps
   encendidas, con `base.administer_hub` el plan de la foto con las apps que cuenta, `activation.chosen_on` contra
   `plan.max_apps`, y los ajustes de cada app encendida que los declara en `assistant_settings` de su `LiveAppConfig`
   (Ventas, Caja y Reservas), tal como los contesta esa lectura por `base.assistant.tools.run` y solo si la persona

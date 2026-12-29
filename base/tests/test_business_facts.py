@@ -93,6 +93,70 @@ def test_today_is_the_business_s_day_when_utc_is_still_on_the_one_before(in_busi
     assert "Now there: Monday 2026-11-23 00:48 (UTC+01:00)." in facts(in_business_a, now=past_midnight)
 
 
+NEXT_DAYS = "  The next days, each with its name (say it as written here, never work it out): "
+
+
+def next_days(hub, now: dt.datetime) -> str:
+    """The line of the next days the model reads at ``now``."""
+    [line] = [line for line in facts(hub, now=now).splitlines() if line.startswith("  The next days")]
+    return line
+
+
+def test_the_next_seven_days_are_told_with_their_names_across_the_end_of_the_year(in_business_a):
+    """At 01:08 of Tuesday 29 December the QA heard «tomorrow, Tuesday 30 December»."""
+    registered(in_business_a)
+    tuesday = dt.datetime(2026, 12, 29, 0, 8, tzinfo=dt.UTC)
+    assert "Now there: Tuesday 2026-12-29 01:08 (UTC+01:00)." in facts(in_business_a, now=tuesday)
+    assert next_days(in_business_a, tuesday) == (
+        NEXT_DAYS + "tomorrow, Wednesday 2026-12-30; Thursday 2026-12-31; Friday 2027-01-01; Saturday 2027-01-02; "
+        "Sunday 2027-01-03; Monday 2027-01-04; Tuesday 2027-01-05."
+    )
+
+
+def test_the_next_days_go_on_into_the_next_month(in_business_a):
+    registered(in_business_a)
+    assert next_days(in_business_a, dt.datetime(2027, 2, 26, 9, 0, tzinfo=dt.UTC)).startswith(
+        NEXT_DAYS + "tomorrow, Saturday 2027-02-27; Sunday 2027-02-28; Monday 2027-03-01; "
+    )
+
+
+def test_no_day_is_skipped_nor_told_twice_when_the_clocks_change(in_business_a):
+    """The day of 25 hours in autumn, asked in its first hour, and the one of 23 in spring, asked in the last hour of
+    the day before."""
+    registered(in_business_a)
+    autumn = dt.datetime(2026, 10, 24, 22, 30, tzinfo=dt.UTC)
+    assert "Now there: Sunday 2026-10-25 00:30 (UTC+02:00)." in facts(in_business_a, now=autumn)
+    assert next_days(in_business_a, autumn).startswith(NEXT_DAYS + "tomorrow, Monday 2026-10-26; Tuesday 2026-10-27; ")
+    spring = dt.datetime(2027, 3, 27, 22, 30, tzinfo=dt.UTC)
+    assert "Now there: Saturday 2027-03-27 23:30 (UTC+01:00)." in facts(in_business_a, now=spring)
+    assert next_days(in_business_a, spring).startswith(NEXT_DAYS + "tomorrow, Sunday 2027-03-28; Monday 2027-03-29; ")
+
+
+def test_the_next_days_are_those_of_the_business_s_own_zone(in_business_a):
+    """At the same moment it is already Tuesday in Madrid and still Monday in Mexico City."""
+    moment = dt.datetime(2026, 12, 29, 0, 8, tzinfo=dt.UTC)
+    registered(in_business_a, zone="America/Mexico_City")
+    assert next_days(in_business_a, moment).startswith(NEXT_DAYS + "tomorrow, Tuesday 2026-12-29; ")
+    registered(in_business_a)
+    assert next_days(in_business_a, moment).startswith(NEXT_DAYS + "tomorrow, Wednesday 2026-12-30; ")
+
+
+def test_past_midnight_tomorrow_follows_the_day_on_the_clock_though_the_night_is_not_over(in_business_a):
+    """A bar still open at 00:48: today is the date on its clock, the one its sales are counted in
+    (``sale.business_day.get``), so tomorrow is the day after that one."""
+    registered(in_business_a)
+    past_midnight = dt.datetime(2026, 11, 22, 23, 48, tzinfo=dt.UTC)
+    assert "Now there: Monday 2026-11-23 00:48 (UTC+01:00)." in facts(in_business_a, now=past_midnight)
+    assert next_days(in_business_a, past_midnight).startswith(NEXT_DAYS + "tomorrow, Tuesday 2026-11-24; ")
+
+
+def test_the_clock_and_the_next_days_come_after_what_does_not_change(in_business_a):
+    """What changes each minute or each day stays behind the rules, which the provider's cache may reuse."""
+    registered(in_business_a)
+    text = turn_of(in_business_a)["instructions"]
+    assert text.index("Only help with this business") < text.index("Now there: ") < text.index("The next days")
+
+
 def test_the_moment_of_a_turn_is_now_on_the_business_clock(in_business_a):
     registered(in_business_a, zone="America/Mexico_City")
     before = timezone.localtime(timezone.now(), MEXICO)

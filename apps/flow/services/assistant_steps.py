@@ -132,7 +132,8 @@ def _instructions(ctx: OperationContext, flow: Flow, step: dict) -> str:
         screens={},
     )
     mode = CHANGES.get(step.get("mode", "ask"), CHANGES["ask"])
-    return f"{text}\n{NO_TOOL}\n\n{UNATTENDED % {'name': flow.name}} {mode}"
+    clock = hub_assistant.business_facts.clock(timezone.now())
+    return f"{text}\n{NO_TOOL}\n\n{UNATTENDED % {'name': flow.name}} {mode}\n\n{clock}"
 
 
 def _step_of(ctx: OperationContext, run: FlowRun, flow: Flow) -> dict:

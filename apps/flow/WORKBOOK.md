@@ -1369,7 +1369,8 @@ Pasos:
    una automatización que trae otra app, también los que su app fijó después de montarla (FLOW-F36).
    Aquí el asistente no busca en la web, aunque en el chat pueda: lo que contesta se guarda en la ejecución y en
    el historial, y los términos del buscador no dejan guardar sus resultados, ni en parte (FLOW-F39). Sí tiene la
-   fecha y la hora de hoy y el tipo de cambio entre monedas, como en el chat.
+   fecha y la hora del negocio con los siete días siguientes por su nombre (BASE-F93) y el tipo de cambio entre
+   monedas, como en el chat.
 3. Lo que el asistente consulta se hace en el acto y no se le pregunta a nadie; el historial dice «El asistente
    ha usado «…».». Lo que consulta o cambia le llega como en el chat: las horas en la del negocio y los importes en
    su moneda, como los enseñan las pantallas (BASE-F93).
