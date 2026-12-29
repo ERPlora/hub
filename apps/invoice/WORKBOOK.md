@@ -1840,6 +1840,8 @@ Si falla: sin la hoja abierta, el asistente hace o cambia un presupuesto guardad
 presupuesto aceptado, rechazado o facturado, para quien solo mira y en una factura emitida, la hoja no admite
 propuestas. Si no entiende un precio, un tipo o la sección donde va, pregunta antes de proponer. Si lo que pide cambiar
 no está propuesto, porque ya se aceptó o se escribió a mano, lo dice: eso se cambia a mano en la hoja.
+Si pides varias cosas a la vez y una no se puede hacer, la hoja no hace ninguna y el asistente lo sabe: no da por hecha
+ninguna de las otras hasta que la hoja las hace.
 Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F36, INVOICE-F38, INVOICE-F41, INVOICE-F42
 
 ### INVOICE-F41 Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente
@@ -1866,6 +1868,7 @@ Si falla: un fichero que no se puede abrir (protegido o dañado), el asistente l
 que encajan, sin permiso para ver los clientes o sin poder leer Clientes, sale solo el nombre, y la ficha se elige con
 «Asignar cliente». La hoja de una factura a mano no recibe el cliente del asistente: su destinatario va en su cabecera.
 Lo ya aceptado no se cambia hablando: el asistente lo dice y se cambia a mano.
+Si de varios ajustes pedidos a la vez uno no se puede hacer, la hoja no hace ninguno y el asistente lo sabe.
 Implicados: INVOICE-F28, INVOICE-F36, INVOICE-F37, INVOICE-F40, INVOICE-F42
 
 ### INVOICE-F42 Cambiar hablando lo que ya está en la hoja
