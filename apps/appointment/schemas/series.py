@@ -218,12 +218,17 @@ class SkippedOut(Schema):
 class MaterializeOut(Schema):
     recurring: RecurringOut
     booked: int
+    first_booked: dt.date | None = Field(description="The first date this run booked; empty when it booked none.")
+    last_booked: dt.date | None = Field(description="The last date this run booked; empty when it booked none.")
     already_booked: int
     skipped: list[SkippedOut]
     next_from: dt.date | None = Field(
         description="Run again from this date to book the rest of the window."
     )
-    to: dt.date = Field(description="The window's last date.")
+    to: dt.date = Field(
+        description="The last date of the booking window, up to which this run looked: not the series' last date nor "
+        "the last one booked (last_booked)."
+    )
     upcoming_date: dt.date | None = Field(
         description="Nothing to book yet: the series' next date beyond the window."
     )

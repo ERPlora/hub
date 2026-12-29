@@ -3540,8 +3540,9 @@ Pasos:
   1. Al acabar cada respuesta, el panel la compara con lo que de verdad se hizo en ese turno: no se fía de lo que la
      respuesta dice de sí misma.
   2. Si dice que cambió algo («he creado…», «se ha guardado…», «has been updated…») y en el turno no se hizo ninguna
-     acción (o se canceló, falló o no tenía permiso), sale, fuera de la burbuja, «El asistente ha dicho que hizo un
-     cambio, pero no se ejecutó ninguna acción. No se ha modificado nada.». Describir cómo está un dato no lo saca:
+     acción (o se canceló, falló o no tenía permiso), sale, fuera de la burbuja, «En esta respuesta no se ha completado
+     ninguna acción. Si más arriba hay un recibo «Hecho», eso sí se hizo.». Sale también si cuenta algo que hizo en una
+     respuesta anterior: ese recibo dice qué se hizo. Describir cómo está un dato no lo saca:
      «el nombre, que ya está registrado como…» o «un ticket cuyo cliente se ha borrado» hablan del dato, no de un
      cambio hecho en el turno. Tampoco lo saca contar cómo encontró lo que solo ha consultado en el turno («el cliente
      ya está registrado», tras leer los clientes), ni contar cómo está algo en una respuesta que dice que no ha cambiado
