@@ -80,6 +80,14 @@ describe('unseenAnswers: whatever a press changes, wherever the page paints it',
     expect(scanOf(PRINT, sheet(' answers'))).toEqual([]);
   });
 
+  it('leaves alone a notice whose button is on it or beside it: its answer is where the press was', () => {
+    const retry = "const { error, refetch } = useLive('x.note.list', {});\nconst retrying = ref(false);\nasync function retry() {\n  retrying.value = true;\n  await refetch();\n  retrying.value = false;\n}";
+    const onIt = '<InlineFeedback v-if="error" tone="danger">{{ retrying ? "…" : error.message }}<template #actions><ion-button @click="retry">Retry</ion-button></template></InlineFeedback>';
+    expect(scanOf(retry, onIt)).toEqual([]);
+    expect(scanOf(PRINT, '<div><ion-button @click="print">Print</ion-button><InlineFeedback v-if="sent">{{ sent }}</InlineFeedback></div>')).toEqual([]);
+    expect(scanOf(PRINT, '<header><ion-button @click="print">Print</ion-button></header><InlineFeedback v-if="sent">{{ sent }}</InlineFeedback>')).toEqual([`${FILE}#sent`]);
+  });
+
   it('leaves alone a notice the component brings into view itself', () => {
     const brought = `${PRINT.replace('sent.value = await queue();', 'sent.value = await queue();\n  await nextTick();\n  sentNotice.value?.$el.scrollIntoView({ block: "nearest" });')}`;
     expect(scanOf(brought, '<InlineFeedback v-if="sent" ref="sentNotice">{{ sent }}</InlineFeedback><ion-button @click="print">Print</ion-button>')).toEqual([]);

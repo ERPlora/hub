@@ -147,13 +147,16 @@ function broughtByItsRef(element: Element, script: string): boolean {
   return !!name && script.split('\n').some((line) => new RegExp(String.raw`(?<![\w$])${name}\b`).test(line) && BRINGS.test(line));
 }
 
-/** The notices a press writes that do not come into view by themselves, by the names they are painted from. */
-function pressedNotices(nodes: Nodes, script: string, written: ReadonlySet<string>): string[] {
+/** The notices a press away from them writes that do not come into view by themselves, by the names they are painted
+ *  from. */
+function pressedNotices(nodes: Nodes, script: string, presses: readonly Press[]): string[] {
+  const written = onlyPressed(nodes, script, presses);
   const found: string[] = [];
-  walk(nodes, (element) => {
+  walkWithHolder(nodes, (element, holders) => {
     if (element.tag !== 'InlineFeedback' || has(element, 'answers') || broughtByItsRef(element, script)) return;
     const names = new Set([...namesSaidBy(element, script), ...reads(bound(element, 'tone') ?? '', script, new Set())]);
-    const said = touches(names, written);
+    const away = presses.filter((press) => !beside(press, element, holders));
+    const said = touches(names, new Set(away.flatMap((press) => [...writtenBy(press.runs)]).filter((name) => written.has(name))));
     if (said.length > 0 && !(whileItHasSomethingToSay(names) && knowsItsForm(script))) found.push(said.join(', '));
   });
   return found;
@@ -170,9 +173,10 @@ const isForm = (element: Element): boolean => {
 const shownBy = (element: Element): string =>
   element.props.flatMap((p) => ('arg' in p && ['if', 'else-if', 'show', 'bind'].includes(p.name) ? [p.exp?.content ?? ''] : [])).join(' ; ');
 
-/** Whether the form opens next to the button: in it, around it, among the button's siblings, or in the same row of a list. */
-function beside(press: Press, form: Element, holders: readonly Element[]): boolean {
-  if (press.on === form || holders.includes(press.on) || press.holders.includes(form)) return true;
+/** Whether what a press shows (a form, a notice) is next to its button: in it, around it, among the button's siblings, or
+ *  in the same row of a list. */
+function beside(press: Press, shown: Element, holders: readonly Element[]): boolean {
+  if (press.on === shown || holders.includes(press.on) || press.holders.includes(shown)) return true;
   const shared = holders.filter((holder) => press.holders.includes(holder));
   const nearest = shared.at(-1);
   return nearest !== undefined && (nearest === press.holders.at(-1) || shared.some((holder) => holder.props.some((p) => 'arg' in p && p.name === 'for')));
@@ -222,7 +226,7 @@ export function unseenAnswers(path: string, readFile: Reader): string[] {
     if (said.length > 0 && !(whileItHasSomethingToSay(names) && knowsItsForm(script))) found.add(said.join(', '));
   });
   const presses = pressesOf(template.nodes, script);
-  for (const said of pressedNotices(template.nodes, script, onlyPressed(template.nodes, script, presses))) found.add(said);
+  for (const said of pressedNotices(template.nodes, script, presses)) found.add(said);
   for (const form of pressedForms(path, template.nodes, script, presses, readFile, template.imports)) found.add(form);
   if (marksFields(script) && !knowsItsForm(script)) found.add('useRefusal');
   if (/\buseMissingFields\(/.test(script) && !showsWhatIsMissing(script)) found.add('useMissingFields');
