@@ -312,6 +312,7 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
         "instructions": text,
         "continuation": data.continuation,
         "stop": stop,
+        "approvable": _needs_approval(ctx, offered),
     }
 
 
@@ -368,6 +369,12 @@ def _assistant_said(unavailable: list[str], on_page: list[dict], last: bool) -> 
     return [*unavailable, *assistant.page_tools.said(on_page), *([LAST_ROUND] if last else [])]
 
 
+def _needs_approval(ctx: OperationContext, offered: list) -> list[str]:
+    """The writes of ``offered`` this person runs only with a manager's approval: what is offered without its permission
+    is a write a manager may approve (``assistant.tools.catalog``)."""
+    return [op.name for op in offered if not ctx.has(op.permission)]
+
+
 def _assistant_instructions(
     ctx: OperationContext, business: dict, offered: list, *, setup: bool, said: list[str]
 ) -> str:
@@ -385,8 +392,7 @@ def _assistant_instructions(
         screens=_assistant_screens(ctx, apps),
         # The role of their invitation, unless one the business made rules over it (hub#585).
         role=held.invitation if held and held.own is None else "",
-        # What is offered without its permission is a write a manager may approve (``assistant.tools.catalog``).
-        approvable=[op.name for op in offered if not ctx.has(op.permission)],
+        approvable=_needs_approval(ctx, offered),
     )
     if held and held.own:
         text += "\n" + assistant.prompt.own_role(held.own.name, held.invitation, ctx.language)

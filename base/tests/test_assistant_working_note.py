@@ -9,26 +9,42 @@ CASH_REGISTER-F09; the rectifying invoice to be, INVOICE-F08).
 """
 
 import asyncio
+import json
+
+import pytest
 
 from base import assistant
-from base.tenancy.tests.business import A
+from base.roles import APPROVAL, ON
+from base.tenancy.tests.business import A, HUB_DB, in_business_a
 from base.tests.fake_gateway import gateway
+from base.tests.test_api_assistant import frames, post
+from base.tests.test_assistant_approval_states import eva, given
 
-__all__ = ["gateway"]
+__all__ = ["eva", "gateway", "in_business_a"]
 
-TURN = {"messages": [{"role": "user", "content": "Crea dos productos con IVA del 10 %"}], "tools": [], "instructions": "x", "continuation": None}
+ASK = {"role": "user", "content": "Crea dos productos con IVA del 10 %"}
 NOTE = "I need the tax category with a 10 % rate."
 
 
-def last_frame(gateway, *calls: dict) -> dict:
+def plan(approvable: tuple[str, ...] = ()) -> dict:
+    """A turn made ready with nothing run nor waiting: the gateway's round alone; ``approvable``, the writes this person
+    runs only with a manager's approval."""
+    return {
+        "messages": [ASK], "append": [], "executed": [], "confirm": None, "pending": [], "tools": [],
+        "instructions": "x", "continuation": None, "stop": "", "approvable": list(approvable),
+    }
+
+
+def last_frame(gateway, *calls: dict, approvable: tuple[str, ...] = ()) -> dict:
+    """The closing ``done`` of a round in which the model wrote ``NOTE`` and asked for ``calls``."""
     gateway.turn(
         {"type": "text_delta", "text": NOTE}, *calls, {"type": "response", "output": list(calls), "usage": {}, "continuation": "tok"}
     )
 
     async def collect():
-        return [frame async for frame in assistant.gateway.stream_turn(A, **TURN)]
+        return [chunk async for chunk in assistant.gateway.turn_frames(A, plan(approvable), no_answer="-")]
 
-    return asyncio.run(collect())[-1]
+    return json.loads(asyncio.run(collect())[-1].decode()[len("data: "):])
 
 
 def asked(*calls: dict) -> list[dict]:
@@ -62,11 +78,32 @@ def test_beside_a_dangerous_write_what_it_said_is_kept_for_its_card(gateway):
 
 
 def test_an_answer_that_asks_for_no_tool_is_no_note(gateway):
-    gateway.turn({"type": "text_delta", "text": "Tienes 3."}, {"type": "response", "output": [], "usage": {}, "continuation": None})
-
-    async def collect():
-        return [frame async for frame in assistant.gateway.stream_turn(A, **TURN)]
-
-    done = asyncio.run(collect())[-1]
+    done = last_frame(gateway)
     assert "note" not in done
-    assert done["append"] == [{"role": "assistant", "content": "Tienes 3."}]
+    assert done["append"] == [{"role": "assistant", "content": NOTE}]
+
+
+def test_beside_a_write_this_person_runs_only_once_approved_what_it_said_is_kept_for_its_card(gateway):
+    """BASE-F100: before such a call the model says that its card will ask a manager to approve it."""
+    calls = call("r1", "demo__item__list"), call("c1", "demo__item__add_line")
+    done = last_frame(gateway, *calls, approvable=("demo.item.add_line",))
+    assert "note" not in done
+    assert done["append"] == [{"role": "assistant", "content": NOTE, "tool_calls": asked(*calls)}]
+
+
+@HUB_DB
+@pytest.mark.parametrize(("state", "noted"), [(ON, True), (APPROVAL, False)], ids=["may-run-it", "needs-approval"])
+def test_whether_the_round_of_a_write_is_a_note_depends_on_whether_this_person_needs_an_approval(
+    client, eva, gateway, state, noted
+):
+    given(eva, state)
+    asking = call("c1", "demo__item__add_line")
+    gateway.turn(
+        {"type": "text_delta", "text": NOTE}, asking, {"type": "response", "output": [asking], "usage": {}, "continuation": "tok"}
+    )
+
+    asked_for = {"role": "user", "content": "add a line of 2 coffees to the item Mesa 4"}
+    done = frames(post(client, "/assistant/turn", {"messages": [asked_for]}, HTTP_ACCEPT_LANGUAGE="en"))[-1]
+
+    assert done.get("note", False) is noted
+    assert done["append"][-1]["content"] == ("" if noted else NOTE)
