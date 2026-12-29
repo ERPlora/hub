@@ -5,7 +5,7 @@
 // the model hears its call without the note.
 import { expect, test } from '@playwright/test';
 
-import { answers, ask, lastAnswer, openPanelInSpanish, panel } from './assistant-panel';
+import { answers, ask, lastAnswer, lastAnswerAtEachSize, openPanelInSpanish, panel } from './assistant-panel';
 import { login } from './login';
 import { chats, panelSpec } from './provider-helpers';
 import { ENGLISH_NOTE } from './provider-note';
@@ -25,6 +25,7 @@ test('a note in English beside a read is not the answer: the bubble and the save
   await expect(answers(page)).toHaveCount(1);
   await expect(lastAnswer(page)).toHaveText(ANSWER);
   await expect(panel(page)).not.toContainText(ENGLISH_NOTE);
+  await lastAnswerAtEachSize(page, 'BASE-F93-working-note');
   const saved = await kept(page);
   expect(saved).toContain('artículos');
   expect(saved).not.toContain(ENGLISH_NOTE);
