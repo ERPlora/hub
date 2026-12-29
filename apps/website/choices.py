@@ -92,10 +92,10 @@ FIELD_LABELS = {
 #: How the Google reviews of the page stand, in words its card's messages agree with.
 REVIEWS_STATES = (
     ("empty", pgettext_lazy("google reviews state", "No link")),
-    ("waiting", pgettext_lazy("google reviews state", "Waiting for Google")),
-    ("ready", pgettext_lazy("google reviews state", "Shown")),
-    ("failed", pgettext_lazy("google reviews state", "Google did not answer")),
     ("unavailable", pgettext_lazy("google reviews state", "Not available yet")),
+    ("waiting", pgettext_lazy("google reviews state", "Waiting for Google")),
+    ("failed", pgettext_lazy("google reviews state", "Google did not answer")),
+    ("ready", pgettext_lazy("google reviews state", "Shown")),
 )
 
 CHOICES = {"palette": PALETTE_LABELS, "mode": MODE_LABELS, "source": SOURCE_LABELS, "day": DAY_LABELS, "state": REVIEWS_STATES}
