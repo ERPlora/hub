@@ -2,7 +2,7 @@
 // (1 and 1 to start; 0 is no limit) and «The same option may be picked more than once», with «Save». It
 // becomes «Course · {name}» to edit one, with «Cancel», and sends only what changed. A missing name or a
 // ceiling below the floor is said before sending; a name the menu already has comes back under Name.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { click, ionChecked, ionValue, mountCombo, settle } from '../__tests__/mount-combo';
 import type { GroupOut } from '../operations';
@@ -152,6 +152,23 @@ describe('CourseForm', () => {
     expect(s.wrapper.emitted('done')).toHaveLength(1);
     await click(s.field('cancel'));
     expect(s.wrapper.emitted('done')).toHaveLength(2);
+  });
+
+  it('comes to the name of the course «Edit details» picks, though the form is at the foot of the page (COMBO-F05)', async () => {
+    const setFocus = vi.spyOn(customElements.get('ion-input')!.prototype as HTMLIonInputElement, 'setFocus').mockResolvedValue();
+    try {
+      const s = await setup();
+      expect(setFocus).not.toHaveBeenCalled();
+      await s.wrapper.setProps({ course: COURSE });
+      await settle();
+      expect(setFocus).toHaveBeenCalledTimes(1);
+      expect(setFocus.mock.contexts.at(-1)).toBe(s.field('name'));
+      await s.wrapper.setProps({ course: null });
+      await settle();
+      expect(setFocus).toHaveBeenCalledTimes(1);
+    } finally {
+      setFocus.mockRestore();
+    }
   });
 
   it('speaks Spanish', async () => {

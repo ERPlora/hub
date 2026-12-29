@@ -1060,7 +1060,7 @@ refund's notice does not bring them; if they go back to the shelf, they are coun
 Involved: SALE-F31
 
 ### INVENTORY-F25 Print the barcode label
-<!-- from WORKBOOK.md sha256:4f10abb8e32a -->
+<!-- from WORKBOOK.md sha256:a350bb6f653b -->
 Status: done
 Actor: administrator, manager, employee, cashier
 Screen: Product card
@@ -1070,7 +1070,8 @@ Steps:
    goes to someone else, who opens it as it is, and Back closes it.
 2. Tap "Print barcode".
 3. The label (name, barcode and price) goes to Printing's queue, to the printer with the "Label"
-   function, and the card says which one it went to ("Sent to Counter."). The device that collects that printer's jobs
+   function, and the card says which one it went to ("Sent to Counter."), with the notice in view even when scrolled
+   down to the code. The device that collects that printer's jobs
    prints it; if no device prints it now, the card says the label waits in its queue until the one next to it is on
    and set up in Printing → Devices ("In Counter's queue, but no device is printing now: …"), never "Sent to …". Each
    tap prints one label.

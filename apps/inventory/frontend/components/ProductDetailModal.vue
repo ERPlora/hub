@@ -118,6 +118,7 @@ async function setSoldOut(value: boolean): Promise<void> {
     <InlineFeedback
       v-if="error"
       tone="danger"
+      answers
       data-testid="inventory-product-detail-error"
     >
       {{ error }}
@@ -125,6 +126,7 @@ async function setSoldOut(value: boolean): Promise<void> {
     <InlineFeedback
       v-if="labelNotice"
       :tone="labelNotice.tone"
+      answers
       data-testid="inventory-product-detail-label"
     >
       {{ labelNotice.text }}
