@@ -1,0 +1,106 @@
+"""An automatic answer follows the conversation (WHATSAPP_INBOX-F21, F24, F25), end to end as
+``test_relay_auto_replies.py``: what the customer said in earlier messages reaches the assistant with the new one, so a
+booking said in several messages is proposed and, after the owner's yes, made; and the thanks opens the conversation
+only once."""
+
+import datetime as dt
+
+from django.utils import timezone
+
+from apps.appointment.models.appointments import Appointment
+from apps.appointment.tests.conftest import MONDAY, anytime, at  # noqa: F401 - anytime is a fixture
+from apps.reservation.models import Reservation
+from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, receive
+from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
+    CHAT,
+    CREATE_APPOINTMENT,
+    DIARY_THANKS,
+    LUCIA,
+    THANKS,
+    answer_yes,
+    booking,
+    door_takes,
+    outbound,
+    restaurant,
+    said,
+    said_before,
+    salon,
+    wants,
+)
+from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
+
+pytestmark = HUB_DB_COMMITTED
+
+
+def writes(text: str, number: int, tick) -> None:
+    """Lucía's message, and the worker's turn that answers it."""
+    receive(f"wamid.IN{number}", "34600111222", contact_name="Lucía", text=text, sent_at=NOW.isoformat())
+    tick()
+
+
+def heard(gateway, turn: int = -1) -> list[str]:  # noqa: F811 - the fixture
+    """What was said before, as the assistant heard it in ``turn``, without each message's moment."""
+    prompt = gateway.sent(CHAT)[turn].body["messages"][0]["content"]
+    return [line.split("] ", 1)[-1] for line in said_before(prompt).splitlines()]
+
+
+def test_a_table_said_in_three_messages_is_booked_after_the_owner_s_yes_and_the_thanks_goes_once(
+    gateway, tick, django_capture_on_commit_callbacks  # noqa: F811 - the fixture
+):
+    restaurant()
+    door_takes(gateway, 4)
+    day = timezone.localdate() + dt.timedelta(days=3)
+    gateway.reply(CHAT, json=said("¿Para qué día y a qué hora?"))
+    gateway.reply(CHAT, json=said("¿Cuántos sois?"))
+    gateway.reply(
+        CHAT,
+        json=wants(
+            "reservation.reservation.create",
+            {"guest_name": "Lucía", "date": day.isoformat(), "time": "21:00", "party_size": 4, "source": "whatsapp"},
+        ),
+    )
+    gateway.reply(CHAT, json=said("¡Listo! Mesa para 4 a las 21:00."))
+
+    writes("Hola, quiero reservar una mesa", 1, tick)
+    writes("El sábado a las 21:00", 2, tick)
+    writes("Somos 4", 3, tick)
+
+    assert heard(gateway) == [
+        "Customer: Hola, quiero reservar una mesa",
+        f"Business: {THANKS}",
+        "Business: ¿Para qué día y a qué hora?",
+        "Customer: El sábado a las 21:00",
+        "Business: ¿Cuántos sois?",
+    ]
+    answer_yes(django_capture_on_commit_callbacks)
+    tick()
+
+    reservation = Reservation.objects.get()
+    assert (reservation.date, reservation.time, reservation.party_size, reservation.guest_phone) == (
+        day, dt.time(21, 0), 4, LUCIA
+    )
+    assert outbound() == [THANKS, "¿Para qué día y a qué hora?", "¿Cuántos sois?", "¡Listo! Mesa para 4 a las 21:00."]
+
+
+def test_an_appointment_said_in_two_messages_is_booked_after_the_owner_s_yes_and_the_thanks_goes_once(
+    gateway, tick, anytime, django_capture_on_commit_callbacks  # noqa: F811 - the fixture
+):
+    cut, ana = salon()
+    door_takes(gateway, 3)
+    gateway.reply(CHAT, json=said("¿Qué día y a qué hora?"))
+    gateway.reply(CHAT, json=wants(CREATE_APPOINTMENT, booking(cut, ana, "11:30")))
+    gateway.reply(CHAT, json=said("¡Reservada el lunes a las 11:30!"))
+
+    writes("Quiero cita para un corte", 1, tick)
+    writes("El lunes a las 11:30", 2, tick)
+
+    assert heard(gateway) == [
+        "Customer: Quiero cita para un corte",
+        f"Business: {DIARY_THANKS}",
+        "Business: ¿Qué día y a qué hora?",
+    ]
+    answer_yes(django_capture_on_commit_callbacks)
+    tick()
+
+    assert Appointment.objects.get().start == at(MONDAY, "11:30")
+    assert outbound() == [DIARY_THANKS, "¿Qué día y a qué hora?", "¡Reservada el lunes a las 11:30!"]

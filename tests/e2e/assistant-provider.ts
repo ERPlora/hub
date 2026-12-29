@@ -25,7 +25,7 @@
 //   why and asks for nothing;
 // - `E2E-OFFER <line> | <line> | …`: answers with those lines, one under the other (a numbered list of options); a write
 //   named in it as `E2E-ASK` is only asked by the next question that hears the list (WHATSAPP_INBOX-F19: the guest's
-//   «the 2nd» comes with what the business last wrote them);
+//   «the 2nd» comes with what was said before, their first message and the list);
 // - `E2E-CLAIM`: says it created something without running anything;
 // - `E2E-LINK`: gives as its source a web address that nothing of the turn looked up;
 // - `E2E-DOWN`: the provider fails (500);
@@ -372,7 +372,10 @@ function outcomeAnswer({ messages, language }: Conversation): Answer | undefined
 
 function offerAnswer({ question }: Conversation): Answer | undefined {
   const offer = /E2E-OFFER (.+)$/m.exec(question);
-  return offer ? text(offer[1].split(' | ').join('\n')) : undefined;
+  if (!offer) return undefined;
+  const lines = offer[1].split(' | ');
+  // A question that hears the list already given is an answer to it.
+  return question.includes(lines.slice(0, 2).join('\n  ')) ? undefined : text(lines.join('\n'));
 }
 
 /** The markers that ask for one write by what the question says. */

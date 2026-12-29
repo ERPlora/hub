@@ -54,8 +54,8 @@ class MessagePage(Page[MessageOut]):
 
 
 class MessageGetOut(MessageOut):
-    """A message with what an automation needs to answer it: its conversation's exact number, her name and the options
-    last offered to her."""
+    """A message with what an automation needs to answer it: its conversation's exact number, her name, the options
+    last offered to her and what was said before."""
 
     phone: str | None = Field(
         None,
@@ -72,6 +72,11 @@ class MessageGetOut(MessageOut):
     options: str = Field(
         description="What the business last wrote her from the Hub in the 24 hours before this message, where the "
         "options she may be answering by their number («the 2nd») were offered; empty when it wrote her nothing."
+    )
+    history: str = Field(
+        description="What was said in the conversation in the 24 hours before this message, by the customer and by the "
+        "business (from the Hub or from the phone): its last written messages, oldest first, each with its date and "
+        "time and who wrote it; empty when this message starts the conversation."
     )
 
 

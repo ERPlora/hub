@@ -78,6 +78,11 @@ def offered(seen) -> list[str]:
     return [tool["name"] for tool in seen.body["tools"]]
 
 
+def said_before(prompt: str) -> str:
+    """The conversation the assistant was told, between its two lines (the message's own come first)."""
+    return prompt.split("\n———\n")[3]
+
+
 def answer_yes(django_capture_on_commit_callbacks) -> Question:
     question = Question.objects.get()
     with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
@@ -237,7 +242,7 @@ def test_a_guest_who_answers_the_2nd_of_the_times_offered_is_booked_at_it_after_
     gateway, tick, django_capture_on_commit_callbacks  # noqa: F811 - the fixture
 ):
     """F19: with no room at the time asked, the assistant offers a short numbered list; when the guest then writes «el 2»,
-    the assistant hears that list again (what the business last wrote them, between its two lines), so it books the 2nd
+    the assistant hears that list again (in what was said before, between its two lines), so it books the 2nd
     after the owner's yes instead of asking again."""
     restaurant()
     door_takes(gateway, 4)
@@ -263,7 +268,7 @@ def test_a_guest_who_answers_the_2nd_of_the_times_offered_is_booked_at_it_after_
     assert "\n———\n\n———\n" in first.body["messages"][0]["content"]  # nothing was offered before her first message
     prompt = second.body["messages"][0]["content"]
     assert "\n———\nel 2\n———\n" in prompt
-    assert f"\n———\n{offer}\n———\n" in prompt  # the list she answers, on its own lines
+    assert said_before(prompt).endswith("Business: " + offer.replace("\n", "\n  "))  # the list she answers
     answer_yes(django_capture_on_commit_callbacks)
     tick()
 
@@ -789,7 +794,7 @@ def test_the_free_times_she_is_offered_are_a_customer_s_and_nothing_waits_for_th
 def test_she_answers_the_2nd_of_the_times_offered_and_the_assistant_hears_that_list(
     gateway, tick, anytime, django_capture_on_commit_callbacks  # noqa: F811 - the fixture
 ):
-    """F19: when she writes «el 2», the assistant hears the list again (what the salon last wrote her, on its own lines)."""
+    """F19: when she writes «el 2», the assistant hears the list again (in what was said before)."""
     cut, ana = salon()
     door_takes(gateway, 4)
     offer = "Tengo:\n1. Lunes a las 10:00\n2. Lunes a las 11:30"
@@ -806,7 +811,7 @@ def test_she_answers_the_2nd_of_the_times_offered_and_the_assistant_hears_that_l
     _first, second = gateway.sent(CHAT)
     prompt = second.body["messages"][0]["content"]
     assert "\n———\nel 2\n———\n" in prompt
-    assert f"\n———\n{offer}\n———\n" in prompt
+    assert said_before(prompt).endswith("Business: " + offer.replace("\n", "\n  "))
     answer_yes(django_capture_on_commit_callbacks)
     tick()
 

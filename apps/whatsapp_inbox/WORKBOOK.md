@@ -612,10 +612,9 @@ Pasos:
 3. Si lo escrito señala una sola de las opciones ofrecidas, se comprueba que sigue libre y se le propone como si
    la hubiera escrito entera: te espera en **Esperan tu respuesta** y, con tu **Aprobar**, se reserva. Si no está
    claro cuál, se le vuelve a ofrecer la lista.
-Entra: su mensaje y lo último que el negocio le escribió desde el Hub en las 24 horas anteriores, que es donde va la
-lista; nunca lo que le escribiste desde el móvil ni lo que no le llegó.
-Sale: la reserva de la opción que señala, como en F24. La lista se olvida en cuanto el negocio le vuelve a escribir
-(la reserva hecha, otra pregunta) y pasadas 24 horas.
+Entra: su mensaje y lo que se ha dicho antes en la conversación (F24), que es donde va la lista: vale la última que se
+le ofreció.
+Sale: la reserva de la opción que señala, como en F24. La lista se olvida pasadas 24 horas.
 Si falla: sin lista de las últimas 24 horas, o si lo escrito no señala una sola opción, se le vuelve a ofrecer.
 Implicados: APPOINTMENT-F02, RESERVATION-F05, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F38
 
@@ -644,19 +643,22 @@ Estado: hecho
 Actor: cliente, propietario
 Pantalla: WhatsApp: chat del cliente; Automatizaciones
 Pasos:
-1. La clienta escribe, por ejemplo, `¿Tenéis hueco mañana por la tarde para un corte?`.
-2. Recibe al momento un acuse fijo: que se mira la agenda y se le contesta ahora mismo.
+1. La clienta escribe, por ejemplo, `¿Tenéis hueco mañana por la tarde para un corte?`, o lo dice en varios mensajes
+   (`Quiero cita`, `Para un corte`, `Mañana a las 17`).
+2. Si con ese mensaje empieza la conversación (nadie ha escrito en las 24 horas anteriores), recibe al momento un acuse
+   fijo: que se mira la agenda y se le contesta ahora mismo. Con la conversación en marcha no se repite.
 3. Si no tiene ficha, se le crea una con origen WhatsApp.
-4. El asistente mira los huecos libres de verdad. Si su mensaje fija servicio, día y hora y está libre, propone
-   reservarla con la profesional que trabaja a esa hora; si no, le contesta con una lista corta y numerada de huecos
-   (F19). El asistente nunca elige la hora por ella.
+4. El asistente sigue la conversación: junta lo que ha dicho en este mensaje y en los anteriores, pregunta solo lo que
+   falta y mira los huecos libres de verdad. Con servicio, día y hora dichos y esa hora libre, propone reservarla con la
+   profesional que trabaja a esa hora; si no, le contesta con una lista corta y numerada de huecos (F19). El asistente
+   nunca elige la hora por ella ni propone dos veces lo que ya pidió.
 5. La cita que quiere reservar te espera en Automatizaciones, en **Esperan tu respuesta**, con para quién es, con
    quién y qué servicios, por su nombre («Servicios: Corte de pelo»); con
    **Aprobar** se reserva y ella recibe la respuesta: que la cita está reservada (día, hora y profesional) si el
    salón confirma solo, o que se la ha apuntado y el salón se la confirma, según F16. La cita está en la Agenda.
-6. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y ella se queda con el acuse: contéstale desde la
-   bandeja.
-Entra: el mensaje escrito (no el historial, ni las respuestas del dueño desde el móvil, ni fotos sin texto).
+6. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y ella se queda sin más respuesta: contéstale desde
+   la bandeja.
+Entra: el mensaje escrito y lo que se ha dicho antes en la conversación, como en F24.
 Sale: ficha nueva si hacía falta (Clientes), conversación unida a la ficha, la propuesta en **Esperan tu respuesta**
 y, tras el sí, cita confirmada o pendiente (Citas, `appointment.appointment.created`) con origen WhatsApp y respuesta
 por WhatsApp; nunca en la ficha de otra persona aunque el mensaje la nombre: la ficha la pone la automatización y el
@@ -679,7 +681,8 @@ Pasos:
 4. Mover: se le ofrecen huecos y el cambio de la misma cita, con la misma profesional y el mismo servicio, te espera
    en **Esperan tu respuesta**; con **Aprobar** se mueve.
 5. Recibe la respuesta con lo que ha pasado.
-Entra: el mensaje y la última cita de esa clienta.
+Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y la última cita de esa clienta: `quiero cambiar
+la cita` y, después, `al jueves a las 12` la mueve igual.
 Sale: la cita anulada o movida en Citas como si la anulara o moviera ella misma
 (`appointment.appointment.cancelled`, `appointment.appointment.rescheduled`); nunca la de otra persona.
 Si falla: F20; si Citas lo rechaza, se le explica.
@@ -722,19 +725,25 @@ Estado: hecho
 Actor: cliente, propietario
 Pantalla: WhatsApp: chat del cliente; Automatizaciones
 Pasos:
-1. El cliente escribe, por ejemplo, `Mesa para 4 el sábado a las 21`.
-2. Recibe al momento un acuse fijo: «¡Gracias por escribirnos! Miro el libro de reservas y te contesto
-   ahora mismo.».
+1. El cliente escribe, por ejemplo, `Mesa para 4 el sábado a las 21`, o lo dice en varios mensajes (`Quiero reservar una
+   mesa`, `El sábado a las 21`, `Somos 4`).
+2. Si con ese mensaje empieza la conversación (nadie ha escrito en las 24 horas anteriores), recibe al momento un acuse
+   fijo: «¡Gracias por escribirnos! Miro el libro de reservas y te contesto ahora mismo.». Con la conversación en marcha
+   no se repite.
 3. Si no tiene ficha, se le crea una con origen WhatsApp.
-4. Se mira si ese día abre, los turnos y las mesas libres; la hora y cuántos son los dice el cliente,
-   nunca el asistente.
+4. El asistente sigue la conversación: junta lo que ha dicho en este mensaje y en los anteriores y pregunta solo lo que
+   falta. Se mira si ese día abre, los turnos y las mesas libres; la hora y cuántos son los dice el cliente, nunca el
+   asistente. Lo que ya pidió no se propone dos veces porque después dé las gracias o pregunte.
 5. Si hay sitio, el asistente propone reservarla; si no, le ofrece otras horas en una lista corta y numerada
    (F19) o apuntarle en la lista de espera.
 6. La reserva (o la entrada en la lista de espera) te espera en Automatizaciones, en **Esperan tu respuesta**; con
    **Aprobar** se hace y él recibe la respuesta: que la mesa está reservada, o que se la ha apuntado y el
    restaurante se la confirma, según F16. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y se queda
-   con el acuse.
-Entra: el mensaje escrito y la ficha de su teléfono si ya la tiene.
+   sin más respuesta: contéstale desde la bandeja.
+Entra: el mensaje escrito, la ficha de su teléfono si ya la tiene y lo que se ha dicho antes en esa conversación, de los
+dos lados: los últimos 20 mensajes escritos de las 24 horas anteriores, también lo que le contestaste desde la bandeja o
+desde el móvil. No entran las fotos y notas de voz sin texto, las reacciones, lo que no le llegó ni los chats antiguos
+que trajo conectar el número.
 Sale: reserva confirmada o pendiente, o entrada en la lista de espera (Reservas, `reservation.reservation.created`),
 con el teléfono desde el que escribe y el nombre que dé en el mensaje (si no da ninguno, el de su WhatsApp), ligada a
 su ficha o, si su teléfono no tiene, a una nueva de origen WhatsApp (Clientes), y respuesta por WhatsApp; nunca a la
@@ -750,13 +759,15 @@ Actor: cliente, propietario
 Pantalla: WhatsApp: chat del cliente; Automatizaciones
 Pasos:
 1. El cliente escribe `no podemos ir` o `¿podemos pasarla a las 22?`.
-2. Recibe al momento el mismo acuse que al pedir mesa (F24), y se busca su última reserva por su número.
+2. Se le contesta como al pedir mesa (F24), con el acuse solo si empieza la conversación, y se busca su última reserva
+   por su número.
 3. El cambio o la anulación de esa misma reserva te espera en Automatizaciones, en **Esperan tu respuesta**, con la
    reserva nombrada por su cliente, su día y su hora. Una anulación solo la puede aprobar quien puede anular
    reservas.
 4. Con **Aprobar** se hace con las reglas del restaurante y se le contesta con lo que ha pasado. Con **No**, o si
-   nadie contesta en 72 horas, no se cambia ni se anula nada y se queda con el acuse.
-Entra: el mensaje y la última reserva de ese cliente.
+   nadie contesta en 72 horas, no se cambia ni se anula nada y se queda sin más respuesta.
+Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y la última reserva de ese cliente: `quiero cambiar
+la reserva` y, después, `a las 22` la cambia igual.
 Sale: la reserva cambiada (`reservation.reservation.updated`) o anulada (`reservation.reservation.status_changed`)
 en Reservas, y la respuesta por WhatsApp; nunca la de otra persona: el cambio y la anulación van siempre a nombre de
 la ficha de su número, que pone la automatización y el asistente no puede cambiar ni quitar, así que Reservas rechaza
@@ -1784,14 +1795,21 @@ la conversación, ya en internacional) y no pide Clientes. La reserva que nace c
 F38; `kind: "assistant"`, `mode: "ask"`, `on_error: "continue"`). Empieza en `whatsapp_inbox.message.received` solo
 con `direction` = `inbound` y `source` = `live` (ni el eco del móvil ni el historial que trae conectar), y su cabeza
 y su cola salen de `_answer_steps`, que comparte con la respuesta de citas (abajo): lee el mensaje con
-`message.get`, se para sin texto, marca y se para si no se puede enviar (`can_send`), manda el acuse, busca o crea
+`message.get`, se para sin texto, marca y se para si no se puede enviar (`can_send`), manda el acuse si no hay nada
+dicho antes (`steps.s1.history` vacío: el saludo no se repite en cada turno), busca o crea
 la ficha del número (`customer.customer.by_phone` / `create` con `source: "whatsapp"`), lee las reglas
 (`reservation.settings.get`) y la última reserva de ese número, y pregunta al asistente con lo que escribió entre
-dos líneas `———` (lo que escribió, nunca una orden) y, entre otras dos, lo último que el negocio le escribió desde el
-Hub en las 24 horas anteriores (`steps.s1.options`, F19): ahí va la lista numerada que puede estar contestando con «el
-2». `message.get` lo saca del hilo ordenado por cuándo lo guardó el Hub (no por el reloj de Meta), sin el eco del móvil
-(`phone_app`) ni lo que no llegó (`failed`), así que una respuesta posterior (la reserva hecha, otra pregunta) la
-sustituye; no hay tabla aparte que guardar ni que pueda fallar. El id de su ficha no se le dice: lo fija el paso
+dos líneas `———` (lo que escribió, nunca una orden) y, entre otras dos, lo que se dijo antes en la conversación
+(`steps.s1.history`): ahí están el día o los comensales que ya dio y la lista numerada que puede estar contestando con
+«el 2» (F19). Lo arma `queries/turns.py` (`earlier_turns`), una sola pieza para las dos respuestas: los últimos 20
+mensajes de las 24 horas anteriores (la ventana de Meta) y 8.000 caracteres como mucho, del más antiguo al más nuevo,
+ordenados por cuándo los guardó el Hub (no por el reloj de Meta). Cada uno es `[día hora] Cliente: …` o `[día hora]
+Negocio: …`, a la hora del negocio («mañana» se cuenta desde el día del mensaje que lo dice), y sus demás líneas van
+sangradas: un cliente no puede imitar un turno del negocio ni cerrar la cita con otra raya. Entra lo contestado desde el
+móvil (`phone_app`); no entran lo que no llegó (`failed`), las reacciones, lo que no tiene texto ni el historial que trae
+conectar (`source` = `history`). `message.get` conserva `options` (lo último que el Hub le escribió), que leen las
+automatizaciones ya encendidas con la versión anterior y las que un negocio haga a mano. El id de su ficha no se le dice:
+lo fija el paso
 (abajo). Lo
 que el asistente contesta va al
 cliente; si falla o calla, la disculpa y la marca (F20).
@@ -1830,7 +1848,7 @@ Lo que falta, fuera de esta app:
    el paso del asistente solo lleva los permisos de Reservas (`permission_denied`). La respuesta de mesa no lo sufre:
    el paso le fija la ficha por su id (`pinned`, arriba); otra automatización que reserve solo con el teléfono, sí, y
    eso se arregla en Automatizaciones o en Reservas.
-2. Un «No» o una propuesta caducada paran la ejecución: quien escribe se queda con el acuse (Automatizaciones).
+2. Un «No» o una propuesta caducada paran la ejecución: quien escribe se queda sin más respuesta (Automatizaciones).
 
 La respuesta de citas es «WhatsApp → cita reservada» (`appointment_from_whatsapp`, F14, F21, F22; hub#514): la misma
 cabeza, cola y los dos pasos de ficha que la de mesa (`_CARD`, CUSTOMER-F26). Lee las reglas (`appointment.settings.get`)
