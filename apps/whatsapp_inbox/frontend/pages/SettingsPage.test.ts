@@ -303,8 +303,7 @@ describe('SettingsPage: «What do you use it for?» (WHATSAPP_INBOX-F14, F15)', 
     const session = { ...ADMIN, apps: [{ label: 'flow', state: 'on' as const }, { label: 'appointment', state: 'on' as const }] };
     const s = await setup({ session });
     const blocks = s.wrapper.findAll('.wa-settings__block').map((block) => block.attributes('data-testid'));
-    expect(blocks.indexOf('whatsapp-inbox-autoreply')).toBe(blocks.indexOf('whatsapp-inbox-settings-messages') + 1);
-    expect(blocks.indexOf('whatsapp-inbox-settings-messages')).toBe(blocks.indexOf('whatsapp-inbox-settings-number') + 1);
+    expect(blocks.indexOf('whatsapp-inbox-autoreply')).toBe(blocks.indexOf('whatsapp-inbox-settings-number') + 1);
     expect(s.params('flow.recipe.list')).toEqual([{}]);
   });
 

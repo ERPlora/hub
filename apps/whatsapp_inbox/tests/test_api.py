@@ -95,8 +95,6 @@ ROUTES = {
     ("POST", "/whatsapp_inbox/channel/prepare", "whatsapp_inbox.channel.prepare"),
     ("POST", "/whatsapp_inbox/channel/connect", "whatsapp_inbox.channel.connect"),
     ("POST", "/whatsapp_inbox/channel/disconnect", "whatsapp_inbox.channel.disconnect"),
-    ("GET", "/whatsapp_inbox/settings", "whatsapp_inbox.settings.get"),
-    ("POST", "/whatsapp_inbox/settings", "whatsapp_inbox.settings.update"),
     ("GET", "/whatsapp_inbox/agents", "whatsapp_inbox.agent.list"),
 }
 SYSTEM_ONLY = {

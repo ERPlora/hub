@@ -32,8 +32,6 @@
     {"id":"owner.es.whatsapp_inbox.template.create","app":"whatsapp_inbox","tool":"whatsapp_inbox.template.create","role":"owner","language":"es","phrase":"crea la plantilla Recordatorio QA en español, de utilidad, con el texto «Tu cita es {{1}}» y envíala a revisión","expect":"card","decide":"cancel"},
     {"id":"owner.es.whatsapp_inbox.template.delete","app":"whatsapp_inbox","tool":"whatsapp_inbox.template.delete","role":"owner","language":"es","phrase":"borra la plantilla Recordatorio QA aquí y en Meta","expect":"card","decide":"cancel"},
     {"id":"owner.es.whatsapp_inbox.template.retry","app":"whatsapp_inbox","tool":"whatsapp_inbox.template.retry","role":"owner","language":"es","phrase":"reintenta registrar la plantilla Recordatorio QA sin crearla dos veces","expect":"card","decide":"cancel"},
-    {"id":"owner.es.whatsapp_inbox.template.update","app":"whatsapp_inbox","tool":"whatsapp_inbox.template.update","role":"owner","language":"es","phrase":"cambia Recordatorio QA para que diga «Tu cita queda para {{1}}» y vuelve a enviarla a revisión","expect":"card","decide":"cancel"},
-    {"id":"owner.es.whatsapp_inbox.settings.get","app":"whatsapp_inbox","tool":"whatsapp_inbox.settings.get","role":"owner","language":"es","phrase":"¿los mensajes de WhatsApp de mi equipo llegan firmados?","expect":"read"},
-    {"id":"owner.es.whatsapp_inbox.settings.update","app":"whatsapp_inbox","tool":"whatsapp_inbox.settings.update","role":"owner","language":"es","phrase":"quiero que cada mensaje de WhatsApp lleve la firma de quien lo escribe","expect":"card","decide":"confirm"}
+    {"id":"owner.es.whatsapp_inbox.template.update","app":"whatsapp_inbox","tool":"whatsapp_inbox.template.update","role":"owner","language":"es","phrase":"cambia Recordatorio QA para que diga «Tu cita queda para {{1}}» y vuelve a enviarla a revisión","expect":"card","decide":"cancel"}
   ]
 }
