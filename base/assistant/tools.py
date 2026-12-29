@@ -6,7 +6,6 @@ business, a file to download). A write a manager may approve is theirs too (``ap
 it. A tool runs for the model with ``run``.
 """
 
-import dataclasses
 from collections.abc import Collection
 
 from live import assistant as shared
@@ -71,7 +70,7 @@ def run(ctx: OperationContext, op: Operation, arguments: str) -> shared.ToolOutc
             zone=business_zone(),
             money=lambda value, named: money_text(value, named or business, language=ctx.language),
             reference=lambda value, prop: cards.record_name(op, ctx, value, prop),
+            by_name=screen_words.told_by_name,
         )
         outcome = shared.run_tool(ctx, read_pages.in_words(op), arguments, words=words)
-    outcome = dataclasses.replace(outcome, content=screen_words.told_by_name(op, outcome.content))
     return told(outcome) if heard and op.kind == "query" else outcome

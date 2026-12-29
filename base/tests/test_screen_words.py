@@ -76,20 +76,18 @@ def test_a_value_of_a_closed_list_reaches_the_model_by_its_screen_name_in_place_
 
 def test_a_record_named_by_its_id_and_a_yes_or_no_keep_their_value_and_their_name_beside_it():
     names = {"item_id": {ITEM: "Croquetas"}, "done": {"true": "Hecho: sí"}, "status": {"open": "Abierto"}}
-    content = json.dumps({"status": "open", "item_id": ITEM, "done": True, SCREEN_NAMES: names})
-    told = json.loads(told_by_name(figures(), content))
+    told = told_by_name(figures(), {"status": "open", "item_id": ITEM, "done": True, SCREEN_NAMES: names})
     assert (told["status"], told["item_id"], told["done"]) == ("Abierto", ITEM, True)
     assert told[SCREEN_NAMES] == {"item_id": {ITEM: "Croquetas"}, "done": {"true": "Hecho: sí"}}
 
 
 def test_a_whole_number_its_screens_name_is_told_by_its_name_and_a_code_without_one_as_it_is():
-    content = json.dumps({"weekday": 1, "status": "done", SCREEN_NAMES: {"weekday": {"1": "Martes"}}})
-    assert json.loads(told_by_name(figures(), content)) == {"weekday": "Martes", "status": "done"}
+    answer = {"weekday": 1, "status": "done", SCREEN_NAMES: {"weekday": {"1": "Martes"}}}
+    assert told_by_name(figures(), answer) == {"weekday": "Martes", "status": "done"}
 
 
-def test_an_answer_without_names_or_with_an_error_reaches_the_model_as_it_came():
-    for content in ('{"status":"open"}', '{"error":{"code":"x","message":"y"}}', "not json"):
-        assert told_by_name(figures(), content) == content
+def test_an_answer_without_names_reaches_the_model_as_it_came():
+    assert told_by_name(figures(), {"status": "open"}) == {"status": "open"}
 
 
 # ── What the model gives back ────────────────────────────────────────────────────────────────────────────────────

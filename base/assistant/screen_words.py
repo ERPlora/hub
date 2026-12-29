@@ -17,20 +17,17 @@ from live.context import OperationContext
 from live.operations import Operation, registry
 
 
-def told_by_name(op: Operation, content: str) -> str:
-    """``content``, ``op``'s answer as the model reads it, with each code its screens name written as that name."""
-    try:
-        answer = json.loads(content)
-    except ValueError:
-        return content
-    names = answer.get(shared.SCREEN_NAMES) if isinstance(answer, dict) else None
+def told_by_name(op: Operation, answer: dict) -> dict:
+    """``answer``, ``op``'s answer as the model reads it with the names of its codes beside them (``SCREEN_NAMES``),
+    with each code its screens name written as that name; what is still named beside its value stays under it."""
+    names = answer.get(shared.SCREEN_NAMES)
     if not isinstance(names, dict):
-        return content
+        return answer
     schema = shared.output_schema(op)
     told = _Told(schema.get("$defs", {}), names)
     answer = told.take({key: value for key, value in answer.items() if key != shared.SCREEN_NAMES}, schema, "")
     left = {path: rest for path, codes in names.items() if (rest := told.left(path, codes))}
-    return json.dumps({**answer, shared.SCREEN_NAMES: left} if left else answer, ensure_ascii=False, separators=(",", ":"))
+    return {**answer, shared.SCREEN_NAMES: left} if left else answer
 
 
 class _Told:
