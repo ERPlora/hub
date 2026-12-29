@@ -100,7 +100,7 @@ puede enviar en muchas organizaciones, que traen apagado el envío autenticado y
 Aquí están las conversaciones de las cuentas de correo a las que tienes acceso. A la izquierda, tus cuentas con sus
 correos sin leer y «Todas» arriba; a la derecha, las conversaciones de la cuenta elegida, con «Importantes» y «Otros»
 encima, primero la de actividad más reciente. Busca por contacto, asunto o texto, o filtra por estado, asignación, sin
-leer, cliente, quién espera respuesta o desde qué día se recibieron. Al abrir una, su hilo sale en la propia página,
+leer, cliente, quién espera respuesta o fecha. Al abrir una, su hilo sale en la propia página,
 junto a la lista en un ordenador o en la página entera en una tableta o un móvil: desde ahí contestas, la asignas,
 cambias su estado o dejas una nota interna. Con «Escribir un correo» empiezas uno nuevo desde una de tus cuentas, también
 en la página. Lo que escribes se guarda solo como borrador, y en «Borradores» tienes los tuyos. Con el reloj junto a
@@ -358,14 +358,14 @@ Pasos:
 2. Escribe la dirección del buzón. El Hub busca solo dónde está su correo, como Thunderbird, y se queda con lo primero
    que encuentra: la configuración que publica el propio dominio, la base pública de Mozilla por el dominio, la misma
    base por el proveedor al que el dominio entrega su correo (su registro MX preferido) y, por último, los nombres
-   habituales del servidor (`imap.`, `mail.` y `smtp.` delante del dominio), el que contesta con conexión cifrada.
+   habituales del servidor («imap.», «mail.» y «smtp.» delante del dominio), el que contesta con conexión cifrada.
 3. Escribe la contraseña:
    - con el correo en un alojamiento (OVH, IONOS…), la de siempre;
    - con el correo en Google (Gmail o un dominio propio en Google Workspace, que se reconoce por sus MX), una
      contraseña de aplicación: la ventana enseña los pasos para crearla y el botón **Crear una contraseña de
      aplicación** abre la página de Google en otra pestaña;
    - con el correo en Microsoft (Outlook.com, Hotmail, Live o un dominio propio en Microsoft 365, que se reconoce por
-     sus MX), no hay contraseña: se conecta iniciando sesión con Microsoft (EMAIL_INBOX-F23).
+     sus MX), no hay contraseña: se conecta iniciando sesión con Microsoft.
 4. Pulsa **Conectar**. Si el Hub no ha encontrado la configuración, lo dice y abre **Configuración avanzada**, donde se
    escriben el servidor y el puerto de entrada y de salida; también se abre a mano para corregir lo encontrado.
 5. El Hub prueba a entrar en el buzón y a enviar con esa contraseña. Si el servidor acepta, la cuenta queda
@@ -394,7 +394,7 @@ Con el correo en Google, si su página no deja crear una contraseña de aplicaci
 verificación en dos pasos, la cuenta solo entra con llaves de seguridad, tiene la Protección Avanzada o su organización
 de Google Workspace no lo permite (lo cambia quien la administra). La contraseña de aplicación se crea con la cuenta de
 Google del buzón que se conecta, no con otra. Google borra las contraseñas de aplicación al cambiar la contraseña de la
-cuenta: la cuenta conectada pasa a «Revisa la contraseña» y se corrige con una nueva (EMAIL_INBOX-F03).
+cuenta: la cuenta conectada pasa a «Revisa la contraseña» y se corrige con una nueva.
 Implicados: EMAIL_INBOX-F02, EMAIL_INBOX-F05, EMAIL_INBOX-F23
 
 ### EMAIL_INBOX-F02 Elegir quién ve una cuenta
@@ -430,13 +430,13 @@ Pasos:
    guardar.
 3. El Hub vuelve a probar con el servidor; si acepta, la cuenta vuelve a «Conectada» y se lee en el minuto lo que llegó
    mientras tanto.
-4. Una cuenta de Microsoft (EMAIL_INBOX-F23) no tiene contraseña en el Hub: cuando su permiso deja de valer (quien
+4. Una cuenta de Microsoft no tiene contraseña en el Hub: cuando su permiso deja de valer (quien
    entró lo retira, cambia su contraseña o su organización lo revoca), pasa a «Vuelve a iniciar sesión con Microsoft»,
    en el mismo sitio y con los mismos avisos que «Revisa la contraseña», y no se vuelve a intentar hasta entonces. En
    su fila, en lugar de **Corregir**, **Volver a iniciar sesión con Microsoft** abre la página de Microsoft para entrar
    otra vez, con una persona que tenga acceso al buzón; al volver, la cuenta vuelve a «Conectada» y se lee en el minuto
-   lo que llegó mientras tanto. Si algo falla, la ventana **Conectar una cuenta** dice el motivo, como en
-   EMAIL_INBOX-F23, con el botón para volver a intentarlo.
+   lo que llegó mientras tanto. Si algo falla, la ventana **Conectar una cuenta** dice el motivo, como al
+   conectar un buzón de Microsoft, con el botón para volver a intentarlo.
 Entra: la contraseña nueva o la configuración del servidor; en una cuenta de Microsoft, el nuevo inicio de sesión.
 Sale: la cuenta con su nueva contraseña cifrada (o su nuevo permiso de Microsoft, cifrado igual); aviso
 `email_inbox.account.updated`.
@@ -629,14 +629,14 @@ Pantalla: Bandeja de entrada
 Pasos:
 1. Abre la conversación; al pie del hilo, toca «Responder…». **Para** ya trae la dirección de respuesta del
    correo al que contestas (la que pide el correo, si la trae; si no, la de quien lo envió); en **Para** y en **Cc** se
-   puede añadir a alguien más. Una dirección pegada de otro programa de correo con su nombre, «Ana López
-   <ana@…>», queda en una sola ficha con ese nombre, y el correo le llega con él. Una lista pegada con una dirección
+   puede añadir a alguien más. Una dirección pegada de otro programa de correo con su nombre delante, como «Ana López»
+   y su dirección entre ángulos, queda en una sola ficha con ese nombre, y el correo le llega con él. Una lista pegada con una dirección
    por línea, como sale de una hoja de cálculo, da una ficha por dirección, y ninguna queda dentro del nombre de otra.
 2. Escribe el texto, añade archivos con **Adjuntar** si hace falta (hasta 25 MB entre todos, lo que aceptan Gmail,
-   Outlook y Yahoo) y pulsa **Enviar** (o Ctrl+Intro), o el reloj para que salga más tarde (EMAIL_INBOX-F28).
-   Mientras escribes, lo escrito se guarda solo como borrador (EMAIL_INBOX-F24).
+   Outlook y Yahoo) y pulsa **Enviar** (o Ctrl+Intro), o el reloj para que salga más tarde.
+   Mientras escribes, lo escrito se guarda solo como borrador.
 3. En el lugar del redactor sale «Enviando…» con **Deshacer**, y el aviso «Enviado» con **Deshacer** durante 10
-   segundos (EMAIL_INBOX-F27); pasados, el correo aparece en el hilo, «Enviando…», y en cuanto el servidor lo acepta
+   segundos; pasados, el correo aparece en el hilo, «Enviando…», y en cuanto el servidor lo acepta
    pasa a «Enviado».
 4. Sale desde la dirección de la cuenta, con tu nombre, en el mismo hilo y con el mismo asunto, con el correo anterior
    citado debajo, como lo deja cualquier programa de correo. No va marcado como automático: un chat o un formulario
@@ -668,10 +668,9 @@ Pasos:
    tableta o un móvil).
 2. Elige **Desde** (una de las cuentas a las que tienes acceso), escribe **Para** (una ficha de Clientes que coincide
    sale como sugerencia), **Cc** si hace falta, el **Asunto** y el texto, y adjunta lo que haga falta: por ejemplo, un
-   pedido al comercial de un proveedor. Se guarda solo como borrador (EMAIL_INBOX-F24).
-3. Pulsa **Enviar**: vuelves a la lista con el aviso «Enviado» y **Deshacer** durante 10 segundos (EMAIL_INBOX-F27);
-   pasados, el correo empieza una conversación de esa cuenta y sale como al contestar. Con el reloj, sale más tarde
-   (EMAIL_INBOX-F28).
+   pedido al comercial de un proveedor. Se guarda solo como borrador.
+3. Pulsa **Enviar**: vuelves a la lista con el aviso «Enviado» y **Deshacer** durante 10 segundos;
+   pasados, el correo empieza una conversación de esa cuenta y sale como al contestar. Con el reloj, sale más tarde.
 Entra: la cuenta, las direcciones, el asunto, el texto, los adjuntos y una clave del envío.
 Sale: una conversación nueva con su correo, enviado como al contestar (EMAIL_INBOX-F12); si **Para** es la dirección de
 una ficha de Clientes, la conversación queda unida a ella.
@@ -789,7 +788,7 @@ Pasos:
    «Dime qué respondo»; cuando ya ha escrito, «Pide un ajuste». En el móvil ocupa la pantalla entera.
 2. Dile qué quieres responder: «dile que el jueves a las 10 le va bien». Contesta con una línea y escribe la respuesta
    en el redactor, sin enviarla: si estaba plegado, se despliega, y si ya tenía texto, lo sustituye. Debajo del texto
-   sale «Borrador del asistente» con **Deshacer**, y se guarda como cualquier borrador (EMAIL_INBOX-F24).
+   sale «Borrador del asistente» con **Deshacer**, y se guarda como cualquier borrador.
 3. Para escribirla revisa, si le sirven, las conversaciones anteriores con ese contacto, solo de las cuentas que ves y
    con lo que tu papel te deja ver. Bajo su respuesta lo dice en una línea que se despliega con enlaces a ellas: «He
    revisado 2 conversaciones anteriores con Lucía Ferrer». Si no ha revisado ninguna, no hay línea.
@@ -798,7 +797,7 @@ Pasos:
    el siguiente ajuste parte de lo que hay.
 5. En el móvil, **Ver el borrador**, bajo su respuesta, cierra el asistente y enseña lo escrito; al volver a abrirlo,
    la conversación con el asistente sigue donde estaba.
-6. Lo envías tú, con **Enviar** o **Enviar más tarde** del redactor (EMAIL_INBOX-F12, EMAIL_INBOX-F28).
+6. Lo envías tú, con **Enviar** o **Enviar más tarde** del redactor.
 7. Con **Escribir un correo** abierto, dile a quién y qué: «escribe a pedidos@proveedor.es pidiendo dos cajas de
    champú». Rellena Para, Asunto y el texto, sin enviarlo, y los ajustes van igual. Arriba dice «Correo nuevo» y, si aún
    no le has pedido nada, «Dime a quién y qué quieres escribir.».
@@ -882,8 +881,8 @@ Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
 1. En **Bandeja de correo → Ajustes**, pulsa **Conectar una cuenta** y escribe la dirección del buzón. Si su correo
-   está en Microsoft (Outlook.com, Hotmail, Live o un dominio propio en Microsoft 365, que se reconoce como en
-   EMAIL_INBOX-F01), la ventana no pide contraseña: enseña el botón **Iniciar sesión con Microsoft**, con el logotipo
+   está en Microsoft (Outlook.com, Hotmail, Live o un dominio propio en Microsoft 365, que el Hub reconoce al
+   buscar dónde está su correo), la ventana no pide contraseña: enseña el botón **Iniciar sesión con Microsoft**, con el logotipo
    de Microsoft. Vale una cuenta profesional o educativa o una cuenta personal de Microsoft.
 2. Pulsa **Iniciar sesión con Microsoft**: se abre la página de Microsoft, donde se entra con la contraseña de siempre
    (y el segundo paso, si la cuenta lo tiene) y se da permiso a ERPlora para leer y enviar el correo de ese buzón. El
@@ -901,11 +900,11 @@ Pasos:
      buzón; el Hub lee y envía en nombre del buzón compartido;
    - **personal** (Outlook.com, Hotmail, Live): la aprueba la propia persona, que entra con la misma dirección que
      escribió.
-4. De vuelta en el Hub, la cuenta queda «Conectada» y la ventana pasa a **Quién la ve**, como en EMAIL_INBOX-F01.
-5. La cuenta se lee como las demás: primero los últimos 30 días, ya cerrados, y después el correo nuevo al mismo ritmo
-   (EMAIL_INBOX-F05). Contestar y escribir desde ella funcionan igual, y lo que se envía queda en «Enviados» del buzón,
+4. De vuelta en el Hub, la cuenta queda «Conectada» y la ventana pasa a **Quién la ve**, como con cualquier otra cuenta.
+5. La cuenta se lee como las demás: primero los últimos 30 días, ya cerrados, y después el correo nuevo al mismo ritmo.
+   Contestar y escribir desde ella funcionan igual, y lo que se envía queda en «Enviados» del buzón,
    que guarda Microsoft.
-6. Si el permiso deja de valer más adelante, la cuenta pide volver a iniciar sesión con Microsoft (EMAIL_INBOX-F03).
+6. Si el permiso deja de valer más adelante, la cuenta pide volver a iniciar sesión con Microsoft.
 Entra: la dirección y el inicio de sesión en la página de Microsoft; la contraseña se escribe allí, nunca en el Hub.
 Sale: la cuenta, con el permiso de Microsoft guardado cifrado como las contraseñas: nada lo devuelve, ni la pantalla,
 ni la API, ni un registro, ni el asistente; quien la conectó, en su lista de acceso; la primera lectura de los últimos
@@ -941,7 +940,7 @@ Pasos:
    pregunta. Una respuesta queda en su conversación, con «Borrador» en su fila; un correo nuevo, en «Borradores», con el
    aviso «Guardado en Borradores» en cuanto está guardado, una sola vez, en la pantalla a la que vas.
 3. Vuelve desde cualquier dispositivo: la conversación abre su redactor con lo escrito y los adjuntos, y un correo nuevo
-   se retoma desde «Borradores» (EMAIL_INBOX-F26).
+   se retoma desde «Borradores».
 4. Para tirarlo, **Descartar el borrador** (la papelera), con «¿Descartar el borrador?»: **Descartar** lo borra y
    **Cancelar** lo deja.
 5. Si la conversación sale de la bandeja porque el buzón ya no tiene ninguno de sus correos (se archivó o se borró
@@ -1007,7 +1006,7 @@ Pasos:
    respuesta».
 2. **Deshacer**, del aviso o de la conversación, lo devuelve al redactor como estaba, para cambiarlo o enviarlo otra
    vez; en un correo nuevo, vuelve a abrir su página en la bandeja, aunque se pulse desde otra pantalla.
-3. Si no se deshace, al acabar el aviso sale como cualquier correo (EMAIL_INBOX-F12). Si se cierra la pantalla antes,
+3. Si no se deshace, al acabar el aviso sale como cualquier correo. Si se cierra la pantalla antes,
    lo envía el Hub en el minuto siguiente.
 Entra: el borrador enviado.
 Sale: el correo en la cola de envío, una sola vez aunque se pida a la vez desde la pantalla, desde otra pestaña y desde
@@ -1035,9 +1034,9 @@ Pasos:
 3. Sale el aviso «Programado para el 16/12 a las 8:00» con **Deshacer**, que lo devuelve al redactor como estaba. Una
    respuesta queda al final del hilo, con borde discontinuo y «Programado para el 16/12 a las 8:00», y la conversación
    dice «Programado» en su fila; el redactor queda libre para seguir respondiendo. Un correo nuevo cierra su página y
-   queda en «Programados» (EMAIL_INBOX-F29).
-4. A su hora lo envía el Hub, aunque nadie tenga la bandeja abierta: sale una vez, como cualquier correo
-   (EMAIL_INBOX-F12), con quien lo programó como remitente.
+   queda en «Programados».
+4. A su hora lo envía el Hub, aunque nadie tenga la bandeja abierta: sale una vez, como cualquier correo,
+   con quien lo programó como remitente.
 Entra: el borrador y el instante en que sale.
 Sale: el borrador programado, de quien lo programó, que cuenta aparte de la respuesta a medias de la conversación;
 aviso `email_inbox.draft.scheduled` (con `later`); a su hora, el correo en la cola de envío, una sola vez, y
@@ -1045,7 +1044,7 @@ aviso `email_inbox.draft.scheduled` (con `later`); a su hora, el correo en la co
 Si falla: se comprueba como al enviarlo: sin nadie en **Para**, «Escribe a quién va.»; una dirección mal escrita, la
 cuenta que pide revisar la contraseña o sin acceso a ella, lo dice y no se programa. Una hora pasada: «Elige una hora a
 partir de ahora.». Si el borrador ha cambiado en otra pestaña o en otro dispositivo, no se programa y lo dice. Si a su
-hora no puede salir, EMAIL_INBOX-F30.
+hora no puede salir, se queda en «Programados» como «No enviado» y avisa a quien lo programó.
 Implicados: EMAIL_INBOX-F12, EMAIL_INBOX-F13, EMAIL_INBOX-F24, EMAIL_INBOX-F29, EMAIL_INBOX-F30
 
 ### EMAIL_INBOX-F29 Ver mis programados, enviarlos ya, cambiarles la hora o cancelarlos
@@ -1077,7 +1076,7 @@ lo programó tenga acceso a la cuenta nadie más lo toma. Si ya ha salido,
 «Este correo ya ha salido.». Si en la conversación ya hay otra respuesta a medias o saliendo, cancelar no pisa ninguna:
 «Ya hay otra respuesta a medias en esta conversación: envíala o descártala antes.» (o la de una respuesta saliendo), y
 el programado sigue como estaba. Si no puede salir al enviarlo ahora, lo dice con el motivo y sigue programado; si
-el servidor no lo acepta al enviarlo, vuelve a «Programados» como «No enviado» (EMAIL_INBOX-F30). Si ha cambiado en otra
+el servidor no lo acepta al enviarlo, vuelve a «Programados» como «No enviado». Si ha cambiado en otra
 pestaña o en otro dispositivo, no se pisa y lo dice. Sin programados, «No hay nada programado.».
 Implicados: EMAIL_INBOX-F24, EMAIL_INBOX-F28, EMAIL_INBOX-F30
 
@@ -1096,7 +1095,7 @@ Pasos:
 3. A quien lo programó le llega el aviso «1 correo programado no se ha enviado» en la campana, que abre «Programados»,
    y en el dispositivo «Un correo programado no se ha enviado», con a quién iba y el motivo, que abre ese correo. Si ya
    no tiene acceso a la cuenta, o ya no está en el equipo, no le llega nada de una cuenta que no ve: el aviso va a quien
-   tiene acceso a ella y puede contestar, que lo toma con **Tomar el borrador** (EMAIL_INBOX-F29).
+   tiene acceso a ella y puede contestar, que lo toma con **Tomar el borrador**.
 4. **Reintentar** lo envía en el momento; **Cambiar la hora** lo vuelve a programar.
 Entra: el correo programado que llega a su hora.
 Sale: el correo programado como «No enviado», con su motivo; aviso `email_inbox.draft.failed`. Los demás correos que
@@ -1112,7 +1111,7 @@ Pantalla: Bandeja de entrada
 Pasos:
 1. En el hilo, en la cabecera del correo al que contestas, pulsa **Responder a todos** (o, con el redactor abierto,
    elígelo en su modo).
-2. **Para** trae la dirección de respuesta de ese correo, como al contestar (EMAIL_INBOX-F12), y **Cc**, a todos los
+2. **Para** trae la dirección de respuesta de ese correo, como al contestar, y **Cc**, a todos los
    demás a los que iba, en su **Para** y en su **Cc**: sin la dirección de la propia cuenta y sin repetir a nadie. Se
    pueden quitar o añadir. El redactor sigue diciendo **Responder a todos**, también al retomar el borrador; solo
    cambia a quién va cuando eliges **Responder** o **Responder a todos**: escribir el asistente, pasar a una nota o
@@ -1137,9 +1136,8 @@ Pasos:
 2. Se abre, a la vista aunque el hilo sea largo, el redactor de un correo nuevo con el aviso «Se enviará en una conversación nueva con quien lo reciba.»:
    **Desde** la cuenta de la conversación (se puede elegir otra de las tuyas), **Para** vacío, **Asunto** «Fwd: …», el
    correo reenviado debajo (se ve con **…**) y sus adjuntos en fichas, que se quitan con su aspa. Se guarda solo como
-   borrador (EMAIL_INBOX-F24).
-3. Escribe a quién va (por ejemplo, a la gestoría) y, si quieres, unas líneas, y pulsa **Enviar** o el reloj
-   (EMAIL_INBOX-F27, EMAIL_INBOX-F28).
+   borrador.
+3. Escribe a quién va (por ejemplo, a la gestoría) y, si quieres, unas líneas, y pulsa **Enviar** o el reloj.
 4. Sale como un correo nuevo, en una conversación nueva con quien lo recibe: lo que se habla con un tercero no se mezcla
    con la conversación del cliente. Debajo de tu texto va el correo reenviado, como lo deja un programa de correo:
    «---------- Mensaje reenviado ----------», quién lo escribió, cuándo, su asunto, a quién iba y su texto, en tu
