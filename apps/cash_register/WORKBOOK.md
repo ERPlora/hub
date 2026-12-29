@@ -390,12 +390,14 @@ Pasos:
 2. Durante el turno, en la sesión abierta, el empleado ve vacía la columna Esperado; en el detalle ve
    el fondo y «—» en Esperado, Ventas, Devoluciones, Entradas, Salidas e Invitaciones, y en la lista de
    movimientos solo las entradas y salidas apuntadas a mano: ni las ventas, ni las anulaciones, ni las
-   devoluciones, ni lo que apunta otra app, como las propinas, así que no hay con qué sumar el esperado. El responsable, el propietario y el administrador lo ven todo: la tabla, el
-   detalle, la lista y la ventana de cierre. El asistente tampoco se lo dice a quien no puede verlo: el
+   devoluciones, ni lo que apunta otra app, como las propinas, así que no hay con qué sumar el esperado. En
+   «Arqueos» ve solo los que ha hecho él: el de un compañero, que daría el esperado, no le sale hasta que se
+   cierra la sesión. El responsable, el propietario y el administrador lo ven todo: la tabla, el
+   detalle, las listas y la ventana de cierre. El asistente tampoco se lo dice a quien no puede verlo: el
    resumen del cierre y su confirmación le llegan sin esperado ni diferencia, y el asistente no los
-   conoce.
+   conoce. Si el ajuste se enciende con el detalle abierto, lo que ya no puede ver se va solo.
 3. El cajero hace el arqueo y cierra la sesión sin ver el esperado.
-4. Al cerrar aparecen esperado, contado y diferencia para todos.
+4. Al cerrar aparecen esperado, contado y diferencia para todos, y los arqueos de todos.
 Entra: el ajuste «Arqueo ciego» y el permiso de ver el esperado (responsable, propietario y
 administrador).
 Sale: nada nuevo; cambia lo que ve cada uno. La regla del saldo negativo sigue funcionando con el
@@ -733,7 +735,7 @@ es otro, no se toca nada y sale la tarjeta nueva.
 | La sesión abierta con su esperado (si quien pregunta puede verlo), si la caja está activada y los cobros fuera de turno (cuántos y su efectivo) | ver sesiones | F04, F10, F12–F15, F17 | `cash_register.session.current` |
 | Una sesión (por id o número) con su resumen: ventas por forma de pago, devoluciones, entradas, salidas, lo que apuntan otras apps (propinas), invitaciones, esperado, contado y diferencia | ver sesiones | F11, F13–F16, F18 | `cash_register.session.get` |
 | Los movimientos de una sesión (o los cobros fuera de turno), cada venta con el número de su documento, con búsqueda (por concepto, documento o número de venta), filtros y páginas; con el arqueo ciego, a quien no puede ver el esperado, solo los apuntados a mano de la sesión abierta | ver movimientos | F07, F11, F13–F15, F17 | `cash_register.movement.list` |
-| Los arqueos de una sesión, con páginas | ver arqueos | F06, F09, F11 | `cash_register.count.list` |
+| Los arqueos de una sesión, con páginas; con el arqueo ciego, a quien no puede ver el esperado, solo los suyos mientras la sesión está abierta | ver arqueos | F06, F07, F09, F11 | `cash_register.count.list` |
 | El resumen del cierre de una sesión (la abierta si no se dice) con el efectivo contado: su número, el contado y, si quien pregunta puede verlo, el esperado y la diferencia, y lo que la revisión del turno encuentra abierto; no cierra nada | cerrar | F08, F09 | `cash_register.session.closing_summary` |
 | La moneda del negocio, sus decimales y sus billetes y monedas | ver sesiones | F06, F12 | `cash_register.currency.get` |
 | La sesión a la que va un recuento, una entrada o salida o un cierre, tal como la busca la acción: la dicha o, si no se dice, la abierta, siempre abierta y sin pasar su corte; lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API; pide lo mismo que esas acciones, cualquiera de sus tres permisos | contar, apuntar o cerrar | F05, F06, F09 | `cash_register.session.find` |
@@ -886,7 +888,12 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
 - **Arqueo ciego**: con el ajuste encendido, a quien no tiene `cash_register.view_expected_totals` una
   sesión abierta no le enseña su esperado en ninguna lectura (lista, sesión abierta, detalle), ni
   ningún total que lo sume (ventas, devoluciones, entradas, salidas, invitaciones: vacíos), y su lista
-  de movimientos solo trae los apuntados a mano. La regla del saldo negativo usa el esperado real.
+  de movimientos solo trae los apuntados a mano. De los arqueos de esa sesión solo le llegan los suyos
+  (`visible_counts` de `queries/counts.py`), ni contados en el total de la lista: el total o el desglose de otro es el
+  esperado cuando el cajón cuadra. Son suyos por `counted_by_username`, el usuario de quien contó (el de quien creó la
+  llave, si contó una llave de API), no por el nombre, que se repite y cambia; un arqueo de antes de guardarlo no es de
+  nadie. `tests/test_blind_count.py` recorre todas las consultas de Caja: una nueva se añade a su lista y no puede dar
+  el esperado ni el arqueo de otro. La regla del saldo negativo usa el esperado real.
 - **Numeración**: `SessionCounter` por día de negocio (en su zona) con `UPDATE … RETURNING`
   en la transacción de la apertura: una apertura rechazada no gasta número y un cambio de zona sigue la cuenta de
   ese día, nunca repite número. Nunca secuencias.

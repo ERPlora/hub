@@ -34,6 +34,7 @@ live(
     on=[*SHIFT, E.SETTINGS_UPDATED, E.REGISTER_UPDATED, *E.PENDING_EVENTS],
 )
 # A session's lines, and the unassigned ones (which an opening or a closing moves).
-live("cash_register.movement.list", on=[*SHIFT, E.SALE_INVOICED])
-live("cash_register.count.list", on=[E.COUNT_ADDED])
+live("cash_register.movement.list", on=[*SHIFT, E.SALE_INVOICED, E.SETTINGS_UPDATED])
+# The blind count cuts both lists while the session is open: turning it on or off, or closing, changes what they show.
+live("cash_register.count.list", on=[E.COUNT_ADDED, E.SESSION_CLOSED, E.SETTINGS_UPDATED])
 live("cash_register.currency.get", on=[E.SETTINGS_UPDATED])
