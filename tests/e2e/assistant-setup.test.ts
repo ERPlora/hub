@@ -17,6 +17,7 @@ import {
   mapStrings,
   missingFor,
   namesOf,
+  OUTSIDE_PY,
   parseSetup,
   parseSetupRun,
   SETUP_PY,
@@ -38,6 +39,12 @@ describe('parseSetup', () => {
     expect(() => parseSetup('{"steps": [{"tool": "a.b.c", "arguments": [], "provides": []}]}', 'setup.json')).toThrow(/arguments/);
     expect(() => parseSetup('{"steps": [{"tool": "a.b.c", "arguments": {}, "provides": "x"}]}', 'setup.json')).toThrow(/provides/);
     expect(() => parseSetup('[]', 'setup.json')).toThrow(/steps/);
+  });
+
+  it('reads a step that reaches the business from outside, as a customer who writes to it', () => {
+    const step = { tool: 'chat.public.send', arguments: { text: 'Hola' }, provides: [], outside: true };
+    expect(parseSetup(JSON.stringify({ steps: [step] }), 'setup.json')).toEqual([step]);
+    expect(() => parseSetup(JSON.stringify({ steps: [{ ...step, outside: 1 }] }), 'setup.json')).toThrow(/step 1: outside/);
   });
 
   it('is the corpus setup, whose steps all parse', () => {
@@ -155,8 +162,14 @@ describe('the setup command', () => {
     });
   });
 
+  it('runs a step from outside as the platform, and one that raises answers why without stopping the rest', () => {
+    expect(SETUP_PY).toContain(OUTSIDE_PY);
+    expect(SETUP_PY).toMatch(/if step\.get\("outside"\)/);
+    expect(OUTSIDE_PY).toMatch(/except Exception as exc:/);
+  });
+
   it('runs every step through the tool runner of the assistant, as the owner, and is Python', () => {
-    expect(SETUP_PY).toContain('shared.run_tool(ctx, get(step["tool"]), json.dumps(step["arguments"]))');
+    expect(SETUP_PY).toContain('shared.run_tool(ctx, get_operation(step["tool"]), json.dumps(step["arguments"]))');
     expect(SETUP_PY).toContain('access_for(owner, scope)');
     const parsed = spawnSync('python3', ['-c', 'import ast, sys; ast.parse(sys.stdin.read())'], { input: SETUP_PY, encoding: 'utf8' });
     expect(parsed.status, parsed.stderr).toBe(0);

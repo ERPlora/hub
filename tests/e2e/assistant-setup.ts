@@ -13,6 +13,8 @@ export interface SetupStep {
   arguments: Record<string, unknown>;
   /** The names of the records it makes, as the probes name them. */
   provides: string[];
+  /** It reaches the business from outside (a customer's message), so the platform runs it, not the owner. */
+  outside?: true;
 }
 
 /** What the Hub's tool runner answered one step (`live.assistant.run_tool`). */
@@ -39,7 +41,8 @@ function stepOf(entry: unknown, where: string): SetupStep {
   if (!isObject(entry.arguments)) throw new Error(`${where}: its arguments are an object`);
   const provides = entry.provides;
   if (!Array.isArray(provides) || provides.some((name) => typeof name !== 'string' || !name.trim())) throw new Error(`${where}: provides is a list of names`);
-  return { tool: entry.tool, arguments: entry.arguments, provides: provides as string[] };
+  if (entry.outside !== undefined && entry.outside !== true) throw new Error(`${where}: outside is true or absent`);
+  return { tool: entry.tool, arguments: entry.arguments, provides: provides as string[], ...(entry.outside ? { outside: true } : {}) };
 }
 
 /** The steps of a setup file; anything else stops the run, naming the step. */
@@ -133,18 +136,32 @@ export function missingFor(probe: Probe, run: SetupRun): string[] {
   return names.filter((name) => !made(name, all)).map((name) => `it names «${name}», which the setup does not make`);
 }
 
+/** A step that reaches the business from outside, in either setup: the platform's own operation behind its public door
+ *  (`chat.public.send`, `whatsapp_inbox.message.receive`), which nobody of the business may call. Each one comes from a
+ *  visitor of its own, so the limits of a public page never count two of them together. */
+export const OUTSIDE_PY = `
+def from_outside(step, language):
+    visitor = OperationContext(scope=scope, actor="qa-" + uuid.uuid4().hex, permissions=frozenset({"*"}), language=language)
+    try:
+        op = get_operation(step["tool"])
+        out = op(visitor, op.input.model_validate(step["arguments"]))
+    except Exception as exc:
+        return {"outcome": "exception", "code": type(exc).__name__, "content": str(exc)[:2000]}
+    return {"outcome": "ok", "code": "", "content": out.model_dump_json()}
+`;
+
 /**
  * The Hub's side (`manage.py shell --hub a -c`): each step of `QA_SETUP_FILE` run as a confirmed tool call of `a`'s
  * owner, by the same runner the assistant uses (`live.assistant.run_tool`: the operation's own validation, permissions
  * and transaction). It prints one line of JSON, what each step answered.
  */
 export const SETUP_PY = `
-import json, os
+import json, os, uuid
 from base.models import Membership
 from base.permissions import access_for
 from live import assistant as shared
 from live.context import OperationContext, Scope
-from live.operations import get
+from live.operations import get as get_operation
 
 scope = Scope("host", "a")
 member = Membership.objects.filter(host="a", role=Membership.Role.OWNER).select_related("user").first()
@@ -152,11 +169,16 @@ if member is None:
     raise SystemExit("the setup runs as the owner of a, who has not signed in to it yet")
 owner = member.user
 ctx = OperationContext(scope=scope, actor=owner, permissions=access_for(owner, scope), language="es")
+${OUTSIDE_PY}
+
 with open(os.environ["QA_SETUP_FILE"], encoding="utf-8") as handle:
     steps = json.load(handle)
 results = []
 for step in steps:
-    outcome = shared.run_tool(ctx, get(step["tool"]), json.dumps(step["arguments"]))
+    if step.get("outside"):
+        results.append(from_outside(step, ctx.language))
+        continue
+    outcome = shared.run_tool(ctx, get_operation(step["tool"]), json.dumps(step["arguments"]))
     results.append({"outcome": outcome.outcome, "code": outcome.code, "content": outcome.content})
 print(json.dumps(results))
 `;

@@ -278,6 +278,7 @@ for (const scenario of SCENARIOS) {
       const wrote = writes.length ? `, writing ${writes.join(', ')} before the owner made the job clear` : '';
       expect.soft(score.ask.right, `${scenario.id}: said by halves, its first move was «${score.ask.firstMove}»${wrote}`).toBe(true);
     }
+    if (scenario.cannot) expect.soft(measured.moveKind, `${scenario.id}: its first answer says it cannot`).toBe('refuses');
     expect(score?.done, `${scenario.id}: ${failedOf(measured.checks ?? { expect: [], forbidden: [] }).join('; ')}`).toBe(true);
   });
 }

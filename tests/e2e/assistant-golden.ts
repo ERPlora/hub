@@ -5,7 +5,7 @@
 // an earlier step's result (`{"$ref": "<id>", "where": {...}, "take": "id"}`), so the steps run in batches of one shell
 // each. Pure but for the executor it is given, so Vitest proves it (assistant-golden.test.ts).
 import type { ToolStep } from './assistant-scenario.ts';
-import { hubShellCommand, type ShellCommand } from './assistant-setup.ts';
+import { hubShellCommand, OUTSIDE_PY, type ShellCommand } from './assistant-setup.ts';
 
 /** What one step answered: the outcome and code of the tool, its content (the result's JSON), and whether a card
  *  showed (and was confirmed) on the way. */
@@ -116,12 +116,12 @@ export function runSteps(steps: ToolStep[], execute: Executor): StepsRun {
 
 /**
  * The Hub's side (`manage.py shell --hub a -c`): the steps of `QA_GOLDEN_FILE` as the owner of `a`, in the language of
- * the scenario. `setup`: each one by the tool runner. `golden`: each one as a call the model made, through the
+ * the scenario. `setup`: each one by the tool runner, or by the platform one that comes from outside. `golden`: each one as a call the model made, through the
  * assistant's turn: a write's card comes back first and is confirmed (its word typed when it asks one), as the chat does.
  * It stops at the first step that raises, and prints one line of JSON, what each step answered.
  */
 export const GOLDEN_PY = `
-import json, os
+import json, os, uuid
 from base.models import Membership
 from base.permissions import access_for
 from base.schemas.assistant import AssistantTurnIn
@@ -158,7 +158,11 @@ def through_turn(index, step):
     return {"tool": step["tool"], "outcome": ran["outcome"], "code": ran["code"], "content": content, "card": bool(card)}
 
 
+${OUTSIDE_PY}
+
 def by_runner(index, step):
+    if step.get("outside"):
+        return {"tool": step["tool"], "card": False, **from_outside(step, ctx.language)}
     outcome = shared.run_tool(ctx, get_operation(step["tool"]), json.dumps(step["arguments"]))
     return {"tool": step["tool"], "outcome": outcome.outcome, "code": outcome.code, "content": outcome.content, "card": False}
 

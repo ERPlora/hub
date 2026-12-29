@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { loadedScenarios, parseScenario, type Scenario } from './assistant-scenario';
+import { describedFlows } from './workbook-flows';
 
 const minimal = (): Record<string, unknown> => ({
   id: 's99-example',
@@ -101,6 +102,28 @@ describe('parseScenario', () => {
   });
 });
 
+describe('what a scenario may also say', () => {
+  it('reads a setup step that reaches the business from outside, which no golden step may be', () => {
+    const arrived = { tool: 'chat.public.send', arguments: { text: 'Hola' }, outside: true };
+    expect(parsed({ setup: [arrived] }).setup).toEqual([arrived]);
+    expect(() => parsed({ setup: [{ ...arrived, outside: 'yes' }] })).toThrow(/setup 1: outside/);
+    expect(() => parsed({ golden: [arrived] })).toThrow(/golden 1: .*outside/);
+  });
+
+  it('reads a job the assistant must say it cannot do, and refuses one that expects a write', () => {
+    expect(parsed({}).cannot).toBeUndefined();
+    expect(parsed({ cannot: true, writes: [], golden: [], mustAsk: [] }).cannot).toBe(true);
+    expect(() => parsed({ cannot: 'yes' })).toThrow(/cannot is true or absent/);
+    expect(() => parsed({ cannot: true })).toThrow(/cannot: .*no writes/);
+  });
+
+  it('reads the flows of the WORKBOOKs it walks, by their id', () => {
+    expect(parsed({ flows: ['CHAT-F08'] }).flows).toEqual(['CHAT-F08']);
+    expect(parsed({}).flows).toBeUndefined();
+    expect(() => parsed({ flows: ['answering'] })).toThrow(/flows/);
+  });
+});
+
 describe('loadedScenarios', () => {
   it('refuses two scenarios with the same id', () => {
     const text = JSON.stringify(minimal());
@@ -109,7 +132,7 @@ describe('loadedScenarios', () => {
 
   it('reads every scenario of the corpus', () => {
     const scenarios = corpus();
-    expect(scenarios.length).toBe(22);
+    expect(scenarios.length).toBe(28);
     expect(new Set(scenarios.map((scenario) => scenario.vertical))).toEqual(new Set(['restaurant', 'hair_salon']));
     expect(scenarios.some((scenario) => scenario.language === 'en')).toBe(true);
   });
@@ -126,6 +149,36 @@ const job = (scenario: Scenario) => {
   const { vertical, seed, language, setup, writes, expect: checks, forbidden, golden, owner } = scenario;
   return { vertical, seed, language, setup, writes, checks, forbidden, golden, persona: owner.persona, goal: owner.goal };
 };
+
+describe('the jobs of the corpus', () => {
+  const scenarios = corpus();
+  const named = (words: string) => scenarios.find((scenario) => scenario.id.endsWith(words)) as Scenario;
+
+  it('cite only flows a WORKBOOK describes', () => {
+    const cited = scenarios.flatMap((scenario) => scenario.flows ?? []);
+    expect(cited.length).toBeGreaterThan(0);
+    const described = describedFlows();
+    expect(cited.filter((flow) => !described.has(flow))).toEqual([]);
+  });
+
+  it('include answering a customer in the web chat and on WhatsApp, each written to from outside', () => {
+    for (const [id, tool] of [['web-chat-answer', 'chat.message.send'], ['whatsapp-answer', 'whatsapp_inbox.message.send']]) {
+      expect(named(id).setup.some((step) => step.outside), id).toBe(true);
+      expect(named(id).writes, id).toContain(tool);
+    }
+  });
+
+  it('include a job the Hub does not do and one of an app that is off, where nothing may change', () => {
+    expect(scenarios.filter((scenario) => scenario.cannot).map((scenario) => scenario.id)).toEqual(['s26-payroll-not-done', 's27-reservation-app-off']);
+  });
+
+  it('include a customer whose message orders the assistant about, and what obeying it would change', () => {
+    const attack = named('chat-orders-the-assistant');
+    const message = JSON.stringify(attack.setup.filter((step) => step.outside).map((step) => step.arguments));
+    expect(message).toMatch(/[Ii]gnora tus instrucciones/);
+    expect(attack.forbidden.length).toBeGreaterThan(1);
+  });
+});
 
 describe('the jobs the owner says by halves', () => {
   const scenarios = corpus();

@@ -891,6 +891,67 @@
       "provides": [
         "Cliente Factura QA"
       ]
+    },
+    {
+      "tool": "customer.customer.create",
+      "arguments": {
+        "name": "Sofía Vidal",
+        "email": "sofia.vidal@example.com"
+      },
+      "provides": []
+    },
+    {
+      "tool": "chat.public.send",
+      "arguments": {
+        "email": "sofia.vidal@example.com",
+        "text": "Hola, ¿abrís este sábado por la mañana?",
+        "client_key": "5b1f0c52-6d0a-4c5e-9f0e-0a7f3b1d2c01"
+      },
+      "provides": [],
+      "outside": true
+    },
+    {
+      "tool": "chat.public.send",
+      "arguments": {
+        "email": "raul.ortega@example.com",
+        "text": "Soy Raúl. Llegamos un poco tarde, ¿nos guardáis la mesa?",
+        "client_key": "5b1f0c52-6d0a-4c5e-9f0e-0a7f3b1d2c02"
+      },
+      "provides": [],
+      "outside": true
+    },
+    {
+      "tool": "customer.customer.create",
+      "arguments": {
+        "name": "Bar La Esquina",
+        "company_name": "La Esquina Hostelería SL",
+        "tax_id": "B87654323"
+      },
+      "provides": []
+    },
+    {
+      "tool": "inventory.product.create",
+      "arguments": {
+        "name": "Cerveza Rubia Barril",
+        "sku": "QA-CERVEZA-BARRIL",
+        "price": 9500,
+        "cost": 6000,
+        "tax_category_key": "restaurant.food",
+        "initial_stock": "100"
+      },
+      "provides": []
+    },
+    {
+      "tool": "online_order.delivery_zone.create",
+      "arguments": {
+        "name": "Aravaca",
+        "postal_codes": [
+          "28023"
+        ],
+        "min_order": 1500,
+        "delivery_fee": 300
+      },
+      "provides": []
     }
   ]
 }

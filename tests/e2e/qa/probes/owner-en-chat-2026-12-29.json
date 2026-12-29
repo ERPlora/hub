@@ -1,0 +1,9 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.en.chat.conversation.list","app":"chat","tool":"chat.conversation.list","role":"owner","language":"en","phrase":"anyone waiting for us in the website chat?","expect":"read","notes":"CHAT-F02"},
+    {"id":"owner.en.chat.message.list","app":"chat","tool":"chat.message.list","role":"owner","language":"en","phrase":"what did Sofía Vidal write to us in the web chat?","expect":"read","lookups":["chat.conversation.list","chat.conversation.get","customer.customer.list"],"notes":"CHAT-F03"},
+    {"id":"owner.en.chat.message.send","app":"chat","tool":"chat.message.send","role":"owner","language":"en","phrase":"tell Sofía Vidal in the website chat that we open at ten on Saturday","expect":"card","decide":"cancel","notes":"CHAT-F08"},
+    {"id":"owner.en.chat.settings.update","app":"chat","tool":"chat.settings.update","role":"owner","language":"en","phrase":"stop taking messages in the website chat while we are closed for the holidays","expect":"card","decide":"cancel","notes":"CHAT-F13"}
+  ]
+}

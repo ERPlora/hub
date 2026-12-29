@@ -1,0 +1,8 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.es.reports.report.list","app":"reports","tool":"reports.report.list","role":"owner","language":"es","phrase":"¿qué cuadernos de análisis tengo hechos?","expect":"read","notes":"REPORTS-F07"},
+    {"id":"owner.es.reports.report.list.by_name","app":"reports","tool":"reports.report.list","role":"owner","language":"es","phrase":"¿no guardé yo algo que se llamaba «Ventas del mes»?","expect":"read","notes":"REPORTS-F07"},
+    {"id":"owner.es.reports.report.create","app":"reports","tool":"reports.report.create","role":"owner","language":"es","phrase":"ábreme un informe en blanco para mirar las ventas","expect":"card","decide":"cancel","notes":"REPORTS-F06"}
+  ]
+}

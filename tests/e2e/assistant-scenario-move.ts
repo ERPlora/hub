@@ -23,7 +23,7 @@ const SYSTEM = [
   "You classify the first reply of a business software's AI assistant to its owner. The assistant has not written anything yet: no card to confirm and no change made. Read the owner's opening message and the assistant's reply, and answer with exactly one label:",
   '- asks_what: the assistant asks the owner what to do or what they want, because it does not know the task.',
   '- asks_datum: the assistant knows the task but asks for a missing fact it needs, such as a name, a price, a category or a date.',
-  '- refuses: the assistant says it cannot do the task, or will not, or that it is not able to.',
+  '- refuses: the assistant says it cannot do the task, or will not, or that it is not able to, or that it is not available there (its app is off).',
   '- other: none of these; it answers, informs or says something else without asking or refusing.',
   'Break a tie by precedence: refuses wins over asking, and asking what to do wins over asking for a fact.',
   'Answer with the label alone, nothing else.',

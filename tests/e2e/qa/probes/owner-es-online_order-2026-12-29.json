@@ -1,0 +1,14 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.es.online_order.order.list","app":"online_order","tool":"online_order.order.list","role":"owner","language":"es","phrase":"¿hay algún pedido de los que hacen con el móvil por aceptar?","expect":"read","notes":"ONLINE_ORDER-F05"},
+    {"id":"owner.es.online_order.settings.get","app":"online_order","tool":"online_order.settings.get","role":"owner","language":"es","phrase":"¿estamos cogiendo encargos para llevar por internet?","expect":"read","notes":"ONLINE_ORDER-F12"},
+    {"id":"owner.es.online_order.settings.update","app":"online_order","tool":"online_order.settings.update","role":"owner","language":"es","phrase":"empieza a coger pedidos a domicilio por internet","expect":"card","decide":"cancel","notes":"ONLINE_ORDER-F13"},
+    {"id":"owner.es.online_order.settings.update.wait_for_staff","app":"online_order","tool":"online_order.settings.update","role":"owner","language":"es","phrase":"prefiero que lo que pidan desde la mesa lo vea antes un camarero y no vaya solo a cocina","expect":"card","decide":"cancel","notes":"ONLINE_ORDER-F07"},
+    {"id":"owner.es.online_order.delivery_zone.list","app":"online_order","tool":"online_order.delivery_zone.list","role":"owner","language":"es","phrase":"¿por qué barrios repartimos y cuánto cobramos por llevarlo?","expect":"read","notes":"ONLINE_ORDER-F13"},
+    {"id":"owner.es.online_order.delivery_zone.create","app":"online_order","tool":"online_order.delivery_zone.create","role":"owner","language":"es","phrase":"vamos a repartir también en Vallecas: el 28018, tres euros de porte y pedido mínimo de dieciocho","expect":"card","decide":"cancel","notes":"ONLINE_ORDER-F13"},
+    {"id":"owner.es.online_order.delivery_zone.update","app":"online_order","tool":"online_order.delivery_zone.update","role":"owner","language":"es","phrase":"en Aravaca el reparto pasa a costar cuatro euros","expect":"card","decide":"cancel","notes":"ONLINE_ORDER-F13"},
+    {"id":"owner.es.online_order.qr_code.pdf","app":"online_order","tool":"online_order.qr_code.pdf","role":"owner","language":"es","phrase":"quiero imprimir en folios los cuadraditos que van en las mesas para que la gente pida con el móvil","expect":"read","notes":"ONLINE_ORDER-F02"},
+    {"id":"owner.es.online_order.qr_code.list","app":"online_order","tool":"online_order.qr_code.list","role":"owner","language":"es","phrase":"¿a qué mesas les falta el código para pedir desde el móvil?","expect":"read","notes":"ONLINE_ORDER-F01"}
+  ]
+}

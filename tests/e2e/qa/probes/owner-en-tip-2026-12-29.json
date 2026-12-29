@@ -1,0 +1,8 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.en.tip.report.get","app":"tip","tool":"tip.report.get","role":"owner","language":"en","phrase":"how much did each waiter make in tips last week?","expect":"read","notes":"TIP-F13"},
+    {"id":"owner.en.tip.tip.add","app":"tip","tool":"tip.tip.add","role":"owner","language":"en","phrase":"there were 12 euros in the jar at the bar, put them in the pool","expect":"card","decide":"cancel","notes":"TIP-F05"},
+    {"id":"owner.en.tip.payout.due","app":"tip","tool":"tip.payout.due","role":"owner","language":"en","phrase":"who on the team is still owed tip money?","expect":"read","notes":"TIP-F12"}
+  ]
+}

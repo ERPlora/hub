@@ -1,0 +1,7 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.en.email_inbox.conversation.list","app":"email_inbox","tool":"email_inbox.conversation.list","role":"owner","language":"en","phrase":"which emails came in today that nobody has opened yet?","expect":"read","notes":"EMAIL_INBOX-F11"},
+    {"id":"owner.en.email_inbox.account.list","app":"email_inbox","tool":"email_inbox.account.list","role":"owner","language":"en","phrase":"is the bookings mailbox still connected or has it stopped working?","expect":"read","notes":"EMAIL_INBOX-F03"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.es.tip.settings.get","app":"tip","tool":"tip.settings.get","role":"owner","language":"es","phrase":"¿el datáfono le está pidiendo propina a la gente?","expect":"read","notes":"TIP-F01"},
+    {"id":"owner.es.tip.settings.update","app":"tip","tool":"tip.settings.update","role":"owner","language":"es","phrase":"deja de pedir propina cuando cobramos","expect":"card","decide":"cancel","notes":"TIP-F01"},
+    {"id":"owner.es.tip.tip.add","app":"tip","tool":"tip.tip.add","role":"owner","language":"es","phrase":"en el tarro de la barra había doce euros, apúntalos para el bote","expect":"card","decide":"cancel","notes":"TIP-F05"},
+    {"id":"owner.es.tip.tip.list","app":"tip","tool":"tip.tip.list","role":"owner","language":"es","phrase":"¿han dejado algo de propina hoy las mesas?","expect":"read","notes":"TIP-F06"},
+    {"id":"owner.es.tip.policy.get","app":"tip","tool":"tip.policy.get","role":"owner","language":"es","phrase":"recuérdame cómo tenemos montado el reparto del bote entre sala y cocina","expect":"read","notes":"TIP-F08"},
+    {"id":"owner.es.tip.policy.preview","app":"tip","tool":"tip.policy.preview","role":"owner","language":"es","phrase":"si repartiéramos ahora mismo lo de hoy, ¿con cuánto se iría cada uno?","expect":"read","notes":"TIP-F10"},
+    {"id":"owner.es.tip.payout.due","app":"tip","tool":"tip.payout.due","role":"owner","language":"es","phrase":"¿a quién del equipo le debo todavía dinero de propinas?","expect":"read","notes":"TIP-F12"},
+    {"id":"owner.es.tip.report.get","app":"tip","tool":"tip.report.get","role":"owner","language":"es","phrase":"¿quién ha sacado más propina este mes?","expect":"read","notes":"TIP-F13"},
+    {"id":"owner.es.tip.suggestion.get","app":"tip","tool":"tip.suggestion.get","role":"owner","language":"es","phrase":"en una cuenta de sesenta euros pagada con tarjeta, ¿qué tres propinas le salen al cliente?","expect":"read","notes":"TIP-F02"}
+  ]
+}

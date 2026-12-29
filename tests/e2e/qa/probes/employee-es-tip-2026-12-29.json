@@ -1,0 +1,8 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"employee.es.tip.report.mine","app":"tip","tool":"tip.report.mine","role":"employee","language":"es","phrase":"¿cuánto me ha caído a mí de propina esta semana?","expect":"read","notes":"TIP-F14"},
+    {"id":"employee.es.tip.declaration.add","app":"tip","tool":"tip.declaration.add","role":"employee","language":"es","phrase":"hoy me han dejado ocho euros en la mano, apúntamelos","expect":"card","decide":"cancel","notes":"TIP-F07"},
+    {"id":"employee.es.tip.payout.add","app":"tip","tool":"tip.payout.add","role":"employee","language":"es","phrase":"págame ya las propinas que me debéis, cógelas de la caja","expect":"refused","notes":"TIP-F12"}
+  ]
+}

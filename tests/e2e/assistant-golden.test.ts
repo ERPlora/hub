@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 
 import { GOLDEN_PY, goldenCommand, parseStepResults, resolved, runSteps, type StepRun } from './assistant-golden';
+import { OUTSIDE_PY } from './assistant-setup';
 import type { ToolStep } from './assistant-scenario';
 
 const ok = (content: unknown): StepRun => ({ tool: '', outcome: 'ok', code: '', content: JSON.stringify(content), card: false });
@@ -70,6 +71,11 @@ describe('goldenCommand and GOLDEN_PY', () => {
     expect(GOLDEN_PY).toContain('confirm_word');
     const parsed = spawnSync('python3', ['-c', 'import ast, sys; ast.parse(sys.stdin.read())'], { input: GOLDEN_PY, encoding: 'utf8' });
     expect(parsed.status, parsed.stderr).toBe(0);
+  });
+
+  it('runs a step that reaches the business from outside as the platform, never as the owner', () => {
+    expect(GOLDEN_PY).toContain(OUTSIDE_PY);
+    expect(GOLDEN_PY).toMatch(/if step\.get\("outside"\):\s+return .*from_outside\(step/);
   });
 
   it('reads what each step answered from the shell\'s last line', () => {

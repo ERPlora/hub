@@ -22,6 +22,9 @@ const normalized = (text: string): string =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
+/** Why a probe is not asked when its tool is not in the owner's catalogue: the assistant is not given it. */
+export const closedToTheAssistant = (tool: string): string => `no tool ${tool} in the owner’s catalogue`;
+
 /** Why `probe` cannot be asked as written (empty: it can), checked against the exported `catalogs`. */
 export function problemsOf(probe: Probe, catalogs: Record<string, Catalog>): string[] {
   if (!probe.phrase.trim()) return ['the phrase is empty: write how a person of the role would ask'];
@@ -32,7 +35,7 @@ export function problemsOf(probe: Probe, catalogs: Record<string, Catalog>): str
   const mine = catalogs[catalogKey(probe.role, probe.language)];
   if (!mine) return [`no catalogue of the ${probe.role} in ${probe.language}`];
   const tool = owner.find((row) => row.name === probe.tool);
-  if (!tool) return [`no tool ${probe.tool} in the owner’s catalogue`];
+  if (!tool) return [closedToTheAssistant(probe.tool)];
   const problems: string[] = [];
   if (tool.app_label !== probe.app) problems.push(`${probe.tool} is a tool of ${tool.app_label}, not of ${probe.app}`);
   const languages = [probe.language, ...LANGUAGES.filter((language) => language !== probe.language)];

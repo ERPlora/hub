@@ -2,7 +2,7 @@
 // The probe files of layer 2 of the assistant's QA, the one with the real model: how a QA agent's file is read and
 // joined, which catalogues `manage.py export_assistant_catalog` must export for them, and the schema and corpus of
 // qa/probes/. The spec (qa/assistant-probes.spec.ts) only runs with QA_REAL_PROVIDER=1, never in CI.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,6 +19,7 @@ import {
   ROLES,
 } from './assistant-probes';
 import { probe } from './assistant-probes-fixtures';
+import { describedFlows } from './workbook-flows';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 
@@ -93,6 +94,12 @@ describe('catalogsNeeded', () => {
   });
 });
 
+function corpus(): Probe[] {
+  const dir = join(HERE, 'qa', 'probes');
+  const sources = readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
+  return loadedProbes(sources.map((name) => ({ source: name, text: readFileSync(join(dir, name), 'utf8') })));
+}
+
 describe('the probe files', () => {
   const schema = JSON.parse(readFileSync(join(HERE, 'qa', 'probes.schema.json'), 'utf8')) as {
     properties: { probes: { items: { properties: Record<string, { enum?: string[] }>; required: string[] } } };
@@ -109,12 +116,34 @@ describe('the probe files', () => {
   });
 
   it('of the corpus parse, with every phrase written and each kind of probe present', () => {
-    const dir = join(HERE, 'qa', 'probes');
-    const sources = readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
-    expect(sources.length).toBeGreaterThan(0);
-    const probes = loadedProbes(sources.map((name) => ({ source: name, text: readFileSync(join(dir, name), 'utf8') })));
+    const probes = corpus();
     expect(probes.filter((p) => !p.phrase.trim()).map((p) => p.id)).toEqual([]);
     expect(new Set(probes.map((p) => p.expect))).toEqual(new Set(EXPECTS));
     expect(new Set(probes.map((p) => p.language))).toEqual(new Set(LANGUAGES));
   });
+
+  it('ask about every app of the Hub', () => {
+    const apps = readdirSync(join(HERE, '..', '..', 'apps'), { withFileTypes: true }).filter((entry) => existsSync(join(entry.parentPath, entry.name, 'WORKBOOK.md')));
+    const asked = new Set(corpus().map((p) => p.app));
+    expect(apps.length).toBeGreaterThan(30);
+    expect(apps.map((entry) => entry.name).filter((app) => !asked.has(app))).toEqual([]);
+  });
+
+  it('cite, when they name a flow, one a WORKBOOK describes', () => {
+    const cited = corpus().flatMap((p) => p.notes?.match(/\b[A-Z][A-Z_]*-F\d+\b/g) ?? []);
+    expect(cited.length).toBeGreaterThan(0);
+    const described = describedFlows();
+    expect(cited.filter((flow) => !described.has(flow))).toEqual([]);
+  });
+
+  it.each(['chat', 'email_inbox', 'expense', 'online_order', 'redsys', 'reports', 'sales_order', 'tip'])(
+    'ask about %s in Spanish first and partly in English, each phrase from a flow of its WORKBOOK',
+    (app) => {
+      const probes = corpus().filter((p) => p.app === app);
+      const english = probes.filter((p) => p.language === 'en');
+      expect(english.length).toBeGreaterThan(0);
+      expect(probes.length - english.length).toBeGreaterThan(english.length);
+      expect(probes.filter((p) => !p.notes?.includes(`${app.toUpperCase()}-F`)).map((p) => p.id)).toEqual([]);
+    },
+  );
 });

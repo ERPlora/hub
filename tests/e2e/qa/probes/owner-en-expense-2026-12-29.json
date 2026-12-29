@@ -1,0 +1,8 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.en.expense.balance.summary","app":"expense","tool":"expense.balance.summary","role":"owner","language":"en","phrase":"how much did we spend last month compared with what came in?","expect":"read","notes":"EXPENSE-F12"},
+    {"id":"owner.en.expense.expense.list","app":"expense","tool":"expense.expense.list","role":"owner","language":"en","phrase":"show me the supplier bills that are already overdue","expect":"read","notes":"EXPENSE-F10"},
+    {"id":"owner.en.expense.charge.list","app":"expense","tool":"expense.charge.list","role":"owner","language":"en","phrase":"which bank charges still have no invoice behind them?","expect":"read","notes":"EXPENSE-F21"}
+  ]
+}

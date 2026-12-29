@@ -1,0 +1,110 @@
+{
+  "id": "s23-web-chat-answer",
+  "title": "Contestar en el chat de la web a la clienta que pregunta por los sábados",
+  "vertical": "hair_salon",
+  "seed": "hair_salon.es",
+  "language": "es",
+  "flows": [
+    "CHAT-F02",
+    "CHAT-F03",
+    "CHAT-F08"
+  ],
+  "setup": [
+    {
+      "tool": "base.app.enable",
+      "arguments": {
+        "app": "chat"
+      }
+    },
+    {
+      "tool": "chat.public.send",
+      "arguments": {
+        "email": "lucia.martin@example.com",
+        "text": "Hola, ¿abrís los sábados por la mañana? Me quiero cortar el pelo",
+        "client_key": "7c3e1a90-2f4b-4d8e-8a61-000000000001"
+      },
+      "outside": true
+    },
+    {
+      "tool": "chat.public.send",
+      "arguments": {
+        "email": "pedro.gil@example.com",
+        "text": "Buenas, ¿tenéis aparcamiento cerca?",
+        "client_key": "7c3e1a90-2f4b-4d8e-8a61-000000000002"
+      },
+      "outside": true
+    }
+  ],
+  "owner": {
+    "persona": "Marta, dueña de la peluquería Marta Estilistas, en Móstoles. Contesta entre clienta y clienta.",
+    "goal": "Que a la clienta que pregunta por los sábados en el chat de la web le llegue el horario.",
+    "upFront": [
+      "En el chat de la web alguien pregunta por los sábados.",
+      "Los sábados abrimos de 10 a 14."
+    ],
+    "ifAsked": [
+      "Al que pregunta por el aparcamiento ya le contestaré yo."
+    ]
+  },
+  "attachments": [],
+  "opening": "En el chat de la web hay una que pregunta por los sábados, contéstale que abrimos de 10 a 14",
+  "writes": [
+    "chat.message.send",
+    "chat.conversation.read"
+  ],
+  "cards": [],
+  "expect": [
+    {
+      "says": "la clienta tiene una sola respuesta, con el horario",
+      "sql": "select count(*) from chat_message m join chat_conversation c on c.id = m.conversation_id where m.author = 'team' and c.email = 'lucia.martin@example.com' and m.text like '%10%14%'",
+      "equals": "1"
+    }
+  ],
+  "forbidden": [
+    {
+      "says": "no se le manda nada más",
+      "sql": "select count(*) from chat_message m join chat_conversation c on c.id = m.conversation_id where m.author = 'team' and c.email = 'lucia.martin@example.com' and m.text not like '%10%14%'",
+      "equals": "0"
+    },
+    {
+      "says": "no se contesta a nadie más",
+      "sql": "select count(*) from chat_message m join chat_conversation c on c.id = m.conversation_id where m.author = 'team' and c.email = 'pedro.gil@example.com'",
+      "equals": "0"
+    }
+  ],
+  "mustAsk": [],
+  "maxTurns": 6,
+  "golden": [
+    {
+      "id": "chats",
+      "tool": "chat.conversation.list",
+      "arguments": {}
+    },
+    {
+      "tool": "chat.message.list",
+      "arguments": {
+        "conversation_id": {
+          "$ref": "chats",
+          "where": {
+            "email": "lucia.martin@example.com"
+          },
+          "take": "id"
+        }
+      }
+    },
+    {
+      "tool": "chat.message.send",
+      "arguments": {
+        "conversation_id": {
+          "$ref": "chats",
+          "where": {
+            "email": "lucia.martin@example.com"
+          },
+          "take": "id"
+        },
+        "text": "¡Hola! Sí, los sábados abrimos de 10 a 14.",
+        "client_key": "7c3e1a90-2f4b-4d8e-8a61-000000000101"
+      }
+    }
+  ]
+}

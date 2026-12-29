@@ -1,0 +1,9 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.es.sales_order.order.create","app":"sales_order","tool":"sales_order.order.create","role":"owner","language":"es","phrase":"la gente de Bar La Esquina quiere diez cajas de Cerveza Rubia Barril para el lunes, déjalo apuntado","expect":"card","decide":"cancel","notes":"SALES_ORDER-F05"},
+    {"id":"owner.es.sales_order.order.list","app":"sales_order","tool":"sales_order.order.list","role":"owner","language":"es","phrase":"¿qué pedidos de los bares quedan por repartir?","expect":"read","notes":"SALES_ORDER-F08"},
+    {"id":"owner.es.sales_order.order.usual","app":"sales_order","tool":"sales_order.order.usual","role":"owner","language":"es","phrase":"¿qué suele pedirnos Bar La Esquina?","expect":"read","lookups":["customer.customer.list","sales_order.order.customers"],"notes":"SALES_ORDER-F02"},
+    {"id":"owner.es.sales_order.order.customers","app":"sales_order","tool":"sales_order.order.customers","role":"owner","language":"es","phrase":"¿cuánto nos debe Bar La Esquina antes de servirle más?","expect":"read","lookups":["customer.customer.list"],"notes":"SALES_ORDER-F01"}
+  ]
+}

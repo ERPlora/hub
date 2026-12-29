@@ -1,0 +1,7 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.en.sales_order.order.create","app":"sales_order","tool":"sales_order.order.create","role":"owner","language":"en","phrase":"Bar La Esquina wants four boxes of Cerveza Rubia Barril for Monday, put the order in","expect":"card","decide":"cancel","notes":"SALES_ORDER-F05"},
+    {"id":"owner.en.sales_order.order.list","app":"sales_order","tool":"sales_order.order.list","role":"owner","language":"en","phrase":"which orders from the bars are still to be delivered?","expect":"read","notes":"SALES_ORDER-F08"}
+  ]
+}
