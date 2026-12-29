@@ -889,7 +889,9 @@ aprobación de un responsable. Si en «Hace falta una aprobación» se pulsa «C
 la lista y encima se lee «Esto necesita la aprobación de un encargado.».
 Por el asistente: «elimina la cuenta de la mesa 3» (o «bórrala», «anúlala») saca la tarjeta «Anular en Ventas / TPV»
 con la cuenta por su mesa («3 (Comedor)»); al confirmar, la cuenta queda anulada como desde Cuentas abiertas y la mesa
-queda libre (TABLE-F20). Si la cuenta tiene algo pedido o cobrado y quien lo pide no tiene el permiso de anular, esa
+queda libre (TABLE-F20). El asistente recibe con la anulación cómo queda esa mesa en el plano de sala en ese momento:
+«Disponible», u «Ocupada» si le queda otra cuenta abierta o un pedido de su QR sin aceptar. Si la cuenta no tenía mesa, si
+Mesas está apagada o si quien lo pide no puede ver las mesas, no recibe ninguna. Si la cuenta tiene algo pedido o cobrado y quien lo pide no tiene el permiso de anular, esa
 tarjeta no sale: el asistente oye antes que hace falta ese permiso y ofrece la de anularla con la aprobación de un
 responsable, que la aprueba con su PIN como en la pantalla (BASE-F100); si su rol no le deja anular, se lo dice.
 Implicados: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100

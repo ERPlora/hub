@@ -16,6 +16,7 @@ from apps.customer.services.writes import lock_customers
 from apps.sale import events
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.queries.business import actor
+from apps.sale.queries.check_table import table_left
 from apps.sale.queries.order_voids import VOID_PERMISSION, refuse_unpermitted_void
 from apps.sale.queries.orders import ORDER_CHANGED, ORDER_NOT_FOUND, dish_allergens, find_order, order_detail
 from apps.sale.queries.people import member_name
@@ -30,6 +31,7 @@ from apps.sale.schemas.orders import (
     OrderSetStaffIn,
     OrderSplitIn,
     OrderSplitOut,
+    OrderVoidedOut,
 )
 from apps.sale.services.discounts import keep_discounts_when_joining, keep_discounts_when_splitting
 from apps.sale.services.line_vouchers import _release_vouchers
@@ -294,7 +296,7 @@ def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
     # without ordering needs no manager (TABLE-F21). One with something on it asks ``VOID_PERMISSION``.
     permission="sale.add_sale",
     input=OrderRefIn,
-    output=OrderOut,
+    output=OrderVoidedOut,
     ai={
         "description": "Void (delete) an open check before it is charged: it is kept as voided, never erased. What was "
         "already charged from it stays in its sales. An empty check (nothing ordered, nothing charged) can be voided by "
@@ -328,7 +330,7 @@ def void_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     # its own permission is the void's, so a cashier's request is one a manager approves with their PIN (BASE-F84).
     permission=VOID_PERMISSION,
     input=OrderRefIn,
-    output=OrderOut,
+    output=OrderVoidedOut,
     ai=AI(
         description="The manager's door to the very same void as sale.order.void, for an open check with something "
         "ordered or charged on it: kept as voided, never erased. An empty check is voided with sale.order.void.",
@@ -352,7 +354,7 @@ def void_ordered(ctx: OperationContext, data: OrderRefIn) -> dict:
 def _void_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = find_order(data.order_id, lock=True)
     if order.status == Order.Status.VOIDED:
-        return order_detail(order)
+        return order_detail(order) | {"table": table_left(ctx, order.pk)}
     if order.status != Order.Status.OPEN:
         raise Conflict(str(ORDER_UNAVAILABLE), code="sale.order_unavailable")
     refuse_unpermitted_void(ctx, order)
@@ -365,7 +367,7 @@ def _void_order(ctx: OperationContext, data: OrderRefIn) -> dict:
         update_fields=["status", "voided_by", "closed_at", "version", "updated_at"]
     )
     record_event(ctx, events.ORDER_VOIDED, {"order_id": str(order.id)})
-    return _out(order)
+    return _out(order) | {"table": table_left(ctx, order.pk)}
 
 
 @operation(

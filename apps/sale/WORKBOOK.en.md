@@ -908,7 +908,7 @@ read. Choose them again if the sale needs one." and the check stays as it was.
 Involved: CUSTOMER-F19, TABLE-F11, TABLE-F33
 
 ### SALE-F18 Delete an open check
-<!-- from WORKBOOK.md sha256:dd2d813c2362 -->
+<!-- from WORKBOOK.md sha256:597b387dd74c -->
 Status: done
 Vertical: common
 Actor: manager; an empty check, also the employee; one with something ordered, the cashier with a manager's approval
@@ -932,7 +932,9 @@ void or a manager's approval. If "Cancel" is pressed in "An approval is needed",
 the list and "This needs a manager's approval." is read on top.
 Through the assistant: "delete table 3's check" (or "remove it", "void it") brings the card "Void in Sales & POS" with
 the check by its table ("3 (Dining room)"); once confirmed, the check is voided as from Open checks and the table is
-left free (TABLE-F20). If the check has something ordered or charged and whoever asks lacks the permission to void, that
+left free (TABLE-F20). With the void the assistant is told how that table is on the floor plan at that moment:
+"Available", or "Occupied" if it has another check open or an order from its QR not yet accepted. If the check had no
+table, Tables is off or whoever asks may not see the tables, it is told of none. If the check has something ordered or charged and whoever asks lacks the permission to void, that
 card does not come: the assistant hears first that the permission is needed and offers the one to void it with a
 manager's approval, who approves it with their PIN as on the screen (BASE-F100); if their role does not let them void,
 it tells them so.

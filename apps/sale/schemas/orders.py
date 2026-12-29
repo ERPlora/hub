@@ -392,6 +392,24 @@ class OrderOut(Schema):
     )
 
 
+#: The statuses Tables shows a table with (Sales does not require Tables).
+TableStatusNow = Literal["available", "occupied", "reserved", "blocked", "inactive"]
+
+
+class CheckTableOut(Schema):
+    label: str = Field(description="The table with its zone, as Tables names it: «5 (Terrace)».")
+    status_now: TableStatusNow = Field(
+        description="How the table is now, without this check.", json_schema_extra={"choices_of": "table.shown_status"}
+    )
+    open_checks: int = Field(description="How many other checks are still open at it.")
+
+
+class OrderVoidedOut(OrderOut):
+    table: CheckTableOut | None = Field(
+        None, description="The table the check was at and how it is now; null: it was at none the reader may see."
+    )
+
+
 class OrderRow(Schema):
     id: UUID = Field(description="The check's id.")
     status: OrderStatus = Field(description="open, completed or voided.")
