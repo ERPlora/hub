@@ -3191,10 +3191,11 @@ Pasos:
   3. Su mensaje sale a la derecha tal cual lo escribió. Debajo, la burbuja del asistente, con tres puntos que se
      mueven hasta que llega el primer texto. En español, el asistente le trata de tú o de usted como ella le escribe
      (si no se nota, de tú, como las pantallas) y lo mantiene hasta el final de la respuesta, sin mezclarlos. Todo lo
-     que escribe va en el idioma de la persona, también lo que dice antes de sacar una tarjeta: ni una frase en inglés
-     ni palabras de otro alfabeto; los nombres de los registros, tal como están escritos. Lo que escribe justo antes de
-     consultar algo por su cuenta es su nota de trabajo, no la respuesta: sale de la burbuja en cuanto llega la consulta
-     (si no queda nada escrito, vuelven los tres puntos) y no se guarda en la conversación.
+     que escribe va en el idioma de la persona: ni una frase en inglés ni palabras de otro alfabeto; los nombres de los
+     registros, tal como están escritos. Lo que escribe justo antes de consultar algo por su cuenta o de sacar la
+     tarjeta de un cambio es su nota de trabajo, no la respuesta: sale de la burbuja en cuanto llega la consulta o la
+     tarjeta (si no queda nada escrito, vuelven los tres puntos) y no se guarda en la conversación. Solo se queda lo que
+     dice antes de la tarjeta de una acción peligrosa: el resumen que la persona revisa antes de confirmarla (BASE-F97).
   4. Mientras responde, «Enviar» se convierte en «Detener», «Adjuntar archivo» se apaga y la respuesta va
      apareciendo; la conversación baja sola hasta el final. Se puede ir escribiendo la siguiente
      pregunta, pero no se envía hasta que acaba esta.
@@ -3623,8 +3624,9 @@ Pasos:
   1. La persona pide una cadena («crea la categoría Bebidas y el producto Caña a 2,50 €»).
   2. El asistente la resuelve por rondas: lee lo que necesita sin preguntar (varias cosas en la misma ronda, si le
      hacen falta), pide una acción, se hace y sigue. Todo lo que dice va a la misma burbuja, y lo de cada ronda en su
-     propio párrafo: nunca pegado a lo de la anterior. Lo que escribe junto a una consulta es su nota de trabajo y sale
-     de la burbuja (BASE-F93); lo que dice junto a una tarjeta y lo que contesta al final se quedan.
+     propio párrafo: nunca pegado a lo de la anterior. Lo que escribe junto a una consulta o a la tarjeta de un cambio
+     es su nota de trabajo y sale de la burbuja (BASE-F93); lo que dice junto a la tarjeta de una acción peligrosa y lo
+     que contesta al final se quedan.
   3. Cada acción que cambia algo pide su propia tarjeta (BASE-F97), una detrás de otra, también las que pide en la
      misma ronda: aceptar o cancelar la primera no responde por las siguientes. Si detrás esperan más, la tarjeta lleva
      «Cancelar todo», que cancela esta y las que faltan.

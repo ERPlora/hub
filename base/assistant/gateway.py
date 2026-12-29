@@ -18,7 +18,7 @@ from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.http import StreamingHttpResponse
 from django.utils.translation import gettext
-from live.assistant import named, tool_name
+from live.assistant import named, risk, tool_name
 from live.context import OperationContext, Scope, get_builder
 from live.operations import get
 
@@ -262,9 +262,10 @@ def _refusal(status: int, error: dict, retry_after: str | None) -> dict:
     return {"type": "error", "code": "assistant.unavailable", "retriable": True}
 
 
-def _beside_reads(calls: list[dict]) -> bool:
-    """Whether ``calls`` all run without the person: reads, and the open pages' tools; a write waits on its card."""
-    return bool(calls) and not any((op := named(call["name"])) is not None and op.kind == "command" for call in calls)
+def _working_note(calls: list[dict]) -> bool:
+    """Whether what the model wrote beside ``calls`` is a working note: none is a dangerous write, whose card the person
+    checks against what it says first (a close's summary, the rectifying invoice to be)."""
+    return bool(calls) and not any((op := named(call["name"])) is not None and risk(op) == "high" for call in calls)
 
 
 def _assistant_message(text: str, calls: list[dict]) -> dict:
@@ -333,8 +334,8 @@ class _Round:
         if self.failed:
             kept = [_assistant_message(said, [])] if said else []
             return {"type": "done", "append": kept, "pending": [], "continuation": None, **closed}
-        # Beside reads, what it wrote is a working note, often in the English of what it read: not the answer, nor kept.
-        if _beside_reads(self.calls):
+        # A working note is often in the English of what it read: not the answer, nor kept.
+        if _working_note(self.calls):
             said, closed["note"] = "", True
         return {"type": "done", "append": [_assistant_message(said, self.calls)], "pending": self.calls, "continuation": self.token, **closed}
 
@@ -374,8 +375,8 @@ async def stream_turn(
     with what the browser keeps (``append``), the tools the model asked for (``pending``), their ``continuation``,
     whether the turn brought pages of the web (``web``: the gateway's ``{type: web}``, also before a failure; the
     browser sends it back with a report of the answer) and the web addresses erplora.com's own tools consulted
-    (``sources``, which the panel checks the answer's addresses against), and ``note`` when the tools it asked for all run
-    without the person: what it wrote beside them is a working note, which the panel takes out of the bubble and the
+    (``sources``, which the panel checks the answer's addresses against), and ``note`` when what it wrote beside the
+    tools it asked for is a working note (none is a dangerous write), which the panel takes out of the bubble and the
     conversation does not keep. A refusal of the gateway is a lone ``error``; a failure half way keeps what was said."""
     payload = {"hub": scope.key, "messages": messages, "instructions": instructions, "tools": tools}
     if continuation:

@@ -13,7 +13,7 @@
 //   (the card of a datum outside the screen's own list);
 // - `E2E-CHAIN <name>`: reads the items (`demo.item.list`), then asks to create one with that name, then says so;
 // - `E2E-STEPS <name>`: the same chain, speaking in every round (`STEPS_SAID` before the read, then before the write):
-//   the words beside the read are a working note the panel takes out, the rest their own paragraph (BASE-F101);
+//   both are working notes the panel takes out, only the answer after the card is left (BASE-F101);
 // - `E2E-NOTE`: a working note in English beside a read, whatever the language, then the answer (provider-note.ts);
 // - `E2E-READS`: asks for two reads in one answer, the items and how many are open, then says what each gave
 //   (`READS_SAID`), each by the result that answers its own call (BASE-F101);
