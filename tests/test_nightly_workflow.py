@@ -105,6 +105,13 @@ def test_playwright_stops_a_shard_before_github_cuts_its_job(nightly):
     assert 0 < cap <= job["timeout-minutes"] - 15
 
 
+def test_the_share_that_gets_the_slowest_sweeps_has_room_for_them(nightly):
+    # Playwright shares the specs by how many tests they hold, not by how long they take, and the slowest sweeps come
+    # one after another in the order of the files: toast-clear-of-controls (about 48 minutes on a runner),
+    # toast-kept-across-screens (25) and the unsaved-back-forms specs (20). The share they fall in needs two hours.
+    assert int(the_shards_step(nightly)["env"]["NIGHTLY_MAX_MINUTES"]) >= 150
+
+
 def test_each_shard_sets_the_stack_up_before_its_specs_on_the_whole_history(nightly):
     job = nightly["jobs"]["e2e"]
     checkout = step_using(job, "actions/checkout@")

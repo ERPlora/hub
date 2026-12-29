@@ -790,7 +790,7 @@ If it fails: as TABLE-F18.
 Involved: TABLE-F22, SALE-F30
 
 ### TABLE-F20 Delete the open check of a table in Sales
-<!-- from WORKBOOK.md sha256:88acc6cab292 -->
+<!-- from WORKBOOK.md sha256:e112d2f9eb0c -->
 Status: done
 Actor: manager
 Screen: Sales: Open checks
@@ -798,7 +798,8 @@ Steps:
 1. In **Sales → Open checks** the check of a table is deleted.
 2. The table check stays "Closed" and the table free if it has no other check left.
 In: from Sales, the voided check.
-Out: the table check closed; the table free.
+Out: the table check closed; the table free. To Sales, if it asks on voiding it, how the table is left on the floor
+plan, which is what the assistant tells (SALE-F18).
 If it fails: as TABLE-F18.
 Involved: TABLE-F21, SALE-F18
 
@@ -1258,11 +1259,11 @@ What Reservations sends when it calls (the same names as its notices `status_cha
   to paint it) and the search by name or phone (`find_customer`).
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:56d385aaaef8 -->
+<!-- from WORKBOOK.md sha256:40ece32b617f -->
 
 | App | What for | Service |
 |---|---|---|
-| Sales & POS | "Choose table" of the till (SALE-F19): the tables and their status, seating or seating again the check on screen, taking its table away and following the table of a check; the assistant's card says a table's check by its table, and the linked orders of a Customers card, by their table | `table.table.list`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order`, `table.session.by_orders` |
+| Sales & POS | "Choose table" of the till (SALE-F19): the tables and their status, seating or seating again the check on screen, taking its table away and following the table of a check; the assistant's card says a table's check by its table, and the linked orders of a Customers card, by their table; on voiding a table's check, how the table is left | `table.table.list`, `table.table.get`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order`, `table.session.by_orders` |
 | Reservations | Holding, moving and releasing the table of a booking and seating it, inside its operation | `table.hold.sync_reservation`, `table.hold.move_reservation`, `table.hold.release`, `table.session.open` |
 | Platform (Home) | The "Your tables" step of "Finish setting up your business" (TABLE-F02) | `table.floor.status` |
 | Online orders | Reads the tables and their open check, and seats the table of an accepted order with a check of origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `table.table.list`, `table.table.get`, `table.session.open` |
