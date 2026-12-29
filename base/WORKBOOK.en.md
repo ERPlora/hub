@@ -3295,7 +3295,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F05, BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:dbee0aeff6b5 -->
+<!-- from WORKBOOK.md sha256:077f5c1ba7d8 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3309,8 +3309,10 @@ Steps:
   3. Their message shows on the right just as they wrote it. Below, the assistant's bubble, with three dots that move
      until the first text arrives. In Spanish, the assistant addresses them with «tú» or «usted» as they write to it
      (when it does not show, «tú», as the screens do) and keeps it to the end of the answer, never mixing the two.
-     Everything it writes is in the person's language, also what it says while it looks things up or before it shows
-     a card: not a sentence in English nor words of another alphabet; records' names, as they are written.
+     Everything it writes is in the person's language, also what it says before it shows a card: not a sentence in
+     English nor words of another alphabet; records' names, as they are written. What it writes just before it looks
+     something up on its own is its working note, not the answer: it leaves the bubble as soon as the lookup comes (if
+     nothing written is left, the three dots come back) and is not kept in the conversation.
   4. While it answers, "Send" becomes "Stop", "Attach a file" turns off and the answer keeps
      appearing; the conversation scrolls down by itself. They can already write the next question, but it is not
      sent until this one ends.
@@ -3735,7 +3737,7 @@ failed: …" and the assistant tells it.
 Involved: BASE-F13, BASE-F84, BASE-F85, BASE-F97, BASE-F130
 
 ### BASE-F101 Ask it for several things in a row
-<!-- from WORKBOOK.md sha256:b63066914a0f -->
+<!-- from WORKBOOK.md sha256:d03752cee0e4 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3743,7 +3745,8 @@ Steps:
   1. The person asks for a chain ("create the category Drinks and the product Draught beer at €2.50").
   2. The assistant solves it in rounds: it reads what it needs without asking (several things in the same round, if it
      needs them), asks for an action, it is done and it goes on. All it says goes to the same bubble, and what each
-     round says in its own paragraph: never glued to the previous one.
+     round says in its own paragraph: never glued to the previous one. What it writes beside a lookup is its working
+     note and leaves the bubble (BASE-F93); what it says beside a card and what it answers at the end stay.
   3. Each action that changes something asks for its own card (BASE-F97), one after the other, also those it asks for
      in the same round: accepting or cancelling the first does not answer for the next ones. If more wait behind it,
      the card carries "Cancel all", which cancels this one and those left.

@@ -55,15 +55,16 @@ test('several things in a row: the read runs by itself, the write waits on its c
 });
 
 // flow: BASE-F101 (asking for several things in a row)
-test('BASE-F101 — several things in a row: what each round says is its own paragraph of the one bubble, never glued to the previous one', async ({ page }) => {
+test('BASE-F101 — several things in a row: what it says beside the card and after it are their own paragraphs of the one bubble; its note beside the read leaves', async ({ page }) => {
   const KEY = 'FIX-HUB-BASE-ASSISTANT-ROUNDS-TEXT-RUN-TOGETHER';
   await panelAtTheDesk(page);
   await askForACard(page, `E2E-STEPS Mesa pasos ${Date.now().toString(36)}`);
   await decide(page, 'cancel');
   await expect(panel(page).locator('[data-testid="assistant-send"]')).toBeVisible({ timeout: 30_000 });
-  // Three rounds (before the read, before the write, after the card), one bubble, one paragraph each.
+  // Three rounds (before the read, before the write, after the card), one bubble: what it wrote beside the read was a
+  // working note and left; the other two are a paragraph each.
   await expect(answers(page)).toHaveCount(1);
-  await expect(lastAnswer(page).locator('.assistant-md > p')).toHaveText([...STEPS_SAID.en, NOT_DONE.en]);
+  await expect(lastAnswer(page).locator('.assistant-md > p')).toHaveText([STEPS_SAID.en[1], NOT_DONE.en]);
   await lastAnswerAtEachSize(page, KEY);
   if (process.env.E2E_SAVE_STORAGE_STATE) await page.context().storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
 });
