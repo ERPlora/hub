@@ -9,8 +9,10 @@ from apps.flow.assistant_answer import ANSWER
 from apps.flow.models import FlowRun
 from apps.task.models import Task
 
+from base.tests.assistant_turns import said, wants
+
 from .conftest import CHAT, HUB_DB, NOON, QUOTA, ctx_for, run
-from .test_services_assistant_step import manual, said, start, step, wants
+from .test_services_assistant_step import manual, start, step
 
 pytestmark = HUB_DB
 

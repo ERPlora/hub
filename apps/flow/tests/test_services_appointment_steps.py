@@ -12,7 +12,6 @@ was granted it, once someone who may cancel anybody's appointment says yes. The 
 runs with its own permission, so the customer's cancellation policy goes on judging it.
 """
 
-import json
 
 import pytest
 from live import assistant as shared
@@ -32,9 +31,10 @@ from apps.appointment.tests.conftest import (  # noqa: F401 - anytime is a fixtu
     wall,
 )
 from apps.flow.models import Flow, FlowRun, Question
+from base.tests.assistant_turns import error_told, offered, said, wants
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
-from .conftest import CHAT, HUB_DB, QUOTA, ctx_for, make_flow, run
+from .conftest import CHAT, HUB_DB, ctx_for, make_flow, run
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime", "no_pauses")]
 
@@ -83,17 +83,6 @@ def step(operation: str, *names: str) -> dict:
 def run_step(operation: str, data: dict, grants: list[str] | None = None):
     flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[step(operation, *data)], grants=[operation] if grants is None else grants)
     return run("flow.flow.run", {"id": str(flow.id), "input": data})
-
-
-def wants(name: str, arguments: dict) -> dict:
-    call = {"type": "function_call", "call_id": "call_1", "name": name, "arguments": json.dumps(arguments)}
-    return {"output": [call], "continuation": "token-1", "quota": QUOTA}
-
-
-def said(text: str) -> dict:
-    """The step's answer, handed over with its tool."""
-    call = {"type": "function_call", "call_id": "call_answer", "name": "answer", "arguments": json.dumps({"text": text})}
-    return {"output": [call], "continuation": "token-answer", "quota": QUOTA}
 
 
 def assistant_books(worker, gateway, salon, mode: str, grants: list[str]) -> FlowRun:
@@ -160,7 +149,7 @@ def test_the_assistant_books_nothing_it_was_not_granted(gateway, worker, salon):
     assistant_books(worker, gateway, salon, "auto", [])
     assert Appointment.objects.count() == 0
     _, second = gateway.sent(CHAT)
-    assert json.loads(second.body["messages"][-1]["content"])["error"]["code"] == "not_available"
+    assert error_told(second) == "not_available"
 
 
 def test_the_booking_the_assistant_asked_first_is_made_on_the_yes(gateway, worker, salon):
@@ -251,7 +240,7 @@ def test_before_the_yes_nothing_is_cancelled_and_the_assistant_was_offered_it(ga
     assert ran.status == FlowRun.Status.ASKING
     assert status_of(beas) == "confirmed"
     [first] = gateway.sent(CHAT)
-    assert [tool["name"] for tool in first.body["tools"]] == ["appointment__appointment__cancel", "answer"]
+    assert offered(first) == ["appointment__appointment__cancel", "answer"]
 
 
 def test_the_yes_of_who_may_cancel_cancels_any_professionals_appointment(gateway, worker, beas):
@@ -318,8 +307,8 @@ def test_not_granted_it_is_neither_offered_nor_made(gateway, worker, beas):
     assert status_of(beas) == "confirmed"
     assert not Question.objects.filter(run_id=ran.id).exists()
     first, second = gateway.sent(CHAT)
-    assert [tool["name"] for tool in first.body["tools"]] == ["answer"]
-    assert json.loads(second.body["messages"][-1]["content"])["error"]["code"] == "not_available"
+    assert offered(first) == ["answer"]
+    assert error_told(second) == "not_available"
 
 
 def test_a_grant_withdrawn_after_asking_makes_nothing_on_the_yes(gateway, worker, beas):
@@ -334,8 +323,8 @@ def test_on_its_own_a_cancellation_that_slipped_in_is_never_offered_nor_made(gat
     # Written straight in the table, as an old row or a raw admin edit could leave it.
     ran = assistant_cancels(worker, gateway, beas, mode="auto")
     first, second = gateway.sent(CHAT)
-    assert [tool["name"] for tool in first.body["tools"]] == ["answer"]
-    assert json.loads(second.body["messages"][-1]["content"])["error"]["code"] == "not_available"
+    assert offered(first) == ["answer"]
+    assert error_told(second) == "not_available"
     assert status_of(beas) == "confirmed"
     assert not Question.objects.filter(run_id=ran.id).exists()
 
@@ -364,7 +353,7 @@ def test_after_the_yes_the_customers_cancellation_policy_still_judges_it(gateway
     worker()
     assert status_of(beas) == "confirmed"
     _, second = gateway.sent(CHAT)
-    assert json.loads(second.body["messages"][-1]["content"])["error"]["code"] == code
+    assert error_told(second) == code
 
 
 def test_the_card_of_the_yes_says_which_appointment_it_cancels(gateway, worker, beas, salon):

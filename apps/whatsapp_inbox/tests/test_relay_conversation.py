@@ -27,11 +27,10 @@ from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
     door_takes,
     outbound,
     restaurant,
-    said,
     said_before,
     salon,
-    wants,
 )
+from base.tests.assistant_turns import said, wants
 
 pytestmark = HUB_DB_COMMITTED
 

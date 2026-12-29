@@ -29,7 +29,7 @@ en su fecha (FLOW-F21, F22), y también con **Ejecutar ahora**.
 Solo el **propietario** y el **administrador** ven, montan y cambian las automatizaciones: una
 automatización actúa en nombre del negocio sin nadie delante. El **responsable** y el **empleado** solo
 contestan lo que una automatización les pregunta, en **Esperan tu respuesta** (FLOW-F29): es lo único que
-ven de la app.
+ven de la app. La campana y la app instalada les avisan cuando hay algo que contestar (FLOW-F40).
 
 ### Con el asistente
 
@@ -216,6 +216,7 @@ la barra vuelve a las automatizaciones (FLOW-F08).
 | FLOW-F37 | Paso «Pedírselo al asistente» | hecho |
 | FLOW-F38 | El asistente hace el paso que le toca dentro de una automatización | hecho |
 | FLOW-F39 | El SaaS atiende el paso de IA de una automatización | hecho |
+| FLOW-F40 | Enterarse de que una automatización espera tu respuesta | hecho |
 
 ### FLOW-F01 Entrar en Automatizaciones
 Estado: hecho (servidor y pantalla)
@@ -1066,7 +1067,7 @@ lo pregunte» (FLOW-F37, F38).
 Si falla: una pregunta vacía, o una espera de menos de una hora o de más de 30 días («1.000» son mil horas, no
 una), no se guarda, con el motivo en rojo debajo de su campo, que sigue diciendo lo escrito; una pregunta que nombra
 un secreto tampoco.
-Implicados: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38
+Implicados: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38, FLOW-F40
 
 ### FLOW-F29 Contestar lo que pregunta una automatización
 Estado: hecho
@@ -1108,7 +1109,7 @@ hecho nada.», «Esta pregunta se le hizo a otra persona: tú no puedes contesta
 en pausa, un sí (o un no que sigue) se niega en tu idioma con «Esta automatización está en pausa:
 enciéndela para ejecutarla.» y la pregunta espera; un no que para la ejecución sí se acepta. Borrar la
 automatización cancela sus preguntas.
-Implicados: FLOW-F16, FLOW-F28, FLOW-F30
+Implicados: FLOW-F16, FLOW-F28, FLOW-F30, FLOW-F40
 
 ### FLOW-F30 Cerrar lo que nadie contestó a tiempo
 Estado: hecho
@@ -1127,7 +1128,7 @@ a tiempo». Un segundo repaso no vuelve a cerrar nada.
 Si falla: una pregunta vencida que aún no ha cerrado el repaso ya no se puede contestar; si la automatización
 está en pausa y tocaba seguir, la ejecución se cancela («Cancelada: la automatización se puso en pausa
 mientras esperaba.»). Si alguien contesta justo cuando la cierra el repaso, gana uno solo.
-Implicados: FLOW-F16, FLOW-F28, FLOW-F29
+Implicados: FLOW-F16, FLOW-F28, FLOW-F29, FLOW-F40
 
 ### FLOW-F31 Mandar un mensaje a un cliente
 Estado: hecho
@@ -1421,7 +1422,7 @@ los 5 minutos, desde lo que ya había hecho. Si alguien dice que sí cuando la a
 hace, y el aviso la nombra como el historial: ««…» ya no está permitida o disponible, así que el cambio del
 asistente no se ha hecho.»; si la acción ya no existe, «Esa acción ya no está permitida o disponible, así que el
 cambio del asistente no se ha hecho.».
-Implicados: APPOINTMENT-F06, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F39
+Implicados: APPOINTMENT-F06, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F39, FLOW-F40
 
 ### FLOW-F39 El SaaS atiende el paso de IA de una automatización
 Estado: hecho
@@ -1445,6 +1446,28 @@ un negocio que no funciona o una petición que no cuadra, no. Las automatizacion
 cupo del mes. Si el asistente pide buscar en la web aunque no se le ofrezca, no se busca: recibe el motivo, para
 decirlo, sin que el Hub vea nada ni se gaste nada de las búsquedas del negocio.
 Implicados: FLOW-F37, FLOW-F38
+
+### FLOW-F40 Enterarse de que una automatización espera tu respuesta
+Estado: hecho
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Automatizaciones
+Pasos:
+1. Una automatización se para a preguntar, o el asistente quiere hacer un cambio con «Que me lo pregunte». La campana
+   del Hub cuenta las preguntas que puedes contestar tú, las mismas que enseña **Esperan tu respuesta**: «1 automatización espera tu respuesta» («2 automatizaciones esperan tu respuesta»), con
+   «Nada sigue adelante hasta que digas que sí o que no.»; el aro de la campana enseña lo que queda para que caduque
+   la primera.
+2. «Contestar ahora» abre **Automatizaciones**, con **Esperan tu respuesta** arriba del todo.
+3. En la app instalada avisa además una notificación del sistema, una por pregunta: «Una automatización espera tu
+   respuesta», con la automatización y lo que pregunta («Contestar por WhatsApp · Reservar una mesa»; en un cambio
+   del asistente, su acción en tu idioma). Al tocarla se abre **Automatizaciones**.
+4. Al contestarla alguien, al caducar o al borrar la automatización, la campana deja de contarla sola; sin
+   ninguna, no sale.
+Entra: las preguntas que esperan y lo que la persona puede contestar.
+Sale: el recuento (`flow.question.count_pending`) y los avisos (`flow.question.notices`); nada cambia.
+Si falla: la campana conserva lo último que leyó y lo dice con **Reintentar**; la pregunta sigue en **Esperan tu
+respuesta**. Con las notificaciones negadas en el dispositivo, avisa solo la campana.
+Implicados: la campana de la barra superior, los avisos de la app instalada, BASE-F113, FLOW-F28, FLOW-F29, FLOW-F30,
+FLOW-F38
 
 ## Servicios: lo que entra y lo que sale
 
@@ -1485,6 +1508,8 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Los nombres de los secretos del negocio, nunca su valor, y si el servidor puede guardarlos (en vivo) | gestionar | F26, F27 | `flow.secret.list` |
 | Las preguntas que espera contestar esta persona, las que caducan antes primero, hasta 100, y de cada cambio del asistente su acción y sus datos en palabras, leídos como esa persona y en su idioma (en vivo) | contestar | F01, F29, F38 | `flow.question.list` |
 | Una pregunta que espera respuesta, como sale en «Esperan tu respuesta», solo para quien puede contestarla | contestar (su rol) | F29 | `flow.question.get` |
+| Cuántas preguntas esperan la respuesta de esta persona y cuándo caduca la primera: lo cuenta la campana; no es herramienta del asistente (en vivo) | contestar | F40 | `flow.question.count_pending` |
+| Las preguntas que esperan su respuesta hechas hace poco, de la más nueva a la más antigua, con su automatización y qué preguntan: los avisos del dispositivo; no es herramienta del asistente (en vivo) | contestar | F40 | `flow.question.notices` |
 | Las automatizaciones hechas que traen las apps activas, con lo que hacen, sus permisos y por qué, y la que se montó de cada una (encendida, «Versión nueva», qué repararía); y las que el negocio no puede usar, con su motivo (en vivo; el asistente sigue leyendo con `offset` donde se cortó una respuesta que no le cabía de una vez) | ver | F01, F33–F36 | `flow.recipe.list` |
 | La automatización que se montó desde una que trae otra app: lo que lee la tarjeta del asistente para nombrarla al pausarla, restaurarla o repararla, y lo que esas acciones comprueban antes de enseñarla; no es una herramienta del asistente ni tiene ruta en la API | ver | F34–F36 | `flow.recipe.automation` |
 
@@ -1857,6 +1882,11 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   LOCKED` y luego su pregunta; nunca coge la automatización, así que no se cruza con quien contesta. Un paso
   posterior lee `steps.<id>.approved`, `.expired`, `.note` y `.answered_by`. Borrar la automatización cancela
   sus ejecuciones `asking` y sus preguntas. Este paso no pide permiso: no hace nada fuera de la app.
+- **Quién se entera** (FLOW-F40): la campana (`bell` de `apps.py`) lee `flow.question.count_pending` y los avisos del
+  dispositivo (`notices`), `flow.question.notices`, con `at` = cuándo se preguntó. Las dos (`queries/notices.py`)
+  comparten con `flow.question.list` la única definición de lo que una persona puede contestar (`pending_for`) y se
+  refrescan con `WAITING_EVENTS` de `events.py`: las preguntas y `flow.run.finished`, porque cancelar una ejecución
+  cierra la suya.
 - **Retención** (hub#699: 90 días fijos, sin ajuste por hub): la tarea programada
   `flow.run.prune` (`17 * * * *`, como mucho una vez por hora y solo cuando hay algo que olvidar) borra como
   mucho `PRUNE_BATCH` (500) ejecuciones terminadas (`succeeded`, `stopped`, `failed`, `cancelled`) cuya hora de

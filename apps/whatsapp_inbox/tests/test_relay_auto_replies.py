@@ -39,6 +39,7 @@ from apps.reservation.tests.conftest import make_reservation, open_week, set_rul
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, A, connect, ctx_for, receive, run
 from base.models.scheduler import TaskSchedule
+from base.tests.assistant_turns import offered, said, wants
 from base.tests.fake_gateway import gateway, signed  # noqa: F401 - the fixture
 from base.tenancy.context import current_alias
 
@@ -46,23 +47,11 @@ pytestmark = HUB_DB_COMMITTED
 
 CHAT = "/internal/assistant/chat"
 SEND = "/internal/whatsapp/send"
-QUOTA = {"used": 1, "limit": 300, "resets_at": "2026-11-01T00:00:00Z", "demo": False}
 TABLE_REF = "whatsapp_inbox/reservation_from_whatsapp"
 BOOKING_REF = "whatsapp_inbox/appointment_from_whatsapp"
 LUCIA = "+34600111222"
 THANKS = "Thanks for writing! Let me check the reservations book and I will come straight back to you."
 SORRY = "Sorry, I cannot answer you right now. Someone from the team will write to you here as soon as they can."
-
-
-def said(text: str) -> dict:
-    """The step's answer, handed over with its tool."""
-    call = {"type": "function_call", "call_id": "call_answer", "name": "answer", "arguments": json.dumps({"text": text})}
-    return {"output": [call], "continuation": "token-answer", "quota": QUOTA}
-
-
-def wants(name: str, arguments: dict) -> dict:
-    call = {"type": "function_call", "call_id": "call_1", "name": name.replace(".", "__"), "arguments": json.dumps(arguments)}
-    return {"output": [call], "continuation": "token-1", "quota": QUOTA}
 
 
 def door_takes(gateway, times: int) -> None:  # noqa: F811 - the fixture
@@ -72,10 +61,6 @@ def door_takes(gateway, times: int) -> None:  # noqa: F811 - the fixture
 
 def outbound() -> list[str]:
     return list(Message.objects.filter(direction="outbound").order_by("created_at", "id").values_list("body", flat=True))
-
-
-def offered(seen) -> list[str]:
-    return [tool["name"] for tool in seen.body["tools"]]
 
 
 def said_before(prompt: str) -> str:

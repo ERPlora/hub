@@ -11,7 +11,6 @@ the same way (hub#634): test_services_appointment_steps.py.
 """
 
 import datetime as dt
-import json
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -20,9 +19,10 @@ from live.errors import InvalidPayload, PermissionDenied
 
 from apps.flow import queries, recipes
 from apps.flow.models import Flow, FlowRun, Question
+from base.tests.assistant_turns import error_told, offered, said, wants
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
-from .conftest import A, CHAT, HUB_DB, QUOTA, ctx_for, make_flow, run
+from .conftest import A, CHAT, HUB_DB, ctx_for, make_flow, run
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("no_pauses")]
 
@@ -54,17 +54,6 @@ def assistant(tools=(CANCEL,), **more) -> dict:
 
 def document(*steps) -> dict:
     return {"name": "Cancel by message", "trigger": {"kind": "manual"}, "steps": list(steps)}
-
-
-def said(text: str) -> dict:
-    """The step's answer, handed over with its tool."""
-    call = {"type": "function_call", "call_id": "call_answer", "name": "answer", "arguments": json.dumps({"text": text})}
-    return {"output": [call], "continuation": "token-answer", "quota": QUOTA}
-
-
-def wants(name: str, arguments: dict) -> dict:
-    call = {"type": "function_call", "call_id": "call_1", "name": name, "arguments": json.dumps(arguments)}
-    return {"output": [call], "continuation": "token-1", "quota": QUOTA}
 
 
 def status_of(reservation) -> str:
@@ -232,15 +221,15 @@ def test_on_its_own_a_cancellation_that_slipped_in_is_never_offered_nor_made(gat
     worker.request("flow.flow.run", {"id": str(flow.id), "input": {"name": "Ana"}})
     worker()
     first, second = gateway.sent(CHAT)
-    assert [tool["name"] for tool in first.body["tools"]] == ["answer"]
-    assert json.loads(second.body["messages"][-1]["content"])["error"]["code"] == "not_available"
+    assert offered(first) == ["answer"]
+    assert error_told(second) == "not_available"
     assert status_of(booked) == "pending"
 
 
 def test_asking_first_the_cancellation_is_offered_to_the_assistant(gateway, worker, booked):
     waiting_cancellation(worker, gateway, booked)
     [first] = gateway.sent(CHAT)
-    assert [tool["name"] for tool in first.body["tools"]] == ["reservation__reservation__cancel", "answer"]
+    assert offered(first) == ["reservation__reservation__cancel", "answer"]
 
 
 def test_a_plain_cancel_step_that_slipped_in_cancels_nothing(booked):

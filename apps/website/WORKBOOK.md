@@ -293,8 +293,8 @@ Pasos:
    web) o **Servicios** (los
    ofrecidos); solo salen los de las apps activas en el negocio.
 3. Si quieres, elige las **Categorías** (ninguna = **Todas las categorías**; una que se elimina deja de contar, y si no
-   queda ninguna salen todas) y si se ven los precios con **Mostrar precios**. Se guarda solo, como el resto del
-   borrador.
+   queda ninguna salen todas; una que se crea o se renombra en su app sale así al volver a Página web) y si se ven los
+   precios con **Mostrar precios**. Se guarda solo, como el resto del borrador.
 Entra: la fuente, las categorías elegidas y si se ven los precios.
 Sale: en la vista previa y, al publicar, en la página: el catálogo agrupado por categoría en su orden (lo que no tiene
 categoría, al final), hasta 200 elementos, con píldoras para saltar de categoría si hay dos o más. Cada producto lleva
@@ -323,7 +323,9 @@ Pasos:
 1. En un ordenador, la vista previa está al lado del editor; en una tableta, en un móvil o con el asistente abierto al
    lado, pulsa la pestaña **Vista previa** (**Editar** vuelve al editor).
 2. **Ordenador** la enseña como en la ventana de un ordenador, reducida para que quepa en su caja, y **Móvil**, al ancho
-   de un móvil; **Recargar la vista previa** la vuelve a pedir y se recarga sola tras cada guardado.
+   de un móvil; **Recargar la vista previa** la vuelve a pedir y se recarga sola tras cada guardado y al volver a
+   Página web desde otra pantalla, con lo que las otras apps hayan cambiado mientras (un producto ocultado o vuelto a
+   mostrar, su precio, su nombre).
 Entra: el borrador guardado.
 Sale: el borrador pintado por el mismo código que la página pública, con el diseño, los colores y el catálogo de ese
 momento y lo que ponen en ella las otras apps del negocio: «Nuestros menús», **Reservar** (también el primer botón de

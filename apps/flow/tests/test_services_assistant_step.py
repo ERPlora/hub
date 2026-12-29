@@ -21,6 +21,7 @@ from apps.flow.apps import RUN_ACTOR
 from apps.flow.models import Flow, FlowRun, Question
 from apps.task.models import Task
 from base.models import Hub
+from base.tests.assistant_turns import offered, said, wants
 from base.tests.fake_gateway import gateway, signed  # noqa: F401 - the fixture
 
 from .conftest import A, CHAT, HUB_DB, NOON, QUOTA, ctx_for, make_flow, run
@@ -34,17 +35,6 @@ def no_pauses(monkeypatch):
     monkeypatch.setattr(once, "PAUSES", (0, 0))
 
 
-def said(text: str, **more) -> dict:
-    """The step's answer, handed over with its tool."""
-    call = {"type": "function_call", "call_id": "call_answer", "name": "answer", "arguments": json.dumps({"text": text})}
-    return {"output": [call], "continuation": "token-answer", "quota": QUOTA} | more
-
-
-def wants(name: str, arguments: dict, call_id: str = "call_1", token: str = "token-1") -> dict:
-    call = {"type": "function_call", "call_id": call_id, "name": name, "arguments": json.dumps(arguments)}
-    return {"output": [call], "continuation": token, "quota": QUOTA}
-
-
 def step(**more) -> dict:
     return {"id": "s1", "kind": "assistant", "prompt": "Help {{input.name}}", "tools": ["task.task.list", "task.task.create"]} | more
 
@@ -55,10 +45,6 @@ def manual(steps, grants=("task.task.list", "task.task.create")) -> Flow:
 
 def start(worker, flow, name="Ana"):
     return worker.request("flow.flow.run", {"id": str(flow.id), "input": {"name": name}})
-
-
-def offered(seen) -> list[str]:
-    return [tool["name"] for tool in seen.body["tools"]]
 
 
 def test_run_now_answers_at_once_and_the_worker_asks_the_assistant(gateway, clock, worker):
