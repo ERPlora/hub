@@ -20,8 +20,8 @@ class AppHelpIn(Schema):
         "",
         max_length=60,
         description=(
-            "The id of one task of that app (e.g. «TABLE-F01»), to read it alone: its steps, what happens if it fails "
-            "and the tools that do it. Empty: every task, without their tools."
+            "The id of one task of that app, as the whole help or its manual gives it, to read it alone: its steps, "
+            "what happens if it fails and the tools that do it. Empty: every task, without their tools."
         ),
     )
     offset: ReadOn = 0
