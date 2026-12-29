@@ -1392,7 +1392,7 @@ request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:78c2e3b906a1 -->
+<!-- from WORKBOOK.md sha256:374af8aa0dfb -->
 Status: done
 Actor: the platform, assistant
 Screen: none (it is seen in History)
@@ -1407,7 +1407,8 @@ Steps:
    even if it is asked for another person's. In an automation another app brings, also those its app fixed
    after it was set up (FLOW-F36). Here the assistant does not search the web, even though it can in the chat:
    what it answers is kept in the run and in the history, and the search engine's terms do not allow keeping
-   its results, not even in part (FLOW-F39). It does have today's date and time and the exchange rate between
+   its results, not even in part (FLOW-F39). It does have the business's date and time with the next seven
+   days by their names (BASE-F93) and the exchange rate between
    currencies, as in the chat.
 3. What the assistant looks up is done on the spot and nobody is asked; the history says "The assistant used
    "…".". What it looks up or changes reaches it as in the chat: times in the business's time and amounts in their

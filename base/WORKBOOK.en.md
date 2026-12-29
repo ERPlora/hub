@@ -379,7 +379,7 @@ action?", what it will do, in which app and with which data, and "Run it" and "C
 behind it). In a dangerous action, each datum on its own line and a box to type what it asks before "Run it".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:547d7d9461f6 -->
+<!-- from WORKBOOK.md sha256:02ee8f3eb6e2 -->
 
 | State | What the person sees |
 |---|---|
@@ -411,7 +411,7 @@ In the assistant's panel:
 | State | What the person sees |
 |---|---|
 | Loading | Three dots that move in the assistant's bubble until the first text arrives ("The assistant is writing" for the screen reader). |
-| Empty | The sparkles, "Ask me about your sales, your stock or anything about your business." (opened from the setup, "Review your business's setup. Choose an option or write your question.") and the shortcuts. An answer that ends without saying anything: "(no answer)". |
+| Empty | The sparkles, "Ask me about your sales, your stock or anything about your business." (opened from the setup, "Review your business's setup. Choose an option or write your question.") and the shortcuts. An answer that ends without saying anything: "I could not answer this. Try asking it another way." |
 | Error | In the bubble, with its way out: "The assistant could not be reached. Check the connection and try again.", "The assistant is not available right now. Try again in a few minutes." or "The answer was cut off.", with "Try again"; "The assistant is not available for this business: contact ERPlora's support.", without "Try again"; "This conversation is too long: start a new one." with "New conversation"; "Your session has ended. Sign in again to keep talking." with "Sign in again". Without Internet, in the foot, "No connection: you can write, and send when it is back.". |
 | No permission | What the person cannot do with their buttons, the assistant cannot either: it is not offered and, if it tries, the receipt reads "Not done, not allowed: …". With the month's messages spent, whoever is not the owner sees "Ask the business's owner to upgrade the plan." instead of "Upgrade plan"; in ERPlora's own business, which has no plan, nobody sees either: "This is ERPlora's own business: it has no plan.". |
 
@@ -3295,7 +3295,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F05, BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:2fb66a2b7472 -->
+<!-- from WORKBOOK.md sha256:dbee0aeff6b5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3319,7 +3319,8 @@ Steps:
      own screens, such as the Home or the bell, and the plans) and answers only with what it says, and ends the answer
      with a "Source: …" line naming the section it comes from (its headings or, when it has none, its path), so the
      person can check it and read more; if the documentation does not cover it, it says so instead of making it up.
-  6. If the assistant ends without saying anything, the bubble reads "(no answer)".
+  6. If the assistant ends without saying anything, the bubble reads "I could not answer this. Try asking it another
+     way."
   7. "Stop" cuts what was left: what was already written stays, with "Stopped." below.
   8. If they ask for something done with the business's data ("raise the drinks by 5 %", "add the tonic water at
      €2.50"), the assistant does it with the same actions that person has on the screens of their apps, and what
@@ -3328,16 +3329,18 @@ Steps:
      it say on which screen it is done. If what was asked is done by an app the business does not have on, it says
      which app it is and offers to turn it on (BASE-F24).
   9. The assistant knows from the start where the business is and what time it is there: its country, its time zone
-     with the date and time at that moment, the business's language and the one the person chose in "My profile", its
-     sector, the apps it has on, to whoever runs it its plan and how many apps it counts (only those the business
-     chose, as Apps says) and, to whoever may see them, the settings of Sales & POS, Cash register and Reservations
-     when they are on (how it charges, how the drawer opens and closes, whether each reservation needs a phone); it
-     does not have to look them up for each question. Every date and time it says is in the business's time, the one the
-     screens show, never in UTC: in a bar in Madrid, what happened at 16:18 it tells at 16:18, not at 15:18. Every
-     amount it says is in the currency and with the decimals the screens show: what a customer's card says is «€3.60»
-     it tells as €3.60, never as €360.00. An option of a closed list it says by the name the screens give it in the
-     person's language, never by its code: of a customer just added it says she came "Walk-in", not "walk_in". A tax
-     category it says by its name, the one Taxes gives it, never by its key: of a product just added it says
+     with the date and time at that moment and the next seven days with their names, the business's language and the
+     one the person chose in "My profile", its sector, the apps it has on, to whoever runs it its plan and how many
+     apps it counts (only those the business chose, as Apps says) and, to whoever may see them, the settings of Sales
+     & POS, Cash register and Reservations when they are on (how it charges, how the drawer opens and closes, whether
+     each reservation needs a phone); it does not have to look them up for each question. Every date and time it says
+     is in the business's time, the one the screens show, never in UTC: in a bar in Madrid, what happened at 16:18 it
+     tells at 16:18, not at 15:18. It says the day of the week as it is: on Tuesday 29 December, "tomorrow" is
+     Wednesday 30 December. Today is the date on the business's clock, also past midnight with the place still open.
+     Every amount it says is in the currency and with the decimals the screens show: what a customer's card says is
+     «€3.60» it tells as €3.60, never as €360.00. An option of a closed list it says by the name the screens give it
+     in the person's language, never by its code: of a customer just added it says she came "Walk-in", not "walk_in".
+     A tax category it says by its name, the one Taxes gives it, never by its key: of a product just added it says
      "Restaurant — food", not "restaurant.food".
 In: what the person writes; the whole conversation travels with each question (BASE-F102).
 Out: the question to erplora.com, which answers it and counts it in the month's messages (BASE-F104).
