@@ -183,6 +183,16 @@ function unlessRefused(then: () => void): void {
   height: 100%;
 }
 
+/* The window that fills a phone. Too low for a line over the figures and the buttons, as the keyboard leaves it, all of
+   it scrolls together (also in OrderLines); taller, they stay at its foot. The lowest phone with no keyboard, at the
+   largest interface size, leaves the panel 25 rem. */
+@media (max-width: 639.98px) {
+  .order-panel {
+    container: order-panel / size;
+    overflow-y: auto;
+  }
+}
+
 .order-panel__head {
   display: grid;
   gap: 2px;
@@ -207,6 +217,13 @@ function unlessRefused(then: () => void): void {
   min-height: 0;
   overflow-y: auto;
   padding: 0 16px 12px;
+}
+
+@container order-panel (max-height: 24.5rem) {
+  .order-panel__body {
+    min-height: auto;
+    overflow: visible;
+  }
 }
 
 .order-panel__foot {

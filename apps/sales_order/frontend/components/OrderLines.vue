@@ -198,4 +198,25 @@ function boxes(item: DraftItem, text: string): void {
 .order-lines__grow {
   flex: 1;
 }
+
+/* Under a phone's keyboard (OrderPanel) the field typed in comes into view with its line's name over it, and the discount
+   with room for its reason under it (part of the field once it is said): its field goes before the boxes, or the three
+   would not fit. */
+@container order-panel (max-height: 24.5rem) {
+  .order-lines__controls {
+    order: 1;
+  }
+
+  .order-lines__controls :deep(input) {
+    scroll-margin-top: 6.25rem;
+  }
+
+  .order-lines .order-lines__line > ion-input {
+    scroll-margin: 4.75rem 0 2.75rem;
+  }
+
+  .order-lines .order-lines__line > ion-input.ion-invalid {
+    scroll-margin-bottom: 0;
+  }
+}
 </style>
