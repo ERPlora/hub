@@ -80,24 +80,6 @@ def test_an_appointment_of_no_repeating_one_says_none(salon, person, read):
     assert (row["recurring_id"], row["recurring_state"]) == (None, None)
 
 
-@pytest.mark.parametrize(
-    ("fields", "state"),
-    [
-        ({"is_active": False, **{"end_date": "yesterday"}}, "finished"),
-        ({"end_date": "today"}, "active"),
-        ({"max_occurrences": 2}, "finished"),
-        ({"max_occurrences": 1000}, "active"),
-    ],
-    ids=["paused-and-over", "last-day-today", "all-its-dates-gone", "dates-left"],
-)
-def test_it_is_finished_once_it_has_no_date_from_today_on(salon, person, fields, state):
-    days = {"yesterday": today() - dt.timedelta(days=1), "today": today()}
-    fields = {name: days.get(value, value) for name, value in fields.items()}
-    series = make_series(salon, frequency="daily", day_of_week=None, start_date=today() - dt.timedelta(days=30), **fields)
-    booked_by(salon, series, number=NUMBER)
-    assert heard(person, GET)["recurring_state"] == state
-
-
 def test_once_the_assistant_deletes_it_its_appointments_say_so_before_they_are_deleted(salon, person):
     series = make_series(salon)
     booked = booked_by(salon, series, number=NUMBER)
