@@ -1,6 +1,7 @@
 """The signed authorisation (VERIFACTU-F05, F06): its new state left in the audit trail, and the
 authorisation sent to ERPlora (``verifactu.representation.submit``)."""
 
+from uuid import UUID
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -15,8 +16,9 @@ from apps.verifactu.queries.authorisation import saas_unreachable
 from apps.verifactu.queries.config import config_out
 from apps.verifactu.queries.country import refuse_outside_spain
 from apps.verifactu.queries.route import ISSUER_MISSING, config_row, issuer_configured, issuer_identity
-from apps.verifactu.schemas.authorisation import RepresentationSubmitIn
+from apps.verifactu.schemas.authorisation import RepresentationRecordIn, RepresentationSubmitIn
 from apps.verifactu.schemas.config import ConfigOut
+from base import outbound
 
 from .writes import CONFIGURE, _changed, _config, _event
 
@@ -142,18 +144,13 @@ def _representation_payload(  # noqa: C901, PLR0912
         "A person at ERPlora reviews it; until then it is under review. This Hub keeps none of the documents.",
         "risk": "high",
     },
+    # erplora.com hands over the business's new state before it answers: a transaction open meanwhile would refuse it.
+    database=False,
 )
 def submit_representation(
     ctx: OperationContext, data: RepresentationSubmitIn
 ) -> ConfigOut:
-    refuse_outside_spain(ctx)
-    erplora_route.refuse_unavailable(ctx.scope)
-    hub_id = config_row().hub_id
-    if hub_id is None:
-        raise Conflict(str(HUB_UNREGISTERED), code="verifactu.hub_unregistered")
-    if not issuer_configured():
-        raise Conflict(str(ISSUER_MISSING), code="verifactu.issuer_missing")
-    payload = _representation_payload(data, *issuer_identity())
+    hub_id, payload = outbound.apart(_to_send, ctx, data)
     try:
         result = representation.submit(
             hub_id, payload, language=ctx.language or "en"
@@ -170,25 +167,47 @@ def submit_representation(
         ) from None
     except representation.SaasUnreachable:
         raise saas_unreachable() from None
-    # Locked only now: nothing is held while the documents travel.
-    config = _config()
-    submitted_at = result.submitted_at or timezone.now()
-    if config.representation_status != Config.Representation.APPROVED:
-        # The account's photo says it too; until then the Hub knows it is under review. An approved one stays in
-        # force (and keeps filing) until a person approves the new one.
-        config.representation_status = Config.Representation.SUBMITTED
-        config.representation_updated_at = submitted_at
-        config.representation_reason = ""
-    _changed(
-        ctx,
-        config,
-        "representation_submitted",
-        {
-            "version": result.version,
-            "submitted_at": submitted_at,
-            "document_type": data.signer_document_type,
-            "documents": [name for name, value in payload["documents"].items() if value],
-        },
-        fields=["representation"],
+    sent = RepresentationRecordIn(
+        version=result.version,
+        submitted_at=result.submitted_at or timezone.now(),
+        document_type=data.signer_document_type,
+        documents=[name for name, value in payload["documents"].items() if value],
     )
+    return outbound.apart(record_representation, ctx, sent)
+
+
+def _to_send(ctx: OperationContext, data: RepresentationSubmitIn) -> tuple[UUID, dict]:
+    """The business's id at ERPlora and the body to send, or why it cannot be sent."""
+    refuse_outside_spain(ctx)
+    erplora_route.refuse_unavailable(ctx.scope)
+    hub_id = config_row().hub_id
+    if hub_id is None:
+        raise Conflict(str(HUB_UNREGISTERED), code="verifactu.hub_unregistered")
+    if not issuer_configured():
+        raise Conflict(str(ISSUER_MISSING), code="verifactu.issuer_missing")
+    return hub_id, _representation_payload(data, *issuer_identity())
+
+
+@operation(
+    "verifactu.representation.record",
+    kind="command",
+    permission=CONFIGURE,
+    input=RepresentationRecordIn,
+    output=ConfigOut,
+    ai={
+        "description": "Not an assistant tool: keeps what ERPlora answered to verifactu.representation.submit.",
+        "risk": "high",  # an automation never says that an authorisation was sent
+    },
+)
+def record_representation(ctx: OperationContext, data: RepresentationRecordIn) -> ConfigOut:
+    config = _config()
+    told = config.representation_updated_at
+    if config.representation_status != Config.Representation.APPROVED and (told is None or told < data.submitted_at):
+        # The account's photo says it too; until then the Hub knows it is under review. What the photo already told of
+        # this authorisation or a later one stays, and an approved one stays in force (and keeps filing) until a person
+        # approves the new one.
+        config.representation_status = Config.Representation.SUBMITTED
+        config.representation_updated_at = data.submitted_at
+        config.representation_reason = ""
+    _changed(ctx, config, "representation_submitted", data.model_dump(), fields=["representation"])
     return config_out(config, ctx)

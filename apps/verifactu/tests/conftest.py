@@ -227,6 +227,12 @@ def committed_factory_data(factory_data):
     run("invoice.issuer.update", ISSUER)
 
 
+def committed(test):
+    """A test on committed data, the business ``A``'s factory data and issuer planted again: for what reads or keeps on
+    connections of its own, or loses its session."""
+    return HUB_DB_COMMITTED(pytest.mark.usefixtures("committed_factory_data")(test))
+
+
 @pytest.fixture
 def committed_factory_data_b(factory_data_b, in_business_b):
     """The business ``B``'s factory data and issuer, for a transactional test that works in it too."""

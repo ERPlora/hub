@@ -33,6 +33,7 @@ from apps.verifactu.tests.conftest import (
     answering,
     b64,
     codes,
+    committed,
     ctx_for,
     make_p12,
     run,
@@ -142,6 +143,7 @@ def test_on_a_business_goes_live_through_erplora_with_its_approved_authorisation
     assert run("verifactu.config.go_live").environment == Environment.PRODUCTION
 
 
+@committed
 def test_on_a_business_with_its_own_certificate_still_reaches_the_authorisation(issuer, saas):
     own_certificate()
 
@@ -209,6 +211,7 @@ def test_off_asking_for_the_authorisation_over_http_is_a_409_said_in_spanish(cli
     )
 
 
+@committed
 def test_off_the_authorisation_can_be_neither_asked_for_nor_sent(issuer, switched_off, saas):
     asked = refused_with_409(lambda: run("verifactu.representation.model"))
     sent_it = refused_with_409(lambda: run("verifactu.representation.submit", SUBMISSION))
@@ -284,6 +287,8 @@ def on_the_platform_hub(settings, in_business_b):
         yield
 
 
+@committed
+@pytest.mark.usefixtures("factory_data_b")
 @pytest.mark.parametrize("enabled", [True, False])
 def test_the_platform_hub_ignores_the_switch(on_the_platform_hub, settings, saas, enabled):
     settings.VERIFACTU_ERPLORA_ROUTE_ENABLED = enabled

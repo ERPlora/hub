@@ -172,6 +172,7 @@ OPERATIONS = {
     "verifactu.config.sync",
     "verifactu.config.follow_deployment",
     "verifactu.representation.submit",
+    "verifactu.representation.record",
     "verifactu.representation.model",
 }
 #: High risk: sending to the AEAT, the queue, correcting and cancelling, the chain's recovery and the configuration.
@@ -195,6 +196,7 @@ HIGH = {
     "verifactu.config.sync",
     "verifactu.config.follow_deployment",
     "verifactu.representation.submit",
+    "verifactu.representation.record",
 }
 
 

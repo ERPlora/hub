@@ -14,16 +14,10 @@ fails if a call named production or if, read with ``lsof`` while the call is in 
 anything off this machine.
 """
 
-import ipaddress
 import json
-import os
-import shutil
 import socket
-import subprocess
-import threading
 import time
 from contextlib import contextmanager
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 from django.db import Error, connections
@@ -34,14 +28,15 @@ from apps.verifactu.models.aeat_records import AeatRecord
 from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import (
     FIXTURES,
-    HUB_DB_COMMITTED,
     A,
     aeat_answer,
+    committed,
     manual,
     records_of,
     run,
     schedule_alone,
 )
+from apps.verifactu.tests.this_machine import Handler, assert_only_this_machine, peers_of_this_process, serve
 from base import scheduler
 from base.models.scheduler import TaskSchedule
 from base.tenancy.context import current_alias
@@ -55,23 +50,6 @@ SUBMIT_ANSWER = "rotation_a_2026-09-22.xml"
 QUERY_ANSWER = "consulta_preproduccion_2026-08-01.xml"
 QUEUE = "verifactu.process_queue"
 
-def committed(test):
-    """A test on committed data, the business ``A``'s factory data and issuer planted again."""
-    return HUB_DB_COMMITTED(pytest.mark.usefixtures("committed_factory_data")(test))
-
-
-def peers_of_this_process() -> list[str]:
-    """The far end (``host:port``) of each established TCP connection of this process, as ``lsof`` reads it."""
-    listing = subprocess.run(
-        [shutil.which("lsof"), "-nP", "-a", "-p", str(os.getpid()), "-iTCP", "-sTCP:ESTABLISHED", "-Fn"],
-        capture_output=True,
-        text=True,
-        timeout=30,
-        check=True,
-    )
-    return [line.split("->", 1)[1] for line in listing.stdout.splitlines() if line.startswith("n") and "->" in line]
-
-
 def assert_testing_only(calls: list[tuple[str, dict]], measured: list[list[str]], gateway_port: int) -> None:
     """Fails if the destination could be production: a call that named it, or a connection seen leaving this machine.
 
@@ -79,11 +57,7 @@ def assert_testing_only(calls: list[tuple[str, dict]], measured: list[list[str]]
     assert calls, "No call reached the gateway: nothing was measured."
     assert {payload["environment"] for _, payload in calls} == {"testing"}
     assert len(measured) == len(calls), "A call went unmeasured."
-    for peers in measured:
-        assert any(peer.rsplit(":", 1)[1] == str(gateway_port) for peer in peers), f"The call is not in {peers}."
-        for peer in peers:
-            host = peer.rsplit(":", 1)[0].strip("[]")
-            assert ipaddress.ip_address(host).is_loopback, f"This process is connected off this machine: {peer}."
+    assert_only_this_machine(measured, gateway_port)
 
 
 class SlowGateway:
@@ -96,25 +70,16 @@ class SlowGateway:
         self.instead: tuple[int, dict] | None = None
         stand_in = self
 
-        class Handler(BaseHTTPRequestHandler):
+        class Answers(Handler):
             def do_POST(self):
                 payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 stand_in.calls.append((self.path, payload))
                 stand_in.measured.append(peers_of_this_process())
                 time.sleep(DELAY_SECONDS)
                 status, answer = stand_in.instead or (200, stand_in.answer(self.path, payload))
-                body = json.dumps(answer).encode()
-                self.send_response(status)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+                self.answer(status, "application/json", json.dumps(answer).encode())
 
-            def log_message(self, *args):
-                pass
-
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.server = serve(Answers)
 
     @staticmethod
     def answer(path: str, payload: dict) -> dict:

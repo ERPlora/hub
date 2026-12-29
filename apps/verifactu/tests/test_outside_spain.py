@@ -23,7 +23,19 @@ from live.operations import get
 from apps.invoice.models import Invoice
 from apps.verifactu import queries
 from apps.verifactu.models.records import Record
-from apps.verifactu.tests.conftest import HUB_DB, ISSUER, RECIPIENT, A, B, business_in, ctx_for, deliver, manual, run
+from apps.verifactu.tests.conftest import (
+    HUB_DB,
+    ISSUER,
+    RECIPIENT,
+    A,
+    B,
+    business_in,
+    committed,
+    ctx_for,
+    deliver,
+    manual,
+    run,
+)
 from base import activation
 from base.models import Hub
 
@@ -176,15 +188,11 @@ def test_a_rejected_record_outside_spain_offers_no_correction(issuer):
         ("verifactu.diagnostic.run", {}),
         ("verifactu.test_invoice.create", {}),
         ("verifactu.config.go_live", {}),
-        ("verifactu.representation.submit", "authorisation"),
     ],
 )
 def test_nothing_seals_nor_reaches_the_aeat_outside_spain(issuer, gateway_answers, name, data):
     record = sealed_in_spain()
     business_in("PL")
-    if data == "authorisation":
-        signed = base64.b64encode(b"%PDF-1.7 signed").decode()
-        data = {"signer_document_type": "dni", "signed_model_base64": signed, "id_copy_base64": signed}
     if data == "record":
         data = {"record_id": str(record.id)}
         if name == "verifactu.record.create":
@@ -199,6 +207,19 @@ def test_nothing_seals_nor_reaches_the_aeat_outside_spain(issuer, gateway_answer
     assert (refused.value.code, refused.value.message) == ("app_inactive", ONLY_IN_SPAIN)
     assert list(Record.objects.values_list("pk", flat=True)) == [record.pk]
     assert Invoice.objects.count() == invoices
+    assert gateway_answers.calls == []
+
+
+@committed  # it reads on a connection of its own, apart from its call
+def test_the_authorisation_is_not_sent_outside_spain(issuer, gateway_answers):
+    business_in("PL")
+    signed = base64.b64encode(b"%PDF-1.7 signed").decode()
+    data = {"signer_document_type": "dni", "signed_model_base64": signed, "id_copy_base64": signed}
+
+    with pytest.raises(AppInactive) as refused:
+        run("verifactu.representation.submit", data)
+
+    assert (refused.value.code, refused.value.message) == ("app_inactive", ONLY_IN_SPAIN)
     assert gateway_answers.calls == []
 
 

@@ -105,6 +105,15 @@ class RepresentationSubmitIn(Schema):
     )
 
 
+class RepresentationRecordIn(Schema):
+    """An authorisation ERPlora has just taken: what was sent, never its content."""
+
+    version: int = Field(description="Its number at ERPlora.")
+    submitted_at: dt.datetime = Field(description="When ERPlora received it.")
+    document_type: Literal["dni", "nie"] = Field(description="The signer's identity document: dni or nie.")
+    documents: list[DocumentName] = Field(description="The documents sent.")
+
+
 class RepresentationModelOut(Schema):
     filename: str = Field(description="The file's name.")
     content_type: str = Field(description="The file's type: application/pdf.")

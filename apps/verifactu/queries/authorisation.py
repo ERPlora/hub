@@ -14,6 +14,7 @@ from apps.verifactu.models.audit import Event
 from apps.verifactu.models.config import Config
 from apps.verifactu.schemas.authorisation import RepresentationModelOut
 from apps.verifactu.schemas.fields import NoInput
+from base import outbound
 
 from .route import issuer_model_details
 
@@ -46,7 +47,14 @@ def representation_out(config: Config, issuer_nif: str) -> dict:
     steps = Event.objects.filter(message_key__in=REPRESENTATION_STEPS).order_by(
         "-created_at", "-id"
     )
-    last = steps.filter(message_key="representation_submitted").first()
+    sent = steps.filter(message_key="representation_submitted")
+    # Two sent at once may be kept in the other order: the last one is the one ERPlora numbered last.
+    last = sent.order_by("-params__version").first()
+    # The account may tell that one is under review before what was sent is kept: it is the same step.
+    steps = steps.exclude(
+        message_key="representation_under_review",
+        params__at__in=list(sent.values_list("params__submitted_at", flat=True)),
+    )
     submission = None
     if last is not None:
         submission = {
@@ -106,11 +114,13 @@ def saas_unreachable() -> OperationError:
             ),
         },
     },
+    # erplora.com prepares the model: no transaction holds the business's database meanwhile.
+    database=False,
 )
 def representation_model(ctx: OperationContext, data: NoInput) -> RepresentationModelOut:
-    erplora_route.refuse_unavailable(ctx.scope)
+    taxpayer = outbound.apart(_taxpayer, ctx)
     try:
-        content = representation.model_pdf(issuer_model_details())
+        content = representation.model_pdf(taxpayer)
     except representation.SaasUnreachable:
         raise saas_unreachable() from None
     return RepresentationModelOut(
@@ -118,3 +128,8 @@ def representation_model(ctx: OperationContext, data: NoInput) -> Representation
         content_type="application/pdf",
         content_base64=base64.b64encode(content).decode("ascii"),
     )
+
+
+def _taxpayer(ctx: OperationContext) -> dict[str, str]:
+    erplora_route.refuse_unavailable(ctx.scope)
+    return issuer_model_details()

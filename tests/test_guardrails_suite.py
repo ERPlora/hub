@@ -80,7 +80,6 @@ def test_no_test_counts_the_sessions_on_a_database_by_hand():
 THREADED_SERVERS = {
     "base/tests/quiet_server.py": "the quiet server itself",
     "apps/flow/tests/local_https.py": "joins its request threads (daemon_threads = False) and keeps what they raise",
-    "apps/verifactu/tests/test_slow_gateway.py": "its client waits 45 s for an answer that comes in 6 s: none is cut",
     "tests/test_guardrails_suite.py": "names them in its controls",
 }
 THREADED_SERVER = re.compile(r"\bThreading\w*(?:Server|MixIn)\b|\bdaemon_threads\s*=\s*True\b")
