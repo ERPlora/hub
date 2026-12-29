@@ -20,10 +20,11 @@ def screen_words(language: str) -> dict:
 
 def yes_no_words() -> dict[str, bool]:
     """How a yes and a no are written in a condition, in lower case: as the code writes them and as the screens say them
-    in every language of the Hub, also without their accent («si»)."""
+    in every language of the Hub, also without their accent («si»). A language whose texts lack one adds none."""
     found = {"true": True, "false": False}
     for language, _name in settings.LANGUAGES:
-        said = screen_words(language)["picker"]
-        for word, value in ((said["yes"], True), (said["no"], False)):
-            found |= {word.lower(): value, plain_text(word): value}
+        said = screen_words(language).get("picker", {})
+        for word, value in ((said.get("yes"), True), (said.get("no"), False)):
+            if word:
+                found |= {word.lower(): value, plain_text(word): value}
     return found

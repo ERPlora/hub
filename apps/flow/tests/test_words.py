@@ -11,16 +11,25 @@ from .conftest import HUB_DB, ctx_for, run
 
 
 @pytest.fixture
-def _in_french_too(monkeypatch, settings, tmp_path):
+def one_language_more(monkeypatch, settings, tmp_path):
+    """Adds French to the Hub, with the texts given for its screens."""
+
+    def add(texts: dict) -> None:
+        for language in ("en", "es"):
+            (tmp_path / f"{language}.json").write_text((words.LOCALES / f"{language}.json").read_text(encoding="utf-8"), encoding="utf-8")
+        (tmp_path / "fr.json").write_text(json.dumps({"flow": texts}), encoding="utf-8")
+        monkeypatch.setattr(words, "LOCALES", tmp_path)
+        settings.LANGUAGES = [*settings.LANGUAGES, ("fr", "Français")]
+        words.screen_words.cache_clear()
+
+    yield add
+    words.screen_words.cache_clear()
+
+
+@pytest.fixture
+def _in_french_too(one_language_more):
     """The Hub in one language more, whose yes and no only its texts say."""
-    for language in ("en", "es"):
-        (tmp_path / f"{language}.json").write_text((words.LOCALES / f"{language}.json").read_text(encoding="utf-8"), encoding="utf-8")
-    (tmp_path / "fr.json").write_text(json.dumps({"flow": {"picker": {"yes": "Oui", "no": "Non"}}}), encoding="utf-8")
-    monkeypatch.setattr(words, "LOCALES", tmp_path)
-    settings.LANGUAGES = [*settings.LANGUAGES, ("fr", "Français")]
-    words.screen_words.cache_clear()
-    yield
-    words.screen_words.cache_clear()
+    one_language_more({"picker": {"yes": "Oui", "no": "Non"}})
 
 
 def test_they_are_those_of_the_screens_with_and_without_their_accent():
@@ -33,6 +42,15 @@ def test_a_language_more_is_understood_by_the_engine():
     assert document.holds({"input.by_customer": {"eq": "Oui"}}, data) is True
     assert document.holds({"input.by_customer": {"neq": "Non"}}, data) is True
     assert document.holds({"input.by_customer": {"eq": "Non"}}, data) is False
+
+
+@pytest.mark.parametrize("texts", [{"picker": {"yes": "Oui"}}, {"picker": {}}, {}])
+def test_a_language_that_lacks_a_word_takes_nothing_from_the_others(one_language_more, texts):
+    one_language_more(texts)
+    data = {"input": {"by_customer": True}, "steps": {}}
+    assert document.holds({"input.by_customer": {"eq": "Sí"}}, data) is True
+    assert document.holds({"input.by_customer": {"eq": "Non"}}, data) is False
+    assert document.holds({"input.by_customer": {"eq": "Oui"}}, data) is ("yes" in texts.get("picker", {}))
 
 
 @HUB_DB
