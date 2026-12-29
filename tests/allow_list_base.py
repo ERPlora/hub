@@ -7,6 +7,7 @@ is nothing to compare with, and the check fails saying which rather than passing
 compared with itself.
 """
 
+import json
 from pathlib import Path
 
 import pytest
@@ -55,6 +56,16 @@ def file_at_base(path: str, repo: Path = REPO) -> str | None:
     shown = git(repo, "show", f"{point}:{path}")
     assert shown.returncode == 0, shown.stderr
     return shown.stdout
+
+
+def added_to_lists(now_text: str, base_text: str | None) -> list[str]:
+    """Each entry a JSON file of lists by key has now that it did not at the base, as ``key: entry``; none where the
+    file is new, which is the list being born."""
+    if base_text is None:
+        return []
+    before: dict[str, list[str]] = json.loads(base_text)
+    now: dict[str, list[str]] = json.loads(now_text)
+    return sorted(f"{key}: {entry}" for key, entries in now.items() for entry in entries if entry not in before.get(key, ()))
 
 
 def grep_at_base(pattern: str, *pathspecs: str, repo: Path = REPO) -> list[str]:

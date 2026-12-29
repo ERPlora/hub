@@ -1,0 +1,241 @@
+{
+  "appointment": [
+    "appointment.appointment.list_to_confirm"
+  ],
+  "base": [
+    "base.access.door",
+    "base.access.faces",
+    "base.access.grantors",
+    "base.api_doc.get",
+    "base.api_key.create",
+    "base.api_key.rotate",
+    "base.app.list",
+    "base.approval.approve",
+    "base.approval.approvers",
+    "base.assistant.report",
+    "base.assistant.turn",
+    "base.bell.counters",
+    "base.blueprint.export",
+    "base.business.logo_remove",
+    "base.business.logo_set",
+    "base.health.list",
+    "base.hub.dump_link",
+    "base.hub.reset",
+    "base.hub_user.get",
+    "base.list.export",
+    "base.notice.list",
+    "base.person.badge_set",
+    "base.pin.set",
+    "base.profile.avatar_set",
+    "base.qr_card.page",
+    "base.qr_card.pdf",
+    "base.qr_card.print",
+    "base.saas_pass.create",
+    "base.session.access",
+    "base.session.idle",
+    "base.session.me",
+    "base.support.attachment",
+    "base.support.messages",
+    "base.support.read",
+    "base.support.unread",
+    "base.system.cards",
+    "base.widget.list"
+  ],
+  "chat": [
+    "chat.attachment.get",
+    "chat.conversation.block",
+    "chat.conversation.count_unread",
+    "chat.conversation.get",
+    "chat.conversation.list",
+    "chat.conversation.notices",
+    "chat.conversation.read",
+    "chat.conversation.set_status",
+    "chat.conversation.unblock",
+    "chat.message.list",
+    "chat.message.send",
+    "chat.page.qr",
+    "chat.settings.get",
+    "chat.settings.update"
+  ],
+  "combo": [
+    "combo.combo.upload_image",
+    "combo.qr.get"
+  ],
+  "customer": [
+    "customer.field.detail",
+    "customer.group.detail",
+    "customer.health.detail",
+    "customer.health.grant",
+    "customer.health.update",
+    "customer.health.withdraw",
+    "customer.tag.detail"
+  ],
+  "email_inbox": [
+    "email_inbox.account.connect",
+    "email_inbox.account.count_rejected",
+    "email_inbox.account.count_signed_out",
+    "email_inbox.account.discover",
+    "email_inbox.account.microsoft_connect",
+    "email_inbox.account.microsoft_sign_in",
+    "email_inbox.account.refresh",
+    "email_inbox.account.update",
+    "email_inbox.attachment.fetch",
+    "email_inbox.conversation.assigned_notices",
+    "email_inbox.conversation.count_assigned",
+    "email_inbox.conversation.count_awaiting_reply",
+    "email_inbox.conversation.notices",
+    "email_inbox.draft.cancel_send",
+    "email_inbox.draft.count_failed",
+    "email_inbox.draft.discard",
+    "email_inbox.draft.failed_notices",
+    "email_inbox.draft.for_conversation",
+    "email_inbox.draft.get",
+    "email_inbox.draft.list",
+    "email_inbox.draft.save",
+    "email_inbox.draft.schedule",
+    "email_inbox.draft.send",
+    "email_inbox.draft.send_now",
+    "email_inbox.draft.take",
+    "email_inbox.message.move_back",
+    "email_inbox.message.move_to_new",
+    "email_inbox.message.retry",
+    "email_inbox.message.send"
+  ],
+  "expense": [
+    "expense.balance.payable",
+    "expense.charge.candidates",
+    "expense.charge.link",
+    "expense.charge.list",
+    "expense.charge.mark_needed",
+    "expense.charge.mark_not_needed",
+    "expense.charge.summary",
+    "expense.charge.unmatch",
+    "expense.charge.upload_invoice",
+    "expense.expense.file",
+    "expense.expense.statuses",
+    "expense.expense.totals",
+    "expense.expense.upload",
+    "expense.folder.list",
+    "expense.reading.retry",
+    "expense.settings.get",
+    "expense.statement.delete",
+    "expense.statement.import",
+    "expense.statement.list",
+    "expense.statement.upload"
+  ],
+  "flow": [
+    "flow.secret.set"
+  ],
+  "inventory": [
+    "inventory.category.get",
+    "inventory.product.upload_image"
+  ],
+  "invoice": [
+    "invoice.invoice.category_rates",
+    "invoice.invoice.page",
+    "invoice.invoice.totals",
+    "invoice.quote.catalog",
+    "invoice.quote.category_rates",
+    "invoice.quote.issuer",
+    "invoice.quote.line_defaults",
+    "invoice.quote.page",
+    "invoice.quote_numbering.preview",
+    "invoice.series.preview",
+    "invoice.template.logo_remove",
+    "invoice.template.logo_set"
+  ],
+  "kitchen": [
+    "kitchen.routing.catalog",
+    "kitchen.station.get",
+    "kitchen.station.printers"
+  ],
+  "modifier": [
+    "modifier.link.catalog"
+  ],
+  "online_order": [
+    "online_order.order.count_pending",
+    "online_order.pickup.qr"
+  ],
+  "printing": [
+    "printing.device.can_print_receipts",
+    "printing.printer.read_sheet"
+  ],
+  "redsys": [
+    "redsys.payment.count_to_print",
+    "redsys.payment.get",
+    "redsys.payment.receipt",
+    "redsys.refund.count_pending",
+    "redsys.refund.get",
+    "redsys.settings.set_key"
+  ],
+  "reports": [
+    "reports.block.csv",
+    "reports.block.delete",
+    "reports.block.duplicate",
+    "reports.block.move",
+    "reports.block.pin",
+    "reports.block.pinned",
+    "reports.block.recalculate",
+    "reports.block.run",
+    "reports.block.set_chart",
+    "reports.block.unpin",
+    "reports.report.create",
+    "reports.report.delete",
+    "reports.report.detail",
+    "reports.report.duplicate",
+    "reports.report.excel",
+    "reports.report.pdf",
+    "reports.report.rename",
+    "reports.report.save",
+    "reports.report.set_period",
+    "reports.source.list",
+    "reports.tool.list"
+  ],
+  "sale": [
+    "sale.checkout.steps",
+    "sale.department.get",
+    "sale.email.list",
+    "sale.email.send",
+    "sale.order.note_bill",
+    "sale.quick_note.get",
+    "sale.sale.payment_methods",
+    "sale.sale.pdf",
+    "sale.sale_line.list"
+  ],
+  "sales_order": [
+    "sales_order.order.catalog",
+    "sales_order.order.customers",
+    "sales_order.order.list",
+    "sales_order.order.prices",
+    "sales_order.order.update",
+    "sales_order.order.usual"
+  ],
+  "schedule": [
+    "schedule.override.get",
+    "schedule.special_day.get"
+  ],
+  "service": [
+    "service.service.upload_image"
+  ],
+  "staff": [
+    "staff.member.current",
+    "staff.role.detail"
+  ],
+  "verifactu": [
+    "verifactu.certificate.upload",
+    "verifactu.representation.submit"
+  ],
+  "website": [
+    "website.image.upload",
+    "website.public.catalog",
+    "website.public.reviews",
+    "website.public.site",
+    "website.qr.get",
+    "website.site.preview"
+  ],
+  "whatsapp_inbox": [
+    "whatsapp_inbox.conversation.assigned_notices",
+    "whatsapp_inbox.conversation.count_assigned",
+    "whatsapp_inbox.template.detail"
+  ]
+}
