@@ -2,7 +2,7 @@
 // the keyboard of figures leaves 405), as the owner of `a`, in Spanish: with a finger on its boxes or on its «Discount
 // (%)», the line's name, the box and the reason of a refused discount read whole, with one line and with many, also at
 // the largest interface size; and so do
-// the note and, in «Pesar», the product being weighed. With no keyboard the total and the buttons stay in view. Every row
+// the note and, in «Pesar», the product being weighed. A refused discount reads whole on a tablet on its side too. With no keyboard the total and the buttons stay in view. Every row
 // carries the run's tag; the orders go away after the file.
 // flow: SALES_ORDER-F04 SALES_ORDER-F06
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
@@ -21,6 +21,16 @@ const PHONE = { width: 384, height: 779 } as const;
 const LOW_PHONE = { width: 375, height: 667 } as const;
 const KEYBOARD = PHONE.height - 405;
 
+/** Screens where the figures and the buttons do not scroll with the lines: how much of each the keyboard leaves, the
+ *  interface size, and where the order is. */
+const ROOMIER = [
+  { width: 1180, height: 820, left: 400, scale: 100, where: 'beside the products on a tablet' },
+  { width: 1280, height: 800, left: 400, scale: 100, where: 'beside the products on a tablet' },
+  { width: 1180, height: 820, left: 400, scale: 110, where: 'in a window on a tablet' },
+  { width: 1280, height: 800, left: 400, scale: LARGEST_INTERFACE, where: 'in a window on a tablet' },
+  { width: 412, height: 915, left: 579, scale: 100, where: 'in a tall phone' },
+] as const;
+
 /** What the codes of the products that make an order long begin with. */
 const DRINKS = 'E2E-KEYBOARD';
 
@@ -33,8 +43,8 @@ test.afterAll(() => {
 });
 
 /** An order with boxes of `count` products by the case, or of the loin sold by weight, on screen; the ids of its lines. */
-async function orderOf(browser: Browser, count: number | 'loin', scale: number): Promise<{ page: Page; ids: string[] }> {
-  const context = await browser.newContext({ viewport: PHONE, hasTouch: true, userAgent: ANDROID_CHROME, locale: 'es-ES' });
+async function orderOf(browser: Browser, count: number | 'loin', scale: number, viewport: { width: number; height: number } = PHONE): Promise<{ page: Page; ids: string[] }> {
+  const context = await browser.newContext({ viewport, hasTouch: true, userAgent: ANDROID_CHROME, locale: 'es-ES' });
   await withIphoneKeyboard(context);
   await signInOwner(context, 'es');
   const page = await context.newPage();
@@ -159,6 +169,32 @@ for (const scale of [100, LARGEST_INTERFACE]) {
     await settled(page);
     await expectWhole({ 'the name': hook(weigh, `sales-order-weigh-${ids[0]}`).locator('.deliver-modal__name'), 'the kilos': kilos }, 'the kilos tapped');
     await snapOrder(page, `F06-keyboard-kilos-${scale}`);
+    await page.context().close();
+  });
+}
+
+for (const { width, height, left, scale, where } of ROOMIER) {
+  test(`a refused discount reads whole over the keyboard ${where}, ${width}x${height} at ${scale} %`, async ({ browser }) => {
+    const { page, ids } = await orderOf(browser, 3, scale, { width, height });
+    const panel = await orderPanel(page);
+    for (const id of [ids[0], ids.at(-1)!]) {
+      const line = hook(panel, `sales-order-line-${id}`);
+      await hook(line, `sales-order-line-${id}-discount`).tap();
+      const discount = hook(line, `sales-order-line-${id}-discount-field`);
+      const [boxes, input] = [hook(line, `sales-order-line-${id}-quantity-field`), discount.locator('input')];
+      await expect.poll(async () => (await boxes.boundingBox())!.y, 'with no keyboard the boxes go first').toBeLessThan((await input.boundingBox())!.y);
+      await input.tap();
+      await keyboardUp(page, height - left);
+      await settled(page);
+      await page.keyboard.type('105');
+      await expect(discount.locator('.error-text')).toBeAttached();
+      await settled(page);
+      await expectWhole({ 'the name': line.locator('.order-lines__name'), 'the discount': input, 'the reason': discount.locator('.error-text') }, 'the discount refused');
+      if (id === ids[0]) await snapOrder(page, `F04-keyboard-discount-${width}x${height}-${scale}`);
+      await input.fill('5');
+      await keyboardDown(page);
+      await settled(page);
+    }
     await page.context().close();
   });
 }

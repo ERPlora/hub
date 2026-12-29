@@ -183,6 +183,11 @@ function unlessRefused(then: () => void): void {
   height: 100%;
 }
 
+/* Its window on a tablet, which grows with the order: OrderLines goes by the height the keyboard leaves the screen. */
+:global(ion-modal:has(.order-panel)) {
+  container-type: size;
+}
+
 /* The window that fills a phone. Too low for a line over the figures and the buttons, as the keyboard leaves it, all of
    it scrolls together (also in OrderLines); taller, they stay at its foot. The lowest phone with no keyboard, at the
    largest interface size, leaves the panel 25 rem. */
