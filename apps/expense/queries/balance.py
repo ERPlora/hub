@@ -69,8 +69,9 @@ _PERIODS = (
     expose_api=True,
     ai={
         "description": f"Income and expenses of a period ({_PERIODS}): income invoiced without VAT, confirmed expenses "
-        "without the VAT that is deducted, the result, output and input VAT with the VAT to pay or to offset (an "
-        "estimate), and what is owed to suppliers today. Amounts in cents.",
+        "without the VAT that is deducted, the result (income less expenses, with output and input VAT already left "
+        "out: the VAT to pay is not taken off it, nor the VAT to offset added to it), output and input VAT with the VAT "
+        "to pay or to offset (an estimate), and what is owed to suppliers today. Amounts in cents.",
         "asks": _ASKS_SUMMARY,
     },
 )
