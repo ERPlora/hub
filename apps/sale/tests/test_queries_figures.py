@@ -82,6 +82,14 @@ def period(client) -> tuple[int, int, int]:
     return stats["count"], stats["total_revenue"], stats["refunded_total"]
 
 
+def by_method(client) -> list[tuple]:
+    """Each payment method with what it charged, gave back and is left with."""
+    return [
+        (row["name"], row["gross_total"], row["refunded_total"], row["total_revenue"])
+        for row in get(client, "/sale/sales/stats")["by_payment_method"]
+    ]
+
+
 def by_staff(client) -> list[tuple]:
     """Who, their tickets, gross, given back, revenue and production, as the close by professional says them."""
     return [
@@ -101,6 +109,9 @@ class TestAnEmployeeCountsOnlyHerOwnSales:
     def test_the_periods_figures_are_of_her_sales(self, people, anas_record):
         assert period(people["ana"][1]) == (1, 150, 0)
         assert period(people["bea"][1]) == (1, 150, 150)
+
+    def test_what_each_payment_method_took_is_of_her_sales_too(self, people, anas_record):
+        assert by_method(people["ana"][1]) == [("Card", 150, 0, 150)]
 
     def test_today_and_the_last_seven_days_too(self, people, anas_record):
         ana = people["ana"][1]

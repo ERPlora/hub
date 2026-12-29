@@ -20,6 +20,7 @@ from . import (
     letterhead as letterhead,
     line_checks as line_checks,
     line_parts as line_parts,
+    method_totals as method_totals,
     order_lines as order_lines,
     order_voids as order_voids,
     orders as orders,
