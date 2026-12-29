@@ -217,7 +217,7 @@ ERPlora files on behalf of businesses, the tab "ERPlora files for you" lets you 
 once signed, send it for review, and says what status it is in. Only whoever sets up VeriFactu uploads or sends anything.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:8773bf3e4bb1 -->
+<!-- from WORKBOOK.md sha256:fe15c90f8788 -->
 Menu **VeriFactu → Configuration**. Title "VeriFactu configuration". With ERPlora's route available, two tabs,
 the two routes:
 - **"ERPlora files for you"** (opens by default): "Representation

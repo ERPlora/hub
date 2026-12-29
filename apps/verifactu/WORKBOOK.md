@@ -224,7 +224,7 @@ pestañas, las dos vías:
   trámite está abierto: el texto de entrada, «Obligado tributario: {razón social} ({NIF}), el emisor de
   Facturación.» (se lee, no se pide), «1 · Consigue el modelo oficial» con «Descargar el modelo» (el modelo en
   blanco del SaaS) y cómo firmarlo (a mano o con AutoFirma); con una sociedad, «Representante legal» con «Nombre y
-  apellidos de quien firma» y «NIF/NIE de quien firma» (un autónomo firma él mismo y no se le pide); la
+  apellidos» y «NIF/NIE de quien firma» (un autónomo firma él mismo y no se le pide); la
   información básica del art. 13 RGPD **antes** de pedir ningún documento; «2 · Sube el modelo firmado» con
   «Documento de identidad» (DNI / NIE) y los adjuntos, cada uno un PDF de 5 MB como máximo: «Adjuntar el modelo
   firmado (PDF)», «Adjuntar copia del documento de identidad (PDF)», con NIE «Adjuntar muestra de firma (PDF)» y

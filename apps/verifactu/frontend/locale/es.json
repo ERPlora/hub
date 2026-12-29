@@ -412,7 +412,7 @@
       "step2Hint": "Lo revisa una persona de ERPlora y te avisa por email en 24-72 horas. Cada fichero, un PDF de 5 MB como máximo.",
       "legalRepresentative": "Representante legal",
       "legalRepresentativeHint": "La persona que firma en nombre de la sociedad, tal como la nombra su escritura. La copia del documento de identidad que se sube abajo es la suya.",
-      "signerName": "Nombre y apellidos de quien firma",
+      "signerName": "Nombre y apellidos",
       "signerNif": "NIF/NIE de quien firma",
       "documentType": "Documento de identidad",
       "documentTypeDni": "DNI",
