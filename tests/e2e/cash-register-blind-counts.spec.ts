@@ -50,7 +50,8 @@ test('CASH_REGISTER-F07: the owner\'s count leaves the employee\'s open detail w
     await expect(shown(cashier.page).locator('ion-content').first()).not.toContainText(/112[.,]10/);
     await fleetShots(cashier.page, 'cash-register-blind-counts', detailReady);
 
-    await closeByApi(context, id, 11210);
+    // The employee closes it, so the closed shift is one of theirs.
+    await closeByApi(cashier.context, id, 11210);
     closed = true;
     await expect(counts).toHaveCount(2);
     await expect(movements).toHaveCount(1);
