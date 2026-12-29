@@ -2,10 +2,10 @@
 <!-- from WORKBOOK.md sha256:d24736f6d9ee -->
 
 Reports answers with figures and charts what you ask about your business in your own words: "how much did I sell this
-month?", "which products sell the most and which the least?", "at what times do I sell the most?". Each answer stays as
-a block of a notebook, with its sentence, its figures and its chart or its table. The notebook is saved as a report and,
-every time you open it, it is calculated again with the data of that moment, without asking again. It is for the owner
-and for whoever runs the business.
+month?", "which products sell the most and the least?", "at what times do I sell the most?". Each answer stays as a
+block of a notebook, with its sentence, its figures and its chart or table. The notebook is saved as a report and, every
+time you open it, it is calculated again with the data of that moment, without asking again. It is for the owner and
+whoever runs the business.
 
 ### In detail
 <!-- from WORKBOOK.md sha256:2d3565f2c419 -->
@@ -63,8 +63,10 @@ and links in "Market decisions".
 The **Reports** menu has one screen with the saved reports; each report opens in its notebook.
 
 ### Reports
-<!-- from WORKBOOK.md sha256:75855bbfa412 -->
-Here are the business's saved reports, in a table. From here you start a new one or open a saved one.
+<!-- from WORKBOOK.md sha256:5ee6e4abe197 -->
+Here are the business's saved reports, in a table. From here you start a new one or open a saved one, and each one
+opens in its notebook: there you ask for what you want to see and keep it in blocks, one under another, with the
+report's name at the top and the box to ask at the bottom.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:7ab22ddeb7a7 -->
@@ -75,13 +77,11 @@ oldest; it also sorts by name. What does not fit waits under the row, which open
 report…" by name. Tapping a row opens its notebook. On each row, **Rename**, **Duplicate** and **Delete**. **New
 report** is the button with the "+".
 
-### Notebook
-<!-- from WORKBOOK.md sha256:3badec9bc832 -->
+#### Notebook
+<!-- from WORKBOOK.md sha256:302d04a3d9b2 -->
 Here you ask for what you want to see and keep it in blocks, one under another. At the top, the report's name; at the
 bottom, the box to ask.
 
-#### Detail
-<!-- from WORKBOOK.md sha256:fde0c500e5c4 -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
 name ("Untitled report" until it is saved), the data it starts with if it came from a list, with its filters as the
 list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, its dates,
@@ -230,7 +230,7 @@ plans**. Offline or with the assistant down, its usual notice with **Retry**.
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
-<!-- from WORKBOOK.md sha256:7f2c73818ff4 -->
+<!-- from WORKBOOK.md sha256:fb945a38039d -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -249,8 +249,8 @@ Steps:
    that could not be calculated because it lacked data is mended.
 In: the block, what is asked to change and the data the person can see.
 Out: the block changed in its place (`reports.block.calculated`); one message of the month's assistant.
-If it fails: as REPORTS-F02. If the change cannot be made, the block stays as it was and the assistant says why. To keep
-both versions, the block is duplicated first (REPORTS-F05).
+If it fails: as when asking for a block in the notebook. If the change cannot be made, the block stays as it was and the assistant says why. To keep
+both versions, the block is duplicated first.
 Involved: REPORTS-F01, REPORTS-F02, REPORTS-F05
 
 ### REPORTS-F04 Change the type of chart and see the data
@@ -271,7 +271,7 @@ series of values. If the block no longer exists, "This block no longer exists.".
 Involved: REPORTS-F06, REPORTS-F11
 
 ### REPORTS-F05 Repeat, duplicate, move and delete a block
-<!-- from WORKBOOK.md sha256:c13ecb341a2c -->
+<!-- from WORKBOOK.md sha256:42b1c89ff483 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -284,7 +284,7 @@ Steps:
 In: the block.
 Out: the notebook changed (`reports.block.calculated`, `reports.block.created`, `reports.block.updated` or
 `reports.block.deleted`). It spends no messages.
-If it fails: repeating the calculation fails as REPORTS-F01, in the block. If the block no longer exists, "This block no
+If it fails: repeating the calculation fails as calculating a block does, in the block itself. If the block no longer exists, "This block no
 longer exists.".
 If the server's answer does not arrive when duplicating (the connection is cut): "We couldn’t confirm whether the block was
 duplicated. Duplicating it again won’t make another copy." in a short-lived notice; pressing **Duplicate** again on that
@@ -331,11 +331,11 @@ report leaves only one copy.
 Involved: REPORTS-F06, REPORTS-F08, REPORTS-F13
 
 ### REPORTS-F08 Open a saved report, calculated with the data of now
-<!-- from WORKBOOK.md sha256:d2182ea66166 -->
+<!-- from WORKBOOK.md sha256:857f2a6e054e -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
-Screen: Reports · Notebook
+Screen: Reports, Notebook
 Steps:
 1. Tap the report's row.
 2. Each block is calculated again with the data of that moment, the report's period and the permissions of whoever
@@ -347,17 +347,17 @@ In: the saved report and the data the person can see.
 Out: the blocks with the figures of now (`reports.block.calculated`). It does not call the assistant nor spend messages.
 Each person sees the last result they calculated themselves, never someone else's, who may have seen data they do not
 see.
-If it fails: each block fails on its own, as REPORTS-F01. A block whose data the person opening it cannot see says "You
+If it fails: each block fails on its own, as calculating a block does. A block whose data the person opening it cannot see says "You
 cannot see the sales: ask whoever runs the business for that permission."; one of an app that is off, "The sales are
 not available: their app is off.".
 Involved: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analyze a list in a new report
-<!-- from WORKBOOK.md sha256:8e45aba5fc15 -->
+<!-- from WORKBOOK.md sha256:6f5c8db83807 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager, with permission to see that list
-Screen: every list that can be downloaded (BASE-F138), on its table's toolbar · Notebook
+Screen: Notebook; every list that can be downloaded (BASE-F138), on its table's toolbar
 Steps:
 1. On the list, with the filters they want set, press **Analyze** (the chart icon, on the table's toolbar, next to
    **Download**; on a phone, in the toolbar's "⋮" menu, with its icon and its name).
@@ -366,7 +366,7 @@ Steps:
    ("Agenda · Status: Confirmed"), with the list's dates as the period (its days,
    "Dec 1 – 5, 2026", or "All" if it has no dates set; a list without dates leaves "This month") and the suggested
    questions for that data, with no conversation: what was said in another report does not show in this one.
-3. Ask for what they want to see, as in REPORTS-F02.
+3. Ask for what they want to see, as when asking for a block in the notebook.
 In: the list, its filters and its dates.
 Out: the new notebook, unsaved (`reports.report.created`). Every block that reads that data, or the lines of those
 sales, is calculated only with the rows the list showed, also when it is calculated again, when the report is
@@ -374,7 +374,7 @@ duplicated and when it is opened; a filter of the starting data overrides the sa
 with the Sales list's search as the list makes it (by number or customer), and a block of the lines can also search
 for what was sold within them. It spends no messages until something is asked.
 If it fails: without **Reports** turned on or without permission to ask for reports, the button does not come out. If
-the report cannot be opened: "The report could not be opened: <reason>" and the list stays as it was. If a period the
+the report cannot be opened: "The report could not be opened:" followed by the reason, and the list stays as it was. If a period the
 list does not take is chosen afterwards (the appointments of the Agenda are read at most 62 days at a time, never in
 "All"), the block says "Agenda cannot be read for this period: choose a shorter one.".
 Involved: REPORTS-F02, BASE-F138, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
@@ -429,11 +429,11 @@ download cannot be made, feedback in the block says so.
 Involved: REPORTS-F04, REPORTS-F10
 
 ### REPORTS-F13 Put a block on Home as a panel
-<!-- from WORKBOOK.md sha256:6473a91c0adc -->
+<!-- from WORKBOOK.md sha256:c6a6488fddef -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
-Screen: Notebook · Home
+Screen: Notebook, Home
 Steps:
 1. In the "⋮" of a block of a saved report, press **Put on Home**. Only blocks with a figure, a chart or a bar list
    offer it.
@@ -449,7 +449,7 @@ panel; a deleted block or report disappears from the board.
 Involved: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 
 ### REPORTS-F14 Change the report's period
-<!-- from WORKBOOK.md sha256:dfc3d6d3b2c7 -->
+<!-- from WORKBOOK.md sha256:77dbbb2f6b76 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -460,8 +460,8 @@ Steps:
 2. Every block is calculated again with that period, and each one's sentence names the new period by its dates, as
    they are said inside a sentence, also that of a block asked for a single day: with "Today", "on December 24, 2026",
    and with "This year", "between January 1 and December 24, 2026". A title or a label writes it as bare dates:
-   "Jan 1 – Dec 24, 2026". Each block's title stays as it was and still holds, because it does not name the period
-   (REPORTS-F02); one the person asked for with a period ("call it Sales of December") stays as they asked.
+   "Jan 1 – Dec 24, 2026". Each block's title stays as it was and still holds, because it does not name the period;
+   one the person asked for with a period ("call it Sales of December") stays as they asked.
 In: the new period; the days are counted on the business's clock, the week starts on Monday and "This …" goes up to
 today.
 Out: the period kept with the report (`reports.report.updated`) and the new results. It spends no messages. Data
