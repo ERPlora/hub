@@ -356,6 +356,7 @@ const checked = (event: CustomEvent) => Boolean((event.detail as { checked?: boo
     <InlineFeedback
       v-if="done"
       tone="success"
+      answers
       data-testid="export-done"
     >
       {{ done }}

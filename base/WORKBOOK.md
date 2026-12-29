@@ -4126,8 +4126,8 @@ Pantalla: ninguna; en Android, el aviso fijo «ERPlora está a la escucha»
 Pasos:
   1. En la app de ERPlora, una persona entra en el negocio y oye algún aviso (una comanda nueva de Cocina, una cita
      que pidió la clienta, un cliente que espera respuesta en WhatsApp o un correo de un cliente en la Bandeja de
-     correo, una conversación de cualquiera de las dos bandejas que otra persona le ha asignado), y Android no tiene
-     negados los avisos.
+     correo, una conversación de cualquiera de las dos bandejas que otra persona le ha asignado, una automatización que
+     espera su respuesta), y Android no tiene negados los avisos.
   2. Después de la pregunta de los avisos, si toca (HUB_APP-F07), el Hub pide a la app que se quede a la escucha, con
      las palabras de su aviso fijo en el idioma de la persona: «ERPlora está a la escucha» y «Te avisará cuando algo
      necesite tu atención, aunque la pantalla esté apagada.», en el canal «Avisos con la pantalla apagada».
@@ -4145,7 +4145,7 @@ no sabe aún si hay algo que avisar, no pide nada a la app: recargar la página 
 Cerrar la sesión nunca espera a la app más de 2 segundos. En un navegador no hay app a la que pedírselo. Los avisos
 negados se vuelven a activar desde «Sistema» (BASE-F133).
 Implicados: BASE-F135, HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133,
-WHATSAPP_INBOX-F07, WHATSAPP_INBOX-F09, EMAIL_INBOX-F05, EMAIL_INBOX-F15;
+WHATSAPP_INBOX-F07, WHATSAPP_INBOX-F09, EMAIL_INBOX-F05, EMAIL_INBOX-F15, FLOW-F40;
 hub#836
 
 ### BASE-F133 Volver a activar los avisos de este dispositivo (app de Android)
@@ -5864,18 +5864,23 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   lo escribe `base.business.money_text`), en la moneda del objeto que la nombra (`currency`) o en la del negocio,
   nunca en la unidad menor: lo comprueban
   `base/tests/test_business_facts.py`, también con dos negocios en zonas distintas, y
-  `base/tests/test_assistant_result_amounts.py`; cada valor de una lista cerrada que nombran las pantallas lleva
-  además ese nombre en el idioma de la persona, una vez por dato y valor, bajo `screen_names` (`live.assistant`, con
-  la etiqueta de las opciones del modelo que usa la tarjeta, `choice_label`): lo comprueban
+  `base/tests/test_assistant_result_amounts.py`; cada valor de una lista cerrada que nombran las pantallas va
+  escrito con ese nombre en el idioma de la persona, en lugar de su código (`base.assistant.screen_words`, con
+  la etiqueta de las opciones del modelo que usa la tarjeta, `choice_label` de `live.assistant`; un sí o no conserva su
+  valor, con su nombre bajo `screen_names`), y el nombre que el modelo devuelve donde una herramienta toma ese valor se
+  toma como su código, en el chat antes de comprobar los datos y dibujar la tarjeta y en el paso del asistente de una
+  automatización (`base/tests/test_screen_words.py`): lo comprueban
   `base/tests/test_assistant_screen_names.py` (toda lista cerrada que devuelve una herramienta, la que declara su
   esquema y la que solo tiene opciones en el modelo, como los días de la semana; las que aún no nombra ninguna app o
   que el esquema no declara van por herramienta en `assistant_closed_lists_known.json`, que solo encoge),
   `apps/customer/tests/test_assistant_screen_names.py` y `apps/staff/tests/test_assistant_schedule_days.py`; los
   catorce alérgenos los nombra la plataforma (`base.allergens.NAMED`); el paso del asistente de Automatizaciones lo
   lee igual); y cada registro que una respuesta nombra por su clave (la categoría fiscal de un producto, de una línea
-  o de un cálculo) lleva bajo `screen_names` el nombre que lee para la persona la misma lectura que la tarjeta
+  o de un cálculo) va escrito con el nombre que lee para la persona la misma lectura que la tarjeta, en lugar de la clave
   (`reference`: `base.assistant.cards.record_name` con la marca `refers` del dato, en Impuestos `ITS_TAX_CATEGORY`, el
-  nombre solo, porque la línea o el cálculo dicen su propio tipo): lo comprueba `base/tests/test_assistant_record_names.py`
+  nombre solo, porque la línea o el cálculo dicen su propio tipo; ese nombre devuelto lo resuelve a su clave la lectura
+  de la marca, `tax.category.get`), mientras que un registro que se nombra por su id conserva el id, con su nombre bajo
+  `screen_names`: lo comprueba `base/tests/test_assistant_record_names.py`
   (todo dato de una respuesta que guarda la clave de un registro que alguna herramienta toma por su `key` lleva la
   marca o su `<dato>_name` al lado, como `tax_category_name`), `base.assistant.usage` (query), `base.assistant.report`
   (command). Rutas en `base/api/assistant.py` (`/api/assistant/turn`, `usage`, `report`): el turno responde en streaming (`text/event-stream`, `turn_response`) a

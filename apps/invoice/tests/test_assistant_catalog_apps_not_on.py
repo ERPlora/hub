@@ -64,7 +64,7 @@ def test_with_both_off_the_model_hears_both_by_name_and_that_the_owner_may_turn_
 
 @pytest.mark.parametrize(
     ("on", "source", "off"),
-    [("service", "service", INVENTORY), ("inventory", "product", SERVICES)],
+    [("service", "Servicio", INVENTORY), ("inventory", "Producto", SERVICES)],
 )
 def test_with_only_one_off_the_model_hears_that_one_and_searches_the_other(someone, on, source, off):
     set_rows(**INVOICING, **{"staff": "on", on: "on*"})
@@ -76,7 +76,7 @@ def test_with_only_one_off_the_model_hears_that_one_and_searches_the_other(someo
 def test_with_both_on_and_nothing_found_no_app_is_said_to_be_off(someone):
     set_rows(**INVOICING, staff="on", inventory="on*", service="on*")
     result = heard(someone())
-    assert (result["sources"], result["rows"], result["apps_not_on"]) == (["product", "service"], [], [])
+    assert (result["sources"], result["rows"], result["apps_not_on"]) == (["Producto", "Servicio"], [], [])
 
 
 @pytest.mark.parametrize("role", [Membership.Role.MANAGER, Membership.Role.EMPLOYEE])
@@ -126,7 +126,7 @@ def test_an_app_turned_on_a_moment_ago_is_never_said_to_be_off(someone, monkeypa
     set_rows(**INVOICING, staff="on", inventory="on*", service="on*")
     monkeypatch.setattr(activation, "off_apps", lambda scope: frozenset({"inventory"}))
     result = heard(someone())
-    assert (result["sources"], result["apps_not_on"]) == (["service"], [])
+    assert (result["sources"], result["apps_not_on"]) == (["Servicio"], [])
 
 
 @pytest.mark.parametrize(

@@ -60,6 +60,11 @@ def answer(person, read: Operation) -> dict:
     return read(person, read.input()).model_dump(mode="json")
 
 
+def read_by_the_model(person, read: Operation) -> dict:
+    """What the model reads of ``read``: each value its screens name, by that name."""
+    return json.loads(assistant.tools.run(person, read, "{}").content)
+
+
 def heard(plan: dict) -> dict:
     """What the model hears of the call ``plan`` answered first."""
     return json.loads(plan["append"][0]["content"])
@@ -156,12 +161,12 @@ def test_the_model_hears_what_changed_what_was_already_so_and_how_it_stays(owner
     op = get(write)
     assert write in assistant.tools.catalog(owner)
     read = assistant.edits.state_read(op)
-    before = answer(owner, read)
+    before, said_before = answer(owner, read), read_by_the_model(owner, read)
     arguments = a_change(op, before)
     done = yes_to(turn_as(owner, call(write, arguments)), turn_of=partial(turn_as, owner))
     assert [row["outcome"] for row in done["executed"]] == ["ok"], done["executed"]
-    after = answer(owner, read)
-    changed = {name: {"from": before[name], "to": after[name]} for name in arguments if before[name] != after[name]}
+    after, said = answer(owner, read), read_by_the_model(owner, read)
+    changed = {name: {"from": said_before[name], "to": said[name]} for name in arguments if before[name] != after[name]}
     assert changed
     assert heard(done)["changed"] == changed
     assert sorted(heard(done)["already_so"]) == sorted(name for name in arguments if name not in changed)
@@ -171,7 +176,7 @@ def test_the_model_hears_what_changed_what_was_already_so_and_how_it_stays(owner
 
     kept = answer(owner, read)
     declined = no_to(owner, turn_as(owner, call(write, arguments)))
-    assert heard(declined)["as_it_stands"] == {name: after[name] for name in arguments}
+    assert heard(declined)["as_it_stands"] == {name: said[name] for name in arguments}
     assert answer(owner, read) == kept
 
 
@@ -207,12 +212,12 @@ def test_the_week_already_on_monday_is_told_so_after_the_yes_and_after_the_no(ow
     """«Que la semana me empiece en lunes», with the week already starting on Monday."""
     write = "schedule.settings.update"
     get(write)(owner, get(write).input(week_starts_on=1))
-    whole = answer(owner, get("schedule.settings.get"))
+    whole = read_by_the_model(owner, get("schedule.settings.get"))
     told = heard(yes_to(turn_as(owner, call(write, {"week_starts_on": 1})), turn_of=partial(turn_as, owner)))
     assert (told["changed"], told["already_so"]) == ({}, ["week_starts_on"])
     assert {key: told[key] for key in whole} == whole
     declined = heard(no_to(owner, turn_as(owner, call(write, {"week_starts_on": 7}))))
-    assert declined["as_it_stands"] == {"week_starts_on": 1}
+    assert declined["as_it_stands"] == {"week_starts_on": whole["week_starts_on"]}
     assert declined["error"]["code"] == "base.assistant_not_confirmed"
 
 
