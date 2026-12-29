@@ -11,6 +11,12 @@ import { argumentsOf } from './refusal-sinks';
 
 type Element = Parameters<typeof bound>[0];
 type Nodes = Element['children'];
+type Prop = Element['props'][number];
+type Attribute = Exclude<Prop, Extract<Prop, { arg?: unknown }>>;
+
+/** `element`'s plain attribute `name` (`ref="x"`, `data-testid="y"`). */
+const attribute = (element: Element, name: string): string | undefined =>
+  element.props.flatMap((p) => (p.type === 6 && p.name === name ? [(p as Attribute).value?.content ?? ''] : []))[0];
 
 const has = (element: Element, name: string): boolean =>
   element.props.some((p) => ('arg' in p && p.name === 'bind' ? p.arg?.content === name : p.name === name));
@@ -143,7 +149,7 @@ function onlyPressed(nodes: Nodes, script: string, presses: readonly Press[]): S
 
 /** Whether the script brings `element` into view itself, by its template ref (`ref="nothingNotice"`). */
 function broughtByItsRef(element: Element, script: string): boolean {
-  const name = element.props.flatMap((p) => (!('arg' in p) && p.name === 'ref' ? [p.value?.content ?? ''] : []))[0];
+  const name = attribute(element, 'ref');
   return !!name && script.split('\n').some((line) => new RegExp(String.raw`(?<![\w$])${name}\b`).test(line) && BRINGS.test(line));
 }
 
@@ -207,12 +213,20 @@ function swaps(shown: Element, press: Press, holders: readonly Element[]): boole
 
 /** A form by its component, or by its tag and test id. */
 function nameOf(element: Element): string {
-  const testid = element.props.flatMap((p) => (!('arg' in p) && p.name === 'data-testid' ? [p.value?.content ?? ''] : []))[0];
+  const testid = attribute(element, 'data-testid');
   return /^[A-Z]/.test(element.tag) || !testid ? element.tag : `${element.tag}[${testid}]`;
 }
 
 /** The forms a press opens or fills away from its button, which nothing brings into view. */
-function pressedForms(path: string, nodes: Nodes, script: string, presses: readonly Press[], readFile: Reader, imports: Record<string, string>): string[] {
+interface Component {
+  path: string;
+  nodes: Nodes;
+  script: string;
+  imports: Record<string, string>;
+  readFile: Reader;
+}
+
+function pressedForms({ path, nodes, script, imports, readFile }: Component, presses: readonly Press[]): string[] {
   const written = onlyPressed(nodes, script, presses);
   const found = new Set<string>();
   walkWithHolder(nodes, (element, holders) => {
@@ -252,7 +266,7 @@ export function unseenAnswers(path: string, readFile: Reader): string[] {
   });
   const presses = pressesOf(template.nodes, script);
   for (const said of pressedNotices(template.nodes, script, presses)) found.add(said);
-  for (const form of pressedForms(path, template.nodes, script, presses, readFile, template.imports)) found.add(form);
+  for (const form of pressedForms({ path, nodes: template.nodes, script, imports: template.imports, readFile }, presses)) found.add(form);
   if (marksFields(script) && !knowsItsForm(script)) found.add('useRefusal');
   if (/\buseMissingFields\(/.test(script) && !showsWhatIsMissing(script)) found.add('useMissingFields');
   return [...found].map((what) => `${path}#${what}`);
