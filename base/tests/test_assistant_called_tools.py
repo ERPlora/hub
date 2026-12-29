@@ -118,5 +118,5 @@ def test_the_change_the_words_offered_stays_while_the_model_looks_up_what_it_cha
 @pytest.mark.parametrize(("state", "comes"), [("on", True), ("off", False)])
 def test_a_tool_of_an_app_turned_off_since_does_not_come_back(make_user, state, comes):
     set_rows(**{**MENUS_ON, "combo": state})
-    after = offered(owner_of_a(make_user, "es"), user(SAID), *called(CHANGE), *searched())
+    after = offered(owner_of_a(make_user, "es"), user(PUT), *searched(FIRST), *called(CHANGE), *searched())
     assert (shared.tool_name(CHANGE) in after) is comes
