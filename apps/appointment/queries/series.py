@@ -26,6 +26,7 @@ from .access import VIEW_OWN
 from .business import now, today
 from .ownership import SERIES
 from .reads import MOVABLE, _page
+from .series_state import pattern_of
 
 #: The window a series books when the maximum advance is 0 (no limit).
 SERIES_DEFAULT_WINDOW = 90
@@ -56,16 +57,6 @@ def find_series(
     if found is None:
         raise NotFound(str(RECURRING_NOT_FOUND), code="appointment.recurring_not_found")
     return found
-
-
-def pattern_of(series: Recurring) -> engine.Pattern:
-    return engine.Pattern(
-        series.frequency,
-        series.day_of_week,
-        series.start_date,
-        series.end_date,
-        series.max_occurrences,
-    )
 
 
 def _ends_on_its_last_day(series: Recurring) -> bool:

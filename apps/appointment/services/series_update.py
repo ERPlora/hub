@@ -23,9 +23,9 @@ from apps.appointment.queries.series import (
     appointments_from,
     find_series,
     load_series,
-    pattern_of,
     reach_of,
 )
+from apps.appointment.queries.series_state import pattern_of
 from apps.appointment.schemas.fields import END_BEFORE_START
 from apps.appointment.schemas.series import RecurringUpdatedOut, RecurringUpdateIn
 from apps.appointment.services.moving import _move
