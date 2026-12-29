@@ -1397,7 +1397,8 @@ Pasos:
      Anular una reserva o una cita nunca se le ofrece así.
 5. Cuando contesta sin pedir nada más, el historial dice «El asistente ha contestado:» y, debajo, lo que contestó,
    con el mismo formato que en su panel: tablas, listas, citas y enlaces a pantallas del negocio (BASE-F95). La
-   ejecución sigue con los pasos de después.
+   ejecución sigue con los pasos de después. Lo que contesta lo entrega aparte de lo que se dice a sí mismo mientras
+   trabaja, que ni se guarda ni se manda a nadie.
 Entra: el encargo, lo que el paso nombra y la automatización tiene concedido, y los datos de la ejecución.
 Sale: lo que contestó al final, después de los cambios, para los pasos de después y en el historial; con «Que me
 lo pregunte», además, la última respuesta de la persona. Lo que consulta o cambia avisa como si lo hiciera la
@@ -1897,6 +1898,10 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   ámbito del negocio, y `claim_assistant` y `claim_call` dejan que solo uno lo haga: ni dos turnos ni dos llamadas, caiga
   el tick en el minuto que caiga. Lo prueba `tests/test_worker_parked_runs.py` por el camino real del worker, con dos
   negocios con BD propia.
+- **La respuesta del asistente se entrega con su propia herramienta** (`assistant_answer.py`, FLOW-F38): todo turno ofrece,
+  además de las del paso, `answer`, y su `text` es lo único que leen los pasos siguientes. Si contesta con texto suelto,
+  se le pide otra vez obligándole a usarla (`once.fill`; cuesta un mensaje del mes), y solo si el modelo no admite que se
+  le obligue vale su texto. Las automatizaciones ya encendidas lo tienen sin actualizarse: lo hace el motor.
 - **Lo que ya no se puede leer** (hub#1766): un «Solo cuando…» o un «Solo sigue si…» guardado con una
   forma que el motor no entiende (escrito en crudo desde el admin o por una versión anterior) nunca se
   evalúa como «no se cumple»: la ejecución se para con `flow.filter_unreadable` o

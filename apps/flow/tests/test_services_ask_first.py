@@ -57,7 +57,9 @@ def document(*steps) -> dict:
 
 
 def said(text: str) -> dict:
-    return {"output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}], "continuation": None, "quota": QUOTA}
+    """The step's answer, handed over with its tool."""
+    call = {"type": "function_call", "call_id": "call_answer", "name": "answer", "arguments": json.dumps({"text": text})}
+    return {"output": [call], "continuation": "token-answer", "quota": QUOTA}
 
 
 def wants(name: str, arguments: dict) -> dict:
@@ -230,7 +232,7 @@ def test_on_its_own_a_cancellation_that_slipped_in_is_never_offered_nor_made(gat
     worker.request("flow.flow.run", {"id": str(flow.id), "input": {"name": "Ana"}})
     worker()
     first, second = gateway.sent(CHAT)
-    assert first.body["tools"] == []
+    assert [tool["name"] for tool in first.body["tools"]] == ["answer"]
     assert json.loads(second.body["messages"][-1]["content"])["error"]["code"] == "not_available"
     assert status_of(booked) == "pending"
 
@@ -238,7 +240,7 @@ def test_on_its_own_a_cancellation_that_slipped_in_is_never_offered_nor_made(gat
 def test_asking_first_the_cancellation_is_offered_to_the_assistant(gateway, worker, booked):
     waiting_cancellation(worker, gateway, booked)
     [first] = gateway.sent(CHAT)
-    assert [tool["name"] for tool in first.body["tools"]] == ["reservation__reservation__cancel"]
+    assert [tool["name"] for tool in first.body["tools"]] == ["reservation__reservation__cancel", "answer"]
 
 
 def test_a_plain_cancel_step_that_slipped_in_cancels_nothing(booked):

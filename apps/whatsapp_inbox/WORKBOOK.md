@@ -739,7 +739,8 @@ Pasos:
 6. La reserva (o la entrada en la lista de espera) te espera en Automatizaciones, en **Esperan tu respuesta**; con
    **Aprobar** se hace y él recibe la respuesta: que la mesa está reservada, o que se la ha apuntado y el
    restaurante se la confirma, según F16. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y se queda
-   sin más respuesta: contéstale desde la bandeja.
+   sin más respuesta: contéstale desde la bandeja. Le llega solo el mensaje escrito para él, nunca lo que el asistente
+   se dice a sí mismo (FLOW-F38).
 Entra: el mensaje escrito, la ficha de su teléfono si ya la tiene y lo que se ha dicho antes en esa conversación, de los
 dos lados: los últimos 20 mensajes escritos de las 24 horas anteriores, también lo que le contestaste desde la bandeja o
 desde el móvil. No entran las fotos y notas de voz sin texto, las reacciones, lo que no le llegó ni los chats antiguos

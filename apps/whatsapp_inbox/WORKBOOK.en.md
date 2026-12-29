@@ -750,7 +750,7 @@ Involved: APPOINTMENT-F03, APPOINTMENT-F18, CUSTOMER-F11, FLOW-F31, FLOW-F33, WH
 WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### WHATSAPP_INBOX-F24 The guest asks for a table on WhatsApp
-<!-- from WORKBOOK.md sha256:c6d938e4394e -->
+<!-- from WORKBOOK.md sha256:1ad2e5554ce9 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -770,7 +770,8 @@ Steps:
 6. The booking (or the entry on the waiting list) waits for you in Automations, in **Waiting for your answer**; with
    **Approve** it is made and they get the answer: that the table is booked, or that they have been put down and the
    restaurant will confirm it, as F16 says. With **No**, or if nobody answers within 72 hours, nothing is booked and
-   they get no further answer: answer them from the inbox.
+   they get no further answer: answer them from the inbox. Only the message written for them reaches them, never what
+   the assistant says to itself (FLOW-F38).
 In: the written message, the card of their phone if they already have one and what was said before in that conversation,
 on both sides: the last 20 written messages of the 24 hours before, also what you answered them from the inbox or from
 the phone. Photos and voice notes with no text, reactions, what did not reach them and the old chats that connecting the

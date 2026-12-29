@@ -13,6 +13,7 @@ Real databases, committed: the session's ``hub_a`` and ``hub_b``.
 """
 
 import datetime as dt
+import json
 import itertools
 import threading
 import time
@@ -111,7 +112,9 @@ def scope_of(hub) -> Scope:
 
 
 def said(text: str) -> dict:
-    return {"output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}], "continuation": None, "quota": QUOTA}
+    """The step's answer, handed over with its tool."""
+    call = {"type": "function_call", "call_id": "call_answer", "name": "answer", "arguments": json.dumps({"text": text})}
+    return {"output": [call], "continuation": "token-answer", "quota": QUOTA}
 
 
 def assistant_step(hub) -> dict:

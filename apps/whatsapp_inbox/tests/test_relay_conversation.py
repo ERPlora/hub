@@ -8,7 +8,8 @@ import datetime as dt
 from django.utils import timezone
 
 from apps.appointment.models.appointments import Appointment
-from apps.appointment.tests.conftest import MONDAY, anytime, at  # noqa: F401 - anytime is a fixture
+from apps.appointment.tests import conftest as appointments
+from apps.appointment.tests.conftest import MONDAY, at
 from apps.reservation.models import Reservation
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, receive
 from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
@@ -27,9 +28,11 @@ from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
     salon,
     wants,
 )
-from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
 pytestmark = HUB_DB_COMMITTED
+
+#: Appointments' fixture: any time of the day can be booked.
+anytime = appointments.anytime
 
 
 def writes(text: str, number: int, tick) -> None:
@@ -38,14 +41,14 @@ def writes(text: str, number: int, tick) -> None:
     tick()
 
 
-def heard(gateway, turn: int = -1) -> list[str]:  # noqa: F811 - the fixture
+def heard(gateway, turn: int = -1) -> list[str]:
     """What was said before, as the assistant heard it in ``turn``, without each message's moment."""
     prompt = gateway.sent(CHAT)[turn].body["messages"][0]["content"]
     return [line.split("] ", 1)[-1] for line in said_before(prompt).splitlines()]
 
 
 def test_a_table_said_in_three_messages_is_booked_after_the_owner_s_yes_and_the_thanks_goes_once(
-    gateway, tick, django_capture_on_commit_callbacks  # noqa: F811 - the fixture
+    gateway, tick, django_capture_on_commit_callbacks
 ):
     restaurant()
     door_takes(gateway, 4)
@@ -83,7 +86,7 @@ def test_a_table_said_in_three_messages_is_booked_after_the_owner_s_yes_and_the_
 
 
 def test_an_appointment_said_in_two_messages_is_booked_after_the_owner_s_yes_and_the_thanks_goes_once(
-    gateway, tick, anytime, django_capture_on_commit_callbacks  # noqa: F811 - the fixture
+    gateway, tick, anytime, django_capture_on_commit_callbacks
 ):
     cut, ana = salon()
     door_takes(gateway, 3)
@@ -104,3 +107,16 @@ def test_an_appointment_said_in_two_messages_is_booked_after_the_owner_s_yes_and
 
     assert Appointment.objects.get().start == at(MONDAY, "11:30")
     assert outbound() == [DIARY_THANKS, "¿Qué día y a qué hora?", "¡Reservada el lunes a las 11:30!"]
+
+
+def test_what_the_assistant_says_to_itself_never_reaches_the_customer(gateway, tick):
+    """FLOW-F38: only the message it hands over is sent, not what it writes around it."""
+    restaurant()
+    door_takes(gateway, 2)
+    thought = {"type": "message", "content": [{"type": "output_text", "text": "I booked nothing. This is the WhatsApp to send her:"}]}
+    handed = said("¿A qué hora queréis la mesa?")
+    gateway.reply(CHAT, json={**handed, "output": [thought, *handed["output"]]})
+
+    writes("Mesa para 4 el sábado", 1, tick)
+
+    assert outbound() == [THANKS, "¿A qué hora queréis la mesa?"]

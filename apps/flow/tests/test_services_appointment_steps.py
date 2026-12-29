@@ -91,7 +91,9 @@ def wants(name: str, arguments: dict) -> dict:
 
 
 def said(text: str) -> dict:
-    return {"output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}], "continuation": None, "quota": QUOTA}
+    """The step's answer, handed over with its tool."""
+    call = {"type": "function_call", "call_id": "call_answer", "name": "answer", "arguments": json.dumps({"text": text})}
+    return {"output": [call], "continuation": "token-answer", "quota": QUOTA}
 
 
 def assistant_books(worker, gateway, salon, mode: str, grants: list[str]) -> FlowRun:
@@ -249,7 +251,7 @@ def test_before_the_yes_nothing_is_cancelled_and_the_assistant_was_offered_it(ga
     assert ran.status == FlowRun.Status.ASKING
     assert status_of(beas) == "confirmed"
     [first] = gateway.sent(CHAT)
-    assert [tool["name"] for tool in first.body["tools"]] == ["appointment__appointment__cancel"]
+    assert [tool["name"] for tool in first.body["tools"]] == ["appointment__appointment__cancel", "answer"]
 
 
 def test_the_yes_of_who_may_cancel_cancels_any_professionals_appointment(gateway, worker, beas):
@@ -316,7 +318,7 @@ def test_not_granted_it_is_neither_offered_nor_made(gateway, worker, beas):
     assert status_of(beas) == "confirmed"
     assert not Question.objects.filter(run_id=ran.id).exists()
     first, second = gateway.sent(CHAT)
-    assert first.body["tools"] == []
+    assert [tool["name"] for tool in first.body["tools"]] == ["answer"]
     assert json.loads(second.body["messages"][-1]["content"])["error"]["code"] == "not_available"
 
 
@@ -332,7 +334,7 @@ def test_on_its_own_a_cancellation_that_slipped_in_is_never_offered_nor_made(gat
     # Written straight in the table, as an old row or a raw admin edit could leave it.
     ran = assistant_cancels(worker, gateway, beas, mode="auto")
     first, second = gateway.sent(CHAT)
-    assert first.body["tools"] == []
+    assert [tool["name"] for tool in first.body["tools"]] == ["answer"]
     assert json.loads(second.body["messages"][-1]["content"])["error"]["code"] == "not_available"
     assert status_of(beas) == "confirmed"
     assert not Question.objects.filter(run_id=ran.id).exists()

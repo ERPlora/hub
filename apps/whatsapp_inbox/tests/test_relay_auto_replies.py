@@ -57,7 +57,9 @@ SORRY = (
 
 
 def said(text: str) -> dict:
-    return {"output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}], "continuation": None, "quota": QUOTA}
+    """The step's answer, handed over with its tool."""
+    call = {"type": "function_call", "call_id": "call_answer", "name": "answer", "arguments": json.dumps({"text": text})}
+    return {"output": [call], "continuation": "token-answer", "quota": QUOTA}
 
 
 def wants(name: str, arguments: dict) -> dict:
@@ -222,6 +224,7 @@ def test_a_guest_asks_for_a_table_and_after_the_owner_s_yes_it_is_booked_with_th
         "reservation__reservation__update",
         "reservation__reservation__cancel",
         "reservation__waitlist__create",
+        "answer",
     ]
     assert Reservation.objects.count() == 0
 
@@ -670,6 +673,7 @@ def test_she_has_no_card_asks_for_an_appointment_and_after_the_owner_s_yes_it_is
         "appointment__appointment__create",
         "appointment__appointment__reschedule",
         "appointment__appointment__cancel",
+        "answer",
     ]
     assert not {"customer_id", "source"} & tool_inputs(asked, CREATE_APPOINTMENT)  # never the assistant's to say
     assert "for_customer" not in tool_inputs(asked, SLOTS)

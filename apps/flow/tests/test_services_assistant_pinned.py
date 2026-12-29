@@ -77,7 +77,9 @@ def document(*steps) -> dict:
 
 
 def said(text: str) -> dict:
-    return {"output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}], "continuation": None, "quota": QUOTA}
+    """The step's answer, handed over with its tool."""
+    call = {"type": "function_call", "call_id": "call_answer", "name": "answer", "arguments": json.dumps({"text": text})}
+    return {"output": [call], "continuation": "token-answer", "quota": QUOTA}
 
 
 def wants(name: str, arguments: dict | str) -> dict:

@@ -35,7 +35,9 @@ def no_pauses(monkeypatch):
 
 
 def said(text: str, **more) -> dict:
-    return {"output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}], "continuation": None, "quota": QUOTA} | more
+    """The step's answer, handed over with its tool."""
+    call = {"type": "function_call", "call_id": "call_answer", "name": "answer", "arguments": json.dumps({"text": text})}
+    return {"output": [call], "continuation": "token-answer", "quota": QUOTA} | more
 
 
 def wants(name: str, arguments: dict, call_id: str = "call_1", token: str = "token-1") -> dict:
@@ -104,7 +106,7 @@ def test_only_the_tools_the_step_names_and_the_automation_was_granted_are_offere
     start(worker, flow)
     worker()
     [seen] = gateway.sent(CHAT)
-    assert offered(seen) == ["task__task__list"]
+    assert offered(seen) == ["task__task__list", "answer"]
 
 
 def test_the_step_is_never_sent_to_a_search_of_tools_it_is_not_offered(gateway, clock, worker):

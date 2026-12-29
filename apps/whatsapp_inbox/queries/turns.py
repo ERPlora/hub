@@ -1,7 +1,6 @@
 """What was said in a conversation before one of its messages: the one piece the automatic answers follow it with
 (WHATSAPP_INBOX-F19, F21, F22, F24, F25)."""
 
-import datetime as dt
 
 from django.utils import timezone
 from django.utils.translation import pgettext

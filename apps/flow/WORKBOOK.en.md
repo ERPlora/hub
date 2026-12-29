@@ -1393,7 +1393,7 @@ request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:374af8aa0dfb -->
+<!-- from WORKBOOK.md sha256:8d6ae9771846 -->
 Status: done
 Actor: the platform, assistant
 Screen: none (it is seen in History)
@@ -1439,7 +1439,8 @@ Steps:
      Cancelling a reservation or an appointment is never offered to it this way.
 5. When it answers without asking for anything else, the history says "The assistant answered:" and, below it,
    what it answered, with the same format as in its panel: tables, lists, quotes and links to the business's
-   screens (BASE-F95). The run carries on with the steps after it.
+   screens (BASE-F95). The run carries on with the steps after it. What it answers is handed over apart from what it
+   says to itself while it works, which is neither kept nor sent to anybody.
 In: the request, what the step names and the automation has been granted, and the run's data.
 Out: what it answered in the end, after the changes, for the steps after it and in the history; with "Ask me
 first", also the person's last answer. What it looks up or changes notifies as if the automation did it.
