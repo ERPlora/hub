@@ -15,12 +15,12 @@ from base.business import currency_decimals
 from base.validation_messages import refused_fields
 from apps.flow.schemas.dry_run import SampleIn, SampleOut, TestDocumentIn, TestIn, TestOut
 
-from .catalog import catalog_operations, grantable_operations, needs_a_person
-from .event_data import last_event
+from .catalog import catalog_operations, event_amounts, event_choices, grantable_operations, needs_a_person
+from .event_data import kinds, last_event
 from .flows import resolve_flow
 from .pinned import fixed_value
 from .reads import MANAGE
-from .values import PERSON_PARAMS, _currency, event_amounts_said, map_params, prepared, words_for
+from .values import _currency, event_amounts_said, map_params, prepared, says_of, words_for
 
 
 def _tried_pinned(ctx: OperationContext, step: Any, values: dict, unknown_steps: set[str]) -> list[dict]:
@@ -55,7 +55,7 @@ def _tried_pinned(ctx: OperationContext, step: Any, values: dict, unknown_steps:
 
 
 def _no_sample(name: str) -> dict[str, Any]:
-    return {"found": False, "event": name, "at": None, "payload": {}, "amounts": {}}
+    return {"found": False, "event": name, "at": None, "payload": {}, "amounts": {}, "kinds": {}}
 
 
 def sample_of(ctx: OperationContext, name: str) -> dict[str, Any]:
@@ -68,6 +68,7 @@ def sample_of(ctx: OperationContext, name: str) -> dict[str, Any]:
         "at": event.created_at,
         "payload": event.payload,
         "amounts": event_amounts_said(name, event.payload, ctx.language, ctx.scope),
+        "kinds": kinds(event.payload, event_amounts(name), event_choices(name)),
     }
 
 
@@ -106,12 +107,14 @@ def _clauses(failed: list[dict]) -> list[dict]:
 class _Walk:
     """What «Try it» knows as it walks an automation's steps: the data a step reads, the steps whose answer is not known
     here (they would call, ask or act), whether a condition already stopped the run, and how a text a person reads
-    says each datum."""
+    says each datum, with the steps and the event the data come from."""
 
     ctx: OperationContext
     grants: list[str]
     values: dict
     say: document.Say
+    steps: list[dict]
+    event: str
     operations: dict[str, Operation]
     stopped: bool = False
     unknown: set[str] = dataclasses.field(default_factory=set)
@@ -139,7 +142,7 @@ def _tried_ask(walk: _Walk, step: Any) -> dict:
     """The question «Ask someone first» would ask, its texts as the person will read them, and which of them miss a
     datum or read a step not known here, those never cut short; nothing is asked."""
     texts = {"title": step.title, "details": step.details}
-    said, empty, unknown = map_params(texts, walk.values, walk.unknown, say=walk.say, person=texts)
+    said, empty, unknown = map_params(texts, walk.values, walk.unknown, dict.fromkeys(texts, walk.say))
     return {"outcome": "would_ask", "params": said | {"role": step.role, "hours": step.hours}, "empty": empty, "unknown": unknown}
 
 
@@ -199,9 +202,9 @@ def _action_outcome(walk: _Walk, step: Any, mapped: dict, unknown: list[str]) ->
 def _tried_action(walk: _Walk, step: Any) -> dict:
     """An action's or a read's data as it would get them, and what it would do with them."""
     walk.unknown.add(step.id)
-    mapped, empty, unknown = map_params(
-        step.params, walk.values, walk.unknown, say=walk.say, person=PERSON_PARAMS.get(step.operation, ())
-    )
+    op = registry.get(step.operation)
+    says = says_of(op, walk.say, walk.steps, walk.event) if op else {}
+    mapped, empty, unknown = map_params(step.params, walk.values, walk.unknown, says)
     return {"params": mapped, "empty": empty, "unknown": unknown} | _action_outcome(walk, step, mapped, unknown)
 
 
@@ -267,8 +270,9 @@ def try_flow(ctx: OperationContext, data: TestIn) -> dict:
         else []
     )
     # What a person would read is said as the person trying it reads it (who saves it, in their language).
-    say = words_for([step.model_dump() for step in tried.steps], ctx.language, ctx.scope, values, sample["event"])
-    walk = _Walk(ctx, grants, values, say, catalog_operations(ctx.scope), stopped=bool(trigger_failed))
+    steps = [step.model_dump() for step in tried.steps]
+    say = words_for(steps, ctx.language, ctx.scope, values, sample["event"])
+    walk = _Walk(ctx, grants, values, say, steps, sample["event"], catalog_operations(ctx.scope), stopped=bool(trigger_failed))
     return {
         "sample": sample,
         "starts": not trigger_failed,

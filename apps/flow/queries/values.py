@@ -3,13 +3,14 @@
 import datetime as dt
 import functools
 import re
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Mapping
+from types import MappingProxyType
 from typing import Any
 
 from django.utils import translation
 from babel.dates import format_date, format_time, get_datetime_format
 from django.utils.translation import pgettext_lazy
-from live.assistant import MONEY
+from live.assistant import MONEY, input_schema, is_attempt_key, resolved
 from live.context import Scope
 from live.errors import OperationError
 from live.operations import Operation, registry
@@ -20,10 +21,11 @@ from base.business import babel_locale, money_text
 from base.home.device_notices import ISO_HOUR, moment
 from base.operations import business_currency
 
-from .catalog import event_amounts, event_choices, step_data
+from .catalog import action_fields, event_amounts, event_choices, step_data
 
 #: The data of an action a person reads, by action: a message to a customer (FLOW-F31), its text and its template's
-#: values. Each datum inserted in them is said in words (``words_for``); every other action's data go to a machine.
+#: values. Each datum inserted in them is said in words (``words_for``); of the other texts an action keeps, the amounts
+#: (``says_of``).
 PERSON_PARAMS: dict[str, frozenset[str]] = {"whatsapp_inbox.message.notify": frozenset({"text", "template"})}
 #: A yes or no inserted in a text a person reads.
 YES = pgettext_lazy("datum", "Yes")
@@ -165,6 +167,26 @@ def words_for(
     return say
 
 
+def says_of(op: Operation, say: document.Say, steps: list[dict], event: str) -> dict[str, document.Say]:
+    """How ``op`` gets each datum inserted in its data, by the name of the datum it goes in: what a person reads
+    (``PERSON_PARAMS``) in words, as ``say`` (``words_for``) writes them; any other text a write keeps — the title of a
+    task, a note —, with its amounts as money, since somebody reads it later and cents say another figure. A key an action
+    acts by, a datum of any other type and what a read looks for are not in it: they get it as it is kept."""
+    money = _money_paths(steps) | _event_currencies(event).keys()
+
+    def amounts(path: str, value: Any) -> Any:
+        return say(path, value) if path in money and isinstance(value, int) else value
+
+    schema = input_schema(op)
+    props, defs = schema.get("properties", {}), schema.get("$defs", {})
+    texts = [
+        field["name"]
+        for field in (action_fields(op) if op.kind == "command" else ())
+        if field["type"] == "string" and not is_attempt_key(resolved(props[field["name"]], defs))
+    ]
+    return dict.fromkeys(texts, amounts) | dict.fromkeys(PERSON_PARAMS.get(op.name, ()), say)
+
+
 def event_amounts_said(event: str, payload: dict, language: str, scope: Scope) -> dict[str, str]:
     """The amounts ``event`` brought in ``payload`` that its app declares, by path (``input.total``), as a text a person
     reads says them (``words_for``): «1,50 €», never the cents it keeps."""
@@ -191,22 +213,20 @@ def map_params(
     params: dict[str, Any],
     data: dict,
     unknown_steps: set[str] = frozenset(),
-    *,
-    say: document.Say | None = None,
-    person: Collection[str] = (),
+    says: Mapping[str, document.Say] = MappingProxyType({}),
 ) -> tuple[dict, list, list]:
     """``(values, empty, unknown)`` of a step's ``params`` for ``data``.
 
     A value read from a path that is missing (or null) is left out and named in ``empty``; a template
     with a missing field keeps its text and is named in ``empty`` too. A value that reads the output of
-    a step in ``unknown_steps`` (one that has not run) is left out and named in ``unknown``. The params in
-    ``person`` are read by a person: each datum in them is the text ``say`` writes for it.
+    a step in ``unknown_steps`` (one that has not run) is left out and named in ``unknown``. ``says`` gives, by
+    param, how a datum inserted in it is written; in any other it goes as it is.
     """
     values: dict[str, Any] = {}
     empty: list[str] = []
     unknown: list[str] = []
     for key, raw in params.items():
-        said = say if key in person else None
+        said = says.get(key)
         reads = document.references(raw)
         if any(
             path.startswith("steps.") and path.split(".")[1] in unknown_steps

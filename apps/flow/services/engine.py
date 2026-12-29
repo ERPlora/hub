@@ -23,7 +23,7 @@ from apps.flow.queries.problems import HIGH_RISK_CODE
 from apps.flow.queries.reads import TURN
 from apps.flow.queries.reasons import say
 from apps.flow.queries.runs import LEAVES
-from apps.flow.queries.values import map_params, prepared, PERSON_PARAMS, words_for
+from apps.flow.queries.values import map_params, prepared, says_of, words_for
 from base.sensitive import DATA_PERMISSIONS
 from base.validation_messages import refused_fields
 
@@ -196,7 +196,8 @@ def _operation_step(
         raise _own("flow.action_unavailable", name=name)
     step_ctx = _step_context(ctx, run, flow, op)
     say = words_for(run.definition["steps"], flow.language, ctx.scope, data, run.event_name)
-    values, _, _ = map_params(step.get("params", {}), data, say=say, person=PERSON_PARAMS.get(name, ()))
+    says = says_of(op, say, run.definition["steps"], run.event_name)
+    values, _, _ = map_params(step.get("params", {}), data, says=says)
     try:
         payload = op.input.model_validate(
             prepared(op, step["kind"], step.get("result", "first"), values)

@@ -277,7 +277,7 @@ def test_trying_a_whatsapp_says_it_as_it_will_go():
 # ── What goes to a machine keeps each datum as it is ──────────────────────────────────────────────────────────────────
 
 
-def test_another_actions_data_keep_each_datum_as_it_is(clock):
+def test_a_text_of_another_action_writes_its_amounts_as_money_and_keeps_the_rest_as_it_is(clock):
     clock(NOON)
     create = {
         "id": "s1",
@@ -288,7 +288,7 @@ def test_another_actions_data_keep_each_datum_as_it_is(clock):
     flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[QUOTE_STEP, create], grants=[QUOTE.name, "task.task.create"], language="es")
     done = run("flow.flow.run", {"id": str(flow.id), "input": INPUT})
     assert done.status == FlowRun.Status.SUCCEEDED, done
-    assert Task.objects.get().title == "true 2026-11-02T10:00:00+01:00 12050"
+    assert Task.objects.get().title == "true 2026-11-02T10:00:00+01:00 120,50\xa0€"
 
 
 def test_a_call_to_another_system_and_a_condition_keep_each_datum_as_it_is(clock):

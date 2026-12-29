@@ -40,6 +40,15 @@ class EventChoiceOut(Schema):
     label: str
 
 
+#: What a datum an event brings is: what its app declares (an ``amount``, a ``choice``) or, without it, what it brought.
+DatumKind = Literal["amount", "choice", "yes_no", "date", "time", "date_time", "number", "id", "text", "empty"]
+
+
+class EventDatumOut(Schema):
+    name: str
+    kind: DatumKind
+
+
 class CatalogEventOut(Schema):
     name: str
     app: str
@@ -49,10 +58,10 @@ class CatalogEventOut(Schema):
         description="The data it brings that only take the values of a list, by name (`direction`), each value as it "
         "is compared (`inbound`) with its words.",
     )
-    data: dict[str, str] | None = Field(
+    data: dict[str, EventDatumOut] | None = Field(
         None,
         description="Of an event read by its name (`names`), the data it brought the last time it happened here, by path "
-        "(`input.difference`), each with its name on the screens; empty when it has not happened yet or brought nothing.",
+        "(`input.difference`), each with its name on the screens and what it is; empty when it has not happened yet or brought nothing.",
     )
 
 

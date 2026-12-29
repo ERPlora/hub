@@ -561,8 +561,9 @@ Pasos:
    cifras de una sesión, un movimiento o un arqueo de caja, el precio y el coste de un producto, lo
    que suma o resta una opción de un modificador y un precio puesto en una tarifa (en la de su tarifa). Otro número que trae el aviso (el número de un tique,
    cuántos artículos lleva) sale tal cual, y si lleva decimales, con la marca del idioma («9,75»), también en el
-   ejemplo de «¿Qué dato?». Lo que va a otra acción, a otro sistema o a un «Solo sigue si…» lleva
-   cada dato tal cual.
+   ejemplo de «¿Qué dato?». En el texto de otra acción (el título o los detalles de una tarea, una nota), un importe
+   sale igual, como dinero («Descuadre de 5,00 €»), nunca en céntimos; los demás datos de ese texto, y lo que va a otro
+   dato de la acción, a otro sistema o a un «Solo sigue si…», van tal cual.
 Entra: las acciones y consultas de las apps activas, el último aviso real de ese tipo y lo que dejan los
 pasos anteriores. Los datos se nombran en el idioma de la pantalla («Número de venta», «Teléfono del
 cliente») y con la palabra de la app que los tiene («Sección», como en Ventas / TPV; «Cambio temporal», como
@@ -767,7 +768,7 @@ Pasos:
    de los avisos y las acciones de las apps del caso, y después lee enteros, con los datos que pide cada acción,
    solo los que va a usar: también en un negocio con muchas apps llega a cualquier acción y usa los nombres y los
    datos reales, sin avisarte de que no los pudo comprobar. Los datos que trae un aviso los sabe por la última vez que
-   pasó en tu negocio; los de uno que aún no ha pasado, o uno que esa vez no vino, los supone, y esa duda te la cuenta
+   pasó en tu negocio, cada uno con lo que es (un importe, una fecha, un sí o un no, un valor de una lista); los de uno que aún no ha pasado, o uno que esa vez no vino, los supone, y esa duda te la cuenta
    con el nombre que el dato tiene en las pantallas («Diferencia»), nunca con el interno. Antes de dejarlo te enseña su tarjeta y espera tu
    sí, como cualquier cambio que te pide. La tarjeta dice el nombre, cuándo arranca y cada paso con las mismas
    frases que la lista y el editor («Cuando se cierra una caja», «Todos los días a las 10:00», «Crear una
@@ -1698,7 +1699,9 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   (conectores sobre un atributo protegido), Salesforce Agentforce (input bindings), Merge (tool input overrides),
   Yeeflow y Beam («Custom value»/«static» frente a «fill with AI»): se oculta y se sobrescribe, nunca se rechaza.
 - **Los datos insertados en lo que lee una persona**:
-  `document.fill`/`resolve` meten cada dato tal cual (`true`, ISO, céntimos) salvo con un `say`; `queries.values.words_for`
+  `document.fill`/`resolve` meten cada dato tal cual (`true`, ISO, céntimos) salvo con un `say`; `queries.values.says_of`
+  dice, por dato de la acción, con cuál: en los demás textos que guarda una acción (`string` de un `command`, sin lista ni
+  clave de intento) solo los importes salen como dinero, y lo demás va tal cual; `queries.values.words_for`
   es el de lo que lee una persona — el título y los detalles de un paso `ask` (`_ask` y «Probar») y los datos de
   `PERSON_PARAMS` (`whatsapp_inbox.message.notify`: `text` y `template`, en `map_params`) —: un `bool` como «Sí»/«No»
   (`pgettext "datum"`), un día, una hora con segundos o un instante ISO (`base.home.device_notices.moment`, a la hora del negocio)
@@ -1733,11 +1736,14 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   el lector de sus datos de `test_field_words.py` (`PayloadReader`, que falla ante uno que no sabe seguir) y caza uno
   sin declarar que su app marca como dinero en una operación, que acaba en `_cents` o que nombra `AMOUNTS_BY_NAME`;
   otra caza un nombre declarado que ningún aviso de su app trae. Lo que va a una
-  máquina — otra acción, «Llamar a otro sistema», condiciones, el encargo al asistente — no cambia. Mercado: HubSpot
+  máquina — un dato de otra acción que no es texto, «Llamar a otro sistema», condiciones, el encargo al asistente — no cambia. Mercado: HubSpot
   (los tokens salen con el formato de su tipo: fecha y moneda de la cuenta) y Mailchimp (formato de fecha de la
   audiencia en las etiquetas) dan el dato ya en palabras; Shopify Flow y Klaviyo (filtros `money`/`date` de Liquid),
   Zapier (paso Formatter), Make (`formatDate`, `formatNumber`) y n8n (expresiones) lo dejan crudo y piden un
   formateador. Gana lo más sencillo para quien escribe: en lo que lee una persona sale ya en palabras, sin sintaxis.
+- **Qué es cada dato de un aviso**:
+  `flow.catalog.read` (por nombre) y `flow.event.sample` dan el `kind` de cada dato (`queries.event_data.kinds`): `amount` y
+  `choice` cuando la app del aviso lo declara (`events.AMOUNTS`, `events.choices()`); si no, lo que es el valor que trajo.
 - **Los datos del cambio que espera un sí**:
   `_propose` guarda en `Question.details` solo lo que dijo el asistente; `flow.question.list` añade `fields` con
   `queries.questions.question_row`, que lee con `queries.questions.proposal_of` la propuesta que el paso `assistant` guarda en `run.outputs["_turn"]` (una a
