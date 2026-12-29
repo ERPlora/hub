@@ -309,7 +309,7 @@ Pasos:
    menú).
 4. Pulsa «Guardar»: el plato entra el último, que es el último que se pregunta.
 5. Para cambiar el orden en que se preguntan los platos, arrastra el asa o usa «Subir» y «Bajar»: el orden
-   nuevo se guarda entero de una vez. «Editar datos» abre el plato en el formulario y conserva su sitio. «Retirar» lo quita con
+   nuevo se guarda entero de una vez. «Editar datos» abre el plato en el formulario, que la pantalla lleva a la vista con el cursor en el nombre, y conserva su sitio. «Retirar» lo quita con
    sus elecciones, tras confirmarlo.
 6. Salir del constructor con un plato a medio escribir, o con uno abierto en «Editar datos» y cambiado, pregunta antes
    «¿Descartar los cambios?»: «Seguir editando» lo conserva y «Descartar cambios» sale sin él, y el menú, abierto otra
@@ -345,8 +345,8 @@ Pasos:
    el orden en que se marcaron). Para
    una categoría entera, elígela en «Categoría»: la lista enseña sus productos y «Marcar todos los de
    «Postres» (6)» marca los que el plato aún no ofrece.
-4. Para cambiar el producto o el suplemento de una elección, pulsa su lápiz: el formulario dice
-   «Editando «Flan». Conserva su posición en el plato.». Con el asa, subir o bajar se reordena;
+4. Para cambiar el producto o el suplemento de una elección, pulsa su lápiz: el formulario, que la pantalla lleva a la
+   vista, dice «Editando «Flan». Conserva su posición en el plato.». Con el asa, subir o bajar se reordena;
    la papelera la quita, tras confirmarlo.
 5. Salir del constructor con un producto elegido o un suplemento escrito sin añadir pregunta antes «¿Descartar los
    cambios?», como un plato a medio escribir, y el menú, abierto otra vez, sale sin ellos.
