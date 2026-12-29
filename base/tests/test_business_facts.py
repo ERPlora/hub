@@ -120,6 +120,13 @@ def test_the_next_days_go_on_into_the_next_month(in_business_a):
     )
 
 
+def test_the_29th_of_february_is_told_in_a_leap_year(in_business_a):
+    registered(in_business_a)
+    assert next_days(in_business_a, dt.datetime(2028, 2, 28, 9, 0, tzinfo=dt.UTC)).startswith(
+        NEXT_DAYS + "tomorrow, Tuesday 2028-02-29; Wednesday 2028-03-01; Thursday 2028-03-02; "
+    )
+
+
 def test_no_day_is_skipped_nor_told_twice_when_the_clocks_change(in_business_a):
     """The day of 25 hours in autumn, asked in its first hour, and the one of 23 in spring, asked in the last hour of
     the day before."""

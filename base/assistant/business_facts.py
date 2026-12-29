@@ -1,6 +1,7 @@
 """What the Hub's assistant knows of the business from the start of every conversation (``block``): its country, its
-clock with the moment it is there and the next days, its language and the one the person chose, its sector, its apps on, for who runs it
-its plan with the apps it counts, and the settings of each app on that the person may read (``SETTINGS_HOOK``).
+clock with the moment it is there and the next days, its language and the one the person chose, its sector, its apps
+on, for who runs it its plan with the apps it counts, and the settings of each app on that the person may read
+(``SETTINGS_HOOK``).
 
 Each is one short line, read from what the platform already keeps: ``base.business.get``, the registry's row of the
 business at work and the SaaS's last photo on it, the person's «My profile», the apps on and the reads of their
