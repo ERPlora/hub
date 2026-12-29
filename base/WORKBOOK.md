@@ -4126,8 +4126,8 @@ Pantalla: ninguna; en Android, el aviso fijo «ERPlora está a la escucha»
 Pasos:
   1. En la app de ERPlora, una persona entra en el negocio y oye algún aviso (una comanda nueva de Cocina, una cita
      que pidió la clienta, un cliente que espera respuesta en WhatsApp o un correo de un cliente en la Bandeja de
-     correo, una conversación de cualquiera de las dos bandejas que otra persona le ha asignado), y Android no tiene
-     negados los avisos.
+     correo, una conversación de cualquiera de las dos bandejas que otra persona le ha asignado, una automatización que
+     espera su respuesta), y Android no tiene negados los avisos.
   2. Después de la pregunta de los avisos, si toca (HUB_APP-F07), el Hub pide a la app que se quede a la escucha, con
      las palabras de su aviso fijo en el idioma de la persona: «ERPlora está a la escucha» y «Te avisará cuando algo
      necesite tu atención, aunque la pantalla esté apagada.», en el canal «Avisos con la pantalla apagada».
@@ -4145,7 +4145,7 @@ no sabe aún si hay algo que avisar, no pide nada a la app: recargar la página 
 Cerrar la sesión nunca espera a la app más de 2 segundos. En un navegador no hay app a la que pedírselo. Los avisos
 negados se vuelven a activar desde «Sistema» (BASE-F133).
 Implicados: BASE-F135, HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133,
-WHATSAPP_INBOX-F07, WHATSAPP_INBOX-F09, EMAIL_INBOX-F05, EMAIL_INBOX-F15;
+WHATSAPP_INBOX-F07, WHATSAPP_INBOX-F09, EMAIL_INBOX-F05, EMAIL_INBOX-F15, FLOW-F40;
 hub#836
 
 ### BASE-F133 Volver a activar los avisos de este dispositivo (app de Android)
