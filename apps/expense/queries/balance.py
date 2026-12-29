@@ -69,9 +69,9 @@ _PERIODS = (
     expose_api=True,
     ai={
         "description": f"Income and expenses of a period ({_PERIODS}): income invoiced without VAT, confirmed expenses "
-        "without the VAT that is deducted, the result (income less expenses, with output and input VAT already left "
-        "out: the VAT to pay is not taken off it, nor the VAT to offset added to it), output and input VAT with the VAT "
-        "to pay or to offset (an estimate), and what is owed to suppliers today. Amounts in cents.",
+        "without the VAT that is deducted, the result (what the business is left with: income less expenses, the "
+        "VAT to pay already taken off and the VAT to offset already counted), output and input VAT with the VAT to pay "
+        "or to offset (an estimate), and what is owed to suppliers today. Amounts in cents.",
         "asks": _ASKS_SUMMARY,
     },
 )
@@ -93,6 +93,7 @@ def summary(ctx: OperationContext, data: BalanceIn) -> dict:
         "income": income_base,
         "expenses": expenses,
         "result": income_base - expenses,
+        "result_is": "vat_to_offset_counted" if vat < 0 else "vat_due_taken_off",
         "vat_output": income_tax,
         "vat_input": bases_and_vat["tax"],
         "vat_due": max(vat, 0),

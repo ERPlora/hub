@@ -3582,6 +3582,7 @@
       "supplier_tax_id": "NIF del proveedor",
       "vat": "IVA",
       "vat_breakdown": "Desglose del IVA",
+      "result_is": "Qué es el resultado",
       "vat_due": "IVA a pagar",
       "vat_input": "IVA soportado",
       "vat_output": "IVA repercutido",

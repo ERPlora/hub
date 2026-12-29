@@ -25,6 +25,7 @@ Kind = Literal["invoice", "receipt"]
 CategoryName = Literal[
     "goods", "supplies", "rent", "services", "repairs", "insurance", "marketing", "transport", "bank_fees", "other"
 ]
+ResultIs = Literal["vat_due_taken_off", "vat_to_offset_counted"]
 Failure = Literal["quota", "unsupported", "too_large", "unreadable", "unavailable", ""]
 SupplierName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
@@ -292,15 +293,22 @@ class BalanceOut(Schema):
     date_to: dt.date
     income: int | None = total("What was invoiced, without VAT, in cents.")
     expenses: int | None = total("The confirmed expenses, without the VAT that is deducted, in cents.")
-    result: int | None = total("Income less expenses, in cents, with output and input VAT already left out.")
+    result: int | None = total("What the business is left with: income less expenses, in cents, its VAT already settled.")
+    # The assistant's model reads it beside the figure, by its name (the app's ``choices``): with the result and the VAT
+    # to pay alone it took one off the other.
+    result_is: ResultIs | None = Field(
+        description="How the result has its VAT settled: the VAT to pay already taken off, or the VAT to offset already "
+        "counted.",
+        json_schema_extra=BUSINESS_TOTALS,
+    )
     vat_output: int | None = total("The VAT charged on what was invoiced, in cents.")
     vat_input: int | None = total("The VAT of the confirmed invoices received, in cents.")
     vat_due: int | None = total(
-        "Output VAT less input VAT when it is more, an estimate of the VAT to pay, in cents; else 0. It is not taken off "
+        "Output VAT less input VAT when it is more, an estimate of the VAT to pay, in cents; else 0. Already taken off "
         "the result."
     )
     vat_to_offset: int | None = total(
-        "Input VAT less output VAT when it is more, the VAT left to offset, in cents; else 0. It is not added to the "
+        "Input VAT less output VAT when it is more, the VAT left to offset, in cents; else 0. Already counted in the "
         "result."
     )
     payable: int | None = total("What the confirmed unpaid expenses add up to, of any date, in cents.")
