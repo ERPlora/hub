@@ -246,6 +246,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build
+      - run: pnpm build:definitions
 
   # Vitest in shards, as python: the suite grows every week and GitHub's runners take from 13 to 25 min over the same
   # tests, so beside lint, typecheck and the build in a single job of 30 minutes it was cut without a failing test. Each

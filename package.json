@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit -p tsconfig.app.json && vite build",
+    "build:definitions": "python3 scripts/operation_definitions.py",
     "test": "vitest run",
     "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.vitest.json && vue-tsc --noEmit -p tsconfig.node.json && vue-tsc --noEmit -p tests/e2e/tsconfig.json",
     "lint": "eslint .",

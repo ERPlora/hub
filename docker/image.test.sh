@@ -59,6 +59,9 @@ check "pgbouncer-healthcheck is an executable on the PATH" \
    in_image test -x /usr/local/bin/pgbouncer-healthcheck'
 check "the Vite manifest lists the SPA entry" \
   'in_image python -c "import json; m = json.load(open(\"frontend/dist/.vite/manifest.json\")); assert m[\"frontend/main.ts\"][\"isEntry\"]"'
+check "the types of the operations are in the image, one file per app, and none among what is served" \
+  'in_image sh -c "grep -q reservation.reservation. frontend/definitions/reservation.d.ts &&
+     test -z \"\$(find frontend/dist staticfiles -name \"*.d.ts*\")\""'
 # With PROD_ENV: without DEBUG nor SECRET_KEY the settings refuse to load (DEBUG is off by default).
 check "collectstatic ran: the SPA entry and the admin are in STATIC_ROOT" '
   docker run --rm --read-only --tmpfs /tmp "${PROD_ENV[@]}" "$image" python -c "

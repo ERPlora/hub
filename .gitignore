@@ -15,6 +15,7 @@ __pycache__/
 # Node and the SPA build
 node_modules/
 frontend/dist/
+frontend/definitions/
 staticfiles/
 tests/e2e/.artifacts/
 

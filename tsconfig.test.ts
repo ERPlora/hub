@@ -250,7 +250,7 @@ it('keeps in pnpm typecheck every file the single tsconfig.json checked: the SPA
       {
         compilerOptions: { allowJs: true, resolveJsonModule: true },
         include: ['frontend/**/*', 'base/frontend/**/*', 'apps/*/frontend/**/*', '*.ts', '*.js'],
-        exclude: ['node_modules', 'frontend/dist'],
+        exclude: ['node_modules', 'frontend/dist', 'frontend/definitions'],
       },
       configHost,
       root,

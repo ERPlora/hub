@@ -172,11 +172,12 @@ const LINTS: readonly Lint[] = [
     [code, E2E_HELPER],
   ]),
 ];
-/** What ESLint must ignore: the build and collectstatic output, every .venv (uv) of the repo, which carry the admin's
+/** What ESLint must ignore: the builds' and collectstatic's output, every .venv (uv) of the repo, which carry the admin's
  *  JavaScript and the report runner's plotting library, packages/ui and packages/live, linted in their own repos,
  *  and the shell scripts' tests. */
 const IGNORED = [
   'frontend/dist/assets/main-abc.js',
+  'frontend/definitions/demo.d.ts',
   '.github/scripts/test-shard.test.sh',
   'staticfiles/admin/js/core.js',
   '.venv/lib/python3.14/site-packages/django/contrib/admin/static/admin/js/core.js',
@@ -341,7 +342,7 @@ describe('eslint config', () => {
   it('sets the function limits for every file and the block caps for every Vue page once, loosens two only in tests and ignores nothing else', () => {
     const globalIgnores = found.blocks.filter(({ keys }) => keys.length === 1 && keys[0] === 'ignores');
     expect(globalIgnores.map(({ ignores }) => ignores)).toEqual([
-      ['frontend/dist/**', 'staticfiles/**', 'node_modules/**', 'coverage/**', '**/.venv/**', 'packages/**'],
+      ['frontend/dist/**', 'frontend/definitions/**', 'staticfiles/**', 'node_modules/**', 'coverage/**', '**/.venv/**', 'packages/**'],
     ]);
     expect(found.blocks.filter(({ rules }) => Object.keys(rules).length > 0)).toEqual([
       {
