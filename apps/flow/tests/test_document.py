@@ -189,6 +189,32 @@ def test_a_comparison_can_read_another_datum():
     assert doc.holds({"input.total": {"neq": "input.missing"}}, data) is False
 
 
+@pytest.mark.parametrize("written", ["Sí", "sí ", "si", "Yes", "true", True])
+def test_a_yes_written_in_words_is_a_yes_for_a_datum_of_yes_or_no(written):
+    """hub#5188: «Active equal to Sí», typed as the screen says it, never held."""
+    data = {"input": {}, "steps": {"s1": {"is_active": True, "customer": {"opt_in": False}, "unsaid": None}}}
+    assert doc.holds({"steps.s1.is_active": {"eq": written}}, data) is True
+    assert doc.holds({"steps.s1.is_active": {"neq": written}}, data) is False
+    assert doc.holds({"steps.s1.is_active": {"in": [written]}}, data) is True
+    assert doc.holds({"steps.s1.customer.opt_in": {"eq": written}}, data) is False
+    assert doc.holds({"steps.s1.unsaid": {"eq": written}}, data) is False
+
+
+@pytest.mark.parametrize("written", ["No", " no", "false", False])
+def test_a_no_written_in_words_is_a_no_for_a_datum_of_yes_or_no(written):
+    data = {"input": {"by_customer": False}, "steps": {}}
+    assert doc.holds({"input.by_customer": {"eq": written}}, data) is True
+    assert doc.holds({"input.by_customer": {"in": ["Sí"]}}, data) is False
+    assert doc.holds({"input.by_customer": {"eq": "maybe"}}, data) is False
+
+
+def test_a_text_that_says_yes_stays_a_text():
+    data = {"input": {"answer": "Sí"}, "steps": {}}
+    assert doc.holds({"input.answer": {"eq": "Sí"}}, data) is True
+    assert doc.holds({"input.answer": {"eq": "Yes"}}, data) is False
+    assert doc.holds({"input.answer": {"eq": True}}, data) is False
+
+
 def test_an_empty_condition_always_holds():
     assert doc.holds({}, DATA) is True
 

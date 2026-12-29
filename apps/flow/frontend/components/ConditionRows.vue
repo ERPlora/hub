@@ -4,9 +4,9 @@
 // automation has (`choices`), never typed; «present» asks yes or no; «one of» takes values separated
 // by commas (or semicolons, «2,5; 3»); a number, with a comma or a point, or a yes/no typed is sent as one. A row without its data is refused on
 // saving, and says so there. The value may also be another datum («the total is what the event brought»), picked with the
-// editor's picker and shown as a pill in words. What a step leaves as yes or no («Failed», «Skipped»,
-// «Approved», «Expired», «Found»; FLOW-F25, F28) and a datum of the event that is a yes or a no (its value, or a real
-// event's example, says so) are compared with Yes / No chosen: a «yes» typed is text. A datum of the event whose app lists
+// editor's picker and shown as a pill in words. What a step leaves as yes or no (the catalog says which; FLOW-F25,
+// F28) and a datum of the event that is a yes or a no (its value, or a real event's example, says so) are compared with
+// Yes / No chosen, one or both for «one of»; one typed before («Sí») opens as chosen. A datum of the event whose app lists
 // its values (a WhatsApp message's direction) is compared with one of them, or several for «one of», chosen by its words;
 // a value saved that is not among them («Tarjeta» typed, where a sale keeps «Card») stays as one option more, marked.
 import { twoWaysText } from '@erplora/ui/components';
@@ -23,6 +23,7 @@ import { type ConditionRow, conditionRows, type DataChoice, OPERATORS, rowsToCon
 import { figureText, isDecimalText, joined, readValue, separated } from '../lib/figures';
 import { isPath } from '../lib/paths';
 import { datumChoices, listedValues, pathLabel } from '../lib/phrasing';
+import { asYesNo, chosenAsYesNo, chosenYesNo, leavesYesNo, withoutYesNo } from '../lib/yesNo';
 import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
 import type { Condition, Operator, Step } from '../operations/document';
 import InsertButton from './InsertButton.vue';
@@ -71,16 +72,19 @@ const paths = computed(() => {
   return offered;
 });
 
-/** The data a step leaves as yes or no (FLOW-F25, F28, and a read's «found»). */
-const YES_NO = /^steps\.[A-Za-z_][A-Za-z0-9_]*\.(failed|skipped|approved|expired|found)$/;
 const yesNo = computed(() => yesNoOptions(phrasing.value));
 
 /** Whether `path` is a yes or a no: one a step leaves, or one a real event brought as such. */
-const isYesNo = (path: string): boolean => YES_NO.test(path) || typeof props.choices.find((choice) => choice.path === path)?.example === 'boolean';
+const isYesNo = (path: string): boolean => leavesYesNo(path, props) || typeof props.choices.find((choice) => choice.path === path)?.example === 'boolean';
 
-/** Whether the row's value is a Yes / No to choose: «present», or equal to a yes-or-no datum or to a yes or a no. */
+/** Whether the row's value is a Yes / No to choose: «present», or compared with a yes-or-no datum or with a yes or a no. */
 function asksYesNo(row: ConditionRow): boolean {
-  return row.op === 'exists' || ((row.op === 'eq' || row.op === 'neq') && (isYesNo(row.path) || typeof row.value === 'boolean'));
+  return row.op === 'exists' || (chosenAsYesNo(row) && (isYesNo(row.path) || [row.value].flat().some((one) => typeof one === 'boolean')));
+}
+
+/** The Yes or No chosen in row `index`, or those of «one of». */
+function choose(index: number, chosen: string | string[]): void {
+  patch(index, { value: asYesNo(rows.value[index].op, chosen) });
 }
 
 /** The values row `row` is chosen from when its datum takes those of a list, with the one it already has if it is not among them. */
@@ -103,8 +107,8 @@ function keptOnMove(from: string, to: string, value: unknown): unknown {
 function setPath(index: number, path: string): void {
   const row = rows.value[index];
   let value = keptOnMove(row.path, path, row.value);
-  if (row.op !== 'exists' && isYesNo(path) && typeof value !== 'boolean') value = true;
-  else if (row.op !== 'exists' && !isYesNo(path) && typeof value === 'boolean') value = '';
+  if (chosenAsYesNo(row) && isYesNo(path)) value = asYesNo(row.op, value);
+  else if (row.op !== 'exists' && !isYesNo(path)) value = withoutYesNo(value);
   patch(index, { path, value });
 }
 
@@ -124,6 +128,7 @@ function setOp(index: number, op: Operator): void {
   else if (row.op === 'exists') value = '';
   else if (op === 'in' && !Array.isArray(value)) value = value === '' ? [] : [value];
   else if (op !== 'in' && Array.isArray(value)) value = value[0] ?? '';
+  if (isYesNo(row.path) && chosenAsYesNo({ ...row, op, value })) return patch(index, { op, value: asYesNo(op, value) });
   patch(index, { op, value: Array.isArray(value) ? value.map((one) => heldFor(op, one)) : heldFor(op, value) });
 }
 
@@ -158,6 +163,11 @@ function comparesWithDatum(row: ConditionRow): boolean {
 async function insert(index: number): Promise<void> {
   const path = await props.pick?.();
   if (path) patch(index, { value: path });
+}
+
+/** Takes the other datum out of row `index`: a yes-or-no datum is compared with Yes again. */
+function takeOut(index: number): void {
+  patch(index, { value: isYesNo(rows.value[index].path) ? true : '' });
 }
 
 function add(): void {
@@ -229,13 +239,14 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
         <IonSelect
           v-if="asksYesNo(row)"
           :data-testid="`${testid}-value-${index}`"
-          :value="String(row.value)"
+          :value="chosenYesNo(row)"
+          :multiple="row.op === 'in'"
           :label="$t('flow.steps.value')"
           label-placement="floating"
           fill="outline"
           mode="md"
           interface="popover"
-          @ion-change="patch(index, { value: $event.detail.value === 'true' })"
+          @ion-change="choose(index, $event.detail.value)"
         >
           <IonSelectOption
             v-for="option in yesNo"
@@ -256,7 +267,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
             :aria-label="$t('flow.steps.removeData')"
             :title="$t('flow.steps.removeData')"
             :data-testid="`${testid}-unpill-${index}`"
-            @click="patch(index, { value: '' })"
+            @click="takeOut(index)"
           >
             <HubIcon name="ion:close-outline" />
           </button>
@@ -299,7 +310,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
           @click="insert(index)"
         />
         <span
-          v-if="row.op === 'in' && !listed(row)"
+          v-if="row.op === 'in' && !asksYesNo(row) && !listed(row)"
           class="flow-conditions__hint"
           :data-testid="`${testid}-hint-${index}`"
         >{{ $t('flow.steps.inHint') }}</span>

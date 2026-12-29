@@ -164,7 +164,14 @@ def number(value: Any) -> Decimal | None:
     return None
 
 
+#: How a person writes a yes or a no in the languages of the Hub, and as the code writes it (the screens' twin is
+#: ``readYesNo``, frontend/lib/yesNo.ts).
+_YES_OR_NO = {"yes": True, "sí": True, "si": True, "true": True, "no": False, "false": False}
+
+
 def _equal(actual: Any, expected: Any) -> bool:
+    if isinstance(actual, bool) and isinstance(expected, str):
+        expected = _YES_OR_NO.get(expected.strip().lower())
     if isinstance(actual, bool) or isinstance(expected, bool):
         return type(actual) is type(expected) and actual == expected
     left, right = number(actual), number(expected)

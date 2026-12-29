@@ -97,6 +97,10 @@ class CatalogActionOut(Schema):
         description="The `outputs` that only take the values of a list, by name (`priority`), each value as it is "
         "compared (`high`) with its words.",
     )
+    yes_no: list[str] = Field(
+        default_factory=list,
+        description="The `outputs` that are a yes or a no (`is_active`), compared with `true` or `false`.",
+    )
     #: Whether «Ask the assistant» may use it (its ``ai=`` offers it to the assistant).
     assistant: bool = False
     #: Whether it needs a person's yes first: only an «Ask the assistant» step with «Ask me first» may use it.

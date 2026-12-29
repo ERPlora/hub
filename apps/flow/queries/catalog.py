@@ -319,6 +319,14 @@ def action_outputs(op: Operation) -> list[str]:
     return names
 
 
+def yes_or_no(op: Operation) -> list[str]:
+    """Which of ``action_outputs`` are a yes or a no, also one that may come empty: a condition on one is compared with
+    Yes or No, chosen (FLOW-F11, F25). A read's ``found`` is one."""
+    defs = output_schema(op).get("$defs", {})
+    names = [path for path, prop in step_data(op).items() if _field_type(prop, defs)[0] == "boolean"]
+    return [*names, "found"] if op.kind == "query" and "found" not in names else names
+
+
 def in_part(data: CatalogIn, app: str, name: str) -> bool:
     """Whether the part of the catalog ``data`` asks for holds the event or action ``name`` of ``app``: an app it names
     or a name it says; with neither, the whole catalog does."""
@@ -418,6 +426,7 @@ def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> d
         "fields": action_fields(op),
         "outputs": action_outputs(op),
         "output_choices": output_lists(op, phrasing.current()),
+        "yes_no": yes_or_no(op),
         "assistant": hub_assistant.tools.is_tool(op),
         "ask_first": asks_first(op),
     }

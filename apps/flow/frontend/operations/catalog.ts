@@ -50,6 +50,8 @@ export interface CatalogActionOut {
   outputs: string[];
   /** The `outputs` that only take the values of a list, by name (`priority`), each with its words; absent: none. */
   output_choices?: Record<string, EventChoiceOut[]>;
+  /** The `outputs` that are a yes or a no (`is_active`, a read's `found`); absent: none. */
+  yes_no?: string[];
   /** Whether «Ask the assistant» may use it (absent: it may not). */
   assistant?: boolean;
   /** Whether it needs a person's yes first: only «Ask the assistant» with «Ask me first» may use it (absent: no). */

@@ -476,7 +476,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:e4947f2bacef -->
+<!-- from WORKBOOK.md sha256:e1998f519169 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -519,8 +519,9 @@ Steps:
      shows as a pill with "Remove this data". A number with decimals is typed with a comma or a point ("2,5" and
      "2.5" are two and a half) and shows again with the mark of the language; in "one of", the values are separated by
      commas or, if one has a decimal comma, by semicolons ("2,5; 3"); "contains" looks for the text as it is typed. A piece of data that is a yes or a no (what a step leaves, such
-     as "Failed", or one the notice brings as such, such as "By customer") is compared with "Yes" or "No",
-     chosen, and one a step leaves that only takes the values of a list (the priority and the status of a task), by
+     as "Failed" or the "Active" of the customer a query found, or one the notice brings as such, such as "By customer")
+     is compared with "Yes" or "No", chosen, or with both in "one of"; one saved before with "Yes" or "No" typed by hand
+     holds the same and opens already chosen. And one a step leaves that only takes the values of a list (the priority and the status of a task), by
      choosing from it by their names ("Priority equal to High"), as those of the notice; the conditions of the trigger's "Only when…" are the same rows. If not all of them are met, the
      automation ends there without an error. Closed, the step says its conditions in one line ("Only continue
      if Total greater than 10000"), as a step's "Only if:" and the assistant's card do, with each value in
