@@ -30,6 +30,7 @@
   -webkit-line-clamp: var(--day-grid-lines);
   line-clamp: var(--day-grid-lines);
 }
+/* A finger on the grip only ever stretches the appointment: it never scrolls the agenda. */
 .day-grid__grip {
   position: absolute;
   inset-inline: 0;
@@ -37,6 +38,7 @@
   bottom: 0;
   height: 10px;
   cursor: ns-resize;
+  touch-action: none;
 }
 .day-grid__grip::after {
   content: '';
