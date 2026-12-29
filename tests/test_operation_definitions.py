@@ -7,8 +7,10 @@ and compiler of node_modules.
 import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+from live.operations import AI, INTERNAL, registry
 
 ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("operation_definitions", ROOT / "scripts" / "operation_definitions.py")
@@ -92,6 +94,11 @@ ROUTES = {
     "shop.order.list": {"method": "get", "path": "/api/a/shop/orders"},
     "shop.stock.set": {"method": "post", "path": "/api/a/shop/stock"},
     "shop.order.void": {"method": "post", "path": "/api/a/shop/orders/void"},
+}
+SERVER = {
+    "shop.order.list": {"kind": "read", "risk": None, "description": "Lists the orders."},
+    "shop.stock.set": {"kind": "read", "risk": None, "description": None},
+    "shop.order.void": {"kind": "write", "risk": "high", "description": "Voids an order."},
 }
 
 
@@ -188,19 +195,67 @@ def test_operations_in_a_shape_it_does_not_know_stop_the_build():
         definitions.lift_operations(source)
 
 
-def test_the_index_gives_method_route_and_kind_of_each_operation_by_app():
-    index = definitions.build_index(ROUTES)
+def test_the_index_gives_each_operation_its_route_and_what_the_server_says_of_it():
+    index = definitions.build_index(ROUTES, SERVER)
 
     assert index == [
         {
             "app": "shop",
             "operations": [
-                {"name": "shop.order.list", "method": "GET", "path": "/api/a/shop/orders", "kind": "read"},
-                {"name": "shop.order.void", "method": "POST", "path": "/api/a/shop/orders/void", "kind": "write"},
-                {"name": "shop.stock.set", "method": "POST", "path": "/api/a/shop/stock", "kind": "write"},
+                {
+                    "name": "shop.order.list",
+                    "method": "GET",
+                    "path": "/api/a/shop/orders",
+                    "kind": "read",
+                    "risk": None,
+                    "description": "Lists the orders.",
+                },
+                {
+                    "name": "shop.order.void",
+                    "method": "POST",
+                    "path": "/api/a/shop/orders/void",
+                    "kind": "write",
+                    "risk": "high",
+                    "description": "Voids an order.",
+                },
+                {
+                    "name": "shop.stock.set",
+                    "method": "POST",
+                    "path": "/api/a/shop/stock",
+                    "kind": "read",
+                    "risk": None,
+                    "description": None,
+                },
             ],
         }
     ]
+
+
+def test_an_operation_whose_method_does_not_say_its_kind_is_told():
+    assert definitions.kind_mismatches(ROUTES, SERVER) == ["shop.stock.set: POST, and the server declares it a read"]
+
+
+@pytest.mark.parametrize(
+    ("ai", "description", "risk"),
+    [
+        ({"description": "Voids it.", "risk": "high", "asks": {}}, "Voids it.", "high"),
+        ({"description": "Reads it."}, "Reads it.", None),
+        (AI("Closes it.", risk="high"), "Closes it.", "high"),
+        (INTERNAL, None, None),
+    ],
+)
+def test_what_an_operation_declares_for_the_assistant_is_read_in_each_of_its_shapes(ai, description, risk):
+    operation = SimpleNamespace(kind="command", ai=ai)
+
+    assert definitions.declared(operation) == {"kind": "write", "risk": risk, "description": description}
+
+
+def test_the_operations_of_the_server_come_from_its_registry():
+    server = definitions.server_operations()
+
+    assert server["demo.item.list"]["kind"] == "read"
+    assert server["demo.item.create"]["kind"] == "write"
+    assert server.keys() == registry.keys()
 
 
 def test_operations_without_types_or_without_a_route_are_both_told():
@@ -295,6 +350,7 @@ def test_the_script_writes_the_files_and_tells_sizes_and_mismatches(declarations
     routes = tmp_path / "operations.json"
     routes.write_text(json.dumps(ROUTES))
     monkeypatch.setattr(definitions, "ROUTES", routes)
+    monkeypatch.setattr(definitions, "server_operations", lambda: SERVER)
     monkeypatch.setattr(definitions, "emit_declarations", lambda root, folder: declarations.rename(folder))
 
     code = definitions.main([str(tmp_path / "out")])
@@ -309,5 +365,6 @@ def test_the_script_writes_the_files_and_tells_sizes_and_mismatches(declarations
     ]
     assert json.loads((tmp_path / "out/index.json").read_text())[0]["app"] == "shop"
     assert "shop.order.void: in operations.json, without types" in said
+    assert "shop.stock.set: POST, and the server declares it a read" in said
     assert "3 of 3 files compile on their own" in said
     assert "median app" in said
