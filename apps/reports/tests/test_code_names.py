@@ -121,3 +121,11 @@ def test_a_column_of_codes_gets_no_names_when_no_screen_names_them_or_the_row_br
     unknown = create_model("Unknown", __base__=row, probe=(Literal["one", "two"], "one"))
     assert code_names.codings(LIST, named, ["lifecycle_stage"]) == []
     assert code_names.codings(LIST, unknown, ["probe"]) == []
+
+
+def test_a_yes_or_no_has_no_column_of_names():
+    """The assistant hears «Stock control: on» beside it; a block paints the yes or no as it is."""
+    op = registry["inventory.product.list"]
+    row = list_reading.row_schema(op)
+    assert shared.screen_name(op, "track_stock", None, True) is not None
+    assert not {"track_stock", "tracks_stock"} & {coding.of for coding in code_names.codings(op, row, list(row.model_fields))}

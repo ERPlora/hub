@@ -902,6 +902,10 @@ Pasos:
 5. Pulsa «Guardar» (apagado hasta que cambias algo): se envía solo lo que cambiaste y sale «Ajustes
    guardados.» encima del botón.
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
+6. Al asistente («¿cómo tengo puesto el inventario?», «que me avise de stock bajo cuando queden menos de 12»), la
+   respuesta dice los ajustes como han quedado; el de «Controlar stock» lo recibe ya por su nombre, en el idioma de
+   la persona: «Control de stock: activado» o «Control de stock: desactivado». Lo mismo con el de cada producto que
+   lee, crea o cambia.
 Entra: los ajustes guardados del negocio (uno por negocio); si nunca se guardaron, valen los de
 fábrica.
 Sale: los ajustes, que se aplican desde el siguiente movimiento. Solo avisan a las pantallas abiertas
