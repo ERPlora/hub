@@ -135,6 +135,7 @@ describe('unseenAnswers: whatever a press changes, wherever the page paints it',
 
   it('sees a form a press fills away from the button, which nothing brings into view', () => {
     expect(scanOf(`${IMPORTS}\n${EDIT}`, builder, formOf('const props = defineProps<{ course: Course | null }>();'))).toEqual([`${FILE}#CourseForm`]);
+    expect(scanOf(`${IMPORTS}\n${EDIT}`, `<section><h2>Courses</h2>${builder}</section>`, formOf(''))).toEqual([`${FILE}#CourseForm`]);
   });
 
   it('leaves alone a form that comes into view by itself, or that the press brings', () => {

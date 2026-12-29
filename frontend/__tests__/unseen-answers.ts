@@ -170,12 +170,12 @@ const isForm = (element: Element): boolean => {
 const shownBy = (element: Element): string =>
   element.props.flatMap((p) => ('arg' in p && ['if', 'else-if', 'show', 'bind'].includes(p.name) ? [p.exp?.content ?? ''] : [])).join(' ; ');
 
-/** Whether the form opens next to the button: in it, around it, beside it, or in the same row of a list. */
+/** Whether the form opens next to the button: in it, around it, among the button's siblings, or in the same row of a list. */
 function beside(press: Press, form: Element, holders: readonly Element[]): boolean {
   if (press.on === form || holders.includes(press.on) || press.holders.includes(form)) return true;
   const shared = holders.filter((holder) => press.holders.includes(holder));
   const nearest = shared.at(-1);
-  return nearest !== undefined && (nearest === holders.at(-1) || nearest === press.holders.at(-1) || shared.some((holder) => holder.props.some((p) => 'arg' in p && p.name === 'for')));
+  return nearest !== undefined && (nearest === press.holders.at(-1) || shared.some((holder) => holder.props.some((p) => 'arg' in p && p.name === 'for')));
 }
 
 /** A form by its component, or by its tag and test id. */
