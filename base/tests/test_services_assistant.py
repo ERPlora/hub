@@ -198,7 +198,7 @@ def test_a_write_its_operation_would_refuse_shows_no_card_and_the_model_hears_wh
     """A card said what its write would refuse, the person typed the word, the write
     failed and the model asked again: two cards for one change. The data are checked before any card is drawn; the
     model hears which do not fit, field by field, and asks again with them corrected."""
-    plan = turn(call("demo.item.create", {"name": "Mesa 4", "status": "abierto"}))
+    plan = turn(call("demo.item.create", {"name": "Mesa 4", "status": "entreabierto"}))
     assert (plan["confirm"], plan["pending"], plan["executed"]) == (None, [], [])
     told = json.loads(plan["append"][0]["content"])["error"]
     assert (told["code"], set(told["fields"])) == ("invalid_payload", {"status"})

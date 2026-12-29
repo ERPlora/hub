@@ -30,6 +30,8 @@ QUERIES = {
     "flow.secret.list",
     "flow.question.list",
     "flow.question.get",
+    "flow.question.count_pending",
+    "flow.question.notices",
     "flow.recipe.list",
     "flow.recipe.get",
     "flow.recipe.automation",
@@ -109,6 +111,9 @@ SYSTEM = {
 # first, a ready-made automation's to name it and say what it does and may do, and the automation built from one, which
 # turning it off, restoring it and repairing it act on: no route, API key or assistant tool.
 CARD_ONLY = {"flow.operation.get", "flow.flow.check", "flow.recipe.get", "flow.recipe.automation"}
+
+# The bell's count and the device's notices of what waits for the person's answer (FLOW-F40): neither a route nor a tool.
+NOTICE_ONLY = {"flow.question.count_pending", "flow.question.notices"}
 
 
 def flow_app():
@@ -276,7 +281,7 @@ def declared_for_the_assistant(name: str, op) -> set[str]:
 
 def test_every_operation_tells_the_assistant_what_it_does(flow_operations):
     for name, op in flow_operations.items():
-        if name in CARD_ONLY:
+        if name in CARD_ONLY | NOTICE_ONLY:
             assert op.ai is INTERNAL and op.expose_api is False, name
             continue
         assert isinstance(op.ai, dict), name
@@ -313,7 +318,7 @@ def test_people_need_view_to_read_and_manage_to_change(flow_operations):
     for name, op in flow_operations.items():
         if name in SYSTEM:
             continue
-        if name in {"flow.question.list", "flow.question.get", "flow.question.answer"}:
+        if name in {"flow.question.list", "flow.question.get", "flow.question.answer"} | NOTICE_ONLY:
             # FLOW-F29: whoever may answer something; each question then asks for its own role.
             assert op.permission == "flow.answer", name
         elif name in {"flow.flow.test", "flow.event.sample", "flow.secret.list", "flow.flow.check"}:

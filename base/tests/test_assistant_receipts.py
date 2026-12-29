@@ -23,7 +23,7 @@ def heard(plan: dict) -> list[str]:
 
 
 def test_a_write_whose_data_do_not_fit_leaves_no_receipt_and_the_model_hears_why():
-    plan = turn(call("demo.item.create", {"name": "Mesa 4", "status": "abierto"}))
+    plan = turn(call("demo.item.create", {"name": "Mesa 4", "status": "entreabierto"}))
     assert (plan["confirm"], plan["executed"]) == (None, [])
     assert heard(plan) == ["invalid_payload"]
 
@@ -44,7 +44,7 @@ def test_an_edit_with_nothing_to_change_leaves_no_receipt():
 def test_only_the_write_the_person_confirmed_has_a_receipt_beside_a_slip_before_it():
     """The model slips on one write, then asks for the one that does it: the person confirms that one and its receipt
     is the only one."""
-    slip = call("demo.item.create", {"name": "Mesa 4", "status": "abierto"}, call_id="c1")
+    slip = call("demo.item.create", {"name": "Mesa 4", "status": "entreabierto"}, call_id="c1")
     good = call("demo.item.create", {"name": "Barra"}, call_id="c2")
     drawn = turn(slip, good)
     assert drawn["executed"] == []
@@ -59,7 +59,7 @@ def test_only_the_write_the_person_confirmed_has_a_receipt_beside_a_slip_before_
 def test_a_slip_after_the_write_the_person_confirmed_leaves_no_receipt():
     """The yes is for its own card: a slip the model made after it in the same message is still no receipt."""
     good = call("demo.item.create", {"name": "Barra"}, call_id="c1")
-    slip = call("demo.item.create", {"name": "Mesa 4", "status": "abierto"}, call_id="c2")
+    slip = call("demo.item.create", {"name": "Mesa 4", "status": "entreabierto"}, call_id="c2")
     drawn = turn(good, slip)
     assert (drawn["confirm"]["operation"], drawn["executed"]) == ("demo.item.create", [])
     done = turn(*drawn["pending"], decision={"call_id": "c1", "accepted": True}, messages=[ASK, asked(good, slip)])

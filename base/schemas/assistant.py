@@ -300,6 +300,11 @@ class AssistantTurnOut(Schema):
     instructions: str
     continuation: str | None = None
     stop: str = ""
+    approvable: list[str] = Field(
+        default_factory=list,
+        description="The writes offered that this person runs only with a manager's approval, by operation name: the model "
+        "says so before their card, and what it wrote beside them is kept with that card.",
+    )
 
 
 class AssistantUsageIn(Schema):
