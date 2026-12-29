@@ -65,6 +65,14 @@ def test_an_appointment_says_how_its_repeating_appointment_stands(salon, person,
     assert (row["recurring_id"], row["recurring_state"]) == (str(series.id), state)
 
 
+@pytest.mark.parametrize(
+    ("state", "name"), [("active", "Activa"), ("paused", "En pausa"), ("finished", "Terminada"), ("deleted", "Borrada")]
+)
+def test_the_model_reads_the_state_in_the_persons_language(salon, person, state, name):
+    booked_by(salon, make_series(salon, **STATES[state]()), number=NUMBER)
+    assert heard(person, GET)["screen_names"]["recurring_state"] == {state: name}
+
+
 @pytest.mark.parametrize("read", [LIST, FOR_CUSTOMER, GET], ids=lambda read: read[0].rpartition(".")[2])
 def test_an_appointment_of_no_repeating_one_says_none(salon, person, read):
     make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:00"), number=NUMBER)

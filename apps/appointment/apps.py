@@ -1,7 +1,7 @@
 """The appointment app: the salon's diary — who comes, for what, with whom and when."""
 
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import ngettext_lazy
+from django.utils.translation import ngettext_lazy, pgettext_lazy
 from live.meta import BellCounter, Category, DeviceNotice, Help, LiveAppConfig, Nav, SetupCheck
 
 from apps.appointment.events import TO_CONFIRM_EVENTS
@@ -28,8 +28,15 @@ class AppointmentConfig(LiveAppConfig):
         # The rule of a block that repeats: each of its dates travels as a block of its own.
         "BlockedTimeSeries": "internal",
     }
-    # The dates a change or a removal of a block that repeats reaches, as its dialog says them.
+    # How the repeating appointment an appointment comes from stands (``SeriesState``), and the dates a change or a
+    # removal of a block that repeats reaches, as its dialog says them.
     choices = {
+        "recurring_state": (
+            ("active", pgettext_lazy("repeating appointment state", "Active")),
+            ("paused", pgettext_lazy("repeating appointment state", "Paused")),
+            ("finished", pgettext_lazy("repeating appointment state", "Ended")),
+            ("deleted", pgettext_lazy("repeating appointment state", "Deleted")),
+        ),
         "scope": (
             ("one", _("This one only")),
             ("following", _("This and the following ones")),
