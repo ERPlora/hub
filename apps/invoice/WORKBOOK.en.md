@@ -1878,7 +1878,7 @@ the administrator see "Save as template"; through the API, the others are told t
 Involved: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
 
 ### INVOICE-F40 Ask the assistant for items and blocks for the open sheet
-<!-- from WORKBOOK.md sha256:fbcb5211cac1 -->
+<!-- from WORKBOOK.md sha256:a0b0ef1ecaee -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Invoices, assistant
@@ -1907,10 +1907,12 @@ accepted, rejected or invoiced quote, for whoever only looks and on an issued in
 it does not understand a price, a rate or the section where it goes, it asks before proposing. If what it is asked to
 change is not proposed, because it was already accepted or typed by hand, it says so: that is changed by hand on the
 sheet.
+If you ask for several things at once and one cannot be done, the sheet does none of them and the assistant knows it: it
+does not take any of the others as done until the sheet does them.
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F36, INVOICE-F38, INVOICE-F41, INVOICE-F42
 
 ### INVOICE-F41 Bring a quote in PDF, Word or Excel onto the sheet with the assistant
-<!-- from WORKBOOK.md sha256:cb5471cd4591 -->
+<!-- from WORKBOOK.md sha256:74d91a55617a -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, assistant
@@ -1936,6 +1938,8 @@ With two cards that match, without permission to see customers or when Customers
 and the card is picked with "Assign customer". The sheet of a manual invoice does not take the customer from the
 assistant: its recipient goes in its head. What is already accepted is not changed by talking: the assistant says so
 and it is changed by hand.
+If one of several adjustments asked for at once cannot be made, the sheet makes none of them and the assistant
+knows it.
 Involved: INVOICE-F28, INVOICE-F36, INVOICE-F37, INVOICE-F40, INVOICE-F42
 
 ### INVOICE-F42 Change by talking what is already on the sheet

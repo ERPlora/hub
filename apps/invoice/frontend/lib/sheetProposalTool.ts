@@ -115,9 +115,20 @@ export type SheetDocument = 'quote' | 'invoice';
 const noteOn = (document: SheetDocument) =>
   `Proposed just now, and nothing is saved: the person accepts or undoes each proposal on the sheet without telling you. The totals count it only once accepted, and the ${document} is kept only when the person saves it on the sheet. ` +
   'This answer is no sign, in a later message, that it still waits: what the sheet holds then comes beside that message.';
+const NOTHING_DONE = 'Nothing in this call was done, neither this nor the rest: send all of it again, with this put right or left out.';
 const KIND_WORDS: Record<DraftLine['kind'], string> = { item: 'row', section: 'section', note: 'note' };
 const BLOCK_PLACES: Record<BlockPlace, string> = { before: 'above the table', after: 'under the totals', end: 'at the end of the document, as an annex' };
 const CUSTOMER_PLACE = 'the customer, at the top of the sheet';
+
+/** What `work` of a call gives. A call is done whole or not at all, and why it was not names only the part that failed:
+ *  the model hears that nothing was done too, or it would send that part alone and take the rest as done. */
+export function wholeOrNothing<T>(work: () => T): T {
+  try {
+    return work();
+  } catch (error) {
+    throw new Error(`${error instanceof Error ? error.message : String(error)} ${NOTHING_DONE}`, { cause: error });
+  }
+}
 
 interface Said {
   money?: Money;
