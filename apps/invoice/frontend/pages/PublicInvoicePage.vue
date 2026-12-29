@@ -167,6 +167,7 @@ onMounted(load);
     <section v-else-if="ticket && invoice">
       <InlineFeedback
         :tone="issuedNow ? 'success' : 'info'"
+        answers
         :data-testid="issuedNow ? 'invoice-public-ready' : 'invoice-public-already'"
         role="status"
       >
