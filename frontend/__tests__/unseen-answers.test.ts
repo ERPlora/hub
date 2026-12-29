@@ -80,6 +80,11 @@ describe('unseenAnswers: whatever a press changes, wherever the page paints it',
     expect(scanOf(PRINT, sheet(' answers'))).toEqual([]);
   });
 
+  it('leaves alone a notice the component brings into view itself', () => {
+    const brought = `${PRINT.replace('sent.value = await queue();', 'sent.value = await queue();\n  await nextTick();\n  sentNotice.value?.$el.scrollIntoView({ block: "nearest" });')}`;
+    expect(scanOf(brought, '<InlineFeedback v-if="sent" ref="sentNotice">{{ sent }}</InlineFeedback><ion-button @click="print">Print</ion-button>')).toEqual([]);
+  });
+
   it('sees a notice worked out from what a press kept, whatever its tone', () => {
     const worked = `${PRINT}\nconst said = computed(() => (sent.value ? { tone: 'warning' as const, text: sent.value } : null));`;
     const notice = (more: string): string => `<InlineFeedback v-if="said" :tone="said.tone"${more}>{{ said.text }}</InlineFeedback><ion-button @click="print">Print</ion-button>`;
@@ -143,5 +148,9 @@ describe('unseenAnswers: whatever a press changes, wherever the page paints it',
     const adding = 'const adding = ref(false);';
     expect(scanOf(adding, '<div><ion-button @click="adding = true">Add</ion-button><div v-if="adding"><ion-textarea /></div></div>')).toEqual([]);
     expect(scanOf(adding, '<div><ion-button @click="adding = true">Add</ion-button></div><section><FormModal v-model:open="adding"><ion-input /></FormModal></section>')).toEqual([]);
+    const row = '<ion-list><ion-item v-for="device in devices" :key="device.id"><div class="row"><ion-button @click="naming = device.id">Rename</ion-button></div><form v-if="naming === device.id"><ion-input /></form></ion-item></ion-list>';
+    expect(scanOf('const naming = ref<string | null>(null);', row)).toEqual([]);
+    const far = '<header><ion-button @click="adding = true">Add</ion-button></header><article><p>…</p><form v-if="adding"><ion-input /></form></article>';
+    expect(scanOf(adding, far)).toEqual([`${FILE}#form`]);
   });
 });

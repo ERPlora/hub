@@ -55,9 +55,9 @@ const FIELDS = new Set(['ion-input', 'ion-textarea', 'ion-select', 'input', 'tex
 const IDENTIFIER = /(?<![\w$.])[A-Za-z_$][\w$]*/g;
 
 interface Press {
-  /** The element the press is bound on, and the one that holds it. */
+  /** The element the press is bound on, and the ones that hold it, outermost first. */
   on: Element;
-  holder: Element | undefined;
+  holders: readonly Element[];
   /** What runs: the handler, with the script's own functions it reaches. */
   runs: string;
 }
@@ -91,7 +91,7 @@ function pressesOf(nodes: Nodes, script: string): Press[] {
       if (!('arg' in p) || p.name !== 'on' || !p.exp?.content) continue;
       const event = p.arg?.content ?? '';
       if (CHANGES.test(event) || NOT_A_PRESS.test(event)) continue;
-      found.push({ on: element, holder: holders.at(-1), runs: reached(p.exp.content, own) });
+      found.push({ on: element, holders, runs: reached(p.exp.content, own) });
     }
   });
   return found;
@@ -141,11 +141,17 @@ function onlyPressed(nodes: Nodes, script: string, presses: readonly Press[]): S
   return new Set(presses.flatMap((press) => [...writtenBy(press.runs)]).filter((name) => !typed.has(name)));
 }
 
+/** Whether the script brings `element` into view itself, by its template ref (`ref="nothingNotice"`). */
+function broughtByItsRef(element: Element, script: string): boolean {
+  const name = element.props.flatMap((p) => (!('arg' in p) && p.name === 'ref' ? [p.value?.content ?? ''] : []))[0];
+  return !!name && script.split('\n').some((line) => new RegExp(String.raw`(?<![\w$])${name}\b`).test(line) && BRINGS.test(line));
+}
+
 /** The notices a press writes that do not come into view by themselves, by the names they are painted from. */
 function pressedNotices(nodes: Nodes, script: string, written: ReadonlySet<string>): string[] {
   const found: string[] = [];
   walk(nodes, (element) => {
-    if (element.tag !== 'InlineFeedback' || has(element, 'answers')) return;
+    if (element.tag !== 'InlineFeedback' || has(element, 'answers') || broughtByItsRef(element, script)) return;
     const names = new Set([...namesSaidBy(element, script), ...reads(bound(element, 'tone') ?? '', script, new Set())]);
     const said = touches(names, written);
     if (said.length > 0 && !(whileItHasSomethingToSay(names) && knowsItsForm(script))) found.push(said.join(', '));
@@ -164,6 +170,20 @@ const isForm = (element: Element): boolean => {
 const shownBy = (element: Element): string =>
   element.props.flatMap((p) => ('arg' in p && ['if', 'else-if', 'show', 'bind'].includes(p.name) ? [p.exp?.content ?? ''] : [])).join(' ; ');
 
+/** Whether the form opens next to the button: in it, around it, beside it, or in the same row of a list. */
+function beside(press: Press, form: Element, holders: readonly Element[]): boolean {
+  if (press.on === form || holders.includes(press.on) || press.holders.includes(form)) return true;
+  const shared = holders.filter((holder) => press.holders.includes(holder));
+  const nearest = shared.at(-1);
+  return nearest !== undefined && (nearest === holders.at(-1) || nearest === press.holders.at(-1) || shared.some((holder) => holder.props.some((p) => 'arg' in p && p.name === 'for')));
+}
+
+/** A form by its component, or by its tag and test id. */
+function nameOf(element: Element): string {
+  const testid = element.props.flatMap((p) => (!('arg' in p) && p.name === 'data-testid' ? [p.value?.content ?? ''] : []))[0];
+  return /^[A-Z]/.test(element.tag) || !testid ? element.tag : `${element.tag}[${testid}]`;
+}
+
 /** The forms a press opens or fills away from its button, which nothing brings into view. */
 function pressedForms(path: string, nodes: Nodes, script: string, presses: readonly Press[], readFile: Reader, imports: Record<string, string>): string[] {
   const written = onlyPressed(nodes, script, presses);
@@ -174,12 +194,8 @@ function pressedForms(path: string, nodes: Nodes, script: string, presses: reado
     const component = imports[element.tag];
     const own = component ? readFile(join(dirname(path), component)) : undefined;
     for (const press of presses) {
-      const beside = press.holder !== undefined && press.holder === holders.at(-1);
-      const within = holders.includes(press.on) || press.on === element;
-      let inside = false;
-      walk(element.children, (child) => (inside ||= child === press.on));
-      if (beside || within || inside || BRINGS.test(press.runs) || BRINGS.test(own ?? '')) continue;
-      if (touches(names, writtenBy(press.runs)).some((name) => written.has(name))) found.add(element.tag);
+      if (beside(press, element, holders) || BRINGS.test(press.runs) || BRINGS.test(own ?? '')) continue;
+      if (touches(names, writtenBy(press.runs)).some((name) => written.has(name))) found.add(nameOf(element));
     }
   });
   return [...found];
