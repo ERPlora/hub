@@ -23,10 +23,11 @@ llega por `/internal` (el contrato está en «Para quien lo mantiene» del WORKB
   (erplora.com olvida el número) y seguir a la ficha que queda al unir dos.
 - **Las plantillas** (F27–F31): verlas con lo que dice Meta, traer las de WhatsApp Manager y crearlas, editarlas o
   borrarlas desde el Hub, con la foto, el vídeo o el documento de la cabecera.
-- **Las respuestas automáticas** (F15–F20, F23–F26): **Reservar mesa** contesta sola con el asistente y reserva,
+- **Las respuestas automáticas** (F15–F20, F23–F26, F41): **Reservar mesa** contesta sola con el asistente y reserva,
   cambia o anula la mesa de quien escribe tras tu «Aprobar» en «Esperan tu respuesta»; entiende «el 2» de la última
   lista de horas que se le ofreció (F19); cuando no puede contestar, se disculpa y marca la conversación «Necesita
-  atención»; y los avisos de la cita y de la mesa confirmadas salen por WhatsApp.
+  atención»; se calla en la conversación que lleva una persona del equipo (F41); y los avisos de la cita y de la mesa
+  confirmadas salen por WhatsApp.
 
 ## Ficha
 
@@ -37,7 +38,7 @@ llega por `/internal` (el contrato está en «Para quien lo mantiene» del WORKB
 | `requires` | `customer` |
 | La usan | Automatizaciones (sus recetas de fábrica: `recipes.py`, y el paso «Mandar un mensaje», FLOW-F31), Citas y Reservas (sus avisos de confirmación), Clientes (la ficha que borra, une o crea), `base` (las puertas `/internal/whatsapp/*` de erplora.com, el Inicio y la campana) |
 | Pantallas | `/whatsapp_inbox/inbox` (la bandeja, con la conversación en `?conversation=<id>`) y `/whatsapp_inbox/settings` (el número, el consumo, las respuestas automáticas y las plantillas) |
-| Operaciones | 23 consultas (`queries/`) y 35 acciones (`services/`), todas con `ai=`; las que llama erplora.com o el sistema, la que lee la fila de salud del Inicio, las dos con las que la campana y los avisos del dispositivo dicen lo que otra persona te asignó (`queries/notices.py`) y las tres con las que el asistente encuentra la conversación, la persona y la ficha dichas con palabras (`queries/said.py`), con `ai=INTERNAL` y sin ruta; 33 rutas en `/api/whatsapp_inbox/…` |
+| Operaciones | 23 consultas (`queries/`) y 37 acciones (`services/`), todas con `ai=`; las que llama erplora.com o el sistema, la que lee la fila de salud del Inicio, las dos con las que la campana y los avisos del dispositivo dicen lo que otra persona te asignó (`queries/notices.py`), la que mandan las respuestas automáticas (`services/auto_reply.py`) y las tres con las que el asistente encuentra la conversación, la persona y la ficha dichas con palabras (`queries/said.py`), con `ai=INTERNAL` y sin ruta; 34 rutas en `/api/whatsapp_inbox/…` |
 | Permisos | `view`, `reply`, `assign`, `configure` y `erase` (`whatsapp_inbox.*`); el empleado lee y contesta |
 | Hooks del Inicio | `bell` «Clientes de WhatsApp esperando respuesta» y `notices` (un aviso del dispositivo por cliente sin contestar), con `conversation.count_awaiting_reply` y `conversation.notices` |
 | Tarea programada | `whatsapp_inbox.delivery.resume`, `*/5 * * * *`, por demanda (`pending`: `whatsapp_inbox.delivery.next_resume`, cuándo la primera entrega pendiente lleva 2 minutos sin terminar): vuelve a dar a erplora.com los mensajes, borrados, plantillas y borrados de plantillas cuya entrega tras el COMMIT no terminó |

@@ -53,6 +53,7 @@ aparece en la conversación como mensaje del negocio (coexistencia de Meta).
 | Front | Comentarios internos en línea con la conversación, solo para el equipo | https://www.getmacha.com/blog/front-comments-and-mentions-explained |
 | Meta (WhatsApp Business Platform) | Ventana de 24 h desde el último mensaje del cliente; fuera, solo plantillas | https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages |
 | SleekFlow / Chakra (bandejas de WhatsApp) | Opt-in obligatorio antes de escribir; «me la quedo» con aviso de choque entre agentes | https://help.sleekflow.io/whatsapp/whatsapp-message-opt-in · https://chakrahq.com/article/whatsapp-shared-inbox-for-customer-support-teams/ |
+| ManyChat, Intercom, Zendesk, Gorgias, Callbell, Chat Data, Jelou, Moveo (respuesta automática y persona) | Callan la respuesta automática cuando contesta una persona, también desde el móvil en Chat Data, Jelou y Moveo; vuelve pasado un rato (de 30 minutos a 24 horas en ManyChat, de 15 minutos a 4 horas en Jelou), al cerrar la conversación (Zendesk, Callbell) o con un botón (ManyChat) | https://docs.jelou.ai/en/connect/settings/coexistence · https://community.manychat.com/general-q-a-43/ai-stop-when-manager-5828 · https://www.eesel.ai/blog/ai-support-agent-human-takeover |
 | WATI, Respond.io, Twilio, Gupshup, AiSensy, Interakt, Zoko (plantillas) | Crear, editar y borrar la plantilla en su propio panel, con ejemplos de las variables, y ver el veredicto de Meta en la lista | https://support.wati.io/en/articles/11463217-how-to-create-a-whatsapp-template-message |
 
 **Gana:** una bandeja desde la que se contesta (Square, Shopify, Fresha, Vagaro, Odoo), con tres
@@ -102,7 +103,8 @@ ordena la lista por el teléfono: el orden diría el número a quien no lo ve.
 
 El panel enseña: el contacto, su número y su estado; la ficha de Clientes unida (con enlace) o
 **Unir a una ficha** / **Crear ficha**; **Asignada a** con el selector del equipo y **Asignármela**;
-los botones de estado **Abierta / Pendiente / Cerrada**; el hilo, del mensaje más antiguo al más
+los botones de estado **Abierta / Pendiente / Cerrada**; si la respuesta automática está en pausa en ella, el aviso con
+**Reanudar la respuesta automática** (F41); el hilo, del mensaje más antiguo al más
 reciente (los del cliente a la izquierda, los del negocio a la derecha con su estado —Enviando…,
 Enviado, Entregado, Leído, No entregado, o No enviado con **Reintentar**—, las fotos y las notas de voz dentro
 de su bocadillo, los vídeos y documentos con **Abrir el adjunto**, las notas internas en amarillo con su autor); **Ver anteriores** si
@@ -226,6 +228,7 @@ cambios» cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás
 | WHATSAPP_INBOX-F37 | Unir la conversación a una ficha o crear la ficha | hecho | comun |
 | WHATSAPP_INBOX-F38 | Saber a qué pregunta contesta lo que toca la clienta | hecho | comun |
 | WHATSAPP_INBOX-F39 | El recordatorio de la cita sale por WhatsApp con Confirmar y Anular | no hecho | peluqueria |
+| WHATSAPP_INBOX-F41 | La respuesta automática se calla cuando contesta una persona | hecho | comun |
 
 ### WHATSAPP_INBOX-F01 Conectar el número de WhatsApp del negocio
 Estado: hecho
@@ -372,7 +375,8 @@ Pasos:
 1. Abrir la conversación.
 2. Pulsar **Asignármela**, o elegir a alguien del equipo en **Asignada a** (solo responsable,
    administrador y propietario), o **Quitar asignación**.
-3. La lista y el panel enseñan la asignación, en todas las pantallas abiertas.
+3. La lista y el panel enseñan la asignación, en todas las pantallas abiertas. La respuesta automática deja de contestar
+   en ella.
 4. Cuando la asigna otra persona, a quien la recibe le llega el aviso. La campana cuenta **Conversaciones de WhatsApp
    asignadas a ti esperando respuesta** («1 conversación de WhatsApp asignada a ti esperando respuesta») y lleva con
    «Ver mis conversaciones» a la **Bandeja de entrada** con los filtros **Asignada a: A mí** y **Esperan respuesta**;
@@ -391,7 +395,7 @@ Si falla: quien no puede asignar a otros (el empleado) nunca quita una conversac
 asignarla a otro («Solo puedes asignarte conversaciones a ti»). El responsable sí reasigna, y su
 **Asignármela** tampoco pisa a nadie.
 Implicados: el equipo del negocio (las personas con acceso a la bandeja), la campana de la barra superior, los avisos
-de la app instalada, BASE-F113
+de la app instalada, BASE-F113, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F08 Contestar desde la app de WhatsApp Business del móvil
 Estado: hecho
@@ -400,13 +404,13 @@ Pantalla: Bandeja de entrada
 Pasos:
 1. Contestar como siempre desde la app WhatsApp Business del móvil.
 2. La respuesta aparece en el hilo como mensaje del negocio, marcada «Desde el móvil».
-3. No suma en **Sin leer**.
+3. No suma en **Sin leer**, y la respuesta automática deja de contestar en esa conversación.
 4. Al escribir desde el móvil a alguien que nunca ha escrito al negocio, su conversación aparece igual, y el redactor
    dice «Este cliente todavía no te ha escrito…»: desde el Hub solo sale **Plantilla** hasta que conteste.
 Entra: el eco de lo que el dueño escribe en el móvil, que manda erplora.com.
 Sale: el mensaje guardado en su conversación; aviso `whatsapp_inbox.message.received`.
 Si falla: si no llega, el hilo no lo enseña; el móvil lo sigue teniendo.
-Implicados: erplora.com, la app WhatsApp Business del móvil
+Implicados: erplora.com, la app WhatsApp Business del móvil, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F09 Ver quién espera respuesta
 Estado: hecho
@@ -655,7 +659,8 @@ Pasos:
    profesional que trabaja a esa hora; si no, le contesta con una lista corta y numerada de huecos (F19). El asistente
    nunca elige la hora por ella ni propone dos veces lo que ya pidió.
 5. La cita que quiere reservar te espera en Automatizaciones, en **Esperan tu respuesta**, con para quién es, con
-   quién y qué servicios, por su nombre («Servicios: Corte de pelo»); con
+   quién y qué servicios, por su nombre («Servicios: Corte de pelo»). Mientras tanto ella recibe un mensaje de espera, uno
+   por propuesta y en el idioma en que escribe, del tipo «Lo consulto con el salón y te confirmo enseguida.»; con
    **Aprobar** se reserva y ella recibe la respuesta: que la cita está reservada (día, hora y profesional) si el
    salón confirma solo, o que se la ha apuntado y el salón se la confirma, según F16. La cita está en la Agenda.
 6. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y ella se queda sin más respuesta: contéstale desde
@@ -682,7 +687,7 @@ Pasos:
    le dice y la cita sigue.
 4. Mover: se le ofrecen huecos y el cambio de la misma cita, con la misma profesional y el mismo servicio, te espera
    en **Esperan tu respuesta**; con **Aprobar** se mueve.
-5. Recibe la respuesta con lo que ha pasado.
+5. Mientras te espera, recibe el mensaje de espera (F21); después, la respuesta con lo que ha pasado.
 Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y la última cita de esa clienta: `quiero cambiar
 la cita` y, después, `al jueves a las 12` la mueve igual.
 Sale: la cita anulada o movida en Citas como si la anulara o moviera ella misma
@@ -739,7 +744,9 @@ Pasos:
    asistente no sabe si lo has visto, así que solo le dice que aún no está confirmado.
 5. Si hay sitio, el asistente propone reservarla; si no, le ofrece otras horas en una lista corta y numerada
    (F19) o apuntarle en la lista de espera.
-6. La reserva (o la entrada en la lista de espera) te espera en Automatizaciones, en **Esperan tu respuesta**; con
+6. La reserva (o la entrada en la lista de espera) te espera en Automatizaciones, en **Esperan tu respuesta**, y él
+   recibe un mensaje de espera, uno por propuesta y en el idioma en que escribe, del tipo «Lo consulto con el
+   restaurante y te confirmo enseguida.»; con
    **Aprobar** se hace y él recibe la respuesta: que la mesa está reservada, o que se la ha apuntado y el
    restaurante se la confirma, según F16. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y se queda
    sin más respuesta: contéstale desde la bandeja. Le llega solo el mensaje escrito para él, nunca lo que el asistente
@@ -766,7 +773,7 @@ Pasos:
 2. Se le contesta como al pedir mesa (F24), con el acuse solo si empieza la conversación, y se busca su última reserva
    por su número.
 3. El cambio o la anulación de esa misma reserva te espera en Automatizaciones, en **Esperan tu respuesta**, con la
-   reserva nombrada por su cliente, su día y su hora. Una anulación solo la puede aprobar quien puede anular
+   reserva nombrada por su cliente, su día y su hora, y él recibe el mensaje de espera (F24). Una anulación solo la puede aprobar quien puede anular
    reservas.
 4. Con **Aprobar** se hace con las reglas del restaurante y se le contesta con lo que ha pasado. Con **No**, o si
    nadie contesta en 72 horas, no se cambia ni se anula nada y se queda sin más respuesta.
@@ -943,7 +950,8 @@ Pantalla: Bandeja de entrada
 Pasos:
 1. Abrir la conversación, pestaña **Responder**.
 2. Escribir y pulsar **Enviar** (o Ctrl+Intro).
-3. El mensaje aparece en el hilo, a la derecha, «Enviando…»; **Sin leer** queda a cero. En cuanto
+3. El mensaje aparece en el hilo, a la derecha, «Enviando…»; **Sin leer** queda a cero y la respuesta automática deja de
+   contestar en esa conversación. En cuanto
    erplora.com lo acepta pasa a «Enviado».
 4. **Descartar** (la papelera) borra lo escrito y pliega el redactor; con algo escrito pregunta antes («¿Descartar el
    borrador?», con **Cancelar** y **Descartar**).
@@ -969,7 +977,7 @@ conectado: conecta el número en Ajustes para enviar.»), nunca como motivo de M
 Si erplora.com no contesta, no confirma o pide ir más despacio, la burbuja dice «No enviado» con
 **Reintentar**, que lo entrega otra vez con la misma clave: nunca sale dos veces. Sale siempre por el número
 del negocio, lo reintente quien lo reintente.
-Implicados: erplora.com, Meta
+Implicados: erplora.com, Meta, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F33 Enviar una plantilla
 Estado: hecho
@@ -1039,10 +1047,11 @@ Pasos:
 1. En el panel, pulsar **Abierta**, **Pendiente** (esperando al cliente) o **Cerrada** (resuelta).
 2. La lista lo enseña al momento en todas las pantallas.
 3. Si el cliente vuelve a escribir, la conversación vuelve a **Abierta** sola.
+4. Al dejarla **Cerrada**, la respuesta automática vuelve a contestar en ella.
 Entra: el estado elegido.
 Sale: aviso `whatsapp_inbox.conversation.status_changed`.
 Si falla: el motivo dentro del panel; el estado no cambia.
-Implicados: ninguna otra app
+Implicados: WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F36 Dejar una nota interna
 Estado: hecho
@@ -1138,6 +1147,32 @@ Implicados: APPOINTMENT-F03, APPOINTMENT-F06, APPOINTMENT-F30, CUSTOMER-F11, FLO
 WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33,
 WHATSAPP_INBOX-F38
 
+### WHATSAPP_INBOX-F41 La respuesta automática se calla cuando contesta una persona
+Estado: hecho
+Actor: empleado, responsable, administrador, propietario
+Pantalla: Bandeja de entrada; WhatsApp: chat del cliente
+Pasos:
+1. Con una respuesta automática activada, alguien del equipo entra en una conversación: escribe al cliente
+   desde la bandeja o desde el móvil, se la asigna o se la asigna a otra persona.
+2. Desde ese momento la respuesta automática no contesta en esa conversación, tampoco lo que el asistente tuviera a
+   medias. En las demás sigue contestando. Lo que mandan la propia respuesta automática, otra automatización o una llave
+   de API no la pone en pausa; lo que una persona le pide al asistente que conteste y confirma, sí.
+3. Al abrir la conversación se ve encima del hilo «La respuesta automática está en pausa en esta conversación. Fin de la
+   pausa: 18:30.» (con el día, si no es hoy), con **Reanudar la respuesta automática** (solo el icono).
+4. Vuelve sola a las 4 horas de lo último que hizo el equipo en ella (cada mensaje vuelve a contar desde cero) o al
+   dejar la conversación **Cerrada**. Con **Reanudar la respuesta automática** vuelve en el acto.
+5. Al volver, contesta desde el siguiente mensaje del cliente, con lo que se ha dicho antes, también lo que le escribió
+   el equipo: lo que llegó durante la pausa no lo contesta después.
+Entra: quién escribe o asigna. Para quedarse una conversación sin escribir todavía, basta **Asignármela**.
+Sale: la pausa de esa conversación y su hora de fin; al reanudarla, el aviso
+`whatsapp_inbox.conversation.auto_reply_resumed`. Mientras dura, el cliente que escribe cuenta entre los que esperan
+respuesta (F09).
+Si falla: el motivo dentro del panel y la pausa sigue. Una propuesta que ya esperaba en **Esperan tu respuesta** sigue
+ahí: con **Aprobar** se hace y al cliente se le contesta, aunque la conversación esté en pausa.
+Implicados: WHATSAPP_INBOX-F07, WHATSAPP_INBOX-F08, WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F15,
+WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F25, WHATSAPP_INBOX-F32, WHATSAPP_INBOX-F33,
+WHATSAPP_INBOX-F35, FLOW-F36
+
 ## Servicios: lo que entra y lo que sale
 
 El número del cliente solo sale a quien ve el contacto de los clientes (BASE-F119): a cualquier otro le llega vacío en
@@ -1153,7 +1188,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | Operación | Qué devuelve | Flujos |
 |---|---|---|
 | `whatsapp_inbox.conversation.list` | Conversaciones, con búsqueda por contacto o teléfono y filtros de estado, asignación, sin leer, quién espera respuesta y ficha | F05, F09 |
-| `whatsapp_inbox.conversation.detail` | Una conversación (por id, número o nombre) con su ficha, su asignación y si la ventana de 24 h está abierta | F05 |
+| `whatsapp_inbox.conversation.detail` | Una conversación (por id, número o nombre) con su ficha, su asignación, si la ventana de 24 h está abierta y hasta cuándo está en pausa en ella la respuesta automática | F05, F41 |
 | `whatsapp_inbox.conversation.by_phone` | La conversación de un número exacto (formato internacional), o ninguna: para avisar desde otra app | F23, F26 |
 | `whatsapp_inbox.conversation.summary` | Abiertas, sin leer y esperando respuesta | F09 |
 | `whatsapp_inbox.conversation.count_awaiting_reply` | Cuántos clientes esperan respuesta (abiertas con el último mensaje del cliente o marcadas «Necesita atención»): lo cuenta la campana | F09 |
@@ -1178,6 +1213,8 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.message.send` | Guarda y entrega un texto (dentro de 24 h) o una plantilla aprobada, a una conversación o a un número; pide una clave por mensaje | F32, F33 |
 | `whatsapp_inbox.message.retry` | Vuelve a entregar un mensaje que no salió, con la misma clave | F32, F33 |
 | `whatsapp_inbox.message.notify` | El envío que puede tener una automatización (FLOW-F31): solo a la conversación viva del número internacional exacto, nunca una nueva; texto dentro de 24 h y la plantilla aprobada fuera; mismo camino de salida que `message.send`. La excepción es el recordatorio de la cita (F39), que sale por el envío de plantilla de la bandeja (F33) y abre la conversación si el número no tiene ninguna | F19–F26, F39 |
+| `whatsapp_inbox.message.auto_reply` | Lo que manda una respuesta automática: el envío de `message.notify`, solo texto, salvo que la conversación esté en pausa porque la lleva una persona (entonces no manda nada y lo dice), o que conteste a un **Aprobar**; no es herramienta del asistente ni tiene ruta en la API | F19–F22, F24, F25, F41 |
+| `whatsapp_inbox.conversation.resume_auto_reply` | La respuesta automática vuelve a contestar en una conversación en pausa | F41 |
 | `whatsapp_inbox.conversation.mark_read` | Deja **Sin leer** a cero | F05 |
 | `whatsapp_inbox.conversation.assign` | Asigna o desasigna; «Asignármela» no pisa a otro | F07 |
 | `whatsapp_inbox.conversation.set_status` | Abierta, pendiente o cerrada | F35 |
@@ -1212,10 +1249,12 @@ Del sistema (sin ruta pública):
 
 ### Lo que avisa
 
-`whatsapp_inbox.message.received` (con el mensaje del Hub al que contesta y la opción tocada, F38),
+`whatsapp_inbox.message.received` (con el mensaje del Hub al que contesta y la opción tocada, F38, y si la respuesta
+automática está en pausa en su conversación, F41),
 `whatsapp_inbox.message.sent`, `whatsapp_inbox.message.status_changed`, `whatsapp_inbox.conversation.read`,
 `whatsapp_inbox.conversation.assigned`, `whatsapp_inbox.conversation.status_changed`,
-`whatsapp_inbox.conversation.customer_linked`, `whatsapp_inbox.conversation.flagged`, `whatsapp_inbox.conversation.erased`,
+`whatsapp_inbox.conversation.customer_linked`, `whatsapp_inbox.conversation.flagged`,
+`whatsapp_inbox.conversation.auto_reply_resumed`, `whatsapp_inbox.conversation.erased`,
 `whatsapp_inbox.note.added`, `whatsapp_inbox.note.deleted`, `whatsapp_inbox.channel.synced`,
 `whatsapp_inbox.channel.connected`, `whatsapp_inbox.channel.disconnected`, `whatsapp_inbox.template.created`, `whatsapp_inbox.template.updated`, `whatsapp_inbox.template.deleted`,
 `whatsapp_inbox.template_sample.uploaded`.
@@ -1233,6 +1272,7 @@ Llevan identificadores, nunca un número, un nombre ni un texto de la conversaci
 | De | Para qué | Flujos | Servicio |
 |---|---|---|---|
 | Automatizaciones | Si una respuesta automática está encendida y si trae una versión mejor | F14, F15, F17, F18 | `flow.recipe.list` |
+| Automatizaciones | Si la respuesta automática está encendida, para decir que está en pausa en una conversación | F41 | `flow.recipe.automation` |
 | Automatizaciones | Encender una respuesta automática | F14, F15 | `flow.recipe.enable` |
 | Automatizaciones | Ponerla en pausa, también al encender la otra | F14, F15, F17 | `flow.recipe.disable` |
 | Automatizaciones | Volverla a la versión que trae la app | F18 | `flow.recipe.restore` |
@@ -1264,7 +1304,7 @@ Llevan identificadores, nunca un número, un nombre ni un texto de la conversaci
 | Permiso | Propietario | Administrador | Responsable | Empleado |
 |---|---|---|---|---|
 | `whatsapp_inbox.view` (leer, marcar leída) | sí | sí | sí | sí |
-| `whatsapp_inbox.reply` (enviar, también eligiendo el archivo de la cabecera de una plantilla; avisar a un número exacto, reintentar, notas, estado, ficha, asignarse una libre) | sí | sí | sí | sí |
+| `whatsapp_inbox.reply` (enviar, también eligiendo el archivo de la cabecera de una plantilla; avisar a un número exacto, reanudar la respuesta automática, reintentar, notas, estado, ficha, asignarse una libre) | sí | sí | sí | sí |
 | `whatsapp_inbox.assign` (asignar a otro, quitársela a otro, borrar notas ajenas) | sí | sí | sí | no |
 | `whatsapp_inbox.configure` (Ajustes; conectar, volver a conectar y desconectar el número; crear, editar, reenviar y borrar plantillas) | sí | sí | no | no |
 | `whatsapp_inbox.erase` (borrar datos de un número) | sí | sí | no | no |
@@ -1291,6 +1331,11 @@ Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tien
   que olvidar, solo hasta que lo confirma) y la
   marca «Necesita atención» (`needs_attention`, migración `0009`): la pone `conversation.flag` y la quitan una
   respuesta de una persona (`message.send` o el eco del móvil) y `conversation.set_status`, nunca `message.notify`.
+  Hasta cuándo se calla la respuesta automática (`auto_reply_paused_until`, migración `0017`, F41) es de
+  `AutoReplyPause` (`base/models/inbox.py`), la pieza común de las bandejas: la ponen `base/services/auto_reply.py`
+  cuando una persona escribe o asigna (4 horas desde lo último, nunca la acorta un eco que llega tarde) y la quitan
+  cerrar la conversación y `conversation.resume_auto_reply`. La bandeja que tenga respuesta automática la hereda y llama
+  a esas funciones; hoy, solo esta.
 - `Message`: dirección (`inbound`, `outbound`), origen (`customer`, `phone_app`, `hub`), procedencia
   (`live`, `history`), tipo de Meta (salvo un botón tocado en un mensaje con botones: Meta lo manda como
   `interactive`, igual que una opción elegida de una lista, y se guarda como `button`, igual que la respuesta rápida de
@@ -1797,7 +1842,11 @@ la conversación, ya en internacional) y no pide Clientes. La reserva que nace c
 `previous_status` vacío. La respuesta que lee lo que escribe el cliente es «WhatsApp → mesa reservada»
 (`reservation_from_whatsapp`, F15, F24, F25), con el paso de Automatizaciones **Pedírselo al asistente** (FLOW-F37,
 F38; `kind: "assistant"`, `mode: "ask"`, `on_error: "continue"`). Empieza en `whatsapp_inbox.message.received` solo
-con `direction` = `inbound` y `source` = `live` (ni el eco del móvil ni el historial que trae conectar), y su cabeza
+con `direction` = `inbound`, `source` = `live` y `auto_reply_paused` = falso (ni el eco del móvil, ni el historial que
+trae conectar, ni una conversación que lleva una persona, F41: al ser una condición del «Solo cuando…», vale también
+para quien la encendió con una versión anterior, FLOW-F36). Contesta con `message.auto_reply`, que vuelve a mirar la
+pausa con la conversación bloqueada: quien entra mientras el asistente piensa no recibe una segunda voz al lado. El
+mensaje de espera es el `waiting` del paso (FLOW-F38). Su cabeza
 y su cola salen de `_answer_steps`, que comparte con la respuesta de citas (abajo): lee el mensaje con
 `message.get`, se para sin texto, marca y se para si no se puede enviar (`can_send`), manda el acuse si no hay nada
 dicho antes (`steps.s1.history` vacío: el saludo no se repite en cada turno), busca o crea

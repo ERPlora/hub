@@ -6,6 +6,7 @@ its number (any format) or the name of its customer card or WhatsApp profile (``
 
 from . import (
     agents as agents,
+    auto_reply as auto_reply,
     channel as channel,
     conversations as conversations,
     health as health,

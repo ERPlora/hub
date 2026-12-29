@@ -27,7 +27,7 @@ CARD = [E.CUSTOMER_UPDATED, E.CUSTOMER_MERGED, E.CUSTOMER_DELETED, E.CUSTOMER_ER
 CHANNEL = [E.CHANNEL_SYNCED, E.CHANNEL_CONNECTED, E.CHANNEL_DISCONNECTED]
 
 live("whatsapp_inbox.conversation.list", on=[*INBOX, *CARD])
-live("whatsapp_inbox.conversation.detail", on=[*INBOX, *CARD, *CHANNEL])
+live("whatsapp_inbox.conversation.detail", on=[*INBOX, *CARD, *CHANNEL, E.AUTO_REPLY_RESUMED])
 live(
     "whatsapp_inbox.conversation.summary",
     on=[

@@ -24,6 +24,8 @@ ASSIGNED = "whatsapp_inbox.conversation.assigned"
 STATUS_CHANGED = "whatsapp_inbox.conversation.status_changed"
 #: An automatic answer could not answer the customer: her conversation needs a person (WHATSAPP_INBOX-F20).
 FLAGGED = "whatsapp_inbox.conversation.flagged"
+#: The automatic reply answers again in a conversation a person had (WHATSAPP_INBOX-F41).
+AUTO_REPLY_RESUMED = "whatsapp_inbox.conversation.auto_reply_resumed"
 CUSTOMER_LINKED = "whatsapp_inbox.conversation.customer_linked"
 ERASED = "whatsapp_inbox.conversation.erased"
 NOTE_ADDED = "whatsapp_inbox.note.added"
@@ -46,6 +48,7 @@ ALL = [
     ASSIGNED,
     STATUS_CHANGED,
     FLAGGED,
+    AUTO_REPLY_RESUMED,
     CUSTOMER_LINKED,
     ERASED,
     NOTE_ADDED,

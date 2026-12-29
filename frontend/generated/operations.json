@@ -2455,6 +2455,10 @@
     "method": "post",
     "path": "/api/whatsapp_inbox/conversations/link_customer"
   },
+  "whatsapp_inbox.conversation.resume_auto_reply": {
+    "method": "post",
+    "path": "/api/whatsapp_inbox/conversations/resume_auto_reply"
+  },
   "whatsapp_inbox.conversation.erase": {
     "method": "post",
     "path": "/api/whatsapp_inbox/conversations/erase"

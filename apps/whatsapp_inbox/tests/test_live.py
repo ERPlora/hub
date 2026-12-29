@@ -55,7 +55,7 @@ def test_the_registry_is_valid():
 def test_each_screen_and_its_events():
     assert inbox_queries() == {
         "whatsapp_inbox.conversation.list": [*INBOX, *CARD],
-        "whatsapp_inbox.conversation.detail": [*INBOX, *CARD, *CHANNEL],
+        "whatsapp_inbox.conversation.detail": [*INBOX, *CARD, *CHANNEL, E.AUTO_REPLY_RESUMED],
         "whatsapp_inbox.conversation.summary": [
             E.MESSAGE_RECEIVED,
             E.MESSAGE_SENT,

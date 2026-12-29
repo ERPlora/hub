@@ -301,25 +301,23 @@ def next_fire(schedule: dict, after: dt.datetime, tz: dt.tzinfo) -> dt.datetime:
 # --- Permissions ------------------------------------------------------------------------------------
 
 
+def _grants_of(step: dict) -> list[str]:
+    """What one step needs: its action or read, its call's origin, or the assistant's tools and its notice to wait."""
+    kind = step.get("kind")
+    if kind in ("command", "query"):
+        return [str(step.get("operation") or "").strip()]
+    if kind == "http":
+        return [http_grant(str(step.get("url") or "")) or ""]
+    if kind == "assistant":
+        waiting = step.get("waiting") or {}
+        return [str(name).strip() for name in [*(step.get("tools") or []), waiting.get("operation") or ""]]
+    return []
+
+
 def required_grants(steps: list[dict]) -> list[str]:
     """The actions, reads and calls' origins the steps need, once each and in order (a half-filled step
     asks nothing)."""
-    names: list[str] = []
-    for step in steps:
-        if step.get("kind") in ("command", "query"):
-            name = str(step.get("operation") or "").strip()
-            if name and name not in names:
-                names.append(name)
-        elif step.get("kind") == "http":
-            grant = http_grant(str(step.get("url") or ""))
-            if grant and grant not in names:
-                names.append(grant)
-        elif step.get("kind") == "assistant":
-            for tool in step.get("tools") or []:
-                name = str(tool).strip()
-                if name and name not in names:
-                    names.append(name)
-    return names
+    return [name for name in dict.fromkeys(name for step in steps for name in _grants_of(step)) if name]
 
 
 # --- Calls to another system (FLOW-F27) ------------------------------------------------------------

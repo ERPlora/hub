@@ -1393,7 +1393,11 @@ Pasos:
      las citas de cualquier profesional (no vale quien solo puede con las suyas): a cualquier otro se le dice «Solo
      puede decir que sí a «Anular una reserva» quien también puede hacerlo.» y la pregunta sigue esperando. La tarjeta
      dice qué cita es (de quién, cuándo y con quién) a quien puede verla; la cita se anula como la anularía la clienta:
-     fuera de la política del negocio no se anula, y el asistente lo oye y lo puede decir (APPOINTMENT-F06);
+     fuera de la política del negocio no se anula, y el asistente lo oye y lo puede decir (APPOINTMENT-F06).
+     Una automatización que trae una app puede llevar además un aviso de espera: en cuanto el cambio queda esperando se
+     manda, una vez por cambio, con las palabras del asistente en el idioma de quien espera (o, si no las da, con las que
+     trae la app). Es otro de sus permisos, el historial lo dice («El asistente ha usado «…».») y, si no se puede mandar,
+     el cambio espera igual (WHATSAPP_INBOX-F24);
    - con «Que lo haga por su cuenta», se hace en el acto, como la automatización, con las mismas comprobaciones
      que su botón en la pantalla; si pide varios a la vez, se hacen todos y se le devuelve lo que pasó con cada uno.
      Anular una reserva o una cita nunca se le ofrece así.

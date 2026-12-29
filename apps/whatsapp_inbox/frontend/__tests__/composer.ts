@@ -31,6 +31,7 @@ export const conversation = (over: Partial<ConversationDetailOut> = {}): Convers
   window_expires_at: '2026-10-16T09:50:00Z',
   can_send: true,
   send_blocked: null,
+  auto_reply_paused_until: null,
   ...over,
 });
 

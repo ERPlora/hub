@@ -132,6 +132,15 @@ async def conversation_flag(request, data: ConversationRefIn):
     return await run_operation(request, services.conversations.flag, data)
 
 
+@bind(
+    router,
+    "whatsapp_inbox.conversation.resume_auto_reply",
+    "/whatsapp_inbox/conversations/resume_auto_reply",
+)
+async def conversation_resume_auto_reply(request, data: ConversationRefIn):
+    return await run_operation(request, services.auto_reply.resume_auto_reply, data)
+
+
 # Messages
 
 

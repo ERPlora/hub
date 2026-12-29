@@ -30,6 +30,8 @@ const TASK = 'FIX-HUB-WHATSAPP-INBOX-RECIPES-USE-ASSISTANT-STEP';
 const ANSWER = 'whatsapp_inbox/reservation_from_whatsapp';
 const NOTICE = 'whatsapp_inbox/reservation_confirmed';
 const THANKS = 'Thanks for writing! Let me check the reservations book and I will come straight back to you.';
+/** What tells them it waits for the owner's yes, when the assistant words nothing of its own. */
+const WAIT = 'Let me check it with the restaurant, I will confirm shortly.';
 /** The day this spec books on, and how its slot and open day are known again (slots have no name). */
 const BOOK = { day: madridDay(3), sentinel: 78, reason: 'E2E WhatsApp table open' };
 
@@ -125,8 +127,8 @@ for (const viewport of VIEWPORTS) {
       expect(psql(`select count(*) from reservation_reservation where guest_phone = '${phone}'`)).toBe('0');
       expect(psql(`select count(*) from customer_customer where source = 'whatsapp' and phone like '%${phone.slice(-9)}'`)).toBe('1');
       expect(
-        psql(`select body from whatsapp_inbox_message where conversation_id = '${message.conversation_id}' and direction = 'outbound'`),
-      ).toBe(THANKS);
+        psql(`select body from whatsapp_inbox_message where conversation_id = '${message.conversation_id}' and direction = 'outbound' order by created_at, id`),
+      ).toBe(`${THANKS}\n${WAIT}`);
 
       // The owner finds the reservation in «Waiting for your answer», with whom it is for.
       await page.goto('/flow/automations');

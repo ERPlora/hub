@@ -136,6 +136,11 @@ class ConversationDetailOut(ConversationOut):
     send_blocked: Literal["not_connected", "unconfigured"] | None = (
         Field(description="Why nothing can be sent now, if so.")
     )
+    auto_reply_paused_until: datetime | None = Field(
+        None,
+        description="Until when the automatic reply keeps quiet in this conversation, because a person of the team has "
+        "it; empty when it is not paused or the business has none on.",
+    )
 
 
 class ByPhoneIn(Schema):

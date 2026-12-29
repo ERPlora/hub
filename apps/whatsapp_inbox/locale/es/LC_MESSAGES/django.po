@@ -1057,3 +1057,12 @@ msgstr "clave del intento"
 
 msgid "attempt content"
 msgstr "contenido del intento"
+
+msgid "Let me check it with the salon, I will confirm shortly."
+msgstr "Lo consulto con el salón y te confirmo enseguida."
+
+msgid "Let me check it with the restaurant, I will confirm shortly."
+msgstr "Lo consulto con el restaurante y te confirmo enseguida."
+
+msgid "automatic reply paused until"
+msgstr "respuesta automática en pausa hasta"

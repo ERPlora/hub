@@ -17,6 +17,7 @@ from apps.customer.queries.contact import holds, sees_contact
 from apps.customer.search import name_key, normalize
 from apps.whatsapp_inbox import clock
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
+from apps.whatsapp_inbox.queries.auto_reply import paused_until
 from apps.whatsapp_inbox.queries.channel import channel, send_blocked
 from apps.whatsapp_inbox.queries.reads import actor_id, live_conversations, page
 from apps.whatsapp_inbox.schemas.conversations import (
@@ -179,6 +180,7 @@ def conversation_detail(ctx: OperationContext, row: Conversation) -> dict:
         "window_expires_at": row.window_expires_at(),
         "can_send": blocked is None,
         "send_blocked": blocked,
+        "auto_reply_paused_until": paused_until(ctx, row),
     }
 
 

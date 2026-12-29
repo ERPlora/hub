@@ -20,16 +20,6 @@
     ]
   },
   {
-    "path": "apps/flow/document.py",
-    "file_name": "document.py",
-    "functions": [
-      {
-        "name": "required_grants",
-        "complexity": 24
-      }
-    ]
-  },
-  {
     "path": "apps/flow/http.py",
     "file_name": "http.py",
     "functions": [
@@ -290,10 +280,6 @@
       {
         "name": "update_status",
         "complexity": 20
-      },
-      {
-        "name": "receive_message",
-        "complexity": 31
       }
     ]
   },
@@ -706,10 +692,6 @@
       {
         "name": "operation_problem",
         "complexity": 17
-      },
-      {
-        "name": "catalog_problems",
-        "complexity": 47
       }
     ]
   },

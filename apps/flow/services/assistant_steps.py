@@ -26,6 +26,7 @@ from apps.flow.schemas.runs import RunRefIn
 from base import assistant as hub_assistant, outbound
 from base.assistant import once
 
+from . import assistant_waiting
 from .engine import (
     _back_to_assistant,
     _call_failed,
@@ -87,16 +88,16 @@ def _offered(ctx: OperationContext, flow: Flow, step: dict) -> dict[str, Operati
 
 
 def _spec(op: Operation, step: dict) -> dict:
-    """``op`` as the step offers it to the assistant: without the data the step fixes, which it never sees."""
+    """``op`` as the step offers it to the assistant: without the data the step fixes, which it never sees,
+    and with the notice to wait it writes beside a change (``assistant_waiting``)."""
     spec = shared.tool_spec(op)
-    fixed = (step.get("pinned") or {}).get(op.name)
-    if not fixed:
-        return spec
     parameters = dict(spec["parameters"])
-    parameters["properties"] = {name: prop for name, prop in parameters.get("properties", {}).items() if name not in fixed}
-    if "required" in parameters:
-        parameters["required"] = [name for name in parameters["required"] if name not in fixed]
-    return {**spec, "parameters": parameters}
+    fixed = (step.get("pinned") or {}).get(op.name)
+    if fixed:
+        parameters["properties"] = {name: prop for name, prop in parameters.get("properties", {}).items() if name not in fixed}
+        if "required" in parameters:
+            parameters["required"] = [name for name in parameters["required"] if name not in fixed]
+    return {**spec, "parameters": assistant_waiting.offered(step, op, parameters)}
 
 
 def _pinned(run: FlowRun, step: dict, op: Operation) -> tuple[dict, list[str]]:
@@ -297,11 +298,14 @@ def assistant_round(ctx: OperationContext, data: AssistantRoundIn) -> dict:
                 _log(run, step, "assistant_pinned_empty", now, operation=op.name, fields=empty)
             elif op.kind == "command" and step.get("mode", "ask") == "ask":
                 later = [behind.call_id for behind in data.calls[index + 1 :]]
-                arguments = _with_pinned(op, call.arguments, fixed)
+                own, meanwhile = assistant_waiting.taken(step, op, call.arguments)
+                arguments = _with_pinned(op, own, fixed)
                 proposal = {"call_id": call.call_id, "operation": op.name, "arguments": arguments, "later": later}
                 asked_turn = {**turn, "messages": messages, "continuation": data.continuation, "proposal": proposal}
                 run.outputs = {**run.outputs, TURN: asked_turn}
-                _park_on_question(ctx, run, flow, _propose(run, step, op, data.text, now))
+                question = _propose(run, step, op, data.text, now)
+                assistant_waiting.tell(ctx, run, step, _plain(meanwhile), now)
+                _park_on_question(ctx, run, flow, question)
                 return {"go_on": False}
             else:
                 outcome = hub_assistant.tools.run(_step_context(ctx, run, flow, op), op, _with_pinned(op, call.arguments, fixed))

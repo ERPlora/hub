@@ -24,7 +24,10 @@ from .catalog import event_amounts, event_choices, step_data
 
 #: The data of an action a person reads, by action: a message to a customer (FLOW-F31), its text and its template's
 #: values. Each datum inserted in them is said in words (``words_for``); every other action's data go to a machine.
-PERSON_PARAMS: dict[str, frozenset[str]] = {"whatsapp_inbox.message.notify": frozenset({"text", "template"})}
+PERSON_PARAMS: dict[str, frozenset[str]] = {
+    "whatsapp_inbox.message.notify": frozenset({"text", "template"}),
+    "whatsapp_inbox.message.auto_reply": frozenset({"text"}),
+}
 #: A yes or no inserted in a text a person reads.
 YES = pgettext_lazy("datum", "Yes")
 NO = pgettext_lazy("datum", "No")

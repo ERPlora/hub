@@ -21,6 +21,7 @@ the business (BASE-F114, hub#1307).
 
 from . import (
     assistant_steps as assistant_steps,
+    assistant_waiting as assistant_waiting,
     attempts as attempts,
     calls as calls,
     drafts as drafts,
