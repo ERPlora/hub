@@ -254,9 +254,10 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
     only on what that card showed (hub#1208: the call it waits on goes back with its ``shown``); a tool this person
     was not offered never runs. Then what goes to the gateway: the tools of what was asked, by relevance, then the ones
     the open page offers (``assistant.page_tools``: the page does their calls, never the Hub), and the instructions (with
-    the person's role and the writes a manager must approve, hub#585; with the checklist, read again, in ``setup``). The
-    round that reaches ``shared.MAX_ROUNDS`` offers no tool, so the model answers with what was done and what is left; a
-    tool it asks for anyway runs nothing (``_assistant_late``), and if it still asks for one after hearing so, the turn
+    the person's role and the writes a manager must approve, hub#585; with the checklist, read again, in ``setup``), and
+    the manual of the app it is about to use in the conversation (``_assistant_manual``). The round that reaches
+    ``shared.MAX_ROUNDS`` offers no tool, so the model answers with what was done and what is left; a tool it asks for
+    anyway runs nothing (``_assistant_late``), and if it still asks for one after hearing so, the turn
     goes no further (``stop``)."""
     if ctx.actor is None:
         raise Unauthorized(gettext("Sign in to talk to the assistant."))
@@ -284,26 +285,28 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
         append.append({"role": "tool", "tool_call_id": call.call_id, "content": outcome.content})
         executed += _assistant_receipt(ctx, runs, call, outcome, answered=answered)
         pending.pop(0)
-    messages = [*data.messages, *append]
     still_open = data.messages[_assistant_opened(data.messages, tools) :]
     business = _assistant_read(ctx, "base.business.get") or {}
     if card is not None:
         # The card paints an amount (its schema's ``money`` mark) in the business's currency, with its decimals.
         currency = business.get("currency") or "EUR"
         card["money"] = {"currency": currency, "decimals": business.get("currency_decimals", 2)}
-    rounds = shared.rounds(messages)
+    rounds = shared.rounds(data.messages)
     last = rounds >= shared.MAX_ROUNDS
     with _assistant_switched(ctx, executed) as switched:
         tools = assistant.tools.catalog(ctx) if switched else tools
         share = assistant.page_tools.share(data.page_tools, last=last)
         offered, unavailable = _assistant_offer(ctx, tools, still_open, share=share, switched=switched)
+        append, offered, manual = _assistant_manual(ctx, tools, data, append, offered)
         on_page = assistant.page_tools.offered(data.page_tools, last=last)
-        said = _assistant_said(unavailable, on_page, last)
+        said = _assistant_said([*unavailable, *manual], on_page, last)
         text = _assistant_instructions(ctx, business, offered, setup=data.setup, said=said)
     stop = "assistant.too_many_steps" if rounds > shared.MAX_ROUNDS + 1 else ""
     return {
         # A file for a tool goes to the gateway by its name alone: the model never reads it.
-        "messages": assistant.page_tools.with_now(assistant.attachments.for_gateway(messages), data.page_now),
+        "messages": assistant.page_tools.with_now(
+            assistant.attachments.for_gateway([*data.messages, *append]), data.page_now
+        ),
         "append": append,
         "executed": executed,
         "confirm": card,
@@ -351,7 +354,8 @@ def _assistant_offer(ctx: OperationContext, tools: dict, still_open: list, *, sh
     # the tools it has called in it, which those searches never take out.
     searched = shared.searched(still_open, get_operation(assistant.relevance.FIND_TOOLS))
     off = [] if switched else assistant.apps_not_on.named(ctx, words, searched)
-    called = shared.called(still_open, tools)
+    # The read of a manual is beside every other tool while one is at hand, so it takes no place from them.
+    called = [name for name in shared.called(still_open, tools) if name != assistant.app_manual.HELP]
     offered = assistant.relevance.relevant(tools, words, ctx.language, searched=searched, called=called)
     beside = share == assistant.page_tools.BESIDE
     if beside:
@@ -360,6 +364,27 @@ def _assistant_offer(ctx: OperationContext, tools: dict, still_open: list, *, sh
     refused = assistant.not_theirs.named(ctx, tools, [] if beside else words, searched)
     said = [assistant.apps_not_on.said(ctx, off), assistant.not_theirs.said(ctx, refused)]
     return assistant.apps_not_on.with_switch(offered, tools, off), [block for block in said if block]
+
+
+def _assistant_manual(
+    ctx: OperationContext, tools: dict, data: AssistantTurnIn, append: list[dict], offered: list
+) -> tuple[list[dict], list, list[str]]:
+    """What the turn adds to the conversation (``append``), what it offers and what its instructions say, with the
+    manual of the app the model is about to use (``assistant.app_manual``): beside the results of its calls or, when the
+    person has just written, on its own. Beside an open page's tools, what the person writes is for that page and
+    brings none. Nothing in a round that offers none of the Hub's tools."""
+    if not offered:
+        return append, offered, []
+    manual = assistant.app_manual
+    calls = {call.call_id: call.name for call in data.pending}
+    append = manual.with_results(ctx, tools, data.messages, append, calls)
+    if not data.page_tools:
+        said = "\n".join(_assistant_asked(data.messages[_assistant_opened(data.messages, tools) :]))
+        app = manual.asked_for(tools, offered, said, ctx.language)
+        append += manual.opening(ctx, [*data.messages, *append], app)
+    messages = [*data.messages, *append]
+    rule = [assistant.prompt.READ_THE_TASK] if manual.read_in(messages) else []
+    return append, manual.with_read(offered, tools, messages), rule
 
 
 def _assistant_said(unavailable: list[str], on_page: list[dict], last: bool) -> list[str]:

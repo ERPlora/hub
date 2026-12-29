@@ -1,9 +1,11 @@
 """What the tests of the Hub's assistant share: the person who asks, the tools a turn offers them, a turn as the browser
 posts it and how the data of a card read back."""
 
+from live.assistant import tool_name
 from live.context import OperationContext
 from live.operations import get
 
+from base.assistant import app_manual
 from base.models import Membership
 from base.permissions import access_for
 from base.tenancy.tests.business import A
@@ -27,6 +29,11 @@ def offered(ctx: OperationContext, *messages: dict) -> list[str]:
     op = get("base.assistant.turn")
     plan = op(ctx, op.input(messages=list(messages))).model_dump(mode="json")
     return [tool["name"] for tool in plan["tools"]]
+
+
+def ranked_in(plan: dict) -> list[str]:
+    """The tools a turn's ``plan`` offers but the read of the manual that comes beside them."""
+    return [tool["name"] for tool in plan["tools"] if tool["name"] != tool_name(app_manual.HELP)]
 
 
 def titled(fields: list[dict]) -> dict[str, bool]:

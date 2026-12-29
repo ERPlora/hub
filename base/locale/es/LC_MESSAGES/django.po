@@ -2575,6 +2575,10 @@ msgstr "Ajustes"
 msgid "This app has no help yet."
 msgstr "Esta app aún no tiene ayuda."
 
+#: queries/app_help.py
+msgid "This help has no task with that id."
+msgstr "Esta ayuda no tiene ninguna tarea con ese identificador."
+
 #: allergens.py
 msgctxt "allergen"
 msgid "Gluten"

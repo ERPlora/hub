@@ -13,22 +13,18 @@ from pathlib import Path
 from django.apps import apps
 from live.operations import Operation
 
-from base import qa_coverage, workbook_help
+from base import workbook_help
 from base.assistant.tools import is_tool
 from base.qa_coverage import WorkbookFlow
+from base.workbook_operations import cited_operations
 
-#: How a source WORKBOOK, written in Spanish, heads its services tables and names the assistant.
-FLOWS_COLUMN = "Flujos"
-SERVICE_COLUMNS = ("Servicio", "Servicios", "Operación")
+#: How a source WORKBOOK, written in Spanish, names the assistant.
 ASSISTANT = re.compile(r"\basistente\b", re.IGNORECASE)
 #: No screen either: what a flow done through the assistant or the API names beside it.
 API = "api"
 #: The operations the assistant's own panel runs (a turn, its allowance, a report): no tools, and they do back its flows.
 PANEL = "base.assistant."
 
-_CELL = re.compile(r"(?<!\\)\|")
-_NAME = re.compile(r"`([^`]+)`")
-_FLOWS = re.compile(r"(?:\b(?!F\d)([A-Z][A-Z0-9_]*)-)?\bF(\d+)(?:[-–]F(\d+))?")
 _PLACE = re.compile(r"[,;]|\s[yo]\s")
 
 
@@ -134,48 +130,3 @@ def _contradicts(flow: WorkbookFlow, operations: Sequence[Operation]) -> bool:
         return False
     of_another_screen = bool(operations) and not any(op.name.startswith(PANEL) for op in operations)
     return bool(ASSISTANT.search(flow.actor) or (of_another_screen and ASSISTANT.search(flow.screen)))
-
-
-def cited_operations(root: Path) -> dict[str, tuple[str, ...]]:
-    """The names of the operations each flow uses, by its id, as the services tables of the WORKBOOKs under ``root``
-    say: the rows that name the flow, in the order they are written."""
-    cited: dict[str, dict[str, None]] = {}
-    for path in qa_coverage.workbooks(root):
-        for flows, services in _service_rows(path.read_text(encoding="utf-8").splitlines()):
-            names = dict.fromkeys(_operation_names(services))
-            for flow_id in _flow_ids(flows, path.parent.name.upper()):
-                cited.setdefault(flow_id, {}).update(names)
-    return {flow_id: tuple(names) for flow_id, names in cited.items()}
-
-
-def _service_rows(lines: Sequence[str]) -> Iterator[tuple[str, str]]:
-    """The flows cell and the services cell of each row of the tables that have both columns."""
-    header: list[str] | None = None
-    for line in lines:
-        if not line.startswith("|"):
-            header = None
-            continue
-        cells = [cell.strip() for cell in _CELL.split(line.strip())]
-        if header is None:
-            header = cells
-            continue
-        row = dict(zip(header, cells, strict=False))
-        services = next((row[column] for column in SERVICE_COLUMNS if column in row), None)
-        if services is not None and FLOWS_COLUMN in row:
-            yield row[FLOWS_COLUMN], services
-
-
-def _operation_names(services: str) -> Iterator[str]:
-    """The names in backticks of a services cell; one written short, «`.update`», is of the entity of the one before."""
-    entity = ""
-    for written in _NAME.findall(services):
-        name = entity + written if written.startswith(".") else written
-        entity = name.rpartition(".")[0]
-        yield name
-
-
-def _flow_ids(flows: str, prefix: str) -> Iterator[str]:
-    """The ids a flows cell names: «F01» is of the WORKBOOK's app and «F14–F17», every flow from one to the other."""
-    for app, first, last in _FLOWS.findall(flows):
-        for number in range(int(first), int(last or first) + 1):
-            yield f"{app or prefix}-F{number:02d}"

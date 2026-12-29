@@ -125,3 +125,11 @@ def relevant(
     ``called`` (``live.assistant.offered``)."""
     search = shared.ToolSearch(get(FIND_TOOLS), PLACES, called=called)
     return shared.offered(tools, texts, language, search=search, searched=searched, **ranking(tools))
+
+
+def before_search(offered: list[Operation], op: Operation) -> list[Operation]:
+    """``offered`` with ``op`` before the search of the rest, its last, unless it is there already or nothing is
+    offered: every tool offered keeps its place."""
+    if not offered or op in offered:
+        return offered
+    return [*offered[:-1], op, offered[-1]]

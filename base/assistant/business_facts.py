@@ -3,11 +3,11 @@ clock with the moment it is there and the next days, its language and the one th
 on, for who runs it its plan with the apps it counts, and the settings of each app on that the person may read
 (``SETTINGS_HOOK``).
 
-Each is one short line, read from what the platform already keeps: ``base.business.get``, the registry's row of the
-business at work and the SaaS's last photo on it, the person's «My profile», the apps on and the reads of their
-settings. Nothing is asked of erplora.com, and what it did not register (a demo's country, sector or plan) is not said.
-The clock is ``base.business.business_zone``, the one every hour told to a person is on: the tools' results come on it
-too.
+Each is one short line, and one more for each app on, read from what the platform already keeps: ``base.business.get``,
+the registry's row of the business at work and the SaaS's last photo on it, the person's «My profile», the apps on with
+what the store says of them and the reads of their settings. Nothing is asked of erplora.com, and what it did not
+register (a demo's country, sector or plan) is not said. The clock is ``base.business.business_zone``, the one every
+hour told to a person is on: the tools' results come on it too.
 """
 
 import datetime as dt
@@ -30,6 +30,8 @@ from base.tenancy.context import current_hub
 #: no data (``assistant_settings = ("cash_register.settings.get",)``): what each answers, as the tool would, is told in
 #: every turn of a business where the app is on, to whoever may run it, so the model need not read them to answer.
 SETTINGS_HOOK = "assistant_settings"
+#: What goes before the apps on, one line for each.
+APPS_ON = "- Apps on, each with its id, which its tools' names start with, and what it is for:"
 #: How many days after today are told with their names: a week, so «next Tuesday» is among them on any day.
 NEXT_DAYS = 7
 
@@ -45,9 +47,7 @@ def block(ctx: OperationContext, business: Mapping, apps: Mapping[str, LiveAppCo
     lines += _languages(ctx, business)
     if hub is not None and hub.vertical:
         lines.append(f"- Sector: {hub.vertical}.")
-    names = _names_on(ctx, apps, demo=hub is not None and hub.is_demo)
-    if names:
-        lines.append(f"- Apps on: {', '.join(names)}.")
+    lines += _apps_on(ctx, apps, demo=hub is not None and hub.is_demo)
     plan = _plan(hub) if ctx.has(ADMINISTER_HUB) else ""
     if plan:
         lines.append(f"- Plan: {plan}. {_apps_counted(ctx, hub)}")
@@ -105,10 +105,15 @@ def _settings(ctx: OperationContext, apps: Mapping[str, LiveAppConfig]) -> list[
     return lines
 
 
-def _names_on(ctx: OperationContext, apps: Mapping[str, LiveAppConfig], *, demo: bool) -> list[str]:
-    """The apps of the store on in the business, by the names its menu gives them in the chat's language."""
+def _apps_on(ctx: OperationContext, apps: Mapping[str, LiveAppConfig], *, demo: bool) -> list[str]:
+    """The apps of the store on in the business, by the names its menu gives them, each with its id and what the store
+    says it is for (``summary``), in the chat's language: what tells apart two that sound alike."""
     with translation.override(ctx.language):
-        return sorted((str(config.verbose_name) for config in home.shown_modules.home_modules(apps, demo_hub=demo)), key=str.casefold)
+        told = [
+            f"  - {config.verbose_name} (`{config.label}`): {config.summary}"
+            for config in home.shown_modules.home_modules(apps, demo_hub=demo)
+        ]
+    return [APPS_ON, *sorted(told, key=str.casefold)] if told else []
 
 
 def _apps_counted(ctx: OperationContext, hub) -> str:

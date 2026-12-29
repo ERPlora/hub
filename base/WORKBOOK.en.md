@@ -3295,7 +3295,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F05, BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:dbee0aeff6b5 -->
+<!-- from WORKBOOK.md sha256:72859c36b3f1 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3327,10 +3327,12 @@ Steps:
      changes something with the confirmation of BASE-F97. If the one it needs is not among those it has at hand for
      that message, it searches all of that person's for it and uses it in the next step; only when there is none does
      it say on which screen it is done. If what was asked is done by an app the business does not have on, it says
-     which app it is and offers to turn it on (BASE-F24).
+     which app it is and offers to turn it on (BASE-F24). Before it uses an app it reads its manual, the same one its
+     help shows: what it is for and which tasks it has. When it is not sure how one is done, it reads its steps before
+     it acts.
   9. The assistant knows from the start where the business is and what time it is there: its country, its time zone
      with the date and time at that moment and the next seven days with their names, the business's language and the
-     one the person chose in "My profile", its sector, the apps it has on, to whoever runs it its plan and how many
+     one the person chose in "My profile", its sector, the apps it has on and what each one is for, to whoever runs it its plan and how many
      apps it counts (only those the business chose, as Apps says) and, to whoever may see them, the settings of Sales
      & POS, Cash register and Reservations when they are on (how it charges, how the drawer opens and closes, whether
      each reservation needs a phone); it does not have to look them up for each question. Every date and time it says

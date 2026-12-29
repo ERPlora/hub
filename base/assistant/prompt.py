@@ -19,6 +19,12 @@ SEARCH_FIRST = f"""- The tools you are given are only the ones nearest the perso
   find with `{tool_name(FIND_TOOLS)}`. Never say that something cannot be done here, nor that you have no tool for
   it, before you search for it; if your searches find none, say on which screen it is done."""
 
+#: What the model does with the manual of an app (``base.assistant.app_manual``): said while it reads one.
+READ_THE_TASK = f"""The `app_manual` of a tool's result is the manual of an app of this business: what it is for and its
+tasks, each by its id. When you are not sure how one of them is done, what it needs or which tool does it, read it before
+you act, with `{tool_name("base.help.get")}` and its id as `flow`; never make up a step, a requirement or a screen. How
+ERPlora works in general you still search in the documentation."""
+
 #: The roles that hold every permission of every app, an administrator all but owning the business
 #: (``base.permissions.permissions_of_role``): what no tool of theirs does is done on its screen, never someone else's.
 HOLD_EVERYTHING = frozenset({Membership.Role.OWNER, Membership.Role.ADMIN})

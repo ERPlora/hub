@@ -34,6 +34,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
 import { type ProviderAnswer as Answer, call, calls, text, type Asked } from './provider-answer';
+import { withoutManual } from './provider-manual';
 import { refusal } from './provider-refusals';
 
 /** The languages it answers in (the Hub's), English the source. */
@@ -463,7 +464,7 @@ export async function startProvider(port: number): Promise<Provider> {
       });
     }
     if (path === '/v1/chat/completions') {
-      const answer = answerTo((body?.messages as Message[] | undefined) ?? []);
+      const answer = answerTo(withoutManual((body?.messages as Message[] | undefined) ?? []));
       if (answer.status !== 200) return json(answer.status, { error: { message: 'e2e: the provider is down' } });
       response.writeHead(200, { 'Content-Type': 'text/event-stream' });
       for (const frame of answer.frames) {

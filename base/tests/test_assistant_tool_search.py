@@ -12,7 +12,7 @@ from live.operations import get
 
 from base import assistant
 from base.tenancy.tests.business import HUB_DB, in_business_a
-from base.tests.assistant_context import EMPLOYEE, MANAGER, ctx, owner_of_a
+from base.tests.assistant_context import EMPLOYEE, MANAGER, ctx, owner_of_a, ranked_in
 from base.tests.test_services_assistant import asked, call
 
 __all__ = ["in_business_a"]
@@ -76,7 +76,7 @@ def test_a_turn_offers_fifteen_tools_and_the_search_of_the_rest(make_user):
     ranked = [op.name for op in shared.relevant(tools, [said], "es", **assistant.relevance.ranking(tools))]
     assert len(ranked) > 15  # positive control: the words name more tools than fit
     assert [op.name for op in assistant.relevance.relevant(tools, [said], "es")] == [*ranked[:15], SEARCH]
-    assert len(turn(context, user(said))["tools"]) == 16
+    assert len(ranked_in(turn(context, user(said)))) == 16
 
 
 def test_after_a_search_the_turn_keeps_fifteen_places_with_what_it_found_first(make_user):
@@ -245,7 +245,7 @@ def test_the_tool_a_phrase_left_out_is_offered_once_the_model_searches_for_it(
         plan = turn(context, user(said), asked(call), pending=(call,))
         assert [row["outcome"] for row in plan["executed"]] == ["ok"], task
         assert shared.tool_name(expected) in names(plan["tools"]), task
-        assert len(plan["tools"]) <= assistant.relevance.PLACES + 1
+        assert len(ranked_in(plan)) <= assistant.relevance.PLACES + 1
 
 
 def test_a_search_the_model_wrote_wrong_finds_nothing_and_the_turn_goes_on(make_user):

@@ -24,7 +24,7 @@ from base.models import Membership
 from base.permissions import access_for
 from base.roles import APPROVAL, OFF, ON
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
-from base.tests.assistant_context import owner_of_a
+from base.tests.assistant_context import owner_of_a, ranked_in
 from base.tests.roles import a_role, held_by
 from base.tests.test_apps_not_on import person
 from base.tests.test_assistant_tool_search import turn, user
@@ -134,7 +134,7 @@ def test_what_an_employee_may_do_names_nothing_and_offers_the_same_tools(make_us
     assert assistant.not_theirs.HEADER not in plan["instructions"]
     tools = assistant.tools.catalog(context)
     ranked = [shared.tool_name(op.name) for op in assistant.relevance.relevant(tools, [said], "es")]
-    assert offered(plan) == ranked
+    assert ranked_in(plan) == ranked
 
 
 def test_who_can_goes_by_the_role_above_theirs(make_user):

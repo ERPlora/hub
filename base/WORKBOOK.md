@@ -3209,10 +3209,11 @@ Pasos:
      que cambia algo, con la confirmación de BASE-F97. Si entre las que tiene a mano para ese mensaje no está la que
      hace falta, la busca entre todas las de esa persona y la usa en el paso siguiente; solo si no existe dice en qué
      pantalla se hace. Si lo pedido lo hace una app que el negocio no tiene activada, dice qué app es y ofrece
-     activarla (BASE-F24).
+     activarla (BASE-F24). Antes de usar una app lee su manual, el mismo que enseña su ayuda: para qué sirve y qué
+     tareas tiene. Si no tiene claro cómo se hace una, lee sus pasos antes de actuar.
   9. El asistente sabe de entrada dónde está el negocio y qué hora es allí: su país, su zona horaria con la fecha y la
      hora de ese momento y los siete días siguientes con su nombre, el idioma del negocio y el que la persona eligió
-     en «Mi perfil», su sector, las apps que tiene encendidas, a quien lo administra su plan y cuántas apps le cuenta
+     en «Mi perfil», su sector, las apps que tiene encendidas y para qué sirve cada una, a quien lo administra su plan y cuántas apps le cuenta
      (solo las que eligió el negocio, como dice Apps) y, a quien puede verlos, los ajustes de Ventas / TPV, Caja y
      Reservas cuando están encendidas (cómo se cobra, cómo se abre y se cierra la caja, si cada reserva pide
      teléfono); no tiene que buscarlos en cada pregunta. Toda fecha y hora que dice va en la hora del negocio, la
@@ -5854,7 +5855,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   zona y hora de allí con los siete días siguientes por su nombre (`clock`, que llevan también las instrucciones del
   paso «Pedírselo al asistente» de Automatizaciones, FLOW-F38), el idioma del negocio y el de «Mi perfil» de la
   persona (`base.profile.get`), sector, apps
-  encendidas, con `base.administer_hub` el plan de la foto con las apps que cuenta, `activation.chosen_on` contra
+  encendidas (`APPS_ON`: una línea por app con su nombre, su identificador y su `summary`), con `base.administer_hub` el plan de la foto con las apps que cuenta, `activation.chosen_on` contra
   `plan.max_apps`, y los ajustes de cada app encendida que los declara en `assistant_settings` de su `LiveAppConfig`
   (Ventas, Caja y Reservas), tal como los contesta esa lectura por `base.assistant.tools.run` y solo si la persona
   puede correrla; una línea corta por dato) y, con `setup`, la lista de `base.setup.status` releída; lo que
@@ -5882,9 +5883,21 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   **una** petición `fetch` + `ReadableStream` que se cierra al acabar (tramas `text`, `executed`, `confirm`, `usage`,
   `error` y `done`), no una segunda SSE permanente (PLAN §14). El navegador nunca habla con la pasarela ni con un
   proveedor.
-- **La ayuda de un módulo** (BASE-F115): `base.help.get` (query, `base.view_home`, `database=False`, `ai=AI(…)`, en
+- **El manual de cada app en el turno** (BASE-F93, `base/assistant/app_manual.py`): la app que la persona pide, la de la
+  mayoría de las mejores herramientas del turno (`asked_for`; «una reserva» es de Reservas y no de Reservas online), llega
+  al modelo como una lectura de `base.help.get` ya hecha, con para qué sirve y el id y el título de sus tareas, sin sus
+  pasos (`opening`); la de una herramienta que el modelo busca o llama, dentro de su resultado, bajo `app_manual`
+  (`with_results`: un mensaje más tras los resultados haría que erplora.com contara la ronda como otro mensaje del mes).
+  Va en `append`, así que el navegador la guarda y no se repite mientras el modelo la lee: erplora.com vacía los
+  resultados de las peticiones anteriores a las dos últimas, y entonces vuelve a ir (`read_in`). Con un manual a la
+  vista se ofrece también `base.help.get` y las instrucciones dicen cuándo leer una tarea (`READ_THE_TASK`). Ocupa como
+  mucho `MAX_CHARS`; una app sin ayuda, la plataforma y la hoja abierta de otra pantalla no traen ninguno.
+- **La ayuda de un módulo** (BASE-F115): `base.help.get` (query, `base.view_home`, `ai=AI(…)`, en
   `base/queries/app_help.py`; su ruta, `GET /api/help`, en `base/api_help.py`, que monta `config/api.py`) lee la parte
-  del cliente del WORKBOOK del módulo con `base/workbook_help.py`, sin tocar la base de datos. Con `offset` deja fuera los
+  del cliente del WORKBOOK del módulo con `base/workbook_help.py`. Con `flow`, el id
+  de una tarea, devuelve esa sola, sin las pantallas y con las herramientas del asistente que la hacen (`tools`): las que
+  cita la columna «Flujos» de las tablas de servicios (`base/workbook_operations.py`, la misma lectura que usa la QA) y
+  tiene la persona; una que la ayuda no publica o que su rol no hace es `base.help_task_missing`. Con `offset` deja fuera los
   primeros flujos, para que el asistente siga leyendo donde se cortó una respuesta que no le cabía de una vez, y las
   pantallas, que llegaron en la primera página: repetidas en cada una, las de base no dejaban sitio a un flujo largo y la
   lectura no seguía; la ventana de ayuda no lo manda. Un módulo tiene la ayuda

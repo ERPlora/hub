@@ -29,7 +29,7 @@ from base.models import Membership
 from base.models.activation import AppActivation
 from base.permissions import access_for
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
-from base.tests.assistant_context import owner_of_a
+from base.tests.assistant_context import owner_of_a, ranked_in
 from base.tests.test_app_activation import set_rows
 from base.tests.test_assistant_asks import assert_offered_or_found
 from base.tests.test_assistant_tool_search import turn, user
@@ -285,7 +285,7 @@ def test_the_switch_goes_last_before_the_search_and_no_tool_loses_its_place(make
     ranked = ranked_for(context, said)
     switch = shared.tool_name(ENABLE)
     expected = ranked if switch in ranked else [*ranked[:-1], switch, ranked[-1]]
-    assert offered(turn(context, user(said))) == expected
+    assert ranked_in(turn(context, user(said))) == expected
 
 
 @pytest.mark.parametrize(("on", "said"), DAILY, ids=[said for _, said in DAILY])
@@ -297,7 +297,7 @@ def test_what_the_apps_on_do_names_no_app_off_and_offers_the_same_tools(make_use
     ranked = ranked_for(context, said)
     plan = turn(context, user(said))
     assert HEADER not in plan["instructions"]
-    assert offered(plan) == ranked
+    assert ranked_in(plan) == ranked
 
 
 def test_an_app_off_the_models_search_finds_is_named_in_the_round_that_follows(make_user):

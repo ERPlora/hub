@@ -239,7 +239,11 @@ def test_a_page_that_says_nothing_of_itself_leaves_the_messages_as_they_are():
 # ── Without them, the turn is the same as ever ───────────────────────────────────────────────────────────────────
 
 
-def test_without_them_what_goes_to_erplora_has_nothing_of_theirs(client, make_user, gateway, at_one_moment):
+def test_without_them_what_goes_to_erplora_has_nothing_of_theirs(
+    client, make_user, gateway, at_one_moment, monkeypatch
+):
+    # The manual of the app asked for comes only without them (test_assistant_app_manual.py).
+    monkeypatch.setattr(assistant.app_manual, "opening", lambda *_: [])
     client.force_login(make_user("ana", host=A.key, role="hub_manager"))
 
     def sent(**extra):
