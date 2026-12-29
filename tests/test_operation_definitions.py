@@ -6,11 +6,12 @@ and compiler of node_modules.
 
 import importlib.util
 import json
+import re
+import subprocess
+import sys
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
-from live.operations import AI, INTERNAL, registry
 
 ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("operation_definitions", ROOT / "scripts" / "operation_definitions.py")
@@ -89,16 +90,6 @@ DECLARATIONS = {
     "packages/ui/src/components/index.d.ts": "import './tones.css';\nexport type Tone = 'ok' | 'bad';\n"
     "declare module 'vue-router' {\n    interface RouteMeta {\n        auth?: boolean;\n    }\n}\n",
     "packages/ui/src/sdk/index.d.ts": "export interface Operations {\n}\n",
-}
-ROUTES = {
-    "shop.order.list": {"method": "get", "path": "/api/a/shop/orders"},
-    "shop.stock.set": {"method": "post", "path": "/api/a/shop/stock"},
-    "shop.order.void": {"method": "post", "path": "/api/a/shop/orders/void"},
-}
-SERVER = {
-    "shop.order.list": {"kind": "read", "risk": None, "description": "Lists the orders."},
-    "shop.stock.set": {"kind": "read", "risk": None, "description": None},
-    "shop.order.void": {"kind": "write", "risk": "high", "description": "Voids an order."},
 }
 
 
@@ -188,93 +179,40 @@ def test_an_operation_written_on_one_line_or_with_its_comment_is_read_whole():
     assert "/** Reads it. */" in text
 
 
+def test_the_file_of_an_app_lists_its_operations_one_per_line_by_name_whatever_the_bundler_calls_each_part():
+    bundle = """type Out = 'a' | 'b';
+interface Operations_shop$1 {
+        /** Reads it. */
+        'shop.b.get': {
+            /** One line
+             * and another. */
+            input: Record<string, never>;
+            output: Out;
+        };
+}
+interface Operations_shop {
+        'shop.c.get': Call<Out>;
+}
+
+interface Operations_shop$a {
+        'shop.a.get': Call<Out>;
+}
+export type { Operations_shop as Part0, Operations_shop$a as Part10 };
+"""
+    assert definitions.tidy(bundle) == """export interface Operations {
+  'shop.a.get': Call<Out>;
+  'shop.b.get': { /** One line * and another. */ input: Record<string, never>; output: Out; };
+  'shop.c.get': Call<Out>;
+}
+type Out = 'a' | 'b';
+"""
+
+
 def test_operations_in_a_shape_it_does_not_know_stop_the_build():
     source = "declare module '@erplora/ui/sdk' {\n    interface Operations extends Others {\n    }\n}\n"
 
     with pytest.raises(ValueError, match="Operations"):
         definitions.lift_operations(source)
-
-
-def test_the_index_gives_each_operation_its_route_and_what_the_server_says_of_it():
-    index = definitions.build_index(ROUTES, SERVER)
-
-    assert index == [
-        {
-            "app": "shop",
-            "operations": [
-                {
-                    "name": "shop.order.list",
-                    "method": "GET",
-                    "path": "/api/a/shop/orders",
-                    "kind": "read",
-                    "risk": None,
-                    "description": "Lists the orders.",
-                },
-                {
-                    "name": "shop.order.void",
-                    "method": "POST",
-                    "path": "/api/a/shop/orders/void",
-                    "kind": "write",
-                    "risk": "high",
-                    "description": "Voids an order.",
-                },
-                {
-                    "name": "shop.stock.set",
-                    "method": "POST",
-                    "path": "/api/a/shop/stock",
-                    "kind": "read",
-                    "risk": None,
-                    "description": None,
-                },
-            ],
-        }
-    ]
-
-
-def test_an_operation_whose_method_does_not_say_its_kind_is_told():
-    assert definitions.kind_mismatches(ROUTES, SERVER) == ["shop.stock.set: POST, and the server declares it a read"]
-
-
-@pytest.mark.parametrize(
-    ("ai", "description", "risk"),
-    [
-        ({"description": "Voids it.", "risk": "high", "asks": {}}, "Voids it.", "high"),
-        ({"description": "Reads it."}, "Reads it.", None),
-        (AI("Closes it.", risk="high"), "Closes it.", "high"),
-        (INTERNAL, None, None),
-    ],
-)
-def test_what_an_operation_declares_for_the_assistant_is_read_in_each_of_its_shapes(ai, description, risk):
-    operation = SimpleNamespace(kind="command", ai=ai)
-
-    assert definitions.declared(operation) == {"kind": "write", "risk": risk, "description": description}
-
-
-def test_the_operations_of_the_server_come_from_its_registry():
-    server = definitions.server_operations()
-
-    assert server["demo.item.list"]["kind"] == "read"
-    assert server["demo.item.create"]["kind"] == "write"
-    assert server.keys() == registry.keys()
-
-
-def test_operations_without_types_or_without_a_route_are_both_told():
-    typed = {"shop.order.list", "shop.stock.set", "shop.ghost.get"}
-
-    assert definitions.mismatches(ROUTES, typed) == [
-        "shop.order.void: in operations.json, without types",
-        "shop.ghost.get: typed, not in operations.json",
-    ]
-
-
-def test_the_sizes_give_every_file_the_total_the_median_and_the_five_largest():
-    table = definitions.size_table(100, {"a": 400, "b": 80, "c": 40, "d": 4000, "e": 200, "f": 120})
-
-    assert "index.json 100 25" in " ".join(table.split())
-    assert "d.d.ts 4,000 1,000" in " ".join(table.split())
-    assert "total 4,940 1,235" in " ".join(table.split())
-    assert "median app 160 40" in " ".join(table.split())
-    assert "largest: d, a, e, f, b" in table
 
 
 @needs_node
@@ -314,13 +252,9 @@ def test_each_app_gets_one_file_that_stands_on_its_own(declarations, tmp_path):
     out = tmp_path / "out"
     out.mkdir()
 
-    typed = definitions.write_apps(declarations, out, ROOT)
+    definitions.write_apps(declarations, out, ROOT)
 
-    assert typed == {
-        "base": ["base.session.me"],
-        "demo": ["demo.item.list"],
-        "shop": ["shop.order.get", "shop.order.list", "shop.stock.set"],
-    }
+    assert sorted(path.name for path in out.iterdir()) == ["base.d.ts", "demo.d.ts", "shop.d.ts"]
     shop = (out / "shop.d.ts").read_text()
     assert "import" not in shop and "export {" not in shop and "vue-router" not in shop and "\n\n" not in shop
     assert shop.count("interface Operations {") == 1
@@ -346,25 +280,102 @@ def test_a_file_that_misses_a_type_is_named_with_its_error(tmp_path):
 
 
 @needs_node
-def test_the_script_writes_the_files_and_tells_sizes_and_mismatches(declarations, tmp_path, monkeypatch, capsys):
-    routes = tmp_path / "operations.json"
-    routes.write_text(json.dumps(ROUTES))
-    monkeypatch.setattr(definitions, "ROUTES", routes)
-    monkeypatch.setattr(definitions, "server_operations", lambda: SERVER)
+def test_an_app_spread_over_many_files_keeps_every_operation(tmp_path):
+    names = [f"shop.part{number}.get" for number in range(40)]
+    for number, name in enumerate(names):
+        file = tmp_path / f"declarations/apps/shop/frontend/operations/part{number}.d.ts"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(
+            "declare module '@erplora/ui/sdk' {\n    interface Operations {\n"
+            f"        '{name}': {{\n            input: string;\n            output: string;\n        }};\n    }}\n}}\nexport {{}};\n"
+        )
+    out = tmp_path / "out"
+    out.mkdir()
+
+    definitions.write_apps(tmp_path / "declarations", out, ROOT)
+
+    lines = [f"  '{name}': {{ input: string; output: string; }};" for name in sorted(names)]
+    assert (out / "shop.d.ts").read_text() == "\n".join(["export interface Operations {", *lines, "}"]) + "\n"
+
+
+def test_an_operation_that_does_not_reach_its_file_stops_the_build(declarations, tmp_path, monkeypatch):
+    monkeypatch.setattr(definitions, "bundle", lambda entry, declarations, root: "")
+
+    with pytest.raises(ValueError, match=r"base\.d\.ts lost operations: base\.session\.me"):
+        definitions.write_apps(declarations, tmp_path, ROOT)
+
+
+@needs_node
+def test_the_script_replaces_the_files_of_the_folder_and_nothing_else_in_it(declarations, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(definitions, "emit_declarations", lambda root, folder: declarations.rename(folder))
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "gone.d.ts").write_text("export {};\n")
+    (out / "notes.md").write_text("mine\n")
+
+    code = definitions.main([str(out)])
+
+    assert code == 0
+    assert sorted(path.name for path in out.iterdir()) == ["base.d.ts", "demo.d.ts", "notes.md", "shop.d.ts"]
+    assert "3 of 3 files compile on their own" in capsys.readouterr().out
+
+
+@needs_node
+def test_a_file_that_does_not_compile_fails_the_build_and_is_told(declarations, tmp_path, monkeypatch, capsys):
+    stock = declarations / "apps/shop/frontend/operations/stock.d.ts"
+    stock.write_text(STOCK.replace("sku: string", "sku: Missing"))
     monkeypatch.setattr(definitions, "emit_declarations", lambda root, folder: declarations.rename(folder))
 
     code = definitions.main([str(tmp_path / "out")])
 
     said = capsys.readouterr().out
-    assert code == 0
-    assert sorted(path.name for path in (tmp_path / "out").iterdir()) == [
-        "base.d.ts",
-        "demo.d.ts",
-        "index.json",
-        "shop.d.ts",
-    ]
-    assert json.loads((tmp_path / "out/index.json").read_text())[0]["app"] == "shop"
-    assert "shop.order.void: in operations.json, without types" in said
-    assert "shop.stock.set: POST, and the server declares it a read" in said
-    assert "3 of 3 files compile on their own" in said
-    assert "median app" in said
+    assert code == 1
+    assert "2 of 3 files compile on their own" in said
+    assert "shop.d.ts: TS2304: Cannot find name 'Missing'." in said
+
+
+def test_the_script_needs_nothing_but_python():
+    script = str(ROOT / "scripts/operation_definitions.py")
+
+    # -S: without the packages of the virtualenv; an empty environment: without settings nor secrets.
+    ran = subprocess.run([sys.executable, "-S", script, "--help"], env={}, capture_output=True, text=True, check=False)
+
+    assert ran.returncode == 0, ran.stderr
+    assert "pnpm build:definitions" in ran.stdout
+
+
+#: The operations with a route whose input and output no frontend module declares, so no file gives their types. It only
+#: shrinks: a new operation declares its types beside the others of its app, in apps/<id>/frontend/operations/.
+UNTYPED = {
+    "base.assistant.turn",
+    "base.location.list",
+    "base.qr_card.page",
+    "base.support.attachment",
+    "chat.page.qr",
+    "combo.combo.renew",
+    "combo.combo.set_active",
+    "combo.qr.get",
+    "expense.folder.list",
+    "invoice.invoice.page",
+    "invoice.quote.page",
+    "online_order.pickup.qr",
+    "online_order.qr_code.pdf",
+    "online_order.qr_code.print",
+    "sale.sale_line.list",
+    "tip.rule.get",
+    "tip.tip.get",
+    "whatsapp_inbox.conversation.flag",
+    "whatsapp_inbox.message.get",
+    "whatsapp_inbox.message.notify",
+}
+SOURCE_MEMBER = re.compile(r"""^ {4}['"](\w+(?:\.\w+)+)['"]: """, re.M)
+
+
+def test_every_operation_with_a_route_has_types_but_the_ones_of_a_list_that_only_shrinks():
+    routed = json.loads((ROOT / "frontend/generated/operations.json").read_text()).keys()
+    modules = [path.read_text() for path in definitions.operation_modules(ROOT)]
+    typed = {name for text in modules for name in SOURCE_MEMBER.findall(text)}
+
+    untyped = routed - typed
+    assert sorted(untyped - UNTYPED) == [], "without types: declare them in the app's frontend/operations/"
+    assert sorted(UNTYPED - untyped) == [], "typed, or gone: take them off UNTYPED"

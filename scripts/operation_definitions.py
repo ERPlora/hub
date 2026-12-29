@@ -1,24 +1,21 @@
-"""The types of the Hub's operations as one TypeScript declaration file per app, plus an index of every operation.
+"""The input and output types of the Hub's operations, as one TypeScript declaration file per app: <app>.d.ts.
 
-    uv run python scripts/operation_definitions.py <output folder>
+In development, from the root of the Hub, after `git submodule update --init` and `pnpm install`:
 
-It writes in the output folder:
+    uv run pnpm build:definitions
 
-- ``index.json``: each app with its operations, and the method and the path of each one with what the
-  server declares of it: its kind (read or write), and its risk and its description for the assistant, null without one;
-- ``<app>.d.ts``: the input and output types of the app's operations, with every type they use, shared ones included.
+which runs this script and writes them in frontend/definitions/, where the server reads them; the image's build does
+the same. They are not committed: run it again after changing the types of an operation.
 
-Then it compiles each file on its own and prints what does not match between the types and
-frontend/generated/operations.json, and the size of every file. It exits with 1 when a file does not compile.
-
-It needs the dependencies of the frontend (`pnpm install`) and the settings of the Hub (`.env`), never its database.
+Each file starts with the interface `Operations`, one line per operation sorted by name, and goes on with every type
+those use, shared ones included, without imports. The script compiles each one on its own and exits with 1 when one
+does not compile. It needs neither Django, nor a .env, nor a database: only Python, node and the frontend's packages.
 """
 
 import argparse
 import json
 import os
 import re
-import statistics
 import subprocess
 import sys
 import tempfile
@@ -26,10 +23,8 @@ import textwrap
 from collections import defaultdict
 from pathlib import Path
 
-import django
-
 ROOT = Path(__file__).resolve().parent.parent
-ROUTES = ROOT / "frontend/generated/operations.json"
+OUT = ROOT / "frontend/definitions"
 #: Where the operations declare their types; the library only declares the empty interface they fill in.
 FRONTENDS = ("apps", "base", "frontend")
 #: The library's modules the types are read from, by hand: the compiler does not emit what it reaches as a dependency,
@@ -38,7 +33,6 @@ LIBRARY_MODULES = [f"packages/ui/src/{module}/index.ts" for module in ("componen
 LIBRARY_MODULES.append("packages/ui/src/shell/shims.d.ts")
 #: Stylesheets and translations give no types and are not among the declarations.
 BUNDLER_CONFIG = "export default { external: [/\\.(css|json)$/], treeshake: { moduleSideEffects: false } };\n"
-CHARACTERS_PER_TOKEN = 4
 
 DECLARES_OPERATIONS = re.compile(r"""^declare module ['"]@erplora/ui/sdk['"]""", re.M)
 #: What a module adds to the types of another of ours: `declare module './orders' { interface OrderOut { … } }`.
@@ -49,7 +43,8 @@ AUGMENTATION = re.compile(
     r"""^declare module ['"]@erplora/ui/sdk['"] \{\n {4}interface Operations \{\n(.*?)^ {4}\}\n\}\n""", re.S | re.M
 )
 MEMBER = re.compile(r"""(?:^ {8}/\*\*.*?\*/\n)?^ {8}['"]((\w+)\.[\w.]+)['"].*?;\n(?! {9})(?! {8}\})""", re.S | re.M)
-BUNDLED_OPERATIONS = re.compile(r"^interface Operations_\w+(?:\$\d+)? \{\n(.*?)^\}\n", re.S | re.M)
+#: The bundler tells apart the interfaces of one app by a suffix: $1 to $9, then $a.
+BUNDLED_OPERATIONS = re.compile(r"^interface Operations_[\w$]+ \{\n(.*?)^\}\n", re.S | re.M)
 #: What the library adds to the types of its own dependencies, which the bundler carries along.
 FOREIGN_ADDITION = re.compile(r"^declare module .*?^\}\n", re.S | re.M)
 BUNDLED_EXPORT = re.compile(r"^export (?:type )?\{.*?\};?\n", re.S | re.M)
@@ -144,16 +139,16 @@ def lift_operations(source: str) -> tuple[str, dict[str, list[str]]]:
 
 def tidy(bundle: str) -> str:
     """The bundle with one Operations interface, one line per operation, and no blank lines nor export list."""
-    members = [
-        " ".join(line.strip() for line in member[0].splitlines())
+    members = {
+        member[1]: " ".join(line.strip() for line in member[0][member.start(1) - 1 - member.start() :].splitlines())
         for block in BUNDLED_OPERATIONS.finditer(bundle)
         for member in MEMBER.finditer(block[1])
-    ]
+    }
     types = bundle
     for dropped in (BUNDLED_OPERATIONS, BUNDLED_EXPORT, FOREIGN_ADDITION):
         types = dropped.sub("", types)
     lines = [re.sub(r"^(?: {4})+", lambda indent: " " * (len(indent[0]) // 2), line) for line in types.splitlines()]
-    operations = ["export interface Operations {", *(f"  {member}" for member in sorted(members)), "}"]
+    operations = ["export interface Operations {", *(f"  {members[name]}" for name in sorted(members)), "}"]
     return "\n".join([*operations, *(line for line in lines if line.strip())]) + "\n"
 
 
@@ -166,8 +161,8 @@ def bundle(entry: Path, declarations: Path, root: Path) -> str:
     return output.read_text()
 
 
-def write_apps(declarations: Path, out: Path, root: Path) -> dict[str, list[str]]:
-    """Write <app>.d.ts for every app with typed operations, and return the operations of each."""
+def write_apps(declarations: Path, out: Path, root: Path) -> None:
+    """Write <app>.d.ts for every app with typed operations."""
     typed, imports = defaultdict(list), defaultdict(list)
     fold_augmentations(declarations)
     for file in declaration_files(declarations):
@@ -184,46 +179,10 @@ def write_apps(declarations: Path, out: Path, root: Path) -> dict[str, list[str]
     for app, lines in sorted(imports.items()):
         entry = declarations / f"{app}.entry.d.ts"
         entry.write_text("".join(lines))
-        (out / f"{app}.d.ts").write_text(tidy(bundle(entry, declarations, root)))
-    return {app: sorted(names) for app, names in sorted(typed.items())}
-
-
-def declared(operation) -> dict[str, str | None]:
-    """What the server says of an operation, as it says it: `ai` is a dict, an `AI` or `INTERNAL`, which says nothing."""
-    ai = operation.ai if isinstance(operation.ai, dict) else getattr(operation.ai, "__dict__", {})
-    kind = "read" if operation.kind == "query" else "write"
-    return {"kind": kind, "risk": ai.get("risk"), "description": ai.get("description")}
-
-
-def server_operations() -> dict[str, dict[str, str | None]]:
-    sys.path.insert(0, str(ROOT))
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
-    django.setup()
-    # Importable only once Django is set up, which is also what fills it.
-    from live.operations import registry
-
-    return {name: declared(operation) for name, operation in registry.items()}
-
-
-def build_index(routes: dict[str, dict[str, str]], server: dict[str, dict]) -> list[dict]:
-    apps = defaultdict(list)
-    for name, route in sorted(routes.items()):
-        operation = {"name": name, "method": route["method"].upper(), "path": route["path"], **server[name]}
-        apps[name.partition(".")[0]].append(operation)
-    return [{"app": app, "operations": operations} for app, operations in apps.items()]
-
-
-def kind_mismatches(routes: dict[str, dict[str, str]], server: dict[str, dict]) -> list[str]:
-    return [
-        f"{name}: {route['method'].upper()}, and the server declares it a {server[name]['kind']}"
-        for name, route in sorted(routes.items())
-        if (route["method"] == "get") != (server[name]["kind"] == "read")
-    ]
-
-
-def mismatches(routes: dict, typed: set[str]) -> list[str]:
-    untyped = [f"{name}: in operations.json, without types" for name in sorted(routes.keys() - typed)]
-    return untyped + [f"{name}: typed, not in operations.json" for name in sorted(typed - routes.keys())]
+        text = tidy(bundle(entry, declarations, root))
+        if lost := [name for name in sorted(typed[app]) if f"\n  '{name}': " not in text]:
+            raise ValueError(f"{app}.d.ts lost operations: {', '.join(lost)}")
+        (out / f"{app}.d.ts").write_text(text)
 
 
 def compile_errors(out: Path, root: Path) -> dict[str, list[str]]:
@@ -238,38 +197,23 @@ def compile_errors(out: Path, root: Path) -> dict[str, list[str]]:
     return dict(errors)
 
 
-def size_table(index: int, apps: dict[str, int]) -> str:
-    largest = sorted(apps, key=lambda app: (-apps[app], app))
-    rows = [("index.json", index), *((f"{app}.d.ts", apps[app]) for app in largest)]
-    rows += [("total", index + sum(apps.values())), ("median app", round(statistics.median(apps.values())))]
-    lines = [f"{'file':<24}{'characters':>12}{'tokens (est.)':>15}"]
-    lines += [f"{name:<24}{size:>12,}{round(size / CHARACTERS_PER_TOKEN):>15,}" for name, size in rows]
-    return "\n".join([*lines, f"largest: {', '.join(largest[:5])}"])
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("out", type=Path, help="the output folder; the .d.ts files it already has are replaced")
+    parser.add_argument(
+        "out", type=Path, nargs="?", default=OUT,
+        help="the output folder, frontend/definitions if not given; the .d.ts files it already has are replaced",
+    )
     out = parser.parse_args(argv).out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("*.d.ts"):
         old.unlink()
-    routes = json.loads(ROUTES.read_text())
     with tempfile.TemporaryDirectory() as folder:
         declarations = Path(folder).resolve() / "declarations"
         emit_declarations(ROOT, declarations)
-        typed = write_apps(declarations, out, ROOT)
-    server = server_operations()
-    index = json.dumps(build_index(routes, server), ensure_ascii=False, separators=(",", ":"))
-    (out / "index.json").write_text(index)
-
-    names = {name for operations in typed.values() for name in operations}
-    warnings, errors = mismatches(routes, names) + kind_mismatches(routes, server), compile_errors(out, ROOT)
-    print(f"{len(routes)} operations in operations.json, {len(routes.keys() & names)} with types")
-    print("\n".join([f"{len(warnings)} warnings", *(f"  {warning}" for warning in warnings)]))
-    print(f"{len(typed) - len(errors)} of {len(typed)} files compile on their own")
-    print("\n".join(f"  {app}.d.ts: {message}" for app, messages in errors.items() for message in messages))
-    print(size_table(len(index), {app: len((out / f"{app}.d.ts").read_text()) for app in typed}))
+        write_apps(declarations, out, ROOT)
+    files, errors = len(list(out.glob("*.d.ts"))), compile_errors(out, ROOT)
+    print(f"{files - len(errors)} of {files} files compile on their own")
+    print("".join(f"  {app}.d.ts: {message}\n" for app, messages in errors.items() for message in messages), end="")
     return 1 if errors else 0
 
 
