@@ -10,6 +10,7 @@ import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
+import { expectApart } from './gaps';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -78,6 +79,7 @@ test('PRINTING-F26: a phone sends the kitchen its round, and the bill and the re
   const bill = page.locator('ion-modal[data-testid=pos-prebill]');
   await expect(bill.locator('[data-testid=pos-prebill-print-elsewhere]')).toHaveText(NOTE);
   await expect(bill.locator('[data-testid=pos-prebill-print]')).toHaveCount(0);
+  await expectApart(bill.locator('[data-testid=pos-prebill-print-elsewhere]'), 'the bill printed elsewhere');
   await flowShots(page, 'PRINTING-F26-bill', async (p) => {
     await expect(p.locator('ion-modal[data-testid=pos-prebill] [data-testid=pos-prebill-paper]')).toBeVisible();
   });

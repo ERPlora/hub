@@ -16,6 +16,7 @@ import { capture } from './captures';
 import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
+import { expectApart } from './gaps';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -117,6 +118,7 @@ test('ONLINE_ORDER-F01, F02: the missing QR codes at once, the sheet printed, on
   await expect(row(first.id)).toContainText('No QR yet');
   await expect(row(second.id)).toContainText(ZONE);
   await expect(shown(page).locator(`[data-testid=${LIST}-missing]`)).toContainText('no QR yet');
+  await expectApart(shown(page).locator(`[data-testid=${LIST}-missing]`), 'the tables with no QR');
 
   // ONLINE_ORDER-F01: the tables without a code get their first one, without asking.
   await shown(page).locator(`[data-testid=${LIST}-generate-missing]`).click();

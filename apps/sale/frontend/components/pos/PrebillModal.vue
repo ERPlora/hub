@@ -148,6 +148,7 @@ async function noted(): Promise<void> {
         v-if="!receiptsHere"
         tone="info"
         icon="information-circle-outline"
+        class="ion-margin-bottom"
         data-testid="pos-prebill-print-elsewhere"
       >
         {{ $t('sale.document.printElsewhere') }}

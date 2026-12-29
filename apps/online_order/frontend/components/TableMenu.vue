@@ -332,6 +332,7 @@ onMounted(load);
             <InlineFeedback
               v-else-if="closed"
               tone="warning"
+              class="ion-margin-vertical"
               data-testid="oo-menu-closed"
               :heading="t('online_order.menu.closed')"
             >
@@ -343,6 +344,7 @@ onMounted(load);
               :key="justSent ?? ''"
               answers
               tone="success"
+              class="ion-margin-vertical"
               data-testid="oo-order-sent"
             >
               {{ t('online_order.sent.done') }}

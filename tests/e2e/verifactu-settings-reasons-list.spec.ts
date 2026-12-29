@@ -8,6 +8,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { login, saveSessionForTheSweep, signedInSpanish } from './login';
+import { expectApart } from './gaps';
 import { shown, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
 
@@ -46,6 +47,12 @@ for (const lang of ['en', 'es'] as const) {
         expect(list.marker, 'each reason has its bullet').toBe('disc');
         for (const indent of list.indents) expect(indent, 'a reason leaves room for its bullet').toBeGreaterThanOrEqual(MARKER_ROOM);
         expect(list.rightEdge).toBeLessThanOrEqual(size.width);
+        // «Sending»: neither notice touches the other nor the button; «Live test»: nor its buttons the text over them.
+        const settings = shown(page);
+        const certificate = settings.locator('[data-testid=verifactu-settings-certificate-required]');
+        if (await certificate.count()) await expectApart(certificate, `the certificate's notice, ${lang} at ${size.label}`);
+        await expectApart(notice, `the reasons, ${lang} at ${size.label}`);
+        await expectApart(settings.locator('[data-testid=verifactu-settings-test]').locator('..'), `the live test's buttons, ${lang} at ${size.label}`);
         await capture(page, `verifactu-settings-reasons-${lang}-${size.label}`, { fullPage: true });
       } finally {
         await page.context().close();
