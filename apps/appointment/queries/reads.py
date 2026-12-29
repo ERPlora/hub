@@ -15,6 +15,7 @@ from base.business import business_zone
 
 from .access import for_caller
 from .ownership import APPOINTMENTS
+from .series_state import series_state
 
 S = Appointment.Status
 #: What occupies the professional's time.
@@ -27,8 +28,10 @@ APPOINTMENT_NOT_FOUND = _("That appointment does not exist in this business.")
 
 
 def appointments(ctx: OperationContext) -> QuerySet[Appointment]:
-    """The live appointments the caller may see (``APPOINTMENTS``), with their lines."""
-    return APPOINTMENTS.visible(ctx).filter(deleted_at__isnull=True).prefetch_related("lines")
+    """The live appointments the caller may see (``APPOINTMENTS``), with their lines and the
+    repeating appointment each comes from."""
+    rows = APPOINTMENTS.visible(ctx).filter(deleted_at__isnull=True)
+    return rows.select_related("recurring").prefetch_related("lines")
 
 
 def find_appointment(
@@ -92,6 +95,7 @@ def row(appointment: Appointment) -> dict:
         "sale_id": appointment.sale_id,
         "order_id": appointment.order_id,
         "recurring_id": appointment.recurring_id,
+        "recurring_state": series_state(appointment.recurring),
         "occurrence_date": appointment.occurrence_date,
     }
 
@@ -134,7 +138,7 @@ def detail(ctx: OperationContext, appointment: Appointment) -> dict:
 
 
 def load_detail(ctx: OperationContext, appointment_id: UUID) -> dict:
-    return detail(ctx, Appointment.objects.prefetch_related("lines").get(pk=appointment_id))
+    return detail(ctx, Appointment.objects.select_related("recurring").prefetch_related("lines").get(pk=appointment_id))
 
 
 def _page(rows: QuerySet, limit: int, offset: int, out) -> dict:

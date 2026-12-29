@@ -782,3 +782,19 @@ msgstr "La cita periódica de %(name)s ya se creó, tal como estaba antes de tus
 #, python-format
 msgid "The block %(title)s was already made, as it was before your latest changes. Find it in the agenda: blocking the time again makes another block."
 msgstr "El bloqueo %(title)s ya se hizo, tal como estaba antes de tus últimos cambios. Búscalo en la agenda: si vuelves a bloquear el tiempo, se hará otro bloqueo."
+
+msgctxt "repeating appointment state"
+msgid "Active"
+msgstr "Activa"
+
+msgctxt "repeating appointment state"
+msgid "Paused"
+msgstr "En pausa"
+
+msgctxt "repeating appointment state"
+msgid "Ended"
+msgstr "Terminada"
+
+msgctxt "repeating appointment state"
+msgid "Deleted"
+msgstr "Borrada"
