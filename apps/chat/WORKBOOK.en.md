@@ -364,7 +364,7 @@ notice.
 Involved: CHAT-F14, CHAT-F15, CHAT-F18, BASE-F74, BASE-F119
 
 ### CHAT-F04 Share the page: the link and the QR code
-<!-- from WORKBOOK.md sha256:056c23f24445 -->
+<!-- from WORKBOOK.md sha256:551f091694ee -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -377,7 +377,7 @@ Steps:
    receipt printer** sends it to the business's receipt printer, for the counter, the table or the shop window.
 3. At the foot of the window, as well, **Copy link** and the QR code as **PNG** or **SVG**, to put it wherever you like.
 4. Whoever scans the QR code or opens the link reaches the chat page and writes with their email; if that email already
-   has a conversation, they continue it with the link that reaches that email (CHAT-F11).
+   has a conversation, they continue it with the link that reaches that email.
 In: the chat page's address, which does not change, and the business's name.
 Out: the QR card, printed or as a PDF ("Chat page QR code.pdf"), or its image ("chat-qr-<business>.png" or ".svg",
 "qr-chat-…" in Spanish). Nothing else changes in the Hub.
@@ -406,7 +406,7 @@ published.
 Involved: CHAT-F20, WEBSITE-F10
 
 ### CHAT-F06 Start chatting with the email, without confirming it
-<!-- from WORKBOOK.md sha256:ed4e06d4340c -->
+<!-- from WORKBOOK.md sha256:f0d6198c6523 -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -420,10 +420,10 @@ Steps:
 4. In **Chat → Conversations** a new conversation appears, open and unread, with their email, or with the name of their
    Customers record if that email is a single record's.
 5. The browser remembers the conversation: on coming back to the page they see it, until somebody opens it with the
-   email's link or writes with that email without the link (CHAT-F11).
+   email's link or writes with that email without the link.
 6. If that email already has a conversation with the business, the message goes in it and reaches the business all the
    same, but the page neither shows it nor keeps its link: above the email it says "Message sent. We have emailed
-   <email> the link to continue this conversation.", and the link reaches that email (CHAT-F11).
+   ana@example.com the link to continue this conversation.", with their email, and the link reaches that email.
 In: the customer's email, text and files; their browser's language.
 Out: the conversation with its first message and its provisional key, which the browser keeps (the email's link only
 goes out in the emails); notices `chat.conversation.started` and `chat.message.received`. The bell, the sound and the
@@ -533,7 +533,7 @@ is not tried again.
 Involved: CHAT-F06, CHAT-F08, CHAT-F11, CHAT-F18
 
 ### CHAT-F11 Come back to the conversation in the same browser or with the email's link
-<!-- from WORKBOOK.md sha256:602249e87b80 -->
+<!-- from WORKBOOK.md sha256:d63e812a7fc3 -->
 Status: done
 Vertical: common
 Actor: customer
@@ -544,11 +544,12 @@ Steps:
 2. From another device, or if their browser has forgotten it, they tap **Continue in the chat** in any email with an
    answer: that conversation opens, and that browser remembers it from then on.
 3. If in another browser, without the link, they write with their email, the message goes in their conversation, but
-   the page does not show it: it says "Message sent. We have emailed <email> the link to continue this conversation.",
-   and that email gets "Your conversation with <business>", with the link, at most one an hour (CHAT-F10). That link
+   the page does not show it: it says "Message sent. We have emailed ana@example.com the link to continue this
+   conversation.", with their email, and that email gets "Your conversation with" and the business's name, with the
+   link, at most one an hour. That link
    opens the whole conversation, with that message. Whoever writes with an email that is not theirs sees nothing of the
    conversation.
-4. Opening the email's link confirms that email: from then on the emails of the answers carry their text (CHAT-F10),
+4. Opening the email's link confirms that email: from then on the emails of the answers carry their text,
    also if that browser already remembered the conversation. Opening it, or writing with the email without the link
    (step 3), makes the browser that started the conversation without the link stop seeing it within a few seconds,
    with what was written afterwards, and its page goes back to the start with "The link to continue this conversation
@@ -585,7 +586,7 @@ If it fails: —
 Involved: CHAT-F06, CHAT-F07
 
 ### CHAT-F13 The chat closed to customers
-<!-- from WORKBOOK.md sha256:8c3ab09bf10c -->
+<!-- from WORKBOOK.md sha256:9105d17999d5 -->
 Status: done
 Vertical: common
 Actor: customer; owner, administrator
@@ -597,7 +598,7 @@ Steps:
 2. The website stops showing the chat's button.
 3. The team keeps seeing and answering the conversations there already were; their answers reach the customer by email.
 4. The "Stop getting these emails" link of those emails keeps working: under the closed chat's notice, the page asks and
-   unsubscribes as with the chat open (CHAT-F18), without showing the conversation.
+   unsubscribes as with the chat open, without showing the conversation.
 5. On opening it again, the page lets people write again and the button comes back to the website.
 In: the chat page's switch.
 Out: the closed page. With the app turned off in **Apps**, the page does not exist, like the other public pages of
@@ -608,7 +609,7 @@ be read, the reason with **Retry**.
 Involved: CHAT-F01, CHAT-F05, CHAT-F10, CHAT-F18
 
 ### CHAT-F14 Finding out: the bell, the sound and the app's notice
-<!-- from WORKBOOK.md sha256:a2c2ce2aa3d9 -->
+<!-- from WORKBOOK.md sha256:a3244b2b4d8e -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -616,7 +617,7 @@ Screen: Conversations
 Steps:
 1. When a customer's message arrives, the Hub's bell counts the conversations with something unread ("2 unread chat
    conversations") and a card with the notice arrives; its **Read the conversations** button, on the card and on the
-   bell, opens the top bar's chat window over the screen you are on (CHAT-F21).
+   bell, opens the top bar's chat window over the screen you are on.
 2. Every open Hub rings with the chime of the Kitchen screen. The browser only lets a page ring once someone has touched
    it since it was opened: until that first touch or key, the sound waits.
 3. In the installed ERPlora app, on the computer and on Android, a system notice shows while it is open, with who wrote
@@ -686,7 +687,7 @@ If it fails: the notice is tried again; repeating it changes nothing.
 Involved: CUSTOMER-F16
 
 ### CHAT-F18 Unsubscribe from the emails and ask for them again
-<!-- from WORKBOOK.md sha256:280ccfbe2ff4 -->
+<!-- from WORKBOOK.md sha256:b518d5c4030b -->
 Status: done
 Vertical: common
 Actor: customer
@@ -706,7 +707,7 @@ Steps:
 6. To ask for them again, they press **Get them again**: the email of the next answer reaches them, not those of the
    meantime.
 7. With the chat closed the link works the same: the page says the chat is not available, does not show the
-   conversation and, below, asks and unsubscribes (CHAT-F13).
+   conversation and, below, asks and unsubscribes.
 In: the key of the link of the conversation's emails and what the customer chooses.
 Out: the conversation with its emails or without them; with the unsubscribe on, the email with its link does not go out
 either (CHAT-F11).
@@ -733,7 +734,7 @@ box, the reason, with what was written and its files kept.
 Involved: CHAT-F07, CHAT-F08, CHAT-F10
 
 ### CHAT-F20 Open the chat in a window from the website
-<!-- from WORKBOOK.md sha256:2c748f8dfcb8 -->
+<!-- from WORKBOOK.md sha256:d5b6c1f32302 -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -751,7 +752,7 @@ Steps:
 4. The chat loads when the pointer comes near the button or "Chat", when they are touched or reached with the keyboard,
    so that it is ready when the window opens; a visit that does not come near does not load it.
 5. On the business's own domain there is no window: the button and "Chat" lead to the chat page, on the business's
-   address at erplora.com (`<business>.erplora.com/chat`), with the website's look, whose arrow goes back to the
+   address at erplora.com, with the website's look, whose arrow goes back to the
    website on its own domain.
 In: the published website, the button visible and the chat open.
 Out: the same as on the chat page.
@@ -761,14 +762,14 @@ carries neither the button nor "Chat".
 Involved: CHAT-F05, CHAT-F06, CHAT-F24, WEBSITE-F10
 
 ### CHAT-F21 Open the chat from the Hub's top bar
-<!-- from WORKBOOK.md sha256:837da256651c -->
+<!-- from WORKBOOK.md sha256:d0246c24e966 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
 Screen: Conversations (from the top bar's button, the bell or the app's notice, on any screen)
 Steps:
 1. With Chat on, on any screen of the Hub, tap the chat's button on the top bar, only with its icon; on a narrow screen
-   it is in the bar's "⋮" menu, as **Chat**. The bell and the app's notice open the same window (CHAT-F14).
+   it is in the bar's "⋮" menu, as **Chat**. The bell and the app's notice open the same window.
 2. A window opens with the conversations, the one with the latest message on top with its unread mark.
 3. Tap one: its thread, with its files and **Open / Closed**; answer as on Chat's screen, and **Back** goes back to the
    list. What is written and not sent stays in its conversation while the Hub is open: **Back**, closing the window or
@@ -784,7 +785,7 @@ does not show.
 Involved: CHAT-F02, CHAT-F03, CHAT-F08, CHAT-F09
 
 ### CHAT-F22 Block and unblock a visitor
-<!-- from WORKBOOK.md sha256:d5b05ab65af0 -->
+<!-- from WORKBOOK.md sha256:7a65ed83555d -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -797,7 +798,7 @@ Steps:
    written kept; whoever writes with that email from another browser sees it under the email field.
 3. The conversation stays in the list, with what was written, and the team can go on answering it.
 4. To unblock them, open the "⋮" menu of the same conversation and press **Unblock**: they can write again.
-5. Erasing the customer's data in Customers also removes their block (CHAT-F17).
+5. Erasing the customer's data in Customers also removes their block.
 In: the conversation and its email.
 Out: the email blocked, with who blocked it and when, or unblocked; notice `chat.conversation.blocked` or
 `chat.conversation.unblocked`. Blocking it again changes nothing.

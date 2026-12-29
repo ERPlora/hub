@@ -3,7 +3,7 @@ summed up in a balance of income and expenses (WORKBOOK.md)."""
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
-from live.meta import BellCounter, Category, LiveAppConfig, Nav, Widget
+from live.meta import BellCounter, Category, Help, LiveAppConfig, Nav, Widget
 
 from apps.expense.events import EXPENSE_EVENTS, SETTINGS_UPDATED
 from apps.invoice.events import INVOICE_EVENTS
@@ -139,3 +139,4 @@ class ExpenseConfig(LiveAppConfig):
         Nav("dashboard", _("Dashboard"), "ion:wallet-outline", "/expense/dashboard", permission="expense.view"),
         Nav("settings", _("Settings"), "ion:settings-outline", "/expense/settings", permission="expense.manage_settings"),
     ]
+    help = Help()
