@@ -247,6 +247,19 @@ describe('CourseCard: adding and editing a choice', () => {
     expect(s.inDoc('combo-course-g1-error')).toBeNull();
   });
 
+  it('«Edit» on a choice brings its form into view, below every choice of the course (COMBO-F05)', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    try {
+      const s = await setup();
+      await click(s.el('combo-choice-o1-edit'));
+      await settle();
+      const brought = scrolled.mock.contexts.map((element) => element as Element);
+      expect(brought.some((element) => element.contains(s.el('combo-course-g1-editing')) && element.contains(s.el('combo-course-g1-delta')))).toBe(true);
+    } finally {
+      scrolled.mockRestore();
+    }
+  });
+
   it('editing a choice keeps its place and sends only what changed', async () => {
     const s = await setup();
     await click(s.el('combo-choice-o1-edit'));
