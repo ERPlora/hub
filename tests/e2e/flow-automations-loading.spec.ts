@@ -11,8 +11,7 @@ import { expect, test } from '@playwright/test';
 import { capture } from './captures';
 import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
-import { psql } from './psql';
-import { askingFlow, onAutomations } from './flow-helpers';
+import { askingFlow, deleteFlowsNamed, onAutomations } from './flow-helpers';
 
 const KEY = 'hub-950-automations-loading';
 const TAG = 'E2E FlowLoading';
@@ -24,19 +23,8 @@ const VIEWPORTS = [
 /** The live stream's open (`/api/live?s=…`). */
 const LIVE = /\/api\/live\?/;
 
-function cleanUp(): void {
-  const flows = `select id from flow_flow where name like '${TAG}%'`;
-  psql(
-    [
-      `delete from flow_question where flow_id in (${flows})`,
-      `delete from flow_flowrun where flow_id in (${flows})`,
-      `delete from flow_flow where id in (${flows})`,
-    ].join('; '),
-  );
-}
-
-test.beforeAll(cleanUp);
-test.afterAll(cleanUp);
+test.beforeAll(() => deleteFlowsNamed(TAG));
+test.afterAll(() => deleteFlowsNamed(TAG));
 
 for (const viewport of VIEWPORTS) {
   test(`FLOW-F01 says «Loading…» above the gallery while the automations and the questions are read, at ${viewport.label}`, async ({ browser }) => {

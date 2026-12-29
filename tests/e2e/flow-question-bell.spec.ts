@@ -8,10 +8,8 @@ import { expect, test } from '@playwright/test';
 
 import { actionBell, expectTheServersWords, featureNotice, noticeButton, serverCounter } from './action-center';
 import { capture } from './captures';
-import { manualFlow, signedIn } from './flow-helpers';
-import { api } from './hub-api';
+import { askingFlow, deleteFlowsNamed, signedIn } from './flow-helpers';
 import { shown } from './page-on-view';
-import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
 import { A } from './stack';
@@ -20,27 +18,15 @@ import { toastSaying } from './toast-helpers';
 const TAG = 'E2E FlowBell';
 const KEY = 'flow.waiting_for_you';
 
-function cleanUp(): void {
-  const flows = `select id from flow_flow where name like '${TAG}%'`;
-  psql(
-    [
-      `delete from flow_question where flow_id in (${flows})`,
-      `delete from flow_flowrun where flow_id in (${flows})`,
-      `delete from flow_flow where id in (${flows})`,
-    ].join('; '),
-  );
-}
-
-test.beforeAll(cleanUp);
-test.afterAll(cleanUp);
+test.beforeAll(() => deleteFlowsNamed(TAG));
+test.afterAll(() => deleteFlowsNamed(TAG));
 
 for (const viewport of VIEWPORTS) {
   test(`FLOW-F40 the bell tells whoever may answer that an automation waits, at ${viewport.label}`, async ({ browser }) => {
     test.setTimeout(180_000);
     const { context, page } = await signedIn(browser, '/', viewport);
     const asks = async (title: string, role: string): Promise<void> => {
-      const id = await manualFlow(context, `${TAG} ${title} ${viewport.label}`, [{ id: 's1', kind: 'ask', title, role }], []);
-      expect((await api(context, A, 'POST', '/flow/flows/run', { id })).status).toBe(200);
+      await askingFlow(context, `${TAG} ${title} ${viewport.label}`, [{ id: 's1', kind: 'ask', title, role }]);
     };
     try {
       const before = (await serverCounter(context, KEY))?.count ?? 0;
@@ -90,7 +76,7 @@ for (const viewport of VIEWPORTS) {
       await expect(actionBell(page)).toBeVisible();
       await expect(actionBell(page)).not.toHaveAccessibleName(/automatizaci/);
     } finally {
-      cleanUp();
+      deleteFlowsNamed(TAG);
       await context.close();
     }
   });
