@@ -254,8 +254,10 @@ const estimated = (item: DraftItem) => item.kilos === null;
   border-block-end: 1px solid var(--ep-border, #d9dde3);
 }
 
-.deliver-modal__weigh :deep(ion-input) {
+/* Brought into view over a phone's keyboard, the field keeps its product's name over it. */
+.deliver-modal .deliver-modal__weigh > ion-input {
   grid-column: 1 / -1;
+  scroll-margin-top: 4.75rem;
 }
 
 .deliver-modal__line {
