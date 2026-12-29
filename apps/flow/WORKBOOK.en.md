@@ -1534,7 +1534,7 @@ nothing is touched and the new card shows.
 | The automation built from one another app brings: what the assistant's card reads to name it when pausing it, restoring it or repairing it, and what those actions check before showing it; it is not a tool of the assistant and has no route in the API | see | F34–F36 | `flow.recipe.automation` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:fc67ed817046 -->
+<!-- from WORKBOOK.md sha256:f2dc6cbc8001 -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
@@ -1591,7 +1591,7 @@ nothing is touched and the new card shows.
 Notices carry ids, never names or contents.
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:02348b741259 -->
+<!-- from WORKBOOK.md sha256:e536265db5dc -->
 - **To all the notices of the active apps** (FLOW-F21), except its own: it is the only app that listens to
   any notice. It does other apps' actions and queries **by their name** (`task.task.create`), with their
   rules and their messages, never touching their data; that is why it needs no app (`requires` empty): an
