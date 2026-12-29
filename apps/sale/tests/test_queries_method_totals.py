@@ -62,6 +62,14 @@ def test_money_given_back_by_another_method_comes_off_the_one_it_left_by():
     assert sum(row.total_revenue for row in stats.by_payment_method) == stats.total_revenue == 1100
 
 
+@pytest.mark.usefixtures("a_step_at_the_charge")
+def test_the_change_handed_back_and_a_tip_are_no_takings_of_the_method():
+    charge("method-0001", {"method": "cash", "tendered": 2500, "extra": 200, "extra_label": "Tip"})
+    stats = figures()
+    assert by_method(stats) == {"Cash": ("cash", 1800, 0, 1800)}
+    assert sum(row.total_revenue for row in stats.by_payment_method) == stats.total_revenue
+
+
 def test_a_voided_sale_counts_in_no_method():
     voided = charge("method-0001", {"method": "cash"})
     run("sale.sale.void", {"sale_id": str(voided.id), "reason": "x"})
