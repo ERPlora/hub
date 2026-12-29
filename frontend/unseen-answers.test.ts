@@ -37,7 +37,6 @@ const SEEN_ANOTHER_WAY: Record<string, string> = {
   'apps/sale/frontend/components/checkout/CheckoutPanel.vue#finished': 'the till could not be read: a charge under way holds that notice back, and «Retry» is on the notice itself',
   'apps/verifactu/frontend/components/RepresentationGrant.vue#answered': 'the state of the representation, painted from the live configuration since the page opens; sending it is answered with a toast',
   'apps/verifactu/frontend/components/RepresentationGrant.vue#section[verifactu-grant-form]': '«Send again» gives way to the form, which opens right where the button was',
-  'apps/verifactu/frontend/components/RepresentationGrant.vue#template': 'the part of that same form for a company',
   'apps/verifactu/frontend/pages/SettingsPage.vue#fresh': 'the result opens right under «Test the connection», the time of the run first; its notice is there since the page opens with the last result',
 };
 

@@ -484,7 +484,7 @@ waiting:", and what is missing to go live, by the list "It cannot go live yet:",
 Involved: VERIFACTU-F02, VERIFACTU-F03, VERIFACTU-F05, VERIFACTU-F08
 
 ### VERIFACTU-F05 Sign and upload the representation authorisation so ERPlora files
-<!-- from WORKBOOK.md sha256:16dafd1a97bc -->
+<!-- from WORKBOOK.md sha256:3ecc3edea865 -->
 Status: done — uploaded in the Hub, reviewed by staff in the SaaS and the status comes back in the snapshot
 Actor: administrator ("configure" permission)
 Screen: Configuration
@@ -514,10 +514,11 @@ In: Invoicing's issuer (the taxpayer), the representative, the document type and
 (`verifactu.representation.submit`); the form, from `verifactu.representation.model`, which passes the issuer's
 details to the SaaS.
 Out: `POST /internal/hubs/{id}/representation` to the SaaS; "Under review" (an approved one stays in force and
-filing until the new one is approved), its trace in "What you sent" and in the audit log (number, date, document
+filing until the new one is approved; if the account sends a newer status while it is being sent, that one stays), its trace in "What you sent" and in the audit log (number, date, document
 type and which documents; never their content) and the notice `verifactu.config.changed`. The Hub keeps no
 document. Approved, it opens the ERPlora route in production (VERIFACTU-F08).
-If it fails: before sending anything, the screen says what is missing: the form ("Attach the signed form."), that it
+If it fails: on pressing "Send for review", and before sending anything, the screen says next to each gap what is
+missing, and takes it away once filled in: the form ("Attach the signed form."), that it
 be a PDF ("The signed form has to be a PDF — scan it or sign it with AutoFirma."), the copy of the document, with a
 NIE the signature sample, with a company the representative or the proof, or a file over 5 MB ("Each file has to be
 5 MB at most."). If ERPlora refuses it on receiving it, its reason shows. With no issuer in Invoicing, it asks to set

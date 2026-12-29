@@ -29,15 +29,16 @@ import { inflateSync } from 'node:zlib';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { capture, shot } from './captures';
+import { capture } from './captures';
 import { afterADoubleTap } from './click-landing';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { topbarApps } from './topbar';
-import { cleanInvoices, ensureIssuer, FLOW_VIEWPORTS, type IssuerOut, snapshotSeries } from './invoice-helpers';
+import { cleanInvoices, ensureIssuer, type IssuerOut, snapshotSeries } from './invoice-helpers';
 import { A, STACK } from './stack';
 import { toastSaying } from './toast-helpers';
+import { flowShots, saysWhatIsMissing } from './verifactu-shots';
 import { HOLDER, keepCertificate, makeP12 } from './verifactu-certificate-helpers';
 
 /** The secret `/internal` is signed with; the local default of both projects. */
@@ -75,17 +76,6 @@ const CONFIG_COLUMNS = [
 ];
 
 type Representation = 'none' | 'submitted' | 'approved' | 'returned' | 'revoked';
-
-/** The page in the three sizes, as `APP-VERIFACTU-<flow>-<size>`, each once `ready` says it painted. */
-async function flowShots(page: Page, flow: string, ready: (page: Page) => Promise<void>): Promise<void> {
-  const restore = page.viewportSize() ?? { width: 1280, height: 860 };
-  for (const viewport of FLOW_VIEWPORTS) {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await ready(page);
-    await page.screenshot({ path: shot(`APP-VERIFACTU-${flow}-${viewport.label}`) });
-  }
-  await page.setViewportSize(restore);
-}
 
 /** The SaaS's photo of hub `a`: the representation's state and the account's status. */
 async function pushPhoto(representation: Representation): Promise<void> {
@@ -319,6 +309,7 @@ test('Lo remite ERPlora: a signed model that is no PDF is refused in Spanish; fo
   await flowShots(page, 'F05', async (p) => {
     await expect(shown(p).locator('[data-testid=verifactu-grant-form]')).toBeVisible();
   });
+  await saysWhatIsMissing(page, grant);
 
   await grant.locator('[data-testid=verifactu-grant-signer-name] input').fill('Ana Pérez');
   await grant.locator('[data-testid=verifactu-grant-signer-nif] input').fill('X1234567L');

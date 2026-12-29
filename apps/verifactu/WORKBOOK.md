@@ -497,10 +497,11 @@ Entra: el emisor de Facturación (obligado tributario), el representante, el tip
 (`verifactu.representation.submit`); el modelo, de `verifactu.representation.model`, que le pasa al SaaS los datos
 del emisor.
 Sale: `POST /internal/hubs/{id}/representation` al SaaS; «En revisión» (uno aprobado sigue vigente y remitiendo
-hasta que se apruebe el nuevo), su huella en «Lo que has enviado» y en el registro de auditoría (número, fecha,
+hasta que se apruebe el nuevo; si la cuenta manda un estado más reciente mientras se envía, se queda ese), su huella en «Lo que has enviado» y en el registro de auditoría (número, fecha,
 tipo de documento y qué documentos; nunca su contenido) y el aviso `verifactu.config.changed`. El Hub no guarda
 ningún documento. Aprobado, abre la vía de ERPlora en producción (VERIFACTU-F08).
-Si falla: antes de enviar nada, la pantalla dice lo que falta: el modelo («Adjunta el modelo firmado.»), que sea un
+Si falla: al pulsar «Enviar a revisión», y antes de enviar nada, la pantalla dice junto a cada hueco lo que falta, y lo
+quita al rellenarlo: el modelo («Adjunta el modelo firmado.»), que sea un
 PDF («El modelo firmado tiene que ser un PDF — escanéalo o fírmalo con AutoFirma.»), la copia del documento, con NIE
 la muestra de firma, con sociedad el representante o el justificante, o un fichero de más de 5 MB («Cada fichero
 puede ocupar 5 MB como máximo.»). Si ERPlora lo rechaza al recibirlo, sale su motivo. Sin emisor en Facturación, pide

@@ -75,7 +75,7 @@ const LABELLED_BUTTONS: Readonly<Record<string, string>> = {
     'a receipt reads as the sale’s, not as the kitchen’s tickets; how many goes beside it',
   'apps/sale/frontend/components/pos/PosItemTile.vue#testid': 'a tile of the till, not an action button',
   'apps/sale/frontend/components/pos/ProductGrid.vue#pos-grid-more': 'a chevron reads as «expand», not «Load more»',
-  'apps/verifactu/frontend/components/RepresentationGrant.vue#`verifactu-grant-choose-${name}`': 'no icon says which file it chooses',
+  'apps/verifactu/frontend/components/GrantDocument.vue#`verifactu-grant-choose-${name}`': 'no icon says which file it chooses',
   'apps/verifactu/frontend/components/RepresentationGrant.vue#verifactu-grant-download':
     'fills the form in with the signer’s data and downloads it: a submit says its consequence',
   'apps/verifactu/frontend/components/RepresentationGrant.vue#verifactu-grant-resend': '«Send again» has no icon of its own (a refresh arrow reloads)',

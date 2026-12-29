@@ -230,6 +230,21 @@ describe('RecoveryPage', () => {
     expect(hash.errorText).toBe('La huella debe tener 64 caracteres hexadecimales');
   });
 
+  it('says what is missing under each field on the press, neither asking nor sending, and each goes when filled in (hub#4085)', async () => {
+    const s = await setup();
+    const testids = ['hash', 'invoice', 'date'].map((name) => `verifactu-recovery-${name}`);
+    const said = () => testids.map((testid) => (s.find(testid).element as unknown as { errorText?: string }).errorText ?? '');
+    const button = s.find('verifactu-recovery-manual').element as HTMLElement & { disabled?: boolean };
+    expect(button.disabled).toBe(false);
+    await click(button);
+    expect(said()).toEqual(['The fingerprint must be 64 hexadecimal characters', 'Fill in this field.', 'Fill in this field.']);
+    expect(mocks.confirm).not.toHaveBeenCalled();
+    await ionValue(s.find('verifactu-recovery-invoice').element, 'OLD-1', 'ionInput');
+    await pick(s.find('verifactu-recovery-date').element as HTMLElement, '2026-10-01');
+    expect(said()).toEqual(['The fingerprint must be 64 hexadecimal characters', '', '']);
+    expect(s.sent().filter((call) => call.path === '/api/verifactu/chain/recover_manual')).toEqual([]);
+  });
+
   it('lays the three migration fields in a row on a wide page and one under another on a narrow one', async () => {
     const stacked = async () => (await setup()).wrapper.find('.verifactu-recovery__manual').classes().includes('verifactu-recovery__manual--narrow');
     expect(await stacked()).toBe(false);

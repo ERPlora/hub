@@ -9,7 +9,7 @@ import { capture } from './captures';
 import { pickDay } from './date-time-fields';
 import { api } from './hub-api';
 import { cleanInvoices, ensureIssuer, issuedIds, snapshotSeries } from './invoice-helpers';
-import { saveSessionForTheSweep } from './login';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { stamp } from './sale-helpers';
@@ -71,6 +71,22 @@ for (const size of SIZES) {
     await expect(said, 'the reason, in sight once still').toBeInViewport({ ratio: 0.95 });
     await expect(press, 'the button pressed, whole right under it').toBeInViewport({ ratio: 0.95 });
     await capture(page, `verifactu-recovery-in-sight-${size.label}`);
+    await context.close();
+  });
+
+  test(`«Continuar desde esta huella» pressed blank says under each field what is missing, at ${size.label}`, async ({ browser }) => {
+    const { context, page } = await signedInSpanish(browser, size, '/verifactu/recovery');
+    const view = shown(page);
+    await expect(view.locator('[data-testid=verifactu-recovery-nif] input')).toHaveValue('B12345674');
+    await view.locator('[data-testid=verifactu-recovery-manual]').click();
+    const hash = view.locator('[data-testid=verifactu-recovery-hash]');
+    await expect(hash).toContainText('La huella debe tener 64 caracteres hexadecimales');
+    for (const field of ['invoice', 'date']) {
+      await expect(view.locator(`[data-testid=verifactu-recovery-${field}]`)).toContainText('Rellena este campo.');
+    }
+    await settled(page);
+    await expect(hash, 'the first one, in sight').toBeInViewport({ ratio: 0.95 });
+    await capture(page, `verifactu-recovery-missing-es-${size.label}`);
     await context.close();
   });
 }
