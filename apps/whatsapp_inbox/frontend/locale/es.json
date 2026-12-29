@@ -293,6 +293,12 @@
         "disconnectStays": "Las conversaciones guardadas no se tocan.",
         "disconnected": "WhatsApp desconectado.",
         "noNumber": "erplora.com no tenía ningún número conectado para este negocio."
+      },
+      "messages": {
+        "title": "Tus mensajes",
+        "signMessages": "Firmar los mensajes con el nombre de quien escribe",
+        "loadError": "No se pudo cargar el ajuste.",
+        "saveError": "No se pudo guardar el ajuste. Inténtalo otra vez."
       }
     },
     "autoReplies": {
