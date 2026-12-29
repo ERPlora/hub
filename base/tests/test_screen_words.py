@@ -13,9 +13,11 @@ from live.context import OperationContext
 from live.operations import Operation
 from ninja import Field, Schema
 
+from apps.demo.models import Item
 from base import assistant
 from base.assistant.screen_words import given_as_codes, told_by_name
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
+from base.tests.test_services_assistant import ASK, asked, call, turn
 
 __all__ = ["in_business_a"]
 
@@ -122,3 +124,14 @@ def test_a_tool_run_for_the_model_anywhere_takes_the_name_it_gives_back_as_its_c
     )
     outcome = assistant.tools.run(ctx(), echo, '{"status": "Hecho"}')
     assert json.loads(outcome.content) == {"status": "Hecho", "statuses": [], "note": "done"}
+
+
+@HUB_DB
+def test_a_write_asked_for_in_the_chat_with_a_screen_name_shows_its_card_and_runs_with_the_code():
+    """The chat checks a write's data before it draws its card: the name is taken as the code before that check."""
+    write = call("demo.item.create", {"name": "Mesa 4", "status": "Hecho"})
+    drawn = turn(write)
+    assert drawn["confirm"] is not None, drawn["append"]
+    done = turn(*drawn["pending"], decision={"call_id": "c1", "accepted": True}, messages=[ASK, asked(write)])
+    assert [row["outcome"] for row in done["executed"]] == ["ok"]
+    assert Item.objects.get(name="Mesa 4").status == "done"
