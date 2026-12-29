@@ -1,21 +1,26 @@
-"""Every record a tool's answer names by its key reaches the model with its name beside it, as its card says it.
+"""Every record a tool's answer names by its key reaches the model by its name, as its card says it.
 
 The model never sees an answer's schema and repeats a key as it reads it: after creating a product it said its tax
-category «restaurant.food», which no screen shows (the product's says «Restauración — comida · 10 %»). A datum of an
-answer that holds the key of a record carries the same mark a tool's datum takes that record by (``refers``), and the
-answer tells the model, under ``screen_names``, the record's name as the person reads it in their language.
+category «restaurant.food», which no screen shows (the product's says «Restauración — comida · 10 %»), and with the
+name beside the key it now and then wrote both. A datum of an answer that holds the key of a record carries the same
+mark a tool's datum takes that record by (``refers``): a record a person names in words (a tax category) is told by its
+name in place of its key, and that name given back is taken as the key; one named by its id keeps its id, with its name
+beside it under ``screen_names``.
 """
 
 import json
 
 import pytest
 from live import assistant as shared
+from live.assistant import tool_name
 from live.operations import Operation, get
 
+from apps.inventory.models import Product
 from apps.tax.models import TaxCategory
 from apps.tax.tests.conftest import ctx_for
 from base import assistant
 from base.tenancy.tests.business import HUB_DB, in_business_a
+from base.tests.assistant_context import asked, said_yes, turn
 from base.tests.test_assistant_card_values_amounts import tools
 
 __all__ = ["in_business_a"]
@@ -118,15 +123,39 @@ def told(language: str, name: str, arguments: dict) -> dict:
 
 @HUB_DB
 @pytest.mark.parametrize("language", ["es", "en"])
-def test_a_product_created_from_the_chat_tells_the_model_its_tax_category_by_its_name(language):
+def test_a_product_created_from_the_chat_tells_the_model_its_tax_category_by_its_name_alone(language):
     answer = told(language, "inventory.product.create", {"name": "Croquetas", "price": 850, "tax_category_key": KEY})
-    assert (answer["tax_category_key"], answer[shared.SCREEN_NAMES]["tax_category_key"]) == (KEY, {KEY: NAMES[language]})
+    assert answer["tax_category_key"] == NAMES[language]
+    assert KEY not in json.dumps(answer, ensure_ascii=False)
 
 
 @HUB_DB
-def test_a_list_names_each_category_once_and_the_businesss_own_by_the_name_it_was_given():
+def test_a_list_names_each_category_and_the_businesss_own_by_the_name_it_was_given():
     TaxCategory.objects.create(key="drink.craft_beer", name="Cervezas artesanas")
     for name, key in [("Croquetas", KEY), ("Bravas", KEY), ("IPA", "drink.craft_beer")]:
         told("es", "inventory.product.create", {"name": name, "price": 500, "tax_category_key": key})
     answer = told("es", "inventory.product.list", {})
-    assert answer[shared.SCREEN_NAMES]["rows.tax_category_key"] == {KEY: NAMES["es"], "drink.craft_beer": "Cervezas artesanas"}
+    said = {row["name"]: row["tax_category_key"] for row in answer["rows"]}
+    assert said == {"Croquetas": NAMES["es"], "Bravas": NAMES["es"], "IPA": "Cervezas artesanas"}
+    assert shared.SCREEN_NAMES not in answer or "rows.tax_category_key" not in answer[shared.SCREEN_NAMES]
+
+
+@HUB_DB
+def test_the_tax_categories_the_model_offers_to_choose_from_come_by_their_name_alone():
+    answer = told("es", "tax.category.list", {"search": "comida"})
+    [row] = [row for row in answer["rows"] if row["display_name"] == NAMES["es"]]
+    assert row["key"] == NAMES["es"]
+    assert KEY not in json.dumps(answer, ensure_ascii=False)
+
+
+@HUB_DB
+@pytest.mark.parametrize("said", [NAMES["es"], KEY])
+def test_a_product_the_model_asks_for_with_the_category_by_its_name_or_its_key_is_created_with_its_key(said):
+    person = ctx_for(role="hub_owner", language="es")
+    call = {"call_id": "c1", "name": tool_name("inventory.product.create")}
+    call["arguments"] = json.dumps({"name": "Croquetas", "price": 850, "tax_category_key": said}, ensure_ascii=False)
+    messages = [{"role": "user", "content": "Crea Croquetas a 8,50 con IVA de comida"}, asked(call)]
+    drawn = turn(person, messages, [call])
+    assert drawn["confirm"] is not None, drawn
+    said_yes(person, messages, drawn)
+    assert Product.objects.get(name="Croquetas").tax_category.key == KEY

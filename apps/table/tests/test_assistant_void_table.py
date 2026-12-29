@@ -5,6 +5,8 @@ voiding, and with nothing newer to go by it told that a table already free was s
 import json
 
 import pytest
+from django.apps import apps
+from django.utils import translation
 from live.context import OperationContext
 from live.errors import Conflict
 
@@ -54,11 +56,17 @@ def painted(table) -> str:
     return run("table.table.get", {"id": str(table.id)}).shown_status
 
 
+def said(shown: str) -> str:
+    """A state a table's row shows, as the person reads it in Spanish: the model reads that name, never the code."""
+    with translation.override("es"):
+        return str(dict(apps.get_app_config("table").choices["shown_status"])[shown])
+
+
 def test_the_table_of_the_voided_check_is_told_free_in_the_persons_language(void, table):
     answer = heard(void, seat(table).order_id)
-    assert answer["status"] == "voided"
-    assert answer["table"] == {"label": "3 (Comedor)", "status_now": "available", "open_checks": 0}
-    assert answer["screen_names"]["table.status_now"] == {"available": "Disponible"}
+    assert answer["status"] == "Anulada"
+    assert answer["table"] == {"label": "3 (Comedor)", "status_now": "Disponible", "open_checks": 0}
+    assert "table.status_now" not in answer.get("screen_names", {})
     assert painted(table) == "available"
 
 
@@ -70,33 +78,32 @@ def test_a_table_with_another_check_open_is_told_occupied(void, table, coffee):
 
     answer = heard(void, split.new_session.order_id)
 
-    assert answer["table"] == {"label": "3 (Comedor)", "status_now": "occupied", "open_checks": 1}
-    assert answer["screen_names"]["table.status_now"] == {"occupied": "Ocupada"}
+    assert answer["table"] == {"label": "3 (Comedor)", "status_now": "Ocupada", "open_checks": 1}
     assert painted(table) == "occupied"
 
 
 def test_a_table_with_an_order_from_its_qr_waiting_is_told_occupied_with_no_check(void, table, monkeypatch):
     session = seat(table)
     monkeypatch.setattr(floor, "waiting_tables", lambda scope: frozenset({table.id}))
-    assert heard(void, session.order_id)["table"] == {"label": "3 (Comedor)", "status_now": "occupied", "open_checks": 0}
+    assert heard(void, session.order_id)["table"] == {"label": "3 (Comedor)", "status_now": "Ocupada", "open_checks": 0}
 
 
 def test_a_table_reserved_soon_is_told_reserved(void, table):
     session = seat(table)
     make_hold(table, starts_in=30)
-    assert heard(void, session.order_id)["table"]["status_now"] == "reserved" == painted(table)
+    assert (heard(void, session.order_id)["table"]["status_now"], painted(table)) == (said("reserved"), "reserved")
 
 
 def test_a_table_out_of_service_is_told_so(void, table):
     session = seat(table)
     type(table).objects.filter(pk=table.pk).update(blocked=True)
-    assert heard(void, session.order_id)["table"]["status_now"] == "blocked" == painted(table)
+    assert (heard(void, session.order_id)["table"]["status_now"], painted(table)) == (said("blocked"), "blocked")
 
 
 def test_a_table_no_longer_in_use_is_told_inactive(void, table):
     session = seat(table)
     type(table).objects.filter(pk=table.pk).update(is_active=False)
-    assert heard(void, session.order_id)["table"]["status_now"] == "inactive" == painted(table)
+    assert (heard(void, session.order_id)["table"]["status_now"], painted(table)) == (said("inactive"), "inactive")
 
 
 def test_a_check_of_no_table_names_none(void):
@@ -139,6 +146,6 @@ def test_a_floor_that_cannot_be_read_names_no_table_and_the_check_stays_voided(v
 
     monkeypatch.setattr(floor, "waiting_tables", unreadable)
     answer = heard(void, session.order_id)
-    assert (answer["status"], answer["table"]) == ("voided", None)
+    assert (answer["status"], answer["table"]) == ("Anulada", None)
     assert Order.objects.get(pk=session.order_id).status == Order.Status.VOIDED
     assert "table.table.get" in caplog.text

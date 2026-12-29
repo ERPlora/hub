@@ -161,7 +161,8 @@ def _assistant_answer(ctx, calls: _Calls, call, decision, *, stopped: bool):
         return shared.refusal("refused", "not_available", NOT_AVAILABLE), None, ""
     if stopped:
         return shared.stopped(), None, ""
-    call = call.model_copy(update={"arguments": assistant.arguments.taken(op, call.arguments)})
+    taken = assistant.arguments.taken(op, call.arguments)
+    call = call.model_copy(update={"arguments": assistant.screen_words.given_as_codes(ctx, op, taken)})
     try:
         arguments = None if op.kind == "query" else json.loads(call.arguments or "{}")
     except ValueError:
