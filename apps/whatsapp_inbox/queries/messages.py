@@ -1,5 +1,5 @@
-"""The messages of a conversation: its thread, one message, and the options the business last offered
-the customer."""
+"""The messages of a conversation: its thread, one message with what was said before it, and the options the
+business last offered the customer."""
 
 import datetime as dt
 
@@ -13,6 +13,7 @@ from apps.whatsapp_inbox.queries.channel import channel, send_blocked
 from apps.whatsapp_inbox.queries.conversations import display_name, find_conversation
 from apps.whatsapp_inbox.queries.reads import page
 from apps.whatsapp_inbox.queries.reasons import message_reason
+from apps.whatsapp_inbox.queries.turns import earlier_turns, turn_of
 from apps.whatsapp_inbox.schemas.messages import MessageGetOut, MessageListIn, MessagePage, MessageRefIn
 from base.queries.people import team_name_at, with_shown_names
 
@@ -97,7 +98,8 @@ def list_messages(ctx: OperationContext, params: MessageListIn) -> dict:
         },
         "description": "One WhatsApp message by its id (the one an automation started on): what it says, who said it "
         "and when, its conversation's exact international number, what to call the customer, whether anything "
-        "can be sent now and the options the business last offered her, which she may be answering."
+        "can be sent now, the options the business last offered her, which she may be answering, and what both "
+        "said in the 24 hours before."
     },
 )
 def get_message(ctx: OperationContext, data: MessageRefIn) -> dict:
@@ -114,6 +116,8 @@ def get_message(ctx: OperationContext, data: MessageRefIn) -> dict:
         "display_name": display_name(ctx, row.conversation),
         "can_send": send_blocked(channel(ctx.scope)) is None,
         "options": last_offered(row),
+        "message": turn_of(row),
+        "history": earlier_turns(row),
     }
 
 
