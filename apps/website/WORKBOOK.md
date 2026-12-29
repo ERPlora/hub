@@ -323,7 +323,9 @@ Pasos:
 1. En un ordenador, la vista previa está al lado del editor; en una tableta, en un móvil o con el asistente abierto al
    lado, pulsa la pestaña **Vista previa** (**Editar** vuelve al editor).
 2. **Ordenador** la enseña como en la ventana de un ordenador, reducida para que quepa en su caja, y **Móvil**, al ancho
-   de un móvil; **Recargar la vista previa** la vuelve a pedir y se recarga sola tras cada guardado.
+   de un móvil; **Recargar la vista previa** la vuelve a pedir y se recarga sola tras cada guardado y al volver a
+   Página web desde otra pantalla, con lo que las otras apps hayan cambiado mientras (un producto ocultado o vuelto a
+   mostrar, su precio, su nombre).
 Entra: el borrador guardado.
 Sale: el borrador pintado por el mismo código que la página pública, con el diseño, los colores y el catálogo de ese
 momento y lo que ponen en ella las otras apps del negocio: «Nuestros menús», **Reservar** (también el primer botón de

@@ -315,7 +315,7 @@ error; if the categories cannot be read, «The categories could not be loaded» 
 Involved: INVENTORY-F27, INVENTORY-F36, SERVICE-F10, WEBSITE-F07, WEBSITE-F10, WEBSITE-F13
 
 ### WEBSITE-F06 See the preview
-<!-- from WORKBOOK.md sha256:ae7281797268 -->
+<!-- from WORKBOOK.md sha256:25fa911a355c -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator
 Screen: Website
@@ -323,7 +323,9 @@ Steps:
 1. On a computer the preview is beside the editor; on a tablet, on a phone or with the assistant open beside it, tap
    the **Preview** tab (**Edit** goes back to the editor).
 2. **Computer** shows it as in a computer's window, shrunk to fit its box, and **Phone** at a phone's width; **Reload
-   the preview** asks for it again, and it reloads on its own after each save.
+   the preview** asks for it again, and it reloads on its own after each save and on coming back to Website from
+   another screen, with whatever the other apps changed meanwhile (a product hidden or shown again, its price, its
+   name).
 In: the saved draft.
 Out: the draft painted by the same code as the public page, with the design, the colours and the catalog of that
 moment and what the business's other apps put on it: «Our menus», **Book** (also the header's first button) and
