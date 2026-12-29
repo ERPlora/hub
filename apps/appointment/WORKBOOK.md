@@ -526,6 +526,8 @@ Pasos:
 1. Pulsa **Borrar** y confirma «¿Borrar la cita APT-…? En el día a día es mejor Cancelar, que conserva
    el registro.».
 2. La cita desaparece de la agenda (queda archivada, no destruida).
+3. Por el asistente, si la cita venía de una cita periódica, la respuesta sabe si esta sigue activa, está pausada, ha
+   terminado o se borró: solo de una que sigue activa puede avisar de que aún puede reservar más citas.
 Entra: una cita pendiente, confirmada, cancelada o no presentada que no esté cobrada.
 Sale: el aviso `appointment.appointment.deleted`.
 Si falla: «Esta cita no se puede borrar: está en curso, completada o cobrada.»; con su cuenta abierta
@@ -642,6 +644,8 @@ Pasos:
 1. Apaga el interruptor **Activa** para que deje de reservar; enciéndelo para reactivarla.
 2. **Borrar** pide confirmar que se borran las citas periódicas de esa clienta; las citas ya reservadas se
    conservan.
+3. Por el asistente, cada cita ya reservada dice cómo está la cita periódica de la que viene: activa, en pausa,
+   terminada (ya no le quedan fechas) o borrada.
 Entra: una serie.
 Sale: `appointment.recurring.updated` o `appointment.recurring.deleted`.
 Si falla: «No se ha podido cambiar el estado de la cita periódica.» y la serie sigue como estaba. Una serie borrada por

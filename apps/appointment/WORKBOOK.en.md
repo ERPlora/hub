@@ -552,7 +552,7 @@ If it fails: "The appointment history could not be loaded."
 Involved: APPOINTMENT-F11, BASE-F114, BASE-F119
 
 ### APPOINTMENT-F11 Delete an appointment
-<!-- from WORKBOOK.md sha256:da3d20d7f39c -->
+<!-- from WORKBOOK.md sha256:0eb9eadd7614 -->
 Status: done
 Actor: owner, administrator
 Screen: Agenda
@@ -560,6 +560,8 @@ Steps:
 1. Tap **Delete** and confirm "Delete APT-…? Day to day it is better to Cancel, which keeps the
    record.".
 2. The appointment disappears from the agenda (it is archived, not destroyed).
+3. Through the assistant, when the appointment came from a repeating one, the answer knows whether that one is still
+   active, is paused, has ended or was deleted: only of one still active can it warn that it may book more appointments.
 In: a pending, confirmed, cancelled or no-show appointment that is not charged.
 Out: the `appointment.appointment.deleted` event.
 If it fails: "This appointment cannot be deleted: it is in progress, completed or charged."; with its check
@@ -674,7 +676,7 @@ longer move (charged, with its check open, started, cancelled or past), nothing 
 Involved: none
 
 ### APPOINTMENT-F15 Pause, reactivate or delete a series
-<!-- from WORKBOOK.md sha256:4d58ea30fc3e -->
+<!-- from WORKBOOK.md sha256:816167289b26 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Repeating
@@ -682,6 +684,8 @@ Steps:
 1. Turn off the **Active** switch so that it stops booking; turn it on to reactivate it.
 2. **Delete** asks to confirm that the customer's repeating appointments are deleted; the appointments
    already booked are kept.
+3. Through the assistant, each appointment already booked says how the repeating appointment it comes from stands:
+   active, paused, ended (no dates left) or deleted.
 In: a series.
 Out: `appointment.recurring.updated` or `appointment.recurring.deleted`.
 If it fails: "The repeating appointment's status could not be changed." and the series stays as it was. A series

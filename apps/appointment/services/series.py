@@ -18,7 +18,8 @@ from apps.appointment.queries.access import ADD_OWN, may_book_for
 from apps.appointment.queries.agenda import load_agenda, verdict_message
 from apps.appointment.queries.booking import lines_for, margin_of, resolve_services
 from apps.appointment.queries.business import current_settings, now, today
-from apps.appointment.queries.series import SERIES_DEFAULT_WINDOW, find_series, load_series, pattern_of
+from apps.appointment.queries.series import SERIES_DEFAULT_WINDOW, find_series, load_series
+from apps.appointment.queries.series_state import pattern_of
 from apps.appointment.schemas.series import MaterializeIn, MaterializeOut, RecurringCreateIn
 from apps.appointment.services.attempts import series_before
 from apps.appointment.services.writes import (
