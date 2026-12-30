@@ -1,7 +1,7 @@
 // What the assistant may press: what only opens, moves or closes. Saving, sending, charging, deleting, and any button
 // it does not recognise, are the person's.
 import { TAB_BARS } from './fields';
-import { clean, settled, topLayer, until } from './layer';
+import { clean, settled, topLayer, until, wordsOf } from './layer';
 
 export type Pressable = HTMLElement & { type?: unknown; color?: unknown; disabled?: boolean; href?: unknown };
 
@@ -20,7 +20,7 @@ const innerName = (el: Element): string => clean(el.shadowRoot?.querySelector('b
 
 /** What a person calls the button: its accessible name, its tooltip or its words. */
 export function nameOf(el: Element): string {
-  return clean(el.getAttribute('aria-label')) || innerName(el) || clean(el.getAttribute('title')) || clean(el.textContent);
+  return clean(el.getAttribute('aria-label')) || innerName(el) || clean(el.getAttribute('title')) || wordsOf(el);
 }
 
 const isNever = (el: Pressable): boolean => el.disabled === true || el.type === 'submit' || el.color === 'danger' || el.matches(SAVES_OR_WARNS);

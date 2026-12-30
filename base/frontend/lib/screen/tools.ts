@@ -167,6 +167,20 @@ function letGo(layer: HTMLElement | undefined): void {
   if (active instanceof HTMLElement && layer?.contains(active)) active.blur();
 }
 
+/** While it fills, a box of the screen that takes the focus (a list keeps it in its field) asks for no keyboard, as
+ *  `inputmode="none"` tells the browser; each gets its own back, once nothing of the screen has the focus. */
+function keyboardDown(layer: HTMLElement | undefined): () => void {
+  const boxes = [...(layer?.querySelectorAll('input, textarea') ?? [])];
+  const modes = boxes.map((box) => box.getAttribute('inputmode'));
+  boxes.forEach((box) => box.setAttribute('inputmode', 'none'));
+  return () =>
+    boxes.forEach((box, at) => {
+      const mode = modes[at];
+      if (mode === null) box.removeAttribute('inputmode');
+      else box.setAttribute('inputmode', mode);
+    });
+}
+
 /** The person's focus outside the screen, as in the assistant's box, goes back where it was. */
 function giveBack(focused: Element | null, layer: HTMLElement | undefined): void {
   if (!(focused instanceof HTMLElement) || !focused.isConnected || layer?.contains(focused)) return;
@@ -182,10 +196,12 @@ function fillTool(screen: Screen): AssistantPageTool {
       if (!Array.isArray(fields) || !fields.length) throw new Error('Give the fields to fill: [{"field": 3, "value": "…"}].');
       const focused = document.activeElement;
       letGo(screen.layer);
+      const keyboardBack = keyboardDown(screen.layer);
       try {
         return { fields: await fillAll(screen, fields as { field: number; value: unknown }[], signal) };
       } finally {
         letGo(screen.layer);
+        keyboardBack();
         giveBack(focused, screen.layer);
       }
     },

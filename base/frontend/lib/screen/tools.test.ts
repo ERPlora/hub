@@ -238,7 +238,7 @@ describe('screen_fill and the on-screen keyboard', () => {
       h(FormModal, { open: open.value, 'onUpdate:open': (v: boolean) => (open.value = v), title: 'New booking', submitLabel: 'Book', testid: 'booking' }, () => [
         h(IonInput, { label: 'Name', ...bound('name') }),
         h(IonTextarea, { label: 'Notes', ...bound('notes') }),
-        h(IonInput, { label: 'Party', type: 'number', ...bound('party') }),
+        h(IonInput, { label: 'Party', type: 'number', inputmode: 'decimal', ...bound('party') }),
         h(Combo, { label: 'Table', options: tables, debounce: 0, ...bound('table') }),
         h(DateField, { label: 'Date', testid: 'date', ...bound('day') }),
         h(TimeField, { label: 'Time', testid: 'time', ...bound('time') }),
@@ -269,5 +269,27 @@ describe('screen_fill and the on-screen keyboard', () => {
     expect(JSON.stringify(values.value[key])).toBe(JSON.stringify(model));
     expect(typing()).toBe(false);
     expect(document.querySelector('ion-modal')!.contains(document.activeElement)).toBe(false);
+  });
+
+  it('keeps the keyboard down while it fills: a box that takes the focus meanwhile asks for none, and each gets its own back', async () => {
+    const { fill, window } = await booking();
+    const modes = () => [...document.querySelectorAll('ion-modal input, ion-modal textarea')].map((box) => box.getAttribute('inputmode'));
+    const before = modes();
+    const asked: (string | null)[] = [];
+    const heard = ({ target }: FocusEvent) => target instanceof Element && target.matches('input, textarea') && asked.push(target.getAttribute('inputmode'));
+    document.addEventListener('focusin', heard);
+    try {
+      const answer = await fill([
+        { field: numberOf(window, 'Table'), value: 'Table 2' },
+        { field: numberOf(window, 'Date'), value: '2027-01-15' },
+      ]);
+      expect(answer.fields).toEqual([expect.objectContaining({ status: 'set' }), expect.objectContaining({ status: 'set' })]);
+    } finally {
+      document.removeEventListener('focusin', heard);
+    }
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.every((mode) => mode === 'none')).toBe(true);
+    expect(before).toContain('decimal');
+    expect(modes()).toEqual(before);
   });
 });

@@ -2,7 +2,7 @@
 // ticked, picked in the calendar or the clock of a date or time field, or searched and chosen in its list. What does not
 // fit is thrown, with what the person would be told.
 import { type Field, kindOf, optionsOf } from './fields';
-import { clean, isSeen, settled, until } from './layer';
+import { clean, isSeen, until } from './layer';
 
 /** How long a picker or a list may take to open, or a picker to close. */
 const OPENING_MS = 2500;
@@ -69,31 +69,59 @@ const SHAPES = {
 
 const openPicker = (): HTMLElement | undefined => [...document.querySelectorAll<HTMLElement>('ion-datetime')].filter(isSeen).at(-1);
 
+type Overlay = HTMLElement & { animated?: boolean };
+
+/** Runs `step` with Ionic's animation of `overlay` off, so it opens and closes at once; the person's next opening
+ *  animates as always. */
+async function atOnce(overlay: Overlay | null | undefined, step: () => Promise<void>): Promise<void> {
+  if (!overlay) return step();
+  const before = overlay.animated;
+  overlay.animated = false;
+  try {
+    await step();
+  } finally {
+    overlay.animated = before;
+  }
+}
+
 /** The field only shows the value: its calendar or its clock, opened, is what takes it, as its Done does. */
 async function pick(el: Field, kind: 'date' | 'time', value: unknown): Promise<void> {
   const text = textOf(value);
   if (!SHAPES[kind].shape.test(text)) throw new Error(SHAPES[kind].how);
-  el.click();
-  if (!(await until(() => !!openPicker(), OPENING_MS))) throw new Error('Its calendar did not open.');
-  const picker = openPicker()!;
-  picker.dispatchEvent(new CustomEvent('ionChange', { detail: { value: text } }));
-  await until(() => !picker.isConnected || !isSeen(picker), OPENING_MS);
+  await atOnce(el.closest('.ep-picker-field')?.querySelector<Overlay>('ion-popover'), async () => {
+    el.click();
+    if (!(await until(() => !!openPicker(), OPENING_MS))) throw new Error('Its calendar did not open.');
+    const picker = openPicker()!;
+    picker.dispatchEvent(new CustomEvent('ionChange', { detail: { value: text } }));
+    await until(() => !picker.isConnected || !isSeen(picker), OPENING_MS);
+  });
+}
+
+/** Types the words and waits for the list to answer them: it says it is busy while the server is asked. */
+async function answered(el: Field, words: string): Promise<HTMLElement> {
+  type(el, words);
+  const listId = el.querySelector('input')?.getAttribute('aria-controls') ?? '';
+  if (!(await until(() => !!document.getElementById(listId), OPENING_MS))) throw new Error('Its list did not open.');
+  const list = document.getElementById(listId)!;
+  await until(() => list.getAttribute('aria-busy') !== 'true', OPENING_MS);
+  return list;
+}
+
+/** Chooses the option called so, or the only one found, or closes the list; the list is gone when it ends, so nothing
+ *  of it gives the focus back later. */
+async function chooseIn(el: Field, list: HTMLElement, words: string): Promise<void> {
+  const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
+  const labels = options.map((option) => clean(option.innerText));
+  const at = labels.length === 1 ? 0 : pickOption(labels, words);
+  if (at >= 0) options[at].click();
+  else el.querySelector('input')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await until(() => !list.isConnected || !isSeen(list), OPENING_MS);
+  if (at < 0) throw new Error(labels.length ? `Several options fit, say which: ${labels.slice(0, 10).join('; ')}.` : 'No option fits that.');
 }
 
 async function searchAndChoose(el: Field, value: unknown): Promise<void> {
   const words = textOf(value);
-  type(el, words);
-  const listId = el.querySelector('input')?.getAttribute('aria-controls') ?? '';
-  if (!(await until(() => !!document.getElementById(listId), OPENING_MS))) throw new Error('Its list did not open.');
-  await settled();
-  const list = document.getElementById(listId)!;
-  await until(() => list.getAttribute('aria-busy') !== 'true', OPENING_MS);
-  const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
-  const labels = options.map((option) => clean(option.innerText));
-  const at = labels.length === 1 ? 0 : pickOption(labels, words);
-  if (at >= 0) return options[at].click();
-  el.querySelector('input')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  throw new Error(labels.length ? `Several options fit, say which: ${labels.slice(0, 10).join('; ')}.` : 'No option fits that.');
+  await atOnce(el.closest('.combo')?.querySelector<Overlay>('ion-popover'), async () => chooseIn(el, await answered(el, words), words));
 }
 
 export async function fillField(el: Field, value: unknown): Promise<void> {
