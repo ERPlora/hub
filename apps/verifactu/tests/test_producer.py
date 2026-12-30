@@ -96,12 +96,12 @@ def test_a_missing_declaration_is_skipped_locally_with_the_reason(tmp_path, monk
 
 
 def test_the_system_block_merges_the_manufacturer_with_this_installation():
-    system = producer.system_info(version="abc123", installation="peluqueria-ana")
+    system = producer.system_info(installation="peluqueria-ana")
     assert system.name == "ERPLORA CLOUD SL"
     assert system.nif == "B27593136"
     assert system.system_name == "ERPlora Hub"
     assert system.system_id == "EC"
-    assert system.version == "abc123"
+    assert system.version == "2.0"
     assert system.installation == "peluqueria-ana"
     assert (system.only_verifactu, system.multi_ot, system.multiple_ot) == (
         "S",
@@ -114,20 +114,14 @@ def test_erplora_always_serves_several_taxpayers():
     # IndicadorMultiplesOT: ERPlora is one platform for many businesses, a multi-taxpayer system by definition,
     # so it is «S» on every record and owes nothing to the account's photo.
     assert producer.MULTIPLE_OT == "S"
-    assert producer.system_info(version="abc", installation="a").multiple_ot == "S"
+    assert producer.system_info(installation="a").multiple_ot == "S"
 
 
 def test_a_version_and_an_installation_fit_the_schema():
-    system = producer.system_info(version="x" * 80, installation="h" * 150)
-    assert len(system.version) == 50
+    # TextMax50Type and TextMax100Type of the schema.
+    system = producer.system_info(installation="h" * 150)
+    assert len(system.version) <= 50
     assert len(system.installation) == 100
-
-
-def test_the_running_version_is_the_images_commit_or_dev(settings):
-    settings.APP_VERSION = "9eede33"
-    assert producer.running_version() == "9eede33"
-    settings.APP_VERSION = ""
-    assert producer.running_version() == "dev"
 
 
 def test_the_declaration_url_is_the_saas_public_page(settings):

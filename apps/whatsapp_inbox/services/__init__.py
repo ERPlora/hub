@@ -17,6 +17,7 @@ go on for every hub while erplora.com answers. What a crash or a stopping worker
 """
 
 from . import (
+    auto_reply as auto_reply,
     channel as channel,
     conversations as conversations,
     customer_reactions as customer_reactions,
@@ -25,6 +26,8 @@ from . import (
     notes as notes,
     received as received,
     sending as sending,
+    settings as settings,
+    signing as signing,
     template_handover as template_handover,
     template_samples as template_samples,
     templates as templates,

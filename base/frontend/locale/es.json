@@ -1551,6 +1551,7 @@
           "reprint": "Reimprimir",
           "request": "Solicitar",
           "reschedule": "Reprogramar",
+          "resume_auto_reply": "Reanudar la respuesta automática",
           "restore": "Restaurar",
           "restore_refund": "Devolver al stock",
           "restore_sale": "Devolver al stock",
@@ -1618,6 +1619,13 @@
           "other": "Hacer esto"
         },
         "operations": {
+          "chat": {
+            "conversation": {
+              "block": "Bloquear",
+              "read": "Marcar como leída",
+              "unblock": "Desbloquear"
+            }
+          },
           "sales_order": {
             "order": {
               "deliver": "Entregar y facturar"

@@ -1395,7 +1395,7 @@ request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:0129c18da605 -->
+<!-- from WORKBOOK.md sha256:51aef83b0198 -->
 Status: done
 Actor: the platform, assistant
 Screen: none (it is seen in History)
@@ -1435,14 +1435,21 @@ Steps:
      is told "Only someone who may do it themselves can say yes to "Cancel a reservation"." and the question keeps
      waiting. The card says which appointment it is (whose, when and with whom) to whoever may see it; it is cancelled
      as the customer would cancel it: outside the business's policy it is not, and the assistant hears so and can say
-     it (APPOINTMENT-F06);
+     it (APPOINTMENT-F06). An automation an app brings may also carry a notice to wait: as soon as the change is left
+     waiting it is sent, once per change, in the assistant's words in the language of whoever waits (or, when it gives
+     none, in the ones the app brings). It is one more of its permissions, the history says so ("The assistant used
+     "…".") and, when it cannot be sent, the change waits all the same (WHATSAPP_INBOX-F24). With a no, or
+     nobody answering in time, the automation may also do another action of its own so that whoever was told is not
+     forgotten, such as marking their conversation;
    - with "On its own", it is done on the spot, as the automation, with the same checks as its button on the
      screen; if it asks for several at once, they are all done and it gets back what happened with each one.
      Cancelling a reservation or an appointment is never offered to it this way.
 5. When it answers without asking for anything else, the history says "The assistant answered:" and, below it,
    what it answered, with the same format as in its panel: tables, lists, quotes and links to the business's
    screens (BASE-F95). The run carries on with the steps after it. What it answers is handed over apart from what it
-   says to itself while it works, which is neither kept nor sent to anybody.
+   says to itself while it works, which is neither kept nor sent to anybody. In an automation an app brings it may hand
+   over with it other data the app asks for (which part of the menu to send, what it does not know), which the steps after
+   it read (WHATSAPP_INBOX-F43, F44).
 In: the request, what the step names and the automation has been granted, and the run's data.
 Out: what it answered in the end, after the changes, for the steps after it and in the history; with "Ask me
 first", also the person's last answer. What it looks up or changes notifies as if the automation did it.

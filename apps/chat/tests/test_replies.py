@@ -12,7 +12,7 @@ from django.core.files.storage import storages
 from django.utils import timezone, translation
 from live.assistant import risk
 from live.errors import Conflict, NotFound, OperationError
-from live.operations import INTERNAL, get
+from live.operations import get
 from pydantic import ValidationError
 
 from apps.chat import events
@@ -20,7 +20,8 @@ from apps.chat.keys import hash_key, provisional_key
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.schemas.conversations import SendIn
 from apps.chat.schemas.messages import MessageOut
-from apps.chat.services.replies import REPLY_LIMIT
+from apps.chat.queries.reply_limit import REPLY_LIMIT
+from base.assistant.tools import is_tool
 from base.operations import hub_id
 from base.storage import hub_prefix
 from base.tests.staff_named import named_only_in_staff
@@ -42,8 +43,8 @@ def answer(chat: Conversation, text: str = "Sí, a las 10", ctx=None, **fields):
 def test_declaration():
     op = get("chat.message.send")
     assert (op.kind, op.permission, op.input, op.output) == ("command", "chat.reply", SendIn, MessageOut)
-    # Neither the assistant nor an automation answers a customer alone.
-    assert (op.ai_spec(), risk(op)) == (INTERNAL, "high")
+    # The assistant asks to type a word before it, and no automation answers a customer alone.
+    assert (is_tool(op), risk(op)) == (True, "high")
 
 
 def test_the_answer_is_signed_with_the_name_of_whoever_writes_it():
