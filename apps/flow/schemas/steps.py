@@ -182,6 +182,23 @@ D_PINNED = (
 )
 
 
+class UnansweredNotice(In):
+    operation: OperationName = Field(description="The action done: a permission of the automation.")
+    params: dict[str, Any] = Field(default_factory=dict, description="What it receives, each input by its name.")
+
+
+class WaitingNotice(In):
+    operation: OperationName = Field(description="The action that tells them: a permission of the automation.")
+    params: dict[str, Any] = Field(default_factory=dict, description="What it receives, each input by its name.")
+    said: InputName = Field(
+        description="The input of `params` the assistant words, in the language of whoever waits; without its words, "
+        "the one written there goes."
+    )
+    unanswered: UnansweredNotice | None = Field(
+        None, description="The action done when whoever was told gets no yes: a no, or nobody answering in time."
+    )
+
+
 class AssistantStep(In):
     id: StepId = Field(
         description="The step's id; later steps read `steps.<id>.text` (what the assistant answered) and, when a change "
@@ -205,6 +222,15 @@ class AssistantStep(In):
         description="`ask`: a change it wants waits in «Waiting for your answer» for a yes; `auto`: it makes it on its "
         "own, as the automation. A read never waits.",
     )
+    waiting: WaitingNotice | None = Field(
+        None,
+        description="With `ask`: tells whoever asked for a change, once per change, that it waits for a person's yes.",
+    )
+    also: Annotated[dict[InputName, _text(500, 1)], Field(max_length=5)] | None = Field(
+        None,
+        description="More data it hands over beside its answer, `{name: what to write in it}`: later steps read "
+        "`steps.<id>.<name>`, a text, empty when it writes nothing.",
+    )
     max_rounds: int = Field(6, ge=1, le=10, description="Most times it may answer before it must be done: 1 to 10.")
     run_if: StepCondition | None = Field(None, description=D_RUN_IF)
     on_error: Literal["stop", "continue"] | None = Field(None, description=D_ON_ERROR)
@@ -223,6 +249,16 @@ def _condition_reads(condition: dict) -> list[str]:
     return [*condition, *document.references(list(condition.values()))]
 
 
+def _assistant_data(step: AssistantStep) -> list[Any]:
+    unanswered = step.waiting.unanswered if step.waiting else None
+    return [
+        step.prompt,
+        step.pinned or {},
+        step.waiting.params if step.waiting else {},
+        unanswered.params if unanswered else {},
+    ]
+
+
 def _reads(step: Any) -> list[str]:
     reads = _condition_reads(step.run_if) if getattr(step, "run_if", None) else []
     if step.kind in ("command", "query"):
@@ -235,7 +271,7 @@ def _reads(step: Any) -> list[str]:
     if step.kind == "ask":
         return reads + document.references([step.title, step.details])
     if step.kind == "assistant":
-        return reads + document.references([step.prompt, step.pinned or {}])
+        return reads + document.references(_assistant_data(step))
     return reads
 
 
@@ -250,7 +286,7 @@ def _call_only(step: Any) -> list[str]:
     elif step.kind == "ask":
         found += document.references([step.title, step.details])
     elif step.kind == "assistant":
-        found += document.references([step.prompt, step.pinned or {}])
+        found += document.references(_assistant_data(step))
     return [path for path in found if path.startswith(("secret.", "run."))]
 
 

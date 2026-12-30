@@ -8,6 +8,7 @@ from ninja import Field, Schema
 
 class ClaimDeliveryOut(Schema):
     claimed: bool = Field(description="Whether this delivery may go now (queued or sending, nobody else on it).")
+    settled: bool = Field(False, description="Not claimed: whether it is no longer on its way (sent, refused, gone).")
     to: str = Field("", description="The number it goes to.")
     text: str | None = Field(None, description="The text, for a text message.")
     template: dict | None = Field(None, description="name, language and variables, for a template.")

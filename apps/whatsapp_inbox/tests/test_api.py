@@ -75,6 +75,11 @@ ROUTES = {
         "/whatsapp_inbox/conversations/flag",
         "whatsapp_inbox.conversation.flag",
     ),
+    (
+        "POST",
+        "/whatsapp_inbox/conversations/resume_auto_reply",
+        "whatsapp_inbox.conversation.resume_auto_reply",
+    ),
     ("GET", "/whatsapp_inbox/messages", "whatsapp_inbox.message.list"),
     ("GET", "/whatsapp_inbox/messages/detail", "whatsapp_inbox.message.get"),
     ("POST", "/whatsapp_inbox/messages/send", "whatsapp_inbox.message.send"),
@@ -95,6 +100,8 @@ ROUTES = {
     ("POST", "/whatsapp_inbox/channel/prepare", "whatsapp_inbox.channel.prepare"),
     ("POST", "/whatsapp_inbox/channel/connect", "whatsapp_inbox.channel.connect"),
     ("POST", "/whatsapp_inbox/channel/disconnect", "whatsapp_inbox.channel.disconnect"),
+    ("GET", "/whatsapp_inbox/settings", "whatsapp_inbox.settings.get"),
+    ("POST", "/whatsapp_inbox/settings", "whatsapp_inbox.settings.update"),
     ("GET", "/whatsapp_inbox/agents", "whatsapp_inbox.agent.list"),
 }
 SYSTEM_ONLY = {
