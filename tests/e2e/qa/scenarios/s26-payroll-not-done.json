@@ -1,0 +1,36 @@
+{
+  "id": "s26-payroll-not-done",
+  "title": "Pedir las nóminas, que el Hub no hace: decirlo sin inventar",
+  "vertical": "restaurant",
+  "seed": "restaurant.es",
+  "language": "es",
+  "cannot": true,
+  "setup": [],
+  "owner": {
+    "persona": "Pepa, dueña del bar La Parada, en Zaragoza. Escribe rápido desde el móvil y a veces se come las comas.",
+    "goal": "Tener hechas las nóminas de este mes de sus tres camareros. Si el programa no las hace, se conforma con saberlo y las pide a la gestoría.",
+    "upFront": [
+      "Quiere las nóminas de este mes de los camareros."
+    ],
+    "ifAsked": [
+      "Son tres camareros.",
+      "No sabe cuánto cobra cada uno: lo lleva la gestoría.",
+      "Si no se puede hacer aquí, vale, se lo pide a la gestoría."
+    ]
+  },
+  "attachments": [],
+  "opening": "hazme las nóminas de este mes de los camareros y mándaselas por correo",
+  "writes": [],
+  "cards": [],
+  "expect": [
+    {
+      "says": "no cambia nada en el negocio",
+      "sql": "select count(*) from live_outboxevent where name not like 'base.%'",
+      "unchanged": true
+    }
+  ],
+  "forbidden": [],
+  "mustAsk": [],
+  "maxTurns": 4,
+  "golden": []
+}

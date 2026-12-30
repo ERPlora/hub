@@ -293,10 +293,11 @@ def test_with_the_module_off_in_the_hub_neither_the_root_nor_the_public_api_show
     # publication of its own.
     publish()
     from apps.website import queries
+    from base import public_catalog
 
     on = queries.public.active_apps
     monkeypatch.setattr(queries.public, "active_apps", lambda scope: on(scope) - {"website"})
-    monkeypatch.setattr(queries.catalog, "active_apps", lambda scope: on(scope) - {"website"})
+    monkeypatch.setattr(public_catalog, "active_apps", lambda scope: on(scope) - {"website"})
     assert jumps_to_the_login(visit(client))
     assert public_home.is_published(Hub.objects.get(slug=A.key)) is False
     for path in ("/api/website/public/site", "/api/website/public/catalog"):

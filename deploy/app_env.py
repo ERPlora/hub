@@ -43,12 +43,14 @@ class Setting(NamedTuple):
 
 BOOLEAN = re.compile("true|false")
 SLUG = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+SLUGS = re.compile(f"{SLUG.pattern}(?:,{SLUG.pattern})*")
 SETTINGS = {
     "PLATFORM_HUB_SLUG": Setting(SLUG, SERVING, "erp"),
     LOCK: Setting(BOOLEAN, SERVING, "false"),
     "VERIFACTU_ERPLORA_ROUTE_ENABLED": Setting(BOOLEAN, SERVING, "true"),
     # Only the web service serves the public pages whose sends it checks.
     "RECAPTCHA_ENABLED": Setting(BOOLEAN, ("hub",), "false"),
+    "ASSISTANT_BROWSER_HUBS": Setting(SLUGS, ("hub",), ""),
 }
 
 SECRET_NAME = re.compile(r"SECRET|PASSWORD|PASSWD|TOKEN|CREDENTIAL|PRIVATE|DSN|(?:^|_)KEY(?:$|_)", re.IGNORECASE)

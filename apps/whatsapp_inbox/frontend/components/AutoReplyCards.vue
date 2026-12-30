@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// Settings → «What do you use it for?» (WHATSAPP_INBOX-F14 to F18): one card per automatic answer the inbox brings,
-// «Book appointments» (with Citas) and «Book a table» (with Reservas). A card turns on, in Automatizaciones
-// (`flow.recipe.enable`), its answer and the notice that goes with it, and off (`flow.recipe.disable`, a pause, never a
+// Settings → «What do you use it for?» (WHATSAPP_INBOX-F14 to F18, F42): one card per automatic answer the inbox brings,
+// «Book appointments» (with Citas), «Book a table» (with Reservas) and «Answer questions» (always). A card turns on, in Automatizaciones
+// (`flow.recipe.enable`), its answer and the notice that goes with it (a booking's), and off (`flow.recipe.disable`, a pause, never a
 // delete) the notice first and the answer last, so no answer is left on behind a card that is off. Only one answer
-// answers on the number: turning one on turns the other off first, and when a step fails what it
+// answers on the number: turning one on turns the others off first, and when a step fails what it
 // turned on is paused and what it turned off is on again. A card is on when its answer is on, from here or from
 // Automatizaciones; both on warns. A newer version of what it turned on is offered with «Update» (`flow.recipe.restore`,
 // F18). Under a card that is on, how the bookings confirm (AutoReplyRule, F16). Without Citas (Reservas) its card does
@@ -20,13 +20,13 @@ import { ADD_APPS } from '../../../../base/frontend/lib/apps';
 import { useT } from '../../../../base/frontend/lib/translate';
 import AutoReplyRule from './AutoReplyRule.vue';
 
-type CardKey = 'appointments' | 'tables';
+type CardKey = 'appointments' | 'tables' | 'questions';
 interface Card {
   key: CardKey;
   /** The app the card needs: without it, it does not show. */
-  app: string;
+  app?: string;
   answer: string;
-  notice: string;
+  notice?: string;
 }
 
 const CARDS: Card[] = [
@@ -42,6 +42,7 @@ const CARDS: Card[] = [
     answer: 'whatsapp_inbox/reservation_from_whatsapp',
     notice: 'whatsapp_inbox/reservation_confirmed',
   },
+  { key: 'questions', answer: 'whatsapp_inbox/questions_from_whatsapp' },
 ];
 
 const t = useT();
@@ -60,7 +61,7 @@ const busy = ref(false);
 
 const appOn = (label: string) => (session.me.value?.apps ?? []).some((app) => app.label === label && app.state === 'on');
 const flowOn = computed(() => appOn('flow'));
-const shown = computed(() => CARDS.filter((card) => appOn(card.app)));
+const shown = computed(() => CARDS.filter((card) => !card.app || appOn(card.app)));
 const recipes = computed(() => new Map((shelf.data.value?.recipes ?? []).map((recipe) => [recipe.ref, recipe])));
 const setAside = computed(() => new Map((shelf.data.value?.set_aside ?? []).map((recipe) => [recipe.ref, recipe])));
 const KNOWN_APPS = ['flow', 'appointment', 'reservation', 'customer'];
@@ -69,13 +70,14 @@ const loading = computed(() => flowOn.value && shelf.data.value === undefined &&
 const enabled = (ref: string) => recipes.value.get(ref)?.installed?.enabled === true;
 const isOn = (card: Card) => enabled(card.answer);
 const name = (card: Card) => t(`whatsapp_inbox.autoReplies.${card.key}.name`);
-const other = (card: Card) => shown.value.find((each) => each.key !== card.key) ?? null;
+const rivalsOn = (card: Card) => shown.value.filter((each) => each.key !== card.key && isOn(each));
+const refs = (card: Card) => (card.notice ? [card.answer, card.notice] : [card.answer]);
 const outdated = (card: Card) =>
-  [card.answer, card.notice].filter((ref) => recipes.value.get(ref)?.installed?.outdated === true);
+  refs(card).filter((ref) => recipes.value.get(ref)?.installed?.outdated === true);
 /** What the card turns on, in this order: its answer, and its notice when this business can have it. */
-const ownRefs = (card: Card) => [card.answer, card.notice].filter((ref) => recipes.value.has(ref));
+const ownRefs = (card: Card) => refs(card).filter((ref) => recipes.value.has(ref));
 /** What is on of the card, as it goes off: the notice first and the answer last. */
-const onRefs = (card: Card) => [card.notice, card.answer].filter(enabled);
+const onRefs = (card: Card) => refs(card).reverse().filter(enabled);
 
 /** The apps the card's answer needs that this business does not have: Automatizaciones itself, or those it names when
  *  it sets the answer aside. */
@@ -92,8 +94,8 @@ function needsApp(card: Card): string {
 }
 
 function both(card: Card): string | null {
-  const rival = other(card);
-  return rival && isOn(card) && isOn(rival) ? t('whatsapp_inbox.autoReplies.both', { other: name(rival) }) : null;
+  const [rival] = rivalsOn(card);
+  return rival && isOn(card) ? t('whatsapp_inbox.autoReplies.both', { other: name(rival) }) : null;
 }
 
 function reason(error: unknown): string {
@@ -114,12 +116,12 @@ async function act(card: Card, work: () => Promise<void>): Promise<void> {
 }
 
 async function turnOn(card: Card): Promise<void> {
-  const rival = other(card);
-  const rivalOn = rival ? onRefs(rival) : [];
+  const rivals = rivalsOn(card);
+  const rivalOn = shown.value.filter((each) => each.key !== card.key).flatMap(onRefs);
   const yes = await confirm({
     title: name(card),
     message: t(`whatsapp_inbox.autoReplies.${card.key}.confirm`),
-    consequences: rival && isOn(rival) ? [t('whatsapp_inbox.autoReplies.exclusive', { other: name(rival) })] : undefined,
+    consequences: rivals.length ? rivals.map((rival) => t('whatsapp_inbox.autoReplies.exclusive', { other: name(rival) })) : undefined,
     tone: 'primary',
     confirmLabel: t('whatsapp_inbox.autoReplies.turnOn'),
     cancelLabel: t('whatsapp_inbox.autoReplies.notNow'),
@@ -305,7 +307,7 @@ async function update(card: Card): Promise<void> {
             :heading="errors[card.key]"
           />
           <AutoReplyRule
-            v-if="isOn(card)"
+            v-if="card.key !== 'questions' && isOn(card)"
             :which="card.key"
           />
           <div class="wa-autoreply__actions">

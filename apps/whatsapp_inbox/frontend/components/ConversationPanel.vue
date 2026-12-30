@@ -4,7 +4,7 @@
 // customer card it is joined to («View card», «Unlink») or Customers' own search to join one and
 // «Create card»; «Assigned to» (the team, for whoever may assign anybody) and «Assign to me», which never
 // takes it from somebody else; the status buttons Open / Pending / Closed; the live thread with its notes
-// («View earlier» follows 50 more); the composer; and «Erase this number's data» for owner and admin,
+// («View earlier» follows 50 more), under the notice that the automatic answer is paused in it (F41); the composer; and «Erase this number's data» for owner and admin,
 // asked first naming the number. Opening it leaves it read, and so does a message arriving while open.
 import {
   type ComboOption,
@@ -32,6 +32,7 @@ import { useT } from '../../../../base/frontend/lib/translate';
 import type { UnsentWriting } from '../lib/writing';
 import type { ChannelOut } from '../operations/channel';
 import type { NoteOut } from '../operations/notes';
+import AutoReplyPaused from './AutoReplyPaused.vue';
 import MessageComposer from './MessageComposer.vue';
 import ThreadView from './ThreadView.vue';
 
@@ -81,6 +82,7 @@ const hasMore = computed(() => (messages.value?.total ?? 0) > pages.value * PAGE
 const markRead = useCommand('whatsapp_inbox.conversation.mark_read');
 const assign = useCommand('whatsapp_inbox.conversation.assign');
 const setStatus = useCommand('whatsapp_inbox.conversation.set_status');
+const resumeAutoReply = useCommand('whatsapp_inbox.conversation.resume_auto_reply');
 const link = useCommand('whatsapp_inbox.conversation.link_customer');
 const erase = useCommand('whatsapp_inbox.conversation.erase');
 const deleteNote = useCommand('whatsapp_inbox.note.delete');
@@ -273,6 +275,11 @@ async function removeNote(note: NoteOut): Promise<void> {
         {{ actionError.message }}
       </InlineFeedback>
 
+      <AutoReplyPaused
+        :until="conversation.auto_reply_paused_until"
+        :pending="resumeAutoReply.pending.value"
+        @resume="act(() => resumeAutoReply.run({ id: conversationId }))"
+      />
       <ThreadView
         :key="conversationId"
         ref="thread"

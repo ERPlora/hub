@@ -8,16 +8,18 @@ from pathlib import Path
 from django.conf import settings
 from django.utils import translation
 from django.utils.translation import get_supported_language_variant, gettext_lazy, pgettext_lazy
+from live.assistant import tool_name
 from live.context import OperationContext
 from live.errors import NotFound
 from live.meta import Help, LiveAppConfig, all_live_app_configs
 from live.operations import AI, operation
 
-from base import platform_screens, system, workbook_help
+from base import assistant, platform_screens, system, workbook_help, workbook_operations
 from base.permissions import VIEW_HOME
 from base.schemas.app_help import AppHelpIn, AppHelpOut
 
 HELP_MISSING = gettext_lazy("This app has no help yet.")
+TASK_MISSING = gettext_lazy("This help has no task with that id.")
 #: The tab of a module's settings when its menu has no entry for them, at ``/<module>/settings``.
 SETTINGS_TAB = "settings"
 SETTINGS = pgettext_lazy("workbook", "Settings")
@@ -58,15 +60,14 @@ def _language(code: str) -> str:
     "base.help.get",
     kind="query",
     permission=VIEW_HOME,
-    database=False,
     input=AppHelpIn,
     output=AppHelpOut,
     ai=AI(
         description=(
             "The help of one app of the business by its id (e.g. table, sale), as its help window shows it: what the app "
             "is for, what each of its screens shows and the steps of each task it does, in the person's language. Only "
-            "the apps whose help is ready have one. A page after the first brings only its tasks: the screens come on "
-            "the first."
+            "the apps whose help is ready have one. With `flow`, the id of a task, only that task, with the tools that "
+            "do it. A page after the first brings only its tasks: the screens come on the first."
         ),
         asks={
             "en": (
@@ -87,7 +88,7 @@ def help_get(ctx: OperationContext, data: AppHelpIn) -> dict:
     source's (``language`` says which); its video and each task's short videos likewise. Without the screens whose
     permission the person does not hold, nor the tasks that are only done there or that their role does not do. With an
     ``offset``, the tasks from that one on and no screens: they came on the first page, and repeated on every page they
-    would leave a long task no room."""
+    would leave a long task no room. With a ``flow``, that task alone, with its tools (``_tools_of``)."""
     config = _ready(data.app)
     if config is None:
         with translation.override(ctx.language):
@@ -96,16 +97,36 @@ def help_get(ctx: OperationContext, data: AppHelpIn) -> dict:
     read = _read(config, language)
     closed = {tab.id for tab in tabs_of(config) if not ctx.has(tab.permission)}
     flows = [
-        {**flow, "screens": screens, "videos": _flow_videos(config.help, flow["id"], language)}
+        {**flow, "screens": screens, "videos": _flow_videos(config.help, flow["id"], language), "tools": []}
         for flow in read["flows"]
         if ctx.has(flow["permission"]) and (screens := [tab for tab in flow["screens"] if tab not in closed])
     ]
+    if data.flow:
+        flows = _only(ctx, flows, data.flow)
     return {
         **read,
-        "screens": [] if data.offset else [screen for screen in read["screens"] if screen["id"] not in closed],
+        "screens": [] if data.offset or data.flow else [screen for screen in read["screens"] if screen["id"] not in closed],
         "video": _in_language(config.help.videos, language),
         "flows": flows[data.offset :],
     }
+
+
+def _only(ctx: OperationContext, flows: list[dict], flow_id: str) -> list[dict]:
+    """The task ``flow_id`` of ``flows``, with its tools; not found when it is none of them: unknown, not published or
+    not this person's."""
+    asked = [{**flow, "tools": _tools_of(ctx, flow_id)} for flow in flows if flow["id"] == flow_id]
+    if not asked:
+        with translation.override(ctx.language):
+            raise NotFound(str(TASK_MISSING), code="base.help_task_missing")
+    return asked
+
+
+def _tools_of(ctx: OperationContext, flow_id: str) -> list[str]:
+    """The tools that do the task ``flow_id``, as its WORKBOOK cites them (``workbook_operations``), among the ones the
+    assistant has for this person."""
+    cited = workbook_operations.operations_of(flow_id)
+    person = assistant.tools.catalog(ctx) if cited else {}
+    return [tool_name(name) for name in cited if name in person]
 
 
 def _read(config: LiveAppConfig, language: str) -> dict:

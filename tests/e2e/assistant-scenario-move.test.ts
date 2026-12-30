@@ -44,6 +44,10 @@ describe('parseMoveKind', () => {
     expect(parseMoveKind(answer('  ASKS_DATUM  '))).toBe('asks_datum');
   });
 
+  it('reads the label a model writes after its reasoning', () => {
+    expect(parseMoveKind(answer('It asks for a missing name.\n\nasks_datum'))).toBe('asks_datum');
+  });
+
   it('refuses an answer that is not one of the kinds, naming what it said', () => {
     expect(() => parseMoveKind(answer('it asks something'))).toThrow(/not one of/);
     expect(() => parseMoveKind(answer('asks_what and asks_datum'))).toThrow(/not one of/);

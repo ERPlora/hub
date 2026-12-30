@@ -5,9 +5,9 @@ import { HubIcon, useNarrowPage, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
 import { computed, nextTick, shallowRef, useTemplateRef } from 'vue';
 
+import { saveCsv } from '../../../../base/frontend/lib/download';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { BlockOut, ChartView, Output } from '../operations';
-import { saveReportExport } from '../lib/exports';
 import { availableViews, CHART_ICONS, chartOf, errorAction, pinnable, tableOfChart } from '../lib/outputs';
 import BlockMenu from './BlockMenu.vue';
 import BlockOutputs from './BlockOutputs.vue';
@@ -59,7 +59,7 @@ async function exportCsv(): Promise<void> {
   csvError.value = '';
   try {
     const file = await client.api.call('reports.block.csv', { id: props.block.id });
-    await saveReportExport(file, t);
+    await saveCsv(file.filename, file.csv, t);
   } catch (failure) {
     const reason = failure instanceof Error ? failure.message : String(failure);
     csvError.value = t('reports.block.exportFailed', { reason });
