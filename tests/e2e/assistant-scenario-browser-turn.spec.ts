@@ -5,10 +5,10 @@
 // is followed with the examination's own `converse`.
 import { expect, test } from '@playwright/test';
 
-import { scripted } from './assistant-browser-script';
+import { type Call, scripted } from './assistant-browser-script';
 import { browserTurn } from './assistant-browser-turn';
 import { openBrowserPanelAtHome } from './assistant-panel';
-import { converse } from './assistant-real';
+import { converse, MAX_ROUNDS } from './assistant-real';
 import { wireOf } from './assistant-scenario-wire';
 import { api } from './hub-api';
 import { login } from './login';
@@ -47,4 +47,15 @@ test('the scenario examination reads a turn of the browser’s assistant by oper
   expect(wireOf(bodies, sent)).toEqual({ rounds: 4, describes: 0, apiErrors: { invalid_payload: 1 } });
   const { data } = await api<{ rows: unknown[] }>(context, A, 'GET', `/demo/items?search=${encodeURIComponent(name)}`);
   expect(data.rows).toHaveLength(1);
+});
+
+test('the scenario examination stops a model that keeps calling tools after one message, and fails the turn', async ({ page }) => {
+  await login(page, A, '/');
+  const read: Call = ['hub_read', { operation: 'demo.item.list', input: {} }];
+  await scripted(page, Array.from({ length: MAX_ROUNDS + 2 }, () => [read]));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openBrowserPanelAtHome(page);
+  const bodies: string[] = [];
+  await expect(converse(page, 'Lista los artículos', 'confirm', 'loop', bodies)).rejects.toThrow(`loop: more than ${MAX_ROUNDS} rounds after one message`);
+  expect(bodies.length).toBeGreaterThan(MAX_ROUNDS);
 });
