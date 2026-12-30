@@ -1331,7 +1331,7 @@ id no se lee: la acción toma el id. Test: `test_assistant_said_records.py` y `t
   `xmldsig-core-schema.xsd` de la W3C; SHA-256 en `tests/test_xsd.py`.
 - **SistemaInformatico** (`producer.py`): `NombreRazon` ERPLORA CLOUD SL, `NIF` B27593136,
   `NombreSistemaInformatico` ERPlora Hub, `IdSistemaInformatico` EC, `TipoUsoPosibleSoloVerifactu` S y
-  `TipoUsoPosibleMultiOT` S, los de la declaración responsable v1 firmada (`saas/public/declaracion/v1` de `ERPlora/saas`);
+  `TipoUsoPosibleMultiOT` S, los de la declaración responsable v2 firmada (`saas/public/declaracion/v2` de `ERPlora/saas`);
   `Version` = `FISCAL_VERSION`, la versión del sistema de facturación que nombra su declaración responsable: no es la
   del Hub y solo sube, con una declaración nueva, cuando cambia lo que se declara (los componentes, cómo llegan los
   registros a la AEAT o lo que lleva un registro); `NumeroInstalacion` = el identificador
@@ -1583,9 +1583,6 @@ necesitan para el soporte». Por eso:
 
 ### Contradicciones señaladas
 
-- **Declaración responsable**: la v1 firmada no nombra una pasarela en Python dentro del SaaS (la v2, sin
-  firmar, nombra el `verifactu-gateway` en Rust); el cambio de composición necesita una versión nueva firmada. Es un
-  trámite legal, fuera del código (PLAN-HUB §8, «Bloque fiscal: lo que queda fuera»).
 - **«Fijo tras el primer envío» frente a «tras el primer sellado»** (PLAN-HUB §4): PLAN §30 deja el interruptor en
   vivo fijo cuando se **envía** la primera factura a la AEAT; `verifactu.config.back_to_testing` se niega (409
   `verifactu.production_has_records`) en cuanto hay un registro **sellado** en producción (VERIFACTU-F09, Decisión
