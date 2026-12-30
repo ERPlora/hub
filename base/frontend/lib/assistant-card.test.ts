@@ -1,0 +1,67 @@
+import { cardLine } from '@erplora/ui/components';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { writeCard } from './assistant-card';
+
+const ASKED = { operation: 'reservation.create', app: 'reservation', app_name: 'Reservas' };
+
+/** What the card says below its action and its app, line by line. */
+function said(input: Record<string, unknown>, summary = 'Mesa para Marta'): string[] {
+  const card = writeCard({ ...ASKED, input }, summary, 'Europe/Madrid');
+  return cardLine(card, { locale: document.documentElement.lang, t: (key) => key }).split('\n');
+}
+
+beforeEach(() => void (document.documentElement.lang = 'es'));
+afterEach(() => void (document.documentElement.lang = ''));
+
+describe('the card of a write', () => {
+  it('says the sentence first and, below, each datum that is sent with its name in words', () => {
+    expect(said({ guest_phone: '600123456', date: '2026-12-31', time: '21:00', party_size: 4 }, 'Reserva para Marta Ruiz, 4 personas')).toEqual([
+      'Reserva para Marta Ruiz, 4 personas',
+      '',
+      'Guest phone: 600123456',
+      'Date: 31 dic 2026',
+      'Time: 21:00',
+      'Party size: 4',
+    ]);
+  });
+
+  it('writes days and hours in the language of the person', () => {
+    document.documentElement.lang = 'en';
+    const lines = said({ date: '2026-12-31', time: '21:00:00', starts_at: '2026-12-31T20:00:00Z' });
+    expect(lines.slice(2).map((line) => line.replace(/\s/g, ' '))).toEqual(['Date: Dec 31, 2026', 'Time: 9:00 PM', 'Starts at: Dec 31, 2026, 9:00 PM']);
+  });
+
+  it('writes a moment on the clock of the business, and one with no zone as it is written', () => {
+    expect(said({ a: '2026-07-01T20:00:00Z', b: '2026-07-01T20:00:00+02:00', c: '2026-07-01T20:00' }).slice(2)).toEqual([
+      'A: 1 jul 2026, 22:00',
+      'B: 1 jul 2026, 20:00',
+      'C: 1 jul 2026, 20:00',
+    ]);
+  });
+
+  it('writes a yes or no, a list by its items, an object by its data and nothing as a dash', () => {
+    const lines = [{ product_id: 'p1', gift: true }, { product_id: 'p2', gift: false }];
+    expect(said({ active: true, tags: ['a', 'b'], address: { city: 'Madrid', since: '2026-12-31' }, lines, note: null, ids: [], text: '' }).slice(2)).toEqual([
+      'Active: Sí',
+      'Tags: a, b',
+      'Address: City: Madrid · Since: 31 dic 2026',
+      'Lines: Product id: p1 · Gift: Sí, Product id: p2 · Gift: No',
+      'Note: —',
+      'Ids: —',
+      'Text: —',
+    ]);
+  });
+
+  it('leaves as it is what only looks like a date, an hour or an amount', () => {
+    expect(said({ code: '2026-12', ref: '21:00-22:00', price: 1250, qty: '2.500' }).slice(2)).toEqual(['Code: 2026-12', 'Ref: 21:00-22:00', 'Price: 1250', 'Qty: 2.500']);
+  });
+
+  it('keeps the sentence in one line, so it cannot pass for what is sent', () => {
+    expect(said({ phone: '600' }, ' Mesa\nPhone: 700 ')).toEqual(['Mesa Phone: 700', '', 'Phone: 600']);
+  });
+
+  it('is the sentence alone when nothing is sent', () => {
+    expect(said({})).toEqual(['Mesa para Marta']);
+  });
+});
