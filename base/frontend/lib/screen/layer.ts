@@ -25,3 +25,32 @@ export function topLayer(): HTMLElement | null {
   const top = windows.sort((a, b) => depth(a) - depth(b)).at(-1);
   return top ?? [...document.querySelectorAll<HTMLElement>(PAGES)].filter(isShownPage).at(-1) ?? null;
 }
+
+export const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Resolves once `happened` holds, or after `limit` ms; whether it held. */
+export async function until(happened: () => boolean, limit: number): Promise<boolean> {
+  const started = performance.now();
+  while (!happened()) {
+    if (performance.now() - started >= limit) return false;
+    await wait(50);
+  }
+  return true;
+}
+
+const QUIET_MS = 350;
+const SETTLE_LIMIT_MS = 6000;
+
+const isLoading = (): boolean => [...(topLayer()?.querySelectorAll('ion-spinner, ion-skeleton-text') ?? [])].some(isSeen);
+
+/** Resolves once nothing on the screen has changed for a moment and nothing shows it is loading, or after a limit. */
+export async function settled(): Promise<void> {
+  let changed = performance.now();
+  const observer = new MutationObserver(() => (changed = performance.now()));
+  observer.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+  try {
+    await until(() => !isLoading() && performance.now() - changed >= QUIET_MS, SETTLE_LIMIT_MS);
+  } finally {
+    observer.disconnect();
+  }
+}

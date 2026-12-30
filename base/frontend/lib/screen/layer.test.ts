@@ -1,17 +1,17 @@
 // What a person has in front: the window on top or, without one, the page Ionic shows; never the pages it keeps below,
 // a closed window or the assistant's own.
 import { FormModal } from '@erplora/ui/components';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h, ref } from 'vue';
 
 import { mountScreen, settle } from './__tests__/screen';
-import { clean, isSeen, topLayer } from './layer';
+import { clean, isSeen, settled, topLayer } from './layer';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('./__tests__/overlay-elements')).ionicWithOverlayElements(importOriginal));
 
 // Elements are compared by identity: a failing `toBe` of two would print both documents.
 const booking = (open: boolean, testid = 'booking') =>
-  h(FormModal, { open, title: 'New booking', submitText: 'Save', testid }, () => h('p', 'The form'));
+  h(FormModal, { open, title: 'New booking', submitLabel: 'Save', testid }, () => h('p', 'The form'));
 
 describe('topLayer', () => {
   it('is the page shown, not the one Ionic keeps hidden below it', async () => {
@@ -64,5 +64,34 @@ describe('isSeen', () => {
 describe('clean', () => {
   it('leaves the words in one line, with single spaces', () => {
     expect([clean('  New\n   booking \t'), clean(null), clean(undefined)]).toEqual(['New booking', '', '']);
+  });
+});
+
+describe('settled', () => {
+  afterEach(() => vi.useRealTimers());
+
+  /** Whether `settled()` has ended after each of `steps` ms. */
+  async function endsAfter(steps: number[]): Promise<boolean[]> {
+    let done = false;
+    void settled().then(() => (done = true));
+    const seen: boolean[] = [];
+    for (const step of steps) {
+      await vi.advanceTimersByTimeAsync(step);
+      seen.push(done);
+    }
+    return seen;
+  }
+
+  it('ends once nothing on the screen has changed for a moment', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    const { page } = await mountScreen(() => h('p', 'Bookings'));
+    setTimeout(() => page.append('Loaded'), 200);
+    expect(await endsAfter([300, 200, 200])).toEqual([false, false, true]);
+  });
+
+  it('waits while the screen shows it is loading, up to a limit', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    await mountScreen(() => h('ion-spinner'));
+    expect(await endsAfter([3000, 3500])).toEqual([false, true]);
   });
 });
