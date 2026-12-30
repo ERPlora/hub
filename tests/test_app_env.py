@@ -69,6 +69,13 @@ def test_recaptcha_checks_the_public_sends_in_production_and_not_in_pre():
     assert data["pre"]["hub"]["RECAPTCHA_ENABLED"] == "false"
 
 
+def test_the_assistant_of_the_browser_is_on_in_businesses_of_pre_and_off_in_production():
+    data = json.loads(SETTINGS_FILE.read_text())
+
+    assert data["pre"]["hub"]["ASSISTANT_BROWSER_HUBS"]
+    assert "ASSISTANT_BROWSER_HUBS" not in data["prod"]["hub"]
+
+
 def test_a_task_without_its_name_names_the_platform_hub_as_every_environment_does():
     assert app_env.SETTINGS["PLATFORM_HUB_SLUG"].default == deployed_settings.PLATFORM_HUB_SLUG
     assert {family["PLATFORM_HUB_SLUG"] for section in (PROD, PRE) for family in section.values()} == {
