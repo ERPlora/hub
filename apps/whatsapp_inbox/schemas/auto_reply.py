@@ -15,6 +15,11 @@ class AutoReplyIn(Schema):
         json_schema_extra=CUSTOMER_CONTACT,
     )
     text: _text(4096, 1) = Field(description="The message, sent as it is.")
+    catalog: _text(2000) = Field(
+        "",
+        description="The menu, or the services with their prices, sent after the message as messages of their own: `all`, "
+        "or the names of the categories to send, one per line. Empty: none.",
+    )
     after_yes: bool = Field(
         False,
         description="True: it answers a change a person just approved, so it goes also while a person has the "
@@ -24,4 +29,4 @@ class AutoReplyIn(Schema):
 
 class AutoReplyOut(Schema):
     sent: bool = Field(description="false: nothing was sent, because a person of the team has the conversation.")
-    message_id: UUID | None = Field(description="The message sent, if any.")
+    message_id: UUID | None = Field(description="The message sent, if any (the first, when the menu follows it).")

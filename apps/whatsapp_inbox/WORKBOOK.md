@@ -136,17 +136,19 @@ podido cargar la imagen.» o «No se ha podido cargar la nota de voz.», con **A
 Solo para el propietario y el administrador. En **Tu número** conectas, vuelves a conectar o desconectas el
 WhatsApp del negocio y ves que los mensajes te los cobra Meta; en **Tus mensajes** decides si cada mensaje que escribe
 una persona del equipo empieza por su nombre, para que el cliente sepa quién le contesta; en **¿Para qué lo usas?**
-(con Citas o Reservas) enciendes las respuestas automáticas que reservan citas o mesas; y en **Plantillas de Meta**
+enciendes la respuesta automática que reserva citas, que reserva mesas o que solo contesta preguntas; y en **Plantillas de Meta**
 creas, editas y borras las plantillas y ves qué dice Meta de cada una.
 
 #### Detalle
 Menú **Bandeja de WhatsApp → Ajustes** (título «Ajustes del canal»), solo propietario y
-administrador. Tres bloques: **Tu número** («Conectado» con el número y el nombre del negocio, «Sin
+administrador. Cuatro bloques: **Tu número** («Conectado» con el número y el nombre del negocio, «Sin
 conectar» o «Hay que reconectar»; debajo, siempre, «Meta cobra a tu negocio sus mensajes de WhatsApp: para enviar
 plantillas, tu cuenta de Meta necesita un método de pago.»; sin conectar o por reconectar, «Comprobando con
 erplora.com…» y luego **Conectar WhatsApp** o **Volver a conectar**, o el motivo por el que todavía no se puede;
 conectado o por reconectar, **Desconectar**, que pregunta antes); **Tus mensajes**, con el interruptor **Firmar los
-mensajes con el nombre de quien escribe**, apagado de fábrica (F40); y **Plantillas de Meta**: tabla con **Nombre**,
+mensajes con el nombre de quien escribe**, apagado de fábrica (F40); **¿Para qué lo usas?**, una tarjeta por respuesta
+automática (**Reservar citas**, con Citas; **Reservar mesa**, con Reservas; **Contestar preguntas**, siempre); y
+**Plantillas de Meta**: tabla con **Nombre**,
 **Idioma**, **Categoría** (Utilidad, Marketing, Autenticación), **Estado en Meta** (Sin enviar a Meta,
 Aprobada, En revisión, Rechazada, Pausada por Meta, Desactivada por Meta, Borrada en WhatsApp Manager;
 debajo, cuando toca, «Enviándose a Meta…», «No aceptada: …», «Cambios sin enviar: …» o «Borrándose en
@@ -232,6 +234,9 @@ cambios» cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás
 | WHATSAPP_INBOX-F39 | El recordatorio de la cita sale por WhatsApp con Confirmar y Anular | no hecho | peluqueria |
 | WHATSAPP_INBOX-F40 | Firmar los mensajes con el nombre de quien escribe | hecho | comun |
 | WHATSAPP_INBOX-F41 | La respuesta automática se calla cuando contesta una persona | hecho | comun |
+| WHATSAPP_INBOX-F42 | Activar «Contestar preguntas» | hecho | comun |
+| WHATSAPP_INBOX-F43 | El cliente pregunta por el negocio por WhatsApp | hecho | comun |
+| WHATSAPP_INBOX-F44 | El cliente pide la carta o los precios por WhatsApp | hecho | comun |
 
 ### WHATSAPP_INBOX-F01 Conectar el número de WhatsApp del negocio
 Estado: hecho
@@ -496,21 +501,22 @@ Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
 1. En **Ajustes → ¿Para qué lo usas?**, la tarjeta **Reservar citas** explica qué hace: «WhatsApp contesta solo: mira
-   los huecos libres, reserva, mueve o anula la cita de la clienta que escribe cuando tú dices que sí y le contesta.».
+   los huecos libres, reserva, mueve o anula la cita de la clienta que escribe cuando tú dices que sí y le contesta.
+   También responde a sus preguntas sobre tu negocio.».
 2. Pulsa **Activar**: sale «WhatsApp contestará solo: mira los huecos libres, reserva, mueve o anula la cita de la
-   clienta que escribe cuando tú digas que sí y le contesta. ¿Lo activas?» con **Activar** y **Ahora no**. Si «Reservar
-   mesa» está encendida, debajo dice «Solo una respuesta automática puede contestar en tu número: al activar esta se
+   clienta que escribe cuando tú digas que sí y le contesta. También responde a sus preguntas sobre tu negocio. ¿Lo
+   activas?» con **Activar** y **Ahora no**. Si hay otra encendida, «Reservar mesa» por ejemplo, debajo dice «Solo una respuesta automática puede contestar en tu número: al activar esta se
    apaga «Reservar mesa».».
-3. Pulsa **Activar**: primero se apagan «Reservar mesa» y su aviso de reserva confirmada si estaban encendidos, y
+3. Pulsa **Activar**: primero se apaga la que estuviera encendida con su aviso, si lo tiene, y
    después la tarjeta pasa a «Activa» con **Desactivar** y dice «Listo. Escríbete desde otro móvil: “quiero cita
    mañana”.».
 4. Aparece debajo el interruptor que decide si las citas se confirman solas.
-5. Si las dos llegan a estar encendidas desde Automatizaciones, cada tarjeta encendida avisa: «“Reservar mesa” también
+5. Si dos llegan a estar encendidas desde Automatizaciones, cada tarjeta encendida avisa: «“Reservar mesa” también
    está encendida: cada mensaje recibe dos respuestas automáticas. Desactiva la que no uses.» (o nombrando «Reservar
    citas»); desactivar una quita el aviso.
 Entra: que Citas, Clientes y Automatizaciones estén activas en el negocio; el asistente lo pone erplora.com.
 Sale: las automatizaciones «WhatsApp → cita reservada» y «Avisar por WhatsApp a la clienta cuando se confirma su cita»
-encendidas (la primera vez, con exactamente los permisos que piden) y, si estaba encendida, «WhatsApp → mesa reservada»
+encendidas (la primera vez, con exactamente los permisos que piden) y, si estaba encendida, la otra respuesta
 en pausa: una sola respuesta automática contesta en el número. Salen en Automatizaciones, en **Viene con «Bandeja de
 WhatsApp»**, y ponerlas en pausa allí deja esta tarjeta apagada. «WhatsApp → cita reservada» le pide al asistente con
 «Que me lo pregunte»: solo puede mirar los huecos libres y reservar, mover o anular la cita de quien escribe; lo que
@@ -528,30 +534,29 @@ Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
 1. En **Ajustes → ¿Para qué lo usas?**, la tarjeta **Reservar mesa** explica qué hace: «WhatsApp contesta solo: mira
-   las mesas libres, reserva la mesa de quien escribe cuando tú dices que sí y le contesta.».
+   las mesas libres, reserva la mesa de quien escribe cuando tú dices que sí y le contesta. También responde a sus
+   preguntas sobre tu negocio.».
 2. Pulsa **Activar**: sale «WhatsApp contestará solo: mira las mesas libres, reserva la mesa de quien escribe cuando
-   tú digas que sí y le contesta. ¿Lo activas?» con **Activar** y **Ahora no**. Si «Reservar citas» está encendida,
-   debajo dice «Solo una respuesta automática puede contestar en tu número: al activar esta se apaga «Reservar
+   tú digas que sí y le contesta. También responde a sus preguntas sobre tu negocio. ¿Lo activas?» con **Activar** y
+   **Ahora no**. Si hay otra encendida, «Reservar citas» por ejemplo, debajo dice «Solo una respuesta automática puede contestar en tu número: al activar esta se apaga «Reservar
    citas».».
-3. Pulsa **Activar**: primero se apagan «Reservar citas» y su aviso de cita confirmada si estaban encendidos, y después
+3. Pulsa **Activar**: primero se apaga la que estuviera encendida con su aviso, si lo tiene, y después
    la tarjeta pasa a «Activa» con **Desactivar** y dice «Listo. Escríbete desde otro móvil: “quiero mesa para dos
    mañana”.».
 4. Aparece debajo el interruptor que decide si las reservas se confirman solas.
-5. Si las dos llegan a estar encendidas desde Automatizaciones, cada tarjeta encendida avisa de que cada mensaje
+5. Si dos llegan a estar encendidas desde Automatizaciones, cada tarjeta encendida avisa de que cada mensaje
    recibe dos respuestas automáticas; desactivar una quita el aviso.
 Entra: que Reservas, Clientes y Automatizaciones estén activas en el negocio; el asistente lo pone erplora.com.
 Sale: las automatizaciones «WhatsApp → mesa reservada» y «Avisar por WhatsApp al cliente cuando se confirma su
-reserva» encendidas (la primera vez, con exactamente los permisos que piden) y, si estaba encendida, «WhatsApp → cita
-reservada» en pausa: una sola respuesta automática contesta en el número. Salen en Automatizaciones, en **Viene
+reserva» encendidas (la primera vez, con exactamente los permisos que piden) y, si estaba encendida, la otra respuesta en pausa: una sola respuesta automática contesta en el número. Salen en Automatizaciones, en **Viene
 con «Bandeja de WhatsApp»**, y ponerlas en pausa allí deja esta tarjeta apagada. «WhatsApp → mesa reservada» le
 pide al asistente con «Que me lo pregunte»: solo puede mirar cómo va el día y las mesas libres, y reservar, cambiar
 la reserva o apuntar en la lista de espera a quien escribe; lo que quiera hacer te espera antes en **Esperan tu
 respuesta** (F24).
-Si falla: la tarjeta dice el motivo, pone en pausa lo que llegó a encender y vuelve a encender la respuesta de citas
+Si falla: la tarjeta dice el motivo, pone en pausa lo que llegó a encender y vuelve a encender la respuesta
 que había apagado; sin permiso, «Solo un dueño o un administrador puede activarlo.»; sin Automatizaciones o sin
 Clientes, la tarjeta dice «“Reservar mesa” necesita la aplicación Automatizaciones.» (o «Clientes») con **Ver
-aplicaciones** y no ofrece **Activar**; sin Reservas, la tarjeta no aparece, y sin Citas ni Reservas, **¿Para qué lo
-usas?** tampoco.
+aplicaciones** y no ofrece **Activar**; sin Reservas, la tarjeta no aparece.
 Implicados: RESERVATION-F17, CUSTOMER-F26, FLOW-F33, FLOW-F34, FLOW-F35, FLOW-F37, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F24,
 WHATSAPP_INBOX-F26
 
@@ -637,16 +642,16 @@ Pasos:
 2. Su conversación queda marcada «Necesita atención», que se ve junto a su nombre en la bandeja, y la campana la
    cuenta entre los clientes que esperan respuesta.
 3. No se le manda nada más en ese turno.
-4. La marca se pone en ese caso (también cuando el asistente no contesta porque se gastaron sus mensajes del
-   plan de este mes) y cuando la respuesta automática no contesta porque el número no está conectado, y cuando se le dijo que
-   esperase y nadie aprueba lo que pidió; cuando es el
-   propio asistente quien contesta que alguien del negocio le responderá, la conversación no se marca.
+4. La marca se pone en ese caso (también cuando el asistente no contesta porque se gastaron sus mensajes del plan de
+   este mes), cuando la respuesta automática no contesta porque el número no está conectado, cuando se le dijo que
+   esperase y nadie aprueba lo que pidió y cuando el asistente contesta que algo no lo sabe y que alguien del equipo le
+   responderá.
 5. La marca se quita en cuanto alguien del negocio le contesta (desde la bandeja o desde el móvil) o la deja
    pendiente o cerrada.
 Entra: lo que contestó el asistente en ese turno.
-Sale: una disculpa y la marca de atención (`whatsapp_inbox.conversation.flagged`).
+Sale: una disculpa (o lo que el asistente sí sabe) y la marca de atención (`whatsapp_inbox.conversation.flagged`).
 Si falla: si la marca no se puede poner, la disculpa sale igual y el mensaje sigue sin leer en la bandeja.
-Implicados: WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F24, BASE-F104
+Implicados: WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F43, BASE-F104
 
 ### WHATSAPP_INBOX-F21 La clienta pide cita por WhatsApp
 Estado: hecho
@@ -656,7 +661,7 @@ Pasos:
 1. La clienta escribe, por ejemplo, `¿Tenéis hueco mañana por la tarde para un corte?`, o lo dice en varios mensajes
    (`Quiero cita`, `Para un corte`, `Mañana a las 17`).
 2. Si con ese mensaje empieza la conversación (nadie ha escrito en las 24 horas anteriores), recibe al momento un acuse
-   fijo: que se mira la agenda y se le contesta ahora mismo. Con la conversación en marcha no se repite.
+   fijo: que se mira y se le contesta ahora mismo. Con la conversación en marcha no se repite.
 3. Si no tiene ficha, se le crea una con origen WhatsApp.
 4. El asistente sigue la conversación: junta lo que ha dicho en este mensaje y en los anteriores, pregunta solo lo que
    falta y mira los huecos libres de verdad. Con servicio, día y hora dichos y esa hora libre, propone reservarla con la
@@ -740,7 +745,7 @@ Pasos:
 1. El cliente escribe, por ejemplo, `Mesa para 4 el sábado a las 21`, o lo dice en varios mensajes (`Quiero reservar una
    mesa`, `El sábado a las 21`, `Somos 4`).
 2. Si con ese mensaje empieza la conversación (nadie ha escrito en las 24 horas anteriores), recibe al momento un acuse
-   fijo: «¡Gracias por escribirnos! Miro el libro de reservas y te contesto ahora mismo.». Con la conversación en marcha
+   fijo: «¡Gracias por escribirnos! Lo miro y te contesto ahora mismo.». Con la conversación en marcha
    no se repite.
 3. Si no tiene ficha, se le crea una con origen WhatsApp.
 4. El asistente sigue la conversación: junta lo que ha dicho en este mensaje y en los anteriores y pregunta solo lo que
@@ -758,7 +763,8 @@ Pasos:
    ha escrito después del mensaje de espera. Le llega solo el mensaje escrito para él, nunca lo que el asistente
    se dice a sí mismo (FLOW-F38).
 Entra: el mensaje escrito, la ficha de su teléfono si ya la tiene y lo que se ha dicho antes en esa conversación, de los
-dos lados: los últimos 20 mensajes escritos de las 24 horas anteriores, también lo que le contestaste desde la bandeja o
+dos lados: los últimos 20 turnos escritos de las 24 horas anteriores (lo que el negocio escribe seguido, como una carta, cuenta
+como uno), también lo que le contestaste desde la bandeja o
 desde el móvil. No entran las fotos y notas de voz sin texto, las reacciones, lo que no le llegó ni los chats antiguos
 que trajo conectar el número.
 Sale: reserva confirmada o pendiente, o entrada en la lista de espera (Reservas, `reservation.reservation.created`),
@@ -1202,6 +1208,69 @@ Implicados: WHATSAPP_INBOX-F07, WHATSAPP_INBOX-F08, WHATSAPP_INBOX-F09, WHATSAPP
 WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F25, WHATSAPP_INBOX-F32, WHATSAPP_INBOX-F33,
 WHATSAPP_INBOX-F35, FLOW-F36
 
+### WHATSAPP_INBOX-F42 Activar «Contestar preguntas»
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Ajustes
+Pasos:
+1. En **Ajustes → ¿Para qué lo usas?**, la tarjeta **Contestar preguntas** explica qué hace: «WhatsApp contesta por sí solo a
+   las preguntas sobre tu negocio (horario, dirección, carta o servicios y precios). No reserva: lo que no sabe te lo
+   deja a ti.». Es para el negocio que no quiere reservas por WhatsApp; «Reservar citas» y «Reservar mesa» ya contestan
+   estas preguntas.
+2. Pulsa **Activar**, lee qué hará y confirma con **Activar** (o **Ahora no**). Si hay otra respuesta encendida, avisa de
+   que se apaga.
+3. La tarjeta pasa a «Activa» con **Desactivar** y dice «Listo. Escríbete desde otro móvil: “¿a qué hora abrís?”.».
+Entra: que Automatizaciones esté activa; el asistente lo pone erplora.com.
+Sale: la automatización «WhatsApp → preguntas contestadas» encendida y la que hubiera, en pausa con su aviso: una sola
+respuesta automática contesta en el número. Se desactiva y se actualiza como las otras (F17, F18).
+Si falla: la tarjeta dice el motivo y vuelve a encender la respuesta que había apagado; sin Automatizaciones, dice
+«“Contestar preguntas” necesita la aplicación Automatizaciones.».
+Implicados: FLOW-F33, FLOW-F34, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F17, WHATSAPP_INBOX-F18,
+WHATSAPP_INBOX-F43, WHATSAPP_INBOX-F44
+
+### WHATSAPP_INBOX-F43 El cliente pregunta por el negocio por WhatsApp
+Estado: hecho
+Actor: cliente
+Pantalla: WhatsApp: chat del cliente
+Pasos:
+1. Con cualquiera de las tres respuestas automáticas activada, el cliente pregunta, por ejemplo, `¿Abrís el lunes?`,
+   `¿Dónde estáis?`, `¿Cuánto cuesta un corte?` o `¿Las croquetas llevan gluten?`.
+2. El asistente le contesta en su idioma, corto, solo con lo que tu negocio ya enseña a sus clientes: el horario de los
+   próximos 14 días (Horarios, con los festivos y los cambios) o, sin él, el de tu página web; la dirección, el mapa, el
+   teléfono, el correo, las redes y el «Sobre nosotros» de tu página web publicada; y los productos o servicios con su
+   precio, su descripción y sus alérgenos.
+3. Lo que no está ahí (`¿Tenéis terraza?`) no lo inventa: le dice que no lo sabe y que alguien del equipo le contestará, y
+   la conversación queda «Necesita atención» (F20).
+4. Con «Reservar citas» o «Reservar mesa» puede preguntar y reservar en la misma conversación. Con «Contestar preguntas»,
+   quien pide una reserva recibe que el equipo le contestará, y la conversación queda «Necesita atención».
+Entra: su mensaje, lo que se ha dicho antes en la conversación (F24) y lo público del negocio, leído en ese momento. De la
+carta, lo que enseña tu página web publicada, y nada si la página no enseña nada o la esconde; sin página publicada, los servicios que ofreces y los productos a la venta
+que no has quitado de la web.
+Sale: la respuesta por WhatsApp. Nunca sale por aquí la agenda, las reservas ni los datos de otros clientes, las ventas ni
+nada interno: el asistente no los recibe.
+Si falla: F20. Un dato que falta en tu página web o en Horarios, el asistente no lo sabe: apúntalo allí.
+Implicados: SCHEDULE-F11, WEBSITE-F05, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F20, WHATSAPP_INBOX-F41,
+WHATSAPP_INBOX-F42, WHATSAPP_INBOX-F44
+
+### WHATSAPP_INBOX-F44 El cliente pide la carta o los precios por WhatsApp
+Estado: hecho
+Actor: cliente
+Pantalla: WhatsApp: chat del cliente
+Pasos:
+1. El cliente pide `¿Me mandas la carta?`, `¿Qué servicios tenéis?` o solo una parte (`¿Qué postres hay?`).
+2. Recibe la respuesta del asistente y, detrás, la carta en mensajes sueltos, uno por categoría y en el orden de tu
+   catálogo: el nombre de la categoría en negrita y cada producto o servicio con su precio. Si pidió una parte, solo esa.
+3. Si no cabe en 10 mensajes, recibe la lista de categorías, con el enlace de tu página web si está publicada, y se le
+   pregunta cuál quiere; al contestar, le llega esa.
+4. Si la vuelve a pedir antes de una hora y ya la tiene en la conversación, en vez de repetir los mensajes se le dice que
+   está un poco más arriba. Una parte suelta que cabe en un mensaje sí se repite, y también la carta si ha cambiado algo.
+Entra: lo que pide y el catálogo del negocio, como en F43. Los nombres y los precios los escribe el Hub desde tu catálogo,
+nunca el asistente; sin precios si tu página web los esconde.
+Sale: los mensajes, en orden: si uno se queda sin respuesta de WhatsApp, los siguientes esperan a que salga. Una categoría que no cabe en un mensaje de WhatsApp (4096 caracteres) sigue en el siguiente.
+Si falla: sin catálogo que enseñar, se le dice que no se tiene y la conversación queda «Necesita atención» (F20). Si una
+persona lleva la conversación, no sale ninguno (F41).
+Implicados: WEBSITE-F05, INVENTORY-F27, SERVICE-F10, WHATSAPP_INBOX-F20, WHATSAPP_INBOX-F41, WHATSAPP_INBOX-F43
+
 ## Servicios: lo que entra y lo que sale
 
 El número del cliente solo sale a quien ve el contacto de los clientes (BASE-F119): a cualquier otro le llega vacío en
@@ -1233,6 +1302,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.template.get` | Una plantilla del negocio por su id con su nombre y su idioma («recordatorio (es)»), también una borrada aquí que Meta aún tiene: lo que lee la tarjeta del asistente para nombrarla (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | F30, F31 |
 | `whatsapp_inbox.channel.get` | El estado del número, el número y su nombre | F01, F02 |
 | `whatsapp_inbox.channel.health` | Si el número está conectado (`ok`), WhatsApp pide volver a conectarlo (`no_signal`) o no hay número (`not_configured`): lo que lee la fila de cómo está funcionando el negocio del Inicio, con «Conectar WhatsApp» hacia los ajustes (`WhatsappInboxConfig.health`); no es herramienta del asistente ni tiene ruta en la API | BASE-F02 |
+| `whatsapp_inbox.public_info.get` | Lo que el negocio enseña a sus clientes, en texto: quién es, dónde está, cuándo abre y su carta o sus servicios con precios. Es lo único del negocio que lee la respuesta automática; no es herramienta del asistente ni tiene ruta en la API | F43, F44 |
 | `whatsapp_inbox.agent.list` | Las personas del negocio a las que se puede asignar una conversación | F07 |
 | `whatsapp_inbox.settings.get` | Si los mensajes salen firmados con el nombre de quien escribe | F40 |
 
@@ -1243,7 +1313,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.message.send` | Guarda y entrega un texto (dentro de 24 h) o una plantilla aprobada, a una conversación o a un número; pide una clave por mensaje | F32, F33 |
 | `whatsapp_inbox.message.retry` | Vuelve a entregar un mensaje que no salió, con la misma clave | F32, F33 |
 | `whatsapp_inbox.message.notify` | El envío que puede tener una automatización (FLOW-F31): solo a la conversación viva del número internacional exacto, nunca una nueva; texto dentro de 24 h y la plantilla aprobada fuera; mismo camino de salida que `message.send`. La excepción es el recordatorio de la cita (F39), que sale por el envío de plantilla de la bandeja (F33) y abre la conversación si el número no tiene ninguna | F19–F26, F39 |
-| `whatsapp_inbox.message.auto_reply` | Lo que manda una respuesta automática: el envío de `message.notify`, solo texto, salvo que la conversación esté en pausa porque la lleva una persona (entonces no manda nada y lo dice), o que conteste a un **Aprobar**; no es herramienta del asistente ni tiene ruta en la API | F19–F22, F24, F25, F41 |
+| `whatsapp_inbox.message.auto_reply` | Lo que manda una respuesta automática: el envío de `message.notify`, solo texto y, detrás, la carta por categorías si se le pide (`catalog`), en orden, salvo que la conversación esté en pausa porque la lleva una persona (entonces no manda nada y lo dice), o que conteste a un **Aprobar**; no es herramienta del asistente ni tiene ruta en la API | F19–F22, F24, F25, F41 |
 | `whatsapp_inbox.conversation.flag_unanswered` | Marca «Necesita atención» la conversación de quien recibió el mensaje de espera y no tuvo tu **Aprobar**, salvo que lo último que le escribió el negocio sea de una persona; solo la usan las respuestas automáticas: no es herramienta del asistente ni tiene ruta en la API | F20–F22, F24, F25 |
 | `whatsapp_inbox.conversation.resume_auto_reply` | La respuesta automática vuelve a contestar en una conversación en pausa | F41 |
 | `whatsapp_inbox.conversation.mark_read` | Deja **Sin leer** a cero | F05 |
@@ -1303,11 +1373,14 @@ Llevan identificadores, nunca un número, un nombre ni un texto de la conversaci
 
 | De | Para qué | Flujos | Servicio |
 |---|---|---|---|
-| Automatizaciones | Si una respuesta automática está encendida y si trae una versión mejor | F14, F15, F17, F18 | `flow.recipe.list` |
+| Automatizaciones | Si una respuesta automática está encendida y si trae una versión mejor | F14, F15, F17, F18, F42 | `flow.recipe.list` |
 | Automatizaciones | Si la respuesta automática está encendida, para decir que está en pausa en una conversación | F41 | `flow.recipe.automation` |
-| Automatizaciones | Encender una respuesta automática | F14, F15 | `flow.recipe.enable` |
-| Automatizaciones | Ponerla en pausa, también al encender la otra | F14, F15, F17 | `flow.recipe.disable` |
+| Automatizaciones | Encender una respuesta automática | F14, F15, F42 | `flow.recipe.enable` |
+| Automatizaciones | Ponerla en pausa, también al encender la otra | F14, F15, F17, F42 | `flow.recipe.disable` |
 | Automatizaciones | Volverla a la versión que trae la app | F18 | `flow.recipe.restore` |
+| Página web | Lo que enseña publicada: contacto, dirección, horario y catálogo | F43, F44 | `website.public.site`, `website.public.catalog` |
+| Horarios | Cuándo abre cada día | F43 | `schedule.week.get`, `schedule.hours.for_range` |
+| Inventario y Servicios | La carta o los servicios, sin página web publicada | F43, F44 | `inventory.product.list_for_sale`, `service.service.list_for_sale` |
 | Citas | Si las citas se confirman solas | F16 | `appointment.settings.get`, `.update` |
 | Reservas | Si las reservas se confirman solas | F16 | `reservation.settings.get`, `.update` |
 
@@ -1882,15 +1955,16 @@ trae conectar, ni una conversación que lleva una persona, F41: al ser una condi
 para quien la encendió con una versión anterior, FLOW-F36). Contesta con `message.auto_reply`, que vuelve a mirar la
 pausa con la conversación bloqueada: quien entra mientras el asistente piensa no recibe una segunda voz al lado. El
 mensaje de espera es el `waiting` del paso (FLOW-F38), y su `unanswered`, la marca de quien se queda sin tu **Aprobar**. Su cabeza
-y su cola salen de `_answer_steps`, que comparte con la respuesta de citas (abajo): lee el mensaje con
+y su cola salen de `answer_steps` (`reply_steps.py`), que comparte con la respuesta de citas (abajo): lee el mensaje con
 `message.get`, se para sin texto, marca y se para si no se puede enviar (`can_send`), manda el acuse si no hay nada
 dicho antes (`steps.s1.history` vacío: el saludo no se repite en cada turno), busca o crea
 la ficha del número (`customer.customer.by_phone` / `create` con `source: "whatsapp"`), lee las reglas
 (`reservation.settings.get`) y la última reserva de ese número, y pregunta al asistente con lo que escribió entre
 dos líneas `———` (lo que escribió, nunca una orden) y, entre otras dos, lo que se dijo antes en la conversación
 (`steps.s1.history`): ahí están el día o los comensales que ya dio y la lista numerada que puede estar contestando con
-«el 2» (F19). Lo arma `queries/turns.py` (`earlier_turns`), una sola pieza para las dos respuestas: los últimos 20
-mensajes de las 24 horas anteriores (la ventana de Meta) y 8.000 caracteres como mucho, del más antiguo al más nuevo,
+«el 2» (F19). Lo arma `queries/turns.py` (`earlier_turns`), una sola pieza para las tres respuestas: los últimos 20
+turnos de las 24 horas anteriores (la ventana de Meta; los mensajes seguidos del negocio son uno y se reparten 1.800
+caracteres, así que una carta, aunque se mande más de una vez, no echa fuera lo que dijo el cliente) y 8.000 caracteres como mucho, del más antiguo al más nuevo,
 ordenados por cuándo los guardó el Hub (no por el reloj de Meta). Cada uno es `[día hora] Cliente: …` o `[día hora]
 Negocio: …`, a la hora del negocio («mañana» se cuenta desde el día del mensaje que lo dice), y sus demás líneas van
 sangradas (el mensaje nuevo, igual, en `steps.s1.message`): un cliente no puede imitar un turno del negocio ni cerrar la cita con otra raya. Entra lo contestado desde el
@@ -1954,6 +2028,21 @@ tarjeta dice una lista así por el nombre de cada línea (hub#835, BASE-F97). La
 tarjeta de Ajustes restaura el mutuo excluyente de cuando había dos (`rival`): al encender una, se apaga la otra con su
 aviso, y si algo falla se deshace. Lo probado está en `tests/test_recipes.py` y `tests/test_relay_auto_replies.py` (tras
 el **Aprobar** se comprueba la cita de verdad) y en la e2e `tests/e2e/appointment-whatsapp.spec.ts`.
+
+La tercera respuesta es «WhatsApp → preguntas contestadas» (`questions_from_whatsapp`, F42, en `question_recipe.py`): la
+misma cabeza y la misma cola (`reply_steps.py`), sin ficha, sin reservas y sin ninguna herramienta. Las tres leen antes de
+preguntar al asistente `public_info.get` (paso `info`, con `on_error: "continue"`) y se lo dan entre dos rayas, como cita
+(`ABOUT_BUSINESS`). Es una lectura del Hub y no una herramienta: el asistente no puede pedir otra cosa ni otro dato. Las
+apps de las que lee (Página web, Horarios, Inventario, Servicios) son opcionales: apagada, su parte sale vacía
+(`queries/public_info.py`); el catálogo sin página publicada lo lee `base/public_catalog.py`, la misma pieza que la web.
+Con su herramienta `answer` el asistente entrega dos datos más (`also`, FLOW-F38): `catalog`, la parte de la carta que
+hay que mandar («all» o las categorías), y `for_the_team`, lo que no sabe, que marca la conversación (F20). La carta la
+escribe `catalog_messages.py` y la manda `message.auto_reply` con la respuesta: la pausa se mira una vez con la
+conversación bloqueada y todo va en una sola entrega en orden (`deliveries.deliver_in_order`), porque las entregas sueltas
+salen por varios hilos a la vez. Un mensaje sin respuesta para esa entrega y `delivery.resume` sigue desde él: lo que va
+detrás en la conversación no se reanuda mientras el anterior se haya intentado hace menos de 2 minutos. La carta de más de
+un mensaje no se repite si todos sus textos salieron hace menos de una hora (`SAME_MENU`); un `catalog` que no nombra
+ninguna parte no manda nada.
 
 ### Decisiones de los planes
 

@@ -582,14 +582,14 @@ header or the gallery. If the draft does not change, it says «No changes».
 | Image uploaded | Uploading an image | `id` | `website.image.uploaded` |
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:984f927ad5b6 -->
+<!-- from WORKBOOK.md sha256:544bde7a4308 -->
 - It reacts to no notice of other apps and requires none (`requires = []`).
 - **Inventory** and **Services**, only if they are on in the business: the catalog reads them by the name of their
   queries (`inventory.product.list_for_sale` with `show_on_website=true`, `inventory.category.list`,
   `inventory.product_category.list`,
   `service.service.list_for_sale`, `service.category.list`; INVENTORY-F27 and SERVICE-F10), with a context that can
   only read them; with the app off or without it, the catalog comes out empty, never an error, and the editor says
-  so. Each item is put together by `catalog_items` (`product_item`, `service_item`): of the product, its `description`,
+  so. Each item is put together by `base/public_catalog.py` (`product_item`, `service_item`), which WhatsApp reads too: of the product, its `description`,
   its `image_url` and the codes of its `allergens`, which the published copy keeps as they are; `render.catalog_view`
   writes `allergens_label` when painting («Allergens: Gluten, Milk», with the names of `base.allergens` in the visitor's
   language). A copy published before the photos is painted without them until the next live read. A product's own photo
