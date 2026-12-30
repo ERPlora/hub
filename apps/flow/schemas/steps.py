@@ -182,12 +182,20 @@ D_PINNED = (
 )
 
 
+class UnansweredNotice(In):
+    operation: OperationName = Field(description="The action done: a permission of the automation.")
+    params: dict[str, Any] = Field(default_factory=dict, description="What it receives, each input by its name.")
+
+
 class WaitingNotice(In):
     operation: OperationName = Field(description="The action that tells them: a permission of the automation.")
     params: dict[str, Any] = Field(default_factory=dict, description="What it receives, each input by its name.")
     said: InputName = Field(
         description="The input of `params` the assistant words, in the language of whoever waits; without its words, "
         "the one written there goes."
+    )
+    unanswered: UnansweredNotice | None = Field(
+        None, description="The action done when whoever was told gets no yes: a no, or nobody answering in time."
     )
 
 
@@ -237,7 +245,13 @@ def _condition_reads(condition: dict) -> list[str]:
 
 
 def _assistant_data(step: AssistantStep) -> list[Any]:
-    return [step.prompt, step.pinned or {}, step.waiting.params if step.waiting else {}]
+    unanswered = step.waiting.unanswered if step.waiting else None
+    return [
+        step.prompt,
+        step.pinned or {},
+        step.waiting.params if step.waiting else {},
+        unanswered.params if unanswered else {},
+    ]
 
 
 def _reads(step: Any) -> list[str]:

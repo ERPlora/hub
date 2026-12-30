@@ -158,6 +158,9 @@ _SEND_REASON = _("Sends the customer the WhatsApp, only in her own conversation.
 _READ_REASON = _(
     "Reads the message the customer wrote, what was said before in her conversation, its number and what to call her."
 )
+_UNANSWERED_REASON = _(
+    "Marks her conversation “Needs attention” when she was told to wait and you do not approve what she asked for."
+)
 _FLAG_REASON = _(
     "Marks her conversation “Needs attention” when it cannot answer her, so somebody of your team does."
 )
@@ -178,11 +181,15 @@ _STARTS = {
     },
 }
 _AUTO_REPLY = "whatsapp_inbox.message.auto_reply"
+_FLAG_UNANSWERED = "whatsapp_inbox.conversation.flag_unanswered"
 
 
 def _waiting(text) -> dict:
-    """Tells whoever asked for a change that it waits for the owner's yes, in the assistant's words or in ``text``."""
-    return {"operation": _AUTO_REPLY, "params": {"phone": "steps.s1.phone", "text": text}, "said": "text"}
+    """Tells whoever asked for a change that it waits for the owner's yes, in the assistant's words or in ``text``, and
+    marks their conversation when that yes does not come."""
+    unanswered = {"operation": _FLAG_UNANSWERED, "params": {"id": "steps.s1.conversation_id"}}
+    params = {"phone": "steps.s1.phone", "text": text}
+    return {"operation": _AUTO_REPLY, "params": params, "said": "text", "unanswered": unanswered}
 
 
 def _answer_steps(assistant: str, thanks) -> tuple[list[dict], list[dict]]:
@@ -210,11 +217,12 @@ def _answer_steps(assistant: str, thanks) -> tuple[list[dict], list[dict]]:
     ]
     reply, sorry_failed, mark_failed, sorry_silent, mark_silent = (f"s{int(assistant[1:]) + n}" for n in range(1, 6))
     answered = {f"steps.{assistant}.text": {"exists": True, "neq": ""}}
+    after_yes = {"after_yes": f"steps.{assistant}.approved"}
     tail = [
-        send(reply, "{{steps.%s.text}}" % assistant, answered, after_yes=f"steps.{assistant}.approved"),
-        send(sorry_failed, _SORRY, failed),
+        send(reply, "{{steps.%s.text}}" % assistant, answered, **after_yes),
+        send(sorry_failed, _SORRY, failed, **after_yes),
         mark(mark_failed, failed, sorry_failed),
-        send(sorry_silent, _SORRY, silent),
+        send(sorry_silent, _SORRY, silent, **after_yes),
         mark(mark_silent, silent, sorry_silent),
     ]
     return head, tail
@@ -397,6 +405,7 @@ RECIPES += [
                 "Cancels her appointment when she asks, only hers, after the yes in “Waiting for your answer” of someone "
                 "who may cancel any appointment."
             ),
+            _FLAG_UNANSWERED: _UNANSWERED_REASON,
         },
     },
     {
@@ -481,6 +490,7 @@ RECIPES += [
                 "Puts them on the waiting list, on their own card, when there is no room, after your yes in “Waiting "
                 "for your answer”."
             ),
+            _FLAG_UNANSWERED: _UNANSWERED_REASON,
         },
     },
 ]

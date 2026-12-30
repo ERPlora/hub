@@ -637,8 +637,9 @@ Pasos:
 2. Su conversación queda marcada «Necesita atención», que se ve junto a su nombre en la bandeja, y la campana la
    cuenta entre los clientes que esperan respuesta.
 3. No se le manda nada más en ese turno.
-4. La marca se pone solo en ese caso (también cuando el asistente no contesta porque se gastaron sus mensajes del
-   plan de este mes) y cuando la respuesta automática no contesta porque el número no está conectado; cuando es el
+4. La marca se pone en ese caso (también cuando el asistente no contesta porque se gastaron sus mensajes del
+   plan de este mes) y cuando la respuesta automática no contesta porque el número no está conectado, y cuando se le dijo que
+   esperase y nadie aprueba lo que pidió; cuando es el
    propio asistente quien contesta que alguien del negocio le responderá, la conversación no se marca.
 5. La marca se quita en cuanto alguien del negocio le contesta (desde la bandeja o desde el móvil) o la deja
    pendiente o cerrada.
@@ -666,8 +667,8 @@ Pasos:
    por propuesta y en el idioma en que escribe, del tipo «Lo consulto con el salón y te confirmo enseguida.»; con
    **Aprobar** se reserva y ella recibe la respuesta: que la cita está reservada (día, hora y profesional) si el
    salón confirma solo, o que se la ha apuntado y el salón se la confirma, según F16. La cita está en la Agenda.
-6. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y ella se queda sin más respuesta: contéstale desde
-   la bandeja.
+6. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y su conversación queda marcada «Necesita atención»:
+   contéstale desde la bandeja. No se marca si alguien del equipo ya le ha escrito después del mensaje de espera.
 Entra: el mensaje escrito y lo que se ha dicho antes en la conversación, como en F24.
 Sale: ficha nueva si hacía falta (Clientes), conversación unida a la ficha, la propuesta en **Esperan tu respuesta**
 y, tras el sí, cita confirmada o pendiente (Citas, `appointment.appointment.created`) con origen WhatsApp y respuesta
@@ -690,7 +691,8 @@ Pasos:
    le dice y la cita sigue.
 4. Mover: se le ofrecen huecos y el cambio de la misma cita, con la misma profesional y el mismo servicio, te espera
    en **Esperan tu respuesta**; con **Aprobar** se mueve.
-5. Mientras te espera, recibe el mensaje de espera (F21); después, la respuesta con lo que ha pasado.
+5. Mientras te espera, recibe el mensaje de espera (F21); después, la respuesta con lo que ha pasado. Sin tu **Aprobar**,
+   su conversación queda marcada «Necesita atención», como al pedir cita (F21).
 Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y la última cita de esa clienta: `quiero cambiar
 la cita` y, después, `al jueves a las 12` la mueve igual.
 Sale: la cita anulada o movida en Citas como si la anulara o moviera ella misma
@@ -751,8 +753,9 @@ Pasos:
    recibe un mensaje de espera, uno por propuesta y en el idioma en que escribe, del tipo «Lo consulto con el
    restaurante y te confirmo enseguida.»; con
    **Aprobar** se hace y él recibe la respuesta: que la mesa está reservada, o que se la ha apuntado y el
-   restaurante se la confirma, según F16. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y se queda
-   sin más respuesta: contéstale desde la bandeja. Le llega solo el mensaje escrito para él, nunca lo que el asistente
+   restaurante se la confirma, según F16. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y su
+   conversación queda marcada «Necesita atención»: contéstale desde la bandeja. No se marca si alguien del equipo ya le
+   ha escrito después del mensaje de espera. Le llega solo el mensaje escrito para él, nunca lo que el asistente
    se dice a sí mismo (FLOW-F38).
 Entra: el mensaje escrito, la ficha de su teléfono si ya la tiene y lo que se ha dicho antes en esa conversación, de los
 dos lados: los últimos 20 mensajes escritos de las 24 horas anteriores, también lo que le contestaste desde la bandeja o
@@ -779,7 +782,8 @@ Pasos:
    reserva nombrada por su cliente, su día y su hora, y él recibe el mensaje de espera (F24). Una anulación solo la puede aprobar quien puede anular
    reservas.
 4. Con **Aprobar** se hace con las reglas del restaurante y se le contesta con lo que ha pasado. Con **No**, o si
-   nadie contesta en 72 horas, no se cambia ni se anula nada y se queda sin más respuesta.
+   nadie contesta en 72 horas, no se cambia ni se anula nada y su conversación queda marcada «Necesita
+   atención», como al pedir mesa (F24).
 Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y la última reserva de ese cliente: `quiero cambiar
 la reserva` y, después, `a las 22` la cambia igual.
 Sale: la reserva cambiada (`reservation.reservation.updated`) o anulada (`reservation.reservation.status_changed`)
@@ -1240,6 +1244,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.message.retry` | Vuelve a entregar un mensaje que no salió, con la misma clave | F32, F33 |
 | `whatsapp_inbox.message.notify` | El envío que puede tener una automatización (FLOW-F31): solo a la conversación viva del número internacional exacto, nunca una nueva; texto dentro de 24 h y la plantilla aprobada fuera; mismo camino de salida que `message.send`. La excepción es el recordatorio de la cita (F39), que sale por el envío de plantilla de la bandeja (F33) y abre la conversación si el número no tiene ninguna | F19–F26, F39 |
 | `whatsapp_inbox.message.auto_reply` | Lo que manda una respuesta automática: el envío de `message.notify`, solo texto, salvo que la conversación esté en pausa porque la lleva una persona (entonces no manda nada y lo dice), o que conteste a un **Aprobar**; no es herramienta del asistente ni tiene ruta en la API | F19–F22, F24, F25, F41 |
+| `whatsapp_inbox.conversation.flag_unanswered` | Marca «Necesita atención» la conversación de quien recibió el mensaje de espera y no tuvo tu **Aprobar**, salvo que lo último que le escribió el negocio sea de una persona; solo la usan las respuestas automáticas: no es herramienta del asistente ni tiene ruta en la API | F20–F22, F24, F25 |
 | `whatsapp_inbox.conversation.resume_auto_reply` | La respuesta automática vuelve a contestar en una conversación en pausa | F41 |
 | `whatsapp_inbox.conversation.mark_read` | Deja **Sin leer** a cero | F05 |
 | `whatsapp_inbox.conversation.assign` | Asigna o desasigna; «Asignármela» no pisa a otro | F07 |
@@ -1876,7 +1881,7 @@ con `direction` = `inbound`, `source` = `live` y `auto_reply_paused` = falso (ni
 trae conectar, ni una conversación que lleva una persona, F41: al ser una condición del «Solo cuando…», vale también
 para quien la encendió con una versión anterior, FLOW-F36). Contesta con `message.auto_reply`, que vuelve a mirar la
 pausa con la conversación bloqueada: quien entra mientras el asistente piensa no recibe una segunda voz al lado. El
-mensaje de espera es el `waiting` del paso (FLOW-F38). Su cabeza
+mensaje de espera es el `waiting` del paso (FLOW-F38), y su `unanswered`, la marca de quien se queda sin tu **Aprobar**. Su cabeza
 y su cola salen de `_answer_steps`, que comparte con la respuesta de citas (abajo): lee el mensaje con
 `message.get`, se para sin texto, marca y se para si no se puede enviar (`can_send`), manda el acuse si no hay nada
 dicho antes (`steps.s1.history` vacío: el saludo no se repite en cada turno), busca o crea

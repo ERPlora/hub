@@ -650,7 +650,7 @@ offered to them again.
 Involved: APPOINTMENT-F02, RESERVATION-F05, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F38
 
 ### WHATSAPP_INBOX-F20 When the assistant cannot answer
-<!-- from WORKBOOK.md sha256:1967721bd576 -->
+<!-- from WORKBOOK.md sha256:57c1f9f70e1b -->
 Status: done
 Actor: system
 Screen: WhatsApp: the customer's chat; Inbox
@@ -661,8 +661,9 @@ Steps:
 2. Their conversation is marked "Needs attention", which shows next to their name in the inbox, and the bell counts
    it among the customers waiting for an answer.
 3. Nothing else is sent to them in that turn.
-4. The mark is only set in that case (also when the assistant does not answer because its messages of the plan for
-   this month are spent) and when the automatic answer does not answer because the number is not connected; when it
+4. The mark is set in that case (also when the assistant does not answer because its messages of the plan for
+   this month are spent) and when the automatic answer does not answer because the number is not connected, and
+   when they were told to wait and nobody approves what they asked for; when it
    is the assistant itself that answers that someone from the business will reply, the conversation is not marked.
 5. The mark is removed as soon as someone from the business answers them (from the inbox or from the phone) or
    leaves it pending or closed.
@@ -672,7 +673,7 @@ If it fails: if the mark cannot be set, the apology goes out all the same and th
 Involved: WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F24, BASE-F104
 
 ### WHATSAPP_INBOX-F21 The customer asks for an appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:ca6603bbe867 -->
+<!-- from WORKBOOK.md sha256:f750e357f7aa -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -693,8 +694,9 @@ Steps:
    **Approve** it is booked and she gets the answer: that the appointment is booked (day, time and
    professional) if the salon confirms by itself, or that she has been put down and the salon will confirm it, as
    F16 says. The appointment is in the Agenda.
-6. With **No**, or if nobody answers within 72 hours, nothing is booked and she gets no further answer: answer her from
-   the inbox.
+6. With **No**, or if nobody answers within 72 hours, nothing is booked and her conversation is left marked "Needs
+   attention": answer her from the inbox. It is not marked if someone on the team already wrote to her after the message
+   to wait.
 In: the written message and what was said before in the conversation, as in F24.
 Out: a new card if needed (Customers), the conversation linked to the card, the proposal in **Waiting for your
 answer** and, after the yes, an appointment confirmed or pending (Appointments, `appointment.appointment.created`)
@@ -706,7 +708,7 @@ Involved: APPOINTMENT-F02, APPOINTMENT-F18, CUSTOMER-F10, CUSTOMER-F26, FLOW-F37
 WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F22 The customer cancels or moves her appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:6018a35bf502 -->
+<!-- from WORKBOOK.md sha256:f3052dcd3eff -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -718,7 +720,8 @@ Steps:
    outside the deadline she is told and the appointment stays.
 4. Move: she is offered slots and the change of the same appointment, with the same professional and the same
    service, waits for you in **Waiting for your answer**; with **Approve** it is moved.
-5. While it waits for you she gets the message to wait (F21); then, the answer with what happened.
+5. While it waits for you she gets the message to wait (F21); then, the answer with what happened. Without your
+   **Approve**, her conversation is left marked "Needs attention", as when asking for an appointment (F21).
 In: the message, what was said before in the conversation (F24) and that customer's latest appointment: `quiero cambiar
 la cita` and, later, `al jueves a las 12` moves it too.
 Out: the appointment cancelled or moved in Appointments as if she cancelled or moved it herself
@@ -760,7 +763,7 @@ Involved: APPOINTMENT-F03, APPOINTMENT-F18, CUSTOMER-F11, FLOW-F31, FLOW-F33, WH
 WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### WHATSAPP_INBOX-F24 The guest asks for a table on WhatsApp
-<!-- from WORKBOOK.md sha256:a25ff5a1926f -->
+<!-- from WORKBOOK.md sha256:6a89d2cc2431 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -783,7 +786,8 @@ Steps:
    restaurant, I will confirm shortly."; with
    **Approve** it is made and they get the answer: that the table is booked, or that they have been put down and the
    restaurant will confirm it, as F16 says. With **No**, or if nobody answers within 72 hours, nothing is booked and
-   they get no further answer: answer them from the inbox. Only the message written for them reaches them, never what
+   their conversation is left marked "Needs attention": answer them from the inbox. It is not marked if someone on the
+   team already wrote to them after the message to wait. Only the message written for them reaches them, never what
    the assistant says to itself (FLOW-F38).
 In: the written message, the card of their phone if they already have one and what was said before in that conversation,
 on both sides: the last 20 written messages of the 24 hours before, also what you answered them from the inbox or from
@@ -800,7 +804,7 @@ Involved: RESERVATION-F05, RESERVATION-F14, RESERVATION-F17, CUSTOMER-F10, FLOW-
 WHATSAPP_INBOX-F16, WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F25 The guest cancels or changes their table on WhatsApp
-<!-- from WORKBOOK.md sha256:6b9a52b12d03 -->
+<!-- from WORKBOOK.md sha256:d1a0597a7292 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -812,7 +816,8 @@ Steps:
    answer**, with the reservation named by its guest, its day and its time, and they get the message to wait (F24). A cancellation can only be approved by
    whoever can cancel reservations.
 4. With **Approve** it is done with the restaurant's rules and they are answered with what happened. With **No**, or
-   if nobody answers within 72 hours, nothing is changed or cancelled and they get no further answer.
+   if nobody answers within 72 hours, nothing is changed or cancelled and their conversation is left
+   marked "Needs attention", as when asking for a table (F24).
 In: the message, what was said before in the conversation (F24) and that guest's latest reservation: `quiero cambiar la
 reserva` and, later, `a las 22` changes it too.
 Out: the reservation changed (`reservation.reservation.updated`) or cancelled
@@ -1271,7 +1276,7 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 | `whatsapp_inbox.settings.get` | Whether the messages go out signed with the name of whoever writes them | F40 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:50225241b933 -->
+<!-- from WORKBOOK.md sha256:581e561dcf7a -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -1279,6 +1284,7 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 | `whatsapp_inbox.message.retry` | Hands over again a message that did not go out, with the same key | F32, F33 |
 | `whatsapp_inbox.message.notify` | The send an automation can have (FLOW-F31): only to the live conversation of the exact international number, never a new one; text within 24 h and the approved template outside them; same way out as `message.send`. The exception is the appointment reminder (F39), which goes out by the inbox's template send (F33) and opens the conversation if the number has none | F19–F26, F39 |
 | `whatsapp_inbox.message.auto_reply` | What an automatic answer sends: the send of `message.notify`, text only, unless the conversation is paused because a person has it (then it sends nothing and says so), or it answers an **Approve**; no tool of the assistant and no route in the API | F19–F22, F24, F25, F41 |
+| `whatsapp_inbox.conversation.flag_unanswered` | Marks "Needs attention" the conversation of whoever got the message to wait and did not get your **Approve**, unless the last thing the business wrote them is a person's; only the automatic answers use it: no tool of the assistant and no route in the API | F20–F22, F24, F25 |
 | `whatsapp_inbox.conversation.resume_auto_reply` | The automatic answer answers again in a paused conversation | F41 |
 | `whatsapp_inbox.conversation.mark_read` | Leaves **Unread** at zero | F05 |
 | `whatsapp_inbox.conversation.assign` | Assigns or unassigns; "Assign to me" does not override someone else | F07 |

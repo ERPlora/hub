@@ -107,9 +107,10 @@ def _assistant_problems(scope: Scope, step: Any) -> dict[str, tuple[str, str]]:
         found["tools"] = problem
     if (pinned := pinned_problem(scope, step.tools, step.pinned or {})) is not None:
         found["pinned"] = ("invalid_payload", pinned)
-    waiting = operation_problem(scope, step.waiting.operation, "command") if step.waiting else None
-    if waiting is not None:
-        found["waiting"] = waiting
+    notices = [notice for notice in (step.waiting, step.waiting and step.waiting.unanswered) if notice]
+    refused = (operation_problem(scope, notice.operation, "command") for notice in notices)
+    if (problem := next((problem for problem in refused if problem is not None), None)) is not None:
+        found["waiting"] = problem
     return found
 
 

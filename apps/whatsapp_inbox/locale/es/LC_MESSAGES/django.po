@@ -1088,3 +1088,6 @@ msgstr "Lo consulto con el restaurante y te confirmo enseguida."
 
 msgid "automatic reply paused until"
 msgstr "respuesta automática en pausa hasta"
+
+msgid "Marks her conversation “Needs attention” when she was told to wait and you do not approve what she asked for."
+msgstr "Marca su conversación «Necesita atención» cuando se le dijo que esperase y no apruebas lo que pidió."

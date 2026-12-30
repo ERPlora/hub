@@ -181,3 +181,38 @@ def test_it_never_opens_a_conversation():
     with pytest.raises(Conflict) as refused:
         answer()
     assert refused.value.code == "whatsapp_inbox.no_conversation"
+
+
+# ── Who was told to wait and got no answer ───────────────────────────────────────────────────────────
+
+
+def unanswered() -> bool:
+    return run("whatsapp_inbox.conversation.flag_unanswered", {"id": str(conv().id)}).flagged
+
+
+def test_who_was_told_to_wait_and_then_got_no_answer_needs_attention():
+    ready()
+    answer("Lo consulto y te confirmo enseguida.")
+    assert unanswered() is True
+    assert conv().needs_attention is True
+    assert events("whatsapp_inbox.conversation.flagged") == [{"id": str(conv().id)}]
+
+
+@pytest.mark.parametrize("person", ["inbox", "phone"])
+def test_whom_a_person_answered_after_the_notice_does_not_need_attention(luis, person):
+    conversation = ready()
+    answer("Lo consulto y te confirmo enseguida.")
+    if person == "inbox":
+        send({"id": str(conversation.id), "text": "No nos queda sitio, lo siento"}, luis)
+    else:
+        echo()
+    assert unanswered() is False
+    assert conv().needs_attention is False
+
+
+def test_a_person_s_answer_that_did_not_arrive_is_no_answer(luis):
+    conversation = ready()
+    answer("Lo consulto y te confirmo enseguida.")
+    out = send({"id": str(conversation.id), "text": "No nos queda sitio"}, luis)
+    Message.objects.filter(pk=out.id).update(status="failed")
+    assert unanswered() is True
