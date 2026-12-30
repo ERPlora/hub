@@ -75,8 +75,8 @@ def notices(event: str) -> list[FlowRun]:
     return list(FlowRun.objects.filter(event_name=event).order_by("started_at", "id"))
 
 
-def stopped_at(row: FlowRun) -> list[str]:
-    return [entry["step"] for entry in row.log if entry["outcome"] == "stopped"]
+def skipped(row: FlowRun) -> list[str]:
+    return [entry["step"] for entry in row.log if entry["outcome"] == "skipped"]
 
 
 def test_a_table_booked_in_the_conversation_and_confirmed_on_the_yes_is_told_once_by_the_answer(
@@ -89,7 +89,7 @@ def test_a_table_booked_in_the_conversation_and_confirmed_on_the_yes_is_told_onc
     assert outbound() == [THANKS, WAIT, BOOKED]
     assert (reservation.status, reservation.source, reservation.guest_phone) == ("confirmed", "whatsapp", LUCIA)
     [notice] = notices("reservation.reservation.status_changed")
-    assert (notice.status, stopped_at(notice)) == ("stopped", ["told"])
+    assert (notice.status, skipped(notice)) == ("succeeded", ["s5", "s6"])
 
 
 def test_a_table_booked_in_the_conversation_that_the_restaurant_confirms_later_is_told_by_the_notice(
@@ -109,7 +109,7 @@ def test_a_table_booked_in_the_conversation_that_the_restaurant_confirms_later_i
     assert notice.startswith("Confirmed! We are expecting you on ")
     assert notice.endswith(" at 21:00, table for 4.")
     [run_row] = notices("reservation.reservation.status_changed")
-    assert run_row.status == "succeeded"
+    assert (run_row.status, skipped(run_row)) == ("succeeded", ["s6"])
 
 
 def appointment_booked_on_the_yes(gateway, tick, capture, *, auto_confirm: bool, answer: str) -> Appointment:  # noqa: F811
@@ -139,7 +139,7 @@ def test_an_appointment_booked_in_the_conversation_and_confirmed_on_the_yes_is_t
     assert outbound() == [DIARY_THANKS, DIARY_WAIT, answer]
     assert (appointment.status, appointment.source) == ("confirmed", "whatsapp")
     [notice] = notices("appointment.appointment.confirmed")
-    assert (notice.status, stopped_at(notice)) == ("stopped", ["told"])
+    assert (notice.status, skipped(notice)) == ("succeeded", ["s6", "s7"])
 
 
 def test_an_appointment_booked_in_the_conversation_that_the_salon_confirms_later_is_told_by_the_notice(
@@ -158,7 +158,7 @@ def test_an_appointment_booked_in_the_conversation_that_the_salon_confirms_later
     assert notice.startswith("Confirmed! We are expecting you on Monday, ")
     assert notice.endswith(" at 10:00 for your Haircut with Ana López.")
     [run_row] = notices("appointment.appointment.confirmed")
-    assert run_row.status == "succeeded"
+    assert (run_row.status, skipped(run_row)) == ("succeeded", ["s7"])
 
 
 def test_an_appointment_she_books_online_and_confirms_by_itself_is_told_by_the_notice(
@@ -181,4 +181,4 @@ def test_an_appointment_she_books_online_and_confirms_by_itself_is_told_by_the_n
     [notice] = outbound()
     assert notice.endswith(" at 10:00 for your Haircut with Ana López.")
     [run_row] = notices("appointment.appointment.confirmed")
-    assert run_row.status == "succeeded"
+    assert (run_row.status, skipped(run_row)) == ("succeeded", ["s6"])
