@@ -9,6 +9,7 @@ from . import (
     apps as apps,
     assignees as assignees,
     assistant as assistant,
+    assistant_browser as assistant_browser,
     blueprints as blueprints,
     business_logo as business_logo,
     close_requires as close_requires,

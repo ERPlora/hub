@@ -3567,6 +3567,10 @@
     "method": "post",
     "path": "/api/assistant/report"
   },
+  "base.assistant.browser_turn": {
+    "method": "post",
+    "path": "/api/assistant/browser/turn"
+  },
   "base.support.messages": {
     "method": "get",
     "path": "/api/support/messages"
