@@ -34,10 +34,12 @@ function roundOf(calls: Call[], text: string, id: string): string {
  *  «Listo.»; what each round received is in the list it returns. */
 async function scripted(page: Page, rounds: Call[][]): Promise<Turn[]> {
   const seen: Turn[] = [];
-  await page.route(`${A}/`, async (route) => {
-    const response = await route.fetch();
-    const html = await response.text();
-    await route.fulfill({ response, body: html.replace('"assistant_browser": false', '"assistant_browser": true') });
+  // What the Hub says where it is on, before the app reads it.
+  await page.addInitScript(() => {
+    document.addEventListener('readystatechange', () => {
+      const home = document.getElementById('hub-home');
+      if (document.readyState === 'interactive' && home) home.textContent = JSON.stringify({ ...JSON.parse(home.textContent!), assistant_browser: true });
+    });
   });
   await page.route('**/api/assistant/browser/turn', async (route) => {
     seen.push(route.request().postDataJSON() as Turn);
