@@ -25,7 +25,7 @@ _STANDS = {
     Question.Status.REJECTED: f"the business said no. {_NOT_AGAIN}",
     Question.Status.EXPIRED: f"nobody answered in time, so it was not done. {_NOT_AGAIN}",
 }
-_DONE = "the business said yes and it is done. Do not do it again."
+_DONE = "the business said yes and it is done. Do not do it again unless the new message expressly asks for another."
 _NOT_DONE = f"it could not be done. {_NOT_AGAIN}"
 _TOLD = (
     "What you already asked for in this same conversation before the new message, oldest first, and how each one stands now. "

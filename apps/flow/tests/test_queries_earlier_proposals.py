@@ -66,6 +66,14 @@ def test_each_one_is_said_with_how_it_stands(flow, status, made, words):
     assert words in line
 
 
+@pytest.mark.parametrize(("status", "made"), [("rejected", None), ("expired", None), ("approved", True), ("approved", False)])
+def test_one_already_settled_is_asked_for_again_only_when_the_new_message_does(flow, status, made):
+    """Also after one that was done: whoever booked on Friday may ask for another table on Sunday."""
+    proposed(flow, status, made=made)
+    [line] = [line for line in earlier_proposals.told(a_run(flow)).splitlines() if CREATE in line]
+    assert "unless the new message expressly asks for" in line
+
+
 def test_nothing_is_said_without_one_nor_outside_a_conversation(flow):
     assert earlier_proposals.told(a_run(flow)) == ""
     proposed(flow, "rejected", conversation="")
