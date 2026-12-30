@@ -89,15 +89,38 @@ describe('screen_read', () => {
     await expect(read({ route: 'https://example.com' })).rejects.toThrow('Give a route of this app');
   });
 
-  it('goes to the route and presses nothing when it is given a number too, which is of the reading before', async () => {
+  it('goes to another route and presses nothing when it is given a number too, which is of the reading before', async () => {
     const { read, router, model } = await bookings();
     const n = numberOf(await read(), 'New booking');
-    for (const press of [n, n + 2]) {
-      const screen = await read({ route: '/customer/customers', press });
-      expect(screen.route).toBe('/customer/customers');
-      expect((screen as { note?: string }).note).toBe('Nothing was pressed: `press` takes a number of the last reading, which is now this one.');
+    for (const [route, press] of [
+      ['/customer/customers', n],
+      ['/inventory/products', n + 2],
+    ] as const) {
+      const screen = await read({ route, press });
+      expect(screen.route).toBe(route);
+      expect((screen as { note?: string }).note).toBe(
+        'Nothing was pressed: `press` takes a number of the last reading, which is now this one. To press, call screen_read again with only `press` and a number of this reading.',
+      );
     }
-    expect([router.currentRoute.value.fullPath, model.open.value]).toEqual(['/customer/customers', false]);
+    expect([router.currentRoute.value.fullPath, model.open.value]).toEqual(['/inventory/products', false]);
+  });
+
+  it.each(['/reservation/reservations', '/reservation/reservations/'])('presses a number of the last reading when the route %s is the screen open', async (route) => {
+    const { read, router, model } = await bookings();
+    const window = await read({ route, press: numberOf(await read(), 'New booking') });
+    expect([window.window, window.title, (window as { note?: string }).note, model.open.value]).toEqual([true, 'New booking', undefined, true]);
+    expect(router.currentRoute.value.fullPath).toBe('/reservation/reservations');
+  });
+
+  it('refuses, with the route of the screen open, a number that is not of the last reading', async () => {
+    const { read, model } = await bookings();
+    const first = await read();
+    await read();
+    await expect(read({ route: '/reservation/reservations', press: numberOf(first, 'New booking') })).rejects.toThrow(
+      'That number is not of the last reading: read the screen again and use its numbers.',
+    );
+    await expect(read({ route: '/reservation/reservations', press: 999 })).rejects.toThrow('That number is not of the last reading');
+    expect(model.open.value).toBe(false);
   });
 
   it('presses what opens and reads the window it opened', async () => {
