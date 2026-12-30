@@ -27,6 +27,7 @@ export interface HubHome {
   platform?: boolean;
   /** Whether this business also has the assistant that works from the browser (`lib/assistant-browser.ts`). */
   assistant_browser?: boolean;
+  assistant_server?: boolean;
   /** erplora.com's door to the ERPlora app of each system it publishes (hub#683; `lib/app-downloads.ts`). */
   app_downloads?: Record<string, string>;
   /** The pieces the apps put on the toolbar of every list (`base/table_tools.py`; `lib/table-tools.ts`). */
