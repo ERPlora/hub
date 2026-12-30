@@ -145,7 +145,7 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
   }
 
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
-    { ...DESCRIBE, run: async ({ app, operations }) => definitionsOf(String(app), (operations as string[] | undefined)?.map(named), files) },
+    { ...DESCRIBE, run: async ({ app, operations }) => definitionsOf(String(app), (operations as unknown[] | undefined)?.map(String), files) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
     { ...WRITE, run: async (args, _signal, { confirm }) => written(client, askedOf(args, 'command'), confirm) },
   ];

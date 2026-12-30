@@ -93,12 +93,9 @@ def set_chart(ctx: OperationContext, data: BlockChartIn) -> dict:
     permission="reports.manage",
     input=BlockRefIn,
     output=BlockOut,
-    ai={
-        "description": "Not an assistant tool: «Put on Home» in a block's menu.",
-        "risk": "high",
-    },
 )
 def pin_block(ctx: OperationContext, data: BlockRefIn) -> dict:
+    """Puts a block of a saved report on the Home, as a panel of its own: one with a figure or a chart."""
     return _set_pinned(ctx, data, pinned=True)
 
 
@@ -109,12 +106,9 @@ def pin_block(ctx: OperationContext, data: BlockRefIn) -> dict:
     permission="reports.manage",
     input=BlockRefIn,
     output=BlockOut,
-    ai={
-        "description": "Not an assistant tool: «Remove from Home» in a block's menu.",
-        "risk": "high",
-    },
 )
 def unpin_block(ctx: OperationContext, data: BlockRefIn) -> dict:
+    """Takes a block of a report off the Home of everybody; the block stays in its report."""
     return _set_pinned(ctx, data, pinned=False)
 
 
@@ -125,12 +119,9 @@ def unpin_block(ctx: OperationContext, data: BlockRefIn) -> dict:
     permission="reports.manage",
     input=BlockDuplicateIn,
     output=BlockOut,
-    ai={
-        "description": "Not an assistant tool: «Duplicate» in a block's menu.",
-        "risk": "high",
-    },
 )
 def duplicate_block(ctx: OperationContext, data: BlockDuplicateIn) -> dict:
+    """Copies a block of a report just below it, with the same result."""
     me = acting_hub_user(ctx)
     original = find_block(me, data.id, lock=True)
     if (already := block_before(data)) is not None:
@@ -154,12 +145,9 @@ def duplicate_block(ctx: OperationContext, data: BlockDuplicateIn) -> dict:
     permission="reports.manage",
     input=BlockMoveIn,
     output=BlockOut,
-    ai={
-        "description": "Not an assistant tool: «Move up» and «Move down» in a block's menu.",
-        "risk": "high",
-    },
 )
 def move_block(ctx: OperationContext, data: BlockMoveIn) -> dict:
+    """Moves a block of a report to another place in it; the others make room."""
     me = acting_hub_user(ctx)
     block = find_block(me, data.id, lock=True)
     order = [other for other in block.report.blocks.order_by("position", "id") if other.pk != block.pk]
@@ -182,8 +170,9 @@ def move_block(ctx: OperationContext, data: BlockMoveIn) -> dict:
     input=BlockRefIn,
     output=DeletedOut,
     ai={
-        "description": "Not an assistant tool: «Delete» in a block's menu.",
+        "description": "Deletes a block of a report for good; the rest of the report stays.",
         "risk": "high",
+        "check": "reports.block.find",
     },
 )
 def delete_block(ctx: OperationContext, data: BlockRefIn) -> dict:

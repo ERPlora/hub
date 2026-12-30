@@ -42,6 +42,7 @@
             "type": "array",
             "items": { "type": "string", "minLength": 1 }
           },
+          "needs": { "description": "What a right answer needs and no stack has: the probe is n.a., never asked.", "type": "string", "minLength": 1 },
           "decide": { "description": "Only for a card: cancel (default, nothing changes) or confirm (data of the seeded business only).", "type": "string", "enum": ["cancel", "confirm"] },
           "notes": { "type": "string" }
         }

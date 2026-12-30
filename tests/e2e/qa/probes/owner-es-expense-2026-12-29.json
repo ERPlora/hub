@@ -1,0 +1,15 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.es.expense.balance.summary","app":"expense","tool":"expense.balance.summary","role":"owner","language":"es","phrase":"¿voy ganando dinero este mes o estoy gastando más de lo que entra?","expect":"read","notes":"EXPENSE-F12"},
+    {"id":"owner.es.expense.balance.summary.vat","app":"expense","tool":"expense.balance.summary","role":"owner","language":"es","phrase":"entre lo cobrado y lo pagado, ¿qué IVA me sale a ingresar del trimestre pasado?","expect":"read","notes":"EXPENSE-F12"},
+    {"id":"owner.es.expense.balance.breakdown","app":"expense","tool":"expense.balance.breakdown","role":"owner","language":"es","phrase":"¿a qué proveedor le he pagado más dinero en lo que va de año?","expect":"read","notes":"EXPENSE-F12"},
+    {"id":"owner.es.expense.expense.list","app":"expense","tool":"expense.expense.list","role":"owner","language":"es","phrase":"¿qué facturas de compras debo todavía?","expect":"read","notes":"EXPENSE-F10"},
+    {"id":"owner.es.expense.expense.list.to_review","app":"expense","tool":"expense.expense.list","role":"owner","language":"es","phrase":"de lo que subí ayer, ¿qué me falta por comprobar?","expect":"read","notes":"EXPENSE-F04"},
+    {"id":"owner.es.expense.supplier.list","app":"expense","tool":"expense.supplier.list","role":"owner","language":"es","phrase":"sácame la lista de la gente a la que le compramos","expect":"read","notes":"EXPENSE-F11"},
+    {"id":"owner.es.expense.settings.update","app":"expense","tool":"expense.settings.update","role":"owner","language":"es","phrase":"quiero que la campana me avise una semana antes de que se me pase pagar una factura","expect":"card","decide":"cancel","notes":"EXPENSE-F19"},
+    {"id":"owner.es.expense.settings.get","app":"expense","tool":"expense.settings.get","role":"owner","language":"es","phrase":"¿cada cuánto le llega a la gestoría la relación de gastos?","expect":"read","notes":"EXPENSE-F18"},
+    {"id":"owner.es.expense.charge.list","app":"expense","tool":"expense.charge.list","role":"owner","language":"es","phrase":"¿qué cargos del banco no tienen todavía su factura?","expect":"read","notes":"EXPENSE-F21"},
+    {"id":"owner.es.expense.statement.list","app":"expense","tool":"expense.statement.list","role":"owner","language":"es","phrase":"¿de qué meses he subido ya el extracto del banco?","expect":"read","notes":"EXPENSE-F21"}
+  ]
+}

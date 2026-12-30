@@ -93,6 +93,18 @@ describe('base’s piece of the topbar on a narrow page (767 px or less)', () =>
     expect(buttons.map((button) => button.attributes('title'))).toEqual(['Assistant', 'Assistant (API)']);
   });
 
+  it('where the chat does not run on the server, the bar has one assistant: the one of the browser, with the sparkles', async () => {
+    embedHubHome({ assistant_browser: true, assistant_server: false });
+    configureAssistant(hubAssistant(document, assistantPage()));
+    // The tab's own assistant, made from that configuration as the app makes it.
+    installAssistant(undefined);
+    const m = await mountBase(TopbarChrome);
+    const buttons = m.wrapper.findAll('ion-button');
+    expect(buttons.map((button) => [button.attributes('data-testid'), button.attributes('title'), button.text()])).toEqual([['assistant-button', 'Assistant', '']]);
+    await buttons[0].trigger('click');
+    expect([useAssistant().state.open, useAssistant().state.thread.mode]).toEqual([true, 'browser']);
+  });
+
   it('listed in the shell’s «⋮», it is the row «Asistente», which opens the panel once the menu has gone (hub#1121)', async () => {
     const m = await mountBase(InTheShellMenu, { locale: 'es' });
     await m.wrapper.get('[data-testid="topbar-more"]').trigger('click');

@@ -36,6 +36,18 @@ class ChatConfig(LiveAppConfig):
         "Attachment": "history",
         "BlockedEmail": "history",
     }
+    # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). People also call a WhatsApp or an
+    # email a «chat»: named beside what only this app counts, «el chat de Raúl» does not make every tool of this app the
+    # first ones offered, and the other inboxes keep their place in the turn.
+    assistant_synonyms = (("chat", "chats", "unread"),)
+    # The codes the operations answer that no field of a model names, as the assistant says them.
+    choices = {
+        "message_author": (
+            ("customer", pgettext_lazy("chat author", "Customer")),
+            ("agent", pgettext_lazy("chat author", "Team")),
+        ),
+        "format": (("png", "PNG"), ("svg", "SVG")),
+    }
     default_auto_field = "django.db.models.BigAutoField"
     # ``chat.receive``, which the system's operations ask, is declared by no app: no role holds it.
     permissions = {

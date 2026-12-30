@@ -36,5 +36,7 @@ HUB_BASE_DOMAIN = (
     .lower()
 )
 # The businesses (slugs, comma-separated) that also have the assistant that works from the browser, beside the one of
-# the server; empty, none.
+# the server; empty, none; `*`, all.
 ASSISTANT_BROWSER_HUBS = config("ASSISTANT_BROWSER_HUBS", default="", cast=Csv())
+# Whether the chat of the assistant runs on the server; off, the chat is only the assistant that works from the browser.
+ASSISTANT_SERVER_CHAT_ENABLED = config("ASSISTANT_SERVER_CHAT_ENABLED", default=True, cast=bool)

@@ -253,16 +253,14 @@ def test_a_value_of_a_customers_field_takes_no_place_from_the_choices_of_a_menu(
     ],
 )
 def test_a_search_keeps_the_tool_the_request_was_using(catalog_of, language, said, task, name):
-    """The change the model was making needs a product by the name Inventory has for it: looking it up took the change
-    out of the next round, and the model went on choice by choice, with a card for each."""
+    """The change the person asked for needs a product by the name Inventory has for it: looking it up once took the
+    change out of the next round, and the model went on choice by choice, with a card for each."""
     tools = catalog_of(Membership.Role.OWNER, language)
 
-    def offered(searched=(), called=()) -> list[str]:
-        found = assistant.relevance.relevant(tools, [said], language, searched=searched, called=called)
-        return [op.name for op in found]
+    def offered(searched=()) -> list[str]:
+        return [op.name for op in assistant.relevance.relevant(tools, [said], language, searched=searched)]
 
-    assert name in offered()
-    assert name not in offered(searched=[task])  # positive control: the search alone pushes it out
-    after = offered(searched=[task], called=[name])
-    assert name in after
-    assert "inventory.product.list" in after
+    before = offered()
+    assert name in before
+    assert "inventory.product.list" not in before  # positive control: only the search brings it
+    assert {name, "inventory.product.list"} <= set(offered(searched=[task]))

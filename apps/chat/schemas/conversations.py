@@ -8,7 +8,7 @@ from uuid import UUID
 from ninja import Field, Schema
 from pydantic import model_validator
 
-from apps.chat.schemas import CONVERSATION_ID, ConversationRef
+from apps.chat.schemas import CONVERSATION_ID, ConversationRefIn
 from apps.chat.schemas.messages import Files, refuse_empty
 from base.sensitive import CUSTOMER_CONTACT
 
@@ -76,15 +76,16 @@ class NoticesOut(Schema):
     rows: list[NoticeOut] = Field(description="The conversations with something unread, the newest message first.")
 
 
-class SetStatusIn(ConversationRef):
+class SetStatusIn(ConversationRefIn):
     status: ConversationStatus = Field(description="open, or closed when it is done.")
 
 
-class SendIn(ConversationRef):
+class SendIn(ConversationRefIn):
     text: str = Field("", max_length=100_000, description="What the business answers.")
     attachments: Files = Field(default_factory=list, description="Photos or files: 5 at most, 20 MB in all.")
     client_key: UUID = Field(
-        description="The window's own key of this answer, the same on a retry: it is kept once.",
+        description="The caller's own key of this answer, a new UUID for each one and the same on a retry: it is kept "
+        "once.",
         json_schema_extra={"attempt_key": True},
     )
 
@@ -92,6 +93,10 @@ class SendIn(ConversationRef):
     def _a_message(self):
         refuse_empty(self.text, self.attachments)
         return self
+
+
+class ReplyCheckIn(ConversationRefIn):
+    client_key: UUID | None = Field(None, description="The key of the answer: one already kept is not refused.")
 
 
 class ReactionOut(Schema):

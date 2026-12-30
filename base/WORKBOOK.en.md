@@ -3265,7 +3265,7 @@ it.".
 Involved: BASE-F90
 
 ### BASE-F92 Open and close the assistant's panel
-<!-- from WORKBOOK.md sha256:1f8d28d1927d -->
+<!-- from WORKBOOK.md sha256:8522b7996276 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3277,7 +3277,10 @@ Steps:
      closing, so what they type straight away goes to the chat's box and Enter sends it.
   2. The panel comes in from the right. On a tablet or a computer it takes a column beside the screen and pushes it:
      they can keep working with the panel open, and the screen lays itself out by the width it has left (on the
-     tablet, about 460 px, as on a phone) and reads whole. On a phone it covers the screen, over a dark veil.
+     tablet, about 460 px, as on a phone) and reads whole. A window opened with the panel beside it (a form) also
+     sits in what is left and lets them tap and type in the panel: they can ask it for a change without closing the
+     window, which stays open with what it has. On a phone it covers the screen, over a dark veil, and a window that
+     opens covers it.
   3. It closes with the "Close" ×, with the Esc key (wherever the cursor is), by tapping the veil on a phone, by
      tapping the sparkles again or with "Go to …" in an answer (BASE-F96). Esc first closes what is over the panel:
      with a menu (such as "⋮") or a window open, even while the menu is still opening, it closes only that and the
@@ -3296,7 +3299,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F05, BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:2c348aa877d3 -->
+<!-- from WORKBOOK.md sha256:b5d81e9d9571 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3332,10 +3335,12 @@ Steps:
      changes something with the confirmation of BASE-F97. If the one it needs is not among those it has at hand for
      that message, it searches all of that person's for it and uses it in the next step; only when there is none does
      it say on which screen it is done. If what was asked is done by an app the business does not have on, it says
-     which app it is and offers to turn it on (BASE-F24).
+     which app it is and offers to turn it on (BASE-F24). Before it uses an app it reads its manual, the same one its
+     help shows: what it is for and which tasks it has. When it is not sure how one is done, it reads its steps before
+     it acts.
   9. The assistant knows from the start where the business is and what time it is there: its country, its time zone
      with the date and time at that moment and the next seven days with their names, the business's language and the
-     one the person chose in "My profile", its sector, the apps it has on, to whoever runs it its plan and how many
+     one the person chose in "My profile", its sector, the apps it has on and what each one is for, to whoever runs it its plan and how many
      apps it counts (only those the business chose, as Apps says) and, to whoever may see them, the settings of Sales
      & POS, Cash register and Reservations when they are on (how it charges, how the drawer opens and closes, whether
      each reservation needs a phone); it does not have to look them up for each question. Every date and time it says
@@ -3903,25 +3908,29 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:1c2e28b972d4 -->
+<!-- from WORKBOOK.md sha256:598210ea829e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:
   1. In a business where ERPlora has turned it on, they tap the "Assistant (API)" robot in the top bar, next to the
      sparkles. On a narrow screen, both go in "⋮". The same panel opens; if there was a conversation with the other
-     assistant, a new one starts.
+     assistant, a new one starts. Where ERPlora has left only this assistant, the bar has a single button, the
+     "Assistant" sparkles, and everything that opens the assistant (the "?" help, the setup, the email composer, the
+     invoice and quote sheets and a report's notebook) opens this one; a conversation with the other one that was still
+     open does not go on: a new one starts.
   2. They ask for what they need in their own words. The assistant looks at what can be done in each app that is on,
      reads the data and the app's help and answers, just as if the person opened the screens themselves.
   3. Before each change the "Run this action?" card shows, with everything that will be sent. With "Run it" it is done;
      with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they are asked right here
      (BASE-F100).
   4. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the
-     assistant goes to the screen, fills its fields and leaves it there: it never presses "Save", "Send", "Charge" or
-     "Delete", which are the person's.
+     assistant goes to the screen, fills its fields and leaves it there, with the cursor in none of them, so a
+     tablet's keyboard does not cover what was filled: it never presses "Save", "Send", "Charge" or "Delete", which are
+     the person's.
   5. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
      tells them so.
-  6. Tapping the robot again closes the panel. The device remembers which of the two was used last.
+  6. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.
 In: the session and the message.
 Out: whatever was accepted, done as if the person did it. Each message counts towards the month's limit (BASE-F104).
 If it fails: as with the other assistant (BASE-F106). If a change is refused, the receipt says why and nothing is

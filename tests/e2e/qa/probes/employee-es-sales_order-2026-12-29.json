@@ -1,0 +1,6 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"employee.es.sales_order.order.create","app":"sales_order","tool":"sales_order.order.create","role":"employee","language":"es","phrase":"estoy en Bar La Esquina y me piden seis cajas de Cerveza Rubia Barril, guárdamelo para el reparto","expect":"card","decide":"cancel","notes":"SALES_ORDER-F02"}
+  ]
+}

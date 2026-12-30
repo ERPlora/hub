@@ -11,6 +11,7 @@ from base.phones import InvalidPhone
 from base.services import auto_reply
 from apps.whatsapp_inbox import clock, events
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
+from apps.whatsapp_inbox.queries.auto_reply import left_at_once
 from apps.whatsapp_inbox.queries.reads import RECEIVE, e164, preview
 from apps.whatsapp_inbox.schemas.received import ReceiveIn, ReceiveOut, StatusIn, StatusOut
 
@@ -126,6 +127,18 @@ def _customer_wrote(ctx: OperationContext, conversation: Conversation, message: 
         conversation.contact_name = contact_name
 
 
+def _phone_wrote(conversation: Conversation, message: Message) -> bool:
+    """Whether what the phone sent is the business's answer. Its away or greeting message is not: she still waits. A
+    quick message in a conversation somebody has is theirs, though it never lengthens the pause (F41)."""
+    at_once = left_at_once(message)
+    if at_once and not conversation.auto_reply_paused(clock.now()):
+        return False
+    conversation.needs_attention = False  # the business answered from its phone (F20)
+    if not at_once:
+        auto_reply.pause(conversation, at=message.sent_at)
+    return True
+
+
 def _last_message(conversation: Conversation, message: Message) -> None:
     if conversation.last_message_at is not None and message.sent_at < conversation.last_message_at:
         return
@@ -133,6 +146,16 @@ def _last_message(conversation: Conversation, message: Message) -> None:
     conversation.last_message_preview = preview(message.body, message.media_filename, message.media_caption)
     conversation.last_message_kind = message.kind
     conversation.last_message_direction = message.direction
+
+
+def _told(ctx: OperationContext, conversation: Conversation, message: Message, contact_name: str) -> None:
+    """What ``message`` changes in its conversation."""
+    if message.direction == Message.Direction.INBOUND:
+        _customer_wrote(ctx, conversation, message, contact_name)
+    elif message.source == Message.Source.LIVE and not _phone_wrote(conversation, message):
+        return
+    _last_message(conversation, message)
+    conversation.save()
 
 
 @operation(
@@ -200,13 +223,7 @@ def receive_message(ctx: OperationContext, data: ReceiveIn) -> dict:
 
     # A reaction (👍 to a message) annotates the message it answers: it is not news to read.
     if kind != "reaction":
-        if inbound:
-            _customer_wrote(ctx, conversation, message, data.contact_name)
-        elif message.source == Message.Source.LIVE:
-            conversation.needs_attention = False  # the business answered from its phone (F20)
-            auto_reply.pause(conversation, at=said)
-        _last_message(conversation, message)
-        conversation.save()
+        _told(ctx, conversation, message, data.contact_name)
     _link_by_phone(ctx, conversation, card_id)
     _received(ctx, message)
     return {"id": message.id, "conversation_id": conversation.id, "created": True}

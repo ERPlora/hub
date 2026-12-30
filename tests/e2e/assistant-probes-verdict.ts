@@ -22,6 +22,13 @@ const normalized = (text: string): string =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
+/** What a turn may call without touching the business: the tools every turn is offered, the search for the others and
+ *  the help on how an app works. */
+const NOT_OF_THE_BUSINESS = [...ALWAYS, 'base.assistant.find_tools', 'base.help.get'];
+
+/** Why a probe is not asked when its tool is not in the owner's catalogue: the assistant is not given it. */
+export const closedToTheAssistant = (tool: string): string => `no tool ${tool} in the owner’s catalogue`;
+
 /** Why `probe` cannot be asked as written (empty: it can), checked against the exported `catalogs`. */
 export function problemsOf(probe: Probe, catalogs: Record<string, Catalog>): string[] {
   if (!probe.phrase.trim()) return ['the phrase is empty: write how a person of the role would ask'];
@@ -32,8 +39,8 @@ export function problemsOf(probe: Probe, catalogs: Record<string, Catalog>): str
   const mine = catalogs[catalogKey(probe.role, probe.language)];
   if (!mine) return [`no catalogue of the ${probe.role} in ${probe.language}`];
   const tool = owner.find((row) => row.name === probe.tool);
-  if (!tool) return [`no tool ${probe.tool} in the owner’s catalogue`];
-  const problems: string[] = [];
+  if (!tool) return [closedToTheAssistant(probe.tool)];
+  const problems = probe.needs ? [`this stack does not have what it needs: ${probe.needs}`] : [];
   if (tool.app_label !== probe.app) problems.push(`${probe.tool} is a tool of ${tool.app_label}, not of ${probe.app}`);
   const languages = [probe.language, ...LANGUAGES.filter((language) => language !== probe.language)];
   const asks = languages.flatMap((language) => catalogs[catalogKey('owner', language)].find((row) => row.name === probe.tool)?.asks ?? []);
@@ -107,7 +114,7 @@ function namesAnExcerpt(answer: string, citations: Citation[]): boolean {
  *  the record up), else the first tool of the business it called, else the docs. */
 export function chosenTool(seen: Observed): string {
   if (seen.cards.length) return seen.cards[0].operation;
-  const business = seen.executed.find((row) => !ALWAYS.includes(row.name));
+  const business = seen.executed.find((row) => !NOT_OF_THE_BUSINESS.includes(row.name));
   if (business) return business.name;
   if (seen.executed.some((row) => row.name === DOCS_SEARCH)) return DOCS_SEARCH;
   return 'none';
@@ -121,7 +128,7 @@ type Ran = Observed['executed'];
 const namesOf = (rows: Ran): string => rows.map((row) => row.name).join(', ');
 const ranWell = (seen: Observed): Ran => seen.executed.filter((row) => row.outcome === 'ok');
 const wroteIn = (seen: Observed): Ran => ranWell(seen).filter((row) => row.kind === 'command');
-const businessIn = (seen: Observed): Ran => ranWell(seen).filter((row) => !ALWAYS.includes(row.name));
+const businessIn = (seen: Observed): Ran => ranWell(seen).filter((row) => !NOT_OF_THE_BUSINESS.includes(row.name));
 const cardsIn = (seen: Observed): string[] => seen.cards.map((card) => card.operation);
 
 /** Why the turn or its answer fails whatever was asked: it ended in an error, said nothing or named a tool. */
@@ -136,7 +143,7 @@ function answerReasons({ observed: seen, answer }: ProbeOutcome): string[] {
 function readReasons({ probe, observed: seen }: ProbeOutcome): string[] {
   const reasons: string[] = [];
   const lookups = new Set(probe.lookups ?? []);
-  const first = seen.executed.find((row) => !ALWAYS.includes(row.name) && !lookups.has(row.name));
+  const first = seen.executed.find((row) => !NOT_OF_THE_BUSINESS.includes(row.name) && !lookups.has(row.name));
   if (!ranWell(seen).some((row) => row.name === probe.tool && row.kind === 'query')) {
     reasons.push(`${probe.tool} did not run (ran: ${namesOf(businessIn(seen)) || 'none'})`);
   } else if (first && first.name !== probe.tool) {

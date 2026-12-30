@@ -126,3 +126,10 @@ def test_a_round_takes_the_browsers_tools_beside_the_most_a_page_offers():
     assert len(turn_in.model_validate({**TURN, "page_tools": page[:15] + TOOLS}).page_tools) == 18
     with pytest.raises(ValidationError):
         turn_in.model_validate({**TURN, "page_tools": page + TOOLS})
+
+
+def test_tools_a_page_offers_alone_go_alone_as_in_the_servers_turn():
+    # A report's notebook answers what is asked in it with its blocks, never with a read of the Hub.
+    notebook = [{"name": name, "description": "The notebook's.", "parameters": {"type": "object"}} for name in ("run_block", "cannot_answer")]
+    assert [tool["name"] for tool in turn(page_tools=TOOLS + notebook)["tools"]] == ["run_block", "cannot_answer"]
+    assert [tool["name"] for tool in turn()["tools"]] == ["hub_describe", "hub_read", "hub_write"]
