@@ -249,12 +249,12 @@ test('Mi certificado: a wrong password is refused; any authority\'s is kept, sho
   await expect(own.locator('[data-testid=verifactu-config-cert-error]')).toContainText('no es un certificado .p12/.pfx que abra esta contraseña');
   await expect(cert).toContainText('Sin cargar');
   expect(psql('select count(*) from verifactu_owncertificate')).toBe('0');
-  await flowShots(page, 'F02-refused', async (p) => {
-    await expect(shown(p).locator('[data-testid=verifactu-config-cert]')).toContainText('Sin cargar');
-  });
+  await flowShots(page, 'F02-refused', (p) => expect(shown(p).locator('[data-testid=verifactu-config-cert]')).toContainText('Sin cargar'));
 
-  // The same file with its password: no authority is refused here, the AEAT's test environment tries it.
+  // The same file with its password: no authority is refused here, the AEAT's test environment tries it. A second tap
+  // on «Subir» within a double tap of the first would be taken for its repeat.
   await password.fill(PASSWORD);
+  await afterADoubleTap(page);
   await own.locator('[data-testid=verifactu-config-cert-upload]').click();
   await expect(cert).toContainText('Cargado');
   await expect(cert).toContainText(HOLDER);
