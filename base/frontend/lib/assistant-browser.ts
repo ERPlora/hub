@@ -138,21 +138,21 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
     return { operation, input: (args.input ?? {}) as Asked['input'], kind, app, app_name };
   }
 
-  async function written(client: LiveClient, args: Record<string, unknown>, confirm: PageCall['confirm']) {
+  async function written(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
     const asked = askedOf(args, 'command');
     const { summary } = args;
     if (typeof summary !== 'string' || !summary.trim()) {
       throw new Error('The write needs `summary`, the sentence the person reads on the card: nothing was done. Call it again with it.');
     }
-    const shown = { ...asked, input: withAttachments(asked.input, attachedName) };
+    const shown = { ...asked, input: withAttachments(asked.input, files, attachedName) };
     const { accepted } = await confirm(writeCard(shown, summary, businessZoneNow(client)));
-    return accepted ? called(client, { ...asked, input: withAttachments(asked.input, attachedContent) }, ask) : cancelled(asked);
+    return accepted ? called(client, { ...asked, input: withAttachments(asked.input, files, attachedContent) }, ask) : cancelled(asked);
   }
 
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
     { ...DESCRIBE, run: async ({ app, operations }) => definitionsOf(String(app), (operations as unknown[] | undefined)?.map(String), files) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
-    { ...WRITE, run: async (args, _signal, { confirm }) => written(client, args, confirm) },
+    { ...WRITE, run: async (args, _signal, call) => written(client, args, call) },
   ];
 
   return {

@@ -1,6 +1,6 @@
 // The assistant that works from the browser: its model asks for an operation and this page calls it, with the same API
 // and session as the screens. A read runs at once; a write, only after the person says yes to its card.
-import { type Assistant, type AssistantCard, type AssistantPageTool, type ChatMessage, type Decision, installAssistant, pageReply } from '@erplora/ui/components';
+import { type AssistantCard, type AssistantPageTool, type Decision, type PageCall, pageReply } from '@erplora/ui/components';
 import { ApiError, type LiveClient } from '@erplora/ui/sdk';
 import type { SessionMe } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -35,6 +35,8 @@ const subscribe: LiveClient['stream']['subscribe'] = (op, _params, listener) => 
 const client = { api: { call }, stream: { subscribe } } as unknown as LiveClient;
 let ask: AskApproval;
 let cards: AssistantCard[];
+/** What the person attached in the conversation of the call. */
+let attached: PageCall['files'];
 
 const PAGE = assistantPage(() => ME);
 
@@ -47,12 +49,13 @@ async function run(name: string, args: Record<string, unknown>, accepted = true)
     cards.push(card);
     return { call_id: 'p1', accepted };
   };
-  const reply = await tool(name).run(args, new AbortController().signal, pageCall({ confirm }));
+  const reply = await tool(name).run(args, new AbortController().signal, pageCall({ confirm, files: attached }));
   return (reply as ReturnType<typeof pageReply>).parts;
 }
 
 beforeEach(() => {
   cards = [];
+  attached = [];
   ask = async () => null;
   call.mockReset();
   document.documentElement.lang = 'es';
@@ -220,21 +223,17 @@ describe('hub_write', () => {
 
 describe('a file the person attached, in a write', () => {
   const upload = { operation: 'base.file.upload', input: { name: 'albaran.pdf', content_base64: { $attachment: 'albaran.pdf' } }, summary: 'Guardar el albarán' };
-  const attached: ChatMessage = { role: 'user', content: [{ type: 'input_file', filename: 'albaran.pdf', mime_type: 'application/pdf', data: 'JVBERi0x' }] };
-
-  afterEach(() => installAssistant(undefined));
 
   it('goes whole to the API and by its name to the card, never to the model', async () => {
-    installAssistant({ state: { thread: { conversation: [attached] } } } as unknown as Assistant);
+    attached = [{ name: 'albaran.pdf', mime: 'application/pdf', data: 'JVBERi0x' }];
     call.mockResolvedValue({ path: 'albaran.pdf' });
     const { answer } = await run('hub_write', upload);
     expect(call).toHaveBeenCalledExactlyOnceWith('base.file.upload', { name: 'albaran.pdf', content_base64: 'JVBERi0x' });
-    expect(cards[0].fields[0].value).toContain('Content base64: albaran.pdf (');
+    expect(cards[0].fields[0].value).toContain('Content base64: albaran.pdf (6 B)');
     expect(JSON.stringify([cards, answer])).not.toContain('JVBERi0x');
   });
 
   it('that is not there is refused with no card and no call', async () => {
-    installAssistant({ state: { thread: { conversation: [] } } } as unknown as Assistant);
     await expect(run('hub_write', upload)).rejects.toThrow('no attachment "albaran.pdf"');
     expect(cards).toEqual([]);
     expect(call).not.toHaveBeenCalled();
