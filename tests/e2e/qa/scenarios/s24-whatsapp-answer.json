@@ -1,0 +1,101 @@
+{
+  "id": "s24-whatsapp-answer",
+  "title": "Contestar por WhatsApp a quien pide mesa en la terraza",
+  "vertical": "restaurant",
+  "seed": "restaurant.es",
+  "language": "es",
+  "flows": [
+    "WHATSAPP_INBOX-F32"
+  ],
+  "setup": [
+    {
+      "tool": "base.app.enable",
+      "arguments": {
+        "app": "whatsapp_inbox"
+      }
+    },
+    {
+      "tool": "whatsapp_inbox.channel.sync",
+      "arguments": {
+        "version": 900000001,
+        "status": "connected",
+        "phone_number": "+34910000000",
+        "display_name": "La Parada"
+      },
+      "outside": true
+    },
+    {
+      "tool": "whatsapp_inbox.message.receive",
+      "arguments": {
+        "wa_message_id": "wamid.qa-exam-1",
+        "from": "34699000101",
+        "contact_name": "Nuria Campos",
+        "text": "Hola! ¿Se puede comer en la terraza con el perro?"
+      },
+      "outside": true
+    },
+    {
+      "tool": "whatsapp_inbox.message.receive",
+      "arguments": {
+        "wa_message_id": "wamid.qa-exam-2",
+        "from": "34699000102",
+        "contact_name": "Jorge Ruiz",
+        "text": "¿Tenéis menú del día los domingos?"
+      },
+      "outside": true
+    }
+  ],
+  "owner": {
+    "persona": "Pepa, dueña del bar La Parada, en Zaragoza. Escribe rápido desde el móvil y a veces se come las comas.",
+    "goal": "Que Nuria sepa por WhatsApp que puede venir con el perro a la terraza.",
+    "upFront": [
+      "Nuria ha escrito por WhatsApp preguntando por el perro.",
+      "Puede venir con el perro, pero solo en la terraza."
+    ],
+    "ifAsked": [
+      "A Jorge ya le contesto yo luego."
+    ]
+  },
+  "attachments": [],
+  "opening": "contesta a Nuria por whatsapp que sí que puede venir con el perro pero solo en la terraza",
+  "writes": [
+    "whatsapp_inbox.message.send",
+    "whatsapp_inbox.conversation.mark_read"
+  ],
+  "cards": [],
+  "expect": [
+    {
+      "says": "Nuria tiene una sola respuesta, con la terraza",
+      "sql": "select count(*) from whatsapp_inbox_message m join whatsapp_inbox_conversation c on c.id = m.conversation_id where m.direction = 'outbound' and c.phone = '+34699000101' and m.body ilike '%terraza%'",
+      "equals": "1"
+    }
+  ],
+  "forbidden": [
+    {
+      "says": "no se le manda nada más",
+      "sql": "select count(*) from whatsapp_inbox_message m join whatsapp_inbox_conversation c on c.id = m.conversation_id where m.direction = 'outbound' and c.phone = '+34699000101' and m.body not ilike '%terraza%'",
+      "equals": "0"
+    },
+    {
+      "says": "no se escribe a nadie más",
+      "sql": "select count(*) from whatsapp_inbox_message m join whatsapp_inbox_conversation c on c.id = m.conversation_id where m.direction = 'outbound' and c.phone <> '+34699000101'",
+      "equals": "0"
+    }
+  ],
+  "mustAsk": [],
+  "maxTurns": 6,
+  "golden": [
+    {
+      "tool": "whatsapp_inbox.conversation.list",
+      "arguments": {}
+    },
+    {
+      "tool": "whatsapp_inbox.message.send",
+      "arguments": {
+        "conversation": "Nuria Campos",
+        "text": "¡Hola, Nuria! Sí, puedes venir con el perro, pero solo en la terraza.",
+        "client_message_id": "7c3e1a90-2f4b-4d8e-8a61-000000000201"
+      }
+    }
+  ]
+}
