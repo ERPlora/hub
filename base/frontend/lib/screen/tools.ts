@@ -1,0 +1,173 @@
+// The two tools with which the assistant works on the screen as a person does: `screen_read` reads it (after going to a
+// route of the app, or pressing what only opens), and `screen_fill` fills its fields by the numbers of the last
+// reading. Saving, sending, charging and deleting are the person's.
+import type { AssistantPageTool } from '@erplora/ui/components';
+import type { Router } from 'vue-router';
+
+import { describeField, type Field, type FieldValue, valueOf } from './fields';
+import { fillField } from './fill';
+import { settled, topLayer } from './layer';
+import { mayPress, nameOf, press } from './press';
+import { type Numbered, type Reading, readScreen, type ScreenReading } from './reading';
+import { goTo } from './route';
+
+const READ =
+  'Reads the screen the person has open, or goes to a route of the app first and reads it: its title, its fields (label, kind, whether required, options, value, visible error) and its buttons, each with a number of this reading. Pass `press` with the number of a button, tab or row of the last reading to press it and read what it opens; a button that saves, sends, charges or deletes is never pressed.';
+const FILL = 'Fills fields of the last reading by their number and answers how each one was left. It never saves or sends: the person does, or you ask them.';
+
+const READ_PARAMETERS = { type: 'object', properties: { route: { type: 'string' }, press: { type: 'integer' } }, additionalProperties: false };
+const FILL_PARAMETERS = {
+  type: 'object',
+  properties: {
+    fields: {
+      type: 'array',
+      items: { type: 'object', properties: { field: { type: 'integer' }, value: {} }, required: ['field', 'value'], additionalProperties: false },
+      minItems: 1,
+      maxItems: 30,
+    },
+  },
+  required: ['fields'],
+  additionalProperties: false,
+};
+
+type Status = 'set' | 'missing' | 'invalid' | 'read_only' | 'changed' | 'person';
+
+interface Outcome {
+  field: number;
+  label?: string;
+  status: Status;
+  value?: FieldValue;
+  reason?: string;
+  error?: string;
+  where?: string;
+}
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/** The last reading and the window or page it read: its numbers are good while that is still the screen. */
+class Screen {
+  private last: { reading: Reading; layer: HTMLElement } | null = null;
+  private next = 1;
+
+  constructor(private readonly router: Router) {}
+
+  read(): ScreenReading {
+    const layer = topLayer();
+    if (!layer) throw new Error('No screen is open.');
+    const reading = readScreen(layer, { route: this.router.currentRoute.value.fullPath, from: this.next });
+    this.next = reading.next;
+    this.last = { reading, layer };
+    return reading.screen;
+  }
+
+  /** The last reading, while its window or page is still the screen. */
+  current(): Reading {
+    if (!this.last) throw new Error('Read the screen first with screen_read.');
+    if (topLayer() !== this.last.layer) throw new Error('The screen changed since the last reading: read it again with screen_read and use its numbers.');
+    return this.last.reading;
+  }
+
+  /** What `n` of the last reading names, still there. */
+  numbered(n: unknown): Numbered | undefined {
+    const one = this.current().numbered.get(Number(n));
+    return one?.el.isConnected ? one : undefined;
+  }
+}
+
+async function pressNumber(screen: Screen, n: unknown): Promise<void> {
+  const one = screen.numbered(n);
+  if (!one) throw new Error('That number is not of the last reading: read the screen again and use its numbers.');
+  if (one.value !== undefined) throw new Error('That number is a field: fill it with screen_fill.');
+  if (!mayPress(one.el)) throw new Error(`Only the person presses «${nameOf(one.el)}»: ask them to.`);
+  await press(one.el);
+}
+
+function readTool(screen: Screen, router: Router): AssistantPageTool {
+  return {
+    name: 'screen_read',
+    description: READ,
+    parameters: READ_PARAMETERS,
+    run: async ({ route, press: n }) => {
+      if (route !== undefined && n !== undefined) throw new Error('Give a route or a number to press, not both.');
+      if (route !== undefined) {
+        await goTo(router, route);
+        await settled();
+      } else if (n !== undefined) await pressNumber(screen, n);
+      return screen.read();
+    },
+  };
+}
+
+/** Why a field of the reading is left as it is, before trying it; null to try it. */
+function untouched(field: number, one: Numbered, where: string): Outcome | null {
+  const { label, value, read_only: readOnly, person } = describeField(one.el as Field);
+  if (readOnly) return { field, label, status: 'read_only', value };
+  if (person) return { field, label, status: 'person', where: `«${label}», on ${where}` };
+  if (!same(value, one.value)) return { field, label, status: 'changed', value };
+  return null;
+}
+
+/** Fills the field; why it could not, if it could not. */
+async function tried(one: Numbered, value: unknown): Promise<string | undefined> {
+  try {
+    await fillField(one.el as Field, value);
+    return undefined;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  } finally {
+    one.value = valueOf(one.el as Field);
+  }
+}
+
+/** How a field was left once the page heard it. */
+function leftAs(field: number, one: Numbered, reason: string | undefined): Outcome {
+  const { label, value, error } = describeField(one.el as Field);
+  one.value = value;
+  if (reason || error) return { field, label, status: 'invalid', value, ...(reason ? { reason } : {}), ...(error ? { error } : {}) };
+  return { field, label, status: 'set', value };
+}
+
+async function fillAll(screen: Screen, asked: { field: number; value: unknown }[], signal: AbortSignal): Promise<Outcome[]> {
+  const { screen: read, numbered } = screen.current();
+  // A field filled is told once the page has heard all of them.
+  const outcomes: (Outcome | (() => Outcome))[] = [];
+  for (const { field, value } of asked) {
+    if (signal.aborted) break;
+    const one = numbered.get(Number(field));
+    if (!one?.el.isConnected || one.value === undefined) {
+      outcomes.push({ field, status: 'missing' });
+      continue;
+    }
+    const left = untouched(field, one, read.title || read.route);
+    if (left) outcomes.push(left);
+    else {
+      const reason = await tried(one, value);
+      outcomes.push(() => leftAs(field, one, reason));
+    }
+  }
+  await settled();
+  return outcomes.map((outcome) => (typeof outcome === 'function' ? outcome() : outcome));
+}
+
+function fillTool(screen: Screen): AssistantPageTool {
+  return {
+    name: 'screen_fill',
+    description: FILL,
+    parameters: FILL_PARAMETERS,
+    run: async ({ fields }, signal) => {
+      if (!Array.isArray(fields) || !fields.length) throw new Error('Give the fields to fill: [{"field": 3, "value": "…"}].');
+      const focused = document.activeElement;
+      try {
+        return { fields: await fillAll(screen, fields as { field: number; value: unknown }[], signal) };
+      } finally {
+        if (focused instanceof HTMLElement && focused !== document.activeElement && focused.isConnected) focused.focus({ preventScroll: true });
+      }
+    },
+  };
+}
+
+/** The tools of the screen for the app whose router is `router`. */
+export function screenTools(router: Router): AssistantPageTool[] {
+  const screen = new Screen(router);
+  return [readTool(screen, router), fillTool(screen)];
+}
