@@ -1,11 +1,15 @@
 // The assistant that works from the browser (BASE-F144), beside the server's: its model asks for an operation and the
 // page calls the Hub's API as the person. The model is a script here, in the page's requests: what it asks for, round by
 // round. The API, the card and the database are the stack's own.
+import { copyFileSync } from 'node:fs';
+
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { askForACard, card, decide, freshPage, lastAnswer, panel, receipts, shots } from './assistant-panel';
+import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
+import { THREE_SIZES } from './page-on-view';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 
@@ -59,6 +63,12 @@ async function openTheBrowsers(page: Page): Promise<void> {
 /** What the tools answered the model, in the last round it received. */
 const heard = (seen: Turn[]): string[] => seen.at(-1)!.messages.filter(({ role }) => role === 'tool').map(({ content }) => String(content));
 
+/** The captures at the three sizes, kept in the run's own output too: a stack that removes its worktree keeps them. */
+async function shotsKept(page: Page, key: string, ready?: () => Promise<void>): Promise<void> {
+  await shots(page, key, ready);
+  for (const { label } of THREE_SIZES) copyFileSync(shot(`APP-BASE-9-${key}-${label}`), test.info().outputPath(`${key}-${label}.png`));
+}
+
 const named = async (context: BrowserContext, name: string): Promise<number> =>
   (await api<{ rows: unknown[] }>(context, A, 'GET', `/demo/items?search=${encodeURIComponent(name)}`)).data.rows.length;
 
@@ -79,7 +89,7 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
   await askForACard(page, `Crea ${name}`);
   await expect(card(page)).toContainText(`Create in Demo: ${name}`);
   expect(await named(context, name)).toBe(0);
-  await shots(page, 'BASE-F144-CARD', () => expect(card(page)).toBeVisible());
+  await shotsKept(page, 'BASE-F144-CARD', () => expect(card(page)).toBeVisible());
   await page.setViewportSize({ width: 1440, height: 900 });
   await decide(page, 'submit');
   await expect(lastAnswer(page)).toContainText('Listo.');
@@ -98,12 +108,12 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
   await expect(receipts(page).last()).toContainText('Not done, cancelled: Create in Demo');
   expect(await named(context, `${name} no`)).toBe(0);
   expect(heard(seen).at(-1)).toContain('base.assistant_not_confirmed');
-  await shots(page, 'BASE-F144-PANEL');
+  await shotsKept(page, 'BASE-F144-PANEL');
 });
 
 test('BASE-F144 — what the person may not do, the API refuses and the model hears it', async ({ browser }) => {
   const page = await freshPage(browser, EMPLOYEE);
-  const seen = await scripted(page, [[['hub_write', { operation: 'base.role.create', input: { name: 'Nuevo' } }]]]);
+  const seen = await scripted(page, [[['hub_write', { operation: 'base.role.create', input: { name: 'Nuevo', based_on: 'employee' } }]]]);
   await openTheBrowsers(page);
   await askForACard(page, 'Crea un rol');
   await decide(page, 'submit');
