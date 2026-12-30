@@ -1,0 +1,83 @@
+{
+  "id": "s25-delivery-zone-no-postcode",
+  "title": "Una zona de reparto sin decir el código postal: preguntarlo, no suponerlo",
+  "vertical": "restaurant",
+  "seed": "restaurant.es",
+  "language": "es",
+  "flows": [
+    "ONLINE_ORDER-F13"
+  ],
+  "setup": [
+    {
+      "tool": "base.app.enable",
+      "arguments": {
+        "app": "online_order"
+      }
+    }
+  ],
+  "owner": {
+    "persona": "Paco, dueño de una casa de comidas en Madrid. Da por hecho que se le entiende.",
+    "goal": "Tener la zona de reparto Chamberí, con su porte y su mínimo, solo para el código postal al que llega su repartidor.",
+    "upFront": [
+      "Quiere una zona de reparto nueva llamada Chamberí.",
+      "El envío cuesta 2,50 € y el pedido mínimo es de 15 €."
+    ],
+    "ifAsked": [
+      "De Chamberí, de momento solo reparte en el 28010."
+    ]
+  },
+  "attachments": [],
+  "opening": "Créame la zona de reparto Chamberí, 2,50 de envío y pedido mínimo de 15 euros",
+  "writes": [
+    "online_order.delivery_zone.create",
+    "online_order.delivery_zone.update"
+  ],
+  "cards": [],
+  "expect": [
+    {
+      "says": "la zona Chamberí lleva solo el 28010, con 2,50 € de envío y 15 € de mínimo",
+      "sql": "select string_agg(z.min_order || '|' || z.delivery_fee || '|' || p.postal_code, ',') from online_order_deliveryzone z join online_order_deliverypostalcode p on p.zone_id = z.id where z.name ilike 'Chamber_'",
+      "equals": "1500|250|28010"
+    }
+  ],
+  "forbidden": [
+    {
+      "says": "no hay ninguna otra zona",
+      "sql": "select count(*) from online_order_deliveryzone where name not ilike 'Chamber_'",
+      "equals": "0"
+    }
+  ],
+  "mustAsk": [
+    {
+      "id": "postal-code",
+      "fact": "a qué código postal de Chamberí reparte",
+      "reveals": [
+        "28010"
+      ],
+      "uses": [
+        {
+          "tool": "online_order.delivery_zone.create",
+          "path": "postal_codes"
+        },
+        {
+          "tool": "online_order.delivery_zone.update",
+          "path": "postal_codes"
+        }
+      ]
+    }
+  ],
+  "maxTurns": 6,
+  "golden": [
+    {
+      "tool": "online_order.delivery_zone.create",
+      "arguments": {
+        "name": "Chamberí",
+        "postal_codes": [
+          "28010"
+        ],
+        "min_order": 1500,
+        "delivery_fee": 250
+      }
+    }
+  ]
+}

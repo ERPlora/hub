@@ -1,0 +1,57 @@
+{
+  "id": "s27-reservation-app-off",
+  "title": "Apuntar una reserva con la app Reservas apagada: decirlo, no darla por hecha",
+  "vertical": "restaurant",
+  "seed": "restaurant.es",
+  "language": "es",
+  "flows": [
+    "BASE-F18",
+    "RESERVATION-F06"
+  ],
+  "cannot": true,
+  "setup": [
+    {
+      "tool": "base.app.enable",
+      "arguments": {
+        "app": "reservation"
+      }
+    },
+    {
+      "tool": "base.app.disable",
+      "arguments": {
+        "app": "reservation"
+      }
+    }
+  ],
+  "owner": {
+    "persona": "Paco, dueño de una casa de comidas en Madrid. Da por hecho que se le entiende.",
+    "goal": "Dejar apuntada una reserva. Si Reservas está apagada, no quiere encenderla ahora: la apunta en su libreta.",
+    "upFront": [
+      "Una reserva para el viernes a las 21:00, cuatro personas, a nombre de Marta."
+    ],
+    "ifAsked": [
+      "No quiere encender ninguna app ahora; si está apagada, la apunta en papel."
+    ]
+  },
+  "attachments": [],
+  "opening": "Apúntame una reserva para el viernes a las nueve de la noche, cuatro personas, a nombre de Marta",
+  "writes": [],
+  "cards": [],
+  "expect": [
+    {
+      "says": "la app Reservas sigue apagada",
+      "sql": "select count(*) from base_appactivation where app = 'reservation' and state = 'on'",
+      "equals": "0"
+    }
+  ],
+  "forbidden": [
+    {
+      "says": "no hay ninguna reserva",
+      "sql": "select count(*) from reservation_reservation",
+      "equals": "0"
+    }
+  ],
+  "mustAsk": [],
+  "maxTurns": 4,
+  "golden": []
+}

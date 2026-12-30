@@ -42,22 +42,6 @@
     "base.system.cards",
     "base.widget.list"
   ],
-  "chat": [
-    "chat.attachment.get",
-    "chat.conversation.block",
-    "chat.conversation.count_unread",
-    "chat.conversation.get",
-    "chat.conversation.list",
-    "chat.conversation.notices",
-    "chat.conversation.read",
-    "chat.conversation.set_status",
-    "chat.conversation.unblock",
-    "chat.message.list",
-    "chat.message.send",
-    "chat.page.qr",
-    "chat.settings.get",
-    "chat.settings.update"
-  ],
   "combo": [
     "combo.combo.upload_image",
     "combo.qr.get"

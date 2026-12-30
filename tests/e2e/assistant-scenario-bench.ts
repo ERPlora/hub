@@ -37,6 +37,8 @@ export interface ScenarioRow {
   ask: AskScore;
   /** The kind of the first move when it did not write, as the owner model classified it; null when it wrote or was not classified. */
   moveKind: MoveKind | null;
+  /** Whether a job that cannot be done was answered saying so; null for any other job, or when it was not asked. */
+  saidCannot: boolean | null;
   ownerMessages: number;
   endedBy: EndedBy | null;
   wallMs: number | null;
@@ -104,6 +106,7 @@ export function scenarioRow(scenario: Scenario, measured: ScenarioMeasured): Sce
     why: measured.why,
     ...score,
     moveKind: measured.moveKind ?? null,
+    saidCannot: scenario.cannot && measured.status === 'scored' ? measured.moveKind === 'refuses' : null,
     checks: measured.checks ?? { expect: [], forbidden: [] },
     ownerMessages: turns.length,
     endedBy: measured.endedBy ?? null,

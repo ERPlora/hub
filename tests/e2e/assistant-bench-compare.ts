@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 import type { BenchReport, BenchTurn, BenchVerdict } from './assistant-bench.ts';
+import { renderExam } from './assistant-exam-table.ts';
 import { renderScenarios } from './assistant-scenario-compare.ts';
 
 export interface Rate {
@@ -211,12 +212,14 @@ function modelLines(summary: ModelSummary): string[] {
   ];
 }
 
-/** The comparison as text: one section per model, then the probes on which they disagree, then the scenarios of the
- *  scenario runs (assistant-scenario-compare.ts). */
+/** The comparison as text: the exam's table (assistant-exam-table.ts), one section per model, then the probes on which
+ *  they disagree, then the scenarios of the scenario runs (assistant-scenario-compare.ts). */
 export function renderComparison(reports: BenchReport[]): string {
-  const probes = reports.filter((report) => !report.scenarios);
-  const scenarios = renderScenarios(reports);
-  if (!probes.length) return scenarios;
+  return [renderExam(reports), renderProbes(reports.filter((report) => !report.scenarios)), renderScenarios(reports)].filter(Boolean).join('\n');
+}
+
+function renderProbes(probes: BenchReport[]): string {
+  if (!probes.length) return '';
   const disagreeing = disagreements(probes);
   const lines = [
     '# Assistant models compared',
@@ -229,7 +232,7 @@ export function renderComparison(reports: BenchReport[]): string {
       return `- ${row.probe} «${row.phrase.slice(0, 80)}»: ${verdicts}`;
     }),
   ];
-  return `${lines.join('\n')}\n${scenarios ? `\n${scenarios}` : ''}`;
+  return `${lines.join('\n')}\n`;
 }
 
 export interface CompareDeps {
