@@ -226,6 +226,11 @@ class AssistantStep(In):
         None,
         description="With `ask`: tells whoever asked for a change, once per change, that it waits for a person's yes.",
     )
+    also: Annotated[dict[InputName, _text(500, 1)], Field(max_length=5)] | None = Field(
+        None,
+        description="More data it hands over beside its answer, `{name: what to write in it}`: later steps read "
+        "`steps.<id>.<name>`, a text, empty when it writes nothing.",
+    )
     max_rounds: int = Field(6, ge=1, le=10, description="Most times it may answer before it must be done: 1 to 10.")
     run_if: StepCondition | None = Field(None, description=D_RUN_IF)
     on_error: Literal["stop", "continue"] | None = Field(None, description=D_ON_ERROR)

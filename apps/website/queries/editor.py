@@ -18,7 +18,6 @@ from live.operations import INTERNAL, operation
 from apps.website import other_pages, reviews
 from apps.website.models import Image, Site
 from apps.website.qr import qr_file
-from apps.website.queries.catalog import SOURCES, _source_on, read_catalog, source_categories
 from apps.website.render import local_day, render_site
 from apps.website.schemas import (
     CategoriesIn,
@@ -38,6 +37,7 @@ from apps.website.schemas import (
 )
 from base.images import read_kept
 from base.operations import business_currency, business_name
+from base.public_catalog import SOURCES, read_catalog, source_categories, source_on
 from base.qr import QrOut, public_url
 from base.registry import hub_by_slug
 
@@ -256,7 +256,7 @@ def get_qr(ctx: OperationContext, data: QrIn) -> dict:
     },
 )
 def list_categories(ctx: OperationContext, data: CategoriesIn) -> dict:
-    if not _source_on(ctx.scope, data.source):
+    if not source_on(ctx.scope, data.source):
         return {"categories": []}
     reader = replace(ctx, permissions=ctx.permissions | SOURCES[data.source])
     return {"categories": [{"id": row.id, "name": row.name} for row in source_categories(reader, data.source)]}
@@ -321,7 +321,7 @@ def get_category(ctx: OperationContext, data: CategoryIn) -> dict:
     """A category the catalog can show, by its name: among Inventory's or Services' (the ones on in the business), as
     the editor lists them (``website.catalog.categories``)."""
     for source in SOURCES:
-        if not _source_on(ctx.scope, source):
+        if not source_on(ctx.scope, source):
             continue
         reader = replace(ctx, permissions=ctx.permissions | SOURCES[source])
         found = next((row for row in source_categories(reader, source) if row.id == data.id), None)

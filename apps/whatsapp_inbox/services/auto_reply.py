@@ -1,14 +1,18 @@
 """The automatic reply in a conversation a person of the team has (WHATSAPP_INBOX-F41): what it sends, only while nobody
 has it, and resuming it by hand."""
 
+import datetime as dt
+
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 from live.outbox import record_event
 
 from apps.whatsapp_inbox import clock, events
-from apps.whatsapp_inbox.models.conversations import Message
-from apps.whatsapp_inbox.notify_schemas import NotifyIn
+from apps.whatsapp_inbox.catalog_messages import ABOVE, catalog_messages
+from apps.whatsapp_inbox.formatting import whatsapp_text
+from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.queries.conversations import conversation_out, find_conversation
+from apps.whatsapp_inbox.queries.public_info import shown_catalog, website_address
 from apps.whatsapp_inbox.queries.reads import live_conversations
 from apps.whatsapp_inbox.schemas.auto_reply import AutoReplyIn, AutoReplyOut
 from apps.whatsapp_inbox.schemas.conversations import ConversationOut, FlaggedOut
@@ -16,8 +20,11 @@ from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
 from base.services import auto_reply
 
 from .conversations import flag
-from .sending import notify
+from .sending import send_texts
 from .writes import _save
+
+#: How long a menu of several messages is not sent again to who already has it: she only has to scroll up.
+SAME_MENU = dt.timedelta(hours=1)
 
 
 # Not an assistant tool: its people write with ``message.send``; this is what the ready-made replies send.
@@ -34,7 +41,19 @@ def send_auto_reply(ctx: OperationContext, data: AutoReplyIn) -> dict:
     conversation = live_conversations().select_for_update().filter(phone=data.phone).first()
     if conversation is not None and conversation.auto_reply_paused(clock.now()) and not data.after_yes:
         return {"sent": False, "message_id": None}
-    return {"sent": True, "message_id": notify(ctx, NotifyIn(phone=data.phone, text=data.text)).id}
+    menu = catalog_messages(shown_catalog(ctx), data.catalog, website_address(ctx)) if data.catalog else []
+    if len(menu) > 1 and conversation is not None and _just_sent(conversation, menu):
+        menu = [str(ABOVE)]
+    return {"sent": True, "message_id": send_texts(ctx, data.phone, [data.text, *menu])[0]}
+
+
+def _just_sent(conversation: Conversation, texts: list[str]) -> bool:
+    """Whether every one of ``texts`` is already in the conversation, sent less than ``SAME_MENU`` ago."""
+    sent = Message.objects.filter(
+        conversation=conversation, direction=Message.Direction.OUTBOUND, sent_at__gt=clock.now() - SAME_MENU
+    ).exclude(status=Message.Status.FAILED)
+    wanted = {whatsapp_text(text) for text in texts}
+    return wanted <= set(sent.filter(body__in=wanted).values_list("body", flat=True))
 
 
 # Not an assistant tool: only the ready-made replies tell a customer to wait; ``conversation.flag`` is the person's.

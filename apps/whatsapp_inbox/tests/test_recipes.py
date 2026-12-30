@@ -138,6 +138,7 @@ def test_every_recipe_has_an_id_and_its_words():
         "reservation_confirmed",
         "appointment_from_whatsapp",
         "reservation_from_whatsapp",
+        "questions_from_whatsapp",
     ]
     for recipe in RECIPES:
         assert {"name", "summary", "description", "trigger", "steps", "grants"} <= set(recipe)
@@ -149,6 +150,7 @@ def test_the_gallery_offers_the_answer_that_books_appointments_beside_the_table_
     assert sorted(ref for ref in offered() if ref.startswith("whatsapp_inbox/")) == [
         "whatsapp_inbox/appointment_confirmed",
         "whatsapp_inbox/appointment_from_whatsapp",
+        "whatsapp_inbox/questions_from_whatsapp",
         "whatsapp_inbox/reservation_confirmed",
         "whatsapp_inbox/reservation_from_whatsapp",
     ]
@@ -278,7 +280,7 @@ THEIR_CARD = "{{steps.s6.id}}{{steps.s7.id}}"
 THEIR_NUMBER = "steps.s1.phone"
 
 
-def test_the_table_answer_cancels_only_their_latest_reservation_and_on_their_behalf():
+def test_the_table_answer_cancels_only_their_next_reservation_and_on_their_behalf():
     """F25: ``on_behalf_of`` is fixed by the step (FLOW-F38), which the assistant never sees nor can change: the prompt
     does not ask it for it, and still names the reservation it may cancel, the one read before by their number."""
     for language in ("en", "es"):
@@ -360,11 +362,11 @@ ASSISTANT = {BOOKING_REF: "s10", TABLE_REF: "s10"}
 PINNED = {
     BOOKING_REF: {
         "customer.customer.by_phone": {"phone": "steps.s1.phone"},
-        "appointment.appointment.list_for_customer": {"customer_id": "steps.s6.id", "limit": 1},
+        "appointment.appointment.list_for_customer": {"customer_id": "steps.s6.id", "upcoming": True, "limit": 1},
     },
     TABLE_REF: {
         "customer.customer.by_phone": {"phone": "steps.s1.phone"},
-        "reservation.reservation.list": {"guest_phone": "steps.s1.phone", "sort": "-starts_at", "limit": 1},
+        "reservation.reservation.list": {"guest_phone": "steps.s1.phone", "upcoming": True, "limit": 1},
     },
 }
 
@@ -412,6 +414,16 @@ def test_an_answer_never_claims_a_progress_it_cannot_see(ref):
     assert "being seen to" not in prompt
     assert "say only that it is not confirmed yet" in prompt
     assert "answered with an apology was not attended to" in prompt
+
+
+@pytest.mark.parametrize("ref", ANSWERS)
+def test_an_answer_that_cannot_see_the_booking_they_mean_leaves_the_change_for_the_team(ref):
+    """F22, F25: with none standing, or one of another day than the one it is shown, nothing waits for the owner, so the
+    team has to hear of it."""
+    for language, words in (("en", "is on another day or time"), ("es", "es de otro día u hora")):
+        [line] = [line for line in assistant_step(ref, language)["prompt"].splitlines() if words in line]
+        assert "`for_the_team`" in line, language
+        assert {"en": "With none still standing", "es": "Si no hay ninguna en pie"}[language] in line
 
 
 @pytest.mark.parametrize("ref", ANSWERS)
@@ -498,19 +510,11 @@ def test_an_answer_stops_on_a_message_with_no_text_and_marks_her_when_nothing_ca
     assert steps[4]["operation"] == "whatsapp_inbox.message.auto_reply"  # the thanks, only once it can go
 
 
-def test_the_appointment_answer_thanks_and_says_sorry_in_the_business_s_language():
-    steps = recipes.build(offered()[BOOKING_REF], "es")["steps"]
+@pytest.mark.parametrize("ref", ANSWERS)
+def test_an_answer_thanks_and_says_sorry_in_the_business_s_language(ref):
+    steps = recipes.build(offered()[ref], "es")["steps"]
     thanks, _reply, sorry, _again = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.auto_reply"]
-    assert thanks["params"]["text"] == "¡Gracias por escribirnos! Miro la agenda y te contesto ahora mismo."
-    assert sorry["params"]["text"] == (
-        "Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí en cuanto pueda."
-    )
-
-
-def test_the_table_answer_thanks_and_says_sorry_in_the_business_s_language():
-    steps = recipes.build(offered()[TABLE_REF], "es")["steps"]
-    thanks, _reply, sorry, _again = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.auto_reply"]
-    assert thanks["params"]["text"] == "¡Gracias por escribirnos! Miro el libro de reservas y te contesto ahora mismo."
+    assert thanks["params"]["text"] == "¡Gracias por escribirnos! Lo miro y te contesto ahora mismo."
     assert sorry["params"]["text"] == (
         "Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí en cuanto pueda."
     )

@@ -50,7 +50,7 @@ SEND = "/internal/whatsapp/send"
 TABLE_REF = "whatsapp_inbox/reservation_from_whatsapp"
 BOOKING_REF = "whatsapp_inbox/appointment_from_whatsapp"
 LUCIA = "+34600111222"
-THANKS = "Thanks for writing! Let me check the reservations book and I will come straight back to you."
+THANKS = "Thanks for writing! Let me look and I will come straight back to you."
 WAIT = "Let me check it with the restaurant, I will confirm shortly."
 SORRY = "Sorry, I cannot answer you right now. Someone from the team will write to you here as soon as they can."
 
@@ -615,7 +615,7 @@ CREATE_APPOINTMENT = "appointment.appointment.create"
 RESCHEDULE_APPOINTMENT = "appointment.appointment.reschedule"
 CANCEL_APPOINTMENT = "appointment.appointment.cancel"
 SLOTS = "appointment.availability.slots"
-DIARY_THANKS = "Thanks for writing! Let me check the diary and I will come straight back to you."
+DIARY_THANKS = "Thanks for writing! Let me look and I will come straight back to you."
 DIARY_WAIT = "Let me check it with the salon, I will confirm shortly."
 
 
