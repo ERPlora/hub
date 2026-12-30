@@ -19,9 +19,11 @@ from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
     CHAT,
     CREATE_APPOINTMENT,
     DIARY_THANKS,
+    DIARY_WAIT,
     LUCIA,
     SORRY,
     THANKS,
+    WAIT,
     answer_yes,
     booking,
     door_takes,
@@ -85,7 +87,7 @@ def test_a_table_said_in_three_messages_is_booked_after_the_owner_s_yes_and_the_
     assert (reservation.date, reservation.time, reservation.party_size, reservation.guest_phone) == (
         day, dt.time(21, 0), 4, LUCIA
     )
-    assert outbound() == [THANKS, "¿Para qué día y a qué hora?", "¿Cuántos sois?", "¡Listo! Mesa para 4 a las 21:00."]
+    assert outbound() == [THANKS, "¿Para qué día y a qué hora?", "¿Cuántos sois?", WAIT, "¡Listo! Mesa para 4 a las 21:00."]
 
 
 def test_an_appointment_said_in_two_messages_is_booked_after_the_owner_s_yes_and_the_thanks_goes_once(
@@ -109,7 +111,7 @@ def test_an_appointment_said_in_two_messages_is_booked_after_the_owner_s_yes_and
     tick()
 
     assert Appointment.objects.get().start == at(MONDAY, "11:30")
-    assert outbound() == [DIARY_THANKS, "¿Qué día y a qué hora?", "¡Reservada el lunes a las 11:30!"]
+    assert outbound() == [DIARY_THANKS, "¿Qué día y a qué hora?", DIARY_WAIT, "¡Reservada el lunes a las 11:30!"]
 
 
 def test_what_the_assistant_says_to_itself_never_reaches_the_customer(gateway, tick):
@@ -130,7 +132,7 @@ def test_an_answer_that_could_not_be_handed_over_is_an_apology_and_never_the_ass
 ):
     """F20: the table was already booked with the owner's yes, so the apology says nothing of the book."""
     restaurant()
-    door_takes(gateway, 2)
+    door_takes(gateway, 3)
     day = timezone.localdate() + dt.timedelta(days=3)
     table = {"guest_name": "Lucía", "date": day.isoformat(), "time": "21:00", "party_size": 4, "source": "whatsapp"}
     gateway.reply(CHAT, json=wants("reservation.reservation.create", table))
@@ -144,7 +146,7 @@ def test_an_answer_that_could_not_be_handed_over_is_an_apology_and_never_the_ass
     tick()
 
     assert Reservation.objects.count() == 1
-    assert outbound() == [THANKS, SORRY]
+    assert outbound() == [THANKS, WAIT, SORRY]
     assert Conversation.objects.get().needs_attention is True
 
 

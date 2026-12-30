@@ -26,6 +26,8 @@ const KEY = 'FIX-HUB-WHATSAPP-INBOX-AUTO-REPLY-CANNOT-CANCEL-A-RESERVATION';
 const OTHER_KEY = 'FIX-HUB-WHATSAPP-INBOX-TABLE-REPLY-CAN-CANCEL-ANOTHER-CUSTOMERS-RESERVATION';
 const ANSWER = 'whatsapp_inbox/reservation_from_whatsapp';
 const THANKS = 'Thanks for writing! Let me check the reservations book and I will come straight back to you.';
+/** What tells them it waits for the owner's yes, when the assistant words nothing of its own. */
+const WAIT = 'Let me check it with the restaurant, I will confirm shortly.';
 /** The day this spec books on, and how its slot and open day are known again (slots have no name). */
 const BOOK = { day: madridDay(3), sentinel: 77, reason: 'E2E WhatsApp table cancel open' };
 const DAY = BOOK.day;
@@ -64,8 +66,8 @@ for (const viewport of VIEWPORTS) {
       expect(psql(`select status from flow_flowrun where flow_id = '${flowId}'`)).toBe('asking');
       expect(await reservationStatus(context, reservation)).toBe(before);
       expect(
-        psql(`select body from whatsapp_inbox_message where conversation_id = '${message.conversation_id}' and direction = 'outbound'`),
-      ).toBe(THANKS);
+        psql(`select body from whatsapp_inbox_message where conversation_id = '${message.conversation_id}' and direction = 'outbound' order by created_at, id`),
+      ).toBe(`${THANKS}\n${WAIT}`);
 
       // The owner finds the cancellation in «Waiting for your answer», naming the reservation by its guest, day and
       // time, never by its id.
@@ -88,10 +90,10 @@ for (const viewport of VIEWPORTS) {
       expect(chats(provider())).toHaveLength(answered + 1);
       expect(JSON.stringify(provider().seen.at(-1)?.body)).toContain('"role":"tool"');
       await expect.poll(() => psql(`select status from flow_flowrun where flow_id = '${flowId}'`)).toBe('succeeded');
-      // What the assistant said then went to them, after the thanks.
+      // What the assistant said then went to them, after the thanks and the notice to wait.
       expect(
         psql(`select count(*) from whatsapp_inbox_message where conversation_id = '${message.conversation_id}' and direction = 'outbound'`),
-      ).toBe('2');
+      ).toBe('3');
     } finally {
       await context.close();
     }

@@ -52,6 +52,7 @@ const detail = (over: Partial<ConversationDetailOut> = {}): ConversationDetailOu
   window_expires_at: '2099-10-16T09:50:00Z',
   can_send: true,
   send_blocked: null,
+  auto_reply_paused_until: null,
   ...over,
 });
 const message = (id: string, sent_at: string): MessageOut => ({
@@ -299,6 +300,31 @@ describe('ConversationPanel: assignment and status (WHATSAPP_INBOX-F07, F35)', (
     await click(s.inDoc('whatsapp-inbox-detail-assign-me'));
     await flush();
     expect(s.find('whatsapp-inbox-action-error').text()).toContain('This conversation is already with Marta.');
+  });
+});
+
+describe('ConversationPanel: the automatic answer, paused while a person has the conversation (WHATSAPP_INBOX-F41)', () => {
+  const PAUSED = { auto_reply_paused_until: '2099-10-15T14:00:00Z' };
+
+  it('says it is paused only when it is, and resumes it', async () => {
+    const s = await setup();
+    expect(s.inDoc('whatsapp-inbox-auto-reply-paused')).toBeNull();
+    await s.result(DETAIL, detail(PAUSED));
+    expect(s.inDoc('whatsapp-inbox-auto-reply-paused')).not.toBeNull();
+    s.answer(200, detail());
+    await click(s.inDoc('whatsapp-inbox-auto-reply-resume'));
+    expect(s.sent().at(-1)).toEqual({ method: 'POST', path: '/api/whatsapp_inbox/conversations/resume_auto_reply', query: {}, body: { id: 'c1' } });
+    await s.result(DETAIL, detail());
+    expect(s.inDoc('whatsapp-inbox-auto-reply-paused')).toBeNull();
+  });
+
+  it('a refused resume says why and stays paused', async () => {
+    const s = await setup(PAUSED, { session: EMPLOYEE });
+    s.answer(409, { error: { code: 'internal_error', message: 'Not now.' } });
+    await click(s.inDoc('whatsapp-inbox-auto-reply-resume'));
+    await flush();
+    expect(s.find('whatsapp-inbox-action-error').text()).toContain('Not now.');
+    expect(s.inDoc('whatsapp-inbox-auto-reply-paused')).not.toBeNull();
   });
 });
 

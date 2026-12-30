@@ -45,6 +45,8 @@ export interface ConversationDetailOut extends ConversationOut {
   window_expires_at: string | null;
   can_send: boolean;
   send_blocked: SendBlocked | null;
+  /** Until when the automatic answer keeps quiet here, because a person of the team has it (WHATSAPP_INBOX-F41). */
+  auto_reply_paused_until: string | null;
 }
 
 export interface ByPhoneIn {
@@ -122,6 +124,7 @@ declare module '@erplora/ui/sdk' {
     'whatsapp_inbox.conversation.mark_read': { input: ConversationRefIn; output: ConversationOut };
     'whatsapp_inbox.conversation.assign': { input: AssignIn; output: ConversationOut };
     'whatsapp_inbox.conversation.set_status': { input: SetStatusIn; output: ConversationOut };
+    'whatsapp_inbox.conversation.resume_auto_reply': { input: ConversationRefIn; output: ConversationOut };
     'whatsapp_inbox.conversation.link_customer': { input: LinkCustomerIn; output: ConversationOut };
   }
 }

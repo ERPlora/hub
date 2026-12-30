@@ -3412,3 +3412,6 @@ msgstr "Escribe el color como #RRGGBB (por ejemplo #6366f1)."
 #: base/assistant/browser_mode.py
 msgid "The assistant of the browser is not turned on in this business."
 msgstr "El asistente del navegador no está activado en este negocio."
+
+msgid "automatic reply paused until"
+msgstr "respuesta automática en pausa hasta"
