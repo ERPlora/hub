@@ -1294,6 +1294,7 @@
       "sales_order__order__catalog": "Read a customer's catalog with their prices",
       "sales_order__order__create": "Save a sales order",
       "sales_order__order__customers": "Look for customers to take an order for",
+      "sales_order__order__find": "Find the sales order a delivery names",
       "sales_order__order__get": "Read a sales order",
       "sales_order__order__list": "Look for sales orders",
       "sales_order__order__prices": "Read the prices of some products for a customer",
