@@ -145,7 +145,7 @@ conectar» o «Hay que reconectar»; debajo, siempre, «Meta cobra a tu negocio 
 plantillas, tu cuenta de Meta necesita un método de pago.»; sin conectar o por reconectar, «Comprobando con
 erplora.com…» y luego **Conectar WhatsApp** o **Volver a conectar**, o el motivo por el que todavía no se puede;
 conectado o por reconectar, **Desconectar**, que pregunta antes); **¿Para qué lo usas?**, una tarjeta por respuesta automática (**Reservar
-citas**, con Citas; **Reservar mesa**, con Reservas; **Contestar preguntas**, siempre), F14, F15 y F42; y **Plantillas
+citas**, con Citas; **Reservar mesa**, con Reservas; **Contestar preguntas**, siempre); y **Plantillas
 de Meta**: tabla con **Nombre**,
 **Idioma**, **Categoría** (Utilidad, Marketing, Autenticación), **Estado en Meta** (Sin enviar a Meta,
 Aprobada, En revisión, Rechazada, Pausada por Meta, Desactivada por Meta, Borrada en WhatsApp Manager;
@@ -499,7 +499,7 @@ Pantalla: Ajustes
 Pasos:
 1. En **Ajustes → ¿Para qué lo usas?**, la tarjeta **Reservar citas** explica qué hace: «WhatsApp contesta solo: mira
    los huecos libres, reserva, mueve o anula la cita de la clienta que escribe cuando tú dices que sí y le contesta.
-   También responde a sus preguntas sobre tu negocio.» (F43, F44).
+   También responde a sus preguntas sobre tu negocio.».
 2. Pulsa **Activar**: sale «WhatsApp contestará solo: mira los huecos libres, reserva, mueve o anula la cita de la
    clienta que escribe cuando tú digas que sí y le contesta. También responde a sus preguntas sobre tu negocio. ¿Lo
    activas?» con **Activar** y **Ahora no**. Si hay otra encendida, «Reservar mesa» por ejemplo, debajo dice «Solo una respuesta automática puede contestar en tu número: al activar esta se
@@ -532,7 +532,7 @@ Pantalla: Ajustes
 Pasos:
 1. En **Ajustes → ¿Para qué lo usas?**, la tarjeta **Reservar mesa** explica qué hace: «WhatsApp contesta solo: mira
    las mesas libres, reserva la mesa de quien escribe cuando tú dices que sí y le contesta. También responde a sus
-   preguntas sobre tu negocio.» (F43, F44).
+   preguntas sobre tu negocio.».
 2. Pulsa **Activar**: sale «WhatsApp contestará solo: mira las mesas libres, reserva la mesa de quien escribe cuando
    tú digas que sí y le contesta. También responde a sus preguntas sobre tu negocio. ¿Lo activas?» con **Activar** y
    **Ahora no**. Si hay otra encendida, «Reservar citas» por ejemplo, debajo dice «Solo una respuesta automática puede contestar en tu número: al activar esta se apaga «Reservar
@@ -641,7 +641,7 @@ Pasos:
 3. No se le manda nada más en ese turno.
 4. La marca se pone en ese caso (también cuando el asistente no contesta porque se gastaron sus mensajes del plan de
    este mes), cuando la respuesta automática no contesta porque el número no está conectado y cuando el asistente
-   contesta que algo no lo sabe y que alguien del equipo le responderá (F43).
+   contesta que algo no lo sabe y que alguien del equipo le responderá.
 5. La marca se quita en cuanto alguien del negocio le contesta (desde la bandeja o desde el móvil) o la deja
    pendiente o cerrada.
 Entra: lo que contestó el asistente en ese turno.
@@ -1188,19 +1188,20 @@ Pasos:
    deja a ti.». Es para el negocio que no quiere reservas por WhatsApp; «Reservar citas» y «Reservar mesa» ya contestan
    estas preguntas.
 2. Pulsa **Activar**, lee qué hará y confirma con **Activar** (o **Ahora no**). Si hay otra respuesta encendida, avisa de
-   que se apaga, como en F14.
+   que se apaga.
 3. La tarjeta pasa a «Activa» con **Desactivar** y dice «Listo. Escríbete desde otro móvil: “¿a qué hora abrís?”.».
 Entra: que Automatizaciones esté activa; el asistente lo pone erplora.com.
 Sale: la automatización «WhatsApp → preguntas contestadas» encendida y la que hubiera, en pausa con su aviso: una sola
 respuesta automática contesta en el número. Se desactiva y se actualiza como las otras (F17, F18).
-Si falla: como en F14; sin Automatizaciones, «“Contestar preguntas” necesita la aplicación Automatizaciones.».
+Si falla: la tarjeta dice el motivo y vuelve a encender la respuesta que había apagado; sin Automatizaciones, dice
+«“Contestar preguntas” necesita la aplicación Automatizaciones.».
 Implicados: FLOW-F33, FLOW-F34, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F17, WHATSAPP_INBOX-F18,
 WHATSAPP_INBOX-F43, WHATSAPP_INBOX-F44
 
 ### WHATSAPP_INBOX-F43 El cliente pregunta por el negocio por WhatsApp
 Estado: hecho
 Actor: cliente
-Pantalla: WhatsApp: chat del cliente; Bandeja de entrada
+Pantalla: WhatsApp: chat del cliente
 Pasos:
 1. Con cualquiera de las tres respuestas automáticas activada, el cliente pregunta, por ejemplo, `¿Abrís el lunes?`,
    `¿Dónde estáis?`, `¿Cuánto cuesta un corte?` o `¿Las croquetas llevan gluten?`.
@@ -1337,10 +1338,10 @@ Llevan identificadores, nunca un número, un nombre ni un texto de la conversaci
 
 | De | Para qué | Flujos | Servicio |
 |---|---|---|---|
-| Automatizaciones | Si una respuesta automática está encendida y si trae una versión mejor | F14, F15, F17, F18 | `flow.recipe.list` |
+| Automatizaciones | Si una respuesta automática está encendida y si trae una versión mejor | F14, F15, F17, F18, F42 | `flow.recipe.list` |
 | Automatizaciones | Si la respuesta automática está encendida, para decir que está en pausa en una conversación | F41 | `flow.recipe.automation` |
-| Automatizaciones | Encender una respuesta automática | F14, F15 | `flow.recipe.enable` |
-| Automatizaciones | Ponerla en pausa, también al encender la otra | F14, F15, F17 | `flow.recipe.disable` |
+| Automatizaciones | Encender una respuesta automática | F14, F15, F42 | `flow.recipe.enable` |
+| Automatizaciones | Ponerla en pausa, también al encender la otra | F14, F15, F17, F42 | `flow.recipe.disable` |
 | Automatizaciones | Volverla a la versión que trae la app | F18 | `flow.recipe.restore` |
 | Página web | Lo que enseña publicada: contacto, dirección, horario y catálogo | F43, F44 | `website.public.site`, `website.public.catalog` |
 | Horarios | Cuándo abre cada día | F43 | `schedule.week.get`, `schedule.hours.for_range` |

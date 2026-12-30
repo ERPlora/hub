@@ -288,7 +288,7 @@ export function dataChoices(steps: readonly Step[], index: number, sample: Recor
         : step.kind === 'ask'
           ? ['approved', 'expired', 'note', 'answered_by']
           : step.kind === 'assistant'
-            ? ['text', ...Object.keys(step.also ?? {}), 'approved', 'note', 'answered_by']
+            ? ['text', ...Object.keys({ ...step.also }), 'approved', 'note', 'answered_by']
             : (catalog?.actions.find((candidate) => candidate.name === step.operation)?.outputs ?? []);
     // FLOW-F25: whether it was skipped, or failed and carried on. An action may leave one of these too (a WhatsApp
     // message, its error code): it is one datum, offered once.
