@@ -1,5 +1,8 @@
 """What the shared inboxes (WhatsApp and email) keep the same way: who gave a conversation to its person and when, which
-``base.services.assignees.give`` writes and ``base.inbox_notices`` reads, and the team's internal notes."""
+``base.services.assignees.give`` writes and ``base.inbox_notices`` reads, until when an automatic reply keeps quiet, which
+``base.services.auto_reply`` writes, and the team's internal notes."""
+
+import datetime as dt
 
 from django.db import models
 from django.utils import timezone
@@ -25,6 +28,19 @@ class Assignment(models.Model):
 
     class Meta:
         abstract = True
+
+
+class AutoReplyPause(models.Model):
+    """While a person of the team has a conversation, its automatic reply keeps quiet in it: until when. For an inbox
+    that has an automatic reply."""
+
+    auto_reply_paused_until = models.DateTimeField(_("automatic reply paused until"), null=True, blank=True)
+
+    class Meta:
+        abstract = True
+
+    def auto_reply_paused(self, now: dt.datetime) -> bool:
+        return self.auto_reply_paused_until is not None and now < self.auto_reply_paused_until
 
 
 class InternalNote(Attempted, UUIDModel):

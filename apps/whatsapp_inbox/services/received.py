@@ -8,6 +8,7 @@ from live.operations import atomic, operation
 from live.outbox import record_event
 
 from base.phones import InvalidPhone
+from base.services import auto_reply
 from apps.whatsapp_inbox import clock, events
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.queries.reads import RECEIVE, e164, preview
@@ -85,6 +86,7 @@ def _received(ctx: OperationContext, message: Message) -> None:
             "source": message.source,
             "reply_to_message_id": str(asked) if asked else None,
             "reply_id": message.reply_id,
+            "auto_reply_paused": message.conversation.auto_reply_paused(clock.now()),
         },
     )
 
@@ -112,6 +114,25 @@ def _redelivered(ctx: OperationContext, message: Message, data: ReceiveIn) -> di
     }
 
 
+def _customer_wrote(ctx: OperationContext, conversation: Conversation, message: Message, contact_name: str) -> None:
+    if message.source == Message.Source.LIVE:
+        conversation.unread_count += 1
+        if conversation.status != Conversation.Status.OPEN:
+            conversation.status = Conversation.Status.OPEN
+            record_event(ctx, events.STATUS_CHANGED, {"id": str(conversation.id), "status": "open"})
+    if conversation.last_inbound_at is None or message.sent_at > conversation.last_inbound_at:
+        conversation.last_inbound_at = message.sent_at
+    if contact_name:
+        conversation.contact_name = contact_name
+
+
+def _last_message(conversation: Conversation, message: Message) -> None:
+    if conversation.last_message_at is not None and message.sent_at < conversation.last_message_at:
+        return
+    conversation.last_message_at = message.sent_at
+    conversation.last_message_preview = preview(message.body, message.media_filename, message.media_caption)
+    conversation.last_message_kind = message.kind
+    conversation.last_message_direction = message.direction
 
 
 @operation(
@@ -126,7 +147,7 @@ def _redelivered(ctx: OperationContext, message: Message, data: ReceiveIn) -> di
         "risk": "normal",
     },
 )
-def receive_message(ctx: OperationContext, data: ReceiveIn) -> dict:  # noqa: C901
+def receive_message(ctx: OperationContext, data: ReceiveIn) -> dict:
     try:
         phone = e164(data.from_, ctx, from_whatsapp=True)
     except InvalidPhone:
@@ -180,31 +201,11 @@ def receive_message(ctx: OperationContext, data: ReceiveIn) -> dict:  # noqa: C9
     # A reaction (👍 to a message) annotates the message it answers: it is not news to read.
     if kind != "reaction":
         if inbound:
-            if data.source == Message.Source.LIVE:
-                conversation.unread_count += 1
-                if conversation.status != Conversation.Status.OPEN:
-                    conversation.status = Conversation.Status.OPEN
-                    record_event(
-                        ctx,
-                        events.STATUS_CHANGED,
-                        {"id": str(conversation.id), "status": "open"},
-                    )
-            if (
-                conversation.last_inbound_at is None
-                or said > conversation.last_inbound_at
-            ):
-                conversation.last_inbound_at = said
-            if data.contact_name:
-                conversation.contact_name = data.contact_name
-        if conversation.last_message_at is None or said >= conversation.last_message_at:
-            conversation.last_message_at = said
-            conversation.last_message_preview = preview(
-                message.body, message.media_filename, message.media_caption
-            )
-            conversation.last_message_kind = kind
-            conversation.last_message_direction = message.direction
-        if not inbound and data.source == Message.Source.LIVE:
+            _customer_wrote(ctx, conversation, message, data.contact_name)
+        elif message.source == Message.Source.LIVE:
             conversation.needs_attention = False  # the business answered from its phone (F20)
+            auto_reply.pause(conversation, at=said)
+        _last_message(conversation, message)
         conversation.save()
     _link_by_phone(ctx, conversation, card_id)
     _received(ctx, message)
