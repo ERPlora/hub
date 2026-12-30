@@ -99,8 +99,9 @@ class _Given:
         prop = shared.fitting(value, prop, self.defs)
         mark = prop.get(shared.CHOICES_OF, mark)
         if isinstance(value, dict):
-            props = prop.get("properties", {})
-            return {key: self.take(inner, props.get(key, {}), key, None) for key, inner in value.items()}
+            props, others = prop.get("properties", {}), prop.get("additionalProperties")
+            others = others if isinstance(others, dict) else {}
+            return {key: self.take(inner, props.get(key, others), key, None) for key, inner in value.items()}
         if isinstance(value, list):
             items = prop.get("items")
             return [self.take(item, items if isinstance(items, dict) else {}, name, mark) for item in value]

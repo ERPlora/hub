@@ -3,8 +3,12 @@ the PIN pad's settings, what an API key publishes, an app's state, how an import
 what a file brings, the level of an event, a preview, the copies of the business, the files' space, the release
 notes, a role and the steps left to set up the business."""
 
+import json
+from types import SimpleNamespace
+
 import pytest
 
+from base.assistant.screen_words import given_as_codes
 from base.tests.screen_read import read_as
 from base.tests.test_assistant_screen_names import closed_lists
 from live.operations import get
@@ -104,6 +108,7 @@ def test_the_steps_to_set_up_the_business_reach_the_model_as_the_checklist_says_
     assert read_as("base.setup.status", answer, "es") == {
         "items": [{"state": "Todavía no disponible", "level": "Necesario para facturar"}, {"state": "Hecho", "level": "Importante"}]
     }
+    assert read_as("base.setup.status", {"items": [{"state": "pending"}]}, "es") == {"items": [{"state": "Pendiente"}]}
 
 
 @pytest.mark.parametrize(
@@ -124,3 +129,15 @@ def test_the_steps_to_set_up_the_business_reach_the_model_as_the_checklist_says_
 def test_a_list_named_by_the_profile_or_the_roles_is_declared_by_the_answer(operation, path):
     [found] = [closed for closed in closed_lists(get(operation)) if closed.path == path]
     assert found.declared
+
+
+@pytest.mark.parametrize(
+    ("operation", "given", "taken"),
+    [
+        ("base.api_key.create", {"scopes": {"*": ["Leer", "Borrar"]}}, {"scopes": {"*": ["read", "delete"]}}),
+        ("base.role.update", {"states": {"inventory.view": "Con aprobación"}}, {"states": {"inventory.view": "approval"}}),
+    ],
+)
+def test_a_name_given_back_under_a_key_the_schema_does_not_list_is_taken_as_its_code(operation, given, taken):
+    ctx = SimpleNamespace(language="es")
+    assert json.loads(given_as_codes(ctx, get(operation), json.dumps(given))) == taken
