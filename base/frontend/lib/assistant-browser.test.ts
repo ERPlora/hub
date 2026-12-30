@@ -261,4 +261,14 @@ describe('hub_describe', () => {
     await expect(describeTool.run({ app: 'other' }, signal, pageCall())).rejects.toThrow('no definitions of the app "other"');
     expect(call).not.toHaveBeenCalled();
   });
+
+  it('reads a short name in the app asked though another app has it too, and tells the ones it cannot read', async () => {
+    const page = assistantPage(() => ({ ...ME, apps: [{ label: 'inventory', state: 'on' }, { label: 'verifactu', state: 'on' }] }));
+    const line = "  'inventory.config.get': { input: NoInput; output: ConfigOut; };";
+    const files = { 'inventory.d.ts': async () => `export interface Operations {\n${line}\n}\n` };
+    const [describeTool] = assistantBrowser(page, undefined, files).tools(client);
+    const told = await describeTool.run({ app: 'inventory', operations: ['config.get', 'product.erase'] }, new AbortController().signal, pageCall());
+    expect(told).toContain(line);
+    expect(told).toContain('// Not an operation of this app: product.erase\n');
+  });
 });
