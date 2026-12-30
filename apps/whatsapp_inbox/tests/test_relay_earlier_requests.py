@@ -7,6 +7,7 @@ import datetime as dt
 import pytest
 from django.utils import timezone
 
+from apps.appointment.tests.conftest import without_hours
 from apps.flow.models import Flow, Question
 from apps.reservation.models import Reservation
 from apps.reservation.tests.conftest import make_reservation
@@ -18,7 +19,6 @@ from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
     MONDAY,
     THANKS,
     WAIT,
-    anytime,  # noqa: F401 - the fixture
     booking,
     door_takes,
     outbound,
@@ -84,6 +84,15 @@ def asks_for_a_table(gateway, writes) -> None:
     assert waiting() == 1
 
 
+def asks_to_cancel(gateway, writes) -> Reservation:
+    restaurant()
+    door_takes(gateway, 6)
+    standing = make_reservation(guest_phone=f"+{LUCIA}", date=timezone.localdate() + dt.timedelta(days=3))
+    gateway.reply(CHAT, json=wants(CANCEL, {"id": str(standing.id)}))
+    writes("Anula mi reserva")
+    return standing
+
+
 def test_after_a_no_the_next_question_is_answered_knowing_the_business_said_no(gateway, writes, answers):
     asks_for_a_table(gateway, writes)
     assert "already asked for" not in instructions(gateway)  # nothing was proposed before her first message
@@ -143,11 +152,7 @@ def test_the_same_table_is_the_same_proposal_whatever_the_assistant_writes_besid
 
 
 def test_the_same_cancellation_with_another_reason_is_not_proposed_twice(gateway, writes):
-    restaurant()
-    door_takes(gateway, 6)
-    standing = make_reservation(guest_phone=f"+{LUCIA}", date=timezone.localdate() + dt.timedelta(days=3))
-    gateway.reply(CHAT, json=wants(CANCEL, {"id": str(standing.id)}))
-    writes("Anula mi reserva")
+    standing = asks_to_cancel(gateway, writes)
     gateway.reply(CHAT, json=wants(CANCEL, {"id": str(standing.id), "reason": "El cliente lo pidió por WhatsApp"}))
     gateway.reply(CHAT, json=said(PRICE))
 
@@ -156,7 +161,8 @@ def test_the_same_cancellation_with_another_reason_is_not_proposed_twice(gateway
     assert Question.objects.count() == 1
 
 
-def test_the_same_appointment_said_by_names_and_with_its_zone_is_not_proposed_twice(gateway, writes, anytime):  # noqa: F811
+def test_the_same_appointment_said_by_names_and_with_its_zone_is_not_proposed_twice(gateway, writes):
+    without_hours()
     cut, ana = salon()
     door_takes(gateway, 6)
     gateway.reply(CHAT, json=wants(CREATE_APPOINTMENT, booking(cut, ana)))
@@ -171,7 +177,8 @@ def test_the_same_appointment_said_by_names_and_with_its_zone_is_not_proposed_tw
     assert Question.objects.count() == 1
 
 
-def test_an_appointment_at_another_time_is_another_proposal(gateway, writes, anytime):  # noqa: F811
+def test_an_appointment_at_another_time_is_another_proposal(gateway, writes):
+    without_hours()
     cut, ana = salon()
     door_takes(gateway, 6)
     gateway.reply(CHAT, json=wants(CREATE_APPOINTMENT, booking(cut, ana)))
@@ -234,11 +241,7 @@ def test_a_booking_done_is_told_as_done(gateway, writes, answers):
 
 
 def test_a_cancellation_the_business_refused_is_not_told_as_pending(gateway, writes, answers):
-    restaurant()
-    door_takes(gateway, 6)
-    standing = make_reservation(guest_phone=f"+{LUCIA}", date=timezone.localdate() + dt.timedelta(days=3))
-    gateway.reply(CHAT, json=wants(CANCEL, {"id": str(standing.id)}))
-    writes("Anula mi reserva")
+    asks_to_cancel(gateway, writes)
     answers(False)
     gateway.reply(CHAT, json=said(PRICE))
 
