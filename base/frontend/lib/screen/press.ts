@@ -1,13 +1,14 @@
 // What the assistant may press: what only opens, moves or closes. Saving, sending, charging, deleting, and any button
 // it does not recognise, are the person's.
+import { TAB_BARS } from './fields';
 import { clean, settled, topLayer, until } from './layer';
 
 export type Pressable = HTMLElement & { type?: unknown; color?: unknown; disabled?: boolean; href?: unknown };
 
 /** It saves the form it is in, or says itself it is consequential. */
 const SAVES_OR_WARNS = '.ep-form-modal__submit, [download]';
-/** A tab, a row that opens its record, a disclosure, Back. */
-const MOVES = '[role="tab"], ion-segment-button, ion-tab-button, .data-table__row--clickable, summary, ion-back-button';
+/** A tab of the app, a row that opens its record, a disclosure, Back. A segment's option elsewhere may act at once. */
+const MOVES = `${TAB_BARS.split(', ').map((bar) => `${bar} ion-segment-button`).join(', ')}, [role="tab"]:not(ion-segment-button), ion-tab-button, .data-table__row--clickable, summary, ion-back-button`;
 const LINKS = 'a[href], ion-item[href], ion-button[href]';
 const OPENING_WORDS = new Set(['add', 'new', 'edit', 'view', 'show', 'more', 'filter', 'filters', 'search', 'añadir', 'nuevo', 'nueva', 'editar', 'ver', 'mostrar', 'más', 'filtrar', 'filtros', 'buscar']);
 const CLOSING_NAMES = new Set(['close', 'cancel', 'back', 'cerrar', 'cancelar', 'volver', 'atrás']);
@@ -31,7 +32,8 @@ function isInnerLink(el: Pressable): boolean {
 
 const unfolds = (el: Element): boolean => el.hasAttribute('aria-expanded') || !!el.shadowRoot?.querySelector('[aria-expanded]');
 
-function isNamedToOpen(el: Element): boolean {
+/** Its name says it adds, opens, edits, shows or closes. */
+export function opensByName(el: Element): boolean {
   const name = nameOf(el).toLowerCase();
   const first = name.split(' ')[0].replace(/^[^\p{L}]+/u, '');
   return OPENING_WORDS.has(first) || CLOSING_NAMES.has(name);
@@ -39,7 +41,7 @@ function isNamedToOpen(el: Element): boolean {
 
 export function mayPress(el: Pressable): boolean {
   if (isNever(el)) return false;
-  return el.matches(MOVES) || isInnerLink(el) || unfolds(el) || isNamedToOpen(el);
+  return el.matches(MOVES) || isInnerLink(el) || unfolds(el) || opensByName(el);
 }
 
 /** Presses `el` as a person does and waits for what it opens: a screen not loaded yet changes nothing for a while. */

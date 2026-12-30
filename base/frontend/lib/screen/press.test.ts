@@ -23,10 +23,10 @@ const button = (testid: string, label: string, extra: Record<string, unknown> = 
 const iconOnly = (testid: string, label: string) => h(IonButton, { 'data-testid': testid, 'aria-label': label, title: label });
 
 describe('mayPress', () => {
-  it('presses a tab, a row that opens its record, a link inside the app and what unfolds or opens a menu', async () => {
+  it('presses a tab of the app, a row that opens its record, a link inside the app and what unfolds or opens a menu', async () => {
     expect(
       await verdicts(
-        h(IonSegment, { modelValue: 'day' }, () => [h(IonSegmentButton, { value: 'week', 'data-testid': 'tab' }, () => 'Week')]),
+        h(IonSegment, { class: 'view-tabs', modelValue: 'day' }, () => [h(IonSegmentButton, { value: 'week', 'data-testid': 'tab' }, () => 'Week')]),
         h('table', [h('tbody', [h('tr', { class: 'data-table__row--clickable', 'data-testid': 'row' }, [h('td', 'Marta Ruiz')])])]),
         h('a', { href: '/customer/customers/7', 'data-testid': 'link' }, 'Marta Ruiz'),
         h('details', [h('summary', { 'data-testid': 'more' }, 'More details'), h('p', 'Birthday')]),
@@ -50,7 +50,7 @@ describe('mayPress', () => {
     ).toEqual({ add: true, 'add-es': true, edit: true, 'edit-es': true, view: true, filters: true, close: true, 'cancel-es': true });
   });
 
-  it('leaves to the person what saves, sends, charges or deletes, and any button it does not recognise', async () => {
+  it('leaves to the person what saves, sends, charges or deletes, any button it does not recognise and an option that acts at once', async () => {
     expect(
       await verdicts(
         button('save', 'Save'),
@@ -64,6 +64,7 @@ describe('mayPress', () => {
         h('a', { href: 'https://example.com', 'data-testid': 'outside' }, 'Help'),
         h('a', { href: '/files/report.pdf', download: '', 'data-testid': 'download' }, 'View report'),
         iconOnly('nameless', ''),
+        h(IonSegment, { 'aria-label': 'Status', modelValue: 'open' }, () => [h(IonSegmentButton, { value: 'closed', 'data-testid': 'status' }, () => 'Closed')]),
       ),
     ).toEqual({
       save: false,
@@ -77,6 +78,7 @@ describe('mayPress', () => {
       outside: false,
       download: false,
       nameless: false,
+      status: false,
     });
   });
 

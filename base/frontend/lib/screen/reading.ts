@@ -1,9 +1,9 @@
 // The screen as the model hears it: its title, its forms with their fields and buttons, its rows and what else it
 // says, each control with a number. Numbers run on from one reading to the next, so one of an earlier reading never
 // names another control.
-import { describeField, type FieldReading, type FieldValue, FIELDS, fieldsIn } from './fields';
+import { captionOf, describeField, type FieldReading, type FieldValue, FIELDS, fieldsIn, TAB_BARS } from './fields';
 import { clean, isSeen } from './layer';
-import { mayPress, nameOf, type Pressable } from './press';
+import { mayPress, nameOf, opensByName, type Pressable } from './press';
 import { fitted } from './size';
 
 export interface NumberedField extends FieldReading {
@@ -66,9 +66,12 @@ function inside(el: Element, selector: string, layer: Element): boolean {
   return found !== null && found !== el && layer.contains(found) && found !== layer;
 }
 
-/** The app's bar is the same on every page: only the page's own actions that the assistant may press are read. */
+/** The app's bar is the same on every page: only the page's own actions whose names say they open are read. */
 const isBarNoise = (el: Pressable, layer: Element): boolean =>
-  inside(el, '.app-topbar', layer) && (inside(el, 'ion-buttons[slot="start"]', layer) || !mayPress(el));
+  inside(el, '.app-topbar', layer) && (inside(el, 'ion-buttons[slot="start"]', layer) || !opensByName(el));
+
+/** A button inside a field is part of it, but the tabs of the app's bars. */
+const inField = (el: Element, layer: Element): boolean => inside(el, FIELDS, layer) && !inside(el, TAB_BARS, layer);
 
 function buttonsIn(layer: HTMLElement): Pressable[] {
   return [...layer.querySelectorAll<Pressable>(BUTTONS)].filter(
@@ -76,31 +79,40 @@ function buttonsIn(layer: HTMLElement): Pressable[] {
       isSeen(el) &&
       el.disabled !== true &&
       nameOf(el) !== '' &&
-      ![BUTTONS, FIELDS, ROWS, '.combo'].some((around) => inside(el, around, layer)) &&
+      ![BUTTONS, ROWS, '.combo'].some((around) => inside(el, around, layer)) &&
+      !inField(el, layer) &&
       !isBarNoise(el, layer),
   );
 }
 
-/** The words of `node` a person sees, but those of its controls, rows, notices and bar. */
-function wordsIn(node: Node, words: string[]): string[] {
+/** The words of `node` a person sees, but those of its controls, rows, notices and bar, and those that name a field. */
+function wordsIn(node: Node, words: string[], captions: Set<Element>): string[] {
   for (const child of node.childNodes) {
     if (child.nodeType === Node.TEXT_NODE) words.push(child.textContent ?? '');
-    else if (child instanceof Element && !child.matches(NOT_TEXT) && isSeen(child)) wordsIn(child, words);
+    else if (child instanceof Element && !child.matches(NOT_TEXT) && !captions.has(child) && isSeen(child)) wordsIn(child, words, captions);
   }
   return words;
 }
 
 function textOf(layer: HTMLElement): string {
-  const text = clean(wordsIn(layer, []).join(' '));
+  const captions = new Set(fieldsIn(layer).flatMap((field) => captionOf(field) ?? []));
+  const text = clean(wordsIn(layer, [], captions).join(' '));
   return text.length > MAX_TEXT ? `… ${text.slice(-MAX_TEXT)}` : text;
 }
 
 const rowText = (row: Element): string =>
   [...row.children].map((cell) => clean((cell as HTMLElement).innerText)).filter(Boolean).join(' | ').slice(0, MAX_ROW_TEXT);
 
+/** The title in the bar, its parts apart (an app and its section), said once each. */
+function barTitle(layer: HTMLElement): string {
+  const title = layer.querySelector('ion-title');
+  const parts = [...(title?.children ?? [])].map((part) => clean(part.textContent)).filter(Boolean);
+  return parts.length ? [...new Set(parts)].join(' · ') : clean(title?.textContent);
+}
+
 function titleOf(layer: HTMLElement): string {
   const by = layer.getAttribute('aria-labelledby');
-  return clean(layer.querySelector('ion-title')?.textContent) || clean(layer.getAttribute('aria-label')) || clean(by ? document.getElementById(by)?.textContent : '');
+  return barTitle(layer) || clean(layer.getAttribute('aria-label')) || clean(by ? document.getElementById(by)?.textContent : '');
 }
 
 class Numbering {

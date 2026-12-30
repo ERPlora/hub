@@ -58,11 +58,19 @@ const TYPE_KINDS: Record<string, FieldKind> = { number: 'number', email: 'email'
 const NUMERIC_MODES: Record<string, FieldKind> = { numeric: 'number', decimal: 'number' };
 const OPTIONS: Record<string, string> = { 'ION-SELECT': 'ion-select-option', 'ION-SEGMENT': 'ion-segment-button', 'ION-RADIO-GROUP': 'ion-radio', SELECT: 'option' };
 
-/** A segment outside a form switches the view: its buttons are tabs, not a field. */
-const isTabs = (el: Element): boolean => el.matches('ion-segment') && !el.closest('form');
+/** The app's tab bars (AppPage's and ViewTabs) switch the view: their buttons are tabs, not a field. */
+export const TAB_BARS = 'ion-segment.tabbar, ion-segment.view-tabs';
+const SAVES = '.ep-form-modal__submit, button, ion-button, input';
+const MAX_CAPTION = 60;
+
+/** Inside a form with its own Save (FormModal's, a settings page's): a change waits for it. */
+export function inSavingForm(el: Element): boolean {
+  const form = el.closest('form');
+  return !!form && [...form.querySelectorAll<Field>(SAVES)].some((one) => one.type === 'submit' || one.matches('.ep-form-modal__submit'));
+}
 
 const isField = (el: Field): boolean =>
-  isSeen(el) && !UNREAD_TYPES.has(String(el.type)) && !el.parentElement?.closest(IONIC) && !isTabs(el);
+  isSeen(el) && !UNREAD_TYPES.has(String(el.type)) && !el.parentElement?.closest(IONIC) && !el.matches(TAB_BARS);
 
 export function fieldsIn(layer: HTMLElement): Field[] {
   return [...layer.querySelectorAll<Field>(FIELDS)].filter(isField);
@@ -100,9 +108,16 @@ function innerName(el: Element): string {
   return clean(inner?.getAttribute('aria-label'));
 }
 
+/** The short words written right before a group of options with no name of its own, which say what it is. */
+export function captionOf(el: Element): Element | null {
+  const before = el.previousElementSibling;
+  const words = clean(before?.textContent);
+  return before && el.matches(GROUPS) && words && words.length <= MAX_CAPTION && !before.matches(FIELDS) && !before.querySelector(FIELDS) ? before : null;
+}
+
 function groupName(el: Element): string {
   const by = el.getAttribute('aria-labelledby');
-  return clean(el.getAttribute('aria-label')) || clean(by ? document.getElementById(by)?.textContent : '');
+  return clean(el.getAttribute('aria-label')) || clean(by ? document.getElementById(by)?.textContent : '') || clean(captionOf(el)?.textContent);
 }
 
 function ownWords(el: Field): string {
@@ -149,6 +164,6 @@ export function describeField(el: Field): FieldReading {
     ...(options.length ? { options: options.slice(0, MAX_OPTIONS) } : {}),
     ...(error ? { error } : {}),
     ...(readOnly ? { read_only: true as const } : {}),
-    ...(!readOnly && el.matches(ACT_AT_ONCE) && !el.closest('form') ? { person: true as const } : {}),
+    ...(!readOnly && el.matches(ACT_AT_ONCE) && !inSavingForm(el) ? { person: true as const } : {}),
   };
 }

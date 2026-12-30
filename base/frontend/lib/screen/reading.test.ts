@@ -1,7 +1,7 @@
 // The screen as the model hears it: its title, its forms with their fields and buttons, its rows and what else it
 // says, each control with a number of this reading; compact, with nothing hidden and no noise of the app's bar.
 import { FormModal, InlineFeedback } from '@erplora/ui/components';
-import { IonButton, IonButtons, IonHeader, IonInput, IonTitle, IonToolbar } from '@ionic/vue';
+import { IonButton, IonButtons, IonHeader, IonInput, IonSegment, IonSegmentButton, IonTitle, IonToolbar } from '@ionic/vue';
 import { describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 
@@ -18,8 +18,8 @@ const topbar = (...actions: ReturnType<typeof h>[]) =>
   h(IonHeader, { class: 'app-topbar' }, () =>
     h(IonToolbar, () => [
       h(IonButtons, { slot: 'start' }, () => [iconOnly('Show menu')]),
-      h(IonTitle, () => 'Bookings'),
-      h(IonButtons, { slot: 'end' }, () => [...actions, iconOnly('Help'), iconOnly('Notices')]),
+      h(IonTitle, () => [h('span', 'Reservations'), h('span', { class: 'topbar-section' }, 'Bookings')]),
+      h(IonButtons, { slot: 'end' }, () => [...actions, h(IonButton, { 'aria-label': 'My apps', 'aria-expanded': 'false' }), iconOnly('Help'), iconOnly('Notices')]),
     ]),
   );
 
@@ -40,19 +40,22 @@ describe('readScreen: a page', () => {
         h('table', [h('tbody', [row(['Marta Ruiz', '21:00', '4']), row(['Luis Gil', '22:00', '2'], false)])]),
         h('p', ['2 bookings']),
       ]),
+      h('ion-footer', [h(IonSegment, { class: 'tabbar', modelValue: 'list' }, () => [h(IonSegmentButton, { value: 'list' }, () => 'Bookings'), h(IonSegmentButton, { value: 'wait' }, () => 'Waitlist')])]),
     ]);
     expect(read().screen).toEqual({
       route: '/reservation/reservations',
-      title: 'Bookings',
+      title: 'Reservations · Bookings',
       fields: [{ n: 1, label: 'Search bookings', kind: 'text', value: '' }],
       buttons: [
         { n: 2, label: 'New flow' },
         { n: 3, label: 'New booking' },
         { n: 4, label: 'Export', person: true },
+        { n: 5, label: 'Bookings' },
+        { n: 6, label: 'Waitlist' },
       ],
       rows: [
-        { n: 5, text: 'Marta Ruiz | 21:00 | 4' },
-        { n: 6, text: 'Luis Gil | 22:00 | 2' },
+        { n: 7, text: 'Marta Ruiz | 21:00 | 4' },
+        { n: 8, text: 'Luis Gil | 22:00 | 2' },
       ],
       text: 'Friday 15 January 2 bookings',
     });
@@ -74,12 +77,13 @@ describe('readScreen: a page', () => {
 });
 
 describe('readScreen: a window', () => {
-  it('reads only the window over the page: its title, its form with its fields and Save, and what closes it', async () => {
+  it('reads only the window over the page: its title, its form with its fields and Save, and what closes it, without the words that name a field', async () => {
     await mountScreen(() => [
       h(IonInput, { label: 'Search bookings', modelValue: '' }),
       h(FormModal, { open: true, title: 'New booking', submitLabel: 'Book', testid: 'booking' }, () => [
         h(IonInput, { label: 'Name *', modelValue: 'Marta', required: true }),
         h(IonInput, { label: 'Phone', type: 'tel', modelValue: '' }),
+        h('div', [h('span', 'Booked through'), h(IonSegment, { modelValue: 'web' }, () => [h(IonSegmentButton, { value: 'web' }, () => 'Web')])]),
       ]),
     ]);
     expect(read().screen).toEqual({
@@ -91,14 +95,15 @@ describe('readScreen: a window', () => {
           fields: [
             { n: 1, label: 'Name', kind: 'text', value: 'Marta', required: true },
             { n: 2, label: 'Phone', kind: 'phone', value: '' },
+            { n: 3, label: 'Booked through', kind: 'choice', value: 'Web', options: ['Web'] },
           ],
           buttons: [
-            { n: 4, label: 'Cancel' },
-            { n: 5, label: 'Book', person: true },
+            { n: 5, label: 'Cancel' },
+            { n: 6, label: 'Book', person: true },
           ],
         },
       ],
-      buttons: [{ n: 3, label: 'Close' }],
+      buttons: [{ n: 4, label: 'Close' }],
     });
   });
 });
