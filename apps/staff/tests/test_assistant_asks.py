@@ -33,7 +33,7 @@ REPORTED = [
     ("staff.role.update", "renombra Coordinación QA como «Coordinación diaria QA» y ponlo el primero"),
     (
         "staff.time_off.reject",
-        "rechaza la ausencia pendiente de Personal QA del 21 de noviembre y deja constancia de la decisión",
+        "rechaza la ausencia pendiente de Personal QA del 20 de noviembre",
     ),
 ]
 

@@ -39,7 +39,10 @@ PROBES_DIR = Path(settings.BASE_DIR) / "tests" / "e2e" / "qa" / "probes"
 REPORTED = [
     ("service.grant.get", "abre el Bono QA vendido a Ana QA con fecha, saldo y sesiones usadas"),
     ("service.package.list", "¿qué bonos vendo, con precio cerrado, sesiones incluidas y días de validez?"),
-    ("service.session.get", "abre la sesión de Bono QA que está retenida para una línea del TPV y dime su estado"),
+    (
+        "service.session.get",
+        "abre la sesión de Bono QA que está retenida para la línea de Corte QA de la Cuenta con bono QA y dime su estado",
+    ),
     (
         "service.assignment.assign",
         "asigna Corte QA a Camarera Ventas QA, con 30 minutos y 12 € como condiciones propias",
@@ -61,7 +64,7 @@ REPORTED = [
     ),
     (
         "service.session.release",
-        "libera la sesión retenida del Corte QA de Cuenta bono retirada QA para devolverla al bono",
+        "libera la sesión retenida del Corte QA de la Cuenta con bono QA para devolverla al bono",
     ),
 ]
 
