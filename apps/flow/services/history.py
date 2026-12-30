@@ -37,9 +37,10 @@ GOING_ON = (FlowRun.Status.WAITING, FlowRun.Status.CALLING, FlowRun.Status.ASKIN
 
 
 def _naming(card: str):
-    """The runs whose kept data name the card ``card``: its id in what started them (the notice of Customers or of
-    another app, ``customer_id``), in what their steps read (the card itself, a sale, an appointment…) or among the
-    ids of what they read and have forgotten (``read_ids``: one that ended, started by hand or by a schedule)."""
+    """The runs whose kept data name ``card``, a customer's card or a WhatsApp conversation: its id in what started
+    them (the notice of Customers or of another app, ``customer_id``, ``conversation_id``), in what their steps read
+    (the card itself, a sale, an appointment…) or among the ids of what they read and have forgotten (``read_ids``:
+    one that ended, started by hand or by a schedule)."""
     return FlowRun.objects.annotate(
         input_text=Cast("input", TextField()), outputs_text=Cast("outputs", TextField())
     ).filter(Q(input_text__contains=card) | Q(outputs_text__contains=card) | Q(read_ids__contains=[card]))
@@ -99,11 +100,12 @@ def _forget_texts(run: FlowRun) -> bool:
     input=CustomerErasedIn,
     output=ChangedOut,
     ai={
-        "description": "System only: the platform's reaction to customer.customer.erased (Customers): every run that "
-        "could still go on with that customer's data (waiting, calling another system, asking someone, or stopped "
-        "by an error and resumable) is cancelled, saying why; every run naming the customer, also one that has "
-        "ended, forgets the names in what started it, what its steps read and the free texts of its history and of its "
-        "questions (an answer's note, what the assistant or another app answered, the title of a question).",
+        "description": "System only: the platform's reaction to customer.customer.erased (Customers) and to "
+        "whatsapp_inbox.conversation.erased (WhatsApp inbox): every run that could still go on with that customer's "
+        "data (waiting, calling another system, asking someone, or stopped by an error and resumable) is cancelled, "
+        "saying why; every run naming the customer, also one that has ended, forgets the names in what started it, "
+        "what its steps read and the free texts of its history and of its questions (an answer's note, what the "
+        "assistant or another app answered, the title of a question).",
         "risk": "normal",
     },
 )

@@ -6,7 +6,7 @@ and sends through the account's own server.
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy, pgettext_lazy
-from live.meta import BellCounter, Category, DeviceNotice, LiveAppConfig, Nav
+from live.meta import BellCounter, Category, DeviceNotice, Help, LiveAppConfig, Nav
 
 from apps.email_inbox.events import (
     ACCOUNT_CONNECTED,
@@ -119,6 +119,7 @@ class EmailInboxConfig(LiveAppConfig):
             permission="email_inbox.configure",
         ),
     ]
+    help = Help()
     # The bell counts the accounts whose server no longer takes their password, and apart the Microsoft accounts whose
     # permission stopped working: nothing arrives nor leaves from them until they are corrected in Settings. For whoever
     # reads the inbox, the customer emails waiting for an answer (EMAIL_INBOX-F05) and, apart, what somebody else

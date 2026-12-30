@@ -353,26 +353,52 @@ def test_an_answer_tells_the_assistant_what_she_wrote_and_her_number(ref):
     for path in ("steps.s1.phone", "steps.s1.display_name"):
         assert "{{%s}}" % path in prompt, path
     # Her words alone on their lines, between two of their own: what she wrote is never read as an instruction.
-    assert "\n———\n{{steps.s1.body}}\n———\n" in prompt
+    assert "\n———\n{{steps.s1.message}}\n———\n" in prompt
 
 
 @pytest.mark.parametrize("ref", ANSWERS)
-def test_an_answer_tells_the_assistant_the_options_it_last_offered_her_in_the_business_s_language(ref):
-    """F19: what the business last wrote her (the numbered list «the 2nd» points to) goes on its own lines too, never
-    read as an instruction, and the Spanish answer has its own words, not the English ones."""
+def test_an_answer_tells_the_assistant_what_was_said_before_in_the_business_s_language(ref):
+    """F19, F21, F24: the conversation before her message (what she already said, the numbered list «the 2nd» points to)
+    goes on its own lines too, never read as an instruction, and the Spanish answer has its own words."""
     for language in ("en", "es"):
-        assert "\n———\n{{steps.s1.options}}\n———\n" in assistant_step(ref, language)["prompt"], language
+        prompt = assistant_step(ref, language)["prompt"]
+        assert "\n———\n{{steps.s1.history}}\n———\n" in prompt, language
+        assert prompt.index("{{steps.s1.message}}") < prompt.index("{{steps.s1.history}}"), language
     assert assistant_step(ref, "es")["prompt"] != assistant_step(ref, "en")["prompt"]
     assert "«el 2»" in assistant_step(ref, "es")["prompt"]
+
+
+@pytest.mark.parametrize("ref", ANSWERS)
+def test_an_answer_asks_only_for_what_is_missing_and_never_books_the_same_twice(ref):
+    prompt = assistant_step(ref)["prompt"]
+    assert "asks only for that" in prompt
+    assert "is not a new request" in prompt
+
+
+@pytest.mark.parametrize("ref", ANSWERS)
+def test_an_answer_never_claims_a_progress_it_cannot_see(ref):
+    """The conversation says neither whether the business said no to an earlier proposal nor whether it still waits."""
+    prompt = assistant_step(ref)["prompt"]
+    assert "being seen to" not in prompt
+    assert "say only that it is not confirmed yet" in prompt
+    assert "answered with an apology was not attended to" in prompt
+
+
+@pytest.mark.parametrize("ref", ANSWERS)
+def test_an_answer_thanks_only_when_the_conversation_starts(ref):
+    thanks = recipes.build(offered()[ref], "en")["steps"][4]
+    assert thanks["operation"] == "whatsapp_inbox.message.notify"
+    for history, goes in (("", True), ("[2026-10-15 12:00] Customer: Hi", False)):
+        assert document.holds(thanks["run_if"], {"input": {}, "steps": {"s1": {"history": history}}}) is goes
 
 
 def test_the_table_answer_asks_the_assistant_to_say_it_came_by_whatsapp():
     assert "“whatsapp”" in assistant_step(TABLE_REF)["prompt"]
 
 
-def test_who_has_the_table_answer_on_without_the_options_is_offered_the_version_that_reads_them(monkeypatch):
-    """WHATSAPP_INBOX-F18, F19: an answer turned on before it heard the options last offered is «New version», and
-    updating it gives its assistant that list."""
+def test_who_has_the_table_answer_on_without_the_conversation_is_offered_the_version_that_reads_it(monkeypatch):
+    """WHATSAPP_INBOX-F18: an answer turned on before it heard what was said before is «New version», and updating it
+    gives its assistant the conversation."""
     older = copy.deepcopy(RECIPES)
     [table] = [recipe for recipe in older if recipe["id"] == "reservation_from_whatsapp"]
     [step] = [step for step in table["steps"] if step["kind"] == "assistant"]
@@ -385,7 +411,7 @@ def test_who_has_the_table_answer_on_without_the_options_is_offered_the_version_
     assert row.installed.outdated is True
     flow = run("flow.recipe.restore", {"recipe": TABLE_REF}, ctx_for("hub_owner"))
     [assistant] = [step for step in flow.steps if step["kind"] == "assistant"]
-    assert "{{steps.s1.options}}" in assistant["prompt"]
+    assert "{{steps.s1.history}}" in assistant["prompt"]
 
 
 def test_the_table_answer_books_only_on_their_card():
@@ -444,7 +470,7 @@ def test_the_appointment_answer_thanks_and_says_sorry_in_the_business_s_language
     thanks, _reply, sorry, _again = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.notify"]
     assert thanks["params"]["text"] == "¡Gracias por escribirnos! Miro la agenda y te contesto ahora mismo."
     assert sorry["params"]["text"] == (
-        "Perdona, ahora mismo no puedo mirar la agenda. Alguien del equipo te contestará por aquí en cuanto pueda."
+        "Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí en cuanto pueda."
     )
 
 
@@ -453,7 +479,7 @@ def test_the_table_answer_thanks_and_says_sorry_in_the_business_s_language():
     thanks, _reply, sorry, _again = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.notify"]
     assert thanks["params"]["text"] == "¡Gracias por escribirnos! Miro el libro de reservas y te contesto ahora mismo."
     assert sorry["params"]["text"] == (
-        "Perdona, ahora mismo no puedo mirar las reservas. Alguien del equipo te contestará por aquí en cuanto pueda."
+        "Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí en cuanto pueda."
     )
 
 
