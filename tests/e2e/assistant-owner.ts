@@ -1,7 +1,7 @@
 // The simulated owner of a scenario (assistant-scenario.ts): a fixed model, the same for every assistant under test,
 // plays the business owner from its persona and facts only, in plain words, and says when the job looks done or it gives
 // up. It goes through OpenRouter, or straight to Anthropic with `QA_OWNER_PROVIDER=anthropic` (`QA_OWNER_MODEL`, Sonnet
-// by default), with the least randomness the API allows; the key is read from the provider's variable and never written
+// by default) or to OpenAI with `QA_OWNER_PROVIDER=openai`, with the least randomness the API allows; the key is read from the provider's variable and never written
 // anywhere. Its tokens and cost are kept apart from the assistant's. Pure but for the fetch it is given, so Vitest proves
 // it (assistant-owner.test.ts).
 import { askWithRetry, type CallDeps, type ChatModel, type ChatProvider, chatRequest, type Completion } from './assistant-openrouter.ts';
@@ -12,6 +12,7 @@ export const OWNER_DEFAULT = 'anthropic/claude-sonnet-5.5';
 const PROVIDERS: Record<ChatProvider, { baseUrl: string; keyEnv: string; model: string }> = {
   openrouter: { baseUrl: 'https://openrouter.ai/api/v1', keyEnv: 'QA_OPENROUTER_API_KEY', model: OWNER_DEFAULT },
   anthropic: { baseUrl: 'https://api.anthropic.com/v1', keyEnv: 'ANTHROPIC_API_KEY', model: 'claude-sonnet-5-5' },
+  openai: { baseUrl: 'https://api.openai.com/v1', keyEnv: 'OPENAI_API_KEY', model: 'gpt-5.4-mini' },
 };
 const DONE = '[DONE]';
 const GIVE_UP = '[GIVE UP]';

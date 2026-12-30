@@ -766,7 +766,12 @@ conversación le dice qué confirmó. Su gasto se apunta aparte del del asistent
 `QA_OWNER_PROVIDER=anthropic` el dueño habla directamente con la API de Anthropic, sin OpenRouter: su clave es la
 `ANTHROPIC_API_KEY` que ya pone `with_keys` en la orden de la ejecución, `QA_OWNER_MODEL` lleva el id de Anthropic
 (`claude-haiku-5-5`; sin él, `claude-sonnet-5-5`) y, como esos modelos no aceptan temperatura, se le pide el mínimo de
-razonamiento (`effort: low`). Anthropic no dice el coste: el del dueño sale `n/a` y se calcula con sus tokens.
+razonamiento (`effort: low`). Anthropic no dice el coste: el del dueño sale `n/a` y se calcula con sus tokens. Con
+`QA_OWNER_PROVIDER=openai` habla directamente con la API de OpenAI (`https://api.openai.com/v1`): su clave es la
+`OPENAI_API_KEY` de la orden de la ejecución (la misma variable de la que la lee el SaaS) y `QA_OWNER_MODEL` lleva el id de
+OpenAI (sin él, `gpt-5.4-mini`). Como el cliente de OpenAI del SaaS, a los modelos desde `o1` y `gpt-5` no se les manda
+temperatura y su tope va en `max_completion_tokens`; a los anteriores, temperatura 0 y `max_tokens`. OpenAI tampoco dice
+el coste: sale `n/a` y se calcula con sus tokens.
 
 **La nota de cada escenario** (`assistant-scenario-score.ts`): si el trabajo quedó hecho (todo `expect` y ningún
 `forbidden`) y qué parte (`fraction`); las escrituras malas (lo prohibido que pasó, las no deseadas y las tarjetas con un

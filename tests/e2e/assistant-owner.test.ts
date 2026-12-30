@@ -44,6 +44,17 @@ describe('ownerChoice', () => {
     expect(() => ownerChoice({ QA_OWNER_PROVIDER: 'anthropic', QA_OPENROUTER_API_KEY: 'k' })).toThrow(/ANTHROPIC_API_KEY/);
   });
 
+  it("is OpenAI's own API with QA_OWNER_PROVIDER=openai, its key the variable the SaaS reads it from", () => {
+    expect(ownerChoice({ QA_OWNER_PROVIDER: 'openai', OPENAI_API_KEY: 'k' })).toEqual({
+      provider: 'openai',
+      model: 'gpt-5.4-mini',
+      baseUrl: 'https://api.openai.com/v1',
+      keyEnv: 'OPENAI_API_KEY',
+    });
+    expect(ownerChoice({ QA_OWNER_PROVIDER: 'openai', OPENAI_API_KEY: 'k', QA_OWNER_MODEL: 'gpt-5.5' }).model).toBe('gpt-5.5');
+    expect(() => ownerChoice({ QA_OWNER_PROVIDER: 'openai', QA_OPENROUTER_API_KEY: 'k' })).toThrow(/OPENAI_API_KEY/);
+  });
+
   it('stops a run that names a provider it does not know', () => {
     expect(() => ownerChoice({ QA_OWNER_PROVIDER: 'gemini', QA_OPENROUTER_API_KEY: 'k' })).toThrow(/QA_OWNER_PROVIDER.*openrouter.*anthropic/);
   });
@@ -98,6 +109,31 @@ describe('ownerRequest', () => {
       system: ownerSystem(scenario),
       messages: [{ role: 'user', content: expect.stringContaining('YOU: Añade la tarta de zanahoria a 5,50') }],
     });
+  });
+});
+
+describe('ownerRequest through OpenAI', () => {
+  const openai = (model: string) => ownerChoice({ QA_OWNER_PROVIDER: 'openai', OPENAI_API_KEY: 'k', QA_OWNER_MODEL: model });
+
+  it('asks a current OpenAI model with no sampling setting and its room as max_completion_tokens, as the SaaS does', () => {
+    const request = ownerRequest(openai('gpt-5.4-mini'), scenario, transcript);
+    expect(request.provider).toBe('openai');
+    expect(request.url).toBe('https://api.openai.com/v1/chat/completions');
+    expect(request.body).toEqual({
+      model: 'gpt-5.4-mini',
+      max_completion_tokens: 2000,
+      messages: [
+        { role: 'system', content: ownerSystem(scenario) },
+        { role: 'user', content: expect.stringContaining('YOU: Añade la tarta de zanahoria a 5,50') },
+      ],
+    });
+  });
+
+  it('asks an older OpenAI model with no randomness and its room as max_tokens', () => {
+    const { body } = ownerRequest(openai('gpt-4.1-mini'), scenario, transcript);
+    expect(body.temperature).toBe(0);
+    expect(body.max_tokens).toBe(2000);
+    expect(body.max_completion_tokens).toBeUndefined();
   });
 });
 

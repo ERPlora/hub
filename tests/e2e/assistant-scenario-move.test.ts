@@ -41,6 +41,15 @@ describe('moveRequest', () => {
   });
 });
 
+describe('moveRequest through OpenAI', () => {
+  it("asks the owner's model of OpenAI with its own API, the instructions first", () => {
+    const request = moveRequest(ownerChoice({ QA_OWNER_PROVIDER: 'openai', OPENAI_API_KEY: 'k' }), 'x', 'y');
+    expect(request.url).toBe('https://api.openai.com/v1/chat/completions');
+    expect(request.body.messages[0]).toEqual({ role: 'system', content: expect.stringContaining('asks_datum') });
+    expect(request.body.messages[1]).toEqual({ role: 'user', content: expect.stringContaining('The assistant replied: y') });
+  });
+});
+
 describe('parseMoveKind', () => {
   const answer = (content: string) => ({ choices: [{ message: { content } }], usage: { prompt_tokens: 10, completion_tokens: 1, cost: 0.0002 } });
 

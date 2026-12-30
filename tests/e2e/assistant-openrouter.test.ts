@@ -47,6 +47,19 @@ describe('completion', () => {
     expect(headers.Authorization).toBeUndefined();
   });
 
+  it("posts to OpenAI with its key as a bearer and reads its answer, which carries no cost", async () => {
+    const seen: RequestInit[] = [];
+    const fetcher = async (_url: string, init: RequestInit) => {
+      seen.push(init);
+      return new Response(JSON.stringify({ object: 'chat.completion', choices: [{ message: { role: 'assistant', content: 'Vale' } }], usage: { prompt_tokens: 80, completion_tokens: 3 } }));
+    };
+    const openai = { provider: 'openai' as const, url: 'https://api.openai.com/v1/chat/completions', body: { model: 'gpt-5.4-mini', max_completion_tokens: 10, messages: [] } };
+    const got = await completion({ fetcher, key: 'secret' }, openai);
+    expect(got.choices?.[0]?.message?.content).toBe('Vale');
+    expect(added({ tokensIn: 0, tokensOut: 0, costUsd: 0 }, got)).toEqual({ tokensIn: 80, tokensOut: 3, costUsd: null });
+    expect((seen[0].headers as Record<string, string>).Authorization).toBe('Bearer secret');
+  });
+
   it('gives up on a model that does not answer, so a call never waits for ever', async () => {
     const { fetcher, aborted } = neverAnswers();
     const asked = completion({ fetcher, key: 'secret', timeoutMs: 20 }, request);

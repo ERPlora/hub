@@ -1,10 +1,10 @@
 // The shared call to the model of the simulated owner (assistant-owner.ts) and the first-move classifier
-// (assistant-scenario-move.ts), through OpenRouter or straight from Anthropic with its own API: builds the request of
-// each, posts it with the key and a timeout, reads the answer as one shape or fails with the status, adds up what several
+// (assistant-scenario-move.ts), through OpenRouter or straight from Anthropic or OpenAI with their own APIs: builds the
+// request of each, posts it with the key and a timeout, reads the answer as one shape or fails with the status, adds up what several
 // answers spent, and asks once more when the model says nothing. Pure but for the fetch it is given, so Vitest proves it
 // (assistant-openrouter.test.ts).
 
-export type ChatProvider = 'openrouter' | 'anthropic';
+export type ChatProvider = 'openrouter' | 'anthropic' | 'openai';
 
 /** A model to talk to: who serves it, its id there and the base of its API. */
 export interface ChatModel {
@@ -33,11 +33,13 @@ export interface Spent {
   costUsd: number | null;
 }
 
-/** What both providers take, each its own fields: the instructions go in `messages` for OpenRouter and in `system` for
- *  Anthropic, whose current models refuse a sampling setting and take their least thinking as `output_config`. */
+/** What the providers take, each its own fields: the instructions go in `messages` for OpenRouter and OpenAI and in
+ *  `system` for Anthropic, whose current models refuse a sampling setting and take their least thinking as
+ *  `output_config`. */
 export interface ChatBody {
   model: string;
-  max_tokens: number;
+  max_tokens?: number;
+  max_completion_tokens?: number;
   messages: { role: string; content: string }[];
   system?: string;
   temperature?: number;
@@ -52,6 +54,14 @@ export interface ModelRequest {
   body: ChatBody;
 }
 
+/** OpenAI's models since 2024 take their room as `max_completion_tokens` and refuse a sampling setting, as the SaaS's
+ *  client of OpenAI knows them. */
+const NEWER_OPENAI = /^(o1|o3|o4|gpt-5)/i;
+
+function openaiBody(model: string, messages: ChatBody['messages']): ChatBody {
+  return NEWER_OPENAI.test(model) ? { model, max_completion_tokens: 2000, messages } : { model, temperature: 0, max_tokens: 2000, messages };
+}
+
 /** The request that asks `model` to answer `user` under `system`, with the least randomness and thinking it allows. */
 export function chatRequest(model: ChatModel, system: string, user: string): ModelRequest {
   if (model.provider === 'anthropic') {
@@ -62,6 +72,7 @@ export function chatRequest(model: ChatModel, system: string, user: string): Mod
     { role: 'system', content: system },
     { role: 'user', content: user },
   ];
+  if (model.provider === 'openai') return { provider: 'openai', url: `${model.baseUrl}/chat/completions`, body: openaiBody(model.model, messages) };
   // The model reasons before it answers, and on this endpoint it cannot be turned off: the least of it, and room for the
   // answer after it (with 400 tokens, a long conversation left the answer empty).
   const body = { model: model.model, temperature: 0, reasoning: { effort: 'minimal' }, max_tokens: 2000, usage: { include: true }, messages };
