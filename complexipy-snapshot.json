@@ -714,16 +714,6 @@
     ]
   },
   {
-    "path": "apps/flow/queries/values.py",
-    "file_name": "values.py",
-    "functions": [
-      {
-        "name": "map_params",
-        "complexity": 17
-      }
-    ]
-  },
-  {
     "path": "base/home/setup_steps.py",
     "file_name": "setup_steps.py",
     "functions": [
