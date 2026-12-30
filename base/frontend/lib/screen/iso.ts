@@ -13,7 +13,9 @@ export function isoOf(kind: 'date' | 'time', shown: string): string {
     return `${pad(half ? (hour % 12) + (half === 'p' ? 12 : 0) : hour)}:${pad(minute)}`;
   }
   if (numbers.length !== 3) return shown;
-  const order = new Intl.DateTimeFormat(document.documentElement.lang || 'en').formatToParts().flatMap(({ type }) => (type === 'literal' ? [] : type));
+  // Only the order of the parts is read, which no zone changes.
+  const parts = new Intl.DateTimeFormat(document.documentElement.lang || 'en', { timeZone: 'UTC' }).formatToParts();
+  const order = parts.flatMap(({ type }) => (type === 'literal' ? [] : type));
   const part = (type: 'year' | 'month' | 'day') => pad(numbers[order.indexOf(type)]);
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
