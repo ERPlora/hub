@@ -10,11 +10,13 @@ import pytest
 from django.db import connections
 from django.utils import timezone
 from live.context import system_context
+from live.operations import atomic
 
 from apps.verifactu.models.chains import SendControl
 from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB_COMMITTED, A, B, answering, records_of, run, sendings_lost, ticket
 from base import scheduler
+from base.tenancy import limits
 from base.tenancy.tests.concurrency import at_once
 
 pytestmark = [
@@ -72,6 +74,32 @@ def test_while_one_business_waits_for_the_aeat_the_ticket_of_another_reaches_it(
     slow.answer.set()
     settled(accepted)
     assert slow.held == [False]
+
+
+def test_the_answer_of_a_business_whose_only_place_is_taken_is_kept_once_it_is_free(slow, gateway_answers, monkeypatch):
+    """On the Free plan one transaction of the business runs at a time: here somebody's, when the AEAT answers."""
+    monkeypatch.setattr(limits, "SLOT_WAIT_SECONDS", 0.2)
+    refused = threading.Event()
+    real = limits.HubBusy.__init__
+
+    def busy(self, *args, **kwargs):
+        refused.set()
+        real(self, *args, **kwargs)
+
+    monkeypatch.setattr(limits.HubBusy, "__init__", busy)
+    ticket()
+    assert slow.asked.wait(WAIT_SECONDS)
+
+    with atomic():
+        assert Record.objects.get().status == "pending"  # it takes the place
+        slow.answer.set()
+        assert refused.wait(WAIT_SECONDS)
+
+    settled(accepted)
+    record, control = Record.objects.get(), SendControl.objects.get()
+    assert (bool(record.csv), record.attempts, record.incident) == (True, 0, False)
+    assert control.next_send_at > timezone.now()
+    assert len(gateway_answers.calls) == 1
 
 
 def test_the_workers_loop_never_waits_for_the_gateway(slow, in_business_b, worker_visits, monkeypatch):

@@ -1491,7 +1491,9 @@ id no se lee: la acción toma el id. Test: `test_assistant_said_records.py` y `t
   proceso (`base.outbound`): el web al cobrar, el worker en su pasada. El envío toma la cadena
   (`verifactu.sending.claim`: `select_for_update(skip_locked=True)`, el sobre construido y validado, y un arriendo de
   `turns.LEASE`), hace COMMIT, suelta la conexión, llama a la pasarela **una vez** y anota la respuesta en otra
-  transacción (`verifactu.sending.record`). Quien encuentra la cadena tomada no hace nada: dos envíos nunca mandan la
+  transacción (`verifactu.sending.record`). Si en ese momento la base del negocio está ocupada o se corta, insiste en
+  anotarla hasta 30 s (`outbound.insist`), sin volver a llamar a la pasarela; si aun así no puede, queda en el log con el
+  `sending_id` y la cadena se reenvía al caducar el arriendo. Quien encuentra la cadena tomada no hace nada: dos envíos nunca mandan la
   misma cadena a la vez. Si el proceso muere a medias, el arriendo caduca y la tarea programada la vuelve a enviar con
   `Incidencia = S`; una respuesta que llega con el turno ya en otro envío no se anota.
 - **Los hilos son 4 por proceso** (`outbound.THREADS`), comunes a todos los negocios y a los demás trabajos que esperan a
