@@ -1,7 +1,8 @@
 // Test doubles of Ionic Vue's inline `IonModal` and `IonPopover` that render their Ionic element, as Ionic does, holding
-// their content only while presented and without the `overlay-hidden` mark Ionic takes away on presenting: what reads
-// the screen tells a window, and a date field from a time field, by them, which the hub's shared doubles (a `div`) do not
-// render. Use it with `vi.mock('@ionic/vue', …)` in the file of the test.
+// their content only while presented, without the `overlay-hidden` mark Ionic takes away on presenting, and taking the
+// focus as Ionic does when it presents one: what reads the screen tells a window, and a date field from a time field, by
+// them, which the hub's shared doubles (a `div`) do not render. Use it with `vi.mock('@ionic/vue', …)` in the file of the
+// test.
 import { defineComponent, h, nextTick, onMounted, onUpdated, useTemplateRef, watch } from 'vue';
 
 const overlay = (tag: 'ion-modal' | 'ion-popover') =>
@@ -20,10 +21,13 @@ const overlay = (tag: 'ion-modal' | 'ion-popover') =>
         { immediate: true },
       );
       const host = useTemplateRef<HTMLElement & { componentOnReady?: () => Promise<unknown> }>('host');
+      let shown = false;
       // Once Ionic's element has loaded: its first render marks it hidden.
       const mark = async () => {
         await host.value?.componentOnReady?.();
         host.value?.classList.toggle('overlay-hidden', !props.isOpen);
+        if (props.isOpen && !shown) host.value?.focus();
+        shown = props.isOpen;
       };
       onMounted(mark);
       onUpdated(mark);
