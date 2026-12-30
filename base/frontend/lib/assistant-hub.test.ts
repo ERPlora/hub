@@ -18,6 +18,7 @@ import { ApiError, type LiveClient } from '@erplora/ui/sdk';
 import type { ShellSession } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { assistantPage } from '../__tests__/assistant-page';
 import { ADMIN, EMPLOYEE, flush, memoryStorage, mountBase, OWNER, tap } from '../__tests__/mount-base';
 import { spaDocument } from '../__tests__/spa-document';
 import en from '../locale/en.json';
@@ -88,14 +89,14 @@ describe('HUB_ASSISTANT: where things go', () => {
 
 describe('HUB_ASSISTANT: at boot', () => {
   it("a business's hub boots the panel with the Hub's configuration as it is", () => {
-    expect(hubAssistant(spaDocument('es'))).toBe(HUB_ASSISTANT);
+    expect(hubAssistant(spaDocument('es'), assistantPage())).toBe(HUB_ASSISTANT);
   });
 
   /** The configuration of a page whose Home's block says `home`. */
   function bootedWith(home: Record<string, unknown>) {
     const doc = spaDocument('es');
     doc.body.insertAdjacentHTML('beforeend', `<script id="hub-home" type="application/json">${JSON.stringify(home)}</script>`);
-    return hubAssistant(doc);
+    return hubAssistant(doc, assistantPage());
   }
 
   it('the assistant of the browser is there only where the Hub says it is on; off, nothing changes', () => {

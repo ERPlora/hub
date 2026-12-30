@@ -183,7 +183,7 @@ export async function boot(
   const client = createLiveClient(config, { routes: OPERATION_ROUTES, getElevationToken: approvalPass, reload: reloadThePage });
   const { reload, ...session } = loadSession(client, doc);
   // The shared assistant's panel as the Hub's: its routes, base's operations and words, who uses it.
-  configureAssistant(hubAssistant(doc, () => session.session.value));
+  configureAssistant(hubAssistant(doc, { me: () => session.session.value, router: () => router }));
   const chrome = chromeLoaded(CHROME, boardComponents(doc));
   const shellSession = createShellSession(session.session, session.status);
   const userMenu = hubUserMenu(doc, signOut);

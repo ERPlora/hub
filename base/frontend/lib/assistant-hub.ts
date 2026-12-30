@@ -1,5 +1,5 @@
 // The Hub's configuration of the shared assistant (`@erplora/ui/components`; the SaaS mounts the same chat with its
-// own): `configureAssistant(hubAssistant(doc))` when the SPA boots (main.ts), and `HUB_ASSISTANT` in the test helpers
+// own): `configureAssistant(hubAssistant(doc, page))` when the SPA boots (main.ts), and `HUB_ASSISTANT` in the test helpers
 // that mount its pieces (`mountBase`).
 // - A turn goes to `base.assistant.turn`'s route; the allowance and a report through base's operations.
 // - Whoever sees the Home uses it; whoever administers the business upgrades the plan, on erplora.com's
@@ -15,13 +15,12 @@
 //   write the assistant may run, guardrail: base/tests/test_assistant.py), the platform's screens
 //   (`base.assistant.screens.<key>`) and the setup's shortcuts of the empty conversation.
 import { type AssistantApproval, type AssistantConfig, useAssistant } from '@erplora/ui/components';
-import type { SessionMe } from '@erplora/ui/shell';
 
 import type { SetupStatus } from '../operations/home';
 import en from '../locale/en.json';
 import { type AskApproval, approvalPass, questionOf, withApproval } from './approval';
 import { MY_APPS } from './apps';
-import { assistantBrowser } from './assistant-browser';
+import { assistantBrowser, type AssistantPage } from './assistant-browser';
 import { base64ToBlob, BLUEPRINT_FILE, MAX_FILE_BYTES } from './data';
 import { saveFile } from './download';
 import { type HubHome, readJsonBlock } from './embedded';
@@ -127,22 +126,22 @@ export const HUB_ASSISTANT: AssistantConfig = {
 };
 
 /** The assistant of the browser beside the server's; a report says which one gave the answer. */
-function withBrowser(config: AssistantConfig, me: () => SessionMe | undefined): AssistantConfig {
+function withBrowser(config: AssistantConfig, page: AssistantPage): AssistantConfig {
   return {
     ...config,
-    browser: assistantBrowser(me),
+    browser: assistantBrowser(page),
     report: (client, report) => client.api.call('base.assistant.report', { ...report, mode: useAssistant().state.thread.mode }),
   };
 }
 
-/** The Hub's configuration for the page `doc`, of the person whose session `me` gives: `HUB_ASSISTANT`; in ERPlora's own
+/** The Hub's configuration for the page `doc`, with its session and its router (`page`): `HUB_ASSISTANT`; in ERPlora's own
  *  business (`hub-home.platform`), which has no plan, nobody may upgrade one and a spent month says it has no plan, to the
  *  owner too; and where it is on (`hub-home.assistant_browser`), with the assistant of the browser. */
-export function hubAssistant(doc: Document = document, me: () => SessionMe | undefined = () => undefined): AssistantConfig {
+export function hubAssistant(doc: Document, page: AssistantPage): AssistantConfig {
   const home = readJsonBlock<HubHome>('hub-home', doc);
   const config: AssistantConfig =
     home?.platform === true
       ? { ...HUB_ASSISTANT, canUpgrade: () => false, spentNoteKey: 'base.system.usage.platform' }
       : HUB_ASSISTANT;
-  return home?.assistant_browser === true ? withBrowser(config, me) : config;
+  return home?.assistant_browser === true ? withBrowser(config, page) : config;
 }

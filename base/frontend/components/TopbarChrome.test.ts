@@ -10,6 +10,7 @@ import { configureAssistant, createAssistant, installAssistant, useAssistant } f
 
 import TopbarMore from '../../../packages/ui/src/shell/TopbarMore.vue';
 import { outOfTheApp } from '../__tests__/app-download';
+import { assistantPage } from '../__tests__/assistant-page';
 import { embedHubHome, forgetHubHome } from '../__tests__/hub-home';
 import { flush, memoryStorage, mountBase, OWNER } from '../__tests__/mount-base';
 import { HUB_ASSISTANT, hubAssistant } from '../lib/assistant-hub';
@@ -84,7 +85,7 @@ describe('base’s piece of the topbar on a narrow page (767 px or less)', () =>
 
   it('has the button of the assistant of the browser beside it where the business has that one too', async () => {
     embedHubHome({ assistant_browser: true });
-    configureAssistant(hubAssistant());
+    configureAssistant(hubAssistant(document, assistantPage()));
     const m = await mountBase(TopbarChrome);
     const buttons = m.wrapper.findAll('ion-button');
     expect(buttons.map((button) => button.attributes('data-testid'))).toEqual(['assistant-button', 'assistant-button-browser']);

@@ -5,6 +5,7 @@ import { ApiError, type LiveClient } from '@erplora/ui/sdk';
 import type { SessionMe } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { assistantPage } from '../__tests__/assistant-page';
 import { OWNER } from '../__tests__/mount-base';
 import { pageCall } from '../__tests__/page-call';
 import type { AskApproval } from './approval';
@@ -28,7 +29,9 @@ const client = { api: { call } } as unknown as LiveClient;
 let ask: AskApproval;
 let cards: AssistantCard[];
 
-const browser = () => assistantBrowser(() => ME, (question) => ask(question));
+const PAGE = assistantPage(() => ME);
+
+const browser = () => assistantBrowser(PAGE, (question) => ask(question));
 const tool = (name: string) => browser().tools(client).find((offered) => offered.name === name) as AssistantPageTool;
 
 /** What the tool `name` answers the model, and the receipt it leaves; the person answers `accepted` to a card. */
@@ -49,6 +52,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   document.documentElement.lang = '';
+  document.body.innerHTML = '';
 });
 
 describe('what the model is told', () => {
@@ -62,13 +66,25 @@ describe('what the model is told', () => {
     expect(call).not.toHaveBeenCalled();
   });
 
-  it('has three tools: what there is, a read and a write', () => {
+  it('has five tools: what there is, a read and a write of the API, and the two of the screen', () => {
     expect(browser().turnUrl).toBe('/api/assistant/browser/turn');
     expect(browser().tools(client).map(({ name, parameters }) => [name, parameters.required])).toEqual([
       ['hub_describe', ['app']],
       ['hub_read', ['operation']],
       ['hub_write', ['operation', 'input']],
+      ['screen_read', undefined],
+      ['screen_fill', ['fields']],
     ]);
+  });
+
+  it('keeps what it read of the screen from one round to the next, to fill it by its numbers', async () => {
+    document.body.innerHTML = '<ion-app><ion-router-outlet><div class="ion-page"><ion-content></ion-content></div></ion-router-outlet></ion-app>';
+    const assistant = browser();
+    const { signal } = new AbortController();
+    const inARound = (name: string) => assistant.tools(client).find((offered) => offered.name === name)!;
+    await expect(inARound('screen_fill').run({ fields: [{ field: 1, value: 'x' }] }, signal, pageCall())).rejects.toThrow('Read the screen first');
+    await inARound('screen_read').run({}, signal, pageCall());
+    expect(await inARound('screen_fill').run({ fields: [{ field: 1, value: 'x' }] }, signal, pageCall())).toEqual({ fields: [{ field: 1, status: 'missing' }] });
   });
 });
 
@@ -179,7 +195,7 @@ describe('hub_write', () => {
 describe('hub_describe', () => {
   it('answers the types of an app or, with none here, says why', async () => {
     const files = { 'demo.d.ts': async () => "export interface Operations {\n  'demo.item.list': X;\n}\n" };
-    const [describeTool] = assistantBrowser(() => ME, undefined, files).tools(client);
+    const [describeTool] = assistantBrowser(PAGE, undefined, files).tools(client);
     const signal = new AbortController().signal;
     expect(await describeTool.run({ app: 'demo' }, signal, pageCall())).toContain("'demo.item.list'");
     await expect(describeTool.run({ app: 'other' }, signal, pageCall())).rejects.toThrow('no definitions of the app "other"');

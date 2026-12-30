@@ -3790,9 +3790,12 @@ Pasos:
   3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?», con todo lo que se va a mandar. Con «Ejecutar» se
      hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo tiene que aprobar un responsable, se le pide
      aquí mismo (BASE-F100).
-  4. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
+  4. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
+     el asistente va a la pantalla, rellena sus campos y lo deja ahí: nunca pulsa «Guardar», «Enviar», «Cobrar» ni
+     «Borrar», que son de la persona.
+  5. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
      dice.
-  5. Volver a pulsar el robot cierra el panel. El dispositivo recuerda cuál de los dos usó la última vez.
+  6. Volver a pulsar el robot cierra el panel. El dispositivo recuerda cuál de los dos usó la última vez.
 Entra: la sesión y el mensaje.
 Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje cuenta para el límite del mes
 (BASE-F104).
@@ -5842,8 +5845,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
   `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas (de
   `operations.json`), las instrucciones, los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
-  y tres herramientas, `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona. Los
-  permisos los decide la API; toda escritura pide antes el sí.
+  y cinco herramientas: `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, y
+  `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla sin guardar. Los
+  permisos los decide la API; toda escritura por la API pide antes el sí.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
   modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la

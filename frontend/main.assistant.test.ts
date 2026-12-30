@@ -17,7 +17,8 @@ import { shellFakes } from './__tests__/main-boot';
 const ME = { user: { id: 'u1', label: 'Ana' }, permissions: [], menu: [], apps: [{ label: 'demo', state: 'on' }], language: 'es' };
 
 // Imported with the file, out of any test's or hook's clock (main.chrome.test.ts says why).
-const { app, router } = shellFakes();
+const { app, router: fake } = shellFakes();
+const router = { ...fake, resolve: () => ({ matched: [] }) };
 document.body.innerHTML = `
   <script id="spa-config" type="application/json">{"csrfCookieName": "csrftoken", "lang": "es", "loginUrl": "/auth/login"}</script>
   <script id="session-me" type="application/json">${JSON.stringify(ME)}</script>
@@ -26,9 +27,15 @@ document.body.innerHTML = `
 vi.mocked(createShell).mockResolvedValue({ app, router } as never);
 await import('./main');
 
+const client = vi.mocked(createLiveClient).mock.results[0].value as LiveClient;
+
 it('knows the apps that are on and the language of the person', async () => {
-  const client = vi.mocked(createLiveClient).mock.results[0].value as LiveClient;
   const { index, instructions } = await assistantConfig().browser!.context(client);
   expect(index.split('\n').map((line) => line.split(':')[0])).toEqual(['base', 'demo']);
   expect(instructions).toMatch(/Spanish\.$/);
+});
+
+it('works on the screens of the app with its router', async () => {
+  const read = assistantConfig().browser!.tools(client).find(({ name }) => name === 'screen_read')!;
+  await expect(read.run({ route: '/nowhere' }, new AbortController().signal, {} as never)).rejects.toThrow('No screen of the app is at «/nowhere».');
 });

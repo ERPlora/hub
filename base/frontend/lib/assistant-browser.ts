@@ -11,6 +11,7 @@ import {
 } from '@erplora/ui/components';
 import { ApiError, isQueryRoute, type LiveClient } from '@erplora/ui/sdk';
 import type { SessionMe } from '@erplora/ui/shell';
+import type { Router } from 'vue-router';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { type AskApproval, questionOf, withApproval } from './approval';
@@ -18,6 +19,13 @@ import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationsOf } from './assistant-index';
 import { instructions } from './assistant-instructions';
 import { cutResult } from './assistant-result-cut';
+import { screenTools } from './screen/tools';
+
+/** The page the assistant works in: the session of the person and the router of the app, there once it has started. */
+export interface AssistantPage {
+  me: () => SessionMe | undefined;
+  router: () => Router;
+}
 
 /** An operation the model asked for, with the name of its app as the person knows it. */
 interface Asked {
@@ -112,8 +120,11 @@ function cardOf({ operation, input, app, app_name }: Asked): AssistantCard {
   return { operation, app, app_name, action: operation.split('.').at(-1) ?? '', risk: 'normal', fields, count: null, confirm_word: '', blocked: false };
 }
 
-/** The mode's part of `configureAssistant`, for the person whose session `me` gives; `ask` and `files` are a test's own. */
-export function assistantBrowser(me: () => SessionMe | undefined, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
+/** The mode's part of `configureAssistant`; `ask` and `files` are a test's own. */
+export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
+  /** Made once: they keep the numbers of the last reading of the screen from one round to the next. */
+  let onScreen: AssistantPageTool[] | undefined;
+
   function askedOf(args: Record<string, unknown>, kind: Asked['kind']): Asked {
     const operation = String(args.operation);
     if (!Object.hasOwn(OPERATION_ROUTES, operation)) throw new Error(`"${operation}" is not an operation of the index: nothing was done.`);
@@ -143,7 +154,6 @@ export function assistantBrowser(me: () => SessionMe | undefined, ask?: AskAppro
       const operations = operationsOf(OPERATION_ROUTES, appsOn);
       return { instructions: instructions(session?.language ?? 'en'), index: operationIndex(operations), operations };
     },
-    // Each group of tools of the browser is one more list here.
-    tools: (client) => [...hubTools(client)],
+    tools: (client) => [...hubTools(client), ...(onScreen ??= screenTools(router()))],
   };
 }
