@@ -140,7 +140,7 @@ REPORTED = [
     ),
     (
         "invoice.invoice.substitute",
-        "convierte el tique de la venta 20261109-0001 en factura completa para Ana QA, con NIF 12345678Z y Calle "
+        "convierte el tique de la última venta cobrada en factura completa para Ana QA, con NIF 12345678Z y Calle "
         "Mayor 1",
     ),
 ]
