@@ -44,10 +44,17 @@ export function mayPress(el: Pressable): boolean {
   return el.matches(MOVES) || isInnerLink(el) || unfolds(el) || opensByName(el);
 }
 
-/** Presses `el` as a person does and waits for what it opens: a screen not loaded yet changes nothing for a while. */
+/** What tells that the control acted on the screen in view: it unfolded, it is selected, its disclosure opened or it
+ *  is gone. */
+const stateOf = (el: HTMLElement): string =>
+  [el.isConnected, el.getAttribute('aria-expanded'), el.getAttribute('aria-selected'), el.closest('details')?.open].join();
+
+/** Presses `el` as a person does and waits for what it opens, another window or page, or for the control itself to act
+ *  on the screen in view: a screen not loaded yet changes nothing for a while. */
 export async function press(el: HTMLElement): Promise<void> {
   const before = topLayer();
+  const was = stateOf(el);
   el.click();
-  await until(() => topLayer() !== before, OPENING_MS);
+  await until(() => topLayer() !== before || stateOf(el) !== was, OPENING_MS);
   await settled();
 }
