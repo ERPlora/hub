@@ -32,6 +32,7 @@ from apps.whatsapp_inbox.tests.conftest import inbound, system
 from base import hub_visits, outbound
 from base.tenancy.context import use_control, use_hub
 from base.tenancy.tests import hubs
+from base.tests.assistant_turns import said
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 from base.tests.test_hub_visits_rest import seen
 
@@ -45,7 +46,6 @@ pytestmark = [
 CHAT = "/internal/assistant/chat"
 SEND = "/internal/whatsapp/send"
 NOTIFY = "whatsapp_inbox.message.notify"
-QUOTA = {"used": 1, "limit": 30, "resets_at": "2026-11-01T00:00:00Z", "demo": False}
 THEN_A_TASK = TASK_STEP | {"id": "s2"}
 #: What erplora.com says of a business's connected number, room left in its month.
 CONNECTED = {"version": 1, "status": "connected", "phone_number": "+34910000000"}
@@ -108,10 +108,6 @@ def held(monkeypatch):
 
 def scope_of(hub) -> Scope:
     return Scope("host", hub.slug)
-
-
-def said(text: str) -> dict:
-    return {"output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}], "continuation": None, "quota": QUOTA}
 
 
 def assistant_step(hub) -> dict:

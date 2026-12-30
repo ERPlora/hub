@@ -423,8 +423,8 @@ Pasos:
 5. El navegador recuerda la conversación: al volver a la página la ve, hasta que alguien la abre con el enlace del
    correo o escribe con ese correo sin el enlace.
 6. Si ese correo ya tiene una conversación con el negocio, el mensaje entra en ella y le llega al negocio igual, pero la
-   página no la enseña ni guarda su enlace: encima del correo dice «Mensaje enviado. Te hemos enviado a…», con ese
-   correo, y el enlace para seguir la conversación le llega a él.
+   página no la enseña ni guarda su enlace: encima del correo dice «Mensaje enviado. Te hemos enviado a ana@ejemplo.com
+   el enlace para seguir esta conversación.», con su correo, y el enlace le llega a ese correo.
 Entra: el correo, el texto y los archivos del cliente; el idioma de su navegador.
 Sale: la conversación con su primer mensaje y su llave provisional, que guarda el navegador (el enlace del correo solo
 sale en los correos); avisos `chat.conversation.started` y `chat.message.received`. La campana, el sonido y el aviso de
@@ -545,10 +545,11 @@ Pasos:
 2. Desde otro dispositivo, o si su navegador la ha olvidado, toca **Seguir en el chat** en cualquier correo con una
    respuesta: se abre esa conversación, y ese navegador la recuerda desde entonces.
 3. Si en otro navegador, sin el enlace, escribe con su correo, el mensaje entra en su conversación, pero la página no la
-   enseña: dice «Mensaje enviado. Te hemos enviado a…», con ese correo, y a él le llega «Tu conversación con…», con el
-   nombre del negocio y el enlace, como mucho uno por hora. Con ese enlace se abre la
+   enseña: dice «Mensaje enviado. Te hemos enviado a ana@ejemplo.com el enlace para seguir esta conversación.», con su
+   correo, y a ese correo le llega «Tu conversación con» y el nombre del negocio, con el enlace, como mucho uno por hora.
+   Con ese enlace se abre la
    conversación entera, con ese mensaje. Quien escribe con un correo que no es el suyo no ve nada de la conversación.
-4. Abrir el enlace del correo confirma ese correo: desde entonces los correos de las respuestas llevan su texto,
+4. Abrir el enlace del correo confirma ese correo: desde entonces los correos de las respuestas llevan su texto
    también si ese navegador ya recordaba la conversación. Abrirlo, o escribir con el correo sin el enlace
    (paso 3), hace que el navegador que empezó la conversación sin el enlace deje de verla en unos segundos, con lo que
    se escribió después, y su página vuelve al principio con «El enlace para seguir esta conversación está en tu

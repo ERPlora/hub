@@ -7,7 +7,7 @@ from django.apps import apps
 from django.conf import settings
 from django.utils import translation
 from live.assistant import risk
-from live.meta import Category, Help, LiveAppConfig, module_configs, permissions_for_role
+from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
 from live.operations import registry
 
 from apps.chat.keys import key_for
@@ -70,10 +70,6 @@ def test_no_automation_answers_closes_or_blocks_alone():
         "chat.conversation.unblock",
         "chat.message.send",
     }
-
-
-def test_the_help_window_has_its_help():
-    assert isinstance(chat().help, Help)
 
 
 def test_the_chat_page_is_a_public_page_of_its_own_at_the_root_of_the_business_s_address_with_a_light_bundle():

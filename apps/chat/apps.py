@@ -36,7 +36,6 @@ class ChatConfig(LiveAppConfig):
         "Attachment": "history",
         "BlockedEmail": "history",
     }
-    help = Help()
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). People also call a WhatsApp or an
     # email a «chat»: named beside what only this app counts, «el chat de Raúl» does not make every tool of this app the
     # first ones offered, and the other inboxes keep their place in the turn.
@@ -118,6 +117,7 @@ class ChatConfig(LiveAppConfig):
             permission="chat.manage",
         ),
     ]
+    help = Help()
     # The bell counts the conversations with a message of a customer nobody of the team has read (CHAT-F14); its button
     # opens the chat window over the screen in view, which nobody has to leave to answer.
     bell = [

@@ -26,7 +26,7 @@
 //   why and asks for nothing;
 // - `E2E-OFFER <line> | <line> | …`: answers with those lines, one under the other (a numbered list of options); a write
 //   named in it as `E2E-ASK` is only asked by the next question that hears the list (WHATSAPP_INBOX-F19: the guest's
-//   «the 2nd» comes with what the business last wrote them);
+//   «the 2nd» comes with what was said before, their first message and the list);
 // - `E2E-CLAIM`: says it created something without running anything;
 // - `E2E-LINK`: gives as its source a web address that nothing of the turn looked up;
 // - `E2E-DOWN`: the provider fails (500);
@@ -34,7 +34,7 @@
 // - anything else: a short greeting. A call of the model without its result is refused, as real providers do.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
-import { type ProviderAnswer as Answer, call, calls, text, type Asked } from './provider-answer';
+import { type ProviderAnswer as Answer, call, calls, handedOver, text, type Asked } from './provider-answer';
 import { noteAnswer } from './provider-note';
 import { refusal } from './provider-refusals';
 
@@ -374,7 +374,10 @@ function outcomeAnswer({ messages, language }: Conversation): Answer | undefined
 
 function offerAnswer({ question }: Conversation): Answer | undefined {
   const offer = /E2E-OFFER (.+)$/m.exec(question);
-  return offer ? text(offer[1].split(' | ').join('\n')) : undefined;
+  if (!offer) return undefined;
+  const lines = offer[1].split(' | ');
+  // A question that hears the list already given is an answer to it.
+  return question.includes(lines.slice(0, 2).join('\n  ')) ? undefined : text(lines.join('\n'));
 }
 
 /** The markers that ask for one write by what the question says. */
@@ -465,7 +468,7 @@ export async function startProvider(port: number): Promise<Provider> {
       });
     }
     if (path === '/v1/chat/completions') {
-      const answer = answerTo((body?.messages as Message[] | undefined) ?? []);
+      const answer = handedOver(answerTo((body?.messages as Message[] | undefined) ?? []), body?.tools);
       if (answer.status !== 200) return json(answer.status, { error: { message: 'e2e: the provider is down' } });
       response.writeHead(200, { 'Content-Type': 'text/event-stream' });
       for (const frame of answer.frames) {

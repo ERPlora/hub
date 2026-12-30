@@ -31,6 +31,7 @@ from base import catalog, hub_visits, relay, scheduler, worker
 from base.catalog.register_apps import RegisterResult
 from base.models.relay import EventDelivery
 from base.tenancy.context import use_hub
+from base.tests.assistant_turns import said
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
 from .conftest import A, B, HUB_DB_COMMITTED, ctx_for, make_flow, run
@@ -273,11 +274,7 @@ def test_a_slow_assistant_of_hub_a_never_holds_the_deliveries_of_hub_b(gateway, 
     # «Ask the assistant» (FLOW-F37): up to a minute a turn, a few turns a step.
     monkeypatch.setattr(once, "PAUSES", (0, 0))
     late = answering_late(monkeypatch, once, "turn")
-    gateway.reply("/internal/assistant/chat", json={
-        "output": [{"type": "message", "content": [{"type": "output_text", "text": "Call Ana back tomorrow"}]}],
-        "continuation": None,
-        "quota": {"used": 1, "limit": 30, "resets_at": "2026-11-01T00:00:00Z", "demo": False},
-    })
+    gateway.reply("/internal/assistant/chat", json=said("Call Ana back tomorrow"))
     flow = make_flow(
         trigger_kind=Flow.Trigger.MANUAL,
         steps=[{"id": "s1", "kind": "assistant", "prompt": "Help", "tools": ["task.task.list"]}],

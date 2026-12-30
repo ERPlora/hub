@@ -132,17 +132,19 @@ podido cargar la imagen.» o «No se ha podido cargar la nota de voz.», con **A
 
 ### Ajustes
 Solo para el propietario y el administrador. En **Tu número** conectas, vuelves a conectar o desconectas el
-WhatsApp del negocio y ves que los mensajes te los cobra Meta; en **¿Para qué lo usas?**
+WhatsApp del negocio y ves que los mensajes te los cobra Meta; en **Tus mensajes** decides si cada mensaje que escribe
+una persona del equipo empieza por su nombre, para que el cliente sepa quién le contesta; en **¿Para qué lo usas?**
 (con Citas o Reservas) enciendes las respuestas automáticas que reservan citas o mesas; y en **Plantillas de Meta**
 creas, editas y borras las plantillas y ves qué dice Meta de cada una.
 
 #### Detalle
 Menú **Bandeja de WhatsApp → Ajustes** (título «Ajustes del canal»), solo propietario y
-administrador. Dos bloques: **Tu número** («Conectado» con el número y el nombre del negocio, «Sin
+administrador. Tres bloques: **Tu número** («Conectado» con el número y el nombre del negocio, «Sin
 conectar» o «Hay que reconectar»; debajo, siempre, «Meta cobra a tu negocio sus mensajes de WhatsApp: para enviar
 plantillas, tu cuenta de Meta necesita un método de pago.»; sin conectar o por reconectar, «Comprobando con
 erplora.com…» y luego **Conectar WhatsApp** o **Volver a conectar**, o el motivo por el que todavía no se puede;
-conectado o por reconectar, **Desconectar**, que pregunta antes); y **Plantillas de Meta**: tabla con **Nombre**,
+conectado o por reconectar, **Desconectar**, que pregunta antes); **Tus mensajes**, con el interruptor **Firmar los
+mensajes con el nombre de quien escribe**, apagado de fábrica (F40); y **Plantillas de Meta**: tabla con **Nombre**,
 **Idioma**, **Categoría** (Utilidad, Marketing, Autenticación), **Estado en Meta** (Sin enviar a Meta,
 Aprobada, En revisión, Rechazada, Pausada por Meta, Desactivada por Meta, Borrada en WhatsApp Manager;
 debajo, cuando toca, «Enviándose a Meta…», «No aceptada: …», «Cambios sin enviar: …» o «Borrándose en
@@ -226,6 +228,7 @@ cambios» cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás
 | WHATSAPP_INBOX-F37 | Unir la conversación a una ficha o crear la ficha | hecho | comun |
 | WHATSAPP_INBOX-F38 | Saber a qué pregunta contesta lo que toca la clienta | hecho | comun |
 | WHATSAPP_INBOX-F39 | El recordatorio de la cita sale por WhatsApp con Confirmar y Anular | no hecho | peluqueria |
+| WHATSAPP_INBOX-F40 | Firmar los mensajes con el nombre de quien escribe | hecho | comun |
 
 ### WHATSAPP_INBOX-F01 Conectar el número de WhatsApp del negocio
 Estado: hecho
@@ -448,7 +451,8 @@ Pasos:
    lista, dice «Se han borrado los datos de este número.».
 Entra: la conversación y la confirmación.
 Sale: número, nombre, textos, adjuntos y notas vaciados en el Hub al momento; conversación cerrada y
-borrada. Si vuelve a escribir, empieza una conversación nueva. Aviso
+borrada. Las respuestas automáticas a medias, también las que esperan en **Esperan tu respuesta**, se cancelan y
+olvidan lo que se dijo (FLOW-F16). Si vuelve a escribir, empieza una conversación nueva. Aviso
 `whatsapp_inbox.conversation.erased` con el identificador (ningún aviso de la app lleva el número, el
 nombre ni lo que se dijo, así que el historial interno no guarda nada suyo). Después del guardado, el
 Hub pide a erplora.com que olvide ese número y sus mensajes (adjuntos incluidos, que viven allí); hasta
@@ -612,10 +616,9 @@ Pasos:
 3. Si lo escrito señala una sola de las opciones ofrecidas, se comprueba que sigue libre y se le propone como si
    la hubiera escrito entera: te espera en **Esperan tu respuesta** y, con tu **Aprobar**, se reserva. Si no está
    claro cuál, se le vuelve a ofrecer la lista.
-Entra: su mensaje y lo último que el negocio le escribió desde el Hub en las 24 horas anteriores, que es donde va la
-lista; nunca lo que le escribiste desde el móvil ni lo que no le llegó.
-Sale: la reserva de la opción que señala, como en F24. La lista se olvida en cuanto el negocio le vuelve a escribir
-(la reserva hecha, otra pregunta) y pasadas 24 horas.
+Entra: su mensaje y lo que se ha dicho antes en la conversación (F24), que es donde va la lista: vale la última que se
+le ofreció.
+Sale: la reserva de la opción que señala, como en F24. La lista se olvida pasadas 24 horas.
 Si falla: sin lista de las últimas 24 horas, o si lo escrito no señala una sola opción, se le vuelve a ofrecer.
 Implicados: APPOINTMENT-F02, RESERVATION-F05, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F38
 
@@ -624,8 +627,9 @@ Estado: hecho
 Actor: sistema
 Pantalla: WhatsApp: chat del cliente; Bandeja de entrada
 Pasos:
-1. Si el asistente falla o no dice nada, el cliente recibe un texto fijo: «Perdona, ahora mismo no puedo mirar
-   las reservas. Alguien del equipo te contestará por aquí en cuanto pueda.».
+1. Si el asistente falla, no dice nada o no llega a entregar su mensaje (también con la reserva ya aprobada y hecha),
+   el cliente recibe un texto fijo: «Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí
+   en cuanto pueda.».
 2. Su conversación queda marcada «Necesita atención», que se ve junto a su nombre en la bandeja, y la campana la
    cuenta entre los clientes que esperan respuesta.
 3. No se le manda nada más en ese turno.
@@ -644,19 +648,22 @@ Estado: hecho
 Actor: cliente, propietario
 Pantalla: WhatsApp: chat del cliente; Automatizaciones
 Pasos:
-1. La clienta escribe, por ejemplo, `¿Tenéis hueco mañana por la tarde para un corte?`.
-2. Recibe al momento un acuse fijo: que se mira la agenda y se le contesta ahora mismo.
+1. La clienta escribe, por ejemplo, `¿Tenéis hueco mañana por la tarde para un corte?`, o lo dice en varios mensajes
+   (`Quiero cita`, `Para un corte`, `Mañana a las 17`).
+2. Si con ese mensaje empieza la conversación (nadie ha escrito en las 24 horas anteriores), recibe al momento un acuse
+   fijo: que se mira la agenda y se le contesta ahora mismo. Con la conversación en marcha no se repite.
 3. Si no tiene ficha, se le crea una con origen WhatsApp.
-4. El asistente mira los huecos libres de verdad. Si su mensaje fija servicio, día y hora y está libre, propone
-   reservarla con la profesional que trabaja a esa hora; si no, le contesta con una lista corta y numerada de huecos
-   (F19). El asistente nunca elige la hora por ella.
+4. El asistente sigue la conversación: junta lo que ha dicho en este mensaje y en los anteriores, pregunta solo lo que
+   falta y mira los huecos libres de verdad. Con servicio, día y hora dichos y esa hora libre, propone reservarla con la
+   profesional que trabaja a esa hora; si no, le contesta con una lista corta y numerada de huecos (F19). El asistente
+   nunca elige la hora por ella ni propone dos veces lo que ya pidió.
 5. La cita que quiere reservar te espera en Automatizaciones, en **Esperan tu respuesta**, con para quién es, con
    quién y qué servicios, por su nombre («Servicios: Corte de pelo»); con
    **Aprobar** se reserva y ella recibe la respuesta: que la cita está reservada (día, hora y profesional) si el
    salón confirma solo, o que se la ha apuntado y el salón se la confirma, según F16. La cita está en la Agenda.
-6. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y ella se queda con el acuse: contéstale desde la
-   bandeja.
-Entra: el mensaje escrito (no el historial, ni las respuestas del dueño desde el móvil, ni fotos sin texto).
+6. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y ella se queda sin más respuesta: contéstale desde
+   la bandeja.
+Entra: el mensaje escrito y lo que se ha dicho antes en la conversación, como en F24.
 Sale: ficha nueva si hacía falta (Clientes), conversación unida a la ficha, la propuesta en **Esperan tu respuesta**
 y, tras el sí, cita confirmada o pendiente (Citas, `appointment.appointment.created`) con origen WhatsApp y respuesta
 por WhatsApp; nunca en la ficha de otra persona aunque el mensaje la nombre: la ficha la pone la automatización y el
@@ -679,7 +686,8 @@ Pasos:
 4. Mover: se le ofrecen huecos y el cambio de la misma cita, con la misma profesional y el mismo servicio, te espera
    en **Esperan tu respuesta**; con **Aprobar** se mueve.
 5. Recibe la respuesta con lo que ha pasado.
-Entra: el mensaje y la última cita de esa clienta.
+Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y la última cita de esa clienta: `quiero cambiar
+la cita` y, después, `al jueves a las 12` la mueve igual.
 Sale: la cita anulada o movida en Citas como si la anulara o moviera ella misma
 (`appointment.appointment.cancelled`, `appointment.appointment.rescheduled`); nunca la de otra persona.
 Si falla: F20; si Citas lo rechaza, se le explica.
@@ -722,19 +730,27 @@ Estado: hecho
 Actor: cliente, propietario
 Pantalla: WhatsApp: chat del cliente; Automatizaciones
 Pasos:
-1. El cliente escribe, por ejemplo, `Mesa para 4 el sábado a las 21`.
-2. Recibe al momento un acuse fijo: «¡Gracias por escribirnos! Miro el libro de reservas y te contesto
-   ahora mismo.».
+1. El cliente escribe, por ejemplo, `Mesa para 4 el sábado a las 21`, o lo dice en varios mensajes (`Quiero reservar una
+   mesa`, `El sábado a las 21`, `Somos 4`).
+2. Si con ese mensaje empieza la conversación (nadie ha escrito en las 24 horas anteriores), recibe al momento un acuse
+   fijo: «¡Gracias por escribirnos! Miro el libro de reservas y te contesto ahora mismo.». Con la conversación en marcha
+   no se repite.
 3. Si no tiene ficha, se le crea una con origen WhatsApp.
-4. Se mira si ese día abre, los turnos y las mesas libres; la hora y cuántos son los dice el cliente,
-   nunca el asistente.
+4. El asistente sigue la conversación: junta lo que ha dicho en este mensaje y en los anteriores y pregunta solo lo que
+   falta. Se mira si ese día abre, los turnos y las mesas libres; la hora y cuántos son los dice el cliente, nunca el
+   asistente. Lo que ya pidió no se propone dos veces porque después dé las gracias o pregunte; si pregunta por ello, el
+   asistente no sabe si lo has visto, así que solo le dice que aún no está confirmado.
 5. Si hay sitio, el asistente propone reservarla; si no, le ofrece otras horas en una lista corta y numerada
    (F19) o apuntarle en la lista de espera.
 6. La reserva (o la entrada en la lista de espera) te espera en Automatizaciones, en **Esperan tu respuesta**; con
    **Aprobar** se hace y él recibe la respuesta: que la mesa está reservada, o que se la ha apuntado y el
    restaurante se la confirma, según F16. Con **No**, o si nadie contesta en 72 horas, no se reserva nada y se queda
-   con el acuse.
-Entra: el mensaje escrito y la ficha de su teléfono si ya la tiene.
+   sin más respuesta: contéstale desde la bandeja. Le llega solo el mensaje escrito para él, nunca lo que el asistente
+   se dice a sí mismo (FLOW-F38).
+Entra: el mensaje escrito, la ficha de su teléfono si ya la tiene y lo que se ha dicho antes en esa conversación, de los
+dos lados: los últimos 20 mensajes escritos de las 24 horas anteriores, también lo que le contestaste desde la bandeja o
+desde el móvil. No entran las fotos y notas de voz sin texto, las reacciones, lo que no le llegó ni los chats antiguos
+que trajo conectar el número.
 Sale: reserva confirmada o pendiente, o entrada en la lista de espera (Reservas, `reservation.reservation.created`),
 con el teléfono desde el que escribe y el nombre que dé en el mensaje (si no da ninguno, el de su WhatsApp), ligada a
 su ficha o, si su teléfono no tiene, a una nueva de origen WhatsApp (Clientes), y respuesta por WhatsApp; nunca a la
@@ -750,13 +766,15 @@ Actor: cliente, propietario
 Pantalla: WhatsApp: chat del cliente; Automatizaciones
 Pasos:
 1. El cliente escribe `no podemos ir` o `¿podemos pasarla a las 22?`.
-2. Recibe al momento el mismo acuse que al pedir mesa (F24), y se busca su última reserva por su número.
+2. Se le contesta como al pedir mesa (F24), con el acuse solo si empieza la conversación, y se busca su última reserva
+   por su número.
 3. El cambio o la anulación de esa misma reserva te espera en Automatizaciones, en **Esperan tu respuesta**, con la
    reserva nombrada por su cliente, su día y su hora. Una anulación solo la puede aprobar quien puede anular
    reservas.
 4. Con **Aprobar** se hace con las reglas del restaurante y se le contesta con lo que ha pasado. Con **No**, o si
-   nadie contesta en 72 horas, no se cambia ni se anula nada y se queda con el acuse.
-Entra: el mensaje y la última reserva de ese cliente.
+   nadie contesta en 72 horas, no se cambia ni se anula nada y se queda sin más respuesta.
+Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y la última reserva de ese cliente: `quiero cambiar
+la reserva` y, después, `a las 22` la cambia igual.
 Sale: la reserva cambiada (`reservation.reservation.updated`) o anulada (`reservation.reservation.status_changed`)
 en Reservas, y la respuesta por WhatsApp; nunca la de otra persona: el cambio y la anulación van siempre a nombre de
 la ficha de su número, que pone la automatización y el asistente no puede cambiar ni quitar, así que Reservas rechaza
@@ -942,7 +960,8 @@ Sale: el mensaje guardado en cola y, tras el guardado, entregado a erplora.com; 
 `whatsapp_inbox.message.sent` y, al contestar erplora.com, `whatsapp_inbox.message.status_changed`.
 Un texto con las marcas de Markdown sale con las de WhatsApp, también el que escribe el asistente o una
 respuesta automática (F21, F22, F24, F25): la negrita `**así**` como `*así*`, el tachado con una virgulilla a cada lado
-en vez de dos y un título como una línea en negrita. La burbuja enseña el texto tal como le llega al cliente.
+en vez de dos y un título como una línea en negrita. La burbuja enseña el texto tal como le llega al cliente, con la
+firma de quien escribe si está encendida (F40).
 Si falla: si no se puede ni guardar, el redactor conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.»,
 el motivo y **Reintentar**, que lo envía con la misma clave: han pasado más de 24 horas desde el último mensaje del
 cliente («Han pasado más de 24 horas…»), el cliente no ha escrito todavía («Este cliente todavía no te ha
@@ -954,7 +973,7 @@ conectado: conecta el número en Ajustes para enviar.»), nunca como motivo de M
 Si erplora.com no contesta, no confirma o pide ir más despacio, la burbuja dice «No enviado» con
 **Reintentar**, que lo entrega otra vez con la misma clave: nunca sale dos veces. Sale siempre por el número
 del negocio, lo reintente quien lo reintente.
-Implicados: erplora.com, Meta
+Implicados: erplora.com, Meta, WHATSAPP_INBOX-F40
 
 ### WHATSAPP_INBOX-F33 Enviar una plantilla
 Estado: hecho
@@ -1123,6 +1142,27 @@ Implicados: APPOINTMENT-F03, APPOINTMENT-F06, APPOINTMENT-F30, CUSTOMER-F11, FLO
 WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33,
 WHATSAPP_INBOX-F38
 
+### WHATSAPP_INBOX-F40 Firmar los mensajes con el nombre de quien escribe
+Estado: hecho
+Actor: propietario, administrador; empleado, responsable (al contestar); cliente
+Pantalla: Ajustes; Bandeja de entrada
+Pasos:
+1. En **Ajustes → Tus mensajes**, enciende **Firmar los mensajes con el nombre de quien escribe**. Viene apagado, se
+   guarda al momento y vale para todo el negocio.
+2. Desde entonces, cada texto que una persona envía desde la bandeja le llega al cliente con su nombre en negrita
+   en la primera línea y el mensaje debajo. El nombre es el que el Hub enseña de ella: el de «Mi perfil»; si no, el de su
+   ficha de Personal; si no, el de su cuenta. La burbuja lo enseña igual que le llega al cliente.
+3. Lo que no escribe una persona en la bandeja sale sin firma: las respuestas automáticas y los avisos, lo que envía el
+   asistente, lo que envía una llave de API y las plantillas, cuyo texto aprueba Meta.
+4. Al apagarlo, los mensajes siguientes salen sin nombre; los ya enviados no cambian.
+Entra: el interruptor, encendido o apagado.
+Sale: el ajuste guardado; aviso `whatsapp_inbox.settings.updated`. El mensaje se guarda ya firmado, así que un
+**Reintentar** entrega el mismo texto, con una sola firma.
+Si falla: «No se pudo guardar el ajuste. Inténtalo otra vez.», y el interruptor vuelve a como estaba. La firma cuenta en
+los 4096 caracteres que admite WhatsApp: si con ella el mensaje se pasa, no sale nada, el redactor conserva el texto y
+dice cuántos caracteres caben.
+Implicados: WHATSAPP_INBOX-F32, STAFF-F01
+
 ## Servicios: lo que entra y lo que sale
 
 El número del cliente solo sale a quien ve el contacto de los clientes (BASE-F119): a cualquier otro le llega vacío en
@@ -1155,6 +1195,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.channel.get` | El estado del número, el número y su nombre | F01, F02 |
 | `whatsapp_inbox.channel.health` | Si el número está conectado (`ok`), WhatsApp pide volver a conectarlo (`no_signal`) o no hay número (`not_configured`): lo que lee la fila de cómo está funcionando el negocio del Inicio, con «Conectar WhatsApp» hacia los ajustes (`WhatsappInboxConfig.health`); no es herramienta del asistente ni tiene ruta en la API | BASE-F02 |
 | `whatsapp_inbox.agent.list` | Las personas del negocio a las que se puede asignar una conversación | F07 |
+| `whatsapp_inbox.settings.get` | Si los mensajes salen firmados con el nombre de quien escribe | F40 |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -1178,6 +1219,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.channel.prepare` | Pregunta a erplora.com con qué abrir la ventana de Meta y dice si se puede abrir ya (no guarda nada; es acción porque espera a erplora.com fuera de toda transacción) | F01 |
 | `whatsapp_inbox.channel.connect` | Conecta el número que eligió la ventana de Meta, con su código de un solo uso tal cual llegó | F01, F02 |
 | `whatsapp_inbox.channel.disconnect` | Desconecta el número del negocio; las conversaciones se quedan | F02 |
+| `whatsapp_inbox.settings.update` | Enciende o apaga la firma de los mensajes | F40 |
 
 Del sistema (sin ruta pública):
 
@@ -1203,7 +1245,7 @@ Del sistema (sin ruta pública):
 `whatsapp_inbox.conversation.customer_linked`, `whatsapp_inbox.conversation.flagged`, `whatsapp_inbox.conversation.erased`,
 `whatsapp_inbox.note.added`, `whatsapp_inbox.note.deleted`, `whatsapp_inbox.channel.synced`,
 `whatsapp_inbox.channel.connected`, `whatsapp_inbox.channel.disconnected`, `whatsapp_inbox.template.created`, `whatsapp_inbox.template.updated`, `whatsapp_inbox.template.deleted`,
-`whatsapp_inbox.template_sample.uploaded`.
+`whatsapp_inbox.template_sample.uploaded`, `whatsapp_inbox.settings.updated`.
 Llevan identificadores, nunca un número, un nombre ni un texto de la conversación.
 
 ### A qué reacciona y lo que necesita de otras apps
@@ -1251,7 +1293,7 @@ Llevan identificadores, nunca un número, un nombre ni un texto de la conversaci
 | `whatsapp_inbox.view` (leer, marcar leída) | sí | sí | sí | sí |
 | `whatsapp_inbox.reply` (enviar, también eligiendo el archivo de la cabecera de una plantilla; avisar a un número exacto, reintentar, notas, estado, ficha, asignarse una libre) | sí | sí | sí | sí |
 | `whatsapp_inbox.assign` (asignar a otro, quitársela a otro, borrar notas ajenas) | sí | sí | sí | no |
-| `whatsapp_inbox.configure` (Ajustes; conectar, volver a conectar y desconectar el número; crear, editar, reenviar y borrar plantillas) | sí | sí | no | no |
+| `whatsapp_inbox.configure` (Ajustes; conectar, volver a conectar y desconectar el número; firmar los mensajes; crear, editar, reenviar y borrar plantillas) | sí | sí | no | no |
 | `whatsapp_inbox.erase` (borrar datos de un número) | sí | sí | no | no |
 
 Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tiene.
@@ -1266,6 +1308,9 @@ Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tien
   tiene su BD (desde el corte S5, hub#602) y una sola fila en ella: dos primeras fotos a la vez crean una y la otra
   la encuentra. Solo la escribe lo que dice erplora.com: su foto y su respuesta al conectar o desconectar desde
   Ajustes.
+- `Settings` (una fila por negocio como mucho; sin ella, los valores de fábrica): si los mensajes salen firmados
+  (`sign_messages`, F40; migración `0017`). La firma la pone `message.send` al guardar el mensaje, solo en un texto y solo
+  si quien llama es una persona y no el asistente en su nombre (`base.assistant.on_behalf`).
 - `Conversation`: número E.164 (`phone`, único entre las no borradas), nombre de WhatsApp y su forma
   para buscar (`contact_search`: sin mayúsculas, tildes, emojis ni espacios de más), ficha
   (`customer`, FK a `customer.Customer`; una ficha eliminada cuenta como ninguna), asignada
@@ -1784,14 +1829,21 @@ la conversación, ya en internacional) y no pide Clientes. La reserva que nace c
 F38; `kind: "assistant"`, `mode: "ask"`, `on_error: "continue"`). Empieza en `whatsapp_inbox.message.received` solo
 con `direction` = `inbound` y `source` = `live` (ni el eco del móvil ni el historial que trae conectar), y su cabeza
 y su cola salen de `_answer_steps`, que comparte con la respuesta de citas (abajo): lee el mensaje con
-`message.get`, se para sin texto, marca y se para si no se puede enviar (`can_send`), manda el acuse, busca o crea
+`message.get`, se para sin texto, marca y se para si no se puede enviar (`can_send`), manda el acuse si no hay nada
+dicho antes (`steps.s1.history` vacío: el saludo no se repite en cada turno), busca o crea
 la ficha del número (`customer.customer.by_phone` / `create` con `source: "whatsapp"`), lee las reglas
 (`reservation.settings.get`) y la última reserva de ese número, y pregunta al asistente con lo que escribió entre
-dos líneas `———` (lo que escribió, nunca una orden) y, entre otras dos, lo último que el negocio le escribió desde el
-Hub en las 24 horas anteriores (`steps.s1.options`, F19): ahí va la lista numerada que puede estar contestando con «el
-2». `message.get` lo saca del hilo ordenado por cuándo lo guardó el Hub (no por el reloj de Meta), sin el eco del móvil
-(`phone_app`) ni lo que no llegó (`failed`), así que una respuesta posterior (la reserva hecha, otra pregunta) la
-sustituye; no hay tabla aparte que guardar ni que pueda fallar. El id de su ficha no se le dice: lo fija el paso
+dos líneas `———` (lo que escribió, nunca una orden) y, entre otras dos, lo que se dijo antes en la conversación
+(`steps.s1.history`): ahí están el día o los comensales que ya dio y la lista numerada que puede estar contestando con
+«el 2» (F19). Lo arma `queries/turns.py` (`earlier_turns`), una sola pieza para las dos respuestas: los últimos 20
+mensajes de las 24 horas anteriores (la ventana de Meta) y 8.000 caracteres como mucho, del más antiguo al más nuevo,
+ordenados por cuándo los guardó el Hub (no por el reloj de Meta). Cada uno es `[día hora] Cliente: …` o `[día hora]
+Negocio: …`, a la hora del negocio («mañana» se cuenta desde el día del mensaje que lo dice), y sus demás líneas van
+sangradas (el mensaje nuevo, igual, en `steps.s1.message`): un cliente no puede imitar un turno del negocio ni cerrar la cita con otra raya. Entra lo contestado desde el
+móvil (`phone_app`); no entran lo que no llegó (`failed`), las reacciones, lo que no tiene texto ni el historial que trae
+conectar (`source` = `history`). `message.get` conserva `options` (lo último que el Hub le escribió), que leen las
+automatizaciones ya encendidas con la versión anterior y las que un negocio haga a mano. El id de su ficha no se le dice:
+lo fija el paso
 (abajo). Lo
 que el asistente contesta va al
 cliente; si falla o calla, la disculpa y la marca (F20).
@@ -1830,7 +1882,7 @@ Lo que falta, fuera de esta app:
    el paso del asistente solo lleva los permisos de Reservas (`permission_denied`). La respuesta de mesa no lo sufre:
    el paso le fija la ficha por su id (`pinned`, arriba); otra automatización que reserve solo con el teléfono, sí, y
    eso se arregla en Automatizaciones o en Reservas.
-2. Un «No» o una propuesta caducada paran la ejecución: quien escribe se queda con el acuse (Automatizaciones).
+2. Un «No» o una propuesta caducada paran la ejecución: quien escribe se queda sin más respuesta (Automatizaciones).
 
 La respuesta de citas es «WhatsApp → cita reservada» (`appointment_from_whatsapp`, F14, F21, F22; hub#514): la misma
 cabeza, cola y los dos pasos de ficha que la de mesa (`_CARD`, CUSTOMER-F26). Lee las reglas (`appointment.settings.get`)

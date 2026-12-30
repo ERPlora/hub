@@ -64,7 +64,9 @@ los gráficos de barras y líneas y el resto como imagen. Los periodos relativos
 El menú **Informes** tiene una pantalla con los informes guardados; cada informe se abre en su cuaderno.
 
 ### Informes
-Aquí están los informes guardados del negocio, en una tabla. Desde aquí empiezas uno nuevo o abres uno guardado.
+Aquí están los informes guardados del negocio, en una tabla. Desde aquí empiezas uno nuevo o abres uno guardado, y
+cada uno se abre en su cuaderno: allí pides lo que quieres ver y lo vas dejando en bloques, uno debajo de otro, con el
+nombre del informe arriba y la caja para pedir abajo.
 
 #### Detalle
 Menú **Informes**. Una tabla por páginas con Informe (su nombre), Cambiado (cuándo cambió por última vez), Guardado por
@@ -74,11 +76,10 @@ más recientemente al más antiguo; se ordena también por nombre. Lo que no cab
 flecha. Buscador «Buscar informe…» por nombre. Al tocar una fila se abre su cuaderno. En cada fila, **Renombrar**,
 **Duplicar** y **Eliminar**. **Nuevo informe** es el botón con el «+».
 
-### Cuaderno
+#### Cuaderno
 Aquí pides lo que quieres ver y lo vas dejando en bloques, uno debajo de otro. Arriba, el nombre del informe; abajo, la
 caja para pedir.
 
-#### Detalle
 Se abre con **Nuevo informe**, con **Analizar** desde una lista o al abrir un informe guardado. Arriba, el nombre del
 informe («Informe sin nombre» hasta guardarlo), los datos con los que empieza si vino de una lista, con sus filtros como
 los enseña la lista («Ventas · Pago: Tarjeta»), y el periodo («Este mes»; si vino de una lista, sus fechas,
@@ -238,8 +239,8 @@ Pasos:
    pudo calcular porque le faltaban datos.
 Entra: el bloque, lo que se pide cambiar y los datos que la persona puede ver.
 Sale: el bloque cambiado en su sitio (`reports.block.calculated`); un mensaje del asistente del mes.
-Si falla: como REPORTS-F02. Si el cambio no se puede hacer, el bloque se queda como estaba y el asistente dice por qué.
-Para conservar las dos versiones, se duplica el bloque antes (REPORTS-F05).
+Si falla: como al pedir un bloque en el cuaderno. Si el cambio no se puede hacer, el bloque se queda como estaba y el asistente dice por qué.
+Para conservar las dos versiones, se duplica el bloque antes.
 Implicados: REPORTS-F01, REPORTS-F02, REPORTS-F05
 
 ### REPORTS-F04 Cambiar el tipo de gráfico y ver los datos
@@ -271,7 +272,7 @@ Pasos:
 Entra: el bloque.
 Sale: el cuaderno cambiado (`reports.block.calculated`, `reports.block.created`, `reports.block.updated` o
 `reports.block.deleted`). No gasta mensajes.
-Si falla: repetir el cálculo falla como REPORTS-F01, en el bloque. Si el bloque ya no existe, «Este bloque ya no
+Si falla: repetir el cálculo falla como al calcular un bloque, en el propio bloque. Si el bloque ya no existe, «Este bloque ya no
 existe.».
 Si al duplicar no llega la respuesta del servidor (la conexión se corta): «No hemos podido confirmar si el bloque se duplicó.
 Si vuelves a duplicarlo no se hará otra copia.» en un aviso efímero; al volver a pulsar **Duplicar** en ese bloque sale la
@@ -320,7 +321,7 @@ Implicados: REPORTS-F06, REPORTS-F08, REPORTS-F13
 Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
-Pantalla: Informes · Cuaderno
+Pantalla: Informes, Cuaderno
 Pasos:
 1. Toca la fila del informe.
 2. Cada bloque se calcula de nuevo con los datos de ese momento, el periodo del informe y los permisos de quien abre,
@@ -331,7 +332,7 @@ Pasos:
 Entra: el informe guardado y los datos que la persona puede ver.
 Sale: los bloques con las cifras de ahora (`reports.block.calculated`). No llama al asistente ni gasta mensajes. Cada
 persona ve el último resultado que calculó ella, nunca el de otra, que pudo ver datos que ella no ve.
-Si falla: cada bloque falla por su cuenta, como REPORTS-F01. Un bloque cuyos datos no puede ver quien abre dice «No
+Si falla: cada bloque falla por su cuenta, como al calcular un bloque. Un bloque cuyos datos no puede ver quien abre dice «No
 puedes ver las ventas: pide ese permiso a quien lleva el negocio.»; uno de una app apagada, «Las ventas no están
 disponibles: su app está apagada.».
 Implicados: REPORTS-F01, REPORTS-F06, REPORTS-F07
@@ -340,7 +341,7 @@ Implicados: REPORTS-F01, REPORTS-F06, REPORTS-F07
 Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable, con permiso para ver esa lista
-Pantalla: toda lista que se puede descargar (BASE-F138), en la barra de su tabla · Cuaderno
+Pantalla: Cuaderno; toda lista que se puede descargar (BASE-F138), en la barra de su tabla
 Pasos:
 1. En la lista, con los filtros que quiera puestos, pulsa **Analizar** (el icono del gráfico, en la barra de la tabla,
    junto a **Descargar**; en el teléfono, en el menú «⋮» de la barra, con su icono y su nombre).
@@ -349,7 +350,7 @@ Pasos:
    tabla («Agenda · Estado: Confirmada»), con las fechas de la lista como periodo
    (sus días, «1–5 dic 2026», o «Todo» si no tiene fechas puestas; una lista sin fechas deja «Este mes») y las preguntas
    sugeridas para esos datos, sin conversación: lo hablado en otro informe no sale en este.
-3. Pide lo que quiere ver, como en REPORTS-F02.
+3. Pide lo que quiere ver, como al pedir un bloque en el cuaderno.
 Entra: la lista, sus filtros y sus fechas.
 Sale: el cuaderno nuevo, sin guardar (`reports.report.created`). Cada bloque que lee esos datos, o las líneas de esas
 ventas, se calcula solo con las filas que enseñaba la lista, también al calcularlo otra vez, al duplicar el informe y al
@@ -357,7 +358,7 @@ abrirlo; un filtro de los datos de partida pisa el mismo filtro de un bloque. La
 lista de Ventas tal como la hace la lista (por número o cliente), y un bloque de las líneas puede buscar además lo
 vendido dentro de ellas. No gasta mensajes hasta que se pide algo.
 Si falla: sin **Informes** encendida o sin permiso para pedir informes, el botón no sale. Si no se puede abrir el
-informe: «No se ha podido abrir el informe: <motivo>» y la lista sigue como estaba. Si después se elige un periodo que
+informe: «No se ha podido abrir el informe:» seguido del motivo, y la lista sigue como estaba. Si después se elige un periodo que
 la lista no admite (las citas de la Agenda se leen de 62 días en 62 días como mucho, nunca en «Todo»), el bloque dice
 «Agenda no se puede calcular para este periodo: elige uno más corto.».
 Implicados: REPORTS-F02, BASE-F138, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
@@ -411,7 +412,7 @@ Implicados: REPORTS-F04, REPORTS-F10
 Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
-Pantalla: Cuaderno · Inicio
+Pantalla: Cuaderno, Inicio
 Pasos:
 1. En el «⋮» de un bloque de un informe guardado, pulsa **Poner en Inicio**. Solo lo ofrecen los bloques con una cifra,
    un gráfico o una lista con barras.
@@ -439,7 +440,7 @@ Pasos:
    fechas, como se dice dentro de una frase, también la de un bloque pedido para un solo día: con «Hoy», «el 24 de
    diciembre de 2026», y con «Este año», «entre el 1 de enero y el 24 de diciembre de 2026». Un título o una etiqueta
    lo escriben como fechas sueltas: «1 de enero – 24 de diciembre de 2026». El título de cada bloque se queda como
-   estaba y sigue valiendo, porque no nombra el periodo (REPORTS-F02); el que la persona pidió con uno («llámalo Ventas
+   estaba y sigue valiendo, porque no nombra el periodo; el que la persona pidió con uno («llámalo Ventas
    de diciembre») se queda como lo pidió.
 Entra: el periodo nuevo; los días se cuentan con el reloj del negocio, la semana empieza el lunes y «Este …» llega hasta
 hoy.

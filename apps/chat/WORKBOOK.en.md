@@ -421,7 +421,7 @@ published.
 Involved: CHAT-F20, WEBSITE-F10
 
 ### CHAT-F06 Start chatting with the email, without confirming it
-<!-- from WORKBOOK.md sha256:2276cf3160d2 -->
+<!-- from WORKBOOK.md sha256:f0d6198c6523 -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -437,8 +437,8 @@ Steps:
 5. The browser remembers the conversation: on coming back to the page they see it, until somebody opens it with the
    email's link or writes with that email without the link.
 6. If that email already has a conversation with the business, the message goes in it and reaches the business all the
-   same, but the page neither shows it nor keeps its link: above the email it says "Message sent. We have emailed…",
-   with that email, and the link to continue the conversation reaches it.
+   same, but the page neither shows it nor keeps its link: above the email it says "Message sent. We have emailed
+   ana@example.com the link to continue this conversation.", with their email, and the link reaches that email.
 In: the customer's email, text and files; their browser's language.
 Out: the conversation with its first message and its provisional key, which the browser keeps (the email's link only
 goes out in the emails); notices `chat.conversation.started` and `chat.message.received`. The bell, the sound and the
@@ -553,7 +553,7 @@ is not tried again.
 Involved: CHAT-F06, CHAT-F08, CHAT-F11, CHAT-F18
 
 ### CHAT-F11 Come back to the conversation in the same browser or with the email's link
-<!-- from WORKBOOK.md sha256:7aa7f652cc93 -->
+<!-- from WORKBOOK.md sha256:d63e812a7fc3 -->
 Status: done
 Vertical: common
 Actor: customer
@@ -564,8 +564,9 @@ Steps:
 2. From another device, or if their browser has forgotten it, they tap **Continue in the chat** in any email with an
    answer: that conversation opens, and that browser remembers it from then on.
 3. If in another browser, without the link, they write with their email, the message goes in their conversation, but
-   the page does not show it: it says "Message sent. We have emailed…", with that email, which gets "Your conversation
-   with…", with the business's name and the link, at most one an hour. That link
+   the page does not show it: it says "Message sent. We have emailed ana@example.com the link to continue this
+   conversation.", with their email, and that email gets "Your conversation with" and the business's name, with the
+   link, at most one an hour. That link
    opens the whole conversation, with that message. Whoever writes with an email that is not theirs sees nothing of the
    conversation.
 4. Opening the email's link confirms that email: from then on the emails of the answers carry their text,

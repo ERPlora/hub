@@ -24,12 +24,14 @@ from base.models import Membership
 from base.permissions import permissions_of_role
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from base.tenancy.tests.concurrency import hub_staff, plan_with_room
+from base.tests.fake_gateway import gateway
 from base.tests.relay_pass import no_pauses, worker
 
 #: The marks, scopes and fixtures of the businesses' own databases, and the worker's pass of the outbox relay, that
 #: these tests take from here.
 __all__ = [
-    "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "hub_staff", "in_business_a", "no_pauses", "plan_with_room", "worker",
+    "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "gateway",
+    "hub_staff", "in_business_a", "no_pauses", "plan_with_room", "worker",
 ]
 
 MADRID = dt.timezone(dt.timedelta(hours=2))
