@@ -711,13 +711,16 @@ Involved: APPOINTMENT-F02, APPOINTMENT-F18, CUSTOMER-F10, CUSTOMER-F26, FLOW-F37
 WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F22 The customer cancels or moves her appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:f3052dcd3eff -->
+<!-- from WORKBOOK.md sha256:d55ffc345bf1 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
 Steps:
 1. The customer writes `no puedo ir` or `¿me la cambias al jueves?`.
-2. Her latest appointment is looked up by her number.
+2. Her next appointment still standing is looked up by her number: pending or confirmed and not over yet. A cancelled one
+   does not count, even on the same day and time. With none, or when she means another one on another day or time,
+   nothing changes: she is told which one is seen, if any, and that someone from the team will answer her, and her
+   conversation is marked "Needs attention".
 3. Cancel: the cancellation waits for you in **Waiting for your answer**; with **Approve** from someone who can change
    any professional's appointments, it is cancelled with the salon's rules (whether it is allowed and how far ahead);
    outside the deadline she is told and the appointment stays.
@@ -725,7 +728,7 @@ Steps:
    service, waits for you in **Waiting for your answer**; with **Approve** it is moved.
 5. While it waits for you she gets the message to wait (F21); then, the answer with what happened. Without your
    **Approve**, her conversation is left marked "Needs attention", as when asking for an appointment (F21).
-In: the message, what was said before in the conversation (F24) and that customer's latest appointment: `quiero cambiar
+In: the message, what was said before in the conversation (F24) and that customer's next appointment: `quiero cambiar
 la cita` and, later, `al jueves a las 12` moves it too.
 Out: the appointment cancelled or moved in Appointments as if she cancelled or moved it herself
 (`appointment.appointment.cancelled`, `appointment.appointment.rescheduled`); never someone else's.
@@ -808,21 +811,24 @@ Involved: RESERVATION-F05, RESERVATION-F14, RESERVATION-F17, CUSTOMER-F10, FLOW-
 WHATSAPP_INBOX-F16, WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F25 The guest cancels or changes their table on WhatsApp
-<!-- from WORKBOOK.md sha256:d1a0597a7292 -->
+<!-- from WORKBOOK.md sha256:9ed4d04dac88 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
 Steps:
 1. The guest writes `no podemos ir` or `¿podemos pasarla a las 22?`.
 2. They are answered as when asking for a table (F24), with the acknowledgement only if the conversation starts, and
-   their latest reservation is looked up by their number.
+   their next reservation still standing is looked up by their number: pending or confirmed, and not past its time by more
+   than the restaurant waits for a reservation (RESERVATION-F03). A cancelled one does not count, even on the same day and
+   time. With none, or when they mean another one on another day or time, nothing changes: they are told which one is seen,
+   if any, and that someone from the team will answer them, and their conversation is marked "Needs attention".
 3. The change or the cancellation of that same reservation waits for you in Automations, in **Waiting for your
    answer**, with the reservation named by its guest, its day and its time, and they get the message to wait (F24). A cancellation can only be approved by
    whoever can cancel reservations.
 4. With **Approve** it is done with the restaurant's rules and they are answered with what happened. With **No**, or
    if nobody answers within 72 hours, nothing is changed or cancelled and their conversation is left
    marked "Needs attention", as when asking for a table (F24).
-In: the message, what was said before in the conversation (F24) and that guest's latest reservation: `quiero cambiar la
+In: the message, what was said before in the conversation (F24) and that guest's next reservation: `quiero cambiar la
 reserva` and, later, `a las 22` changes it too.
 Out: the reservation changed (`reservation.reservation.updated`) or cancelled
 (`reservation.reservation.status_changed`) in Reservations, and the answer by WhatsApp; never someone else's: the
