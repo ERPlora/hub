@@ -251,10 +251,11 @@ def later(monkeypatch, seconds: int) -> None:
 
 def source_off(monkeypatch, label: str) -> None:
     """``label`` off in every hub (``base.apps_on.active_apps``), the website and the rest still on."""
-    from apps.website.queries import catalog, public
+    from apps.website.queries import public
+    from base import public_catalog
 
-    real = catalog.active_apps
-    monkeypatch.setattr(catalog, "active_apps", lambda scope: real(scope) - {label})
+    real = public_catalog.active_apps
+    monkeypatch.setattr(public_catalog, "active_apps", lambda scope: real(scope) - {label})
     monkeypatch.setattr(public, "active_apps", lambda scope: real(scope) - {label})
 
 

@@ -62,3 +62,14 @@ def test_an_alta_and_its_anulacion_sealed_end_to_end_keep_their_fingerprints(iss
     assert (alta.fingerprint, anulacion.previous_fingerprint) == (SEALED_ALTA, SEALED_ALTA)
     assert anulacion.fingerprint == SEALED_ANULACION
     assert run("verifactu.chain.validate").valid is True
+
+
+@HUB_DB
+def test_every_record_states_the_fiscal_version_whatever_release_of_the_hub_seals_it(issuer, settings):
+    settings.APP_VERSION = "9741ba0285212fd10aa2b79674f62a2ed029a5a1"
+    alta = Record.objects.get(invoice_id=ticket().id)
+    settings.APP_VERSION = "4da2a10c9e1f5b7d8a6c3e2f1b0a9d8c7e6f5a4b"
+    result = run("verifactu.record.cancel", {"invoice_number": alta.invoice_number, "reason": "Duplicated ticket"})
+    anulacion = Record.objects.get(pk=result.record.id)
+    for record in (alta, anulacion):
+        assert record.xml.count("<sum1:Version>2.0</sum1:Version>") == 1

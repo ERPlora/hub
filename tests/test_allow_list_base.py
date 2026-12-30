@@ -1,9 +1,10 @@
 """Where the exception lists of the size and function limits are compared with origin/main."""
 
+import json
 from pathlib import Path
 
 import pytest
-from allow_list_base import comparison_point, file_at_base, grep_at_base
+from allow_list_base import added_to_lists, comparison_point, file_at_base, grep_at_base
 from scratch_git import run_git
 
 ALLOW_FILE = ".file-size-allow"
@@ -102,3 +103,11 @@ def test_the_first_commit_of_a_full_history_is_compared_with_itself(scratch_repo
     root = commit(scratch_repo, "1200 base/x.py hub#1\n")
     run_git(scratch_repo, "update-ref", "refs/remotes/origin/main", root)
     assert comparison_point(scratch_repo) == root
+
+
+def test_an_entry_or_a_key_added_to_a_file_of_lists_is_found_and_one_taken_off_is_not():
+    before = {"demo.item.update": ["item", "lines[].product"], "demo.item.delete": ["item"]}
+    now = {"demo.item.update": ["item", "zone"], "demo.thing.create": ["owner"]}
+    assert added_to_lists(json.dumps(now), json.dumps(before)) == ["demo.item.update: zone", "demo.thing.create: owner"]
+    assert added_to_lists(json.dumps(before), json.dumps(before)) == []
+    assert added_to_lists(json.dumps(now), None) == []

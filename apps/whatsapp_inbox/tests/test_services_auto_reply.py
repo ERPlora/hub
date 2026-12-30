@@ -7,6 +7,7 @@ import pytest
 from live.context import OperationContext
 from live.errors import Conflict, PermissionDenied
 
+from apps.inventory.models import Category, Product, ProductCategory
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, NOW, A, connect, conv, ctx_for, events, ready, receive, run, send
 from base.assistant import on_behalf
@@ -181,6 +182,82 @@ def test_it_never_opens_a_conversation():
     with pytest.raises(Conflict) as refused:
         answer()
     assert refused.value.code == "whatsapp_inbox.no_conversation"
+
+
+# ── The menu, after the message (WHATSAPP_INBOX-F44) ─────────────────────────────────────────────────
+
+
+@pytest.fixture
+def menu(db):
+    for order, (part, dish, price) in enumerate([("Tapas", "Croquetas", 850), ("Postres", "Tarta", 600)]):
+        category = Category.objects.create(name=part, slug=part.lower(), order=order)
+        product = Product.objects.create(name=dish, sku=dish.upper(), price=price)
+        ProductCategory.objects.create(product=product, category=category)
+
+
+def test_the_menu_goes_after_the_message_in_messages_of_its_own(menu):
+    ready()
+    out = answer("Aquí tienes la carta.", catalog="all")
+    assert outbound() == ["Aquí tienes la carta.", "*Tapas*\nCroquetas — €8.50", "*Postres*\nTarta — €6.00"]
+    assert out.message_id == Message.objects.get(body="Aquí tienes la carta.").id
+    assert [event["id"] for event in events("whatsapp_inbox.message.sent")] == [
+        str(pk) for pk in Message.objects.filter(direction="outbound").order_by("id").values_list("id", flat=True)
+    ]
+
+
+def test_only_the_part_of_the_menu_they_ask_for_goes(menu):
+    ready()
+    answer("Estos son.", catalog="Postres")
+    assert outbound() == ["Estos son.", "*Postres*\nTarta — €6.00"]
+
+
+ABOVE = "You have it a little further up, in this same chat."
+
+
+def test_the_menu_asked_for_again_is_not_sent_again_but_pointed_at(menu):
+    ready()
+    answer("Aquí tienes la carta.", catalog="all")
+    sent = outbound()
+    for _ in range(2):
+        answer("Claro.", catalog="all")
+    assert outbound() == [*sent, "Claro.", ABOVE, "Claro.", ABOVE]
+
+
+def test_a_part_of_the_menu_goes_again_on_its_own(menu):
+    ready()
+    answer("Aquí tienes la carta.", catalog="all")
+    answer("Estos son.", catalog="Postres")
+    assert outbound()[-2:] == ["Estos son.", "*Postres*\nTarta — €6.00"]
+
+
+@pytest.mark.parametrize("change", ["an hour later", "a new price", "it did not arrive"])
+def test_the_menu_goes_again_when_the_one_above_is_no_use(menu, change):
+    ready()
+    answer("Aquí tienes la carta.", catalog="all")
+    if change == "an hour later":
+        Message.objects.update(sent_at=NOW - dt.timedelta(minutes=61))
+    elif change == "a new price":
+        Product.objects.filter(name="Tarta").update(price=700)
+    else:
+        Message.objects.filter(body__startswith="*Postres*").update(status="failed")
+    answer("Claro.", catalog="all")
+    assert len(outbound()) == 6 and outbound()[-1].startswith("*Postres*")
+
+
+def test_nothing_of_the_menu_goes_while_a_person_has_the_conversation(menu):
+    ready()
+    echo()
+    assert answer(catalog="all").sent is False
+    assert outbound() == []
+
+
+def test_outside_her_24_hours_neither_the_message_nor_the_menu_goes(menu, fixed_clock, monkeypatch):
+    ready()
+    monkeypatch.setattr(fixed_clock, "now", lambda: NOW + 25 * HOUR)
+    with pytest.raises(Conflict) as refused:
+        answer(catalog="all")
+    assert refused.value.code == "whatsapp_inbox.window_closed"
+    assert outbound() == []
 
 
 # ── Who was told to wait and got no answer ───────────────────────────────────────────────────────────

@@ -250,7 +250,7 @@ it('keeps in pnpm typecheck every file the single tsconfig.json checked: the SPA
       {
         compilerOptions: { allowJs: true, resolveJsonModule: true },
         include: ['frontend/**/*', 'base/frontend/**/*', 'apps/*/frontend/**/*', '*.ts', '*.js'],
-        exclude: ['node_modules', 'frontend/dist'],
+        exclude: ['node_modules', 'frontend/dist', 'frontend/definitions'],
       },
       configHost,
       root,
@@ -364,6 +364,15 @@ function landing(path: string): string {
   return path;
 }
 
+/** Writes frontend/definitions/ in `pnpm build` itself, before Vite reads it: the image takes this, never what a checkout has there. */
+const DEFINITIONS_WRITER = 'scripts/operation_definitions.py';
+
+/** The files of the repo `glob` matches from `folder`; for the definitions, what writes them. */
+function matchedBy(glob: string, folder: string): string[] {
+  if (relative(root, resolve(folder, glob)).startsWith('frontend/definitions/')) return [DEFINITIONS_WRITER];
+  return globSync(glob, { cwd: folder }).map((match) => relative(root, resolve(folder, match)));
+}
+
 /**
  * Every file of this repo `pnpm build` reads for the SPA: its type project's files (vue-tsc), what they import
  * (also lazily), what their `import.meta.glob`s match, and Vite's entries. Paths relative to the repo; a glob
@@ -387,7 +396,7 @@ async function spaBuildReads(): Promise<{ files: Set<string>; emptyGlobs: string
     }
     for (const [, argument] of source.matchAll(GLOBS)) {
       for (const [, glob] of argument.matchAll(QUOTED)) {
-        const matched = globSync(glob, { cwd: folder }).map((match) => relative(root, resolve(folder, match)));
+        const matched = matchedBy(glob, folder);
         if (matched.length === 0) emptyGlobs.push(`${file}: ${glob}`);
         for (const match of matched) files.add(match);
       }
@@ -424,6 +433,8 @@ it('copies into the image every file pnpm build reads for the SPA, and keeps non
 
   expect([...files]).toEqual(expect.arrayContaining(['frontend/main.ts', 'base/frontend/lib/home.ts', 'base/frontend/routes.ts']));
   expect(emptyGlobs).toEqual([]);
+  expect(files).toContain(DEFINITIONS_WRITER);
+  expect([scripts['build:definitions'], scripts.build.split(' && ').slice(-2)]).toEqual([`python3 ${DEFINITIONS_WRITER}`, ['pnpm build:definitions', 'vite build']]);
   expect([...files].filter((file) => !copiedBy(sources, file)).sort()).toEqual([]);
   expect([...files].filter((file) => ignored(file)).sort()).toEqual([]);
   // Its files read at once (those the planted program read, taken from it), none one by one from the disk.

@@ -20,5 +20,5 @@
     "apps/*/frontend/operations/*.ts",
     "packages/ui/src/shell/shims.d.ts"
   ],
-  "exclude": ["node_modules", "frontend/dist"]
+  "exclude": ["node_modules", "frontend/dist", "frontend/definitions"]
 }

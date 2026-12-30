@@ -42,7 +42,8 @@ from apps.website.menu_link import view as menus_view
 from apps.website.palettes import BLACK, WHITE, mix, resolve, rgb
 from apps.website.schemas import DAYS, TEMPLATES, Content, Theme
 from base.allergens import names as allergen_names
-from base.business import money_text, per_unit_price, zone_of
+from base.business import zone_of
+from base.public_catalog import price_label
 
 #: The sections between the hero and the footer, in their order.
 BODY_SECTIONS = ("about", "catalog", "gallery", "reviews", "contact", "location")
@@ -221,23 +222,6 @@ def allergens_label(codes: list[str]) -> str:
     """«Allergens: Gluten, Milk» in the active language, as the till's screens say them; nothing without one."""
     named = allergen_names(codes)
     return pgettext("website", "Allergens: %(names)s") % {"names": named} if named else ""
-
-
-def price_label(item: dict, currency: str) -> str:
-    """How the page prints an item's price in ``currency``: «€15.00», «€32.00 / kg», «From €40.00», «€20.00 / hour»,
-    «Free» or nothing. The price is in the currency's minor unit (as Sales reads it): 1500 is €15.00, ¥1,500 or
-    1.500 KWD. A copy published before products said what their price is for prices them by the unit."""
-    kind, price = item.get("price_kind", "none"), item.get("price")
-    if kind == "free":
-        return pgettext("website price", "Free")
-    if kind == "none" or price is None:
-        return ""
-    amount = money_text(price, currency)
-    if kind == "from":
-        return gettext("From %(price)s") % {"price": amount}
-    if kind == "hourly":
-        return gettext("%(price)s / hour") % {"price": amount}
-    return per_unit_price(amount, item.get("price_quantity", 1), item.get("pricing_unit", ""))
 
 
 # The parts of the page
