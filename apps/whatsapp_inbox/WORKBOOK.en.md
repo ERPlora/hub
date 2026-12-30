@@ -411,7 +411,7 @@ Involved: the business's team (the people with access to the inbox), the bell in
 notifications, BASE-F113, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F08 Answer from the WhatsApp Business app on the phone
-<!-- from WORKBOOK.md sha256:443aac92256d -->
+<!-- from WORKBOOK.md sha256:9e2c619e6a4f -->
 Status: done
 Actor: owner
 Screen: Inbox
@@ -419,6 +419,8 @@ Steps:
 1. Answer as always from the WhatsApp Business app on the phone.
 2. The answer shows in the thread as a message from the business, marked "From the phone".
 3. It does not count in **Unread**, and the automatic answer stops answering in that conversation.
+   The away or greeting message the app sends by itself also shows in the thread, but it is not an answer: the customer
+   is still waiting and the automatic answer keeps answering (F41).
 4. When you write from the phone to someone who has never written to the business, their conversation shows all the same,
    and the composer says "This customer hasn't written to you yet…": from the Hub only **Template** sends until they
    reply.
@@ -428,7 +430,7 @@ If it fails: if it does not arrive, the thread does not show it; the phone still
 Involved: erplora.com, the WhatsApp Business app on the phone, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F09 See who is waiting for an answer
-<!-- from WORKBOOK.md sha256:fd7773cc0c0f -->
+<!-- from WORKBOOK.md sha256:feaec99e2472 -->
 Status: done
 Actor: everyone
 Screen: Inbox
@@ -443,7 +445,7 @@ Steps:
    counts the
    conversations an automatic answer could not answer, marked "Needs attention" next to the name. It goes down
    by itself as soon as someone answers (from the Hub or from the phone), leaves it pending or closes it, and it does
-   not show when nobody is waiting.
+   not show when nobody is waiting. The phone's away or greeting message does not count as an answer (F41).
 3. In the installed app, each message from a customer that is left unanswered alerts with a system notification,
    with their name and what they wrote (without a name, their number, masked to whoever does not see the customers'
    contact details); tapping it opens that conversation in the **Inbox**. The one of an assigned conversation tells
@@ -1223,7 +1225,7 @@ says how many characters fit.
 Involved: WHATSAPP_INBOX-F32, STAFF-F01
 
 ### WHATSAPP_INBOX-F41 The automatic answer goes quiet when a person answers
-<!-- from WORKBOOK.md sha256:100debadca8e -->
+<!-- from WORKBOOK.md sha256:4d1a3c17de4e -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox; WhatsApp: the customer's chat
@@ -1233,6 +1235,10 @@ Steps:
 2. From then on the automatic answer does not answer in that conversation, not even what the assistant had half done. It
    keeps answering in the others. What the automatic answer itself, another automation, the assistant or an API
    key sends does not pause it.
+   Neither does the away or greeting message the WhatsApp Business app sends by itself from the phone. WhatsApp does not
+   say which message is automatic, so one that leaves the phone within 15 seconds of a message from the customer is taken
+   for automatic: a person has no time to read it and answer. If someone on the team already has the conversation, such a
+   quick message counts as their answer, but it does not make the pause longer.
 3. Opening the conversation shows, above the thread, "The automatic answer is paused in this conversation. The pause
    ends: 18:30." (with the day, if it is not today), with **Resume the automatic answer** (only the icon).
 4. It comes back by itself 4 hours after the last thing the team did in it (each message counts from zero again) or when
