@@ -108,6 +108,12 @@ describe('HUB_ASSISTANT: at boot', () => {
     expect([own.browser !== undefined, own.spentNoteKey]).toEqual([true, 'base.system.usage.platform']);
   });
 
+  it('where the chat does not run on the server, the assistant of the browser is the only one; where it does, beside it', () => {
+    expect(bootedWith({ assistant_browser: true, assistant_server: false }).browser).toEqual(expect.objectContaining({ turnUrl: '/api/assistant/browser/turn', only: true }));
+    expect(bootedWith({ assistant_browser: true, assistant_server: true }).browser?.only).toBe(false);
+    expect(bootedWith({ assistant_browser: true }).browser?.only).toBe(false);
+  });
+
   it('with both assistants, a report says which one gave the answer', async () => {
     const { report } = bootedWith({ assistant_browser: true });
     const assistant = createAssistant({ storage: memoryStorage(), openStorage: memoryStorage(), post: async () => undefined });

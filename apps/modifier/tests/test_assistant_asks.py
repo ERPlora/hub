@@ -59,7 +59,7 @@ REPORTED = [
     (OWNER, "modifier.link.get", "muéstrame la asignación concreta entre Endulzante QA y el Café"),
     (OWNER, "modifier.option.list",
      "lista las opciones de Endulzante QA, su precio adicional y cuál viene marcada por defecto"),
-    (OWNER, "modifier.link.attach", "haz que el TPV pregunte Endulzante QA siempre que se venda un Café"),
+    (OWNER, "modifier.link.attach", "cuando se venda un Cruasán, que el TPV pregunte también por Endulzante QA"),
     (OWNER, "modifier.group.delete",
      "elimina Endulzante QA con su opción y sus asignaciones, sin cambiar los pedidos antiguos"),
     (OWNER, "modifier.group.update", "convierte Endulzante QA en obligatorio y permite elegir hasta dos opciones"),
@@ -143,6 +143,7 @@ def test_the_reported_requests_are_the_probes_of_layer_2():
 SEARCHED = {
     "modifier.link.get": "ver una asignación de modificador",
     "modifier.group.get": "ver un grupo de modificadores",
+    "modifier.link.attach": "aplicar un grupo de modificadores a un producto",
 }
 
 

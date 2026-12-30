@@ -11,6 +11,7 @@ from apps.whatsapp_inbox import clock, events
 from apps.whatsapp_inbox.catalog_messages import ABOVE, catalog_messages
 from apps.whatsapp_inbox.formatting import whatsapp_text
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
+from apps.whatsapp_inbox.queries.auto_reply import left_at_once
 from apps.whatsapp_inbox.queries.conversations import conversation_out, find_conversation
 from apps.whatsapp_inbox.queries.public_info import shown_catalog, website_address
 from apps.whatsapp_inbox.queries.reads import live_conversations
@@ -56,6 +57,12 @@ def _just_sent(conversation: Conversation, texts: list[str]) -> bool:
     return wanted <= set(sent.filter(body__in=wanted).values_list("body", flat=True))
 
 
+def _written_on_the_phone(conversation: Conversation, message: Message) -> bool:
+    """Whether a person wrote ``message`` on the phone, not its app by itself (``services.received``)."""
+    held = conversation.auto_reply_paused(clock.now())
+    return message.origin == Message.Origin.PHONE_APP and (held or not left_at_once(message))
+
+
 # Not an assistant tool: only the ready-made replies tell a customer to wait; ``conversation.flag`` is the person's.
 @operation(
     "whatsapp_inbox.conversation.flag_unanswered",
@@ -76,7 +83,7 @@ def flag_unanswered(ctx: OperationContext, data: ConversationRefIn) -> dict:
         .order_by("-created_at", "-id")
         .first()
     )
-    if last is not None and (last.origin == Message.Origin.PHONE_APP or last.sent_by_id is not None):
+    if last is not None and (last.sent_by_id is not None or _written_on_the_phone(conversation, last)):
         return {"id": conversation.id, "flagged": False}
     return flag(ctx, data)
 

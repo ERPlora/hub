@@ -1398,7 +1398,11 @@ Pasos:
      manda, una vez por cambio, con las palabras del asistente en el idioma de quien espera (o, si no las da, con las que
      trae la app). Es otro de sus permisos, el historial lo dice («El asistente ha usado «…».») y, si no se puede mandar,
      el cambio espera igual (WHATSAPP_INBOX-F24). Con un no, o si nadie contesta a tiempo, la automatización puede hacer
-     además otra acción suya para que quien fue avisado no quede olvidado, como marcar su conversación;
+     además otra acción suya para que quien fue avisado no quede olvidado, como marcar su conversación.
+     Cuando cada mensaje de una conversación arranca una ejecución (WHATSAPP_INBOX-F24), el asistente oye además qué
+     cambios pidió ya en ella en las últimas 72 horas y cómo está cada uno: espera un sí, alguien dijo que no, nadie
+     contestó a tiempo, está hecho o no se pudo hacer. Uno que haría lo mismo que otro que aún espera, aunque cambien
+     el motivo o las notas que escribe al lado, no se propone dos veces: el asistente oye que ya espera y el historial dice que lo ha intentado y no se ha aceptado;
    - con «Que lo haga por su cuenta», se hace en el acto, como la automatización, con las mismas comprobaciones
      que su botón en la pantalla; si pide varios a la vez, se hacen todos y se le devuelve lo que pasó con cada uno.
      Anular una reserva o una cita nunca se le ofrece así.

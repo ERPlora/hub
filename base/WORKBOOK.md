@@ -3160,7 +3160,10 @@ Pasos:
      menú termina de cerrarse, así que lo que se escribe enseguida va a la caja del chat y el Intro lo envía.
   2. El panel entra por la derecha. En una tableta o un ordenador ocupa una columna al lado de la pantalla y la
      empuja: se puede seguir trabajando con el panel abierto, y la pantalla se coloca por el ancho que le queda (en la
-     tableta, unos 460 px, como en el móvil) y se lee entera. En un móvil tapa la pantalla, sobre un velo oscuro.
+     tableta, unos 460 px, como en el móvil) y se lee entera. Una ventana que se abre con el panel al lado (un
+     formulario) se coloca también en lo que queda y deja tocar y escribir en el panel: se le puede pedir un cambio
+     sin cerrarla, y sigue abierta con lo que tenga. En un móvil tapa la pantalla, sobre un velo oscuro, y una ventana
+     que se abre lo tapa a él.
   3. Se cierra con la × «Cerrar», con la tecla Esc (esté donde esté el cursor), tocando el velo en el móvil, volviendo
      a pulsar los destellos o con «Ir a …» en una respuesta (BASE-F96). Esc cierra primero lo que está encima del
      panel: con un menú (como «⋮») o una ventana abiertos, aunque el menú aún se esté abriendo, cierra solo eso y el
@@ -3785,18 +3788,21 @@ Pantalla: Asistente
 Pasos:
   1. En un negocio en el que ERPlora lo ha activado, pulsa el robot «Asistente (API)» de la barra de arriba, al lado de
      los destellos. En una pantalla estrecha, los dos van en «⋮». Se abre el mismo panel; si había una conversación
-     con el otro asistente, empieza una nueva.
+     con el otro asistente, empieza una nueva. Donde ERPlora ha dejado solo este asistente, la barra tiene un único
+     botón, los destellos «Asistente», y todo lo que abre el asistente (la ayuda «?», la puesta en marcha, el redactor
+     de un correo, las hojas de factura y presupuesto y el cuaderno de un informe) abre este; una conversación del otro
+     que siguiera abierta no continúa: empieza una nueva.
   2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los datos
      y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas.
   3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?», con todo lo que se va a mandar. Con «Ejecutar» se
      hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo tiene que aprobar un responsable, se le pide
      aquí mismo (BASE-F100).
   4. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
-     el asistente va a la pantalla, rellena sus campos y lo deja ahí: nunca pulsa «Guardar», «Enviar», «Cobrar» ni
-     «Borrar», que son de la persona.
+     el asistente va a la pantalla, rellena sus campos y lo deja ahí, sin el cursor en ninguno, para que el teclado de
+     una tableta no tape lo rellenado: nunca pulsa «Guardar», «Enviar», «Cobrar» ni «Borrar», que son de la persona.
   5. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
      dice.
-  6. Volver a pulsar el robot cierra el panel. El dispositivo recuerda cuál de los dos usó la última vez.
+  6. Volver a pulsar el botón cierra el panel. Con los dos asistentes, el dispositivo recuerda cuál usó la última vez.
 Entra: la sesión y el mensaje.
 Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje cuenta para el límite del mes
 (BASE-F104).
@@ -5853,7 +5859,14 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `operations.json`), las instrucciones, los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
   y cinco herramientas: `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, y
   `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla sin guardar. Los
-  permisos los decide la API; toda escritura por la API pide antes el sí.
+  permisos los decide la API; toda escritura por la API pide antes el sí. `ASSISTANT_BROWSER_HUBS=*` lo pone en todos los
+  negocios. Con `ASSISTANT_SERVER_CHAT_ENABLED=false` (`base/assistant/server_chat.py`; `hub-home.assistant_server`) el
+  chat no corre en el servidor: `base.assistant.turn` responde 403 `base.assistant_server_off` y la librería recibe
+  `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,
+  por el reenvío; las herramientas que una app ofrece solas (`assistant_page_tools_alone`) van solas también aquí. Lo
+  que no es el chat (`base/assistant/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
+  asistente que conteste. Por entorno, `deploy/app-env.json`: en `pre`, este asistente en todos los negocios y el chat
+  por servidor apagado; en producción, el del servidor solo.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
   modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la

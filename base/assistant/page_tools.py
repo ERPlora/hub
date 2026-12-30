@@ -62,10 +62,21 @@ def said(tools: list[dict]) -> list[str]:
     return [RULE.format(tools=names)] if tools else []
 
 
+def _alone_names() -> set[str]:
+    return {name for config in all_live_app_configs() for name in getattr(config, ALONE_ATTRIBUTE, ())}
+
+
 def alone(page_tools: Iterable) -> bool:
     """Whether ``page_tools`` has one an app offers alone (``ALONE_ATTRIBUTE``): then the turn offers none of the Hub's."""
-    named = {name for config in all_live_app_configs() for name in getattr(config, ALONE_ATTRIBUTE, ())}
+    named = _alone_names()
     return any(tool.name in named for tool in page_tools)
+
+
+def alone_or_all(page_tools: list) -> list:
+    """``page_tools`` as a round of the assistant of the browser offers them, whose own tools are the Hub's there: those an
+    app offers alone by themselves, when one comes; all of them otherwise."""
+    named = _alone_names()
+    return [tool for tool in page_tools if tool.name in named] or page_tools
 
 
 def share(page_tools: list, *, last: bool) -> str:
