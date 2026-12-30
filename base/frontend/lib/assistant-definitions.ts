@@ -1,5 +1,6 @@
 // The TypeScript types of an app's operations, as the assistant of the browser reads them: the file
 // `pnpm build:definitions` leaves for each app, loaded when the model asks for it.
+import { type Meant, operationsSaid, spelledOut } from './assistant-index';
 
 /** Each file of definitions by its path, loaded when called. */
 export type DefinitionFiles = Record<string, () => Promise<string>>;
@@ -46,6 +47,20 @@ function operationsBlock(lines: readonly string[]): string {
   return `export interface Operations {\n${lines.join('\n')}\n}\n`;
 }
 
+function noteOf({ name, operations }: Meant & { name: string }): string {
+  if (operations.length === 0) return `// Not an operation of this app: ${name}\n`;
+  return `// "${name}" may be ${operations.join(', ')}: name one of them.\n`;
+}
+
+/** The lines of the operations of `app` the names said mean, and a note on each name that is none or may be several. */
+function namedIn(app: string, said: readonly string[], lines: Map<string, string>) {
+  const names = [...lines.keys()];
+  const meant = said.flatMap(spelledOut).map((name) => ({ ...operationsSaid(app, name, names), name: name.replace(/!$/, '') }));
+  const found = new Set(meant.flatMap(({ operations, ambiguous }) => (ambiguous ? [] : operations)));
+  const notes = meant.filter(({ operations, ambiguous }) => ambiguous || operations.length === 0).map(noteOf);
+  return { asked: [...found].map((name) => lines.get(name) ?? ''), notes: notes.join('') };
+}
+
 /** The definitions of `app`, or only what `operations` use; too long to tell whole, its operations without the types. */
 export async function definitionsOf(app: string, operations: readonly string[] = [], files = DEFINITION_FILES): Promise<string> {
   const paths = Object.keys(files);
@@ -58,8 +73,7 @@ export async function definitionsOf(app: string, operations: readonly string[] =
     if (text.length <= MAX_DEFINITIONS_CHARS) return text;
     return `// Too long to tell whole: name the operations you need to read their types.\n${operationsBlock([...lines.values()])}`;
   }
-  const asked = operations.flatMap((name) => lines.get(name) ?? []);
-  const missing = operations.filter((name) => !lines.has(name));
-  const note = missing.length ? `// Not an operation of this app: ${missing.join(', ')}\n` : '';
-  return note + operationsBlock(asked) + usedBy(asked.join('\n'), declarationsOf(text)).join('');
+  const { asked, notes } = namedIn(app, operations, lines);
+  if (asked.length === 0) return `${notes}// Its operations, to name the ones you need:\n${operationsBlock([...lines.values()])}`;
+  return notes + operationsBlock(asked) + usedBy(asked.join('\n'), declarationsOf(text)).join('');
 }
