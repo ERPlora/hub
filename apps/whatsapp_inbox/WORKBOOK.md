@@ -132,17 +132,19 @@ podido cargar la imagen.» o «No se ha podido cargar la nota de voz.», con **A
 
 ### Ajustes
 Solo para el propietario y el administrador. En **Tu número** conectas, vuelves a conectar o desconectas el
-WhatsApp del negocio y ves que los mensajes te los cobra Meta; en **¿Para qué lo usas?**
+WhatsApp del negocio y ves que los mensajes te los cobra Meta; en **Tus mensajes** decides si cada mensaje que escribe
+una persona del equipo empieza por su nombre, para que el cliente sepa quién le contesta; en **¿Para qué lo usas?**
 (con Citas o Reservas) enciendes las respuestas automáticas que reservan citas o mesas; y en **Plantillas de Meta**
 creas, editas y borras las plantillas y ves qué dice Meta de cada una.
 
 #### Detalle
 Menú **Bandeja de WhatsApp → Ajustes** (título «Ajustes del canal»), solo propietario y
-administrador. Dos bloques: **Tu número** («Conectado» con el número y el nombre del negocio, «Sin
+administrador. Tres bloques: **Tu número** («Conectado» con el número y el nombre del negocio, «Sin
 conectar» o «Hay que reconectar»; debajo, siempre, «Meta cobra a tu negocio sus mensajes de WhatsApp: para enviar
 plantillas, tu cuenta de Meta necesita un método de pago.»; sin conectar o por reconectar, «Comprobando con
 erplora.com…» y luego **Conectar WhatsApp** o **Volver a conectar**, o el motivo por el que todavía no se puede;
-conectado o por reconectar, **Desconectar**, que pregunta antes); y **Plantillas de Meta**: tabla con **Nombre**,
+conectado o por reconectar, **Desconectar**, que pregunta antes); **Tus mensajes**, con el interruptor **Firmar los
+mensajes con el nombre de quien escribe**, apagado de fábrica (F40); y **Plantillas de Meta**: tabla con **Nombre**,
 **Idioma**, **Categoría** (Utilidad, Marketing, Autenticación), **Estado en Meta** (Sin enviar a Meta,
 Aprobada, En revisión, Rechazada, Pausada por Meta, Desactivada por Meta, Borrada en WhatsApp Manager;
 debajo, cuando toca, «Enviándose a Meta…», «No aceptada: …», «Cambios sin enviar: …» o «Borrándose en
@@ -226,6 +228,7 @@ cambios» cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás
 | WHATSAPP_INBOX-F37 | Unir la conversación a una ficha o crear la ficha | hecho | comun |
 | WHATSAPP_INBOX-F38 | Saber a qué pregunta contesta lo que toca la clienta | hecho | comun |
 | WHATSAPP_INBOX-F39 | El recordatorio de la cita sale por WhatsApp con Confirmar y Anular | no hecho | peluqueria |
+| WHATSAPP_INBOX-F40 | Firmar los mensajes con el nombre de quien escribe | hecho | comun |
 
 ### WHATSAPP_INBOX-F01 Conectar el número de WhatsApp del negocio
 Estado: hecho
@@ -957,7 +960,8 @@ Sale: el mensaje guardado en cola y, tras el guardado, entregado a erplora.com; 
 `whatsapp_inbox.message.sent` y, al contestar erplora.com, `whatsapp_inbox.message.status_changed`.
 Un texto con las marcas de Markdown sale con las de WhatsApp, también el que escribe el asistente o una
 respuesta automática (F21, F22, F24, F25): la negrita `**así**` como `*así*`, el tachado con una virgulilla a cada lado
-en vez de dos y un título como una línea en negrita. La burbuja enseña el texto tal como le llega al cliente.
+en vez de dos y un título como una línea en negrita. La burbuja enseña el texto tal como le llega al cliente, con la
+firma de quien escribe si está encendida (F40).
 Si falla: si no se puede ni guardar, el redactor conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.»,
 el motivo y **Reintentar**, que lo envía con la misma clave: han pasado más de 24 horas desde el último mensaje del
 cliente («Han pasado más de 24 horas…»), el cliente no ha escrito todavía («Este cliente todavía no te ha
@@ -969,7 +973,7 @@ conectado: conecta el número en Ajustes para enviar.»), nunca como motivo de M
 Si erplora.com no contesta, no confirma o pide ir más despacio, la burbuja dice «No enviado» con
 **Reintentar**, que lo entrega otra vez con la misma clave: nunca sale dos veces. Sale siempre por el número
 del negocio, lo reintente quien lo reintente.
-Implicados: erplora.com, Meta
+Implicados: erplora.com, Meta, WHATSAPP_INBOX-F40
 
 ### WHATSAPP_INBOX-F33 Enviar una plantilla
 Estado: hecho
@@ -1138,6 +1142,27 @@ Implicados: APPOINTMENT-F03, APPOINTMENT-F06, APPOINTMENT-F30, CUSTOMER-F11, FLO
 WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33,
 WHATSAPP_INBOX-F38
 
+### WHATSAPP_INBOX-F40 Firmar los mensajes con el nombre de quien escribe
+Estado: hecho
+Actor: propietario, administrador; empleado, responsable (al contestar); cliente
+Pantalla: Ajustes; Bandeja de entrada
+Pasos:
+1. En **Ajustes → Tus mensajes**, enciende **Firmar los mensajes con el nombre de quien escribe**. Viene apagado, se
+   guarda al momento y vale para todo el negocio.
+2. Desde entonces, cada texto que una persona envía desde la bandeja le llega al cliente con su nombre en negrita
+   en la primera línea y el mensaje debajo. El nombre es el que el Hub enseña de ella: el de «Mi perfil»; si no, el de su
+   ficha de Personal; si no, el de su cuenta. La burbuja lo enseña igual que le llega al cliente.
+3. Lo que no escribe una persona en la bandeja sale sin firma: las respuestas automáticas y los avisos, lo que envía el
+   asistente, lo que envía una llave de API y las plantillas, cuyo texto aprueba Meta.
+4. Al apagarlo, los mensajes siguientes salen sin nombre; los ya enviados no cambian.
+Entra: el interruptor, encendido o apagado.
+Sale: el ajuste guardado; aviso `whatsapp_inbox.settings.updated`. El mensaje se guarda ya firmado, así que un
+**Reintentar** entrega el mismo texto, con una sola firma.
+Si falla: «No se pudo guardar el ajuste. Inténtalo otra vez.», y el interruptor vuelve a como estaba. La firma cuenta en
+los 4096 caracteres que admite WhatsApp: si con ella el mensaje se pasa, no sale nada, el redactor conserva el texto y
+dice cuántos caracteres caben.
+Implicados: WHATSAPP_INBOX-F32, STAFF-F01
+
 ## Servicios: lo que entra y lo que sale
 
 El número del cliente solo sale a quien ve el contacto de los clientes (BASE-F119): a cualquier otro le llega vacío en
@@ -1170,6 +1195,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.channel.get` | El estado del número, el número y su nombre | F01, F02 |
 | `whatsapp_inbox.channel.health` | Si el número está conectado (`ok`), WhatsApp pide volver a conectarlo (`no_signal`) o no hay número (`not_configured`): lo que lee la fila de cómo está funcionando el negocio del Inicio, con «Conectar WhatsApp» hacia los ajustes (`WhatsappInboxConfig.health`); no es herramienta del asistente ni tiene ruta en la API | BASE-F02 |
 | `whatsapp_inbox.agent.list` | Las personas del negocio a las que se puede asignar una conversación | F07 |
+| `whatsapp_inbox.settings.get` | Si los mensajes salen firmados con el nombre de quien escribe | F40 |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -1193,6 +1219,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.channel.prepare` | Pregunta a erplora.com con qué abrir la ventana de Meta y dice si se puede abrir ya (no guarda nada; es acción porque espera a erplora.com fuera de toda transacción) | F01 |
 | `whatsapp_inbox.channel.connect` | Conecta el número que eligió la ventana de Meta, con su código de un solo uso tal cual llegó | F01, F02 |
 | `whatsapp_inbox.channel.disconnect` | Desconecta el número del negocio; las conversaciones se quedan | F02 |
+| `whatsapp_inbox.settings.update` | Enciende o apaga la firma de los mensajes | F40 |
 
 Del sistema (sin ruta pública):
 
@@ -1218,7 +1245,7 @@ Del sistema (sin ruta pública):
 `whatsapp_inbox.conversation.customer_linked`, `whatsapp_inbox.conversation.flagged`, `whatsapp_inbox.conversation.erased`,
 `whatsapp_inbox.note.added`, `whatsapp_inbox.note.deleted`, `whatsapp_inbox.channel.synced`,
 `whatsapp_inbox.channel.connected`, `whatsapp_inbox.channel.disconnected`, `whatsapp_inbox.template.created`, `whatsapp_inbox.template.updated`, `whatsapp_inbox.template.deleted`,
-`whatsapp_inbox.template_sample.uploaded`.
+`whatsapp_inbox.template_sample.uploaded`, `whatsapp_inbox.settings.updated`.
 Llevan identificadores, nunca un número, un nombre ni un texto de la conversación.
 
 ### A qué reacciona y lo que necesita de otras apps
@@ -1266,7 +1293,7 @@ Llevan identificadores, nunca un número, un nombre ni un texto de la conversaci
 | `whatsapp_inbox.view` (leer, marcar leída) | sí | sí | sí | sí |
 | `whatsapp_inbox.reply` (enviar, también eligiendo el archivo de la cabecera de una plantilla; avisar a un número exacto, reintentar, notas, estado, ficha, asignarse una libre) | sí | sí | sí | sí |
 | `whatsapp_inbox.assign` (asignar a otro, quitársela a otro, borrar notas ajenas) | sí | sí | sí | no |
-| `whatsapp_inbox.configure` (Ajustes; conectar, volver a conectar y desconectar el número; crear, editar, reenviar y borrar plantillas) | sí | sí | no | no |
+| `whatsapp_inbox.configure` (Ajustes; conectar, volver a conectar y desconectar el número; firmar los mensajes; crear, editar, reenviar y borrar plantillas) | sí | sí | no | no |
 | `whatsapp_inbox.erase` (borrar datos de un número) | sí | sí | no | no |
 
 Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tiene.
@@ -1281,6 +1308,9 @@ Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tien
   tiene su BD (desde el corte S5, hub#602) y una sola fila en ella: dos primeras fotos a la vez crean una y la otra
   la encuentra. Solo la escribe lo que dice erplora.com: su foto y su respuesta al conectar o desconectar desde
   Ajustes.
+- `Settings` (una fila por negocio como mucho; sin ella, los valores de fábrica): si los mensajes salen firmados
+  (`sign_messages`, F40; migración `0017`). La firma la pone `message.send` al guardar el mensaje, solo en un texto y solo
+  si quien llama es una persona y no el asistente en su nombre (`base.assistant.on_behalf`).
 - `Conversation`: número E.164 (`phone`, único entre las no borradas), nombre de WhatsApp y su forma
   para buscar (`contact_search`: sin mayúsculas, tildes, emojis ni espacios de más), ficha
   (`customer`, FK a `customer.Customer`; una ficha eliminada cuenta como ninguna), asignada

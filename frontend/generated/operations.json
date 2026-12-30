@@ -2543,6 +2543,14 @@
     "method": "post",
     "path": "/api/whatsapp_inbox/channel/disconnect"
   },
+  "whatsapp_inbox.settings.get": {
+    "method": "get",
+    "path": "/api/whatsapp_inbox/settings"
+  },
+  "whatsapp_inbox.settings.update": {
+    "method": "post",
+    "path": "/api/whatsapp_inbox/settings"
+  },
   "whatsapp_inbox.agent.list": {
     "method": "get",
     "path": "/api/whatsapp_inbox/agents"
