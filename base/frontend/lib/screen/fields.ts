@@ -32,8 +32,8 @@ export type Field = HTMLElement & {
   labels?: NodeListOf<HTMLLabelElement> | null;
 };
 
-const IONIC = `${FIELD_HOSTS}, ion-segment, ion-searchbar`;
-const NATIVE = 'input, select, textarea';
+export const IONIC = `${FIELD_HOSTS}, ion-segment, ion-searchbar`;
+export const FIELDS = `${IONIC}, input, select, textarea`;
 const UNREAD_TYPES = new Set(['password', 'hidden', 'file', 'submit', 'button', 'reset', 'image', 'radio']);
 /** Controls a person changes with one tap, which a page may act on at once. */
 const ACT_AT_ONCE = 'ion-toggle, ion-checkbox, ion-select, ion-segment, ion-radio-group, ion-range, select, input[type="checkbox"]';
@@ -61,7 +61,7 @@ const isField = (el: Field): boolean =>
   isSeen(el) && !UNREAD_TYPES.has(String(el.type)) && !el.parentElement?.closest(IONIC) && !isTabs(el);
 
 export function fieldsIn(layer: HTMLElement): Field[] {
-  return [...layer.querySelectorAll<Field>(`${IONIC}, ${NATIVE}`)].filter(isField);
+  return [...layer.querySelectorAll<Field>(FIELDS)].filter(isField);
 }
 
 export function kindOf(el: Field): FieldKind {
