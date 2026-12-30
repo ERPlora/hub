@@ -119,6 +119,18 @@ class OrderRefIn(Schema):
         return value
 
 
+class OrderSaidIn(Schema):
+    """A pending order by its id or its number, or none (a new order)."""
+
+    id: UUID | None = None
+    number: Number | None = None
+
+
+class OrderFoundOut(Schema):
+    id: UUID | None = Field(description="Its id; none when no order was said.")
+    number: str = Field(description="Its number (P-2026-0142); empty when no order was said.")
+
+
 class OrderPatchIn(OrderRefIn):
     """Only what is sent changes; the lines sent replace all of them."""
 
