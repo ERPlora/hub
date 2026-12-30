@@ -1057,25 +1057,3 @@ msgstr "clave del intento"
 
 msgid "attempt content"
 msgstr "contenido del intento"
-
-msgid "single row"
-msgstr "fila única"
-
-msgid "sign messages with the name of whoever writes them"
-msgstr "firmar los mensajes con el nombre de quien escribe"
-
-msgid "updated by"
-msgstr "actualizado por"
-
-msgid "WhatsApp inbox settings"
-msgstr "ajustes de la bandeja de WhatsApp"
-
-msgid "Sign messages with the name of whoever writes them"
-msgstr "Firmar los mensajes con el nombre de quien escribe"
-
-#, python-format
-msgid "With your name in front, the message can have up to %(count)d character: shorten it."
-msgid_plural "With your name in front, the message can have up to %(count)d characters: shorten it."
-msgstr[0] "Con tu nombre delante, el mensaje puede tener hasta %(count)d carácter: acórtalo."
-msgstr[1] "Con tu nombre delante, el mensaje puede tener hasta %(count)d caracteres: acórtalo."
-msgstr[2] "Con tu nombre delante, el mensaje puede tener hasta %(count)d caracteres: acórtalo."

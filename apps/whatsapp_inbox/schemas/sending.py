@@ -21,9 +21,6 @@ from apps.whatsapp_inbox.schemas.fields import (
 )
 from base.sensitive import CUSTOMER_CONTACT
 
-#: The longest text WhatsApp takes.
-MAX_TEXT = 4096
-
 TEXT_OR_TEMPLATE = _("Write a message or choose a template.")
 
 
@@ -66,7 +63,7 @@ class SendIn(Schema):
         title=TEMPLATE,
         description="An approved template; the only way to write after the 24-hour window.",
     )
-    text: _text(MAX_TEXT) | None = Field(
+    text: _text(4096) | None = Field(
         None,
         validate_default=True,
         description="The message, within 24 hours of the customer's last message.",

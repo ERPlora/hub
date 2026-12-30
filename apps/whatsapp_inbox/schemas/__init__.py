@@ -20,7 +20,6 @@ from . import (
     notices as notices,
     received as received,
     sending as sending,
-    settings as settings,
     template_handover as template_handover,
     template_samples as template_samples,
     templates as templates,

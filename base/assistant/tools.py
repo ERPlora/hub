@@ -20,7 +20,7 @@ from base.operations import business_currency
 from base.only_theirs import hearing, told
 from base.permissions import refused_outright
 
-from . import cards, on_behalf, read_pages, screen_words
+from . import cards, read_pages, screen_words
 from .relevance import FIND_TOOLS
 
 #: Never from the chat (the old hub's «destructive actions of the hub itself»): emptying the business; a file.
@@ -65,7 +65,7 @@ def run(ctx: OperationContext, op: Operation, arguments: str) -> shared.ToolOutc
         business = business_currency(ctx.scope)
     except NotFound:
         business = DEFAULT_CURRENCY
-    with hearing() as heard, on_behalf.running():
+    with hearing() as heard:
         words = shared.ResultWords(
             zone=business_zone(),
             money=lambda value, named: money_text(value, named or business, language=ctx.language),

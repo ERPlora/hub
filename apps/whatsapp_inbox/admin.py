@@ -10,7 +10,6 @@ from django.contrib import admin
 
 from apps.whatsapp_inbox.models.channel import Channel
 from apps.whatsapp_inbox.models.conversations import Conversation, Message, Note
-from apps.whatsapp_inbox.models.settings import Settings
 from apps.whatsapp_inbox.models.templates import Template
 
 
@@ -118,9 +117,3 @@ class ChannelAdmin(admin.ModelAdmin):
     )
     search_fields = ("phone_number", "display_name")
     readonly_fields = ("updated_at",)
-
-
-@admin.register(Settings)
-class SettingsAdmin(admin.ModelAdmin):
-    list_display = ("sign_messages", "updated_at", "updated_by")
-    readonly_fields = ("id", "updated_at")

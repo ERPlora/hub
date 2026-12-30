@@ -21,8 +21,6 @@ describe('ChannelSettings', () => {
     });
     expect(m.find('whatsapp-inbox-settings-number').text()).toContain('Not connected');
     expect(m.find('whatsapp-inbox-settings-month').exists()).toBe(false);
-    await m.result('whatsapp_inbox.settings.get', { sign_messages: true });
-    expect(m.find('whatsapp-inbox-settings-messages').text()).toContain('Sign messages with the name of whoever writes them');
     expect(m.find('whatsapp-inbox-templates-title').text()).toBe('Meta templates');
   });
 });
