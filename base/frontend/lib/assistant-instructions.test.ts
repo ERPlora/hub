@@ -29,6 +29,12 @@ describe('the instructions of the assistant of the browser', () => {
     expect(text).toMatch(/`screen_fill` never saves/);
   });
 
+  it('ask for the sentence of the card in words of the person, and say how a file goes in a write', () => {
+    const text = instructions('es', 'Europe/Madrid');
+    expect(text).toMatch(/`summary`.*no ids nor names of fields.*what runs is `input`/);
+    expect(text).toContain('`{"$attachment": "<file name>"}`');
+  });
+
   it.each([
     ['es', 'Spanish'],
     ['en', 'English'],

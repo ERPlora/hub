@@ -74,14 +74,14 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
       ['hub_describe', { app: 'demo', operations: ['demo.item.create'] }],
       ['hub_read', { operation: 'demo.item.list', input: { search: name } }],
     ],
-    [['hub_write', { operation: 'demo.item.create', input: { name } }]],
+    [['hub_write', { operation: 'demo.item.create', input: { name, note: '2026-12-31' }, summary: 'The item for the garden table' }]],
     [],
-    [['hub_write', { operation: 'demo.item.create', input: { name: `${name} no` } }]],
+    [['hub_write', { operation: 'demo.item.create', input: { name: `${name} no` }, summary: 'An item the person does not want' }]],
   ]);
   await openTheBrowsers(page);
 
   await askForACard(page, `Crea ${name}`);
-  await expect(card(page)).toContainText(`Create in Demo: ${name}`);
+  await expect(card(page)).toContainText(`Create in Demo: The item for the garden table\n\nName: ${name}\nNote: Dec 31, 2026`);
   expect(await named(context, name)).toBe(0);
   await shotsKept(page, 'BASE-F144-CARD', () => expect(card(page)).toBeVisible());
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -105,9 +105,32 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
   await shotsKept(page, 'BASE-F144-PANEL');
 });
 
+test('BASE-F144 — a file the person attached is kept in Files by a write that names it', async ({ page, context }) => {
+  const name = `albaran-${Date.now().toString(36)}.txt`;
+  const text = 'Albarán 27: 4 cajas de tomate\n';
+  await login(page, A, '/');
+  const upload = { operation: 'base.file.upload', input: { name, content_base64: { $attachment: name } }, summary: `Keep ${name} in Files` };
+  const seen = await scripted(page, [[['hub_write', upload]]]);
+  await openTheBrowsers(page);
+  await panel(page).locator('[data-testid="assistant-attach-input"]').setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from(text) });
+  await expect(panel(page)).toContainText(name);
+
+  await askForACard(page, 'Guarda este albarán');
+  await expect(card(page)).toContainText(`Content base64: ${name} (31 B)`);
+  await shotsKept(page, 'BASE-F144-FILE', () => expect(card(page)).toBeVisible());
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await decide(page, 'submit');
+  await expect(lastAnswer(page)).toContainText('Listo.');
+  expect(JSON.parse(heard(seen)[0])).toMatchObject({ operation: 'base.file.upload', result: { name } });
+
+  const kept = await context.request.get(`${A}/api/files/raw?path=${encodeURIComponent(name)}`);
+  expect(await kept.text()).toBe(text);
+  await api(context, A, 'POST', '/files/delete', { path: name });
+});
+
 test('BASE-F144 — what the person may not do, the API refuses and the model hears it', async ({ browser }) => {
   const page = await freshPage(browser, EMPLOYEE);
-  const seen = await scripted(page, [[['hub_write', { operation: 'base.role.create', input: { name: 'Nuevo', based_on: 'employee' } }]]]);
+  const seen = await scripted(page, [[['hub_write', { operation: 'base.role.create', input: { name: 'Nuevo', based_on: 'employee' }, summary: 'A new role like the employee' }]]]);
   await openTheBrowsers(page);
   await askForACard(page, 'Crea un rol');
   await decide(page, 'submit');
