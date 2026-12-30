@@ -4,7 +4,7 @@
 // the screen: on a phone a long value (a link in the message) no longer widens the trial and cuts every step on the
 // right. The owner of hub `a` has an approved template of erplora.com's state of the number (`pushChannel`) and an
 // automation, started by hand, that sends it; in Spanish, at the three sizes. Its automations, the template and the
-// number's state go however it ends.
+// number's state go however it ends, and `a`'s photo is put back.
 import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -12,7 +12,7 @@ import { saveSessionForTheSweep } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
 import { deleteFlowsNamed, expectInWords, manualFlow, withAppsOn } from './flow-helpers';
-import { cleanUp, pushChannel, template } from './whatsapp-helpers';
+import { cleanUp, keepPhoto, pushChannel, restorePhoto, template } from './whatsapp-helpers';
 
 const TAG = 'E2E Ftt';
 const TEMPLATE = template('e2e_probar_cita', { variables: 2, body: 'Hola {{1}}, te esperamos el {{2}} en el salón de la calle Mayor.' });
@@ -28,6 +28,7 @@ const NOTIFY = {
 };
 
 test.beforeAll(() => {
+  keepPhoto();
   deleteFlowsNamed(TAG);
   cleanUp();
   pushChannel({ status: 'connected', templates: [TEMPLATE] });
@@ -35,6 +36,7 @@ test.beforeAll(() => {
 test.afterAll(() => {
   deleteFlowsNamed(TAG);
   cleanUp();
+  restorePhoto();
 });
 
 for (const size of THREE_SIZES) {

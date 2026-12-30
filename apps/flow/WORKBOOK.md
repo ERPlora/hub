@@ -647,7 +647,7 @@ Pasos:
    los escribe su idioma; varios valores, uno tras otro («Etiquetas: urgente, fiscal»); un número con decimales, con la
    marca del idioma, salvo en lo que va a otro sistema; un dato con varias partes, cada una con su nombre y su
    valor («Hora de inicio: 09:00 · Hora de fin: 14:00»); una plantilla de WhatsApp, con el texto que leería el
-   cliente y sus datos puestos («Hola Ana, te esperamos mañana.»), nunca como la guarda la acción; la referencia de
+   cliente y sus datos puestos, nunca como la guarda la acción; la referencia de
    un registro, que solo es su identificador, no se enseña), y señala: si ni siquiera
    arrancaría por su «Solo cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían:
    …»), una condición que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se

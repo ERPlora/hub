@@ -645,7 +645,7 @@ Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APP
 TASK-F06, TASK-F07, TASK-F08, TASK-F10
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:7575d072fcb2 -->
+<!-- from WORKBOOK.md sha256:d2a2dcc7e78c -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -659,7 +659,7 @@ Steps:
    language writes them; several values, one after another ("Tags: urgent, fiscal"); a number with decimals with
    the mark of the language, except in what goes to another system; a piece of data with several parts, each with its
    name and its value ("Start time: 09:00 · End time: 14:00"); a WhatsApp template, with the text the customer would
-   read and its data in place ("Hi Ana, see you tomorrow."), never as the action keeps it; the reference of a record,
+   read and its data in place, never as the action keeps it; the reference of a record,
    which is only its identifier, is not shown), and points out: if
    it would not even start because of its "Only when…", what would come out empty, what the action would
    refuse ("They would refuse it: …"), a condition that would stop it ("It would stop here, and that is the
