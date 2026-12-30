@@ -103,16 +103,16 @@ function textOf(layer: HTMLElement): string {
 const rowText = (row: Element): string =>
   [...row.children].map((cell) => clean((cell as HTMLElement).innerText)).filter(Boolean).join(' | ').slice(0, MAX_ROW_TEXT);
 
-/** The title in the bar, its parts apart (an app and its section), said once each. */
-function barTitle(layer: HTMLElement): string {
-  const title = layer.querySelector('ion-title');
-  const parts = [...(title?.children ?? [])].map((part) => clean(part.textContent)).filter(Boolean);
-  return parts.length ? [...new Set(parts)].join(' · ') : clean(title?.textContent);
-}
-
 function titleOf(layer: HTMLElement): string {
+  // The app's bar writes its whole title, the app and its section apart, as the title's tooltip.
+  const title = layer.querySelector('ion-title');
   const by = layer.getAttribute('aria-labelledby');
-  return barTitle(layer) || clean(layer.getAttribute('aria-label')) || clean(by ? document.getElementById(by)?.textContent : '');
+  return (
+    clean(title?.getAttribute('title')) ||
+    clean(title?.textContent) ||
+    clean(layer.getAttribute('aria-label')) ||
+    clean(by ? document.getElementById(by)?.textContent : '')
+  );
 }
 
 class Numbering {

@@ -18,7 +18,7 @@ const topbar = (...actions: ReturnType<typeof h>[]) =>
   h(IonHeader, { class: 'app-topbar' }, () =>
     h(IonToolbar, () => [
       h(IonButtons, { slot: 'start' }, () => [iconOnly('Show menu')]),
-      h(IonTitle, () => [h('span', 'Reservations'), h('span', { class: 'topbar-section' }, 'Bookings')]),
+      h(IonTitle, { title: 'Reservations · Bookings' }, () => h('span', ['Reservations ', h('span', { class: 'topbar-section' }, 'Bookings')])),
       h(IonButtons, { slot: 'end' }, () => [...actions, h(IonButton, { 'aria-label': 'My apps', 'aria-expanded': 'false' }), iconOnly('Help'), iconOnly('Notices')]),
     ]),
   );
