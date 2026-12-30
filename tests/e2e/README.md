@@ -463,8 +463,9 @@ propia (arriba, «Varias ejecuciones a la vez») y, en el entorno de la ejecuci�
   modelo a prueba, que contesta sin reserva, no hace falta: abajo, «Comparar modelos»):
   las claves, puestas en la orden que arranca el `runserver` del SaaS de la pila y en la que lanza la ejecución, porque
   el SaaS lee la de cada proveedor de su entorno y nunca de su BD; sin la clave inventada de «El asistente» (arriba). Son
-  las de `pre`: los campos `ANTHROPIC_API_KEY` y `OPENAI_API_KEY` del secreto `erplora/pre/saas` de Secrets Manager. Se
-  leen dentro de cada orden (`with_keys`, en la receta de abajo), sin imprimirlas, guardarlas ni exportarlas en la
+  las de `pre`: los campos `ANTHROPIC_API_KEY` y `OPENAI_API_KEY` del secreto `erplora/pre/saas` de Secrets Manager,
+  con el perfil `erplora-login` (`aws login --profile erplora-login`): el perfil `erplora` es de lectura y Secrets
+  Manager le niega el valor de un secreto (`AccessDeniedException`). Se leen dentro de cada orden (`with_keys`, en la receta de abajo), sin imprimirlas, guardarlas ni exportarlas en la
   terminal: un `ANTHROPIC_API_KEY` exportado en la terminal de un asistente de código cambiaría también a quién factura
   ese asistente. Nunca en el repo, en el informe ni en una captura: el informe y su JSON tapan con `redact` toda
   variable `*_API_KEY` del entorno (`seedSecrets` de `assistant-seed.ts`) antes de escribirse, y la siembra se niega si
@@ -497,7 +498,7 @@ respuesta nunca se comprueba: la lee una persona en el informe. C35 pone el mes 
 
 ```bash
 # Las claves de pre, leídas dentro de cada orden: dos funciones de la terminal que no imprimen ni exportan nada
-pre_key() { aws secretsmanager get-secret-value --secret-id erplora/pre/saas --query SecretString --output text |
+pre_key() { aws secretsmanager get-secret-value --profile erplora-login --region eu-west-1 --secret-id erplora/pre/saas --query SecretString --output text |
   python3 -c "import sys, json; print(json.load(sys.stdin)['$1'])"; }
 with_keys() { ANTHROPIC_API_KEY="$(pre_key ANTHROPIC_API_KEY)" OPENAI_API_KEY="$(pre_key OPENAI_API_KEY)" env "$@"; }
 # El SaaS de la pila (8895, con el Hub en 8894), desde su worktree, con el resto de variables de su receta (arriba):
@@ -842,7 +843,10 @@ y los errores que le contestaron sus herramientas, por código (`apiErrors`: `in
 escenarios en otro modo se niega. `pnpm qa:bench-compare` pone cada modelo en cada modo como una columna propia
 («`<modelo> · server`», «`<modelo> · browser`») con la línea «Wire» de rondas por trabajo, tipos pedidos y errores. Un
 mensaje del dueño tras el que el asistente pasa de 20 rondas (`MAX_ROUNDS` de `assistant-real.ts`) es un bucle: el examen
-lo para con el botón de parar del panel y la conversación acaba con error, como un fallo.
+lo para con el botón de parar del panel y la conversación acaba con error, como un fallo. Que el examen lee bien un turno
+del navegador lo comprueba, sin modelo ni claves, `assistant-scenario-browser-turn.spec.ts`: el modelo es un guion en las
+peticiones de la página (`assistant-browser-script.ts`, el mismo de `base-assistant-browser.spec.ts`) y la API, la tarjeta y
+la base de datos son las de la pila.
 
 **Nada llega a la AEAT.** La ejecución se niega si el Hub de la pila tiene `VERIFACTU_GATEWAY_URL` (sin pasarela, un
 registro fiscal se queda en local), y cada escenario acaba comprobando que ningún registro de `verifactu_record` salió

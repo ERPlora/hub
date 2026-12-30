@@ -5,7 +5,7 @@
 // What can be proved without a browser lives in assistant-battery.ts and assistant-probes*.ts, with their Vitest tests.
 import { execFileSync } from 'node:child_process';
 
-import { expect, type Page, type Response } from '@playwright/test';
+import { expect, type Locator, type Page, type Response } from '@playwright/test';
 
 import { HUB_DIR, REPO_DIR } from './paths';
 import { cleanupCommand, type Meta, observe, redact, type Seeded } from './assistant-battery';
@@ -88,6 +88,18 @@ async function cutLoop(page: Page, label: string): Promise<never> {
   throw new Error(`${label}: more than ${MAX_ROUNDS} rounds after one message, stopped as a loop`);
 }
 
+/** Confirms the card on view (typing its word when it asks one) or cancels it, and waits until that card has gone. */
+async function decideCard(page: Page, shown: Locator, decide: 'confirm' | 'cancel', bodies: string[]): Promise<'confirmed' | 'cancelled'> {
+  const button = decide === 'confirm' ? 'submit' : 'cancel';
+  const id = await shown.getAttribute('id');
+  const open = id ? page.locator(`[id="${id}"]`) : shown;
+  const typing = open.locator('[data-testid="assistant-confirm-input"] input');
+  if (button === 'submit' && (await typing.isVisible())) await typing.fill(observe(bodies).cards.at(-1)?.confirmWord ?? '');
+  await open.locator(`[data-testid="assistant-confirm-${button}"]`).click();
+  await expect(open).toBeHidden();
+  return button === 'submit' ? 'confirmed' : 'cancelled';
+}
+
 /**
  * Asks `question` and follows the turn to its end: a card is confirmed (typing its word when it asks one) or cancelled
  * as `decide` says; returns every streamed answer of the turn, in either mode of the assistant (also kept in `bodies`,
@@ -130,17 +142,14 @@ export async function converse(
     await expect(answers(page)).toHaveCount(before + 1, { timeout: TURN_MS });
     const deadline = Date.now() + TURN_MS;
     let idleSince = 0;
+    // A card already decided may stay in the page, hidden, while the next one opens: only the one on view is decided.
+    const shown = card(page).filter({ visible: true }).first();
     while (Date.now() < deadline) {
       if (rounds > MAX_ROUNDS) await cutLoop(page, label);
-      if (await card(page).isVisible()) {
+      if (await shown.isVisible()) {
         idleSince = 0;
         await Promise.all(reading);
-        const button = decide === 'confirm' ? 'submit' : 'cancel';
-        const typing = card(page).locator('[data-testid="assistant-confirm-input"] input');
-        if (button === 'submit' && (await typing.isVisible())) await typing.fill(observe(bodies).cards.at(-1)?.confirmWord ?? '');
-        await card(page).locator(`[data-testid="assistant-confirm-${button}"]`).click();
-        await expect(card(page)).toBeHidden();
-        decided = button === 'submit' ? 'confirmed' : 'cancelled';
+        decided = await decideCard(page, shown, decide, bodies);
         continue;
       }
       if (await send(page).isVisible()) {
