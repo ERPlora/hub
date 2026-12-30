@@ -14,12 +14,14 @@
 //   action's verb does not say it, `base.assistant.card.operations.<app>.<entity>.<action>`; one per action of every
 //   write the assistant may run, guardrail: base/tests/test_assistant.py), the platform's screens
 //   (`base.assistant.screens.<key>`) and the setup's shortcuts of the empty conversation.
-import type { AssistantApproval, AssistantConfig } from '@erplora/ui/components';
+import { type AssistantApproval, type AssistantConfig, useAssistant } from '@erplora/ui/components';
+import type { SessionMe } from '@erplora/ui/shell';
 
 import type { SetupStatus } from '../operations/home';
 import en from '../locale/en.json';
 import { type AskApproval, approvalPass, questionOf, withApproval } from './approval';
 import { MY_APPS } from './apps';
+import { assistantBrowser } from './assistant-browser';
 import { base64ToBlob, BLUEPRINT_FILE, MAX_FILE_BYTES } from './data';
 import { saveFile } from './download';
 import { type HubHome, readJsonBlock } from './embedded';
@@ -124,11 +126,23 @@ export const HUB_ASSISTANT: AssistantConfig = {
   screenKey: platformScreenKey,
 };
 
-/** The Hub's configuration for the page `doc`: `HUB_ASSISTANT`; in ERPlora's own business (`hub-home.platform`), which
- *  has no plan, nobody may upgrade one and a spent month says it has no plan, to the owner too. */
-export function hubAssistant(doc: Document = document): AssistantConfig {
+/** The assistant of the browser beside the server's; a report says which one gave the answer. */
+function withBrowser(config: AssistantConfig, me: () => SessionMe | undefined): AssistantConfig {
+  return {
+    ...config,
+    browser: assistantBrowser(me),
+    report: (client, report) => client.api.call('base.assistant.report', { ...report, mode: useAssistant().state.thread.mode }),
+  };
+}
+
+/** The Hub's configuration for the page `doc`, of the person whose session `me` gives: `HUB_ASSISTANT`; in ERPlora's own
+ *  business (`hub-home.platform`), which has no plan, nobody may upgrade one and a spent month says it has no plan, to the
+ *  owner too; and where it is on (`hub-home.assistant_browser`), with the assistant of the browser. */
+export function hubAssistant(doc: Document = document, me: () => SessionMe | undefined = () => undefined): AssistantConfig {
   const home = readJsonBlock<HubHome>('hub-home', doc);
-  return home?.platform === true
-    ? { ...HUB_ASSISTANT, canUpgrade: () => false, spentNoteKey: 'base.system.usage.platform' }
-    : HUB_ASSISTANT;
+  const config: AssistantConfig =
+    home?.platform === true
+      ? { ...HUB_ASSISTANT, canUpgrade: () => false, spentNoteKey: 'base.system.usage.platform' }
+      : HUB_ASSISTANT;
+  return home?.assistant_browser === true ? withBrowser(config, me) : config;
 }

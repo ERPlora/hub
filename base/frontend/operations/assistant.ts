@@ -10,6 +10,8 @@ export interface AssistantReportInput {
   answer: string;
   /** Whether its turn brought pages of the web (the turn's `done.web`); left out when the chat does not know. */
   web?: boolean;
+  /** Which assistant gave the answer; the server's when left out. */
+  mode?: 'server' | 'browser';
 }
 
 declare module '@erplora/ui/sdk' {
