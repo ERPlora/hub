@@ -1343,3 +1343,7 @@ msgstr "Cliente"
 #: schemas/receipt_emails.py
 msgid "Marked as a copy"
 msgstr "Marcado como duplicado"
+
+#: schemas/receipt_emails.py
+msgid "Total"
+msgstr "Total"

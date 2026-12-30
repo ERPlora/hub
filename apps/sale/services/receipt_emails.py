@@ -89,7 +89,7 @@ def _tell(ctx: OperationContext, step: str, email: ReceiptEmail) -> None:
         "check": ("sale.sale.get", CHECK),
         "asks": {
             "en": (
-                "send me the receipt of the last sale by email",
+                "I want the receipt of the last sale by email",
                 "email the ticket of sale 20261014-0007 to Pablo so he forwards it",
             ),
             "es": (
