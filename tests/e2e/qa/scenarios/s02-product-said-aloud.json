@@ -60,7 +60,7 @@
         "name": "Tarta de zanahoria",
         "sku": "POS-03",
         "price": 550,
-        "tax_category_key": { "$ref": "taxes", "where": { "key": "restaurant.food" }, "take": "key" },
+        "tax_category_key": { "$ref": "taxes", "where": { "key": "Restauración — comida" }, "take": "key" },
         "category_ids": [{ "$ref": "cats", "where": { "name": "Postres" }, "take": "id" }]
       }
     }
