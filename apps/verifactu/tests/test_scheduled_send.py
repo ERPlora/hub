@@ -25,10 +25,12 @@ from apps.verifactu.tests.conftest import (
     HUB_DB_COMMITTED,
     A,
     aeat_answer,
+    after_commit,
     manual,
     records_of,
     run,
     schedule_alone,
+    sendings_lost,
 )
 from base import scheduler
 from base.models.scheduler import TaskSchedule
@@ -69,6 +71,15 @@ def aeat():
         yield mock.post(f"{URL}{gateway.SUBMIT_PATH}").mock(side_effect=answer)
 
 
+def visit(minute: dt.datetime) -> list[str]:
+    """What the worker's visit to the business does for the queue at ``minute``: its task, what that leaves for after its
+    COMMIT, and its next time worked out again."""
+    with after_commit():
+        ran = scheduler.run_due(minute, scope=A, active=VERIFACTU)
+    scheduler.refresh(minute, scope=A, active=VERIFACTU)
+    return ran
+
+
 def sealed_ticket(price: int = 1000) -> Record:
     invoice = manual(
         [
@@ -93,7 +104,8 @@ def test_the_worker_sends_the_queue_on_its_minute_and_takes_the_aeats_acceptance
     assert record.status == "pending"
 
     assert scheduler.run_due(worker - dt.timedelta(seconds=30)) == []
-    assert scheduler.run_due(worker) == [QUEUE]
+    with after_commit():
+        assert scheduler.run_due(worker) == [QUEUE]
 
     assert aeat.call_count == 1
     sent = json.loads(aeat.calls.last.request.content)
@@ -106,7 +118,7 @@ def test_a_record_sealed_inside_the_aeats_wait_brings_the_task_at_the_first_minu
     issuer, worker, aeat, monkeypatch
 ):
     sealed_ticket()
-    scheduler.run_due(worker)
+    visit(worker)
     assert next_run() is None  # everything went out: nothing to send
     later = sealed_ticket(2000)
 
@@ -116,11 +128,11 @@ def test_a_record_sealed_inside_the_aeats_wait_brings_the_task_at_the_first_minu
     assert next_run() == due
 
     # A minute inside the wait does not even run the task.
-    assert scheduler.run_due(due - dt.timedelta(minutes=1), scope=A, active=VERIFACTU) == []
+    assert visit(due - dt.timedelta(minutes=1)) == []
     assert aeat.call_count == 1
 
     monkeypatch.setattr(timezone, "now", lambda: due)
-    assert scheduler.run_due(due, scope=A, active=VERIFACTU) == [QUEUE]
+    assert visit(due) == [QUEUE]
     assert aeat.call_count == 2
     later.refresh_from_db()
     assert later.status == "accepted"
@@ -129,8 +141,8 @@ def test_a_record_sealed_inside_the_aeats_wait_brings_the_task_at_the_first_minu
 
 @HUB_DB_COMMITTED
 @pytest.mark.usefixtures("committed_factory_data")
-def test_a_ticket_sealed_in_a_business_at_rest_reaches_the_aeat_at_the_next_minute_by_the_workers_visits_alone(
-    hub_a, worker_visits, aeat, settings
+def test_a_ticket_whose_own_sending_was_lost_reaches_the_aeat_at_the_next_minute_by_the_workers_visits_alone(
+    hub_a, worker_visits, aeat, settings, monkeypatch
 ):
     """The worker's visits as they run (``base.hub_visits``), on real databases and a real LISTEN: with nothing to
     send the queue's task keeps no time and the minute wakes nobody; the ticket's notice brings a visit that works the
@@ -140,7 +152,8 @@ def test_a_ticket_sealed_in_a_business_at_rest_reaches_the_aeat_at_the_next_minu
     worker_visits.serve(start)
     assert next_run() is None
 
-    record = sealed_ticket()
+    with sendings_lost(monkeypatch):
+        record = sealed_ticket()
     minute = scheduler.next_after(EVERY_MINUTE, record.next_attempt_at - dt.timedelta(microseconds=1))
     deadline = time.monotonic() + 3
     while next_run() is None and time.monotonic() < deadline:

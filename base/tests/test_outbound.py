@@ -13,8 +13,9 @@ import time
 from dataclasses import FrozenInstanceError
 
 import pytest
-from django.db import connection, connections
+from django.db import InterfaceError, OperationalError, connection, connections
 from live.context import OperationContext, Scope
+from live.database_cut import DatabaseCut
 from live.models import OutboxEvent
 from live.operations import Operation
 from ninja import Schema
@@ -23,6 +24,7 @@ from base import outbound
 from base.models import Hub
 from base.models.identity import HubIdentity
 from base.tenancy import context
+from base.tenancy.limits import HubBusy
 from base.tenancy.tests import hubs
 from base.tenancy.tests.business import A, HUB_DB, HUB_DB_COMMITTED
 
@@ -413,3 +415,63 @@ def test_stop_returns_once_what_runs_ends_within_its_grace(pool):
 
 def test_a_pool_that_never_ran_a_job_stops_at_once():
     assert outbound.Pool().stop(grace=WAIT) is True
+
+
+# ── Keeping what a job brought back, however busy its database is for a moment ───────────────────────────────────
+
+
+PASSING = [
+    HubBusy("no place"),
+    DatabaseCut(repeatable=False),
+    OperationalError("the connection was lost"),
+    InterfaceError("the connection is closed"),
+]
+
+
+@pytest.fixture
+def quick(monkeypatch):
+    monkeypatch.setattr(outbound, "FIRST_PAUSE", 0.01)
+
+
+@pytest.mark.usefixtures("quick")
+@pytest.mark.parametrize("passing", PASSING, ids=lambda error: type(error).__name__)
+def test_what_a_job_brought_back_is_kept_once_its_database_is_free(monkeypatch, passing):
+    failures, released = [passing, passing], []
+    monkeypatch.setattr(outbound, "release", lambda: released.append(len(failures)))
+
+    def keep(value):
+        if failures:
+            raise failures.pop()
+        return value
+
+    assert outbound.insist(keep, "the answer") == "the answer"
+    assert released == [1, 0]  # no connection is held between two tries
+
+
+@pytest.mark.usefixtures("quick")
+def test_a_failure_that_does_not_pass_is_not_tried_again():
+    tries = []
+
+    def keep():
+        tries.append(1)
+        raise ValueError("a bug")
+
+    with pytest.raises(ValueError):
+        outbound.insist(keep)
+    assert len(tries) == 1
+
+
+@pytest.mark.usefixtures("quick")
+def test_past_its_limit_the_failure_is_the_callers(monkeypatch):
+    monkeypatch.setattr(outbound, "INSIST_SECONDS", 0.1)
+    tries = []
+
+    def keep():
+        tries.append(1)
+        raise HubBusy("no place")
+
+    started = time.monotonic()
+    with pytest.raises(HubBusy):
+        outbound.insist(keep)
+    assert len(tries) > 1
+    assert time.monotonic() - started < 1
