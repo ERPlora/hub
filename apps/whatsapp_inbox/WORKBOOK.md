@@ -414,7 +414,7 @@ Pasos:
 2. La respuesta aparece en el hilo como mensaje del negocio, marcada «Desde el móvil».
 3. No suma en **Sin leer**, y la respuesta automática deja de contestar en esa conversación.
    El mensaje de ausencia o de bienvenida que manda sola la app también sale en el hilo, pero no es una respuesta: el
-   cliente sigue esperando y la respuesta automática sigue contestando (F41).
+   cliente sigue esperando y la respuesta automática sigue contestando.
 4. Al escribir desde el móvil a alguien que nunca ha escrito al negocio, su conversación aparece igual, y el redactor
    dice «Este cliente todavía no te ha escrito…»: desde el Hub solo sale **Plantilla** hasta que conteste.
 Entra: el eco de lo que el dueño escribe en el móvil, que manda erplora.com.
@@ -438,7 +438,7 @@ Pasos:
    cuenta también las conversaciones que una respuesta automática no pudo contestar, marcadas «Necesita atención»
    junto al nombre. Baja sola en cuanto alguien contesta (desde el Hub o desde el móvil), la deja pendiente o
    la cierra, y no sale cuando no espera nadie. El mensaje de ausencia o de bienvenida del móvil no cuenta como
-   respuesta (F41).
+   respuesta.
 3. En la app instalada, cada mensaje de un cliente que se queda sin contestar avisa con una notificación del
    sistema, con su nombre y lo que escribió (sin nombre, su número, enmascarado a quien no ve el contacto de los
    clientes); al tocarla se abre esa conversación en la **Bandeja de entrada**. El de una conversación asignada avisa

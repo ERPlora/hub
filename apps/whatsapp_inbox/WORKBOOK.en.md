@@ -411,7 +411,7 @@ Involved: the business's team (the people with access to the inbox), the bell in
 notifications, BASE-F113, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F08 Answer from the WhatsApp Business app on the phone
-<!-- from WORKBOOK.md sha256:9e2c619e6a4f -->
+<!-- from WORKBOOK.md sha256:49de2630c58d -->
 Status: done
 Actor: owner
 Screen: Inbox
@@ -420,7 +420,7 @@ Steps:
 2. The answer shows in the thread as a message from the business, marked "From the phone".
 3. It does not count in **Unread**, and the automatic answer stops answering in that conversation.
    The away or greeting message the app sends by itself also shows in the thread, but it is not an answer: the customer
-   is still waiting and the automatic answer keeps answering (F41).
+   is still waiting and the automatic answer keeps answering.
 4. When you write from the phone to someone who has never written to the business, their conversation shows all the same,
    and the composer says "This customer hasn't written to you yet…": from the Hub only **Template** sends until they
    reply.
@@ -430,7 +430,7 @@ If it fails: if it does not arrive, the thread does not show it; the phone still
 Involved: erplora.com, the WhatsApp Business app on the phone, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F09 See who is waiting for an answer
-<!-- from WORKBOOK.md sha256:feaec99e2472 -->
+<!-- from WORKBOOK.md sha256:a27a822f6b15 -->
 Status: done
 Actor: everyone
 Screen: Inbox
@@ -445,7 +445,7 @@ Steps:
    counts the
    conversations an automatic answer could not answer, marked "Needs attention" next to the name. It goes down
    by itself as soon as someone answers (from the Hub or from the phone), leaves it pending or closes it, and it does
-   not show when nobody is waiting. The phone's away or greeting message does not count as an answer (F41).
+   not show when nobody is waiting. The phone's away or greeting message does not count as an answer.
 3. In the installed app, each message from a customer that is left unanswered alerts with a system notification,
    with their name and what they wrote (without a name, their number, masked to whoever does not see the customers'
    contact details); tapping it opens that conversation in the **Inbox**. The one of an assigned conversation tells
