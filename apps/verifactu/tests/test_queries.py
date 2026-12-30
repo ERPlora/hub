@@ -621,7 +621,7 @@ def test_the_configuration_starts_in_testing_through_erplora(issuer, settings):
     assert (config.issuer_nif, config.issuer_name) == ("B12345674", "Peluquería Ana SL")
     assert (
         config.declaration_url
-        == "https://erplora.com/legal/declaracion-responsable/v1/"
+        == "https://erplora.com/legal/declaracion-responsable/v2/"
     )
     assert config.account_url == "https://erplora.com"
     assert (

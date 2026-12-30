@@ -1,7 +1,7 @@
 """The software producer's facts (VERIFACTU-F12): the ``SistemaInformatico`` block of every record.
 
 The manufacturer's identity and the product's capabilities are constants **in code** on purpose: they are what
-ERPlora's signed responsible declaration states (art. 13 RRSIF; the SaaS's ``public/declaracion/v1``), they
+ERPlora's signed responsible declaration states (art. 13 RRSIF; the SaaS's ``public/declaracion/v2``), they
 change only with a new declaration (review and git history, never a form), and a typo would be AEAT error 1100
 on every record of every business. ``IndicadorMultiplesOT`` is a constant too: ERPlora is one platform for many
 businesses, a system that serves several taxpayers by definition, so it is «S» on every record and owes nothing to
@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 from django.conf import settings
 
-#: What the signed declaration v1 states, keyed by the literal AEAT element names.
+#: What the signed declaration states, keyed by the literal AEAT element names.
 MANUFACTURER = {
     "NombreRazon": "ERPLORA CLOUD SL",
     "NIF": "B27593136",
@@ -29,7 +29,7 @@ MANUFACTURER = {
 MULTIPLE_OT = "S"
 #: ``Version`` of every record, at most 50 characters (TextMax50Type of the schema).
 FISCAL_VERSION = "2.0"
-DECLARATION_VERSION = "v1"
+DECLARATION_VERSION = "v2"
 DECLARATION_PATH = f"/legal/declaracion-responsable/{DECLARATION_VERSION}/"
 #: TextMax100Type of the schema.
 INSTALLATION_MAX_LENGTH = 100
