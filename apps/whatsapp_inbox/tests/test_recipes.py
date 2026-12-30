@@ -286,7 +286,7 @@ def test_the_table_answer_cancels_only_their_next_reservation_and_on_their_behal
     for language in ("en", "es"):
         step = assistant_step(TABLE_REF, language)
         assert step["pinned"] == {
-            "reservation.reservation.create": {"customer_id": THEIR_CARD, "guest_phone": THEIR_NUMBER},
+            "reservation.reservation.create": {"customer_id": THEIR_CARD, "guest_phone": THEIR_NUMBER, "source": "whatsapp"},
             "reservation.reservation.update": {"on_behalf_of": THEIR_CARD},
             "reservation.reservation.cancel": {"on_behalf_of": THEIR_CARD},
             "reservation.waitlist.create": {"customer_id": THEIR_CARD, "guest_phone": THEIR_NUMBER},
@@ -353,7 +353,11 @@ def test_who_has_the_table_answer_on_without_its_card_fixed_is_offered_the_versi
     [assistant] = [step for step in flow.steps if step["kind"] == "assistant"]
     assert assistant["pinned"]["reservation.reservation.cancel"] == {"on_behalf_of": THEIR_CARD}
     assert assistant["pinned"]["reservation.reservation.update"] == {"on_behalf_of": THEIR_CARD}
-    assert assistant["pinned"]["reservation.reservation.create"] == {"customer_id": THEIR_CARD, "guest_phone": THEIR_NUMBER}
+    assert assistant["pinned"]["reservation.reservation.create"] == {
+        "customer_id": THEIR_CARD,
+        "guest_phone": THEIR_NUMBER,
+        "source": "whatsapp",
+    }
     assert assistant["pinned"]["reservation.waitlist.create"] == {"customer_id": THEIR_CARD, "guest_phone": THEIR_NUMBER}
 
 
@@ -460,10 +464,11 @@ def test_who_has_the_table_answer_on_without_the_conversation_is_offered_the_ver
 
 def test_the_table_answer_books_only_on_their_card():
     """Their card, found by their number or just made, and their number are fixed on a booking and on a place on the
-    waiting list; the prompt asks them for neither."""
+    waiting list, and a booking comes by WhatsApp (RESERVATION-F17); the prompt asks them for neither."""
     step = assistant_step(TABLE_REF)
-    for tool in ("reservation.reservation.create", "reservation.waitlist.create"):
-        assert step["pinned"][tool] == {"customer_id": "{{steps.s6.id}}{{steps.s7.id}}", "guest_phone": "steps.s1.phone"}, tool
+    theirs = {"customer_id": "{{steps.s6.id}}{{steps.s7.id}}", "guest_phone": "steps.s1.phone"}
+    assert step["pinned"]["reservation.reservation.create"] == {**theirs, "source": "whatsapp"}
+    assert step["pinned"]["reservation.waitlist.create"] == theirs
     assert "with the phone" not in step["prompt"]
 
 

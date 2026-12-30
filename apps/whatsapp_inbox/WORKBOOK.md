@@ -579,8 +579,9 @@ Pasos:
 Entra: cómo confirma hoy la app que lleva la agenda. Sin cambiarlo, Citas confirma sola y Reservas revisa.
 Sale: la regla cambiada en Citas o en Reservas; la respuesta automática la lee antes de cada reserva y se la cuenta al
 asistente, que le dice a quien escribe si queda confirmada o si el negocio se la confirma. Con «Las citas se confirman
-solas», la cita nace confirmada y eso dispara también el aviso de F23; con «Las reservas se confirman solas», la reserva
-nace confirmada y eso dispara también el aviso de F26.
+solas» (o «Las reservas se confirman solas»), lo que reserva la respuesta automática nace confirmado y quien escribe
+recibe una sola confirmación, esa respuesta: el aviso de F23 (o de F26) sale cuando el negocio confirma después, o
+cuando nace confirmada por otro camino.
 Si falla: «No se pudo guardar cómo se confirman las citas. Inténtalo otra vez.» (o «No se pudo guardar cómo se confirman
 las reservas. Inténtalo otra vez.»), y el interruptor vuelve a como estaba.
 Implicados: APPOINTMENT-F18, APPOINTMENT-F19, RESERVATION-F04, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F23,
@@ -730,7 +731,8 @@ Pasos:
    aprobada, porque WhatsApp no deja mandar texto libre.
 6. El aviso sale con cualquier confirmación de una cita con conversación, también la de una cita que nace ya
    confirmada porque **Confirmar automáticamente las citas que reserva la clienta** está encendido en Citas
-   (APPOINTMENT-F18).
+   (APPOINTMENT-F18), salvo la que se reserva en la propia conversación de WhatsApp: a esa ya le contesta la respuesta
+   automática (F21) y la clienta recibe una sola confirmación.
 Entra: la cita confirmada (Citas), la ficha de la clienta (Clientes) y la conversación cuyo número es
 exactamente el de su ficha.
 Sale: un WhatsApp a la clienta, que se ve en su conversación de la bandeja (`whatsapp_inbox.message.sent`);
@@ -774,8 +776,8 @@ dos lados: los últimos 20 turnos escritos de las 24 horas anteriores (lo que el
 como uno), también lo que le contestaste desde la bandeja o
 desde el móvil. No entran las fotos y notas de voz sin texto, las reacciones, lo que no le llegó ni los chats antiguos
 que trajo conectar el número.
-Sale: reserva confirmada o pendiente, o entrada en la lista de espera (Reservas, `reservation.reservation.created`),
-con el teléfono desde el que escribe y el nombre que dé en el mensaje (si no da ninguno, el de su WhatsApp), ligada a
+Sale: reserva de origen WhatsApp, confirmada o pendiente, o entrada en la lista de espera (Reservas,
+`reservation.reservation.created`), con el teléfono desde el que escribe y el nombre que dé en el mensaje (si no da ninguno, el de su WhatsApp), ligada a
 su ficha o, si su teléfono no tiene, a una nueva de origen WhatsApp (Clientes), y respuesta por WhatsApp; nunca a la
 ficha de otra persona aunque el mensaje la nombre, ni con otro teléfono aunque el mensaje lo dé: la ficha y el
 teléfono los pone la automatización y el asistente no puede cambiarlos.
@@ -829,8 +831,9 @@ Pasos:
 5. Fuera de las 24 horas desde el último mensaje del cliente, el aviso sale con la plantilla de Utilidad
    aprobada, porque WhatsApp no deja mandar texto libre.
 6. El aviso sale con cualquier confirmación de una reserva con conversación, también la de una reserva que
-   nace ya confirmada porque «Confirmar solas las reservas nuevas» está encendido. Sentarla, completarla,
-   cancelarla o marcar que no se presentó no avisan.
+   nace ya confirmada porque «Confirmar solas las reservas nuevas» está encendido, salvo la que se reserva en la
+   propia conversación de WhatsApp: a esa ya le contesta la respuesta automática (F24) y el cliente recibe una sola
+   confirmación. Sentarla, completarla, cancelarla o marcar que no se presentó no avisan.
 Entra: la reserva confirmada (Reservas) y la conversación cuyo número es exactamente el de la reserva.
 Sale: un WhatsApp al cliente, que se ve en su conversación de la bandeja (`whatsapp_inbox.message.sent`);
 el mismo aviso nunca sale dos veces.
@@ -1961,7 +1964,12 @@ sin conversación y avisa con `message.notify` y la plantilla `reservation_confi
 teléfono de la reserva y no el de la ficha: es el número con el que se reservó (RESERVATION-F17 guarda ahí el de
 la conversación, ya en internacional) y no pide Clientes. La reserva que nace confirmada también avisa:
 `reservation.reservation.create` (y la conversión desde la lista de espera) graban `status_changed` con
-`previous_status` vacío. La respuesta que lee lo que escribe el cliente es «WhatsApp → mesa reservada»
+`previous_status` vacío. Cada aviso son dos pasos `message.notify` con su «Solo si…» (FLOW-F25), uno por caso: la
+confirmación que llega después (`previous_status` con valor; en Citas, el aviso sin `by_customer`) y la que nace
+confirmada por un camino que no es la conversación (`previous_status` vacío y origen distinto de `whatsapp`; en Citas,
+`by_customer` y origen distinto de `whatsapp`). Lo que reserva la respuesta automática y nace confirmado ya lo dice esa
+respuesta (F16), así que ninguno de los dos sale; por eso «WhatsApp → mesa reservada» fija `source: "whatsapp"` al
+reservar, como «WhatsApp → cita reservada». La respuesta que lee lo que escribe el cliente es «WhatsApp → mesa reservada»
 (`reservation_from_whatsapp`, F15, F24, F25), con el paso de Automatizaciones **Pedírselo al asistente** (FLOW-F37,
 F38; `kind: "assistant"`, `mode: "ask"`, `on_error: "continue"`). Empieza en `whatsapp_inbox.message.received` solo
 con `direction` = `inbound`, `source` = `live` y `auto_reply_paused` = falso (ni el eco del móvil, ni el historial que
