@@ -48,8 +48,7 @@ def issued_and_undone(lines, **more) -> dict:
         return undone.args[0]
 
 
-def test_sections_notes_blocks_and_contact_leave_the_invoice_and_its_record_byte_for_byte_the_same(at, settings):
-    settings.APP_VERSION = "rows"
+def test_sections_notes_blocks_and_contact_leave_the_invoice_and_its_record_byte_for_byte_the_same(at):
     at_hour(at, 10)
     plain = issued_and_undone([CONSULTING, BOOK])
     written = issued_and_undone([SECTION, CONSULTING, NOTE, BOOK], blocks=BLOCKS, customer_contact="Ana")

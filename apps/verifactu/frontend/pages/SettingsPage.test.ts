@@ -193,12 +193,13 @@ describe('SettingsPage', () => {
     const read = s.find('verifactu-settings-declaration');
     expect([read.attributes('href'), read.attributes('target')]).toEqual([CONFIG.declaration_url, '_blank']);
     const identity = s.find('verifactu-settings-identity').text();
-    for (const text of ['ERPLORA CLOUD SL', 'B27593136', 'ERPlora Hub', 'EC', 'dev', 'v1']) expect(identity).toContain(text);
+    for (const text of ['ERPLORA CLOUD SL', 'B27593136', 'ERPlora Hub', 'EC', '2.0', 'v1']) expect(identity).toContain(text);
     // IndicadorMultiplesOT is always «S» (ERPlora serves many taxpayers): nothing is pending from the account.
     expect(identity).toMatch(/Serves several taxpayers\s*IndicadorMultiplesOT\s*S/);
-    // The version and the installation are long codes without spaces: drawn as the record's fingerprint, they wrap.
+    expect(identity).toMatch(/Invoicing system version\s*Version\s*2\.0/);
+    // The installation is a long code without spaces: drawn as the record's fingerprint, it wraps.
     const codes = s.find('verifactu-settings-identity').findAll('dd.verifactu-settings__hash').map((dd) => dd.text());
-    expect(codes).toEqual([CONFIG.producer.version, CONFIG.producer.installation]);
+    expect(codes).toEqual([CONFIG.producer.installation]);
     expect(s.find('verifactu-settings-pending-indicator').exists()).toBe(false);
   });
 
