@@ -36,7 +36,6 @@ from live.outbox import record_event
 from apps.website import events, reviews
 from apps.website.choices import FIELD_LABELS, SECTION_LABELS
 from apps.website.models import ACTOR_MAX_LENGTH, Image, Site
-from apps.website.queries.catalog import read_catalog
 from apps.website.queries.editor import IMAGE_NOT_FOUND, as_sent, current_site, draft, image_refs, kept, site_out
 from apps.website.queries.public import forget_cached
 from apps.website.schemas import (
@@ -51,6 +50,7 @@ from apps.website.storage import FOLDER, image_url
 from base import public_images
 from base.operations import business_country, business_currency, hub_id
 from base.phones import InvalidPhone, to_e164
+from base.public_catalog import read_catalog
 from base.schemas.public_images import ImageUploadIn
 
 

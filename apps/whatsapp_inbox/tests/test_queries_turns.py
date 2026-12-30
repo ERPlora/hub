@@ -7,7 +7,7 @@ import pytest
 from django.utils import translation
 
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
-from apps.whatsapp_inbox.queries.turns import MAX_CHARACTERS, MAX_TURNS
+from apps.whatsapp_inbox.queries.turns import MAX_BUSINESS_TURN, MAX_CHARACTERS, MAX_TURNS
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, NOW, connect, receive, run
 
 pytestmark = HUB_DB
@@ -129,3 +129,12 @@ def test_the_new_message_comes_as_one_more_turn_of_the_conversation():
     said = run("whatsapp_inbox.message.get", {"id": str(message.id)})
     assert said.message == f"{AT} Customer: ———\n  {AT} Business: Table confirmed"
     assert said.body == f"———\n{AT} Business: Table confirmed"  # as she wrote it, for whoever reads the message
+
+
+def test_the_menu_it_was_sent_never_pushes_out_what_the_customer_said():
+    says("A table for 4 on Saturday")
+    for part in range(10):
+        answers(f"Part {part}\n" + "x" * 3000)
+    said = earlier()
+    assert said.startswith(f"{AT} Customer: A table for 4 on Saturday\n")
+    assert max(len(line) for line in said.splitlines()) <= MAX_BUSINESS_TURN + 1

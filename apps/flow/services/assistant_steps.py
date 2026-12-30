@@ -170,12 +170,14 @@ def dispatch_assistant(scope: Scope, run_id: uuid.UUID) -> None:
             answer = once.turn(
                 scope.key, messages=messages, tools=claimed.tools, instructions=claimed.instructions, continuation=continuation
             )
-            final = assistant_answer.given(scope.key, answer, messages=messages, instructions=claimed.instructions)
+            final = assistant_answer.given(
+                scope.key, answer, messages=messages, instructions=claimed.instructions, asked_with=claimed.tools[-1]
+            )
         except once.Failed as failed:
             get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, failure=failed.code))
             return
         if final is not None:
-            get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, text=final))
+            get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, text=final.pop("text"), also=final))
             return
         went = get("flow.run.assistant_round")(
             system,
@@ -232,7 +234,7 @@ def claim_assistant(ctx: OperationContext, data: RunRefIn) -> dict:
     return {
         "claimed": True,
         "messages": turn["messages"],
-        "tools": [*(_spec(op, step) for op in _offered(ctx, flow, step).values()), assistant_answer.ANSWER],
+        "tools": [*(_spec(op, step) for op in _offered(ctx, flow, step).values()), assistant_answer.tool(step.get("also"))],
         "instructions": instructions,
         "continuation": turn["continuation"],
     }
@@ -357,7 +359,7 @@ def record_assistant(ctx: OperationContext, data: RecordAssistantIn) -> dict:
             code = _ASSISTANT_FAILURES.get(data.failure, "flow.assistant_refused")
             _call_failed(ctx, run, flow, step, _own(code, technical=data.failure), now)
             return {"count": 1}
-        run.outputs = {**run.outputs, step["id"]: {"text": _plain(data.text), **answered}}
+        run.outputs = {**run.outputs, step["id"]: {"text": _plain(data.text), **data.also, **answered}}
         _log(run, step, "assistant_answered", now, text=data.text[:2000])
         run.step_index += 1
         _go_on(ctx, run, flow, now)

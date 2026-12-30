@@ -31,7 +31,7 @@ from apps.website.tests.test_public_home import (
     publish,
     run,
 )
-from base import custom_domains
+from base import custom_domains, public_catalog
 from base.models import Hub
 from base.tenancy.connections import hub_alias
 from base.tenancy.context import use_hub
@@ -109,7 +109,7 @@ def test_without_a_website_to_show_the_domain_serves_nothing(client, connected, 
     elif state == "app_off":
         publish()
         monkeypatch.setattr(queries.public, "active_apps", lambda scope: frozenset())
-        monkeypatch.setattr(queries.catalog, "active_apps", lambda scope: frozenset())
+        monkeypatch.setattr(public_catalog, "active_apps", lambda scope: frozenset())
     response = visit(client)
     assert response.status_code == 404
     assert "auth/login" not in response.content.decode()

@@ -6,15 +6,16 @@ from live.operations import INTERNAL, operation
 from live.outbox import record_event
 
 from apps.whatsapp_inbox import clock, events
-from apps.whatsapp_inbox.notify_schemas import NotifyIn
+from apps.whatsapp_inbox.catalog_messages import catalog_messages
 from apps.whatsapp_inbox.queries.conversations import conversation_out, find_conversation
+from apps.whatsapp_inbox.queries.public_info import shown_catalog, website_address
 from apps.whatsapp_inbox.queries.reads import live_conversations
 from apps.whatsapp_inbox.schemas.auto_reply import AutoReplyIn, AutoReplyOut
 from apps.whatsapp_inbox.schemas.conversations import ConversationOut
 from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
 from base.services import auto_reply
 
-from .sending import notify
+from .sending import send_texts
 from .writes import _save
 
 
@@ -32,7 +33,10 @@ def send_auto_reply(ctx: OperationContext, data: AutoReplyIn) -> dict:
     conversation = live_conversations().select_for_update().filter(phone=data.phone).first()
     if conversation is not None and conversation.auto_reply_paused(clock.now()) and not data.after_yes:
         return {"sent": False, "message_id": None}
-    return {"sent": True, "message_id": notify(ctx, NotifyIn(phone=data.phone, text=data.text)).id}
+    texts = [data.text]
+    if data.catalog:
+        texts += catalog_messages(shown_catalog(ctx), data.catalog, website_address(ctx))
+    return {"sent": True, "message_id": send_texts(ctx, data.phone, texts)[0]}
 
 
 @operation(

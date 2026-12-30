@@ -28,6 +28,7 @@ from django.db import connections
 from django.utils import timezone
 
 from apps.flow.tests.test_relay import heard_by_hub_b
+from apps.inventory.models import Category, Product, ProductCategory
 from apps.whatsapp_inbox import gateway
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.models.templates import Template
@@ -135,6 +136,31 @@ def test_a_late_erasure_of_hub_a_never_holds_the_deliveries_of_hub_b(monkeypatch
         settled(lambda: Conversation.objects.get().erase_status == Conversation.EraseStatus.DONE)
     waited_for_nobody(late)
     assert door.call_count == 1
+
+
+@pytest.mark.outbound_threads
+@HUB_DB_COMMITTED
+def test_the_messages_of_one_answer_reach_her_in_order_however_long_each_takes(monkeypatch):
+    """WHATSAPP_INBOX-F44: the pool runs several jobs at once, and the first message is the slowest."""
+    connect()
+    receive("wamid.1", sent_at=timezone.now().isoformat())
+    for number in range(3):
+        category = Category.objects.create(name=f"Parte {number}", slug=f"parte-{number}", order=number)
+        dish = Product.objects.create(name=f"Plato {number}", sku=f"P{number}", price=100)
+        ProductCategory.objects.create(product=dish, category=category)
+    texts = ["Aquí tienes", *(f"*Parte {number}*\nPlato {number} — €1.00" for number in range(3))]
+    arrived: list[str] = []
+
+    def slower_first(*, text, **_kwargs):
+        time.sleep(0.1 * (len(texts) - len(arrived)))
+        arrived.append(text)
+        return gateway.Reply(kind=gateway.SENT, wa_message_id=f"wamid.{text}")
+
+    monkeypatch.setattr(gateway, "send", slower_first)
+    run("whatsapp_inbox.message.auto_reply", {"phone": "+34600111222", "text": texts[0], "catalog": "all"})
+
+    settled(lambda: Message.objects.filter(direction="outbound", status=Message.Status.SENT).count() == 4)
+    assert arrived == texts
 
 
 # ── The tick: what was left on its way, handed over again ────────────────────────────────────────────────────────────

@@ -326,8 +326,8 @@
       },
       "appointments": {
         "name": "Book appointments",
-        "explain": "WhatsApp answers by itself: it checks the free times, books, moves or cancels the appointment of the customer who writes once you say yes, and answers her.",
-        "confirm": "WhatsApp will answer by itself: it checks the free times, books, moves or cancels the appointment of the customer who writes once you say yes, and answers her. Turn it on?",
+        "explain": "WhatsApp answers by itself: it checks the free times, books, moves or cancels the appointment of the customer who writes once you say yes, and answers her. It also answers her questions about your business.",
+        "confirm": "WhatsApp will answer by itself: it checks the free times, books, moves or cancels the appointment of the customer who writes once you say yes, and answers her. It also answers her questions about your business. Turn it on?",
         "done": "Done. Write to yourself from another phone: “I want an appointment tomorrow”.",
         "confirmSelf": "Appointments confirm by themselves",
         "review": "Each new appointment waits for you in the Diary with “Confirm”.",
@@ -335,12 +335,18 @@
       },
       "tables": {
         "name": "Book a table",
-        "explain": "WhatsApp answers by itself: it checks the free tables, books the table of whoever writes once you say yes, and answers them.",
-        "confirm": "WhatsApp will answer by itself: it checks the free tables, books the table of whoever writes once you say yes, and answers them. Turn it on?",
+        "explain": "WhatsApp answers by itself: it checks the free tables, books the table of whoever writes once you say yes, and answers them. It also answers their questions about your business.",
+        "confirm": "WhatsApp will answer by itself: it checks the free tables, books the table of whoever writes once you say yes, and answers them. It also answers their questions about your business. Turn it on?",
         "done": "Done. Write to yourself from another phone: “I want a table for two tomorrow”.",
         "confirmSelf": "Reservations confirm by themselves",
         "review": "Each new reservation waits for you in Reservations with “Confirm”.",
         "confirmError": "Could not save how reservations confirm. Try again."
+      },
+      "questions": {
+        "name": "Answer questions",
+        "explain": "WhatsApp answers the questions about your business by itself (opening hours, address, menu or services and prices). It does not book: what it does not know is left to you.",
+        "confirm": "WhatsApp will answer the questions about your business by itself (opening hours, address, menu or services and prices). It does not book: what it does not know is left to you. Turn it on?",
+        "done": "Done. Write to yourself from another phone: “what time do you open?”."
       }
     }
   }

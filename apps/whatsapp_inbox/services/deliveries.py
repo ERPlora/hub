@@ -74,6 +74,13 @@ def deliver(scope: Scope, message_id: UUID) -> None:
     )
 
 
+def deliver_in_order(scope: Scope, *message_ids: UUID) -> None:
+    """``deliver`` for several messages of one conversation, each once the one before has its answer: jobs of their own
+    run at once and could reach her out of order."""
+    for message_id in message_ids:
+        deliver(scope, message_id)
+
+
 @operation(
     "whatsapp_inbox.message.claim_delivery",
     kind="command",
@@ -205,9 +212,12 @@ def resume_deliveries(ctx: OperationContext, data: ResumeIn) -> dict:
     messages = list(
         Message.objects.select_for_update(skip_locked=True)
         .filter(origin=Message.Origin.HUB, status__in=ON_ITS_WAY, status_at__lt=cutoff)
-        .order_by("status_at", "id")
-        .values_list("id", flat=True)[:RESUME_BATCH]
+        .order_by("sent_at", "id")
+        .values_list("conversation_id", "id")[:RESUME_BATCH]
     )
+    by_conversation: dict[UUID, list[UUID]] = {}
+    for conversation_id, message_id in messages:
+        by_conversation.setdefault(conversation_id, []).append(message_id)
     erasures = list(
         Conversation.objects.select_for_update(skip_locked=True)
         .filter(erase_status=Conversation.EraseStatus.PENDING, erased_at__lt=cutoff)
@@ -226,8 +236,8 @@ def resume_deliveries(ctx: OperationContext, data: ResumeIn) -> dict:
         .order_by("deleted_at", "id")
         .values_list("id", flat=True)[:RESUME_BATCH]
     )
-    for message_id in messages:
-        _after_commit(ctx, deliver, message_id)
+    for message_ids in by_conversation.values():
+        _after_commit(ctx, deliver_in_order, *message_ids)
     for conversation_id in erasures:
         _after_commit(ctx, forget, conversation_id)
     for template_id in templates:

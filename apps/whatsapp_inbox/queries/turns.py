@@ -11,6 +11,8 @@ from base.business import business_zone
 #: How many messages an answer hears before the new one, and how many characters they take at most, each turn whole.
 MAX_TURNS = 20
 MAX_CHARACTERS = 8000
+#: The most characters of one message of the business: the menu it sent never pushes out what the customer said before.
+MAX_BUSINESS_TURN = 600
 
 
 def earlier_turns(message: Message) -> str:
@@ -45,5 +47,6 @@ def turn_of(row: Message) -> str:
     other lines go indented, so nothing she writes reads as a message of the business or as the end of the quotation."""
     inbound = row.direction == Message.Direction.INBOUND
     who = pgettext("whatsapp message", "Customer") if inbound else pgettext("whatsapp message", "Business")
-    said = "\n  ".join(row.body.splitlines())
+    body = row.body if inbound or len(row.body) <= MAX_BUSINESS_TURN else f"{row.body[:MAX_BUSINESS_TURN]}…"
+    said = "\n  ".join(body.splitlines())
     return f"[{timezone.localtime(row.sent_at, business_zone()):%Y-%m-%d %H:%M}] {who}: {said}"
