@@ -7,7 +7,7 @@ from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
 
-from apps.reports import events
+from apps.reports import assistant_cards, events
 from apps.reports.models import Block, Report
 from apps.reports.opening import opening
 from apps.reports.queries import find_report, report_out
@@ -36,8 +36,11 @@ COPY = _("Copy of %(title)s")
     input=ReportCreateIn,
     output=ReportOut,
     ai={
-        "description": "Not an assistant tool: the notebook opens with it, from «New report» or «Analyze» on a list.",
-        "risk": "high",
+        "description": "Opens a new empty report, the person's alone until it is saved with its name, and in place of "
+        "the one they had left unsaved. Its blocks are asked for on its own page of Reports, where the person writes "
+        "what to see: this adds none.",
+        "items": {"sources": assistant_cards.opened_with},
+        "summary": assistant_cards.new_report,
     },
 )
 def create_report(ctx: OperationContext, data: ReportCreateIn) -> dict:
@@ -64,12 +67,11 @@ def create_report(ctx: OperationContext, data: ReportCreateIn) -> dict:
     permission="reports.manage",
     input=ReportTitleIn,
     output=ReportOut,
-    ai={
-        "description": "Not an assistant tool: «Save to Reports» in the notebook.",
-        "risk": "high",
-    },
 )
 def save_report(ctx: OperationContext, data: ReportTitleIn) -> dict:
+    """Saves with its name a report that was open and unsaved, for everybody who can see Reports.
+
+    Saving one already saved keeps its new name and who saved it last."""
     me = acting_hub_user(ctx)
     report = find_report(me, data.id, lock=True)
     report.title = data.title
@@ -87,12 +89,9 @@ def save_report(ctx: OperationContext, data: ReportTitleIn) -> dict:
     permission="reports.manage",
     input=ReportTitleIn,
     output=ReportOut,
-    ai={
-        "description": "Not an assistant tool: «Rename» on the card of a report.",
-        "risk": "high",
-    },
 )
 def rename_report(ctx: OperationContext, data: ReportTitleIn) -> dict:
+    """Changes the name of a report."""
     me = acting_hub_user(ctx)
     report = find_report(me, data.id, lock=True)
     report.title = data.title
@@ -109,9 +108,9 @@ def rename_report(ctx: OperationContext, data: ReportTitleIn) -> dict:
     input=ReportPeriodIn,
     output=ReportOut,
     ai={
-        "description": "Not an assistant tool: the period chip of the notebook, which recalculates its blocks after "
-        "it.",
-        "risk": "high",
+        "description": "Changes the period of a report, which sets the dates of all its blocks. Their results stay as "
+        "they were until the person opens the report on its page of Reports, which calculates every block again.",
+        "summary": assistant_cards.with_every_date_said,
     },
 )
 def set_period(ctx: OperationContext, data: ReportPeriodIn) -> dict:
@@ -130,12 +129,9 @@ def set_period(ctx: OperationContext, data: ReportPeriodIn) -> dict:
     permission="reports.manage",
     input=ReportDuplicateIn,
     output=ReportOut,
-    ai={
-        "description": "Not an assistant tool: «Duplicate» on the card of a report.",
-        "risk": "high",
-    },
 )
 def duplicate_report(ctx: OperationContext, data: ReportDuplicateIn) -> dict:
+    """Copies a report with all its blocks, already saved, with a name that says it is a copy."""
     me = acting_hub_user(ctx)
     if (already := report_before(data)) is not None:
         return report_out(already, me)
@@ -175,8 +171,9 @@ def duplicate_report(ctx: OperationContext, data: ReportDuplicateIn) -> dict:
     input=ReportRefIn,
     output=DeletedOut,
     ai={
-        "description": "Not an assistant tool: «Delete» on the card of a report, after its confirmation.",
+        "description": "Deletes a report for good, with all its blocks.",
         "risk": "high",
+        "check": "reports.report.find",
     },
 )
 def delete_report(ctx: OperationContext, data: ReportRefIn) -> dict:
