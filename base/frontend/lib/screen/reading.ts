@@ -96,7 +96,7 @@ function textOf(layer: HTMLElement): string {
 }
 
 const rowText = (row: Element): string =>
-  [...row.children].map((cell) => clean(cell.textContent)).filter(Boolean).join(' | ').slice(0, MAX_ROW_TEXT);
+  [...row.children].map((cell) => clean((cell as HTMLElement).innerText)).filter(Boolean).join(' | ').slice(0, MAX_ROW_TEXT);
 
 function titleOf(layer: HTMLElement): string {
   const by = layer.getAttribute('aria-labelledby');
@@ -155,7 +155,7 @@ function rowsOf(layer: HTMLElement, numbering: Numbering): Pick<ScreenReading, '
 export function readScreen(layer: HTMLElement, { route, from }: { route: string; from: number }): Reading {
   const numbering = new Numbering(from);
   const controls = grouped(placedFields(layer, numbering), placedButtons(layer, numbering));
-  const notices = [...new Set([...layer.querySelectorAll(NOTICES)].filter(isSeen).map((el) => clean(el.textContent)))].filter(Boolean);
+  const notices = [...new Set([...layer.querySelectorAll<HTMLElement>(NOTICES)].filter(isSeen).map((el) => clean(el.innerText)))].filter(Boolean);
   const text = textOf(layer);
   const screen: ScreenReading = {
     route,
