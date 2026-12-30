@@ -18,5 +18,6 @@ from apps.sales_order.schemas.said import OrderFoundOut, OrderSaidIn
 )
 def find_said_order(ctx: OperationContext, data: OrderSaidIn) -> dict:
     if data.id is None and data.number is None:
-        return {"id": None}
-    return {"id": find_order(data.id, data.number).pk}
+        return {"id": None, "number": ""}
+    order = find_order(data.id, data.number)
+    return {"id": order.pk, "number": order.number}

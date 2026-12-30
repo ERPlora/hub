@@ -23,6 +23,10 @@ def asked_of(rep, **arguments) -> dict:
     return turn_as(rep, call(DELIVER, arguments))
 
 
+def said(plan: dict) -> dict:
+    return {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
+
+
 def said_yes(rep, plan: dict) -> dict:
     return yes_to(plan, turn_of=lambda *calls, decision: turn_as(rep, *calls, decision=decision))
 
@@ -44,9 +48,10 @@ def test_a_new_order_draws_its_card_and_the_yes_saves_and_invoices_it(shop, rep)
 def test_a_pending_order_by_its_number_draws_its_card(shop, rep):
     order = take(shop.plaza, (shop.beer, 10))
 
-    plan = asked_of(rep, number=order.number, payment="credit", days=30)
+    plan = asked_of(rep, number=order.number.lower(), payment="credit", days=30)
 
     assert plan["confirm"]["operation"] == DELIVER
+    assert said(plan)["number"] == order.number
     assert SalesOrder.objects.get().status == "pending"
 
 

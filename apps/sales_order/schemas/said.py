@@ -16,3 +16,4 @@ class OrderSaidIn(Schema):
 
 class OrderFoundOut(Schema):
     id: UUID | None = Field(description="Its id; none when no order was said.")
+    number: str = Field(description="Its number (P-2026-0142); empty when no order was said.")
