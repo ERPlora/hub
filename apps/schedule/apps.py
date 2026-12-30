@@ -15,6 +15,26 @@ class ScheduleConfig(LiveAppConfig):
     name = "apps.schedule"
     label = "schedule"
     blueprint_stays = {"ScheduleSettings": "settings"}
+    # Why the business is open or closed, which rule decides a day and why a special day was not added, in words.
+    choices = {
+        "code": (
+            ("open_interval", pgettext_lazy("business open because", "Open")),
+            ("overnight_open", pgettext_lazy("business open because", "Open past midnight")),
+            ("outside_hours", pgettext_lazy("business open because", "Closed at this hour")),
+            ("closed_today", pgettext_lazy("business open because", "Closed today")),
+            ("no_hours", pgettext_lazy("business open because", "No hours")),
+            ("exception_closed", pgettext_lazy("business open because", "Closed for a special day")),
+            ("exception_hours", pgettext_lazy("business open because", "Hours of a special day")),
+            ("already_exists", pgettext_lazy("special day not added because", "Already existed")),
+            ("invalid_hours", pgettext_lazy("special day not added because", "Hours not valid")),
+        ),
+        "source": (
+            ("special_day", pgettext_lazy("day hours rule", "Special day")),
+            ("override", pgettext_lazy("day hours rule", "Hours changed for the day")),
+            ("weekly", pgettext_lazy("day hours rule", "Weekly hours")),
+            ("none", pgettext_lazy("day hours rule", "No hours")),
+        ),
+    }
     kind = "app"
     verbose_name = _("Schedules")
     icon = "ion:time-outline"

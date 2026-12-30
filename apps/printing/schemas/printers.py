@@ -144,7 +144,7 @@ class PrinterOut(Schema):
     kind: PrinterKind = Field(description="Its connection.")
     address: str = Field(description="Its address (empty for the system printer).")
     port: int | None = Field(description="Its port (network only).")
-    paper_width: int = Field(description="Its paper, 80 or 58 mm.")
+    paper_width: PaperWidth = Field(description="Its paper, 80 or 58 mm.")
     usage: Usage = Field(description="What it prints.")
     is_active: bool = Field(description="It takes jobs.")
     print_mode: PrintMode = Field(description="How the ERPlora app prints on it: graphic or text.")

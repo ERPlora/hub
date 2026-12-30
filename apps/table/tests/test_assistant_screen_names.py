@@ -1,7 +1,7 @@
-"""What the assistant's model reads of how the screens show a table: beside the code of its shown status, the words of
+"""What the assistant's model reads of how the screens show a table: in place of the codes of its statuses, the words of
 its row in the list of tables, in the person's language (TABLE-F02, TABLE-F04). A table out of the service view keeps
-the status it has in the room, «available», while its row says «Inactive»: only the shown one carries a name, and the
-tools say which of the two the person sees."""
+the status it has in the room, «Disponible», while its row says «Inactiva»: the tools say which of the two the person
+sees, and the list takes back the words of its rows as its filter."""
 
 import json
 from pathlib import Path
@@ -40,11 +40,21 @@ def test_each_shown_status_is_named_as_the_list_of_tables_says_it(language):
 
 
 @HUB_DB
-def test_a_table_out_of_the_service_view_reaches_the_model_with_one_name_the_one_its_row_shows():
+def test_a_table_out_of_the_service_view_reaches_the_model_with_both_statuses_in_words():
     make_table("2", zone=make_zone("Dining room"), is_active=False)
     answer = told("table.table.get", {"table": "2"})
-    assert (answer["status"], answer["shown_status"]) == ("available", "Inactiva")
+    said = on_screen("es")
+    assert (answer["status"], answer["shown_status"]) == (said["available"], said["inactive"])
     assert SCREEN_NAMES not in answer
+
+
+@HUB_DB
+def test_the_list_of_tables_filtered_by_the_words_of_its_rows_finds_those_tables():
+    room = make_zone("Dining room")
+    make_table("1", zone=room)
+    make_session(make_table("4", zone=room))
+    answer = told("table.table.list", {"status": on_screen("es")["occupied"]})
+    assert [(row["number"], row["shown_status"]) for row in answer["rows"]] == [("4", on_screen("es")["occupied"])]
 
 
 @HUB_DB

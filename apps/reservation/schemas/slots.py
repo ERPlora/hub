@@ -82,7 +82,7 @@ class TimeSlotRefIn(In):
 
 class TimeSlotOut(Schema):
     id: UUID = Field(description="The slot's id.")
-    day_of_week: int = Field(description="0 = Monday … 6 = Sunday.")
+    day_of_week: Weekday = Field(description="0 = Monday … 6 = Sunday.")
     start_time: dt.time = Field(description="From.")
     end_time: dt.time = Field(description="To (excluded).")
     max_reservations: int = Field(description="How many reservations fit.")

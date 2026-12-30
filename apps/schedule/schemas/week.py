@@ -48,7 +48,7 @@ Weekday = Annotated[weekdays.Weekday, BeforeValidator(_weekday)]
 
 
 class WeekDayOut(Schema):
-    weekday: int = Field(description="0 = Monday … 6 = Sunday.")
+    weekday: weekdays.Weekday = Field(description="0 = Monday … 6 = Sunday.")
     name: str = Field(description="The day's name in the reader's language.")
     id: UUID | None = Field(
         description="The row of the day; null when the day is not set."
