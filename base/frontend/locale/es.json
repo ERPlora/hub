@@ -1490,6 +1490,8 @@
           "link": "Vincular",
           "link_customer": "Vincular un cliente",
           "link_order": "Vincular una cuenta",
+          "logo_remove": "Quitar el logo",
+          "logo_set": "Cambiar el logo",
           "mark_abandoned": "Marcar como abandonado",
           "mark_charged": "Marcar como cobrada",
           "mark_completed": "Marcar como completado",

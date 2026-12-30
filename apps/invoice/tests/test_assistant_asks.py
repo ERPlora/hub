@@ -23,7 +23,7 @@ from base import assistant
 from base.models import Membership
 from base.tests.test_assistant_asks import assert_offered_with_room
 from base.tests.test_assistant_asks import assert_reported_are_owner_probes, offered_place, offered_to, without_its_asks
-from base.tests.test_assistant_asks import english_words_test, own_words_test, said_in_spanish_too_test
+from base.tests.test_assistant_asks import english_words_test, needs_asks, own_words_test, said_in_spanish_too_test
 
 #: Invoicing's assistant tools: its reads (invoices, their A4 page, its PDF, its emails, the PDF each one carried and
 #: what a sale or a refund has, a manual line's rate, the rectification it would issue, the issuer, the numbering and its
@@ -84,6 +84,16 @@ TOOLS = {
     "invoice.template.create",
     "invoice.template.update",
     "invoice.template.delete",
+    "invoice.invoice.category_rates",
+    "invoice.invoice.totals",
+    "invoice.quote.catalog",
+    "invoice.quote.category_rates",
+    "invoice.quote.issuer",
+    "invoice.quote.line_defaults",
+    "invoice.quote_numbering.preview",
+    "invoice.series.preview",
+    "invoice.template.logo_remove",
+    "invoice.template.logo_set",
 }
 #: What rectifies an invoice, decides how the documents are numbered and who issues them, or downloads everyone's
 #: (``invoice.rectify_invoice``, ``invoice.manage_series``, ``invoice.manage_issuer``, ``invoice.view_all_invoices``;
@@ -92,9 +102,13 @@ TOOLS = {
 #: The quotes' numbering and the templates of quotes and invoices are kept by who keeps the series, too.
 NOT_THE_EMPLOYEES = {
     "invoice.quote_numbering.update",
+    "invoice.quote_numbering.preview",
+    "invoice.series.preview",
     "invoice.template.create",
     "invoice.template.update",
     "invoice.template.delete",
+    "invoice.template.logo_set",
+    "invoice.template.logo_remove",
     "invoice.invoice.export",
     "invoice.invoice.revenue",
     "invoice.invoice.revenue_breakdown",
@@ -312,7 +326,7 @@ OWN_WORDS = [
 ]
 
 
-def test_invoice_offers_its_fifty_three_tools():
+def test_invoice_offers_its_sixty_three_tools():
     """Invoicing's assistant tools (``AI``, never ``INTERNAL``): a silent drop of a tool fails."""
     tools = {name for name, op in registry.items() if op.app_label == "invoice" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)
@@ -410,10 +424,10 @@ def test_an_invoice_said_paid_brings_marking_it_paid_by_the_hubs_words(catalog_o
 
 
 def test_each_tool_of_invoicing_has_its_own_words_in_each_language():
-    """One phrase per tool and language: only the asks of the language a phrase is said in bring it, so a tool with
+    """One phrase per tool that says asks and language: only the asks of the language a phrase is said in bring it, so a tool with
     words of its own in one language only leaves its asks in the other unmeasured."""
     assert sorted((name, language) for language, name, _ in OWN_WORDS) == sorted(
-        (name, language) for name in TOOLS for language in ("en", "es")
+        (name, language) for name in TOOLS if needs_asks(registry[name]) for language in ("en", "es")
     )
 
 

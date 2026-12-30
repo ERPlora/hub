@@ -1813,7 +1813,7 @@ MODIFIER-F07, MODIFIER-F08, ONLINE_ORDER-F04
 Estado: hecho
 Vertical: común
 Actor: empleado (las líneas de sus ventas), responsable (las de todas)
-Pantalla: ninguna (la leen Informes y la API)
+Pantalla: ninguna (la leen Informes, el asistente y la API)
 Pasos:
 1. Informes, para contestar «¿qué productos se venden más y cuáles menos?» (REPORTS-F01), o una integración por la
    API piden las líneas de las ventas con los mismos filtros que la lista de ventas: estado, pago, cliente, profesional,
@@ -1822,8 +1822,8 @@ Pasos:
    el número de la venta o por su cliente, todas las líneas de esa venta. La búsqueda de la lista de ventas llega aparte,
    como búsqueda de las ventas: un cuaderno abierto con **Analizar** desde Ventas buscando «Ana» lee las líneas de las
    ventas que enseñaba la lista, nunca un «Banana split» vendido a otro, y la búsqueda de las líneas busca lo vendido
-   dentro de ellas. El asistente no las lee sueltas: esa pregunta se hace en el cuaderno de Informes, que calcula sobre
-   todas las líneas y no sobre una página.
+   dentro de ellas. El asistente las lee para decir cuándo y en qué venta se vendió algo; qué se vende más se pregunta
+   en el cuaderno de Informes, que calcula sobre todas las líneas y no sobre una página.
 2. Cada línea dice su venta (número, día del negocio, hora del cobro y estado), lo vendido (el producto, el nombre con
    que lo imprime el tique y la categoría del producto; un servicio o un precio libre no tiene producto), la cantidad,
    el precio por unidad, el descuento de la línea en %, el total de la línea, lo que cuenta como vendido y quién
@@ -1870,6 +1870,7 @@ puede hacer ahora mismo. Inténtalo más tarde.». Dentro de la app, si el menú
 se ha podido compartir el tique: el menú de compartir del dispositivo no se abrió». Si la descarga de respaldo falla, el
 mismo aviso con su motivo y, dentro de la app, el aviso de la app que dice por qué no lo guardó. El botón se puede volver
 a pulsar.
+Por el asistente: «dame en PDF el tique de la venta 20261014-0007» deja el PDF en el chat para descargarlo.
 Implicados: SALE-F29, SALE-F34, BASE-F112, HUB_APP-F38 (ERPlora/app)
 
 ### SALE-F45 Enviar el tique por correo
@@ -1967,7 +1968,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Las líneas de las ventas, una por fila: su venta (número, día, hora y estado), lo vendido (producto, nombre y categoría), la cantidad, el precio, el descuento, el total, lo que cuenta como vendido, como las cifras (`revenue`: su total menos su parte de lo devuelto, 0 si se anuló), y en cantidad (`sold_quantity`: su cantidad menos la devuelta, 0 si se anuló), y quién atendió la venta; con los filtros de la lista de ventas, una búsqueda también por lo vendido, orden y páginas (hasta 100) | ver ventas | F43 | `sale.sale_line.list` |
 | Una venta entera: cabecera, cliente con su NIF y domicilio (en una factura), líneas, cobros, desglose de IVA y lo devuelto | ver ventas | F29 | `sale.sale.get` |
 | El negocio tal como lo nombra el papel: nombre, NIF y líneas (domicilio y cabecera del recibo); de una venta, los de su documento fiscal | ver ventas | F21, F29 | `sale.letterhead.get` |
-| El tique o la factura de una venta en PDF: el papel de la impresora de tiques, con su QR fiscal, en una tira de 80 mm; con su documento fiscal pendiente o su registro de VeriFactu que no se lee, no se hace y dice por qué; lo pide la ventana del tique, no es herramienta del asistente (que reimprime el tique) | ver ventas | F29, F44, F45 | `sale.sale.pdf` |
+| El tique o la factura de una venta en PDF: el papel de la impresora de tiques, con su QR fiscal, en una tira de 80 mm; con su documento fiscal pendiente o su registro de VeriFactu que no se lee, no se hace y dice por qué; lo piden la ventana del tique y el asistente, que lo deja en el chat para descargarlo | ver ventas | F29, F44, F45 | `sale.sale.pdf` |
 | Los correos del tique de una venta, el último primero: a quién (solo para quien ve el contacto de los clientes), cuándo, si salió y, si no, por qué; y el correo de la ficha de su cliente, el que se propone | ver ventas | F45 | `sale.email.list` |
 | La venta grabada con una clave de intento de cobro | ver ventas | F06 | `sale.sale.by_idempotency_key` |
 | Las cifras de un periodo de días del negocio, con el impuesto con que se declararon sus ventas (vacío si mezclan impuestos) | ver ventas | F28 | `sale.sale.stats` |
@@ -1983,7 +1984,9 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Los ajustes del TPV (para editarlos) | ajustes | F34 | `sale.settings.get` |
 | Los ajustes que el TPV necesita para vender | ver ventas | F01–F05 | `sale.pos_settings.get` |
 | Las secciones, en su orden, con su IVA de hoy | ver ventas | F09, F35 | `sale.department.list` |
+| Una sección, por su id o su nombre | ver ventas | F35 | `sale.department.get` |
 | Las notas rápidas, en su orden | ver ventas | F13, F36 | `sale.quick_note.list` |
+| Una nota rápida, por su id o su texto | ver ventas | F36 | `sale.quick_note.get` |
 | El día del negocio de hoy | ver ventas | F28 | `sale.business_day.get` |
 | Por cada cobro de una venta, lo devuelto y lo que queda, y por cada línea lo que ya volvió | ver ventas | F31 | `sale.refund.options` |
 | Las devoluciones de una venta, con el estado y el número de su rectificativa | ver ventas | F31 | `sale.refund.list` |

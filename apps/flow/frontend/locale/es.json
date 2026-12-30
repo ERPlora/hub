@@ -1290,6 +1290,7 @@
       "invoice__invoice__owed": "Leer lo que deben los clientes",
       "invoice__invoice__totals": "Leer lo que suman las facturas de una búsqueda",
       "sales_order__order__catalog": "Leer el catálogo de un cliente con sus precios",
+      "sales_order__order__check_pending": "Comprobar que un pedido de venta sigue pendiente",
       "sales_order__order__create": "Guardar un pedido de venta",
       "sales_order__order__customers": "Buscar clientes a los que tomar un pedido",
       "sales_order__order__get": "Leer un pedido de venta",

@@ -138,29 +138,21 @@ def test_every_operation_is_described_for_the_assistant():
     # operation but the reactions only the system runs and the steps of Services' grant of a voucher
     # and of a session spent outside the till (asked directly, a line would pay for a voucher nobody
     # granted, a professional would count a session nobody spent), the note of a bill the device printed
-    # (the assistant prints only through a printer), the steps of the charge sheet (its own layout: each step
-    # writes through its own app), what an app that charges online asks for and the methods of the sales list's
-    # filter (the assistant reads the ones of the charge sheet), the receipt as a PDF (the receipt's window shares or
-    # sends it; the assistant reprints the receipt), the lines of the sales (what sells most is asked in a
-    # Reports notebook, over every line), the names of many checks at once (another app's page of checks; the model
-    # names a check from its own reads), what a write takes by the words a person said, found as the write finds it
-    # for its card and its check (hub#3364), the section and the quick note a link to their window reads by their id
-    # (the model finds them in their list), the receipt's email (the button of its window, which follows how it ends,
-    # and the delivery and the sweep the system runs), and a write says how risky it is (high: money moves or a sale
-    # is corrected); a read never asks to confirm.
+    # (the assistant prints only through a printer), what an app that charges online asks for, the names of many
+    # checks at once (another app's page of checks; the model names a check from its own reads), what a write takes
+    # by the words a person said, found as the write finds it for its card and its check (hub#3364), the sending of the
+    # receipt's email (the button of its window, which follows how it ends) with the delivery and the sweep the system
+    # runs, and a write says how risky it is (high: money moves or a sale is corrected); a read never asks to confirm.
     from live.operations import AI, INTERNAL, registry
 
     ops = {name: op for name, op in registry.items() if name.startswith("sale.")}
     assert ops
     internal = {name for name, op in ops.items() if op.ai_spec() is INTERNAL}
     assert internal == {
-        "sale.checkout.steps",
         "sale.customer.reassign",
         "sale.department.find",
-        "sale.department.get",
         "sale.email.claim",
         "sale.email.forget_customer",
-        "sale.email.list",
         "sale.email.next_resume",
         "sale.email.record",
         "sale.email.resume",
@@ -177,7 +169,6 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.payment_method.ensure_online",
         "sale.payment_method.find",
         "sale.quick_note.find",
-        "sale.quick_note.get",
         "sale.receipt_code.resolve",
         "sale.record.get",
         "sale.refund.get",
@@ -185,12 +176,9 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.sale.customer",
         "sale.sale.invoice_source",
         "sale.sale.of_appointment",
-        "sale.sale.payment_methods",
-        "sale.sale.pdf",
         "sale.sale.record_invoice",
         "sale.sale.voucher_sold",
         "sale.sale.voucher_unsold",
-        "sale.sale_line.list",
         "sale.voucher_session.record",
     }
     for name, op in ops.items():

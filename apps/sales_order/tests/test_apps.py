@@ -53,6 +53,7 @@ def test_the_operations_of_the_app():
     assert {name: (op.kind, op.permission) for name, op in operations.items()} == {
         "sales_order.order.list": ("query", "sales_order.view"),
         "sales_order.order.get": ("query", "sales_order.view"),
+        "sales_order.order.check_pending": ("query", "sales_order.manage"),
         "sales_order.order.customers": ("query", "sales_order.view"),
         "sales_order.order.usual": ("query", "sales_order.view"),
         "sales_order.order.catalog": ("query", "sales_order.view"),

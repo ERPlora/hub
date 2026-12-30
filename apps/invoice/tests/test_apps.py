@@ -18,7 +18,7 @@ from live.meta import (
 from live.operations import INTERNAL, registry
 
 from apps.invoice import events as E
-from base import home
+from base import assistant, home
 from base.queries import app_help
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
@@ -241,15 +241,10 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.quote.convert",
         "invoice.template.delete",
     }
-    # The ticket's public page's read and the A4 the screens frame are the screens' own, never assistant tools; a
-    # template's logo is the image file the person picks in its window, as the business's logo is (base.business.logo_set);
-    # the name of a line's product or service, what a manual invoice will be and the records a write takes by the words
-    # a person said (queries/said.py) are the assistant's card's own; what each customer owes is a read of Sales orders'
-    # screen; what the documents of the Invoices list add up to is that list's strip of figures (the assistant asks the
-    # revenue); the next number a series or the quotes would give with what is typed is their window's line; moving the
-    # documents of a merged card is a reaction of the platform; what a quote's sheet reads to be written are the invoice
-    # sheet's tools, read with the permissions of quotes; the rates of its items' categories are what either sheet asks
-    # as it is written.
+    # The ticket's public page's read and the A4 the screens frame are the screens' own, never assistant tools; the name of
+    # a line's product or service, what a manual invoice will be and the records a write takes by the words a person said
+    # (queries/said.py) are the assistant's card's own; what each customer owes is a read of Sales orders' screen; the rows
+    # of the list's files are its download's; moving the documents of a merged card is a reaction of the platform.
     for internal in (
         "invoice.record.get",
         "invoice.invoice.create_preview",
@@ -262,20 +257,24 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.public.ticket",
         "invoice.invoice.page",
         "invoice.quote.page",
-        "invoice.template.logo_set",
-        "invoice.template.logo_remove",
         "invoice.invoice.owed",
-        "invoice.invoice.totals",
         "invoice.invoice.downloaded",
-        "invoice.series.preview",
-        "invoice.quote_numbering.preview",
-        "invoice.quote.line_defaults",
-        "invoice.invoice.category_rates",
-        "invoice.quote.category_rates",
-        "invoice.quote.catalog",
-        "invoice.quote.issuer",
     ):
         assert ops.pop(internal).ai is INTERNAL, internal
+    # What a screen opens to the assistant: its docstring tells the model what it does.
+    for opened in (
+        "invoice.invoice.category_rates",
+        "invoice.invoice.totals",
+        "invoice.quote.catalog",
+        "invoice.quote.category_rates",
+        "invoice.quote.issuer",
+        "invoice.quote.line_defaults",
+        "invoice.quote_numbering.preview",
+        "invoice.series.preview",
+        "invoice.template.logo_remove",
+    ):
+        op = ops.pop(opened)
+        assert op.ai is None and assistant.tools.is_tool(op) and op.ai_spec().description, opened
     for name, op in ops.items():
         assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), (
             name

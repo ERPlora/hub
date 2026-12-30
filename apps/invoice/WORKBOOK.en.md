@@ -1822,7 +1822,7 @@ Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F47
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:b7bbfbd6eec6 -->
+<!-- from WORKBOOK.md sha256:1479f927c25d -->
 Status: done
 Actor: employee, manager, owner, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1846,8 +1846,9 @@ Steps:
    the one used for new documents, or stay without a template when the deleted one was it.
 7. Through the API and by asking the assistant ("make new quotes start from the Renovations template", "delete the
    Works template") the templates are seen, saved, chosen for new documents and deleted; a change changes only what is
-   said. A template's own logo is uploaded with the image file, as the business's is, and is not asked of the
-   assistant; removing it gives it back the business's.
+   said. A template's own logo is uploaded with the image file, as the business's is; for the
+   assistant it is attached in the chat ("put this logo on the Renovations template") and its card says the template and
+   the image. Removing it gives it back the business's.
 8. A quote or a manual invoice made through the API or by the assistant is born from the template for new documents, or
    from the one named ("make a quote for Bodas Mar with the Works template: 10 hours at 40 €"): it brings its blocks and
    its footer note, except those sent, which stay as written even when empty. A draft or pending quote moves to another
@@ -2138,13 +2139,14 @@ asks which one. The "yes" holds only for what the card showed: if before confirm
 better, nothing is touched and the new card comes up.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:68db0654642b -->
+<!-- from WORKBOOK.md sha256:a3f49c088714 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The invoices, with search, filters (also the overdue ones not paid), sorting and pages (up to 100) | view | F16 | `invoice.invoice.list` |
 | An invoice with its lines, breakdown and links, by its id or its number | view | F17, SALES_ORDER-F09 | `invoice.invoice.get` |
 | The invoices the list's search and filters keep, in an Excel (a row per invoice and tax rate) | view everyone's | F24 | `invoice.invoice.export` |
+| What the invoices of a search and its filters add up to, with VAT: what was invoiced, what is still to be collected and what is overdue, with how many they are | view (each their own) | F16 | `invoice.invoice.totals` |
 | The income of a period: base, VAT and total, invoices and receipts, documents and their average, still to collect, the running total by day and the change against the period before | view everyone's | F44, F45, F46 | `invoice.invoice.revenue` |
 | The breakdown of the income of a period: the last 12 months, the base by VAT rate and the five best customers | view everyone's | F45, F46 | `invoice.invoice.revenue_breakdown` |
 | What each customer owes: the sum of their issued unpaid invoices (less what they withhold and what their rectifying invoices took off) and the overdue part of it, of all their invoices whoever issued them | view | SALES_ORDER-F01 | `invoice.invoice.owed` |
@@ -2158,12 +2160,13 @@ better, nothing is touched and the new card comes up.
 | The rectifying invoice that rectifying an invoice would issue, without issuing it or using a number (what the assistant shows before its confirmation and inside it) | rectify | F08 | `invoice.invoice.rectification_preview` |
 | The rate a typed line starts with: the territory's general rate, from its own rule in Taxes (empty without it) | issue | F03 | `invoice.invoice.line_defaults` |
 | The products of Inventory and the services of Services an item can carry, with search and up to 50: its description, its price without tax, the rate and the tax category; which catalogs whoever writes may take them from and which of the two apps is not on | issue | F47 | `invoice.catalog_item.search` |
-| The rate a typed line starts with on a quote's sheet, the same as on a manual invoice; not an assistant tool | make quotes | F36 | `invoice.quote.line_defaults` |
-| The products and the services an item of a quote can carry, the same as on an invoice; not an assistant tool | make quotes | F47 | `invoice.quote.catalog` |
-| The rate and the equivalence surcharge each tax category gives an item on the invoice's date; not an assistant tool | issue | F47 | `invoice.invoice.category_rates` |
-| The same on a quote's date; not an assistant tool | make quotes | F29, F47 | `invoice.quote.category_rates` |
+| The rate a typed line starts with on a quote's sheet, the same as on a manual invoice | make quotes | F36 | `invoice.quote.line_defaults` |
+| The products and the services an item of a quote can carry, the same as on an invoice | make quotes | F47 | `invoice.quote.catalog` |
+| The rate and the equivalence surcharge each tax category gives an item on the invoice's date | issue | F47 | `invoice.invoice.category_rates` |
+| The same on a quote's date | make quotes | F29, F47 | `invoice.quote.category_rates` |
 | The series, with search, filters and pages | view | F12, F13 | `invoice.series.list` |
 | The next number of a series, without using it up | view | F13 | `invoice.series.peek_next` |
+| The next number of a series with another prefix, format and number, before saving them | keep the series | F13 | `invoice.series.preview` |
 | A series, by its id or its code, and how it is named outside its screen: its code, its year and its name | view | F13 | `invoice.series.get` |
 | A refund from Sales, by its id: the sale it refunds, what was refunded and the number of its rectifying invoice | view | F09, F10 | `invoice.refund.get` |
 | The name of the product or the service of an item, by its id, as Inventory or Services name it to whoever writes: only for the assistant's card; what does not exist, an app turned off or what that person cannot read is not named | view | F47 | `invoice.record.get` |
@@ -2176,10 +2179,11 @@ better, nothing is touched and the new card comes up.
 | The gaps of the numbering | view | F15 | `invoice.numbering.gaps` |
 | The book of numbers given | view | F15 | `invoice.numbering.allocations` |
 | The issuer and the payment details | view | F21, F27 | `invoice.issuer.get` |
-| The issuer and the payment details a quote's sheet prints, the same; not an assistant tool | view the quotes | F36 | `invoice.quote.issuer` |
+| The issuer and the payment details a quote's sheet prints, the same | view the quotes | F36 | `invoice.quote.issuer` |
 | The quotes, with search, filters (also the expired ones), sorting and pages (up to 100) | view the quotes | F31 | `invoice.quote.list` |
 | A quote with its rows, its blocks and its amounts, by its id or its number | view the quotes | F31, F36 | `invoice.quote.get` |
 | The numbering of the year's quotes: prefix, format and the number the next one will carry, without spending it | view the quotes | F32 | `invoice.quote_numbering.get` |
+| The number the next quote would carry with another prefix and format, before saving them | keep the series | F32 | `invoice.quote_numbering.preview` |
 | The PDF of a quote, in a file | view the quotes | F33 | `invoice.quote.pdf` |
 | The A4 of a quote that is no longer written as its page shows it (its PDF's), served as a page for the screen's frame | view the quotes | F31 | `invoice.quote.page` |
 | The emails a quote was sent in (to whom, when, how each one ended and whether it keeps the PDF it carried), the email on its customer's card and whom of the business it may go to | view the quotes | F34, F43 | `invoice.quote_email.list` |

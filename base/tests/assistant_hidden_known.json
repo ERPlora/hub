@@ -133,18 +133,8 @@
     "inventory.product.upload_image"
   ],
   "invoice": [
-    "invoice.invoice.category_rates",
     "invoice.invoice.page",
-    "invoice.invoice.totals",
-    "invoice.quote.catalog",
-    "invoice.quote.category_rates",
-    "invoice.quote.issuer",
-    "invoice.quote.line_defaults",
-    "invoice.quote.page",
-    "invoice.quote_numbering.preview",
-    "invoice.series.preview",
-    "invoice.template.logo_remove",
-    "invoice.template.logo_set"
+    "invoice.quote.page"
   ],
   "kitchen": [
     "kitchen.routing.catalog",
@@ -194,23 +184,8 @@
     "reports.tool.list"
   ],
   "sale": [
-    "sale.checkout.steps",
-    "sale.department.get",
-    "sale.email.list",
     "sale.email.send",
-    "sale.order.note_bill",
-    "sale.quick_note.get",
-    "sale.sale.payment_methods",
-    "sale.sale.pdf",
-    "sale.sale_line.list"
-  ],
-  "sales_order": [
-    "sales_order.order.catalog",
-    "sales_order.order.customers",
-    "sales_order.order.list",
-    "sales_order.order.prices",
-    "sales_order.order.update",
-    "sales_order.order.usual"
+    "sale.order.note_bill"
   ],
   "schedule": [
     "schedule.override.get",

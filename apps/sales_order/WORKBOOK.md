@@ -39,10 +39,11 @@ emite Facturación, la de siempre, con su numeración y su envío a VeriFactu, y
 - Lo que debe un cliente lo ve quien ve facturas en Facturación; quien no, toma el pedido igual, sin esa cifra.
 - Facturar pide además el permiso de crear facturas de Facturación, que el empleado ya tiene; a quien no lo tiene (un
   rol propio que toma pedidos y no factura) no le sale «Entregar y facturar».
-- El **asistente** (por voz o por texto, con la sesión de quien habla) toma un pedido, dice lo que lleva, lo entrega y
-  factura o lo cancela: «apúntale a Bar La Plaza 10 cajas de cerveza rubia para el jueves», «¿qué lleva el pedido
-  142?», «entrega y factura el pedido P-2026-0142 a 30 días», «cancela el pedido P-2026-0141». Antes de guardar,
-  facturar o cancelar pide confirmar con su tarjeta. La lista de pedidos y cambiar uno se hacen en la pantalla.
+- El **asistente** (por voz o por texto, con la sesión de quien habla) toma un pedido, busca los que hay y dice lo que
+  llevan, lo que suele pedir un cliente y a qué precio, cambia un pedido pendiente, lo entrega y factura o lo cancela:
+  «apúntale a Bar La Plaza 10 cajas de cerveza rubia para el jueves», «¿qué pedidos quedan por entregar?», «cambia el
+  pedido P-2026-0142: 12 cajas de cerveza en vez de 10», «entrega y factura el pedido P-2026-0142 a 30 días», «cancela
+  el pedido P-2026-0141». Antes de guardar, cambiar, facturar o cancelar pide confirmar con su tarjeta.
 
 ## Referencia adoptada
 
@@ -382,6 +383,9 @@ y dice cuál, con el nombre que guarda su línea: ««Caja de miel» ya no se ve
 pedido que ya no existe lo dice, «Este pedido ya no existe», y deja la pantalla en un pedido nuevo. Si su cliente ya
 no está (se eliminó su ficha o se borraron sus datos), no se cambia: dice «Este cliente ya no está disponible.» y vuelve a
 **Pedidos**, donde se puede cancelar.
+Por el asistente: «cambia el pedido P-2026-0142: 12 cajas de cerveza y entrega el lunes»; su tarjeta dice el pedido por
+su número, todas las líneas con las que se queda, cada una con su producto y sus cajas, la entrega y la nota que cambian.
+Un pedido que ya no está pendiente no saca tarjeta: dice por qué.
 Implicados: SALES_ORDER-F05
 
 ### SALES_ORDER-F11 Cancelar un pedido pendiente
@@ -448,6 +452,7 @@ Implicados: CUSTOMER-F16
 |---|---|---|---|
 | Los pedidos, con búsqueda por número o cliente, filtro de estado, orden y páginas (hasta 100) | ver | F08 | `sales_order.order.list` |
 | Un pedido con sus líneas y su desglose y, si está facturado, cómo está hoy su factura, por su id o su número | ver | F06, F09, F10, F12 | `sales_order.order.get` |
+| El pedido que se va a cambiar o a cancelar, rechazado si ya no está pendiente: lo que comprueba el asistente antes de su tarjeta; no es herramienta del asistente ni tiene ruta en la API | gestionar | F10, F11 | `sales_order.order.check_pending` |
 | Los clientes para elegir, con su último pedido y lo que deben, y los tres recientes | ver | F01 | `sales_order.order.customers` |
 | Lo habitual de un cliente (lo que ha pedido, con la cantidad de la última vez) y su último pedido, con los precios de hoy | ver | F02, F03 | `sales_order.order.usual` |
 | El catálogo para un cliente: productos por categoría o búsqueda, con su precio sin IVA, su IVA y su stock | ver | F02 | `sales_order.order.catalog` |
