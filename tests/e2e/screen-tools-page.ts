@@ -48,6 +48,43 @@ export async function use<T = Reading>(page: Page, name: string, args: object = 
   return answer as T;
 }
 
+export interface Timed<T> {
+  answer: T;
+  ms: number;
+  /** The test ids of the boxes that took the focus asking for a keyboard (not `inputmode="none"`). */
+  keyboard: string[];
+}
+
+/** How long a moment after the tool ends is watched too: a list or a calendar closing gives the focus back late. */
+const AFTER_MS = 500;
+
+/** Calls a tool as `use` does, timed in the page, and says each box that took the focus meanwhile asking for a keyboard,
+ *  which a tablet opens over the form. */
+export async function timedUse<T = Reading>(page: Page, name: string, args: object = {}): Promise<Timed<T>> {
+  const timed = await page.evaluate(
+    async ([tool, given, after]) => {
+      const keyboard: string[] = [];
+      const heard = ({ target }: FocusEvent) => {
+        if (!(target instanceof Element) || !target.matches('input, textarea') || target.getAttribute('inputmode') === 'none') return;
+        keyboard.push(target.closest('[data-testid]')?.getAttribute('data-testid') ?? target.tagName);
+      };
+      document.addEventListener('focusin', heard, true);
+      try {
+        const started = performance.now();
+        const answer = await (window as Driven).__screen!(tool, given);
+        const ms = Math.round(performance.now() - started);
+        await new Promise((resolve) => setTimeout(resolve, after));
+        return { answer, ms, keyboard };
+      } finally {
+        document.removeEventListener('focusin', heard, true);
+      }
+    },
+    [name, args, AFTER_MS] as const,
+  );
+  console.log(`${name} ${JSON.stringify(args)} took ${timed.ms} ms, keyboard asked by [${timed.keyboard.join(', ')}]: ${JSON.stringify(timed.answer)}`);
+  return timed as Timed<T>;
+}
+
 export const everyField = (reading: Reading) => [...(reading.fields ?? []), ...(reading.forms ?? []).flatMap((form) => form.fields)];
 export const everyButton = (reading: Reading) => [...reading.buttons, ...(reading.forms ?? []).flatMap((form) => form.buttons)];
 
