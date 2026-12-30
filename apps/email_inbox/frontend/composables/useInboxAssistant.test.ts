@@ -8,6 +8,7 @@ import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, inject, type MaybeRefOrGetter, toValue } from 'vue';
 
+import { pageCall } from '../../../../base/frontend/__tests__/page-call';
 import type { ComposerState, Wanted } from '../lib/composerTools';
 import { COMPOSER_SLOT, type ComposerHandle } from './useComposerAssistant';
 import { useInboxAssistant } from './useInboxAssistant';
@@ -78,7 +79,7 @@ beforeEach(() => {
 
 const named = (name: string) => toValue(tools).find((tool) => tool.name === name)!;
 const run = (name: string, args: Record<string, unknown> = {}, signal = new AbortController().signal) =>
-  named(name).run(args, signal, { call_id: 'p1', continuation: null });
+  named(name).run(args, signal, pageCall());
 const parts = (answer: unknown) => (answer as { parts: PageReplyParts }).parts;
 
 /** A read of this turn returned the emails of the earlier conversation. */
