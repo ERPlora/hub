@@ -7,7 +7,7 @@ import { h, ref } from 'vue';
 import { mountScreen, settle } from './__tests__/screen';
 import { clean, isSeen, topLayer } from './layer';
 
-vi.mock('@ionic/vue', async (importOriginal) => (await import('./__tests__/ion-modal-element')).ionicWithModalElement(importOriginal));
+vi.mock('@ionic/vue', async (importOriginal) => (await import('./__tests__/overlay-elements')).ionicWithOverlayElements(importOriginal));
 
 // Elements are compared by identity: a failing `toBe` of two would print both documents.
 const booking = (open: boolean, testid = 'booking') =>

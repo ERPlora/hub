@@ -1,8 +1,7 @@
 // Mounts what a screen test reads and fills: real Ionic fields and @erplora/ui components inside an Ionic page of the
-// router outlet, over another page Ionic keeps hidden below, as the app has them. `ion-popover` presents itself only in a
-// real browser, so the library's stand-in shows a picker's content while open.
+// router outlet, beside another page Ionic keeps hidden, as the app has them. Its windows and pickers need the overlay
+// doubles of `overlay-elements.ts`, mocked by the file of the test.
 import { createShellI18n } from '@erplora/ui/shell';
-import { PopoverStub } from '@erplora/ui/testing/ionic';
 import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, type VNode } from 'vue';
 
@@ -26,7 +25,7 @@ export async function mountScreen(render: () => VNode | VNode[]) {
   });
   const wrapper = mount(Screen, {
     attachTo: document.body,
-    global: { plugins: [createShellI18n({ locale: 'en' })], stubs: { IonPopover: PopoverStub } },
+    global: { plugins: [createShellI18n({ locale: 'en' })] },
   });
   await settle();
   return { wrapper, page: wrapper.get('[data-testid="shown"]').element as HTMLElement };
