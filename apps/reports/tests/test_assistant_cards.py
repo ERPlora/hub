@@ -172,10 +172,11 @@ def calculated(ana) -> Block:
     )
 
 
-def test_the_csv_of_a_block_is_handed_as_the_text_it_is(ana, calculated):
+def test_the_csv_of_a_block_is_handed_with_the_mark_excel_needs(ana, calculated):
     handed = handed_files.run(person_ctx(ana), get("reports.block.csv"), json.dumps({"id": str(calculated.pk)}))
     assert (handed.file["filename"], handed.file["content_type"]) == ("Top products.csv", "text/csv")
-    assert handed.file["content"].startswith(f"{handed_files.BOM}Product,Day,At,Paid,Note\n")
+    text = base64.b64decode(handed.file["content"]).decode("utf-8")
+    assert text.startswith(f"{handed_files.BOM}Product,Day,At,Paid,Note\n")
     assert "Espresso" not in handed.content and "Top products.csv" in handed.content
 
 
