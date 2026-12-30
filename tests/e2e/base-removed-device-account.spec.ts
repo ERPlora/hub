@@ -77,9 +77,10 @@ test('BASE-F70: a removed device is asked for the account, never let in with the
   // The lost browser's entry ended this one's session: its Access page says so and offers the account.
   await shown(owner.page).getByTestId('access-account').click({ timeout: loginTimeout() });
   await enterAnyway(owner.page);
+  // Checked before the removal: once removed, the lost page, still open, may already be on its way to the account.
+  expect(await saasSession(lost.context()), 'the lost browser is still signed in to erplora.com').toBe(200);
   await removeThePhone(owner.page);
   await expect(phoneRow(owner.page)).toHaveCount(0);
-  expect(await saasSession(lost.context()), 'the lost browser is still signed in to erplora.com').toBe(200);
 
   await lost.goto(`${origin}/settings`);
   await expectSignInForm(lost);

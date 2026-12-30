@@ -333,6 +333,12 @@ msgstr "tiempo de espera de la AEAT (s)"
 msgid "last sent at"
 msgstr "último envío el"
 
+msgid "sending under way"
+msgstr "envío en curso"
+
+msgid "sending under way until"
+msgstr "envío en curso hasta"
+
 #: models.py:204
 msgid "send control"
 msgstr "control de envío"

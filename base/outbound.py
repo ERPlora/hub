@@ -24,6 +24,8 @@ hub's (hub#1053).
   it again.
 - **Failures**: a job that raises is logged with its traceback, its function and its arguments (ids, never a
   secret), and the others go on.
+- **Keeping the answer**: what a job brings back from the network is only in its memory. ``insist(fn, *args)`` keeps it:
+  it tries again for a while when the business's database is busy or cut just then, without asking the other system again.
 - **Reading apart**: ``apart(fn, *args)`` is the other way round, for an operation that waits on the network with no
   database of its own (``database=False``): it runs ``fn`` now, in a thread of its own in the operation's database
   context, waits for it and gives its connection back, so the rows the operation needs are read before the wait and
@@ -43,11 +45,13 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Any
 
-from django.db import close_old_connections
+from django.db import InterfaceError, OperationalError, close_old_connections
 from django.utils import translation
+from live.database_cut import DatabaseCut
 from live.operations import current_operation, on_commit
 
 from base.tenancy import context
+from base.tenancy.limits import HubBusy
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +59,13 @@ logger = logging.getLogger(__name__)
 THREADS = 4
 #: Jobs waiting at most; past it a job is dropped (its app's sweep sends it again).
 QUEUED = 1000
+
+#: How long ``insist`` goes on, and the pause before its second try, doubled up to the longest.
+INSIST_SECONDS = 30
+FIRST_PAUSE = 0.25
+LONGEST_PAUSE = 2.0
+#: The failures of a database that pass by themselves: every place of the business taken, or its connection lost.
+PASSING = (HubBusy, DatabaseCut, OperationalError, InterfaceError)
 
 #: Whether the running thread is one of a pool's (``release`` closes nothing anywhere else).
 _thread = threading.local()
@@ -192,6 +203,22 @@ def release() -> None:
     if current_operation.get() is not None:
         raise RuntimeError("outbound.release() inside an operation, whose transaction is open: it goes between two.")
     close_old_connections()
+
+
+def insist(fn: Callable[..., Any], *args: Any) -> Any:
+    """``fn(*args)``, tried again for ``INSIST_SECONDS`` at most while the database fails in a way that passes
+    (``PASSING``), with no connection held between two tries; past that, its failure. ``fn`` keeps what the job already
+    has, in an operation that is safe to run twice: a cut may come after its COMMIT."""
+    deadline, pause = time.monotonic() + INSIST_SECONDS, FIRST_PAUSE
+    while True:
+        try:
+            return fn(*args)
+        except PASSING:
+            if time.monotonic() + pause > deadline:
+                raise
+        release()
+        time.sleep(pause)
+        pause = min(pause * 2, LONGEST_PAUSE)
 
 
 def apart(fn: Callable[..., Any], *args: Any) -> Any:

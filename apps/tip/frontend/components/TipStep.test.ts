@@ -197,6 +197,16 @@ describe('TipStep: choosing the tip', () => {
     expect([s.pressed(), s.added()?.amount]).toEqual([['tip-step-custom'], 200]);
   });
 
+  it('a suggestion tapped before the other method’s arrive was made on the list in view: it is rechosen by its amount', async () => {
+    const s = await setup(ON, { method: CARD });
+    await s.wrapper.setProps({ method: CASH });
+    await s.reopen();
+    await click(s.choice('tip-step-suggestion-2'));
+    const amounts = [100, 200, 300].map((amount) => ({ percent: null, amount }));
+    await s.result(OP, { ...ON, suggestions: amounts }, { method_id: 'm-cash' });
+    expect([s.pressed(), s.added()?.amount]).toEqual([['tip-step-suggestion-1'], 200]);
+  });
+
   it('the same method’s suggestions read again keep what was chosen, with the tip it comes to now', async () => {
     const s = await setup();
     await click(s.choice('tip-step-suggestion-0'));
@@ -255,6 +265,15 @@ describe('TipStep: «Keep the change» (TIP-F04)', () => {
     await s.result(OP, ON, { method_id: 'm-card' });
     expect([s.pressed(), s.added()?.amount]).toEqual([['tip-step-suggestion-1'], 50]);
     expect(s.find('tip-step-change').exists()).toBe(false);
+  });
+
+  it('tapped in cash before cash’s suggestions arrive, it stays when they do', async () => {
+    const s = await setup(ON, { method: CARD });
+    await s.wrapper.setProps({ method: CASH, tendered: 1000 });
+    await s.reopen();
+    await click(s.choice('tip-step-change'));
+    await s.result(OP, ON, { method_id: 'm-cash' });
+    expect([s.pressed(), s.added()?.amount]).toEqual([['tip-step-change'], 100]);
   });
 
   it('in Spanish', async () => {

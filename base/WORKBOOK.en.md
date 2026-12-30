@@ -3908,7 +3908,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:598210ea829e -->
+<!-- from WORKBOOK.md sha256:b1918519c9f8 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3921,20 +3921,24 @@ Steps:
      open does not go on: a new one starts.
   2. They ask for what they need in their own words. The assistant looks at what can be done in each app that is on,
      reads the data and the app's help and answers, just as if the person opened the screens themselves.
-  3. Before each change the "Run this action?" card shows, with everything that will be sent. With "Run it" it is done;
-     with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they are asked right here
-     (BASE-F100).
-  4. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the
+  3. Before each change the "Run this action?" card shows: a sentence that says what will be done and, below, each datum
+     that will be sent on its own line, with dates and times in the person's language, to check that they match. With
+     "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
+     are asked right here (BASE-F100).
+  4. If they attach a file and ask to keep it where a screen takes it (in Files, the invoice of a charge in Expenses),
+     the change carries it whole, and the card says its name and size.
+  5. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the
      assistant goes to the screen, fills its fields and leaves it there, with the cursor in none of them, so a
      tablet's keyboard does not cover what was filled: it never presses "Save", "Send", "Charge" or "Delete", which are
      the person's.
-  5. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
+  6. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
      tells them so.
-  6. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.
-In: the session and the message.
+  7. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.
+In: the session, the message and the files they attach.
 Out: whatever was accepted, done as if the person did it. Each message counts towards the month's limit (BASE-F104).
 If it fails: as with the other assistant (BASE-F106). If a change is refused, the receipt says why and nothing is
-saved.
+saved. A file attached before the page was reloaded is no longer there: no card shows and the assistant asks to attach
+it again.
 Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F99, BASE-F100, BASE-F104, BASE-F106
 
 ### BASE-F107 Pass the master QA of the Hub
