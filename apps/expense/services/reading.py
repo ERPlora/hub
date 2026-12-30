@@ -121,8 +121,8 @@ def _recorded(ctx: OperationContext, expense: Expense, failure: str) -> None:
     output=ExpenseOut,
     expose_api=True,
     ai={
-        "description": "Reads again the document of an expense, by its id, when it was not read because nothing "
-        "answered or the month's messages had run out. Any other is filled in by hand.",
+        "description": "Takes the data of an expense out of its document once more, by its id, when nothing answered "
+        "the first time or the month's messages had run out. Any other is filled in on its screen.",
         "check": "expense.reading.retry_check",
     },
 )
