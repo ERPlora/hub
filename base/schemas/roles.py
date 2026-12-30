@@ -10,7 +10,9 @@ from base.schemas.assistant import ReadOn, names
 from base.schemas.people import PersonId
 
 #: What a role does with a permission, as ``base.roles`` keeps it.
-State = Literal["on", "approval", "off"]
+#: The basic roles of a business, the closed list the people's sheet names; beside them, the key of a role of its own.
+BasicRole = Literal["hub_owner", "hub_admin", "hub_manager", "hub_employee", "hub_accountant"]
+State = Annotated[Literal["on", "approval", "off"], Field(json_schema_extra={"choices_of": "permission_state"})]
 Name = Annotated[str, Field(max_length=80, title=gettext_noop("Name"))]
 Description = Annotated[str, Field(max_length=500, title=gettext_noop("Description"))]
 STATE = (
@@ -117,5 +119,7 @@ class RoleAssignIn(Schema):
 class RoleAssignOut(Schema):
     person: str = Field(description="The ``id`` of the person in base.person.list.")
     name: str
-    role: str = Field(description="The key of the role they have now, as base.role.list names it.")
+    role: BasicRole | str = Field(
+        description="The key of the role they have now, as base.role.list names it: a basic one, or the business's own."
+    )
     label: str = Field(description="Its name.")

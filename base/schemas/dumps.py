@@ -23,7 +23,7 @@ class ResetSectionNameOut(Schema):
 class ResetStateOut(Schema):
     """How the last reset of the business went (``Hub.reset_sections``): asked, copying, emptying, done or failed."""
 
-    state: Literal["copying", "emptying", "done", "failed"]
+    state: Literal["copying", "emptying", "done", "failed"] = Field(json_schema_extra={"choices_of": "reset_state"})
     sections: list[ResetSectionNameOut] = Field(description="The sections asked, by name.")
     requested_by: PersonName
     error: str = Field(
@@ -35,7 +35,7 @@ class ResetStateOut(Schema):
 
 class HubDumpOut(Schema):
     id: UUID
-    kind: Literal["reset", "offboarding"]
+    kind: Literal["reset", "offboarding"] = Field(json_schema_extra={"choices_of": "dump_kind"})
     created_at: dt.datetime
     bytes: int
 
@@ -58,7 +58,7 @@ class HubDumpLinkOut(Schema):
 
 class InternalDumpOut(Schema):
     id: str = Field(description="Its key in the bucket.")
-    kind: Literal["reset", "offboarding"]
+    kind: Literal["reset", "offboarding"] = Field(json_schema_extra={"choices_of": "dump_kind"})
     created_at: dt.datetime
     bytes: int
     url: str
