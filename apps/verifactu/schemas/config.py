@@ -18,7 +18,7 @@ class ProducerOut(Schema):
     nif: str = Field(description="NIF of the producer.")
     system_name: str = Field(description="NombreSistemaInformatico.")
     system_id: str = Field(description="IdSistemaInformatico.")
-    version: str = Field(description="Version installed.")
+    version: str = Field(description="Version of the invoicing system every record states, the same across releases of the Hub.")
     installation: str = Field(description="NumeroInstalacion.")
     only_verifactu: str = Field(description="TipoUsoPosibleSoloVerifactu.")
     multi_ot: str = Field(description="TipoUsoPosibleMultiOT.")

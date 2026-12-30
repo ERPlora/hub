@@ -627,11 +627,13 @@ def test_the_configuration_starts_in_testing_through_erplora(issuer, settings):
     assert (
         config.producer.nif,
         config.producer.system_id,
+        config.producer.version,
         config.producer.installation,
         config.producer.multiple_ot,
     ) == (
         "B27593136",
         "EC",
+        "2.0",
         A.key,
         "S",
     )

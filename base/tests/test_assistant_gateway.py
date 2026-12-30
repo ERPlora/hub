@@ -10,10 +10,11 @@ import json
 import pytest
 
 from base import assistant
-from base.tenancy.tests.business import A
+from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.fake_gateway import gateway, signed
+from base.tests.test_api_assistant import post
 
-__all__ = ["gateway", "signed"]
+__all__ = ["gateway", "in_business_a", "signed"]
 
 
 # ── The gateway's doors, signed ──────────────────────────────────────────────────────────────────────────────────
@@ -41,6 +42,15 @@ def test_a_report_goes_to_erplora_with_the_question_and_the_answer(gateway):
     seen = gateway.sent("/internal/assistant/report")[0]
     assert seen.body == {"hub": A.key, "message_id": "m1", "reason": "incorrect", "comment": "", "question": "¿Qué vendí?", "answer": "Nada"}
     assert signed(seen)
+
+
+@HUB_DB
+def test_a_report_of_an_answer_of_the_assistant_of_the_browser_says_so(client, make_user, gateway):
+    gateway.reply("/internal/assistant/report", status=202, json={"sent": True, "duplicate": False})
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    report = {"message_id": "m1", "reason": "other", "answer": "Nada", "mode": "browser"}
+    assert post(client, "/assistant/report", report).status_code == 200
+    assert gateway.sent("/internal/assistant/report")[0].body["mode"] == "browser"
 
 
 def test_what_the_hub_sends_travels_as_compact_json(gateway):

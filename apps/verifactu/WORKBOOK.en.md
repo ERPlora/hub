@@ -270,7 +270,7 @@ the AEAT without sending anything, create a test invoice while in testing and re
 ERPlora signs for the version of the system you run, with the identifying data every record carries.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:7767613f8ae5 -->
+<!-- from WORKBOOK.md sha256:8aa1750a343b -->
 Menu **VeriFactu → Settings**. Title "VeriFactu settings". Three blocks:
 - **"Sending"**: with ERPlora's route available, a sentence with its icon says which route the records go out by
   and what is missing (VERIFACTU-F04), with "Open Configuration": with your certificate, "You file directly with the
@@ -290,7 +290,7 @@ Menu **VeriFactu → Settings**. Title "VeriFactu settings". Three blocks:
   checked" (it is not asked when the own certificate cannot be read) or "not configured on this server"; the issuer,
   "ready" or "not ready", and the route, "ready" or "not ready".
 - **"Responsible declaration"**: "Read the signed declaration", "Declaration version" and the "Identifying data of
-  this system" (Producer, Producer tax ID, System name, System code, Installed version, Installation number,
+  this system" (Producer, Producer tax ID, System name, System code, Invoicing system version, Installation number,
   VERI\*FACTU only, Can serve several taxpayers, Serves several taxpayers: always "S").
 When ERPlora's route is unavailable, "Sending" shows the certificate status and "Upload your certificate" or
 "Manage certificate", without the route's sentence or any reference to the authorisation. If it is needed for
@@ -658,15 +658,15 @@ If it fails: Invoicing's refusal (no issuer, no permission to issue).
 Involved: INVOICE-F03, BASE-F97
 
 ### VERIFACTU-F12 Look up the responsible declaration
-<!-- from WORKBOOK.md sha256:c9cea0f25c34 -->
+<!-- from WORKBOOK.md sha256:8d9305397777 -->
 Status: done
 Actor: administrator; the employee and the manager, from the assistant
 Screen: Settings
 Steps:
 1. In **Settings**, card "Responsible declaration", "Read the signed declaration" opens the one
    published on erplora.com (in the installed app, in the device's browser); next to it, "Declaration version".
-2. "Identifying data of this system" shows the producer's data, the installed version and the installation number
-   (this business's identifier at ERPlora).
+2. "Identifying data of this system" shows the producer's data, the invoicing system version (the one every
+   record states, the same although the Hub is updated) and the installation number (this business's identifier at ERPlora).
 In: the declaration (fixed in the Hub's version).
 Out: nothing; it is a lookup.
 If it fails: the failure's message; in the installed app, if it cannot open it, "Could not open that page. Try again.".

@@ -30,8 +30,7 @@ def fiscal_rows() -> dict[str, list[dict]]:
     return found
 
 
-def test_an_invoice_born_from_a_template_has_its_record_byte_for_byte_the_same(at, settings):
-    settings.APP_VERSION = "templates"
+def test_an_invoice_born_from_a_template_has_its_record_byte_for_byte_the_same(at):
     at_hour(at, 10)
     plain = issued_and_undone([CONSULTING, BOOK], notes="Thank you.")
     template("Reformas", is_default=True, color="#aa3300")

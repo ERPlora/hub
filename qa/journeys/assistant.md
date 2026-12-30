@@ -30,3 +30,4 @@ Para qué: usar el asistente como lo usa el dueño: preguntar, pedir varias cosa
 14. BASE-F104 — el plan del asistente y su límite de uso; «¿cuántos mensajes me quedan este mes?», contra «Uso y plan».
 15. BASE-F105 — una respuesta mala, informada.
 16. BASE-F106 — sin conexión.
+17. BASE-F144 — en un negocio que lo tiene activado, una pregunta, un cambio aceptado, otro cancelado, una pantalla rellenada que guarda la persona y algo que la empleada no puede hacer.

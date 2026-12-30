@@ -26,6 +26,7 @@ from apps.flow.schemas.runs import RunRefIn
 from base import assistant as hub_assistant, outbound
 from base.assistant import once
 
+from . import assistant_waiting
 from .engine import (
     _back_to_assistant,
     _call_failed,
@@ -87,16 +88,16 @@ def _offered(ctx: OperationContext, flow: Flow, step: dict) -> dict[str, Operati
 
 
 def _spec(op: Operation, step: dict) -> dict:
-    """``op`` as the step offers it to the assistant: without the data the step fixes, which it never sees."""
+    """``op`` as the step offers it to the assistant: without the data the step fixes, which it never sees,
+    and with the notice to wait it writes beside a change (``assistant_waiting``)."""
     spec = shared.tool_spec(op)
-    fixed = (step.get("pinned") or {}).get(op.name)
-    if not fixed:
-        return spec
     parameters = dict(spec["parameters"])
-    parameters["properties"] = {name: prop for name, prop in parameters.get("properties", {}).items() if name not in fixed}
-    if "required" in parameters:
-        parameters["required"] = [name for name in parameters["required"] if name not in fixed]
-    return {**spec, "parameters": parameters}
+    fixed = (step.get("pinned") or {}).get(op.name)
+    if fixed:
+        parameters["properties"] = {name: prop for name, prop in parameters.get("properties", {}).items() if name not in fixed}
+        if "required" in parameters:
+            parameters["required"] = [name for name in parameters["required"] if name not in fixed]
+    return {**spec, "parameters": assistant_waiting.offered(step, op, parameters)}
 
 
 def _pinned(run: FlowRun, step: dict, op: Operation) -> tuple[dict, list[str]]:
@@ -169,12 +170,14 @@ def dispatch_assistant(scope: Scope, run_id: uuid.UUID) -> None:
             answer = once.turn(
                 scope.key, messages=messages, tools=claimed.tools, instructions=claimed.instructions, continuation=continuation
             )
-            final = assistant_answer.given(scope.key, answer, messages=messages, instructions=claimed.instructions)
+            final = assistant_answer.given(
+                scope.key, answer, messages=messages, instructions=claimed.instructions, asked_with=claimed.tools[-1]
+            )
         except once.Failed as failed:
             get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, failure=failed.code))
             return
         if final is not None:
-            get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, text=final))
+            get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, text=final.pop("text"), also=final))
             return
         went = get("flow.run.assistant_round")(
             system,
@@ -231,7 +234,7 @@ def claim_assistant(ctx: OperationContext, data: RunRefIn) -> dict:
     return {
         "claimed": True,
         "messages": turn["messages"],
-        "tools": [*(_spec(op, step) for op in _offered(ctx, flow, step).values()), assistant_answer.ANSWER],
+        "tools": [*(_spec(op, step) for op in _offered(ctx, flow, step).values()), assistant_answer.tool(step.get("also"))],
         "instructions": instructions,
         "continuation": turn["continuation"],
     }
@@ -297,11 +300,14 @@ def assistant_round(ctx: OperationContext, data: AssistantRoundIn) -> dict:
                 _log(run, step, "assistant_pinned_empty", now, operation=op.name, fields=empty)
             elif op.kind == "command" and step.get("mode", "ask") == "ask":
                 later = [behind.call_id for behind in data.calls[index + 1 :]]
-                arguments = _with_pinned(op, call.arguments, fixed)
+                own, meanwhile = assistant_waiting.taken(step, op, call.arguments)
+                arguments = _with_pinned(op, own, fixed)
                 proposal = {"call_id": call.call_id, "operation": op.name, "arguments": arguments, "later": later}
                 asked_turn = {**turn, "messages": messages, "continuation": data.continuation, "proposal": proposal}
                 run.outputs = {**run.outputs, TURN: asked_turn}
-                _park_on_question(ctx, run, flow, _propose(run, step, op, data.text, now))
+                question = _propose(run, step, op, data.text, now)
+                assistant_waiting.tell(ctx, run, step, _plain(meanwhile), now)
+                _park_on_question(ctx, run, flow, question)
                 return {"go_on": False}
             else:
                 outcome = hub_assistant.tools.run(_step_context(ctx, run, flow, op), op, _with_pinned(op, call.arguments, fixed))
@@ -351,9 +357,9 @@ def record_assistant(ctx: OperationContext, data: RecordAssistantIn) -> dict:
     with translation.override(flow.language):
         if data.failure:
             code = _ASSISTANT_FAILURES.get(data.failure, "flow.assistant_refused")
-            _call_failed(ctx, run, flow, step, _own(code, technical=data.failure), now)
+            _call_failed(ctx, run, flow, step, _own(code, technical=data.failure), now, answered)
             return {"count": 1}
-        run.outputs = {**run.outputs, step["id"]: {"text": _plain(data.text), **answered}}
+        run.outputs = {**run.outputs, step["id"]: {"text": _plain(data.text), **data.also, **answered}}
         _log(run, step, "assistant_answered", now, text=data.text[:2000])
         run.step_index += 1
         _go_on(ctx, run, flow, now)
@@ -364,9 +370,10 @@ def _out_of_rounds(ctx: OperationContext, run: FlowRun, flow: Flow, step: dict, 
     """Stops the step when the assistant spent its turns (``max_rounds``) and says so; ``True`` when it did."""
     if rounds < int(step.get("max_rounds", 6)):
         return False
+    answered = (run.outputs.get(TURN) or {}).get("answered") or {}
     _end_turn(run)
     failure = _own("flow.assistant_too_many_rounds", n=rounds)
-    _call_failed(ctx, run, flow, step, failure, now)
+    _call_failed(ctx, run, flow, step, failure, now, answered)
     return True
 
 
@@ -383,7 +390,7 @@ def _make_proposal(ctx: OperationContext, run: FlowRun, flow: Flow, answered: di
     op = _offered(ctx, flow, step).get(name)
     if op is None:
         _end_turn(run)
-        if _fail(ctx, run, step, _own("flow.not_allowed", ASSISTANT_GONE_KEY, operation=name), now):
+        if _fail(ctx, run, step, _own("flow.not_allowed", ASSISTANT_GONE_KEY, operation=name), now, answered):
             _go_on(ctx, run, flow, now)
         return
     # What the step fixes goes in again: a change proposed before its app fixed that datum is never made as the

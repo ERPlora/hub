@@ -26,6 +26,7 @@ from apps.flow.schemas.fields import DueIn, DueOut
 from apps.flow.schemas.questions import AnsweredOut, AnswerIn
 from base.queries.people import acting_name
 
+from . import assistant_waiting
 from .assistant_steps import _make_proposal, _step_of
 from .engine import _finish, _go_on, _log, _own
 from .writes import DISABLED
@@ -126,6 +127,7 @@ def answer_question(ctx: OperationContext, data: AnswerIn) -> dict:
             left = {"approved": data.approve, "expired": False, "note": data.note, "answered_by": who}
             _carry_on(ctx, run, flow, step, left, now)
         else:
+            assistant_waiting.left_unanswered(ctx, run, step, now)
             no = _own("flow.question_rejected", who=who, title=question.title, **_asked_for(run))
             _finish(ctx, run, FlowRun.Status.CANCELLED, now, no)
     return {"id": question.id, "run_id": run.id, "status": run.status}
@@ -169,6 +171,7 @@ def expire_questions(ctx: OperationContext, data: DueIn) -> dict:
         with translation.override(flow.language):
             _log(run, step, "expired", now)
             if policy != "continue":
+                assistant_waiting.left_unanswered(ctx, run, step, now)
                 silence = _own("flow.question_expired", title=question.title, **_asked_for(run))
                 _finish(ctx, run, FlowRun.Status.CANCELLED, now, silence)
             elif flow.deleted_at is not None:

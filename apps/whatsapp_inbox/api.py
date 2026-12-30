@@ -25,6 +25,7 @@ from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
 from apps.whatsapp_inbox.schemas.messages import MessageRefIn, MessageListIn
 from apps.whatsapp_inbox.schemas.notes import NoteAddIn, NoteListIn, NoteRefIn
 from apps.whatsapp_inbox.schemas.sending import SendIn
+from apps.whatsapp_inbox.schemas.settings import SettingsUpdateIn
 from apps.whatsapp_inbox.schemas.template_samples import MAX_SAMPLE_BASE64, TemplateSampleRefIn, TemplateSampleUploadIn
 from apps.whatsapp_inbox.schemas.templates import TemplateCreateIn, TemplateListIn, TemplateRefIn, TemplateUpdateIn
 from base.request_body import accept_body_up_to
@@ -132,6 +133,15 @@ async def conversation_flag(request, data: ConversationRefIn):
     return await run_operation(request, services.conversations.flag, data)
 
 
+@bind(
+    router,
+    "whatsapp_inbox.conversation.resume_auto_reply",
+    "/whatsapp_inbox/conversations/resume_auto_reply",
+)
+async def conversation_resume_auto_reply(request, data: ConversationRefIn):
+    return await run_operation(request, services.auto_reply.resume_auto_reply, data)
+
+
 # Messages
 
 
@@ -216,6 +226,16 @@ async def channel_connect(request, data: ChannelConnectIn):
 @bind(router, "whatsapp_inbox.channel.disconnect", "/whatsapp_inbox/channel/disconnect")
 async def channel_disconnect(request):
     return await run_operation(request, services.channel.disconnect_number)
+
+
+@bind(router, "whatsapp_inbox.settings.get", "/whatsapp_inbox/settings")
+async def settings_get(request):
+    return await run_operation(request, queries.settings.settings_get)
+
+
+@bind(router, "whatsapp_inbox.settings.update", "/whatsapp_inbox/settings")
+async def settings_update(request, data: SettingsUpdateIn):
+    return await run_operation(request, services.settings.settings_update, data)
 
 
 @bind(router, "whatsapp_inbox.agent.list", "/whatsapp_inbox/agents")

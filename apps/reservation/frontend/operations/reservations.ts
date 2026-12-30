@@ -11,6 +11,7 @@ export interface ReservationListIn extends PageIn {
   date_from?: string;
   date_to?: string;
   status?: ReservationStatus;
+  upcoming?: boolean;
   table_id?: string;
   customer_id?: string;
   guest_name?: string;

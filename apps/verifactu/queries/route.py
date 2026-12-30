@@ -230,9 +230,7 @@ def live_problems(config: Config, scope: Scope) -> list[str]:
 
 def system_for(ctx: OperationContext) -> producer.SystemInfo:
     """``SistemaInformatico`` of this installation."""
-    return producer.system_info(
-        version=producer.running_version(), installation=ctx.scope.key
-    )
+    return producer.system_info(installation=ctx.scope.key)
 
 
 def blockers(config: Config, environment: str, scope: Scope | None) -> list[str]:

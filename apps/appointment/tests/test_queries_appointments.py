@@ -194,6 +194,20 @@ def test_a_customers_visits_come_newest_first_with_their_notes(salon):
     )
 
 
+def test_a_customers_upcoming_visits_are_the_live_ones_not_over_yet_the_next_one_first(salon):
+    """What she may still move or cancel: never a cancelled one nor an old one nobody closed; one she is late for
+    still counts until it would have ended."""
+    now = timezone.now()
+    make_appointment(salon.lucia, salon.ana, [salon.cut], now - dt.timedelta(days=1))
+    make_appointment(salon.lucia, salon.ana, [salon.cut], at(TUESDAY, "16:00"), status="cancelled")
+    after = make_appointment(salon.lucia, salon.ana, [salon.cut], at(TUESDAY, "10:00"), status="pending")
+    late = make_appointment(salon.lucia, salon.ana, [salon.cut], now - dt.timedelta(minutes=5))
+
+    page = run("appointment.appointment.list_for_customer", {"customer_id": str(salon.lucia.id), "upcoming": True})
+
+    assert [row.id for row in page.rows] == [late.id, after.id]
+
+
 def test_the_upcoming_live_appointments_of_a_service_are_counted_with_the_first_one(
     salon,
 ):
