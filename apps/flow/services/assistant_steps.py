@@ -16,6 +16,7 @@ from live.operations import Operation, get, operation
 from apps.flow import assistant_answer, document, recipes
 from apps.flow.models import Flow, FlowRun, Question
 from apps.flow.queries.catalog import ask_first_catalog, catalog_operations
+from apps.flow.queries.earlier_proposals import already_waits, told as earlier_told
 from apps.flow.queries.pinned import pinned_values
 from apps.flow.queries.questions import ASSISTANT_WANTS
 from apps.flow.queries.reads import SYSTEM, TURN
@@ -50,6 +51,10 @@ UNATTENDED = (
 NO_TOOL = "- If something cannot be done from here (you have no tool for it), say on which screen it is done."
 #: What the assistant hears of a call of its answer that was not made: one change waits for a person at a time.
 NOT_MADE = shared.error_content("not_made", "Not made: ask for one change at a time.")
+#: What it hears of a change that an earlier message of the conversation already left waiting for a person's yes.
+ALREADY_WAITING = shared.error_content(
+    "flow.already_waiting", "Not asked for again: that same change already waits for a yes. Answer what the new message asks."
+)
 #: What the assistant hears of a call whose fixed datum is empty in this run: the tool is not used (nothing half done).
 PINNED_EMPTY_CODE = "flow.pinned_empty"
 PINNED_EMPTY_TOLD = "Not made: %(fields)s, fixed by this step, is empty in this run, so this tool cannot be used now."
@@ -122,7 +127,8 @@ def _with_pinned(op: Operation, arguments: str, values: dict) -> str:
     return json.dumps({**sent, **values}, ensure_ascii=False)
 
 
-def _instructions(ctx: OperationContext, flow: Flow, step: dict) -> str:
+def _instructions(ctx: OperationContext, run: FlowRun, step: dict) -> str:
+    flow = run.flow
     try:
         business = get("base.business.get")(ctx, get("base.business.get").input()).model_dump()
     except OperationError:
@@ -137,7 +143,8 @@ def _instructions(ctx: OperationContext, flow: Flow, step: dict) -> str:
     )
     mode = CHANGES.get(step.get("mode", "ask"), CHANGES["ask"])
     clock = hub_assistant.business_facts.clock(timezone.now())
-    return f"{text}\n{NO_TOOL}\n\n{UNATTENDED % {'name': flow.name}} {mode}\n\n{clock}"
+    task = f"{UNATTENDED % {'name': flow.name}} {mode}"
+    return "\n\n".join(part for part in (f"{text}\n{NO_TOOL}", task, earlier_told(run), clock) if part)
 
 
 def _step_of(ctx: OperationContext, run: FlowRun, flow: Flow) -> dict:
@@ -227,7 +234,7 @@ def claim_assistant(ctx: OperationContext, data: RunRefIn) -> dict:
             "rounds": 0,
             "continuation": None,
         }
-        instructions = _instructions(ctx, flow, step)
+        instructions = _instructions(ctx, run, step)
     run.outputs = {**run.outputs, TURN: turn}
     run.resume_at = now + dt.timedelta(minutes=CALL_LEASE_MINUTES)
     run.save(update_fields=["outputs", "resume_at"])
@@ -299,9 +306,13 @@ def assistant_round(ctx: OperationContext, data: AssistantRoundIn) -> dict:
                 content = shared.error_content(PINNED_EMPTY_CODE, told)
                 _log(run, step, "assistant_pinned_empty", now, operation=op.name, fields=empty)
             elif op.kind == "command" and step.get("mode", "ask") == "ask":
-                later = [behind.call_id for behind in data.calls[index + 1 :]]
                 own, meanwhile = assistant_waiting.taken(step, op, call.arguments)
                 arguments = _with_pinned(op, own, fixed)
+                if already_waits(run, op, arguments):
+                    _log(run, step, "assistant_used", now, operation=op.name, ok=False)
+                    messages.append({"role": "tool", "tool_call_id": call.call_id, "content": ALREADY_WAITING})
+                    continue
+                later = [behind.call_id for behind in data.calls[index + 1 :]]
                 proposal = {"call_id": call.call_id, "operation": op.name, "arguments": arguments, "later": later}
                 asked_turn = {**turn, "messages": messages, "continuation": data.continuation, "proposal": proposal}
                 run.outputs = {**run.outputs, TURN: asked_turn}

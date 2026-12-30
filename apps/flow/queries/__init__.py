@@ -19,6 +19,7 @@ from . import (
     catalog as catalog,
     drafts as drafts,
     dry_run as dry_run,
+    earlier_proposals as earlier_proposals,
     event_data as event_data,
     flows as flows,
     literals as literals,

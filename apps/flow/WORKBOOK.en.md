@@ -1395,7 +1395,7 @@ request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:51aef83b0198 -->
+<!-- from WORKBOOK.md sha256:7f4b9176769f -->
 Status: done
 Actor: the platform, assistant
 Screen: none (it is seen in History)
@@ -1440,7 +1440,11 @@ Steps:
      none, in the ones the app brings). It is one more of its permissions, the history says so ("The assistant used
      "…".") and, when it cannot be sent, the change waits all the same (WHATSAPP_INBOX-F24). With a no, or
      nobody answering in time, the automation may also do another action of its own so that whoever was told is not
-     forgotten, such as marking their conversation;
+     forgotten, such as marking their conversation.
+     When each message of a conversation starts a run (WHATSAPP_INBOX-F24), the assistant also hears which changes it already
+     asked for in it in the last 72 hours and how each one stands: waiting for a yes, somebody said no, nobody answered in
+     time, done or it could not be done. One equal to another that still waits, with the same data, is not proposed
+     twice: the assistant hears that it already waits and the history says that it tried and was not accepted;
    - with "On its own", it is done on the spot, as the automation, with the same checks as its button on the
      screen; if it asks for several at once, they are all done and it gets back what happened with each one.
      Cancelling a reservation or an appointment is never offered to it this way.
