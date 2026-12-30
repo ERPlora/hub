@@ -377,8 +377,8 @@ function offerAnswer({ question }: Conversation): Answer | undefined {
   const offer = /E2E-OFFER (.+)$/m.exec(question);
   if (!offer) return undefined;
   const lines = offer[1].split(' | ');
-  // A question that hears the list already given is an answer to it.
-  return question.includes(lines.slice(0, 2).join('\n  ')) ? undefined : text(lines.join('\n'));
+  // A question that hears the list already given, outside its own marker, is an answer to it.
+  return question.replace(offer[0], '').includes(lines.slice(0, 2).join('\n  ')) ? undefined : text(lines.join('\n'));
 }
 
 /** The markers that ask for one write by what the question says. */

@@ -82,12 +82,12 @@ for (const viewport of VIEWPORTS) {
       // Its editor shows, under «Fixed data» of the assistant's step, the card its app fixes on a cancellation.
       await page.goto(`/flow/automations/${flowId}`);
       const editor = shown(page);
-      // Its «Only when…»: the inbound messages, and only the live ones, as its app has it today. Both are its app's:
-      // set by it, never to remove from here (FLOW-F36).
+      // Its «Only when…»: the inbound messages, only the live ones and only where nobody of the team has taken the
+      // conversation, as its app has it today. All three are its app's: set by it, never to remove from here (FLOW-F36).
       await editor.locator('[data-testid=flow-trigger-open]').click();
-      await expect(editor.locator('[data-testid^=flow-trigger-filter-row-]')).toHaveCount(2);
+      await expect(editor.locator('[data-testid^=flow-trigger-filter-row-]')).toHaveCount(3);
       const locked = editor.locator('[data-testid^=flow-trigger-filter-locked-]');
-      await expect(locked).toHaveText([SET_BY, SET_BY]);
+      await expect(locked).toHaveText([SET_BY, SET_BY, SET_BY]);
       await expect(editor.locator('[data-testid^=flow-trigger-filter-remove-]')).toHaveCount(0);
       // Its steps say each action in words, never with its app's internal name, also at 390 while the catalog is on
       // its way.

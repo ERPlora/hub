@@ -100,9 +100,11 @@ const toldPreview = (): Record<string, unknown> => lastToolResult(provider);
 /** Euros as the Hub writes them to an English reader, on its screens and to the model: «-€121.00». */
 const euros = (cents: number) => new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' }).format(cents / 100);
 const asked = (number: string) => `E2E-RECTIFY ${number} rectifica la factura ${number} porque ${REASON}`;
-/** The card says a rectification's kind by the name the models give it, never by its code (hub#708). */
+/** A rectification's kind by the name the screens give it: the model reads it so, never by its code alone (hub#2675). */
+const R1 = 'Rectifying invoice: error founded in law and art. 80 One, Two and Six (R1)';
+/** The card says it by that name too, never by its code (hub#708). */
 const KIND_R1 = {
-  en: 'Type of rectifying invoice: Rectifying invoice: error founded in law and art. 80 One, Two and Six (R1)',
+  en: `Type of rectifying invoice: ${R1}`,
   es: 'Tipo de rectificativa: Rectificativa: error fundado en derecho y art. 80 Uno, Dos y Seis (R1)',
 };
 
@@ -121,7 +123,7 @@ test('INVOICE-F08 — «rectify invoice <number> because the price was wrong»: 
   const preview = lastAnswer(page);
   await expect(preview.locator('strong').first()).toHaveText(invoice.number);
   await expect(preview).toContainText(`e2e Talleres ${RUN}`);
-  await expect(preview).toContainText('Type: R1');
+  await expect(preview).toContainText(`Type: ${R1}`);
   await expect(preview).toContainText(`Reason: ${REASON}`);
   await expect(preview).toContainText(`Number: ${expected.next_number} (the next one of series RECT; it is assigned when issued)`);
   await expect(preview).toContainText(`Base: ${euros(-10000)}`);
@@ -130,7 +132,7 @@ test('INVOICE-F08 — «rectify invoice <number> because the price was wrong»: 
   // The preview was the Hub's own reading, sent to the model as it is: never a figure the model made up.
   expect(toldPreview()).toMatchObject({
     original: { number: invoice.number, total_amount: euros(12100), remaining: euros(12100) },
-    invoice_type: 'R1',
+    invoice_type: R1,
     next_number: expected.next_number,
     total_amount: euros(-12100),
   });
