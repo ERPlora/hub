@@ -293,12 +293,6 @@
         "disconnectStays": "The conversations kept stay.",
         "disconnected": "WhatsApp disconnected.",
         "noNumber": "erplora.com had no number connected for this business."
-      },
-      "messages": {
-        "title": "Your messages",
-        "signMessages": "Sign messages with the name of whoever writes them",
-        "loadError": "Could not load the setting.",
-        "saveError": "Could not save the setting. Try again."
       }
     },
     "autoReplies": {
