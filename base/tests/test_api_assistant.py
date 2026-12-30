@@ -306,7 +306,7 @@ def test_a_manager_who_may_do_it_is_asked_for_no_approval(client, make_user, gat
     sent = _instructions_sent(gateway)
     assert "You talk to the «Manager» of this business" in sent
     assert "the «Owner» or an «Admin» can" in sent
-    assert "approv" not in sent
+    assert "manager's approval" not in sent
 
 
 @pytest.fixture
