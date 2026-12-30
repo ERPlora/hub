@@ -75,6 +75,11 @@ ROUTES = {
         "/whatsapp_inbox/conversations/flag",
         "whatsapp_inbox.conversation.flag",
     ),
+    (
+        "POST",
+        "/whatsapp_inbox/conversations/resume_auto_reply",
+        "whatsapp_inbox.conversation.resume_auto_reply",
+    ),
     ("GET", "/whatsapp_inbox/messages", "whatsapp_inbox.message.list"),
     ("GET", "/whatsapp_inbox/messages/detail", "whatsapp_inbox.message.get"),
     ("POST", "/whatsapp_inbox/messages/send", "whatsapp_inbox.message.send"),

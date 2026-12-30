@@ -61,11 +61,11 @@ def messages_page(conversation: Conversation, before: UUID | None, limit: int, o
         asks={
             "en": (
                 "what did Noelia write in the website chat?",
-                "read me the messages of Noelia's website chat",
+                "read me Noelia's website chat",
             ),
             "es": (
                 "¿qué ha escrito Noelia en el chat de la web?",
-                "léeme los mensajes del chat de la web de Noelia",
+                "léeme el chat de la web de Noelia",
             ),
         },
     ),

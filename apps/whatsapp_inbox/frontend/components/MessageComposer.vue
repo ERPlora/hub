@@ -10,10 +10,11 @@
 import { formatDateTime, InboxComposer, type InboxComposerMode, InlineFeedback, useConfirm } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
+import { useBefore } from '../composables/useBefore';
 import { emptyNote, emptyReply, type UnsentWriting } from '../lib/writing';
 import type { ChannelOut } from '../operations/channel';
 import type { ConversationDetailOut } from '../operations/conversations';
@@ -57,20 +58,8 @@ function chooseTemplate(): void {
 const send = useCommand('whatsapp_inbox.message.send');
 const addNote = useCommand('whatsapp_inbox.note.add');
 
-// The window runs out on screen too: a timer flips it at its end (the server still judges each send).
-const clock = ref((props.now ?? new Date()).getTime());
-let timer: ReturnType<typeof setTimeout> | undefined;
-watch(
-  () => props.conversation.window_expires_at,
-  (end) => {
-    clearTimeout(timer);
-    clock.value = (props.now ?? new Date()).getTime();
-    const left = end ? new Date(end).getTime() - clock.value : 0;
-    if (left > 0 && left < 2 ** 31) timer = setTimeout(() => (clock.value = Date.now()), left);
-  },
-  { immediate: true },
-);
-onBeforeUnmount(() => clearTimeout(timer));
+// The window runs out on screen too (the server still judges each send).
+const beforeItsEnd = useBefore(() => props.conversation.window_expires_at, () => props.now ?? new Date());
 
 const blocked = computed(() => props.conversation.send_blocked);
 /** Why nothing can be sent, in words: a number WhatsApp took the permission of is «to reconnect», as «Your number»
@@ -79,10 +68,7 @@ const blockedText = computed(() => {
   if (blocked.value === 'not_connected' && props.channel?.status === 'reconnect_needed') return t('whatsapp_inbox.composer.reconnectNeeded');
   return t(`whatsapp_inbox.composer.blocked.${blocked.value}`);
 });
-const windowOpen = computed(() => {
-  const end = props.conversation.window_expires_at;
-  return props.conversation.window_open && !!end && new Date(end).getTime() > clock.value;
-});
+const windowOpen = computed(() => props.conversation.window_open && beforeItsEnd.value);
 /** Why only a template can be sent: a conversation the business started, from its phone or with a template, has no
  *  24 hours to have run out until the customer writes. */
 const closedText = computed(() =>
