@@ -71,6 +71,14 @@
     "method": "get",
     "path": "/api/catalog/images/detail"
   },
+  "base.operation.index": {
+    "method": "get",
+    "path": "/api/operations"
+  },
+  "base.operation.describe": {
+    "method": "get",
+    "path": "/api/operations/describe"
+  },
   "base.help.get": {
     "method": "get",
     "path": "/api/help"

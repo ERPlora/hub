@@ -5872,7 +5872,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,
   por el reenvío; las herramientas que una app ofrece solas (`assistant_page_tools_alone`) van solas también aquí. Lo
   que no es el chat (`base/assistant/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
-  asistente que conteste. Por entorno, `deploy/app-env.json`: en `pre`, este asistente en todos los negocios y el chat
+  asistente que conteste. En los negocios de `ASSISTANT_CATALOG_HUBS` (`base/assistant_catalog_mode.py`;
+  `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
+  el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
+  `base.operation.index` y `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es
+  JSON Schema). Por entorno, `deploy/app-env.json`: en `pre`, este asistente en todos los negocios y el chat
   por servidor apagado; en producción, el del servidor solo.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del

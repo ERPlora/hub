@@ -93,6 +93,7 @@ def test_the_spas_route_map_names_every_base_route():
     from base.tests.test_api_docs import API_DOC_ROUTES as API_DOCS
     from base.tests.test_api_health import HEALTH_ROUTES as HEALTH
     from base.tests.test_api_help import HELP_ROUTES as HELP
+    from base.tests.test_api_operations import OPERATION_ROUTES as OPERATIONS
     from base.tests.test_api_release_notes import RELEASE_NOTE_ROUTES as RELEASE_NOTES
     from base.tests.test_approvals import APPROVAL_ROUTES as APPROVALS
     from base.tests.test_files_api import ROUTES as FILES
@@ -147,7 +148,7 @@ def test_the_spas_route_map_names_every_base_route():
         (method, f"/api{path}", op)
         for method, path, op in (
             WAY_IN | PEOPLE | KEYS | APPROVALS | API_DOCS | LOCATIONS | CATALOG_IMAGES | HELP | HEALTH | RELEASE_NOTES
-            | SUPPORT_CHAT | QR_CARDS
+            | SUPPORT_CHAT | QR_CARDS | OPERATIONS
         )
     }
 
