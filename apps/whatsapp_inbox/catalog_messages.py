@@ -13,6 +13,7 @@ MAX_MESSAGES = 10
 #: What asks for the whole catalog.
 ALL = "all"
 WITHOUT_CATEGORY = pgettext_lazy("whatsapp catalog", "Others")
+ABOVE = _("You have it a little further up, in this same chat.")
 WHICH_PART = _("It is long to send it all here. Which part would you like to see?")
 
 
@@ -26,8 +27,8 @@ def priced_name(item: dict) -> str:
 
 
 def catalog_messages(groups: list[dict], wanted: str, website: str) -> list[str]:
-    """``groups`` as messages in their order, one per category; only those ``wanted`` names, one per line, when it names
-    any. When they are too many, the categories to choose from, with the ``website`` (``""``: none)."""
+    """``groups`` as messages in their order, one per category: those ``wanted`` names, one per line, or every one when
+    it says ``ALL``; none when it names nothing of it. When they are too many, the categories to choose from, with the ``website`` (``""``: none)."""
     chosen = _wanted(groups, wanted)
     messages = [text for group in chosen for text in _split([f"*{heading(group)}*", *map(priced_name, group["items"])])]
     if len(messages) > MAX_MESSAGES and len(chosen) > 1:
@@ -36,8 +37,8 @@ def catalog_messages(groups: list[dict], wanted: str, website: str) -> list[str]
 
 
 def _wanted(groups: list[dict], wanted: str) -> list[dict]:
-    names = {plain_text(line) for line in wanted.splitlines()} - {ALL}
-    return [group for group in groups if plain_text(heading(group)) in names] or groups
+    names = {plain_text(line) for line in wanted.splitlines()}
+    return [group for group in groups if plain_text(heading(group)) in names] or (groups if ALL in names else [])
 
 
 def _split(lines: list[str]) -> list[str]:

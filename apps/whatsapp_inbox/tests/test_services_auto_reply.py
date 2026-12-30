@@ -211,6 +211,39 @@ def test_only_the_part_of_the_menu_they_ask_for_goes(menu):
     assert outbound() == ["Estos son.", "*Postres*\nTarta — €6.00"]
 
 
+ABOVE = "You have it a little further up, in this same chat."
+
+
+def test_the_menu_asked_for_again_is_not_sent_again_but_pointed_at(menu):
+    ready()
+    answer("Aquí tienes la carta.", catalog="all")
+    sent = outbound()
+    for _ in range(2):
+        answer("Claro.", catalog="all")
+    assert outbound() == [*sent, "Claro.", ABOVE, "Claro.", ABOVE]
+
+
+def test_a_part_of_the_menu_goes_again_on_its_own(menu):
+    ready()
+    answer("Aquí tienes la carta.", catalog="all")
+    answer("Estos son.", catalog="Postres")
+    assert outbound()[-2:] == ["Estos son.", "*Postres*\nTarta — €6.00"]
+
+
+@pytest.mark.parametrize("change", ["an hour later", "a new price", "it did not arrive"])
+def test_the_menu_goes_again_when_the_one_above_is_no_use(menu, change):
+    ready()
+    answer("Aquí tienes la carta.", catalog="all")
+    if change == "an hour later":
+        Message.objects.update(sent_at=NOW - dt.timedelta(minutes=61))
+    elif change == "a new price":
+        Product.objects.filter(name="Tarta").update(price=700)
+    else:
+        Message.objects.filter(body__startswith="*Postres*").update(status="failed")
+    answer("Claro.", catalog="all")
+    assert len(outbound()) == 6 and outbound()[-1].startswith("*Postres*")
+
+
 def test_nothing_of_the_menu_goes_while_a_person_has_the_conversation(menu):
     ready()
     echo()

@@ -766,7 +766,7 @@ Involved: APPOINTMENT-F03, APPOINTMENT-F18, CUSTOMER-F11, FLOW-F31, FLOW-F33, WH
 WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### WHATSAPP_INBOX-F24 The guest asks for a table on WhatsApp
-<!-- from WORKBOOK.md sha256:857587281d5b -->
+<!-- from WORKBOOK.md sha256:20dab2dbfe0b -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -793,7 +793,8 @@ Steps:
    team already wrote to them after the message to wait. Only the message written for them reaches them, never what
    the assistant says to itself (FLOW-F38).
 In: the written message, the card of their phone if they already have one and what was said before in that conversation,
-on both sides: the last 20 written messages of the 24 hours before, also what you answered them from the inbox or from
+on both sides: the last 20 written turns of the 24 hours before (what the business writes in a row, as a menu, counts as
+one), also what you answered them from the inbox or from
 the phone. Photos and voice notes with no text, reactions, what did not reach them and the old chats that connecting the
 number brought are left out.
 Out: a reservation confirmed or pending, or an entry on the waiting list (Reservations,
@@ -1264,7 +1265,7 @@ Involved: FLOW-F33, FLOW-F34, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F15, WHATSAPP_I
 WHATSAPP_INBOX-F43, WHATSAPP_INBOX-F44
 
 ### WHATSAPP_INBOX-F43 The customer asks about the business on WhatsApp
-<!-- from WORKBOOK.md sha256:4ba6b709d1bf -->
+<!-- from WORKBOOK.md sha256:36f0b786118b -->
 Status: done
 Actor: customer
 Screen: WhatsApp: the customer's chat
@@ -1280,7 +1281,7 @@ Steps:
 4. With "Book appointments" or "Book a table" they can ask and book in the same conversation. With "Answer questions", whoever
    asks for a booking is told that the team will answer, and the conversation is left "Needs attention".
 In: their message, what was said before in the conversation (F24) and what the business makes public, read at that moment. Of
-the menu, what your published website shows; without a published website, the services you offer and the products on sale you
+the menu, what your published website shows, and nothing if the website shows nothing of it or hides it; without a published website, the services you offer and the products on sale you
 have not taken off the website.
 Out: the answer on WhatsApp. The diary, the bookings and data of other customers, the sales or anything internal never go out
 this way: the assistant does not get them.
@@ -1289,7 +1290,7 @@ Involved: SCHEDULE-F11, WEBSITE-F05, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F15, WHA
 WHATSAPP_INBOX-F42, WHATSAPP_INBOX-F44
 
 ### WHATSAPP_INBOX-F44 The customer asks for the menu or the prices on WhatsApp
-<!-- from WORKBOOK.md sha256:a58ca648d804 -->
+<!-- from WORKBOOK.md sha256:e9245960364f -->
 Status: done
 Actor: customer
 Screen: WhatsApp: the customer's chat
@@ -1299,9 +1300,11 @@ Steps:
    order: the category's name in bold and each product or service with its price. If they asked for a part, only that one.
 3. If it does not fit in 10 messages, they get the list of categories, with the link to your website if it is published, and
    are asked which one they want; when they answer, that one arrives.
+4. If they ask for it again within an hour and it is already in the conversation, instead of repeating the messages they are
+   told it is a little further up. A single part that fits in one message is repeated, and so is the menu if anything changed.
 In: what they ask for and the business's catalog, as in F43. The names and the prices are written by the Hub from your
 catalog, never by the assistant; without prices if your website hides them.
-Out: the messages, in order. A category that does not fit in one WhatsApp message (4096 characters) goes on in the next.
+Out: the messages, in order: if one gets no answer from WhatsApp, the next ones wait until it goes. A category that does not fit in one WhatsApp message (4096 characters) goes on in the next.
 If it fails: with no catalog to show, they are told it is not there and the conversation is left "Needs attention" (F20). If a
 person has the conversation, none goes out (F41).
 Involved: WEBSITE-F05, INVENTORY-F27, SERVICE-F10, WHATSAPP_INBOX-F20, WHATSAPP_INBOX-F41, WHATSAPP_INBOX-F43

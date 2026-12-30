@@ -60,12 +60,13 @@ def public_info(ctx: OperationContext, data: PublicInfoIn) -> dict:
 
 
 def shown_catalog(ctx: OperationContext) -> list[dict[str, Any]]:
-    """The groups of what the business offers, as its customers see them: those of its published website when it chose
-    what to show there (none, if it hides them), else its offered services and its products on sale that it has not
-    taken off the website."""
+    """The groups of what the business offers, as its customers see them: those of its published website (none, when it
+    hides them or its editor chose to show nothing); without a published one, its offered services and its products on
+    sale that it has not taken off the website."""
     site = _published(ctx)
-    if site is not None and (site.catalog.hidden or site.catalog.source):
-        return [] if site.catalog.hidden else call(ctx, "website.public.catalog", {}).model_dump()["groups"]
+    if site is not None:
+        shown = site.catalog.source and not site.catalog.hidden
+        return call(ctx, "website.public.catalog", {}).model_dump()["groups"] if shown else []
     currency = business_currency(ctx.scope)
     groups = [group for source in SOURCES for group in read_catalog(ctx, _Everything(source))["groups"]]
     return [

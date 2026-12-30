@@ -106,7 +106,14 @@ def test_the_catalog_is_the_one_its_published_website_shows(menu):
     assert info().catalog == ""
 
 
-def test_without_a_published_catalog_it_is_what_is_on_sale_and_not_kept_off_the_website(menu):
+def test_a_published_website_that_shows_nothing_of_the_catalog_tells_nothing_of_it(menu):
+    """«Nothing» is a choice of its editor: a salon that gives its prices in person does not give them here either."""
+    Service.objects.create(name="Corte", price=1500, duration_minutes=30)
+    publish(catalog={"source": None})
+    assert info().catalog == ""
+
+
+def test_without_a_published_website_the_catalog_is_what_is_on_sale_and_not_kept_off_the_website(menu):
     Service.objects.create(name="Corte", price=1500, duration_minutes=30)
 
     assert info().catalog.splitlines() == [

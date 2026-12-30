@@ -33,8 +33,9 @@ def test_only_the_part_they_ask_for_goes(wanted):
     assert catalog_messages(MENU, wanted, SITE) == ["*Postres*\nTarta de queso — 6,00 €"]
 
 
-def test_a_part_the_catalog_does_not_have_sends_it_whole():
-    assert len(catalog_messages(MENU, "Desserts", SITE)) == 3
+@pytest.mark.parametrize("wanted", ["Desserts", "none", "", "Nada\n"])
+def test_what_names_no_part_of_it_sends_nothing(wanted):
+    assert catalog_messages(MENU, wanted, SITE) == []
 
 
 def test_a_category_longer_than_a_message_goes_on_in_the_next_with_no_line_cut():

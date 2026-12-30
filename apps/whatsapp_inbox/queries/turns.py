@@ -1,6 +1,8 @@
 """What was said in a conversation before one of its messages: the one piece the automatic answers follow it with
 (WHATSAPP_INBOX-F19, F21, F22, F24, F25)."""
 
+from collections.abc import Iterable, Iterator
+from itertools import groupby, islice
 
 from django.utils import timezone
 from django.utils.translation import pgettext
@@ -8,11 +10,14 @@ from django.utils.translation import pgettext
 from apps.whatsapp_inbox.models.conversations import WINDOW, Message
 from base.business import business_zone
 
-#: How many messages an answer hears before the new one, and how many characters they take at most, each turn whole.
+#: How many turns an answer hears before the new message, and how many characters they take at most. A turn is a message
+#: of the customer, whole, or the messages of the business in a row, as a menu goes: they share ``MAX_BUSINESS_TURN``
+#: characters, each cut the same, so a menu, even sent more than once, leaves room for what the customer said before it.
 MAX_TURNS = 20
 MAX_CHARACTERS = 8000
-#: The most characters of one message of the business: the menu it sent never pushes out what the customer said before.
-MAX_BUSINESS_TURN = 600
+MAX_BUSINESS_TURN = 1800
+#: The most messages read for those turns.
+MAX_MESSAGES = 200
 
 
 def earlier_turns(message: Message) -> str:
@@ -29,12 +34,11 @@ def earlier_turns(message: Message) -> str:
         .exclude(status=Message.Status.FAILED)
         .exclude(kind="reaction")
         .exclude(body="")
-        .order_by("-created_at", "-id")[:MAX_TURNS]
+        .order_by("-created_at", "-id")[:MAX_MESSAGES]
     )
     turns: list[str] = []
     room = MAX_CHARACTERS
-    for row in rows:
-        turn = turn_of(row)
+    for turn in islice(_turns(rows), MAX_TURNS):
         room -= len(turn) + 1
         if room < 0:
             break
@@ -42,11 +46,22 @@ def earlier_turns(message: Message) -> str:
     return "\n".join(reversed(turns))
 
 
-def turn_of(row: Message) -> str:
+def _turns(rows: Iterable[Message]) -> Iterator[str]:
+    """The turns of ``rows``, both newest first."""
+    for direction, group in groupby(rows, key=lambda row: row.direction):
+        if direction == Message.Direction.INBOUND:
+            yield from map(turn_of, group)
+        else:
+            said = list(group)
+            yield "\n".join(turn_of(row, MAX_BUSINESS_TURN // len(said)) for row in reversed(said))
+
+
+def turn_of(row: Message, most: int | None = None) -> str:
     """``[2026-10-15 12:00] Customer: …``, by the clock of the business: «tomorrow» counts from its own message. Its
-    other lines go indented, so nothing she writes reads as a message of the business or as the end of the quotation."""
+    other lines go indented, so nothing she writes reads as a message of the business or as the end of the quotation. Cut at ``most``
+    characters."""
     inbound = row.direction == Message.Direction.INBOUND
     who = pgettext("whatsapp message", "Customer") if inbound else pgettext("whatsapp message", "Business")
-    body = row.body if inbound or len(row.body) <= MAX_BUSINESS_TURN else f"{row.body[:MAX_BUSINESS_TURN]}…"
+    body = row.body if most is None or len(row.body) <= most else f"{row.body[:most]}…"
     said = "\n  ".join(body.splitlines())
     return f"[{timezone.localtime(row.sent_at, business_zone()):%Y-%m-%d %H:%M}] {who}: {said}"

@@ -29,9 +29,10 @@ from django.utils import timezone
 
 from apps.flow.tests.test_relay import heard_by_hub_b
 from apps.inventory.models import Category, Product, ProductCategory
-from apps.whatsapp_inbox import gateway
+from apps.whatsapp_inbox import clock, gateway
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.models.templates import Template
+from apps.whatsapp_inbox.queries.scheduled_pending import STUCK_AFTER
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, B, card, connect, ctx_for, receive, run, system, template
 from apps.whatsapp_inbox.tests.test_relay_notify import confirm, salon
 from base import outbound, relay, scheduler
@@ -144,23 +145,76 @@ def test_the_messages_of_one_answer_reach_her_in_order_however_long_each_takes(m
     """WHATSAPP_INBOX-F44: the pool runs several jobs at once, and the first message is the slowest."""
     connect()
     receive("wamid.1", sent_at=timezone.now().isoformat())
-    for number in range(3):
-        category = Category.objects.create(name=f"Parte {number}", slug=f"parte-{number}", order=number)
-        dish = Product.objects.create(name=f"Plato {number}", sku=f"P{number}", price=100)
-        ProductCategory.objects.create(product=dish, category=category)
-    texts = ["Aquí tienes", *(f"*Parte {number}*\nPlato {number} — €1.00" for number in range(3))]
     arrived: list[str] = []
 
     def slower_first(*, text, **_kwargs):
-        time.sleep(0.1 * (len(texts) - len(arrived)))
+        time.sleep(0.1 * (4 - len(arrived)))
         arrived.append(text)
         return gateway.Reply(kind=gateway.SENT, wa_message_id=f"wamid.{text}")
 
     monkeypatch.setattr(gateway, "send", slower_first)
-    run("whatsapp_inbox.message.auto_reply", {"phone": "+34600111222", "text": texts[0], "catalog": "all"})
+    texts = the_menu_asked_for()
 
     settled(lambda: Message.objects.filter(direction="outbound", status=Message.Status.SENT).count() == 4)
     assert arrived == texts
+
+
+def the_menu_asked_for() -> list[str]:
+    """Four messages of one answer on their way to erplora.com, in their order."""
+    for number in range(3):
+        category = Category.objects.create(name=f"Parte {number}", slug=f"parte-{number}", order=number)
+        dish = Product.objects.create(name=f"Plato {number}", sku=f"P{number}", price=100)
+        ProductCategory.objects.create(product=dish, category=category)
+    run("whatsapp_inbox.message.auto_reply", {"phone": "+34600111222", "text": "Aquí tienes", "catalog": "all"})
+    return list(Message.objects.filter(direction="outbound").order_by("id").values_list("body", flat=True))
+
+
+@pytest.mark.parametrize("silence", [gateway.UNREACHABLE, gateway.UNKNOWN])
+@HUB_DB_COMMITTED
+def test_a_message_without_an_answer_holds_the_ones_after_it_until_it_goes(monkeypatch, silence):
+    """WHATSAPP_INBOX-F44: they go out later, in their order; never the rest first and that one minutes afterwards."""
+    connect()
+    receive("wamid.1", sent_at=timezone.now().isoformat())
+    asked: list[str] = []
+    silent = {2}  # the second call gets no answer
+
+    def send(*, text, **_kwargs):
+        asked.append(text)
+        kind = silence if len(asked) in silent else gateway.SENT
+        return gateway.Reply(kind=kind, wa_message_id=f"wamid.OUT{len(asked)}" if kind == gateway.SENT else "")
+
+    monkeypatch.setattr(gateway, "send", send)
+    texts = the_menu_asked_for()
+    assert asked == texts[:2]
+
+    # The rest waits since before the one without an answer was tried: alone, it would go first.
+    Message.objects.filter(status="queued").update(status_at=clock.now() - STUCK_AFTER * 2)
+    system("whatsapp_inbox.delivery.resume")
+    assert asked == texts[:2]
+
+    Message.objects.filter(status="sending").update(status_at=clock.now() - STUCK_AFTER * 2)
+    system("whatsapp_inbox.delivery.resume")
+    assert asked[2:] == texts[1:]
+    assert not Message.objects.filter(direction="outbound").exclude(status=Message.Status.SENT).exists()
+
+
+@HUB_DB_COMMITTED
+def test_a_refused_message_or_one_already_sent_never_holds_the_ones_after_it(monkeypatch):
+    connect()
+    receive("wamid.1", sent_at=timezone.now().isoformat())
+    asked: list[str] = []
+
+    def send(*, text, **_kwargs):
+        asked.append(text)
+        if len(asked) == 1:  # somebody retried the next one by hand meanwhile
+            Message.objects.filter(body__startswith="*Parte 0*").update(status="sent", wa_message_id="wamid.hand")
+        if len(asked) == 2:
+            return gateway.Reply(kind=gateway.REFUSED, code="whatsapp.rejected", message="No")
+        return gateway.Reply(kind=gateway.SENT, wa_message_id=f"wamid.OUT{len(asked)}")
+
+    monkeypatch.setattr(gateway, "send", send)
+    texts = the_menu_asked_for()
+    assert asked == [texts[0], *texts[2:]]
 
 
 # ── The tick: what was left on its way, handed over again ────────────────────────────────────────────────────────────

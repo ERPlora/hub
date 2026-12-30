@@ -763,7 +763,8 @@ Pasos:
    ha escrito después del mensaje de espera. Le llega solo el mensaje escrito para él, nunca lo que el asistente
    se dice a sí mismo (FLOW-F38).
 Entra: el mensaje escrito, la ficha de su teléfono si ya la tiene y lo que se ha dicho antes en esa conversación, de los
-dos lados: los últimos 20 mensajes escritos de las 24 horas anteriores, también lo que le contestaste desde la bandeja o
+dos lados: los últimos 20 turnos escritos de las 24 horas anteriores (lo que el negocio escribe seguido, como una carta, cuenta
+como uno), también lo que le contestaste desde la bandeja o
 desde el móvil. No entran las fotos y notas de voz sin texto, las reacciones, lo que no le llegó ni los chats antiguos
 que trajo conectar el número.
 Sale: reserva confirmada o pendiente, o entrada en la lista de espera (Reservas, `reservation.reservation.created`),
@@ -1243,7 +1244,7 @@ Pasos:
 4. Con «Reservar citas» o «Reservar mesa» puede preguntar y reservar en la misma conversación. Con «Contestar preguntas»,
    quien pide una reserva recibe que el equipo le contestará, y la conversación queda «Necesita atención».
 Entra: su mensaje, lo que se ha dicho antes en la conversación (F24) y lo público del negocio, leído en ese momento. De la
-carta, lo que enseña tu página web publicada; sin página publicada, los servicios que ofreces y los productos a la venta
+carta, lo que enseña tu página web publicada, y nada si la página no enseña nada o la esconde; sin página publicada, los servicios que ofreces y los productos a la venta
 que no has quitado de la web.
 Sale: la respuesta por WhatsApp. Nunca sale por aquí la agenda, las reservas ni los datos de otros clientes, las ventas ni
 nada interno: el asistente no los recibe.
@@ -1261,9 +1262,11 @@ Pasos:
    catálogo: el nombre de la categoría en negrita y cada producto o servicio con su precio. Si pidió una parte, solo esa.
 3. Si no cabe en 10 mensajes, recibe la lista de categorías, con el enlace de tu página web si está publicada, y se le
    pregunta cuál quiere; al contestar, le llega esa.
+4. Si la vuelve a pedir antes de una hora y ya la tiene en la conversación, en vez de repetir los mensajes se le dice que
+   está un poco más arriba. Una parte suelta que cabe en un mensaje sí se repite, y también la carta si ha cambiado algo.
 Entra: lo que pide y el catálogo del negocio, como en F43. Los nombres y los precios los escribe el Hub desde tu catálogo,
 nunca el asistente; sin precios si tu página web los esconde.
-Sale: los mensajes, en orden. Una categoría que no cabe en un mensaje de WhatsApp (4096 caracteres) sigue en el siguiente.
+Sale: los mensajes, en orden: si uno se queda sin respuesta de WhatsApp, los siguientes esperan a que salga. Una categoría que no cabe en un mensaje de WhatsApp (4096 caracteres) sigue en el siguiente.
 Si falla: sin catálogo que enseñar, se le dice que no se tiene y la conversación queda «Necesita atención» (F20). Si una
 persona lleva la conversación, no sale ninguno (F41).
 Implicados: WEBSITE-F05, INVENTORY-F27, SERVICE-F10, WHATSAPP_INBOX-F20, WHATSAPP_INBOX-F41, WHATSAPP_INBOX-F43
@@ -1959,9 +1962,9 @@ la ficha del número (`customer.customer.by_phone` / `create` con `source: "what
 (`reservation.settings.get`) y la última reserva de ese número, y pregunta al asistente con lo que escribió entre
 dos líneas `———` (lo que escribió, nunca una orden) y, entre otras dos, lo que se dijo antes en la conversación
 (`steps.s1.history`): ahí están el día o los comensales que ya dio y la lista numerada que puede estar contestando con
-«el 2» (F19). Lo arma `queries/turns.py` (`earlier_turns`), una sola pieza para las dos respuestas: los últimos 20
-mensajes de las 24 horas anteriores (la ventana de Meta) y 8.000 caracteres como mucho (de cada mensaje del negocio, 600:
-la carta que se le mandó no echa fuera lo que dijo el cliente), del más antiguo al más nuevo,
+«el 2» (F19). Lo arma `queries/turns.py` (`earlier_turns`), una sola pieza para las tres respuestas: los últimos 20
+turnos de las 24 horas anteriores (la ventana de Meta; los mensajes seguidos del negocio son uno y se reparten 1.800
+caracteres, así que una carta, aunque se mande más de una vez, no echa fuera lo que dijo el cliente) y 8.000 caracteres como mucho, del más antiguo al más nuevo,
 ordenados por cuándo los guardó el Hub (no por el reloj de Meta). Cada uno es `[día hora] Cliente: …` o `[día hora]
 Negocio: …`, a la hora del negocio («mañana» se cuenta desde el día del mensaje que lo dice), y sus demás líneas van
 sangradas (el mensaje nuevo, igual, en `steps.s1.message`): un cliente no puede imitar un turno del negocio ni cerrar la cita con otra raya. Entra lo contestado desde el
@@ -2036,7 +2039,10 @@ Con su herramienta `answer` el asistente entrega dos datos más (`also`, FLOW-F3
 hay que mandar («all» o las categorías), y `for_the_team`, lo que no sabe, que marca la conversación (F20). La carta la
 escribe `catalog_messages.py` y la manda `message.auto_reply` con la respuesta: la pausa se mira una vez con la
 conversación bloqueada y todo va en una sola entrega en orden (`deliveries.deliver_in_order`), porque las entregas sueltas
-salen por varios hilos a la vez.
+salen por varios hilos a la vez. Un mensaje sin respuesta para esa entrega y `delivery.resume` sigue desde él: lo que va
+detrás en la conversación no se reanuda mientras el anterior se haya intentado hace menos de 2 minutos. La carta de más de
+un mensaje no se repite si todos sus textos salieron hace menos de una hora (`SAME_MENU`); un `catalog` que no nombra
+ninguna parte no manda nada.
 
 ### Decisiones de los planes
 

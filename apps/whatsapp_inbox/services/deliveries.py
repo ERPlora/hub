@@ -3,6 +3,7 @@ and the worker's pass that hands over again what a crash or a stopping worker le
 
 from uuid import UUID
 
+from django.db.models import Exists, OuterRef
 from live.context import OperationContext, Scope, system_context
 from live.operations import get, operation
 from live.outbox import record_event
@@ -38,14 +39,15 @@ _REFUSALS = {
 }
 
 
-def deliver(scope: Scope, message_id: UUID) -> None:
+def deliver(scope: Scope, message_id: UUID) -> bool:
     """Hand a queued message to erplora.com (WORKBOOK «Contrato con el SaaS», door 5), with no
-    transaction and no lock around the HTTP call; its answer is recorded in a transaction of its own."""
+    transaction and no lock around the HTTP call; its answer is recorded in a transaction of its own. Whether it is
+    settled: sent or refused, and not still on its way without an answer."""
     system = system_context(scope)
     claim = get("whatsapp_inbox.message.claim_delivery")
     claimed = claim(system, MessageRefIn(id=message_id))
     if not claimed.claimed:
-        return
+        return claimed.settled
     outbound.release()  # erplora.com is waited for with no connection held
     template, reply = _with_its_file(claimed.template) if claimed.template is not None else (None, None)
     if reply is None:
@@ -62,7 +64,7 @@ def deliver(scope: Scope, message_id: UUID) -> None:
                 kind=gateway.UNREACHABLE, message="SAAS_INTERNAL_URL is not set."
             )
     record = get("whatsapp_inbox.message.record_delivery")
-    record(
+    recorded = record(
         system,
         RecordDeliveryIn(
             id=message_id,
@@ -72,13 +74,16 @@ def deliver(scope: Scope, message_id: UUID) -> None:
             message=reply.message,
         ),
     )
+    return recorded.status not in ON_ITS_WAY
 
 
 def deliver_in_order(scope: Scope, *message_ids: UUID) -> None:
-    """``deliver`` for several messages of one conversation, each once the one before has its answer: jobs of their own
-    run at once and could reach her out of order."""
+    """``deliver`` for several messages of one conversation, each once the one before is settled: jobs of their own run
+    at once and could reach her out of order. One without an answer holds the rest, which ``delivery.resume`` hands over
+    after it."""
     for message_id in message_ids:
-        deliver(scope, message_id)
+        if not deliver(scope, message_id):
+            return
 
 
 @operation(
@@ -101,13 +106,14 @@ def claim_delivery(ctx: OperationContext, data: MessageRefIn) -> dict:
         .first()
     )
     if message is None:
-        return {"claimed": False}
+        on_its_way = Message.objects.filter(pk=data.id, status__in=ON_ITS_WAY).exists()
+        return {"claimed": False, "settled": not on_its_way}
     if message.conversation.erased_at is not None:
         message.status = Message.Status.FAILED
         message.error_code = "whatsapp_inbox.conversation_erased"
         message.error_message = ""
         message.save(update_fields=["status", "error_code", "error_message"])
-        return {"claimed": False}
+        return {"claimed": False, "settled": True}
     message.status = Message.Status.SENDING
     message.status_at = clock.now()
     message.save(update_fields=["status", "status_at"])
@@ -209,9 +215,14 @@ def record_delivery(ctx: OperationContext, data: RecordDeliveryIn) -> dict:
 def resume_deliveries(ctx: OperationContext, data: ResumeIn) -> dict:
     """Hand erplora.com again what was left in this hub's database, as this business."""
     cutoff = clock.now() - STUCK_AFTER
+    on_its_way = Message.objects.filter(origin=Message.Origin.HUB, status__in=ON_ITS_WAY)
+    # One tried a moment ago holds the ones after it in its conversation: they waited longer, but go after it.
+    just_tried = on_its_way.filter(
+        conversation=OuterRef("conversation"), status_at__gte=cutoff, sent_at__lte=OuterRef("sent_at"), id__lt=OuterRef("id")
+    )
     messages = list(
-        Message.objects.select_for_update(skip_locked=True)
-        .filter(origin=Message.Origin.HUB, status__in=ON_ITS_WAY, status_at__lt=cutoff)
+        on_its_way.select_for_update(skip_locked=True)
+        .filter(~Exists(just_tried), status_at__lt=cutoff)
         .order_by("sent_at", "id")
         .values_list("conversation_id", "id")[:RESUME_BATCH]
     )
