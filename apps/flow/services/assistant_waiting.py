@@ -1,5 +1,6 @@
 """The notice to wait of an «Ask me first» step (``waiting``, FLOW-F38): the assistant writes it beside the change it
-asks for, in one more datum of its tool, and it is sent as soon as the change waits for a person's yes."""
+asks for, in one more datum of its tool, and it is sent as soon as the change waits for a person's yes. When no yes
+comes, whoever was told is not forgotten: the step's ``unanswered`` action is done."""
 
 import datetime as dt
 import json
@@ -9,6 +10,7 @@ from live.errors import OperationError
 from live.operations import Operation
 
 from apps.flow.models import FlowRun
+from apps.flow.queries.reads import TURN
 
 from .engine import StepFailed, _data, _log, _operation_step
 
@@ -52,7 +54,7 @@ def taken(step: dict, op: Operation, arguments: str) -> tuple[str, str]:
 
 def tell(ctx: OperationContext, run: FlowRun, step: dict, written: str, now: dt.datetime) -> None:
     """Sends the notice of ``step``, in the words ``written`` or, without them, in its own. The change waits whether it
-    could be sent or not: the history says which."""
+    was sent or not (it failed, or its action answers that it sent nothing): the history says which."""
     waiting = step.get("waiting")
     if not waiting:
         return
@@ -64,8 +66,25 @@ def tell(ctx: OperationContext, run: FlowRun, step: dict, written: str, now: dt.
         data = {**data, "steps": {**data["steps"], step["id"]: {MEANWHILE: written}}}
     notice = {"id": step["id"], "kind": "command", "operation": waiting["operation"], "params": params}
     try:
-        _operation_step(ctx, run, run.flow, notice, data)
-        sent = True
+        left, _outcome, _extras = _operation_step(ctx, run, run.flow, notice, data)
+        sent = left.get("sent") is not False
     except (StepFailed, OperationError):
         sent = False
+    run.outputs = {**run.outputs, TURN: {**(run.outputs.get(TURN) or {}), "told": sent}}
     _log(run, step, "assistant_used", now, operation=waiting["operation"], ok=sent)
+
+
+def left_unanswered(ctx: OperationContext, run: FlowRun, step: dict, now: dt.datetime) -> None:
+    """No yes came to the change ``run`` waits on: does the step's ``unanswered`` action, only for whoever was told to
+    wait. The run ends all the same when it fails, and the history says why."""
+    action = (step.get("waiting") or {}).get("unanswered")
+    if not action or not (run.outputs.get(TURN) or {}).get("told"):
+        return
+    done = {"id": step["id"], "kind": "command", "operation": action["operation"], "params": action.get("params") or {}}
+    try:
+        _operation_step(ctx, run, run.flow, done, _data(run))
+    except (StepFailed, OperationError) as refused:
+        failure = refused if isinstance(refused, StepFailed) else StepFailed(refused.code, refused.message)
+        _log(run, done, "failed", now, error=failure.entry())
+        return
+    _log(run, done, "done", now)

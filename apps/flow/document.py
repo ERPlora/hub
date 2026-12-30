@@ -310,7 +310,8 @@ def _grants_of(step: dict) -> list[str]:
         return [http_grant(str(step.get("url") or "")) or ""]
     if kind == "assistant":
         waiting = step.get("waiting") or {}
-        return [str(name).strip() for name in [*(step.get("tools") or []), waiting.get("operation") or ""]]
+        notices = [notice.get("operation") or "" for notice in (waiting, waiting.get("unanswered") or {})]
+        return [str(name).strip() for name in [*(step.get("tools") or []), *notices]]
     return []
 
 

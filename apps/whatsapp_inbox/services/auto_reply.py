@@ -6,14 +6,16 @@ from live.operations import INTERNAL, operation
 from live.outbox import record_event
 
 from apps.whatsapp_inbox import clock, events
+from apps.whatsapp_inbox.models.conversations import Message
 from apps.whatsapp_inbox.notify_schemas import NotifyIn
 from apps.whatsapp_inbox.queries.conversations import conversation_out, find_conversation
 from apps.whatsapp_inbox.queries.reads import live_conversations
 from apps.whatsapp_inbox.schemas.auto_reply import AutoReplyIn, AutoReplyOut
-from apps.whatsapp_inbox.schemas.conversations import ConversationOut
+from apps.whatsapp_inbox.schemas.conversations import ConversationOut, FlaggedOut
 from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
 from base.services import auto_reply
 
+from .conversations import flag
 from .sending import notify
 from .writes import _save
 
@@ -33,6 +35,31 @@ def send_auto_reply(ctx: OperationContext, data: AutoReplyIn) -> dict:
     if conversation is not None and conversation.auto_reply_paused(clock.now()) and not data.after_yes:
         return {"sent": False, "message_id": None}
     return {"sent": True, "message_id": notify(ctx, NotifyIn(phone=data.phone, text=data.text)).id}
+
+
+# Not an assistant tool: only the ready-made replies tell a customer to wait; ``conversation.flag`` is the person's.
+@operation(
+    "whatsapp_inbox.conversation.flag_unanswered",
+    kind="command",
+    permission="whatsapp_inbox.reply",
+    input=ConversationRefIn,
+    output=FlaggedOut,
+    ai=INTERNAL,
+)
+def flag_unanswered(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """She was told to wait and the change was not approved: she needs attention, unless a person was the last of the
+    business to write to her."""
+    conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
+    last = (
+        Message.objects.filter(conversation=conversation, direction=Message.Direction.OUTBOUND, source=Message.Source.LIVE)
+        .exclude(status=Message.Status.FAILED)
+        .exclude(kind="reaction")
+        .order_by("-created_at", "-id")
+        .first()
+    )
+    if last is not None and (last.origin == Message.Origin.PHONE_APP or last.sent_by_id is not None):
+        return {"id": conversation.id, "flagged": False}
+    return flag(ctx, data)
 
 
 @operation(

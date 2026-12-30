@@ -159,7 +159,7 @@ NOTICE_ONLY = {"whatsapp_inbox.conversation.count_assigned", "whatsapp_inbox.con
 #: its id, over the session's route; the assistant and the API keys already have the templates in their list.
 LINK_ONLY = {"whatsapp_inbox.template.detail"}
 #: What only the ready-made automatic replies send (WHATSAPP_INBOX-F41): a person writes with whatsapp_inbox.message.send.
-REPLY_ONLY = {"whatsapp_inbox.message.auto_reply"}
+REPLY_ONLY = {"whatsapp_inbox.message.auto_reply", "whatsapp_inbox.conversation.flag_unanswered"}
 
 
 def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
@@ -176,8 +176,8 @@ def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     # resume has something to do; conversation.find, .assignee and .customer, what a write checks the words said with;
     # WHATSAPP_INBOX-F07 the bell's count and the device's notices of what somebody else assigned to a person;
     # WHATSAPP_INBOX-F30 template.detail, what the link of a template open in its window reads; WHATSAPP_INBOX-F41
-    # message.auto_reply and conversation.resume_auto_reply, the automatic reply and its pause.
-    assert len(ops) == 60
+    # message.auto_reply and conversation.resume_auto_reply and .flag_unanswered, the automatic reply and its pause.
+    assert len(ops) == 61
     for name, op in ops.items():
         if name in CARD_ONLY | HOME_ONLY | CHECK_ONLY | NOTICE_ONLY | LINK_ONLY | REPLY_ONLY:
             assert op.ai is INTERNAL and op.expose_api is False, name

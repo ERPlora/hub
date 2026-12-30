@@ -240,6 +240,10 @@ def test_who_waits_for_your_yes_is_told_so(ref, english, spanish):
             "operation": "whatsapp_inbox.message.auto_reply",
             "params": {"phone": "steps.s1.phone", "text": text},
             "said": "text",
+            "unanswered": {
+                "operation": "whatsapp_inbox.conversation.flag_unanswered",
+                "params": {"id": "steps.s1.conversation_id"},
+            },
         }
 
 
@@ -463,7 +467,8 @@ def test_an_answer_thanks_first_then_says_what_the_assistant_answered_or_says_so
     assert assistant["on_error"] == "continue"
     a = assistant["id"]
     assert reply["params"]["text"] == "{{steps.%s.text}}" % a
-    assert reply["params"]["after_yes"] == "steps.%s.approved" % a  # your yes is answered though a person has it (F41)
+    for answer in (reply, sorry_failed, sorry_silent):
+        assert answer["params"]["after_yes"] == "steps.%s.approved" % a  # your yes is answered though a person has it (F41)
     assert reply["run_if"] == {"steps.%s.text" % a: {"exists": True, "neq": ""}}
     assert sorry_failed["run_if"] == {"steps.%s.failed" % a: {"eq": True}}
     assert sorry_silent["run_if"] == {"steps.%s.text" % a: {"eq": ""}}

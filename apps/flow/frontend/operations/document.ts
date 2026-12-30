@@ -94,7 +94,7 @@ export interface AssistantStep extends StepOptions {
    *  changes them. Absent: none. */
   pinned?: Record<string, Record<string, unknown>>;
   /** With `ask`: what tells whoever asked for a change that it waits for a yes, brought by an app's own automation. */
-  waiting?: { operation: string; params: Record<string, unknown>; said: string };
+  waiting?: { operation: string; params: Record<string, unknown>; said: string; unanswered?: { operation: string; params: Record<string, unknown> } };
   /** `ask`: a change waits for a yes in «Waiting for your answer»; `auto`: it makes it on its own. */
   mode: 'ask' | 'auto';
   /** Most turns: 1 to 10. */

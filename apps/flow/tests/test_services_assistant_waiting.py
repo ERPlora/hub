@@ -1,10 +1,13 @@
 """The notice to wait of an «Ask me first» step (``waiting``, WORKBOOK FLOW-F38): once a change of the assistant waits for
 a person's yes, whoever asked for it is told at once, in the assistant's words, once per change."""
 
+import datetime as dt
 import json
 
 import pydantic
 import pytest
+from django.utils import timezone
+from live.context import system_context
 from live.errors import InvalidPayload
 
 from apps.flow import document as documents
@@ -14,7 +17,7 @@ from apps.task.models import Task
 from base.assistant import once
 from base.tests.assistant_turns import said, wants
 
-from .conftest import CHAT, HUB_DB, make_flow, run
+from .conftest import A, CHAT, HUB_DB, make_flow, run
 from .test_services_assistant_pinned import document
 
 pytestmark = HUB_DB
@@ -123,3 +126,64 @@ def test_a_notice_reads_only_what_earlier_steps_leave():
 def test_saving_it_keeps_the_notice():
     created = run("flow.flow.create", document(step()))
     assert json.loads(json.dumps(Flow.objects.get(pk=created.id).steps[0]["waiting"])) == step()["waiting"]
+
+
+# ── No yes came: who was told to wait is not forgotten ───────────────────────────────────────────────
+
+FORGOTTEN = {"operation": "task.task.create", "params": {"title": "Answer {{input.name}}"}}
+
+
+def unanswered(**more) -> dict:
+    return step()["waiting"] | {"unanswered": FORGOTTEN} | more
+
+
+def close(worker, how: str) -> None:
+    if how == "no":
+        worker.request("flow.question.answer", {"id": str(Question.objects.get().id), "approve": False})
+        return
+    past = timezone.now() - dt.timedelta(minutes=1)
+    Question.objects.update(expires_at=past)
+    FlowRun.objects.update(resume_at=past)
+    run("flow.question.expire_due", {}, system_context(A))
+
+
+@pytest.mark.parametrize("how", ["no", "nobody"])
+def test_with_a_no_or_nobody_answering_what_the_step_leaves_for_it_is_done(gateway, worker, how):
+    asked(worker, gateway, {"meanwhile": "Lo consulto"}, waiting=unanswered())
+    close(worker, how)
+    assert [title for title, _ in told()] == ["Lo consulto", "Answer Lucía"]
+    ran = FlowRun.objects.get()
+    assert ran.status == FlowRun.Status.CANCELLED
+    assert ("task.task.create", "done") in [(entry.get("operation"), entry["outcome"]) for entry in ran.log]
+
+
+def test_whoever_was_not_told_to_wait_is_not_owed_an_answer(gateway, worker):
+    waiting = unanswered(operation="customer.customer.create", params={}, said="name")
+    asked(worker, gateway, {"meanwhile": " "}, waiting=waiting)  # no name: the notice is refused
+    close(worker, "no")
+    assert told() == []
+
+
+def test_with_a_yes_it_is_not_done(gateway, worker):
+    asked(worker, gateway, {"meanwhile": "Lo consulto"}, waiting=unanswered())
+    worker.request("flow.question.answer", {"id": str(Question.objects.get().id), "approve": True})
+    worker()
+    assert [title for title, _ in told()] == ["Lo consulto"]
+
+
+def test_when_it_cannot_be_done_the_no_stands_and_the_history_says_why(gateway, worker):
+    broken = {"operation": "task.task.create", "params": {}}
+    asked(worker, gateway, {"meanwhile": "Lo consulto"}, waiting=unanswered(unanswered=broken))
+    close(worker, "no")
+    ran = FlowRun.objects.get()
+    assert ran.status == FlowRun.Status.CANCELLED
+    [failed] = [entry for entry in ran.log if entry["outcome"] == "failed"]
+    assert failed["error"]["code"] == "flow.invalid_params"
+
+
+def test_it_is_a_permission_and_is_refused_by_name_like_the_notice():
+    flag = {"operation": "customer.customer.delete", "params": {}}
+    assert documents.required_grants([step(waiting=unanswered(unanswered=flag))]) == [BOOK, TELL, "customer.customer.delete"]
+    with pytest.raises(InvalidPayload) as refused:
+        run("flow.flow.create", document(step(waiting=unanswered(unanswered={"operation": "task.task.shout"}))))
+    assert set(refused.value.fields) == {"steps.0.waiting"}

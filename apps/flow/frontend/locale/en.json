@@ -1803,6 +1803,7 @@
       "whatsapp_inbox__template__retry": "Send a WhatsApp template to Meta again",
       "whatsapp_inbox__message__notify": "Send a WhatsApp to a customer",
       "whatsapp_inbox__message__auto_reply": "Answer a customer by WhatsApp unless a person has them",
+      "whatsapp_inbox__conversation__flag_unanswered": "Mark “Needs attention” when a WhatsApp customer was left waiting",
       "whatsapp_inbox__conversation__resume_auto_reply": "Resume the automatic answer in a WhatsApp conversation",
       "whatsapp_inbox__message__get": "Read a WhatsApp message",
       "whatsapp_inbox__template_sample__detail": "Read the header file of a WhatsApp template",

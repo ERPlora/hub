@@ -10,11 +10,12 @@ from apps.appointment.tests import conftest as appointments
 from apps.flow.models import FlowRun, Question
 from apps.reservation.models import Reservation
 from apps.whatsapp_inbox.models.conversations import Conversation
-from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, ctx_for, receive, run, send
+from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, ctx_for, receive, run, send, system
 from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
     CHAT,
     CREATE_APPOINTMENT,
     DIARY_WAIT,
+    SORRY,
     THANKS,
     answer_yes,
     booking,
@@ -23,6 +24,7 @@ from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
     restaurant,
     salon,
 )
+from base.tenancy.context import current_alias
 from base.tests.assistant_turns import said, wants
 
 pytestmark = HUB_DB_COMMITTED
@@ -38,6 +40,16 @@ def writes(text: str, number: int) -> None:
 
 def echo() -> None:
     receive("wamid.ECHO", "34600111222", direction="outbound", text="Hola Lucía, soy Luis", contact_name="", sent_at=NOW.isoformat())
+
+
+def used() -> list[tuple[str, bool]]:
+    log = FlowRun.objects.get().log
+    return [(entry["operation"], entry["ok"]) for entry in log if entry["outcome"] == "assistant_used"]
+
+
+def fails(gateway) -> None:
+    quota = {"code": "assistant.quota_exceeded", "message": "x", "retriable": False}
+    gateway.reply(CHAT, status=429, json={"error": quota})
 
 
 def table(**fields) -> dict:
@@ -166,3 +178,66 @@ def test_a_person_who_has_the_conversation_is_not_talked_over_by_the_notice_to_w
 
     assert WAIT not in outbound()
     assert Question.objects.get().status == Question.Status.PENDING
+    assert ("whatsapp_inbox.message.auto_reply", False) in used()
+
+
+def told_to_wait(gateway, tick) -> None:
+    """The guest asked for a table and waits for the owner's yes, as they were told."""
+    restaurant()
+    door_takes(gateway, 4)
+    gateway.reply(CHAT, json=table(meanwhile=WAIT))
+    writes("Mesa para 4 el sábado a las 21", 1)
+    tick()
+    assert outbound()[-1] == WAIT
+
+
+def close_the_question(how: str, tick, django_capture_on_commit_callbacks) -> None:
+    question = Question.objects.get()
+    if how == "no":
+        with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
+            run("flow.question.answer", {"id": str(question.id), "approve": False}, ctx_for("hub_owner"))
+        return
+    past = timezone.now() - dt.timedelta(minutes=1)
+    Question.objects.filter(pk=question.pk).update(expires_at=past)
+    FlowRun.objects.update(resume_at=past)
+    system("flow.question.expire_due", {})
+
+
+@pytest.mark.parametrize("how", ["no", "nobody"])
+def test_who_was_told_to_wait_and_gets_no_yes_is_still_seen_waiting(
+    gateway, tick, django_capture_on_commit_callbacks, how
+):
+    told_to_wait(gateway, tick)
+    assert run("whatsapp_inbox.conversation.count_awaiting_reply", {}).count == 0
+
+    close_the_question(how, tick, django_capture_on_commit_callbacks)
+
+    assert FlowRun.objects.get().status == FlowRun.Status.CANCELLED
+    assert Conversation.objects.get().needs_attention is True
+    assert run("whatsapp_inbox.conversation.count_awaiting_reply", {}).count == 1
+
+
+def test_whom_a_person_answered_before_the_no_is_not_marked(gateway, tick, django_capture_on_commit_callbacks):
+    told_to_wait(gateway, tick)
+    echo()
+    close_the_question("no", tick, django_capture_on_commit_callbacks)
+    assert Conversation.objects.get().needs_attention is False
+
+
+@pytest.mark.parametrize("how", ["fails", "says nothing"])
+def test_after_your_yes_an_answer_that_does_not_come_is_an_apology_also_while_a_person_has_it(
+    gateway, tick, django_capture_on_commit_callbacks, how
+):
+    told_to_wait(gateway, tick)
+    echo()
+    if how == "fails":
+        fails(gateway)
+    else:
+        gateway.reply(CHAT, json=said(""))
+
+    answer_yes(django_capture_on_commit_callbacks)
+    tick()
+
+    assert Reservation.objects.count() == 1
+    assert outbound()[-1] == SORRY
+    assert Conversation.objects.get().needs_attention is True
