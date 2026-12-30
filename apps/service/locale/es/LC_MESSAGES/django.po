@@ -759,3 +759,55 @@ msgstr "Este ajuste ya se hizo tal como estaba antes de tus últimos cambios: es
 
 msgid "The service %(name)s was already created, as it was before your latest changes. Find it in Services: creating again creates another one."
 msgstr "El servicio %(name)s ya está creado, tal como estaba antes de tus últimos cambios. Búscalo en Servicios: si vuelves a crearlo, saldrá otro."
+
+msgctxt "service status"
+msgid "Active"
+msgstr "Activo"
+
+msgctxt "service status"
+msgid "Not configured"
+msgstr "Sin configurar"
+
+msgctxt "service status"
+msgid "Archived"
+msgstr "Archivado"
+
+msgctxt "service status"
+msgid "Deleted"
+msgstr "Eliminado"
+
+msgctxt "service status"
+msgid "Voided"
+msgstr "Anulado"
+
+msgctxt "voucher movement"
+msgid "Courtesy"
+msgstr "Cortesía"
+
+msgctxt "voucher movement"
+msgid "Correction"
+msgstr "Corrección"
+
+msgid "This voucher does not cover that service."
+msgstr "Este bono no cubre ese servicio."
+
+msgid "It is the only voucher that covers this service."
+msgstr "Es el único bono que cubre este servicio."
+
+msgid "Spent first because it has a limited number of sessions."
+msgstr "Se gasta primero porque tiene un número limitado de sesiones."
+
+msgid "Spent first because it is the one that expires first."
+msgstr "Se gasta primero porque es el que antes caduca."
+
+msgid "Spent first to finish the voucher already started."
+msgstr "Se gasta primero para terminar el bono que ya estaba empezado."
+
+msgid "Spent first because it is the one with fewest sessions left."
+msgstr "Se gasta primero porque es al que le quedan menos sesiones."
+
+msgid "Spent first because it was bought first."
+msgstr "Se gasta primero porque se compró antes."
+
+msgid "Both vouchers are the same; this one always goes first."
+msgstr "Los dos bonos son equivalentes; este va siempre primero."

@@ -12,6 +12,7 @@ from live.outbox import record_event
 from apps.customer.queries.reads import find_customer
 from apps.service import grant_card
 from apps.service import events
+from apps.service.choices import EXPIRED, NO_USES_LEFT, USED_ALREADY, VOIDED, VOIDED_ALREADY
 from apps.service.models.catalog import Assignment, Service
 from apps.service.models.grants import Grant, GrantAdjustment, Redemption
 from apps.service.queries.catalog import find_service
@@ -26,8 +27,8 @@ from apps.staff.models import Member
 from apps.staff.queries.reads import resolve_member
 from base.attempts import attempt_of
 
-GRANT_ALREADY_VOIDED = _("That voucher was already voided.")
-GRANT_IN_USE = _("That voucher was already used: it cannot be voided.")
+GRANT_ALREADY_VOIDED = VOIDED_ALREADY
+GRANT_IN_USE = USED_ALREADY
 GRANT_UNLIMITED = _(
     "That voucher has no session limit: there are no sessions to add or remove."
 )
@@ -36,15 +37,9 @@ GRANT_BELOW_USED = _("You cannot take away more sessions than the customer has l
 
 #: Why a session cannot be spent (queries.grant_checks.redeem_refusal) → its code and its message.
 REDEEM_REFUSALS = {
-    "voided": (
-        "service.grant_voided",
-        _("This voucher was voided: it can no longer be used."),
-    ),
-    "expired": ("service.grant_expired", _("This voucher has expired.")),
-    "no_uses_left": (
-        "service.grant_no_uses_left",
-        _("This voucher has no sessions left."),
-    ),
+    "voided": ("service.grant_voided", VOIDED),
+    "expired": ("service.grant_expired", EXPIRED),
+    "no_uses_left": ("service.grant_no_uses_left", NO_USES_LEFT),
     "does_not_cover_service": (
         "service.grant_does_not_cover_service",
         _(
