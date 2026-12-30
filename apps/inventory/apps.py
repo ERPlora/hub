@@ -82,6 +82,12 @@ class InventoryConfig(LiveAppConfig):
         "product_status": PRODUCT_STATUSES,
         "track_stock": STOCK_CONTROL,
         "tracks_stock": STOCK_CONTROL,
+        "import_row_status": (
+            ("ready", pgettext_lazy("bulk creation row", "To create")),
+            ("created", pgettext_lazy("bulk creation row", "Created")),
+            ("skipped", pgettext_lazy("bulk creation row", "Already existed")),
+            ("failed", pgettext_lazy("bulk creation row", "Failed")),
+        ),
     }
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). The «unidades» are the units of measure
     # (inventory.unit), and a «albarán», the «mercancía» or what «entran» (never «entrada»: its stem is that of «entre»)

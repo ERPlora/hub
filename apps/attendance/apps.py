@@ -17,6 +17,13 @@ class AttendanceConfig(LiveAppConfig):
         "Correction": "history",
         "AttendanceSettings": "settings",
     }
+    # What a person clocked in is doing right now, as the list of who is clocked in says it.
+    choices = {
+        "running": (
+            ("work", pgettext_lazy("clocked in person doing", "Working")),
+            ("break", pgettext_lazy("clocked in person doing", "On break")),
+        )
+    }
     kind = "app"
     verbose_name = _("Time clock")
     # Not `ion:time-outline`: that is the Schedules app's icon on the apps page.
