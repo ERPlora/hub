@@ -1665,6 +1665,15 @@
               "mark_paid": "Mark as paid"
             }
           },
+          "reports": {
+            "block": {
+              "pin": "Put on Home",
+              "unpin": "Remove from Home"
+            },
+            "report": {
+              "set_period": "Change the period"
+            }
+          },
           "reservation": {
             "waitlist": {
               "create": "Add to the waitlist"

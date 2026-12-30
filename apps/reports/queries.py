@@ -17,15 +17,19 @@ from django.utils.translation import gettext_lazy as _
 from live import list_files
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.reports import assistant, csv_file, excel, exporting, pdf, sources
 from apps.reports.models import Block, Report
 from apps.reports.schemas import (
+    BlockCsvOut,
+    BlockFoundOut,
     BlockRefIn,
     ExportFileOut,
     PinnedBlocksIn,
     PinnedBlocksOut,
+    ReportDetailIn,
+    ReportFoundOut,
     ReportListIn,
     ReportOut,
     ReportPageOut,
@@ -87,16 +91,45 @@ def report_list(ctx: OperationContext, params: ReportListIn) -> dict:
     "reports.report.detail",
     kind="query",
     permission="reports.view",
-    input=ReportRefIn,
+    input=ReportDetailIn,
     output=ReportOut,
-    ai={
-        "description": "Not an assistant tool: the notebook opens a report with it.",
-        "risk": "high",
-    },
 )
-def report_detail(ctx: OperationContext, data: ReportRefIn) -> dict:
+def report_detail(ctx: OperationContext, data: ReportDetailIn) -> dict:
+    """One report with its blocks in their order: what each one asked, its chart, whether it is on the Home and its last
+    result, the sentence, the figures and the table as they came out for the person who asks. A block with no result
+    was never calculated by them. A result is as old as its `calculated_at`: opening the report on its page of Reports
+    calculates every block with the data of now."""
     me = hub_user_of(ctx)
-    return report_out(find_report(me, data.id), me)
+    report = report_out(find_report(me, data.id), me)
+    return {**report, "blocks": report["blocks"][data.offset :]}
+
+
+@operation(
+    "reports.report.find",
+    kind="query",
+    permission="reports.view",
+    input=ReportRefIn,
+    output=ReportFoundOut,
+    ai=INTERNAL,
+)
+def report_found(ctx: OperationContext, data: ReportRefIn) -> dict:
+    """The report a write acts on, as the assistant's card names it."""
+    report = find_report(hub_user_of(ctx), data.id)
+    return {"id": report.pk, "name": _shown_name(ctx, report)}
+
+
+@operation(
+    "reports.block.find",
+    kind="query",
+    permission="reports.view",
+    input=BlockRefIn,
+    output=BlockFoundOut,
+    ai=INTERNAL,
+)
+def block_found(ctx: OperationContext, data: BlockRefIn) -> dict:
+    """The block a write acts on, as the assistant's card names it: by what it asked, with its report."""
+    block = find_block(hub_user_of(ctx), data.id)
+    return {"id": block.pk, "name": block.request, "report": _shown_name(ctx, block.report)}
 
 
 @operation(
@@ -149,9 +182,10 @@ def tool_list(ctx: OperationContext, data: ToolListIn) -> dict:
     permission="reports.view",
     input=ReportRefIn,
     output=ExportFileOut,
-    ai={"description": "Not an assistant tool: «PDF» in the notebook's Export menu.", "risk": "high"},
 )
 def report_pdf(ctx: OperationContext, data: ReportRefIn) -> dict:
+    """The PDF of a report, to download: each block with the last result the person who asks calculated. Nothing is
+    calculated for it."""
     seen = _seen(ctx, data.id)
     return _file(seen, "pdf", pdf.CONTENT_TYPE, pdf.report_pdf(seen))
 
@@ -162,9 +196,10 @@ def report_pdf(ctx: OperationContext, data: ReportRefIn) -> dict:
     permission="reports.view",
     input=ReportRefIn,
     output=ExportFileOut,
-    ai={"description": "Not an assistant tool: «Excel» in the notebook's Export menu.", "risk": "high"},
 )
 def report_excel(ctx: OperationContext, data: ReportRefIn) -> dict:
+    """The Excel spreadsheet of a report, to download: a sheet with the figures and one per table, with the last results
+    the person who asks calculated. Nothing is calculated for it."""
     seen = _seen(ctx, data.id)
     return _file(seen, "xlsx", excel.CONTENT_TYPE, excel.report_excel(seen))
 
@@ -174,16 +209,18 @@ def report_excel(ctx: OperationContext, data: ReportRefIn) -> dict:
     kind="query",
     permission="reports.view",
     input=BlockRefIn,
-    output=ExportFileOut,
-    ai={"description": "Not an assistant tool: «Download CSV» in a block's menu.", "risk": "high"},
+    output=BlockCsvOut,
 )
 def block_csv(ctx: OperationContext, data: BlockRefIn) -> dict:
+    """The CSV of one block of a report, to download: its table or, without one, the values of its chart, as the person
+    who asks last calculated them."""
     me = hub_user_of(ctx)
     block = block_out(find_block(me, data.id), me)
     content = csv_file.block_csv(block, ctx.language)
     if content is None:
         raise NotFound(NO_TABLE)
-    return _download(list_files.file_name(block["request"], "csv"), csv_file.CONTENT_TYPE, content)
+    filename = list_files.file_name(block["request"], "csv")
+    return {"filename": filename, "content_type": csv_file.CONTENT_TYPE, "csv": content}
 
 
 @operation(
@@ -192,10 +229,10 @@ def block_csv(ctx: OperationContext, data: BlockRefIn) -> dict:
     permission="reports.view",
     input=PinnedBlocksIn,
     output=PinnedBlocksOut,
-    ai={"description": "Not an assistant tool: the Home lists with it the blocks put on it, a panel each.", "risk": "high"},
 )
 def pinned_blocks(ctx: OperationContext, data: PinnedBlocksIn) -> dict:
-    """The blocks of the saved reports put on the Home, by report and in their order."""
+    """The blocks of the saved reports that are on the Home, by report and in their order: what each asked and the
+    report it is in."""
     found = Block.objects.filter(pinned=True, report__saved_at__isnull=False).select_related("report")
     return {
         "rows": [
@@ -326,8 +363,9 @@ def _file(seen: exporting.Seen, extension: str, content_type: str, content: byte
     """A report's file, named by the report in the language of whoever exports it."""
     with translation.override(seen.language):
         name = list_files.file_name(exporting.name(seen.report), extension)
-    return _download(name, content_type, content)
+    return {"filename": name, "content_type": content_type, "content_base64": base64.b64encode(content).decode()}
 
 
-def _download(filename: str, content_type: str, content: bytes) -> dict[str, str]:
-    return {"filename": filename, "content_type": content_type, "content_base64": base64.b64encode(content).decode()}
+def _shown_name(ctx: OperationContext, report: Report) -> str:
+    with translation.override(ctx.language):
+        return report.title or gettext(exporting.UNTITLED)

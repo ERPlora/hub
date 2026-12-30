@@ -56,6 +56,14 @@ msgctxt "reports export"
 msgid "Summary"
 msgstr "Resumen"
 
+#: schemas.py:44
+msgid "Report"
+msgstr "Informe"
+
+#: schemas.py:45
+msgid "Block"
+msgstr "Bloque"
+
 #: exporting.py:21
 msgid "Untitled report"
 msgstr "Informe sin nombre"

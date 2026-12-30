@@ -29,14 +29,16 @@ whoever runs the business.
 - **A block can go to Home** as one more panel.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:638d4adacb11 -->
+<!-- from WORKBOOK.md sha256:c0527c0ae58f -->
 
 - The **owner**, the **administrator** and the **manager** ask for blocks, save reports, open them, export them and put
   blocks on Home, each with the data their role sees.
 - The **employee** does not see Reports; the owner can give it to them in their role.
-- The **assistant** (with the session of whoever asks) tells which reports are saved: "what
-  reports do I have?". Charts are asked for inside the notebook, and reports are renamed, duplicated and deleted from
-  their row.
+- The **assistant** (with the session of whoever asks) tells which reports are saved ("what reports do I have?") and
+  what each one says with the last you calculated, hands them as a PDF, an Excel or a CSV and, with a card the person
+  confirms, opens them, saves them, renames them, changes their period, duplicates them, deletes them, orders their
+  blocks and puts these on Home. New blocks, their changes, their type of chart and calculating them again are
+  done inside the notebook.
 
 ## Reference adopted
 <!-- from WORKBOOK.md sha256:35efc547c9ca -->
@@ -271,16 +273,18 @@ series of values. If the block no longer exists, "This block no longer exists.".
 Involved: REPORTS-F06, REPORTS-F11
 
 ### REPORTS-F05 Repeat, duplicate, move and delete a block
-<!-- from WORKBOOK.md sha256:42b1c89ff483 -->
+<!-- from WORKBOOK.md sha256:0081e13411a6 -->
 Status: done
 Vertical: all
-Actor: owner, administrator, manager
+Actor: owner, administrator, manager; the assistant, with the session of whoever speaks
 Screen: Notebook
 Steps:
 1. In the block's "⋮", **Repeat the calculation** calculates it again with the data of now, without the assistant.
 2. **Duplicate** puts a copy right below, with the same result.
 3. **Move up** and **Move down** move it one place.
 4. **Delete** removes it from the notebook, and the ones below move up.
+5. Through the assistant, duplicating it, moving it and deleting it comes up on a card with what the block asked and the name of its report;
+   to delete it, it asks to type CONFIRM. An open notebook shows the change when it is opened again.
 In: the block.
 Out: the notebook changed (`reports.block.calculated`, `reports.block.created`, `reports.block.updated` or
 `reports.block.deleted`). It spends no messages.
@@ -292,10 +296,10 @@ block shows the copy already made, only once.
 Involved: REPORTS-F01, REPORTS-F06
 
 ### REPORTS-F06 Save the notebook as a report
-<!-- from WORKBOOK.md sha256:45afca1dd22d -->
+<!-- from WORKBOOK.md sha256:6518168bcc8a -->
 Status: done
 Vertical: all
-Actor: owner, administrator, manager
+Actor: owner, administrator, manager; the assistant, with the session of whoever speaks
 Screen: Notebook
 Steps:
 1. Press **Save**. The first time it asks for the name and suggests the first thing that was asked.
@@ -309,10 +313,10 @@ longer exists, "This report no longer exists.".
 Involved: REPORTS-F07, REPORTS-F08
 
 ### REPORTS-F07 See, rename, duplicate and delete the reports
-<!-- from WORKBOOK.md sha256:05ae1495e435 -->
+<!-- from WORKBOOK.md sha256:820b75c267f5 -->
 Status: done
 Vertical: all
-Actor: owner, administrator, manager; the assistant, with the session of whoever speaks, for the list
+Actor: owner, administrator, manager; the assistant, with the session of whoever speaks
 Screen: Reports
 Steps:
 1. Open **Reports**: the table of the saved reports, the most recently changed first, in pages. Search by name if there
@@ -320,6 +324,8 @@ Steps:
 2. On a report's row, **Rename** changes the name.
 3. **Duplicate** creates "Copy of …" with the same blocks, already saved.
 4. **Delete** asks for confirmation and deletes it with its blocks.
+5. Through the assistant, "rename the November report", "duplicate it" or "delete it" comes up on a card with the
+   report's name; to delete it, it asks to type CONFIRM.
 In: the business's reports.
 Out: the report changed, copied or deleted; notices `reports.report.updated`, `reports.report.created` and
 `reports.report.deleted`.
@@ -380,10 +386,10 @@ list does not take is chosen afterwards (the appointments of the Agenda are read
 Involved: REPORTS-F02, BASE-F138, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Export the report to PDF and to Excel
-<!-- from WORKBOOK.md sha256:ace5083c8e12 -->
+<!-- from WORKBOOK.md sha256:04aa6b138665 -->
 Status: done
 Vertical: all
-Actor: owner, administrator, manager
+Actor: owner, administrator, manager; the assistant, with the session of whoever speaks
 Screen: Notebook
 Steps:
 1. In the header's "⋮", choose **Export as PDF** or **Export as Excel**.
@@ -410,10 +416,10 @@ is downloaded from its block.
 Involved: REPORTS-F01, REPORTS-F08, REPORTS-F11
 
 ### REPORTS-F11 Download a block's table as CSV and its chart as an image
-<!-- from WORKBOOK.md sha256:f3d8dab9a5fa -->
+<!-- from WORKBOOK.md sha256:3e64f149b242 -->
 Status: partial — CSV already downloads from the block's menu; the image, which the screen makes, is missing
 Vertical: all
-Actor: owner, administrator, manager
+Actor: owner, administrator, manager; the assistant, with the session of whoever speaks
 Screen: Notebook
 Steps:
 1. In the block's "⋮", **Download CSV** downloads its table; if the block has no table, the data of its chart: one
@@ -429,10 +435,10 @@ download cannot be made, feedback in the block says so.
 Involved: REPORTS-F04, REPORTS-F10
 
 ### REPORTS-F13 Put a block on Home as a panel
-<!-- from WORKBOOK.md sha256:c6a6488fddef -->
+<!-- from WORKBOOK.md sha256:f8346053bd9a -->
 Status: done
 Vertical: all
-Actor: owner, administrator, manager
+Actor: owner, administrator, manager; the assistant, with the session of whoever speaks
 Screen: Notebook, Home
 Steps:
 1. In the "⋮" of a block of a saved report, press **Put on Home**. Only blocks with a figure, a chart or a bar list
@@ -449,10 +455,10 @@ panel; a deleted block or report disappears from the board.
 Involved: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 
 ### REPORTS-F14 Change the report's period
-<!-- from WORKBOOK.md sha256:77dbbb2f6b76 -->
+<!-- from WORKBOOK.md sha256:8ad4b33a25a3 -->
 Status: done
 Vertical: all
-Actor: owner, administrator, manager
+Actor: owner, administrator, manager; the assistant, with the session of whoever speaks
 Screen: Notebook
 Steps:
 1. Tap the period, at the top of the notebook, and choose another: "Today", "Yesterday", "Last 7 days", "Last 30 days",
@@ -471,11 +477,14 @@ changes.
 Involved: REPORTS-F01, REPORTS-F08
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:0c1717b9e2c3 -->
+<!-- from WORKBOOK.md sha256:90441a1c9544 -->
 
 Everything can be asked for through the screen and the API, with the same rules and permissions. The usual assistant
-(with the session of whoever asks) can be asked which reports are saved; asking for and
-calculating blocks is done in the notebook, where the assistant uses the tools the notebook offers it while it is open.
+(with the session of whoever asks) does with the reports and their blocks the same as the screen, each change with its
+card. Asking for a new block or for a change in one is done in the notebook, where the assistant uses the tools the
+notebook offers it while it is open, and there it is calculated again and its type of chart is chosen; that is why only
+the notebook and the Home panel use `reports.block.run`, `reports.block.recalculate`, `reports.block.set_chart`,
+`reports.tool.list` and `reports.source.list`.
 
 ### What it offers: queries
 <!-- from WORKBOOK.md sha256:2f50fab19a50 -->
