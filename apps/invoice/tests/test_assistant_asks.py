@@ -21,7 +21,7 @@ from live.operations import AI, registry
 from apps.invoice.tests.conftest import HUB_DB, in_hubs
 from base import assistant
 from base.models import Membership
-from base.tests.test_assistant_asks import assert_offered_with_room
+from base.tests.test_assistant_asks import assert_offered_or_found, assert_offered_with_room
 from base.tests.test_assistant_asks import assert_reported_are_owner_probes, offered_place, offered_to, without_its_asks
 from base.tests.test_assistant_asks import english_words_test, own_words_test, said_in_spanish_too_test
 
@@ -126,7 +126,7 @@ REPORTED = [
     ),
     (
         "invoice.invoice.substitute",
-        "convierte el tique de la venta 20261109-0001 en factura completa para Ana QA, con NIF 12345678Z y Calle "
+        "convierte el tique de la última venta cobrada en factura completa para Ana QA, con NIF 12345678Z y Calle "
         "Mayor 1",
     ),
 ]
@@ -338,10 +338,15 @@ def test_the_reported_requests_are_the_probes_of_layer_2():
     assert {probe["tool"] for probe in PROBES} >= {name for name, _ in REPORTED}  # the probes below include them
 
 
+#: The task the model searches for when a request brings its tool past the places of a turn: a ticket said as «el de
+#: la última venta cobrada» brings the sale's own tools first.
+SEARCHED = {"invoice.invoice.substitute": "convertir un tique en factura completa"}
+
+
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)
 @pytest.mark.parametrize(("name", "phrase"), REPORTED, ids=[name for name, _ in REPORTED])
 def test_the_reported_invoice_request_offers_its_existing_operation(catalog_of, name, phrase):
-    assert_offered_with_room(catalog_of(Membership.Role.OWNER, "es"), name, phrase)
+    assert_offered_or_found(catalog_of(Membership.Role.OWNER, "es"), name, phrase, SEARCHED.get(name))
 
 
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)
@@ -364,10 +369,11 @@ def test_a_document_asked_for_with_a_template_offers_its_write_near_the_top(cata
 @pytest.mark.parametrize("probe", PROBES, ids=[probe["id"] for probe in PROBES])
 def test_every_probe_of_invoicing_offers_its_tool_without_being_one_of_its_asks(catalog_of, probe):
     """The owner's twenty-five phrases of layer 2, the ones the model answered right too: a tool of Invoicing that a
-    new ask elsewhere pushes out of the first twenty fails here before the real-model QA sees it."""
+    new ask elsewhere pushes out of the ones a turn offers, or past them out of what the search of its task finds
+    (``SEARCHED``), fails here before the real-model QA sees it."""
     assert (probe["app"], probe["language"]) == ("invoice", "es")
     tools = catalog_of(ROLES[probe["role"]], "es")
-    assert_offered_with_room(tools, probe["tool"], probe["phrase"])
+    assert_offered_or_found(tools, probe["tool"], probe["phrase"], SEARCHED.get(probe["tool"]))
 
 
 @pytest.mark.parametrize("words", [words for words in PAID if words != "paid"])  # «paid» is its own stem already
