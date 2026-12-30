@@ -118,6 +118,8 @@ class BaseConfig(LiveAppConfig):
             ("app", *beside_names(names, OUT_OF_THE_MENU + INTO_THE_MENU)),
             ("disable", *beside_names(names, OUT_OF_THE_MENU)),
             ("enable", *beside_names(names, INTO_THE_MENU)),
+            # «Import» is an action asked; said of one, it is the load itself (its report, never one of Reports).
+            ("import", "the import", "last import", "yesterday's import", "today's import"),
         )
 
     def ready(self) -> None:

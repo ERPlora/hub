@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { defineComponent } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
-import { goTo } from './route';
+import { goTo, isOpen } from './route';
 
 const Screen = defineComponent({ render: () => null });
 
@@ -55,5 +55,14 @@ describe('goTo', () => {
     const router = await appRouter();
     await goTo(router, '/customer/customers');
     await expect(goTo(router, '/customer/customers')).resolves.toBeUndefined();
+  });
+});
+
+describe('isOpen', () => {
+  it('is the screen open with or without a final slash, and not another screen, record, query or an address outside', async () => {
+    const router = await appRouter();
+    await goTo(router, '/customer/customers?page=2');
+    const asked = ['/customer/customers?page=2', '/customer/customers/?page=2', '/customer/customers', '/customer/customers?page=3', '/customer/customers/1', '//customer/customers?page=2', 42];
+    expect(asked.map((route) => isOpen(router, route))).toEqual([true, true, false, false, false, false, false]);
   });
 });

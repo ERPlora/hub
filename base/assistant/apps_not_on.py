@@ -3,7 +3,7 @@ the switch a turn offers for them (``with_switch``).
 
 A turn offers only the tools of the apps on (``base.assistant.tools.catalog``), so the model never knew that an app off
 did what was asked: it said it could not, or did something else with the tools it had. An app not on is named when the
-person's words, or the model's searches, say its name (``_names``) and it has a tool among the places a turn gives with
+person's words, or the model's searches, say its name (``names``) and it has a tool among the places a turn gives with
 every app on: as ``base.app.get`` reads it (its name, its state and what it is for), best first and ``NAMED`` at most.
 Whoever may turn apps on is offered ``base.app.enable``, whose card asks before it does. Its own tools stay out until it
 is on. What the apps on do names none: «¿cuántos servicios tengo?» says no app off, though one of their tools may rank
@@ -57,7 +57,7 @@ def named(ctx: OperationContext, texts: Iterable[str], searched: Iterable[str]) 
     on = tools.active_apps(ctx.scope)
     shown = {config.label for config in home.shown_modules.shown_modules()}
     not_on = shown - set(on)
-    called = {label for label in not_on if not words.isdisjoint(_names(label, ctx.language))}
+    called = {label for label in not_on if not words.isdisjoint(names(label, ctx.language))}
     if not called:
         return []
     every = tools.catalog(ctx, active_labels={*on, *not_on})
@@ -76,7 +76,7 @@ def _sharing(ctx: OperationContext, label: str, on: set[str], said: set[str]) ->
     name, which ``said`` says whole: as ``base.app.get`` reads each, named as the first that has it. Not one whose
     longer name ``said`` says whole («reservas online»), nor one that has only a part of ``label``'s («reservas online»
     is not «Reservas»; «bandeja de correo» is not «Bandeja de WhatsApp»)."""
-    name = _names(label, ctx.language)
+    name = names(label, ctx.language)
     if not name <= said:
         return []
     sharing = []
@@ -100,11 +100,11 @@ def _titles(label: str, language: str) -> tuple[tuple[str, frozenset[str], str],
         app = str(config.verbose_name)
         sections = [(f"{app} › {nav.label}", frozenset(stems(str(nav.label))), nav.permission or "")
                     for nav in getattr(config, "navigation", None) or []]
-    return ((app, _names(label, language), ""), *sections)
+    return ((app, names(label, language), ""), *sections)
 
 
 @cache
-def _names(label: str, language: str) -> frozenset[str]:
+def names(label: str, language: str) -> frozenset[str]:
     """The stems of app ``label``'s name in ``language``, as the person's menu says it: compared with the words as they
     are said, never with what they also mean («precio» is no Price Lists; «reservas» is Reservations)."""
     with translation.override(language):
@@ -133,8 +133,6 @@ def with_switch(offered: list[Operation], person: dict[str, Operation], apps: li
     """``offered`` with ``base.app.enable`` before the search of the rest, its last, when one of ``apps`` is off, the
     person may turn it on (it is in ``person``, their catalogue) and the turn does not offer it already: every tool
     offered keeps its place."""
-    if not offered or ENABLE not in person or any(op.name == ENABLE for op in offered):
+    if ENABLE not in person or not any(app["state"] == "off" for app in apps):
         return offered
-    if not any(app["state"] == "off" for app in apps):
-        return offered
-    return [*offered[:-1], person[ENABLE], offered[-1]]
+    return relevance.before_search(offered, person[ENABLE])

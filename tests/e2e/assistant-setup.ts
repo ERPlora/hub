@@ -8,11 +8,15 @@
 import type { Probe } from './assistant-probes.ts';
 
 export interface SetupStep {
+  /** The name a later step takes a value of its result by (`{"$ref": "<id>", "take": "id"}`, assistant-golden.ts). */
+  id?: string;
   /** The operation (`table.zone.create`), run as a confirmed tool call. */
   tool: string;
   arguments: Record<string, unknown>;
   /** The names of the records it makes, as the probes name them. */
   provides: string[];
+  /** It reaches the business from outside (a customer's message), so the platform runs it, not the owner. */
+  outside?: true;
 }
 
 /** What the Hub's tool runner answered one step (`live.assistant.run_tool`). */
@@ -39,7 +43,9 @@ function stepOf(entry: unknown, where: string): SetupStep {
   if (!isObject(entry.arguments)) throw new Error(`${where}: its arguments are an object`);
   const provides = entry.provides;
   if (!Array.isArray(provides) || provides.some((name) => typeof name !== 'string' || !name.trim())) throw new Error(`${where}: provides is a list of names`);
-  return { tool: entry.tool, arguments: entry.arguments, provides: provides as string[] };
+  if (entry.id !== undefined && typeof entry.id !== 'string') throw new Error(`${where}: its id is a text`);
+  if (entry.outside !== undefined && entry.outside !== true) throw new Error(`${where}: outside is true or absent`);
+  return { ...(entry.id ? { id: entry.id } : {}), tool: entry.tool, arguments: entry.arguments, provides: provides as string[], ...(entry.outside ? { outside: true } : {}) };
 }
 
 /** The steps of a setup file; anything else stops the run, naming the step. */
@@ -80,13 +86,14 @@ export function withDates(steps: SetupStep[], today: string): SetupStep[] {
 
 const entityOf = (tool: string): string => tool.split('.').slice(0, 2).join('.');
 
-/** What the setup made: a step's names count only when it ran and its result names each of them. */
+/** What the setup made: a step's names count only when it ran and its result names each of them (or, from outside,
+ *  what it sent: the platform does not say it back). */
 export function settled(steps: SetupStep[], results: StepResult[]): SetupRun {
   if (results.length !== steps.length) throw new Error(`the setup answered ${steps.length} steps, ${results.length} results`);
   const run: SetupRun = { provided: {}, failed: [] };
   steps.forEach((step, index) => {
     const result = results[index];
-    const content = result.content.toLowerCase();
+    const content = `${result.content}${step.outside ? JSON.stringify(step.arguments) : ''}`.toLowerCase();
     const unnamed = step.provides.filter((name) => !content.includes(name.toLowerCase()));
     let why = '';
     if (result.outcome !== 'ok') why = `${result.outcome} ${result.code}`.trim();
@@ -133,47 +140,10 @@ export function missingFor(probe: Probe, run: SetupRun): string[] {
   return names.filter((name) => !made(name, all)).map((name) => `it names «${name}», which the setup does not make`);
 }
 
-/**
- * The Hub's side (`manage.py shell --hub a -c`): each step of `QA_SETUP_FILE` run as a confirmed tool call of `a`'s
- * owner, by the same runner the assistant uses (`live.assistant.run_tool`: the operation's own validation, permissions
- * and transaction). It prints one line of JSON, what each step answered.
- */
-export const SETUP_PY = `
-import json, os
-from base.models import Membership
-from base.permissions import access_for
-from live import assistant as shared
-from live.context import OperationContext, Scope
-from live.operations import get
-
-scope = Scope("host", "a")
-member = Membership.objects.filter(host="a", role=Membership.Role.OWNER).select_related("user").first()
-if member is None:
-    raise SystemExit("the setup runs as the owner of a, who has not signed in to it yet")
-owner = member.user
-ctx = OperationContext(scope=scope, actor=owner, permissions=access_for(owner, scope), language="es")
-with open(os.environ["QA_SETUP_FILE"], encoding="utf-8") as handle:
-    steps = json.load(handle)
-results = []
-for step in steps:
-    outcome = shared.run_tool(ctx, get(step["tool"]), json.dumps(step["arguments"]))
-    results.append({"outcome": outcome.outcome, "code": outcome.code, "content": outcome.content})
-print(json.dumps(results))
-`;
-
 export type ShellCommand = { file: string; args: string[]; env: Record<string, string> };
 
 /** How `script` runs in the Hub's shell on `a`, from its checkout: `env` without its unset variables, `extra` on top. */
 export function hubShellCommand(script: string, env: Record<string, string | undefined>, extra: Record<string, string>): ShellCommand {
   const base = Object.fromEntries(Object.entries(env).filter((entry): entry is [string, string] => entry[1] !== undefined));
   return { file: 'uv', args: ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', script], env: { ...base, ...extra } };
-}
-
-/** How the setup runs from the Hub's checkout, its steps (dated) in `file`. */
-export const setupCommand = (file: string, env: Record<string, string | undefined>): ShellCommand =>
-  hubShellCommand(SETUP_PY, env, { QA_SETUP_FILE: file });
-
-/** What each step answered, from the shell's output (its last line). */
-export function parseSetupRun(output: string): StepResult[] {
-  return JSON.parse(output.trim().split('\n').at(-1) ?? '[]') as StepResult[];
 }

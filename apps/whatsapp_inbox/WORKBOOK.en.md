@@ -411,7 +411,7 @@ Involved: the business's team (the people with access to the inbox), the bell in
 notifications, BASE-F113, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F08 Answer from the WhatsApp Business app on the phone
-<!-- from WORKBOOK.md sha256:443aac92256d -->
+<!-- from WORKBOOK.md sha256:49de2630c58d -->
 Status: done
 Actor: owner
 Screen: Inbox
@@ -419,6 +419,8 @@ Steps:
 1. Answer as always from the WhatsApp Business app on the phone.
 2. The answer shows in the thread as a message from the business, marked "From the phone".
 3. It does not count in **Unread**, and the automatic answer stops answering in that conversation.
+   The away or greeting message the app sends by itself also shows in the thread, but it is not an answer: the customer
+   is still waiting and the automatic answer keeps answering.
 4. When you write from the phone to someone who has never written to the business, their conversation shows all the same,
    and the composer says "This customer hasn't written to you yet…": from the Hub only **Template** sends until they
    reply.
@@ -428,7 +430,7 @@ If it fails: if it does not arrive, the thread does not show it; the phone still
 Involved: erplora.com, the WhatsApp Business app on the phone, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F09 See who is waiting for an answer
-<!-- from WORKBOOK.md sha256:fd7773cc0c0f -->
+<!-- from WORKBOOK.md sha256:a27a822f6b15 -->
 Status: done
 Actor: everyone
 Screen: Inbox
@@ -443,7 +445,7 @@ Steps:
    counts the
    conversations an automatic answer could not answer, marked "Needs attention" next to the name. It goes down
    by itself as soon as someone answers (from the Hub or from the phone), leaves it pending or closes it, and it does
-   not show when nobody is waiting.
+   not show when nobody is waiting. The phone's away or greeting message does not count as an answer.
 3. In the installed app, each message from a customer that is left unanswered alerts with a system notification,
    with their name and what they wrote (without a name, their number, masked to whoever does not see the customers'
    contact details); tapping it opens that conversation in the **Inbox**. The one of an assigned conversation tells
@@ -653,7 +655,7 @@ offered to them again.
 Involved: APPOINTMENT-F02, RESERVATION-F05, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F38
 
 ### WHATSAPP_INBOX-F20 When the assistant cannot answer
-<!-- from WORKBOOK.md sha256:6f493b6b5c26 -->
+<!-- from WORKBOOK.md sha256:7eeb7da6fe36 -->
 Status: done
 Actor: system
 Screen: WhatsApp: the customer's chat; Inbox
@@ -667,7 +669,7 @@ Steps:
 4. The mark is set in that case (also when the assistant does not answer because its messages of the plan for this month
    are spent), when the automatic answer does not answer because the number is not connected, when they were told to wait
    and nobody approves what they asked for and when the assistant answers that it does not know something and that
-   someone from the team will reply.
+   someone from the team will reply as soon as possible.
 5. The mark is removed as soon as someone from the business answers them (from the inbox or from the phone) or
    leaves it pending or closed.
 In: what the assistant answered in that turn.
@@ -676,7 +678,7 @@ If it fails: if the mark cannot be set, the apology goes out all the same and th
 Involved: WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F43, BASE-F104
 
 ### WHATSAPP_INBOX-F21 The customer asks for an appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:028e85282b00 -->
+<!-- from WORKBOOK.md sha256:423694a7738a -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -690,7 +692,7 @@ Steps:
 4. The assistant follows the conversation: it puts together what she said in this message and in the ones before, asks
    only for what is missing and looks at the slots that are really free. With service, day and time said and that time
    free, it proposes booking it with the professional who works at that time; if not, it answers with a short numbered
-   list of slots (F19). The assistant never chooses the time for her nor proposes twice what she already asked for.
+   list of slots (F19). The assistant never chooses the time for her nor proposes twice what she already asked for (F24).
 5. The appointment it wants to book waits for you in Automations, in **Waiting for your answer**, with whom it is
    for, with whom and which services, by their name ("Services: Haircut"). Meanwhile she gets a message to wait, one per
    proposal and in the language she writes in, such as "Let me check it with the salon, I will confirm shortly."; with
@@ -769,7 +771,7 @@ Involved: APPOINTMENT-F03, APPOINTMENT-F18, CUSTOMER-F11, FLOW-F31, FLOW-F33, WH
 WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### WHATSAPP_INBOX-F24 The guest asks for a table on WhatsApp
-<!-- from WORKBOOK.md sha256:20dab2dbfe0b -->
+<!-- from WORKBOOK.md sha256:0003d8ba88c0 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -783,8 +785,9 @@ Steps:
 4. The assistant follows the conversation: it puts together what they said in this message and in the ones before and
    asks only for what is missing. It is checked whether that day opens, the slots and the free tables; the time and how
    many they are are said by the guest, never by the assistant. What they already asked for is not proposed twice
-   because they then say thanks or ask something; if they ask about it, the assistant does not know whether you have seen
-   it, so it only tells them that it is not confirmed yet.
+   because they then say thanks or ask something: the assistant knows how each thing it proposed in that conversation
+   stands (waiting for you, you said no, nobody answered in time or already done), answers what it is asked and speaks of it
+   only if they ask. After a **No** it does not propose it again, unless the customer asks for it again.
 5. If there is room, the assistant proposes booking it; if not, it offers them other times in a short numbered list
    (F19) or to put them on the waiting list.
 6. The booking (or the entry on the waiting list) waits for you in Automations, in **Waiting for your answer**, and they
@@ -1223,7 +1226,7 @@ says how many characters fit.
 Involved: WHATSAPP_INBOX-F32, STAFF-F01
 
 ### WHATSAPP_INBOX-F41 The automatic answer goes quiet when a person answers
-<!-- from WORKBOOK.md sha256:100debadca8e -->
+<!-- from WORKBOOK.md sha256:4d1a3c17de4e -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox; WhatsApp: the customer's chat
@@ -1233,6 +1236,10 @@ Steps:
 2. From then on the automatic answer does not answer in that conversation, not even what the assistant had half done. It
    keeps answering in the others. What the automatic answer itself, another automation, the assistant or an API
    key sends does not pause it.
+   Neither does the away or greeting message the WhatsApp Business app sends by itself from the phone. WhatsApp does not
+   say which message is automatic, so one that leaves the phone within 15 seconds of a message from the customer is taken
+   for automatic: a person has no time to read it and answer. If someone on the team already has the conversation, such a
+   quick message counts as their answer, but it does not make the pause longer.
 3. Opening the conversation shows, above the thread, "The automatic answer is paused in this conversation. The pause
    ends: 18:30." (with the day, if it is not today), with **Resume the automatic answer** (only the icon).
 4. It comes back by itself 4 hours after the last thing the team did in it (each message counts from zero again) or when
@@ -1271,7 +1278,7 @@ Involved: FLOW-F33, FLOW-F34, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F15, WHATSAPP_I
 WHATSAPP_INBOX-F43, WHATSAPP_INBOX-F44
 
 ### WHATSAPP_INBOX-F43 The customer asks about the business on WhatsApp
-<!-- from WORKBOOK.md sha256:36f0b786118b -->
+<!-- from WORKBOOK.md sha256:75908f38445a -->
 Status: done
 Actor: customer
 Screen: WhatsApp: the customer's chat
@@ -1283,7 +1290,7 @@ Steps:
    map, the phone, the email, the social profiles and the "About us" of your published website; and the products or services
    with their price, their description and their allergens.
 3. What is not there (`Do you have a terrace?`) it does not make up: it says it does not know and that someone from the team
-   will answer, and the conversation is left "Needs attention" (F20).
+   will answer as soon as possible, without saying when, and the conversation is left "Needs attention" (F20).
 4. With "Book appointments" or "Book a table" they can ask and book in the same conversation. With "Answer questions", whoever
    asks for a booking is told that the team will answer, and the conversation is left "Needs attention".
 In: their message, what was said before in the conversation (F24) and what the business makes public, read at that moment. Of

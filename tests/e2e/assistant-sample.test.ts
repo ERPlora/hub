@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Expect, Probe, Role } from './assistant-probes';
-import { sampleChoice, sampleProbes } from './assistant-sample';
+import { sameProbes, sampleChoice, sampleProbes } from './assistant-sample';
 
 const EXPECTS: Expect[] = ['read', 'card', 'refused', 'docs'];
 
@@ -72,5 +72,16 @@ describe('sampleProbes', () => {
     expect(spanish).toBeGreaterThanOrEqual(85);
     expect(spanish).toBeLessThanOrEqual(92);
     for (const expectation of EXPECTS) expect(drawn.filter((probe) => probe.expect === expectation).length).toBe(25);
+  });
+});
+
+describe('sameProbes', () => {
+  it('asks the phrases an earlier run asked, though the corpus has grown since', () => {
+    const asked = ['p007', 'p003'].map((probe) => ({ probe }));
+    expect(ids(sameProbes(corpus(20), asked))).toEqual(['p003', 'p007']);
+  });
+
+  it('stops when one of them is no longer in the corpus, naming it', () => {
+    expect(() => sameProbes(corpus(5), [{ probe: 'p001' }, { probe: 'p017' }])).toThrow(/p017/);
   });
 });

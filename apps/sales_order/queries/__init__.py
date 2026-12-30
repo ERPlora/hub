@@ -7,4 +7,5 @@ from . import (
     catalog as catalog,
     customers as customers,
     orders as orders,
+    said as said,
 )

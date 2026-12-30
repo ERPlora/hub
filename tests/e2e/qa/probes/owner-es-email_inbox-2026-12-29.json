@@ -1,0 +1,12 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.es.email_inbox.account.list","app":"email_inbox","tool":"email_inbox.account.list","role":"owner","language":"es","phrase":"¿qué direcciones de correo tenemos metidas en el programa?","expect":"read","notes":"EMAIL_INBOX-F01"},
+    {"id":"owner.es.email_inbox.agent.list","app":"email_inbox","tool":"email_inbox.agent.list","role":"owner","language":"es","phrase":"¿quién del equipo puede leer el correo del negocio?","expect":"read","notes":"EMAIL_INBOX-F02"},
+    {"id":"owner.es.email_inbox.conversation.list","app":"email_inbox","tool":"email_inbox.conversation.list","role":"owner","language":"es","phrase":"¿nos queda algún correo por responder desde el lunes?","expect":"read","notes":"EMAIL_INBOX-F11"},
+    {"id":"owner.es.email_inbox.conversation.list.search","app":"email_inbox","tool":"email_inbox.conversation.list","role":"owner","language":"es","phrase":"busca los correos que hablen de cambiar la cita","expect":"read","notes":"EMAIL_INBOX-F11"},
+    {"id":"owner.es.email_inbox.conversation.list.other","app":"email_inbox","tool":"email_inbox.conversation.list","role":"owner","language":"es","phrase":"los boletines y la publicidad que han caído en «otros», enséñamelos","expect":"read","notes":"EMAIL_INBOX-F06"},
+    {"id":"owner.es.email_inbox.draft.list","app":"email_inbox","tool":"email_inbox.draft.list","role":"owner","language":"es","phrase":"¿tengo algún correo a medio escribir?","expect":"read","notes":"EMAIL_INBOX-F26"},
+    {"id":"owner.es.email_inbox.draft.list.scheduled","app":"email_inbox","tool":"email_inbox.draft.list","role":"owner","language":"es","phrase":"¿qué correos he dejado programados para que salgan solos?","expect":"read","notes":"EMAIL_INBOX-F29"}
+  ]
+}

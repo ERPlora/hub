@@ -38,8 +38,10 @@ def writes(text: str, number: int) -> None:
     receive(f"wamid.IN{number}", "34600111222", contact_name="Lucía", text=text, sent_at=NOW.isoformat())
 
 
-def echo() -> None:
-    receive("wamid.ECHO", "34600111222", direction="outbound", text="Hola Lucía, soy Luis", contact_name="", sent_at=NOW.isoformat())
+def echo(text: str = "Hola Lucía, soy Luis", after: dt.timedelta = dt.timedelta(minutes=1)) -> None:
+    """What leaves the phone ``after`` the customer's message."""
+    sent_at = (NOW + after).isoformat()
+    receive("wamid.ECHO", "34600111222", direction="outbound", text=text, contact_name="", sent_at=sent_at)
 
 
 def used() -> list[tuple[str, bool]]:
@@ -119,6 +121,30 @@ def test_a_person_who_steps_in_while_the_assistant_thinks_is_the_only_voice(gate
 
     assert outbound() == [THANKS, "Hola Lucía, soy Luis"]
     assert Conversation.objects.get().needs_attention is False
+
+
+def test_the_away_message_of_the_phone_while_the_assistant_thinks_does_not_lose_its_answer(gateway, tick, monkeypatch):
+    from base.assistant import once
+
+    restaurant()
+    door_takes(gateway, 3)
+    gateway.reply(CHAT, json=said("Sí, hoy abrimos a las 20:00."))
+    turn = once.turn
+
+    def away_meanwhile(*args, **kwargs):
+        echo("No estamos disponibles", dt.timedelta(seconds=3))
+        return turn(*args, **kwargs)
+
+    monkeypatch.setattr(once, "turn", away_meanwhile)
+    writes("Hola, ¿abrís hoy?", 1)
+    tick()
+    assert outbound()[-1] == "Sí, hoy abrimos a las 20:00."
+
+    gateway.reply(CHAT, json=said("¿Cuántos sois?"))
+    monkeypatch.setattr(once, "turn", turn)
+    writes("Quiero mesa", 2)
+    tick()
+    assert outbound()[-1] == "¿Cuántos sois?"
 
 
 def test_the_guest_who_waits_for_your_yes_is_told_once_in_their_language(

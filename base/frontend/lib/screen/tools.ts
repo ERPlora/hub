@@ -9,7 +9,7 @@ import { fillField } from './fill';
 import { settled, topLayer } from './layer';
 import { mayPress, nameOf, press } from './press';
 import { type Numbered, type Reading, readScreen, type ScreenReading } from './reading';
-import { goTo } from './route';
+import { goTo, isOpen } from './route';
 
 const READ =
   'Reads the screen the person has open, or goes to a route of the app first and reads it: its title, its fields (label, kind, whether required, options, value, visible error) and its buttons, each with a number of this reading. `route` is one of the `Screens` of the index, which has those of the apps, or the one of a record below it. Pass `press` with the number of a button, tab or row of the last reading to press it and read what it opens; a button that saves, sends, charges or deletes is never pressed.';
@@ -32,8 +32,9 @@ const FILL_PARAMETERS = {
 
 type Status = 'set' | 'missing' | 'invalid' | 'read_only' | 'changed' | 'person';
 
-/** A number given with a route is of the screen it leaves, or a guess at one not read yet. */
-const NOT_PRESSED = 'Nothing was pressed: `press` takes a number of the last reading, which is now this one.';
+/** A number given with the route of another screen is of the screen it leaves, or a guess at one not read yet. */
+const NOT_PRESSED =
+  'Nothing was pressed: `press` takes a number of the last reading, which is now this one. To press, call screen_read again with only `press` and a number of this reading.';
 
 interface Outcome {
   field: number;
@@ -70,6 +71,11 @@ class Screen {
     return this.last.reading;
   }
 
+  /** The window or page of the last reading. */
+  get layer(): HTMLElement | undefined {
+    return this.last?.layer;
+  }
+
   /** What `n` of the last reading names, still there. */
   numbered(n: unknown): Numbered | undefined {
     const one = this.current().numbered.get(Number(n));
@@ -91,7 +97,8 @@ function readTool(screen: Screen, router: Router): AssistantPageTool {
     description: READ,
     parameters: READ_PARAMETERS,
     run: async ({ route, press: n }) => {
-      if (route !== undefined) {
+      // The route of the screen open, given with a number, only repeats where it is: the number is of its last reading.
+      if (route !== undefined && (n === undefined || !isOpen(router, route))) {
         await goTo(router, route);
         await settled();
         return n === undefined ? screen.read() : { note: NOT_PRESSED, ...screen.read() };
@@ -153,6 +160,19 @@ async function fillAll(screen: Screen, asked: { field: number; value: unknown }[
   return outcomes.map((outcome) => (typeof outcome === 'function' ? outcome() : outcome));
 }
 
+/** Nothing of the screen keeps the focus: a field left with it opens a tablet's keyboard over the form to check. A
+ *  date picker gives the focus back to what had it, so it goes before filling too. */
+function letGo(layer: HTMLElement | undefined): void {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && layer?.contains(active)) active.blur();
+}
+
+/** The person's focus outside the screen, as in the assistant's box, goes back where it was. */
+function giveBack(focused: Element | null, layer: HTMLElement | undefined): void {
+  if (!(focused instanceof HTMLElement) || !focused.isConnected || layer?.contains(focused)) return;
+  if (focused !== document.activeElement) focused.focus({ preventScroll: true });
+}
+
 function fillTool(screen: Screen): AssistantPageTool {
   return {
     name: 'screen_fill',
@@ -161,10 +181,12 @@ function fillTool(screen: Screen): AssistantPageTool {
     run: async ({ fields }, signal) => {
       if (!Array.isArray(fields) || !fields.length) throw new Error('Give the fields to fill: [{"field": 3, "value": "…"}].');
       const focused = document.activeElement;
+      letGo(screen.layer);
       try {
         return { fields: await fillAll(screen, fields as { field: number; value: unknown }[], signal) };
       } finally {
-        if (focused instanceof HTMLElement && focused !== document.activeElement && focused.isConnected) focused.focus({ preventScroll: true });
+        letGo(screen.layer);
+        giveBack(focused, screen.layer);
       }
     },
   };

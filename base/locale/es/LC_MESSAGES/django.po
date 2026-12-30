@@ -2575,6 +2575,10 @@ msgstr "Ajustes"
 msgid "This app has no help yet."
 msgstr "Esta app aún no tiene ayuda."
 
+#: queries/app_help.py
+msgid "This help has no task with that id."
+msgstr "Esta ayuda no tiene ninguna tarea con ese identificador."
+
 #: allergens.py
 msgctxt "allergen"
 msgid "Gluten"
@@ -3412,6 +3416,10 @@ msgstr "Escribe el color como #RRGGBB (por ejemplo #6366f1)."
 #: base/assistant/browser_mode.py
 msgid "The assistant of the browser is not turned on in this business."
 msgstr "El asistente del navegador no está activado en este negocio."
+
+#: base/assistant/server_chat.py
+msgid "The assistant's chat does not run on the server here: use the assistant that works from the browser."
+msgstr "Aquí el chat del asistente no funciona en el servidor: usa el asistente que trabaja desde el navegador."
 
 msgid "automatic reply paused until"
 msgstr "respuesta automática en pausa hasta"

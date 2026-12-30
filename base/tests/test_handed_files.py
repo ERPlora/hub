@@ -20,6 +20,7 @@ from apps.staff.models import Member
 from base.models import Membership
 from base.schemas.assistant import A_HANDED_FILE
 from base.tenancy.tests.business import HUB_DB, in_business_a
+from base.tests.assistant_context import told_in
 from base.tests.test_services_data import person
 
 __all__ = ["in_business_a"]
@@ -82,7 +83,7 @@ def test_the_model_hears_the_files_name_never_its_content_in_this_round_or_the_n
     plan = turn(owner, "inventory.product.export")
 
     [result] = plan["append"]
-    told = json.loads(result["content"])
+    told = told_in(result)
     assert {key: value for key, value in told.items() if key != "handed"} == {
         "filename": "inventario-productos.csv",
         "content_type": "text/csv",
