@@ -10,15 +10,13 @@ from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 from apps.customer.search import name_key
-from base.models.inbox import Assignment, InternalNote
+from base.models.inbox import Assignment, AutoReplyPause, InternalNote
 
 #: Meta's customer service window: free text only this long after the customer's last message.
 WINDOW = dt.timedelta(hours=24)
 
 
-
-
-class Conversation(Assignment, UUIDModel):
+class Conversation(Assignment, AutoReplyPause, UUIDModel):
     """One customer's WhatsApp number and everything said with it."""
 
     class Status(models.TextChoices):
