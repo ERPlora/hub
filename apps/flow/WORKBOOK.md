@@ -1401,8 +1401,8 @@ Pasos:
      además otra acción suya para que quien fue avisado no quede olvidado, como marcar su conversación.
      Cuando cada mensaje de una conversación arranca una ejecución (WHATSAPP_INBOX-F24), el asistente oye además qué
      cambios pidió ya en ella en las últimas 72 horas y cómo está cada uno: espera un sí, alguien dijo que no, nadie
-     contestó a tiempo, está hecho o no se pudo hacer. Uno igual a otro que aún espera, con los mismos datos, no se propone
-     dos veces: el asistente oye que ya espera y el historial dice que lo ha intentado y no se ha aceptado;
+     contestó a tiempo, está hecho o no se pudo hacer. Uno que haría lo mismo que otro que aún espera, aunque cambien
+     el motivo o las notas que escribe al lado, no se propone dos veces: el asistente oye que ya espera y el historial dice que lo ha intentado y no se ha aceptado;
    - con «Que lo haga por su cuenta», se hace en el acto, como la automatización, con las mismas comprobaciones
      que su botón en la pantalla; si pide varios a la vez, se hacen todos y se le devuelve lo que pasó con cada uno.
      Anular una reserva o una cita nunca se le ofrece así.

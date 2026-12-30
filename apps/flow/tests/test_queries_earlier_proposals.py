@@ -10,7 +10,7 @@ from apps.flow.models import Flow, FlowRun, Question
 from apps.flow.queries import earlier_proposals
 from apps.flow.queries.reads import TURN
 
-from .conftest import HUB_DB, make_flow
+from .conftest import HUB_DB, ctx_for, make_flow
 
 pytestmark = HUB_DB
 
@@ -103,9 +103,9 @@ def test_only_a_change_of_the_same_data_that_still_waits_is_the_same(flow):
     waiting = proposed(flow, "pending", outputs=held)
     FlowRun.objects.filter(pk=waiting.run_id).update(status=FlowRun.Status.ASKING)
     now = a_run(flow)
-    assert earlier_proposals.already_waits(now, op, '{"name": "Lucía", "notes": ""}')
-    assert not earlier_proposals.already_waits(now, op, '{"name": "Ana"}')
-    assert not earlier_proposals.already_waits(now, op, "no JSON")
-    assert not earlier_proposals.already_waits(now, registry["customer.customer.update"], '{"name": "Lucía"}')
+    assert earlier_proposals.already_waits(ctx_for("hub_owner"), now, op, '{"name": "Lucía", "notes": ""}')
+    assert not earlier_proposals.already_waits(ctx_for("hub_owner"), now, op, '{"name": "Ana"}')
+    assert not earlier_proposals.already_waits(ctx_for("hub_owner"), now, op, "no JSON")
+    assert not earlier_proposals.already_waits(ctx_for("hub_owner"), now, registry["customer.customer.update"], '{"name": "Lucía"}')
     Question.objects.update(status=Question.Status.REJECTED)
-    assert not earlier_proposals.already_waits(now, op, '{"name": "Lucía"}')
+    assert not earlier_proposals.already_waits(ctx_for("hub_owner"), now, op, '{"name": "Lucía"}')

@@ -2,17 +2,17 @@
 «Ask me first»), and how each one stands now: each message starts a run of its own, which would know nothing of them."""
 
 import datetime as dt
-import json
 
-import pydantic
 from django.db.models import QuerySet
 from django.utils import timezone
+from live.context import OperationContext
 from live.operations import Operation
 
 from apps.flow.models import FlowRun, Question
 from base.business import business_zone
 
 from .questions import proposal_held
+from .same_change import decides
 
 #: How far back they are looked for, as long as a proposal waits for its answer, and how many are told at most.
 SINCE = dt.timedelta(hours=72)
@@ -73,19 +73,10 @@ def told(run: FlowRun) -> str:
     return _TOLD % "\n".join(reversed(lines)) if lines else ""
 
 
-def already_waits(run: FlowRun, op: Operation, arguments: str) -> bool:
-    """Whether an earlier run already waits for a yes to ``op`` with the same data as ``arguments`` in the conversation of
-    ``run``: a second one, approved too, would do it twice."""
-    wanted = _data(op, arguments)
+def already_waits(ctx: OperationContext, run: FlowRun, op: Operation, arguments: str) -> bool:
+    """Whether an earlier run already waits for a yes to ``op`` that would do the same as ``arguments`` in the
+    conversation of ``run``: a second one, approved too, would do it twice. ``ctx`` reads the records they name."""
     waiting = _earlier(run).filter(status=Question.Status.PENDING, run__status=FlowRun.Status.ASKING)
-    held = (proposal_held(question.run) or {} for question in waiting)
-    return any(one.get("operation") == op.name and _data(op, one["arguments"]) == wanted for one in held)
-
-
-def _data(op: Operation, arguments: str) -> object:
-    """``arguments`` as ``op`` reads them, so the same data written another way are the same; as they came when it
-    refuses them."""
-    try:
-        return op.input.model_validate(json.loads(arguments or "{}"))
-    except (ValueError, pydantic.ValidationError):
-        return arguments
+    held = [proposal_held(question.run) or {} for question in waiting]
+    same = [one["arguments"] for one in held if one.get("operation") == op.name]
+    return bool(same) and decides(ctx, op, arguments) in [decides(ctx, op, one) for one in same]

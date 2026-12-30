@@ -12,7 +12,21 @@ from apps.reservation.models import Reservation
 from apps.reservation.tests.conftest import make_reservation
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, ctx_for, receive, run
-from apps.whatsapp_inbox.tests.test_relay_auto_replies import CHAT, THANKS, WAIT, door_takes, outbound, restaurant
+from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
+    CHAT,
+    CREATE_APPOINTMENT,
+    MONDAY,
+    THANKS,
+    WAIT,
+    anytime,  # noqa: F401 - the fixture
+    booking,
+    door_takes,
+    outbound,
+    restaurant,
+    salon,
+    wall,
+)
+from base.business import business_zone
 from base.tenancy.context import current_alias
 from base.tests.assistant_turns import error_told, said, wants
 
@@ -107,6 +121,75 @@ def test_while_a_proposal_waits_the_same_one_is_not_made_twice_and_the_question_
     assert f"{BOOK}: it waits for the business's yes" in instructions(gateway)
     assert error_told(gateway.sent(CHAT)[-1]) == "flow.already_waiting"
     assert outbound() == [THANKS, WAIT, PRICE]  # one notice to wait per proposal
+
+
+@pytest.mark.parametrize(
+    "again",
+    [
+        {"attempt_key": "second-try-1"},
+        {"notes": "Lo ha pedido por WhatsApp"},
+        {"internal_notes": "Cliente de WhatsApp"},
+        {"guest_name": "Lucía Pérez"},
+    ],
+)
+def test_the_same_table_is_the_same_proposal_whatever_the_assistant_writes_beside_it(gateway, writes, again):
+    asks_for_a_table(gateway, writes)
+    gateway.reply(CHAT, json=wants(BOOK, table(**again)))
+    gateway.reply(CHAT, json=said(PRICE))
+
+    writes("¿Cuánto cuesta el gazpacho?")
+
+    assert Question.objects.count() == 1
+
+
+def test_the_same_cancellation_with_another_reason_is_not_proposed_twice(gateway, writes):
+    restaurant()
+    door_takes(gateway, 6)
+    standing = make_reservation(guest_phone=f"+{LUCIA}", date=timezone.localdate() + dt.timedelta(days=3))
+    gateway.reply(CHAT, json=wants(CANCEL, {"id": str(standing.id)}))
+    writes("Anula mi reserva")
+    gateway.reply(CHAT, json=wants(CANCEL, {"id": str(standing.id), "reason": "El cliente lo pidió por WhatsApp"}))
+    gateway.reply(CHAT, json=said(PRICE))
+
+    writes("¿Cuánto cuesta el gazpacho?")
+
+    assert Question.objects.count() == 1
+
+
+def test_the_same_appointment_said_by_names_and_with_its_zone_is_not_proposed_twice(gateway, writes, anytime):  # noqa: F811
+    cut, ana = salon()
+    door_takes(gateway, 6)
+    gateway.reply(CHAT, json=wants(CREATE_APPOINTMENT, booking(cut, ana)))
+    writes("Corte el lunes a las 10 con Ana")
+    start = dt.datetime.fromisoformat(wall(MONDAY, "10:00")).replace(tzinfo=business_zone()).isoformat()
+    named = {"services": [{"service": "haircut"}], "staff": "Ana", "start": start}
+    gateway.reply(CHAT, json=wants(CREATE_APPOINTMENT, named))
+    gateway.reply(CHAT, json=said(PRICE))
+
+    writes("¿Cuánto cuesta el tinte?")
+
+    assert Question.objects.count() == 1
+
+
+def test_an_appointment_at_another_time_is_another_proposal(gateway, writes, anytime):  # noqa: F811
+    cut, ana = salon()
+    door_takes(gateway, 6)
+    gateway.reply(CHAT, json=wants(CREATE_APPOINTMENT, booking(cut, ana)))
+    writes("Corte el lunes a las 10 con Ana")
+    gateway.reply(CHAT, json=wants(CREATE_APPOINTMENT, booking(cut, ana, "11:00")))
+
+    writes("Mejor a las 11")
+
+    assert waiting() == 2
+
+
+def test_a_table_for_more_guests_is_another_proposal(gateway, writes):
+    asks_for_a_table(gateway, writes)
+    gateway.reply(CHAT, json=wants(BOOK, table(party_size=4)))
+
+    writes("Al final somos 4")
+
+    assert waiting() == 2
 
 
 def test_an_answer_the_owner_turned_on_before_does_not_wait_for_the_update(gateway, writes):

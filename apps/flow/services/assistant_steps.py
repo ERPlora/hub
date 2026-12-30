@@ -274,12 +274,13 @@ def _asks_first(step: dict, op: Operation) -> bool:
     return op.kind == "command" and step.get("mode", "ask") == "ask"
 
 
-def _waits_already(run: FlowRun, step: dict, op: Operation, arguments: str, fixed: dict) -> bool:
+def _waits_already(ctx: OperationContext, run: FlowRun, step: dict, op: Operation, arguments: str) -> bool:
     """Whether the change the assistant asks for again is one its conversation already waits for a yes to."""
     if not _asks_first(step, op):
         return False
     own, _meanwhile = assistant_waiting.taken(step, op, arguments)
-    return already_waits(run, op, _with_pinned(op, own, fixed))
+    fixed, _empty = _pinned(run, step, op)
+    return already_waits(_step_context(ctx, run, run.flow, op), run, op, _with_pinned(op, own, fixed))
 
 
 @operation(
@@ -317,7 +318,7 @@ def assistant_round(ctx: OperationContext, data: AssistantRoundIn) -> dict:
                 told = PINNED_EMPTY_TOLD % {"fields": ", ".join(f"«{name}»" for name in empty)}
                 content = shared.error_content(PINNED_EMPTY_CODE, told)
                 _log(run, step, "assistant_pinned_empty", now, operation=op.name, fields=empty)
-            elif _waits_already(run, step, op, call.arguments, fixed):
+            elif _waits_already(ctx, run, step, op, call.arguments):
                 content = ALREADY_WAITING
                 _log(run, step, "assistant_used", now, operation=op.name, ok=False)
             elif _asks_first(step, op):
