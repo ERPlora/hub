@@ -6,9 +6,9 @@ import json
 QUOTA = {"used": 1, "limit": 30, "resets_at": "2026-11-01T00:00:00Z", "demo": False}
 
 
-def said(text: str) -> dict:
-    """The step's answer, handed over with its tool."""
-    return wants("answer", {"text": text}, call_id="call_answer", token="token-answer")
+def said(text: str, **also: str) -> dict:
+    """The step's answer, handed over with its tool, and what else its step asks for beside it (``also``)."""
+    return wants("answer", {"text": text, **also}, call_id="call_answer", token="token-answer")
 
 
 def wants(name: str, arguments: dict | str, call_id: str = "call_1", token: str = "token-1") -> dict:

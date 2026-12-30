@@ -394,6 +394,9 @@ class AssistantReportIn(Schema):
     #: Whether the answer's turn brought pages of the web (its ``done.web``): erplora.com then does not mail its text.
     #: None, a browser that does not know.
     web: bool | None = None
+    mode: Literal["server", "browser"] = Field(
+        default="server", description="Which assistant gave the answer: the one of the server or the one of the browser."
+    )
 
 
 class AssistantReportOut(Schema):

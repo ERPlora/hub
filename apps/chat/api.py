@@ -10,7 +10,7 @@ from ninja import Query, Router
 from ninja.decorators import decorate_view
 
 from apps.chat import queries, services
-from apps.chat.schemas import ConversationRef, SettingsIn
+from apps.chat.schemas import ConversationRefIn, SettingsIn
 from apps.chat.schemas.conversations import ConversationListIn, NoticesIn, SendIn, SetStatusIn
 from apps.chat.schemas.messages import AttachmentIn, MessagesIn
 from base.qr import QR_OPENAPI, QrFileIn, served
@@ -46,7 +46,7 @@ async def conversation_list(request, params: Query[ConversationListIn]):
 
 
 @bind(router, "chat.conversation.get", "/chat/conversations/detail")
-async def conversation_get(request, params: Query[ConversationRef]):
+async def conversation_get(request, params: Query[ConversationRefIn]):
     return await run_operation(request, queries.conversations.conversation_get, params)
 
 
@@ -61,7 +61,7 @@ async def conversation_notices(request, params: Query[NoticesIn]):
 
 
 @bind(router, "chat.conversation.read", "/chat/conversations/read")
-async def conversation_read(request, data: ConversationRef):
+async def conversation_read(request, data: ConversationRefIn):
     return await run_operation(request, services.conversations.read, data)
 
 
@@ -71,12 +71,12 @@ async def conversation_set_status(request, data: SetStatusIn):
 
 
 @bind(router, "chat.conversation.block", "/chat/conversations/block")
-async def conversation_block(request, data: ConversationRef):
+async def conversation_block(request, data: ConversationRefIn):
     return await run_operation(request, services.blocking.block, data)
 
 
 @bind(router, "chat.conversation.unblock", "/chat/conversations/unblock")
-async def conversation_unblock(request, data: ConversationRef):
+async def conversation_unblock(request, data: ConversationRefIn):
     return await run_operation(request, services.blocking.unblock, data)
 
 

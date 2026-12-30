@@ -129,3 +129,31 @@ def test_the_new_message_comes_as_one_more_turn_of_the_conversation():
     said = run("whatsapp_inbox.message.get", {"id": str(message.id)})
     assert said.message == f"{AT} Customer: ———\n  {AT} Business: Table confirmed"
     assert said.body == f"———\n{AT} Business: Table confirmed"  # as she wrote it, for whoever reads the message
+
+
+def test_the_menu_sent_more_than_once_never_pushes_out_what_the_customer_said():
+    """hub#5192: the assistant asked again for the day and the guests the customer had given before the menu."""
+    says("A table for 4 on Saturday")
+    for time in range(3):
+        says(f"the menu, please ({time})")
+        answers("Here it is.")
+        for part in range(10):
+            answers(f"Part {part}\n" + "x" * 3000)
+    said = earlier()
+    assert said.startswith(f"{AT} Customer: A table for 4 on Saturday\n")
+    assert said.count("Business: Here it is.") == 3 and said.count("Business: Part 9") == 3
+    assert len(said) <= MAX_CHARACTERS
+
+
+def test_the_messages_of_the_business_in_a_row_are_one_turn():
+    says("message 0")
+    for number in range(MAX_TURNS):
+        answers(f"answer {number}")
+    assert earlier().startswith(f"{AT} Customer: message 0\n")
+
+
+def test_a_long_answer_of_the_business_on_its_own_is_kept():
+    says("Which times?")
+    offer = "\n".join(f"{number}. Saturday at 20:00, table by the window" for number in range(1, 30))
+    answers(offer)
+    assert earlier().endswith("29. Saturday at 20:00, table by the window")

@@ -1,14 +1,15 @@
 """The chat page's QR (CHAT-F04): its card, the source the common QR piece (``base.qr_card.*``) shows, prints and
-downloads as a PDF, and its image, the PNG or SVG its window downloads. Neither is an assistant tool."""
+downloads as a PDF, and its image, the PNG or SVG its window downloads."""
 
 from django.utils import translation
 from django.utils.translation import pgettext
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import AI, INTERNAL, operation
 
 from apps.chat.schemas import NoIn
+from apps.chat.schemas.page_qr import PageQrOut
 from base.operations import business_name
-from base.qr import QrFileIn, QrOut, qr_file
+from base.qr import QrFileIn, qr_file
 from base.schemas.qr_cards import QrCardsOut
 
 from .settings import MANAGE, page_url
@@ -31,6 +32,20 @@ def page_cards(ctx: OperationContext, data: NoIn) -> QrCardsOut:
         return QrCardsOut(name=pgettext("file name", "Chat page QR code"), cards=[card])
 
 
-@operation("chat.page.qr", kind="query", permission=MANAGE, input=QrFileIn, output=QrOut, ai=INTERNAL)
+@operation(
+    "chat.page.qr",
+    kind="query",
+    permission=MANAGE,
+    input=QrFileIn,
+    output=PageQrOut,
+    ai=AI(
+        description="The QR code that takes whoever scans it to the page where visitors reach the team, as an image, "
+        "PNG or SVG, for the person to keep.",
+        asks={
+            "en": ("give me the QR code of the website chat", "I need the website chat QR code as an image"),
+            "es": ("dame el código QR del chat de la web", "necesito el QR del chat de la web en imagen"),
+        },
+    ),
+)
 def page_qr(ctx: OperationContext, data: QrFileIn) -> dict:
     return qr_file(page_url(ctx), data.format, f"{pgettext('file name', 'chat-qr')}-{ctx.scope.key}")

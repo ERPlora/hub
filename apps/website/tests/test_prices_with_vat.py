@@ -5,7 +5,7 @@ page and in the editor's preview alike; with prices that carry it, as every busi
 import pytest
 
 from apps.combo.tests.conftest import tax_category
-from apps.website.queries.catalog import read_catalog
+from base.public_catalog import read_catalog
 from apps.website.schemas import CatalogSection
 from apps.website.tests.conftest import HUB_DB, ctx_for, full_content
 from apps.website.tests.test_catalog_items import visitor

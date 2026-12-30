@@ -5,11 +5,12 @@ import uuid
 
 import pytest
 from live.errors import NotFound
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat.models import Attachment, Message
 from apps.chat.queries.messages import messages_page, preview
 from apps.chat.schemas.messages import MessagesIn, MessagesOut
+from base.assistant.tools import is_tool
 
 from .conftest import HUB_DB, conversation, run, team, written
 
@@ -57,8 +58,8 @@ def test_the_list_shows_the_start_of_a_message_on_one_line_or_the_names_of_its_f
 
 def test_the_team_reads_the_messages_of_any_conversation():
     op = get("chat.message.list")
-    assert (op.kind, op.permission, op.input, op.output, op.ai_spec()) == (
-        "query", "chat.reply", MessagesIn, MessagesOut, INTERNAL,
+    assert (op.kind, op.permission, op.input, op.output, is_tool(op)) == (
+        "query", "chat.reply", MessagesIn, MessagesOut, True,
     )  # fmt: skip
     chat = conversation()
     written(chat, "¿Tenéis hueco el sábado?")
