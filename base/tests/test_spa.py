@@ -191,7 +191,19 @@ def test_the_shell_embeds_this_hub_s_name_and_where_its_plan_is_changed_on_the_s
         "help_apps": app_help.ready_apps(),
         # The pieces the apps put on every list's toolbar, which the shell mounts for the apps on (base/table_tools.py).
         "table_tools": table_tools.declared(),
+        # Whether it also has the assistant of the browser (the test below).
+        "assistant_browser": False,
     }
+
+
+def test_the_shell_says_whether_this_business_also_has_the_assistant_of_the_browser(client, settings, make_user, hub_b):
+    settings.ASSISTANT_BROWSER_HUBS = [A.key]
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    _, home = json_block(client.get("/demo/items", HTTP_HOST=HOST), "hub-home")
+    assert home["assistant_browser"] is True
+    client.force_login(make_user("bea", host=B.key, role="hub_employee"))
+    _, other = json_block(client.get("/demo/items", HTTP_HOST=f"{B.key}.localhost:8000"), "hub-home")
+    assert other["assistant_browser"] is False
 
 
 def test_the_shell_names_the_apps_whose_help_is_ready_so_only_they_show_the_help_button(client, make_user, monkeypatch):

@@ -1,11 +1,13 @@
 // `@erplora/ui/components` with `useAssistantPageTools` caught for the test, for a page's hoisted `vi.mock` (imported
 // dynamically from its callback): what the page offers the assistant now, what a turn carries of it, and the run of its
 // first tool.
-import type { AssistantPageTool, PageCall } from '@erplora/ui/components';
+import type { AssistantPageTool } from '@erplora/ui/components';
 import { type MaybeRefOrGetter, toValue } from 'vue';
 
+import { pageCall } from '../../../../base/frontend/__tests__/page-call';
+
 /** The call a page's tool answers, as the chat hands it over. */
-export const PAGE_CALL: PageCall = { call_id: 'p1', continuation: null };
+export const PAGE_CALL = pageCall();
 
 let caught: MaybeRefOrGetter<readonly AssistantPageTool[]> = [];
 
