@@ -153,19 +153,16 @@ RECIPES = [
 
 # ── The answers that read what the customer writes (WHATSAPP_INBOX-F14, F15, F20 to F22, F24, F25) ────────────────
 #
-# Each one starts on a live message of the customer (never the echo of what the business wrote from its phone, never
-# the old chats connecting the number brought) that no person of the team has taken (F41), and stops at once for a message with no text. Unless WhatsApp cannot
-# send now (the number unconnected, the month's messages spent: the conversation is marked «Needs attention» and
-# nothing goes), it thanks them at once, when the conversation starts, and asks the assistant with what was said before
-# (``steps.s1.history``), «Ask me first» (FLOW-F37, F38): a read runs at once, a booking, a change or a cancellation
-# waits for the owner's yes in «Waiting for your answer». The assistant may only use the free times or tables and the
-# booking's own changes: a read that names other people (the diary, the reservations book, the customer list) is never
-# offered, because what it answers goes out to whoever writes; their own card (made from WhatsApp when they have none)
-# and their latest booking are read before, pinned to their number. What it answers goes to them; when it fails or says
-# nothing, a fixed apology and the mark. Cancelling needs a person's yes (FLOW-F28: only a step that asks first is
-# granted it, and only someone who may cancel says yes). What it books, moves or cancels goes on their card, fixed by
-# the step (``pinned``, FLOW-F38) and never told to the assistant, which neither sees it nor can change it: each app
-# takes that card before any name, and refuses a booking that is not theirs.
+# Each one starts on a live message of the customer (never the echo of what the business wrote from its phone nor the
+# old chats connecting the number brought) that no person of the team has taken (F41), and stops at once for a message
+# with no text. Unless WhatsApp cannot send now (the conversation is marked «Needs attention» and nothing goes), it
+# thanks them when the conversation starts and asks the assistant with what was said before (``steps.s1.history``),
+# «Ask me first» (FLOW-F37, F38): a read runs at once, a booking, a change or a cancellation waits for the owner's yes.
+# The assistant may only use the free times or tables and the booking's own changes: a read that names other people is
+# never offered, because what it answers goes out to whoever writes; their own card (made from WhatsApp when they have
+# none) and their next booking still standing are read before, pinned to their number. Cancelling needs a person's yes
+# (FLOW-F28). What it books, moves or cancels goes on their card, fixed by the step (``pinned``, FLOW-F38) and never
+# told to the assistant: each app takes that card before any name, and refuses a booking that is not theirs.
 
 _HEAD, _TAIL = answer_steps("s10")
 
@@ -199,16 +196,16 @@ _APPOINTMENTS = _(
     "———\n{{steps.s1.history}}\n———\n\n"
     "She is {{steps.s1.display_name}}: what you book, move or cancel goes on her own customer card by itself, so book, "
     "move and cancel only for her, never for another person, and never tell her anything about other customers. Her "
-    "latest appointment, if she has one: {{steps.s9.start}}, {{steps.s9.service_names}} with {{steps.s9.staff_name}} "
-    "({{steps.s9.status}}, id {{steps.s9.id}}). Appointments a customer books herself confirm by themselves: "
-    "{{steps.s8.auto_confirm_online}}.\n\n"
+    "next appointment still standing, if she has one: {{steps.s9.start}}, {{steps.s9.service_names}} with "
+    "{{steps.s9.staff_name}} ({{steps.s9.status}}, id {{steps.s9.id}}). Appointments a customer books herself "
+    "confirm by themselves: {{steps.s8.auto_confirm_online}}.\n\n"
     "Do what she asks, and only that:\n"
     "- Put together what she has said in her new message and in the ones before: the last thing she said counts, and a "
     "“tomorrow” is the day after the message that says it. When something is missing, the WhatsApp you "
     "write asks only for that, never for what she already said.\n"
     "- A thanks, a greeting or a question about what she had already asked for in full is not a new request: do not "
     "book, move or cancel it again for that. You cannot see whether the salon has said yes, no or nothing yet: unless "
-    "a later message of the salon or her latest appointment shows it done, say only that it is not confirmed yet, "
+    "a later message of the salon or her appointment still standing shows it done, say only that it is not confirmed yet, "
     "never that somebody is on it. What the salon answered with an apology was not attended to: do it now.\n"
     "- To book: the service, the day and the time are hers to say, never yours. When they are said and that time is "
     "free, book it with a professional free then; otherwise look up the free times and offer her a short numbered "
@@ -217,8 +214,11 @@ _APPOINTMENTS = _(
     "when it is not clear which, offer her the list again.\n"
     "- To move her appointment: move only that same appointment, id {{steps.s9.id}}, to the time she asks for, with the "
     "same service and the same professional.\n"
-    "- To cancel her appointment: cancel only that same appointment, id {{steps.s9.id}}; it is cancelled only once the "
-    "salon says yes.\n\n"
+    "- To cancel her appointment: cancel only that same appointment, id {{steps.s9.id}}, also when she had cancelled "
+    "another one before; it is cancelled only once the salon says yes.\n"
+    "- With none still standing, or when the one she wants to move or cancel is on another day or time than that one, "
+    "move and cancel nothing: tell her which one you see, if any, and that someone from the team will answer her "
+    "here, and fill in `for_the_team`.\n\n"
     "Then write only the WhatsApp to send her, in the language she wrote in, short and friendly: what was booked, moved "
     "or cancelled (day, time and professional, and whether it is confirmed or the salon will confirm it), the times on "
     "offer, what you still need to know, or why it could not be done."
@@ -233,9 +233,8 @@ _TABLES = _(
     "———\n{{steps.s1.history}}\n———\n\n"
     "They are {{steps.s1.display_name}}: what you book, change or cancel goes on their own customer card by itself, so "
     "book, change and cancel only for them, never for another person, and never tell them anything about other guests. "
-    "Their latest "
-    "reservation, if they have one: {{steps.s9.date_label}} at {{steps.s9.time_label}}, {{steps.s9.party_size}} "
-    "guests ({{steps.s9.status}}, id {{steps.s9.id}}). New reservations confirm by themselves: "
+    "Their next reservation still standing, if they have one: {{steps.s9.date_label}} at {{steps.s9.time_label}}, "
+    "{{steps.s9.party_size}} guests ({{steps.s9.status}}, id {{steps.s9.id}}). New reservations confirm by themselves: "
     "{{steps.s8.auto_confirm}}.\n\n"
     "Do what they ask, and only that:\n"
     "- Put together what they have said in their new message and in the ones before: the last thing they said counts, "
@@ -243,7 +242,7 @@ _TABLES = _(
     "you write asks only for that, never for what they already said.\n"
     "- A thanks, a greeting or a question about what they had already asked for in full is not a new request: do not "
     "book, change or cancel it again for that. You cannot see whether the restaurant has said yes, no or nothing yet: "
-    "unless a later message of the restaurant or their latest reservation shows it done, say only that it is not "
+    "unless a later message of the restaurant or their reservation still standing shows it done, say only that it is not "
     "confirmed yet, never that somebody is on it. What the restaurant answered with an apology was not attended to: do "
     "it now.\n"
     "- To book a table: the day, the time and how many come are theirs to say, never yours. When they are said and "
@@ -253,8 +252,11 @@ _TABLES = _(
     "“the second”, “21:30”) and it points to exactly one, that one is the day and time they say: check it is still free "
     "and book it; when it is not clear which, offer them the list again.\n"
     "- To change their reservation: change only that same reservation, by its id.\n"
-    "- To cancel their reservation: cancel only that same reservation, id {{steps.s9.id}}; it is cancelled only once "
-    "the restaurant says yes.\n\n"
+    "- To cancel their reservation: cancel only that same reservation, id {{steps.s9.id}}, also when they had "
+    "cancelled another one before; it is cancelled only once the restaurant says yes.\n"
+    "- With none still standing, or when the one they want to change or cancel is on another day or time than that "
+    "one, change and cancel nothing: tell them which one you see, if any, and that someone from the team will answer "
+    "them here, and fill in `for_the_team`.\n\n"
     "Then write only the WhatsApp to send them, in the language they wrote in, short and friendly: what was booked, "
     "changed or cancelled (day, time and guests, and whether it is confirmed or the restaurant will confirm it), the "
     "times on offer, what you still need to know, or why it could not be done."
@@ -289,7 +291,7 @@ RECIPES += [
                 "id": "s9",
                 "kind": "query",
                 "operation": "appointment.appointment.list_for_customer",
-                "params": {"customer_id": "steps.s6.id", "limit": 1},
+                "params": {"customer_id": "steps.s6.id", "upcoming": True, "limit": 1},
                 "run_if": {"steps.s6.found": {"eq": True}},
             },
             {
@@ -326,7 +328,7 @@ RECIPES += [
             **_CARD_REASONS,
             "appointment.settings.get": _("Reads your booking rules, to follow them. It only reads them."),
             "appointment.appointment.list_for_customer": _(
-                "Reads the latest appointment of the customer who writes, and nobody else's, to change the right one."
+                "Reads the next appointment of the customer who writes, and nobody else's, to change the right one."
             ),
             "appointment.availability.slots": _("Looks which times are really free on the day she asks for."),
             "appointment.appointment.create": _(
@@ -367,7 +369,7 @@ RECIPES += [
                 "id": "s9",
                 "kind": "query",
                 "operation": "reservation.reservation.list",
-                "params": {"guest_phone": "steps.s1.phone", "sort": "-starts_at", "limit": 1},
+                "params": {"guest_phone": "steps.s1.phone", "upcoming": True, "limit": 1},
             },
             {
                 "id": "s10",
@@ -404,7 +406,7 @@ RECIPES += [
             **_CARD_REASONS,
             "reservation.settings.get": _("Reads your book's rules, to follow them. It only reads them."),
             "reservation.reservation.list": _(
-                "Reads the latest reservation of the number that writes, and nobody else's, to change the right one."
+                "Reads the next reservation of the number that writes, and nobody else's, to change the right one."
             ),
             "reservation.availability.day": _("Looks how full the day is: its opening, its slots and its covers."),
             "reservation.availability.tables": _("Looks which tables are free at the time and for the guests asked."),

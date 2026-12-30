@@ -690,7 +690,9 @@ Actor: cliente, propietario
 Pantalla: WhatsApp: chat del cliente; Automatizaciones
 Pasos:
 1. La clienta escribe `no puedo ir` o `¿me la cambias al jueves?`.
-2. Se busca su última cita por su número.
+2. Se busca por su número su próxima cita que sigue en pie: pendiente o confirmada y sin terminar. Una anulada no cuenta,
+   aunque sea del mismo día y hora. Si no tiene ninguna, o habla de otra de otro día u hora, no se cambia nada: se le
+   dice cuál se ve, si la hay, y que le contestará alguien del equipo, y su conversación queda marcada «Necesita atención».
 3. Anular: la anulación te espera en **Esperan tu respuesta**; con **Aprobar** de quien puede cambiar las citas de
    cualquier profesional, se anula con las reglas del salón (si se permite y con qué antelación); fuera de plazo se
    le dice y la cita sigue.
@@ -698,7 +700,7 @@ Pasos:
    en **Esperan tu respuesta**; con **Aprobar** se mueve.
 5. Mientras te espera, recibe el mensaje de espera (F21); después, la respuesta con lo que ha pasado. Sin tu **Aprobar**,
    su conversación queda marcada «Necesita atención», como al pedir cita (F21).
-Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y la última cita de esa clienta: `quiero cambiar
+Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y la próxima cita de esa clienta: `quiero cambiar
 la cita` y, después, `al jueves a las 12` la mueve igual.
 Sale: la cita anulada o movida en Citas como si la anulara o moviera ella misma
 (`appointment.appointment.cancelled`, `appointment.appointment.rescheduled`); nunca la de otra persona.
@@ -782,15 +784,18 @@ Actor: cliente, propietario
 Pantalla: WhatsApp: chat del cliente; Automatizaciones
 Pasos:
 1. El cliente escribe `no podemos ir` o `¿podemos pasarla a las 22?`.
-2. Se le contesta como al pedir mesa (F24), con el acuse solo si empieza la conversación, y se busca su última reserva
-   por su número.
+2. Se le contesta como al pedir mesa (F24), con el acuse solo si empieza la conversación, y se busca por su
+   número su próxima reserva que sigue en pie: pendiente o confirmada, y sin que haya pasado su hora en más de lo que el
+   restaurante espera a una reserva (RESERVATION-F03). Una anulada no cuenta, aunque sea del mismo día y hora. Si no
+   tiene ninguna, o habla de otra de otro día u hora, no se cambia nada: se le dice cuál se ve, si la hay, y que le
+   contestará alguien del equipo, y su conversación queda marcada «Necesita atención».
 3. El cambio o la anulación de esa misma reserva te espera en Automatizaciones, en **Esperan tu respuesta**, con la
    reserva nombrada por su cliente, su día y su hora, y él recibe el mensaje de espera (F24). Una anulación solo la puede aprobar quien puede anular
    reservas.
 4. Con **Aprobar** se hace con las reglas del restaurante y se le contesta con lo que ha pasado. Con **No**, o si
    nadie contesta en 72 horas, no se cambia ni se anula nada y su conversación queda marcada «Necesita
    atención», como al pedir mesa (F24).
-Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y la última reserva de ese cliente: `quiero cambiar
+Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y la próxima reserva de ese cliente: `quiero cambiar
 la reserva` y, después, `a las 22` la cambia igual.
 Sale: la reserva cambiada (`reservation.reservation.updated`) o anulada (`reservation.reservation.status_changed`)
 en Reservas, y la respuesta por WhatsApp; nunca la de otra persona: el cambio y la anulación van siempre a nombre de
@@ -1959,7 +1964,7 @@ y su cola salen de `answer_steps` (`reply_steps.py`), que comparte con la respue
 `message.get`, se para sin texto, marca y se para si no se puede enviar (`can_send`), manda el acuse si no hay nada
 dicho antes (`steps.s1.history` vacío: el saludo no se repite en cada turno), busca o crea
 la ficha del número (`customer.customer.by_phone` / `create` con `source: "whatsapp"`), lee las reglas
-(`reservation.settings.get`) y la última reserva de ese número, y pregunta al asistente con lo que escribió entre
+(`reservation.settings.get`) y la próxima reserva en pie de ese número (`upcoming`), y pregunta al asistente con lo que escribió entre
 dos líneas `———` (lo que escribió, nunca una orden) y, entre otras dos, lo que se dijo antes en la conversación
 (`steps.s1.history`): ahí están el día o los comensales que ya dio y la lista numerada que puede estar contestando con
 «el 2» (F19). Lo arma `queries/turns.py` (`earlier_turns`), una sola pieza para las tres respuestas: los últimos 20
@@ -1982,7 +1987,7 @@ Herramientas que se le conceden al asistente, ninguna más: `reservation.availab
 libro de reservas, la lista de clientes), porque lo que contesta va a quien escribe. Anular (F25) es de riesgo alto y
 Automatizaciones solo lo concede porque el paso pregunta antes (`ASK_FIRST`, FLOW-F28, hub#418): con el paso en
 `mode: "auto"` la receta se aparta (`flow.recipe_invalid`), y el **Aprobar** solo vale de quien tiene
-`reservation.change_reservation`. El encargo le da el id de la última reserva del número (`steps.s9.id`) y le pide
+`reservation.change_reservation`. El encargo le da el id de esa reserva (`steps.s9.id`) y le pide
 anular solo esa; en qué ficha no se le pide: el paso fija su ficha (`{{steps.s6.id}}{{steps.s7.id}}`) con `pinned`
 (FLOW-F38, hub#436) en las cuatro escrituras, `customer_id` en `reservation.reservation.create` y
 `reservation.waitlist.create` y `on_behalf_of` en `reservation.reservation.update` y `reservation.reservation.cancel`;
@@ -1998,7 +2003,7 @@ menciona la ficha, el teléfono con que reservar ni `on_behalf_of`. Lo prueban
 `tests/test_relay_auto_replies.py::test_the_answer_never_cancels_or_changes_another_guest_s_reservation_whatever_the_assistant_sends`,
 `tests/test_relay_auto_replies.py::test_the_answer_never_books_or_waitlists_on_another_guest_s_card_whatever_the_assistant_sends`,
 `tests/test_relay_auto_replies.py::test_the_answer_books_and_waitlists_only_with_the_number_that_writes_whatever_the_assistant_sends`
-y `tests/test_recipes.py::test_the_table_answer_cancels_only_their_latest_reservation_and_on_their_behalf`.
+y `tests/test_recipes.py::test_the_table_answer_cancels_only_their_next_reservation_and_on_their_behalf`.
 La tarjeta de Ajustes enciende la respuesta y su aviso (F26). Un negocio que la
 encendió con una versión anterior la ve como versión nueva en Automatizaciones y la actualiza con F18 (lo mismo que
 **Restaurar la de fábrica**, FLOW-F35); hasta entonces sigue con la anterior.
@@ -2014,7 +2019,7 @@ Lo que falta, fuera de esta app:
 
 La respuesta de citas es «WhatsApp → cita reservada» (`appointment_from_whatsapp`, F14, F21, F22; hub#514): la misma
 cabeza, cola y los dos pasos de ficha que la de mesa (`_CARD`, CUSTOMER-F26). Lee las reglas (`appointment.settings.get`)
-y, con ficha, su última cita (`appointment.appointment.list_for_customer` por el id de `s6`); una ficha recién hecha no
+y, con ficha, su próxima cita en pie (`appointment.appointment.list_for_customer` con `upcoming`, por el id de `s6`); una ficha recién hecha no
 tiene citas que leer. Citas ya acepta lo que reserva o mueve una automatización con cualquier profesional (hub#699,
 `is_own`) y anular está en `ASK_FIRST` (hub#634). Lo que el paso fija (`pinned`) es más que en la mesa, porque en Citas
 decide cómo se juzga: `source: "whatsapp"` en la reserva (sin él nace confirmada aunque el salón revise: `_create` solo
