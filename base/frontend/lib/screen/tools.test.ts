@@ -8,6 +8,7 @@ import { defineComponent, h, ref } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { mountScreen, settle } from './__tests__/screen';
+import { wait } from './layer';
 import type { ScreenReading } from './reading';
 import { screenTools } from './tools';
 
@@ -15,16 +16,29 @@ vi.mock('@ionic/vue', async (importOriginal) => (await import('./__tests__/overl
 
 const CALL: PageCall = { call_id: 'c1', continuation: null, confirm: vi.fn(), read: [], attached: false, files: [] };
 
-/** The app's router, at the reservations. Each screen it goes to after shows its own page, titled with its path,
- *  `showAfter` ms after going there, as Ionic's outlet brings it in. */
+/** The app's router, at the reservations, with the pages as Ionic's outlet shows them: a screen it goes to for the
+ *  first time comes in `showAfter` ms later, titled with its path; one it goes back to shows at once, below the page
+ *  that leaves, which stays on top until it has slid away, `showAfter` ms later. */
 async function reservations(showAfter = 0) {
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)*', component: defineComponent({ render: () => null }) }] });
   await router.push('/reservation/reservations');
+  const pages = new Map<string, HTMLElement>();
+  const pageAt = (path: string) => pages.get(path) ?? (path === '/reservation/reservations' ? document.querySelector<HTMLElement>('[data-testid="shown"]') : null);
   router.afterEach((to, from) => {
     if (to.path === from.path) return;
-    const page = Object.assign(document.createElement('div'), { className: 'ion-page' });
-    page.append(Object.assign(document.createElement('ion-title'), { textContent: to.path }));
-    setTimeout(() => document.querySelector('ion-router-outlet')?.append(page), showAfter);
+    const leaving = pageAt(from.path);
+    let coming = pageAt(to.path);
+    if (coming) coming.classList.remove('ion-page-hidden');
+    else {
+      coming = Object.assign(document.createElement('div'), { className: 'ion-page' });
+      coming.append(Object.assign(document.createElement('ion-title'), { textContent: to.path }));
+      pages.set(to.path, coming);
+    }
+    const page = coming;
+    setTimeout(() => {
+      if (!page.isConnected) document.querySelector('ion-router-outlet')?.append(page);
+      leaving?.classList.add('ion-page-hidden');
+    }, showAfter);
   });
   return router;
 }
@@ -105,6 +119,13 @@ describe('screen_read', () => {
   it('reads the page of the route once it shows, also when it shows after the screen has gone quiet', async () => {
     const { read } = await bookings(400);
     expect((await read({ route: '/customer/customers' })).title).toBe('/customer/customers');
+  });
+
+  it('reads the page it goes back to, not the one leaving, which stays on top until it has slid away', async () => {
+    const { read, router } = await bookings(400);
+    await router.push('/customer/customers');
+    await wait(500);
+    expect((await read({ route: '/reservation/reservations' })).buttons.map(({ label }) => label)).toEqual(['New booking']);
   });
 
   it('reads the route already open again at once, with no wait for a page that will not come', async () => {

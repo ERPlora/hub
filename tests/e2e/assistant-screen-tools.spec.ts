@@ -85,7 +85,11 @@ test('on «New appointment», the tools fill two lists to search, the day and th
   try {
     const { service, member } = await openForACut(context, SALON, day);
     await withScreenTools(page);
+    await use(page, 'screen_read', { route: '/appointment/agenda' });
+    await use(page, 'screen_read', { route: '/reservation/reservations' });
+    // Going back to a page already open, the page that leaves stays on top until it has slid away.
     const agenda = await timedUse(page, 'screen_read', { route: '/appointment/agenda' });
+    expect(agenda.answer.title).toBe('Appointments · Agenda');
     const form = await use(page, 'screen_read', { press: named(everyButton(agenda.answer), /^(add|new) appointment$/i).n });
     expect([form.window, form.title]).toEqual([true, 'New appointment']);
     const fields = everyField(form);
@@ -106,7 +110,7 @@ test('on «New appointment», the tools fill two lists to search, the day and th
     const again = await timedUse(page, 'screen_read');
     const notes = named(everyButton(again.answer), /^notes for the customer/i);
     const unfolded = await timedUse(page, 'screen_read', { press: notes.n });
-    console.log(`ms: read at a route ${agenda.ms} · fill of 4 ${four.ms} · fill of 1 ${one.ms} · read ${again.ms} · read after unfolding ${unfolded.ms}`);
+    console.log(`ms: read going back to a route ${agenda.ms} · fill of 4 ${four.ms} · fill of 1 ${one.ms} · read ${again.ms} · read after unfolding ${unfolded.ms}`);
     expect([...four.keyboard, ...one.keyboard]).toEqual([]);
     expect(notes.label).toBe('Notes for the customer Optional');
     // Waits that end with what they wait for: fixed ones took 2.7 s, 0.8 s and 2.9 s here.
