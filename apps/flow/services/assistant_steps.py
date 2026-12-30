@@ -270,6 +270,18 @@ def _propose(run: FlowRun, step: dict, op: Operation, said: str, now: dt.datetim
     return question
 
 
+def _asks_first(step: dict, op: Operation) -> bool:
+    return op.kind == "command" and step.get("mode", "ask") == "ask"
+
+
+def _waits_already(run: FlowRun, step: dict, op: Operation, arguments: str, fixed: dict) -> bool:
+    """Whether the change the assistant asks for again is one its conversation already waits for a yes to."""
+    if not _asks_first(step, op):
+        return False
+    own, _meanwhile = assistant_waiting.taken(step, op, arguments)
+    return already_waits(run, op, _with_pinned(op, own, fixed))
+
+
 @operation(
     "flow.run.assistant_round",
     kind="command",
@@ -305,13 +317,12 @@ def assistant_round(ctx: OperationContext, data: AssistantRoundIn) -> dict:
                 told = PINNED_EMPTY_TOLD % {"fields": ", ".join(f"«{name}»" for name in empty)}
                 content = shared.error_content(PINNED_EMPTY_CODE, told)
                 _log(run, step, "assistant_pinned_empty", now, operation=op.name, fields=empty)
-            elif op.kind == "command" and step.get("mode", "ask") == "ask":
+            elif _waits_already(run, step, op, call.arguments, fixed):
+                content = ALREADY_WAITING
+                _log(run, step, "assistant_used", now, operation=op.name, ok=False)
+            elif _asks_first(step, op):
                 own, meanwhile = assistant_waiting.taken(step, op, call.arguments)
                 arguments = _with_pinned(op, own, fixed)
-                if already_waits(run, op, arguments):
-                    _log(run, step, "assistant_used", now, operation=op.name, ok=False)
-                    messages.append({"role": "tool", "tool_call_id": call.call_id, "content": ALREADY_WAITING})
-                    continue
                 later = [behind.call_id for behind in data.calls[index + 1 :]]
                 proposal = {"call_id": call.call_id, "operation": op.name, "arguments": arguments, "later": later}
                 asked_turn = {**turn, "messages": messages, "continuation": data.continuation, "proposal": proposal}
