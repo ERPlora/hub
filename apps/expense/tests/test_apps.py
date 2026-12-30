@@ -1,10 +1,12 @@
 """The expense app declares its module metadata, its menu, its permissions, what each role gets and its scheduled task."""
 
 from django.apps import apps
+from live import assistant as shared
 from live.context import OperationContext
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
 from live.operations import registry
 
+from base import assistant
 from base.queries.apps import open_entries
 from base.tests.shell_icons import shell_icon_registry
 
@@ -179,6 +181,10 @@ def test_the_operations_of_the_app():
         "expense.charge.candidates",
         "expense.charge.summary",
         "expense.statement.list",
+        "expense.charge.get",
+        "expense.charge.link_check",
+        "expense.statement.get",
+        "expense.reading.retry_check",
         "expense.settings.get",
         "expense.expense.count_due",
         "expense.period_email.next_due",
@@ -212,37 +218,21 @@ def test_the_operations_of_the_app():
     }
 
 
-#: What the assistant does not offer: a file to send, the worker's reading and sending, the bytes of a document, the
-#: bell's count, the settings screen's read and the bank, whose statements carry more than the expenses.
+#: What the assistant does not offer, none of it on a screen: the worker's matching, reading and sending, the bell's
+#: count and what its own cards read.
 NOT_TOOLS = {
-    "expense.charge.list",
-    "expense.statement.list",
-    "expense.statement.import",
-    "expense.statement.delete",
-    "expense.charge.upload_invoice",
-    "expense.charge.mark_not_needed",
-    "expense.charge.mark_needed",
-    "expense.charge.unmatch",
-    "expense.charge.link",
-    "expense.charge.candidates",
-    "expense.charge.summary",
+    "expense.charge.get",
+    "expense.charge.link_check",
     "expense.charge.match",
-    "expense.statement.upload",
+    "expense.statement.get",
     "expense.statement.read_start",
     "expense.statement.record",
-    "expense.expense.upload",
-    "expense.expense.file",
-    "expense.folder.list",
     "expense.reading.start",
     "expense.reading.record",
     "expense.reading.resume_due",
     "expense.reading.next_resume",
-    "expense.reading.retry",
+    "expense.reading.retry_check",
     "expense.expense.count_due",
-    "expense.settings.get",
-    "expense.balance.payable",
-    "expense.expense.totals",
-    "expense.expense.statuses",
     "expense.period_email.next_due",
     "expense.period_email.send_due",
     "expense.period_email.claim",
@@ -250,16 +240,20 @@ NOT_TOOLS = {
 }
 
 
-def test_every_tool_tells_the_assistant_what_it_does_and_how_a_person_asks_for_it():
+def test_the_assistant_offers_everything_a_person_does_on_a_screen():
+    operations = expense_operations()
+    assert {name for name, op in operations.items() if not assistant.tools.is_tool(op)} == NOT_TOOLS
+
+
+def test_every_tool_tells_the_assistant_what_it_does():
     for name, op in expense_operations().items():
         if name in NOT_TOOLS:
             continue
-        assert str(op.ai.get("description", "")).strip(), name
-        assert len(op.ai["asks"]["en"]) >= 2 and len(op.ai["asks"]["es"]) >= 2, name
-        if op.kind == "command":
-            assert op.ai["risk"] in {"normal", "high"}, name
+        assert shared.description(op).strip(), name
+        asks = (op.ai or {}).get("asks")
+        assert asks is None or (len(asks["en"]) >= 2 and len(asks["es"]) >= 2), name
 
 
-def test_discarding_is_the_only_high_risk_command():
+def test_only_what_deletes_is_a_high_risk_command():
     high = {name for name, op in expense_operations().items() if isinstance(op.ai, dict) and op.ai.get("risk") == "high"}
-    assert high == {"expense.expense.discard"}
+    assert high == {"expense.expense.discard", "expense.statement.delete"}

@@ -154,7 +154,7 @@ def test_a_missing_expense_is_404(client):
 
 @HUB_DB
 @pytest.mark.usefixtures("hub_files")
-def test_the_document_is_streamed_or_described(client):
+def test_the_document_is_streamed_or_answered_whole(client):
     expense = ready_to_confirm(file_key="expense/a.pdf", file_name="march.pdf", file_size=len(PDF))
     keep_file("expense/a.pdf")
     client = logged_in(client, "hub_accountant")
@@ -163,6 +163,20 @@ def test_the_document_is_streamed_or_described(client):
     assert streamed["Content-Disposition"].startswith("inline; filename*=UTF-8''2026-03-14%20Iberdrola%20F-2026-12.pdf")
     described = get(client, "/expense/expenses/file", headers={"Accept": "application/json"}, id=str(expense.id))
     assert described.json()["name"] == "2026-03-14 Iberdrola F-2026-12.pdf"
+    assert base64.b64decode(described.json()["content_base64"]) == PDF
+
+
+@HUB_DB
+@pytest.mark.usefixtures("hub_files")
+def test_the_document_is_streamed_without_reading_it_whole_first(client, monkeypatch):
+    def read_whole(scope, key):
+        raise AssertionError(f"{key} read whole")
+
+    monkeypatch.setattr("apps.expense.queries.expenses.read", read_whole)
+    expense = ready_to_confirm(file_key="expense/a.pdf", file_name="march.pdf", file_size=len(PDF))
+    keep_file("expense/a.pdf")
+    streamed = get(logged_in(client, "hub_accountant"), "/expense/expenses/file", id=str(expense.id))
+    assert b"".join(streamed.streaming_content) == PDF
 
 
 @HUB_DB

@@ -594,7 +594,7 @@ If it fails: the same as BASE-F72.
 Involved: BASE-F136, BASE-F72, EXPENSE-F08
 
 ### EXPENSE-F15 Ask the assistant about the expenses and the balance
-<!-- from WORKBOOK.md sha256:658374ff6215 -->
+<!-- from WORKBOOK.md sha256:62d3be6d0045 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: the assistant
@@ -604,14 +604,27 @@ Steps:
    to review?" or "what do I owe my suppliers?".
 2. Ask for a change, for example "mark Iberdrola's March invoice as paid": the assistant shows the card
    and does it when you say yes.
-In: the expenses, the suppliers and the balance the person can see.
-Out: that of each flow it asks for (EXPENSE-F04, EXPENSE-F07, EXPENSE-F08, EXPENSE-F09, EXPENSE-F11). Asked how
+3. Attach in the chat an invoice, a receipt or the bank statement, as a PDF or a photo, and ask it to keep it: it goes
+   into Expenses or Statements as if you uploaded it yourself. With the invoice of a charge, say which charge it is.
+4. Ask for an expense's document, for example "give me the document of the Iberdrola expense": it comes under its answer, with the
+   button to download it.
+5. Whoever sees the bank asks about the charges, for example "which bank charges have no invoice?", and asks to link one
+   with its expense, let go of one that is not its own or mark that it needs no invoice. The card says the charge's
+   description, day and amount. To delete a statement it also asks to type the confirmation word, and says how many
+   charges are deleted with it.
+In: the expenses, the suppliers, the balance, the statements and their charges, and the settings the person can see; and
+the file they attach. The charges of a statement can also be written in the chat; an Excel or a CSV is imported in
+Statements.
+Out: that of each flow it asks for (EXPENSE-F01, EXPENSE-F04, EXPENSE-F07 to EXPENSE-F11, EXPENSE-F14, EXPENSE-F17 to
+EXPENSE-F21 and EXPENSE-F23 to EXPENSE-F29). Asked how
 much is left, the balance's result and, if at all, the VAT to pay or to offset apart, as in EXPENSE-F12. Beside the
 result, the assistant reads what it is, in the person's language: "What the business is left with, the VAT to pay
 already taken off" or "What the business is left with, the VAT to offset already counted".
 If it fails: the same as in each flow; without permission, the assistant does not offer what cannot be
-done.
-Involved: EXPENSE-F04, EXPENSE-F09, EXPENSE-F12
+done. If the charge, the statement or the expense no longer exists, if that expense already goes with another charge or
+if the document cannot be read again, it says so without showing the card.
+Involved: EXPENSE-F01, EXPENSE-F04, EXPENSE-F09, EXPENSE-F12, EXPENSE-F14, EXPENSE-F17, EXPENSE-F21, EXPENSE-F23,
+EXPENSE-F24, EXPENSE-F25, EXPENSE-F26, EXPENSE-F27, EXPENSE-F28
 
 ### EXPENSE-F16 Pick up a reading left half-way
 <!-- from WORKBOOK.md sha256:da3cf99c8356 -->
@@ -907,34 +920,36 @@ Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing; all can be followed live)
-<!-- from WORKBOOK.md sha256:e8a5fd1616bd -->
+<!-- from WORKBOOK.md sha256:7b1a116c430e -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The expenses, with search, filters and pages (up to 100 per page) | view | F10, F15 | `expense.expense.list` |
 | A whole expense, with its VAT breakdown, its document and its possible duplicates | view | F04–F09, F15 | `expense.expense.get` |
-| An expense's document | view | F04, F14 | `expense.expense.file` |
-| How far the reading of some given expenses has got, or that one no longer exists: what the list follows of the files it just uploaded, whatever its period; it is no tool of the assistant and has no route | view | F01, F07 | `expense.expense.statuses` |
+| An expense's document | view | F04, F14, F15 | `expense.expense.file` |
+| How far the reading of some given expenses has got, or that one no longer exists: what the list follows of the files it just uploaded, whatever its period | view | F01, F07, F15 | `expense.expense.statuses` |
+| What the expenses of a search add up to: the confirmed ones, those still to pay and the overdue ones | view | F10, F15 | `expense.expense.totals` |
 | The suppliers, with search and pages | view | F11, F15 | `expense.supplier.list` |
 | A supplier and how many expenses it has | view | F11, F15 | `expense.supplier.get` |
 | The balance figures of a period | view the balance | F12, F13, F15 | `expense.balance.summary` |
 | The expenses by category, by month and by supplier, and the next due dates | view the balance | F12, F15 | `expense.balance.breakdown` |
-| The "Expenses" folder of Files | view | F14 | `expense.folder.list` |
+| What is owed to suppliers today, with the next due dates | view the balance | F12, F15 | `expense.balance.payable` |
+| The "Expenses" folder of Files | view | F14, F15 | `expense.folder.list` |
 | When the oldest reading left half-way is due, of an expense or of a statement | the system | F16, F27 | `expense.reading.next_resume` |
-| The settings of Expenses, with the next sending to the accountant and the last one | view | F18, F19 | `expense.settings.get` |
+| The settings of Expenses, with the next sending to the accountant and the last one | view | F15, F18, F19 | `expense.settings.get` |
 | How many unpaid expenses fall due within the reminder's time or are overdue | manage | F19 | `expense.expense.count_due` |
 | When the next sending to the accountant is due, or picking up one left half-way | the system | F18 | `expense.period_email.next_due` |
-| The bank charges, with search, filters and pages | see the bank | F21 | `expense.charge.list` |
-| The statements uploaded, with pages | see the bank | F21, F26 | `expense.statement.list` |
-| The expenses a charge can be linked with, the closest first | see the bank | F28 | `expense.charge.candidates` |
-| How many charges of some dates have no invoice, what they add up to and the difference of the linked ones | see the bank | F29 | `expense.charge.summary` |
+| The bank charges, with search, filters and pages | see the bank | F15, F21 | `expense.charge.list` |
+| The statements uploaded, with pages | see the bank | F15, F21, F26 | `expense.statement.list` |
+| The expenses a charge can be linked with, the closest first | see the bank | F15, F28 | `expense.charge.candidates` |
+| How many charges of some dates have no invoice, what they add up to and the difference of the linked ones | see the bank | F15, F29 | `expense.charge.summary` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:0035cb7d53de -->
+<!-- from WORKBOOK.md sha256:5e05af5ce87c -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
-| Uploads a document and makes its expense "Reading"; the same file again returns the one that exists | manage | F01, F02 | `expense.expense.upload` |
+| Uploads a document and makes its expense "Reading"; the same file again returns the one that exists | manage | F01, F02, F15 | `expense.expense.upload` |
 | Changes an expense (only what is sent) | manage | F06, F08, F15 | `expense.expense.update` |
 | Confirms an expense and gives it its register number | manage | F04, F05, F15 | `expense.expense.confirm` |
 | Deletes an unconfirmed expense and its document | manage | F05, F07, F15 | `expense.expense.discard` |
@@ -943,21 +958,21 @@ Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 | Sends a newly uploaded expense to be read | the system | F03 | `expense.reading.start` |
 | Keeps what was read, or the reason it was not | the system | F03 | `expense.reading.record` |
 | Sends again the readings left half-way, of expenses and of statements | the system | F16, F27 | `expense.reading.resume_due` |
-| Reads again an expense that was not read because the assistant did not answer or no messages were left | manage | F17 | `expense.reading.retry` |
-| Changes the settings (only what is sent) | change the settings | F18, F19 | `expense.settings.update` |
+| Reads again an expense that was not read because the assistant did not answer or no messages were left | manage | F15, F17 | `expense.reading.retry` |
+| Changes the settings (only what is sent) | change the settings | F15, F18, F19 | `expense.settings.update` |
 | Prepares the period's sendings to the accountant and picks up the ones left half-way | the system | F18 | `expense.period_email.send_due` |
 | Takes a sending waiting to go, so that nobody else sends it | the system | F18 | `expense.period_email.claim` |
 | Keeps how a sending ended: whether it went or why not | the system | F18 | `expense.period_email.record` |
-| Keeps the charges of a statement read on the device and matches them | manage the bank | F20 | `expense.statement.import` |
-| Deletes a statement and its charges | manage the bank | F26 | `expense.statement.delete` |
-| Uploads a statement in PDF or a photo and leaves it "Reading" | manage the bank | F27 | `expense.statement.upload` |
+| Keeps the charges of a statement read on the device and matches them | manage the bank | F15, F20 | `expense.statement.import` |
+| Deletes a statement and its charges | manage the bank | F15, F26 | `expense.statement.delete` |
+| Uploads a statement in PDF or a photo and leaves it "Reading" | manage the bank | F15, F27 | `expense.statement.upload` |
 | Sends a statement just uploaded to be read | the system | F27 | `expense.statement.read_start` |
 | Keeps the charges read of a statement, or why it was not read | the system | F27 | `expense.statement.record` |
-| Uploads the invoice of a charge and ties it to it | manage the bank | F23 | `expense.charge.upload_invoice` |
-| Marks that a charge needs no invoice | manage the bank | F24 | `expense.charge.mark_not_needed` |
-| Asks again for the invoice of a charge | manage the bank | F24 | `expense.charge.mark_needed` |
-| Lets go of a charge's expense and never offers it again | manage the bank | F25 | `expense.charge.unmatch` |
-| Links a charge with an expense already in Expenses | manage the bank | F28 | `expense.charge.link` |
+| Uploads the invoice of a charge and ties it to it | manage the bank | F15, F23 | `expense.charge.upload_invoice` |
+| Marks that a charge needs no invoice | manage the bank | F15, F24 | `expense.charge.mark_not_needed` |
+| Asks again for the invoice of a charge | manage the bank | F15, F24 | `expense.charge.mark_needed` |
+| Lets go of a charge's expense and never offers it again | manage the bank | F15, F25 | `expense.charge.unmatch` |
+| Links a charge with an expense already in Expenses | manage the bank | F15, F28 | `expense.charge.link` |
 | Matches the charges without invoice with the expenses | the system | F22 | `expense.charge.match` |
 
 ### What it announces

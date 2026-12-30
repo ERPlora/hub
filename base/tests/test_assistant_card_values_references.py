@@ -575,6 +575,11 @@ TITLED_IN_SPANISH = {
     "email_inbox.note.add:id": "Conversación",
     "email_inbox.note.delete:id": "Nota",
     **{f"expense.expense.{action}:id": "Gasto" for action in ("confirm", "discard", "mark_paid", "update")},
+    **{f"expense.charge.{action}:id": "Cargo del banco" for action in (
+        "link", "mark_needed", "mark_not_needed", "unmatch", "upload_invoice",
+    )},
+    "expense.reading.retry:id": "Gasto",
+    "expense.statement.delete:id": "Extracto del banco",
     "expense.supplier.update:id": "Proveedor",
     **{f"flow.flow.{action}:id": "Automatización" for action in (
         "delete", "duplicate", "grant", "run", "set_enabled", "update",

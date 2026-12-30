@@ -581,13 +581,27 @@ Pasos:
    por revisar?» o «¿qué le debo a mis proveedores?».
 2. Pide un cambio, por ejemplo «marca como pagada la factura de Iberdrola de marzo»: el asistente enseña
    la tarjeta y lo hace al decirle que sí.
-Entra: los gastos, los proveedores y el balance que la persona puede ver.
-Sale: lo de cada flujo que pide (EXPENSE-F04, EXPENSE-F07, EXPENSE-F08, EXPENSE-F09, EXPENSE-F11). Si pregunta
+3. Adjunta en el chat una factura, un tique o el extracto del banco, en PDF o foto, y pídele que lo guarde: entra en
+   Gastos o en Extractos como si lo subieras tú. Con la factura de un cargo, dile de qué cargo es.
+4. Pídele el documento de un gasto, por ejemplo «dame el documento del gasto de Iberdrola»: sale bajo su respuesta, con el
+   botón para descargarlo.
+5. Quien ve el banco le pregunta por los cargos, por ejemplo «¿qué cargos del banco no tienen factura?», y le pide
+   vincular uno con su gasto, soltar el que no es suyo o marcar que no necesita factura. La tarjeta dice el concepto, el
+   día y el importe del cargo. Para borrar un extracto pide además escribir la palabra de confirmación, y dice cuántos
+   cargos se borran con él.
+Entra: los gastos, los proveedores, el balance, los extractos y sus cargos, y los ajustes que la persona puede ver; y el
+fichero que adjunta. Los cargos de un extracto también pueden ir escritos en el chat; un Excel o un CSV se importa en
+Extractos.
+Sale: lo de cada flujo que pide (EXPENSE-F01, EXPENSE-F04, EXPENSE-F07 a EXPENSE-F11, EXPENSE-F14, EXPENSE-F17 a
+EXPENSE-F21 y EXPENSE-F23 a EXPENSE-F29). Si pregunta
 cuánto le ha quedado, el resultado del balance y, si acaso, el IVA a pagar o a compensar aparte, como en
 EXPENSE-F12. Junto al resultado, el asistente recibe qué es, en el idioma de la persona: «Lo que le queda al negocio,
 con el IVA a pagar ya descontado» o «Lo que le queda al negocio, con el IVA a compensar ya contado».
-Si falla: lo mismo que en cada flujo; sin permiso, el asistente no ofrece lo que no se puede hacer.
-Implicados: EXPENSE-F04, EXPENSE-F09, EXPENSE-F12
+Si falla: lo mismo que en cada flujo; sin permiso, el asistente no ofrece lo que no se puede hacer. Si el cargo, el
+extracto o el gasto ya no existe, si ese gasto ya va con otro cargo o si el documento no se puede volver a leer, lo dice
+sin enseñar la tarjeta.
+Implicados: EXPENSE-F01, EXPENSE-F04, EXPENSE-F09, EXPENSE-F12, EXPENSE-F14, EXPENSE-F17, EXPENSE-F21, EXPENSE-F23,
+EXPENSE-F24, EXPENSE-F25, EXPENSE-F26, EXPENSE-F27, EXPENSE-F28
 
 ### EXPENSE-F16 Retomar una lectura que se quedó a medias
 Estado: hecho
@@ -863,27 +877,29 @@ Implicados: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 |---|---|---|---|
 | Los gastos, con búsqueda, filtros y páginas (hasta 100 por página) | ver | F10, F15 | `expense.expense.list` |
 | Un gasto entero, con sus líneas de IVA, su documento y sus posibles duplicados | ver | F04–F09, F15 | `expense.expense.get` |
-| El documento de un gasto | ver | F04, F14 | `expense.expense.file` |
-| En qué punto de la lectura está cada uno de unos gastos dados, o que ya no existe: lo que sigue la lista de los ficheros que acaba de subir, sea cual sea su periodo; no es herramienta del asistente ni tiene ruta | ver | F01, F07 | `expense.expense.statuses` |
+| El documento de un gasto | ver | F04, F14, F15 | `expense.expense.file` |
+| En qué punto de la lectura está cada uno de unos gastos dados, o que ya no existe: lo que sigue la lista de los ficheros que acaba de subir, sea cual sea su periodo | ver | F01, F07, F15 | `expense.expense.statuses` |
+| Cuánto suman los gastos de una búsqueda: los confirmados, los que quedan por pagar y los vencidos | ver | F10, F15 | `expense.expense.totals` |
 | Los proveedores, con búsqueda y páginas | ver | F11, F15 | `expense.supplier.list` |
 | Un proveedor y cuántos gastos tiene | ver | F11, F15 | `expense.supplier.get` |
 | Las cifras del balance de un periodo | ver el balance | F12, F13, F15 | `expense.balance.summary` |
 | Los gastos por categoría, por mes y por proveedor, y los próximos vencimientos | ver el balance | F12, F15 | `expense.balance.breakdown` |
-| La carpeta «Gastos» de Archivos | ver | F14 | `expense.folder.list` |
+| Lo que se debe a los proveedores hoy, con los próximos vencimientos | ver el balance | F12, F15 | `expense.balance.payable` |
+| La carpeta «Gastos» de Archivos | ver | F14, F15 | `expense.folder.list` |
 | Cuándo vence la lectura más antigua a medias, de un gasto o de un extracto | el sistema | F16, F27 | `expense.reading.next_resume` |
-| Los ajustes de Gastos, con el próximo envío a la gestoría y el último | ver | F18, F19 | `expense.settings.get` |
+| Los ajustes de Gastos, con el próximo envío a la gestoría y el último | ver | F15, F18, F19 | `expense.settings.get` |
 | Cuántos gastos sin pagar vencen en el plazo del aviso o ya vencieron | gestionar | F19 | `expense.expense.count_due` |
 | Cuándo toca el próximo envío a la gestoría o recoger uno a medias | el sistema | F18 | `expense.period_email.next_due` |
-| Los cargos del banco, con búsqueda, filtros y páginas | ver el banco | F21 | `expense.charge.list` |
-| Los extractos subidos, con páginas | ver el banco | F21, F26 | `expense.statement.list` |
-| Los gastos que se pueden vincular con un cargo, los más parecidos primero | ver el banco | F28 | `expense.charge.candidates` |
-| Cuántos cargos de unas fechas no tienen factura, cuánto suman y la diferencia de los vinculados | ver el banco | F29 | `expense.charge.summary` |
+| Los cargos del banco, con búsqueda, filtros y páginas | ver el banco | F15, F21 | `expense.charge.list` |
+| Los extractos subidos, con páginas | ver el banco | F15, F21, F26 | `expense.statement.list` |
+| Los gastos que se pueden vincular con un cargo, los más parecidos primero | ver el banco | F15, F28 | `expense.charge.candidates` |
+| Cuántos cargos de unas fechas no tienen factura, cuánto suman y la diferencia de los vinculados | ver el banco | F15, F29 | `expense.charge.summary` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Sube un documento y crea su gasto «Leyendo»; el mismo fichero otra vez devuelve el que ya existe | gestionar | F01, F02 | `expense.expense.upload` |
+| Sube un documento y crea su gasto «Leyendo»; el mismo fichero otra vez devuelve el que ya existe | gestionar | F01, F02, F15 | `expense.expense.upload` |
 | Cambia un gasto (solo lo enviado) | gestionar | F06, F08, F15 | `expense.expense.update` |
 | Confirma un gasto y le da su número de registro | gestionar | F04, F05, F15 | `expense.expense.confirm` |
 | Borra un gasto sin confirmar y su documento | gestionar | F05, F07, F15 | `expense.expense.discard` |
@@ -892,21 +908,21 @@ Implicados: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 | Manda a leer un gasto recién subido | el sistema | F03 | `expense.reading.start` |
 | Guarda lo leído, o el motivo de no haberlo leído | el sistema | F03 | `expense.reading.record` |
 | Vuelve a mandar a leer las lecturas a medias, de gastos y de extractos | el sistema | F16, F27 | `expense.reading.resume_due` |
-| Vuelve a leer un gasto que no se leyó porque el asistente no contestó o no quedaban mensajes | gestionar | F17 | `expense.reading.retry` |
-| Cambia los ajustes (solo lo enviado) | cambiar los ajustes | F18, F19 | `expense.settings.update` |
+| Vuelve a leer un gasto que no se leyó porque el asistente no contestó o no quedaban mensajes | gestionar | F15, F17 | `expense.reading.retry` |
+| Cambia los ajustes (solo lo enviado) | cambiar los ajustes | F15, F18, F19 | `expense.settings.update` |
 | Prepara los envíos del periodo a la gestoría y recoge los que se quedaron a medias | el sistema | F18 | `expense.period_email.send_due` |
 | Toma un envío que espera salir, para que nadie más lo mande | el sistema | F18 | `expense.period_email.claim` |
 | Guarda cómo acabó un envío: si salió o por qué no | el sistema | F18 | `expense.period_email.record` |
-| Guarda los cargos de un extracto leído en el dispositivo y los empareja | gestionar el banco | F20 | `expense.statement.import` |
-| Borra un extracto y sus cargos | gestionar el banco | F26 | `expense.statement.delete` |
-| Sube un extracto en PDF o foto y lo deja «Leyendo» | gestionar el banco | F27 | `expense.statement.upload` |
+| Guarda los cargos de un extracto leído en el dispositivo y los empareja | gestionar el banco | F15, F20 | `expense.statement.import` |
+| Borra un extracto y sus cargos | gestionar el banco | F15, F26 | `expense.statement.delete` |
+| Sube un extracto en PDF o foto y lo deja «Leyendo» | gestionar el banco | F15, F27 | `expense.statement.upload` |
 | Manda a leer un extracto recién subido | el sistema | F27 | `expense.statement.read_start` |
 | Guarda los cargos leídos de un extracto, o el motivo de no haberlo leído | el sistema | F27 | `expense.statement.record` |
-| Sube la factura de un cargo y la une a él | gestionar el banco | F23 | `expense.charge.upload_invoice` |
-| Marca que un cargo no necesita factura | gestionar el banco | F24 | `expense.charge.mark_not_needed` |
-| Vuelve a pedir factura para un cargo | gestionar el banco | F24 | `expense.charge.mark_needed` |
-| Suelta el gasto de un cargo y no lo vuelve a proponer | gestionar el banco | F25 | `expense.charge.unmatch` |
-| Vincula un cargo con un gasto que ya está en Gastos | gestionar el banco | F28 | `expense.charge.link` |
+| Sube la factura de un cargo y la une a él | gestionar el banco | F15, F23 | `expense.charge.upload_invoice` |
+| Marca que un cargo no necesita factura | gestionar el banco | F15, F24 | `expense.charge.mark_not_needed` |
+| Vuelve a pedir factura para un cargo | gestionar el banco | F15, F24 | `expense.charge.mark_needed` |
+| Suelta el gasto de un cargo y no lo vuelve a proponer | gestionar el banco | F15, F25 | `expense.charge.unmatch` |
+| Vincula un cargo con un gasto que ya está en Gastos | gestionar el banco | F15, F28 | `expense.charge.link` |
 | Empareja los cargos sin factura con los gastos | el sistema | F22 | `expense.charge.match` |
 
 ### Lo que avisa
@@ -1038,6 +1054,12 @@ cifras del negocio (Facturación).
   (`test_assistant_asks.py`). Las descripciones y las frases de ejemplo de las herramientas de Gastos evitan
   «proveedor», «número», «pagado» o «marcar» cuando no son su asunto.
 
+- Lo que leen las tarjetas del asistente antes de una escritura no tiene pantalla: `expense.charge.get` (el cargo en
+  palabras: concepto o beneficiario, día e importe), `expense.statement.get` (el fichero y cuántos cargos se van con él),
+  `expense.charge.link_check` y `expense.reading.retry_check` (`queries/card_records.py`), que rechazan lo mismo que la
+  escritura con la misma función. El documento de un gasto va al chat en `content_base64` de `expense.expense.file`; la
+  ruta que lo sirve en la página pide `content=false` y lo manda en trozos. Si el almacén no lo da, 503
+  `base.file_store_unavailable`.
 - Extractos: `BankStatement` (el nombre y el tipo del fichero, cuántos cargos traía y de qué fechas), `BankCharge`
   (fecha, concepto, importe en céntimos y positivo, `no_invoice_needed`, el gasto con el que casa, uno a uno, que se
   suelta solo al borrar el gasto, `marked_paid`, si fue el emparejamiento quien marcó ese gasto como pagado, y `details`,
