@@ -2,10 +2,7 @@
 // ticked, picked in the calendar or the clock of a date or time field, or searched and chosen in its list. What does not
 // fit is thrown, with what the person would be told.
 import { type Field, kindOf, optionsOf } from './fields';
-import { clean, isSeen, until } from './layer';
-
-/** How long a picker or a list may take to open, or a picker to close. */
-const OPENING_MS = 2500;
+import { clean, isSeen, OPENING_MS, until } from './layer';
 
 const fold = (text: string): string => clean(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 

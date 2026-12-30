@@ -15,15 +15,22 @@ vi.mock('@ionic/vue', async (importOriginal) => (await import('./__tests__/overl
 
 const CALL: PageCall = { call_id: 'c1', continuation: null, confirm: vi.fn(), read: [], attached: false, files: [] };
 
-/** The app's router, at the reservations. */
-async function reservations() {
+/** The app's router, at the reservations. Each screen it goes to after shows its own page, titled with its path,
+ *  `showAfter` ms after going there, as Ionic's outlet brings it in. */
+async function reservations(showAfter = 0) {
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)*', component: defineComponent({ render: () => null }) }] });
   await router.push('/reservation/reservations');
+  router.afterEach((to, from) => {
+    if (to.path === from.path) return;
+    const page = Object.assign(document.createElement('div'), { className: 'ion-page' });
+    page.append(Object.assign(document.createElement('ion-title'), { textContent: to.path }));
+    setTimeout(() => document.querySelector('ion-router-outlet')?.append(page), showAfter);
+  });
   return router;
 }
 
-async function bookings() {
-  const router = await reservations();
+async function bookings(showAfter = 0) {
+  const router = await reservations(showAfter);
   const model = { open: ref(false), name: ref(''), code: ref('B-1'), channel: ref('web'), today: ref(true), day: ref('') };
   const { page } = await mountScreen(() => [
     h(IonButton, { 'aria-label': 'New booking', title: 'New booking', onClick: () => (model.open.value = true) }),
@@ -93,6 +100,24 @@ describe('screen_read', () => {
     expect((await read({ route: '/customer/customers' })).route).toBe('/customer/customers');
     expect(router.currentRoute.value.fullPath).toBe('/customer/customers');
     await expect(read({ route: 'https://example.com' })).rejects.toThrow('Give a route of this app');
+  });
+
+  it('reads the page of the route once it shows, also when it shows after the screen has gone quiet', async () => {
+    const { read } = await bookings(400);
+    expect((await read({ route: '/customer/customers' })).title).toBe('/customer/customers');
+  });
+
+  it('reads the route already open again at once, with no wait for a page that will not come', async () => {
+    const { read } = await bookings();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    try {
+      let done = false;
+      void read({ route: '/reservation/reservations' }).then(() => (done = true));
+      await vi.advanceTimersByTimeAsync(500);
+      expect(done).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('goes to another route and presses nothing when it is given a number too, which is of the reading before', async () => {

@@ -3928,9 +3928,9 @@ Steps:
   4. If they attach a file and ask to keep it where a screen takes it (in Files, the invoice of a charge in Expenses),
      the change carries it whole, and the card says its name and size.
   5. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the
-     assistant goes to the screen, fills its fields and leaves it there, with the cursor in none of them, so a
-     tablet's keyboard does not cover what was filled: it never presses "Save", "Send", "Charge" or "Delete", which are
-     the person's.
+     assistant goes to the screen, fills its fields without opening a tablet's keyboard and leaves it there, with the
+     cursor in none of them, so the keyboard does not cover what was filled: it never presses "Save", "Send", "Charge"
+     or "Delete", which are the person's.
   6. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
      tells them so.
   7. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.

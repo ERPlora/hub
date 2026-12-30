@@ -3801,8 +3801,9 @@ Pasos:
   4. Si adjunta un fichero y pide guardarlo donde una pantalla lo admite (en Archivos, la factura de un cargo de
      Gastos), el cambio lo lleva entero, y la tarjeta dice su nombre y su tamaño.
   5. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
-     el asistente va a la pantalla, rellena sus campos y lo deja ahí, sin el cursor en ninguno, para que el teclado de
-     una tableta no tape lo rellenado: nunca pulsa «Guardar», «Enviar», «Cobrar» ni «Borrar», que son de la persona.
+     el asistente va a la pantalla, rellena sus campos sin abrir el teclado de una tableta y lo deja ahí, sin el cursor
+     en ninguno, para que el teclado no tape lo rellenado: nunca pulsa «Guardar», «Enviar», «Cobrar» ni «Borrar», que
+     son de la persona.
   6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
      dice.
   7. Volver a pulsar el botón cierra el panel. Con los dos asistentes, el dispositivo recuerda cuál usó la última vez.

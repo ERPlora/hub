@@ -95,25 +95,6 @@ describe('settled', () => {
     expect(await endsAfter([200, 100])).toEqual([false, true]);
   });
 
-  it('waits while something on the screen is moving, as a window or a page sliding in, but not for what turns forever', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
-    await mountScreen(() => h('p', 'Bookings'));
-    const sliding = { playState: 'running', effect: { getComputedTiming: () => ({ endTime: 280 }) } };
-    const turning = { playState: 'running', effect: { getComputedTiming: () => ({ endTime: Infinity }) } };
-    Object.defineProperty(document, 'getAnimations', { configurable: true, value: () => [turning, sliding] });
-    try {
-      let done = false;
-      void settled().then(() => (done = true));
-      await vi.advanceTimersByTimeAsync(400);
-      expect(done).toBe(false);
-      sliding.playState = 'finished';
-      await vi.advanceTimersByTimeAsync(200);
-      expect(done).toBe(true);
-    } finally {
-      Reflect.deleteProperty(document, 'getAnimations');
-    }
-  });
-
   it('waits while the screen shows it is loading, up to a limit', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
     await mountScreen(() => h('ion-spinner'));

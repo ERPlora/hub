@@ -6,7 +6,7 @@ import type { Router } from 'vue-router';
 
 import { describeField, type Field, type FieldValue, valueOf } from './fields';
 import { fillField } from './fill';
-import { settled, topLayer } from './layer';
+import { OPENING_MS, settled, topLayer, until } from './layer';
 import { mayPress, nameOf, press } from './press';
 import { type Numbered, type Reading, readScreen, type ScreenReading } from './reading';
 import { goTo, isOpen } from './route';
@@ -91,6 +91,15 @@ async function pressNumber(screen: Screen, n: unknown): Promise<void> {
   await press(one.el);
 }
 
+/** Goes to `route` and waits for its page: the page left stays in view until Ionic brings the new one in. */
+async function goAndSettle(router: Router, route: unknown): Promise<void> {
+  const before = topLayer();
+  const there = isOpen(router, route);
+  await goTo(router, route);
+  if (!there) await until(() => topLayer() !== before, OPENING_MS);
+  await settled();
+}
+
 function readTool(screen: Screen, router: Router): AssistantPageTool {
   return {
     name: 'screen_read',
@@ -99,8 +108,7 @@ function readTool(screen: Screen, router: Router): AssistantPageTool {
     run: async ({ route, press: n }) => {
       // The route of the screen open, given with a number, only repeats where it is: the number is of its last reading.
       if (route !== undefined && (n === undefined || !isOpen(router, route))) {
-        await goTo(router, route);
-        await settled();
+        await goAndSettle(router, route);
         return n === undefined ? screen.read() : { note: NOT_PRESSED, ...screen.read() };
       }
       if (n !== undefined) await pressNumber(screen, n);

@@ -109,6 +109,8 @@ test('on «New appointment», the tools fill two lists to search, the day and th
     console.log(`ms: read at a route ${agenda.ms} · fill of 4 ${four.ms} · fill of 1 ${one.ms} · read ${again.ms} · read after unfolding ${unfolded.ms}`);
     expect([...four.keyboard, ...one.keyboard]).toEqual([]);
     expect(notes.label).toBe('Notes for the customer Optional');
+    // Waits that end with what they wait for: fixed ones took 2.7 s, 0.8 s and 2.9 s here.
+    expect([four.ms < 2500, one.ms < 600, unfolded.ms < 1000]).toEqual([true, true, true]);
   } finally {
     await context.close();
   }

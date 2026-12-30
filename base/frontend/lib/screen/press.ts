@@ -1,7 +1,7 @@
 // What the assistant may press: what only opens, moves or closes. Saving, sending, charging, deleting, and any button
 // it does not recognise, are the person's.
 import { TAB_BARS } from './fields';
-import { clean, settled, topLayer, until, wordsOf } from './layer';
+import { clean, OPENING_MS, settled, topLayer, until, wordsOf } from './layer';
 
 export type Pressable = HTMLElement & { type?: unknown; color?: unknown; disabled?: boolean; href?: unknown };
 
@@ -12,8 +12,6 @@ const MOVES = `${TAB_BARS.split(', ').map((bar) => `${bar} ion-segment-button`).
 const LINKS = 'a[href], ion-item[href], ion-button[href]';
 const OPENING_WORDS = new Set(['add', 'new', 'edit', 'view', 'show', 'more', 'filter', 'filters', 'search', 'añadir', 'nuevo', 'nueva', 'editar', 'ver', 'mostrar', 'más', 'filtrar', 'filtros', 'buscar']);
 const CLOSING_NAMES = new Set(['close', 'cancel', 'back', 'cerrar', 'cancelar', 'volver', 'atrás']);
-/** What opens a screen or a window may take this long to show it. */
-const OPENING_MS = 2500;
 
 /** The name Ionic moved from the host to its native button, which a screen reader meets. */
 const innerName = (el: Element): string => clean(el.shadowRoot?.querySelector('button, a')?.getAttribute('aria-label'));
