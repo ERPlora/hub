@@ -50,7 +50,7 @@ def test_the_manufacturer_is_erplora_as_declared():
         "TipoUsoPosibleSoloVerifactu": "S",
         "TipoUsoPosibleMultiOT": "S",
     }
-    assert producer.DECLARATION_VERSION == "v1"
+    assert producer.DECLARATION_VERSION == "v2"
 
 
 def test_the_constants_are_the_signed_declarations():
@@ -58,6 +58,7 @@ def test_the_constants_are_the_signed_declarations():
     declared = json.loads(declaration.read_text())
     assert declared["status"] == "signed"
     assert declared["facts"] == producer.MANUFACTURER
+    assert declared["covers_from"] == producer.FISCAL_VERSION
 
 
 def publish(root, checkout, version="v1"):
@@ -128,5 +129,5 @@ def test_the_declaration_url_is_the_saas_public_page(settings):
     settings.SAAS_URL = "https://erplora.com"
     assert (
         producer.declaration_url()
-        == "https://erplora.com/legal/declaracion-responsable/v1/"
+        == "https://erplora.com/legal/declaracion-responsable/v2/"
     )
