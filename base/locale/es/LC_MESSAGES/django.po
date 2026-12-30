@@ -3408,3 +3408,6 @@ msgstr "Tu nota ya está puesta, tal como estaba antes de tus últimos cambios: 
 
 msgid "Write the colour as #RRGGBB (for example #6366f1)."
 msgstr "Escribe el color como #RRGGBB (por ejemplo #6366f1)."
+
+msgid "automatic reply paused until"
+msgstr "respuesta automática en pausa hasta"
