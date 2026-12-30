@@ -19,6 +19,7 @@ describe('describeField', () => {
         h(IonInput, { label: 'Name *', modelValue: 'Marta', required: true }),
         h(IonInput, { label: 'Phone', type: 'tel', modelValue: '', errorText: 'Write a phone.', class: 'ion-invalid ion-touched' }),
         h(IonInput, { label: 'Guests', type: 'number', modelValue: 4 }),
+        h(IonInput, { label: 'Deposit', inputmode: 'decimal', modelValue: '12,50' }),
         h(IonInput, { label: 'Email', type: 'email', modelValue: 'a@b.es', errorText: 'Not shown while untouched.' }),
         h(IonTextarea, { label: 'Notes', modelValue: 'By the window' }),
       ]),
@@ -27,6 +28,7 @@ describe('describeField', () => {
       { label: 'Name', kind: 'text', value: 'Marta', required: true },
       { label: 'Phone', kind: 'phone', value: '', error: 'Write a phone.' },
       { label: 'Guests', kind: 'number', value: '4' },
+      { label: 'Deposit', kind: 'number', value: '12,50' },
       { label: 'Email', kind: 'email', value: 'a@b.es' },
       { label: 'Notes', kind: 'long_text', value: 'By the window' },
     ]);

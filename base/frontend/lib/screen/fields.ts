@@ -29,6 +29,8 @@ export type Field = HTMLElement & {
   readOnly?: boolean;
   multiple?: boolean;
   type?: unknown;
+  inputmode?: unknown;
+  inputMode?: string;
   labels?: NodeListOf<HTMLLabelElement> | null;
 };
 
@@ -52,6 +54,8 @@ const TAG_KINDS: Record<string, FieldKind> = {
   SELECT: 'choice',
 };
 const TYPE_KINDS: Record<string, FieldKind> = { number: 'number', email: 'email', tel: 'phone', search: 'search', checkbox: 'yes_no' };
+/** A text box that opens the keyboard of digits takes a number (DecimalInput, MoneyInput). */
+const NUMERIC_MODES: Record<string, FieldKind> = { numeric: 'number', decimal: 'number' };
 const OPTIONS: Record<string, string> = { 'ION-SELECT': 'ion-select-option', 'ION-SEGMENT': 'ion-segment-button', 'ION-RADIO-GROUP': 'ion-radio', SELECT: 'option' };
 
 /** A segment outside a form switches the view: its buttons are tabs, not a field. */
@@ -69,7 +73,7 @@ export function kindOf(el: Field): FieldKind {
   const picker = el.closest('.ep-picker-field');
   if (picker) return picker.querySelector('.ep-picker-field__popover--time') ? 'time' : 'date';
   if (el.matches('ion-select')) return el.multiple ? 'choices' : 'choice';
-  return TAG_KINDS[el.tagName] ?? TYPE_KINDS[String(el.type)] ?? 'text';
+  return TAG_KINDS[el.tagName] ?? TYPE_KINDS[String(el.type)] ?? NUMERIC_MODES[String(el.inputmode ?? el.inputMode)] ?? 'text';
 }
 
 export function optionsOf(el: Field): { label: string; value: unknown }[] {
