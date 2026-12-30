@@ -280,7 +280,7 @@ THEIR_CARD = "{{steps.s6.id}}{{steps.s7.id}}"
 THEIR_NUMBER = "steps.s1.phone"
 
 
-def test_the_table_answer_cancels_only_their_latest_reservation_and_on_their_behalf():
+def test_the_table_answer_cancels_only_their_next_reservation_and_on_their_behalf():
     """F25: ``on_behalf_of`` is fixed by the step (FLOW-F38), which the assistant never sees nor can change: the prompt
     does not ask it for it, and still names the reservation it may cancel, the one read before by their number."""
     for language in ("en", "es"):
@@ -362,11 +362,11 @@ ASSISTANT = {BOOKING_REF: "s10", TABLE_REF: "s10"}
 PINNED = {
     BOOKING_REF: {
         "customer.customer.by_phone": {"phone": "steps.s1.phone"},
-        "appointment.appointment.list_for_customer": {"customer_id": "steps.s6.id", "limit": 1},
+        "appointment.appointment.list_for_customer": {"customer_id": "steps.s6.id", "upcoming": True, "limit": 1},
     },
     TABLE_REF: {
         "customer.customer.by_phone": {"phone": "steps.s1.phone"},
-        "reservation.reservation.list": {"guest_phone": "steps.s1.phone", "sort": "-starts_at", "limit": 1},
+        "reservation.reservation.list": {"guest_phone": "steps.s1.phone", "upcoming": True, "limit": 1},
     },
 }
 
@@ -414,6 +414,14 @@ def test_an_answer_never_claims_a_progress_it_cannot_see(ref):
     assert "being seen to" not in prompt
     assert "say only that it is not confirmed yet" in prompt
     assert "answered with an apology was not attended to" in prompt
+
+
+@pytest.mark.parametrize("ref", ANSWERS)
+def test_an_answer_with_nothing_standing_leaves_the_change_for_the_team(ref):
+    """F22, F25: with no booking to move or cancel nothing waits for the owner, so the team has to hear of it."""
+    for language, words in (("en", "With none still standing"), ("es", "Si no hay ninguna en pie")):
+        [line] = [line for line in assistant_step(ref, language)["prompt"].splitlines() if words in line]
+        assert "`for_the_team`" in line, language
 
 
 @pytest.mark.parametrize("ref", ANSWERS)
