@@ -12,6 +12,7 @@
     "base.app.list",
     "base.approval.approve",
     "base.approval.approvers",
+    "base.assistant.browser_turn",
     "base.assistant.report",
     "base.assistant.turn",
     "base.bell.counters",

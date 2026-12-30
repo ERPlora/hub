@@ -552,6 +552,7 @@ En la pantalla Archivos:
 | BASE-F141 | Ver, descargar e imprimir la tarjeta de un QR | hecho |
 | BASE-F142 | Elegir de dónde viene un archivo en Android | hecho |
 | BASE-F143 | Irse de la página del navegador con cambios sin guardar | hecho |
+| BASE-F144 | Abrir el asistente que trabaja desde el navegador | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -3776,6 +3777,32 @@ dicho él.
 Si falla: un fallo sin nada escrito no deja una burbuja vacía: solo la frase con su salida.
 Implicados: BASE-F93, BASE-F102, BASE-F104
 
+### BASE-F144 Abrir el asistente que trabaja desde el navegador
+Estado: hecho
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Asistente
+Pasos:
+  1. En un negocio en el que ERPlora lo ha activado, pulsa el robot «Asistente (API)» de la barra de arriba, al lado de
+     los destellos. En una pantalla estrecha, los dos van en «⋮». Se abre el mismo panel; si había una conversación
+     con el otro asistente, empieza una nueva.
+  2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los datos
+     y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas.
+  3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?», con todo lo que se va a mandar. Con «Ejecutar» se
+     hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo tiene que aprobar un responsable, se le pide
+     aquí mismo (BASE-F100).
+  4. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
+     el asistente va a la pantalla, rellena sus campos y lo deja ahí: nunca pulsa «Guardar», «Enviar», «Cobrar» ni
+     «Borrar», que son de la persona.
+  5. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
+     dice.
+  6. Volver a pulsar el robot cierra el panel. El dispositivo recuerda cuál de los dos usó la última vez.
+Entra: la sesión y el mensaje.
+Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje cuenta para el límite del mes
+(BASE-F104).
+Si falla: igual que con el otro asistente (BASE-F106). Si un cambio se rechaza, el recibo dice por qué y no se guarda
+nada.
+Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F99, BASE-F100, BASE-F104, BASE-F106
+
 ### BASE-F107 Pasar la QA maestra del Hub
 Estado: hecho
 Actor: el equipo de QA de ERPlora
@@ -5817,6 +5844,15 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   puede), una acción que su rol no le deja, las herramientas de la pantalla abierta, la lista de puesta en marcha y
   la última ronda. Lo citado («…», `código`, nombres con punto), lo negado, preguntar cuál de varios y ofrecer sin
   nombrar herramienta (lo que la persona quizá quiera después) no cuentan.
+- **El asistente que trabaja desde el navegador** (BASE-F144) convive con el del servidor sin compartir nada suyo
+  (ni catálogo, ni relevancia, ni tarjetas, ni instrucciones), para comparar los dos. Está en los negocios de
+  `ASSISTANT_BROWSER_HUBS` (`base/assistant/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
+  cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
+  `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas (de
+  `operations.json`), las instrucciones, los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
+  y cinco herramientas: `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, y
+  `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla sin guardar. Los
+  permisos los decide la API; toda escritura por la API pide antes el sí.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
   modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la
@@ -6528,6 +6564,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.api_doc.settings_update` | F91 |
 | `base.support_access.get`, `base.support_access.update` | F126 |
 | `base.assistant.turn` | F93, F97, F101 |
+| `base.assistant.browser_turn` | F144 |
 | `base.assistant.find_tools`, `base.docs.search` | F93 |
 | `base.assistant.report` | F105 |
 | `base.support.report` | F108 |
