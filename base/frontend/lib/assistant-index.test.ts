@@ -1,8 +1,7 @@
 // The index of operations the assistant of the browser reads: a line per app that is on, its operations by entity.
 import { describe, expect, it } from 'vitest';
 
-import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
-import { operationIndex, operationsOf } from './assistant-index';
+import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 
 const ROUTES = {
   'customer.customer.list': { method: 'get', path: '/api/customers' },
@@ -25,8 +24,31 @@ describe('the index of operations', () => {
     ]);
   });
 
-  it("fits in what erplora.com takes with every app of the Hub on", () => {
-    const every = [...new Set(Object.keys(OPERATION_ROUTES).map((name) => name.split('.')[0]))];
-    expect(operationIndex(operationsOf(OPERATION_ROUTES, every)).length).toBeLessThanOrEqual(30_000);
+  it('names an operation with or without the «!» the index puts on what writes', () => {
+    expect(operationNamed('customer.customer.update!')).toBe('customer.customer.update');
+    expect(operationNamed('customer.customer.list')).toBe('customer.customer.list');
+  });
+});
+
+describe('the index of screens', () => {
+  it('has a line per screen of the menu, with its route and its name', () => {
+    const menu = [
+      {
+        id: 'reservation',
+        label: 'Reservas',
+        items: [
+          { path: '/reservation/reservations', label: 'Reservas', icon: '' },
+          { path: '/reservation/waitlist', label: 'Lista de espera', icon: '' },
+        ],
+      },
+      { id: 'website', label: 'Página web', items: [{ path: '/website', label: 'Página web', icon: '' }] },
+    ];
+    expect(screenIndex(menu)).toBe(
+      'Screens:\n/reservation/reservations — Reservas\n/reservation/waitlist — Lista de espera\n/website — Página web',
+    );
+  });
+
+  it('is empty for who opens no app', () => {
+    expect(screenIndex([])).toBe('');
   });
 });

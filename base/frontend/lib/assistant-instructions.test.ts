@@ -1,11 +1,26 @@
 // What the model of the assistant of the browser is told: how its tools work and, last and alone, the language.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { instructions } from './assistant-instructions';
 
+afterEach(() => vi.useRealTimers());
+
 describe('the instructions of the assistant of the browser', () => {
+  it.each([
+    ['Europe/Madrid', 'Now: Thursday 2026-12-31 00:30, Europe/Madrid'],
+    ['America/New_York', 'Now: Wednesday 2026-12-30 18:30, America/New_York'],
+  ])('say in one line the day of the week, the date and the time on the clock of the business (%s)', (zone, line) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-30T23:30:00Z') });
+    expect(instructions('es', zone).split('\n')).toContain(line);
+  });
+
+  it('say the time of the device, with its zone, while the one of the business is not known', () => {
+    const device = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    expect(instructions('es', undefined)).toMatch(new RegExp(`^Now: .+, ${device}$`, 'm'));
+  });
+
   it('name its tools, the help and what to do when the API says no', () => {
-    const text = instructions('es');
+    const text = instructions('es', 'Europe/Madrid');
     for (const named of ['`hub_describe`', '`hub_read`', '`hub_write`', '`screen_read`', '`screen_fill`', '`base.help.get`', '`<app>.<entity>.<action>`']) {
       expect(text).toContain(named);
     }
@@ -18,6 +33,6 @@ describe('the instructions of the assistant of the browser', () => {
     ['es', 'Spanish'],
     ['en', 'English'],
   ])('end with the language of the person alone in the last paragraph (%s)', (language, name) => {
-    expect(instructions(language).split('\n\n').at(-1)).toBe(`Always answer in the person's language: ${name}.`);
+    expect(instructions(language, 'Europe/Madrid').split('\n\n').at(-1)).toBe(`Always answer in the person's language: ${name}.`);
   });
 });

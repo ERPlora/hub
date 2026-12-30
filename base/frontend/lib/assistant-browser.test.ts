@@ -5,6 +5,8 @@ import { ApiError, type LiveClient } from '@erplora/ui/sdk';
 import type { SessionMe } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
+import { openMenu } from '../__tests__/app-menu';
 import { assistantPage } from '../__tests__/assistant-page';
 import { OWNER } from '../__tests__/mount-base';
 import { pageCall } from '../__tests__/page-call';
@@ -15,7 +17,7 @@ import { MAX_RESULT_CHARS } from './assistant-result-cut';
 const ME: SessionMe = {
   ...OWNER,
   language: 'es',
-  menu: [{ id: 'demo', label: 'Ejemplos', items: [] }],
+  menu: [{ id: 'demo', label: 'Ejemplos', items: [{ path: '/demo/items', label: 'Artículos', icon: '' }] }],
   apps: [
     { label: 'demo', state: 'on' },
     { label: 'sale', state: 'off' },
@@ -25,7 +27,12 @@ const QUESTION = { operation: 'demo.item.create', label: 'Create an item', finge
 const elevation = new ApiError(403, 'requires_elevation', 'x', undefined, { approval: QUESTION });
 
 const call = vi.fn();
-const client = { api: { call } } as unknown as LiveClient;
+/** The tab already follows the business, whose last answer a new listener hears at once. */
+const subscribe: LiveClient['stream']['subscribe'] = (op, _params, listener) => {
+  if (op === 'base.business.get') listener({ type: 'result', data: { timezone: 'Asia/Tokyo' }, rev: 1 });
+  return Object.assign(() => undefined, { id: 's1' });
+};
+const client = { api: { call }, stream: { subscribe } } as unknown as LiveClient;
 let ask: AskApproval;
 let cards: AssistantCard[];
 
@@ -64,6 +71,26 @@ describe('what the model is told', () => {
     expect(operations).toContainEqual({ name: 'demo.item.list', kind: 'query', risk: null });
     expect(instructions).toMatch(/Spanish\.$/);
     expect(call).not.toHaveBeenCalled();
+  });
+
+  it('has the time of the business, from what the tab already follows', async () => {
+    const { instructions } = await browser().context(client);
+    expect(instructions).toMatch(/^Now: \w+day \d{4}-\d{2}-\d{2} \d{2}:\d{2}, Asia\/Tokyo$/m);
+    expect(call).not.toHaveBeenCalled();
+  });
+
+  it('has the screens of the menu of the person below the operations', async () => {
+    const { index } = await browser().context(client);
+    expect(index).toMatch(/^demo: .*\n\nScreens:\n\/demo\/items — Artículos$/m);
+    expect(tool('screen_read').description).toMatch(/`route` is one of the `Screens` of the index/);
+  });
+
+  it('fits in what erplora.com takes with every app of the Hub on and all their screens', async () => {
+    const every = [...new Set(Object.keys(OPERATION_ROUTES).map((name) => name.split('.')[0]))].filter((app) => app !== 'base');
+    const me: SessionMe = { ...ME, menu: every.flatMap((app) => openMenu(app, ['*'])), apps: every.map((label) => ({ label, state: 'on' })) };
+    const { index } = await assistantBrowser(assistantPage(() => me)).context(client);
+    expect(index).toContain('\n/reservation/reservations — ');
+    expect(index.length).toBeLessThanOrEqual(30_000);
   });
 
   it('has five tools: what there is, a read and a write of the API, and the two of the screen', () => {
@@ -189,6 +216,21 @@ describe('hub_write', () => {
     const { answer, ran } = await run('hub_write', { operation: 'demo.item.update', input: {} });
     expect(answer).toEqual({ error: { code: 'invalid_payload', message: expect.stringContaining('path parameter "id"') } });
     expect(ran?.outcome).toBe('error');
+  });
+});
+
+describe('an operation named with the «!» of the index', () => {
+  it('is the same operation to the three tools of the API', async () => {
+    call.mockResolvedValue({});
+    const files = { 'demo.d.ts': async () => "export interface Operations {\n  'demo.item.create': X;\n}\n" };
+    const [describeTool] = assistantBrowser(PAGE, undefined, files).tools(client);
+    const told = await describeTool.run({ app: 'demo', operations: ['demo.item.create!'] }, new AbortController().signal, pageCall());
+    expect(told).toContain("'demo.item.create': X");
+    expect(told).not.toContain('Not an operation');
+    await run('hub_read', { operation: 'demo.item.list!' });
+    await run('hub_write', { operation: 'demo.item.create!', input: {} });
+    expect(call.mock.calls.map(([operation]) => operation)).toEqual(['demo.item.list', 'demo.item.create']);
+    expect(cards.map(({ operation, action }) => [operation, action])).toEqual([['demo.item.create', 'create']]);
   });
 });
 

@@ -33,7 +33,7 @@ export async function realShellModule(importOriginal: () => Promise<unknown>) {
 export async function sdkModule(importOriginal: () => Promise<unknown>) {
   return {
     ...((await importOriginal()) as object),
-    createLiveClient: vi.fn(() => ({ api: { call: vi.fn() } })),
+    createLiveClient: vi.fn(() => ({ api: { call: vi.fn() }, stream: { subscribe: vi.fn(() => vi.fn()) } })),
     provideLiveClient: vi.fn(),
   };
 }

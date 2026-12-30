@@ -16,10 +16,11 @@ import type { Router } from 'vue-router';
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { type AskApproval, questionOf, withApproval } from './approval';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
-import { operationIndex, operationsOf } from './assistant-index';
+import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
 import { cutResult } from './assistant-result-cut';
 import { screenTools } from './screen/tools';
+import { businessZoneNow } from './zone';
 
 /** The page the assistant works in: the session of the person and the router of the app, there once it has started. */
 export interface AssistantPage {
@@ -126,7 +127,7 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
   let onScreen: AssistantPageTool[] | undefined;
 
   function askedOf(args: Record<string, unknown>, kind: Asked['kind']): Asked {
-    const operation = String(args.operation);
+    const operation = operationNamed(args.operation);
     if (!Object.hasOwn(OPERATION_ROUTES, operation)) throw new Error(`"${operation}" is not an operation of the index: nothing was done.`);
     const actual = isQueryRoute(OPERATION_ROUTES[operation]) ? 'query' : 'command';
     if (actual !== kind) throw new Error(actual === 'query' ? 'This operation reads: use hub_read.' : 'This operation writes: use hub_write.');
@@ -141,18 +142,19 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
   }
 
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
-    { ...DESCRIBE, run: ({ app, operations }) => definitionsOf(String(app), operations as string[] | undefined, files) },
+    { ...DESCRIBE, run: ({ app, operations }) => definitionsOf(String(app), (operations as string[] | undefined)?.map(operationNamed), files) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
     { ...WRITE, run: async (args, _signal, { confirm }) => written(client, askedOf(args, 'command'), confirm) },
   ];
 
   return {
     turnUrl: '/api/assistant/browser/turn',
-    async context() {
+    async context(client) {
       const session = me();
       const appsOn = (session?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label);
       const operations = operationsOf(OPERATION_ROUTES, appsOn);
-      return { instructions: instructions(session?.language ?? 'en'), index: operationIndex(operations), operations };
+      const index = [operationIndex(operations), screenIndex(session?.menu ?? [])].filter(Boolean).join('\n\n');
+      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client)), index, operations };
     },
     tools: (client) => [...hubTools(client), ...(onScreen ??= screenTools(router()))],
   };

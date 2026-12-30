@@ -12,7 +12,7 @@ import { type Numbered, type Reading, readScreen, type ScreenReading } from './r
 import { goTo } from './route';
 
 const READ =
-  'Reads the screen the person has open, or goes to a route of the app first and reads it: its title, its fields (label, kind, whether required, options, value, visible error) and its buttons, each with a number of this reading. Pass `press` with the number of a button, tab or row of the last reading to press it and read what it opens; a button that saves, sends, charges or deletes is never pressed.';
+  'Reads the screen the person has open, or goes to a route of the app first and reads it: its title, its fields (label, kind, whether required, options, value, visible error) and its buttons, each with a number of this reading. `route` is one of the `Screens` of the index, which has those of the apps, or the one of a record below it. Pass `press` with the number of a button, tab or row of the last reading to press it and read what it opens; a button that saves, sends, charges or deletes is never pressed.';
 const FILL = 'Fills fields of the last reading by their number and answers how each one was left. It never saves or sends: the person does, or you ask them.';
 
 const READ_PARAMETERS = { type: 'object', properties: { route: { type: 'string' }, press: { type: 'integer' } }, additionalProperties: false };
