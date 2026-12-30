@@ -1667,6 +1667,15 @@
               "mark_paid": "Marcar como pagada"
             }
           },
+          "reports": {
+            "block": {
+              "pin": "Poner en Inicio",
+              "unpin": "Quitar de Inicio"
+            },
+            "report": {
+              "set_period": "Cambiar el periodo"
+            }
+          },
           "reservation": {
             "waitlist": {
               "create": "Añadir a la lista de espera"

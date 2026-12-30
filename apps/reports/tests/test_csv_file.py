@@ -6,7 +6,6 @@ import csv
 import io
 
 from django.utils import translation
-from live.list_files import BOM
 
 from apps.reports import csv_file
 
@@ -22,10 +21,8 @@ def block(*outputs: dict, status: str = "done") -> dict:
     return {"request": "Sales", "result": {"status": status, "outputs": list(outputs), "error": None}}
 
 
-def rows_of(content: bytes) -> list[list[str]]:
-    text = content.decode("utf-8")
-    assert text.startswith(BOM)
-    return list(csv.reader(io.StringIO(text.removeprefix(BOM))))
+def rows_of(content: str) -> list[list[str]]:
+    return list(csv.reader(io.StringIO(content)))
 
 
 def test_a_block_s_table_with_its_figures_and_dates_as_the_calculation_gives_them():
