@@ -13,5 +13,6 @@ One module per responsibility, each imported here so that Django registers its m
 from . import (
     channel as channel,
     conversations as conversations,
+    settings as settings,
     templates as templates,
 )
