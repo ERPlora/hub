@@ -443,7 +443,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:f7f1a80bf2be -->
+<!-- from WORKBOOK.md sha256:aa5f20124b9a -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -585,6 +585,7 @@ On the Employees screens and the API documentation:
 | BASE-F141 | See, download and print a QR card | done |
 | BASE-F142 | Choose where a file comes from on Android | done |
 | BASE-F143 | Leave the browser's page with unsaved changes | done |
+| BASE-F144 | Open the assistant that works from the browser | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:fa3d8e7d007d -->
@@ -3900,6 +3901,29 @@ Out: the failure, in the bubble and kept with the conversation (BASE-F102); it d
 had said it.
 If it fails: a failure with nothing written leaves no empty bubble: only the sentence with its way out.
 Involved: BASE-F93, BASE-F102, BASE-F104
+
+### BASE-F144 Open the assistant that works from the browser
+<!-- from WORKBOOK.md sha256:2ed94ef231bb -->
+Status: done
+Actor: owner, administrator, manager, employee
+Screen: Assistant
+Steps:
+  1. In a business where ERPlora has turned it on, they tap the "Assistant (API)" robot in the top bar, next to the
+     sparkles. On a narrow screen, both go in "⋮". The same panel opens; if there was a conversation with the other
+     assistant, a new one starts.
+  2. They ask for what they need in their own words. The assistant looks at what can be done in each app that is on,
+     reads the data and the app's help and answers, just as if the person opened the screens themselves.
+  3. Before each change the "Run this action?" card shows, with everything that will be sent. With "Run it" it is done;
+     with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they are asked right here
+     (BASE-F100).
+  4. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
+     tells them so.
+  5. Tapping the robot again closes the panel. The device remembers which of the two was used last.
+In: the session and the message.
+Out: whatever was accepted, done as if the person did it. Each message counts towards the month's limit (BASE-F104).
+If it fails: as with the other assistant (BASE-F106). If a change is refused, the receipt says why and nothing is
+saved.
+Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F99, BASE-F100, BASE-F104, BASE-F106
 
 ### BASE-F107 Pass the master QA of the Hub
 <!-- from WORKBOOK.md sha256:94bcd34257d5 -->
