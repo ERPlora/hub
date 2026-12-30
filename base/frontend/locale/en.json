@@ -1553,6 +1553,7 @@
           "reprint": "Reprint",
           "request": "Request",
           "reschedule": "Reschedule",
+          "resume_auto_reply": "Resume the automatic answer",
           "restore": "Restore",
           "restore_refund": "Return to stock",
           "restore_sale": "Return to stock",

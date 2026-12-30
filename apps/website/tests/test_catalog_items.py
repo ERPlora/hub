@@ -7,14 +7,13 @@ from decimal import Decimal
 import pytest
 from django.utils import translation
 
-from apps.website.catalog_items import product_item, service_item
 from apps.website.models import Site
-from apps.website.queries.catalog import read_catalog
 from apps.website.render import catalog_view
 from apps.website.schemas import CatalogSection
 from apps.website.tests.conftest import HOST, HUB_DB, A, ctx_for, full_content, with_language
 from apps.website.tests.test_services import run
 from base.models import Hub
+from base.public_catalog import read_catalog
 
 pytestmark = HUB_DB
 
@@ -39,11 +38,6 @@ def menu(db):
     Product.objects.create(name="Agua", sku="AGUA", price=150)
     ProductCategory.objects.create(product=toast, category=tapas)
     return {"toast": toast, "latte": latte}
-
-
-def as_it_is(amount: int, category_key: str | None) -> int:
-    """The pricer of a business whose prices carry the tax: each price as it is."""
-    return amount
 
 
 def own_photo_url() -> str:
@@ -100,33 +94,6 @@ def test_the_public_catalog_names_each_dishs_allergens_in_the_visitors_language(
     assert (toast.allergens, toast.allergens_label) == (["gluten", "milk"], label)
     water = next(item for group in out.groups for item in group.items if item.name == "Agua")
     assert (water.allergens, water.allergens_label, water.image_url, water.description) == ([], "", "", "")
-
-
-def test_a_service_brings_what_it_always_brought():
-    row = type(
-        "Row", (), {"name": "Cut", "price": 1500, "pricing_type": "from", "duration_minutes": 30, "tax_category_key": None}
-    )()
-
-    assert service_item(row, as_it_is) == {"name": "Cut", "price": 1500, "price_kind": "from", "minutes": 30}
-
-
-def test_a_product_without_a_price_shows_none():
-    row = type(
-        "Row",
-        (),
-        {
-            "name": "Pan",
-            "price": 0,
-            "description": "",
-            "image_url": "",
-            "allergens": ["gluten"],
-            "price_quantity": Decimal("1.000"),
-            "pricing_unit": "ud",
-            "tax_category_key": None,
-        },
-    )()
-
-    assert product_item(row, as_it_is)["price_kind"] == "none"
 
 
 def test_a_catalog_published_before_photos_and_allergens_paints_without_them():

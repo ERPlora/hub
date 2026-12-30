@@ -24,6 +24,8 @@ ASSIGNED = "whatsapp_inbox.conversation.assigned"
 STATUS_CHANGED = "whatsapp_inbox.conversation.status_changed"
 #: An automatic answer could not answer the customer: her conversation needs a person (WHATSAPP_INBOX-F20).
 FLAGGED = "whatsapp_inbox.conversation.flagged"
+#: The automatic reply answers again in a conversation a person had (WHATSAPP_INBOX-F41).
+AUTO_REPLY_RESUMED = "whatsapp_inbox.conversation.auto_reply_resumed"
 CUSTOMER_LINKED = "whatsapp_inbox.conversation.customer_linked"
 ERASED = "whatsapp_inbox.conversation.erased"
 NOTE_ADDED = "whatsapp_inbox.note.added"
@@ -37,6 +39,7 @@ TEMPLATE_UPDATED = "whatsapp_inbox.template.updated"
 TEMPLATE_DELETED = "whatsapp_inbox.template.deleted"
 #: The file of a template's header with a photo, a video or a document, kept in the hub's store (F29).
 TEMPLATE_SAMPLE_UPLOADED = "whatsapp_inbox.template_sample.uploaded"
+SETTINGS_UPDATED = "whatsapp_inbox.settings.updated"
 
 ALL = [
     MESSAGE_RECEIVED,
@@ -46,6 +49,7 @@ ALL = [
     ASSIGNED,
     STATUS_CHANGED,
     FLAGGED,
+    AUTO_REPLY_RESUMED,
     CUSTOMER_LINKED,
     ERASED,
     NOTE_ADDED,
@@ -57,6 +61,7 @@ ALL = [
     TEMPLATE_UPDATED,
     TEMPLATE_DELETED,
     TEMPLATE_SAMPLE_UPLOADED,
+    SETTINGS_UPDATED,
 ]
 
 #: What changes whether a conversation waits for an answer (WHATSAPP_INBOX-F09; the bell's count): a message arrives

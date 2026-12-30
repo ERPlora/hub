@@ -2455,6 +2455,10 @@
     "method": "post",
     "path": "/api/whatsapp_inbox/conversations/link_customer"
   },
+  "whatsapp_inbox.conversation.resume_auto_reply": {
+    "method": "post",
+    "path": "/api/whatsapp_inbox/conversations/resume_auto_reply"
+  },
   "whatsapp_inbox.conversation.erase": {
     "method": "post",
     "path": "/api/whatsapp_inbox/conversations/erase"
@@ -2542,6 +2546,14 @@
   "whatsapp_inbox.channel.disconnect": {
     "method": "post",
     "path": "/api/whatsapp_inbox/channel/disconnect"
+  },
+  "whatsapp_inbox.settings.get": {
+    "method": "get",
+    "path": "/api/whatsapp_inbox/settings"
+  },
+  "whatsapp_inbox.settings.update": {
+    "method": "post",
+    "path": "/api/whatsapp_inbox/settings"
   },
   "whatsapp_inbox.agent.list": {
     "method": "get",
@@ -3566,6 +3578,10 @@
   "base.assistant.report": {
     "method": "post",
     "path": "/api/assistant/report"
+  },
+  "base.assistant.browser_turn": {
+    "method": "post",
+    "path": "/api/assistant/browser/turn"
   },
   "base.support.messages": {
     "method": "get",

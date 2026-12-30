@@ -24,12 +24,13 @@ Para qué: conectar el número del negocio y llevar las conversaciones desde la 
 9. WHATSAPP_INBOX-F05 — la conversación, buscada por el número y abierta por el empleado, que ve el número del cliente; el enlace que copia la abre tal cual y el atrás la cierra.
 10. WHATSAPP_INBOX-F06 — una foto y una nota de voz del cliente.
 11. WHATSAPP_INBOX-F07 — la conversación, asignada a una empleada.
-12. WHATSAPP_INBOX-F32 — la empleada contesta desde la bandeja.
-13. WHATSAPP_INBOX-F34 — el mensaje llega y se lee.
-14. WHATSAPP_INBOX-F36 — una nota interna en la conversación.
-15. WHATSAPP_INBOX-F37 — la conversación, unida a la ficha del cliente.
-16. WHATSAPP_INBOX-F33 — al día siguiente, una plantilla al mismo cliente.
-17. WHATSAPP_INBOX-F35 — la conversación, resuelta.
-18. WHATSAPP_INBOX-F08 — el propietario contesta desde WhatsApp Business en su móvil.
-19. WHATSAPP_INBOX-F10 — los datos de un número sin ficha, borrados.
-20. WHATSAPP_INBOX-F02 — el número, desconectado y conectado otra vez.
+12. WHATSAPP_INBOX-F40 — la propietaria enciende la firma de los mensajes.
+13. WHATSAPP_INBOX-F32 — la empleada contesta desde la bandeja, y el cliente ve su nombre en la primera línea.
+14. WHATSAPP_INBOX-F34 — el mensaje llega y se lee.
+15. WHATSAPP_INBOX-F36 — una nota interna en la conversación.
+16. WHATSAPP_INBOX-F37 — la conversación, unida a la ficha del cliente.
+17. WHATSAPP_INBOX-F33 — al día siguiente, una plantilla al mismo cliente.
+18. WHATSAPP_INBOX-F35 — la conversación, resuelta.
+19. WHATSAPP_INBOX-F08 — el propietario contesta desde WhatsApp Business en su móvil.
+20. WHATSAPP_INBOX-F10 — los datos de un número sin ficha, borrados.
+21. WHATSAPP_INBOX-F02 — el número, desconectado y conectado otra vez.

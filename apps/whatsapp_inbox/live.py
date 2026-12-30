@@ -27,7 +27,7 @@ CARD = [E.CUSTOMER_UPDATED, E.CUSTOMER_MERGED, E.CUSTOMER_DELETED, E.CUSTOMER_ER
 CHANNEL = [E.CHANNEL_SYNCED, E.CHANNEL_CONNECTED, E.CHANNEL_DISCONNECTED]
 
 live("whatsapp_inbox.conversation.list", on=[*INBOX, *CARD])
-live("whatsapp_inbox.conversation.detail", on=[*INBOX, *CARD, *CHANNEL])
+live("whatsapp_inbox.conversation.detail", on=[*INBOX, *CARD, *CHANNEL, E.AUTO_REPLY_RESUMED])
 live(
     "whatsapp_inbox.conversation.summary",
     on=[
@@ -50,6 +50,7 @@ live(
     on=[E.CHANNEL_SYNCED, E.TEMPLATE_CREATED, E.TEMPLATE_UPDATED, E.TEMPLATE_DELETED],
 )
 live("whatsapp_inbox.channel.get", on=CHANNEL)
+live("whatsapp_inbox.settings.get", on=[E.SETTINGS_UPDATED])
 # Who waits for an answer (F09): the bell's count, and the device's notices, whose title is a card's name.
 live("whatsapp_inbox.conversation.count_awaiting_reply", on=E.AWAITING_REPLY_EVENTS)
 live("whatsapp_inbox.conversation.notices", on=[*E.AWAITING_REPLY_EVENTS, *CARD])

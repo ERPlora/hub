@@ -654,14 +654,14 @@ Involved: CUSTOMER-F10, RESERVATION-F04, RESERVATION-F19, WHATSAPP_INBOX-F15, WH
 WHATSAPP_INBOX-F24
 
 ### RESERVATION-F18 Change or cancel the reservation through WhatsApp
-<!-- from WORKBOOK.md sha256:a86b16e86e4f -->
+<!-- from WORKBOOK.md sha256:d3c4c9972128 -->
 Status: done
 Actor: customer, owner, assistant
 Screen: Reservations; it is approved in Automations
 Steps:
 1. With **Book a table** on in the WhatsApp inbox, the customer writes "we won't be able to make it" or "can
    we come at nine?".
-2. Their latest reservation is looked up by the number they write from. The change or the cancellation of
+2. Their next reservation still standing is looked up by the number they write from (a cancelled one does not count). The change or the cancellation of
    that same reservation waits in **Automations**, in "Waiting for your answer", named by its customer,
    its day and its time; a cancellation is only approved by whoever can cancel reservations.
 3. With "Approve", it is checked that the reservation belongs to whoever writes (their card); if not, it
@@ -810,11 +810,11 @@ for what the card showed: if the reservation changes its time before confirming,
 card shows. On behalf of the customer themselves (F18), the reservation said is looked up only among theirs.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:f51f9460dabe -->
+<!-- from WORKBOOK.md sha256:ddfdb43d2fa7 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
-| The reservations of some days (or of the whole book when searching), with filters, order and pages (up to 100) | view reservations | F05–F12, F17, F18 | `reservation.reservation.list` |
+| The reservations of some days (or of the whole book when searching, or only the ones still standing), with filters, order and pages (up to 100) | view reservations | F05–F12, F17, F18 | `reservation.reservation.list` |
 | A reservation, with the words it is named with | view reservations | F08, F19 | `reservation.reservation.get` |
 | A day: covers, reservations, blocks, business hours and occupancy of each slot | view reservations | F05, F17 | `reservation.availability.day` |
 | The free tables for a date, time, duration and party | view reservations | F17, F23 | `reservation.availability.tables` |

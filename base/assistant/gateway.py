@@ -32,6 +32,8 @@ from .relevance import DOCS_SEARCH
 USAGE = "base.assistant.usage"
 
 TURN_PATH = "/internal/assistant/chat/stream"
+#: The turn of the assistant that works from the browser: it also takes the ``index`` of the operations.
+BROWSER_TURN_PATH = "/internal/assistant/browser/stream"
 USAGE_PATH = "/internal/assistant/usage"
 REPORT_PATH = "/internal/assistant/report"
 DOCS_PATH = "/internal/assistant/docs/search"
@@ -111,20 +113,20 @@ def usage(scope: Scope) -> dict:
     return {key: answer.get(key) for key in ("used", "limit", "resets_at", "demo")}
 
 
-def report(  # noqa: PLR0913
-    scope: Scope, *, message_id: str, reason: str, comment: str, question: str, answer: str, web: bool | None = None
-) -> dict:
-    """Send erplora.com a bad answer of the assistant: ``{sent, duplicate}``. ``web``: whether its turn brought pages of
-    the web (the turn's ``done.web``, kept by the browser), whose text erplora.com then does not mail; left
-    out when the browser does not know, and erplora.com's safe default decides."""
-    payload = {
-        "hub": scope.key, "message_id": message_id, "reason": reason, "comment": comment, "question": question,
-        "answer": answer,
-    }
+def report(scope: Scope, *, web: bool | None = None, mode: str = "server", **reported: str) -> dict:
+    """Send erplora.com a bad answer of the assistant (``reported``: its ``message_id``, the ``reason``, the ``comment``,
+    the ``question`` and the ``answer``): ``{sent, duplicate}``. ``web``: whether its turn brought pages of the web (the
+    turn's ``done.web``, kept by the browser), whose text erplora.com then does not mail; left out when the browser does
+    not know, and erplora.com's safe default decides. ``mode``: said only when the answer came from the assistant of the
+    browser, since erplora.com takes any other as the server's."""
+    payload = {"hub": scope.key, **reported}
     if web is not None:
         payload["web"] = web
+    if mode != "server":
+        payload["mode"] = mode
     sent = _post(REPORT_PATH, payload)
     return {"sent": bool(sent.get("sent")), "duplicate": bool(sent.get("duplicate"))}
+
 
 def docs_language(language: str) -> str:
     """The language of ERPlora's documentation a person reads: Spanish for any Spanish, else English (the two it is
@@ -294,6 +296,7 @@ class _Round:
     """What the gateway's frames of one round of a turn said, read in order, for its closing ``done``."""
 
     hub: str
+    path: str
     text: list[str] = dataclasses.field(default_factory=list)
     calls: list[dict] = dataclasses.field(default_factory=list)
     token: str | None = None
@@ -315,7 +318,7 @@ class _Round:
             self.failed = True
             logger.warning(
                 "base.assistant.gateway_failed path=%s hub=%s code=%s retriable=%s",
-                TURN_PATH, self.hub, frame.get("code") or "-", bool(frame.get("retriable")),
+                self.path, self.hub, frame.get("code") or "-", bool(frame.get("retriable")),
             )
             return {"type": "error", "code": "assistant.provider_failed", "retriable": bool(frame.get("retriable"))}
         self._keep(kind, frame)
@@ -336,7 +339,7 @@ class _Round:
     def cut(self, kind: str) -> dict:
         """The error of a round whose frames stopped before their end: what was said stays."""
         self.failed = True
-        logger.warning("base.assistant.gateway_cut path=%s hub=%s kind=%s", TURN_PATH, self.hub, kind)
+        logger.warning("base.assistant.gateway_cut path=%s hub=%s kind=%s", self.path, self.hub, kind)
         return {"type": "error", "code": "assistant.cut", "retriable": True}
 
     def done(self) -> dict:
@@ -365,36 +368,37 @@ async def _frames(response: httpx.Response, said: _Round) -> AsyncIterator[dict]
             yield frame
 
 
-async def _refused(response: httpx.Response, hub: str) -> dict:
+async def _refused(response: httpx.Response, path: str, hub: str) -> dict:
     """The lone ``error`` of a turn the gateway did not take, logged."""
     await response.aread()
     try:
         error = _error_of(response.status_code, response.json())
     except ValueError:
         error = {}
-    _log_refused(TURN_PATH, hub, response.status_code, error)
+    _log_refused(path, hub, response.status_code, error)
     return _refusal(response.status_code, error, response.headers.get("Retry-After"))
 
 
 async def stream_turn(
-    scope: Scope, *, messages: list[dict], tools: list[dict], instructions: str, continuation: str | None
+    scope: Scope, *, path: str = TURN_PATH, continuation: str | None, **asked: Any
 ) -> AsyncIterator[dict]:
-    """A turn through the gateway, as the Hub's frames: ``text`` piece by piece, ``usage``, an ``error``, and ``done``
-    with what the browser keeps (``append``), the tools the model asked for (``pending``), their ``continuation``,
+    """A turn through the gateway's door ``path``, with what it takes (``asked``: ``messages``, ``instructions``,
+    ``tools`` and, from the browser, the ``index``), as the Hub's frames: ``text`` piece by piece, ``usage``, an
+    ``error``, and ``done`` with what the browser keeps (``append``), the tools the model asked for (``pending``), their ``continuation``,
     whether the turn brought pages of the web (``web``: the gateway's ``{type: web}``, also before a failure; the
     browser sends it back with a report of the answer) and the web addresses erplora.com's own tools consulted
     (``sources``, which the panel checks the answer's addresses against). A refusal of the gateway is a lone ``error``;
     a failure half way keeps what was said."""
-    payload = {"hub": scope.key, "messages": messages, "instructions": instructions, "tools": tools}
+    payload = {"hub": scope.key, **asked}
     if continuation:
         payload["continuation"] = continuation
-    url, body, headers = _signed(TURN_PATH, payload)
-    said = _Round(scope.key)
+    url, body, headers = _signed(path, payload)
+    said = _Round(scope.key, path)
     try:
         async with httpx.AsyncClient(timeout=TURN_TIMEOUT) as client:
             async with client.stream("POST", url, content=body, headers=headers) as response:
                 if response.status_code != 200:
-                    yield await _refused(response, scope.key)
+                    yield await _refused(response, path, scope.key)
                     return
                 async for frame in _frames(response, said):
                     shown = said.read(frame)
@@ -402,7 +406,7 @@ async def stream_turn(
                         yield shown
     except httpx.HTTPError as problem:
         if not said.text and not said.calls:
-            _log_unreachable(TURN_PATH, scope.key, problem)
+            _log_unreachable(path, scope.key, problem)
             yield {"type": "error", "code": "assistant.unreachable", "retriable": True}
             return
         yield said.cut(type(problem).__name__)
@@ -419,8 +423,13 @@ def _in_words(frame: dict, no_answer: str) -> list[dict]:
     return [{"type": "text", "text": no_answer}, {**frame, "append": [_assistant_message(no_answer, [])]}]
 
 
-async def turn_frames(scope: Scope, plan: dict, *, no_answer: str) -> AsyncIterator[bytes]:
-    """The answer of ``base.assistant.turn`` (``plan``, the operation's output) as the panel reads it: what ran
+#: What of a turn made ready goes to the gateway; only the browser's has an ``index``.
+TO_THE_GATEWAY = ("messages", "index", "instructions", "tools", "continuation")
+
+
+async def turn_frames(scope: Scope, plan: dict, *, no_answer: str, path: str = TURN_PATH) -> AsyncIterator[bytes]:
+    """The answer of ``base.assistant.turn``, or of ``base.assistant.browser_turn`` with its door ``path`` (``plan``,
+    the operation's output), as the panel reads it: what ran
     (``executed``), then the card of a write that waits (``confirm``), why it stops (``assistant.too_many_steps``) or
     the gateway's turn; the closing ``done`` always carries the tools' results to keep before the model's message, and
     says ``web: false`` when the round never reached the gateway (no pages: without the word, the browser would not know
@@ -439,13 +448,8 @@ async def turn_frames(scope: Scope, plan: dict, *, no_answer: str) -> AsyncItera
         yield sse({"type": "done", "append": plan["append"], "pending": [], "continuation": None, "web": False})
         return
     closed = False
-    async for frame in stream_turn(
-        scope,
-        messages=plan["messages"],
-        tools=plan["tools"],
-        instructions=plan["instructions"],
-        continuation=plan["continuation"],
-    ):
+    asked = {key: plan[key] for key in TO_THE_GATEWAY if key in plan}
+    async for frame in stream_turn(scope, path=path, **asked):
         for said in _in_words(frame, no_answer):
             if said["type"] == "done":
                 closed = True
@@ -456,12 +460,12 @@ async def turn_frames(scope: Scope, plan: dict, *, no_answer: str) -> AsyncItera
         yield sse({"type": "done", "append": plan["append"], "pending": [], "continuation": None, "web": False})
 
 
-def turn_response(request: Any, plan: dict) -> StreamingHttpResponse:
+def turn_response(request: Any, plan: dict, *, path: str = TURN_PATH) -> StreamingHttpResponse:
     """The streamed answer of a turn: never cached nor held by a proxy, read by the panel piece by piece."""
     scope = HostScopeResolver().resolve(request)
     # Said now: the stream is read once the request, and its language, are gone.
     no_answer = gettext("I could not answer this. Try asking it another way.")
-    frames = turn_frames(scope, plan, no_answer=no_answer)
+    frames = turn_frames(scope, plan, no_answer=no_answer, path=path)
     response = StreamingHttpResponse(frames, content_type="text/event-stream; charset=utf-8")
     response["Cache-Control"] = "no-cache"
     response["X-Accel-Buffering"] = "no"

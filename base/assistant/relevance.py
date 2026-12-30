@@ -19,9 +19,10 @@ ALWAYS = ("base.setup.status", "base.business.get", DOCS_SEARCH)
 #: offers only the tools its words name best, so the model looks for the one it lacks and the next round offers what it
 #: found.
 FIND_TOOLS = "base.assistant.find_tools"
-#: The places a turn gives the tools before the search: what is always at hand, what the model searched for and the
-#: ones the person's words name best. Fewer leave out tools the QA's requests need; more only send tools nobody asked
-#: for, and every tool sent costs tokens in every call of the request.
+#: The places a turn gives the tools before the search: what is always at hand and the ones the person's words name
+#: best. What the model searches for takes as many more, so it never takes out what the words offered. Fewer leave out
+#: tools the QA's requests need; more only send tools nobody asked for, and every tool sent costs tokens in every call
+#: of the request.
 PLACES = 15
 #: How a person names each app in a turn: its id, its name and its menu (``live.assistant.app_words``). The QA of the
 #: assistant ranks with it too (``base/tests/test_assistant_asks.py``).
@@ -121,7 +122,7 @@ def relevant(
     called: Iterable[str] = (),
 ) -> list[Operation]:
     """The tools of what ``texts`` ask, best first, in ``PLACES``, as ``ranking`` says, with the search of the rest last
-    (``FIND_TOOLS``); what the model ``searched`` for goes right after ``ALWAYS``, and never takes out the tools it has
-    ``called`` (``live.assistant.offered``)."""
+    (``FIND_TOOLS``); what the model ``searched`` for goes right after ``ALWAYS``, and never takes out what the words
+    offered nor the tools it has ``called`` (``live.assistant.offered``)."""
     search = shared.ToolSearch(get(FIND_TOOLS), PLACES, called=called)
     return shared.offered(tools, texts, language, search=search, searched=searched, **ranking(tools))

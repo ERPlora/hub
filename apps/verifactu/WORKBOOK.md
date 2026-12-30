@@ -285,7 +285,7 @@ Menú **VeriFactu → Ajustes**. Título «Ajustes de VeriFactu». Tres bloques:
   en este servidor»; el emisor, «listo» o «no listo», y la vía, «lista» o «no lista».
 - **«Declaración responsable»**: «Leer la declaración firmada», «Versión de la declaración» y los «Datos
   identificativos de este sistema» (Productor, NIF del productor, Nombre del sistema, Código del sistema,
-  Versión instalada, Número de instalación, Solo VERI\*FACTU, Puede dar servicio a varios obligados, Da
+  Versión del sistema de facturación, Número de instalación, Solo VERI\*FACTU, Puede dar servicio a varios obligados, Da
   servicio a varios obligados: siempre «S»).
 Cuando la vía de ERPlora no está disponible, «Envío» muestra el estado del certificado y «Sube tu certificado» o
 «Gestionar el certificado», sin la frase de la vía ni ninguna referencia a la autorización. Si falta para producción, un
@@ -642,7 +642,8 @@ Pantalla: Ajustes
 Pasos:
 1. En **Ajustes**, tarjeta «Declaración responsable», «Leer la declaración firmada» abre la
    publicada en erplora.com (en la app instalada, en el navegador del dispositivo); al lado, «Versión de la declaración».
-2. «Datos identificativos de este sistema» enseña los datos del productor, la versión instalada y el número de
+2. «Datos identificativos de este sistema» enseña los datos del productor, la versión del sistema de facturación
+   (la que lleva cada registro, la misma aunque el Hub se actualice) y el número de
    instalación (el identificador de este negocio en ERPlora).
 Entra: la declaración (fija en la versión del Hub).
 Sale: nada; es consulta.
@@ -1331,7 +1332,9 @@ id no se lee: la acción toma el id. Test: `test_assistant_said_records.py` y `t
 - **SistemaInformatico** (`producer.py`): `NombreRazon` ERPLORA CLOUD SL, `NIF` B27593136,
   `NombreSistemaInformatico` ERPlora Hub, `IdSistemaInformatico` EC, `TipoUsoPosibleSoloVerifactu` S y
   `TipoUsoPosibleMultiOT` S, los de la declaración responsable v1 firmada (`saas/public/declaracion/v1` de `ERPlora/saas`);
-  `Version` = `APP_VERSION` (el commit de la imagen; `dev` en local), `NumeroInstalacion` = el identificador
+  `Version` = `FISCAL_VERSION`, la versión del sistema de facturación que nombra su declaración responsable: no es la
+  del Hub y solo sube, con una declaración nueva, cuando cambia lo que se declara (los componentes, cómo llegan los
+  registros a la AEAT o lo que lleva un registro); `NumeroInstalacion` = el identificador
   del negocio (la clave de su ámbito, el `slug` del hub) e `IndicadorMultiplesOT` **S siempre** (`MULTIPLE_OT`):
   ERPlora es una plataforma para muchos negocios, un sistema multi-obligado por definición, así que no depende de
   la cuenta.
