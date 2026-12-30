@@ -81,7 +81,7 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
   await openTheBrowsers(page);
 
   await askForACard(page, `Crea ${name}`);
-  await expect(card(page)).toContainText(`Create in Demo: The item for the garden table\n\nName: ${name}\nNote: Dec 31, 2026`);
+  await expect(card(page)).toContainText(`Create in Demo: The item for the garden table Name: ${name} Note: Dec 31, 2026`);
   expect(await named(context, name)).toBe(0);
   await shotsKept(page, 'BASE-F144-CARD', () => expect(card(page)).toBeVisible());
   await page.setViewportSize({ width: 1440, height: 900 });

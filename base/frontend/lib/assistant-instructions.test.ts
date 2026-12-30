@@ -33,6 +33,7 @@ describe('the instructions of the assistant of the browser', () => {
     const text = instructions('es', 'Europe/Madrid');
     expect(text).toMatch(/`summary`.*no ids nor names of fields.*what runs is `input`/);
     expect(text).toContain('`{"$attachment": "<file name>"}`');
+    expect(text).toMatch(/its name and type, where the API asks for them, you write as text/);
   });
 
   it.each([
