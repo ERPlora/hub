@@ -7,6 +7,7 @@
 // number's state go however it ends, and `a`'s photo is put back.
 import { expect, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { saveSessionForTheSweep } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
@@ -43,7 +44,7 @@ for (const size of THREE_SIZES) {
   test(`FLOW-F13: «Try it» says a template by the text the customer would read, at ${size.label}`, async ({ browser }) => {
     await withAppsOn({ browser, viewport: size, apps: ['whatsapp_inbox'], spanish: true }, async (page, context) => {
       const id = await manualFlow(context, `${TAG} ${size.label} ${Date.now().toString(36)}`, [NOTIFY], []);
-      await page.goto(`${A}/flow/automations/${id}?tab=test`);
+      await openWhenFree(page, `${A}/flow/automations/${id}?tab=test`);
       const step = shown(page).locator('[data-testid=flow-test-step-s1]');
       const sent = step.locator('.flow-test__value').filter({ has: page.locator('.flow-test__key', { hasText: /^Plantilla$/ }) });
       await expect(sent.locator(':scope > :nth-child(2)')).toHaveText('Hola Ana, te esperamos el viernes en el salón de la calle Mayor.');
