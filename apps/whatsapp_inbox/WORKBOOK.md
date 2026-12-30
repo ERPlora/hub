@@ -413,6 +413,8 @@ Pasos:
 1. Contestar como siempre desde la app WhatsApp Business del móvil.
 2. La respuesta aparece en el hilo como mensaje del negocio, marcada «Desde el móvil».
 3. No suma en **Sin leer**, y la respuesta automática deja de contestar en esa conversación.
+   El mensaje de ausencia o de bienvenida que manda sola la app también sale en el hilo, pero no es una respuesta: el
+   cliente sigue esperando y la respuesta automática sigue contestando.
 4. Al escribir desde el móvil a alguien que nunca ha escrito al negocio, su conversación aparece igual, y el redactor
    dice «Este cliente todavía no te ha escrito…»: desde el Hub solo sale **Plantilla** hasta que conteste.
 Entra: el eco de lo que el dueño escribe en el móvil, que manda erplora.com.
@@ -435,7 +437,8 @@ Pasos:
    respuesta**;
    cuenta también las conversaciones que una respuesta automática no pudo contestar, marcadas «Necesita atención»
    junto al nombre. Baja sola en cuanto alguien contesta (desde el Hub o desde el móvil), la deja pendiente o
-   la cierra, y no sale cuando no espera nadie.
+   la cierra, y no sale cuando no espera nadie. El mensaje de ausencia o de bienvenida del móvil no cuenta como
+   respuesta.
 3. En la app instalada, cada mensaje de un cliente que se queda sin contestar avisa con una notificación del
    sistema, con su nombre y lo que escribió (sin nombre, su número, enmascarado a quien no ve el contacto de los
    clientes); al tocarla se abre esa conversación en la **Bandeja de entrada**. El de una conversación asignada avisa
@@ -1199,6 +1202,10 @@ Pasos:
 2. Desde ese momento la respuesta automática no contesta en esa conversación, tampoco lo que el asistente tuviera a
    medias. En las demás sigue contestando. Lo que mandan la propia respuesta automática, otra automatización, el
    asistente o una llave de API no la pone en pausa.
+   Tampoco el mensaje de ausencia o de bienvenida que manda sola la app WhatsApp Business del móvil. WhatsApp no dice
+   cuál es automático, así que se toma por automático el que sale del móvil en los 15 segundos siguientes a un mensaje
+   del cliente: a una persona no le da tiempo a leerlo y contestar. Si alguien del equipo ya lleva la conversación, ese
+   mensaje tan rápido cuenta como su respuesta, pero no alarga la pausa.
 3. Al abrir la conversación se ve encima del hilo «La respuesta automática está en pausa en esta conversación. Fin de la
    pausa: 18:30.» (con el día, si no es hoy), con **Reanudar la respuesta automática** (solo el icono).
 4. Vuelve sola a las 4 horas de lo último que hizo el equipo en ella (cada mensaje vuelve a contar desde cero) o al

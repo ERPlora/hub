@@ -49,7 +49,9 @@ for (const [index, size] of FLEET_SIZES.entries()) {
       await switchTheAnswer(context, 'enable');
       const phone = e2ePhone();
       const name = `${PREFIX}Lucía`;
-      const first = receive(phone, 'Quiero una mesa para el sábado', name);
+      // A minute ago: what leaves the phone within seconds is taken for its away message and pauses nothing.
+      const sentAt = new Date(Date.now() - 60_000).toISOString();
+      const first = receive(phone, 'Quiero una mesa para el sábado', name, { sent_at: sentAt });
       expect(pausedIn(first.id)).toBe('false');
       await page.goto(`/whatsapp_inbox/inbox?conversation=${first.conversation_id}`);
       await expect(part(page, 'message')).toHaveCount(1);
