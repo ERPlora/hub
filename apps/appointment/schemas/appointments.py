@@ -67,11 +67,16 @@ class HistoryIn(AppointmentRefIn):
 
 
 class ForCustomerIn(CustomerOf):
+    upcoming: bool = Field(
+        False,
+        description="True: only the ones still to come that can be moved or cancelled (pending or confirmed, not over "
+        "yet), the next one first.",
+    )
     limit: int = Field(
         10,
         ge=1,
         le=100,
-        description="How many appointments, the newest first (1 to 100).",
+        description="How many appointments (1 to 100).",
     )
     offset: int = Field(0, ge=0, description="How many to skip.")
 

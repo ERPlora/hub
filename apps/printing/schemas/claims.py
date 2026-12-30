@@ -10,6 +10,7 @@ from ninja import Field, Schema
 from apps.printing.schemas.fields import (
     A_JOB,
     ATTEMPT,
+    DOCUMENT_TYPE_OR_NONE,
     JOB,
     MAX_CLAIM_PRINTERS,
     Closed,
@@ -56,11 +57,11 @@ class HostJobOut(Schema):
     )
     printer_id: UUID = Field(description="The printer it goes to.")
     target: str = Field(description="The printer id the app's commands take (network:<ip>:<port>…).")
-    paper_width: int = Field(description="The printer's paper, 80 or 58 mm.")
+    paper_width: PaperWidth = Field(description="The printer's paper, 80 or 58 mm.")
     profile: PrintProfileOut | None = Field(
         description="The printer's print profile, what the app composes the paper with; none for the system printer."
     )
-    document_type: str = Field(description="The document type the app's renderer paints.")
+    document_type: str = Field(description="The document type the app's renderer paints.", json_schema_extra=DOCUMENT_TYPE_OR_NONE)
     document: dict[str, Any] = Field(description="The structured document (the renderer's data): the first copy.")
     copy_document: dict[str, Any] | None = Field(
         description="What every copy after the first prints: a receipt or an invoice marked duplicate (it is no second "

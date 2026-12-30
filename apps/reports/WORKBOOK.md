@@ -39,8 +39,11 @@ se calcula otra vez con los datos de ese momento, sin volver a preguntar. Es par
 - El **propietario**, el **administrador** y el **responsable** piden bloques, guardan informes, los abren, los exportan
   y ponen bloques en Inicio, cada uno con los datos que su rol ve.
 - El **empleado** no ve Informes; el propietario se lo puede dar en su rol.
-- El **asistente** (con la sesión de quien pregunta) dice qué informes hay guardados: «¿qué informes
-  tengo?». Los gráficos se piden dentro del cuaderno, y los informes se renombran, duplican y eliminan desde su fila.
+- El **asistente** (con la sesión de quien pregunta) dice qué informes hay guardados («¿qué informes tengo?») y qué
+  dice cada uno con lo último que calculaste, los da en PDF, en Excel o en CSV y, con una tarjeta que confirma la
+  persona, los abre, los guarda, los renombra, les cambia el periodo, los duplica, los elimina, ordena sus bloques y los
+  pone en Inicio. Los bloques nuevos, sus cambios, su tipo de gráfico y calcularlos otra vez se hacen dentro del
+  cuaderno.
 
 ## Referencia adoptada
 
@@ -262,13 +265,15 @@ Implicados: REPORTS-F06, REPORTS-F11
 ### REPORTS-F05 Repetir, duplicar, mover y eliminar un bloque
 Estado: hecho
 Vertical: todas
-Actor: propietario, administrador, responsable
+Actor: propietario, administrador, responsable; el asistente, con la sesión de quien habla
 Pantalla: Cuaderno
 Pasos:
 1. En el «⋮» del bloque, **Repetir el cálculo** lo calcula otra vez con los datos de ahora, sin el asistente.
 2. **Duplicar** pone una copia justo debajo, con el mismo resultado.
 3. **Subir** y **Bajar** lo mueven un sitio.
 4. **Eliminar** lo quita del cuaderno, y los de debajo suben.
+5. Por el asistente, duplicarlo, moverlo y eliminarlo sale en una tarjeta con lo que pidió el bloque y el nombre de su informe;
+   para eliminarlo pide escribir CONFIRMAR. Un cuaderno abierto enseña el cambio al volver a abrirlo.
 Entra: el bloque.
 Sale: el cuaderno cambiado (`reports.block.calculated`, `reports.block.created`, `reports.block.updated` o
 `reports.block.deleted`). No gasta mensajes.
@@ -282,7 +287,7 @@ Implicados: REPORTS-F01, REPORTS-F06
 ### REPORTS-F06 Guardar el cuaderno como informe
 Estado: hecho
 Vertical: todas
-Actor: propietario, administrador, responsable
+Actor: propietario, administrador, responsable; el asistente, con la sesión de quien habla
 Pantalla: Cuaderno
 Pasos:
 1. Pulsa **Guardar**. La primera vez pide el nombre y propone lo primero que se pidió.
@@ -299,7 +304,7 @@ Implicados: REPORTS-F07, REPORTS-F08
 ### REPORTS-F07 Ver, renombrar, duplicar y eliminar los informes
 Estado: hecho
 Vertical: todas
-Actor: propietario, administrador, responsable; el asistente, con la sesión de quien habla, para la lista
+Actor: propietario, administrador, responsable; el asistente, con la sesión de quien habla
 Pantalla: Informes
 Pasos:
 1. Abre **Informes**: la tabla de los informes guardados, el cambiado más recientemente primero, por páginas. Busca por
@@ -307,6 +312,8 @@ Pasos:
 2. En la fila de un informe, **Renombrar** cambia el nombre.
 3. **Duplicar** crea «Copia de …» con los mismos bloques, ya guardada.
 4. **Eliminar** pide confirmación y lo borra con sus bloques.
+5. Por el asistente, «renombra el informe de noviembre», «duplícalo» o «bórralo» sale en una tarjeta con el nombre del
+   informe; para borrarlo pide escribir CONFIRMAR.
 Entra: los informes del negocio.
 Sale: el informe cambiado, copiado o borrado; avisos `reports.report.updated`, `reports.report.created` y
 `reports.report.deleted`.
@@ -366,7 +373,7 @@ Implicados: REPORTS-F02, BASE-F138, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOI
 ### REPORTS-F10 Exportar el informe a PDF y a Excel
 Estado: hecho
 Vertical: todas
-Actor: propietario, administrador, responsable
+Actor: propietario, administrador, responsable; el asistente, con la sesión de quien habla
 Pantalla: Cuaderno
 Pasos:
 1. En el «⋮» de la cabecera, elige **Exportar como PDF** o **Exportar como Excel**.
@@ -395,7 +402,7 @@ Implicados: REPORTS-F01, REPORTS-F08, REPORTS-F11
 ### REPORTS-F11 Descargar la tabla de un bloque en CSV y su gráfico como imagen
 Estado: parcial — el CSV ya se descarga desde el menú del bloque; falta la imagen, que la hace la pantalla
 Vertical: todas
-Actor: propietario, administrador, responsable
+Actor: propietario, administrador, responsable; el asistente, con la sesión de quien habla
 Pantalla: Cuaderno
 Pasos:
 1. En el «⋮» del bloque, **Descargar CSV** baja su tabla; si el bloque no tiene tabla, los datos de su gráfico: una
@@ -411,7 +418,7 @@ Implicados: REPORTS-F04, REPORTS-F10
 ### REPORTS-F13 Poner un bloque en Inicio como panel
 Estado: hecho
 Vertical: todas
-Actor: propietario, administrador, responsable
+Actor: propietario, administrador, responsable; el asistente, con la sesión de quien habla
 Pantalla: Cuaderno, Inicio
 Pasos:
 1. En el «⋮» de un bloque de un informe guardado, pulsa **Poner en Inicio**. Solo lo ofrecen los bloques con una cifra,
@@ -430,7 +437,7 @@ Implicados: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 ### REPORTS-F14 Cambiar el periodo del informe
 Estado: hecho
 Vertical: todas
-Actor: propietario, administrador, responsable
+Actor: propietario, administrador, responsable; el asistente, con la sesión de quien habla
 Pantalla: Cuaderno
 Pasos:
 1. Toca el periodo, arriba del cuaderno, y elige otro: «Hoy», «Ayer», «Últimos 7 días», «Últimos 30 días», «Esta
@@ -452,9 +459,12 @@ Implicados: REPORTS-F01, REPORTS-F08
 
 ## Servicios: lo que entra y lo que sale
 
-Todo se puede pedir por la pantalla y la API, con las mismas reglas y permisos. Al asistente de siempre (con la sesión
-de quien pregunta) se le puede preguntar qué informes hay guardados; pedir y calcular bloques se hace
-en el cuaderno, donde el asistente usa las herramientas que el cuaderno le ofrece mientras está abierto.
+Todo se puede pedir por la pantalla y la API, con las mismas reglas y permisos. El asistente de siempre (con la sesión
+de quien pregunta) hace con los informes y sus bloques lo mismo que la pantalla, cada cambio con su tarjeta. Pedir un
+bloque nuevo o un cambio en uno se hace en el cuaderno, donde el asistente usa las herramientas que el cuaderno le
+ofrece mientras está abierto, y allí se calcula otra vez y se elige su tipo de gráfico; por eso `reports.block.run`,
+`reports.block.recalculate`, `reports.block.set_chart`, `reports.tool.list` y `reports.source.list` solo los usan el
+cuaderno y el panel de Inicio.
 
 ### Lo que ofrece: consultas
 
@@ -683,12 +693,16 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   contesta: la pantalla lo dice y ofrece las sugeridas, sin bloque. Una petición nueva que el modelo contesta solo con
   palabras no deja bloque: la pantalla lo dice igual, con las sugeridas y **Reintentar**. Así la escritura no pide tarjeta ni el
   turno retiene el negocio mientras se calcula. Calcular otra vez, cambiar el tipo, exportar y el panel de Inicio no llaman al modelo.
-- En el catálogo del asistente de siempre solo está `reports.report.list`, con sus `asks` (Informes está en
-  `LIVE_ASSISTANT_ASKS_REQUIRED`). Lo demás dice «Not an assistant tool» con `risk: high`, así que no es herramienta ni
-  lo ofrece Automatizaciones, que ofrece todo lo que no pide una persona delante (`reports.block.record` guarda
-  resultados y nunca debe correrlo una automatización). Renombrar, duplicar y eliminar no son herramientas: cuatro
-  herramientas con «report» en el nombre sacaban de las diez primeras las de otras apps que también lo llevan (el
-  informe de una importación, el de comisiones o el de propinas), y desde la fila del informe ya se hacen.
+- En el catálogo del asistente de siempre están todas las operaciones con ruta menos las del cuaderno
+  (`reports.block.run`, `reports.block.set_chart`, `reports.tool.list` y `reports.source.list`) y `reports.block.recalculate`, que con
+  `reports.block.record` dicen «Not an assistant tool» con `risk: high`: ni son herramienta ni las ofrece
+  Automatizaciones. Calcular espera a la función hasta 30 segundos y el turno del asistente tiene abierta la transacción
+  del negocio, que Aurora corta a los 30 segundos sin uso. Eliminar es de riesgo alto. La
+  tarjeta nombra el informe con `reports.report.find` y el bloque con `reports.block.find`, dos lecturas internas, y
+  dice con las palabras de la pantalla el periodo vacío («Todo») y las listas con las que se abre un informe
+  (`assistant_cards.py`). El PDF, el Excel y el CSV se entregan para descargar: el CSV viaja como texto (`csv`) y los
+  otros dos en base64. `reports.report.detail` toma `offset`, los bloques que se saltan, para que el asistente lea
+  entero un informe que no le cabe de una vez (una imagen pesa más que todo lo que oye); la pantalla lo lee sin él.
 - Errores: 404 `not_found` («Este informe ya no existe.», «Este bloque ya no existe.», también para el cuaderno sin
   guardar de otra persona); 422 `invalid_payload` por campo (`title`, `period_to` con `invalid_period`, y
   `sources.<n>.params.<filtro>` con `invalid_filter` para un filtro que su lista no tiene, la paginación o el orden, o

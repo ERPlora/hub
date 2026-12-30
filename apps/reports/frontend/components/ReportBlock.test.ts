@@ -12,10 +12,10 @@ import { popoverStub } from '../__tests__/popover';
 import ReportBlock from './ReportBlock.vue';
 
 const sheet = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'report-block.css'), 'utf8');
-const mocks = vi.hoisted(() => ({ saveExport: vi.fn(async () => true) }));
-vi.mock('../lib/exports', async (importOriginal) => ({
+const mocks = vi.hoisted(() => ({ saveCsv: vi.fn(async () => true) }));
+vi.mock('../../../../base/frontend/lib/download', async (importOriginal) => ({
   ...((await importOriginal()) as object),
-  saveReportExport: mocks.saveExport,
+  saveCsv: mocks.saveCsv,
 }));
 vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
 
@@ -210,15 +210,15 @@ describe('ReportBlock', () => {
 
   it('downloads CSV for a table block with its id through a GET', async () => {
     const table = { ...block(), result: { ...block().result!, outputs: [{ type: 'table' as const, columns: ['Day'], rows: [['Mon']] }] } };
-    const file = { filename: 'block.csv', content_type: 'text/csv', content_base64: btoa('Day\nMon') };
+    const file = { filename: 'block.csv', content_type: 'text/csv', csv: 'Day\nMon' };
     const m = await setup({ block: table });
-    mocks.saveExport.mockClear();
+    mocks.saveCsv.mockClear();
     m.answerBy({ '/api/reports/blocks/csv': [200, file] });
     await m.find('block-b1-menu').trigger('click');
     await m.find('block-b1-csv').trigger('click');
     await flush();
     expect(m.sent().find((call) => call.path === '/api/reports/blocks/csv')).toMatchObject({ method: 'GET', query: { id: 'b1' } });
-    expect(mocks.saveExport).toHaveBeenCalledWith(file, expect.any(Function));
+    expect(mocks.saveCsv).toHaveBeenCalledWith('block.csv', 'Day\nMon', expect.any(Function));
   });
 
   it('keeps a CSV 404 as inline feedback in its block', async () => {

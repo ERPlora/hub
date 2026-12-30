@@ -138,6 +138,7 @@ def test_every_recipe_has_an_id_and_its_words():
         "reservation_confirmed",
         "appointment_from_whatsapp",
         "reservation_from_whatsapp",
+        "questions_from_whatsapp",
     ]
     for recipe in RECIPES:
         assert {"name", "summary", "description", "trigger", "steps", "grants"} <= set(recipe)
@@ -149,6 +150,7 @@ def test_the_gallery_offers_the_answer_that_books_appointments_beside_the_table_
     assert sorted(ref for ref in offered() if ref.startswith("whatsapp_inbox/")) == [
         "whatsapp_inbox/appointment_confirmed",
         "whatsapp_inbox/appointment_from_whatsapp",
+        "whatsapp_inbox/questions_from_whatsapp",
         "whatsapp_inbox/reservation_confirmed",
         "whatsapp_inbox/reservation_from_whatsapp",
     ]
@@ -208,13 +210,43 @@ def test_the_booking_answers_are_offered_whole(ref):
 def test_an_answer_starts_on_each_live_message_of_the_customer_and_never_on_the_business_s_or_history(ref):
     trigger = recipes.build(offered()[ref], "en")["trigger"]
     assert (trigger["kind"], trigger["event"]) == ("event", "whatsapp_inbox.message.received")
-    for direction, source, starts in [
-        ("inbound", "live", True),
-        ("outbound", "live", False),  # the echo of what the owner wrote from her phone
-        ("inbound", "history", False),  # the old chats brought by connecting the number
+    for direction, source, paused, starts in [
+        ("inbound", "live", False, True),
+        ("outbound", "live", False, False),  # the echo of what the owner wrote from her phone
+        ("inbound", "history", False, False),  # the old chats brought by connecting the number
+        ("inbound", "live", True, False),  # a person of the team has the conversation (F41)
     ]:
-        payload = {"input": {"direction": direction, "source": source}, "steps": {}}
-        assert document.holds(trigger["filter"], payload) is starts, (direction, source)
+        payload = {"input": {"direction": direction, "source": source, "auto_reply_paused": paused}, "steps": {}}
+        assert document.holds(trigger["filter"], payload) is starts, (direction, source, paused)
+
+
+@pytest.mark.parametrize("ref", ANSWERS)
+def test_an_answer_turned_on_before_keeps_quiet_too_while_a_person_has_the_conversation(ref):
+    run("flow.recipe.enable", {"recipe": ref}, ctx_for("hub_owner"))
+    flow = Flow.objects.get(recipe=ref)
+    flow.trigger_filter = {"input.direction": {"eq": "inbound"}, "input.source": {"eq": "live"}}
+    flow.save()
+    assert recipes.fixed_filter(flow)["input.auto_reply_paused"] == {"eq": False}
+
+
+@pytest.mark.parametrize(
+    ("ref", "english", "spanish"),
+    [
+        (TABLE_REF, "Let me check it with the restaurant, I will confirm shortly.", "Lo consulto con el restaurante y te confirmo enseguida."),
+        (BOOKING_REF, "Let me check it with the salon, I will confirm shortly.", "Lo consulto con el salón y te confirmo enseguida."),
+    ],
+)
+def test_who_waits_for_your_yes_is_told_so(ref, english, spanish):
+    for language, text in (("en", english), ("es", spanish)):
+        assert assistant_step(ref, language)["waiting"] == {
+            "operation": "whatsapp_inbox.message.auto_reply",
+            "params": {"phone": "steps.s1.phone", "text": text},
+            "said": "text",
+            "unanswered": {
+                "operation": "whatsapp_inbox.conversation.flag_unanswered",
+                "params": {"id": "steps.s1.conversation_id"},
+            },
+        }
 
 
 @pytest.mark.parametrize("ref", ANSWERS)
@@ -248,7 +280,7 @@ THEIR_CARD = "{{steps.s6.id}}{{steps.s7.id}}"
 THEIR_NUMBER = "steps.s1.phone"
 
 
-def test_the_table_answer_cancels_only_their_latest_reservation_and_on_their_behalf():
+def test_the_table_answer_cancels_only_their_next_reservation_and_on_their_behalf():
     """F25: ``on_behalf_of`` is fixed by the step (FLOW-F38), which the assistant never sees nor can change: the prompt
     does not ask it for it, and still names the reservation it may cancel, the one read before by their number."""
     for language in ("en", "es"):
@@ -330,11 +362,11 @@ ASSISTANT = {BOOKING_REF: "s10", TABLE_REF: "s10"}
 PINNED = {
     BOOKING_REF: {
         "customer.customer.by_phone": {"phone": "steps.s1.phone"},
-        "appointment.appointment.list_for_customer": {"customer_id": "steps.s6.id", "limit": 1},
+        "appointment.appointment.list_for_customer": {"customer_id": "steps.s6.id", "upcoming": True, "limit": 1},
     },
     TABLE_REF: {
         "customer.customer.by_phone": {"phone": "steps.s1.phone"},
-        "reservation.reservation.list": {"guest_phone": "steps.s1.phone", "sort": "-starts_at", "limit": 1},
+        "reservation.reservation.list": {"guest_phone": "steps.s1.phone", "upcoming": True, "limit": 1},
     },
 }
 
@@ -377,17 +409,29 @@ def test_an_answer_asks_only_for_what_is_missing_and_never_books_the_same_twice(
 
 @pytest.mark.parametrize("ref", ANSWERS)
 def test_an_answer_never_claims_a_progress_it_cannot_see(ref):
-    """The conversation says neither whether the business said no to an earlier proposal nor whether it still waits."""
+    """How an earlier proposal stands comes from Automatizaciones, in the instructions of the step: the task neither guesses it
+    nor has it told in every answer."""
     prompt = assistant_step(ref)["prompt"]
     assert "being seen to" not in prompt
-    assert "say only that it is not confirmed yet" in prompt
+    assert "cannot see" not in prompt and "not confirmed yet" not in prompt
+    assert "is in your instructions, never guess it: speak of it only when" in prompt
     assert "answered with an apology was not attended to" in prompt
+
+
+@pytest.mark.parametrize("ref", ANSWERS)
+def test_an_answer_that_cannot_see_the_booking_they_mean_leaves_the_change_for_the_team(ref):
+    """F22, F25: with none standing, or one of another day than the one it is shown, nothing waits for the owner, so the
+    team has to hear of it."""
+    for language, words in (("en", "is on another day or time"), ("es", "es de otro día u hora")):
+        [line] = [line for line in assistant_step(ref, language)["prompt"].splitlines() if words in line]
+        assert "`for_the_team`" in line, language
+        assert {"en": "With none still standing", "es": "Si no hay ninguna en pie"}[language] in line
 
 
 @pytest.mark.parametrize("ref", ANSWERS)
 def test_an_answer_thanks_only_when_the_conversation_starts(ref):
     thanks = recipes.build(offered()[ref], "en")["steps"][4]
-    assert thanks["operation"] == "whatsapp_inbox.message.notify"
+    assert thanks["operation"] == "whatsapp_inbox.message.auto_reply"
     for history, goes in (("", True), ("[2026-10-15 12:00] Customer: Hi", False)):
         assert document.holds(thanks["run_if"], {"input": {}, "steps": {"s1": {"history": history}}}) is goes
 
@@ -429,7 +473,7 @@ def test_an_answer_thanks_first_then_says_what_the_assistant_answered_or_says_so
     by_id = {step["id"]: step for step in steps}
     order = [step["id"] for step in steps]
     assistant = by_id[ASSISTANT[ref]]
-    sends = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.notify"]
+    sends = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.auto_reply"]
     thanks, reply, sorry_failed, sorry_silent = sends
     assert order.index(thanks["id"]) < order.index(assistant["id"]) < order.index(reply["id"])
     assert all(send["params"]["phone"] == "steps.s1.phone" for send in sends)
@@ -437,6 +481,8 @@ def test_an_answer_thanks_first_then_says_what_the_assistant_answered_or_says_so
     assert assistant["on_error"] == "continue"
     a = assistant["id"]
     assert reply["params"]["text"] == "{{steps.%s.text}}" % a
+    for answer in (reply, sorry_failed, sorry_silent):
+        assert answer["params"]["after_yes"] == "steps.%s.approved" % a  # your yes is answered though a person has it (F41)
     assert reply["run_if"] == {"steps.%s.text" % a: {"exists": True, "neq": ""}}
     assert sorry_failed["run_if"] == {"steps.%s.failed" % a: {"eq": True}}
     assert sorry_silent["run_if"] == {"steps.%s.text" % a: {"eq": ""}}
@@ -445,7 +491,8 @@ def test_an_answer_thanks_first_then_says_what_the_assistant_answered_or_says_so
         assert (mark["operation"], mark["params"], mark["run_if"]) == (
             "whatsapp_inbox.conversation.flag",
             {"id": "steps.s1.conversation_id"},
-            sorry["run_if"],
+            # A person who stepped in meanwhile already has her: nothing to say sorry for nor to mark.
+            {**sorry["run_if"], "steps.%s.sent" % sorry["id"]: {"eq": True}},
         )
     for data, said in [({a: {"text": "Booked"}}, [reply]), ({a: {"failed": True}}, [sorry_failed]),
                        ({a: {"text": ""}}, [sorry_silent])]:
@@ -462,22 +509,14 @@ def test_an_answer_stops_on_a_message_with_no_text_and_marks_her_when_nothing_ca
         {"steps.s1.can_send": {"eq": False}},
     )
     assert steps[3] == {"id": "s4", "kind": "condition", "when": {"steps.s1.can_send": {"eq": True}}}
-    assert steps[4]["operation"] == "whatsapp_inbox.message.notify"  # the thanks, only once it can go
+    assert steps[4]["operation"] == "whatsapp_inbox.message.auto_reply"  # the thanks, only once it can go
 
 
-def test_the_appointment_answer_thanks_and_says_sorry_in_the_business_s_language():
-    steps = recipes.build(offered()[BOOKING_REF], "es")["steps"]
-    thanks, _reply, sorry, _again = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.notify"]
-    assert thanks["params"]["text"] == "¡Gracias por escribirnos! Miro la agenda y te contesto ahora mismo."
-    assert sorry["params"]["text"] == (
-        "Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí en cuanto pueda."
-    )
-
-
-def test_the_table_answer_thanks_and_says_sorry_in_the_business_s_language():
-    steps = recipes.build(offered()[TABLE_REF], "es")["steps"]
-    thanks, _reply, sorry, _again = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.notify"]
-    assert thanks["params"]["text"] == "¡Gracias por escribirnos! Miro el libro de reservas y te contesto ahora mismo."
+@pytest.mark.parametrize("ref", ANSWERS)
+def test_an_answer_thanks_and_says_sorry_in_the_business_s_language(ref):
+    steps = recipes.build(offered()[ref], "es")["steps"]
+    thanks, _reply, sorry, _again = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.auto_reply"]
+    assert thanks["params"]["text"] == "¡Gracias por escribirnos! Lo miro y te contesto ahora mismo."
     assert sorry["params"]["text"] == (
         "Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí en cuanto pueda."
     )

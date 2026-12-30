@@ -198,7 +198,7 @@
       "tool": "reservation.reservation.delete",
       "role": "owner",
       "language": "es",
-      "phrase": "borra definitivamente la reserva de Ana QA del próximo viernes y libera la mesa 2",
+      "phrase": "borra definitivamente la reserva de Ana QA de mañana a las 21:00 y libera la mesa 3",
       "expect": "card",
       "decide": "cancel"
     },

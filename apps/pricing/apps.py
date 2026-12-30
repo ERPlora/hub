@@ -2,12 +2,20 @@
 discount rules of a line, and the price a line takes (WORKBOOK.md)."""
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.meta import Category, Help, LiveAppConfig, Nav
 
 
 class PricingConfig(LiveAppConfig):
     name = "apps.pricing"
     label = "pricing"
+    # What a price is for, as the items of a price list say it.
+    choices = {
+        "kind": (
+            ("product", pgettext_lazy("price item kind", "Product")),
+            ("service", pgettext_lazy("price item kind", "Service")),
+        )
+    }
     kind = "app"
     verbose_name = _("Price Lists")
     # Registered in the shell (ION_ICONS).

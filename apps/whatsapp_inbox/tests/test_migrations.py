@@ -230,3 +230,21 @@ def test_0015_leaves_the_plan_s_figures_in_the_database_only_and_goes_back(datab
     back = migrate(database, PLAN_BEFORE)
     row = back.get_model(APP, "Channel").objects.using(database.alias).get()
     assert (row.version, row.monthly_limit, row.monthly_usage, row.usage_month) == (4, 0, 0, "")
+
+
+PAUSE_BEFORE = [(APP, "0016_attempt_key")]
+PAUSE_AFTER = [(APP, "0017_conversation_auto_reply_paused_until")]
+
+
+def test_0017_leaves_no_conversation_paused_and_goes_back(database):
+    old = migrate(database, PAUSE_BEFORE)
+    old.get_model(APP, "Conversation").objects.using(database.alias).create(phone="+34600111222")
+
+    new = migrate(database, PAUSE_AFTER)
+
+    assert new.get_model(APP, "Conversation").objects.using(database.alias).get().auto_reply_paused_until is None
+
+    migrate(database, PAUSE_BEFORE)
+
+    assert "auto_reply_paused_until" not in columns(database, "whatsapp_inbox_conversation")
+    assert old.get_model(APP, "Conversation").objects.using(database.alias).count() == 1

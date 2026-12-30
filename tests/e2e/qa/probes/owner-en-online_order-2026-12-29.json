@@ -1,0 +1,8 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.en.online_order.order.list","app":"online_order","tool":"online_order.order.list","role":"owner","language":"en","phrase":"has any table ordered from their phone and is still waiting for us?","expect":"read","notes":"ONLINE_ORDER-F05"},
+    {"id":"owner.en.online_order.settings.update","app":"online_order","tool":"online_order.settings.update","role":"owner","language":"en","phrase":"let people order from our website and come to collect it","expect":"card","decide":"cancel","notes":"ONLINE_ORDER-F12"},
+    {"id":"owner.en.online_order.delivery_zone.create","app":"online_order","tool":"online_order.delivery_zone.create","role":"owner","language":"en","phrase":"we also deliver to 28032 now, call it Vicálvaro, 3 euros delivery and 20 minimum","expect":"card","decide":"cancel","notes":"ONLINE_ORDER-F13"}
+  ]
+}

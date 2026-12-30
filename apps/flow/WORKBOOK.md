@@ -1394,14 +1394,25 @@ Pasos:
      las citas de cualquier profesional (no vale quien solo puede con las suyas): a cualquier otro se le dice «Solo
      puede decir que sí a «Anular una reserva» quien también puede hacerlo.» y la pregunta sigue esperando. La tarjeta
      dice qué cita es (de quién, cuándo y con quién) a quien puede verla; la cita se anula como la anularía la clienta:
-     fuera de la política del negocio no se anula, y el asistente lo oye y lo puede decir (APPOINTMENT-F06);
+     fuera de la política del negocio no se anula, y el asistente lo oye y lo puede decir (APPOINTMENT-F06).
+     Una automatización que trae una app puede llevar además un aviso de espera: en cuanto el cambio queda esperando se
+     manda, una vez por cambio, con las palabras del asistente en el idioma de quien espera (o, si no las da, con las que
+     trae la app). Es otro de sus permisos, el historial lo dice («El asistente ha usado «…».») y, si no se puede mandar,
+     el cambio espera igual (WHATSAPP_INBOX-F24). Con un no, o si nadie contesta a tiempo, la automatización puede hacer
+     además otra acción suya para que quien fue avisado no quede olvidado, como marcar su conversación.
+     Cuando cada mensaje de una conversación arranca una ejecución (WHATSAPP_INBOX-F24), el asistente oye además qué
+     cambios pidió ya en ella en las últimas 72 horas y cómo está cada uno: espera un sí, alguien dijo que no, nadie
+     contestó a tiempo, está hecho o no se pudo hacer. Uno que haría lo mismo que otro que aún espera, aunque cambien
+     el motivo o las notas que escribe al lado, no se propone dos veces: el asistente oye que ya espera y el historial dice que lo ha intentado y no se ha aceptado;
    - con «Que lo haga por su cuenta», se hace en el acto, como la automatización, con las mismas comprobaciones
      que su botón en la pantalla; si pide varios a la vez, se hacen todos y se le devuelve lo que pasó con cada uno.
      Anular una reserva o una cita nunca se le ofrece así.
 5. Cuando contesta sin pedir nada más, el historial dice «El asistente ha contestado:» y, debajo, lo que contestó,
    con el mismo formato que en su panel: tablas, listas, citas y enlaces a pantallas del negocio (BASE-F95). La
    ejecución sigue con los pasos de después. Lo que contesta lo entrega aparte de lo que se dice a sí mismo mientras
-   trabaja, que ni se guarda ni se manda a nadie.
+   trabaja, que ni se guarda ni se manda a nadie. En una automatización que trae una app puede entregar con ello otros
+   datos que la app le pide (qué parte de la carta mandar, qué no sabe), que leen los pasos de después
+   (WHATSAPP_INBOX-F43, F44).
 Entra: el encargo, lo que el paso nombra y la automatización tiene concedido, y los datos de la ejecución.
 Sale: lo que contestó al final, después de los cambios, para los pasos de después y en el historial; con «Que me
 lo pregunte», además, la última respuesta de la persona. Lo que consulta o cambia avisa como si lo hiciera la

@@ -65,6 +65,8 @@ ENV_KEYS = (
     "RECAPTCHA_API_KEY",
     "RECAPTCHA_PROJECT",
     "RECAPTCHA_MIN_SCORE",
+    "ASSISTANT_BROWSER_HUBS",
+    "ASSISTANT_SERVER_CHAT_ENABLED",
 )
 # Local development opts in with DEBUG=True (the .env of a checkout); nothing else turns it on.
 DEVELOPMENT_ENV = {"DEBUG": "True"}

@@ -179,7 +179,7 @@ class ScheduleListIn(PageIn):
 
 
 class DayOut(Schema):
-    weekday: int = Field(description="0 Monday … 6 Sunday.")
+    weekday: Weekday = Field(description="0 Monday … 6 Sunday.")
     start_time: dt.time
     end_time: dt.time
     break_start: dt.time | None

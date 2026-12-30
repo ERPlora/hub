@@ -14,10 +14,11 @@ import {
   type TurnFrame,
   type TurnOptions,
 } from '@erplora/ui/components';
-import { ApiError } from '@erplora/ui/sdk';
+import { ApiError, type LiveClient } from '@erplora/ui/sdk';
 import type { ShellSession } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { assistantPage } from '../__tests__/assistant-page';
 import { ADMIN, EMPLOYEE, flush, memoryStorage, mountBase, OWNER, tap } from '../__tests__/mount-base';
 import { spaDocument } from '../__tests__/spa-document';
 import en from '../locale/en.json';
@@ -88,7 +89,44 @@ describe('HUB_ASSISTANT: where things go', () => {
 
 describe('HUB_ASSISTANT: at boot', () => {
   it("a business's hub boots the panel with the Hub's configuration as it is", () => {
-    expect(hubAssistant(spaDocument('es'))).toBe(HUB_ASSISTANT);
+    expect(hubAssistant(spaDocument('es'), assistantPage())).toBe(HUB_ASSISTANT);
+  });
+
+  /** The configuration of a page whose Home's block says `home`. */
+  function bootedWith(home: Record<string, unknown>) {
+    const doc = spaDocument('es');
+    doc.body.insertAdjacentHTML('beforeend', `<script id="hub-home" type="application/json">${JSON.stringify(home)}</script>`);
+    return hubAssistant(doc, assistantPage());
+  }
+
+  it('the assistant of the browser is there only where the Hub says it is on; off, nothing changes', () => {
+    expect(bootedWith({ assistant_browser: false })).toBe(HUB_ASSISTANT);
+    expect(HUB_ASSISTANT.browser).toBeUndefined();
+    const on = bootedWith({ assistant_browser: true });
+    expect(on).toEqual({ ...HUB_ASSISTANT, browser: expect.objectContaining({ turnUrl: '/api/assistant/browser/turn' }), report: expect.any(Function) });
+    const own = bootedWith({ assistant_browser: true, platform: true });
+    expect([own.browser !== undefined, own.spentNoteKey]).toEqual([true, 'base.system.usage.platform']);
+  });
+
+  it('where the chat does not run on the server, the assistant of the browser is the only one; where it does, beside it', () => {
+    expect(bootedWith({ assistant_browser: true, assistant_server: false }).browser).toEqual(expect.objectContaining({ turnUrl: '/api/assistant/browser/turn', only: true }));
+    expect(bootedWith({ assistant_browser: true, assistant_server: true }).browser?.only).toBe(false);
+    expect(bootedWith({ assistant_browser: true }).browser?.only).toBe(false);
+  });
+
+  it('with both assistants, a report says which one gave the answer', async () => {
+    const { report } = bootedWith({ assistant_browser: true });
+    const assistant = createAssistant({ storage: memoryStorage(), openStorage: memoryStorage(), post: async () => undefined });
+    installAssistant(assistant);
+    const call = vi.fn(async () => ({ sent: true, duplicate: false }));
+    const client = { api: { call } } as unknown as LiveClient;
+    const bad = { message_id: 'b1', reason: 'other' as const, answer: 'Hola' };
+    for (const mode of ['server', 'browser'] as const) {
+      assistant.state.thread.mode = mode;
+      await report!(client, bad);
+      expect(call).toHaveBeenLastCalledWith('base.assistant.report', { ...bad, mode });
+    }
+    installAssistant(undefined);
   });
 });
 

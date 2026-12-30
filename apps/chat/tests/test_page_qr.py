@@ -13,8 +13,10 @@ from live.errors import PermissionDenied
 from live.operations import INTERNAL, get
 
 from apps.chat.schemas import NoIn
+from apps.chat.schemas.page_qr import PageQrOut
 from apps.printing.models import PrintJob
-from base.qr import QrFileIn, QrOut
+from base.assistant.tools import is_tool
+from base.qr import QrFileIn
 from base.schemas.qr_cards import QrCardsOut
 from base.tests.qr_card_source import card_of, till
 from base.tests.test_qr import expected_dark, png_dark, svg_dark
@@ -35,11 +37,11 @@ def address() -> str:
     return run("chat.settings.get", ctx=reached()).page_url
 
 
-def test_both_are_reads_of_the_settings_screen_and_no_assistant_tool():
+def test_both_are_reads_of_the_settings_screen_and_only_the_image_is_a_tool():
     cards, image = get(SOURCE), get(IMAGE)
     assert (cards.kind, cards.permission, cards.input, cards.output) == ("query", "chat.manage", NoIn, QrCardsOut)
-    assert (image.kind, image.permission, image.input, image.output) == ("query", "chat.manage", QrFileIn, QrOut)
-    assert cards.ai_spec() == image.ai_spec() == INTERNAL
+    assert (image.kind, image.permission, image.input, image.output) == ("query", "chat.manage", QrFileIn, PageQrOut)
+    assert (cards.ai_spec(), is_tool(image)) == (INTERNAL, True)
 
 
 def test_the_card_says_scan_to_write_to_us_under_the_business_s_name_and_opens_the_chat_page():

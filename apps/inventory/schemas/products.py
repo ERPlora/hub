@@ -103,6 +103,7 @@ class ProductFiltersIn(Schema):
         None,
         description="active or inactive (with a tax category), needs_tax_setup (no tax category: cannot be sold), "
         "or sold_out (marked sold out: the till does not offer it).",
+        json_schema_extra={"choices_of": "product_status"},
     )
     is_active: bool | None = Field(
         None,

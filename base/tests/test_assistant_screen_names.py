@@ -47,10 +47,11 @@ class ClosedList:
     declared: bool
 
 
-def closed_lists(op: Operation) -> list[ClosedList]:
-    """The data of ``op``'s answer that are a closed list, at any depth: those its schema declares one (``enum``) and
-    those whose field has choices in its app's models, as the result names them (``live.assistant.screen_name``)."""
-    schema = shared.output_schema(op)
+def closed_lists(op: Operation, schema: dict | None = None) -> list[ClosedList]:
+    """The data of ``op``'s answer (or of the ``schema`` given, its input's) that are a closed list, at any depth: those
+    its schema declares one (``enum``) and those whose field has choices in its app's models, as the result names them
+    (``live.assistant.screen_name``)."""
+    schema = shared.output_schema(op) if schema is None else schema
     defs = schema.get("$defs", {})
     found: list[ClosedList] = []
 

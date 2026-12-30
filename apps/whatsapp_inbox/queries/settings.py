@@ -31,8 +31,8 @@ def signs_messages() -> bool:
                 "¿llevan firma los mensajes de WhatsApp del equipo?",
             ),
         },
-        "description": "The settings of the WhatsApp inbox: whether each text a person writes in it reaches the customer "
-        "signed, with their name on the first line."
+        "description": "Whether each WhatsApp message a person writes reaches the customer signed, with the name of "
+        "whoever writes it on the first line."
     },
 )
 def settings_get(ctx: OperationContext, data: SettingsGetIn) -> dict:

@@ -6,20 +6,18 @@ import base64
 
 from django.core.files.storage import storages
 from django.db import IntegrityError
-from django.utils import translation
-from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
-from live.errors import Conflict
 from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.chat import events
 from apps.chat.keys import seal
 from apps.chat.models import Message
-from apps.chat.queries.conversations import REPLIES_IN_A_ROW, REPLY, find_conversation
+from apps.chat.queries.conversations import REPLY, find_conversation
 from apps.chat.queries.messages import message_out, preview
+from apps.chat.queries.reply_limit import refuse_past_the_limit
 from apps.chat.schemas.conversations import SendIn
-from apps.chat.schemas.messages import MessageOut
+from apps.chat.schemas.messages import FileIn, MessageOut
 from base.queries.files import refuse_past_the_plans_space
 from base.queries.people import acting_name
 
@@ -29,11 +27,10 @@ from .sending import keep_file
 #: The longest signature an answer keeps (``Message.author_name``).
 SIGNATURE_LENGTH = 200
 
-REPLY_LIMIT = ngettext_lazy(
-    "The team has sent %(count)d message in a row. You can write again when the customer answers.",
-    "The team has sent %(count)d messages in a row. You can write again when the customer answers.",
-    "count",
-)
+
+def file_names(ctx: OperationContext, files: list[FileIn]) -> list[str]:
+    """The files of an answer as the assistant's card says them."""
+    return [file.name for file in files]
 
 
 @operation(
@@ -43,19 +40,30 @@ REPLY_LIMIT = ngettext_lazy(
     input=SendIn,
     output=MessageOut,
     ai={
-        "description": "Not an assistant tool: answers a customer in the business's chat; a person of the team writes "
-        "it, never the assistant or an automation alone.",
+        "description": "Answers a visitor of the business's website in their chat with the team, by their name or email: "
+        "they read it there, signed with the person's name, and get an email. Up to 3 answers in a row until the visitor "
+        "speaks again. Give a new client_key per answer (the same one if you retry it): it is kept once.",
         "risk": "high",
+        "check": ("chat.conversation.get", "chat.message.check"),
+        "items": {"attachments": file_names},
+        "asks": {
+            "en": (
+                "reply to Noelia in the website chat: we open at nine",
+                "answer Noelia's website chat that we have a table tomorrow",
+            ),
+            "es": (
+                "contesta a Noelia por el chat de la web: abrimos a las nueve",
+                "respóndele a Noelia en el chat de la web que mañana hay mesa",
+            ),
+        },
     },
 )
 def send(ctx: OperationContext, data: SendIn) -> dict:
     already = Message.objects.filter(client_key=data.client_key).first()
     if already is not None:
         return message_out(already)
-    conversation = find_conversation(data.conversation_id, lock=True)
-    if conversation.replies_in_a_row >= REPLIES_IN_A_ROW:
-        with translation.override(ctx.language):
-            raise Conflict(REPLY_LIMIT % {"count": REPLIES_IN_A_ROW}, code="chat.reply_limit")
+    conversation = find_conversation(ctx, data, lock=True)
+    refuse_past_the_limit(ctx, conversation)
     files = [(file, base64.b64decode(file.data)) for file in data.attachments]
     if size := sum(len(content) for _file, content in files):
         refuse_past_the_plans_space(ctx, storages["hub_files"], size)

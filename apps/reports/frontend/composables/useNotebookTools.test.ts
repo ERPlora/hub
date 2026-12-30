@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { flush, mountReports } from '../__tests__/mount-reports';
 import { block } from '../__tests__/fixtures';
+import { pageCall } from '../../../../base/frontend/__tests__/page-call';
 import { useNotebookTools } from './useNotebookTools';
 
 const caught = vi.hoisted(() => ({ source: [] as unknown, tools: [] as readonly AssistantPageTool[] }));
@@ -15,7 +16,7 @@ vi.mock('@erplora/ui/components', async (importOriginal) => ({
 }));
 
 /** A call of a round that brought no continuation: nothing to hand over. */
-const PLAIN_CALL = { call_id: 'c1', continuation: null };
+const PLAIN_CALL = pageCall({ call_id: 'c1', continuation: null });
 
 const TOOLS = {
   tools: [
@@ -122,7 +123,7 @@ describe('useNotebookTools', () => {
     const m = await setup();
     m.answerBy({ '/api/reports/blocks/run': [200, { ...block(), told: 'ok' }] });
     const args = { request: 'Sales', sources: [] };
-    await caught.tools[0].run(args, new AbortController().signal, { call_id: 'call_7', continuation: 'chat-pass' });
+    await caught.tools[0].run(args, new AbortController().signal, pageCall({ call_id: 'call_7', continuation: 'chat-pass' }));
     expect(m.sent().at(-1)?.body).toEqual({ ...args, report_id: 'r1', for_call: { continuation: 'chat-pass', call_id: 'call_7' } });
   });
 

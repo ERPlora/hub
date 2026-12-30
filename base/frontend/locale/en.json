@@ -1551,6 +1551,7 @@
           "reprint": "Reprint",
           "request": "Request",
           "reschedule": "Reschedule",
+          "resume_auto_reply": "Resume the automatic answer",
           "restore": "Restore",
           "restore_refund": "Return to stock",
           "restore_sale": "Return to stock",
@@ -1618,6 +1619,13 @@
           "other": "Do this"
         },
         "operations": {
+          "chat": {
+            "conversation": {
+              "block": "Block",
+              "read": "Mark as read",
+              "unblock": "Unblock"
+            }
+          },
           "sales_order": {
             "order": {
               "deliver": "Deliver and invoice"
@@ -1655,6 +1663,15 @@
           "expense": {
             "expense": {
               "mark_paid": "Mark as paid"
+            }
+          },
+          "reports": {
+            "block": {
+              "pin": "Put on Home",
+              "unpin": "Remove from Home"
+            },
+            "report": {
+              "set_period": "Change the period"
             }
           },
           "reservation": {

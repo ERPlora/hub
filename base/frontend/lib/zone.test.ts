@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, effectScope, h } from 'vue';
 
 import { business, BYE, errorFrame, flush, HELLO, mountBase } from '../__tests__/mount-base';
-import { todayIn, useBusinessClock, useBusinessToday, useBusinessZone, useWallNow, wallClockIn } from './zone';
+import { businessZoneNow, todayIn, useBusinessClock, useBusinessToday, useBusinessZone, useWallNow, wallClockIn } from './zone';
 
 const Probe = defineComponent({
   setup() {
@@ -61,6 +61,17 @@ describe('useWallNow', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('businessZoneNow', () => {
+  it('is the zone the tab already follows, unknown until the business answers, and asks the server nothing', async () => {
+    const m = await mountBase(Probe);
+    const call = await m.live();
+    expect(businessZoneNow(m.client)).toBeUndefined();
+    await m.result(call, 'base.business.get', business({ timezone: 'Atlantic/Canary' }));
+    expect(businessZoneNow(m.client)).toBe('Atlantic/Canary');
+    expect(m.client.stream.subscriptions('base.business.get')).toHaveLength(1);
   });
 });
 
