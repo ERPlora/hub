@@ -47,12 +47,13 @@ export function moveRequest(choice: OwnerChoice, ownerSaid: string, assistantSai
   };
 }
 
-/** The kind from the classifier's answer: one label, also wrapped in quotes or with a trailing dot. */
+/** The kind from the classifier's answer: one label, also after its reasoning, wrapped in quotes or with a trailing dot. */
 export function parseMoveKind(answer: Completion): MoveKind {
   if (answer.error) throw new Error(`the classifier's model failed: ${answer.error.message ?? JSON.stringify(answer.error)}`);
   const text = (answer.choices?.[0]?.message?.content ?? '').trim();
   if (!text) throw new Error('the classifier said nothing');
-  const label = text.replace(/[`'"]/g, '').replace(/\.$/, '').trim().toLowerCase();
+  const last = text.split('\n').at(-1) ?? '';
+  const label = last.replace(/[`'"]/g, '').replace(/\.$/, '').trim().toLowerCase();
   if (!(MOVE_KINDS as readonly string[]).includes(label)) throw new Error(`the classifier's answer is not one of ${MOVE_KINDS.join(', ')}: ${text}`);
   return label as MoveKind;
 }

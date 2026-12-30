@@ -952,6 +952,440 @@
         "delivery_fee": 300
       },
       "provides": []
+    },
+    {
+      "tool": "combo.combo.create",
+      "arguments": {
+        "name": "Menú completo QA",
+        "price": 1200,
+        "tax_category_key": "restaurant.food"
+      },
+      "provides": [
+        "Menú completo QA"
+      ]
+    },
+    {
+      "tool": "combo.group.create",
+      "arguments": {
+        "combo": "Menú completo QA",
+        "name": "Primero",
+        "min_choices": 1,
+        "max_choices": 1
+      },
+      "provides": []
+    },
+    {
+      "tool": "combo.option.create",
+      "arguments": {
+        "combo": "Menú completo QA",
+        "group": "Primero",
+        "product": "Lentejas"
+      },
+      "provides": []
+    },
+    {
+      "tool": "combo.group.create",
+      "arguments": {
+        "combo": "Menú completo QA",
+        "name": "Segundo",
+        "min_choices": 1,
+        "max_choices": 1
+      },
+      "provides": []
+    },
+    {
+      "tool": "combo.option.create",
+      "arguments": {
+        "combo": "Menú completo QA",
+        "group": "Segundo",
+        "product": "Merluza"
+      },
+      "provides": []
+    },
+    {
+      "tool": "combo.group.create",
+      "arguments": {
+        "combo": "Menú completo QA",
+        "name": "Postre",
+        "min_choices": 1,
+        "max_choices": 1
+      },
+      "provides": []
+    },
+    {
+      "tool": "combo.option.create",
+      "arguments": {
+        "combo": "Menú completo QA",
+        "group": "Postre",
+        "product": "Flan"
+      },
+      "provides": []
+    },
+    {
+      "tool": "customer.group.create",
+      "arguments": {
+        "name": "Habituales QA"
+      },
+      "provides": [
+        "Habituales QA"
+      ]
+    },
+    {
+      "id": "void-check",
+      "tool": "sale.order.open",
+      "arguments": {
+        "label": "Cuenta anulada QA",
+        "lines": [
+          {
+            "product": "Café",
+            "quantity": 2
+          },
+          {
+            "product": "Cruasán",
+            "quantity": 1
+          }
+        ]
+      },
+      "provides": [
+        "Cuenta anulada QA"
+      ]
+    },
+    {
+      "id": "void-sale",
+      "tool": "sale.sale.complete",
+      "arguments": {
+        "order_id": {
+          "$ref": "void-check",
+          "take": "id"
+        },
+        "payments": [
+          {
+            "method": "cash"
+          }
+        ],
+        "idempotency_key": "qa-setup-void"
+      },
+      "provides": []
+    },
+    {
+      "id": "back-check",
+      "tool": "sale.order.open",
+      "arguments": {
+        "label": "Cuenta devuelta QA",
+        "lines": [
+          {
+            "product": "Café",
+            "quantity": 2
+          },
+          {
+            "product": "Cruasán",
+            "quantity": 1
+          }
+        ]
+      },
+      "provides": [
+        "Cuenta devuelta QA"
+      ]
+    },
+    {
+      "id": "back-sale",
+      "tool": "sale.sale.complete",
+      "arguments": {
+        "order_id": {
+          "$ref": "back-check",
+          "take": "id"
+        },
+        "payments": [
+          {
+            "method": "cash"
+          }
+        ],
+        "idempotency_key": "qa-setup-back"
+      },
+      "provides": []
+    },
+    {
+      "id": "paid-check",
+      "tool": "sale.order.open",
+      "arguments": {
+        "label": "Cuenta pagada QA",
+        "lines": [
+          {
+            "product": "Café",
+            "quantity": 2
+          },
+          {
+            "product": "Cruasán",
+            "quantity": 1
+          }
+        ]
+      },
+      "provides": [
+        "Cuenta pagada QA"
+      ]
+    },
+    {
+      "id": "paid-sale",
+      "tool": "sale.sale.complete",
+      "arguments": {
+        "order_id": {
+          "$ref": "paid-check",
+          "take": "id"
+        },
+        "payments": [
+          {
+            "method": "cash"
+          }
+        ],
+        "idempotency_key": "qa-setup-paid"
+      },
+      "provides": []
+    },
+    {
+      "tool": "sale.sale.void",
+      "arguments": {
+        "sale_id": {
+          "$ref": "void-sale",
+          "take": "id"
+        },
+        "reason": "cobrada por equivocación"
+      },
+      "provides": []
+    },
+    {
+      "tool": "sale.sale.refund",
+      "arguments": {
+        "sale_id": {
+          "$ref": "back-sale",
+          "take": "id"
+        },
+        "reason": "el cruasán estaba frío",
+        "lines": [
+          {
+            "line_id": {
+              "$ref": "back-sale",
+              "where": {
+                "sku": "QA-CRUASAN"
+              },
+              "take": "id"
+            },
+            "quantity": "1"
+          }
+        ],
+        "allocations": [
+          {
+            "payment_id": {
+              "$ref": "back-sale",
+              "where": {
+                "method_name": "Efectivo"
+              },
+              "take": "id"
+            },
+            "amount": 160
+          }
+        ]
+      },
+      "provides": []
+    },
+    {
+      "tool": "table.session.open",
+      "arguments": {
+        "table": "5",
+        "zone": "Comedor QA",
+        "guests_count": 2
+      },
+      "provides": []
+    },
+    {
+      "tool": "table.session.park",
+      "arguments": {
+        "table": "5",
+        "zone": "Comedor QA"
+      },
+      "provides": []
+    },
+    {
+      "tool": "attendance.record.clock_in",
+      "arguments": {
+        "member": "Laura QA"
+      },
+      "provides": []
+    },
+    {
+      "tool": "attendance.break.start",
+      "arguments": {
+        "member": "Laura QA"
+      },
+      "provides": []
+    },
+    {
+      "tool": "staff.schedule.create",
+      "arguments": {
+        "member": "Personal QA",
+        "days": [
+          {
+            "weekday": 0,
+            "start_time": "09:00",
+            "end_time": "17:00",
+            "break_start": "13:00",
+            "break_end": "14:00"
+          },
+          {
+            "weekday": 1,
+            "start_time": "09:00",
+            "end_time": "17:00",
+            "break_start": "13:00",
+            "break_end": "14:00"
+          },
+          {
+            "weekday": 2,
+            "start_time": "09:00",
+            "end_time": "17:00",
+            "break_start": "13:00",
+            "break_end": "14:00"
+          },
+          {
+            "weekday": 3,
+            "start_time": "09:00",
+            "end_time": "17:00",
+            "break_start": "13:00",
+            "break_end": "14:00"
+          },
+          {
+            "weekday": 4,
+            "start_time": "09:00",
+            "end_time": "17:00",
+            "break_start": "13:00",
+            "break_end": "14:00"
+          }
+        ]
+      },
+      "provides": []
+    },
+    {
+      "tool": "appointment.appointment.create",
+      "arguments": {
+        "customer": "Ana QA",
+        "staff": "Laura QA",
+        "services": [
+          {
+            "service": "Corte QA"
+          }
+        ],
+        "start": "{today-1} 11:00"
+      },
+      "provides": []
+    },
+    {
+      "tool": "appointment.appointment.create",
+      "arguments": {
+        "customer": "Sofía Vidal",
+        "staff": "Personal QA",
+        "services": [
+          {
+            "service": "Corte QA"
+          }
+        ],
+        "start": "{today+1} 12:00",
+        "source": "online"
+      },
+      "provides": []
+    },
+    {
+      "tool": "reservation.reservation.create",
+      "arguments": {
+        "customer": "Ana QA",
+        "date": "{today+1}",
+        "time": "21:00",
+        "party_size": 2,
+        "duration_minutes": 120,
+        "table": "3",
+        "zone": "Comedor QA"
+      },
+      "provides": []
+    },
+    {
+      "id": "voucher-check",
+      "tool": "sale.order.open",
+      "arguments": {
+        "label": "Cuenta con bono QA",
+        "service_lines": [
+          {
+            "service": "Corte QA"
+          }
+        ]
+      },
+      "provides": [
+        "Cuenta con bono QA"
+      ]
+    },
+    {
+      "id": "grants",
+      "tool": "service.grant.list",
+      "arguments": {},
+      "provides": []
+    },
+    {
+      "tool": "sale.order.apply_voucher",
+      "arguments": {
+        "order_id": {
+          "$ref": "voucher-check",
+          "take": "id"
+        },
+        "line_id": {
+          "$ref": "voucher-check",
+          "where": {
+            "name": "Corte QA"
+          },
+          "take": "id"
+        },
+        "grant_id": {
+          "$ref": "grants",
+          "where": {
+            "package_name": "Bono QA"
+          },
+          "take": "id"
+        }
+      },
+      "provides": []
+    },
+    {
+      "tool": "online_booking.settings.update",
+      "arguments": {
+        "is_enabled": true
+      },
+      "provides": []
+    },
+    {
+      "tool": "flow.recipe.enable",
+      "arguments": {
+        "recipe": "online_booking/booked_online"
+      },
+      "provides": []
+    },
+    {
+      "tool": "whatsapp_inbox.channel.sync",
+      "arguments": {
+        "version": 900000001,
+        "status": "connected",
+        "phone_number": "+34910000000",
+        "display_name": "Negocio de pruebas"
+      },
+      "provides": [],
+      "outside": true
+    },
+    {
+      "tool": "whatsapp_inbox.message.receive",
+      "arguments": {
+        "wa_message_id": "wamid.qa-setup-1",
+        "from": "34611999888",
+        "contact_name": "Web QA",
+        "text": "Hola, ¿tenéis hueco mañana por la tarde?"
+      },
+      "provides": [
+        "Web QA"
+      ],
+      "outside": true
     }
   ]
 }

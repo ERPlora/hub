@@ -56,6 +56,11 @@ describe('parseProbeFile', () => {
     expect(() => parseProbeFile(file({ ...probe(), lookups: [''] }), 'a.json')).toThrow(/lookups/);
   });
 
+  it('takes what the stack would need to answer it, as a text', () => {
+    expect(parseProbeFile(file(probe({ needs: 'an automation waiting for an answer' })), 'a.json')[0].needs).toBe('an automation waiting for an answer');
+    expect(() => parseProbeFile(file({ ...probe(), needs: '' }), 'a.json')).toThrow(/needs/);
+  });
+
   it('takes a decision only on a card, and only cancel or confirm', () => {
     expect(() => parseProbeFile(file(probe({ decide: 'confirm' })), 'a.json')).toThrow(/decide.*card/);
     expect(() => parseProbeFile(file({ ...probe({ expect: 'card' }), decide: 'yes' }), 'a.json')).toThrow(/decide/);
@@ -112,7 +117,7 @@ describe('the probe files', () => {
     expect(item.properties.expect.enum).toEqual([...EXPECTS]);
     expect(item.properties.decide.enum).toEqual([...DECISIONS]);
     expect(item.required).toEqual(['id', 'app', 'tool', 'role', 'language', 'phrase', 'expect']);
-    expect(Object.keys(item.properties).sort()).toEqual(['app', 'decide', 'expect', 'id', 'language', 'lookups', 'notes', 'phrase', 'role', 'tool']);
+    expect(Object.keys(item.properties).sort()).toEqual(['app', 'decide', 'expect', 'id', 'language', 'lookups', 'needs', 'notes', 'phrase', 'role', 'tool']);
   });
 
   it('of the corpus parse, with every phrase written and each kind of probe present', () => {

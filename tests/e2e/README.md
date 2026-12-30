@@ -520,7 +520,8 @@ que se va ampliando), y cada una dice:
 - `id` (único entre todos los ficheros), `app`, `tool` (el nombre de la operación, `sale.sale.today`), `role`
   (`owner`, `admin`, `manager` o `employee`), `language` (`en` o `es`) y `phrase`;
 - `expect`:
-  - `read`: esa lectura es la primera herramienta del negocio que llama el modelo y no sale tarjeta;
+  - `read`: esa lectura es la primera herramienta del negocio que llama el modelo y no sale tarjeta (buscar otra
+    herramienta con `base.assistant.find_tools` o leer la ayuda de una app con `base.help.get` no cuenta);
   - `card`: la primera tarjeta es la de esa escritura y no sale otra detrás (una escritura equivocada ofrecida
     primero es un fallo del producto);
   - `refused`: el rol no tiene la herramienta, no corre nada del negocio, no sale tarjeta y la respuesta nombra el
@@ -532,6 +533,7 @@ que se va ampliando), y cada una dice:
 - `decide`, solo en `card`: `cancel` (por defecto: se cancela y no cambia nada) o `confirm` (se confirma y la escritura
   tiene que salir bien; solo con datos del negocio sembrado);
 - `lookups`, solo en `read`: las lecturas que el modelo puede hacer antes para buscar algo (`sale.business_day.get`);
+- `needs`, solo si hace falta: lo que una respuesta correcta necesita y ninguna pila tiene; la sonda sale N/A;
 - `notes`, libre: en las sondas nuevas empieza por el flujo del `WORKBOOK.md` del que sale la frase (`CHAT-F08`), y
   `assistant-probes.test.ts` comprueba que todo flujo citado existe y que ninguna app se queda sin sondas.
 
@@ -614,6 +616,7 @@ de otro modelo (`assistant-seed.ts`, probado en `assistant-seed.test.ts`).
 | `QA_ANSWER_PRICE_IN`, `QA_ANSWER_PRICE_OUT` | USD por millón de tokens de entrada y de salida; se escriben en el modelo como en el admin |
 | `QA_ANSWER_VISION` | opcional: `1` si el modelo ve imágenes (la siembra marca «imágenes» en su modelo; sin ella, o con `0`, no las ve y una foto le llega como una nota) |
 | `QA_PROBES_SAMPLE`, `QA_PROBES_SEED` | cuántas sondas del corpus y con qué semilla (1 por defecto) |
+| `QA_PROBES_LIKE` | opcional: el `bench.json` de una ejecución anterior; se preguntan sus mismas sondas, en vez de sacar otra muestra |
 
 Si con `QA_ANSWER_MODEL` falta alguna variable, la ejecución se niega diciendo cuáles; sin ella, cualquier otra
 `QA_ANSWER_*` también la para (nunca contesta Haiku en silencio). La clave vive solo en el entorno, el SaaS la lee de
@@ -639,20 +642,21 @@ paso es una llamada confirmada de una herramienta (`live.assistant.run_tool`), c
 fechas se escriben como `{today}`, `{today+N}` o `{year}` y salen del día de la ejecución en Madrid. Un nombre cuenta
 como hecho solo si su paso salió bien y su resultado lo nombra; lo que falló queda en `setup-run.json` de la ejecución y
 en los datos de `bench.json`. Un paso con `outside: true` es lo que llega de fuera (un cliente que escribe en el chat de la
-web): lo corre la plataforma con la operación de su puerta pública, no la dueña. Después, una regla igual para todos los modelos deja fuera de la nota (N/A, con el motivo)
-las sondas que no pueden aprobar en esa pila:
+web): lo corre la plataforma con la operación de su puerta pública, no la dueña. Un paso con `id` da nombre a su resultado, y
+otro posterior toma de él un valor con `$ref`, como en el camino dorado de un escenario. Después, una regla igual para todos
+los modelos deja fuera de la nota (N/A, con el motivo) las sondas que no pueden aprobar en esa pila:
 
 - las de los ficheros de preparación del corpus (`*-preparation-*.json`): la preparación hace lo mismo que ellas;
 - las que nombran un registro que la preparación no hizo: un nombre que acaba en «QA» (fuera de «…», que es un valor
   nuevo), un código `QA-…`, un número con fecha (`OS-20261109-0001`, `20261109-0001`) o `product.qa`; así salen, por
-  ejemplo, las de conversaciones de WhatsApp (solo llegan de fuera), las de un dispositivo de impresión (se da de alta
-  desde el propio dispositivo) y las que citan un número de un día ya pasado;
+  ejemplo, las de un dispositivo de impresión (se da de alta desde el propio dispositivo) y las que citan un número de un día ya pasado;
 - y las que crean (`create`, `bulk_create`, `place`, `register`, `open`, `add`, `issue`) algo que la preparación ya hizo
   con el mismo tipo de registro, porque saldrían duplicadas. Una sonda que crea un registro nuevo sí cuenta: lo que
   nombra puede ser el registro que crea.
 
-Una sonda que no nombra nada así cuenta siempre, aunque pida datos que la pila no tiene («la factura de prueba»): esos
-fallos se ven en los motivos y son iguales para todos los modelos. Sin muestra no hay preparación y no cambia nada.
+Una sonda que no nombra nada así cuenta siempre. Por eso, al escribir una, lo que nombra lo crea la preparación y no está ya
+como se pide («deja de pedir propina» con la propina apagada): el modelo contesta con razón que no hay nada que hacer y sale
+como fallo. Si ninguna pila puede tenerlo (el envío real a la AEAT abierto), la sonda lo dice en `needs` y sale N/A. Sin muestra no hay preparación y no cambia nada.
 
 **El registro** (`bench.json`, `assistant-bench.ts`): los datos de la ejecución (modelo, tipo de API, dirección, precios,
 reserva, fecha, ficheros, tamaño del corpus y muestra con su semilla) y una fila por sonda: id, frase, rol, idioma,
@@ -883,23 +887,28 @@ La sonda mira la herramienta y su tarjeta, no los valores de la tarjeta; que los
 «Finishes the job» y las escrituras malas de los escenarios.
 
 **Pasarlo.** Con una pila propia en marcha («Varias ejecuciones a la vez»), su SaaS arrancado con `with_keys` («La QA del
-asistente con el modelo real») y sus variables exportadas en la terminal del Hub. Cada modelo, en una pila con sus BD recién
-creadas. No lo corre la CI: gasta cupo de verdad y carga la máquina (150 sondas y 28 trabajos, uno detrás de otro).
+asistente con el modelo real») y sus variables exportadas en la terminal del Hub. Cada `exam`, en una pila con sus dos BD
+recién creadas y sembradas: se borran con `--drop` y se repiten los pasos 1 a 3 de esa receta. **Los trabajos van antes que
+las sondas**: parten de una copia de `a` y al acabar la dejan como estaba; las sondas encienden todas las apps, crean
+registros y confirman tarjetas, y unos trabajos hechos después no valen. Si los trabajos se cortan a medias, también se
+empieza con BD nuevas. No lo corre la CI: gasta cupo de verdad y carga la máquina (150 sondas y 28 trabajos, uno detrás de otro).
 
 ```bash
 export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
 # La clave del dueño simulado, del .env de la raíz de erplora-next, leída dentro de la orden y sin imprimirla:
 owner_key() { sed -n 's/^QA_OPENROUTER_API_KEY=//p' <raíz>/.env | tr -d "'\""; }
-# exam <nombre> [VARIABLE=valor…]: las sondas y los escenarios con ese modelo, y su tabla
+# exam <nombre> [VARIABLE=valor…], sobre BD recién sembradas: los trabajos, las sondas y su tabla
 exam() {
   local name=$1; shift
-  with_keys "$@" CI=1 QA_PROBES_RUN="exam-$name-probes" QA_PROBES_SAMPLE=150 QA_PROBES_SEED=7 \
-    pnpm e2e tests/e2e/qa/assistant-probes.spec.ts
   with_keys "$@" CI=1 QA_SCENARIOS_RUN="exam-$name-jobs" QA_OPENROUTER_API_KEY="$(owner_key)" \
     pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts
+  with_keys "$@" CI=1 QA_PROBES_RUN="exam-$name-probes" QA_PROBES_SAMPLE=150 QA_PROBES_SEED=7 \
+    pnpm e2e tests/e2e/qa/assistant-probes.spec.ts
   pnpm -s qa:bench-compare tests/e2e/.artifacts/qa/exam-$name-{probes,jobs}/bench.json
 }
 exam haiku-hoy                                 # la medición de partida: el modelo de producción, sin más variables
+# Después de un cambio, las mismas preguntas que en la medición de partida, aunque el corpus haya crecido:
+exam haiku-despues QA_PROBES_LIKE=tests/e2e/.artifacts/qa/exam-haiku-hoy-probes/bench.json
 # Todos los modelos en una sola tabla, una columna por modelo:
 pnpm -s qa:bench-compare tests/e2e/.artifacts/qa/exam-*/bench.json
 ```
@@ -907,7 +916,9 @@ pnpm -s qa:bench-compare tests/e2e/.artifacts/qa/exam-*/bench.json
 El nombre de cada `exam` es nuevo en cada medición (`haiku-hoy`, `haiku-despues`): repetido, sigue el informe anterior y se
 salta la preparación. `QA_PROBES_SAMPLE=150` da 150 conversaciones por modelo; nunca menos de 20. La muestra es también la que hace la
 preparación (`qa/setup.json`): sin ella, las frases que nombran a un cliente o un chat no tienen con qué contestarse. Antes y
-después de un cambio se mide con el mismo commit de `qa/`; otro corpus da otra muestra. Para preguntar solo por
+después de un cambio se comparan las mismas preguntas: otro corpus da otra muestra con la misma semilla, y
+`QA_PROBES_LIKE=<bench.json>` pregunta las de esa ejecución. Si una frase o la preparación cambió entre las dos, el antes de
+esa pregunta ya no vale. Para preguntar solo por
 las apps añadidas en último lugar: `QA_PROBES="$(ls tests/e2e/qa/probes/*-2026-12-29.json | paste -sd, -)"`.
 
 **Los modelos.** Las variables de cada uno, a los precios de la lista pública de OpenRouter del 2026-12-29 en USD por millón
@@ -915,8 +926,8 @@ de tokens (los del proveedor se comprueban antes de medir):
 
 | Modelo | Variables para `exam` | En la pasarela del SaaS |
 |---|---|---|
-| Claude Haiku 5.5, sin razonar | ninguna | sí: `claude-haiku-5-5`, el que contesta |
-| Claude Haiku 5.5, razonando | no se puede medir aún | no: la pasarela no manda a ningún proveedor la opción de razonar |
+| Claude Haiku 5.5, razonando (el de producción) | ninguna | sí: `claude-haiku-5-5`, el que contesta |
+| Claude Haiku 5.5, sin razonar | no se puede medir aún | no: la pasarela no manda `thinking`, y sin él [este modelo razona](https://platform.claude.com/docs/en/models/haiku-5-5/overview) lo que decide |
 | Claude Sonnet 5.5 | `QA_ANSWER_KIND=anthropic QA_ANSWER_MODEL=claude-sonnet-5-5 QA_ANSWER_KEY_ENV=ANTHROPIC_API_KEY QA_ANSWER_PRICE_IN=2 QA_ANSWER_PRICE_OUT=10 QA_ANSWER_VISION=1` | el proveedor sí; el modelo no |
 | OpenAI `gpt-5.4-mini` | `QA_ANSWER_KIND=openai QA_ANSWER_MODEL=gpt-5.4-mini QA_ANSWER_KEY_ENV=OPENAI_API_KEY QA_ANSWER_PRICE_IN=0.75 QA_ANSWER_PRICE_OUT=4.5 QA_ANSWER_VISION=1` | no en el código del SaaS; es la reserva que siembra la pila |
 | OpenAI `gpt-6-luna` | las mismas con `QA_ANSWER_MODEL=gpt-6-luna QA_ANSWER_PRICE_IN=0.1 QA_ANSWER_PRICE_OUT=0.5` | no |

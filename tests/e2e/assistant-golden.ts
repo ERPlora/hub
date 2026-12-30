@@ -5,7 +5,7 @@
 // an earlier step's result (`{"$ref": "<id>", "where": {...}, "take": "id"}`), so the steps run in batches of one shell
 // each. Pure but for the executor it is given, so Vitest proves it (assistant-golden.test.ts).
 import type { ToolStep } from './assistant-scenario.ts';
-import { hubShellCommand, OUTSIDE_PY, type ShellCommand } from './assistant-setup.ts';
+import { hubShellCommand, type ShellCommand } from './assistant-setup.ts';
 
 /** What one step answered: the outcome and code of the tool, its content (the result's JSON), and whether a card
  *  showed (and was confirmed) on the way. */
@@ -114,11 +114,37 @@ export function runSteps(steps: ToolStep[], execute: Executor): StepsRun {
   return { results, failed: null };
 }
 
+/** Runs every one of `steps`, also after one that failed; one that needs the result of a failed one is `not_run`. */
+export function runEveryStep(steps: ToolStep[], execute: Executor): StepRun[] {
+  const results: StepRun[] = [];
+  const byId: Record<string, unknown> = {};
+  for (const batch of batchesOf(steps)) {
+    const ready: { step: ToolStep; at: number }[] = [];
+    batch.steps.forEach((step, offset) => {
+      const at = batch.start + offset;
+      try {
+        ready.push({ at, step: { ...step, arguments: resolved(step.arguments, byId) as Raw } });
+      } catch (error) {
+        results[at] = { tool: step.tool, outcome: 'not_run', code: (error as Error).message, content: '', card: false };
+      }
+    });
+    if (!ready.length) continue;
+    const ran = execute(ready.map(({ step }) => step));
+    ready.forEach(({ step, at }, index) => {
+      results[at] = ran[index];
+      if (step.id && ran[index].outcome === 'ok') byId[step.id] = parsed(ran[index].content);
+    });
+  }
+  return results;
+}
+
 /**
  * The Hub's side (`manage.py shell --hub a -c`): the steps of `QA_GOLDEN_FILE` as the owner of `a`, in the language of
- * the scenario. `setup`: each one by the tool runner, or by the platform one that comes from outside. `golden`: each one as a call the model made, through the
+ * the scenario. `setup`: each one by the tool runner; one that comes from outside, by the platform's own operation behind
+ * its public door, which nobody of the business may call, each from a visitor of its own so the limits of a public page
+ * never count two together. `golden`: each one as a call the model made, through the
  * assistant's turn: a write's card comes back first and is confirmed (its word typed when it asks one), as the chat does.
- * It stops at the first step that raises, and prints one line of JSON, what each step answered.
+ * A golden path stops at the first step that raises. It prints one line of JSON, what each step answered.
  */
 export const GOLDEN_PY = `
 import json, os, uuid
@@ -158,7 +184,14 @@ def through_turn(index, step):
     return {"tool": step["tool"], "outcome": ran["outcome"], "code": ran["code"], "content": content, "card": bool(card)}
 
 
-${OUTSIDE_PY}
+def from_outside(step, language):
+    visitor = OperationContext(scope=scope, actor="qa-" + uuid.uuid4().hex, permissions=frozenset({"*"}), language=language)
+    try:
+        op = get_operation(step["tool"])
+        out = op(visitor, op.input.model_validate(step["arguments"]))
+    except Exception as exc:
+        return {"outcome": "exception", "code": type(exc).__name__, "content": str(exc)[:2000]}
+    return {"outcome": "ok", "code": "", "content": out.model_dump_json()}
 
 def by_runner(index, step):
     if step.get("outside"):
@@ -176,7 +209,8 @@ for index, step in enumerate(steps):
         results.append(run_one(index, step))
     except Exception as exc:
         results.append({"tool": step["tool"], "outcome": "exception", "code": type(exc).__name__, "content": str(exc)[:2000], "card": False})
-        break
+        if run_one is through_turn:
+            break
 print(json.dumps(results))
 `;
 
