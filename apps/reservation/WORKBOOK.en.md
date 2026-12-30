@@ -683,14 +683,15 @@ answers in 72 hours, nothing changes.
 Involved: RESERVATION-F08, RESERVATION-F09, RESERVATION-F17, WHATSAPP_INBOX-F25
 
 ### RESERVATION-F19 Tell through WhatsApp when the restaurant confirms
-<!-- from WORKBOOK.md sha256:e2b47ca2d6b4 -->
+<!-- from WORKBOOK.md sha256:32ba2a95497f -->
 Status: done
 Actor: manager, customer
 Screen: Reservations
 Steps:
 1. With the automation "Tell the customer by WhatsApp when their reservation is confirmed" turned on in
    Automations, the staff taps "Confirm" on a Pending reservation, or the reservation
-   is born already confirmed because "Confirm new reservations automatically" is on.
+   is born already confirmed because "Confirm new reservations automatically" is on. One booked in the WhatsApp
+   conversation and born confirmed does not notify: the automatic answer already tells them.
 2. The reservation gives its day and its time ready to tell the customer ("Tuesday, March 5, 2030",
    "21:30"), in their language and on the business's clock, and its guests.
 3. If the reservation's phone (the one of its conversation, if it came through WhatsApp) has a WhatsApp conversation with the business, the customer receives through that

@@ -651,7 +651,8 @@ Pantalla: Reservas
 Pasos:
 1. Con la automatización «Avisar por WhatsApp al cliente cuando se confirma su reserva» encendida en
    Automatizaciones, el personal pulsa «Confirmar» en una reserva Pendiente, o la reserva
-   nace ya confirmada porque «Confirmar solas las reservas nuevas» está encendido.
+   nace ya confirmada porque «Confirmar solas las reservas nuevas» está encendido. La que se reserva en la
+   conversación de WhatsApp y nace confirmada no avisa: ya se lo dice la respuesta automática.
 2. La reserva da su día y su hora listos para decírselos al cliente («martes, 5 de marzo de 2030»,
    «21:30»), en su idioma y en el reloj del negocio, y sus comensales.
 3. Si el teléfono de la reserva (el de su conversación, si llegó por WhatsApp) tiene
