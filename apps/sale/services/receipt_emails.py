@@ -82,7 +82,7 @@ def _tell(ctx: OperationContext, step: str, email: ReceiptEmail) -> None:
     ai={
         "description": "Emails the receipt or the invoice of one sale, as a PDF, to one address. From ERPlora's address it "
         "goes only to one of the business's people, who forwards it to the customer (sale.email.list names them); from an "
-        "address of the business's own (send_from), to any, such as the customer's. It leaves in a moment, really and "
+        "address of the business's own, to any, such as the customer's. It leaves in a moment, really and "
         "once per call: sale.email.list says whether it left. The sale does not change.",
         # What leaves cannot be called back, and no automation sends it alone.
         "risk": "high",
