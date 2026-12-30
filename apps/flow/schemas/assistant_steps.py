@@ -25,6 +25,7 @@ class AssistantRoundIn(In):
 class RecordAssistantIn(In):
     id: UUID = Field(description="The run whose «Ask the assistant» step ended.")
     text: str = Field("", max_length=200_000, description="What the assistant answered.")
+    also: dict[str, str] = Field(default_factory=dict, description="What its step asked for beside the answer, by name.")
     failure: str = Field("", max_length=96, description="Why it did not answer: the gateway's code; empty when it did.")
 
 

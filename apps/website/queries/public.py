@@ -25,12 +25,12 @@ from live.errors import AppInactive, NotFound
 from live.operations import INTERNAL, operation
 
 from apps.website.models import Site
-from apps.website.queries.catalog import read_catalog
 from apps.website.queries.editor import shown_reviews
 from apps.website.render import BODY_SECTIONS, catalog_view, reviews_view
 from apps.website.schemas import DAYS, CatalogOut, CatalogSection, Content, NoIn, PublicSiteOut, ReviewsOut
 from base.apps_on import active_apps
 from base.operations import business_currency
+from base.public_catalog import read_catalog
 from base.throttle import RateLimited, allow, client_address
 
 #: The app's label: what ``base.apps_on.active_apps`` names when the module is on in a hub.

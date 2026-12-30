@@ -4,11 +4,10 @@ Every read is of the business's own database, which holds its one site and its i
 """
 
 # Importing a module registers its operations: the modules with operations come first, in the order the registry
-# lists them, and the helper follows.
+# lists them.
 from . import (
     editor as editor,
     public as public,
     look as look,
     qr_cards as qr_cards,
-    catalog as catalog,
 )

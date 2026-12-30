@@ -138,6 +138,7 @@ def test_every_recipe_has_an_id_and_its_words():
         "reservation_confirmed",
         "appointment_from_whatsapp",
         "reservation_from_whatsapp",
+        "questions_from_whatsapp",
     ]
     for recipe in RECIPES:
         assert {"name", "summary", "description", "trigger", "steps", "grants"} <= set(recipe)
@@ -149,6 +150,7 @@ def test_the_gallery_offers_the_answer_that_books_appointments_beside_the_table_
     assert sorted(ref for ref in offered() if ref.startswith("whatsapp_inbox/")) == [
         "whatsapp_inbox/appointment_confirmed",
         "whatsapp_inbox/appointment_from_whatsapp",
+        "whatsapp_inbox/questions_from_whatsapp",
         "whatsapp_inbox/reservation_confirmed",
         "whatsapp_inbox/reservation_from_whatsapp",
     ]
@@ -498,19 +500,11 @@ def test_an_answer_stops_on_a_message_with_no_text_and_marks_her_when_nothing_ca
     assert steps[4]["operation"] == "whatsapp_inbox.message.auto_reply"  # the thanks, only once it can go
 
 
-def test_the_appointment_answer_thanks_and_says_sorry_in_the_business_s_language():
-    steps = recipes.build(offered()[BOOKING_REF], "es")["steps"]
+@pytest.mark.parametrize("ref", ANSWERS)
+def test_an_answer_thanks_and_says_sorry_in_the_business_s_language(ref):
+    steps = recipes.build(offered()[ref], "es")["steps"]
     thanks, _reply, sorry, _again = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.auto_reply"]
-    assert thanks["params"]["text"] == "¡Gracias por escribirnos! Miro la agenda y te contesto ahora mismo."
-    assert sorry["params"]["text"] == (
-        "Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí en cuanto pueda."
-    )
-
-
-def test_the_table_answer_thanks_and_says_sorry_in_the_business_s_language():
-    steps = recipes.build(offered()[TABLE_REF], "es")["steps"]
-    thanks, _reply, sorry, _again = [step for step in steps if step.get("operation") == "whatsapp_inbox.message.auto_reply"]
-    assert thanks["params"]["text"] == "¡Gracias por escribirnos! Miro el libro de reservas y te contesto ahora mismo."
+    assert thanks["params"]["text"] == "¡Gracias por escribirnos! Lo miro y te contesto ahora mismo."
     assert sorry["params"]["text"] == (
         "Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí en cuanto pueda."
     )
