@@ -41,6 +41,8 @@ LENT_BEYOND_SEEING = {
     ("attendance.record.correct", "attendance.record.detail"): "names the clocking it corrects",
     ("invoice.invoice.create", "invoice.template.get"): "names the template the invoice is laid out with",
     ("invoice.template.delete", "invoice.template.get"): "names the template it deletes",
+    ("invoice.template.logo_remove", "invoice.template.get"): "names the template whose logo it removes",
+    ("invoice.template.logo_set", "invoice.template.get"): "names the template whose logo it changes",
     ("invoice.template.update", "invoice.template.get"): "names the template it changes",
     ("online_order.qr_code.print", "online_order.qr_code.table"): "names the table whose card it prints",
     ("sale.sale.complete", "sale.order_line.check"): "finds each product line the charge takes, which no permission of "
