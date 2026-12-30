@@ -9,7 +9,7 @@ import { DecimalInput, type FormModalError, InlineFeedback, serverWhole, useForm
 import { useCommand } from '@erplora/ui/sdk';
 import { useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonCheckbox, IonInput } from '@ionic/vue';
-import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { judged } from '../../../../base/frontend/lib/judged';
 import { useT } from '../composables/useT';
@@ -51,13 +51,18 @@ const fromCourse = (course: GroupOut | null): Form =>
 const form = ref<Form>(fromCourse(props.course));
 useUnsavedScreen(() => JSON.stringify(form.value) !== JSON.stringify(fromCourse(props.course)));
 
+const nameField = useTemplateRef<{ $el: HTMLIonInputElement }>('nameField');
 watch(
   () => props.course?.id,
-  () => {
+  async (id) => {
     form.value = fromCourse(props.course);
     local.value = null;
     create.error.value = null;
     update.error.value = null;
+    // The form sits at the foot of the builder, below every course: focusing it brings it into view.
+    if (!id) return;
+    await nextTick();
+    await nameField.value?.$el.setFocus();
   },
 );
 
@@ -118,6 +123,7 @@ const loose = computed(() => {
     </h3>
     <div class="combo-course-form__row">
       <ion-input
+        ref="nameField"
         data-testid="combo-course-form-name"
         name="name"
         :value="form.name"

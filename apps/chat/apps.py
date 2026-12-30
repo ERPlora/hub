@@ -3,7 +3,7 @@ the team answers from the Hub. Its conversations are joined to the card of Clien
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy, pgettext_lazy
-from live.meta import BellCounter, Category, DeviceNotice, LiveAppConfig, Nav
+from live.meta import BellCounter, Category, DeviceNotice, Help, LiveAppConfig, Nav
 
 from apps.chat.events import CONVERSATION_ERASED, CONVERSATION_READ, MESSAGE_RECEIVED
 
@@ -105,6 +105,7 @@ class ChatConfig(LiveAppConfig):
             permission="chat.manage",
         ),
     ]
+    help = Help()
     # The bell counts the conversations with a message of a customer nobody of the team has read (CHAT-F14); its button
     # opens the chat window over the screen in view, which nobody has to leave to answer.
     bell = [

@@ -3,7 +3,7 @@ settings (receipt at checkout, drawer, copies, the printer of each function) and
 apps fill by name and the device next to the printer drains (WORKBOOK.md)."""
 
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import ngettext_lazy
+from django.utils.translation import ngettext_lazy, pgettext_lazy
 from live.meta import BellCounter, Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep
 
 from apps.printing.events import COVERAGE_EVENTS, UNATTENDED_EVENTS, UNKNOWN_EVENTS
@@ -69,12 +69,23 @@ class PrintingConfig(LiveAppConfig):
     # Nobody's models are read: whoever prints sends its document composed (printing.job.create).
     requires = []
     default_auto_field = "django.db.models.BigAutoField"
-    # The words of a closed list no field holds: what reached the printer of a job that did not print (printing.job.fail).
+    # The words of a closed list no field holds: what reached the printer of a job that did not print (printing.job.fail),
+    # a printer's state as the list of printers says it and the state of the device that prints the receipts as its card
+    # on the Home says it.
     choices = {
         "delivery": (
             ("not_sent", _("Nothing reached the printer")),
             ("unknown", _("Part of it reached the printer")),
-        )
+        ),
+        "state": (
+            ("ready", pgettext_lazy("printer state", "Ready")),
+            ("waiting", pgettext_lazy("printer state", "Waiting")),
+            ("failing", pgettext_lazy("printer state", "With errors")),
+            ("inactive", pgettext_lazy("printer state", "Inactive")),
+            ("ok", _("Printer ready")),
+            ("no_signal", _("Printer not connected")),
+            ("not_configured", _("Printer not set up")),
+        ),
     }
     permissions = {
         "printing.view_settings": _("View printers, settings and the queue"),

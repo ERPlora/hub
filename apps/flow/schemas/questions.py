@@ -1,4 +1,5 @@
-"""Schemas of the questions a run asks a person (``flow.question.*``, FLOW-F28 to F30) and of their answers."""
+"""Schemas of the questions a run asks a person (``flow.question.*``, FLOW-F28 to F30), of their answers and of what
+the bell and the device tell of them (FLOW-F40)."""
 
 import datetime as dt
 from uuid import UUID
@@ -63,3 +64,30 @@ class AnsweredOut(Schema):
     id: UUID = Field(description="The question's id.")
     run_id: UUID
     status: RunStatus = Field(description="How its run is after the answer.")
+
+
+class PendingCountIn(In):
+    pass
+
+
+class PendingCountOut(Schema):
+    count: int = Field(description="How many questions wait for this person's answer.")
+    earliest: dt.datetime | None = Field(description="When the first of them expires; empty when there is none.")
+
+
+class QuestionNoticesIn(In):
+    since: dt.datetime | None = Field(
+        None, description="Only the questions asked from this instant on; empty = the last 24 hours."
+    )
+    limit: int = Field(20, ge=1, le=100, description="How many, the newest first (1 to 100).")
+
+
+class QuestionNoticeOut(Schema):
+    id: UUID = Field(description="The question's id.")
+    at: dt.datetime = Field(description="When it was asked.")
+    flow_name: str = Field(description="The automation that asks.")
+    asks: str = Field(description="What it asks; for a change the assistant wants, its action in the reader's language.")
+
+
+class QuestionNoticesOut(Schema):
+    rows: list[QuestionNoticeOut] = Field(description="The questions still waiting, the newest first.")

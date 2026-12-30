@@ -23,9 +23,10 @@ from live.errors import InvalidPayload
 from base.assistant import once
 from apps.flow.models import Flow, FlowRun, Question
 from apps.flow.queries.reads import TURN
+from base.tests.assistant_turns import said, wants
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
-from .conftest import A, CHAT, HUB_DB, NOON, QUOTA, ctx_for, make_flow, run
+from .conftest import A, CHAT, HUB_DB, NOON, ctx_for, make_flow, run
 
 pytestmark = HUB_DB
 
@@ -74,16 +75,6 @@ def assistant(tools=(CANCEL,), pinned=None, **more) -> dict:
 
 def document(*steps) -> dict:
     return {"name": "Table by message", "trigger": {"kind": "manual"}, "steps": list(steps)}
-
-
-def said(text: str) -> dict:
-    return {"output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}], "continuation": None, "quota": QUOTA}
-
-
-def wants(name: str, arguments: dict | str) -> dict:
-    text = arguments if isinstance(arguments, str) else json.dumps(arguments)
-    call = {"type": "function_call", "call_id": "call_1", "name": name.replace(".", "__"), "arguments": text}
-    return {"output": [call], "continuation": "token-1", "quota": QUOTA}
 
 
 def status_of(reservation) -> str:

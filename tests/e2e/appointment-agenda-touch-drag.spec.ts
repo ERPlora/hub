@@ -1,7 +1,8 @@
 // On a tablet, «By professional» moves an appointment with the finger once it has been held still a moment, as the
-// mouse does: to another time in the day, to another day in the week. A quick swipe that starts on an appointment still
-// scrolls the agenda and moves nothing, and after a drag the next tap on the appointment opens it. Chrome with touch
-// emulated, the finger through DevTools (`Input.dispatchTouchEvent`), against hub `a`.
+// mouse does: to another time in the day, to another day in the week; its grip, held the same way, stretches it without
+// scrolling the agenda. A quick swipe that starts on an appointment still scrolls the agenda and moves nothing, and after
+// a drag the next tap on the appointment opens it. Chrome with touch emulated, the finger through DevTools
+// (`Input.dispatchTouchEvent`), against hub `a`.
 // flow: APPOINTMENT-F04, APPOINTMENT-F27
 import { type CDPSession, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -30,6 +31,7 @@ interface Point {
 
 const where = (id: string): string =>
   psql(`select to_char(start at time zone 'Europe/Madrid', 'YYYY-MM-DD HH24:MI') from appointment_appointment where id = '${id}'`);
+const minutes = (id: string): string => psql(`select duration_minutes from appointment_appointment where id = '${id}'`);
 
 async function touch(cdp: CDPSession, type: 'touchStart' | 'touchMove' | 'touchEnd', at?: Point): Promise<void> {
   await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
@@ -121,6 +123,17 @@ test('APPOINTMENT-F04 — on a tablet, a held appointment drags with the finger;
     await expect(form, 'the tap after the drag did not open the appointment').toBeVisible();
     await form.locator('[data-testid=appointment-form-cancel]').tap();
     await expect(form).toBeHidden();
+
+    // Its grip, held still a moment, stretches it half an hour with the finger, and the agenda stays where it was.
+    await expect(block).toHaveAttribute('title', /^11:00\s?AM/);
+    await centred(page, block);
+    const top = await scroller.evaluate((element) => element.scrollTop);
+    const grip = await middleOf(block.locator('[data-testid=appointment-grid-resize]'));
+    await slide(cdp, grip, { x: grip.x, y: grip.y + hour / 2, holdMs: HOLD_MS });
+    await expect.poll(() => minutes(booked.id), { message: 'the held grip did not stretch the appointment' }).toBe('60');
+    await expect(toastWithId(page, 'appointment-agenda-outcome')).toContainText('Duration changed.');
+    expect(await scroller.evaluate((element) => element.scrollTop), 'the agenda scrolled under the grip').toBe(top);
+    expect(where(booked.id)).toBe(`${DAY} 11:00`);
 
     // The week board: held, the finger takes it to the next day, keeping its time.
     await view.locator('[data-testid=appointment-toolbar-span-week]').tap();

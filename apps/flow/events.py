@@ -10,8 +10,9 @@ transaction, and starts at most one run per automation and event, so a repeated 
 nothing. Its own events start no automation; the one it hears is ``flow.run.parked``: a run parked on a
 «Call another system» step gets its call made by the worker (``flow.run.call``, FLOW-F27), never inside
 the request that parked it. A card whose personal data Customers erased (``customer.customer.erased``,
-CUSTOMER-F16) first stops the runs that could still go on with her data and makes them forget it
-(``flow.customer.erase``), in the same transaction, and then starts what waits for that event.
+CUSTOMER-F16), or a conversation the WhatsApp inbox erased (WHATSAPP_INBOX-F10), first stops the runs that
+could still go on with her data and makes them forget it (``flow.customer.erase``), in the same transaction,
+and then starts what waits for that event.
 """
 
 from typing import Any
@@ -41,6 +42,7 @@ QUESTION_EXPIRED = "flow.question.expired"
 
 # Other apps' events (their WORKBOOKs fix the payloads).
 CUSTOMER_ERASED = "customer.customer.erased"
+CONVERSATION_ERASED = "whatsapp_inbox.conversation.erased"
 
 FLOW_EVENTS = [
     FLOW_CREATED,
@@ -54,13 +56,20 @@ RUN_EVENTS = [RUN_STARTED, RUN_PARKED, RUN_RESUMED, RUN_FINISHED]
 DRAFT_EVENTS = [DRAFT_PROPOSED, DRAFT_USED, DRAFT_DISMISSED]
 SECRET_EVENTS = [SECRET_SAVED, SECRET_DELETED]
 QUESTION_EVENTS = [QUESTION_ASKED, QUESTION_ANSWERED, QUESTION_EXPIRED]
+#: What changes which questions wait for an answer (FLOW-F40): a run cancelled closes its own and records only its end.
+WAITING_EVENTS = [*QUESTION_EVENTS, RUN_FINISHED]
 ALL = [*FLOW_EVENTS, *RUN_EVENTS, *DRAFT_EVENTS, *SECRET_EVENTS, *QUESTION_EVENTS]
 
 #: Any event, as ``live.live_registry.ALL_EVENTS`` names it.
 ANY_EVENT = "*"
 #: Event → the operation of this app that reacts to it: every event of another app, its own parked runs and,
-#: before the automations it starts, an erased card.
-REACTIONS = {ANY_EVENT: "flow.run.react", RUN_PARKED: "flow.run.call", CUSTOMER_ERASED: "flow.customer.erase"}
+#: before the automations it starts, an erased card or an erased WhatsApp conversation.
+REACTIONS = {
+    ANY_EVENT: "flow.run.react",
+    RUN_PARKED: "flow.run.call",
+    CUSTOMER_ERASED: "flow.customer.erase",
+    CONVERSATION_ERASED: "flow.customer.erase",
+}
 
 
 def react(
@@ -71,15 +80,15 @@ def react(
     event_id: UUID | str,
     actor: str = "",
 ):
-    """Start, as the system, the automations of ``scope`` that wait for the event ``name``; an erased card first
-    stops the runs that keep her data (``flow.customer.erase``).
+    """Start, as the system, the automations of ``scope`` that wait for the event ``name``; an erased card
+    or WhatsApp conversation first stops the runs that keep her data (``flow.customer.erase``).
 
     ``None`` for flow's own events, which no automation waits for.
     """
     if name.startswith("flow."):
         return None
-    if name == CUSTOMER_ERASED:
-        forget = get(REACTIONS[CUSTOMER_ERASED])
+    if name in (CUSTOMER_ERASED, CONVERSATION_ERASED):
+        forget = get(REACTIONS[name])
         forget(system_context(scope), forget.input.model_validate(payload))
     reaction = get(REACTIONS[ANY_EVENT])
     data = reaction.input.model_validate(

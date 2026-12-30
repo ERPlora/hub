@@ -171,6 +171,12 @@ def test_the_rectification_tells_the_assistant_to_read_its_preview_first_and_to_
     assert (seen.kind, assistant.tools.is_tool(seen), seen.permission) == ("query", True, rectify.permission)
 
 
+def on_screen(invoice_type: str) -> str:
+    """An invoice's type as the person reads it in Spanish: the model reads that name, never the code alone."""
+    with translation.override("es"):
+        return str(InvoiceType(invoice_type).label)
+
+
 @HUB_DB
 def test_the_preview_runs_by_itself_and_tells_the_model_the_invoice_that_would_be_born(issuer, today):
     original = an_invoice()
@@ -182,7 +188,7 @@ def test_the_preview_runs_by_itself_and_tells_the_model_the_invoice_that_would_b
     told = json.loads(plan["append"][0]["content"])
     assert (told["original"]["number"], told["invoice_type"], told["reason"], told["next_number"]) == (
         original.number,
-        "R1",
+        on_screen("R1"),
         REASON,
         f"RECT-{today.year}-000001",
     )
@@ -456,12 +462,12 @@ def test_a_ticket_is_previewed_by_the_name_of_its_own_kind(issuer, language):
 
 
 @HUB_DB
-def test_the_model_and_the_write_keep_the_code_the_card_names(issuer):
-    """Only the card is in words: the read still tells the model the code, and the record is issued with it."""
+def test_the_model_reads_the_type_by_its_name_and_the_write_keeps_the_code(issuer):
+    """The read tells the model the type as the screens name it, and the record is issued with its code."""
     original = an_invoice()
     arguments = {"number": original.number, "reason": REASON, "rectification_type": "R4"}
     told = json.loads(turn(call("invoice.invoice.rectification_preview", arguments))["append"][0]["content"])
-    assert told["invoice_type"] == "R4"
+    assert told["invoice_type"] == on_screen("R4") != "R4"
     plan = answered(
         call("invoice.invoice.rectify", arguments), decision={"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"}, turn_of=turn
     )

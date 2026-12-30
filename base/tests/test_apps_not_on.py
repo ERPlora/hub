@@ -188,12 +188,18 @@ def said_yes(context, said: str, write: str, app: str) -> dict:
     return plan
 
 
+def state_said(write: str, state: str) -> str:
+    """An app's state as the model reads it in Spanish after ``write``: by the name its screens give it."""
+    with translation.override("es"):
+        return shared.screen_name(get(write), "state", None, state) or state
+
+
 def test_once_the_yes_turns_the_app_on_the_same_request_has_its_tools(make_user):
     """The card of ``base.app.enable`` answered, the round that follows offers the app's tools for what was asked, not
     only the next message: the model goes on with it, and is told of no app off."""
     set_rows(**SALON)
     plan = said_yes(owner_of_a(make_user, "es"), "quiero gestionar reservas", ENABLE, "reservation")
-    assert json.loads(plan["append"][0]["content"])["state"] == "on"
+    assert json.loads(plan["append"][0]["content"])["state"] == state_said(ENABLE, "on") != "on"
     assert of_app(offered(plan), "reservation") != []
     assert HEADER not in plan["instructions"]
 
@@ -205,7 +211,7 @@ def test_once_the_yes_turns_the_app_off_the_round_that_follows_offers_none_of_it
     said = "quita Tareas del menú"
     assert of_app(offered(turn(context, user(said))), "task") != []  # positive control: on, they are offered
     plan = said_yes(context, said, "base.app.disable", "task")
-    assert json.loads(plan["append"][0]["content"])["state"] == "off"
+    assert json.loads(plan["append"][0]["content"])["state"] == state_said("base.app.disable", "off") != "off"
     assert of_app(offered(plan), "task") == []
     assert HEADER not in plan["instructions"]
 
@@ -217,7 +223,8 @@ def test_once_the_yes_tries_a_failed_app_again_the_round_that_follows_reads_it_a
     context = owner_of_a(make_user, "es")
     plan = said_yes(context, "la app de citas no se pudo activar, inténtalo otra vez", "base.app.retry", "appointment")
     state = json.loads(plan["append"][0]["content"])["state"]
-    assert (state, of_app(offered(plan), "appointment") != []) in {("on", True), ("creating", False)}
+    said = {code: state_said("base.app.retry", code) for code in ("on", "creating")}
+    assert (state, of_app(offered(plan), "appointment") != []) in {(said["on"], True), (said["creating"], False)}
     assert HEADER not in plan["instructions"]
 
 

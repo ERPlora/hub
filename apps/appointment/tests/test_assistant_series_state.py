@@ -56,21 +56,25 @@ STATES = {
 }
 
 
+#: Each state as the person reads it in Spanish: the model reads the name, never the code.
+NAMES = {"active": "Activa", "paused": "En pausa", "finished": "Terminada", "deleted": "Borrada"}
+
+
 @pytest.mark.parametrize("read", [LIST, FOR_CUSTOMER, GET], ids=lambda read: read[0].rpartition(".")[2])
 @pytest.mark.parametrize("state", STATES)
 def test_an_appointment_says_how_its_repeating_appointment_stands(salon, person, state, read):
     series = make_series(salon, **STATES[state]())
     booked_by(salon, series, number=NUMBER)
     row = heard(person, read)
-    assert (row["recurring_id"], row["recurring_state"]) == (str(series.id), state)
+    assert (row["recurring_id"], row["recurring_state"]) == (str(series.id), NAMES[state])
 
 
-@pytest.mark.parametrize(
-    ("state", "name"), [("active", "Activa"), ("paused", "En pausa"), ("finished", "Terminada"), ("deleted", "Borrada")]
-)
-def test_the_model_reads_the_state_in_the_persons_language(salon, person, state, name):
+@pytest.mark.parametrize("state", NAMES)
+def test_the_model_reads_the_state_in_the_persons_language_and_never_its_code(salon, person, state):
     booked_by(salon, make_series(salon, **STATES[state]()), number=NUMBER)
-    assert heard(person, GET)["screen_names"]["recurring_state"] == {state: name}
+    told = heard(person, GET)
+    assert told["recurring_state"] == NAMES[state]
+    assert "recurring_state" not in told.get("screen_names", {})
 
 
 @pytest.mark.parametrize("read", [LIST, FOR_CUSTOMER, GET], ids=lambda read: read[0].rpartition(".")[2])
@@ -83,9 +87,9 @@ def test_an_appointment_of_no_repeating_one_says_none(salon, person, read):
 def test_once_the_assistant_deletes_it_its_appointments_say_so_before_they_are_deleted(salon, person):
     series = make_series(salon)
     booked = booked_by(salon, series, number=NUMBER)
-    assert heard(person, FOR_CUSTOMER)["recurring_state"] == "active"
+    assert heard(person, FOR_CUSTOMER)["recurring_state"] == NAMES["active"]
     yes_to_its_card(person, "appointment.recurring.delete", {"id": str(series.id)})
-    assert heard(person, FOR_CUSTOMER)["recurring_state"] == "deleted"
+    assert heard(person, FOR_CUSTOMER)["recurring_state"] == NAMES["deleted"]
     deleted = yes_to_its_card(person, "appointment.appointment.bulk_delete", {"ids": [str(booked.id)]})
     assert json.loads(deleted["append"][0]["content"]) == {"deleted": [str(booked.id)]}
 
@@ -94,7 +98,7 @@ def test_once_the_assistant_deletes_it_its_appointments_say_so_before_they_are_d
 def test_cancelling_one_says_it_too(salon, person, state):
     booked_by(salon, make_series(salon, **STATES[state]()), number=NUMBER)
     plan = yes_to_its_card(person, "appointment.appointment.cancel", {"number": NUMBER})
-    assert json.loads(plan["append"][0]["content"])["recurring_state"] == state
+    assert json.loads(plan["append"][0]["content"])["recurring_state"] == NAMES[state]
 
 
 @pytest.mark.parametrize("name", ["appointment.appointment.list", "appointment.appointment.list_for_customer"])

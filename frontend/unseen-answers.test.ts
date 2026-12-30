@@ -1,7 +1,9 @@
 // @vitest-environment node
-// The answer to a press is seen wherever the button is: a refusal painted out of view looks like a button that does
-// nothing. A window (FormModal) and a settings form do it by themselves; a form that is neither says where it is
-// (`useFormRefusal`, or `useRefusal` with `inView`), and a notice that answers a tap says so (`<InlineFeedback answers>`).
+// The answer to a press is seen wherever the button is: an answer painted out of view looks like a button that does
+// nothing. What a press writes is followed to where the page paints it, whatever its shape: a notice away from the button
+// says it answers (`<InlineFeedback answers>`), in a window too, where only the main button's refusal comes into view by
+// itself; a form a press opens or fills away from its button is brought into view (a focus, or `scrollIntoView`); a form's
+// refusal knows where its form is (`useFormRefusal`, or `useRefusal` with `inView`).
 import { describe, expect, it } from 'vitest';
 
 import { hubFile, SOURCES } from './__tests__/form-modal-field-names';
@@ -28,15 +30,27 @@ const NOBODY_PRESSED: Record<string, string> = {
   'base/frontend/components/PageFrame.vue#refusal': 'the page could not be read',
 };
 
+/** What a press writes that is no unseen answer: the press is answered where it is seen, or the notice is there from the
+ *  moment the page opens, so bringing it into view would move the page as it opens. */
+const SEEN_ANOTHER_WAY: Record<string, string> = {
+  'apps/flow/frontend/components/NewFlowBody.vue#beingSaved': 'the draft being saved is kept so «This draft is gone» does not come up while it saves; no press shows it',
+  'apps/sale/frontend/components/checkout/CheckoutPanel.vue#finished': 'the till could not be read: a charge under way holds that notice back, and «Retry» is on the notice itself',
+  'apps/verifactu/frontend/components/RepresentationGrant.vue#answered': 'the state of the representation, painted from the live configuration since the page opens; sending it is answered with a toast',
+  'apps/verifactu/frontend/components/RepresentationGrant.vue#section[verifactu-grant-form]': '«Send again» gives way to the form, which opens right where the button was',
+  'apps/verifactu/frontend/components/RepresentationGrant.vue#template': 'the part of that same form for a company',
+  'apps/verifactu/frontend/pages/SettingsPage.vue#fresh': 'the result opens right under «Test the connection», the time of the run first; its notice is there since the page opens with the last result',
+};
+
 describe('the answer to a press is seen wherever the button is', () => {
   const found = unseenAnswersInTheHub();
+  const listed = { ...NOBODY_PRESSED, ...SEEN_ANOTHER_WAY };
 
-  it('every refusal of the hub comes into view', () => {
-    expect(found.filter((finding) => !(finding in NOBODY_PRESSED))).toEqual([]);
+  it('every answer of the hub comes into view', () => {
+    expect(found.filter((finding) => !(finding in listed))).toEqual([]);
   });
 
   it('what stays where it is painted is still there', () => {
-    expect(Object.keys(NOBODY_PRESSED).filter((finding) => !found.includes(finding))).toEqual([]);
+    expect(Object.keys(listed).filter((finding) => !found.includes(finding))).toEqual([]);
   });
 });
 

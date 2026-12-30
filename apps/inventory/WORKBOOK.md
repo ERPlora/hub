@@ -1033,7 +1033,8 @@ Pasos:
    dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 2. Pulsa «Imprimir código de barras».
 3. La etiqueta (nombre, código de barras y precio) va a la cola de Impresión, a la impresora con la
-   función «Etiqueta», y la ficha dice a cuál ha ido («Enviado a Mostrador.»). La saca el equipo que recoge los
+   función «Etiqueta», y la ficha dice a cuál ha ido («Enviado a Mostrador.»), con el aviso a la vista aunque se haya
+   bajado hasta el código. La saca el equipo que recoge los
    trabajos de esa impresora; si ahora ningún dispositivo la imprime, la ficha dice que la etiqueta espera en su cola
    hasta que el que está junto a ella esté encendido y dado de alta en Impresión → Dispositivos («En la cola de
    Mostrador, pero ahora ningún dispositivo está imprimiendo: …»), nunca «Enviado a …». Cada pulsación saca una

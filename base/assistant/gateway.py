@@ -18,7 +18,7 @@ from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.http import StreamingHttpResponse
 from django.utils.translation import gettext
-from live.assistant import tool_name
+from live.assistant import named, risk, tool_name
 from live.context import OperationContext, Scope, get_builder
 from live.operations import get
 
@@ -262,6 +262,23 @@ def _refusal(status: int, error: dict, retry_after: str | None) -> dict:
     return {"type": "error", "code": "assistant.unavailable", "retriable": True}
 
 
+def _said_before_its_card(name: str, approvable: set[str]) -> bool:
+    """Whether the model is told to say something before the card of the tool ``name``: a dangerous write's summary,
+    which the person checks its card against (a close's, the rectifying invoice to be), or that a manager must approve
+    it, for whom needs that (``approvable``, BASE-F100)."""
+    return name in approvable or ((op := named(name)) is not None and risk(op) == "high")
+
+
+def _as_note(closed: dict, approvable: list[str]) -> dict:
+    """The ``done`` of a round whose words beside the tools it asks for are a working note, often in the English of
+    what it read: ``note``, and its message kept without them. Any other ``done`` as it is."""
+    calls = closed["pending"]
+    tools = {tool_name(name) for name in approvable}
+    if not calls or any(_said_before_its_card(call["name"], tools) for call in calls):
+        return closed
+    return {**closed, "append": [_assistant_message("", calls)], "note": True}
+
+
 def _assistant_message(text: str, calls: list[dict]) -> dict:
     message: dict[str, Any] = {"role": "assistant", "content": text}
     if calls:
@@ -407,7 +424,9 @@ async def turn_frames(scope: Scope, plan: dict, *, no_answer: str) -> AsyncItera
     (``executed``), then the card of a write that waits (``confirm``), why it stops (``assistant.too_many_steps``) or
     the gateway's turn; the closing ``done`` always carries the tools' results to keep before the model's message, and
     says ``web: false`` when the round never reached the gateway (no pages: without the word, the browser would not know
-    where the whole answer came from). An answer that says nothing says ``no_answer``."""
+    where the whole answer came from), and ``note`` when what the model wrote beside its tools is a working note
+    (``_as_note``), which the panel takes out of the bubble and the conversation does not keep. An answer that says
+    nothing says ``no_answer``."""
     for row in plan["executed"]:
         yield sse({"type": "executed", **row})
     if plan["confirm"] is not None:
@@ -430,6 +449,7 @@ async def turn_frames(scope: Scope, plan: dict, *, no_answer: str) -> AsyncItera
         for said in _in_words(frame, no_answer):
             if said["type"] == "done":
                 closed = True
+                said = _as_note(said, plan["approvable"])
                 said = {**said, "append": [*plan["append"], *said["append"]]}
             yield sse(said)
     if not closed:

@@ -2,10 +2,13 @@
 value was typed, the screen says «High» and the step leaves `high`. The catalog gives each action's data that only take
 the values of a list, with their words, as it does with an event's, and the assistant's card says them."""
 
+import dataclasses
+
 import pytest
+from ninja import Schema
 
 from apps.flow import phrasing
-from apps.flow.queries.catalog import output_lists, step_lists
+from apps.flow.queries.catalog import output_lists, step_lists, yes_or_no
 from live.operations import registry
 
 from .conftest import HUB_DB, ctx_for, run
@@ -43,3 +46,26 @@ def test_a_condition_on_a_step_says_its_value_by_its_words():
 def test_a_step_that_only_counts_leaves_no_list():
     counts = {"id": "s1", "kind": "query", "operation": "task.task.list", "params": {}, "result": "count"}
     assert step_lists([counts], "es") == {}
+
+
+def test_the_catalog_says_which_data_a_step_leaves_are_a_yes_or_a_no():
+    """hub#5188: the screen offers Yes and No for each of them, also inside an object and when it may come empty."""
+    names = ["customer.customer.list", "task.task.create"]
+    by_name = {action.name: action for action in run("flow.catalog.read", {"names": names}, ctx_for()).actions}
+    found = by_name["customer.customer.list"]
+    assert {"is_active", "found"} <= set(found.yes_no) <= set(found.outputs)
+    assert not {"name", "count"} & set(found.yes_no)
+    assert "title" not in by_name["task.task.create"].yes_no
+
+
+def test_a_yes_or_no_inside_an_object_or_that_may_come_empty_is_one_too():
+    class Line(Schema):
+        free: bool
+
+    class Left(Schema):
+        line: Line
+        lines: list[Line]
+        sure: bool | None
+        note: str | None
+
+    assert yes_or_no(dataclasses.replace(registry[CREATE], output=Left)) == ["line.free", "sure"]

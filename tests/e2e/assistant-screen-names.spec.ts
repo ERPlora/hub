@@ -1,5 +1,6 @@
-// What the assistant's model hears of a write it ran, in Spanish (hub#2675): beside every code of its answer, the name
-// the screens give it. End to end with the stack's SaaS gateway and the e2e's provider (assistant-provider.ts,
+// What the assistant's model hears of a write it ran, in Spanish (hub#2675): each value by the name the screens give
+// it, in place of its code, so it cannot write the code beside the name; an operation it composes automations with keeps
+// its name, with what the screens call it beside it. End to end with the stack's SaaS gateway and the e2e's provider (assistant-provider.ts,
 // `E2E-ASK <tool> <JSON>`), which records what the model was told: the SaaS must be seeded with it (README of this
 // folder, «El asistente»). The owner, in Spanish, adds a customer (her stage «Contacto» and source «En el local», never
 // «lead» or «walk_in»), a product (its tax category «Restauración — comida», never «restaurant.food») and an automation
@@ -56,8 +57,8 @@ test('a new customer reaches the model with her stage and source as her card nam
   const [context, page] = await ownerIn(browser, 'es');
   await openPanelAtTheDesk(page);
   const answer = await confirmed(page, 'Da de alta a una clienta nueva.', 'customer__customer__create', { name: e2eName('Lucía Gómez QA') }, 'ASSISTANT-SCREEN-NAMES-customer');
-  expect([answer.lifecycle_stage, answer.source]).toEqual(['lead', 'walk_in']);
-  expect(answer.screen_names).toMatchObject({ lifecycle_stage: { lead: 'Contacto' }, source: { walk_in: 'En el local' } });
+  expect([answer.lifecycle_stage, answer.source]).toEqual(['Contacto', 'En el local']);
+  expect(JSON.stringify(answer)).not.toMatch(/"lead"|"walk_in"/);
   await context.close();
 });
 
@@ -66,8 +67,8 @@ test('a new product reaches the model with its tax category by its name', async 
   await openPanelAtTheDesk(page);
   const product = { name: `E2E Croquetas ${RUN}`, sku: `E2E-SN-${RUN}`, price: 850, tax_category_key: 'restaurant.food' };
   const answer = await confirmed(page, 'Crea el producto Croquetas.', 'inventory__product__create', product, 'ASSISTANT-SCREEN-NAMES-product');
-  expect(answer.tax_category_key).toBe('restaurant.food');
-  expect(answer.screen_names).toMatchObject({ tax_category_key: { 'restaurant.food': 'Restauración — comida' } });
+  expect(answer.tax_category_key).toBe('Restauración — comida');
+  expect(JSON.stringify(answer)).not.toContain('restaurant.food');
   await context.close();
 });
 

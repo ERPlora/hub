@@ -1,0 +1,142 @@
+"""What the model reads of a value its screens name, and what it may give back.
+
+With a code and its name side by side (``live.assistant.SCREEN_NAMES``) the model now and then wrote both («Esperando
+(waiting)», «Restauración — comida (restaurant.food)»), however clearly it was asked for the name alone. So a value of
+a closed list, and a record a person names in words (a tax category by its key: a reference ``as_said`` whose read
+answers the key it takes), reach it as their name in place of the code: it cannot write a code it never reads. Where a
+tool takes such a value, the name it gives back is taken as its code. A record named by its id keeps its id, which a
+write needs and the model never writes, and a yes or no keeps its value, with their names beside them.
+"""
+
+import json
+from typing import Any
+
+from django.utils import translation
+from live import assistant as shared
+from live.context import OperationContext
+from live.operations import Operation, registry
+
+
+def told_by_name(op: Operation, answer: dict) -> dict:
+    """``answer``, ``op``'s answer as the model reads it with the names of its codes beside them (``SCREEN_NAMES``),
+    with each code its screens name written as that name; what is still named beside its value stays under it."""
+    names = answer.get(shared.SCREEN_NAMES)
+    if not isinstance(names, dict):
+        return answer
+    schema = shared.output_schema(op)
+    told = _Told(schema.get("$defs", {}), names)
+    answer = told.take({key: value for key, value in answer.items() if key != shared.SCREEN_NAMES}, schema, "")
+    left = {path: rest for path, codes in names.items() if (rest := told.left(path, codes))}
+    return {**answer, shared.SCREEN_NAMES: left} if left else answer
+
+
+class _Told:
+    """An answer walked with its schema, each code with a name at its path written as that name (``used``)."""
+
+    def __init__(self, defs: dict, names: dict) -> None:
+        self.defs, self.names, self.used = defs, names, set()
+
+    def take(self, value: Any, prop: dict, path: str) -> Any:
+        prop = shared.fitting(value, prop, self.defs)
+        if isinstance(value, dict):
+            props = prop.get("properties", {})
+            return {key: self.take(inner, props.get(key, {}), f"{path}.{key}" if path else key) for key, inner in value.items()}
+        if isinstance(value, list):
+            items = prop.get("items")
+            return [self.take(item, items if isinstance(items, dict) else {}, path) for item in value]
+        name = self.names.get(path, {}).get(str(value)) if isinstance(value, str | int) else None
+        if isinstance(value, bool) or not isinstance(name, str) or not _by_name(prop):
+            return value
+        self.used.add((path, str(value)))
+        return name
+
+    def left(self, path: str, codes: Any) -> dict:
+        """The names at ``path`` still told beside their code: those of codes never written by their name."""
+        return {code: name for code, name in codes.items() if (path, code) not in self.used} if isinstance(codes, dict) else {}
+
+
+def _by_name(prop: dict) -> bool:
+    """Whether a value its schema ``prop`` declares is told by its name: a closed list's, or a record's said in words."""
+    if shared.REFERS in prop or prop.get("format") == "uuid":
+        return said_in_words(prop) is not None
+    return True
+
+
+def said_in_words(prop: dict) -> tuple[Operation, str] | None:
+    """The read and the datum by which a record its schema ``prop`` names is said in words and found again (``as_said``,
+    its read answering that datum), or ``None``: a record named by its id, or by data of its own object besides."""
+    refers = shared.refers_of(prop)
+    if refers is None or refers.get("as_said") is not True or refers.get("within") or refers.get("unless"):
+        return None
+    read, by = registry.get(str(refers.get("read"))), refers.get("by")
+    if read is None or not isinstance(by, str) or by not in shared.output_schema(read).get("properties", {}):
+        return None
+    return read, by
+
+
+def given_as_codes(ctx: OperationContext, op: Operation, arguments: str) -> str:
+    """``arguments`` (JSON text) with each name the model gave where ``op`` takes a code taken as that code; as they came
+    when there is none."""
+    try:
+        data = json.loads(arguments or "{}")
+    except ValueError:
+        return arguments
+    if not isinstance(data, dict):
+        return arguments
+    schema = shared.input_schema(op)
+    with translation.override(ctx.language):
+        given = _Given(ctx, op, schema.get("$defs", {})).take(data, schema, "", None)
+    return arguments if given == data else json.dumps(given, ensure_ascii=False)
+
+
+class _Given:
+    """The model's data walked with ``op``'s input schema, each name of a code taken as the code."""
+
+    def __init__(self, ctx: OperationContext, op: Operation, defs: dict) -> None:
+        self.ctx, self.op, self.defs = ctx, op, defs
+
+    def take(self, value: Any, prop: dict, name: str, mark: str | None) -> Any:
+        prop = shared.fitting(value, prop, self.defs)
+        mark = prop.get(shared.CHOICES_OF, mark)
+        if isinstance(value, dict):
+            props = prop.get("properties", {})
+            return {key: self.take(inner, props.get(key, {}), key, None) for key, inner in value.items()}
+        if isinstance(value, list):
+            items = prop.get("items")
+            return [self.take(item, items if isinstance(items, dict) else {}, name, mark) for item in value]
+        if not isinstance(value, str) or not value.strip():
+            return value
+        if shared.REFERS in prop:
+            return self._found(value, prop)
+        return self._coded(value, name, mark, closed_codes(self.op, name, mark, prop))
+
+    def _coded(self, value: str, name: str, mark: str | None, codes: tuple | None) -> Any:
+        if not codes or value in codes:
+            return value
+        said = value.strip().casefold()
+        return next((code for code in codes if (shared.screen_name(self.op, name, mark, code) or "").casefold() == said), value)
+
+    def _found(self, value: str, prop: dict) -> str:
+        found = said_in_words(prop)
+        if found is None:
+            return value
+        read, by = found
+        failure, result = shared.run(self.ctx, read, {by: value})
+        key = None if failure is not None else result.model_dump(mode="json").get(by)
+        return key if isinstance(key, str) and key else value
+
+
+def closed_codes(op: Operation, name: str, mark: str | None, prop: dict) -> tuple | None:
+    """The codes of the datum ``name`` of ``op`` when it is a closed list: the ones its schema declares (``enum``), else
+    its field's choices or the list its app declares; ``None`` when it is none."""
+    if "enum" in prop:
+        return tuple(value for value in prop["enum"] if value not in ("", None) and not isinstance(value, bool))
+    if prop.get("type") not in ("integer", "string") or "format" in prop:
+        return None
+    app_label, field_name = shared.choices_of(op.app_label, name, {shared.CHOICES_OF: mark} if mark else {})
+    for field in shared.model_fields(app_label, op.name.split(".")[1], field_name):
+        if getattr(field, "flatchoices", None):
+            return tuple(code for code, _label in field.flatchoices if code not in ("", None))
+    config = shared.config_of(app_label)
+    declared = config.choices.get(field_name) if config is not None else None
+    return tuple(code for code, _label in declared) if declared else None

@@ -1,4 +1,4 @@
-import { shallowRef } from 'vue';
+import { onScopeDispose, shallowRef } from 'vue';
 
 const DRAG_THRESHOLD = 5;
 const TOUCH_HOLD_MS = 400;
@@ -32,7 +32,8 @@ interface Gesture<T> {
  *  moves nothing. The click the browser sends after a drag is not a tap. A press on the grip (`onResizeDown`) resizes
  *  instead of moving, with the same hold. Appointments let the agenda scroll under a finger (`touch-action: pan-x pan-y`),
  *  so once one is held its `touchmove` must be cancelled, or the browser takes the move for a scroll and cancels the
- *  pointer. */
+ *  pointer. The window listens, not passively, while the agenda is on screen, as FullCalendar does: in the Android app a
+ *  listener on the appointment itself got that move already uncancellable. */
 export function useHoldDrag<T>({ movable, drop, open, resize }: HoldDragOptions<T>) {
   const drag = shallowRef<Dragged<T> | null>(null);
   let gesture: Gesture<T> | null = null;
@@ -68,6 +69,8 @@ export function useHoldDrag<T>({ movable, drop, open, resize }: HoldDragOptions<
   function onTouchMove(event: TouchEvent): void {
     if (gesture?.held && event.cancelable) event.preventDefault();
   }
+  window.addEventListener('touchmove', onTouchMove, { passive: false });
+  onScopeDispose(() => window.removeEventListener('touchmove', onTouchMove), true);
 
   function cancelDrag(): void {
     if (gesture?.timer) clearTimeout(gesture.timer);
@@ -89,5 +92,5 @@ export function useHoldDrag<T>({ movable, drop, open, resize }: HoldDragOptions<
     else open(item);
   }
 
-  return { drag, onPointerDown, onResizeDown, onPointerMove, onTouchMove, onPointerUp, cancelDrag, onClick };
+  return { drag, onPointerDown, onResizeDown, onPointerMove, onPointerUp, cancelDrag, onClick };
 }

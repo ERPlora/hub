@@ -31,6 +31,8 @@ def test_the_lists_and_the_detail_can_be_followed_live():
         "flow.draft.list",
         "flow.secret.list",
         "flow.question.list",
+        "flow.question.count_pending",
+        "flow.question.notices",
         "flow.recipe.list",
     }
 
@@ -47,6 +49,9 @@ def test_each_query_and_its_events():
     assert queries["flow.secret.list"] == events.SECRET_EVENTS
     # A question comes, is answered or expires; one whose run is cancelled leaves too (FLOW-F29).
     assert queries["flow.question.list"] == [*events.QUESTION_EVENTS, *events.RUN_EVENTS]
+    # The bell and the device follow it as long as it waits: a run cancelled closes its question (FLOW-F40).
+    for name in ("flow.question.count_pending", "flow.question.notices"):
+        assert queries[name] == [*events.QUESTION_EVENTS, events.RUN_FINISHED], name
     # A recipe's card says whether it was turned on, how and whether it needs a repair (FLOW-F33 to F36).
     assert queries["flow.recipe.list"] == events.FLOW_EVENTS
 

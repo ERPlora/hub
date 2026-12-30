@@ -6,8 +6,10 @@ condition that ends it quietly when not met, and waits.
 """
 
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
-from live.meta import Category, Help, LiveAppConfig, Nav
+from django.utils.translation import ngettext_lazy, pgettext_lazy
+from live.meta import BellCounter, Category, DeviceNotice, Help, LiveAppConfig, Nav
+
+from apps.flow.events import QUESTION_ASKED, WAITING_EVENTS
 
 #: The actor prefix of what a run does (``flow_run:<id>``): the outbox keeps it, the loop guard reads it.
 RUN_ACTOR = "flow_run:"
@@ -114,6 +116,39 @@ class FlowConfig(LiveAppConfig):
     # as the module's own icon.
     navigation = [
         Nav("automations", _("Automations"), "ion:sync-outline", "/flow/automations", permission="flow.answer")
+    ]
+    # FLOW-F40: whoever may answer a question an automation waits on is told by the bell and by the installed app; both
+    # lead to «Waiting for your answer», on top of the page.
+    bell = [
+        BellCounter(
+            key="waiting_for_you",
+            operation="flow.question.count_pending",
+            route="/flow/automations",
+            label=_("Automations waiting for your answer"),
+            icon="ion:sync-outline",
+            permission="flow.answer",
+            refresh_on=WAITING_EVENTS,
+            severity="warning",
+            title=ngettext_lazy(
+                "%(count)d automation is waiting for your answer",
+                "%(count)d automations are waiting for your answer",
+                "count",
+            ),
+            body=_("Nothing goes ahead until you say yes or no."),
+            action_label=_("Answer now"),
+            due="earliest",
+        )
+    ]
+    notices = [
+        DeviceNotice(
+            key="waiting_for_you",
+            operation="flow.question.notices",
+            title=[_("An automation is waiting for your answer")],
+            body=["{flow_name}", "{asks}"],
+            route="/flow/automations",
+            permission="flow.answer",
+            refresh_on=[QUESTION_ASKED],
+        )
     ]
     help = Help(
         flow_videos={

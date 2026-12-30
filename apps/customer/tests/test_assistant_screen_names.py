@@ -24,15 +24,13 @@ def told(operation: str, arguments: dict, *, yes: bool = False) -> dict:
 
 def test_a_new_customer_reaches_the_model_with_her_stage_and_source_as_her_card_names_them():
     created = told("customer.customer.create", {"name": "Lucía Gómez QA"}, yes=True)
-    assert (created["lifecycle_stage"], created["source"]) == ("lead", "walk_in")
-    names = created["screen_names"]
-    assert names["lifecycle_stage"] == {"lead": SCREEN["stage"]["lead"]}
-    assert names["source"] == {"walk_in": SCREEN["source"]["walk_in"]}
+    assert (created["lifecycle_stage"], created["source"]) == (SCREEN["stage"]["lead"], SCREEN["source"]["walk_in"])
+    assert not {"lifecycle_stage", "source"} & set(created.get("screen_names", {}))
 
 
 def test_a_list_of_customers_names_each_stage_once_however_many_rows_have_it():
     for name in ("Ana", "Bea", "Carla"):
         told("customer.customer.create", {"name": name}, yes=True)
     rows = told("customer.customer.list", {})
-    assert [row["lifecycle_stage"] for row in rows["rows"]] == ["lead", "lead", "lead"]
-    assert rows["screen_names"]["rows.lifecycle_stage"] == {"lead": SCREEN["stage"]["lead"]}
+    assert [row["lifecycle_stage"] for row in rows["rows"]] == [SCREEN["stage"]["lead"]] * 3
+    assert "rows.lifecycle_stage" not in rows.get("screen_names", {})

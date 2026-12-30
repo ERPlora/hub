@@ -59,8 +59,8 @@ def test_the_assistant_reads_beside_the_result_that_its_vat_is_settled(
     books([charged], [invoice(10000, "21.00", 2100)])
     person = ctx_for(language=language)
     heard = json.loads(turn_as(person, call(SUMMARY, {"period": "this_month"}))["append"][0]["content"])
-    assert heard["result_is"] == code
-    assert heard["screen_names"]["result_is"] == {code: NAMES[language][code]}
+    assert heard["result_is"] == NAMES[language][code]
+    assert "result_is" not in heard.get("screen_names", {})
     keys = list(heard)
     assert keys[keys.index("result") + 1] == "result_is"
     assert {"vat_due", "vat_to_offset"} <= set(keys)

@@ -184,3 +184,19 @@ def test_a_skipped_step_of_a_failed_run_does_not_prevent_resuming_it(clock):
     ran = _run_now(flow)
     assert (ran.status, ran.resumable) == ("failed", True)
     assert FlowRun.objects.get().outputs == {"s1": {"skipped": True}}
+
+
+@pytest.mark.parametrize("written", ["Sí", "true", True])
+def test_a_condition_on_whether_the_customer_found_is_active_holds(clock, written):
+    """hub#5188: «Find customers › Active equal to Sí» stopped or skipped with an active customer, without a word."""
+    clock(NOON)
+    Customer.objects.create(name="ZZT Rosa", is_active=True)
+    find = {"id": "s1", "kind": "query", "operation": "customer.customer.list", "params": {"search": "ZZT Rosa"}, "result": "first"}
+    active = {"steps.s1.is_active": {"eq": written}}
+    flow = _manual(
+        [find, {"id": "s2", "kind": "condition", "when": active}, TASK_STEP | {"id": "s3", "run_if": active}],
+        grants=("customer.customer.list", "task.task.create"),
+    )
+    ran = _run_now(flow)
+    assert [entry["outcome"] for entry in ran.log] == ["found", "passed", "done"]
+    assert Task.objects.count() == 1

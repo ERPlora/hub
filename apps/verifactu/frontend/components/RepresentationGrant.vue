@@ -366,6 +366,7 @@ function historyLabel(step: RepresentationOut['history'][number]): string {
       <InlineFeedback
         v-if="downloaded"
         tone="success"
+        answers
         data-testid="verifactu-grant-downloaded"
       >
         {{ $t('verifactu.grant.downloaded') }}

@@ -11,7 +11,7 @@ from pydantic import StringConstraints
 from apps.tax.models import CATEGORY_KEY_MAX_LENGTH, CATEGORY_KEY_RE
 from apps.tax.schemas.fields import DIRECTION, SEARCH, Direction, OperationClass, Page, PageIn
 from apps.tax.schemas.jurisdiction import COUNTRY, REGION, OptionalCountry, OptionalRegion, _RegionOfTheCountry
-from apps.tax.schemas.references import A_TAX_CATEGORY, CATEGORY, CATEGORY_REF, CategoryRef
+from apps.tax.schemas.references import A_TAX_CATEGORY, CATEGORY, CATEGORY_REF, ITS_TAX_CATEGORY, CategoryRef
 from base.schemas.shapes import says_shape
 
 NewCategoryKey = Annotated[
@@ -113,7 +113,7 @@ class CategoryRenameIn(CategoryRefIn):
 
 class CategoryOut(Schema):
     id: UUID = Field(description="The category's id.")
-    key: str = Field(description="The key products and services link to.")
+    key: str = Field(description="The key products and services link to.", json_schema_extra=ITS_TAX_CATEGORY)
     name: str = Field(description="The stored name (English for a factory category).")
     description: str = Field(description="The stored description.")
     display_name: str = Field(description="The name to show, in the reader's language.")

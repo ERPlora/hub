@@ -266,6 +266,7 @@ function splitCheck(): void {
       <InlineFeedback
         v-if="warning"
         tone="warning"
+        answers
         data-testid="table-sheet-warning"
       >
         {{ warning }}

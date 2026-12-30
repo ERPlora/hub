@@ -1,5 +1,9 @@
 // One appointment of «By professional · Day»: who and what it says, the lines its height holds, its state's look,
 // and the bottom grip only what may move carries, whose press does not reach the block.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it, vi } from 'vitest';
 
 import type { AppointmentRow } from '../operations/appointments';
@@ -43,5 +47,11 @@ describe('DayGridBlock', () => {
     const fixed = await setup({ movable: false });
     expect(fixed.wrapper.find('[data-testid="appointment-grid-resize"]').exists()).toBe(false);
     expect(fixed.wrapper.find('[data-testid="appointment-grid-appointment"]').classes()).not.toContain('day-grid__appointment--movable');
+  });
+
+  it('a finger on the grip never scrolls the agenda: the browser leaves its moves to the stretch', () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'DayGridBlock.css'), 'utf8');
+    const grip = /\.day-grid__grip\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(grip).toMatch(/(^|;)\s*touch-action:\s*none\s*;/);
   });
 });

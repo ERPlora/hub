@@ -19,6 +19,7 @@ from ninja import Field, Schema
 
 from apps.demo.models import Item
 from base import assistant
+from base.assistant.screen_words import closed_codes
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.test_assistant_card_values_amounts import tools
 
@@ -58,7 +59,7 @@ def closed_lists(op: Operation) -> list[ClosedList]:
         mark = prop.get(shared.CHOICES_OF, mark)
         if depth > 8:
             return
-        values = _values(op, name, mark, prop)
+        values = closed_codes(op, name, mark, prop)
         if values is not None:
             found.append(ClosedList(path, name, mark, values, "enum" in prop))
         if isinstance(prop.get("items"), dict):
@@ -69,22 +70,6 @@ def closed_lists(op: Operation) -> list[ClosedList]:
     for name, prop in schema.get("properties", {}).items():
         walk(name, prop, name, None, 0)
     return found
-
-
-def _values(op: Operation, name: str, mark: str | None, prop: dict) -> tuple | None:
-    """The codes of the datum ``name`` when it is a closed list: the ones its schema declares, else its field's choices
-    or the list its app declares; ``None`` when it is none."""
-    if "enum" in prop:
-        return tuple(value for value in prop["enum"] if value not in ("", None) and not isinstance(value, bool))
-    if prop.get("type") not in ("integer", "string") or "format" in prop:
-        return None
-    app_label, field_name = shared.choices_of(op.app_label, name, {shared.CHOICES_OF: mark} if mark else {})
-    for field in shared.model_fields(app_label, op.name.split(".")[1], field_name):
-        if getattr(field, "flatchoices", None):
-            return tuple(code for code, _label in field.flatchoices if code not in ("", None))
-    config = shared.config_of(app_label)
-    declared = config.choices.get(field_name) if config is not None else None
-    return tuple(code for code, _label in declared) if declared else None
 
 
 def unnamed(operations) -> dict[str, dict[str, list[str]]]:
@@ -168,17 +153,16 @@ def on_screen(language: str) -> dict[str, str]:
 
 
 @HUB_DB
-def test_each_value_of_a_closed_list_reaches_the_model_with_its_screen_name_once_under_its_datum():
+def test_each_value_of_a_closed_list_reaches_the_model_by_its_screen_name_in_place_of_its_code_at_any_depth():
     said = on_screen("es")
     assert said != on_screen("en")
-    answer = told(ANSWER)
-    assert {key: value for key, value in answer.items() if key != SCREEN_NAMES} == ANSWER
-    assert answer[SCREEN_NAMES] == {
-        "status": {"open": said["open"]},
-        "rows.status": {"open": said["open"], "done": said["done"]},
-        "best.status": {"done": said["done"]},
-        "states": {"done": said["done"]},
-        "state": {"open": said["open"]},
+    assert told(ANSWER) == {
+        **ANSWER,
+        "status": said["open"],
+        "rows": [{"status": said["open"]}, {"status": said["done"]}, {"status": said["open"]}],
+        "best": {"status": said["done"]},
+        "states": [said["done"]],
+        "state": said["open"],
     }
 
 
@@ -199,11 +183,11 @@ def test_an_answer_with_no_value_the_screens_name_reaches_the_model_as_before():
 
 
 @HUB_DB
-def test_a_long_answer_with_its_names_still_fits_what_the_model_is_told_at_once():
+def test_a_long_answer_told_by_its_names_still_fits_what_the_model_is_told_at_once():
     answer = told({**ANSWER, "rows": [{"status": "open"}, {"status": "done"}] * 2000})
     assert len(json.dumps(answer, ensure_ascii=False, separators=(",", ":"))) <= shared.MAX_RESULT_CHARS
-    assert answer[SCREEN_NAMES]["rows.status"] == {"open": on_screen("es")["open"], "done": on_screen("es")["done"]}
-    assert answer["cut"]
+    assert {row["status"] for row in answer["rows"]} == {on_screen("es")["open"], on_screen("es")["done"]}
+    assert "of the 4000 rows" in answer["cut"]
 
 
 # ── The class: every closed list a tool answers ──────────────────────────────────────────────────────────────────────

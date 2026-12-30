@@ -5,6 +5,8 @@ the apps bring) pages by ``offset``, so following its cut reads every item, and 
 import json
 
 import pytest
+from django.utils import translation
+from live import assistant as shared
 from live.assistant.cutting import CUT
 from live.context import OperationContext
 from live.meta import all_live_app_configs
@@ -79,7 +81,9 @@ def test_the_assistant_reads_every_permission_of_a_cashier_of_a_restaurant_sales
     configs = [config for config in all_live_app_configs() if config.permissions and config.label in on]
     declared = {permission for config in configs for permission in config.permissions}
     states = {line["permission"]: line["state"] for app in apps for line in app["permissions"]}
-    allowed = {permission for permission, state in states.items() if state == ON}
+    with translation.override("es"):
+        on_said = shared.screen_name(get("base.role.detail"), "state", None, ON) or ON
+    allowed = {permission for permission, state in states.items() if state == on_said}
     assert apps == full["apps"]
     assert {app["app"] for app in apps} == {*(config.label for config in configs), "sensitive"}
     assert allowed == permissions_of_business_role(BusinessRole.objects.get(pk=cashier)) & declared

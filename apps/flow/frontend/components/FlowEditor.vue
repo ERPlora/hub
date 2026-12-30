@@ -396,6 +396,7 @@ function onResumed(run: RunOut): void {
       <InlineFeedback
         v-if="notice && !dirty"
         tone="success"
+        answers
         data-testid="flow-editor-notice"
       >
         {{ notice }}

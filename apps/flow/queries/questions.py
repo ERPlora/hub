@@ -4,6 +4,7 @@ for your answer» shows them to whoever may answer."""
 import json
 from typing import Any
 
+from django.db.models import QuerySet
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope
@@ -42,15 +43,31 @@ def proposal_held(run: FlowRun) -> dict | None:
     return (run.outputs.get(TURN) or {}).get("proposal") if step.get("kind") == "assistant" else None
 
 
+def proposed_action(run: FlowRun) -> Operation | None:
+    """The action of the change the assistant wants that ``run`` waits on, or ``None``: it waits on none, or its action
+    is gone."""
+    proposal = proposal_held(run)
+    return registry.get(str(proposal.get("operation") or "")) if proposal else None
+
+
+def pending_for(ctx: OperationContext) -> QuerySet[Question]:
+    """The questions automations wait on that ``ctx``'s person may answer: what «Waiting for your answer» shows, the bell
+    counts and the device tells."""
+    roles = [role for role in ROLE_PERMISSION if can_answer(ctx, role)]
+    return Question.objects.select_related("flow", "run").filter(
+        status=Question.Status.PENDING, role__in=roles, run__status=FlowRun.Status.ASKING
+    )
+
+
 def proposal_of(scope: Scope, question: Question) -> tuple[Operation, dict] | None:
     """The change the assistant wants that ``question`` waits on — its action and what a yes would send, with what its
     step fixes today put in (FLOW-F36: also a change proposed before its app fixed it) —, or ``None``: an «Ask someone
     first» question, or a change whose action is gone, has none (``proposal_held``)."""
     run = question.run
-    proposal = proposal_held(run)
-    op = registry.get(str(proposal.get("operation") or "")) if proposal else None
+    op = proposed_action(run)
     if op is None:
         return None
+    proposal = proposal_held(run) or {}
     try:
         arguments = json.loads(proposal.get("arguments") or "{}")
     except ValueError:
@@ -115,12 +132,7 @@ def question_row(ctx: OperationContext, question: Question) -> dict[str, Any]:
     },
 )
 def list_questions(ctx: OperationContext, data: QuestionListIn) -> dict:
-    roles = [role for role in ROLE_PERMISSION if can_answer(ctx, role)]
-    pending = (
-        Question.objects.select_related("flow", "run")
-        .filter(status=Question.Status.PENDING, role__in=roles, run__status=FlowRun.Status.ASKING)
-        .order_by("expires_at", "id")[:100]
-    )
+    pending = pending_for(ctx).order_by("expires_at", "id")[:100]
     return {"rows": [question_row(ctx, question) for question in pending]}
 
 

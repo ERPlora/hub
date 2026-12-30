@@ -26,6 +26,8 @@ from urllib.parse import quote, urlsplit
 
 from dateutil import rrule
 
+from apps.flow.words import yes_no_words
+
 ROOTS = ("input", "steps")
 OPERATORS = ("eq", "neq", "in", "exists", "contains", "gt", "gte", "lt", "lte")
 #: Most steps one automation holds; most automations are one trigger and one action.
@@ -220,6 +222,16 @@ def _compared_with(expected: Any, data: dict) -> tuple[bool, Any]:
     return True, resolve(expected, data)
 
 
+def _written(expected: Any, actual: Any) -> Any:
+    """What a person wrote in a comparison, a yes or a no in words («Sí») as one when ``actual``, the datum, is one; what
+    names another datum is left as it is: only the condition's own words are read so."""
+    if not isinstance(actual, bool):
+        return expected
+    if isinstance(expected, list):
+        return [_written(one, actual) for one in expected]
+    return yes_no_words().get(expected.strip().lower(), expected) if isinstance(expected, str) else expected
+
+
 def failed_clauses(condition: dict, data: dict) -> list[dict]:
     """The comparisons of ``condition`` that do not hold for ``data``, as ``{path, op, value}`` (the value
     as written: a path stays a path, for the words that name it)."""
@@ -227,7 +239,7 @@ def failed_clauses(condition: dict, data: dict) -> list[dict]:
     for path, comparisons in condition.items():
         found, actual = lookup(path, data)
         for operator, expected in comparisons.items():
-            there, value = _compared_with(expected, data)
+            there, value = _compared_with(_written(expected, actual), data)
             if not (there and _compare(found, actual, operator, value)):
                 failed.append({"path": path, "op": operator, "value": expected})
     return failed
@@ -289,25 +301,24 @@ def next_fire(schedule: dict, after: dt.datetime, tz: dt.tzinfo) -> dt.datetime:
 # --- Permissions ------------------------------------------------------------------------------------
 
 
+def _grants_of(step: dict) -> list[str]:
+    """What one step needs: its action or read, its call's origin, or the assistant's tools and its notice to wait."""
+    kind = step.get("kind")
+    if kind in ("command", "query"):
+        return [str(step.get("operation") or "").strip()]
+    if kind == "http":
+        return [http_grant(str(step.get("url") or "")) or ""]
+    if kind == "assistant":
+        waiting = step.get("waiting") or {}
+        notices = [notice.get("operation") or "" for notice in (waiting, waiting.get("unanswered") or {})]
+        return [str(name).strip() for name in [*(step.get("tools") or []), *notices]]
+    return []
+
+
 def required_grants(steps: list[dict]) -> list[str]:
     """The actions, reads and calls' origins the steps need, once each and in order (a half-filled step
     asks nothing)."""
-    names: list[str] = []
-    for step in steps:
-        if step.get("kind") in ("command", "query"):
-            name = str(step.get("operation") or "").strip()
-            if name and name not in names:
-                names.append(name)
-        elif step.get("kind") == "http":
-            grant = http_grant(str(step.get("url") or ""))
-            if grant and grant not in names:
-                names.append(grant)
-        elif step.get("kind") == "assistant":
-            for tool in step.get("tools") or []:
-                name = str(tool).strip()
-                if name and name not in names:
-                    names.append(name)
-    return names
+    return [name for name in dict.fromkeys(name for step in steps for name in _grants_of(step)) if name]
 
 
 # --- Calls to another system (FLOW-F27) ------------------------------------------------------------

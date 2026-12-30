@@ -2,6 +2,7 @@
 // nothing, and the click that follows a drag is not a tap. A press on the bottom grip drags to resize instead of
 // to move, with the same hold.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { type EffectScope, effectScope } from 'vue';
 
 import { useHoldDrag } from './useHoldDrag';
 
@@ -11,10 +12,26 @@ interface Item {
 
 const ITEM: Item = { id: 'a1' };
 
+const scopes: EffectScope[] = [];
+
+/** The composable as a component holds it: alive until its scope stops, as when the agenda leaves the screen. */
+function live<T extends object>(make: () => T): T & { scope: EffectScope } {
+  const scope = effectScope();
+  scopes.push(scope);
+  return { ...scope.run(make)!, scope };
+}
+
+/** A finger's move as the window gets it, from wherever it lands on the page. */
+function windowTouchMove(cancelable = true): Event {
+  const event = new Event('touchmove', { bubbles: true, cancelable });
+  window.dispatchEvent(event);
+  return event;
+}
+
 function setup(movable = true, resize = vi.fn()) {
   const drop = vi.fn();
   const open = vi.fn();
-  const gesture = useHoldDrag<Item>({ movable: () => movable, drop, open, resize });
+  const gesture = live(() => useHoldDrag<Item>({ movable: () => movable, drop, open, resize }));
   const capture = vi.fn();
   const at = (x: number, y: number, pointerType = 'mouse') =>
     ({ clientX: x, clientY: y, pointerId: 7, pointerType, target: { setPointerCapture: capture } }) as unknown as PointerEvent;
@@ -35,6 +52,7 @@ describe('useHoldDrag', () => {
     vi.useFakeTimers();
   });
   afterEach(() => {
+    scopes.splice(0).forEach((scope) => scope.stop());
     vi.useRealTimers();
   });
 
@@ -100,29 +118,36 @@ describe('useHoldDrag', () => {
 
   it('once a finger holds the appointment, its moves stop scrolling the agenda; before the hold they still scroll', () => {
     const s = setup();
-    const touchMove = () => {
-      const event = { cancelable: true, preventDefault: vi.fn() };
-      s.onTouchMove(event as unknown as TouchEvent);
-      return event.preventDefault;
-    };
     s.onPointerDown(s.at(100, 100, 'touch'), ITEM);
     vi.advanceTimersByTime(399);
-    expect(touchMove()).not.toHaveBeenCalled();
+    expect(windowTouchMove().defaultPrevented).toBe(false);
     vi.advanceTimersByTime(1);
-    expect(touchMove()).toHaveBeenCalledOnce();
+    expect(windowTouchMove().defaultPrevented).toBe(true);
     s.onPointerMove(s.at(220, 100, 'touch'));
-    expect(touchMove()).toHaveBeenCalledOnce();
+    expect(windowTouchMove().defaultPrevented).toBe(true);
     s.onPointerUp(s.at(220, 100, 'touch'));
-    expect(touchMove()).not.toHaveBeenCalled();
+    expect(windowTouchMove().defaultPrevented).toBe(false);
+  });
+
+  it('the window listens to the moves, not passively, so the browser asks before scrolling; only while the agenda is on screen', () => {
+    const listen = vi.spyOn(window, 'addEventListener');
+    const s = setup();
+    expect(listen).toHaveBeenCalledWith('touchmove', expect.any(Function), { passive: false });
+    listen.mockRestore();
+    s.onPointerDown(s.at(100, 100, 'touch'), ITEM);
+    vi.advanceTimersByTime(400);
+    s.scope.stop();
+    expect(windowTouchMove().defaultPrevented).toBe(false);
   });
 
   it('a move the browser no longer lets be cancelled is left alone', () => {
     const s = setup();
     s.onPointerDown(s.at(100, 100, 'touch'), ITEM);
     vi.advanceTimersByTime(400);
-    const event = { cancelable: false, preventDefault: vi.fn() };
-    s.onTouchMove(event as unknown as TouchEvent);
-    expect(event.preventDefault).not.toHaveBeenCalled();
+    const event = new Event('touchmove', { cancelable: false });
+    const prevent = vi.spyOn(event, 'preventDefault');
+    window.dispatchEvent(event);
+    expect(prevent).not.toHaveBeenCalled();
   });
 
   it('after a finger drag the browser sends no click: the next tap on an appointment still opens it', () => {
@@ -142,7 +167,7 @@ describe('useHoldDrag', () => {
     const fixed: Item = { id: 'a2' };
     const drop = vi.fn();
     const open = vi.fn();
-    const s = useHoldDrag<Item>({ movable: (item) => item !== fixed, drop, open });
+    const s = live(() => useHoldDrag<Item>({ movable: (item) => item !== fixed, drop, open }));
     const at = (x: number) => ({ clientX: x, clientY: 100, pointerId: 7, pointerType: 'touch', target: {} }) as unknown as PointerEvent;
     s.onPointerDown(at(100), ITEM);
     vi.advanceTimersByTime(400);
@@ -208,7 +233,7 @@ describe('useHoldDrag', () => {
   it('without a resize callback the grip starts nothing and the tile still moves', () => {
     const drop = vi.fn();
     const open = vi.fn();
-    const s = useHoldDrag<Item>({ movable: () => true, drop, open });
+    const s = live(() => useHoldDrag<Item>({ movable: () => true, drop, open }));
     const at = (x: number, y: number) =>
       ({ clientX: x, clientY: y, pointerId: 7, pointerType: 'mouse', target: {} }) as unknown as PointerEvent;
     s.onResizeDown(at(100, 190), ITEM);

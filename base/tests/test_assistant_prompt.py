@@ -38,7 +38,8 @@ def test_the_instructions_keep_ids_out_of_the_answer():
 
 def test_the_instructions_say_a_value_by_the_name_its_result_gives_it():
     """hub#2675: a customer created in Spanish was told «con la etapa «lead» y origen «walk-in»», codes no screen shows.
-    A result names each value of a closed list it holds as the screens do (``screen_names``): the model says that."""
+    A result writes each value of a closed list by the name the screens give it, and names each id beside it
+    (``screen_names``): the model says those names."""
     text = " ".join(assistant.prompt.instructions(language="es", currency="EUR", decimals=2, business="Bar Pepe", screens={}).split())
     assert f"`{shared.SCREEN_NAMES}`" in text
 

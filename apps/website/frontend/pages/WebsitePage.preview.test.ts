@@ -1,8 +1,10 @@
 // The editor's preview shows the draft the server holds, so it reloads whenever that draft changes: after a save
 // of the editor and when a save made elsewhere (the assistant, another device) comes in live. A live result that
-// leaves the draft as it was (its own save coming back, a publication) does not reload it again.
+// leaves the draft as it was (its own save coming back, a publication) does not reload it again. It also reloads when
+// the page comes back on view: Ionic keeps it mounted under the screens opened over it, where the catalog may change.
 import { describe, expect, it } from 'vitest';
 
+import { pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
 import { ionValue, mountWebsite, settle } from '../__tests__/mount-website';
 import { SITE } from '../__tests__/site';
 import type { SiteOut } from '../operations';
@@ -40,6 +42,17 @@ describe('WebsitePage preview', () => {
     // The server keeps the text without the space around it.
     await s.show(withTagline('Since 1998'), 2);
     expect(s.frame()).toBe(saved);
+  });
+
+  it('reloads when the page comes back on view after another screen, where a product may have been hidden', async () => {
+    const s = await setup();
+    const before = s.frame();
+    pageLeft(s.wrapper);
+    await settle();
+    expect(s.frame(), 'leaving alone does not reload it').toBe(before);
+    pageEnters(s.wrapper);
+    await settle();
+    expect(s.frame()).not.toBe(before);
   });
 
   it('stays as it is when a live result leaves the draft as it was', async () => {

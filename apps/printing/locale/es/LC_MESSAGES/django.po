@@ -702,3 +702,23 @@ msgstr "Reenviado por %(who)s"
 msgctxt "print job"
 msgid "No answer from the device"
 msgstr "El dispositivo no contestó"
+
+#: apps.py
+msgctxt "printer state"
+msgid "Ready"
+msgstr "Lista"
+
+#: apps.py
+msgctxt "printer state"
+msgid "Waiting"
+msgstr "Esperando"
+
+#: apps.py
+msgctxt "printer state"
+msgid "With errors"
+msgstr "Con errores"
+
+#: apps.py
+msgctxt "printer state"
+msgid "Inactive"
+msgstr "Inactiva"

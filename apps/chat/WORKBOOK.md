@@ -366,7 +366,7 @@ Pasos:
    el mostrador, la mesa o el escaparate.
 3. Al pie de la ventana, además, **Copiar enlace** y el QR en **PNG** o **SVG**, para ponerlo donde quieras.
 4. Quien escanea el QR o abre el enlace llega a la página del chat y escribe con su correo; si ese correo ya tiene
-   conversación, la sigue con el enlace que le llega a ese correo (CHAT-F11).
+   conversación, la sigue con el enlace que le llega a ese correo.
 Entra: la dirección de la página del chat, que no cambia, y el nombre del negocio.
 Sale: la tarjeta del QR, impresa o en PDF («QR de la página del chat.pdf»), o su imagen («qr-chat-<negocio>.png» o
 «.svg», «chat-qr-…» en inglés). Nada más cambia en el Hub.
@@ -407,10 +407,10 @@ Pasos:
 4. En **Chat → Conversaciones** aparece una conversación nueva, abierta y sin leer, con su correo, o con el nombre de
    su ficha de Clientes si ese correo es el de una sola ficha.
 5. El navegador recuerda la conversación: al volver a la página la ve, hasta que alguien la abre con el enlace del
-   correo o escribe con ese correo sin el enlace (CHAT-F11).
+   correo o escribe con ese correo sin el enlace.
 6. Si ese correo ya tiene una conversación con el negocio, el mensaje entra en ella y le llega al negocio igual, pero la
-   página no la enseña ni guarda su enlace: encima del correo dice «Mensaje enviado. Te hemos enviado a <correo> el
-   enlace para seguir esta conversación.», y el enlace le llega a ese correo (CHAT-F11).
+   página no la enseña ni guarda su enlace: encima del correo dice «Mensaje enviado. Te hemos enviado a ana@ejemplo.com
+   el enlace para seguir esta conversación.», con su correo, y el enlace le llega a ese correo.
 Entra: el correo, el texto y los archivos del cliente; el idioma de su navegador.
 Sale: la conversación con su primer mensaje y su llave provisional, que guarda el navegador (el enlace del correo solo
 sale en los correos); avisos `chat.conversation.started` y `chat.message.received`. La campana, el sonido y el aviso de
@@ -525,11 +525,12 @@ Pasos:
 2. Desde otro dispositivo, o si su navegador la ha olvidado, toca **Seguir en el chat** en cualquier correo con una
    respuesta: se abre esa conversación, y ese navegador la recuerda desde entonces.
 3. Si en otro navegador, sin el enlace, escribe con su correo, el mensaje entra en su conversación, pero la página no la
-   enseña: dice «Mensaje enviado. Te hemos enviado a <correo> el enlace para seguir esta conversación.», y a ese correo
-   le llega «Tu conversación con <negocio>», con el enlace, como mucho uno por hora (CHAT-F10). Con ese enlace se abre la
+   enseña: dice «Mensaje enviado. Te hemos enviado a ana@ejemplo.com el enlace para seguir esta conversación.», con su
+   correo, y a ese correo le llega «Tu conversación con» y el nombre del negocio, con el enlace, como mucho uno por hora.
+   Con ese enlace se abre la
    conversación entera, con ese mensaje. Quien escribe con un correo que no es el suyo no ve nada de la conversación.
 4. Abrir el enlace del correo confirma ese correo: desde entonces los correos de las respuestas llevan su texto
-   (CHAT-F10), también si ese navegador ya recordaba la conversación. Abrirlo, o escribir con el correo sin el enlace
+   también si ese navegador ya recordaba la conversación. Abrirlo, o escribir con el correo sin el enlace
    (paso 3), hace que el navegador que empezó la conversación sin el enlace deje de verla en unos segundos, con lo que
    se escribió después, y su página vuelve al principio con «El enlace para seguir esta conversación está en tu
    correo.». Si es el mismo navegador el que abre el enlace, sigue en la conversación sin notar nada.
@@ -572,7 +573,7 @@ Pasos:
 2. La web deja de enseñar el botón del chat.
 3. El equipo sigue viendo y contestando las conversaciones que ya había; al cliente le llegan sus respuestas por correo.
 4. El enlace «Dejar de recibir estos correos» de esos correos sigue funcionando: bajo el aviso del chat cerrado, la
-   página pregunta y da de baja como con el chat abierto (CHAT-F18), sin enseñar la conversación.
+   página pregunta y da de baja como con el chat abierto, sin enseñar la conversación.
 5. Al abrirlo otra vez, la página vuelve a dejar escribir y el botón vuelve a la web.
 Entra: el interruptor de la página del chat.
 Sale: la página cerrada. Con la app desactivada en **Apps**, la página no existe, como las demás páginas públicas de una
@@ -590,7 +591,7 @@ Pantalla: Conversaciones
 Pasos:
 1. Al llegar un mensaje de un cliente, la campana del Hub cuenta las conversaciones con algo sin leer («2 conversaciones
    del chat sin leer») y llega una tarjeta con el aviso; su botón **Leer las conversaciones**, en la tarjeta y en la
-   campana, abre la ventana del chat de la barra superior encima de la pantalla en la que estás (CHAT-F21).
+   campana, abre la ventana del chat de la barra superior encima de la pantalla en la que estás.
 2. Cada Hub abierto suena con el timbre de la pantalla de Cocina. El navegador solo deja sonar a una página que alguien
    ha tocado desde que se abrió: hasta ese primer toque o tecla, el sonido espera.
 3. En la app de ERPlora instalada, en el ordenador y en Android, sale un aviso del sistema mientras está abierta, con
@@ -670,7 +671,7 @@ Pasos:
 6. Para volver a pedirlos, pulsa **Volver a recibirlos**: le llega el correo de la siguiente respuesta, no los de
    mientras tanto.
 7. Con el chat cerrado el enlace funciona igual: la página dice que el chat no está disponible, no enseña la
-   conversación y, debajo, pregunta y da de baja (CHAT-F13).
+   conversación y, debajo, pregunta y da de baja.
 Entra: la llave del enlace de los correos de la conversación y lo que elige el cliente.
 Sale: la conversación con sus correos o sin ellos; con la baja puesta tampoco sale el correo con su enlace (CHAT-F11).
 Si falla: si no se puede guardar, el motivo encima de la pregunta o del estado, sin cambiar nada, y se puede repetir.
@@ -713,7 +714,7 @@ Pasos:
 4. El chat se carga al acercar el puntero al botón o a «Chat», al tocarlos o al llegar a ellos con el teclado, para que
    esté listo al abrir la ventana; una visita que no se acerca no lo carga.
 5. En el dominio propio del negocio no hay ventana: el botón y «Chat» llevan a la página del chat, en la dirección del
-   negocio en erplora.com (`<negocio>.erplora.com/chat`), con el aspecto de la web, cuya flecha vuelve a la web del
+   negocio en erplora.com, con el aspecto de la web, cuya flecha vuelve a la web del
    dominio propio.
 Entra: la web publicada, el botón visible y el chat abierto.
 Sale: lo mismo que en la página del chat.
@@ -730,7 +731,7 @@ Pantalla: Conversaciones (desde el botón de la barra superior, la campana o el 
 Pasos:
 1. Con el Chat encendido, en cualquier pantalla del Hub, toca el botón del chat de la barra superior, solo con su icono;
    en una pantalla estrecha está en el menú «⋮» de la barra, como **Chat**. La campana y el aviso de la app abren la
-   misma ventana (CHAT-F14).
+   misma ventana.
 2. Se abre una ventana con las conversaciones, la del mensaje más reciente arriba con su marca de sin leer.
 3. Toca una: su hilo, con sus archivos y **Abierta / Cerrada**; contesta como en la pantalla del Chat, y **Atrás**
    vuelve a la lista. Lo escrito y no enviado sigue en su conversación mientras el Hub está abierto: **Atrás**, cerrar
@@ -757,7 +758,7 @@ Pasos:
    escrito conservado; quien escribe con ese correo desde otro navegador lo ve debajo del campo del correo.
 3. La conversación sigue en la lista, con lo que se escribió, y el equipo puede seguir contestándola.
 4. Para desbloquearlo, abre el menú «⋮» de la misma conversación y pulsa **Desbloquear**: vuelve a poder escribir.
-5. Borrar los datos del cliente en Clientes quita también su bloqueo (CHAT-F17).
+5. Borrar los datos del cliente en Clientes quita también su bloqueo.
 Entra: la conversación y su correo.
 Sale: el correo bloqueado, con quién lo bloqueó y cuándo, o desbloqueado; aviso `chat.conversation.blocked` o
 `chat.conversation.unblocked`. Bloquearlo otra vez no cambia nada.

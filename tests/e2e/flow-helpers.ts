@@ -180,10 +180,11 @@ export function deleteRecipeFlow(): void {
   psql([`delete from flow_flowrun where flow_id in (${flows})`, `delete from flow_flow where id in (${flows})`].join('; '));
 }
 
-/** Deletes the automations of hub `a` whose name starts with `tag`, with their runs. */
+/** Deletes the automations of hub `a` whose name starts with `tag`, with their questions and their runs. */
 export function deleteFlowsNamed(tag: string): void {
   const flows = `select id from flow_flow where name like '${tag}%'`;
-  psql([`delete from flow_flowrun where flow_id in (${flows})`, `delete from flow_flow where id in (${flows})`].join('; '));
+  const theirs = ['flow_question', 'flow_flowrun'].map((table) => `delete from ${table} where flow_id in (${flows})`);
+  psql([...theirs, `delete from flow_flow where id in (${flows})`].join('; '));
 }
 
 /** An automation that starts by hand, made through the API with `steps` and `grants`, switched on. */

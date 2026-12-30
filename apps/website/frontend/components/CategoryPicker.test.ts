@@ -1,7 +1,8 @@
 // CategoryPicker: which categories of the catalog's source the website shows (none chosen = all), read from
-// `website.catalog.categories` each time the source changes.
+// `website.catalog.categories` each time the source changes and each time its page comes back on view.
 import { describe, expect, it } from 'vitest';
 
+import { pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
 import { ionValue, mountWebsite, settle } from '../__tests__/mount-website';
 import CategoryPicker from './CategoryPicker.vue';
 
@@ -25,6 +26,19 @@ describe('CategoryPicker', () => {
     expect(options.map((option) => option.element.textContent?.trim())).toEqual(['Hair', 'Nails']);
     const select = wrapper.get('[data-testid="website-catalog-categories"]').element as HTMLElement & { placeholder?: string; interface?: string; multiple?: boolean };
     expect([select.placeholder, select.interface, select.multiple]).toEqual(['All categories', 'popover', true]);
+  });
+
+  it('reads them again when its page comes back on view: a category made in Inventory meanwhile is offered', async () => {
+    let answer = SERVICES;
+    const { wrapper, net } = await picker({}, () => Response.json(answer));
+    answer = { categories: [...SERVICES.categories, { id: 'c3', name: 'Beard' }] };
+    pageLeft(wrapper);
+    await settle();
+    expect(net.api, 'leaving alone reads nothing').toHaveLength(1);
+    pageEnters(wrapper);
+    await settle();
+    expect(net.api.map((call) => call.url)).toEqual(Array(2).fill('/api/website/catalog/categories?source=service'));
+    expect(wrapper.findAll('ion-select-option').map((option) => option.element.textContent?.trim())).toEqual(['Hair', 'Nails', 'Beard']);
   });
 
   it('emits the chosen ids', async () => {

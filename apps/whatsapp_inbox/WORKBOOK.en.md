@@ -32,7 +32,7 @@ The owner can keep answering from the WhatsApp Business app on their phone: what
 conversation as a message from the business (Meta's coexistence).
 
 ## Reference adopted
-<!-- from WORKBOOK.md sha256:0581491e6162 -->
+<!-- from WORKBOOK.md sha256:5e3e6509da67 -->
 
 | Product | How it solves it | Source |
 |---|---|---|
@@ -46,6 +46,7 @@ conversation as a message from the business (Meta's coexistence).
 | Front | Internal comments inline with the conversation, for the team only | https://www.getmacha.com/blog/front-comments-and-mentions-explained |
 | Meta (WhatsApp Business Platform) | 24 h window from the customer's last message; outside it, only templates | https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages |
 | SleekFlow / Chakra (WhatsApp inboxes) | Mandatory opt-in before writing; "I'll take it" with a warning when agents clash | https://help.sleekflow.io/whatsapp/whatsapp-message-opt-in · https://chakrahq.com/article/whatsapp-shared-inbox-for-customer-support-teams/ |
+| ManyChat, Intercom, Zendesk, Gorgias, Callbell, Chat Data, Jelou, Moveo (automatic answer and person) | They silence the automatic answer when a person answers, also from the phone in Chat Data, Jelou and Moveo; it comes back after a while (30 minutes to 24 hours in ManyChat, 15 minutes to 4 hours in Jelou), when the conversation is closed (Zendesk, Callbell) or with a button (ManyChat) | https://docs.jelou.ai/en/connect/settings/coexistence · https://community.manychat.com/general-q-a-43/ai-stop-when-manager-5828 · https://www.eesel.ai/blog/ai-support-agent-human-takeover |
 | WATI, Respond.io, Twilio, Gupshup, AiSensy, Interakt, Zoko (templates) | Create, edit and delete the template in their own dashboard, with examples of the variables, and see Meta's verdict in the list | https://support.wati.io/en/articles/11463217-how-to-create-a-whatsapp-template-message |
 
 **Wins:** an inbox you answer from (Square, Shopify, Fresha, Vagaro, Odoo), with three statuses (open, pending,
@@ -81,7 +82,7 @@ When you open one, its thread shows in a panel on top of the list: from there yo
 it, change its status or leave an internal note. Above the list, the warnings about the number.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:8b157cc23c07 -->
+<!-- from WORKBOOK.md sha256:c27ea00df6e0 -->
 Menu **WhatsApp inbox → Inbox** (title "WhatsApp inbox"). Every role sees it. Table with **Contact** (the card's
 name, or the WhatsApp one, or the number), **Phone** (written as in Customers, "+34 611 222 333"), **Status** (Open, Pending, Closed), **Assigned to**,
 **Unread** and **Last message** (the time if it is from today, "Yesterday", or the date, on the business's clock);
@@ -99,7 +100,8 @@ inboxes mask it. Nobody sorts the list by the phone: the order would tell the nu
 
 The panel shows: the contact, their number and their status; the linked card in Customers (with a link) or **Link
 to a card** / **Create card**; **Assigned to** with the team picker and **Assign to me**; the status buttons
-**Open / Pending / Closed**; the thread, from the oldest message to the newest (the customer's on the left, the
+**Open / Pending / Closed**; when the automatic answer is paused in it, the notice with **Resume the automatic answer**
+(F41); the thread, from the oldest message to the newest (the customer's on the left, the
 business's on the right with their status —Sending…, Sent, Delivered, Read, Not delivered, or Not sent with
 **Retry**—, photos and voice notes inside their bubble, videos and documents with **Open the attachment**, internal
 notes in yellow with their author); **View earlier** if there are more; and below, the composer with two
@@ -184,7 +186,7 @@ something typed or chosen has not been saved: "Keep editing" keeps it and "Disca
 without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:2ab7336f0aaa -->
+<!-- from WORKBOOK.md sha256:a290143796eb -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -226,6 +228,7 @@ without saving. With the window as it opened, Back closes it without asking (BAS
 | WHATSAPP_INBOX-F37 | Link the conversation to a card or create the card | done | common |
 | WHATSAPP_INBOX-F38 | Know which question what the customer taps answers | done | common |
 | WHATSAPP_INBOX-F39 | The appointment reminder goes out by WhatsApp with Confirm and Cancel | not done | hair salon |
+| WHATSAPP_INBOX-F41 | The automatic answer goes quiet when a person answers | done | common |
 
 ### WHATSAPP_INBOX-F01 Connect the business's WhatsApp number
 <!-- from WORKBOOK.md sha256:25eb050951bc -->
@@ -371,7 +374,7 @@ if erplora.com no longer keeps it, the tab says so.
 Involved: erplora.com (keeps the attachments)
 
 ### WHATSAPP_INBOX-F07 Assign a conversation to someone on the team
-<!-- from WORKBOOK.md sha256:52f23df4d586 -->
+<!-- from WORKBOOK.md sha256:53efe2bbb6bc -->
 Status: done
 Actor: employee (to themselves), manager, administrator, owner
 Screen: Inbox
@@ -379,7 +382,7 @@ Steps:
 1. Open the conversation.
 2. Press **Assign to me**, or choose someone on the team in **Assigned to** (manager, administrator and owner
    only), or **Remove assignment**.
-3. The list and the panel show the assignment, on every open screen.
+3. The list and the panel show the assignment, on every open screen. The automatic answer stops answering in it.
 4. When someone else assigns it, whoever receives it gets notice. The bell counts **WhatsApp conversations assigned to
    you waiting for an answer** ("1 WhatsApp conversation assigned to you waiting for an answer") and leads with "See
    my conversations" to the **Inbox** with the filters **Assigned to: Me** and **Waiting for a reply**; it is not
@@ -398,24 +401,24 @@ conversation is already with Ana.", also if it was assigned to them an instant b
 someone else ("You may only assign conversations to yourself."). The manager does reassign, and their **Assign to
 me** does not override anyone either.
 Involved: the business's team (the people with access to the inbox), the bell in the top bar, the installed app's
-notifications, BASE-F113
+notifications, BASE-F113, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F08 Answer from the WhatsApp Business app on the phone
-<!-- from WORKBOOK.md sha256:24ae0e946e98 -->
+<!-- from WORKBOOK.md sha256:443aac92256d -->
 Status: done
 Actor: owner
 Screen: Inbox
 Steps:
 1. Answer as always from the WhatsApp Business app on the phone.
 2. The answer shows in the thread as a message from the business, marked "From the phone".
-3. It does not count in **Unread**.
+3. It does not count in **Unread**, and the automatic answer stops answering in that conversation.
 4. When you write from the phone to someone who has never written to the business, their conversation shows all the same,
    and the composer says "This customer hasn't written to you yet…": from the Hub only **Template** sends until they
    reply.
 In: the echo of what the owner writes on the phone, which erplora.com sends.
 Out: the message saved in its conversation; notice `whatsapp_inbox.message.received`.
 If it fails: if it does not arrive, the thread does not show it; the phone still has it.
-Involved: erplora.com, the WhatsApp Business app on the phone
+Involved: erplora.com, the WhatsApp Business app on the phone, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F09 See who is waiting for an answer
 <!-- from WORKBOOK.md sha256:fd7773cc0c0f -->
@@ -448,7 +451,7 @@ If it fails: the reason with **Retry**.
 Involved: the bell in the top bar, the installed app's notifications, BASE-F119, BASE-F113, WHATSAPP_INBOX-F07
 
 ### WHATSAPP_INBOX-F10 Erase the data of a number with no card
-<!-- from WORKBOOK.md sha256:8096bb5c5ff4 -->
+<!-- from WORKBOOK.md sha256:8cd14fea8f75 -->
 Status: done
 Actor: owner, administrator
 Screen: Inbox
@@ -459,8 +462,9 @@ Steps:
 3. The panel closes, the conversation leaves the list and a notice that floats and leaves on its own,
    without moving the list, says "The data of this number has been erased."
 In: the conversation and the confirmation.
-Out: number, name, texts, attachments and notes emptied in the Hub at once; conversation closed and erased. If they
-write again, a new conversation starts. Notice `whatsapp_inbox.conversation.erased` with the identifier (no notice of
+Out: number, name, texts, attachments and notes emptied in the Hub at once; conversation closed and erased. The
+automatic answers half way, also those in **Waiting for your answer**, are cancelled and forget what was said
+(FLOW-F16). If they write again, a new conversation starts. Notice `whatsapp_inbox.conversation.erased` with the identifier (no notice of
 the app carries the number, the name or what was said, so the internal history keeps nothing of theirs). After
 saving, the Hub asks erplora.com to forget that number and its messages (attachments included, which live there);
 until it confirms, the number is kept apart only to ask for it.
@@ -625,7 +629,7 @@ notice stays while something is left without updating.
 Involved: FLOW-F35, WHATSAPP_INBOX-F15
 
 ### WHATSAPP_INBOX-F19 Choose the slot by writing instead of tapping
-<!-- from WORKBOOK.md sha256:d8e786da41e1 -->
+<!-- from WORKBOOK.md sha256:68e22c18a61e -->
 Status: done
 Actor: customer
 Screen: WhatsApp: the customer's chat
@@ -635,27 +639,28 @@ Steps:
 3. If what they write points to exactly one of the options offered, it is checked that it is still free and proposed
    as if they had written it in full: it waits for you in **Waiting for your answer** and, with your **Approve**, it
    is booked. If it is not clear which one, the list is offered to them again.
-In: their message and the last thing the business wrote them from the Hub in the 24 hours before, which is where the
-list goes; never what you wrote them from the phone nor what did not reach them.
-Out: the booking of the option they point to, as in F24. The list is forgotten as soon as the business writes them
-again (the booking done, another question) and after 24 hours.
+In: their message and what was said before in the conversation (F24), which is where the list is: the last one offered
+to them counts.
+Out: the booking of the option they point to, as in F24. The list is forgotten after 24 hours.
 If it fails: with no list from the last 24 hours, or if what they write does not point to exactly one option, it is
 offered to them again.
 Involved: APPOINTMENT-F02, RESERVATION-F05, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F38
 
 ### WHATSAPP_INBOX-F20 When the assistant cannot answer
-<!-- from WORKBOOK.md sha256:6a652942fbc3 -->
+<!-- from WORKBOOK.md sha256:57c1f9f70e1b -->
 Status: done
 Actor: system
 Screen: WhatsApp: the customer's chat; Inbox
 Steps:
-1. If the assistant fails or says nothing, the customer gets a fixed text: "Sorry, I cannot check the reservations
-   right now. Someone from the team will answer you here as soon as they can.".
+1. If the assistant fails, says nothing or does not get to hand over its message (also with the booking already
+   approved and made), the customer gets a fixed text: "Sorry, I cannot answer you right now. Someone from the team will
+   write to you here as soon as they can.".
 2. Their conversation is marked "Needs attention", which shows next to their name in the inbox, and the bell counts
    it among the customers waiting for an answer.
 3. Nothing else is sent to them in that turn.
-4. The mark is only set in that case (also when the assistant does not answer because its messages of the plan for
-   this month are spent) and when the automatic answer does not answer because the number is not connected; when it
+4. The mark is set in that case (also when the assistant does not answer because its messages of the plan for
+   this month are spent) and when the automatic answer does not answer because the number is not connected, and
+   when they were told to wait and nobody approves what they asked for; when it
    is the assistant itself that answers that someone from the business will reply, the conversation is not marked.
 5. The mark is removed as soon as someone from the business answers them (from the inbox or from the phone) or
    leaves it pending or closed.
@@ -665,24 +670,31 @@ If it fails: if the mark cannot be set, the apology goes out all the same and th
 Involved: WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F24, BASE-F104
 
 ### WHATSAPP_INBOX-F21 The customer asks for an appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:cd5e0536c21b -->
+<!-- from WORKBOOK.md sha256:f750e357f7aa -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
 Steps:
-1. The customer writes, for example, `¿Tenéis hueco mañana por la tarde para un corte?`.
-2. She gets a fixed acknowledgement at once: that the agenda is being checked and she will be answered right now.
+1. The customer writes, for example, `¿Tenéis hueco mañana por la tarde para un corte?`, or says it in several messages
+   (`Quiero cita`, `Para un corte`, `Mañana a las 17`).
+2. If that message starts the conversation (nobody wrote in the 24 hours before), she gets a fixed acknowledgement at
+   once: that the agenda is being checked and she will be answered right now. With the conversation under way it is not
+   repeated.
 3. If she has no card, one is created for her with WhatsApp as its source.
-4. The assistant looks at the slots that are really free. If her message sets service, day and time and it is free,
-   it proposes booking it with the professional who works at that time; if not, it answers with a short numbered list
-   of slots (F19). The assistant never chooses the time for her.
+4. The assistant follows the conversation: it puts together what she said in this message and in the ones before, asks
+   only for what is missing and looks at the slots that are really free. With service, day and time said and that time
+   free, it proposes booking it with the professional who works at that time; if not, it answers with a short numbered
+   list of slots (F19). The assistant never chooses the time for her nor proposes twice what she already asked for.
 5. The appointment it wants to book waits for you in Automations, in **Waiting for your answer**, with whom it is
-   for, with whom and which services, by their name ("Services: Haircut"); with **Approve** it is booked and she gets the answer: that the appointment is booked (day, time and
+   for, with whom and which services, by their name ("Services: Haircut"). Meanwhile she gets a message to wait, one per
+   proposal and in the language she writes in, such as "Let me check it with the salon, I will confirm shortly."; with
+   **Approve** it is booked and she gets the answer: that the appointment is booked (day, time and
    professional) if the salon confirms by itself, or that she has been put down and the salon will confirm it, as
    F16 says. The appointment is in the Agenda.
-6. With **No**, or if nobody answers within 72 hours, nothing is booked and she is left with the acknowledgement:
-   answer her from the inbox.
-In: the written message (not the history, nor the owner's answers from the phone, nor photos without text).
+6. With **No**, or if nobody answers within 72 hours, nothing is booked and her conversation is left marked "Needs
+   attention": answer her from the inbox. It is not marked if someone on the team already wrote to her after the message
+   to wait.
+In: the written message and what was said before in the conversation, as in F24.
 Out: a new card if needed (Customers), the conversation linked to the card, the proposal in **Waiting for your
 answer** and, after the yes, an appointment confirmed or pending (Appointments, `appointment.appointment.created`)
 with WhatsApp as its source and an answer by WhatsApp; never on someone else's card even if the message names it: the
@@ -693,7 +705,7 @@ Involved: APPOINTMENT-F02, APPOINTMENT-F18, CUSTOMER-F10, CUSTOMER-F26, FLOW-F37
 WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F22 The customer cancels or moves her appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:915a7a10e9e6 -->
+<!-- from WORKBOOK.md sha256:f3052dcd3eff -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -705,8 +717,10 @@ Steps:
    outside the deadline she is told and the appointment stays.
 4. Move: she is offered slots and the change of the same appointment, with the same professional and the same
    service, waits for you in **Waiting for your answer**; with **Approve** it is moved.
-5. She gets the answer with what happened.
-In: the message and that customer's latest appointment.
+5. While it waits for you she gets the message to wait (F21); then, the answer with what happened. Without your
+   **Approve**, her conversation is left marked "Needs attention", as when asking for an appointment (F21).
+In: the message, what was said before in the conversation (F24) and that customer's latest appointment: `quiero cambiar
+la cita` and, later, `al jueves a las 12` moves it too.
 Out: the appointment cancelled or moved in Appointments as if she cancelled or moved it herself
 (`appointment.appointment.cancelled`, `appointment.appointment.rescheduled`); never someone else's.
 If it fails: F20; if Appointments refuses it, it is explained to her.
@@ -746,24 +760,36 @@ Involved: APPOINTMENT-F03, APPOINTMENT-F18, CUSTOMER-F11, FLOW-F31, FLOW-F33, WH
 WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### WHATSAPP_INBOX-F24 The guest asks for a table on WhatsApp
-<!-- from WORKBOOK.md sha256:07d1b6cbbea6 -->
+<!-- from WORKBOOK.md sha256:6a89d2cc2431 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
 Steps:
-1. The guest writes, for example, `Mesa para 4 el sábado a las 21`.
-2. They get a fixed acknowledgement at once: "Thanks for writing! Let me check the reservations book and I will come
-   straight back to you.".
+1. The guest writes, for example, `Mesa para 4 el sábado a las 21`, or says it in several messages (`Quiero reservar una
+   mesa`, `El sábado a las 21`, `Somos 4`).
+2. If that message starts the conversation (nobody wrote in the 24 hours before), they get a fixed acknowledgement at
+   once: "Thanks for writing! Let me check the reservations book and I will come straight back to you.". With the
+   conversation under way it is not repeated.
 3. If they have no card, one is created for them with WhatsApp as its source.
-4. It is checked whether that day opens, the slots and the free tables; the time and how many they are are said by
-   the guest, never by the assistant.
+4. The assistant follows the conversation: it puts together what they said in this message and in the ones before and
+   asks only for what is missing. It is checked whether that day opens, the slots and the free tables; the time and how
+   many they are are said by the guest, never by the assistant. What they already asked for is not proposed twice
+   because they then say thanks or ask something; if they ask about it, the assistant does not know whether you have seen
+   it, so it only tells them that it is not confirmed yet.
 5. If there is room, the assistant proposes booking it; if not, it offers them other times in a short numbered list
    (F19) or to put them on the waiting list.
-6. The booking (or the entry on the waiting list) waits for you in Automations, in **Waiting for your answer**; with
+6. The booking (or the entry on the waiting list) waits for you in Automations, in **Waiting for your answer**, and they
+   get a message to wait, one per proposal and in the language they write in, such as "Let me check it with the
+   restaurant, I will confirm shortly."; with
    **Approve** it is made and they get the answer: that the table is booked, or that they have been put down and the
    restaurant will confirm it, as F16 says. With **No**, or if nobody answers within 72 hours, nothing is booked and
-   they are left with the acknowledgement.
-In: the written message and the card of their phone if they already have one.
+   their conversation is left marked "Needs attention": answer them from the inbox. It is not marked if someone on the
+   team already wrote to them after the message to wait. Only the message written for them reaches them, never what
+   the assistant says to itself (FLOW-F38).
+In: the written message, the card of their phone if they already have one and what was said before in that conversation,
+on both sides: the last 20 written messages of the 24 hours before, also what you answered them from the inbox or from
+the phone. Photos and voice notes with no text, reactions, what did not reach them and the old chats that connecting the
+number brought are left out.
 Out: a reservation confirmed or pending, or an entry on the waiting list (Reservations,
 `reservation.reservation.created`), with the phone they write from and the name they give in the message (if they
 give none, their WhatsApp one), linked to their card or, if their phone has none, to a new one with WhatsApp as its
@@ -775,20 +801,22 @@ Involved: RESERVATION-F05, RESERVATION-F14, RESERVATION-F17, CUSTOMER-F10, FLOW-
 WHATSAPP_INBOX-F16, WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F25 The guest cancels or changes their table on WhatsApp
-<!-- from WORKBOOK.md sha256:aaaf654186b7 -->
+<!-- from WORKBOOK.md sha256:d1a0597a7292 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
 Steps:
 1. The guest writes `no podemos ir` or `¿podemos pasarla a las 22?`.
-2. They get at once the same acknowledgement as when asking for a table (F24), and their latest reservation is looked
-   up by their number.
+2. They are answered as when asking for a table (F24), with the acknowledgement only if the conversation starts, and
+   their latest reservation is looked up by their number.
 3. The change or the cancellation of that same reservation waits for you in Automations, in **Waiting for your
-   answer**, with the reservation named by its guest, its day and its time. A cancellation can only be approved by
+   answer**, with the reservation named by its guest, its day and its time, and they get the message to wait (F24). A cancellation can only be approved by
    whoever can cancel reservations.
 4. With **Approve** it is done with the restaurant's rules and they are answered with what happened. With **No**, or
-   if nobody answers within 72 hours, nothing is changed or cancelled and they are left with the acknowledgement.
-In: the message and that guest's latest reservation.
+   if nobody answers within 72 hours, nothing is changed or cancelled and their conversation is left
+   marked "Needs attention", as when asking for a table (F24).
+In: the message, what was said before in the conversation (F24) and that guest's latest reservation: `quiero cambiar la
+reserva` and, later, `a las 22` changes it too.
 Out: the reservation changed (`reservation.reservation.updated`) or cancelled
 (`reservation.reservation.status_changed`) in Reservations, and the answer by WhatsApp; never someone else's: the
 change and the cancellation always go on behalf of the card of their number, which the automation sets and the
@@ -952,7 +980,7 @@ back, even if it keeps listing it until deleting it; a new one with the same nam
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F32 Answer from the inbox
-<!-- from WORKBOOK.md sha256:68cb2292bae3 -->
+<!-- from WORKBOOK.md sha256:70bd85c05464 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -960,7 +988,7 @@ Steps:
 1. Open the conversation, tab **Reply**.
 2. Write and press **Send** (or Ctrl+Enter).
 3. The message shows in the thread, on the right, "Sending…"; **Unread** stays at zero. As soon as erplora.com
-   accepts it, it turns "Sent".
+   accepts it, it turns "Sent". The automatic answer stops answering in that conversation.
 4. **Discard** (the bin) deletes what was written and folds the composer; with something written it asks first
    ("Discard the draft?", with **Cancel** and **Discard**).
 5. What is written and not sent stays in its conversation while the person is in the inbox: opening another
@@ -984,7 +1012,7 @@ connected, the Hub says so in its own words ("WhatsApp is not connected: connect
 never as Meta's reason. If erplora.com does not answer, does not confirm or asks to go slower, the bubble says "Not
 sent" with **Retry**, which hands it over again with the same key: it never goes out twice. It always goes out
 through the business's number, whoever retries it.
-Involved: erplora.com, Meta
+Involved: erplora.com, Meta, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F33 Send a template
 <!-- from WORKBOOK.md sha256:f56a514d3eae -->
@@ -1045,7 +1073,7 @@ If it fails: a status of a message the Hub does not know is ignored without an e
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F35 Change a conversation's status
-<!-- from WORKBOOK.md sha256:6b1174a07b73 -->
+<!-- from WORKBOOK.md sha256:ac0fc815a3a2 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -1053,10 +1081,11 @@ Steps:
 1. In the panel, press **Open**, **Pending** (waiting for the customer) or **Closed** (solved).
 2. The list shows it at once on every screen.
 3. If the customer writes again, the conversation goes back to **Open** by itself.
+4. When it is left **Closed**, the automatic answer answers in it again.
 In: the chosen status.
 Out: notice `whatsapp_inbox.conversation.status_changed`.
 If it fails: the reason inside the panel; the status does not change.
-Involved: no other app
+Involved: WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F36 Leave an internal note
 <!-- from WORKBOOK.md sha256:b08e689e6320 -->
@@ -1157,6 +1186,33 @@ Involved: APPOINTMENT-F03, APPOINTMENT-F06, APPOINTMENT-F30, CUSTOMER-F11, FLOW-
 WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33,
 WHATSAPP_INBOX-F38
 
+### WHATSAPP_INBOX-F41 The automatic answer goes quiet when a person answers
+<!-- from WORKBOOK.md sha256:100debadca8e -->
+Status: done
+Actor: employee, manager, administrator, owner
+Screen: Inbox; WhatsApp: the customer's chat
+Steps:
+1. With an automatic answer turned on, someone on the team steps into a conversation: they write to the
+   customer from the inbox or from the phone, take it or assign it to someone else.
+2. From then on the automatic answer does not answer in that conversation, not even what the assistant had half done. It
+   keeps answering in the others. What the automatic answer itself, another automation, the assistant or an API
+   key sends does not pause it.
+3. Opening the conversation shows, above the thread, "The automatic answer is paused in this conversation. The pause
+   ends: 18:30." (with the day, if it is not today), with **Resume the automatic answer** (only the icon).
+4. It comes back by itself 4 hours after the last thing the team did in it (each message counts from zero again) or when
+   the conversation is left **Closed**. With **Resume the automatic answer** it comes back at once.
+5. Once back, it answers from the customer's next message on, with what was said before, also what the team wrote
+   them: what came during the pause is not answered afterwards.
+In: who writes or assigns. To take a conversation without writing yet, **Assign to me** is enough.
+Out: the pause of that conversation and when it ends; on resuming it, the notice
+`whatsapp_inbox.conversation.auto_reply_resumed`. While it lasts, a customer who writes counts among those waiting for an
+answer (F09).
+If it fails: the reason inside the panel, and the pause stays. A proposal that was already waiting in **Waiting for your
+answer** is still there: with **Approve** it is made and the customer is answered, even if the conversation is paused.
+Involved: WHATSAPP_INBOX-F07, WHATSAPP_INBOX-F08, WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F15,
+WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F25, WHATSAPP_INBOX-F32, WHATSAPP_INBOX-F33,
+WHATSAPP_INBOX-F35, FLOW-F36
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:c13fabced482 -->
 
@@ -1169,12 +1225,12 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 (FLOW-F12), so its notices and answers by WhatsApp keep reading the number.
 
 ### What it offers: reads (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:763b3b989912 -->
+<!-- from WORKBOOK.md sha256:66e41774a1bc -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
 | `whatsapp_inbox.conversation.list` | Conversations, with search by contact or phone and filters by status, assignment, unread, who is waiting for an answer and card | F05, F09 |
-| `whatsapp_inbox.conversation.detail` | A conversation (by id, number or name) with its card, its assignment and whether the 24 h window is open | F05 |
+| `whatsapp_inbox.conversation.detail` | A conversation (by id, number or name) with its card, its assignment, whether the 24 h window is open and until when the automatic answer is paused in it | F05, F41 |
 | `whatsapp_inbox.conversation.by_phone` | The conversation of an exact number (international format), or none: to notify from another app | F23, F26 |
 | `whatsapp_inbox.conversation.summary` | Open, unread and waiting for an answer | F09 |
 | `whatsapp_inbox.conversation.count_awaiting_reply` | How many customers are waiting for an answer (open with the customer's last message or marked "Needs attention"): the bell counts it | F09 |
@@ -1193,13 +1249,16 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 | `whatsapp_inbox.agent.list` | The business's people a conversation can be assigned to | F07 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:f47003ba6149 -->
+<!-- from WORKBOOK.md sha256:5a04c348b69d -->
 
 | Operation | What it does | Flows |
 |---|---|---|
 | `whatsapp_inbox.message.send` | Saves and hands over a text (within 24 h) or an approved template, to a conversation or to a number; asks for a key per message | F32, F33 |
 | `whatsapp_inbox.message.retry` | Hands over again a message that did not go out, with the same key | F32, F33 |
 | `whatsapp_inbox.message.notify` | The send an automation can have (FLOW-F31): only to the live conversation of the exact international number, never a new one; text within 24 h and the approved template outside them; same way out as `message.send`. The exception is the appointment reminder (F39), which goes out by the inbox's template send (F33) and opens the conversation if the number has none | F19–F26, F39 |
+| `whatsapp_inbox.message.auto_reply` | What an automatic answer sends: the send of `message.notify`, text only, unless the conversation is paused because a person has it (then it sends nothing and says so), or it answers an **Approve**; no tool of the assistant and no route in the API | F19–F22, F24, F25, F41 |
+| `whatsapp_inbox.conversation.flag_unanswered` | Marks "Needs attention" the conversation of whoever got the message to wait and did not get your **Approve**, unless the last thing the business wrote them is a person's; only the automatic answers use it: no tool of the assistant and no route in the API | F20–F22, F24, F25 |
+| `whatsapp_inbox.conversation.resume_auto_reply` | The automatic answer answers again in a paused conversation | F41 |
 | `whatsapp_inbox.conversation.mark_read` | Leaves **Unread** at zero | F05 |
 | `whatsapp_inbox.conversation.assign` | Assigns or unassigns; "Assign to me" does not override someone else | F07 |
 | `whatsapp_inbox.conversation.set_status` | Open, pending or closed | F35 |
@@ -1233,19 +1292,21 @@ The system's (with no public route):
 | `whatsapp_inbox.conversation.erase_for_customer` | the reactions to Customers | F11 |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:e9fd3da5a500 -->
+<!-- from WORKBOOK.md sha256:8ef3b77a933b -->
 
-`whatsapp_inbox.message.received` (with the Hub's message it answers and the option tapped, F38),
+`whatsapp_inbox.message.received` (with the Hub's message it answers and the option tapped, F38, and whether the
+automatic answer is paused in its conversation, F41),
 `whatsapp_inbox.message.sent`, `whatsapp_inbox.message.status_changed`, `whatsapp_inbox.conversation.read`,
 `whatsapp_inbox.conversation.assigned`, `whatsapp_inbox.conversation.status_changed`,
-`whatsapp_inbox.conversation.customer_linked`, `whatsapp_inbox.conversation.flagged`, `whatsapp_inbox.conversation.erased`,
+`whatsapp_inbox.conversation.customer_linked`, `whatsapp_inbox.conversation.flagged`,
+`whatsapp_inbox.conversation.auto_reply_resumed`, `whatsapp_inbox.conversation.erased`,
 `whatsapp_inbox.note.added`, `whatsapp_inbox.note.deleted`, `whatsapp_inbox.channel.synced`,
 `whatsapp_inbox.channel.connected`, `whatsapp_inbox.channel.disconnected`, `whatsapp_inbox.template.created`, `whatsapp_inbox.template.updated`, `whatsapp_inbox.template.deleted`,
 `whatsapp_inbox.template_sample.uploaded`.
 They carry identifiers, never a number, a name or a text of the conversation.
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:c4c2dc904535 -->
+<!-- from WORKBOOK.md sha256:1af06e12ceef -->
 
 - **Customers** (required): `customer.customer.created` and `customer.customer.updated` link the conversations with no
   card of that number (F04); `customer.customer.merged` moves them to the card that stays (F12);
@@ -1257,6 +1318,7 @@ They carry identifiers, never a number, a name or a text of the conversation.
 | From | What for | Flows | Service |
 |---|---|---|---|
 | Automations | Whether an automatic answer is on and whether it brings a better version | F14, F15, F17, F18 | `flow.recipe.list` |
+| Automations | Whether the automatic answer is on, to say it is paused in a conversation | F41 | `flow.recipe.automation` |
 | Automations | Turn an automatic answer on | F14, F15 | `flow.recipe.enable` |
 | Automations | Pause it, also when the other one is turned on | F14, F15, F17 | `flow.recipe.disable` |
 | Automations | Take it back to the version the app brings | F18 | `flow.recipe.restore` |
@@ -1283,12 +1345,12 @@ They carry identifiers, never a number, a name or a text of the conversation.
   it and it said it could not). For the assistant, a "template" and a "message" are this inbox's.
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:de3054abf3ce -->
+<!-- from WORKBOOK.md sha256:825934a0c19f -->
 
 | Permission | Owner | Administrator | Manager | Employee |
 |---|---|---|---|---|
 | `whatsapp_inbox.view` (read, mark as read) | yes | yes | yes | yes |
-| `whatsapp_inbox.reply` (send, also choosing the file of a template's header; notify an exact number, retry, notes, status, card, assign a free one to yourself) | yes | yes | yes | yes |
+| `whatsapp_inbox.reply` (send, also choosing the file of a template's header; notify an exact number, resume the automatic answer, retry, notes, status, card, assign a free one to yourself) | yes | yes | yes | yes |
 | `whatsapp_inbox.assign` (assign to someone else, take it from someone else, delete other people's notes) | yes | yes | yes | no |
 | `whatsapp_inbox.configure` (Settings; connect, reconnect and disconnect the number; create, edit, resend and delete templates) | yes | yes | no | no |
 | `whatsapp_inbox.erase` (erase a number's data) | yes | yes | no | no |

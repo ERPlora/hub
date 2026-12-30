@@ -283,7 +283,7 @@ is accepted anyway.
 Involved: WEBSITE-F01, WEBSITE-F11
 
 ### WEBSITE-F05 Show the catalog
-<!-- from WORKBOOK.md sha256:c72800809bc8 -->
+<!-- from WORKBOOK.md sha256:88d02959d02a -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -293,7 +293,8 @@ Steps:
    website) or **Services** (those
    offered); only those of the apps on in the business are offered.
 3. If you want, choose the **Categories** (none = **All categories**; one that is deleted stops counting, and when none
-   is left they all show) and whether prices show with **Show prices**. It saves by itself, like the rest of the draft.
+   is left they all show; one made or renamed in its app is offered as it is on coming back to Website) and whether
+   prices show with **Show prices**. It saves by itself, like the rest of the draft.
 In: the source, the chosen categories and whether prices show.
 Out: on the preview and, once published, on the page: the catalog grouped by category in their order (what has no
 category, last), up to 200 items, with pills to jump between categories when there are two or more. Each product carries
@@ -315,7 +316,7 @@ error; if the categories cannot be read, «The categories could not be loaded» 
 Involved: INVENTORY-F27, INVENTORY-F36, SERVICE-F10, WEBSITE-F07, WEBSITE-F10, WEBSITE-F13
 
 ### WEBSITE-F06 See the preview
-<!-- from WORKBOOK.md sha256:ae7281797268 -->
+<!-- from WORKBOOK.md sha256:25fa911a355c -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator
 Screen: Website
@@ -323,7 +324,9 @@ Steps:
 1. On a computer the preview is beside the editor; on a tablet, on a phone or with the assistant open beside it, tap
    the **Preview** tab (**Edit** goes back to the editor).
 2. **Computer** shows it as in a computer's window, shrunk to fit its box, and **Phone** at a phone's width; **Reload
-   the preview** asks for it again, and it reloads on its own after each save.
+   the preview** asks for it again, and it reloads on its own after each save and on coming back to Website from
+   another screen, with whatever the other apps changed meanwhile (a product hidden or shown again, its price, its
+   name).
 In: the saved draft.
 Out: the draft painted by the same code as the public page, with the design, the colours and the catalog of that
 moment and what the business's other apps put on it: «Our menus», **Book** (also the header's first button) and
