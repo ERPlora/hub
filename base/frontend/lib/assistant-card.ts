@@ -15,7 +15,7 @@ const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:
 /** A day, an hour or a moment in the language of the person; any other text, as it is. */
 function textOf(text: string, zone: string | undefined): string {
   const language = document.documentElement.lang || 'en';
-  if (DAY.test(text)) return formatDateTime(text, language, { only: 'day' });
+  if (DAY.test(text)) return formatDateTime(text, language, { only: 'day', timeZone: 'UTC' });
   const moment = MOMENT.exec(text);
   if (!moment) return formatTimeOfDay(text, language);
   // With no zone it is already the hour of the clock: read and written in the same one, it does not move.
