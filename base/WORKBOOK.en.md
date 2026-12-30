@@ -3908,7 +3908,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:b1918519c9f8 -->
+<!-- from WORKBOOK.md sha256:0336a8fa682f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
