@@ -2,7 +2,7 @@
 // or only what the operations named use.
 import { describe, expect, it, vi } from 'vitest';
 
-import { definitionsOf, MAX_DEFINITIONS_CHARS } from './assistant-definitions';
+import { DEFINITION_FILES, definitionsOf, MAX_DEFINITIONS_CHARS } from './assistant-definitions';
 
 const SHOP = `export interface Operations {
   'shop.order.create': { input: OrderIn; output: OrderOut; };
@@ -51,9 +51,29 @@ type Tag =
   | 'blue';
 `;
 
+/** Lines of the file of inventory: another app adds a field to `ProductIn`, and TypeScript merges the two. */
+const INVENTORY = `export interface Operations {
+  'inventory.product.create': { input: ProductCreateIn; output: ProductOut; };
+}
+interface ProductCreateIn extends ProductIn {
+  attempt_key?: string;
+}
+interface ProductIn {
+  name: string;
+  sku: string;
+  price: number;
+}
+interface ProductIn {
+  /** On unless sent off. */
+  show_on_website?: boolean;
+}
+`;
+
 const files = { '../../../frontend/definitions/shop.d.ts': async () => SHOP };
 const told = (operations?: string[]) => definitionsOf('shop', operations, files);
 const declared = (text: string) => [...text.matchAll(/^(?:declare )?(?:interface|type|const) ([\w$]+)/gm)].map(([, name]) => name);
+const operationLines = (text: string) => [...text.matchAll(/^ {2}'([\w.]+)'/gm)].map(([, name]) => name);
+const built = Object.keys(DEFINITION_FILES);
 
 describe("an app's definitions", () => {
   it('come whole, as the build left them, when no operation is named', async () => {
@@ -107,5 +127,30 @@ describe("an app's definitions", () => {
 
   it('not built are an error that says how to build them', async () => {
     await expect(definitionsOf('shop', undefined, {})).rejects.toThrow('uv run pnpm build:definitions');
+  });
+});
+
+describe('a type declared more than once', () => {
+  it('comes with every declaration of it', async () => {
+    const text = await definitionsOf('inventory', ['inventory.product.create'], { 'inventory.d.ts': async () => INVENTORY });
+    expect(declared(text)).toEqual(['ProductCreateIn', 'ProductIn', 'ProductIn']);
+    expect(text).toContain('  price: number;');
+    expect(text).toContain('  show_on_website?: boolean;');
+  });
+
+  it.skipIf(built.length === 0)('comes with every declaration of it in each file the build leaves', async () => {
+    const twice: string[] = [];
+    for (const path of built) {
+      const text = await DEFINITION_FILES[path]();
+      const app = (path.split('/').at(-1) ?? '').replace(/\.d\.ts$/, '');
+      const told = declared(await definitionsOf(app, operationLines(text), DEFINITION_FILES));
+      const all = declared(text);
+      const count = (names: string[], name: string) => names.filter((one) => one === name).length;
+      for (const name of new Set(all.filter((one, at) => all.indexOf(one) !== at))) {
+        twice.push(`${app}: ${name}`);
+        expect(count(told, name), `${app}: ${name}`).toBe(count(all, name));
+      }
+    }
+    expect(twice.length).toBeGreaterThan(0);
   });
 });

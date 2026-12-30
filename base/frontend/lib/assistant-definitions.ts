@@ -17,10 +17,14 @@ const OPERATION = /^ {2}'([\w.]+)': .*$/gm;
 const DECLARATION = /^(?:\/\*\*(?:(?!\*\/)[\s\S])*\*\/\n)?(?:declare )?(?:interface|type|const) ([\w$]+)/gm;
 const COMMENT_OR_TEXT = /\/\*[\s\S]*?\*\/|'[^']*'|"[^"]*"/g;
 
-/** The types of the file by their names, each with its comment. */
+/** The types of the file by their names, each with its comment; a name declared twice, which TypeScript merges, keeps both. */
 function declarationsOf(text: string): Map<string, string> {
   const starts = [...text.matchAll(DECLARATION)];
-  return new Map(starts.map((start, at) => [start[1], text.slice(start.index, starts[at + 1]?.index)]));
+  const declarations = new Map<string, string>();
+  starts.forEach((start, at) => {
+    declarations.set(start[1], (declarations.get(start[1]) ?? '') + text.slice(start.index, starts[at + 1]?.index));
+  });
+  return declarations;
 }
 
 /** The types `text` uses, and the ones those use, in the order of the file. */
