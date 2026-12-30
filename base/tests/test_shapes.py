@@ -32,6 +32,7 @@ NOBODY_TYPES = {
     "customer.purpose": "the card always sends the same one",
     "expense.currency": "read from the document, not typed",
     "expense.period": "chosen in the period picker",
+    "flow.also": "the app that brings the automation says it",
     "flow.id": "the editor numbers the steps",
     "flow.name": "the Secrets box says in its own words how a secret is named",
     "flow.pinned": "actions and data chosen from the catalogue",
