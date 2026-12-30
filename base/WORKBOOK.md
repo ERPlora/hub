@@ -3160,7 +3160,10 @@ Pasos:
      menú termina de cerrarse, así que lo que se escribe enseguida va a la caja del chat y el Intro lo envía.
   2. El panel entra por la derecha. En una tableta o un ordenador ocupa una columna al lado de la pantalla y la
      empuja: se puede seguir trabajando con el panel abierto, y la pantalla se coloca por el ancho que le queda (en la
-     tableta, unos 460 px, como en el móvil) y se lee entera. En un móvil tapa la pantalla, sobre un velo oscuro.
+     tableta, unos 460 px, como en el móvil) y se lee entera. Una ventana que se abre con el panel al lado (un
+     formulario) se coloca también en lo que queda y deja tocar y escribir en el panel: se le puede pedir un cambio
+     sin cerrarla, y sigue abierta con lo que tenga. En un móvil tapa la pantalla, sobre un velo oscuro, y una ventana
+     que se abre lo tapa a él.
   3. Se cierra con la × «Cerrar», con la tecla Esc (esté donde esté el cursor), tocando el velo en el móvil, volviendo
      a pulsar los destellos o con «Ir a …» en una respuesta (BASE-F96). Esc cierra primero lo que está encima del
      panel: con un menú (como «⋮») o una ventana abiertos, aunque el menú aún se esté abriendo, cierra solo eso y el
@@ -3792,8 +3795,8 @@ Pasos:
      hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo tiene que aprobar un responsable, se le pide
      aquí mismo (BASE-F100).
   4. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
-     el asistente va a la pantalla, rellena sus campos y lo deja ahí: nunca pulsa «Guardar», «Enviar», «Cobrar» ni
-     «Borrar», que son de la persona.
+     el asistente va a la pantalla, rellena sus campos y lo deja ahí, sin el cursor en ninguno, para que el teclado de
+     una tableta no tape lo rellenado: nunca pulsa «Guardar», «Enviar», «Cobrar» ni «Borrar», que son de la persona.
   5. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
      dice.
   6. Volver a pulsar el robot cierra el panel. El dispositivo recuerda cuál de los dos usó la última vez.

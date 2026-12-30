@@ -3265,7 +3265,7 @@ it.".
 Involved: BASE-F90
 
 ### BASE-F92 Open and close the assistant's panel
-<!-- from WORKBOOK.md sha256:1f8d28d1927d -->
+<!-- from WORKBOOK.md sha256:8522b7996276 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3277,7 +3277,10 @@ Steps:
      closing, so what they type straight away goes to the chat's box and Enter sends it.
   2. The panel comes in from the right. On a tablet or a computer it takes a column beside the screen and pushes it:
      they can keep working with the panel open, and the screen lays itself out by the width it has left (on the
-     tablet, about 460 px, as on a phone) and reads whole. On a phone it covers the screen, over a dark veil.
+     tablet, about 460 px, as on a phone) and reads whole. A window opened with the panel beside it (a form) also
+     sits in what is left and lets them tap and type in the panel: they can ask it for a change without closing the
+     window, which stays open with what it has. On a phone it covers the screen, over a dark veil, and a window that
+     opens covers it.
   3. It closes with the "Close" ×, with the Esc key (wherever the cursor is), by tapping the veil on a phone, by
      tapping the sparkles again or with "Go to …" in an answer (BASE-F96). Esc first closes what is over the panel:
      with a menu (such as "⋮") or a window open, even while the menu is still opening, it closes only that and the
@@ -3905,7 +3908,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:1c2e28b972d4 -->
+<!-- from WORKBOOK.md sha256:3ea20c7a6737 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3919,8 +3922,9 @@ Steps:
      with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they are asked right here
      (BASE-F100).
   4. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the
-     assistant goes to the screen, fills its fields and leaves it there: it never presses "Save", "Send", "Charge" or
-     "Delete", which are the person's.
+     assistant goes to the screen, fills its fields and leaves it there, with the cursor in none of them, so a
+     tablet's keyboard does not cover what was filled: it never presses "Save", "Send", "Charge" or "Delete", which are
+     the person's.
   5. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
      tells them so.
   6. Tapping the robot again closes the panel. The device remembers which of the two was used last.
