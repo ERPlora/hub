@@ -1,6 +1,7 @@
 // The fields of a screen as a person reads them: label, kind, value, whether required, options and the error painted
 // under each one.
 import { FIELD_HOSTS, PAINTS_ITS_MESSAGE, shownMessageOf } from '../../../../packages/ui/src/components/FormModal/formFields';
+import { isoOf } from './iso';
 import { clean, isSeen } from './layer';
 
 export type FieldKind = 'text' | 'number' | 'email' | 'phone' | 'long_text' | 'date' | 'time' | 'choice' | 'choices' | 'yes_no' | 'search' | 'search_choice';
@@ -97,7 +98,8 @@ export function valueOf(el: Field): FieldValue {
   const options = optionsOf(el);
   if (kind === 'choices') return options.filter(({ value }) => asList(el.value).includes(value)).map(({ label }) => label);
   if (options.length) return options.find(({ value }) => value === el.value)?.label ?? '';
-  return el.value === null || el.value === undefined ? '' : String(el.value);
+  const written = el.value === null || el.value === undefined ? '' : String(el.value);
+  return kind === 'date' || kind === 'time' ? isoOf(kind, written) : written;
 }
 
 const text = (value: unknown): string => (typeof value === 'string' ? clean(value) : '');

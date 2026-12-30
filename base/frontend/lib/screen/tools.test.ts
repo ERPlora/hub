@@ -89,6 +89,17 @@ describe('screen_read', () => {
     await expect(read({ route: 'https://example.com' })).rejects.toThrow('Give a route of this app');
   });
 
+  it('goes to the route and presses nothing when it is given a number too, which is of the reading before', async () => {
+    const { read, router, model } = await bookings();
+    const n = numberOf(await read(), 'New booking');
+    for (const press of [n, n + 2]) {
+      const screen = await read({ route: '/customer/customers', press });
+      expect(screen.route).toBe('/customer/customers');
+      expect((screen as { note?: string }).note).toBe('Nothing was pressed: `press` takes a number of the last reading, which is now this one.');
+    }
+    expect([router.currentRoute.value.fullPath, model.open.value]).toEqual(['/customer/customers', false]);
+  });
+
   it('presses what opens and reads the window it opened', async () => {
     const { read } = await bookings();
     const window = await read({ press: numberOf(await read(), 'New booking') });
@@ -171,7 +182,7 @@ describe('screen_fill', () => {
       { field: numberOf(window, 'Name'), value: 'Marta Ruiz' },
       { field: numberOf(window, 'Date'), value: '2027-01-15' },
     ]);
-    expect(answer.fields).toEqual([expect.objectContaining({ status: 'set' }), expect.objectContaining({ label: 'Date', status: 'set', value: '01/15/2027' })]);
+    expect(answer.fields).toEqual([expect.objectContaining({ status: 'set' }), expect.objectContaining({ label: 'Date', status: 'set', value: '2027-01-15' })]);
     expect(model.day.value).toBe('2027-01-15');
     expect(focused !== null && document.activeElement === focused).toBe(true);
   });

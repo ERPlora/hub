@@ -32,6 +32,9 @@ const FILL_PARAMETERS = {
 
 type Status = 'set' | 'missing' | 'invalid' | 'read_only' | 'changed' | 'person';
 
+/** A number given with a route is of the screen it leaves, or a guess at one not read yet. */
+const NOT_PRESSED = 'Nothing was pressed: `press` takes a number of the last reading, which is now this one.';
+
 interface Outcome {
   field: number;
   label?: string;
@@ -88,11 +91,12 @@ function readTool(screen: Screen, router: Router): AssistantPageTool {
     description: READ,
     parameters: READ_PARAMETERS,
     run: async ({ route, press: n }) => {
-      if (route !== undefined && n !== undefined) throw new Error('Give a route or a number to press, not both.');
       if (route !== undefined) {
         await goTo(router, route);
         await settled();
-      } else if (n !== undefined) await pressNumber(screen, n);
+        return n === undefined ? screen.read() : { note: NOT_PRESSED, ...screen.read() };
+      }
+      if (n !== undefined) await pressNumber(screen, n);
       return screen.read();
     },
   };
