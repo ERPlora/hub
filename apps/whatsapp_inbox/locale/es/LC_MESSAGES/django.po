@@ -1079,3 +1079,12 @@ msgid_plural "With your name in front, the message can have up to %(count)d char
 msgstr[0] "Con tu nombre delante, el mensaje puede tener hasta %(count)d carácter: acórtalo."
 msgstr[1] "Con tu nombre delante, el mensaje puede tener hasta %(count)d caracteres: acórtalo."
 msgstr[2] "Con tu nombre delante, el mensaje puede tener hasta %(count)d caracteres: acórtalo."
+
+msgid "Let me check it with the salon, I will confirm shortly."
+msgstr "Lo consulto con el salón y te confirmo enseguida."
+
+msgid "Let me check it with the restaurant, I will confirm shortly."
+msgstr "Lo consulto con el restaurante y te confirmo enseguida."
+
+msgid "automatic reply paused until"
+msgstr "respuesta automática en pausa hasta"

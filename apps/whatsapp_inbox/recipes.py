@@ -2,7 +2,8 @@
 FLOW-F33 of ``apps/flow``).
 
 Data only: Automatizaciones offers them under «Comes with WhatsApp inbox» and turns one on with exactly the
-permissions in ``grants``. They write to a customer only through ``whatsapp_inbox.message.notify`` (FLOW-F31): the
+permissions in ``grants``. They write to a customer only through ``whatsapp_inbox.message.notify`` (FLOW-F31) and the
+answers to what the customer writes through ``whatsapp_inbox.message.auto_reply`` (WHATSAPP_INBOX-F41): the
 live conversation of exactly the number on their card (an appointment) or on the reservation (a table), text within
 their 24 hours and the approved template after them. Each reason not to write ends the run at a step of its own (no
 phone, no conversation), never as an error. A recipe naming an app this business does not have (Citas, Reservas) is
@@ -140,7 +141,7 @@ RECIPES = [
 # ── The answers that read what the customer writes (WHATSAPP_INBOX-F14, F15, F20 to F22, F24, F25) ────────────────
 #
 # Each one starts on a live message of the customer (never the echo of what the business wrote from its phone, never
-# the old chats connecting the number brought) and stops at once for a message with no text. Unless WhatsApp cannot
+# the old chats connecting the number brought) that no person of the team has taken (F41), and stops at once for a message with no text. Unless WhatsApp cannot
 # send now (the number unconnected, the month's messages spent: the conversation is marked «Needs attention» and
 # nothing goes), it thanks them at once, when the conversation starts, and asks the assistant with what was said before
 # (``steps.s1.history``), «Ask me first» (FLOW-F37, F38): a read runs at once, a booking, a change or a cancellation
@@ -153,7 +154,6 @@ RECIPES = [
 # the step (``pinned``, FLOW-F38) and never told to the assistant, which neither sees it nor can change it: each app
 # takes that card before any name, and refuses a booking that is not theirs.
 
-#: Sends to exactly the customer who wrote, in her own conversation (FLOW-F31).
 _SEND_REASON = _("Sends the customer the WhatsApp, only in her own conversation.")
 _READ_REASON = _(
     "Reads the message the customer wrote, what was said before in her conversation, its number and what to call her."
@@ -166,19 +166,40 @@ _FLAG_REASON = _(
 #: Says nothing of the diary nor the book: the assistant may fail after the booking the business said yes to is made.
 _SORRY = _("Sorry, I cannot answer you right now. Someone from the team will write to you here as soon as they can.")
 
+#: What starts an answer: a live message of the customer in a conversation no person of the team has. A condition here
+#: also holds for the answers turned on before it was added (FLOW-F36).
+_STARTS = {
+    "kind": "event",
+    "event": "whatsapp_inbox.message.received",
+    "filter": {
+        "input.direction": {"eq": "inbound"},
+        "input.source": {"eq": "live"},
+        "input.auto_reply_paused": {"eq": False},
+    },
+}
+_AUTO_REPLY = "whatsapp_inbox.message.auto_reply"
+
+
+def _waiting(text) -> dict:
+    """Tells whoever asked for a change that it waits for the owner's yes, in the assistant's words or in ``text``."""
+    return {"operation": _AUTO_REPLY, "params": {"phone": "steps.s1.phone", "text": text}, "said": "text"}
+
 
 def _answer_steps(assistant: str, thanks) -> tuple[list[dict], list[dict]]:
     """``(head, tail)``: the steps around the answer's own. The head reads the message, stops on one with no text and,
     when nothing can be sent, marks the conversation and stops; then, when nothing was said before, it thanks them. The
     tail, after the assistant's step ``assistant``, sends what it answered or, when it failed or said
-    nothing, the apology and the mark."""
+    nothing, the apology and the mark: nothing of it once a person has the conversation, but the answer to the owner's yes."""
     flag = {"id": "", "kind": "command", "operation": "whatsapp_inbox.conversation.flag", "params": {"id": "steps.s1.conversation_id"}}
     failed = {f"steps.{assistant}.failed": {"eq": True}}
     silent = {f"steps.{assistant}.text": {"eq": ""}}
 
-    def send(step_id: str, text, run_if: dict | None = None) -> dict:
-        step = {"id": step_id, "kind": "command", "operation": "whatsapp_inbox.message.notify", "params": {"phone": "steps.s1.phone", "text": text}}
-        return {**step, "run_if": run_if} if run_if else step
+    def send(step_id: str, text, run_if: dict, **more) -> dict:
+        params = {"phone": "steps.s1.phone", "text": text, **more}
+        return {"id": step_id, "kind": "command", "operation": _AUTO_REPLY, "params": params, "run_if": run_if}
+
+    def mark(step_id: str, run_if: dict, sorry_id: str) -> dict:
+        return {**flag, "id": step_id, "run_if": {**run_if, f"steps.{sorry_id}.sent": {"eq": True}}}
 
     head = [
         {"id": "s1", "kind": "query", "operation": "whatsapp_inbox.message.get", "params": {"id": "input.id"}},
@@ -187,13 +208,14 @@ def _answer_steps(assistant: str, thanks) -> tuple[list[dict], list[dict]]:
         {"id": "s4", "kind": "condition", "when": {"steps.s1.can_send": {"eq": True}}},
         send("s5", thanks, {"steps.s1.history": {"eq": ""}}),
     ]
-    number = int(assistant[1:])
+    reply, sorry_failed, mark_failed, sorry_silent, mark_silent = (f"s{int(assistant[1:]) + n}" for n in range(1, 6))
+    answered = {f"steps.{assistant}.text": {"exists": True, "neq": ""}}
     tail = [
-        send(f"s{number + 1}", "{{steps.%s.text}}" % assistant, {f"steps.{assistant}.text": {"exists": True, "neq": ""}}),
-        send(f"s{number + 2}", _SORRY, failed),
-        {**flag, "id": f"s{number + 3}", "run_if": failed},
-        send(f"s{number + 4}", _SORRY, silent),
-        {**flag, "id": f"s{number + 5}", "run_if": silent},
+        send(reply, "{{steps.%s.text}}" % assistant, answered, after_yes=f"steps.{assistant}.approved"),
+        send(sorry_failed, _SORRY, failed),
+        mark(mark_failed, failed, sorry_failed),
+        send(sorry_silent, _SORRY, silent),
+        mark(mark_silent, silent, sorry_silent),
     ]
     return head, tail
 
@@ -315,11 +337,7 @@ RECIPES += [
             "When it cannot answer, she gets an apology and her conversation is marked “Needs attention” in the inbox. "
             "A customer with no card gets one, marked as having come by WhatsApp."
         ),
-        "trigger": {
-            "kind": "event",
-            "event": "whatsapp_inbox.message.received",
-            "filter": {"input.direction": {"eq": "inbound"}, "input.source": {"eq": "live"}},
-        },
+        "trigger": _STARTS,
         "steps": [
             *_APPOINTMENT_HEAD,
             *_CARD,
@@ -335,6 +353,7 @@ RECIPES += [
                 "id": "s10",
                 "kind": "assistant",
                 "prompt": APPOINTMENT_PROMPT,
+                "waiting": _waiting(_("Let me check it with the salon, I will confirm shortly.")),
                 "tools": [
                     "appointment.availability.slots",
                     "appointment.appointment.create",
@@ -361,7 +380,7 @@ RECIPES += [
         "grants": {
             "whatsapp_inbox.message.get": _READ_REASON,
             "whatsapp_inbox.conversation.flag": _FLAG_REASON,
-            "whatsapp_inbox.message.notify": _SEND_REASON,
+            _AUTO_REPLY: _SEND_REASON,
             **_CARD_REASONS,
             "appointment.settings.get": _("Reads your booking rules, to follow them. It only reads them."),
             "appointment.appointment.list_for_customer": _(
@@ -396,11 +415,7 @@ RECIPES += [
             "their conversation is marked “Needs attention” in the inbox. A guest with no card gets one, marked as "
             "having come by WhatsApp."
         ),
-        "trigger": {
-            "kind": "event",
-            "event": "whatsapp_inbox.message.received",
-            "filter": {"input.direction": {"eq": "inbound"}, "input.source": {"eq": "live"}},
-        },
+        "trigger": _STARTS,
         "steps": [
             *_TABLE_HEAD,
             *_CARD,
@@ -415,6 +430,7 @@ RECIPES += [
                 "id": "s10",
                 "kind": "assistant",
                 "prompt": TABLE_PROMPT,
+                "waiting": _waiting(_("Let me check it with the restaurant, I will confirm shortly.")),
                 "tools": [
                     "reservation.availability.day",
                     "reservation.availability.tables",
@@ -442,7 +458,7 @@ RECIPES += [
         "grants": {
             "whatsapp_inbox.message.get": _READ_REASON,
             "whatsapp_inbox.conversation.flag": _FLAG_REASON,
-            "whatsapp_inbox.message.notify": _SEND_REASON,
+            _AUTO_REPLY: _SEND_REASON,
             **_CARD_REASONS,
             "reservation.settings.get": _("Reads your book's rules, to follow them. It only reads them."),
             "reservation.reservation.list": _(

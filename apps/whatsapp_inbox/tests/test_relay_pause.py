@@ -1,0 +1,168 @@
+"""The automatic reply keeps quiet while a person of the team has the conversation (WHATSAPP_INBOX-F41) and tells whoever
+waits for the owner's yes that it is being checked (F21, F24), end to end as ``test_relay_auto_replies.py``."""
+
+import datetime as dt
+
+import pytest
+from django.utils import timezone
+
+from apps.appointment.tests import conftest as appointments
+from apps.flow.models import FlowRun, Question
+from apps.reservation.models import Reservation
+from apps.whatsapp_inbox.models.conversations import Conversation
+from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, ctx_for, receive, run, send
+from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
+    CHAT,
+    CREATE_APPOINTMENT,
+    DIARY_WAIT,
+    THANKS,
+    answer_yes,
+    booking,
+    door_takes,
+    outbound,
+    restaurant,
+    salon,
+)
+from base.tests.assistant_turns import said, wants
+
+pytestmark = HUB_DB_COMMITTED
+
+#: Appointments' fixture: any time of the day can be booked.
+anytime = appointments.anytime
+WAIT = "Lo consulto con el restaurante y te confirmo enseguida."
+
+
+def writes(text: str, number: int) -> None:
+    receive(f"wamid.IN{number}", "34600111222", contact_name="Lucía", text=text, sent_at=NOW.isoformat())
+
+
+def echo() -> None:
+    receive("wamid.ECHO", "34600111222", direction="outbound", text="Hola Lucía, soy Luis", contact_name="", sent_at=NOW.isoformat())
+
+
+def table(**fields) -> dict:
+    day = timezone.localdate() + dt.timedelta(days=3)
+    asked = {"guest_name": "Lucía", "date": day.isoformat(), "time": "21:00", "party_size": 4, "source": "whatsapp"}
+    return wants("reservation.reservation.create", asked | fields)
+
+
+@pytest.mark.parametrize("person", ["inbox", "phone", "assigned"])
+def test_once_a_person_has_the_conversation_the_automatic_reply_keeps_quiet_in_it(gateway, tick, make_user, person):
+    restaurant()
+    door_takes(gateway, 3)
+    gateway.reply(CHAT, json=said("¿Para qué día?"))
+    writes("Quiero una mesa", 1)
+    tick()
+    conversation = Conversation.objects.get()
+    luis = ctx_for("hub_admin", actor=make_user("luis"))
+    if person == "inbox":
+        send({"id": str(conversation.id), "text": "Hola Lucía, soy Luis"}, luis)
+    elif person == "phone":
+        echo()
+    else:
+        run("whatsapp_inbox.conversation.assign", {"id": str(conversation.id), "assignee": "me"}, luis)
+    before = outbound()
+
+    writes("El sábado a las 21", 2)
+    tick()
+
+    assert outbound() == before
+    assert len(gateway.sent(CHAT)) == 1
+    assert FlowRun.objects.count() == 1
+
+
+def test_resumed_it_answers_the_next_message_with_what_the_person_said(gateway, tick):
+    restaurant()
+    door_takes(gateway, 3)
+    gateway.reply(CHAT, json=said("¡Hola! ¿Qué necesitas?"))
+    writes("Hola", 1)
+    tick()
+    echo()
+    run("whatsapp_inbox.conversation.resume_auto_reply", {"id": str(Conversation.objects.get().id)})
+    gateway.reply(CHAT, json=said("¿Cuántos sois?"))
+    writes("Una mesa el sábado a las 21", 2)
+
+    tick()
+
+    assert "Business: Hola Lucía, soy Luis" in gateway.sent(CHAT)[-1].body["messages"][0]["content"]
+    assert outbound()[-1] == "¿Cuántos sois?"
+
+
+def test_a_person_who_steps_in_while_the_assistant_thinks_is_the_only_voice(gateway, tick, monkeypatch):
+    from base.assistant import once
+
+    restaurant()
+    door_takes(gateway, 1)
+    gateway.reply(CHAT, json=said("¿Para qué día?"))
+    turn = once.turn
+
+    def answered_meanwhile(*args, **kwargs):
+        echo()
+        return turn(*args, **kwargs)
+
+    monkeypatch.setattr(once, "turn", answered_meanwhile)
+    writes("Quiero una mesa", 1)
+
+    tick()
+
+    assert outbound() == [THANKS, "Hola Lucía, soy Luis"]
+    assert Conversation.objects.get().needs_attention is False
+
+
+def test_the_guest_who_waits_for_your_yes_is_told_once_in_their_language(
+    gateway, tick, django_capture_on_commit_callbacks
+):
+    restaurant()
+    door_takes(gateway, 4)
+    gateway.reply(CHAT, json=said("¿Cuántos sois?"))
+    gateway.reply(CHAT, json=table(meanwhile=WAIT))
+    gateway.reply(CHAT, json=said("¡Listo! Mesa para 4 a las 21:00."))
+    writes("Mesa el sábado a las 21", 1)
+    tick()
+    writes("Somos 4", 2)
+    tick()
+
+    assert outbound() == [THANKS, "¿Cuántos sois?", WAIT]
+    assert Reservation.objects.count() == 0
+    tick()
+    assert outbound()[-1] == WAIT and len(outbound()) == 3
+
+    # A person writes meanwhile: your yes is still answered.
+    echo()
+    answer_yes(django_capture_on_commit_callbacks)
+    tick()
+    assert Reservation.objects.get().party_size == 4
+    assert outbound() == [THANKS, "¿Cuántos sois?", WAIT, "Hola Lucía, soy Luis", "¡Listo! Mesa para 4 a las 21:00."]
+
+
+def test_she_waits_for_the_salon_with_its_own_words_when_the_assistant_gives_none(gateway, tick, anytime):
+    cut, ana = salon()
+    door_takes(gateway, 2)
+    gateway.reply(CHAT, json=wants(CREATE_APPOINTMENT, booking(cut, ana, "11:30")))
+    writes("Un corte el lunes a las 11:30", 1)
+
+    tick()
+
+    assert outbound()[-1] == DIARY_WAIT
+    assert Question.objects.get().status == Question.Status.PENDING
+
+
+def test_a_person_who_has_the_conversation_is_not_talked_over_by_the_notice_to_wait(gateway, tick, monkeypatch):
+    from base.assistant import once
+
+    restaurant()
+    door_takes(gateway, 1)
+    gateway.reply(CHAT, json=table(meanwhile=WAIT))
+    turn = once.turn
+
+    def answered_meanwhile(*args, **kwargs):
+        echo()
+        return turn(*args, **kwargs)
+
+    monkeypatch.setattr(once, "turn", answered_meanwhile)
+    writes("Mesa para 4 el sábado a las 21", 1)
+
+    tick()
+
+    assert WAIT not in outbound()
+    assert Question.objects.get().status == Question.Status.PENDING

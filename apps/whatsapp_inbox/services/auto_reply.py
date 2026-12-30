@@ -1,0 +1,70 @@
+"""The automatic reply in a conversation a person of the team has (WHATSAPP_INBOX-F41): what it sends, only while nobody
+has it, and resuming it by hand."""
+
+from live.context import OperationContext
+from live.operations import INTERNAL, operation
+from live.outbox import record_event
+
+from apps.whatsapp_inbox import clock, events
+from apps.whatsapp_inbox.notify_schemas import NotifyIn
+from apps.whatsapp_inbox.queries.conversations import conversation_out, find_conversation
+from apps.whatsapp_inbox.queries.reads import live_conversations
+from apps.whatsapp_inbox.schemas.auto_reply import AutoReplyIn, AutoReplyOut
+from apps.whatsapp_inbox.schemas.conversations import ConversationOut
+from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
+from base.services import auto_reply
+
+from .sending import notify
+from .writes import _save
+
+
+# Not an assistant tool: its people write with ``message.send``; this is what the ready-made replies send.
+@operation(
+    "whatsapp_inbox.message.auto_reply",
+    kind="command",
+    permission="whatsapp_inbox.reply",
+    input=AutoReplyIn,
+    output=AutoReplyOut,
+    ai=INTERNAL,
+)
+def send_auto_reply(ctx: OperationContext, data: AutoReplyIn) -> dict:
+    # Locked: a person who writes at the same time goes first or sees the reply already sent, never both at once.
+    conversation = live_conversations().select_for_update().filter(phone=data.phone).first()
+    if conversation is not None and conversation.auto_reply_paused(clock.now()) and not data.after_yes:
+        return {"sent": False, "message_id": None}
+    return {"sent": True, "message_id": notify(ctx, NotifyIn(phone=data.phone, text=data.text)).id}
+
+
+@operation(
+    "whatsapp_inbox.conversation.resume_auto_reply",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="whatsapp_inbox.reply",
+    input=ConversationRefIn,
+    output=ConversationOut,
+    expose_api=True,
+    ai={
+        "asks": {
+            "en": (
+                "let the automatic reply answer Nuria again",
+                "resume the bot in Jorge's WhatsApp",
+                "I'm done with Elena, the automatic reply can carry on",
+            ),
+            "es": (
+                "que la respuesta automática vuelva a contestar a Nuria",
+                "reanuda el bot en el WhatsApp de Jorge",
+                "ya he acabado con Elena, que siga la respuesta automática",
+            ),
+        },
+        "description": "Lets the automatic reply answer again in a WhatsApp conversation where it is paused because a "
+        "person of the team has it: from the customer's next message on.",
+        "risk": "normal",
+        "check": "whatsapp_inbox.conversation.find",
+    },
+)
+def resume_auto_reply(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
+    if conversation.auto_reply_paused(clock.now()):
+        _save(conversation, *auto_reply.resume(conversation))
+        record_event(ctx, events.AUTO_REPLY_RESUMED, {"id": str(conversation.id)})
+    return conversation_out(ctx, conversation)

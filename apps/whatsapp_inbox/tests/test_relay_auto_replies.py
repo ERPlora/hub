@@ -51,6 +51,7 @@ TABLE_REF = "whatsapp_inbox/reservation_from_whatsapp"
 BOOKING_REF = "whatsapp_inbox/appointment_from_whatsapp"
 LUCIA = "+34600111222"
 THANKS = "Thanks for writing! Let me check the reservations book and I will come straight back to you."
+WAIT = "Let me check it with the restaurant, I will confirm shortly."
 SORRY = "Sorry, I cannot answer you right now. Someone from the team will write to you here as soon as they can."
 
 
@@ -198,7 +199,7 @@ def test_a_guest_asks_for_a_table_and_after_the_owner_s_yes_it_is_booked_with_th
 
     tick()
 
-    assert outbound() == [THANKS]
+    assert outbound() == [THANKS, WAIT]
     [asked] = gateway.sent(CHAT)
     assert offered(asked) == [
         "reservation__availability__day",
@@ -383,7 +384,7 @@ def test_a_guest_cancels_their_table_and_after_the_owner_s_yes_it_is_cancelled(
     booked.refresh_from_db()
     assert booked.status != Reservation.Status.CANCELLED  # it waits for the yes
     assert Question.objects.count() == 1
-    assert outbound() == [THANKS]
+    assert outbound() == [THANKS, WAIT]
 
     answer_yes(django_capture_on_commit_callbacks)
     tick()
@@ -615,6 +616,7 @@ RESCHEDULE_APPOINTMENT = "appointment.appointment.reschedule"
 CANCEL_APPOINTMENT = "appointment.appointment.cancel"
 SLOTS = "appointment.availability.slots"
 DIARY_THANKS = "Thanks for writing! Let me check the diary and I will come straight back to you."
+DIARY_WAIT = "Let me check it with the salon, I will confirm shortly."
 
 
 def salon():
@@ -646,7 +648,7 @@ def test_she_has_no_card_asks_for_an_appointment_and_after_the_owner_s_yes_it_is
 
     tick()
 
-    assert outbound() == [DIARY_THANKS]
+    assert outbound() == [DIARY_THANKS, DIARY_WAIT]
     card, asked, prompt = card_made_and_what_was_asked(gateway)
     assert "] Customer: ¿Tenéis hueco el lunes a las 10 para un corte?\n———\n" in prompt  # her words alone on their lines
     assert LUCIA in prompt and str(card.id) not in prompt  # her card is fixed on a booking, never told
@@ -690,8 +692,8 @@ def test_she_has_no_card_asks_for_an_appointment_and_after_the_owner_s_yes_it_is
     )
     assert (appointment.customer_phone, appointment.start) == (LUCIA, at(MONDAY, "10:00"))
     assert Customer.objects.count() == 1
-    assert outbound() == [DIARY_THANKS, "¡Apuntada! El salón te confirma el lunes a las 10:00 con Ana."]
-    assert [json.loads(seen.raw)["to"] for seen in gateway.sent(SEND)] == [LUCIA, LUCIA]
+    assert outbound() == [DIARY_THANKS, DIARY_WAIT, "¡Apuntada! El salón te confirma el lunes a las 10:00 con Ana."]
+    assert [json.loads(seen.raw)["to"] for seen in gateway.sent(SEND)] == [LUCIA, LUCIA, LUCIA]
     assert FlowRun.objects.get().status == FlowRun.Status.SUCCEEDED
     conversation = Conversation.objects.get()
     assert (conversation.customer_id, conversation.needs_attention) == (card.id, False)
@@ -920,7 +922,7 @@ def test_a_customer_cancels_her_appointment_with_any_professional_after_the_owne
 
     hers.refresh_from_db()
     assert hers.status == "confirmed"  # it waits for the yes
-    assert outbound() == [DIARY_THANKS]
+    assert outbound() == [DIARY_THANKS, DIARY_WAIT]
 
     answer_yes(django_capture_on_commit_callbacks)
     tick()

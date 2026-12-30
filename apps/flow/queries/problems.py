@@ -81,51 +81,65 @@ def operation_problem(  # noqa: PLR0911
     return None
 
 
-def catalog_problems(scope: Scope, trigger: Any, steps: list[Any]) -> tuple[dict[str, str], str]:  # noqa: C901, PLR0912
+def _secret_problems(step: Any, kept: set[str]) -> dict[str, str]:
+    """The secrets a call names that are not kept (FLOW-F26), each next to the field that reads it."""
+    fields = (("url", step.url), ("headers", " ".join(step.headers.values())), ("body", step.body))
+    return {
+        next(field for field, text in fields if f"secret.{name}" in text): str(NO_SECRET) % {"name": name}
+        for name in reversed(document.secret_names(step.model_dump()))
+        if name not in kept
+    }
+
+
+def _tool_problem(scope: Scope, name: str, *, asking: bool) -> tuple[str, str] | None:
+    problem = operation_problem(scope, name, asking=asking)
+    if problem is None and not hub_assistant.tools.is_tool(grantable_operations(scope)[name]):
+        return "invalid_payload", str(NOT_FOR_THE_ASSISTANT) % {"name": _action(name)}
+    return problem
+
+
+def _assistant_problems(scope: Scope, step: Any) -> dict[str, tuple[str, str]]:
+    """``{field: (code, message)}`` of an «Ask the assistant» step: the first tool it may not use, its fixed data and
+    its notice to wait."""
+    found = {}
+    tools = (_tool_problem(scope, name, asking=step.mode == "ask") for name in step.tools)
+    if (problem := next((problem for problem in tools if problem is not None), None)) is not None:
+        found["tools"] = problem
+    if (pinned := pinned_problem(scope, step.tools, step.pinned or {})) is not None:
+        found["pinned"] = ("invalid_payload", pinned)
+    waiting = operation_problem(scope, step.waiting.operation, "command") if step.waiting else None
+    if waiting is not None:
+        found["waiting"] = waiting
+    return found
+
+
+def _event_problem(scope: Scope, event: str) -> str | None:
+    if event in catalog_events(scope):
+        return None
+    off = _events_of(installed_apps()).get(event)
+    if off is None:
+        return str(UNKNOWN_EVENT) % {"name": _event(event)}
+    return str(OFF_EVENT) % {"name": _event(event), "app": str(off.verbose_name)}
+
+
+def catalog_problems(scope: Scope, trigger: Any, steps: list[Any]) -> tuple[dict[str, str], str]:
     """What a document names that this business does not have, by field (``trigger.event``,
     ``steps.<n>.operation``), and the code of the refusal: ``flow.high_risk`` when a step needs a
     person in front, ``invalid_payload`` otherwise."""
     problems: dict[str, str] = {}
-    code = "invalid_payload"
-    if trigger is not None and trigger.kind == "event" and trigger.event not in catalog_events(scope):
-        off = _events_of(installed_apps()).get(trigger.event)
-        problems["trigger.event"] = (
-            str(OFF_EVENT) % {"name": _event(trigger.event), "app": str(off.verbose_name)}
-            if off is not None
-            else str(UNKNOWN_EVENT) % {"name": _event(trigger.event)}
-        )
-    kept = None
+    codes: set[str] = set()
+    if trigger is not None and trigger.kind == "event" and (problem := _event_problem(scope, trigger.event)):
+        problems["trigger.event"] = problem
+    kept = set(Secret.objects.values_list("name", flat=True)) if any(step.kind == "http" for step in steps) else set()
     for index, step in enumerate(steps):
+        found: dict[str, tuple[str, str]] = {}
         if step.kind == "http":
-            # A call names kept secrets: each must exist (FLOW-F26), named next to the field that reads it.
-            kept = set(Secret.objects.values_list("name", flat=True)) if kept is None else kept
-            for name in document.secret_names(step.model_dump()):
-                if name not in kept:
-                    field = next(
-                        part
-                        for part, text in (("url", step.url), ("headers", " ".join(step.headers.values())), ("body", step.body))
-                        if f"secret.{name}" in text
-                    )
-                    problems.setdefault(f"steps.{index}.{field}", str(NO_SECRET) % {"name": name})
-            continue
-        if step.kind == "assistant":
-            for name in step.tools:
-                problem = operation_problem(scope, name, asking=step.mode == "ask")
-                if problem is None and not hub_assistant.tools.is_tool(grantable_operations(scope)[name]):
-                    problem = ("invalid_payload", str(NOT_FOR_THE_ASSISTANT) % {"name": _action(name)})
-                if problem is not None:
-                    problem_code, problems[f"steps.{index}.tools"] = problem
-                    code = HIGH_RISK_CODE if problem_code == HIGH_RISK_CODE else code
-                    break
-            problem = pinned_problem(scope, step.tools, step.pinned or {})
-            if problem is not None:
-                problems[f"steps.{index}.pinned"] = problem
-            continue
-        if step.kind not in ("command", "query"):
-            continue
-        problem = operation_problem(scope, step.operation, step.kind)
-        if problem is not None:
-            problem_code, problems[f"steps.{index}.operation"] = problem
-            if problem_code == HIGH_RISK_CODE:
-                code = HIGH_RISK_CODE
-    return problems, code
+            problems |= {f"steps.{index}.{field}": said for field, said in _secret_problems(step, kept).items()}
+        elif step.kind == "assistant":
+            found = _assistant_problems(scope, step)
+        elif step.kind in ("command", "query") and (refused := operation_problem(scope, step.operation, step.kind)):
+            found = {"operation": refused}
+        for field, (code, said) in found.items():
+            problems[f"steps.{index}.{field}"] = said
+            codes.add(code)
+    return problems, HIGH_RISK_CODE if HIGH_RISK_CODE in codes else "invalid_payload"
