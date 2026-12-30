@@ -288,10 +288,6 @@
     "file_name": "sending.py",
     "functions": [
       {
-        "name": "notify",
-        "complexity": 16
-      },
-      {
         "name": "send_message",
         "complexity": 19
       }

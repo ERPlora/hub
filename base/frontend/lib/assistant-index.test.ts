@@ -11,6 +11,20 @@ const ROUTES = {
   'base.file.delete': { method: 'delete', path: '/api/files/{id}' },
 } as const;
 
+/** Two apps share an entity, and an app is called as an entity of another. */
+const INDEX = [
+  'customer.customer.list',
+  'customer.customer.update',
+  'customer.group.list',
+  'sale.line.void',
+  'sale.sale.create',
+  'schedule.override.list',
+  'schedule.special_day.create',
+  'schedule.special_day.list',
+  'staff.group.list',
+  'staff.schedule.list',
+].map((name) => ({ name }));
+
 describe('the index of operations', () => {
   it('has a line per app that is on, and always the platform, with «!» on what writes', () => {
     const operations = operationsOf(ROUTES, ['customer']);
@@ -25,8 +39,26 @@ describe('the index of operations', () => {
   });
 
   it('names an operation with or without the «!» the index puts on what writes', () => {
-    expect(operationNamed('customer.customer.update!')).toBe('customer.customer.update');
-    expect(operationNamed('customer.customer.list')).toBe('customer.customer.list');
+    expect(operationNamed('customer.customer.update!', INDEX)).toBe('customer.customer.update');
+    expect(operationNamed('customer.customer.list', INDEX)).toBe('customer.customer.list');
+  });
+
+  it('names the only operation a name without its app or its entity may be', () => {
+    expect(operationNamed('customer.list', INDEX)).toBe('customer.customer.list');
+    expect(operationNamed('special_day.create!', INDEX)).toBe('schedule.special_day.create');
+    expect(operationNamed('sale.create', INDEX)).toBe('sale.sale.create');
+    expect(operationNamed('sale.void', INDEX)).toBe('sale.line.void');
+  });
+
+  it('lists the ones it may be when they are several, and never chooses', () => {
+    expect(() => operationNamed('schedule.list', INDEX)).toThrow(
+      'schedule.list" may be schedule.override.list, schedule.special_day.list, staff.schedule.list: nothing was done. Give the full name of one.',
+    );
+    expect(() => operationNamed('group.list', INDEX)).toThrow('may be customer.group.list, staff.group.list');
+  });
+
+  it('leaves as it is a name that may be none', () => {
+    for (const name of ['customer.customer.nothing', 'nothing.list', 'list', 'toString']) expect(operationNamed(name, INDEX)).toBe(name);
   });
 });
 

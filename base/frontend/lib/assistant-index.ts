@@ -29,9 +29,19 @@ export function operationIndex(operations: Operations): string {
     .join('\n');
 }
 
-/** The operation the model means: a name copied from the index may bring the `!` that marks a write. */
-export function operationNamed(name: unknown): string {
-  return String(name).replace(/!$/, '');
+/** The operation of the index the model means: its name may bring the `!` that marks a write, or lack its app or its
+ *  entity when it can only be one. */
+export function operationNamed(name: unknown, operations: readonly { name: string }[]): string {
+  const said = String(name).replace(/!$/, '');
+  const [app, action, more] = said.split('.');
+  if (!action || more !== undefined) return said;
+  const names = operations.map((operation) => operation.name);
+  const noApp = names.filter((one) => one.endsWith(`.${said}`));
+  const noEntity = names.filter((one) => one.startsWith(`${app}.`) && one.split('.')[2] === action);
+  if (noApp.length === 1 && noEntity.includes(noApp[0])) return noApp[0];
+  const candidates = [...new Set([...noApp, ...noEntity])].sort();
+  if (candidates.length > 1) throw new Error(`"${said}" may be ${candidates.join(', ')}: nothing was done. Give the full name of one.`);
+  return candidates[0] ?? said;
 }
 
 /** A line per screen, `/reservation/reservations — Reservas`; the menu only has the ones the person may open. */

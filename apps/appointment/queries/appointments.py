@@ -168,8 +168,9 @@ def appointment_history(ctx: OperationContext, data: HistoryIn) -> dict:
                 "todas las citas de Teresa, pasadas y futuras",
             ),
         },
-        "description": "A customer's appointments, the newest first (named by her name, phone or email), with "
-        "services, professional, status and the visit's notes (the internal one may hold a colour formula)."
+        "description": "A customer's appointments, the newest first, or only the ones still to come (`upcoming`), "
+        "the next one first (named by her name, phone or email), with services, professional, status and the visit's "
+        "notes (the internal one may hold a colour formula)."
     },
 )
 def list_for_customer(ctx: OperationContext, params: ForCustomerIn) -> dict:
@@ -177,9 +178,9 @@ def list_for_customer(ctx: OperationContext, params: ForCustomerIn) -> dict:
         ctx,
         params.customer_id, params.customer, live=params.customer_id is None
     )
-    rows = (
-        appointments(ctx).filter(customer=customer).order_by("-start", "-id")
-    )
+    rows = appointments(ctx).filter(customer=customer).order_by("-start", "-id")
+    if params.upcoming:
+        rows = rows.filter(status__in=MOVABLE, end__gt=now()).order_by("start", "id")
     return _page(
         rows,
         params.limit,

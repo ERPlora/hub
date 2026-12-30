@@ -626,7 +626,7 @@ Pantalla: Reservas; se aprueba en Automatizaciones
 Pasos:
 1. Con **Reservar mesa** activa en la Bandeja de WhatsApp, el cliente escribe «no vamos a poder ir» o
    «¿podemos ir a las nueve?».
-2. Se busca su última reserva por el número desde el que escribe. El cambio o la anulación de esa misma
+2. Se busca por el número desde el que escribe su próxima reserva que sigue en pie (una cancelada no cuenta). El cambio o la anulación de esa misma
    reserva espera en **Automatizaciones**, en «Esperan tu respuesta», nombrada por su cliente, su día y
    su hora; una anulación solo la aprueba quien puede cancelar reservas.
 3. Con «Aprobar», se comprueba que la reserva es de quien escribe (su ficha); si no, se rechaza sin
@@ -768,7 +768,7 @@ la tarjeta nueva. En nombre del propio cliente (F18), la reserva dicha se busca 
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Las reservas de unos días (o de todo el libro buscando), con filtros, orden y páginas (hasta 100) | ver reservas | F05–F12, F17, F18 | `reservation.reservation.list` |
+| Las reservas de unos días (o de todo el libro buscando, o solo las que siguen en pie), con filtros, orden y páginas (hasta 100) | ver reservas | F05–F12, F17, F18 | `reservation.reservation.list` |
 | Una reserva, con las palabras con que se nombra | ver reservas | F08, F19 | `reservation.reservation.get` |
 | Un día: cubiertos, reservas, bloqueos, horario del negocio y ocupación de cada franja | ver reservas | F05, F17 | `reservation.availability.day` |
 | Las mesas libres para una fecha, hora, duración y grupo | ver reservas | F17, F23 | `reservation.availability.tables` |
@@ -1042,8 +1042,8 @@ la que solo se le autorizó reservar.
   cuyas herramientas son `reservation.availability.day`, `.availability.tables`, `.reservation.create`,
   `.reservation.update`, `.reservation.cancel` y `.waitlist.create`. La receta fija (`pinned`) la ficha y el
   teléfono de quien escribe en el alta y la espera (`customer_id`, `guest_phone`) y la ficha en el cambio y la
-  anulación (`on_behalf_of`), y el asistente no los ve; la última reserva la lee `reservation.reservation.list`
-  por `guest_phone`. Reservas toma la ficha antes que cualquier nombre y aplica la puerta del cliente
+  anulación (`on_behalf_of`), y el asistente no los ve; la próxima reserva en pie la lee `reservation.reservation.list`
+  por `guest_phone` y `upcoming`. Reservas toma la ficha antes que cualquier nombre y aplica la puerta del cliente
   (`engine.GUEST_SOURCES`) a `source="whatsapp"` y a todo `on_behalf_of`. La e2e
   `tests/e2e/reservation-whatsapp.spec.ts` la sigue hasta la pantalla de Reservas.
 - **Relay del outbox** (`base/relay.py`, en el worker): entrega `customer.customer.merged`

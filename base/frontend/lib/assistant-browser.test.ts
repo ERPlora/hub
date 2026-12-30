@@ -234,6 +234,24 @@ describe('an operation named with the «!» of the index', () => {
   });
 });
 
+describe('an operation named without its app', () => {
+  it('is the one of the index it can only be, to the three tools of the API', async () => {
+    call.mockResolvedValue({});
+    const files = { 'demo.d.ts': async () => "export interface Operations {\n  'demo.item.create': X;\n}\n" };
+    const [describeTool] = assistantBrowser(PAGE, undefined, files).tools(client);
+    expect(await describeTool.run({ app: 'demo', operations: ['item.create'] }, new AbortController().signal, pageCall())).toContain("'demo.item.create': X");
+    await run('hub_read', { operation: 'item.list' });
+    await run('hub_write', { operation: 'item.create', input: {} });
+    expect(call.mock.calls.map(([operation]) => operation)).toEqual(['demo.item.list', 'demo.item.create']);
+    expect(cards.map(({ operation }) => operation)).toEqual(['demo.item.create']);
+  });
+
+  it('is not one of an app that is off', async () => {
+    await expect(run('hub_write', { operation: 'sale.create', input: {} })).rejects.toThrow('"sale.create" is not an operation of the index');
+    expect(call).not.toHaveBeenCalled();
+  });
+});
+
 describe('hub_describe', () => {
   it('answers the types of an app or, with none here, says why', async () => {
     const files = { 'demo.d.ts': async () => "export interface Operations {\n  'demo.item.list': X;\n}\n" };

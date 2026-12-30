@@ -35,6 +35,7 @@ export interface ScreenReading {
   text?: string;
   /** Controls were left out to keep the reading within its limit. */
   incomplete?: true;
+  note?: string;
 }
 
 /** What a number of the reading names, and the value its field had then. */

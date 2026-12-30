@@ -126,8 +126,11 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
   /** Made once: they keep the numbers of the last reading of the screen from one round to the next. */
   let onScreen: AssistantPageTool[] | undefined;
 
+  const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
+  const named = (name: unknown) => operationNamed(name, offered());
+
   function askedOf(args: Record<string, unknown>, kind: Asked['kind']): Asked {
-    const operation = operationNamed(args.operation);
+    const operation = named(args.operation);
     if (!Object.hasOwn(OPERATION_ROUTES, operation)) throw new Error(`"${operation}" is not an operation of the index: nothing was done.`);
     const actual = isQueryRoute(OPERATION_ROUTES[operation]) ? 'query' : 'command';
     if (actual !== kind) throw new Error(actual === 'query' ? 'This operation reads: use hub_read.' : 'This operation writes: use hub_write.');
@@ -142,7 +145,7 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
   }
 
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
-    { ...DESCRIBE, run: ({ app, operations }) => definitionsOf(String(app), (operations as string[] | undefined)?.map(operationNamed), files) },
+    { ...DESCRIBE, run: async ({ app, operations }) => definitionsOf(String(app), (operations as string[] | undefined)?.map(named), files) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
     { ...WRITE, run: async (args, _signal, { confirm }) => written(client, askedOf(args, 'command'), confirm) },
   ];
@@ -151,8 +154,7 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
     turnUrl: '/api/assistant/browser/turn',
     async context(client) {
       const session = me();
-      const appsOn = (session?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label);
-      const operations = operationsOf(OPERATION_ROUTES, appsOn);
+      const operations = offered();
       const index = [operationIndex(operations), screenIndex(session?.menu ?? [])].filter(Boolean).join('\n\n');
       return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client)), index, operations };
     },

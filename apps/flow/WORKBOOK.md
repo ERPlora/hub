@@ -1405,7 +1405,9 @@ Pasos:
 5. Cuando contesta sin pedir nada más, el historial dice «El asistente ha contestado:» y, debajo, lo que contestó,
    con el mismo formato que en su panel: tablas, listas, citas y enlaces a pantallas del negocio (BASE-F95). La
    ejecución sigue con los pasos de después. Lo que contesta lo entrega aparte de lo que se dice a sí mismo mientras
-   trabaja, que ni se guarda ni se manda a nadie.
+   trabaja, que ni se guarda ni se manda a nadie. En una automatización que trae una app puede entregar con ello otros
+   datos que la app le pide (qué parte de la carta mandar, qué no sabe), que leen los pasos de después
+   (WHATSAPP_INBOX-F43, F44).
 Entra: el encargo, lo que el paso nombra y la automatización tiene concedido, y los datos de la ejecución.
 Sale: lo que contestó al final, después de los cambios, para los pasos de después y en el historial; con «Que me
 lo pregunte», además, la última respuesta de la persona. Lo que consulta o cambia avisa como si lo hiciera la
