@@ -77,7 +77,7 @@ def test_the_menu_they_ask_for_goes_in_messages_the_hub_writes(bar, gateway, tic
 def test_what_it_does_not_know_is_left_to_the_team(bar, gateway, tick):
     door_takes(gateway, 2)
     answer = "No lo sé: alguien del equipo te contesta por aquí."
-    gateway.reply(CHAT, json=said(answer, unanswered="Si hay terraza"))
+    gateway.reply(CHAT, json=said(answer, for_the_team="Si hay terraza"))
     writes("¿Tenéis terraza?")
 
     tick()
@@ -101,7 +101,7 @@ def test_when_the_assistant_fails_they_get_the_apology(bar, gateway, tick):
 def test_a_booking_answer_answers_questions_too(gateway, tick):
     restaurant()
     door_takes(gateway, 2)
-    gateway.reply(CHAT, json=said("De eso no tengo el dato.", unanswered="Si hay terraza"))
+    gateway.reply(CHAT, json=said("De eso no tengo el dato.", for_the_team="Si hay terraza"))
     writes("¿Tenéis terraza?")
 
     tick()

@@ -14,7 +14,16 @@ from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
 from apps.whatsapp_inbox.question_recipe import QUESTIONS
-from apps.whatsapp_inbox.reply_steps import ABOUT_BUSINESS, ALSO, REASONS, STARTS, answer_steps, waiting
+from apps.whatsapp_inbox.reply_steps import (
+    ABOUT_BUSINESS,
+    ALSO,
+    FLAG_UNANSWERED,
+    REASONS,
+    STARTS,
+    UNANSWERED_REASON,
+    answer_steps,
+    waiting,
+)
 
 #: The approved Utility template an appointment's notice goes with after the customer's 24 hours: the business
 #: makes it in Settings (WHATSAPP_INBOX-F29) with four values, the day, the time, the service and the professional.
@@ -330,6 +339,7 @@ RECIPES += [
                 "Cancels her appointment when she asks, only hers, after the yes in “Waiting for your answer” of someone "
                 "who may cancel any appointment."
             ),
+            FLAG_UNANSWERED: UNANSWERED_REASON,
         },
     },
     {
@@ -413,6 +423,7 @@ RECIPES += [
                 "Puts them on the waiting list, on their own card, when there is no room, after your yes in “Waiting "
                 "for your answer”."
             ),
+            FLAG_UNANSWERED: UNANSWERED_REASON,
         },
     },
     QUESTIONS,

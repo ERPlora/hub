@@ -39,14 +39,14 @@ def test_the_assistant_hears_what_the_business_shows_as_a_quotation(ref, languag
 def test_what_it_does_not_know_marks_the_conversation_once_its_answer_is_sent(ref):
     steps = built(ref)
     a = the_assistants(steps)["id"]
-    assert set(the_assistants(steps)["also"]) == {"catalog", "unanswered"}
+    assert set(the_assistants(steps)["also"]) == {"catalog", "for_the_team"}
     [reply] = [step for step in steps if step.get("params", {}).get("text") == "{{steps.%s.text}}" % a]
     mark = steps[steps.index(reply) + 1]
     assert reply["params"]["catalog"] == f"steps.{a}.catalog"
     assert mark["operation"] == "whatsapp_inbox.conversation.flag"
-    for unanswered, sent, marks in (("the terrace", True, True), ("", True, False), ("the terrace", False, False)):
-        data = {"input": {}, "steps": {a: {"text": "Hi", "unanswered": unanswered}, reply["id"]: {"sent": sent}}}
-        assert document.holds(mark["run_if"], data) is marks, (unanswered, sent)
+    for for_the_team, sent, marks in (("the terrace", True, True), ("", True, False), ("the terrace", False, False)):
+        data = {"input": {}, "steps": {a: {"text": "Hi", "for_the_team": for_the_team}, reply["id"]: {"sent": sent}}}
+        assert document.holds(mark["run_if"], data) is marks, (for_the_team, sent)
 
 
 def test_the_three_share_the_same_steps_around_their_own():

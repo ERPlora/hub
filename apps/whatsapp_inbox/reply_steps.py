@@ -7,6 +7,9 @@ SEND_REASON = _("Sends the customer the WhatsApp, only in her own conversation."
 READ_REASON = _(
     "Reads the message the customer wrote, what was said before in her conversation, its number and what to call her."
 )
+UNANSWERED_REASON = _(
+    "Marks her conversation “Needs attention” when she was told to wait and you do not approve what she asked for."
+)
 FLAG_REASON = _(
     "Marks her conversation “Needs attention” when it cannot answer her, so somebody of your team does."
 )
@@ -29,12 +32,16 @@ STARTS = {
     },
 }
 AUTO_REPLY = "whatsapp_inbox.message.auto_reply"
+FLAG_UNANSWERED = "whatsapp_inbox.conversation.flag_unanswered"
 PUBLIC_INFO = "whatsapp_inbox.public_info.get"
 
 
 def waiting(text) -> dict:
-    """Tells whoever asked for a change that it waits for the owner's yes, in the assistant's words or in ``text``."""
-    return {"operation": AUTO_REPLY, "params": {"phone": "steps.s1.phone", "text": text}, "said": "text"}
+    """Tells whoever asked for a change that it waits for the owner's yes, in the assistant's words or in ``text``, and
+    marks their conversation when that yes does not come."""
+    unanswered = {"operation": FLAG_UNANSWERED, "params": {"id": "steps.s1.conversation_id"}}
+    params = {"phone": "steps.s1.phone", "text": text}
+    return {"operation": AUTO_REPLY, "params": params, "said": "text", "unanswered": unanswered}
 
 
 def answer_steps(assistant: str) -> tuple[list[dict], list[dict]]:
@@ -66,15 +73,13 @@ def answer_steps(assistant: str) -> tuple[list[dict], list[dict]]:
     ]
     reply, sorry_failed, mark_failed, sorry_silent, mark_silent = (f"s{int(assistant[1:]) + n}" for n in range(1, 6))
     answered = {f"steps.{assistant}.text": {"exists": True, "neq": ""}}
+    after_yes = {"after_yes": f"steps.{assistant}.approved"}
     tail = [
-        send(
-            reply, "{{steps.%s.text}}" % assistant, answered,
-            catalog=f"steps.{assistant}.catalog", after_yes=f"steps.{assistant}.approved",
-        ),
-        mark("unanswered", {f"steps.{assistant}.unanswered": {"exists": True, "neq": ""}}, reply),
-        send(sorry_failed, _SORRY, failed),
+        send(reply, "{{steps.%s.text}}" % assistant, answered, catalog=f"steps.{assistant}.catalog", **after_yes),
+        mark("for_the_team", {f"steps.{assistant}.for_the_team": {"exists": True, "neq": ""}}, reply),
+        send(sorry_failed, _SORRY, failed, **after_yes),
         mark(mark_failed, failed, sorry_failed),
-        send(sorry_silent, _SORRY, silent),
+        send(sorry_silent, _SORRY, silent, **after_yes),
         mark(mark_silent, silent, sorry_silent),
     ]
     return head, tail
@@ -96,7 +101,7 @@ ALSO = {
     "catalog": "The menu, or the services with their prices, sent right after your message, written by the Hub: `all` "
     "when they ask for it, or the names of the categories they ask for, exactly as they come between [ ], one per line. "
     "Empty when they do not ask for it or there is none.",
-    "unanswered": "What they asked that you could not answer, or that needs a person of the team, in a few words: it "
+    "for_the_team": "What they asked that you could not answer, or that needs a person of the team, in a few words: it "
     "leaves the conversation for the team. Empty when you answered everything.",
 }
 
@@ -109,5 +114,5 @@ ABOUT_BUSINESS = _(
     "- When they ask for the menu, the services or the prices, do not write the list: say in a sentence that here it is and "
     "fill in `catalog`.\n"
     "- What is not there you do not know: never guess it. Say so, and that someone from the team will answer them here, "
-    "and fill in `unanswered`."
+    "and fill in `for_the_team`."
 )

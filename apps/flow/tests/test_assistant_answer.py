@@ -129,7 +129,7 @@ def test_the_assistant_is_told_that_a_change_with_its_result_had_its_yes(gateway
     assert f"`{ANSWER['name']}`" in instructions
 
 
-ALSO = {"catalog": "Which part of the menu to send.", "unanswered": "What you do not know."}
+ALSO = {"catalog": "Which part of the menu to send.", "for_the_team": "What you do not know."}
 
 
 @pytest.fixture
@@ -140,7 +140,7 @@ def left(gateway, clock, worker):
     def ask(*turns: dict) -> str:
         for turn in turns:
             gateway.reply(CHAT, json=turn)
-        params = {"title": "What it left", "description": "{{steps.s1.text}}|{{steps.s1.catalog}}|{{steps.s1.unanswered}}"}
+        params = {"title": "What it left", "description": "{{steps.s1.text}}|{{steps.s1.catalog}}|{{steps.s1.for_the_team}}"}
         start(worker, manual([step(also=ALSO), {"id": "s2", "kind": "command", "operation": "task.task.create", "params": params}]))
         worker()
         return Task.objects.get().description
@@ -157,7 +157,7 @@ def test_a_step_that_asks_for_more_beside_its_answer_leaves_it_to_the_next_ones(
 
 
 def test_what_it_asks_for_beside_its_answer_is_asked_for_again_too_after_plain_words(left, gateway):
-    assert left(words(FOR_HER), said(FOR_HER, unanswered="the terrace")) == f"{FOR_HER}||the terrace"
+    assert left(words(FOR_HER), said(FOR_HER, for_the_team="the terrace")) == f"{FOR_HER}||the terrace"
     assert set(gateway.sent(CHAT)[1].body["tools"][0]["parameters"]["properties"]) == {"text", *ALSO}
 
 

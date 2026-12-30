@@ -29,7 +29,7 @@ const DISHES = `select id from inventory_product where name = '${DISH}'`;
 
 const part = (page: Page, name: string) => shown(page).locator(`[data-testid=whatsapp-inbox-${name}]`);
 /** What the assistant hands over in the turn that hears it. */
-const handsOver = (answer: { text: string; catalog: string; unanswered: string }) => `E2E-ASK answer ${JSON.stringify(answer)}`;
+const handsOver = (answer: { text: string; catalog: string; for_the_team: string }) => `E2E-ASK answer ${JSON.stringify(answer)}`;
 
 appsOnForTheFile(['inventory', 'flow', 'whatsapp_inbox']);
 
@@ -79,7 +79,7 @@ for (const size of FLEET_SIZES) {
 
       const phone = e2ePhone();
       const before = chats(provider()).length;
-      const conversation = await asks(phone, handsOver({ text: HERS, catalog: PART, unanswered: '' }));
+      const conversation = await asks(phone, handsOver({ text: HERS, catalog: PART, for_the_team: '' }));
       expect(JSON.stringify(chats(provider())[before].body)).toContain(`- ${DISH} — 8,50`);
       await page.goto(`/whatsapp_inbox/inbox?conversation=${conversation}`);
       const sent = shown(page).locator('[data-testid=whatsapp-inbox-message][data-side=outbound]');
@@ -92,7 +92,7 @@ for (const size of FLEET_SIZES) {
       await settled(page);
       await capture(page, `whatsapp-answer-questions-menu-${label}`);
 
-      await asks(phone, handsOver({ text: UNKNOWN, catalog: '', unanswered: 'Si hay terraza' }));
+      await asks(phone, handsOver({ text: UNKNOWN, catalog: '', for_the_team: 'Si hay terraza' }));
       await expect(sent.last()).toContainText(UNKNOWN);
       await expect(sent).toHaveCount(4);
       expect(psql(`select needs_attention from whatsapp_inbox_conversation where id = '${conversation}'`)).toBe('t');
