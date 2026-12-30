@@ -470,7 +470,7 @@ Involved: CUSTOMER-F16
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:ca7c65566a0f -->
+<!-- from WORKBOOK.md sha256:2a6bdf9b314d -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -480,7 +480,7 @@ Involved: CUSTOMER-F16
 | A customer's usual (what they have ordered, with the quantity of the last time) and their last order, with today's prices | view | F02, F03 | `sales_order.order.usual` |
 | The catalog for a customer: products by category or search, with their price without VAT, their VAT and their stock | view | F02 | `sales_order.order.catalog` |
 | Some products at a customer's price for their boxes and with the discount of their Price lists rule, as the catalog has them, for the lines already put down on changing the customer or the boxes | view | F02 | `sales_order.order.prices` |
-| The order a delivery names, by its id or its number, or none when it is new: what the assistant checks before the card to deliver and invoice; not an assistant tool, with no route in the API | manage | F06 | `sales_order.order.find` |
+| The order a delivery names, by its id or its number, or none when it is new: what the assistant checks before the card to deliver and invoice; not an assistant tool, with no route in the API | view | F06 | `sales_order.order.find` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:bd4bdda0d75a -->

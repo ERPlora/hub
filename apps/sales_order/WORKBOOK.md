@@ -456,7 +456,7 @@ Implicados: CUSTOMER-F16
 | Lo habitual de un cliente (lo que ha pedido, con la cantidad de la última vez) y su último pedido, con los precios de hoy | ver | F02, F03 | `sales_order.order.usual` |
 | El catálogo para un cliente: productos por categoría o búsqueda, con su precio sin IVA, su IVA y su stock | ver | F02 | `sales_order.order.catalog` |
 | Unos productos con el precio de un cliente para sus cajas y el descuento de su regla de Tarifas, como el catálogo, para las líneas ya apuntadas al cambiar de cliente o de cajas | ver | F02 | `sales_order.order.prices` |
-| El pedido que nombra una entrega, por su id o su número, o ninguno si es nuevo: lo que comprueba el asistente antes de la tarjeta de entregar y facturar; no es herramienta del asistente ni tiene ruta en la API | gestionar | F06 | `sales_order.order.find` |
+| El pedido que nombra una entrega, por su id o su número, o ninguno si es nuevo: lo que comprueba el asistente antes de la tarjeta de entregar y facturar; no es herramienta del asistente ni tiene ruta en la API | ver | F06 | `sales_order.order.find` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
