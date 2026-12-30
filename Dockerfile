@@ -14,7 +14,7 @@ FROM ghcr.io/astral-sh/uv:0.11 AS uv
 FROM --platform=$BUILDPLATFORM node:24-slim AS web
 ARG PNPM_VERSION=10.34.7
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-# Python runs `pnpm build:definitions` below; it needs no package besides.
+# Python writes the types of the operations in `pnpm build`; it needs no package besides.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 \
  && rm -rf /var/lib/apt/lists/*
@@ -37,11 +37,8 @@ COPY tsconfig*.json vite.config.ts vitest.load.ts ./
 COPY frontend frontend
 COPY base/frontend base/frontend
 COPY apps apps
-RUN pnpm build
-# The types of each app's operations (frontend/definitions/), which the server reads: never in frontend/dist, which
-# is published.
 COPY scripts/operation_definitions.py scripts/operation_definitions.py
-RUN pnpm build:definitions
+RUN pnpm build
 
 # 2) The virtualenv, the compiled catalogues and the collected static files; no database, no secrets.
 FROM ${PYTHON_IMAGE} AS build
@@ -63,7 +60,6 @@ RUN find packages/live/live -name '*.po' -exec sh -c 'msgfmt --check-format -o "
  && uv sync --frozen --no-dev --no-editable
 COPY . .
 COPY --from=web /app/frontend/dist frontend/dist
-COPY --from=web /app/frontend/definitions frontend/definitions
 # register_apps --check: no image with invalid module metadata, icons or
 # documentation; it reads only files (no database, no network).
 RUN DEBUG=1 python manage.py compilemessages --ignore=packages \

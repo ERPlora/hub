@@ -4,8 +4,8 @@ In development, from the root of the Hub, after `git submodule update --init` an
 
     uv run pnpm build:definitions
 
-which runs this script and writes them in frontend/definitions/, where the server reads them; the image's build does
-the same. They are not committed: run it again after changing the types of an operation.
+which runs this script and writes them in frontend/definitions/, where the SPA loads each one when it needs it;
+`pnpm build` runs it first. They are not committed: run it again after changing the types of an operation.
 
 Each file starts with the interface `Operations`, one line per operation sorted by name, and goes on with every type
 those use, shared ones included, without imports. The script compiles each one on its own and exits with 1 when one
