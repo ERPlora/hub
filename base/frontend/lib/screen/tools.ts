@@ -94,9 +94,7 @@ async function pressNumber(screen: Screen, n: unknown): Promise<void> {
 /** Goes to `route` and waits for its page: the page left stays in view until Ionic brings the new one in. */
 async function goAndSettle(router: Router, route: unknown): Promise<void> {
   const before = topLayer();
-  const there = isOpen(router, route);
-  await goTo(router, route);
-  if (!there) await until(() => topLayer() !== before, OPENING_MS);
+  if (await goTo(router, route)) await until(() => topLayer() !== before, OPENING_MS);
   await settled();
 }
 
