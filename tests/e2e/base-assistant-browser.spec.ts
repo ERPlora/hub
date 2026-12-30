@@ -5,7 +5,7 @@ import { copyFileSync } from 'node:fs';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { askForACard, card, decide, freshPage, lastAnswer, panel, receipts, shots } from './assistant-panel';
+import { askForACard, assistantsSaid, card, decide, freshPage, lastAnswer, panel, receipts, shots } from './assistant-panel';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
@@ -38,13 +38,7 @@ function roundOf(calls: Call[], text: string, id: string): string {
  *  «Listo.»; what each round received is in the list it returns. */
 async function scripted(page: Page, rounds: Call[][]): Promise<Turn[]> {
   const seen: Turn[] = [];
-  // What the Hub says where it is on, before the app reads it.
-  await page.addInitScript(() => {
-    document.addEventListener('readystatechange', () => {
-      const home = document.getElementById('hub-home');
-      if (document.readyState === 'interactive' && home) home.textContent = JSON.stringify({ ...JSON.parse(home.textContent!), assistant_browser: true });
-    });
-  });
+  await assistantsSaid(page, { assistant_browser: true, assistant_server: true });
   await page.route('**/api/assistant/browser/turn', async (route) => {
     seen.push(route.request().postDataJSON() as Turn);
     const calls = rounds[seen.length - 1] ?? [];
@@ -125,6 +119,8 @@ test('BASE-F144 — what the person may not do, the API refuses and the model he
 
 test('BASE-F144 — where it is off, the bar has the assistant of the server alone', async ({ page }) => {
   await login(page, A, '/');
+  await assistantsSaid(page, { assistant_browser: false, assistant_server: true });
+  await page.reload();
   await expect(page.getByTestId('assistant-button')).toBeVisible();
   await expect(page.getByTestId('assistant-button-browser')).toHaveCount(0);
 });

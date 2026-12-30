@@ -15,6 +15,17 @@ import { assistantDoor, openAssistant } from './topbar';
 
 // ── The panel ──
 
+/** What the Hub says in `page` of its assistants (`hub-home`: `assistant_browser`, `assistant_server`), changed by `said`
+ *  before the app reads it; from the next page it loads. */
+export async function assistantsSaid(page: Page, said: Record<string, boolean>): Promise<void> {
+  await page.addInitScript((changed) => {
+    document.addEventListener('readystatechange', () => {
+      const home = document.getElementById('hub-home');
+      if (document.readyState === 'interactive' && home) home.textContent = JSON.stringify({ ...JSON.parse(home.textContent!), ...changed });
+    });
+  }, said);
+}
+
 export const panel = (page: Page): Locator => page.locator('[data-testid="assistant-panel"]');
 export const box = (page: Page): Locator => panel(page).locator('[data-testid="assistant-input"] textarea');
 /** The assistant's answers, each one its row (a failure before any word has no bubble). */

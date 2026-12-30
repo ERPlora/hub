@@ -71,6 +71,11 @@ class Screen {
     return this.last.reading;
   }
 
+  /** The window or page of the last reading. */
+  get layer(): HTMLElement | undefined {
+    return this.last?.layer;
+  }
+
   /** What `n` of the last reading names, still there. */
   numbered(n: unknown): Numbered | undefined {
     const one = this.current().numbered.get(Number(n));
@@ -155,6 +160,19 @@ async function fillAll(screen: Screen, asked: { field: number; value: unknown }[
   return outcomes.map((outcome) => (typeof outcome === 'function' ? outcome() : outcome));
 }
 
+/** Nothing of the screen keeps the focus: a field left with it opens a tablet's keyboard over the form to check. A
+ *  date picker gives the focus back to what had it, so it goes before filling too. */
+function letGo(layer: HTMLElement | undefined): void {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && layer?.contains(active)) active.blur();
+}
+
+/** The person's focus outside the screen, as in the assistant's box, goes back where it was. */
+function giveBack(focused: Element | null, layer: HTMLElement | undefined): void {
+  if (!(focused instanceof HTMLElement) || !focused.isConnected || layer?.contains(focused)) return;
+  if (focused !== document.activeElement) focused.focus({ preventScroll: true });
+}
+
 function fillTool(screen: Screen): AssistantPageTool {
   return {
     name: 'screen_fill',
@@ -163,10 +181,12 @@ function fillTool(screen: Screen): AssistantPageTool {
     run: async ({ fields }, signal) => {
       if (!Array.isArray(fields) || !fields.length) throw new Error('Give the fields to fill: [{"field": 3, "value": "…"}].');
       const focused = document.activeElement;
+      letGo(screen.layer);
       try {
         return { fields: await fillAll(screen, fields as { field: number; value: unknown }[], signal) };
       } finally {
-        if (focused instanceof HTMLElement && focused !== document.activeElement && focused.isConnected) focused.focus({ preventScroll: true });
+        letGo(screen.layer);
+        giveBack(focused, screen.layer);
       }
     },
   };

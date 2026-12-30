@@ -15,6 +15,8 @@ from base.assistant import on_behalf
 pytestmark = HUB_DB
 
 HOUR = dt.timedelta(hours=1)
+#: When the customer of ``ready`` wrote.
+ASKED = NOW - dt.timedelta(minutes=10)
 RESUME = "whatsapp_inbox.conversation.resume_auto_reply"
 
 
@@ -30,6 +32,11 @@ def paused(hours: float = 0) -> bool:
 def echo(wa_id: str = "wamid.echo", **fields) -> None:
     fields = {"direction": "outbound", "text": "Te llamo ahora", "contact_name": "", **fields}
     receive(wa_id, **fields)
+
+
+def away(seconds: int = 3, wa_id: str = "wamid.away") -> None:
+    """The phone's away message: its echo is a person's in everything but how soon it comes."""
+    echo(wa_id, text="No estamos disponibles", sent_at=(ASKED + dt.timedelta(seconds=seconds)).isoformat())
 
 
 def set_status(status: str, ctx=None) -> None:
@@ -71,6 +78,58 @@ def test_an_old_chat_or_a_reaction_of_the_phone_does_not_pause_it(fields):
     ready()
     echo(**fields)
     assert not paused()
+
+
+@pytest.mark.parametrize("seconds", [0, 15])
+def test_the_away_message_of_the_phone_does_not_pause_it_and_the_answer_goes(seconds):
+    ready()
+    away(seconds)
+    assert not paused()
+    assert Message.objects.get(wa_message_id="wamid.away").origin == "phone_app"
+    assert answer("Sí, hoy abrimos").sent is True
+
+
+def test_what_leaves_the_phone_once_there_was_time_to_read_and_write_pauses_it():
+    ready()
+    away(16)
+    assert paused()
+    assert answer().sent is False
+
+
+def test_the_away_message_is_told_from_a_person_s_by_the_message_it_follows_also_when_she_wrote_again():
+    ready()
+    receive("wamid.IN2", text="¿Hola?", sent_at=(ASKED + dt.timedelta(seconds=5)).isoformat())
+    away(3)
+    assert not paused()
+
+
+def test_what_the_phone_writes_soon_after_a_reaction_or_an_old_chat_is_a_person_s():
+    ready()
+    soon = (NOW - dt.timedelta(seconds=5)).isoformat()
+    receive("wamid.R", type="reaction", text="👍", sent_at=soon)
+    receive("wamid.H", source="history", sent_at=soon)
+    echo()
+    assert paused()
+
+
+def test_the_away_message_is_no_answer_she_still_waits_and_needs_attention():
+    ready()
+    Conversation.objects.update(needs_attention=True)
+    away()
+    row = conv()
+    assert row.needs_attention is True
+    assert (row.last_message_direction, row.last_message_at) == ("inbound", ASKED)
+    assert run("whatsapp_inbox.conversation.count_awaiting_reply", {}).count == 1
+
+
+def test_a_quick_message_of_whoever_has_the_conversation_is_their_answer_and_does_not_lengthen_the_pause(luis):
+    conversation = ready()
+    run("whatsapp_inbox.conversation.assign", {"id": str(conversation.id), "assignee": "me"}, luis)
+    receive("wamid.IN2", text="¡Gracias!", sent_at=(NOW + HOUR).isoformat())
+    echo(text="A ti", sent_at=(NOW + HOUR + dt.timedelta(seconds=4)).isoformat())
+    assert (conv().last_message_preview, conv().last_message_direction) == ("A ti", "outbound")
+    assert paused(3.9)
+    assert not paused(4)
 
 
 def test_a_person_who_assigns_it_pauses_it_and_who_unassigns_it_does_not(luis, make_user):
@@ -285,6 +344,21 @@ def test_whom_a_person_answered_after_the_notice_does_not_need_attention(luis, p
         echo()
     assert unanswered() is False
     assert conv().needs_attention is False
+
+
+def test_whom_only_the_away_message_answered_after_the_notice_needs_attention():
+    ready()
+    answer("Lo consulto y te confirmo enseguida.")
+    away()
+    assert unanswered() is True
+
+
+def test_whom_whoever_has_the_conversation_answers_quickly_does_not_need_attention(luis):
+    conversation = ready()
+    answer("Lo consulto y te confirmo enseguida.")
+    run("whatsapp_inbox.conversation.assign", {"id": str(conversation.id), "assignee": "me"}, luis)
+    away()
+    assert unanswered() is False
 
 
 def test_a_person_s_answer_that_did_not_arrive_is_no_answer(luis):

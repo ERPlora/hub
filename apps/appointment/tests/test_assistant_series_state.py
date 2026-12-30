@@ -13,6 +13,7 @@ from django.utils import timezone
 from apps.appointment.models.appointments import Appointment
 from apps.appointment.queries.business import today
 from base.tenancy.context import current_alias
+from base.tests.assistant_context import told_in
 from base.tests.test_assistant_yes_for_its_card import turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
 
@@ -91,7 +92,7 @@ def test_once_the_assistant_deletes_it_its_appointments_say_so_before_they_are_d
     yes_to_its_card(person, "appointment.recurring.delete", {"id": str(series.id)})
     assert heard(person, FOR_CUSTOMER)["recurring_state"] == NAMES["deleted"]
     deleted = yes_to_its_card(person, "appointment.appointment.bulk_delete", {"ids": [str(booked.id)]})
-    assert json.loads(deleted["append"][0]["content"]) == {"deleted": [str(booked.id)]}
+    assert told_in(deleted["append"][0]) == {"deleted": [str(booked.id)]}
 
 
 @pytest.mark.parametrize("state", STATES)

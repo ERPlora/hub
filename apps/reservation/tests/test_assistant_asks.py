@@ -26,7 +26,7 @@ REPORTED = [
     ("reservation.blocked_date.get", "abre el bloqueo Cierre QA y dime qué día y horario impide reservar y por qué"),
     ("reservation.blocked_date.delete", "quita el bloqueo Cierre QA para volver a aceptar reservas ese día"),
     ("reservation.reservation.cancel", "cancela la reserva de Ana QA de mañana porque no puede venir y libera la mesa"),
-    ("reservation.reservation.delete", "borra definitivamente la reserva de Ana QA del próximo viernes y libera la mesa 2"),
+    ("reservation.reservation.delete", "borra definitivamente la reserva de Ana QA de mañana a las 21:00 y libera la mesa 3"),
     (
         "reservation.waitlist.convert",
         "convierte la entrada de Ana QA de la lista de espera en una reserva para mañana a las 22:00",
