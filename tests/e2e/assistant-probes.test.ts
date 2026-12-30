@@ -19,7 +19,8 @@ import {
   ROLES,
 } from './assistant-probes';
 import { probe } from './assistant-probes-fixtures';
-import { describedFlows } from './workbook-flows';
+import { corpusFiles } from './qa-corpus';
+import { undescribed } from './workbook-flows';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 
@@ -99,11 +100,7 @@ describe('catalogsNeeded', () => {
   });
 });
 
-function corpus(): Probe[] {
-  const dir = join(HERE, 'qa', 'probes');
-  const sources = readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
-  return loadedProbes(sources.map((name) => ({ source: name, text: readFileSync(join(dir, name), 'utf8') })));
-}
+const corpus = (): Probe[] => loadedProbes(corpusFiles('probes'));
 
 describe('the probe files', () => {
   const schema = JSON.parse(readFileSync(join(HERE, 'qa', 'probes.schema.json'), 'utf8')) as {
@@ -136,9 +133,8 @@ describe('the probe files', () => {
 
   it('cite, when they name a flow, one a WORKBOOK describes', () => {
     const cited = corpus().flatMap((p) => p.notes?.match(/\b[A-Z][A-Z_]*-F\d+\b/g) ?? []);
-    expect(cited.length).toBeGreaterThan(0);
-    const described = describedFlows();
-    expect(cited.filter((flow) => !described.has(flow))).toEqual([]);
+    expect(cited).not.toEqual([]);
+    expect(undescribed(cited)).toEqual([]);
   });
 
   it.each(['chat', 'email_inbox', 'expense', 'online_order', 'redsys', 'reports', 'sales_order', 'tip'])(

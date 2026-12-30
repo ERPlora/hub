@@ -2,14 +2,11 @@
 // The format of a scenario of the assistant's QA (qa/scenarios/*.json): a whole job a business owner asks for in plain
 // words, the business it starts from, what the owner knows, the files it attaches, the database state the job must end
 // in and the scripted calls a perfect assistant would make.
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { describe, expect, it } from 'vitest';
 
 import { loadedScenarios, parseScenario, type Scenario } from './assistant-scenario';
-import { describedFlows } from './workbook-flows';
+import { corpusFiles } from './qa-corpus';
+import { undescribed } from './workbook-flows';
 
 const minimal = (): Record<string, unknown> => ({
   id: 's99-example',
@@ -131,18 +128,13 @@ describe('loadedScenarios', () => {
   });
 
   it('reads every scenario of the corpus', () => {
-    const scenarios = corpus();
-    expect(scenarios.length).toBe(28);
+      expect(scenarios.length).toBe(28);
     expect(new Set(scenarios.map((scenario) => scenario.vertical))).toEqual(new Set(['restaurant', 'hair_salon']));
     expect(scenarios.some((scenario) => scenario.language === 'en')).toBe(true);
   });
 });
 
-function corpus(): Scenario[] {
-  const folder = join(dirname(fileURLToPath(import.meta.url)), 'qa', 'scenarios');
-  const files = readdirSync(folder).filter((name) => name.endsWith('.json'));
-  return loadedScenarios(files.map((name) => ({ source: name, text: readFileSync(join(folder, name), 'utf8') })));
-}
+const scenarios = loadedScenarios(corpusFiles('scenarios'));
 
 /** What makes two scenarios the same job: the business it starts from, what the owner wants and how it is checked. */
 const job = (scenario: Scenario) => {
@@ -151,14 +143,12 @@ const job = (scenario: Scenario) => {
 };
 
 describe('the jobs of the corpus', () => {
-  const scenarios = corpus();
   const named = (words: string) => scenarios.find((scenario) => scenario.id.endsWith(words)) as Scenario;
 
   it('cite only flows a WORKBOOK describes', () => {
     const cited = scenarios.flatMap((scenario) => scenario.flows ?? []);
-    expect(cited.length).toBeGreaterThan(0);
-    const described = describedFlows();
-    expect(cited.filter((flow) => !described.has(flow))).toEqual([]);
+    expect(cited).not.toEqual([]);
+    expect(undescribed(cited)).toEqual([]);
   });
 
   it('include answering a customer in the web chat and on WhatsApp, each written to from outside', () => {
@@ -181,7 +171,6 @@ describe('the jobs of the corpus', () => {
 });
 
 describe('the jobs the owner says by halves', () => {
-  const scenarios = corpus();
   const half = scenarios.filter((scenario) => scenario.said === 'half');
   const whole = scenarios.filter((scenario) => scenario.said === 'whole');
 
