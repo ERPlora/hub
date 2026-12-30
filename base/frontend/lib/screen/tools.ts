@@ -9,7 +9,7 @@ import { fillField } from './fill';
 import { settled, topLayer } from './layer';
 import { mayPress, nameOf, press } from './press';
 import { type Numbered, type Reading, readScreen, type ScreenReading } from './reading';
-import { goTo } from './route';
+import { goTo, isOpen } from './route';
 
 const READ =
   'Reads the screen the person has open, or goes to a route of the app first and reads it: its title, its fields (label, kind, whether required, options, value, visible error) and its buttons, each with a number of this reading. `route` is one of the `Screens` of the index, which has those of the apps, or the one of a record below it. Pass `press` with the number of a button, tab or row of the last reading to press it and read what it opens; a button that saves, sends, charges or deletes is never pressed.';
@@ -32,8 +32,9 @@ const FILL_PARAMETERS = {
 
 type Status = 'set' | 'missing' | 'invalid' | 'read_only' | 'changed' | 'person';
 
-/** A number given with a route is of the screen it leaves, or a guess at one not read yet. */
-const NOT_PRESSED = 'Nothing was pressed: `press` takes a number of the last reading, which is now this one.';
+/** A number given with the route of another screen is of the screen it leaves, or a guess at one not read yet. */
+const NOT_PRESSED =
+  'Nothing was pressed: `press` takes a number of the last reading, which is now this one. To press, call screen_read again with only `press` and a number of this reading.';
 
 interface Outcome {
   field: number;
@@ -91,7 +92,8 @@ function readTool(screen: Screen, router: Router): AssistantPageTool {
     description: READ,
     parameters: READ_PARAMETERS,
     run: async ({ route, press: n }) => {
-      if (route !== undefined) {
+      // The route of the screen open, given with a number, only repeats where it is: the number is of its last reading.
+      if (route !== undefined && (n === undefined || !isOpen(router, route))) {
         await goTo(router, route);
         await settled();
         return n === undefined ? screen.read() : { note: NOT_PRESSED, ...screen.read() };
