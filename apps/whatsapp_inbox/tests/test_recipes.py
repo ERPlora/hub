@@ -409,10 +409,12 @@ def test_an_answer_asks_only_for_what_is_missing_and_never_books_the_same_twice(
 
 @pytest.mark.parametrize("ref", ANSWERS)
 def test_an_answer_never_claims_a_progress_it_cannot_see(ref):
-    """The conversation says neither whether the business said no to an earlier proposal nor whether it still waits."""
+    """How an earlier proposal stands comes from Automatizaciones, in the instructions of the step: the task neither guesses it
+    nor has it told in every answer."""
     prompt = assistant_step(ref)["prompt"]
     assert "being seen to" not in prompt
-    assert "say only that it is not confirmed yet" in prompt
+    assert "cannot see" not in prompt and "not confirmed yet" not in prompt
+    assert "is in your instructions, never guess it: speak of it only when" in prompt
     assert "answered with an apology was not attended to" in prompt
 
 
