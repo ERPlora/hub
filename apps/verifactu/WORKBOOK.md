@@ -814,7 +814,7 @@ Actor: sistema
 Pantalla: Contingencia
 Pasos:
 1. Mientras se vende nada se para por esto: si la pasarela, la AEAT o la red están caídas, el cobro sigue y el
-   registro espera; el siguiente que se sella en su cadena se lo lleva por delante (VERIFACTU-F15). La pasada automática
+   registro espera; el siguiente que se sella en su cadena se lo lleva por delante. La pasada automática
    recoge lo que no tiene otro detrás: el último tique del día, la espera que pidió la AEAT o un envío que se cortó.
 2. El sistema hace la pasada de envío en todas las cadenas a las que les toca, cada una en su entorno, en orden y
    respetando la espera que pidió la AEAT; si se perdieron pasadas (servidor parado), al volver se hace una sola. Lo que

@@ -837,13 +837,13 @@ paper does (the receipt of an online payment printed by whoever sees the online 
 Involved: INVOICE-F17, INVOICE-F18
 
 ### VERIFACTU-F20 Send later what could not go out (automatic contingency)
-<!-- from WORKBOOK.md sha256:827d2fff07e0 -->
+<!-- from WORKBOOK.md sha256:a9d2a1d5214d -->
 Status: done — the worker runs it in each business, at most every minute and only while there is something to send
 Actor: system
 Screen: Contingency
 Steps:
 1. While selling, nothing stops because of this: if the gateway, the AEAT or the network are down, charging goes on
-   and the record waits; the next one sealed in its chain takes it along ahead of itself (VERIFACTU-F15). The automatic
+   and the record waits; the next one sealed in its chain takes it along ahead of itself. The automatic
    pass picks up what has no other behind it: the last ticket of the day, the wait the AEAT asked for or a submission
    that was cut.
 2. The system does the sending pass on every chain that is due, each one in its environment, in order and respecting
