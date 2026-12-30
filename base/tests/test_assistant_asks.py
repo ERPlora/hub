@@ -2,7 +2,7 @@
 model and no network, in every pull request.
 
 Every tool of an app listed in ``LIVE_ASSISTANT_ASKS_REQUIRED`` says what a person types to ask for it (its ``asks``,
-``live.E020``), and each of those phrases, ranked exactly as a chat turn ranks (``base.assistant.relevance.ranking``: the same
+``live.E020``), but the ones a screen opens by default, which may say none (``needs_asks``), and each of those phrases, ranked exactly as a chat turn ranks (``base.assistant.relevance.ranking``: the same
 ``ALWAYS`` first, the same ``APP_WORDS``, the Hub's own words and ``HOWTO``), brings its tool among the first ten
 offered, against the real catalogue of each role of the Hub (``base.assistant.tools.catalog`` of a member of business A,
 which has every module on: the largest catalogue a role can have). What a role may not run is not in its catalogue at
@@ -31,7 +31,7 @@ from live import assistant as shared
 from live.assistant_qa import Miss, misses, report, uncovered
 from live.checks import check_assistant_asks
 from live.context import OperationContext
-from live.operations import MIN_ASKS, Operation, registry
+from live.operations import AI, MIN_ASKS, Operation, get, registry
 
 from base import approvals, assistant
 from base.models import Membership
@@ -90,6 +90,11 @@ def of_app(tool_name: str, label: str) -> bool:
     return tool_name.startswith(f"{label}{shared.SEPARATOR}")
 
 
+def needs_asks(op: Operation) -> bool:
+    """Whether ``op`` has to say its asks: it said some, or no screen opened it."""
+    return any(shared.asks_of(op).values()) or not op.opens_by_default
+
+
 def missed(tools: dict[str, Operation], language: str) -> list[Miss]:
     """``misses`` of ``tools`` as a turn ranks them, once per catalogue: the roles that hold the same tools share it."""
     key = (language, tuple(tools))
@@ -110,22 +115,26 @@ def backlog(tools: Iterable[Operation], language: str) -> Counter[str]:
 def test_each_ask_of_a_listed_app_brings_its_tool_among_the_first_ten(context_of, label, language, role):
     assert label in assistant.tools.active_apps(A)  # on in business A: its tools are in the catalogue, the sweep is real
     tools = assistant.tools.catalog(context_of(role, language))
-    ranked = {name: op for name, op in tools.items() if op.app_label == label}
+    of_label = {name: op for name, op in tools.items() if op.app_label == label}
     if role == Membership.Role.OWNER:  # who runs the business holds every tool of an app on: the sweep is whole
-        assert set(ranked) == {name for name, op in registry.items() if op.app_label == label and assistant.tools.is_tool(op)}
+        assert set(of_label) == {name for name, op in registry.items() if op.app_label == label and assistant.tools.is_tool(op)}
+    ranked = {name: op for name, op in of_label.items() if needs_asks(op)}
     # Each tool of the app this role holds is ranked by MIN_ASKS phrases or more of its own in this language.
     checked = {name: len(shared.asks_of(op).get(language, ())) for name, op in ranked.items()}
     assert {name: count for name, count in checked.items() if count < MIN_ASKS} == {}
-    assert [name for name in uncovered(tools, language) if of_app(name, label)] == []
+    assert uncovered(ranked, language) == []
     assert [miss for miss in missed(tools, language) if of_app(miss.tool_name, label)] == []
 
 
 def completed() -> set[str]:
-    """The apps that completed their asks: every one of their tools says ``MIN_ASKS`` phrases or more in each
+    """The apps that completed their asks: every one of their tools that needs them (``needs_asks``) says ``MIN_ASKS`` phrases or more in each
     language. The asks are the record of it, so the apps are written once, in ``LIVE_ASSISTANT_ASKS_REQUIRED``."""
     tools = [op for op in registry.values() if assistant.tools.is_tool(op)]
     short = {
-        op.app_label for op in tools for language in LANGUAGES if len(shared.asks_of(op).get(language, ())) < MIN_ASKS
+        op.app_label
+        for op in filter(needs_asks, tools)
+        for language in LANGUAGES
+        if len(shared.asks_of(op).get(language, ())) < MIN_ASKS
     }
     return {op.app_label for op in tools} - short
 
@@ -142,6 +151,14 @@ def test_the_listed_apps_are_the_ones_that_completed_their_asks():
     without them all fails it (hub#1144)."""
     assert sorted(started() - set(LISTED)) == []
     assert sorted(set(LISTED) - completed()) == []
+
+
+def test_a_tool_a_screen_opens_needs_no_asks_and_one_with_no_screen_does():
+    op = get("demo.item.create")
+    silent = dataclasses.replace(op, ai=AI("Creates an item."))
+    assert needs_asks(op)
+    assert not needs_asks(silent)
+    assert needs_asks(dataclasses.replace(silent, name="demo.item.no_screen"))
 
 
 def test_live_asks_nothing_more_of_the_listed_apps():

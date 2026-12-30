@@ -111,10 +111,10 @@ LIVE = {
     },
 }
 
-# The apps whose assistant tools all say what a person types to ask for them (AI.asks, live.E020): an app joins in the
-# pull request that completes its asks, and layer 1 of the assistant's QA (base/tests/test_assistant_asks.py) checks
-# each ask reaches its tool, role by role, and that every app whose tools say asks is here. The list is written only
-# here, one app per line (hub#1144).
+# The apps whose assistant tools all say what a person types to ask for them (AI.asks, live.E020), but the ones a screen
+# opens by default, which may say none: an app joins in the pull request that completes its asks, and layer 1 of the
+# assistant's QA (base/tests/test_assistant_asks.py) checks each ask reaches its tool, role by role, and that every app
+# whose tools say asks is here. The list is written only here, one app per line (hub#1144).
 LIVE_ASSISTANT_ASKS_REQUIRED = (
     "appointment",
     "attendance",
