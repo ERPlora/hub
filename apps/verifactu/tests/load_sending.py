@@ -4,11 +4,13 @@ keeps it out of the suite):
     LOAD_BUSINESSES=20 LOAD_SLOW=1 uv run pytest -q -s apps/verifactu/tests/load_sending.py
 
 ``LOAD_BUSINESSES`` businesses, each in a database of its own of this machine's test Postgres, seal a ticket at once;
-then the worker makes the visits of the next minute. The gateway is a stand-in inside the process: it takes
-``LOAD_SLOW_SECONDS`` with the first ``LOAD_SLOW`` businesses and ``LOAD_SECONDS`` with the others, and answers the
-AEAT's real preproduction answer: nothing leaves the machine. It prints, from the sealing, when each ticket reached the
-gateway and when its answer was kept, and how long the worker's loop took."""
+then the worker makes its visits, a minute of its clock per turn, so nobody waits for the minute itself. The gateway is
+a stand-in inside the process: it takes ``LOAD_SLOW_SECONDS`` with the first ``LOAD_SLOW`` businesses and
+``LOAD_SECONDS`` with the others, and answers the AEAT's real preproduction answer: nothing leaves the machine. It
+prints, from the sealing, when each ticket reached the gateway and when every answer was kept, and how long the worker's
+loop took."""
 
+import datetime as dt
 import os
 import time
 import uuid
@@ -77,8 +79,11 @@ class Gateway:
 
 
 def accepted_in(hub) -> bool:
-    with use_hub(hub):
-        return Record.objects.filter(status="accepted").exists()
+    try:
+        with use_hub(hub):
+            return Record.objects.filter(status="accepted").exists()
+    finally:
+        close_this_threads_connections()
 
 
 @pytest.mark.outbound_threads
@@ -108,7 +113,7 @@ def test_many_businesses_sell_at_once_and_the_gateway_is_slow_for_some(businesse
     began, longest = time.monotonic(), 0.0
     for later in range(WAIT_TURNS):
         turn = time.monotonic()
-        worker_visits.serve(timezone.now() if later == 0 else minute)
+        worker_visits.serve(timezone.now() if later == 0 else minute + dt.timedelta(minutes=later - 1))
         longest = max(longest, time.monotonic() - turn)
         if all(accepted_in(hub) for hub in businesses):
             break
