@@ -13,7 +13,7 @@ export const CONFIG: ConfigOut = {
   gateway_configured: false,
   issuer_nif: 'B12345674',
   issuer_name: 'Peluquería Ana SL',
-  producer: { name: 'ERPLORA CLOUD SL', nif: 'B27593136', system_name: 'ERPlora Hub', system_id: 'EC', version: 'dev', installation: 'a', only_verifactu: 'S', multi_ot: 'S', multiple_ot: 'S' },
+  producer: { name: 'ERPLORA CLOUD SL', nif: 'B27593136', system_name: 'ERPlora Hub', system_id: 'EC', version: '2.0', installation: 'a', only_verifactu: 'S', multi_ot: 'S', multiple_ot: 'S' },
   declaration_version: 'v1',
   declaration_url: 'https://erplora.com/legal/declaracion-responsable/v1/',
   account_url: 'https://erplora.com',
