@@ -38,8 +38,10 @@ from live.spa import render_spa, spa_path_pattern
 
 from base import public_home, queries, saas_store, table_tools
 from base.access import CREDENTIAL_SESSION_KEY
+from base.assistant import browser_mode
 from base.auth import SAAS_PANEL_PATH, saas_url
 from base.models.sessions import SessionOwner
+from base.operations import HostScopeResolver
 from base.permissions import OPEN_MANAGEMENT
 
 SESSION_ME_ID = "session-me"
@@ -124,6 +126,8 @@ def shell(request: HttpRequest, *, blocks: dict | None = None) -> HttpResponse:
             "help_apps": queries.app_help.ready_apps(),
             # The pieces the apps put on every list's toolbar; the shell mounts those of the apps on.
             "table_tools": table_tools.declared(),
+            # Whether this business also has the assistant that works from the browser.
+            "assistant_browser": browser_mode.is_on(HostScopeResolver().resolve(request)),
         }
         widgets = _widgets(request)
         if widgets is not None:

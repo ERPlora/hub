@@ -7,6 +7,7 @@ import { AssistantPanel, configureAssistant, createAssistant, installAssistant, 
 import { applySurface } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { assistantPage } from '../__tests__/assistant-page';
 import { EMPLOYEE, flush, memoryStorage, mountBase, OWNER } from '../__tests__/mount-base';
 import { spaDocument } from '../__tests__/spa-document';
 import { HUB_ASSISTANT, hubAssistant } from './assistant-hub';
@@ -23,7 +24,7 @@ function pageOf(home: Record<string, unknown>): Document {
 /** The panel's failure after a question in a spent month, as `session` sees it in the business of `home`. */
 async function spentAnswer(home: Record<string, unknown>, session = OWNER) {
   document.body.insertAdjacentHTML('beforeend', `<script id="hub-home" type="application/json">${JSON.stringify(home)}</script>`);
-  configureAssistant(hubAssistant(pageOf(home)));
+  configureAssistant(hubAssistant(pageOf(home), assistantPage()));
   const post = async (_body: unknown, options: { onFrame: (frame: TurnFrame) => void }) => options.onFrame(SPENT);
   const assistant = createAssistant({ post, storage: memoryStorage(), openStorage: memoryStorage() });
   installAssistant(assistant);

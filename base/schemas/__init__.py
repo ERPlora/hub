@@ -7,6 +7,7 @@ from . import (
     approvals as approvals,
     apps as apps,
     assistant as assistant,
+    assistant_browser as assistant_browser,
     base64_files as base64_files,
     bell as bell,
     blueprints as blueprints,

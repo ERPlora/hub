@@ -17,7 +17,8 @@
       "PLATFORM_HUB_SLUG": "erp",
       "VERIFACTU_PRODUCTION_ENABLED": "false",
       "VERIFACTU_ERPLORA_ROUTE_ENABLED": "false",
-      "RECAPTCHA_ENABLED": "false"
+      "RECAPTCHA_ENABLED": "false",
+      "ASSISTANT_BROWSER_HUBS": "bar-qa-asistente,qa-peluqueria,qa-restaurante-20261229-2247,qa-peluqueria-20261229-2144,qa-facturacion-20261229-2136,qa-distribucion-20261229-2159"
     },
     "worker": {
       "PLATFORM_HUB_SLUG": "erp",

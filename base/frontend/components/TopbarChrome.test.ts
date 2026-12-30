@@ -6,12 +6,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Component, defineComponent, h, shallowRef, watch } from 'vue';
 
-import { createAssistant, installAssistant, useAssistant } from '@erplora/ui/components';
+import { configureAssistant, createAssistant, installAssistant, useAssistant } from '@erplora/ui/components';
 
 import TopbarMore from '../../../packages/ui/src/shell/TopbarMore.vue';
 import { outOfTheApp } from '../__tests__/app-download';
+import { assistantPage } from '../__tests__/assistant-page';
 import { embedHubHome, forgetHubHome } from '../__tests__/hub-home';
 import { flush, memoryStorage, mountBase, OWNER } from '../__tests__/mount-base';
+import { HUB_ASSISTANT, hubAssistant } from '../lib/assistant-hub';
 import { changeBusinessOpen } from '../lib/change-business';
 import { helpOpen } from '../lib/help';
 import TopbarChrome from './TopbarChrome.vue';
@@ -68,6 +70,7 @@ afterEach(() => {
   changeBusinessOpen.value = false;
   helpOpen.value = false;
   forgetHubHome();
+  configureAssistant(HUB_ASSISTANT);
   vi.unstubAllGlobals();
   installAssistant(undefined);
   document.body.innerHTML = '';
@@ -78,6 +81,16 @@ describe('base’s piece of the topbar on a narrow page (767 px or less)', () =>
     const m = await mountBase(TopbarChrome);
     expect(m.wrapper.findAll('ion-button').map((button) => button.attributes('data-testid'))).toEqual(['assistant-button']);
     expect(m.wrapper.findAllComponents({ name: 'IonPopover' })).toHaveLength(0);
+  });
+
+  it('has the button of the assistant of the browser beside it where the business has that one too', async () => {
+    embedHubHome({ assistant_browser: true });
+    configureAssistant(hubAssistant(document, assistantPage()));
+    const m = await mountBase(TopbarChrome);
+    const buttons = m.wrapper.findAll('ion-button');
+    expect(buttons.map((button) => button.attributes('data-testid'))).toEqual(['assistant-button', 'assistant-button-browser']);
+    expect(buttons.map((button) => button.text())).toEqual(['', '']);
+    expect(buttons.map((button) => button.attributes('title'))).toEqual(['Assistant', 'Assistant (API)']);
   });
 
   it('listed in the shell’s «⋮», it is the row «Asistente», which opens the panel once the menu has gone (hub#1121)', async () => {

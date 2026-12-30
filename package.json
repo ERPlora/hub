@@ -5,7 +5,8 @@
   "packageManager": "pnpm@10.34.7",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --noEmit -p tsconfig.app.json && vite build",
+    "build": "vue-tsc --noEmit -p tsconfig.app.json && pnpm build:definitions && vite build",
+    "build:definitions": "python3 scripts/operation_definitions.py",
     "test": "vitest run",
     "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.vitest.json && vue-tsc --noEmit -p tsconfig.node.json && vue-tsc --noEmit -p tests/e2e/tsconfig.json",
     "lint": "eslint .",
@@ -37,6 +38,8 @@
     "eslint": "^9.0.0",
     "eslint-plugin-vue": "^10.11.1",
     "happy-dom": "^21.0.1",
+    "rollup": "^4.64.6",
+    "rollup-plugin-dts": "^6.5.1",
     "typescript": "^5.9.0",
     "typescript-eslint": "^8.71.2",
     "vite": "^6.0.0",
