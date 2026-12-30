@@ -1,7 +1,7 @@
 """Schemas of the business's files (``base.file.*``)."""
 
 import datetime as dt
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from django.utils.translation import gettext_noop
 from ninja import Schema
@@ -14,7 +14,9 @@ from base.schemas.assistant import AN_ATTACHED_FILE
 
 #: How the Files screen shows a file: «image», «pdf», «text», «table» (CSV, TSV), «json», «audio», «video», or «»
 #: when it does not (it is downloaded).
-FilePreview = Literal["image", "pdf", "text", "table", "json", "audio", "video", ""]
+FilePreview = Annotated[
+    Literal["image", "pdf", "text", "table", "json", "audio", "video", ""], Field(json_schema_extra={"choices_of": "file_preview"})
+]
 
 
 def file_path(title: str | None = None) -> Any:

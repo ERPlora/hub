@@ -1166,3 +1166,17 @@ msgstr "El cliente que empieza una conversación recibe un gracias al momento; e
 
 msgid "Marks her conversation “Needs attention” when she was told to wait and you do not approve what she asked for."
 msgstr "Marca su conversación «Necesita atención» cuando se le dijo que esperase y no apruebas lo que pidió."
+
+msgctxt "whatsapp connect"
+msgid "WhatsApp is not available in ERPlora yet."
+msgstr "WhatsApp todavía no está disponible en ERPlora."
+
+msgctxt "whatsapp connect"
+msgid "Connecting the number from here is not available yet."
+msgstr "Todavía no se puede conectar el número desde aquí."
+
+msgid "WhatsApp is not connected: connect the number in Settings to send."
+msgstr "WhatsApp no está conectado: conecta el número en Ajustes para enviar."
+
+msgid "This Hub cannot reach erplora.com, so nothing can be sent from it."
+msgstr "Este Hub no llega a erplora.com, así que desde él no se puede enviar nada."

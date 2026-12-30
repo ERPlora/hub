@@ -6,6 +6,8 @@ from uuid import UUID
 from ninja import Schema
 from pydantic import Field
 
+from base.schemas.profile import LANGUAGE_LIST
+
 
 # ── Business settings and the hub's context ───────────────
 
@@ -21,7 +23,9 @@ class BusinessOut(Schema):
     country: str = Field(description="ISO 3166-1 alpha-2; empty in a demo. It no longer changes once the business is ready.")
     country_name: str
     timezone: str = Field(description="IANA time zone: the business's clock (the deployment's when it has none).")
-    language: str = Field(description="The business's language: the one of whoever has not chosen their own.")
+    language: str = Field(
+        description="The business's language: the one of whoever has not chosen their own.", json_schema_extra=LANGUAGE_LIST
+    )
     language_name: str
     currency: str = Field(description="ISO 4217: the one the business's country pays in (the euro without a country).")
     currency_label: str = Field(description="«EUR · Euro»: the code and its name.")
