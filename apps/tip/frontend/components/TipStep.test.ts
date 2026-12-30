@@ -257,6 +257,15 @@ describe('TipStep: «Keep the change» (TIP-F04)', () => {
     expect(s.find('tip-step-change').exists()).toBe(false);
   });
 
+  it('tapped in cash before cash’s suggestions arrive, it stays when they do', async () => {
+    const s = await setup(ON, { method: CARD });
+    await s.wrapper.setProps({ method: CASH, tendered: 1000 });
+    await s.reopen();
+    await click(s.choice('tip-step-change'));
+    await s.result(OP, ON, { method_id: 'm-cash' });
+    expect([s.pressed(), s.added()?.amount]).toEqual([['tip-step-change'], 100]);
+  });
+
   it('in Spanish', async () => {
     const s = await setup(ON, { method: CASH, tendered: 1000 }, 'es');
     expect(s.find('tip-step-change').text()).toBe('Quédese el cambio');

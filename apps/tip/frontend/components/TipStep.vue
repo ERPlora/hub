@@ -103,6 +103,8 @@ const pressed = (kind: Choice['kind'], index?: number): boolean =>
 
 function pick(next: Choice): void {
   choice.value = next;
+  // Made with this method: its suggestions arriving after the tap do not choose again.
+  if (chosenFor) chosenFor = { ...chosenFor, method: props.method.id };
 }
 
 /** «5 % · 0,50 €», or the amount alone when it is one. */
