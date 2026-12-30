@@ -20,7 +20,9 @@ from .conftest import (
     make_reservation,
     make_table,
     make_zone,
+    pin_clock,
     run,
+    set_rules,
 )
 
 pytestmark = HUB_DB
@@ -169,3 +171,20 @@ def test_a_listed_reservation_names_how_it_was_booked_in_the_callers_language():
     make_reservation(date=dt.date(2030, 3, 5), source="phone")
     listed = run("reservation.reservation.list", {"date_from": "2030-03-05"}, ctx_for(language="es"))
     assert [(row.source, row.source_label) for row in listed.rows] == [("phone", "Teléfono")]
+
+
+def test_the_upcoming_ones_are_the_pending_and_confirmed_whose_time_has_not_gone_by_beyond_the_book_s_window(monkeypatch):
+    """What a guest may still change or cancel: never a cancelled one, one she is sitting at nor an old one nobody
+    closed; one she is late for still counts while the book waits for her."""
+    set_rules(no_show_window_minutes=15)
+    pin_clock(monkeypatch, dt.datetime(2026, 10, 14, 19, 10, tzinfo=dt.UTC))  # 21:10 in Madrid
+    make_reservation(date=TODAY, time="14:00", status="confirmed")
+    late = make_reservation(date=TODAY, time="21:00", status="confirmed")
+    make_reservation(date=TODAY, time="21:00", status="seated")
+    make_reservation(date=TOMORROW, time="21:00", status="cancelled")
+    pending = make_reservation(date=TOMORROW, time="13:00", status="pending")
+
+    page = run("reservation.reservation.list", {"upcoming": True})
+
+    assert [row.id for row in page.rows] == [late.id, pending.id]
+    assert run("reservation.reservation.list", {}).total == 5

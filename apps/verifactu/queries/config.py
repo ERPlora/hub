@@ -87,7 +87,7 @@ def config_out(config: Config, ctx: OperationContext) -> ConfigOut:
             "nif": producer.MANUFACTURER["NIF"],
             "system_name": producer.MANUFACTURER["NombreSistemaInformatico"],
             "system_id": producer.MANUFACTURER["IdSistemaInformatico"],
-            "version": producer.running_version(),
+            "version": producer.FISCAL_VERSION,
             "installation": ctx.scope.key,
             "only_verifactu": producer.MANUFACTURER["TipoUsoPosibleSoloVerifactu"],
             "multi_ot": producer.MANUFACTURER["TipoUsoPosibleMultiOT"],

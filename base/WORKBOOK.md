@@ -552,6 +552,7 @@ En la pantalla Archivos:
 | BASE-F141 | Ver, descargar e imprimir la tarjeta de un QR | hecho |
 | BASE-F142 | Elegir de dónde viene un archivo en Android | hecho |
 | BASE-F143 | Irse de la página del navegador con cambios sin guardar | hecho |
+| BASE-F144 | Abrir el asistente que trabaja desde el navegador | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -3777,6 +3778,32 @@ dicho él.
 Si falla: un fallo sin nada escrito no deja una burbuja vacía: solo la frase con su salida.
 Implicados: BASE-F93, BASE-F102, BASE-F104
 
+### BASE-F144 Abrir el asistente que trabaja desde el navegador
+Estado: hecho
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Asistente
+Pasos:
+  1. En un negocio en el que ERPlora lo ha activado, pulsa el robot «Asistente (API)» de la barra de arriba, al lado de
+     los destellos. En una pantalla estrecha, los dos van en «⋮». Se abre el mismo panel; si había una conversación
+     con el otro asistente, empieza una nueva.
+  2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los datos
+     y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas.
+  3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?», con todo lo que se va a mandar. Con «Ejecutar» se
+     hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo tiene que aprobar un responsable, se le pide
+     aquí mismo (BASE-F100).
+  4. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
+     el asistente va a la pantalla, rellena sus campos y lo deja ahí: nunca pulsa «Guardar», «Enviar», «Cobrar» ni
+     «Borrar», que son de la persona.
+  5. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
+     dice.
+  6. Volver a pulsar el robot cierra el panel. El dispositivo recuerda cuál de los dos usó la última vez.
+Entra: la sesión y el mensaje.
+Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje cuenta para el límite del mes
+(BASE-F104).
+Si falla: igual que con el otro asistente (BASE-F106). Si un cambio se rechaza, el recibo dice por qué y no se guarda
+nada.
+Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F99, BASE-F100, BASE-F104, BASE-F106
+
 ### BASE-F107 Pasar la QA maestra del Hub
 Estado: hecho
 Actor: el equipo de QA de ERPlora
@@ -5676,21 +5703,26 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   del shell y del Inicio. Las mecánicas que no dependen de la pasarela son de `live.assistant` (las mismas del panel
   del SaaS; `knowledge/raw/plans/2026-10-30-asistente-saas.md` §2 de la raíz) y `base/assistant/` (sin ORM) les añade
   lo suyo, un módulo por pieza (`_Words`, pantallas, `ALWAYS`, `NOT_FROM_CHAT`, checks y pasarela): el catálogo de herramientas (`catalog`:
-  toda `@operation` de las apps activas cuyo `ai=` es una herramienta (`Operation.ai_spec()` es un `AI`) y cuyo permiso
+  toda `@operation` de las apps activas que es una herramienta (`Operation.ai_spec()` es un `AI`) y cuyo permiso
   tiene la persona, o que su app deja aprobar a un responsable (`approvals.label_of`) y el rol propio de la persona no
-  le niega (`permissions.refused_outright`). Toda operación declara `ai=`
-  (`live.E017`): `AI(description=…, risk=…)` o `ai=INTERNAL`; un `dict` se sigue aceptando y `ai_spec()` lo lee como
-  `INTERNAL` si no tiene descripción, si dice «Not an assistant tool» / «System only» o si es de la plataforma (sin
-  permiso, o con uno que ninguna app declara, `<app>.system` o `system.<app>`: sus reacciones y tareas programadas, que
-  solo alcanza `*`; `live.meta.declared_permissions`: ni siquiera un superusuario las recibe, diga lo que diga su
-  `ai=`). Fuera también las `base.assistant.*` y `NOT_FROM_CHAT` = `base.hub.reset` y `base.blueprint.export`; que el
-  catálogo de dueño, encargado, empleado y superusuario no se movió con E017 lo guarda
-  `base/tests/test_catalog_unchanged_by_e017.py`), `relevant` (solo las que nombran las palabras, en los `PLACES` = 15 puestos de un turno, y la búsqueda `base.assistant.find_tools` al final, por las
+  le niega (`permissions.refused_outright`). Lo que hace una pantalla lo hace también el asistente: una operación con
+  ruta o consulta viva y con un permiso que declara una app es herramienta sin escribir `ai=`, y el modelo lee su
+  docstring; sin pantalla solo lo es la que lo dice con `AI(description=…, risk=…)`. Dejar fuera algo con pantalla pide
+  `ai=Hidden(reason=…)`, con un motivo de `live.hidden.REASONS`: secreto, dato de salud, tarea del sistema o puerta
+  pública sin sesión, vacía el negocio o documento de identidad; lleva su `risk`, que Automatizaciones respeta. Lo exige
+  `base/tests/test_assistant_open_by_default.py`; las que aún se ocultan sin motivo (`ai=INTERNAL`, «Not an assistant
+  tool», «System only» o un permiso que ninguna app declara) están, por app, en
+  `base/tests/assistant_hidden_known.json`, que solo encoge (`tests/test_guardrails_assistant_hidden.py`). Lo que solo
+  corre la plataforma (sin permiso, o con uno que ninguna app declara: `live.meta.declared_permissions`) no se abre
+  nunca, ni para un superusuario. Fuera también las `base.assistant.*` y `NOT_FROM_CHAT` = `base.hub.reset` y
+  `base.blueprint.export`), `relevant` (solo las que nombran las palabras, en los `PLACES` = 15 puestos de un turno, y la búsqueda `base.assistant.find_tools` al final, por las
   palabras de la petición que sigue abierta: lo que la persona escribió desde que el modelo pidió su última escritura,
   con sus respuestas a las preguntas del asistente, y nunca menos de sus dos últimos mensajes; lo que el modelo encuentra
-  al buscar va justo detrás de `ALWAYS` y nunca saca las herramientas que ya ha llamado en esa petición, que puede tener
-  que llamar otra vez (las últimas, en la mitad de los puestos como mucho y en el orden que tenían, para que la caché
-  del proveedor siga valiendo; `called` de `live.assistant`); `base.setup.status` y
+  al buscar va justo detrás de `ALWAYS` y se suma a lo que ofrecían las palabras, sin sacar ninguna, porque el modelo
+  suele buscar antes la lista que encuentra qué cambiar que llamar al cambio que ya trajeron (decir qué venta cobró un
+  bono, SERVICE-F36): tras una búsqueda, los puestos llegan como mucho al doble; tampoco saca las herramientas que ya ha
+  llamado en esa petición, que puede tener que llamar otra vez (las últimas, en la mitad de los puestos como mucho y en
+  el orden que tenían, para que la caché del proveedor siga valiendo; `called` de `live.assistant`); `base.setup.status` y
   `base.business.get` siempre; `ranking` lo ordena con las palabras propias del Hub: las de la plataforma, `SYNONYMS`
   («placa», «empleado»), y las que cada app declara en `assistant_synonyms` de su `LiveAppConfig`, con su forma comprobada por `base.E018`; las de `base`, en el suyo, salen de los nombres de las
   apps de la tienda en `en` y `es` (cada uno de los dos de «Ventas / TPV» o «Menús y combos»): el nombre junto a «del
@@ -5813,6 +5845,15 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   puede), una acción que su rol no le deja, las herramientas de la pantalla abierta, la lista de puesta en marcha y
   la última ronda. Lo citado («…», `código`, nombres con punto), lo negado, preguntar cuál de varios y ofrecer sin
   nombrar herramienta (lo que la persona quizá quiera después) no cuentan.
+- **El asistente que trabaja desde el navegador** (BASE-F144) convive con el del servidor sin compartir nada suyo
+  (ni catálogo, ni relevancia, ni tarjetas, ni instrucciones), para comparar los dos. Está en los negocios de
+  `ASSISTANT_BROWSER_HUBS` (`base/assistant/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
+  cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
+  `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas (de
+  `operations.json`), las instrucciones, los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
+  y cinco herramientas: `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, y
+  `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla sin guardar. Los
+  permisos los decide la API; toda escritura por la API pide antes el sí.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
   modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la
@@ -5915,7 +5956,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   lectura no seguía; la ventana de ayuda no lo manda. Un módulo tiene la ayuda
   lista cuando declara `help = Help(…)` (`live.meta.Help`, con un vídeo de YouTube opcional por idioma, que valida
   `live.E023` y que `register_apps` registra también en el catálogo de erplora.com, para su ficha pública, con los vídeos
-  cortos de cada tarea, para su documentación pública), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Con ellas, `HelpButton.vue`
+  cortos de cada tarea, para su documentación pública), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Todo módulo que un
+  negocio puede encender la declara (lo exige `tests/test_help_declared.py`; la app de demostración, fuera de la tienda,
+  no la necesita). Con ellas, `HelpButton.vue`
   pinta el «?» como la última pieza de base en la barra (`TopbarChrome.vue`, que el shell pliega en «⋮» en una pantalla
   estrecha) y `HelpEntry.vue`, junto al panel, abre `HelpWindow.vue` (con `HelpContent.vue` y `HelpFlowList.vue`, en
   `base/frontend/components/`); los dos leen de `base/frontend/lib/help.ts` qué ayuda tiene la pantalla y si está abierta; `base/frontend/lib/help.ts` guarda lo leído por módulo e idioma hasta que se recarga la
@@ -6534,6 +6577,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.api_doc.settings_update` | F91 |
 | `base.support_access.get`, `base.support_access.update` | F126 |
 | `base.assistant.turn` | F93, F97, F101 |
+| `base.assistant.browser_turn` | F144 |
 | `base.assistant.find_tools`, `base.docs.search` | F93 |
 | `base.assistant.report` | F105 |
 | `base.support.report` | F108 |

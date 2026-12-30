@@ -310,6 +310,13 @@ describe('«Ask the assistant» (FLOW-F37)', () => {
     ]);
   });
 
+  it('later steps can insert what its app asks for beside the answer', () => {
+    const asks: Step = { ...assistant, also: { catalog: 'Which part of the menu to send.' } };
+    expect(dataChoices([asks, assistant], 1, null, null).map((choice) => choice.path)).toEqual([
+      'steps.s2.text', 'steps.s2.catalog', 'steps.s2.approved', 'steps.s2.note', 'steps.s2.answered_by',
+    ]);
+  });
+
   it("the server's refusal of one of its fields shows next to it", () => {
     expect(fieldErrors({ 'steps.0.assistant.prompt': 'Required' })).toEqual({ 'steps.0.prompt': 'Required' });
   });

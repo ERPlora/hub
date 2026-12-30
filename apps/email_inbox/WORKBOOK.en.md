@@ -90,11 +90,11 @@ send in many organisations, which come with authenticated sending turned off and
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Inbox
-<!-- from WORKBOOK.md sha256:dc0a85fbdcab -->
+<!-- from WORKBOOK.md sha256:3ab124fdcf4b -->
 Here are the conversations of the email accounts you have access to. On the left, your accounts with their unread
 emails and "All" at the top; on the right, the conversations of the chosen account, with "Important" and "Other" above,
 the most recent activity first. Search by contact, subject or text, or filter by status, assignment, unread, customer,
-who is waiting for a reply or from which day they were received. When you open one, its thread comes up in the page
+who is waiting for a reply or date. When you open one, its thread comes up in the page
 itself, beside the list on a computer or on the whole page on a tablet or a phone: from there you answer, assign it,
 change its status or leave an internal note. With "Write an email" you start a new one from one of your accounts, also
 in the page. What you write is kept by itself as a draft, and in "Drafts" you have yours. With the clock beside
@@ -353,7 +353,7 @@ and what was written stays.
 | EMAIL_INBOX-F34 | Send with a blind copy (Bcc) | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
-<!-- from WORKBOOK.md sha256:d438172ef054 -->
+<!-- from WORKBOOK.md sha256:d6112b4b5dd4 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -363,15 +363,15 @@ Steps:
    empty **Inbox** itself.
 2. Type the mailbox's address. The Hub finds on its own where its email is, like Thunderbird, and keeps the first thing
    it finds: the settings the domain itself publishes, Mozilla's public database by the domain, the same database by
-   the provider the domain delivers its email to (its preferred MX record) and, last, the usual server names (`imap.`,
-   `mail.` and `smtp.` before the domain), the one that answers over an encrypted connection.
+   the provider the domain delivers its email to (its preferred MX record) and, last, the usual server names ("imap.",
+   "mail." and "smtp." before the domain), the one that answers over an encrypted connection.
 3. Type the password:
    - with the email at a hosting provider (OVH, IONOS…), the usual one;
    - with the email at Google (Gmail or a domain of your own on Google Workspace, recognised by its MX records), an app
      password: the window shows the steps to create one and the button **Create an app password** opens Google's page
      in another tab;
    - with the email at Microsoft (Outlook.com, Hotmail, Live or a domain of your own on Microsoft 365, recognised by
-     its MX records), there is no password: it is connected by signing in with Microsoft (EMAIL_INBOX-F23).
+     its MX records), there is no password: it is connected by signing in with Microsoft.
 4. Press **Connect**. If the Hub has not found the settings, it says so and opens **Advanced settings**, where the
    incoming and outgoing server and port are typed; it also opens by hand to correct what was found.
 5. The Hub tries to sign in to the mailbox and to send with that password. If the server accepts, the account is
@@ -398,7 +398,7 @@ With the email at Google, if its page does not let you create an app password, i
 not turned on, the account only signs in with security keys, it has Advanced Protection or its Google Workspace
 organisation does not allow it (whoever manages it changes that). The app password is created with the Google account
 of the mailbox being connected, not another one. Google deletes app passwords when the account's password is changed:
-the connected account moves to "Check the password" and is corrected with a new one (EMAIL_INBOX-F03).
+the connected account moves to "Check the password" and is corrected with a new one.
 Involved: EMAIL_INBOX-F02, EMAIL_INBOX-F05, EMAIL_INBOX-F23
 
 ### EMAIL_INBOX-F02 Choose who sees an account
@@ -420,7 +420,7 @@ exist.
 Involved: the business's team
 
 ### EMAIL_INBOX-F03 Correct an account's password or server
-<!-- from WORKBOOK.md sha256:3e0cc70c0c2f -->
+<!-- from WORKBOOK.md sha256:9ab2919df510 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -434,13 +434,13 @@ Steps:
    press **Save**. Correcting asks for the password also when only the server changes: the Hub tries it before saving.
 3. The Hub tries the server again; if it accepts, the account goes back to "Connected" and what arrived in the meantime
    is read within the minute.
-4. A Microsoft account (EMAIL_INBOX-F23) has no password in the Hub: when its permission stops being valid (whoever
+4. A Microsoft account has no password in the Hub: when its permission stops being valid (whoever
    signed in withdraws it, changes their password or their organisation revokes it), it moves to "Sign in with
    Microsoft again", in the same place and with the same warnings as "Check the password", and is not tried again
    until then. On its row, instead of **Correct**, **Sign in with Microsoft again** opens Microsoft's page to sign in
    again, as a person with access to the mailbox; on coming back, the account goes back to "Connected" and what arrived
-   in the meantime is read within the minute. If something fails, the window **Connect an account** says why, as in
-   EMAIL_INBOX-F23, with the button to try again.
+   in the meantime is read within the minute. If something fails, the window **Connect an account** says why, as when
+   connecting a Microsoft mailbox, with the button to try again.
 In: the new password or the server's settings; for a Microsoft account, the new sign-in.
 Out: the account with its new encrypted password (or its new Microsoft permission, encrypted the same way); notice
 `email_inbox.account.updated`.
@@ -635,7 +635,7 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:0abc3407ff69 -->
+<!-- from WORKBOOK.md sha256:f3d8bf7cd21c -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -643,15 +643,15 @@ Screen: Inbox
 Steps:
 1. Open the conversation; at the foot of the thread, tap "Write a reply…". **To** already carries the reply address of
    the email you are answering (the one the email asks for, if it has one; if not, the sender's); in **To** and in
-   **Cc** someone else can be added. An address pasted from another email program with its name, "Ana López
-   <ana@…>", stays in a single chip with that name, and the email reaches them with it. A list pasted with one
+   **Cc** someone else can be added. An address pasted from another email program with its name in front, such as "Ana López"
+   and her address in angle brackets, stays in a single chip with that name, and the email reaches them with it. A list pasted with one
    address per line, as it comes out of a spreadsheet, gives one chip per address, and none is left inside the name
    of another.
 2. Type the text, add files with **Attach** if needed (up to 25 MB in all, what Gmail, Outlook and Yahoo accept) and
-   press **Send** (or Ctrl+Enter), or the clock so it leaves later (EMAIL_INBOX-F28). While you write, what is
-   written is kept by itself as a draft (EMAIL_INBOX-F24).
-3. In the composer's place comes "Sending…" with **Undo**, and the notice "Sent" with **Undo** for 10 seconds
-   (EMAIL_INBOX-F27); after them, the email shows up in the thread, "Sending…", and as soon as the server accepts it,
+   press **Send** (or Ctrl+Enter), or the clock so it leaves later. While you write, what is
+   written is kept by itself as a draft.
+3. In the composer's place comes "Sending…" with **Undo**, and the notice "Sent" with **Undo** for 10 seconds;
+   after them, the email shows up in the thread, "Sending…", and as soon as the server accepts it,
    it becomes "Sent".
 4. It goes out from the account's address, with your name, in the same thread and with the same subject, with the
    earlier email quoted below, as any email program leaves it. It is not marked as automatic: a chat or a form that
@@ -674,7 +674,7 @@ out twice.
 Involved: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F13 Write a new email
-<!-- from WORKBOOK.md sha256:b11e8d7a5523 -->
+<!-- from WORKBOOK.md sha256:4d31830584cc -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -684,10 +684,10 @@ Steps:
    phone).
 2. Choose **From** (one of the accounts you have access to), type **To** (a matching Customers record comes up as a
    suggestion), **Cc** if needed, the **Subject** and the text, and attach whatever is needed: for example, an order to
-   a supplier's sales rep. It is kept by itself as a draft (EMAIL_INBOX-F24).
-3. Press **Send**: you go back to the list with the notice "Sent" and **Undo** for 10 seconds (EMAIL_INBOX-F27); after
+   a supplier's sales rep. It is kept by itself as a draft.
+3. Press **Send**: you go back to the list with the notice "Sent" and **Undo** for 10 seconds; after
    them, the email starts a conversation of that account and goes out as when answering. With the clock, it leaves
-   later (EMAIL_INBOX-F28).
+   later.
 In: the account, the addresses, the subject, the text, the attachments and a sending key.
 Out: a new conversation with its email, sent as when answering (EMAIL_INBOX-F12); if **To** is the address of a
 Customers record, the conversation is linked to it.
@@ -799,7 +799,7 @@ If it fails: Customers' reasons (for example, an email that is not valid).
 Involved: Customers, BASE-F119
 
 ### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
-<!-- from WORKBOOK.md sha256:322d4a82ca6f -->
+<!-- from WORKBOOK.md sha256:b1269bd2a348 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -812,7 +812,7 @@ Steps:
    screen.
 2. Tell it what you want to answer: "tell her Thursday at 10 suits us". It answers with a line and writes the reply in
    the composer, without sending it: if the composer was folded, it unfolds, and if it already had text, it replaces
-   it. Below the text comes "Assistant's draft" with **Undo**, and it is kept like any draft (EMAIL_INBOX-F24).
+   it. Below the text comes "Assistant's draft" with **Undo**, and it is kept like any draft.
 3. To write it, it reviews, if they help, the earlier conversations with that contact, only of the accounts you see and
    with what your role lets you see. Under its answer it says so in a line that unfolds with links to them: "I reviewed
    2 earlier conversations with Lucía Ferrer". If it reviewed none, there is no line.
@@ -821,7 +821,7 @@ Steps:
    it up by hand, and the next change starts from what is there.
 5. On a phone, **See the draft**, under its answer, closes the assistant and shows what was written; when you open it
    again, the conversation with the assistant goes on where it was.
-6. You send it, with the composer's **Send** or **Send later** (EMAIL_INBOX-F12, EMAIL_INBOX-F28).
+6. You send it, with the composer's **Send** or **Send later**.
 7. With **Write an email** open, tell it to whom and what: "write to pedidos@proveedor.es asking for two boxes of
    shampoo". It fills in To, Subject and the text, without sending it, and changes work the same way. At the top it
    says "New email" and, if you have not asked it anything yet, "Tell me whom you want to write to and what.".
@@ -905,14 +905,14 @@ If it fails: the notice is retried; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### EMAIL_INBOX-F23 Connect a Microsoft mailbox
-<!-- from WORKBOOK.md sha256:7633d4273010 -->
+<!-- from WORKBOOK.md sha256:1c7112745675 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
 Steps:
 1. In **Email inbox → Settings**, press **Connect an account** and type the mailbox's address. If its email is at
-   Microsoft (Outlook.com, Hotmail, Live or a domain of your own on Microsoft 365, recognised as in EMAIL_INBOX-F01),
+   Microsoft (Outlook.com, Hotmail, Live or a domain of your own on Microsoft 365, which the Hub recognises when it looks for where its email is),
    the window asks for no password: it shows the button **Sign in with Microsoft**, with the Microsoft logo. A work or
    school account or a personal Microsoft account will do.
 2. Press **Sign in with Microsoft**: Microsoft's page opens, where you sign in with your usual password (and the second
@@ -931,11 +931,11 @@ Steps:
      mailbox; the Hub reads and sends on behalf of the shared mailbox;
    - **personal** (Outlook.com, Hotmail, Live): the person approves it themselves, signing in with the same address
      they typed.
-4. Back in the Hub, the account is "Connected" and the window moves on to **Who sees it**, as in EMAIL_INBOX-F01.
-5. The account is read like the others: first the last 30 days, already closed, and then the new email at the same pace
-   (EMAIL_INBOX-F05). Answering and writing from it work the same, and what is sent stays in the mailbox's "Sent
+4. Back in the Hub, the account is "Connected" and the window moves on to **Who sees it**, as with any other account.
+5. The account is read like the others: first the last 30 days, already closed, and then the new email at the same pace.
+   Answering and writing from it work the same, and what is sent stays in the mailbox's "Sent
    Items", which Microsoft keeps.
-6. If the permission stops being valid later on, the account asks to sign in with Microsoft again (EMAIL_INBOX-F03).
+6. If the permission stops being valid later on, the account asks to sign in with Microsoft again.
 In: the address and the sign-in on Microsoft's page; the password is typed there, never in the Hub.
 Out: the account, with the Microsoft permission stored encrypted like the passwords: nothing returns it, not the
 screen, the API, a log or the assistant; whoever connected it, on its access list; the first reading of the last 30
@@ -960,7 +960,7 @@ now.", and nothing is connected. If this Hub has no sign-in with Microsoft set u
 Involved: EMAIL_INBOX-F01, EMAIL_INBOX-F03, EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F24 Save and pick up a draft, and discard it
-<!-- from WORKBOOK.md sha256:35f17357ca08 -->
+<!-- from WORKBOOK.md sha256:dee85a451304 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -972,7 +972,7 @@ Steps:
    nothing is asked. A reply stays in its conversation, with "Draft" in its row; a new email, in "Drafts", with the
    notice "Saved in Drafts" as soon as it is kept, once, on the screen you go to.
 3. Come back from any device: the conversation opens its composer with what was written and the attachments, and a new
-   email is picked up from "Drafts" (EMAIL_INBOX-F26).
+   email is picked up from "Drafts".
 4. To throw it away, **Discard the draft** (the bin), with "Discard the draft?": **Discard** deletes it and **Cancel**
    keeps it.
 5. If the conversation leaves the inbox because the mailbox no longer has any of its emails (archived or deleted from
@@ -1029,7 +1029,7 @@ If it fails: the reason with **Retry**. With no drafts, "You have no drafts.".
 Involved: EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F27 Undo a send
-<!-- from WORKBOOK.md sha256:d34d888983f7 -->
+<!-- from WORKBOOK.md sha256:b2c9db6ed866 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1041,7 +1041,7 @@ Steps:
    **Undo**, after a reload too; the others read "Marta is sending a reply".
 2. **Undo**, from the notice or from the conversation, brings it back to the composer as it was, to change it or send
    it again; for a new email, it opens its page again in the inbox, even if pressed from another screen.
-3. If it is not undone, when the notice ends it goes out as any email (EMAIL_INBOX-F12). If the screen is closed
+3. If it is not undone, when the notice ends it goes out as any email. If the screen is closed
    before, the Hub sends it within the next minute.
 In: the draft sent.
 Out: the email in the sending queue, once even if it is asked at the same time from the screen, from another tab and
@@ -1058,7 +1058,7 @@ the others still go out; it is not retried on its own.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13
 
 ### EMAIL_INBOX-F28 Schedule an email
-<!-- from WORKBOOK.md sha256:dc9787294b69 -->
+<!-- from WORKBOOK.md sha256:efe8dfe3c74f -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1071,8 +1071,8 @@ Steps:
 3. The notice "Scheduled for 12/16 at 8:00 AM" comes up with **Undo**, which brings it back to the composer as it was.
    A reply stays at the end of the thread, with a dashed border and "Scheduled for 12/16 at 8:00 AM", and the
    conversation says "Scheduled" on its row; the composer is free to go on replying. A new email closes its page and
-   stays in "Scheduled" (EMAIL_INBOX-F29).
-4. At its time the Hub sends it, even if nobody has the inbox open: it leaves once, like any email (EMAIL_INBOX-F12),
+   stays in "Scheduled".
+4. At its time the Hub sends it, even if nobody has the inbox open: it leaves once, like any email,
    with whoever scheduled it as the sender.
 In: the draft and the instant it leaves.
 Out: the scheduled draft, of whoever scheduled it, which counts apart from the conversation's half-written reply;
@@ -1081,11 +1081,11 @@ notice `email_inbox.draft.scheduled` (with `later`); at its time, the email in t
 If it fails: it is checked as when sending it: with nobody in **To**, "Enter who it goes to."; a badly written address,
 the account asking for its password to be checked or no access to it, it says so and it is not scheduled. A time
 already gone: "Pick a time from now on.". If the draft has changed in another tab or on another device, it is not
-scheduled and it says so. If at its time it cannot leave, EMAIL_INBOX-F30.
+scheduled and it says so. If at its time it cannot leave, it stays in "Scheduled" as "Not sent" and lets whoever scheduled it know.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13, EMAIL_INBOX-F24, EMAIL_INBOX-F29, EMAIL_INBOX-F30
 
 ### EMAIL_INBOX-F29 See my scheduled emails, send them now, change their time or cancel them
-<!-- from WORKBOOK.md sha256:13f149a49769 -->
+<!-- from WORKBOOK.md sha256:93b2e9fc1cd7 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1115,12 +1115,12 @@ has already left, "This email has already left.". If the conversation already ha
 its way, cancelling steps on neither: "There is another reply being written in this conversation: send it or throw it
 away first." (or the one of a reply on its way), and the scheduled one stays as it was. If it cannot leave when sent
 now, it says so with the reason and stays scheduled; if the server does not take it when it is sent, it goes back to
-"Scheduled" as "Not sent" (EMAIL_INBOX-F30). If it has changed in another tab or on another device, it is not written
+"Scheduled" as "Not sent". If it has changed in another tab or on another device, it is not written
 over and it says so. With nothing scheduled, "Nothing is scheduled.".
 Involved: EMAIL_INBOX-F24, EMAIL_INBOX-F28, EMAIL_INBOX-F30
 
 ### EMAIL_INBOX-F30 A scheduled email that does not leave
-<!-- from WORKBOOK.md sha256:95e50d3c2f7e -->
+<!-- from WORKBOOK.md sha256:3c763cf6ffcf -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1135,7 +1135,7 @@ Steps:
 3. Whoever scheduled it gets the notice "1 scheduled email was not sent" on the bell, which opens "Scheduled", and on
    the device "A scheduled email was not sent", with whom it was for and the reason, which opens that email. If they no
    longer have access to the account, or are no longer on the team, they get nothing about an account they do not see:
-   the notice goes to whoever has access to it and can answer, who takes it with **Take the draft** (EMAIL_INBOX-F29).
+   the notice goes to whoever has access to it and can answer, who takes it with **Take the draft**.
 4. **Retry** sends it at once; **Change the time** schedules it again.
 In: the scheduled email whose time comes.
 Out: the scheduled email as "Not sent", with its reason; notice `email_inbox.draft.failed`. The other emails due at the
@@ -1144,7 +1144,7 @@ If it fails: if on retrying it still cannot leave, it says so with the reason an
 Involved: EMAIL_INBOX-F03, EMAIL_INBOX-F28, EMAIL_INBOX-F29
 
 ### EMAIL_INBOX-F31 Reply all
-<!-- from WORKBOOK.md sha256:96514b8a1bed -->
+<!-- from WORKBOOK.md sha256:8f0209bd9aed -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1152,7 +1152,7 @@ Screen: Inbox
 Steps:
 1. In the thread, in the header of the email you answer, press **Reply all** (or, with the composer open, choose it in
    its mode).
-2. **To** brings that email's reply address, as when replying (EMAIL_INBOX-F12), and **Cc** everyone else it went to,
+2. **To** brings that email's reply address, as when replying, and **Cc** everyone else it went to,
    in its **To** and its **Cc**: without the account's own address and without repeating anybody. They can be taken off
    or added. The composer keeps saying **Reply all**, also when the draft is taken up again; who it goes to only changes
    when you choose **Reply** or **Reply all**: the assistant writing, turning to a note or folding the composer do not
@@ -1168,7 +1168,7 @@ reply goes to those the Hub put.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F32 Forward an email
-<!-- from WORKBOOK.md sha256:8c0d5e9edf36 -->
+<!-- from WORKBOOK.md sha256:4a3c5edd2306 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1178,9 +1178,9 @@ Steps:
 2. The composer of a new email opens, in view however long the thread is, with the notice "It will be sent in a new conversation with whoever receives it.":
    **From** the conversation's account (you can choose another of yours), **To** empty, **Subject** "Fwd: …", the
    forwarded email below (it shows with **…**) and its attachments in chips, which come off with their cross. It is
-   kept by itself as a draft (EMAIL_INBOX-F24).
+   kept by itself as a draft.
 3. Write whom it goes to (for instance, the accountancy firm) and, if you like, a few lines, and press **Send** or the
-   clock (EMAIL_INBOX-F27, EMAIL_INBOX-F28).
+   clock.
 4. It goes out as a new email, in a new conversation with whoever receives it: what is said with a third party does not
    mix with the customer's conversation. Below your text goes the forwarded email, as an email program leaves it:
    "---------- Forwarded message ----------", who wrote it, when, its subject, whom it went to and its text, in your

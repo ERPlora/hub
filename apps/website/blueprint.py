@@ -20,12 +20,12 @@ from live.errors import OperationError
 from pydantic import ValidationError
 
 from apps.website.choices import SECTION_LABELS
-from apps.website.queries.catalog import SOURCES
 from apps.website.queries.editor import IMAGE_FIELDS
 from base.blueprint.calls import Dataset, Loaded, attempt, call, listed, natural_key, reason, text_of
 from base.blueprint.datasets import CATEGORY_MISSING
 from base.blueprint.photos import PHOTO_MISSING
 from base.images import carried
+from base.public_catalog import SOURCES
 
 FOLDER = "website/img/"
 #: What a load made: the business's one site, which no id names and nothing removes.
