@@ -3794,20 +3794,24 @@ Pasos:
      que siguiera abierta no continúa: empieza una nueva.
   2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los datos
      y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas.
-  3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?», con todo lo que se va a mandar. Con «Ejecutar» se
-     hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo tiene que aprobar un responsable, se le pide
-     aquí mismo (BASE-F100).
-  4. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
+  3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?»: una frase que dice lo que se va a hacer y, debajo,
+     cada dato que se va a mandar en su línea, con las fechas y las horas en el idioma de la persona, para comprobar
+     que coinciden. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo tiene que
+     aprobar un responsable, se le pide aquí mismo (BASE-F100).
+  4. Si adjunta un fichero y pide guardarlo donde una pantalla lo admite (en Archivos, la factura de un cargo de
+     Gastos), el cambio lo lleva entero, y la tarjeta dice su nombre y su tamaño.
+  5. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
      el asistente va a la pantalla, rellena sus campos y lo deja ahí, sin el cursor en ninguno, para que el teclado de
      una tableta no tape lo rellenado: nunca pulsa «Guardar», «Enviar», «Cobrar» ni «Borrar», que son de la persona.
-  5. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
+  6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
      dice.
-  6. Volver a pulsar el botón cierra el panel. Con los dos asistentes, el dispositivo recuerda cuál usó la última vez.
-Entra: la sesión y el mensaje.
+  7. Volver a pulsar el botón cierra el panel. Con los dos asistentes, el dispositivo recuerda cuál usó la última vez.
+Entra: la sesión, el mensaje y los ficheros que adjunte.
 Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje cuenta para el límite del mes
 (BASE-F104).
 Si falla: igual que con el otro asistente (BASE-F106). Si un cambio se rechaza, el recibo dice por qué y no se guarda
-nada.
+nada. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el asistente pide adjuntarlo
+otra vez.
 Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F99, BASE-F100, BASE-F104, BASE-F106
 
 ### BASE-F107 Pasar la QA maestra del Hub
@@ -5859,9 +5863,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `operations.json`), las instrucciones, los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
   y cinco herramientas: `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, y
   `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla sin guardar. Los
-  permisos los decide la API; toda escritura por la API pide antes el sí. `ASSISTANT_BROWSER_HUBS=*` lo pone en todos los
-  negocios. Con `ASSISTANT_SERVER_CHAT_ENABLED=false` (`base/assistant/server_chat.py`; `hub-home.assistant_server`) el
-  chat no corre en el servidor: `base.assistant.turn` responde 403 `base.assistant_server_off` y la librería recibe
+  permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase
+  del modelo (`summary`) y, debajo, los datos que se mandan de verdad. Un fichero adjunto va en los datos como
+  `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
+  librería da en `PageCall.files`, y solo va a la API. `ASSISTANT_BROWSER_HUBS=*` lo pone en todos los negocios. Con
+  `ASSISTANT_SERVER_CHAT_ENABLED=false` (`base/assistant/server_chat.py`; `hub-home.assistant_server`) el chat no corre
+  en el servidor: `base.assistant.turn` responde 403 `base.assistant_server_off` y la librería recibe
   `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,
   por el reenvío; las herramientas que una app ofrece solas (`assistant_page_tools_alone`) van solas también aquí. Lo
   que no es el chat (`base/assistant/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
