@@ -129,22 +129,23 @@ the conversation"; a photo or a voice note that does not load: "The image could 
 could not be loaded.", with **Open the attachment**.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:ca8b3550f4de -->
+<!-- from WORKBOOK.md sha256:e483473658ca -->
 For the owner and the administrator only. In **Your number** you connect, reconnect or disconnect the business's
 WhatsApp and see that Meta charges you for the messages; in **Your messages** you decide whether each message a person
-of the team writes starts with their name, so the customer knows who is answering; in **What do you use it for?** (with
-Appointments or Reservations) you turn on the automatic answers that book appointments or tables; and in **Meta
+of the team writes starts with their name, so the customer knows who is answering; in **What do you use it for?** you
+turn on the automatic answer that books appointments, that books tables or that only answers questions; and in **Meta
 templates** you create, edit and delete the templates and see what Meta says about each one.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:aaf9fa238ba8 -->
-Menu **WhatsApp inbox → Settings** (title "Channel settings"), owner and administrator only. Three blocks: **Your
+<!-- from WORKBOOK.md sha256:0d6d30ef0264 -->
+Menu **WhatsApp inbox → Settings** (title "Channel settings"), owner and administrator only. Four blocks: **Your
 number** ("Connected" with the number and the business's name, "Not connected" or "Needs reconnecting"; underneath,
 always, "Meta charges your business for its WhatsApp messages: to send templates, your Meta account needs a payment
 method."; not connected or to be reconnected, "Checking with erplora.com…" and then **Connect WhatsApp** or
 **Reconnect**, or the reason it cannot be done yet; connected or to be reconnected, **Disconnect**, which asks first);
 **Your messages**, with the switch **Sign messages with the name of whoever writes them**, off from the start (F40);
-and **Meta templates**: a
+**What do you use it for?**, one card per automatic answer (**Book appointments**, with Appointments; **Book a table**,
+with Reservations; **Answer questions**, always); and **Meta templates**: a
 table with **Name**, **Language**, **Category** (Utility, Marketing, Authentication), **Status in Meta** (Not sent to
 Meta, Approved, In review, Rejected, Paused by Meta, Disabled by Meta, Deleted in WhatsApp Manager; underneath, when
 it applies, "Sending to Meta…", "Not accepted: …", "Changes not sent: …" or "Being deleted at Meta") and **Text**,
@@ -188,7 +189,7 @@ something typed or chosen has not been saved: "Keep editing" keeps it and "Disca
 without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:201902028ee8 -->
+<!-- from WORKBOOK.md sha256:ee19772fb11b -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -232,6 +233,9 @@ without saving. With the window as it opened, Back closes it without asking (BAS
 | WHATSAPP_INBOX-F39 | The appointment reminder goes out by WhatsApp with Confirm and Cancel | not done | hair salon |
 | WHATSAPP_INBOX-F40 | Sign messages with the name of whoever writes them | done | common |
 | WHATSAPP_INBOX-F41 | The automatic answer goes quiet when a person answers | done | common |
+| WHATSAPP_INBOX-F42 | Turn on "Answer questions" | done | common |
+| WHATSAPP_INBOX-F43 | The customer asks about the business on WhatsApp | done | common |
+| WHATSAPP_INBOX-F44 | The customer asks for the menu or the prices on WhatsApp | done | common |
 
 ### WHATSAPP_INBOX-F01 Connect the business's WhatsApp number
 <!-- from WORKBOOK.md sha256:25eb050951bc -->
@@ -503,30 +507,29 @@ If it fails: the notice is retried; repeating it changes nothing.
 Involved: Customers
 
 ### WHATSAPP_INBOX-F14 Turn on "Book appointments"
-<!-- from WORKBOOK.md sha256:27543b1f8112 -->
+<!-- from WORKBOOK.md sha256:a1d398088330 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
 Steps:
 1. In **Settings → What do you use it for?**, the **Book appointments** card explains what it does: "WhatsApp answers by
    itself: it checks the free times, books, moves or cancels the appointment of the customer who writes once you say
-   yes, and answers her.".
+   yes, and answers her. It also answers her questions about your business.".
 2. Press **Turn on**: "WhatsApp will answer by itself: it checks the free times, books, moves or cancels the appointment
-   of the customer who writes once you say yes, and answers her. Turn it on?" shows, with **Turn on** and **Not now**.
-   If "Book a table" is on, below it says "Only one automatic answer can answer on your number: turning this one on
+   of the customer who writes once you say yes, and answers her. It also answers her questions about your business.
+   Turn it on?" shows, with **Turn on** and **Not now**. If another one is on, "Book a table" for example, below it says "Only one automatic answer can answer on your number: turning this one on
    turns «Book a table» off.".
-3. Press **Turn on**: first "Book a table" and its confirmed-reservation notice turn off if they were on, and then the
+3. Press **Turn on**: first the one that was on turns off with its notice, if it has one, and then the
    card turns "On" with **Turn off** and says "Done. Write to yourself from another phone: “I want an appointment
    tomorrow”.".
 4. The switch that decides whether appointments confirm themselves appears underneath.
-5. If both end up on from Automations, each card that is on warns: "“Book a table” is on too: each message gets two
+5. If two end up on from Automations, each card that is on warns: "“Book a table” is on too: each message gets two
    automatic answers. Turn off the one you do not use." (or naming "Book appointments"); turning one off removes
    the warning.
 In: that Appointments, Customers and Automations are active in the business; the assistant is provided by
 erplora.com.
 Out: the automations "WhatsApp → appointment booked" and "Tell the customer by WhatsApp when their appointment is
-confirmed" turned on (the first time, with exactly the permissions they ask for) and, if it was on, "WhatsApp → table
-booked" paused: only one automatic answer answers on the number. They show in Automations, under **Comes with "WhatsApp
+confirmed" turned on (the first time, with exactly the permissions they ask for) and, if it was on, the other answer paused: only one automatic answer answers on the number. They show in Automations, under **Comes with "WhatsApp
 inbox"**, and pausing them there leaves this card off. "WhatsApp → appointment booked" asks the assistant with "Ask me
 first": it can only look at the free times and book, move or cancel the appointment of whoever writes; what it wants to
 do waits for you first in **Waiting for your answer** (F21, F22).
@@ -539,28 +542,28 @@ Involved: APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F26, FLOW-F33, FLOW-F34, FL
 WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23
 
 ### WHATSAPP_INBOX-F15 Turn on "Book a table"
-<!-- from WORKBOOK.md sha256:56b00a139f07 -->
+<!-- from WORKBOOK.md sha256:29eedba9d5af -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
 Steps:
 1. In **Settings → What do you use it for?**, the **Book a table** card explains what it does: "WhatsApp answers by
-   itself: it checks the free tables, books the table of whoever writes once you say yes, and answers them.".
+   itself: it checks the free tables, books the table of whoever writes once you say yes, and answers them. It also answers
+   their questions about your business.".
 2. Press **Turn on**: "WhatsApp will answer by itself: it checks the free tables, books the table of whoever writes
-   once you say yes, and answers them. Turn it on?" shows, with **Turn on** and **Not now**. If "Book appointments" is
-   on, below it says "Only one automatic answer can answer on your number: turning this one on turns «Book appointments»
+   once you say yes, and answers them. It also answers their questions about your business. Turn it on?" shows, with
+   **Turn on** and **Not now**. If another one is on, "Book appointments" for example, below it says "Only one automatic answer can answer on your number: turning this one on turns «Book appointments»
    off.".
-3. Press **Turn on**: first "Book appointments" and its confirmed-appointment notice turn off if they were on, and then
+3. Press **Turn on**: first the one that was on turns off with its notice, if it has one, and then
    the card turns "On" with **Turn off** and says "Done. Write to yourself from another phone: “I want a table for two
    tomorrow”.".
 4. The switch that decides whether reservations confirm themselves appears underneath.
-5. If both end up on from Automations, each card that is on warns that each message gets two automatic answers;
+5. If two end up on from Automations, each card that is on warns that each message gets two automatic answers;
    turning one off removes the warning.
 In: that Reservations, Customers and Automations are active in the business; the assistant is provided by
 erplora.com.
 Out: the automations "WhatsApp → table booked" and "Tell the customer by WhatsApp when their reservation is
-confirmed" turned on (the first time, with exactly the permissions they ask for) and, if it was on, "WhatsApp →
-appointment booked" paused: only one automatic answer answers on the number. They show in Automations, under
+confirmed" turned on (the first time, with exactly the permissions they ask for) and, if it was on, the other answer paused: only one automatic answer answers on the number. They show in Automations, under
 **Comes with "WhatsApp inbox"**, and pausing them there leaves this card off. "WhatsApp → table booked" asks the
 assistant with "Ask me first": it can only look at how the day is going and the free tables, and book, change the
 reservation or put on the waiting list whoever writes; what it wants to do waits for you first in **Waiting for your
@@ -650,7 +653,7 @@ offered to them again.
 Involved: APPOINTMENT-F02, RESERVATION-F05, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F38
 
 ### WHATSAPP_INBOX-F20 When the assistant cannot answer
-<!-- from WORKBOOK.md sha256:57c1f9f70e1b -->
+<!-- from WORKBOOK.md sha256:6f493b6b5c26 -->
 Status: done
 Actor: system
 Screen: WhatsApp: the customer's chat; Inbox
@@ -661,19 +664,19 @@ Steps:
 2. Their conversation is marked "Needs attention", which shows next to their name in the inbox, and the bell counts
    it among the customers waiting for an answer.
 3. Nothing else is sent to them in that turn.
-4. The mark is set in that case (also when the assistant does not answer because its messages of the plan for
-   this month are spent) and when the automatic answer does not answer because the number is not connected, and
-   when they were told to wait and nobody approves what they asked for; when it
-   is the assistant itself that answers that someone from the business will reply, the conversation is not marked.
+4. The mark is set in that case (also when the assistant does not answer because its messages of the plan for this month
+   are spent), when the automatic answer does not answer because the number is not connected, when they were told to wait
+   and nobody approves what they asked for and when the assistant answers that it does not know something and that
+   someone from the team will reply.
 5. The mark is removed as soon as someone from the business answers them (from the inbox or from the phone) or
    leaves it pending or closed.
 In: what the assistant answered in that turn.
-Out: an apology and the attention mark (`whatsapp_inbox.conversation.flagged`).
+Out: an apology (or what the assistant does know) and the attention mark (`whatsapp_inbox.conversation.flagged`).
 If it fails: if the mark cannot be set, the apology goes out all the same and the message stays unread in the inbox.
-Involved: WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F24, BASE-F104
+Involved: WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F43, BASE-F104
 
 ### WHATSAPP_INBOX-F21 The customer asks for an appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:f750e357f7aa -->
+<!-- from WORKBOOK.md sha256:028e85282b00 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -681,7 +684,7 @@ Steps:
 1. The customer writes, for example, `¿Tenéis hueco mañana por la tarde para un corte?`, or says it in several messages
    (`Quiero cita`, `Para un corte`, `Mañana a las 17`).
 2. If that message starts the conversation (nobody wrote in the 24 hours before), she gets a fixed acknowledgement at
-   once: that the agenda is being checked and she will be answered right now. With the conversation under way it is not
+   once: that it is being looked at and she will be answered right now. With the conversation under way it is not
    repeated.
 3. If she has no card, one is created for her with WhatsApp as its source.
 4. The assistant follows the conversation: it puts together what she said in this message and in the ones before, asks
@@ -763,7 +766,7 @@ Involved: APPOINTMENT-F03, APPOINTMENT-F18, CUSTOMER-F11, FLOW-F31, FLOW-F33, WH
 WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### WHATSAPP_INBOX-F24 The guest asks for a table on WhatsApp
-<!-- from WORKBOOK.md sha256:6a89d2cc2431 -->
+<!-- from WORKBOOK.md sha256:20dab2dbfe0b -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -771,7 +774,7 @@ Steps:
 1. The guest writes, for example, `Mesa para 4 el sábado a las 21`, or says it in several messages (`Quiero reservar una
    mesa`, `El sábado a las 21`, `Somos 4`).
 2. If that message starts the conversation (nobody wrote in the 24 hours before), they get a fixed acknowledgement at
-   once: "Thanks for writing! Let me check the reservations book and I will come straight back to you.". With the
+   once: "Thanks for writing! Let me look and I will come straight back to you.". With the
    conversation under way it is not repeated.
 3. If they have no card, one is created for them with WhatsApp as its source.
 4. The assistant follows the conversation: it puts together what they said in this message and in the ones before and
@@ -790,7 +793,8 @@ Steps:
    team already wrote to them after the message to wait. Only the message written for them reaches them, never what
    the assistant says to itself (FLOW-F38).
 In: the written message, the card of their phone if they already have one and what was said before in that conversation,
-on both sides: the last 20 written messages of the 24 hours before, also what you answered them from the inbox or from
+on both sides: the last 20 written turns of the 24 hours before (what the business writes in a row, as a menu, counts as
+one), also what you answered them from the inbox or from
 the phone. Photos and voice notes with no text, reactions, what did not reach them and the old chats that connecting the
 number brought are left out.
 Out: a reservation confirmed or pending, or an entry on the waiting list (Reservations,
@@ -1239,6 +1243,72 @@ Involved: WHATSAPP_INBOX-F07, WHATSAPP_INBOX-F08, WHATSAPP_INBOX-F09, WHATSAPP_I
 WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F25, WHATSAPP_INBOX-F32, WHATSAPP_INBOX-F33,
 WHATSAPP_INBOX-F35, FLOW-F36
 
+### WHATSAPP_INBOX-F42 Turn on "Answer questions"
+<!-- from WORKBOOK.md sha256:96ec26cf1cf9 -->
+Status: done
+Actor: owner, administrator
+Screen: Settings
+Steps:
+1. In **Settings → What do you use it for?**, the **Answer questions** card explains what it does: "WhatsApp answers the
+   questions about your business by itself (opening hours, address, menu or services and prices). It does not book: what it
+   does not know is left to you.". It is for the business that does not want bookings by WhatsApp; "Book appointments" and
+   "Book a table" already answer these questions.
+2. Press **Turn on**, read what it will do and confirm with **Turn on** (or **Not now**). If another answer is on, it warns
+   that it turns off.
+3. The card turns "On" with **Turn off** and says "Done. Write to yourself from another phone: “what time do you open?”.".
+In: that Automations is active; the assistant is provided by erplora.com.
+Out: the automation "WhatsApp → questions answered" turned on and the one there was, paused with its notice: only one
+automatic answer answers on the number. It is turned off and updated like the others (F17, F18).
+If it fails: the card says the reason and turns back on the answer it had turned off; without Automations, it says "“Answer questions” needs the app …", naming
+Automations.
+Involved: FLOW-F33, FLOW-F34, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F17, WHATSAPP_INBOX-F18,
+WHATSAPP_INBOX-F43, WHATSAPP_INBOX-F44
+
+### WHATSAPP_INBOX-F43 The customer asks about the business on WhatsApp
+<!-- from WORKBOOK.md sha256:36f0b786118b -->
+Status: done
+Actor: customer
+Screen: WhatsApp: the customer's chat
+Steps:
+1. With any of the three automatic answers turned on, the customer asks, for example, `Are you open on Monday?`, `Where are
+   you?`, `How much is a haircut?` or `Is there gluten in the croquettes?`.
+2. The assistant answers in their language, briefly, only with what your business already shows its customers: the opening
+   hours of the next 14 days (Schedule, with holidays and changes) or, without them, those of your website; the address, the
+   map, the phone, the email, the social profiles and the "About us" of your published website; and the products or services
+   with their price, their description and their allergens.
+3. What is not there (`Do you have a terrace?`) it does not make up: it says it does not know and that someone from the team
+   will answer, and the conversation is left "Needs attention" (F20).
+4. With "Book appointments" or "Book a table" they can ask and book in the same conversation. With "Answer questions", whoever
+   asks for a booking is told that the team will answer, and the conversation is left "Needs attention".
+In: their message, what was said before in the conversation (F24) and what the business makes public, read at that moment. Of
+the menu, what your published website shows, and nothing if the website shows nothing of it or hides it; without a published website, the services you offer and the products on sale you
+have not taken off the website.
+Out: the answer on WhatsApp. The diary, the bookings and data of other customers, the sales or anything internal never go out
+this way: the assistant does not get them.
+If it fails: F20. What is missing from your website or from Schedule, the assistant does not know: write it there.
+Involved: SCHEDULE-F11, WEBSITE-F05, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F20, WHATSAPP_INBOX-F41,
+WHATSAPP_INBOX-F42, WHATSAPP_INBOX-F44
+
+### WHATSAPP_INBOX-F44 The customer asks for the menu or the prices on WhatsApp
+<!-- from WORKBOOK.md sha256:e9245960364f -->
+Status: done
+Actor: customer
+Screen: WhatsApp: the customer's chat
+Steps:
+1. The customer asks `Can you send me the menu?`, `What services do you have?` or only for a part (`What desserts are there?`).
+2. They get the assistant's answer and, after it, the menu in separate messages, one per category and in your catalog's
+   order: the category's name in bold and each product or service with its price. If they asked for a part, only that one.
+3. If it does not fit in 10 messages, they get the list of categories, with the link to your website if it is published, and
+   are asked which one they want; when they answer, that one arrives.
+4. If they ask for it again within an hour and it is already in the conversation, instead of repeating the messages they are
+   told it is a little further up. A single part that fits in one message is repeated, and so is the menu if anything changed.
+In: what they ask for and the business's catalog, as in F43. The names and the prices are written by the Hub from your
+catalog, never by the assistant; without prices if your website hides them.
+Out: the messages, in order: if one gets no answer from WhatsApp, the next ones wait until it goes. A category that does not fit in one WhatsApp message (4096 characters) goes on in the next.
+If it fails: with no catalog to show, they are told it is not there and the conversation is left "Needs attention" (F20). If a
+person has the conversation, none goes out (F41).
+Involved: WEBSITE-F05, INVENTORY-F27, SERVICE-F10, WHATSAPP_INBOX-F20, WHATSAPP_INBOX-F41, WHATSAPP_INBOX-F43
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:c13fabced482 -->
 
@@ -1251,7 +1321,7 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 (FLOW-F12), so its notices and answers by WhatsApp keep reading the number.
 
 ### What it offers: reads (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:75f30b91835b -->
+<!-- from WORKBOOK.md sha256:a4bdb693f7a6 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
@@ -1272,18 +1342,19 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 | `whatsapp_inbox.template.get` | A template of the business by its id with its name and its language ("recordatorio (es)"), also one deleted here that Meta still has: what the assistant's card reads to name it (BASE-F97); no tool of the assistant and no route in the API | F30, F31 |
 | `whatsapp_inbox.channel.get` | The number's status, the number and its name | F01, F02 |
 | `whatsapp_inbox.channel.health` | Whether the number is connected (`ok`), WhatsApp asks to reconnect it (`no_signal`) or there is no number (`not_configured`): what the Home's row of how the business is working reads, with "Connect WhatsApp" towards the settings (`WhatsappInboxConfig.health`); it is not a tool of the assistant and has no route in the API | BASE-F02 |
+| `whatsapp_inbox.public_info.get` | What the business shows its customers, as text: who it is, where it is, when it opens and its menu or its services with prices. It is the only thing of the business the automatic answer reads; no tool of the assistant and no route in the API | F43, F44 |
 | `whatsapp_inbox.agent.list` | The business's people a conversation can be assigned to | F07 |
 | `whatsapp_inbox.settings.get` | Whether the messages go out signed with the name of whoever writes them | F40 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:581e561dcf7a -->
+<!-- from WORKBOOK.md sha256:83fe72048cff -->
 
 | Operation | What it does | Flows |
 |---|---|---|
 | `whatsapp_inbox.message.send` | Saves and hands over a text (within 24 h) or an approved template, to a conversation or to a number; asks for a key per message | F32, F33 |
 | `whatsapp_inbox.message.retry` | Hands over again a message that did not go out, with the same key | F32, F33 |
 | `whatsapp_inbox.message.notify` | The send an automation can have (FLOW-F31): only to the live conversation of the exact international number, never a new one; text within 24 h and the approved template outside them; same way out as `message.send`. The exception is the appointment reminder (F39), which goes out by the inbox's template send (F33) and opens the conversation if the number has none | F19–F26, F39 |
-| `whatsapp_inbox.message.auto_reply` | What an automatic answer sends: the send of `message.notify`, text only, unless the conversation is paused because a person has it (then it sends nothing and says so), or it answers an **Approve**; no tool of the assistant and no route in the API | F19–F22, F24, F25, F41 |
+| `whatsapp_inbox.message.auto_reply` | What an automatic answer sends: the send of `message.notify`, text only and, after it, the menu by categories when asked for (`catalog`), in order, unless the conversation is paused because a person has it (then it sends nothing and says so), or it answers an **Approve**; no tool of the assistant and no route in the API | F19–F22, F24, F25, F41 |
 | `whatsapp_inbox.conversation.flag_unanswered` | Marks "Needs attention" the conversation of whoever got the message to wait and did not get your **Approve**, unless the last thing the business wrote them is a person's; only the automatic answers use it: no tool of the assistant and no route in the API | F20–F22, F24, F25 |
 | `whatsapp_inbox.conversation.resume_auto_reply` | The automatic answer answers again in a paused conversation | F41 |
 | `whatsapp_inbox.conversation.mark_read` | Leaves **Unread** at zero | F05 |
@@ -1334,7 +1405,7 @@ automatic answer is paused in its conversation, F41),
 They carry identifiers, never a number, a name or a text of the conversation.
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:1af06e12ceef -->
+<!-- from WORKBOOK.md sha256:b2f40239a322 -->
 
 - **Customers** (required): `customer.customer.created` and `customer.customer.updated` link the conversations with no
   card of that number (F04); `customer.customer.merged` moves them to the card that stays (F12);
@@ -1345,11 +1416,14 @@ They carry identifiers, never a number, a name or a text of the conversation.
 
 | From | What for | Flows | Service |
 |---|---|---|---|
-| Automations | Whether an automatic answer is on and whether it brings a better version | F14, F15, F17, F18 | `flow.recipe.list` |
+| Automations | Whether an automatic answer is on and whether it brings a better version | F14, F15, F17, F18, F42 | `flow.recipe.list` |
 | Automations | Whether the automatic answer is on, to say it is paused in a conversation | F41 | `flow.recipe.automation` |
-| Automations | Turn an automatic answer on | F14, F15 | `flow.recipe.enable` |
-| Automations | Pause it, also when the other one is turned on | F14, F15, F17 | `flow.recipe.disable` |
+| Automations | Turn an automatic answer on | F14, F15, F42 | `flow.recipe.enable` |
+| Automations | Pause it, also when the other one is turned on | F14, F15, F17, F42 | `flow.recipe.disable` |
 | Automations | Take it back to the version the app brings | F18 | `flow.recipe.restore` |
+| Website | What it shows once published: contact, address, opening hours and catalog | F43, F44 | `website.public.site`, `website.public.catalog` |
+| Schedule | When it opens each day | F43 | `schedule.week.get`, `schedule.hours.for_range` |
+| Inventory and Services | The menu or the services, without a published website | F43, F44 | `inventory.product.list_for_sale`, `service.service.list_for_sale` |
 | Appointments | Whether appointments confirm by themselves | F16 | `appointment.settings.get`, `.update` |
 | Reservations | Whether reservations confirm by themselves | F16 | `reservation.settings.get`, `.update` |
 

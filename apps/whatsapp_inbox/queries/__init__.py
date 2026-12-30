@@ -13,6 +13,7 @@ from . import (
     messages as messages,
     notes as notes,
     notices as notices,
+    public_info as public_info,
     reads as reads,
     reasons as reasons,
     said as said,

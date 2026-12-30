@@ -3,6 +3,7 @@ handed to erplora.com after the COMMIT (``deliveries.deliver``)."""
 
 import datetime as dt
 import re
+from dataclasses import dataclass, field
 from uuid import UUID, uuid7
 
 from django.db import IntegrityError
@@ -31,7 +32,7 @@ from apps.whatsapp_inbox.schemas.sending import SendIn
 from base.services import auto_reply
 from base.services.sessions import acting_hub_user
 
-from .deliveries import deliver
+from .deliveries import deliver, deliver_in_order
 from .signing import signed
 from .writes import (
     NOT_A_NUMBER,
@@ -219,7 +220,7 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
     conversation.needs_attention = False
     auto_reply.pause_for_writer(ctx, conversation, at=now)
     text = signed(ctx, whatsapp_text(data.text))
-    return _queue_message(ctx, conversation, text, template, variables, data.client_message_id, now, sample)
+    return _queue_message(ctx, conversation, Outgoing(text, template, variables, sample), data.client_message_id, now)
 
 
 def _window_closed(conversation: Conversation | None) -> Conflict:
@@ -246,19 +247,33 @@ def _file_to_send(ctx: OperationContext, template: Template, chosen: UUID | None
     return sample
 
 
-def _queue_message(  # noqa: PLR0913, PLR0917
-    ctx: OperationContext,
-    conversation: Conversation,
-    text: str | None,
-    template: Template | None,
-    variables: list[str],
-    key: UUID,
-    now: dt.datetime,
-    sample: TemplateSample | None = None,
-) -> dict:
+@dataclass(frozen=True)
+class Outgoing:
+    """What goes out: a text, or a template with its values and its header's file."""
+
+    text: str | None
+    template: Template | None = None
+    variables: list[str] = field(default_factory=list)
+    sample: TemplateSample | None = None
+
+
+def _queue_message(ctx: OperationContext, conversation: Conversation, out: Outgoing, key: UUID, now: dt.datetime) -> dict:
     """Keep the message ``queued`` in ``conversation`` and hand it to erplora.com after the COMMIT (``deliver``):
     the one way out of the Hub, for the inbox (F32, F33) and for an automation (``notify``)."""
-    body = text if template is None else _rendered(template.body, variables)
+    message = _keep_message(ctx, conversation, out, key, now)
+    if message is None:
+        # The same key at the same time: the other one kept it and hands it over.
+        return message_out(_sent_message(key))
+    _after_commit(ctx, deliver, message.id)
+    return message_out(message)
+
+
+def _keep_message(
+    ctx: OperationContext, conversation: Conversation, out: Outgoing, key: UUID, now: dt.datetime
+) -> Message | None:
+    """The message kept ``queued`` in ``conversation``; ``None`` when another one was kept with ``key`` meanwhile."""
+    template, sample = out.template, out.sample
+    body = out.text if template is None else _rendered(template.body, out.variables)
     try:
         with atomic():
             message = Message.objects.create(
@@ -269,7 +284,7 @@ def _queue_message(  # noqa: PLR0913, PLR0917
                 body=body,
                 template_name=template.name if template else "",
                 template_language=template.language if template else "",
-                template_variables=variables,
+                template_variables=out.variables,
                 header_sample=sample,
                 media_mime_type=sample.content_type if sample else "",
                 media_filename=sample.name if sample else "",
@@ -280,8 +295,7 @@ def _queue_message(  # noqa: PLR0913, PLR0917
                 sent_at=now,
             )
     except IntegrityError:
-        # The same key at the same time: the other one kept it and hands it over.
-        return message_out(_sent_message(key))
+        return None
     conversation.last_message_at = now
     conversation.last_message_preview = preview(body)
     conversation.last_message_kind = message.kind
@@ -293,8 +307,7 @@ def _queue_message(  # noqa: PLR0913, PLR0917
         events.MESSAGE_SENT,
         {"id": str(message.id), "conversation_id": str(conversation.id)},
     )
-    _after_commit(ctx, deliver, message.id)
-    return message_out(message)
+    return message
 
 
 @operation(
@@ -396,13 +409,7 @@ def notify(ctx: OperationContext, data: NotifyIn) -> dict:
     already = _sent_message(key) if data.client_message_id else None
     if already is not None:
         return message_out(already)
-    phone = _exact_number(data.phone, ctx)
-    blocked = send_blocked(channel(ctx.scope))
-    if blocked:
-        raise _blocked_error(blocked)
-    conversation = live_conversations().select_for_update().filter(phone=phone).first()
-    if conversation is None:
-        raise Conflict(str(NO_CONVERSATION % {"phone": phone}), code="whatsapp_inbox.no_conversation")
+    conversation = _conversation_to_notify(ctx, data.phone)
     now = clock.now()
     template = None
     if not data.text or not conversation.window_open(now):
@@ -410,10 +417,35 @@ def notify(ctx: OperationContext, data: NotifyIn) -> dict:
             raise _window_closed(conversation)
         template = _template_for(ctx, _in_language(ctx, data))
         if template.category == Template.Category.MARKETING and not _marketing_allowed(
-            _live_card_id(conversation) or _only_card_of(phone)
+            _live_card_id(conversation) or _only_card_of(conversation.phone)
         ):
             raise Conflict(str(MARKETING_CONSENT), code="whatsapp_inbox.marketing_consent_missing")
     variables = list(data.template.variables) if template else []
     sample = _file_to_send(ctx, template, data.template.header_sample) if template else None
     text = whatsapp_text(data.text) if template is None else None
-    return _queue_message(ctx, conversation, text, template, variables, key, now, sample)
+    return _queue_message(ctx, conversation, Outgoing(text, template, variables, sample), key, now)
+
+
+def _conversation_to_notify(ctx: OperationContext, raw_phone: str) -> Conversation:
+    """The live conversation of exactly that number, locked, while the business can send."""
+    phone = _exact_number(raw_phone, ctx)
+    blocked = send_blocked(channel(ctx.scope))
+    if blocked:
+        raise _blocked_error(blocked)
+    conversation = live_conversations().select_for_update().filter(phone=phone).first()
+    if conversation is None:
+        raise Conflict(str(NO_CONVERSATION % {"phone": phone}), code="whatsapp_inbox.no_conversation")
+    return conversation
+
+
+def send_texts(ctx: OperationContext, phone: str, texts: list[str]) -> list[UUID]:
+    """``texts``, each a message of its own, to the live conversation of ``phone`` within her 24 hours: handed over one
+    after another, so they reach her in this order."""
+    conversation = _conversation_to_notify(ctx, phone)
+    now = clock.now()
+    if not conversation.window_open(now):
+        raise _window_closed(conversation)
+    kept = [_keep_message(ctx, conversation, Outgoing(whatsapp_text(text)), uuid7(), now) for text in texts]
+    ids = [message.id for message in kept if message is not None]
+    _after_commit(ctx, deliver_in_order, *ids)
+    return ids

@@ -1,8 +1,8 @@
 """The website's catalog, read from Inventory or Services by their operations' names."""
 
-from apps.website.queries.catalog import read_catalog
 from apps.website.schemas import CatalogSection
 from apps.website.tests.conftest import HUB_DB, ctx_for, source_off
+from base.public_catalog import read_catalog
 
 pytestmark = HUB_DB
 

@@ -579,7 +579,7 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   `inventory.product_category.list`,
   `service.service.list_for_sale`, `service.category.list`; INVENTORY-F27 y SERVICE-F10), con un contexto que solo
   puede leerlos; con la app apagada o sin ella, el catálogo sale vacío, nunca un error, y el editor lo dice. Cada
-  elemento lo arma `catalog_items` (`product_item`, `service_item`): del producto, su `description`, su `image_url` y
+  elemento lo arma `base/public_catalog.py` (`product_item`, `service_item`), que también lee WhatsApp: del producto, su `description`, su `image_url` y
   los códigos de sus `allergens`, que la copia publicada guarda tal cual; `render.catalog_view` escribe al pintar
   `allergens_label` («Alérgenos: Gluten, Leche», con los nombres de `base.allergens` en el idioma del visitante). Una
   copia publicada antes de las fotos se pinta sin ellas hasta la siguiente lectura en vivo. La foto propia de un
@@ -688,7 +688,7 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   ninguna lectura veía; los originales siguen en la BD de control. Las claves del almacén (`hub-<id>/website/img/…`) y
   de la caché (`website:home:{<slug>}:…`) sí llevan el hub, porque el almacén y la caché son de todos. La e2e
   desconecta la página al terminar para no dejar `/` de `a` con ella (las demás e2e esperan el salto al login).
-- **El catálogo, solo de una app activa**: `queries.catalog._source_on` pregunta a
+- **El catálogo, solo de una app activa**: `source_on` (`base/public_catalog.py`) pregunta a
   `base.apps_on.active_apps` (la misma pregunta que la guarda de lo público), no a `apps.is_installed`: una
   app instalada puede estar apagada en el negocio (BASE-F23), y una que nunca encendió no tiene sus tablas. Con la fuente
   apagada, `read_catalog` y `website.catalog.categories` devuelven vacío, nunca un error, y el editor lista la fuente

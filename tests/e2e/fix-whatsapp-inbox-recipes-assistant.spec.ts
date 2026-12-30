@@ -29,7 +29,7 @@ import { e2ePhone, keepPhoto, restorePhoto } from './whatsapp-helpers';
 const TASK = 'FIX-HUB-WHATSAPP-INBOX-RECIPES-USE-ASSISTANT-STEP';
 const ANSWER = 'whatsapp_inbox/reservation_from_whatsapp';
 const NOTICE = 'whatsapp_inbox/reservation_confirmed';
-const THANKS = 'Thanks for writing! Let me check the reservations book and I will come straight back to you.';
+const THANKS = 'Thanks for writing! Let me look and I will come straight back to you.';
 /** What tells them it waits for the owner's yes, when the assistant words nothing of its own. */
 const WAIT = 'Let me check it with the restaurant, I will confirm shortly.';
 /** The day this spec books on, and how its slot and open day are known again (slots have no name). */
