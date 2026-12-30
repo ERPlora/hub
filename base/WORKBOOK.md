@@ -5902,7 +5902,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   lectura no seguía; la ventana de ayuda no lo manda. Un módulo tiene la ayuda
   lista cuando declara `help = Help(…)` (`live.meta.Help`, con un vídeo de YouTube opcional por idioma, que valida
   `live.E023` y que `register_apps` registra también en el catálogo de erplora.com, para su ficha pública, con los vídeos
-  cortos de cada tarea, para su documentación pública), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Con ellas, `HelpButton.vue`
+  cortos de cada tarea, para su documentación pública), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Todo módulo que un
+  negocio puede encender la declara (lo exige `tests/test_help_declared.py`; la app de demostración, fuera de la tienda,
+  no la necesita). Con ellas, `HelpButton.vue`
   pinta el «?» como la última pieza de base en la barra (`TopbarChrome.vue`, que el shell pliega en «⋮» en una pantalla
   estrecha) y `HelpEntry.vue`, junto al panel, abre `HelpWindow.vue` (con `HelpContent.vue` y `HelpFlowList.vue`, en
   `base/frontend/components/`); los dos leen de `base/frontend/lib/help.ts` qué ayuda tiene la pantalla y si está abierta; `base/frontend/lib/help.ts` guarda lo leído por módulo e idioma hasta que se recarga la
