@@ -10,7 +10,7 @@ from typing import Annotated, Any, Literal
 import pycountry
 from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
-from pydantic import AfterValidator, BeforeValidator, ValidationInfo, field_validator
+from pydantic import AfterValidator, BeforeValidator, Field, ValidationInfo, field_validator
 
 from apps.tax.choices import COUNTRY_CODES
 from apps.tax.models import TaxRule
@@ -24,7 +24,8 @@ REGION_TAX_KINDS: dict[str, str] = {
     "ES-ML": TaxRule.TaxType.IPSI,
 }
 #: The tax a territory declares its sales with (TAX-F11): its country's VAT, or a region's own tax.
-TerritoryTaxKind = Literal["vat", "igic", "ipsi"]
+#: Named, as the settings of Taxes say it, by the long name of the tax (``TaxRule.TaxType``).
+TerritoryTaxKind = Annotated[Literal["vat", "igic", "ipsi"], Field(json_schema_extra={"choices_of": "tax_type"})]
 #: The short name of each territory's tax, as a message names it («Its IGIC is missing»); the long ones,
 #: «IGIC (Canary Islands)», are ``TaxRule.TaxType``'s labels.
 TAX_KIND_NAMES: dict[str, Promise] = {
@@ -50,6 +51,8 @@ def _iso_region(value: str) -> str:
 
 
 CountryCode = Annotated[Literal[*COUNTRY_CODES], BeforeValidator(_upper)]
+#: An answer's country, declared as the closed list it is without checking it again.
+COUNTRY_LIST = {"enum": list(COUNTRY_CODES)}
 OptionalCountry = Annotated[CountryCode | None, BeforeValidator(_blank_to_none)]
 RegionCode = Annotated[str, AfterValidator(_iso_region), BeforeValidator(_upper)]
 OptionalRegion = Annotated[RegionCode | None, BeforeValidator(_blank_to_none)]

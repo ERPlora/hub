@@ -3,5 +3,5 @@
 import type { PageCall } from '@erplora/ui/components';
 
 export function pageCall(over: Partial<PageCall> = {}): PageCall {
-  return { call_id: 'p1', continuation: null, read: [], attached: false, confirm: async () => ({ call_id: 'p1', accepted: true }), ...over };
+  return { call_id: 'p1', continuation: null, read: [], attached: false, files: [], confirm: async () => ({ call_id: 'p1', accepted: true }), ...over };
 }

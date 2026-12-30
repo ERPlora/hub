@@ -23,7 +23,19 @@ from live.operations import get
 from apps.invoice.models import Invoice
 from apps.verifactu import queries
 from apps.verifactu.models.records import Record
-from apps.verifactu.tests.conftest import HUB_DB, ISSUER, RECIPIENT, A, B, business_in, ctx_for, deliver, manual, run
+from apps.verifactu.tests.conftest import (
+    HUB_DB,
+    ISSUER,
+    RECIPIENT,
+    A,
+    B,
+    after_commit,
+    business_in,
+    ctx_for,
+    deliver,
+    manual,
+    run,
+)
 from base import activation
 from base.models import Hub
 
@@ -131,9 +143,11 @@ def test_the_queue_sends_nothing_of_a_business_outside_spain(issuer, gateway_ans
     record = sealed_in_spain()
     business_in("PL")
 
-    for ctx in (ctx_for(), system_context(A)):
-        sent = run("verifactu.contingency.process", {}, ctx)
-        assert (sent.sent, sent.waiting, sent.reason, sent.message) == (0, 1, "outside_spain", NOT_SENT)
+    with after_commit():
+        run("verifactu.contingency.process", {}, system_context(A))
+    assert Record.objects.get(pk=record.pk).wait_reason == "outside_spain"
+    sent = run("verifactu.contingency.process", {}, ctx_for())
+    assert (sent.sent, sent.waiting, sent.reason, sent.message) == (0, 1, "outside_spain", NOT_SENT)
     assert gateway_answers.calls == []
     kept = Record.objects.get(pk=record.pk)
     assert (kept.status, kept.wait_reason) == (Record.Status.PENDING, "outside_spain")

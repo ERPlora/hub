@@ -5,8 +5,12 @@ A read whose output marks the datum that holds its file ``A_HANDED_FILE`` writes
 the model: pasted into the answer, the person had to copy it by hand, and the model said it had exported a file the chat
 did not give. So the model hears the result without that datum, and the receipt of the read (``executed``) carries the
 file to the panel; it never goes to erplora.com, in this round or the next.
+
+The panel gets every file in base64 and saves the bytes it holds: a file a read brings as it was kept (a CSV a customer
+sent, saved by Excel in Windows-1252) comes untouched, and the text of an export, in UTF-8.
 """
 
+import base64
 import dataclasses
 import json
 
@@ -26,6 +30,8 @@ HANDED = (
 CSV = "text/csv"
 #: Excel reads a CSV as UTF-8 only with it, and every export button of the Hub saves a CSV so.
 BOM = "﻿"
+#: The name of a datum that holds its file in base64 (a PDF, a photo, a file someone sent); any other holds a text.
+IN_BASE64 = "content_base64"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -55,11 +61,19 @@ def run(ctx: OperationContext, op: Operation, arguments: str) -> shared.ToolOutc
     if failure is not None:
         return failure
     told = result.model_dump(mode="json", exclude={datum})
-    content = getattr(result, datum)
-    if told.get("content_type") == CSV and not content.startswith(BOM):
-        content = BOM + content
+    content = _in_base64(datum, told.get("content_type"), getattr(result, datum))
     file = {"filename": told.get("filename", ""), "content_type": told.get("content_type", ""), "content": content}
     return Handed("ok", "", json.dumps({**told, "handed": HANDED}, ensure_ascii=False), file)
+
+
+def _in_base64(datum: str, content_type: str | None, content: str) -> str:
+    """The file in ``content`` as the panel takes it, in base64: as it came if it came so, never with a mark of its
+    own; a text in UTF-8, a CSV with the mark Excel needs."""
+    if datum == IN_BASE64:
+        return content
+    if content_type == CSV and not content.startswith(BOM):
+        content = BOM + content
+    return base64.b64encode(content.encode("utf-8")).decode("ascii")
 
 
 def receipt(outcome: shared.ToolOutcome) -> dict:

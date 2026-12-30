@@ -1,8 +1,8 @@
 // flow: BASE-F05 — going back and forth between the same screens keeps the page's memory where it was (hub#4737). Ionic
 // keeps every screen visited mounted under the next one, each with its own top bar, and the help's «?» of every bar
-// comes and goes with the screen in view: Reports has no help, Customers does. A button that left a bar used to stay
-// in memory with its icon, its listeners and its Vue component; twenty trips left the page holding hundreds of nodes
-// more. Measured as Chrome counts it once garbage is collected.
+// comes and goes with the screen in view: the demo app, the one module kept out of the store, has no help, Customers
+// does. A button that left a bar used to stay in memory with its icon, its listeners and its Vue component; twenty trips
+// left the page holding hundreds of nodes more. Measured as Chrome counts it once garbage is collected.
 // Safari also kept the styles of every window opened, about 2 MB each, when a script had written the window's `style`:
 // no window opened on its own carries one, from the moment it opens until it has closed. Nothing is saved.
 import { expect, type CDPSession, type Page, test } from '@playwright/test';
@@ -12,10 +12,10 @@ import { shown } from './page-on-view';
 import { localOwner } from './reports-local-auth';
 import { openInside } from './router';
 
-appsOnForTheFile(['customer', 'reports']);
+appsOnForTheFile(['customer', 'demo']);
 
 const WITH_HELP = '/customer/customers';
-const WITHOUT_HELP = '/reports/reports';
+const WITHOUT_HELP = '/demo/items';
 
 interface Held {
   nodes: number;

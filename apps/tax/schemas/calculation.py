@@ -7,7 +7,7 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
-from apps.tax.schemas.fields import OPERATION_CLASS, TAX_TYPE, OperationClass
+from apps.tax.schemas.fields import OPERATION_CLASS, TAX_TYPE, OperationClass, TaxType
 from apps.tax.schemas.jurisdiction import COUNTRY, REGION, OptionalCountry, OptionalRegion, _RegionOfTheCountry
 from apps.tax.schemas.references import CATEGORY_REF, ITS_TAX_CATEGORY, CategoryRef
 
@@ -50,7 +50,7 @@ class ComponentOut(Schema):
         description="The rule of this component (the root, or one of its components)."
     )
     label: str = Field(description="Its label, or its tax type.")
-    tax_type: str = Field(description=TAX_TYPE)
+    tax_type: TaxType = Field(description=TAX_TYPE)
     rate_pct: Decimal = Field(description="Its rate in %.")
     base: int = Field(description="The base, in cents.", json_schema_extra={"money": True})
     tax: int = Field(description="Its quota, in cents.", json_schema_extra={"money": True})

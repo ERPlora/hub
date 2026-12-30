@@ -9,6 +9,8 @@ from config.settings.web import SPA_DIST
 # demands in production and which decide that an older release never overwrites a newer one.
 APP_VERSION = config("APP_VERSION", default="")
 APP_RELEASED_AT = config("APP_RELEASED_AT", default="")
+# What collect_operations writes when the image is built: the catalogue of every operation, as JSON.
+OPERATIONS_CATALOG_DIR = BASE_DIR / "operations"
 # translate_workbooks (development only: the anthropic client is a dev dependency; ANTHROPIC_API_KEY
 # in the local .env) writes each module's WORKBOOK.<language>.md with this model.
 WORKBOOK_TRANSLATION_MODEL = config(

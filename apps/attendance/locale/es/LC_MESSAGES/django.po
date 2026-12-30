@@ -378,3 +378,11 @@ msgstr "Salida dentro del radio del local"
 msgctxt "working day"
 msgid "Clocked out outside the radius"
 msgstr "Salida fuera del radio del local"
+
+msgctxt "clocked in person doing"
+msgid "Working"
+msgstr "Trabajando"
+
+msgctxt "clocked in person doing"
+msgid "On break"
+msgstr "En pausa"

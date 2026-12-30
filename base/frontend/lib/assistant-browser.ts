@@ -2,8 +2,6 @@
 // the session of the person, as any screen; what the person may not do, the API refuses. Every write asks first.
 import {
   type AssistantBrowser,
-  type AssistantCard,
-  type AssistantField,
   type AssistantPageTool,
   type PageCall,
   pageReply,
@@ -15,6 +13,8 @@ import type { Router } from 'vue-router';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { type AskApproval, questionOf, withApproval } from './approval';
+import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
+import { writeCard } from './assistant-card';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
@@ -73,8 +73,20 @@ const READ = {
 const WRITE = {
   name: 'hub_write',
   description:
-    'Runs one write operation of the index by its name, as the person, with an input that fits its types. The person sees a card with what will be sent and says yes or no first: never ask for confirmation in your text.',
-  parameters: { type: 'object', properties: OPERATION_INPUT, required: ['operation', 'input'], additionalProperties: false },
+    'Runs one write operation of the index by its name, as the person, with an input that fits its types. What runs is `input`; `summary` is only the sentence the person reads on the card, above what will be sent, before they say yes or no: never ask for confirmation in your text.',
+  parameters: {
+    type: 'object',
+    properties: {
+      ...OPERATION_INPUT,
+      summary: {
+        type: 'string',
+        description:
+          "One short sentence in the person's language that says what will be done with its main data, as a person would say it, with no ids nor names of fields: «Reserva para Marta Ruiz, 4 personas, el jueves 31 de diciembre a las 21:00, teléfono 600 123 456».",
+      },
+    },
+    required: ['operation', 'input', 'summary'],
+    additionalProperties: false,
+  },
 };
 
 /** The reply that tells the model `answer` and leaves the receipt of `asked` as it `ended`. */
@@ -108,19 +120,6 @@ async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
   }
 }
 
-function kindOf(value: unknown): AssistantField['kind'] {
-  if (value === null) return 'empty';
-  if (Array.isArray(value)) return 'list';
-  if (typeof value === 'object') return 'object';
-  return typeof value === 'boolean' ? 'bool' : 'text';
-}
-
-/** The card of a write: the operation and what will be sent, as it is. */
-function cardOf({ operation, input, app, app_name }: Asked): AssistantCard {
-  const fields = Object.entries(input).map(([name, value]) => ({ name, label: name, kind: kindOf(value), value, named: true }));
-  return { operation, app, app_name, action: operation.split('.').at(-1) ?? '', risk: 'normal', fields, count: null, confirm_word: '', blocked: false };
-}
-
 /** The mode's part of `configureAssistant`; `ask` and `files` are a test's own. */
 export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
   /** Made once: they keep the numbers of the last reading of the screen from one round to the next. */
@@ -139,15 +138,21 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
     return { operation, input: (args.input ?? {}) as Asked['input'], kind, app, app_name };
   }
 
-  async function written(client: LiveClient, asked: Asked, confirm: PageCall['confirm']) {
-    const { accepted } = await confirm(cardOf(asked));
-    return accepted ? called(client, asked, ask) : cancelled(asked);
+  async function written(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
+    const asked = askedOf(args, 'command');
+    const { summary } = args;
+    if (typeof summary !== 'string' || !summary.trim()) {
+      throw new Error('The write needs `summary`, the sentence the person reads on the card: nothing was done. Call it again with it.');
+    }
+    const shown = { ...asked, input: withAttachments(asked.input, files, attachedName) };
+    const { accepted } = await confirm(writeCard(shown, summary, businessZoneNow(client)));
+    return accepted ? called(client, { ...asked, input: withAttachments(asked.input, files, attachedContent) }, ask) : cancelled(asked);
   }
 
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
     { ...DESCRIBE, run: async ({ app, operations }) => definitionsOf(String(app), (operations as unknown[] | undefined)?.map(String), files) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
-    { ...WRITE, run: async (args, _signal, { confirm }) => written(client, askedOf(args, 'command'), confirm) },
+    { ...WRITE, run: async (args, _signal, call) => written(client, args, call) },
   ];
 
   return {
