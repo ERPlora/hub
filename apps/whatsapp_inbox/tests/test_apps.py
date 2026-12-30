@@ -177,10 +177,11 @@ def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     # (hub#571); channel.health, the number's state in the Home's health row; delivery.next_resume, when the worker's
     # resume has something to do; conversation.find, .assignee and .customer, what a write checks the words said with;
     # WHATSAPP_INBOX-F07 the bell's count and the device's notices of what somebody else assigned to a person;
-    # WHATSAPP_INBOX-F30 template.detail, what the link of a template open in its window reads; WHATSAPP_INBOX-F41
-    # message.auto_reply and conversation.resume_auto_reply and .flag_unanswered, the automatic reply and its pause;
-    # WHATSAPP_INBOX-F43 public_info.get, what the automatic replies read of the business.
-    assert len(ops) == 62
+    # WHATSAPP_INBOX-F30 template.detail, what the link of a template open in its window reads; WHATSAPP_INBOX-F40 the
+    # inbox's settings, read and changed; WHATSAPP_INBOX-F41 message.auto_reply and conversation.resume_auto_reply and
+    # .flag_unanswered, the automatic reply and its pause; WHATSAPP_INBOX-F43 public_info.get, what the automatic replies
+    # read of the business.
+    assert len(ops) == 64
     for name, op in ops.items():
         if name in CARD_ONLY | HOME_ONLY | CHECK_ONLY | NOTICE_ONLY | LINK_ONLY | REPLY_ONLY:
             assert op.ai is INTERNAL and op.expose_api is False, name

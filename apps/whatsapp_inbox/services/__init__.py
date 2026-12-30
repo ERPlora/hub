@@ -26,6 +26,8 @@ from . import (
     notes as notes,
     received as received,
     sending as sending,
+    settings as settings,
+    signing as signing,
     template_handover as template_handover,
     template_samples as template_samples,
     templates as templates,
