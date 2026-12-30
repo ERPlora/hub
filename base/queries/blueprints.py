@@ -179,7 +179,7 @@ def import_list(ctx: OperationContext, data: ImportListIn) -> dict:
     input=ImportIdIn,
     output=ImportOut,
     ai=AI(
-        description="Reads one template or file loaded into this business, by its id, as the list of loads shows it.",
+        description="Reads one import, a template or file loaded into this business, by its id, as the list of loads shows it.",
         asks={
             "en": ("what did that template load bring in?", "show me the report of yesterday's import"),
             "es": ("¿qué metió esa carga de plantilla?", "enséñame el informe de la importación de ayer"),

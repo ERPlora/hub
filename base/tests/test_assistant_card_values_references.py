@@ -597,6 +597,10 @@ TITLED_IN_SPANISH = {
     **{f"pricing.price_item.{action}:id": "Precio" for action in ("remove", "update")},
     **{f"pricing.price_list.{action}:id": "Tarifa" for action in ("activate", "deactivate", "delete", "set_default", "update")},
     **{f"pricing.rule.{action}:id": "Regla de descuento" for action in ("activate", "deactivate", "delete", "update")},
+    **{f"reports.block.{action}:id": "Bloque" for action in (
+        "delete", "duplicate", "move", "pin", "unpin",
+    )},
+    **{f"reports.report.{action}:id": "Informe" for action in ("delete", "duplicate", "rename", "save", "set_period")},
     "reservation.blocked_date.delete:id": "Fecha bloqueada",
     **{f"reservation.reservation.{action}:id": "Reserva" for action in (
         "cancel", "complete", "confirm", "delete", "no_show", "seat", "update",
