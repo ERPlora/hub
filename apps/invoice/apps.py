@@ -56,12 +56,13 @@ class InvoiceConfig(LiveAppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). An invoice «pagada» or «pagado» is a paid
     # one (invoice.invoice.mark_paid), as «paid» is in English, and so is one marked «como cobrada», named by its
-    # phrases: «cobrar» and «cobro» alone are a sale's charge.
+    # phrases: «cobrar» and «cobro» alone are a sale's charge. An «estimate» is a quote, as US English calls it.
     assistant_synonyms = (
         (
             "pagada", "pagadas", "pagado", "pagados", "paid", "como cobrada", "como cobradas", "como cobrado",
             "como cobrados",
         ),
+        ("quote", "estimate"),
     )
     permissions = {
         "invoice.view_invoice": _("View and print invoices, series, numbering and the issuer"),

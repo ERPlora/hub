@@ -53,7 +53,7 @@ def take_quote_number(series: QuoteSeries) -> tuple[int, str]:
             "en": (
                 "our quotes should start with the OF prefix",
                 "number the quotes as OF/2026/001",
-                "begin the estimate numbers with OFE",
+                "begin the estimate numbering with OFE",
             ),
             "es": (
                 "que los presupuestos empiecen por OF",

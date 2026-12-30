@@ -277,7 +277,7 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
             "en": (
                 "open the email conversation with Reformas Lema",
                 "who has Ana's email and what status is it in?",
-                "is the thread about the kitchen quote closed?",
+                "is the email thread about the kitchen quote closed?",
             ),
             "es": (
                 "abre la conversación de correo con Reformas Lema",

@@ -21,7 +21,7 @@ from live.operations import AI, registry
 from apps.invoice.tests.conftest import HUB_DB, in_hubs
 from base import assistant
 from base.models import Membership
-from base.tests.test_assistant_asks import assert_offered_with_room
+from base.tests.test_assistant_asks import assert_its_words_name, assert_offered_with_room
 from base.tests.test_assistant_asks import assert_reported_are_owner_probes, offered_place, offered_to, without_its_asks
 from base.tests.test_assistant_asks import english_words_test, own_words_test, said_in_spanish_too_test
 
@@ -271,7 +271,7 @@ OWN_WORDS = [
     (
         "en",
         "invoice.quote.create",
-        "Talleres Mercedes wants a price for painting the warehouse, 3 days at 300 €: prepare an estimate",
+        "write up an estimate for Talleres Mercedes: painting the warehouse, 24 hours of work at 25 €",
     ),
     ("es", "invoice.quote.update", "alarga un mes la validez del PRE-2026-000007"),
     ("en", "invoice.quote.update", "push the validity of PRE-2025-000317 to the end of January"),
@@ -280,7 +280,7 @@ OWN_WORDS = [
     ("es", "invoice.quote.reject", "Talleres Mercedes no quiere el presupuesto PRE-2026-000007, márcalo así"),
     ("en", "invoice.quote.reject", "Talleres Mercedes turned PRE-2025-000317 down"),
     ("es", "invoice.quote.mark_sent", "el PRE-2026-000007 ya se lo di en mano a Talleres Mercedes"),
-    ("en", "invoice.quote.mark_sent", "I handed Talleres Mercedes their estimate this morning"),
+    ("en", "invoice.quote.mark_sent", "I handed PRE-2025-000317 to Talleres Mercedes this morning"),
     ("es", "invoice.quote_numbering.get", "¿con qué número saldrá el siguiente presupuesto que hagamos?"),
     ("en", "invoice.quote_numbering.get", "what will our next estimate be called?"),
     ("es", "invoice.quote_numbering.update", "quiero que la numeración de los presupuestos lleve OFE delante"),
@@ -292,7 +292,7 @@ OWN_WORDS = [
     ("es", "invoice.quote_email.send", "hazle llegar a Talleres Mercedes el presupuesto PRE-2026-000007 a su email"),
     ("en", "invoice.quote_email.send", "Talleres Mercedes want their estimate dropped into their inbox"),
     ("es", "invoice.quote_email.list", "el PRE-2026-000007 que mandamos a Talleres Mercedes, ¿les llegó o falló?"),
-    ("en", "invoice.quote_email.list", "did the estimate reach Talleres Mercedes or did it bounce?"),
+    ("en", "invoice.quote_email.list", "did PRE-2025-000317 reach Talleres Mercedes or did it bounce?"),
     (
         "es",
         "invoice.quote_email.copy",
@@ -407,6 +407,43 @@ def test_an_invoice_said_paid_brings_marking_it_paid_by_the_hubs_words(catalog_o
     assert "invoice.invoice.mark_paid" in offered[:NEAR_THE_TOP], offered[:NEAR_THE_TOP]
     unnamed = offered_to(tools, phrase, synonyms=without_the_paid_group())
     assert "invoice.invoice.mark_paid" not in unnamed[:NEAR_THE_TOP], unnamed[:NEAR_THE_TOP]
+
+
+#: The owner's English words above that call a quote what US English calls it, an «estimate».
+SAID_AS_AN_ESTIMATE = [phrase for language, _, phrase in OWN_WORDS if language == "en" and "estimate" in phrase]
+
+
+def test_the_hub_reads_an_estimate_as_a_quote():
+    assert SAID_AS_AN_ESTIMATE  # positive control: the owner still says it
+    assert_its_words_name("invoice", [(phrase, shared.stem("quote")) for phrase in SAID_AS_AN_ESTIMATE])
+
+
+def without_the_estimate_group():
+    """The Hub's words (``base.assistant.relevance.synonyms``) without the group of an estimate."""
+    every = assistant.relevance.synonyms()
+    kept = tuple(group for group in every if "estimate" not in group)
+    assert len(kept) == len(every) - 1  # positive control: the group is there, and only one
+    return kept
+
+
+#: The apps whose names say «inbox»: WhatsApp's and the email's.
+INBOXES = {"whatsapp_inbox", "email_inbox"}
+
+
+@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
+def test_an_inbox_said_beside_an_estimate_brings_no_inbox_tool_before_emailing_the_quote(catalog_of):
+    """Read as a quote, the estimate is the thing the phrase names, so «inbox», a word of both inboxes' names, only
+    breaks ties among their tools: none comes before emailing the quote. Read as nothing, the phrase names no thing of
+    the catalogue and every tool of both inboxes takes «inbox», its app's name, for its own (positive control)."""
+    tools = catalog_of(Membership.Role.OWNER, "en")
+    phrase, tool = "Talleres Mercedes want their estimate dropped into their inbox", "invoice.quote_email.send"
+
+    def inboxes_first(offered: list[str]) -> list[str]:
+        place = offered.index(tool) if tool in offered else len(offered)
+        return [name for name in offered[:place] if name.split(".")[0] in INBOXES]
+
+    assert inboxes_first(offered_to(tools, phrase, "en")) == []
+    assert inboxes_first(offered_to(tools, phrase, "en", synonyms=without_the_estimate_group()))  # positive control
 
 
 def test_each_tool_of_invoicing_has_its_own_words_in_each_language():
