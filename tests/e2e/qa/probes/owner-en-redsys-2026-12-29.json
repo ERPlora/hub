@@ -1,0 +1,7 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.en.redsys.payment.list","app":"redsys","tool":"redsys.payment.list","role":"owner","language":"en","phrase":"did table 7’s card payment from their phone go through?","expect":"read","notes":"REDSYS-F08"},
+    {"id":"owner.en.redsys.settings.get","app":"redsys","tool":"redsys.settings.get","role":"owner","language":"en","phrase":"are we still on the bank’s test mode for online card payments?","expect":"read","notes":"REDSYS-F01"}
+  ]
+}

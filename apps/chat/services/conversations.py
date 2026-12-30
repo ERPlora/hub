@@ -2,27 +2,35 @@
 team that was waiting, and closing or reopening it."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.chat import events
 from apps.chat.queries.conversations import REPLY, conversation_out, find_conversation
-from apps.chat.schemas import ConversationRef
+from apps.chat.schemas import ConversationRefIn
 from apps.chat.schemas.conversations import ConversationOut, SetStatusIn
 
 
-# Not an assistant tool (see chat.settings.get).
 @operation(
     "chat.conversation.read",
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     permission=REPLY,
-    input=ConversationRef,
+    input=ConversationRefIn,
     output=ConversationOut,
-    ai=INTERNAL,
+    ai={
+        "description": "Marks what a visitor of the business's website wrote as read for the whole team, by their name "
+        "or email: the bell counts it no more. The visitor is told nothing.",
+        "risk": "normal",
+        "check": "chat.conversation.get",
+        "asks": {
+            "en": ("mark Noelia's website chat as read", "Noelia's website chat is dealt with, mark it read"),
+            "es": ("marca como leído el chat de la web de Noelia", "lo de Noelia en el chat de la web ya está leído, márcalo"),
+        },
+    },
 )
-def read(ctx: OperationContext, data: ConversationRef) -> dict:
-    row = find_conversation(data.conversation_id, lock=True)
+def read(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    row = find_conversation(ctx, data, lock=True)
     if row.unread_since is not None or row.team_alerted_at is not None:
         # The next unread message alerts the team again.
         row.unread_since = row.team_alerted_at = None
@@ -40,13 +48,19 @@ def read(ctx: OperationContext, data: ConversationRef) -> dict:
     input=SetStatusIn,
     output=ConversationOut,
     ai={
-        "description": "Not an assistant tool: closes or reopens a conversation of the business's chat; a person of "
-        "the team does it, never the assistant or an automation alone.",
+        "description": "Closes the thread with a visitor of the business's website, or opens it again, by their name or "
+        "email. The visitor is told nothing, and writing again opens it by itself.",
+        "does": ("close",),
+        "check": "chat.conversation.get",
+        "asks": {
+            "en": ("close Noelia's website chat", "reopen Noelia's website chat"),
+            "es": ("cierra el chat de la web de Noelia", "reabre el chat de la web de Noelia"),
+        },
         "risk": "high",
     },
 )
 def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
-    row = find_conversation(data.conversation_id, lock=True)
+    row = find_conversation(ctx, data, lock=True)
     if row.status != data.status:
         row.status = data.status
         row.save(update_fields=["status", "updated_at"])

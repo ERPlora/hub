@@ -6,12 +6,14 @@ its number (any format) or the name of its customer card or WhatsApp profile (``
 
 from . import (
     agents as agents,
+    auto_reply as auto_reply,
     channel as channel,
     conversations as conversations,
     health as health,
     messages as messages,
     notes as notes,
     notices as notices,
+    public_info as public_info,
     reads as reads,
     reasons as reasons,
     said as said,
@@ -19,4 +21,5 @@ from . import (
     settings as settings,
     template_samples as template_samples,
     templates as templates,
+    turns as turns,
 )

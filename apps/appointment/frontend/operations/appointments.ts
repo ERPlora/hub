@@ -112,6 +112,7 @@ export interface VisitOut extends AppointmentRow {
 export interface ForCustomerIn extends PageIn {
   customer_id?: string | null;
   customer?: string | null;
+  upcoming?: boolean;
 }
 
 export interface CountOut {

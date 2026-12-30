@@ -69,7 +69,7 @@ const identity = computed(() => {
     { label: t('verifactu.settings.producerNif'), element: 'NIF', value: p.nif },
     { label: t('verifactu.settings.systemName'), element: 'NombreSistemaInformatico', value: p.system_name },
     { label: t('verifactu.settings.systemId'), element: 'IdSistemaInformatico', value: p.system_id },
-    { label: t('verifactu.settings.version'), element: 'Version', value: p.version, hash: true },
+    { label: t('verifactu.settings.version'), element: 'Version', value: p.version },
     { label: t('verifactu.settings.installation'), element: 'NumeroInstalacion', value: p.installation, hash: true },
     { label: t('verifactu.settings.onlyVerifactu'), element: 'TipoUsoPosibleSoloVerifactu', value: p.only_verifactu },
     { label: t('verifactu.settings.multiOt'), element: 'TipoUsoPosibleMultiOT', value: p.multi_ot },

@@ -109,6 +109,11 @@ class ReservationListIn(PageIn):
     status: Status | None = Field(
         None, description="Only the reservations in this status."
     )
+    upcoming: bool = Field(
+        False,
+        description="True: only the ones still to come that can be changed or cancelled: pending or confirmed, and not "
+        "past their time by more than the book's no-show window.",
+    )
     table_id: UUID | None = Field(
         None, description="Only the reservations of this table."
     )

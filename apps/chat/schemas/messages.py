@@ -10,7 +10,8 @@ from django.utils.translation import ngettext_lazy
 from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints
 
-from apps.chat.schemas import ConversationRef
+from apps.chat.schemas import ConversationRefIn
+from base.schemas.assistant import A_HANDED_FILE, AN_ATTACHED_FILE
 from base.schemas.base64_files import Base64Data, size_of
 from base.who_acted import PersonName
 
@@ -41,7 +42,10 @@ class FileIn(Schema):
         description="The file's name."
     )
     content_type: str = Field("application/octet-stream", max_length=255, description="Its type (image/jpeg).")
-    data: Base64Data = Field(description="The file, in base64.")
+    data: Base64Data = Field(
+        description="The file, in base64; from the assistant, the name of the one the person attached.",
+        json_schema_extra=AN_ATTACHED_FILE,
+    )
 
 
 #: The photos and files of one message.
@@ -57,14 +61,17 @@ class FileOut(Schema):
 
 class MessageOut(Schema):
     id: UUID = Field(description="The message.")
-    author: Literal["customer", "agent"] = Field(description="Who wrote it: the customer or the business.")
+    author: Literal["customer", "agent"] = Field(
+        description="Who wrote it: the customer or the business.",
+        json_schema_extra={"choices_of": "chat.message_author"},
+    )
     author_name: PersonName = Field(description="The name of whoever answered for the business; empty for the customer.")
     text: str = Field(description="What they wrote.")
     created_at: dt.datetime = Field(description="When.")
     attachments: list[FileOut] = Field(description="Its photos and files.")
 
 
-class MessagesIn(ConversationRef):
+class MessagesIn(ConversationRefIn):
     before: UUID | None = Field(None, description="The oldest message already shown, for the earlier ones.")
     limit: int = Field(50, ge=1, le=100, description="How many messages, at most 100.")
 
@@ -74,11 +81,11 @@ class MessagesOut(Schema):
     has_more: bool = Field(description="Whether there are earlier messages.")
 
 
-class AttachmentIn(ConversationRef):
+class AttachmentIn(ConversationRefIn):
     attachment_id: UUID = Field(description="The file, as the messages list it.")
 
 
 class AttachmentOut(Schema):
     filename: str = Field(description="The file's name.")
     content_type: str = Field(description="Its type.")
-    content_base64: str = Field(description="Its content, in base64.")
+    content_base64: str = Field(description="Its content, in base64.", json_schema_extra=A_HANDED_FILE)

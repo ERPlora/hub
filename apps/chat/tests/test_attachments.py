@@ -13,6 +13,7 @@ from apps.chat.keys import key_for
 from apps.chat.models import Attachment, Conversation
 from apps.chat.schemas.messages import AttachmentIn, AttachmentOut
 from apps.chat.schemas.public import PublicAttachmentIn
+from base.assistant.tools import is_tool
 
 from .conftest import HUB_DB, Browser, run, team
 
@@ -66,8 +67,8 @@ def test_a_file_store_that_fails_says_so(monkeypatch):
 
 def test_the_team_gets_the_file_of_any_conversation():
     op = get("chat.attachment.get")
-    assert (op.kind, op.permission, op.input, op.output, op.ai_spec()) == (
-        "query", "chat.reply", AttachmentIn, AttachmentOut, INTERNAL,
+    assert (op.kind, op.permission, op.input, op.output, is_tool(op)) == (
+        "query", "chat.reply", AttachmentIn, AttachmentOut, True,
     )  # fmt: skip
     _key, photo = sent_photo()
     asked = {"conversation_id": str(photo.message.conversation_id), "attachment_id": str(photo.id)}

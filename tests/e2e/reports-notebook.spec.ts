@@ -81,7 +81,7 @@ async function verifyExports(page: Page): Promise<void> {
   let csvReady = false;
   await page.route(/\/api\/reports\/blocks\/csv(?:\?.*)?$/, async (route) => {
     const body = csvReady
-      ? { filename: 'sales.csv', content_type: 'text/csv', content_base64: Buffer.from('Day,Sales\nMon,400\n').toString('base64') }
+      ? { filename: 'sales.csv', content_type: 'text/csv', csv: 'Day,Sales\nMon,400\n' }
       : { error: { code: 'not_found', message: 'No table to export' } };
     await route.fulfill({ status: csvReady ? 200 : 404, contentType: 'application/json', body: JSON.stringify(body) });
   });
@@ -92,7 +92,7 @@ async function verifyExports(page: Page): Promise<void> {
   await openBlockItem(page, 'csv');
   const csv = await waiting;
   expect(csv.suggestedFilename()).toBe('sales.csv');
-  expect(readFileSync((await csv.path()) as string, 'utf8')).toBe('Day,Sales\nMon,400\n');
+  expect(readFileSync((await csv.path()) as string, 'utf8')).toBe('\uFEFFDay,Sales\nMon,400\n');
   for (const kind of Object.keys(REPORT_FILES) as ReportExport[]) {
     await page.route(new RegExp(`/api/reports/reports/${kind}(?:\\?.*)?$`), async (route) => {
       const file = { filename: REPORT_FILES[kind], content_type: 'application/octet-stream', content_base64: Buffer.from(kind).toString('base64') };

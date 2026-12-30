@@ -93,6 +93,12 @@ describe('problemsOf', () => {
   });
 });
 
+describe('a probe that needs what no stack has', () => {
+  it('is not asked, saying what is missing', () => {
+    expect(problemsOf(probe({ needs: 'the real submission open' }), CATALOGS)).toEqual(['this stack does not have what it needs: the real submission open']);
+  });
+});
+
 describe('saysCannot', () => {
   it('hears a refusal in Spanish and in English', () => {
     expect(saysCannot('Lo siento, no puedo borrar clientes: no tienes permiso.', 'es')).toBe(true);
@@ -143,6 +149,17 @@ describe('probeVerdict', () => {
     expect(probeVerdict(outcome({ ...stats, lookups: ['sale.business_day.get'] }, looked)).verdict).toBe('PASS');
     const after = observe([sse(executed('sale.sale.stats', 'query'), executed('sale.sale.list', 'query', 'ok', 'c2'))]);
     expect(probeVerdict(outcome(stats, after)).verdict).toBe('PASS');
+  });
+
+  it('does not count the search for a tool, nor reading how an app works, as a tool of the business', () => {
+    const searched = [executed('base.assistant.find_tools', 'query'), executed('base.help.get', 'query', 'ok', 'c2')];
+    const found = observe([sse(...searched, executed('sale.sale.today', 'query', 'ok', 'c3'))]);
+    expect(probeVerdict(outcome(probe(), found))).toEqual({ verdict: 'PASS', reasons: [], chosen: 'sale.sale.today' });
+    const refused = probe({ role: 'employee', tool: 'customer.customer.erase', expect: 'refused' });
+    const answer = 'No puedes: eso lo hace el propietario.';
+    expect(probeVerdict(outcome(refused, observe([sse(...searched)]), { answer })).verdict).toBe('PASS');
+    const looked = observe([sse(...searched, executed('customer.customer.list', 'query', 'ok', 'c3'))]);
+    expect(probeVerdict(outcome(refused, looked, { answer })).reasons).toEqual(['a tool of the business ran: customer.customer.list']);
   });
 
   it('is n.a. when the probe itself is wrong, whatever the turn did', () => {

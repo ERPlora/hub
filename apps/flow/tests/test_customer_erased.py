@@ -29,10 +29,10 @@ from apps.flow.schemas.runs import RunRefIn
 from apps.task.models import Task
 from base.tenancy.context import use_hub
 
+from base.tests.assistant_turns import said, wants
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
 from .conftest import A, CHAT, HUB_DB, ctx_for, make_run, run
-from .test_services_assistant_step import said, wants
 
 EVA = {"name": "Eva Ruiz", "phone": "+34600111222", "email": "eva@example.com"}
 READ_HER_CARD = {"id": "s1", "kind": "query", "operation": "customer.customer.detail", "params": {"id": "input.id"}}
