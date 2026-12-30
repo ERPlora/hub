@@ -9,13 +9,7 @@ import datetime as dt
 from django.utils import timezone
 
 from apps.appointment.models.appointments import Appointment
-from apps.appointment.tests.conftest import (  # noqa: F401 - anytime is a fixture
-    anytime,
-    assign,
-    make_member,
-    make_service,
-    make_settings,
-)
+from apps.appointment.tests.conftest import assign, make_member, make_service, make_settings, without_hours
 from apps.flow.models import FlowRun
 from apps.reservation.models import Reservation
 from apps.reservation.tests.conftest import set_rules
@@ -37,7 +31,6 @@ from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
     salon,
 )
 from base.tests.assistant_turns import said, wants
-from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
 pytestmark = HUB_DB_COMMITTED
 
@@ -47,7 +40,7 @@ BOOKED = "¡Listo! Mesa para 4 a las 21:00."
 NOTED = "¡Apuntada! El restaurante te confirma la mesa para 4 a las 21:00."
 
 
-def table_wanted(gateway, answer: str) -> None:  # noqa: F811 - the fixture
+def table_wanted(gateway, answer: str) -> None:
     """The assistant asks to book Lucía's table in three days at 21:00 for four, saying nothing of how it was booked,
     and says ``answer`` once it is done."""
     day = timezone.localdate() + dt.timedelta(days=3)  # Reservas reads the real calendar
@@ -56,7 +49,7 @@ def table_wanted(gateway, answer: str) -> None:  # noqa: F811 - the fixture
     gateway.reply(CHAT, json=said(answer))
 
 
-def table_booked_on_the_yes(gateway, tick, capture, *, auto_confirm: bool, answer: str) -> Reservation:  # noqa: F811
+def table_booked_on_the_yes(gateway, tick, capture, *, auto_confirm: bool, answer: str) -> Reservation:
     """The restaurant with both automations on: Lucía asks for a table and the owner says yes."""
     restaurant()
     set_rules(auto_confirm=auto_confirm)
@@ -80,7 +73,7 @@ def skipped(row: FlowRun) -> list[str]:
 
 
 def test_a_table_booked_in_the_conversation_and_confirmed_on_the_yes_is_told_once_by_the_answer(
-    gateway, tick, django_capture_on_commit_callbacks  # noqa: F811 - the fixture
+    gateway, tick, django_capture_on_commit_callbacks
 ):
     reservation = table_booked_on_the_yes(
         gateway, tick, django_capture_on_commit_callbacks, auto_confirm=True, answer=BOOKED
@@ -93,7 +86,7 @@ def test_a_table_booked_in_the_conversation_and_confirmed_on_the_yes_is_told_onc
 
 
 def test_a_table_booked_in_the_conversation_that_the_restaurant_confirms_later_is_told_by_the_notice(
-    gateway, tick, django_capture_on_commit_callbacks  # noqa: F811 - the fixture
+    gateway, tick, django_capture_on_commit_callbacks
 ):
     reservation = table_booked_on_the_yes(
         gateway, tick, django_capture_on_commit_callbacks, auto_confirm=False, answer=NOTED
@@ -112,8 +105,9 @@ def test_a_table_booked_in_the_conversation_that_the_restaurant_confirms_later_i
     assert (run_row.status, skipped(run_row)) == ("succeeded", ["s6"])
 
 
-def appointment_booked_on_the_yes(gateway, tick, capture, *, auto_confirm: bool, answer: str) -> Appointment:  # noqa: F811
+def appointment_booked_on_the_yes(gateway, tick, capture, *, auto_confirm: bool, answer: str) -> Appointment:
     """The salon with both automations on: Lucía asks for a haircut on Monday at 10:00 and the owner says yes."""
+    without_hours()
     cut, ana = salon()
     make_settings(auto_confirm_online=auto_confirm)
     run("flow.recipe.enable", {"recipe": DIARY_NOTICE}, ctx_for("hub_owner"))
@@ -129,7 +123,7 @@ def appointment_booked_on_the_yes(gateway, tick, capture, *, auto_confirm: bool,
 
 
 def test_an_appointment_booked_in_the_conversation_and_confirmed_on_the_yes_is_told_once_by_the_answer(
-    gateway, tick, anytime, django_capture_on_commit_callbacks  # noqa: F811 - the fixture
+    gateway, tick, django_capture_on_commit_callbacks
 ):
     answer = "¡Reservada! Te espero el lunes a las 10:00 con Ana."
     appointment = appointment_booked_on_the_yes(
@@ -143,7 +137,7 @@ def test_an_appointment_booked_in_the_conversation_and_confirmed_on_the_yes_is_t
 
 
 def test_an_appointment_booked_in_the_conversation_that_the_salon_confirms_later_is_told_by_the_notice(
-    gateway, tick, anytime, django_capture_on_commit_callbacks  # noqa: F811 - the fixture
+    gateway, tick, django_capture_on_commit_callbacks
 ):
     answer = "¡Apuntada! El salón te confirma el lunes a las 10:00 con Ana."
     appointment = appointment_booked_on_the_yes(
@@ -162,8 +156,9 @@ def test_an_appointment_booked_in_the_conversation_that_the_salon_confirms_later
 
 
 def test_an_appointment_she_books_online_and_confirms_by_itself_is_told_by_the_notice(
-    gateway, tick, anytime  # noqa: F811 - the fixture
+    gateway, tick
 ):
+    without_hours()
     connect()
     cut = make_service("Haircut", price=2000, duration=30)
     ana = make_member("Ana", "López")
