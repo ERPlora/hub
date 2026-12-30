@@ -799,7 +799,7 @@ If it fails: Customers' reasons (for example, an email that is not valid).
 Involved: Customers, BASE-F119
 
 ### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
-<!-- from WORKBOOK.md sha256:b1269bd2a348 -->
+<!-- from WORKBOOK.md sha256:8db0cd26a9dd -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -834,12 +834,18 @@ Steps:
    say fits several or none, no card comes and the assistant asks which one. Assigning it to someone without access
    to its account brings no card either: the assistant says so before the "yes" ("Pablo Vera has no access to this
    email account.").
+10. With its card it also moves an email to a new conversation, or puts it back, and says which email it is by who sent
+    it, when and its subject; and it reads the email of your accounts at once, without waiting for the next reading.
+11. Ask it what is waiting for you: the customer emails still unanswered, the conversations assigned to you, your
+    drafts and your scheduled emails, with the ones that could not leave and why, and, if you can configure the inbox,
+    how many accounts have to be corrected in Settings.
 In: what the person asks, with their accounts and permissions; what the page has open (the conversation or the new
 email, and what its composer has written).
 Out: the text in the composer, kept as a draft of whoever writes; nothing leaves until the person sends it. The rest,
 the same as on the screen: the same operations and the same notices.
-If it fails: the assistant does not send, schedule, discard or take a draft, even if you ask it to: it says so and
-leaves you the button. With someone else's draft, or with a reply on its way, it does not write and says so; with a
+If it fails: the assistant does not send, schedule, cancel a sending, discard or take a draft, even if you ask it to:
+it says so and leaves you the button. It does not open an attachment either: it says which ones an email brings, and
+they open in its conversation. The only email of a conversation does not move, and it says so before its card. With someone else's draft, or with a reply on its way, it does not write and says so; with a
 scheduled email, it writes another reply apart. If you type while it works, it does not overwrite you: it reads the
 composer again and starts from what is there. If you switch conversation before it answers, it does not write in the
 other one. **Stop** before it writes leaves the composer as it was; what it already wrote goes with **Undo**. What an
@@ -1254,7 +1260,7 @@ address is refused to them as an action without permission. Writing a new email 
 starts a new conversation, which says nothing about anyone.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:c5ec899797c3 -->
+<!-- from WORKBOOK.md sha256:effdc99529f2 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
@@ -1264,12 +1270,12 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.message.list` | The emails of a conversation, from the most recent to the oldest, with their attachments and their sending status | F09, F10, F12, F14, F19 |
 | `email_inbox.note.list` | The internal notes of a conversation | F17 |
 | `email_inbox.agent.list` | The people with access to an account, to whom a conversation can be assigned; without an account and for whoever can configure, the whole team (the "Who sees it" window) | F02, F15 |
-| `email_inbox.account.count_rejected` | How many accounts have stopped accepting their password: the bell's notice for whoever can configure; it is no tool of the assistant | F03 |
-| `email_inbox.account.count_signed_out` | How many Microsoft accounts ask to sign in with Microsoft again: their own notice of the bell for whoever can configure; it is no tool of the assistant | F03, F23 |
-| `email_inbox.conversation.count_awaiting_reply` | How many conversations in **Important** of the accounts whoever asks sees are waiting for an answer: the bell counts it; it is no tool of the assistant and has no route | F05 |
-| `email_inbox.conversation.notices` | The customer emails waiting for an answer, newest first, in **Important** and of the accounts they see, unassigned or assigned to whoever asks (with no person behind, such as an automation, all of them), by when they reached the Hub: the device's notices; it is no tool of the assistant and has no route | F05 |
-| `email_inbox.conversation.count_assigned` | How many conversations in **Important** assigned to whoever asks by someone else are waiting for an answer: the bell counts it; it is no tool of the assistant and has no route | F15 |
-| `email_inbox.conversation.assigned_notices` | The conversations in **Important** someone else assigned to whoever asks, newest first: the device's notices; it is no tool of the assistant and has no route | F15 |
+| `email_inbox.account.count_rejected` | How many accounts have stopped accepting their password: the bell's notice for whoever can configure | F03, F19 |
+| `email_inbox.account.count_signed_out` | How many Microsoft accounts ask to sign in with Microsoft again: their own notice of the bell for whoever can configure | F03, F19, F23 |
+| `email_inbox.conversation.count_awaiting_reply` | How many conversations in **Important** of the accounts whoever asks sees are waiting for an answer: the bell counts it; it has no route | F05, F19 |
+| `email_inbox.conversation.notices` | The customer emails waiting for an answer, newest first, in **Important** and of the accounts they see, unassigned or assigned to whoever asks (with no person behind, such as an automation, all of them), by when they reached the Hub: the device's notices; it has no route | F05, F19 |
+| `email_inbox.conversation.count_assigned` | How many conversations in **Important** assigned to whoever asks by someone else are waiting for an answer: the bell counts it; it has no route | F15, F19 |
+| `email_inbox.conversation.assigned_notices` | The conversations in **Important** someone else assigned to whoever asks, newest first: the device's notices; it has no route | F15, F19 |
 | `email_inbox.note.get` | A note by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F17 |
 | `email_inbox.account.get` | An account by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F02, F04, F13 |
 | `email_inbox.message.get` | An email by its id: what a step of Automations reads with the id a notice brings; it is no tool of the assistant and has no route | F12, F13 |
@@ -1277,14 +1283,16 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.conversation.find` | The conversation an action of the assistant takes by the words said (its contact, its record or its subject), as the action finds it: what the card names it by and what the action checks beforehand; it is no tool of the assistant and has no route | F07, F09, F15–F18 |
 | `email_inbox.conversation.assignee` | The person of the team it is assigned to, said in words or "me", as assigning finds them; with the conversation said, it refuses someone without access to its account, as assigning does; it is no tool of the assistant and has no route | F15 |
 | `email_inbox.conversation.customer` | The customer record that is linked, said by its name, phone or email, as linking finds it; it is no tool of the assistant and has no route | F18 |
-| `email_inbox.draft.list` | The drafts of whoever asks, from the most recent to the oldest, or their scheduled emails (`scheduled`) with the ones not sent without an owner of their accounts, the one that leaves first at the top, searched by address, subject or text; it is no tool of the assistant | F26, F29 |
+| `email_inbox.message.find` | The email that is moved, by who sent it, when and its subject; with the conversation it goes back to, it refuses one of another account, as putting it back does: what the assistant's card names it by and what is checked beforehand; it is no tool of the assistant and has no route | F33 |
+| `email_inbox.message.find_movable` | The email that can be moved to a new conversation: it refuses the only one of its conversation, as moving it does, before the card; it is no tool of the assistant and has no route | F33 |
+| `email_inbox.draft.list` | The drafts of whoever asks, from the most recent to the oldest, or their scheduled emails (`scheduled`) with the ones not sent without an owner of their accounts, the one that leaves first at the top, searched by address, subject or text | F19, F26, F29 |
 | `email_inbox.draft.for_conversation` | The reply half written in a conversation, whoever's it is, its scheduled emails and who a reply goes to unless it says otherwise; it is no tool of the assistant | F24, F25, F28 |
-| `email_inbox.draft.count_failed` | How many scheduled emails that could not leave are for whoever asks: their own and, of their accounts, those of whoever no longer has access or is no longer there; their notice on the bell; it is no tool of the assistant and has no route | F30 |
-| `email_inbox.draft.failed_notices` | Those same emails, from the most recent to the oldest, with whom they were for and the reason: the device's notices; it is no tool of the assistant and has no route | F30 |
+| `email_inbox.draft.count_failed` | How many scheduled emails that could not leave are for whoever asks: their own and, of their accounts, those of whoever no longer has access or is no longer there; their notice on the bell; it has no route | F19, F30 |
+| `email_inbox.draft.failed_notices` | Those same emails, from the most recent to the oldest, with whom they were for and the reason: the device's notices; it has no route | F19, F30 |
 | `email_inbox.draft.get` | A draft by its id (a new email's, only to whoever writes it); it is no tool of the assistant | F24, F26 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:8665cf073b71 -->
+<!-- from WORKBOOK.md sha256:7c145c2ca5a2 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -1295,12 +1303,12 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.account.microsoft_connect` | With what Microsoft's page gave back, checks that the attempt is this session's and this business's, redeems the code, tries the mailbox and keeps the account with its encrypted permission (or renews the permission of the account signed in again); it is no tool of the assistant | F03, F23 |
 | `email_inbox.account.set_access` | Sets the list of people with access to an account | F02 |
 | `email_inbox.account.disconnect` | Disconnects the account and erases its copy in the Hub (irreversible) | F04 |
-| `email_inbox.account.refresh` | Asks to read at once the accounts of whoever opens the inbox | F05 |
+| `email_inbox.account.refresh` | Asks to read at once the accounts of whoever opens the inbox | F05, F19 |
 | `email_inbox.attachment.fetch` | Fetches an email's attachment from the mailbox (stores nothing; it is an action for the same reason as `account.discover`) | F10 |
 | `email_inbox.message.send` | Stores and sends an answer in a conversation or a new email from an account; asks for one key per sending; it is no tool of the assistant: integrations use it through the API | F12, F13, F20 |
 | `email_inbox.message.retry` | Sends again an email that did not go out, with the same key; it is no tool of the assistant | F12, F13 |
-| `email_inbox.message.move_to_new` | Moves an email to a new conversation of its account, open and unassigned, with its record; the only email of a conversation does not move; it is no tool of the assistant | F33 |
-| `email_inbox.message.move_back` | Puts a moved email back in the conversation it came from, of its same account; the one left without emails leaves the inbox; it is no tool of the assistant | F33 |
+| `email_inbox.message.move_to_new` | Moves an email to a new conversation of its account, open and unassigned, with its record; the only email of a conversation does not move | F19, F33 |
+| `email_inbox.message.move_back` | Puts a moved email back in the conversation it came from, of its same account; the one left without emails leaves the inbox | F19, F33 |
 | `email_inbox.conversation.mark_read` | Sets **Unread** to zero | F09 |
 | `email_inbox.conversation.assign` | Assigns or unassigns; "Assign to me" does not override anyone | F15 |
 | `email_inbox.conversation.set_status` | Open, pending or closed | F16 |
@@ -1357,13 +1365,14 @@ left.
   records by email address and creates records only with `customer.customer.create`.
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:a1f02db038a7 -->
+<!-- from WORKBOOK.md sha256:79f627cd5d19 -->
 
 - **Invoicing**, through the platform's business email: it reads the accounts each person can send from and sends
   through them (F20). Invoicing does not need the inbox: without it, or without accounts, it sends as always.
 - The **assistant**: every operation with a route except finding the settings, connecting and correcting an account
-  (the password never goes through the conversation), reading at once, opening an attachment, the drafts, sending or
-  retrying an email and moving one to a new conversation, with human references ("assign the Reformas Lema email to Luis", "summarise the conversation with
+  (the password never goes through the conversation), opening an attachment, keeping, opening, taking or discarding a
+  draft, and sending, scheduling, cancelling or retrying an email; and also what the bell and the device's notices
+  tell. It is spoken to with human references ("assign the Reformas Lema email to Luis", "summarise the conversation with
   Ana"), with the accounts and permissions of whoever talks. Before changing anything it asks to confirm with its card
   (BASE-F97), which names each record as the screens name it, never by its id. It writes in the open composer with the
   page's two tools, `email_composer_read` and `email_composer_write` (F19). For the assistant, an "email" and an "email

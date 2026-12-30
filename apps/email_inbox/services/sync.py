@@ -91,7 +91,6 @@ def record_sync(ctx: OperationContext, data: RecordSyncIn) -> dict:
     return {"status": account.status}
 
 
-# Not an assistant tool: opening the inbox is what asks for it.
 @operation(
     "email_inbox.account.refresh",
     kind="command",
@@ -99,12 +98,10 @@ def record_sync(ctx: OperationContext, data: RecordSyncIn) -> dict:
     input=RefreshIn,
     output=RefreshOut,
     repeatable=True,
-    ai={
-        "description": "Not an assistant tool: opening the inbox reads now the accounts of whoever opens it.",
-        "risk": "high",
-    },
 )
 def refresh(ctx: OperationContext, data: RefreshIn) -> dict:
+    """Check the shared mailboxes the person sees now, instead of at the next turn (every five minutes): new mail
+    shows in a moment. It takes no data."""
     now = timezone.now()
     waiting = accounts_of(ctx).filter(sync_due_at__gt=now).filter(
         Q(sync_claimed_until__isnull=True) | Q(sync_claimed_until__lte=now)

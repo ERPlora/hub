@@ -26,6 +26,16 @@ class CustomerSaidIn(Schema):
     customer: Reference | None = Field(None, description=CARD_REFERENCE)
 
 
+class EmailSaidIn(Schema):
+    id: UUID = Field(description="The email's id.")
+    conversation_id: UUID | None = Field(None, description="The conversation it would go back to, of its account.")
+
+
+class EmailFoundOut(Schema):
+    id: UUID = Field(description="Its id.")
+    name: str = Field(description="What tells it apart in its conversation: who sent it, when and its subject.")
+
+
 class ConversationFoundOut(Schema):
     id: UUID = Field(description="Its id.")
     display_name: str = Field(description="What the inbox calls it.")

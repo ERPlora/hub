@@ -876,3 +876,9 @@ msgstr "clave del intento"
 
 msgid "attempt content"
 msgstr "contenido del intento"
+
+msgid "Email moved"
+msgstr "Correo que se mueve"
+
+msgid "Back in"
+msgstr "Vuelve a"

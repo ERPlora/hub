@@ -4,16 +4,21 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
-from apps.email_inbox.schemas.conversations import ConversationPageIn, Page
+from apps.email_inbox.schemas.conversations import A_CONVERSATION, ConversationPageIn, Page
+from base.schemas.assistant import names
 from base.sensitive import CUSTOMER_CONTACT
 
 Direction = Literal["inbound", "outbound"]
 
+MOVED_EMAIL = gettext_noop("Email moved")
+AN_EMAIL = names("email_inbox.message.find")
+
 
 class MessageRefIn(Schema):
-    id: UUID = Field(description="The email's id.")
+    id: UUID = Field(title=MOVED_EMAIL, description="The email's id.", json_schema_extra=AN_EMAIL)
 
 
 class MessageListIn(ConversationPageIn):
@@ -78,8 +83,14 @@ class MessagePage(Page[MessageOut]):
 
 
 class MoveBackIn(Schema):
-    id: UUID = Field(description="The email moved to a conversation of its own.")
-    conversation_id: UUID = Field(description="The conversation it came from, of its same account.")
+    id: UUID = Field(
+        title=MOVED_EMAIL, description="The email moved to a conversation of its own.", json_schema_extra=AN_EMAIL
+    )
+    conversation_id: UUID = Field(
+        title=gettext_noop("Back in"),
+        description="The conversation it came from, of its same account.",
+        json_schema_extra=A_CONVERSATION,
+    )
 
 
 class MovedOut(Schema):

@@ -3,9 +3,7 @@ leaves its conversation for a new one of its account with its other side, open a
 puts it back. Only the Hub changes: the mailbox never does. The conversation of what comes later is still decided by its
 headers (``storing``): what answers the moved email finds it in its new conversation."""
 
-from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, NotFound
 from live.operations import operation
 from live.outbox import record_event
 
@@ -13,14 +11,10 @@ from apps.customer.services.writes import lock_card_with_email
 from apps.email_inbox import composing, events
 from apps.email_inbox.models import Conversation, Draft, Message
 from apps.email_inbox.queries import access
+from apps.email_inbox.queries.said import refuse_another_account, refuse_the_only_email
 from apps.email_inbox.schemas.messages import MessageRefIn, MovedOut, MoveBackIn
 
 from .storing import settle
-
-ONLY_EMAIL_CODE = "email_inbox.only_email"
-ONLY_EMAIL = _("This is the only email of its conversation.")
-
-NOT_A_TOOL = {"description": "Not an assistant tool: the menu of an email of the thread moves it.", "risk": "high"}
 
 
 def _other_side(message: Message) -> tuple[str, str]:
@@ -62,7 +56,13 @@ def _move(ctx: OperationContext, message: Message, leaving: Conversation, to: Co
     permission="email_inbox.reply",
     input=MessageRefIn,
     output=MovedOut,
-    ai=NOT_A_TOOL,
+    ai={
+        "description": "Moves one email out of its conversation into a new one of its own, open and unassigned, when it "
+        "is about another matter. It takes the email's id, from the emails of the conversation. The mailbox does not "
+        "change, and moving it back undoes it.",
+        "risk": "normal",
+        "check": "email_inbox.message.find_movable",
+    },
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
 )
 def move_to_new(ctx: OperationContext, data: MessageRefIn) -> dict:
@@ -72,8 +72,7 @@ def move_to_new(ctx: OperationContext, data: MessageRefIn) -> dict:
     card = lock_card_with_email(address)
     message = access.message(ctx, data.id, lock=True)
     leaving = _locked(message.conversation_id)[message.conversation_id]
-    if leaving.messages.count() == 1:
-        raise Conflict(str(ONLY_EMAIL), code=ONLY_EMAIL_CODE)
+    refuse_the_only_email(leaving)
     same = address.strip().lower() == leaving.contact_key
     new = Conversation.objects.create(
         account=leaving.account,
@@ -92,15 +91,19 @@ def move_to_new(ctx: OperationContext, data: MessageRefIn) -> dict:
     permission="email_inbox.reply",
     input=MoveBackIn,
     output=MovedOut,
-    ai=NOT_A_TOOL,
+    ai={
+        "description": "Undoes moving an email to a conversation of its own: puts it back in the one it left. It takes "
+        "the email's id and the id of that conversation (from_conversation_id, as moving it answered).",
+        "risk": "normal",
+        "check": "email_inbox.message.find",
+    },
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
 )
 def move_back(ctx: OperationContext, data: MoveBackIn) -> dict:
     """«Undo» of moving it: back in the conversation it came from, which must be of its account."""
     message = access.message(ctx, data.id, lock=True)
     target = access.conversation(ctx, data.conversation_id)
-    if target.account_id != message.account_id:
-        raise NotFound(str(access.NO_ACCESS), code=access.NO_ACCESS_CODE)
+    refuse_another_account(message, target)
     if target.pk == message.conversation_id:
         return {"id": message.id, "conversation_id": target.pk, "from_conversation_id": target.pk}
     locked = _locked(target.pk, message.conversation_id)

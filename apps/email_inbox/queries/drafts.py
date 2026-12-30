@@ -180,16 +180,17 @@ def _row(ctx: OperationContext, draft: Draft) -> dict:
     }
 
 
-# Not an assistant tool: «Drafts» and «Scheduled» of the inbox's page.
 @operation(
     "email_inbox.draft.list",
     kind="query",
     permission="email_inbox.reply",
     input=DraftListIn,
     output=DraftPage,
-    ai={"description": "Not an assistant tool: the inbox's «Drafts» and «Scheduled», the person's own.", "risk": "high"},
 )
 def list_drafts(ctx: OperationContext, params: DraftListIn) -> dict:
+    """The person's email drafts, last saved first, or, with scheduled, the emails they scheduled for later,
+    the soonest first, with the ones that could not leave and why. Found by subject or text. The person opens one on
+    its screen to go on with it, change its time, cancel it or send it."""
     mine = Q(author_id=actor_id(ctx))
     if params.scheduled:
         rows = _reachable(ctx).filter(mine | (without_author() & Q(status=Draft.Status.FAILED)), status__in=LATER)

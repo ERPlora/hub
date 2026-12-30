@@ -237,7 +237,7 @@ OWN_WORDS = [
     ("en", "invoice.invoice.print", "FACT-2025-000412 on paper for the binder, please"),
     ("es", "invoice.email.send", "hazle llegar a Talleres Mercedes la FACT-2025-000412 a su email"),
     ("en", "invoice.email.send", "Talleres Mercedes want theirs dropped into their inbox"),
-    ("es", "invoice.email.list", "el correo de Talleres Mercedes, ¿ha fallado o les llegó?"),
+    ("es", "invoice.email.list", "el correo de la factura de Talleres Mercedes, ¿ha fallado o les llegó?"),
     ("en", "invoice.email.list", "what we mailed Talleres Mercedes yesterday, did it bounce?"),
     ("es", "invoice.email.copy", "necesito el fichero que recibió Talleres Mercedes adjunto a su factura"),
     ("en", "invoice.email.copy", "I need the very file Talleres Mercedes received attached to their invoice"),

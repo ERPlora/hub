@@ -8,8 +8,11 @@ from apps.flow.queries import catalog
 pytestmark = HUB_DB
 
 OFFERED = {
+    "email_inbox.account.count_rejected",
+    "email_inbox.account.count_signed_out",
     "email_inbox.account.get",
     "email_inbox.account.list",
+    "email_inbox.account.refresh",
     "email_inbox.account.set_access",
     "email_inbox.agent.list",
     "email_inbox.conversation.assign",
@@ -27,8 +30,13 @@ OFFERED = {
     "email_inbox.conversation.set_status",
     "email_inbox.draft.count_failed",
     "email_inbox.draft.failed_notices",
+    "email_inbox.draft.list",
+    "email_inbox.message.find",
+    "email_inbox.message.find_movable",
     "email_inbox.message.get",
     "email_inbox.message.list",
+    "email_inbox.message.move_back",
+    "email_inbox.message.move_to_new",
     "email_inbox.note.add",
     "email_inbox.note.get",
     "email_inbox.note.list",

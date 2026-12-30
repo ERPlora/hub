@@ -25,7 +25,7 @@ def _files(value: list, *more: str) -> list[dict]:
     return [{key: file.get(key, 0 if key == "size" else "") for key in keys} for file in value or []]
 
 
-def _from_name(ctx: OperationContext, row: Message) -> str:
+def from_name(ctx: OperationContext, row: Message) -> str:
     """Who sent ``row``: their name, else their address; the other side's masked to whoever does not see it, the
     business's own account as it is."""
     if row.direction == Message.Direction.OUTBOUND:
@@ -49,7 +49,7 @@ def message_out(ctx: OperationContext, row: Message, answered: dict[str, UUID]) 
         "direction": row.direction,
         "origin": row.origin,
         "status": row.status,
-        "from_name": _from_name(ctx, row),
+        "from_name": from_name(ctx, row),
         "from_address": row.from_address,
         "to": _addresses(row.to),
         "cc": _addresses(row.cc),

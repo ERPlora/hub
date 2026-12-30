@@ -14,7 +14,7 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError
-from live.operations import atomic, operation
+from live.operations import Hidden, atomic, operation
 from live.outbox import record_event
 
 from apps.email_inbox import credentials, discovery, events, mailserver, microsoft
@@ -51,7 +51,6 @@ CONNECTOR_STAYS = _("Whoever connected the account always sees it.")
 NOT_IN_TEAM = _("Only people of the business can see an account.")
 #: What a server written by hand needs; the users default to the address.
 NEEDED = ("imap_host", "imap_port", "imap_security", "smtp_host", "smtp_port", "smtp_security")
-NOT_A_TOOL = "Not an assistant tool: a mailbox's password is typed in Settings, never told to the assistant."
 #: What finding the servers of a Microsoft mailbox answers: it signs in with Microsoft.
 MICROSOFT_MAILBOX = {"found": False, "is_gmail": False, "microsoft": True}
 
@@ -147,7 +146,7 @@ def _fields(incoming: Endpoint, outgoing: Endpoint) -> dict:
     permission=CONFIGURE,
     input=EmailAccountDiscoverIn,
     output=EmailAccountDiscoverOut,
-    ai={"description": NOT_A_TOOL, "risk": "high"},
+    ai=Hidden(reason="secret", risk="high"),
     # It waits on other servers and keeps nothing.
     database=False,
 )
@@ -201,7 +200,7 @@ def keep_account(ctx: OperationContext, address: str, **fields) -> Account:
     permission=CONFIGURE,
     input=EmailAccountConnectIn,
     output=EmailAccountConnectOut,
-    ai={"description": NOT_A_TOOL, "risk": "high"},
+    ai=Hidden(reason="secret", risk="high"),
 )
 def connect(ctx: OperationContext, data: EmailAccountConnectIn) -> dict:
     password = data.password.get_secret_value()
@@ -240,7 +239,7 @@ def _locked(account_id) -> Account:
     permission=CONFIGURE,
     input=EmailAccountUpdateIn,
     output=EmailAccountConnectOut,
-    ai={"description": NOT_A_TOOL, "risk": "high"},
+    ai=Hidden(reason="secret", risk="high"),
 )
 def update(ctx: OperationContext, data: EmailAccountUpdateIn) -> dict:
     password = data.password.get_secret_value()

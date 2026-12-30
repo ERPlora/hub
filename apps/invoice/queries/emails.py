@@ -176,7 +176,7 @@ def quote_message_of(ctx: OperationContext, quote_id) -> Message:
             ),
             "es": (
                 "¿le llegó a Carpintería Lema la factura que le mandamos por correo?",
-                "¿ha fallado el correo de Nuria?",
+                "¿ha fallado el correo de la factura de Nuria?",
             ),
         },
         "description": "The emails one invoice was sent in, the newest first: to which address, when, whether each left "

@@ -1683,6 +1683,15 @@
               "create": "Crear factura de prueba"
             }
           },
+          "email_inbox": {
+            "account": {
+              "refresh": "Leer el correo ahora"
+            },
+            "message": {
+              "move_back": "Devolver a su conversación",
+              "move_to_new": "Mover a una conversación nueva"
+            }
+          },
           "whatsapp_inbox": {
             "channel": {
               "disconnect": "Desconectar el número"

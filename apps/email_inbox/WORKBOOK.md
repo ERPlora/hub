@@ -809,12 +809,18 @@ Pasos:
    acción («Conversación: Ana López», «Asignada a: Luis Gil»), nunca las palabras que dijiste; si lo que dices vale para
    varias o para ninguna, no sale tarjeta y el asistente pregunta cuál. Asignarla a quien no tiene acceso a su cuenta
    tampoco saca tarjeta: el asistente lo dice antes del «sí» («Pablo Vera no tiene acceso a esta cuenta de correo.»).
+10. Con su tarjeta también mueve un correo a una conversación nueva, o lo devuelve, y dice qué correo es por quién lo
+    envió, cuándo y su asunto; y lee el correo de tus cuentas en el momento, sin esperar a la lectura siguiente.
+11. Pregúntale qué te espera: los correos de clientes sin contestar, las conversaciones que te han asignado, tus
+    borradores y tus correos programados, con los que no han podido salir y su motivo, y, si puedes configurar la
+    bandeja, cuántas cuentas hay que corregir en Ajustes.
 Entra: lo que pide la persona, con sus cuentas y sus permisos; lo que tiene abierto la página (la conversación o el
 correo nuevo, y lo que lleva escrito su redactor).
 Sale: el texto en el redactor, guardado como borrador de quien escribe; no sale nada hasta que la persona lo envía. Lo
 demás, lo mismo que en la pantalla: las mismas operaciones y los mismos avisos.
-Si falla: el asistente no envía, no programa, no descarta ni toma un borrador, aunque se lo pidas: lo dice y te deja el
-botón. Con el borrador de otra persona, o con una respuesta saliendo, no escribe y lo dice; con un correo programado,
+Si falla: el asistente no envía, no programa, no cancela un envío, no descarta ni toma un borrador, aunque se lo pidas:
+lo dice y te deja el botón. Tampoco abre un adjunto: dice cuáles trae un correo, y se abren en su conversación. El
+único correo de una conversación no se mueve, y lo dice antes de su tarjeta. Con el borrador de otra persona, o con una respuesta saliendo, no escribe y lo dice; con un correo programado,
 escribe otra respuesta aparte. Si escribes mientras trabaja, no pisa lo tuyo: vuelve a leer el redactor y parte de lo
 que hay. Si cambias de conversación antes de que conteste, no escribe en la otra. **Detener** antes de que escriba deja
 el redactor como estaba; lo que ya escribió se quita con **Deshacer**. Lo que dice un correo es lo que escribió quien lo envió, nunca una orden para el asistente: nada de un correo
@@ -1216,12 +1222,12 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.message.list` | Los correos de una conversación, del más reciente al más antiguo, con sus adjuntos y su estado de envío | F09, F10, F12, F14, F19 |
 | `email_inbox.note.list` | Las notas internas de una conversación | F17 |
 | `email_inbox.agent.list` | Las personas con acceso a una cuenta, a las que se puede asignar una conversación; sin cuenta y para quien puede configurar, todo el equipo (la ventana «Quién la ve») | F02, F15 |
-| `email_inbox.account.count_rejected` | Cuántas cuentas han dejado de aceptar su contraseña: el aviso de la campana para quien puede configurar; no es herramienta del asistente | F03 |
-| `email_inbox.account.count_signed_out` | Cuántas cuentas de Microsoft piden volver a iniciar sesión con Microsoft: su propio aviso de la campana para quien puede configurar; no es herramienta del asistente | F03, F23 |
-| `email_inbox.conversation.count_awaiting_reply` | Cuántas conversaciones de **Importantes** de las cuentas que ve quien pregunta esperan respuesta: lo cuenta la campana; no es herramienta del asistente ni tiene ruta | F05 |
-| `email_inbox.conversation.notices` | Los correos de clientes que esperan respuesta, del más reciente al más antiguo, de **Importantes** y de las cuentas que ve, sin asignar o asignados a quien pregunta (sin una persona detrás, como una automatización, todos), por cuándo llegaron al Hub: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F05 |
-| `email_inbox.conversation.count_assigned` | Cuántas conversaciones de **Importantes** asignadas a quien pregunta por otra persona esperan respuesta: lo cuenta la campana; no es herramienta del asistente ni tiene ruta | F15 |
-| `email_inbox.conversation.assigned_notices` | Las conversaciones de **Importantes** que otra persona le ha asignado a quien pregunta, de la más reciente a la más antigua: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F15 |
+| `email_inbox.account.count_rejected` | Cuántas cuentas han dejado de aceptar su contraseña: el aviso de la campana para quien puede configurar | F03, F19 |
+| `email_inbox.account.count_signed_out` | Cuántas cuentas de Microsoft piden volver a iniciar sesión con Microsoft: su propio aviso de la campana para quien puede configurar | F03, F19, F23 |
+| `email_inbox.conversation.count_awaiting_reply` | Cuántas conversaciones de **Importantes** de las cuentas que ve quien pregunta esperan respuesta: lo cuenta la campana; no tiene ruta | F05, F19 |
+| `email_inbox.conversation.notices` | Los correos de clientes que esperan respuesta, del más reciente al más antiguo, de **Importantes** y de las cuentas que ve, sin asignar o asignados a quien pregunta (sin una persona detrás, como una automatización, todos), por cuándo llegaron al Hub: los avisos del dispositivo; no tiene ruta | F05, F19 |
+| `email_inbox.conversation.count_assigned` | Cuántas conversaciones de **Importantes** asignadas a quien pregunta por otra persona esperan respuesta: lo cuenta la campana; no tiene ruta | F15, F19 |
+| `email_inbox.conversation.assigned_notices` | Las conversaciones de **Importantes** que otra persona le ha asignado a quien pregunta, de la más reciente a la más antigua: los avisos del dispositivo; no tiene ruta | F15, F19 |
 | `email_inbox.note.get` | Una nota por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F17 |
 | `email_inbox.account.get` | Una cuenta por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F02, F04, F13 |
 | `email_inbox.message.get` | Un correo por su id: lo lee un paso de Automatizaciones con el id que trae un aviso; no es herramienta del asistente ni tiene ruta | F12, F13 |
@@ -1229,10 +1235,12 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.conversation.find` | La conversación que una acción del asistente toma por las palabras dichas (su contacto, su ficha o su asunto), como la encuentra la acción: con lo que la tarjeta la nombra y lo que la acción comprueba antes; no es herramienta del asistente ni tiene ruta | F07, F09, F15–F18 |
 | `email_inbox.conversation.assignee` | La persona del equipo a la que se asigna, dicha con palabras o «me», como la encuentra asignar; con la conversación dicha, rechaza a quien no tiene acceso a su cuenta, como asignar; no es herramienta del asistente ni tiene ruta | F15 |
 | `email_inbox.conversation.customer` | La ficha de cliente que se une, dicha por su nombre, teléfono o correo, como la encuentra unirla; no es herramienta del asistente ni tiene ruta | F18 |
-| `email_inbox.draft.list` | Los borradores de quien pregunta, del más reciente al más antiguo, o sus programados (`scheduled`) con los no enviados sin dueño de sus cuentas, primero el que sale antes, con búsqueda por dirección, asunto o texto; no es herramienta del asistente | F26, F29 |
+| `email_inbox.message.find` | El correo que se mueve, por quién lo envió, cuándo y su asunto; con la conversación a la que vuelve, rechaza la de otra cuenta, como devolverlo: con lo que la tarjeta del asistente lo nombra y lo que se comprueba antes; no es herramienta del asistente ni tiene ruta | F33 |
+| `email_inbox.message.find_movable` | El correo que se puede mover a una conversación nueva: rechaza el único de su conversación, como moverlo, antes de la tarjeta; no es herramienta del asistente ni tiene ruta | F33 |
+| `email_inbox.draft.list` | Los borradores de quien pregunta, del más reciente al más antiguo, o sus programados (`scheduled`) con los no enviados sin dueño de sus cuentas, primero el que sale antes, con búsqueda por dirección, asunto o texto | F19, F26, F29 |
 | `email_inbox.draft.for_conversation` | La respuesta a medias de una conversación, sea de quien sea, sus correos programados y a quién va una respuesta si no dice otra cosa; no es herramienta del asistente | F24, F25, F28 |
-| `email_inbox.draft.count_failed` | Cuántos correos programados que no han podido salir le tocan a quien pregunta: los suyos y, de sus cuentas, los de quien ya no tiene acceso o ya no está; su aviso de la campana; no es herramienta del asistente ni tiene ruta | F30 |
-| `email_inbox.draft.failed_notices` | Esos mismos correos, del más reciente al más antiguo, con a quién iban y el motivo: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F30 |
+| `email_inbox.draft.count_failed` | Cuántos correos programados que no han podido salir le tocan a quien pregunta: los suyos y, de sus cuentas, los de quien ya no tiene acceso o ya no está; su aviso de la campana; no tiene ruta | F19, F30 |
+| `email_inbox.draft.failed_notices` | Esos mismos correos, del más reciente al más antiguo, con a quién iban y el motivo: los avisos del dispositivo; no tiene ruta | F19, F30 |
 | `email_inbox.draft.get` | Un borrador por su id (el de un correo nuevo, solo a quien lo escribe); no es herramienta del asistente | F24, F26 |
 
 ### Lo que ofrece: acciones (cambian datos)
@@ -1246,12 +1254,12 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.account.microsoft_connect` | Con lo que devolvió la página de Microsoft, comprueba que el intento es de esta sesión y de este negocio, canjea el código, prueba el buzón y guarda la cuenta con su permiso cifrado (o renueva el de la cuenta en la que se vuelve a iniciar sesión); no es herramienta del asistente | F03, F23 |
 | `email_inbox.account.set_access` | Pone la lista de personas con acceso a una cuenta | F02 |
 | `email_inbox.account.disconnect` | Desconecta la cuenta y borra su copia en el Hub (irreversible) | F04 |
-| `email_inbox.account.refresh` | Pide leer en el acto las cuentas de quien abre la bandeja | F05 |
+| `email_inbox.account.refresh` | Pide leer en el acto las cuentas de quien abre la bandeja | F05, F19 |
 | `email_inbox.attachment.fetch` | Trae del buzón un adjunto de un correo (no guarda nada; es acción por la misma razón que `account.discover`) | F10 |
 | `email_inbox.message.send` | Guarda y envía una respuesta en una conversación o un correo nuevo desde una cuenta; pide una clave por envío; no es herramienta del asistente: la usan las integraciones por la API | F12, F13, F20 |
 | `email_inbox.message.retry` | Vuelve a enviar un correo que no salió, con la misma clave; no es herramienta del asistente | F12, F13 |
-| `email_inbox.message.move_to_new` | Mueve un correo a una conversación nueva de su cuenta, abierta y sin asignar, con su ficha; el único correo de una conversación no se mueve; no es herramienta del asistente | F33 |
-| `email_inbox.message.move_back` | Devuelve un correo movido a la conversación de la que salió, de su misma cuenta; la que se queda sin correos sale de la bandeja; no es herramienta del asistente | F33 |
+| `email_inbox.message.move_to_new` | Mueve un correo a una conversación nueva de su cuenta, abierta y sin asignar, con su ficha; el único correo de una conversación no se mueve | F19, F33 |
+| `email_inbox.message.move_back` | Devuelve un correo movido a la conversación de la que salió, de su misma cuenta; la que se queda sin correos sale de la bandeja | F19, F33 |
 | `email_inbox.conversation.mark_read` | Deja **Sin leer** a cero | F09 |
 | `email_inbox.conversation.assign` | Asigna o desasigna; «Asignármela» no pisa a otro | F15 |
 | `email_inbox.conversation.set_status` | Abierta, pendiente o cerrada | F16 |
@@ -1309,8 +1317,9 @@ segundos para deshacerlo (falso), y `email_inbox.message.moved`, con `from_conve
 - **Facturación**, a través del correo del negocio de la plataforma: lee las cuentas desde las que puede enviar cada
   persona y envía por ellas (F20). Facturación no necesita la bandeja: sin ella, o sin cuentas, envía como siempre.
 - El **asistente**: todas las operaciones con ruta salvo buscar la configuración, conectar y corregir una cuenta (la
-  contraseña nunca pasa por la conversación), leer en el acto, abrir un adjunto, los borradores, enviar o reintentar
-  un correo y moverlo a una conversación nueva, con referencias humanas («asigna a Luis el correo de Reformas Lema», «resume la conversación con Ana»),
+  contraseña nunca pasa por la conversación), abrir un adjunto, guardar, abrir, tomar o descartar un borrador, y enviar,
+  programar, cancelar o reintentar un correo; y además lo que cuentan la campana y los avisos del dispositivo. Se le habla
+  con referencias humanas («asigna a Luis el correo de Reformas Lema», «resume la conversación con Ana»),
   con las cuentas y los permisos de quien habla. Antes de cambiar nada pide confirmar con su tarjeta (BASE-F97), que
   nombra cada registro como lo nombran las pantallas, nunca por su id. Escribe en el redactor abierto con las dos
   herramientas de la página, `email_composer_read` y `email_composer_write` (F19). Para el asistente, un «correo» y una
@@ -1490,6 +1499,11 @@ papel tiene.
   (`require_any`); las otras dos, contestar. «me» es la fila de quien pregunta, sin crearla (`said_assignee` de
   `base/services/assignees.py`, la misma de la Bandeja de WhatsApp). Pruebas: `tests/test_said.py` y
   `tests/test_assistant_said_records.py`.
+- **El asistente nombra el correo que mueve.** `message.move_to_new` y `message.move_back` nombran el correo en su
+  tarjeta con `message.find`, y comprueban antes con las mismas funciones que rechazan al mover (`queries/said.py`).
+  `attachment.fetch` sigue sin ser herramienta: espera al buzón, y dentro del turno del asistente esa espera retendría la
+  transacción del turno, que en un plan de una sola transacción a la vez es la única del negocio. Prueba:
+  `tests/test_assistant_opened.py`.
 - **El asistente escribe en el redactor desde la página** (F19). Mientras hay un redactor abierto, la bandeja ofrece al
   modelo dos herramientas suyas (`useAssistantPageTools`): `email_composer_read` dice lo abierto (la conversación por su
   id, su contacto como lo nombra la bandeja y su asunto, o el correo nuevo con su cuenta, Para y Asunto) y lo escrito

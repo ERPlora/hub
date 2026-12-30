@@ -211,16 +211,16 @@ def list_agents(ctx: OperationContext, data: EmailAgentListIn) -> dict:
     }
 
 
-# The bell's counter (apps.py); neither the assistant nor an automation offers it.
 @operation(
     "email_inbox.account.count_rejected",
     kind="query",
     permission=CONFIGURE,
     input=EmailAccountCountIn,
     output=EmailAccountCountOut,
-    ai={"description": "Not an assistant tool: the bell's count, which leads to Settings.", "risk": "high"},
 )
 def count_rejected(ctx: OperationContext, data: EmailAccountCountIn) -> dict:
+    """How many shared mailboxes have the password refused by the server, so no email arrives nor leaves through them
+    until it is corrected in Settings (Microsoft's, apart). Only the figure, for whoever configures them."""
     rejected = Account.objects.filter(status=Account.Status.PASSWORD_REJECTED, transport=Account.Transport.IMAP)
     return {"count": rejected.count()}
 
@@ -231,9 +231,9 @@ def count_rejected(ctx: OperationContext, data: EmailAccountCountIn) -> dict:
     permission=CONFIGURE,
     input=EmailAccountCountIn,
     output=EmailAccountCountOut,
-    ai={"description": "Not an assistant tool: the bell's count, which leads to Settings.", "risk": "high"},
 )
 def count_signed_out(ctx: OperationContext, data: EmailAccountCountIn) -> dict:
-    """The Microsoft accounts whose permission stopped working: they wait to be signed in with Microsoft again."""
+    """How many Microsoft mailboxes lost the permission given, so no email arrives nor leaves through them until someone
+    signs in with Microsoft again in Settings. Only the figure, for whoever configures them."""
     signed_out = Account.objects.filter(status=Account.Status.PASSWORD_REJECTED, transport=Account.Transport.GRAPH)
     return {"count": signed_out.count()}

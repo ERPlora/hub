@@ -9,7 +9,7 @@ from dataclasses import replace
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, OperationError, PermissionDenied
-from live.operations import operation
+from live.operations import Hidden, operation
 from live.outbox import record_event
 
 from apps.email_inbox import credentials, discovery, events, graph, mailserver, microsoft
@@ -31,7 +31,6 @@ logger = logging.getLogger(__name__)
 
 #: Where a browser's session keeps its attempts: ``{reference: {flow, address, account_id, at}}``.
 ATTEMPTS = "email_inbox.microsoft_sign_in"
-NOT_A_TOOL = "Not an assistant tool: signing in with Microsoft happens on Microsoft's page, in a browser."
 BROWSER_ONLY = _("Sign in with Microsoft from the Hub, in a browser.")
 EXPIRED = _("The sign-in expired. Try again.")
 DENIED = _("Permission was not given to ERPlora at Microsoft.")
@@ -105,7 +104,7 @@ def _keep(session, reference: str, attempt: dict) -> None:
     permission=CONFIGURE,
     input=MicrosoftSignInIn,
     output=MicrosoftSignInOut,
-    ai={"description": NOT_A_TOOL, "risk": "high"},
+    ai=Hidden(reason="secret", risk="high"),
     # It waits on Microsoft's sign-in addresses: no transaction holds the business's database meanwhile.
     database=False,
 )
@@ -184,7 +183,7 @@ def _signed_in_again(account_id: str, grant: microsoft.Grant, sealed: str) -> Ac
     permission=CONFIGURE,
     input=MicrosoftConnectIn,
     output=MicrosoftConnectOut,
-    ai={"description": NOT_A_TOOL, "risk": "high"},
+    ai=Hidden(reason="secret", risk="high"),
 )
 def microsoft_connect(ctx: OperationContext, data: MicrosoftConnectIn) -> dict:
     session = _session(ctx)

@@ -7,7 +7,7 @@ from django.db.models import Q, QuerySet
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.email_inbox.models import Conversation, Draft, View
 from apps.email_inbox.queries import access
@@ -55,9 +55,10 @@ def _told(ctx: OperationContext, rows: QuerySet[Conversation], instant: str, lim
     permission="email_inbox.view",
     input=NoticeCountIn,
     output=AwaitingCountOut,
-    ai=INTERNAL,
 )
 def count_awaiting_reply(ctx: OperationContext, data: NoticeCountIn) -> dict:
+    """How many open email conversations that matter (no newsletters nor notices) of the mailboxes the person sees end
+    with the customer's email, still unanswered. Only the figure: which ones, the list of email conversations says."""
     return {"count": _important(ctx).filter(AWAITING_REPLY).count()}
 
 
@@ -67,12 +68,13 @@ def count_awaiting_reply(ctx: OperationContext, data: NoticeCountIn) -> dict:
     permission="email_inbox.view",
     input=NoticesIn,
     output=NoticesOut,
-    ai=INTERNAL,
 )
 def notices(ctx: OperationContext, data: NoticesIn) -> dict:
-    """Each conversation waiting for an answer whose customer's last email reached the Hub since ``data.since`` (read
-    late, its own date may be older), that the caller hears: the device tells each (conversation, email instant) once,
-    so writing again is told again."""
+    """The customer emails that arrived lately (the last 24 hours, or since an instant) and are still
+    unanswered, newest first: who wrote and the subject. Of the mailboxes the person sees, assigned to them or to nobody.
+
+    Counted by when the Hub got the email (read late, its own date may be older): the device tells each (conversation,
+    email instant) once, so writing again is told again."""
     since = data.since or timezone.now() - NOTICES_WINDOW
     rows = _important(ctx).alias(arrived=ARRIVED).filter(AWAITING_REPLY, hears_new_messages(actor_id(ctx), "arrived"))
     return _told(ctx, rows.filter(arrived__gte=since), "last_inbound_at", data.limit)
@@ -84,9 +86,9 @@ def notices(ctx: OperationContext, data: NoticesIn) -> dict:
     permission="email_inbox.view",
     input=NoticeCountIn,
     output=AssignedCountOut,
-    ai=INTERNAL,
 )
 def count_assigned(ctx: OperationContext, data: NoticeCountIn) -> dict:
+    """How many email conversations a colleague assigned to the person are still unanswered. Only the figure."""
     return {"count": _important(ctx).filter(AWAITING_REPLY, given_by_another(actor_id(ctx))).count()}
 
 
@@ -96,11 +98,12 @@ def count_assigned(ctx: OperationContext, data: NoticeCountIn) -> dict:
     permission="email_inbox.view",
     input=NoticesIn,
     output=NoticesOut,
-    ai=INTERNAL,
 )
 def assigned_notices(ctx: OperationContext, data: NoticesIn) -> dict:
-    """Each conversation somebody else assigned to the caller since ``data.since``, by the instant it was assigned: the
-    device tells each (conversation, instant) once, so assigned to them again is told again."""
+    """The email conversations a colleague assigned to the person lately (the last 24 hours, or since an instant),
+    newest first: who wrote and the subject.
+
+    The device tells each (conversation, instant it was assigned) once, so assigned to them again is told again."""
     since = data.since or timezone.now() - NOTICES_WINDOW
     return _told(ctx, _important(ctx).filter(given_since(actor_id(ctx), since)), "assigned_at", data.limit)
 
@@ -119,9 +122,9 @@ def _not_sent(ctx: OperationContext):
     permission="email_inbox.reply",
     input=NoticeCountIn,
     output=FailedCountOut,
-    ai=INTERNAL,
 )
 def count_failed(ctx: OperationContext, data: NoticeCountIn) -> dict:
+    """How many emails the person scheduled could not leave at the time set and were not sent. Only the figure."""
     return {"count": _not_sent(ctx).count()}
 
 
@@ -139,11 +142,12 @@ def _failed_row(ctx: OperationContext, draft: Draft) -> dict:
     permission="email_inbox.reply",
     input=NoticesIn,
     output=FailedNoticesOut,
-    ai=INTERNAL,
 )
 def failed_notices(ctx: OperationContext, data: NoticesIn) -> dict:
-    """Each of the caller's scheduled emails that was to leave since ``data.since`` and could not: the device tells each
-    (email, time it was to leave) once, so one scheduled again that fails again is told again."""
+    """The emails the person scheduled that were to leave lately (the last 24 hours, or since an instant) and
+    could not, newest first: whom each was for and why it did not leave.
+
+    The device tells each (email, time it was to leave) once, so one scheduled again that fails again is told again."""
     since = data.since or timezone.now() - NOTICES_WINDOW
     rows = _not_sent(ctx).filter(send_at__gte=since).select_related("conversation__customer")
     return {"rows": [_failed_row(ctx, draft) for draft in rows.order_by("-send_at", "-id")[: data.limit]]}
