@@ -6,7 +6,7 @@ email and their message reaches you at once. Your team answers from Chat's scree
 sound and the app's notice; if nobody reads it within 5 minutes, an email reaches them. With each answer, the customer gets an email with the link to continue the conversation.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:3e6c2e4a99c5 -->
+<!-- from WORKBOOK.md sha256:bfa090ddac05 -->
 
 - **A single chat page**, on your business's address, which the QR code you download in the settings and put wherever
   you like (the counter, the table or the shop window) and the link of each email lead to; if you turn its button on,
@@ -28,6 +28,10 @@ sound and the app's notice; if nobody reads it within 5 minutes, an email reache
 - **You answer from any screen.** The chat's button on the top bar, the bell and the app's notice open the
   conversations in a window over whatever you are doing (the till, the diary), and on closing it you are where you
   were, with the check half done.
+- **You ask the assistant.** The Hub's assistant reads the conversations, tells you who wrote and what, and answers,
+  closes or blocks for you: say whose conversation it is by the customer's name or their email ("reply to Raúl in the
+  website chat that we open at nine"). Before each change it shows you a card with who it goes to and the whole text, and
+  it does nothing without your yes.
 - **You find out at once.** The Hub's bell counts the conversations with something unread, every open Hub rings with
   the chime of the Kitchen screen and the installed ERPlora app shows a notice while it is open. If a message has gone 5
   minutes without anyone reading it, an email goes to those who answer the chat.
@@ -299,7 +303,7 @@ emails". With the unsubscribe on, it does not go out.
 | CHAT-F24 | The customer hears each answer with the chat open | done | common |
 
 ### CHAT-F01 Turn on Chat and open or close it to customers
-<!-- from WORKBOOK.md sha256:07e8e9642ed8 -->
+<!-- from WORKBOOK.md sha256:9055c44605e7 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -312,6 +316,8 @@ Steps:
 3. To close it, turn the switch off and press **Save**: "Settings saved.". The chat page stops letting anyone write and
    the website stops showing the chat's button.
 4. To open it again, turn the switch on and press **Save**.
+5. Through the assistant ("close the website chat to customers"), the card says whether it is left open to customers,
+   and the change is saved with your yes.
 In: the chat page's switch.
 Out: the settings saved; notice `chat.settings.updated`. The conversations do not change: the team keeps seeing and
 answering them with the chat closed.
@@ -319,7 +325,7 @@ If it fails: if it cannot be saved, the reason above **Save**, with what was cha
 Involved: CHAT-F05, CHAT-F13
 
 ### CHAT-F02 See the conversations
-<!-- from WORKBOOK.md sha256:69cebdb5917c -->
+<!-- from WORKBOOK.md sha256:eebc1c4a729f -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -330,6 +336,8 @@ Steps:
    last message, its time, whether it is open or closed and whether it has anything unread.
 2. Search by the customer's email or name, or open **Filters**, choose **Status** or **Unread** and press **Apply**.
 3. When a message arrives, its conversation goes up to the top on its own, with the unread mark.
+4. Through the assistant ("show me the conversations of the website chat"), the answer says who each one is with, the
+   last thing written and which ones are unread or closed.
 In: the search and the filters. Whoever does not see the customers' contact sees the list without anybody's email
 (BASE-F119).
 Out: nothing changes.
@@ -337,7 +345,7 @@ If it fails: the reason with **Retry**.
 Involved: BASE-F119
 
 ### CHAT-F03 Open a conversation, which is then read for the whole team
-<!-- from WORKBOOK.md sha256:f4cda4d7711f -->
+<!-- from WORKBOOK.md sha256:754fd9bd37e8 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -355,6 +363,9 @@ Steps:
 3. On opening it, the unread mark goes away for the whole team, the bell goes down on every screen and the email to the
    team no longer goes out for that conversation.
 4. **Close** the window to go back to the list.
+5. Through the assistant, ask for what the customer wrote ("what did Raúl write in the website chat?") or for a file they
+   sent, which shows under the answer to download. The assistant reading it does not mark it as read: ask for it ("mark
+   Raúl's website chat as read") and confirm its card.
 In: the chosen conversation. Whoever does not see the customers' contact reads it without seeing the customer's email
 (BASE-F119).
 Out: the conversation read for the whole team; notice `chat.conversation.read`.
@@ -364,7 +375,7 @@ notice.
 Involved: CHAT-F14, CHAT-F15, CHAT-F18, BASE-F74, BASE-F119
 
 ### CHAT-F04 Share the page: the link and the QR code
-<!-- from WORKBOOK.md sha256:551f091694ee -->
+<!-- from WORKBOOK.md sha256:bbfd4067c167 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -378,6 +389,8 @@ Steps:
 3. At the foot of the window, as well, **Copy link** and the QR code as **PNG** or **SVG**, to put it wherever you like.
 4. Whoever scans the QR code or opens the link reaches the chat page and writes with their email; if that email already
    has a conversation, they continue it with the link that reaches that email.
+5. Through the assistant ("give me the QR code of the website chat"), the QR code shows under the answer, as PNG or
+   SVG, to download; it also tells you the link.
 In: the chat page's address, which does not change, and the business's name.
 Out: the QR card, printed or as a PDF ("Chat page QR code.pdf"), or its image ("chat-qr-<business>.png" or ".svg",
 "qr-chat-…" in Spanish). Nothing else changes in the Hub.
@@ -387,7 +400,7 @@ fails when printing or downloading the PDF, the window says with its reason.
 Involved: CHAT-F06, CHAT-F11, BASE-F141
 
 ### CHAT-F05 Show or hide the button on the website
-<!-- from WORKBOOK.md sha256:379d2433a56b -->
+<!-- from WORKBOOK.md sha256:9b9f0464054c -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -399,6 +412,8 @@ Steps:
    at the bottom right, without text (with the business's name in its label and its title), which opens the chat page
    in a window over the website; the website's bar and footer carry "Chat", which opens the same window.
 3. Hidden, with the chat closed or with Chat off, the website shows neither the button nor "Chat".
+4. Through the assistant ("put the chat button on the website"), the card says how the button is left, and it is saved
+   with your yes.
 In: the published website (Website) and whether the chat is open.
 Out: the setting saved; notice `chat.settings.updated`. The website shows or hides it within a minute.
 If it fails: without a published website there is nowhere to show it: the switch is saved anyway and applies when it is
@@ -460,7 +475,7 @@ kept. If the message does not go out, as when starting to chat.
 Involved: CHAT-F06, CHAT-F09, CHAT-F14, CHAT-F19
 
 ### CHAT-F08 Answer from the Hub
-<!-- from WORKBOOK.md sha256:472601ab89d0 -->
+<!-- from WORKBOOK.md sha256:c837c2bfdbca -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -478,17 +493,20 @@ Steps:
    is there, with its files. Leaving **Conversations** with something half written, in whichever conversation, asks
    "Discard changes?", with **Keep editing** and **Discard changes**; on reloading or closing the tab the browser asks.
    The Hub keeps no drafts.
+6. Through the assistant ("reply to Raúl in the website chat: we open at nine"), the card says who it goes to, the whole
+   text and the name of the files you attached to the assistant. It goes out once you type the word it asks for and
+   accept, signed with your name. If the name fits several conversations or none, it asks which one.
 In: the answer's text and files.
 Out: the answer in the conversation, signed with the name of whoever answers, and its files in the business's file
 space; notice `chat.message.sent`. The email to the customer (CHAT-F10).
 If it fails: if it does not go out, the reason above the box, with what was written and its files kept; repeating does
 not duplicate it, not even after closing the window and opening it again. Without space in the plan for its files, "There is no space left for that file: your plan includes
 …". With 3 messages in a row from the team without the customer having answered, it does not go out until the customer
-writes again.
+writes again, and the assistant tells you so without showing the card.
 Involved: CHAT-F10, CHAT-F19, CHAT-F24
 
 ### CHAT-F09 Close and reopen a conversation
-<!-- from WORKBOOK.md sha256:3cb235232199 -->
+<!-- from WORKBOOK.md sha256:e5655772b708 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -497,6 +515,8 @@ Steps:
 1. In the conversation window, press **Closed** (solved) or **Open**.
 2. The list shows it at once on every screen.
 3. If the customer writes again, the conversation goes back to **Open** on its own.
+4. Through the assistant ("close Raúl's website chat"), the card says whose it is and how it is left; it is done once you
+   type the word it asks for and accept.
 In: the chosen status.
 Out: notice `chat.conversation.status_changed`. The customer does not see the status and can keep writing.
 If it fails: the reason inside the window; the status does not change.
@@ -609,7 +629,7 @@ be read, the reason with **Retry**.
 Involved: CHAT-F01, CHAT-F05, CHAT-F10, CHAT-F18
 
 ### CHAT-F14 Finding out: the bell, the sound and the app's notice
-<!-- from WORKBOOK.md sha256:a3244b2b4d8e -->
+<!-- from WORKBOOK.md sha256:84af66a729ca -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -624,6 +644,8 @@ Steps:
    and what they wrote; tapping it opens that conversation in the same window, over the screen you are on.
 4. As soon as someone opens the conversation, the bell goes down on every screen. On closing the window you stay on the
    screen you were on, with what you had half done: at the till, the check and its total are still there.
+5. Through the assistant ("do I have messages in the website chat?"), the answer says how many conversations are unread,
+   whose they are and the last thing they wrote.
 In: the customers' messages.
 Out: the bell's counter and the device's notices; nothing changes.
 If it fails: without a connection, the bell and the notices catch up on coming back; a sound missed meanwhile is not
@@ -785,7 +807,7 @@ does not show.
 Involved: CHAT-F02, CHAT-F03, CHAT-F08, CHAT-F09
 
 ### CHAT-F22 Block and unblock a visitor
-<!-- from WORKBOOK.md sha256:7a65ed83555d -->
+<!-- from WORKBOOK.md sha256:273e23b65f7d -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -799,6 +821,8 @@ Steps:
 3. The conversation stays in the list, with what was written, and the team can go on answering it.
 4. To unblock them, open the "⋮" menu of the same conversation and press **Unblock**: they can write again.
 5. Erasing the customer's data in Customers also removes their block.
+6. Through the assistant ("block Raúl in the website chat", "unblock Raúl in the website chat"), the card says whose
+   conversation it is; it is done once you type the word it asks for and accept.
 In: the conversation and its email.
 Out: the email blocked, with who blocked it and when, or unblocked; notice `chat.conversation.blocked` or
 `chat.conversation.unblocked`. Blocking it again changes nothing.
@@ -842,26 +866,28 @@ nothing rings, without any notice.
 Involved: CHAT-F08, CHAT-F14, CHAT-F20
 
 ## Services: what comes in and what goes out
-<!-- from WORKBOOK.md sha256:4288c8fade37 -->
+<!-- from WORKBOOK.md sha256:3491c6961f6f -->
 
-The assistant has no tools of Chat: when someone talks to it about "Raúl's chat" they mean a conversation of the
-WhatsApp inbox or of the Email inbox, which do have them. The chat page calls its own operations through the Hub's
-public door, without a session, and only those.
+The assistant does the same as the team on its screens, with the permissions of whoever asks. A conversation is said by
+the name of the customer's record or by their email, whole or in part: if it fits several, it says which ones and asks.
+The chat page calls its own operations through the Hub's public door, without a session, and only those; none of them is
+the assistant's.
 
 The customer's email only goes to whoever sees the customers' contact (BASE-F119): anyone else gets it empty, the list
 names a conversation without a record by the masked email ("a•••@gmail.com") and the search only looks at the records'
-names.
+names. The assistant hears the same as whoever asks sees on screen, and its cards name the conversation as the list does.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:138b92a525ad -->
+<!-- from WORKBOOK.md sha256:ebbed64944a0 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
 | `chat.settings.get` | Whether the chat is open to customers, its page's address and whether the website shows the button | F01, F04, F05 |
-| `chat.page.cards` | The QR card of the chat page, "Scan to write to us" with the business's name and its address, which the common QR window shows, downloads as a PDF and sends to the receipt printer | F04 |
+| `chat.page.cards` | The QR card of the chat page, "Scan to write to us" with the business's name and its address, which the common QR window shows, downloads as a PDF and sends to the receipt printer | BASE-F141 |
 | `chat.page.qr` | The chat page's QR code as an image, PNG or SVG | F04 |
 | `chat.conversation.list` | The conversations, the one with the latest message on top, with search by email or the record's name and filters by status and unread, and whether the customer of each one is blocked | F02, F21, F22 |
 | `chat.conversation.get` | One conversation: the customer, their email, the linked record, the status, whether it has anything unread, whether the customer gets the emails, whether they are blocked and how many messages the team has left until the customer answers | F03, F09, F18, F19, F21, F22 |
+| `chat.message.check` | Whether the answer can be sent: that its conversation exists and that the team has not already sent 3 in a row. The assistant's card uses it before it shows; it has no route | F08, F19 |
 | `chat.message.list` | A conversation's messages by pages, from the newest backwards, with who wrote them and their files | F03, F08, F21 |
 | `chat.attachment.get` | A message's file, to open or download it | F03 |
 | `chat.conversation.count_unread` | How many conversations have something unread: the bell counts it | F14 |

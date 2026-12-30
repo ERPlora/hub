@@ -10,13 +10,14 @@ import pytest
 from django.utils import timezone
 from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat import events
 from apps.chat.models import Conversation
-from apps.chat.schemas import ConversationRef
+from apps.chat.schemas import ConversationRefIn
 from apps.chat.schemas.conversations import ConversationListIn, ConversationOut, ConversationPage, SetStatusIn
 from apps.customer.models import Customer
+from base.assistant.tools import is_tool
 
 from .conftest import HUB_DB, A, conversation, run, team
 from .conftest import events as recorded
@@ -42,11 +43,11 @@ def listed(payload: dict | None = None, ctx: OperationContext | None = None) -> 
 def test_declarations():
     for name, op_input, op_output in [
         ("chat.conversation.list", ConversationListIn, ConversationPage),
-        ("chat.conversation.get", ConversationRef, ConversationOut),
+        ("chat.conversation.get", ConversationRefIn, ConversationOut),
     ]:
         op = get(name)
         assert (op.kind, op.permission, op.input, op.output) == ("query", "chat.reply", op_input, op_output)
-        assert op.ai_spec() == INTERNAL
+        assert is_tool(op)
 
 
 def test_the_newest_message_first_named_by_the_card_or_by_the_email():
@@ -149,12 +150,12 @@ def test_whoever_does_not_answer_the_chat_reads_none_of_it():
 
 
 def test_the_writes_of_the_team():
-    for name, op_input in [("chat.conversation.read", ConversationRef), ("chat.conversation.set_status", SetStatusIn)]:
+    for name, op_input in [("chat.conversation.read", ConversationRefIn), ("chat.conversation.set_status", SetStatusIn)]:
         op = get(name)
         assert (op.kind, op.permission, op.input, op.output, op.repeatable) == (
             "command", "chat.reply", op_input, ConversationOut, True,
         )  # fmt: skip
-        assert op.ai_spec() == INTERNAL
+        assert is_tool(op)
     # Closing or reopening a conversation is a person's, never an automation's alone.
     assert get("chat.conversation.set_status").ai["risk"] == "high"
 
