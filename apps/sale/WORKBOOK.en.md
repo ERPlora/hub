@@ -1952,7 +1952,7 @@ Through the assistant: "give me the receipt of sale 20261014-0007 as a PDF" leav
 Involved: SALE-F29, SALE-F34, BASE-F112, HUB_APP-F38 (ERPlora/app)
 
 ### SALE-F45 Send the receipt by email
-<!-- from WORKBOOK.md sha256:236b5b5447dd -->
+<!-- from WORKBOOK.md sha256:9f916873df9e -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all)
@@ -2002,6 +2002,9 @@ business could not be read. Try again in a moment." and it cannot be sent. From 
 has access to, "You cannot send from that address." under "Send from"; if the account asks to check the password, or to
 sign in with Microsoft again if it is a Microsoft one, it is said and nothing goes out; if its server refuses it or does
 not answer, the receipt stays as not sent with its reason, like any sending.
+Through the assistant: "email Pablo the receipt of sale 20261014-0007"; its card says which address it goes to, the
+receipt or the invoice by its number, its customer and its total, and asks to type "CONFIRM", since what leaves cannot be
+called back. What could not be sent draws no card: the assistant says why.
 Involved: SALE-F29, SALE-F34, CUSTOMER-F16, EMAIL_INBOX-F20
 
 ## What the verticals share
@@ -2045,7 +2048,7 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:2b51d96443f9 -->
+<!-- from WORKBOOK.md sha256:f4c997613a57 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -2055,6 +2058,7 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | The business as the paper names it: name, tax ID and lines (address and receipt header); for a sale, those of its fiscal document | see sales | F21, F29 | `sale.letterhead.get` |
 | A sale's ticket or invoice as a PDF: the receipt printer's paper, with its fiscal QR, on an 80 mm strip; with its fiscal document pending or its VeriFactu record unreadable, it is not made and says why; the receipt's window asks for it, and so does the assistant, which leaves it in the chat to download | see sales | F29, F44, F45 | `sale.sale.pdf` |
 | The emails of a sale's receipt, the latest first: to whom (only for whoever sees the customers' contact details), when, whether it left and, if not, why; and the email on its customer's card, the one proposed | see sales | F45 | `sale.email.list` |
+| What would leave with a receipt's email (the document by its number, its customer and its total), or why it cannot leave: what the assistant's card shows and checks; not an assistant tool, with no route in the API | see sales | F45 | `sale.email.check` |
 | The sale recorded with a charge attempt key | see sales | F06 | `sale.sale.by_idempotency_key` |
 | The figures of a period of business days, with the tax its sales were declared with (empty if they mix taxes) | see sales | F28 | `sale.sale.stats` |
 | What was sold today and today's tickets | see sales | F28 | `sale.sale.today` |

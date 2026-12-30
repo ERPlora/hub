@@ -1922,6 +1922,9 @@ VeriFactu no se puede leer o no se pudo confirmar el envío). Si no se puede lee
 que quien envía ya no tiene acceso, «No puedes enviar desde esa dirección.» bajo «Enviar desde»; si la cuenta pide
 revisar la contraseña, o volver a iniciar sesión con Microsoft si es de Microsoft, se dice y no sale nada; si su
 servidor lo rechaza o no contesta, el tique queda como no enviado con su motivo, como cualquier envío.
+Por el asistente: «envía a Pablo por correo el tique de la venta 20261014-0007»; su tarjeta dice a qué dirección va, el
+tique o la factura por su número, su cliente y su total, y pide escribir «CONFIRMAR», porque lo que sale no se puede
+recoger. Lo que no se podría enviar no saca tarjeta: el asistente dice por qué.
 Implicados: SALE-F29, SALE-F34, CUSTOMER-F16, EMAIL_INBOX-F20
 
 ## Qué comparten los verticales
@@ -1970,6 +1973,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | El negocio tal como lo nombra el papel: nombre, NIF y líneas (domicilio y cabecera del recibo); de una venta, los de su documento fiscal | ver ventas | F21, F29 | `sale.letterhead.get` |
 | El tique o la factura de una venta en PDF: el papel de la impresora de tiques, con su QR fiscal, en una tira de 80 mm; con su documento fiscal pendiente o su registro de VeriFactu que no se lee, no se hace y dice por qué; lo piden la ventana del tique y el asistente, que lo deja en el chat para descargarlo | ver ventas | F29, F44, F45 | `sale.sale.pdf` |
 | Los correos del tique de una venta, el último primero: a quién (solo para quien ve el contacto de los clientes), cuándo, si salió y, si no, por qué; y el correo de la ficha de su cliente, el que se propone | ver ventas | F45 | `sale.email.list` |
+| Lo que saldría con el correo de un tique (el documento por su número, su cliente y su total), o por qué no puede salir: lo que enseña y comprueba la tarjeta del asistente; no es herramienta del asistente ni tiene ruta en la API | ver ventas | F45 | `sale.email.check` |
 | La venta grabada con una clave de intento de cobro | ver ventas | F06 | `sale.sale.by_idempotency_key` |
 | Las cifras de un periodo de días del negocio, con el impuesto con que se declararon sus ventas (vacío si mezclan impuestos) | ver ventas | F28 | `sale.sale.stats` |
 | Lo vendido hoy y los tiques de hoy | ver ventas | F28 | `sale.sale.today` |
@@ -2226,8 +2230,9 @@ es una línea.
   `sale.email.record`, solo el sistema). El asunto y el cuerpo son los de una factura (`invoice/email.txt`), y su tope
   por hora, del mismo tamaño (`EMAILS_PER_HOUR`), se cuenta aparte (`sale.email:<negocio>`). La tarea
   `resume_receipt_emails` (`sale.email.resume`, cada 5 minutos y solo cuando hay uno atascado, `sale.email.next_resume`)
-  vuelve a entregar lo que nadie tomó en 2 minutos y da por no confirmado lo que lleva 10 enviándose. No es una
-  herramienta del asistente ni lo manda una automatización sola (riesgo alto). La ventana (`ReceiptEmail.vue`,
+  vuelve a entregar lo que nadie tomó en 2 minutos y da por no confirmado lo que lleva 10 enviándose. El asistente
+  lo manda tras su tarjeta, que lee `sale.email.check` (lo que sale y por qué no puede salir, con la misma función que
+  el envío, `sent_from`); una automatización sola, nunca (riesgo alto). La ventana (`ReceiptEmail.vue`,
   `ReceiptEmailDialog.vue`) se monta al primer toque y sigue el envío con `sale.email.list`.
 - **Servicios no es requisito** (como Inventario): la línea de un servicio guarda una copia (id como
   UUID sin clave ajena, `service_id`, nombre, precio y categoría fiscal), leída con

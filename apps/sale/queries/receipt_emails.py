@@ -76,6 +76,11 @@ def proposed_address(sale: Sale) -> str:
     return card.email if card is not None and card.deleted_at is None else ""
 
 
+def document_kind(sale: Sale) -> str:
+    """What the sale's document is called, in the active language."""
+    return pgettext("receipt", "Invoice") if sale.document_type == "invoice" else pgettext("receipt", "Receipt")
+
+
 def receipt_message(ctx: OperationContext, sale_id: UUID, *, duplicate: bool) -> Message:
     """The email of a sale's receipt with its PDF, in the business's language. It prints the PDF: never inside a
     command."""
@@ -84,7 +89,7 @@ def receipt_message(ctx: OperationContext, sale_id: UUID, *, duplicate: bool) ->
     sale = find_sale(sale_id, None)
     with translation.override(ctx.language):
         said = {
-            "document": pgettext("receipt", "Invoice") if sale.document_type == "invoice" else pgettext("receipt", "Receipt"),
+            "document": document_kind(sale),
             "number": sale.invoice_number or sale.number,
             "customer": sale.customer_name,
             "facts": [(pgettext("receipt email", "Date"), paper_date(sale.created_at))],

@@ -169,7 +169,6 @@
     "reports.tool.list"
   ],
   "sale": [
-    "sale.email.send",
     "sale.order.note_bill"
   ],
   "schedule": [

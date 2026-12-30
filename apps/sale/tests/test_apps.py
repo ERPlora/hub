@@ -140,9 +140,8 @@ def test_every_operation_is_described_for_the_assistant():
     # granted, a professional would count a session nobody spent), the note of a bill the device printed
     # (the assistant prints only through a printer), what an app that charges online asks for, the names of many
     # checks at once (another app's page of checks; the model names a check from its own reads), what a write takes
-    # by the words a person said, found as the write finds it for its card and its check (hub#3364), the sending of the
-    # receipt's email (the button of its window, which follows how it ends) with the delivery and the sweep the system
-    # runs, and a write says how risky it is (high: money moves or a sale is corrected); a read never asks to confirm.
+    # by the words a person said, found as the write finds it for its card and its check (hub#3364), what the card of
+    # the receipt's email says and refuses, with the delivery and the sweep the system runs, and a write says how risky it is (high: money moves or a sale is corrected); a read never asks to confirm.
     from live.operations import AI, INTERNAL, registry
 
     ops = {name: op for name, op in registry.items() if name.startswith("sale.")}
@@ -151,12 +150,12 @@ def test_every_operation_is_described_for_the_assistant():
     assert internal == {
         "sale.customer.reassign",
         "sale.department.find",
+        "sale.email.check",
         "sale.email.claim",
         "sale.email.forget_customer",
         "sale.email.next_resume",
         "sale.email.record",
         "sale.email.resume",
-        "sale.email.send",
         "sale.order.check_void",
         "sale.order.names",
         "sale.order.note_bill",
@@ -204,6 +203,7 @@ def test_the_money_and_fiscal_writes_are_high_risk():
     assert {
         "sale.sale.complete",
         "sale.sale.complete_over_limit",
+        "sale.email.send",
         "sale.sale.void",
         "sale.sale.refund",
         "sale.sale.issue_documents",

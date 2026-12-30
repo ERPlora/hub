@@ -1331,3 +1331,15 @@ msgstr "La sección %(name)s ya se añadió, tal como estaba antes de tus últim
 #, python-format
 msgid "The quick note “%(text)s” was already added, as it was before your latest changes: adding it again adds another one."
 msgstr "La nota rápida «%(text)s» ya se añadió, tal como estaba antes de tus últimos cambios: si vuelves a añadirla, se añadirá otra."
+
+#: schemas/receipt_emails.py
+msgid "Document"
+msgstr "Documento"
+
+#: schemas/receipt_emails.py
+msgid "Customer"
+msgstr "Cliente"
+
+#: schemas/receipt_emails.py
+msgid "Marked as a copy"
+msgstr "Marcado como duplicado"
