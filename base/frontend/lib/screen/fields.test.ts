@@ -67,7 +67,7 @@ describe('describeField', () => {
 
   it('tells the day and the time fields of the library apart, with the value they show', async () => {
     const { page } = await mountScreen(() =>
-      h('form', [h(DateField, { label: 'Date', modelValue: '2027-01-15', required: true }), h(TimeField, { label: 'Time', modelValue: '21:00' })]),
+      h('form', [h(DateField, { label: 'Date', testid: 'date', modelValue: '2027-01-15', required: true }), h(TimeField, { label: 'Time', testid: 'time', modelValue: '21:00' })]),
     );
     expect(told(page)).toEqual([
       { label: 'Date', kind: 'date', value: '01/15/2027', required: true },
