@@ -11,6 +11,7 @@ from apps.customer.models import Customer
 from apps.flow.models import Question
 from apps.reservation.models import Reservation
 from apps.reservation.tests.conftest import make_reservation
+from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, ctx_for, run
 from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
     CANCEL_APPOINTMENT,
@@ -83,18 +84,37 @@ def test_a_guest_with_a_cancelled_reservation_too_cancels_the_one_that_stands(
     assert outbound()[-1] == "Hecho: tu reserva queda anulada."
 
 
-def test_a_guest_with_several_reservations_is_heard_about_the_next_one(gateway, tick):
+def two_tables() -> tuple:
     restaurant()
-    door_takes(gateway, 2)
     card = lucia()
     after, following = table(card, 9, "confirmed"), table(card, 2, "pending")
-    gateway.reply(CHAT, json=said("¿La anulo?"))
-    lucia_writes("Anula mi reserva")
+    return following, after
+
+
+def two_appointments() -> tuple:
+    cut, ana = salon()
+    card = lucia()
+    after = make_appointment(card, ana, [cut], at(MONDAY, "10:00") + dt.timedelta(days=7))
+    return make_appointment(card, ana, [cut], at(MONDAY, "10:00")), after
+
+
+@pytest.mark.parametrize("book", [two_tables, two_appointments])
+def test_with_several_standing_a_change_of_a_later_one_is_left_for_the_team(gateway, tick, book):
+    """The assistant is shown the next one alone: a later one they name is never taken for it, and somebody hears of it."""
+    following, after = book()
+    door_takes(gateway, 2)
+    gateway.reply(CHAT, json=said("Aquí solo veo la primera: te contesta alguien del equipo.", for_the_team="Anular la segunda"))
+    lucia_writes("Anula la segunda, la de la semana que viene")
 
     tick()
 
     assert str(following.id) in told(gateway)
     assert str(after.id) not in told(gateway)
+    [rule] = [line for line in told(gateway).splitlines() if "is on another day or time" in line]
+    assert "`for_the_team`" in rule
+    assert outbound()[-1] == "Aquí solo veo la primera: te contesta alguien del equipo."
+    assert Conversation.objects.get().needs_attention is True
+    assert Question.objects.count() == 0
 
 
 @CANCELLED

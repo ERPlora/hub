@@ -691,8 +691,8 @@ Pantalla: WhatsApp: chat del cliente; Automatizaciones
 Pasos:
 1. La clienta escribe `no puedo ir` o `¿me la cambias al jueves?`.
 2. Se busca por su número su próxima cita que sigue en pie: pendiente o confirmada y sin terminar. Una anulada no cuenta,
-   aunque sea del mismo día y hora. Si no tiene ninguna, se le dice que no se encuentra y su conversación queda marcada
-   «Necesita atención».
+   aunque sea del mismo día y hora. Si no tiene ninguna, o habla de otra de otro día u hora, no se cambia nada: se le
+   dice cuál se ve, si la hay, y que le contestará alguien del equipo, y su conversación queda marcada «Necesita atención».
 3. Anular: la anulación te espera en **Esperan tu respuesta**; con **Aprobar** de quien puede cambiar las citas de
    cualquier profesional, se anula con las reglas del salón (si se permite y con qué antelación); fuera de plazo se
    le dice y la cita sigue.
@@ -787,7 +787,8 @@ Pasos:
 2. Se le contesta como al pedir mesa (F24), con el acuse solo si empieza la conversación, y se busca por su
    número su próxima reserva que sigue en pie: pendiente o confirmada, y sin que haya pasado su hora en más de lo que el
    restaurante espera a una reserva (RESERVATION-F03). Una anulada no cuenta, aunque sea del mismo día y hora. Si no
-   tiene ninguna, se le dice que no se encuentra y su conversación queda marcada «Necesita atención».
+   tiene ninguna, o habla de otra de otro día u hora, no se cambia nada: se le dice cuál se ve, si la hay, y que le
+   contestará alguien del equipo, y su conversación queda marcada «Necesita atención».
 3. El cambio o la anulación de esa misma reserva te espera en Automatizaciones, en **Esperan tu respuesta**, con la
    reserva nombrada por su cliente, su día y su hora, y él recibe el mensaje de espera (F24). Una anulación solo la puede aprobar quien puede anular
    reservas.

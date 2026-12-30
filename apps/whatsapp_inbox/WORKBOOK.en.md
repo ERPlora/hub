@@ -711,15 +711,16 @@ Involved: APPOINTMENT-F02, APPOINTMENT-F18, CUSTOMER-F10, CUSTOMER-F26, FLOW-F37
 WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F22 The customer cancels or moves her appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:6a8e763e3474 -->
+<!-- from WORKBOOK.md sha256:d55ffc345bf1 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
 Steps:
 1. The customer writes `no puedo ir` or `¿me la cambias al jueves?`.
 2. Her next appointment still standing is looked up by her number: pending or confirmed and not over yet. A cancelled one
-   does not count, even on the same day and time. With none, she is told it cannot be found and her conversation is marked
-   "Needs attention".
+   does not count, even on the same day and time. With none, or when she means another one on another day or time,
+   nothing changes: she is told which one is seen, if any, and that someone from the team will answer her, and her
+   conversation is marked "Needs attention".
 3. Cancel: the cancellation waits for you in **Waiting for your answer**; with **Approve** from someone who can change
    any professional's appointments, it is cancelled with the salon's rules (whether it is allowed and how far ahead);
    outside the deadline she is told and the appointment stays.
@@ -810,7 +811,7 @@ Involved: RESERVATION-F05, RESERVATION-F14, RESERVATION-F17, CUSTOMER-F10, FLOW-
 WHATSAPP_INBOX-F16, WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F25 The guest cancels or changes their table on WhatsApp
-<!-- from WORKBOOK.md sha256:fdd6e7fd7170 -->
+<!-- from WORKBOOK.md sha256:9ed4d04dac88 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -819,7 +820,8 @@ Steps:
 2. They are answered as when asking for a table (F24), with the acknowledgement only if the conversation starts, and
    their next reservation still standing is looked up by their number: pending or confirmed, and not past its time by more
    than the restaurant waits for a reservation (RESERVATION-F03). A cancelled one does not count, even on the same day and
-   time. With none, they are told it cannot be found and their conversation is marked "Needs attention".
+   time. With none, or when they mean another one on another day or time, nothing changes: they are told which one is seen,
+   if any, and that someone from the team will answer them, and their conversation is marked "Needs attention".
 3. The change or the cancellation of that same reservation waits for you in Automations, in **Waiting for your
    answer**, with the reservation named by its guest, its day and its time, and they get the message to wait (F24). A cancellation can only be approved by
    whoever can cancel reservations.

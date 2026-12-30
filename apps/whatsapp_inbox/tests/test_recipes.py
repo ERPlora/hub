@@ -417,11 +417,13 @@ def test_an_answer_never_claims_a_progress_it_cannot_see(ref):
 
 
 @pytest.mark.parametrize("ref", ANSWERS)
-def test_an_answer_with_nothing_standing_leaves_the_change_for_the_team(ref):
-    """F22, F25: with no booking to move or cancel nothing waits for the owner, so the team has to hear of it."""
-    for language, words in (("en", "With none still standing"), ("es", "Si no hay ninguna en pie")):
+def test_an_answer_that_cannot_see_the_booking_they_mean_leaves_the_change_for_the_team(ref):
+    """F22, F25: with none standing, or one of another day than the one it is shown, nothing waits for the owner, so the
+    team has to hear of it."""
+    for language, words in (("en", "is on another day or time"), ("es", "es de otro día u hora")):
         [line] = [line for line in assistant_step(ref, language)["prompt"].splitlines() if words in line]
         assert "`for_the_team`" in line, language
+        assert {"en": "With none still standing", "es": "Si no hay ninguna en pie"}[language] in line
 
 
 @pytest.mark.parametrize("ref", ANSWERS)
