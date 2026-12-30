@@ -1,7 +1,8 @@
 """The tools of the Hub's assistant (``catalog``): the operations of the apps on in this business (``active_apps``: its
-right and its switch) that this person may run, by their ``ai=`` (``live.assistant.is_tool``: an ``AI``; ``INTERNAL``,
-a «Not an assistant tool»/«System only» dictionary or one on what only the platform runs never), never the search of
-the rest (``base.assistant.find_tools``) nor what is never done from the chat (``NOT_FROM_CHAT``: emptying the
+right and its switch) that this person may run: what a screen does, and what has none and says ``ai=AI(...)``
+(``live.assistant.is_tool``), but what is kept out with its reason (``ai=Hidden(reason=…)``) — the declarations before
+it (``INTERNAL``, a «Not an assistant tool»/«System only» dictionary) still keep out the ones that write them —, never
+the search of the rest (``base.assistant.find_tools``) nor what is never done from the chat (``NOT_FROM_CHAT``: emptying the
 business, a file to download). A write a manager may approve is theirs too (``approvals``), unless their role says no to
 it. A tool runs for the model with ``run``.
 """
@@ -28,7 +29,7 @@ NOT_FROM_CHAT = frozenset({"base.hub.reset", "base.blueprint.export"})
 
 
 def is_tool(op: Operation) -> bool:
-    """Whether ``op`` is a tool of the Hub's assistant: its ``ai=`` says so (``live.assistant.is_tool``) and it is
+    """Whether ``op`` is a tool of the Hub's assistant: it is one of its app's (``live.assistant.is_tool``) and it is
     neither done never from the chat (``NOT_FROM_CHAT``) nor the search of the rest, which every turn offers apart."""
     return shared.is_tool(op, not_from_chat=NOT_FROM_CHAT) and op.name != FIND_TOOLS
 

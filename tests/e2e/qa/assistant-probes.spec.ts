@@ -54,6 +54,7 @@ import { MEMBERS, membersCommand, QA_EMAILS } from '../assistant-probes-accounts
 import { exportCatalog } from '../assistant-probes-cli';
 import { renderProbeReport } from '../assistant-probes-report';
 import { probeVerdict, problemsOf } from '../assistant-probes-verdict';
+import { goldenCommand, parseStepResults, runEveryStep } from '../assistant-golden';
 import { openPanelAtHome } from '../assistant-panel';
 import {
   answerOf,
@@ -68,14 +69,12 @@ import {
   seedRealProviders,
   TURN_MS,
 } from '../assistant-real';
-import { sampleChoice, sampleProbes } from '../assistant-sample';
+import { sameProbes, sampleChoice, sampleProbes } from '../assistant-sample';
 import {
   isPreparation,
   madridToday,
   missingFor,
   parseSetup,
-  parseSetupRun,
-  setupCommand,
   type SetupRun,
   settled,
   withDates,
@@ -108,8 +107,15 @@ function probeFiles(): string[] {
 
 const FILES = probeFiles();
 const CORPUS_PROBES: Probe[] = loadedProbes(FILES.map((path) => ({ source: relative(HUB_DIR, path), text: readFileSync(path, 'utf8') })));
-const SAMPLE = sampleChoice(process.env);
-const PROBES: Probe[] = SAMPLE ? sampleProbes(CORPUS_PROBES, SAMPLE) : CORPUS_PROBES;
+/** An earlier run's report (`QA_PROBES_LIKE`): its same probes, and its sample's size and seed in this run's report. */
+const EARLIER = process.env.QA_PROBES_LIKE ? (JSON.parse(readFileSync(process.env.QA_PROBES_LIKE, 'utf8')) as BenchReport) : null;
+const SAMPLE = EARLIER ? EARLIER.meta.sample : sampleChoice(process.env);
+
+function probesToAsk(): Probe[] {
+  if (EARLIER) return sameProbes(CORPUS_PROBES, EARLIER.turns);
+  return SAMPLE ? sampleProbes(CORPUS_PROBES, SAMPLE) : CORPUS_PROBES;
+}
+const PROBES: Probe[] = probesToAsk();
 /** The probes of the corpus's preparation files: with a setup, it makes what they made, so they are not scored. */
 const PREPARATION = new Set(
   loadedProbes(FILES.filter(isPreparation).map((path) => ({ source: relative(HUB_DIR, path), text: readFileSync(path, 'utf8') }))).map((probe) => probe.id),
@@ -202,9 +208,12 @@ function unfinished(probe: Probe, bodies: string[], latencyMs: number, error: Er
 function setUp(): SetupRun {
   const steps = withDates(parseSetup(readFileSync(SETUP, 'utf8'), relative(HUB_DIR, SETUP)), madridToday(new Date()));
   const file = join(QA_DIR, 'setup-steps.json');
-  writeFileSync(file, JSON.stringify(steps));
-  const command = setupCommand(file, process.env);
-  const made = settled(steps, parseSetupRun(run(command.file, command.args, HUB_DIR, command.env)));
+  const results = runEveryStep(steps, (batch) => {
+    writeFileSync(file, JSON.stringify(batch));
+    const command = goldenCommand({ file, mode: 'setup', language: 'es' }, process.env);
+    return parseStepResults(run(command.file, command.args, HUB_DIR, command.env));
+  });
+  const made = settled(steps, results);
   writeFileSync(join(QA_DIR, 'setup-run.json'), JSON.stringify(made, null, 2));
   return made;
 }

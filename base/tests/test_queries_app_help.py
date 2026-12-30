@@ -51,9 +51,9 @@ def table(monkeypatch, tmp_path):
     return ready_tables(monkeypatch, tmp_path, Help(videos={"es": VIDEO_ES}))
 
 
-def test_it_is_a_read_of_whoever_sees_the_home_that_holds_no_database_and_is_a_tool():
+def test_it_is_a_read_of_whoever_sees_the_home_and_is_a_tool():
     op = get("base.help.get")
-    assert (op.kind, op.permission, op.database) == ("query", "base.view_home", False)
+    assert (op.kind, op.permission) == ("query", "base.view_home")
     assert isinstance(op.ai, AI) and is_tool(op)
     assert set(op.ai.asks) == {"en", "es"}
 
@@ -127,6 +127,7 @@ class TestTheHubsOwnScreens:
             "id": "BASE-F06",
             "title": "Descargar un archivo",
             "screens": ["system_logs", "files"],
+            "tools": [],
             "steps": "1. Pulsa «Descargar».",
             "failure": "Lo dice un aviso.",
             "videos": [],
@@ -454,3 +455,59 @@ def test_a_page_after_the_first_brings_only_its_tasks_as_the_screens_came_on_the
     assert page["screens"] == []
     assert tasks(page) == tasks(first)[1:]
     assert (page["purpose"], page["name"]) == (first["purpose"], first["name"])
+
+
+class TestOneTask:
+    """The task the assistant asks for by its id: its steps, what happens if it fails and the tools that do it."""
+
+    OPERATIONS = {
+        "TABLE-F01": ("table.zone.list", "table.zone.create", "table.zone.gone", "table.zone.close_day"),
+        "TABLE-F02": ("sale.sale.charge",),
+    }
+
+    @pytest.fixture(autouse=True)
+    def manuals(self, monkeypatch):
+        monkeypatch.setattr(app_help.workbook_operations, "operations_of", lambda flow: self.OPERATIONS.get(flow, ()))
+
+    def one(self, flow: str, *also: str, app: str = "table", language: str = "es") -> dict:
+        op = get("base.help.get")
+        ctx = OperationContext(
+            scope=A, actor="ana", permissions=frozenset({"base.view_home", *also}), language=language
+        )
+        return op(ctx, AppHelpIn(app=app, flow=flow)).model_dump(mode="json")
+
+    def test_it_comes_alone_with_its_steps_and_what_happens_if_it_fails(self, table):
+        answer = self.one("TABLE-F01")
+        assert (tasks(answer), answer["screens"]) == (["TABLE-F01"], [])
+        [task] = answer["flows"]
+        assert task["steps"].startswith("1. En **Mesas → Zonas** pulsa «+»")
+        assert task["failure"].startswith("Sin nombre, el botón no se activa.")
+
+    def test_it_names_the_tools_that_do_it_as_the_assistant_calls_them_and_only_those_the_person_has(
+        self, table, in_business_a
+    ):
+        [task] = self.one("TABLE-F01", "table.*")["flows"]
+        assert task["tools"] == ["table__zone__list", "table__zone__create"]
+        [task] = self.one("TABLE-F01", "table.view_zone")["flows"]
+        assert task["tools"] == ["table__zone__list"]
+
+    def test_a_task_with_no_tool_of_the_person_says_none(self, table, in_business_a):
+        [task] = self.one("TABLE-F03", "*")["flows"]
+        assert task["tools"] == []
+
+    def test_the_whole_help_names_no_tools(self, table):
+        assert [flow["tools"] for flow in ask()["flows"]] == [[], [], []]
+
+    @pytest.mark.parametrize("flow", ["TABLE-F99", "TABLE-F04", "TABLE-F05"], ids=["unknown", "not-done", "no-screen"])
+    def test_a_task_the_help_does_not_have_is_not_found_in_the_person_s_language(self, table, flow):
+        with pytest.raises(NotFound) as refused:
+            self.one(flow)
+        assert refused.value.code == "base.help_task_missing"
+        assert refused.value.message == "Esta ayuda no tiene ninguna tarea con ese identificador."
+
+    def test_a_task_the_person_may_not_do_is_not_found_either(self, monkeypatch, tmp_path):
+        ready_platform(monkeypatch, tmp_path)
+        assert tasks(self.one("BASE-F04", "*", app="base")) == ["BASE-F04"]
+        with pytest.raises(NotFound) as refused:
+            self.one("BASE-F04", app="base")
+        assert refused.value.code == "base.help_task_missing"

@@ -30,6 +30,8 @@ export interface Probe {
   decide?: Decision;
   /** Only for a read: the tools the model may call before it to look something up (the business day, a record). */
   lookups?: string[];
+  /** What a right answer needs and no stack has (the real submission open): the probe is not asked. */
+  needs?: string;
   notes?: string;
 }
 
@@ -87,7 +89,7 @@ export interface ProbeMeta extends Seeded {
 
 export const DOCS_SEARCH = 'base.docs.search';
 const ID = /^[a-z0-9][a-z0-9._-]*$/;
-const FIELDS = new Set(['id', 'app', 'tool', 'role', 'language', 'phrase', 'expect', 'decide', 'lookups', 'notes']);
+const FIELDS = new Set(['id', 'app', 'tool', 'role', 'language', 'phrase', 'expect', 'decide', 'lookups', 'needs', 'notes']);
 
 export const listed = (values: readonly string[]) => values.join(', ');
 
@@ -146,6 +148,7 @@ function probeOf(entry: unknown, where: string): Probe {
     }
     probe.lookups = lookups as string[];
   }
+  if (raw.needs !== undefined) probe.needs = text('needs');
   if (raw.notes !== undefined) probe.notes = text('notes', { empty: true });
   return probe;
 }

@@ -275,8 +275,7 @@ def snapshot_of(sales):
     return json.dumps(documents, indent=1, sort_keys=True, ensure_ascii=False, default=str) + "\n"
 
 
-def test_every_kind_of_document_is_issued_and_sealed_exactly_as_its_snapshot(at, product, settings):
-    settings.APP_VERSION = "snapshot"
+def test_every_kind_of_document_is_issued_and_sealed_exactly_as_its_snapshot(at, product):
     sales = issue_every_kind(at, product)
     issued = snapshot_of(sales)
     assert sorted(Invoice.objects.values_list("invoice_type", flat=True)) == ["F1", "F2", "F2", "F3", "R1", "R5"]

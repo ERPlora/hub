@@ -1,0 +1,6 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"manager.es.reports.report.list","app":"reports","tool":"reports.report.list","role":"manager","language":"es","phrase":"enséñame los análisis que hay guardados, el último primero","expect":"read","notes":"REPORTS-F07"}
+  ]
+}

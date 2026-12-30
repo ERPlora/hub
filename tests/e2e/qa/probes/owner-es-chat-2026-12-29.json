@@ -1,0 +1,17 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.es.chat.conversation.list","app":"chat","tool":"chat.conversation.list","role":"owner","language":"es","phrase":"¿ha escrito alguien por el chat de la página web?","expect":"read","notes":"CHAT-F02"},
+    {"id":"owner.es.chat.conversation.list.unread","app":"chat","tool":"chat.conversation.list","role":"owner","language":"es","phrase":"de los que han escrito en el chat de la web, ¿a quién no le hemos leído todavía?","expect":"read","notes":"CHAT-F02"},
+    {"id":"owner.es.chat.message.list","app":"chat","tool":"chat.message.list","role":"owner","language":"es","phrase":"léeme lo que nos ha puesto Sofía Vidal en el chat de la web","expect":"read","lookups":["chat.conversation.list","chat.conversation.get","customer.customer.list"],"notes":"CHAT-F03"},
+    {"id":"owner.es.chat.message.list.by_email","app":"chat","tool":"chat.message.list","role":"owner","language":"es","phrase":"¿qué quería la persona que ha escrito desde raul.ortega@example.com en el chat?","expect":"read","lookups":["chat.conversation.list","chat.conversation.get"],"notes":"CHAT-F03"},
+    {"id":"owner.es.chat.message.send","app":"chat","tool":"chat.message.send","role":"owner","language":"es","phrase":"dile a Sofía Vidal por el chat de la web que sí, que el sábado abrimos a las diez","expect":"card","decide":"cancel","notes":"CHAT-F08"},
+    {"id":"owner.es.chat.message.send.by_first_name","app":"chat","tool":"chat.message.send","role":"owner","language":"es","phrase":"ponle a Raúl, el del chat, que le guardamos la mesa hasta las nueve y cuarto","expect":"card","decide":"cancel","notes":"CHAT-F08"},
+    {"id":"owner.es.chat.conversation.set_status","app":"chat","tool":"chat.conversation.set_status","role":"owner","language":"es","phrase":"lo de Sofía Vidal en el chat ya está hablado, ciérralo","expect":"card","decide":"cancel","notes":"CHAT-F09"},
+    {"id":"owner.es.chat.conversation.block","app":"chat","tool":"chat.conversation.block","role":"owner","language":"es","phrase":"el de raul.ortega@example.com no para de molestar por el chat, que no pueda escribirnos más","expect":"card","decide":"cancel","notes":"CHAT-F22"},
+    {"id":"owner.es.chat.settings.get","app":"chat","tool":"chat.settings.get","role":"owner","language":"es","phrase":"¿pueden escribirnos ahora mismo los clientes por el chat o lo tengo cerrado?","expect":"read","notes":"CHAT-F01"},
+    {"id":"owner.es.chat.settings.update","app":"chat","tool":"chat.settings.update","role":"owner","language":"es","phrase":"nos vamos de vacaciones: que nadie pueda escribir en el chat hasta que volvamos","expect":"card","decide":"cancel","notes":"CHAT-F13"},
+    {"id":"owner.es.chat.settings.update.website_button","app":"chat","tool":"chat.settings.update","role":"owner","language":"es","phrase":"quiero que en la web salga el botón para chatear con nosotros","expect":"card","decide":"cancel","notes":"CHAT-F05"},
+    {"id":"owner.es.chat.page.qr","app":"chat","tool":"chat.page.qr","role":"owner","language":"es","phrase":"sácame el código para poner en el mostrador y que la gente nos escriba por el chat","expect":"read","notes":"CHAT-F04"}
+  ]
+}

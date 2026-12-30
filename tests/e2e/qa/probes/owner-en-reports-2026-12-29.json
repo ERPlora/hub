@@ -1,0 +1,6 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.en.reports.report.list","app":"reports","tool":"reports.report.list","role":"owner","language":"en","phrase":"do I have a saved report about sales by week?","expect":"read","notes":"REPORTS-F07"}
+  ]
+}

@@ -12,6 +12,7 @@ from apps.reports.schemas import (
     BlockRefIn,
     BlockRunIn,
     ReportCreateIn,
+    ReportDetailIn,
     ReportDuplicateIn,
     ReportListIn,
     ReportPeriodIn,
@@ -30,7 +31,7 @@ async def report_list(request, params: Query[ReportListIn]):
 
 
 @bind(router, "reports.report.detail", "/reports/reports/detail")
-async def report_detail(request, params: Query[ReportRefIn]):
+async def report_detail(request, params: Query[ReportDetailIn]):
     return await run_operation(request, queries.report_detail, params)
 
 

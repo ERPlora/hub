@@ -92,7 +92,7 @@ def test_no_export_carries_how_a_block_was_calculated(report, ana):
     pdf = pdf_text(run("reports.report.pdf", {"id": str(report.pk)}, person_ctx(ana)))
     book = openpyxl.load_workbook(io.BytesIO(content(run("reports.report.excel", {"id": str(report.pk)}, person_ctx(ana)))))
     cells = " ".join(str(cell) for sheet in book for row in sheet.iter_rows(values_only=True) for cell in row if cell)
-    csv = content(run("reports.block.csv", {"id": str(report.blocks.get(position=1).pk)}, person_ctx(ana))).decode()
+    csv = run("reports.block.csv", {"id": str(report.blocks.get(position=1).pk)}, person_ctx(ana)).csv
     for exported in (pdf, cells, csv):
         assert "show." not in exported and "format=" not in exported
     assert "reports.report.notebook" not in registry
@@ -102,7 +102,7 @@ def test_a_block_s_csv_is_the_table_its_reader_calculated(report, ana):
     mine = report.blocks.get(position=1)
     out = run("reports.block.csv", {"id": str(mine.pk)}, person_ctx(ana))
     assert (out.filename, out.content_type) == ("Sales 1.csv", "text/csv")
-    assert content(out).decode("utf-8-sig") == "Product,Units\nEspresso,1111.0\n"
+    assert out.csv == "Product,Units\nEspresso,1111.0\n"
 
 
 def test_a_block_another_person_calculated_has_no_csv_for_this_one(report, ana):

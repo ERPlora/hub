@@ -6,7 +6,7 @@ import datetime as dt
 from django.db.models import OuterRef, Prefetch, Subquery
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import AI, operation
 
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries.conversations import REPLY, UNREAD, display_name
@@ -18,16 +18,45 @@ from apps.chat.schemas.conversations import NoticesIn, NoticesOut, UnreadCountOu
 NOTICES_WINDOW = dt.timedelta(hours=24)
 
 
-# Not an assistant tool (see chat.settings.get).
 @operation(
-    "chat.conversation.count_unread", kind="query", permission=REPLY, input=NoIn, output=UnreadCountOut, ai=INTERNAL
+    "chat.conversation.count_unread",
+    kind="query",
+    permission=REPLY,
+    input=NoIn,
+    output=UnreadCountOut,
+    ai=AI(
+        description="How many visitors of the business's website said something nobody of the team has read.",
+        asks={
+            "en": ("how many website chats are unread?", "do I have messages in the website chat?"),
+            "es": ("¿cuántos chats de la web hay sin leer?", "¿tengo mensajes en el chat de la web?"),
+        },
+    ),
 )
 def count_unread(ctx: OperationContext, data: NoIn) -> dict:
     return {"count": Conversation.objects.filter(UNREAD).count()}
 
 
-# Not an assistant tool (see chat.settings.get).
-@operation("chat.conversation.notices", kind="query", permission=REPLY, input=NoticesIn, output=NoticesOut, ai=INTERNAL)
+@operation(
+    "chat.conversation.notices",
+    kind="query",
+    permission=REPLY,
+    input=NoticesIn,
+    output=NoticesOut,
+    ai=AI(
+        description="The visitors of the business's website who said something nobody has read yet, the latest first: "
+        "each with when and how the last thing they said starts; of the last 24 hours unless another start is given.",
+        asks={
+            "en": (
+                "what's new in the website chat?",
+                "what came last in the website chat?",
+            ),
+            "es": (
+                "¿qué hay de nuevo en el chat de la web?",
+                "¿qué es lo último que nos han puesto en el chat de la web?",
+            ),
+        },
+    ),
+)
 def notices(ctx: OperationContext, data: NoticesIn) -> dict:
     """Each unread conversation whose customer wrote since ``data.since``, by their last message: the device tells each
     (conversation, message instant) once, so a customer writing again is told again, and an answer of the team is not."""

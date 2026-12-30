@@ -12,9 +12,10 @@ import { block, report, SOURCES } from '../__tests__/fixtures';
 import NotebookComposer from '../components/NotebookComposer.vue';
 import PeriodPicker from '../components/PeriodPicker.vue';
 import ReportBlock from '../components/ReportBlock.vue';
+import { pageCall } from '../../../../base/frontend/__tests__/page-call';
 import NotebookPage from './NotebookPage.vue';
 
-const PLAIN_CALL = { call_id: 'c1', continuation: null };
+const PLAIN_CALL = pageCall({ call_id: 'c1', continuation: null });
 const RUN_TOOLS = { tools: [{ name: 'run_block', description: 'Run', parameters: { type: 'object' } }] };
 const offered = () => toValue(caught.source as never) as readonly AssistantPageTool[];
 

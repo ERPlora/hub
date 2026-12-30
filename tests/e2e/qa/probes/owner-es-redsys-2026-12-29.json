@@ -1,0 +1,11 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.es.redsys.payment.list","app":"redsys","tool":"redsys.payment.list","role":"owner","language":"es","phrase":"¿ha pagado alguien hoy desde el código de la mesa?","expect":"read","notes":"REDSYS-F08"},
+    {"id":"owner.es.redsys.payment.list.unconfirmed","app":"redsys","tool":"redsys.payment.list","role":"owner","language":"es","phrase":"¿se ha quedado a medias algún pago de los que hacen con el móvil?","expect":"read","notes":"REDSYS-F09"},
+    {"id":"owner.es.redsys.payment.list.by_number","app":"redsys","tool":"redsys.payment.list","role":"owner","language":"es","phrase":"localízame el cobro online 261229000004","expect":"read","notes":"REDSYS-F08"},
+    {"id":"owner.es.redsys.settings.get","app":"redsys","tool":"redsys.settings.get","role":"owner","language":"es","phrase":"¿tengo ya puestos los datos que me dio el banco para cobrar por internet?","expect":"read","notes":"REDSYS-F01"},
+    {"id":"owner.es.redsys.settings.update","app":"redsys","tool":"redsys.settings.update","role":"owner","language":"es","phrase":"el banco me ha dado este número de comercio para el TPV virtual: 999008881, terminal 1","expect":"card","decide":"cancel","notes":"REDSYS-F01"},
+    {"id":"owner.es.redsys.settings.update.off","app":"redsys","tool":"redsys.settings.update","role":"owner","language":"es","phrase":"no quiero que los clientes paguen su cuenta desde el móvil, quítalo","expect":"card","decide":"cancel","notes":"REDSYS-F02"}
+  ]
+}

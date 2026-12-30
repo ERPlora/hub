@@ -70,7 +70,9 @@
       "actionError": "No se pudo guardar el cambio",
       "windowOpenUntil": "Puedes escribir libremente hasta el {time}.",
       "windowClosed": "Han pasado más de 24 horas desde el último mensaje del cliente: WhatsApp solo deja escribirle con una plantilla aprobada.",
-      "neverWrote": "Este cliente todavía no te ha escrito: WhatsApp solo deja escribirle primero con una plantilla aprobada. Cuando conteste podrás escribirle libremente durante 24 horas."
+      "neverWrote": "Este cliente todavía no te ha escrito: WhatsApp solo deja escribirle primero con una plantilla aprobada. Cuando conteste podrás escribirle libremente durante 24 horas.",
+      "autoReplyPaused": "La respuesta automática está en pausa en esta conversación. Fin de la pausa: {time}.",
+      "autoReplyResume": "Reanudar la respuesta automática"
     },
     "thread": {
       "label": "Mensajes",
@@ -330,8 +332,8 @@
       },
       "appointments": {
         "name": "Reservar citas",
-        "explain": "WhatsApp contesta solo: mira los huecos libres, reserva, mueve o anula la cita de la clienta que escribe cuando tú dices que sí y le contesta.",
-        "confirm": "WhatsApp contestará solo: mira los huecos libres, reserva, mueve o anula la cita de la clienta que escribe cuando tú digas que sí y le contesta. ¿Lo activas?",
+        "explain": "WhatsApp contesta solo: mira los huecos libres, reserva, mueve o anula la cita de la clienta que escribe cuando tú dices que sí y le contesta. También responde a sus preguntas sobre tu negocio.",
+        "confirm": "WhatsApp contestará solo: mira los huecos libres, reserva, mueve o anula la cita de la clienta que escribe cuando tú digas que sí y le contesta. También responde a sus preguntas sobre tu negocio. ¿Lo activas?",
         "done": "Listo. Escríbete desde otro móvil: “quiero cita mañana”.",
         "confirmSelf": "Las citas se confirman solas",
         "review": "Cada cita nueva te espera en la Agenda con “Confirmar”.",
@@ -339,12 +341,18 @@
       },
       "tables": {
         "name": "Reservar mesa",
-        "explain": "WhatsApp contesta solo: mira las mesas libres, reserva la mesa de quien escribe cuando tú dices que sí y le contesta.",
-        "confirm": "WhatsApp contestará solo: mira las mesas libres, reserva la mesa de quien escribe cuando tú digas que sí y le contesta. ¿Lo activas?",
+        "explain": "WhatsApp contesta solo: mira las mesas libres, reserva la mesa de quien escribe cuando tú dices que sí y le contesta. También responde a sus preguntas sobre tu negocio.",
+        "confirm": "WhatsApp contestará solo: mira las mesas libres, reserva la mesa de quien escribe cuando tú digas que sí y le contesta. También responde a sus preguntas sobre tu negocio. ¿Lo activas?",
         "done": "Listo. Escríbete desde otro móvil: “quiero mesa para dos mañana”.",
         "confirmSelf": "Las reservas se confirman solas",
         "review": "Cada reserva nueva te espera en Reservas con “Confirmar”.",
         "confirmError": "No se pudo guardar cómo se confirman las reservas. Inténtalo otra vez."
+      },
+      "questions": {
+        "name": "Contestar preguntas",
+        "explain": "WhatsApp contesta por sí solo a las preguntas sobre tu negocio (horario, dirección, carta o servicios y precios). No reserva: lo que no sabe te lo deja a ti.",
+        "confirm": "WhatsApp contestará por sí solo a las preguntas sobre tu negocio (horario, dirección, carta o servicios y precios). No reserva: lo que no sabe te lo deja a ti. ¿Lo activas?",
+        "done": "Listo. Escríbete desde otro móvil: “¿a qué hora abrís?”."
       }
     }
   }

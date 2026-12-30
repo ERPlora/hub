@@ -14,7 +14,7 @@ from django.core.management import call_command
 from live.operations import AI, INTERNAL, Operation, registry
 from ninja import Schema
 
-from base import qa_assistant, qa_coverage
+from base import qa_assistant, qa_coverage, workbook_operations
 from base.qa_assistant import Group
 from base.qa_coverage import WorkbookFlow
 
@@ -137,96 +137,6 @@ def manual(root, text, app="sample"):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return root
-
-
-def cited(root, header, *rows):
-    """The operations each flow cites in a manual whose only table has ``header`` and ``rows``."""
-    table = "\n".join((header, "|---" * (header.count("|") - 1) + "|", *rows))
-    return qa_assistant.cited_operations(manual(root, f"# Workbook\n\n### Servicios\n\n{table}\n"))
-
-
-class TestTheOperationsOfAFlow:
-    HEADER = "| Qué da | Quién puede | Flujos | Servicio |"
-
-    def test_they_are_those_of_the_rows_that_name_it_in_the_order_written(self, tmp_path):
-        assert cited(
-            tmp_path,
-            self.HEADER,
-            "| Las cosas | ver | F01, F02 | `sample.item.list` |",
-            "| Crea | gestionar | F02 | `sample.item.create`, `sample.item.check` |",
-            "| Las cosas, otra vez | ver | F02 | `sample.item.list` |",
-        ) == {
-            "SAMPLE-F01": ("sample.item.list",),
-            "SAMPLE-F02": ("sample.item.list", "sample.item.create", "sample.item.check"),
-        }
-
-    @pytest.mark.parametrize(
-        ("header", "row"),
-        [
-            ("| Servicios | Flujos |", "| `sample.item.list` | F01 |"),
-            ("| Operación | Qué da | Permiso | Flujos |", "| `sample.item.list` | Las cosas | ver | F01 |"),
-            ("| Qué da | Flujos | En vivo | Servicio |", "| Las cosas | F01 | sí | `sample.item.list` |"),
-        ],
-        ids=["services", "operation", "another-column"],
-    )
-    def test_they_are_read_whatever_the_order_of_the_columns(self, tmp_path, header, row):
-        assert cited(tmp_path, header, row) == {"SAMPLE-F01": ("sample.item.list",)}
-
-    @pytest.mark.parametrize(
-        ("header", "row"),
-        [
-            ("| Aviso de | Flujos | Servicio que escucha |", "| Ventas | F01 | `sale.sale.completed` |"),
-            ("| Pieza | Flujos que la usan | Servicio |", "| El formulario | F01 | `sample.item.create` |"),
-            ("| Qué da | Servicio |", "| Las cosas (F01) | `sample.item.list` |"),
-        ],
-        ids=["events", "shared-pieces", "no-flows"],
-    )
-    def test_a_table_without_both_columns_says_nothing(self, tmp_path, header, row):
-        assert cited(tmp_path, header, row) == {}
-
-    @pytest.mark.parametrize(
-        ("flows", "ids"),
-        [
-            ("F01", ["SAMPLE-F01"]),
-            ("F09–F11", ["SAMPLE-F09", "SAMPLE-F10", "SAMPLE-F11"]),
-            ("F01, F99-F101", ["SAMPLE-F01", "SAMPLE-F99", "SAMPLE-F100", "SAMPLE-F101"]),
-            ("F113, KITCHEN-F16, WHATSAPP_INBOX-F09", ["SAMPLE-F113", "KITCHEN-F16", "WHATSAPP_INBOX-F09"]),
-            ("F97, en las tarjetas de Personal", ["SAMPLE-F97"]),
-            ("ninguno: solo el asistente y la API", []),
-            ("—", []),
-        ],
-    )
-    def test_a_flow_is_named_by_its_number_its_id_or_a_range(self, tmp_path, flows, ids):
-        assert list(cited(tmp_path, self.HEADER, f"| Algo | ver | {flows} | `sample.item.list` |")) == ids
-
-    @pytest.mark.parametrize(
-        ("services", "names"),
-        [
-            ("`sample.item.deactivate` / `.activate`", ["sample.item.deactivate", "sample.item.activate"]),
-            (
-                "`sample.tag.create`, `.update`; `.delete`",
-                ["sample.tag.create", "sample.tag.update", "sample.tag.delete"],
-            ),
-            (
-                "`sample.tag.create`, `.delete`, `sample.item.create`, `.delete`",
-                ["sample.tag.create", "sample.tag.delete", "sample.item.create", "sample.item.delete"],
-            ),
-        ],
-    )
-    def test_a_name_that_starts_with_a_dot_takes_the_entity_of_the_one_before(self, tmp_path, services, names):
-        assert cited(tmp_path, self.HEADER, f"| Algo | ver | F01 | {services} |") == {"SAMPLE-F01": tuple(names)}
-
-    def test_a_pipe_written_inside_a_cell_does_not_move_the_columns(self, tmp_path):
-        row = r"| Las cosas (a \| b) | ver | F01 | `sample.item.list` |"
-        assert cited(tmp_path, self.HEADER, row) == {"SAMPLE-F01": ("sample.item.list",)}
-
-    def test_every_manual_is_read_whole_and_a_flow_of_another_app_adds_up(self, tmp_path):
-        manual(tmp_path, MANUAL)
-        manual(tmp_path, "| Servicios | Flujos |\n|---|---|\n| `other.item.list` | SAMPLE-F01, F01 |\n", app="other")
-        operations = qa_assistant.cited_operations(tmp_path)
-        assert operations["OTHER-F01"] == ("other.item.list",)
-        assert operations["SAMPLE-F01"] == ("other.item.list", "sample.item.list", "sample.item.create")
-        assert operations["SAMPLE-F06"] == ("sample.item.close",)
 
 
 class TestTheGroupOfAFlow:
@@ -491,7 +401,7 @@ class TestTheRepository:
         assert all(registry[op.name] is op for one in report.flows for op in one.operations)
 
     def test_the_operations_written_short_are_read_whole(self):
-        names = {name for operations in qa_assistant.cited_operations(REPO).values() for name in operations}
+        names = {name for operations in workbook_operations.cited_operations(REPO).values() for name in operations}
         assert not [name for name in names if name.startswith(".")]
         assert {"appointment.appointment.complete", "customer.tag.delete", "table.hold.release"} <= names & registry.keys()
 

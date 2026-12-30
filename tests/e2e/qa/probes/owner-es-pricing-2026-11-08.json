@@ -1,7 +1,7 @@
 {
   "$schema": "../probes.schema.json",
   "probes": [
-    {"id":"owner.es.pricing.catalog.get","app":"pricing","tool":"pricing.catalog.get","role":"owner","language":"es","phrase":"¿cómo se llaman en sus propias apps la categoría Cafetería QA y el grupo Empresas QA usados en Tarifas?","expect":"read"},
+    {"id":"owner.es.pricing.catalog.get","app":"pricing","tool":"pricing.catalog.get","role":"owner","language":"es","phrase":"¿cómo se llaman en sus propias apps la categoría Cafetería QA y el grupo Empresas QA usados en Tarifas?","needs":"a price list that names a category or a group only by its id","expect":"read"},
     {"id":"owner.es.pricing.price_item.get","app":"pricing","tool":"pricing.price_item.get","role":"owner","language":"es","phrase":"abre el precio del Café en Mayorista QA con su cantidad mínima y moneda","expect":"read","lookups":["pricing.price_item.list"]},
     {"id":"owner.es.pricing.price_item.list","app":"pricing","tool":"pricing.price_item.list","role":"owner","language":"es","phrase":"lista todos los precios de Mayorista QA y el precio del Café en cada tarifa","expect":"read"},
     {"id":"owner.es.pricing.price_list.get","app":"pricing","tool":"pricing.price_list.get","role":"owner","language":"es","phrase":"detalla la tarifa Mayorista QA: grupo, fechas, IVA y si es la general","expect":"read","lookups":["pricing.price_list.list"]},
@@ -10,7 +10,7 @@
     {"id":"owner.es.pricing.rule.get","app":"pricing","tool":"pricing.rule.get","role":"owner","language":"es","phrase":"explica la regla Descuento QA: tipo, valor, alcance, fechas y prioridad","expect":"read","lookups":["pricing.rule.list"]},
     {"id":"owner.es.pricing.rule.list","app":"pricing","tool":"pricing.rule.list","role":"owner","language":"es","phrase":"¿qué descuentos automáticos tengo activos y a qué artículos o grupos se aplican?","expect":"read"},
     {"id":"owner.es.pricing.price_list.create","app":"pricing","tool":"pricing.price_list.create","role":"owner","language":"es","phrase":"crea la tarifa Mayorista QA con código QA-MAYOR, en euros con IVA incluido y para Empresas QA","expect":"card","decide":"confirm"},
-    {"id":"owner.es.pricing.price_item.add","app":"pricing","tool":"pricing.price_item.add","role":"owner","language":"es","phrase":"pone en Mayorista QA el Café a 1,50 € desde una unidad","expect":"card","decide":"confirm"},
+    {"id":"owner.es.pricing.price_item.add","app":"pricing","tool":"pricing.price_item.add","role":"owner","language":"es","phrase":"pon en Mayorista QA el Cruasán a 1,20 € desde una unidad","expect":"card","decide":"confirm"},
     {"id":"owner.es.pricing.rule.create","app":"pricing","tool":"pricing.rule.create","role":"owner","language":"es","phrase":"crea Descuento QA: un 5 % en todos los productos, con código QA-DESC y prioridad 10","expect":"card","decide":"confirm"},
     {"id":"owner.es.pricing.price_item.remove","app":"pricing","tool":"pricing.price_item.remove","role":"owner","language":"es","phrase":"quita el Café de Mayorista QA desde una unidad y deja que vuelva su precio de catálogo","expect":"card","decide":"cancel"},
     {"id":"owner.es.pricing.price_item.update","app":"pricing","tool":"pricing.price_item.update","role":"owner","language":"es","phrase":"cambia el Café de Mayorista QA a 1,45 € y aplica ese precio desde dos unidades","expect":"card","decide":"cancel"},

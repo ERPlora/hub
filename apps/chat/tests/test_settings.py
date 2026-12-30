@@ -4,11 +4,12 @@ them, with the page's address for its link and its QR code."""
 import pytest
 from django.conf import settings as django_settings
 from live.errors import PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat import events
 from apps.chat.models import Settings
 from apps.chat.schemas import NoIn, SettingsIn, SettingsOut
+from base.assistant.tools import is_tool
 
 from .conftest import HUB_DB, A, ctx_for, run
 from .conftest import events as recorded
@@ -20,7 +21,7 @@ def test_declarations():
     read, write = get("chat.settings.get"), get("chat.settings.update")
     assert (read.kind, read.permission, read.input, read.output) == ("query", "chat.manage", NoIn, SettingsOut)
     assert (write.kind, write.permission, write.input, write.output) == ("command", "chat.manage", SettingsIn, SettingsOut)
-    assert read.ai_spec() == write.ai_spec() == INTERNAL
+    assert (is_tool(read), is_tool(write)) == (True, True)
     # Only its database: a cut before the COMMIT runs it again.
     assert write.repeatable is True
 
