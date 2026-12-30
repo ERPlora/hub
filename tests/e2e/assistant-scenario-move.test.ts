@@ -32,6 +32,13 @@ describe('moveRequest', () => {
     expect(system).toMatch(/refuses[\s\S]*wins|refuses[\s\S]*over/i);
     expect(moveRequest(choice, 'x', '').body.messages[1].content).toContain('(no answer)');
   });
+
+  it("asks the owner's model of Anthropic with its own API, the instructions apart", () => {
+    const request = moveRequest(ownerChoice({ QA_OWNER_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'k' }), 'x', 'y');
+    expect(request.url).toBe('https://api.anthropic.com/v1/messages');
+    expect(request.body.system).toContain('asks_datum');
+    expect(request.body.messages).toEqual([{ role: 'user', content: expect.stringContaining('The assistant replied: y') }]);
+  });
 });
 
 describe('parseMoveKind', () => {

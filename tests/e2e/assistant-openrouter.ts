@@ -1,7 +1,17 @@
-// The shared call to a model through OpenRouter, used by the simulated owner (assistant-owner.ts) and the first-move
-// classifier (assistant-scenario-move.ts): posts with the key and a timeout, reads the answer or fails with the status,
-// adds up what several answers spent, and asks once more when the model says nothing. Pure but for the fetch it is
-// given, so Vitest proves it (assistant-openrouter.test.ts).
+// The shared call to the model of the simulated owner (assistant-owner.ts) and the first-move classifier
+// (assistant-scenario-move.ts), through OpenRouter or straight from Anthropic with its own API: builds the request of
+// each, posts it with the key and a timeout, reads the answer as one shape or fails with the status, adds up what several
+// answers spent, and asks once more when the model says nothing. Pure but for the fetch it is given, so Vitest proves it
+// (assistant-openrouter.test.ts).
+
+export type ChatProvider = 'openrouter' | 'anthropic';
+
+/** A model to talk to: who serves it, its id there and the base of its API. */
+export interface ChatModel {
+  provider: ChatProvider;
+  model: string;
+  baseUrl: string;
+}
 
 export interface CallDeps {
   fetcher: (url: string, init: RequestInit) => Promise<Response>;
@@ -23,22 +33,68 @@ export interface Spent {
   costUsd: number | null;
 }
 
+/** What both providers take, each its own fields: the instructions go in `messages` for OpenRouter and in `system` for
+ *  Anthropic, whose current models refuse a sampling setting and take their least thinking as `output_config`. */
+export interface ChatBody {
+  model: string;
+  max_tokens: number;
+  messages: { role: string; content: string }[];
+  system?: string;
+  temperature?: number;
+  reasoning?: { effort: string };
+  usage?: { include: boolean };
+  output_config?: { effort: string };
+}
+
 export interface ModelRequest {
+  provider: ChatProvider;
   url: string;
-  body: unknown;
+  body: ChatBody;
+}
+
+/** The request that asks `model` to answer `user` under `system`, with the least randomness and thinking it allows. */
+export function chatRequest(model: ChatModel, system: string, user: string): ModelRequest {
+  if (model.provider === 'anthropic') {
+    const body = { model: model.model, max_tokens: 2000, output_config: { effort: 'low' }, system, messages: [{ role: 'user', content: user }] };
+    return { provider: 'anthropic', url: `${model.baseUrl}/messages`, body };
+  }
+  const messages = [
+    { role: 'system', content: system },
+    { role: 'user', content: user },
+  ];
+  // The model reasons before it answers, and on this endpoint it cannot be turned off: the least of it, and room for the
+  // answer after it (with 400 tokens, a long conversation left the answer empty).
+  const body = { model: model.model, temperature: 0, reasoning: { effort: 'minimal' }, max_tokens: 2000, usage: { include: true }, messages };
+  return { provider: 'openrouter', url: `${model.baseUrl}/chat/completions`, body };
+}
+
+const headersOf = (provider: ChatProvider, key: string): Record<string, string> =>
+  provider === 'anthropic'
+    ? { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' }
+    : { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
+
+interface AnthropicAnswer {
+  content?: { type?: string; text?: string }[];
+  usage?: { input_tokens?: number; output_tokens?: number };
+}
+
+/** Anthropic's answer as OpenRouter's: its text blocks joined (a thinking block is not the answer) and its tokens. */
+function fromAnthropic(answer: AnthropicAnswer): Completion {
+  const text = (answer.content ?? []).filter((block) => block.type === 'text').map((block) => block.text ?? '').join('');
+  return { choices: [{ message: { content: text } }], usage: { prompt_tokens: answer.usage?.input_tokens ?? 0, completion_tokens: answer.usage?.output_tokens ?? 0 } };
 }
 
 /** Posts the request with the key and reads the answer; a refusal says the status and what the API said, never the key. */
 export async function completion(deps: CallDeps, request: ModelRequest): Promise<Completion> {
   const response = await deps.fetcher(request.url, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${deps.key}`, 'Content-Type': 'application/json' },
+    headers: headersOf(request.provider, deps.key),
     body: JSON.stringify(request.body),
     signal: AbortSignal.timeout(deps.timeoutMs ?? 120_000),
   });
   const body = await response.text();
   if (!response.ok) throw new Error(`the model answered ${response.status}: ${body.slice(0, 300)}`);
-  return JSON.parse(body) as Completion;
+  return request.provider === 'anthropic' ? fromAnthropic(JSON.parse(body) as AnthropicAnswer) : (JSON.parse(body) as Completion);
 }
 
 /** Adds up what two spends cost; an unknown cost on either side stays unknown, never zero. */

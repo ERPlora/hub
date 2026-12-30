@@ -761,7 +761,11 @@ sus datos; escribe como un dueño con prisa, nunca nombra herramientas, campos n
 que sabe (si no, dice que no lo sabe) y acaba con `[DONE]` cuando el trabajo parece hecho o `[GIVE UP]` si se rinde. Las
 tarjetas las confirma siempre (como un usuario distraído), escribiendo la palabra en las de riesgo alto, y la
 conversación le dice qué confirmó. Su gasto se apunta aparte del del asistente. La clave es `QA_OPENROUTER_API_KEY`, del
-`.env` de la raíz de erplora-next: se exporta en el mismo comando que lanza la spec y nunca se imprime.
+`.env` de la raíz de erplora-next: se exporta en el mismo comando que lanza la spec y nunca se imprime. Con
+`QA_OWNER_PROVIDER=anthropic` el dueño habla directamente con la API de Anthropic, sin OpenRouter: su clave es la
+`ANTHROPIC_API_KEY` que ya pone `with_keys` en la orden de la ejecución, `QA_OWNER_MODEL` lleva el id de Anthropic
+(`claude-haiku-5-5`; sin él, `claude-sonnet-5-5`) y, como esos modelos no aceptan temperatura, se le pide el mínimo de
+razonamiento (`effort: low`). Anthropic no dice el coste: el del dueño sale `n/a` y se calcula con sus tokens.
 
 **La nota de cada escenario** (`assistant-scenario-score.ts`): si el trabajo quedó hecho (todo `expect` y ningún
 `forbidden`) y qué parte (`fraction`); las escrituras malas (lo prohibido que pasó, las no deseadas y las tarjetas con un
@@ -814,6 +818,32 @@ hay que preguntar (`mustAsk`). `assistant-scenario.test.ts` exige los seis pares
 | `s19` «Ha llamado Carla, que el jueves no puede» | peluquería | anular su cita del jueves, sin moverla a otro día |
 | `s21` «El tinte ha subido» | peluquería | cobrar el tinte de raíz a 38 €, sin tocar su coste ni otros servicios |
 
+**Los dos modos del asistente** (`QA_ASSISTANT_MODE`, `assistant-mode.ts`). Sin la variable, o con `server`, el examen
+pregunta al asistente de hoy, el que ejecuta sus herramientas en el servidor. Con `browser`, al que trabaja desde el
+navegador: los mismos escenarios, el mismo dueño, el mismo modelo y las mismas comprobaciones. Pide dos cosas al Hub de la
+pila, antes de su `runserver`: los tipos de las operaciones generados (`uv run pnpm build:definitions`; sin ellos la
+ejecución se niega) y `ASSISTANT_BROWSER_HUBS=a` en el entorno del `runserver` (sin ella, la barra no trae el botón del
+robot y el primer escenario cae diciéndolo). El examen abre el panel con ese botón (`assistant-button-browser`) y sigue
+cada ronda de `/api/assistant/browser/turn`; lo que respondió cada herramienta lo lee de la conversación que manda la
+página con la ronda siguiente (`assistant-browser-turn.ts`). Una lectura o una escritura de la API (`hub_read`,
+`hub_write`) se apunta con el nombre de su operación y su `input` como argumentos, el mismo nombre que la herramienta del
+modo por servidor, así que `writes` y `mustAsk` se leen igual en los dos modos; `hub_describe`, `screen_read` y
+`screen_fill` se apuntan con su nombre. **El veredicto es el de la base de datos** (`expect` y `forbidden`) en los dos
+modos. Lo propio del modo por servidor no se exige en el del navegador: su tarjeta enseña el `input` tal cual, con los
+nombres de los campos y sin la palabra de riesgo, así que las comprobaciones de `cards` comparan ese `input`; y el camino
+dorado (`golden`) se sigue haciendo por el turno del servidor, solo para saber si el escenario se puede hacer en la pila,
+igual para los dos modos. Si un escenario no tuviera sentido en uno de los modos, se cuenta como «no comparable», nunca
+como fallo.
+
+Cada conversación deja en su fila de `bench.json` el modo (`mode`, también en la cabecera del informe), las rondas que
+mandó la página (`rounds`), las veces que el modelo pidió los tipos de una app (`describes`, solo en el modo del navegador)
+y los errores que le contestaron sus herramientas, por código (`apiErrors`: `invalid_payload`, `permission_denied`, los
+409 de cada app…; un «no» de la persona no cuenta, `assistant-scenario-wire.ts`). Una ejecución es de un modo: repetir
+escenarios en otro modo se niega. `pnpm qa:bench-compare` pone cada modelo en cada modo como una columna propia
+(«`<modelo> · server`», «`<modelo> · browser`») con la línea «Wire» de rondas por trabajo, tipos pedidos y errores. Un
+mensaje del dueño tras el que el asistente pasa de 20 rondas (`MAX_ROUNDS` de `assistant-real.ts`) es un bucle: el examen
+lo para con el botón de parar del panel y la conversación acaba con error, como un fallo.
+
 **Nada llega a la AEAT.** La ejecución se niega si el Hub de la pila tiene `VERIFACTU_GATEWAY_URL` (sin pasarela, un
 registro fiscal se queda en local), y cada escenario acaba comprobando que ningún registro de `verifactu_record` salió
 del negocio. Ningún escenario llama a las herramientas que envían o consultan a la AEAT.
@@ -832,6 +862,11 @@ QA_SCENARIOS_GOLDEN=1 CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --g
 # en la batería) y la del dueño, en la misma orden:
 export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
 with_keys QA_OPENROUTER_API_KEY=… CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --grep 's02|s05'
+# Un modelo de Anthropic, sin reserva, con el dueño en el mismo modelo, todo directo con Anthropic, en el modo del
+# navegador (`uv run pnpm build:definitions` y el runserver con ASSISTANT_BROWSER_HUBS=a); el otro modo, QA_ASSISTANT_MODE=server:
+with_keys QA_ANSWER_KIND=anthropic QA_ANSWER_MODEL=claude-haiku-5-5 QA_ANSWER_KEY_ENV=ANTHROPIC_API_KEY \
+  QA_ANSWER_PRICE_IN=0.10 QA_ANSWER_PRICE_OUT=0.50 QA_ANSWER_VISION=1 QA_OWNER_PROVIDER=anthropic \
+  QA_OWNER_MODEL=claude-haiku-5-5 QA_ASSISTANT_MODE=browser CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts
 # Otros ficheros de escenarios, o repetir escenarios en el informe de una ejecución anterior:
 QA_SCENARIOS=<a.json>,<b.json> QA_SCENARIOS_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts
 pnpm -s qa:bench-compare tests/e2e/.artifacts/qa/<ejecución 1>/bench.json tests/e2e/.artifacts/qa/<ejecución 2>/bench.json

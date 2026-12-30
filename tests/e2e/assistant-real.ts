@@ -9,6 +9,7 @@ import { expect, type Page, type Response } from '@playwright/test';
 
 import { HUB_DIR, REPO_DIR } from './paths';
 import { cleanupCommand, type Meta, observe, redact, type Seeded } from './assistant-battery';
+import { turnMode } from './assistant-mode';
 import { answers, box, card, panel, send } from './assistant-panel';
 import { seedCommand, seedSecrets } from './assistant-seed';
 import { STACK } from './stack';
@@ -20,6 +21,8 @@ export const SAAS_DIR = process.env.E2E_SAAS_DIR ?? '';
 export const SECRETS = seedSecrets(process.env);
 /** A real model may think for a while: one turn, card included. */
 export const TURN_MS = 240_000;
+/** More rounds than this after one message is a model calling tools in a loop: the turn is stopped and fails. */
+export const MAX_ROUNDS = 20;
 
 /** A command of the stack's Hub or SaaS; its output without any key. */
 export function run(file: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): string {
@@ -79,11 +82,18 @@ export function cleanUpRealProviders(emails: string[]): void {
   run(command.file, command.args, SAAS_DIR, command.env);
 }
 
+/** The turn stopped from the panel, as a person stops it, and failed: it went past `MAX_ROUNDS` rounds. */
+async function cutLoop(page: Page, label: string): Promise<never> {
+  await panel(page).locator('[data-testid="assistant-stop"]').click({ timeout: 5_000 }).catch(() => undefined);
+  throw new Error(`${label}: more than ${MAX_ROUNDS} rounds after one message, stopped as a loop`);
+}
+
 /**
  * Asks `question` and follows the turn to its end: a card is confirmed (typing its word when it asks one) or cancelled
- * as `decide` says; returns every streamed answer of `/api/assistant/turn` (also kept in `bodies`, so a turn that
- * never ends still shows what it streamed), what was decided and when the last answer had come. `label` names the
- * question in a timeout.
+ * as `decide` says; returns every streamed answer of the turn, in either mode of the assistant (also kept in `bodies`,
+ * so a turn that never ends still shows what it streamed), what was decided and when the last answer had come. In the
+ * browser's mode the page sends what its tools answered with the next round: each round's request goes to `sent`.
+ * `label` names the question in a timeout; a turn of more than `MAX_ROUNDS` rounds is stopped and fails.
  */
 export async function converse(
   page: Page,
@@ -91,11 +101,16 @@ export async function converse(
   decide: 'confirm' | 'cancel',
   label: string,
   bodies: string[] = [],
+  sent: string[] = [],
 ): Promise<{ bodies: string[]; decided: 'confirmed' | 'cancelled' | 'none'; endedAt: number }> {
   const reading: Promise<void>[] = [];
   let endedAt = Date.now();
+  let rounds = 0;
   const heard = (response: Response) => {
-    if (!response.url().endsWith('/api/assistant/turn')) return;
+    const mode = turnMode(response.url());
+    if (!mode) return;
+    rounds += 1;
+    if (mode === 'browser') sent.push(response.request().postData() ?? '');
     reading.push(
       response.text().then(
         (text) => {
@@ -116,6 +131,7 @@ export async function converse(
     const deadline = Date.now() + TURN_MS;
     let idleSince = 0;
     while (Date.now() < deadline) {
+      if (rounds > MAX_ROUNDS) await cutLoop(page, label);
       if (await card(page).isVisible()) {
         idleSince = 0;
         await Promise.all(reading);

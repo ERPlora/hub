@@ -14,6 +14,8 @@
 // a VeriFactu gateway, and every scenario ends checking that no fiscal record left the business.
 // `QA_SCENARIOS_GOLDEN=1` runs only the golden paths (no model, no keys). With the model, QA_REAL_PROVIDER=1, the keys
 // and the stack's SaaS, as the probes (README «Los escenarios del asistente»). Writes `.artifacts/qa/<run>/bench.json`.
+// `QA_ASSISTANT_MODE=browser` asks the assistant that works from the browser instead of the server's (assistant-mode.ts):
+// the same scenarios, owner and checks, its calls read by operation (assistant-browser-turn.ts).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -31,7 +33,9 @@ import { goldenCommand, parseStepResults, runSteps, type StepsRun } from '../ass
 import { ownName, renameSql, runBusinessName } from '../assistant-run-name';
 import { type Spent, sumSpent } from '../assistant-openrouter';
 import { askOwner, type Exchange, ownerChoice, type OwnerDeps } from '../assistant-owner';
-import { openPanelAtHome } from '../assistant-panel';
+import { browserTurn } from '../assistant-browser-turn';
+import { assistantMode } from '../assistant-mode';
+import { openBrowserPanelAtHome, openPanelAtHome } from '../assistant-panel';
 import { notRunnable, SENT_SQL } from '../assistant-precheck';
 import { cleanUpRealProviders, converse, emptyMonth, run, saasSql, SECRETS, seedRealProviders, TURN_MS } from '../assistant-real';
 import { type Check, loadedScenarios, type Scenario, type ToolStep } from '../assistant-scenario';
@@ -40,12 +44,14 @@ import { type EndedBy, type ScenarioMeasured, scenarioRow, withScenario } from '
 import { classifyOpening } from '../assistant-scenario-move';
 import { checked, type CheckResult, scoreScenario, type ScenarioTurn } from '../assistant-scenario-score';
 import { cardLine, scenarioTurn } from '../assistant-scenario-turn';
+import { addWire, NO_WIRE, type Wire, wireOf } from '../assistant-scenario-wire';
 import { answerChoice } from '../assistant-seed';
 import { madridToday } from '../assistant-setup';
 import { copyCountStatement, dropCopyStatements, onServer, restoreStatements, snapshotStatements } from '../assistant-snapshot';
 
 const REAL = process.env.QA_REAL_PROVIDER === '1';
 const GOLDEN = process.env.QA_SCENARIOS_GOLDEN === '1';
+const MODE = assistantMode(process.env);
 test.skip(!REAL && !GOLDEN, 'scenarios: QA_REAL_PROVIDER=1 with the model, or QA_SCENARIOS_GOLDEN=1 for their golden paths (tests/e2e/README.md)');
 // A card whose button never becomes usable ends the conversation with why, instead of holding the test to its timeout.
 test.use({ actionTimeout: 60_000 });
@@ -54,6 +60,7 @@ const RUN = (process.env.QA_SCENARIOS_RUN || process.env.PW_RUN_ID || 'run').rep
 const QA_DIR = join(ARTIFACTS, 'qa', RUN);
 const BENCH = join(QA_DIR, 'bench.json');
 const CORPUS = join(HUB_DIR, 'tests', 'e2e', 'qa', 'scenarios');
+const DEFINITIONS = join(HUB_DIR, 'frontend', 'definitions');
 const GIVEN = (process.env.QA_SCENARIOS ?? '').split(',').map((path) => path.trim()).filter(Boolean);
 const FILES = GIVEN.length ? GIVEN : readdirSync(CORPUS).filter((name) => name.endsWith('.json')).sort().map((name) => join(CORPUS, name));
 const SCENARIOS = loadedScenarios(FILES.map((path) => ({ source: relative(HUB_DIR, path), text: readFileSync(path, 'utf8') })));
@@ -127,6 +134,7 @@ function bench(scenario: Scenario, measured: ScenarioMeasured): void {
     corpus: SCENARIOS.length,
     sample: null,
     owner: { model: ownerChoice(process.env).model },
+    mode: MODE,
   };
   const kept = existsSync(BENCH) ? (JSON.parse(readFileSync(BENCH, 'utf8')) as BenchReport) : null;
   const report = withScenario(kept, meta, scenarioRow(scenario, measured), ORDER);
@@ -159,25 +167,33 @@ interface Talked {
   endedBy: EndedBy;
   owner: Spent;
   error: string | null;
+  wire: Wire;
 }
+
+/** One owner message as the score reads it, in the run's mode: the rounds it streamed and what the page sent. */
+const turnOf = (message: string, bodies: string[], sent: string[]): ScenarioTurn =>
+  MODE === 'browser' ? browserTurn(message, bodies, sent) : scenarioTurn(message, bodies);
 
 /** The whole conversation: the opening with its files, then the owner's answers, until it ends or the turns run out. */
 async function conversation(page: Page, scenario: Scenario, files: AttachedFile[], deps: OwnerDeps): Promise<Talked> {
-  const talked: Talked = { turns: [], endedBy: 'turn_limit', owner: { tokensIn: 0, tokensOut: 0, costUsd: 0 }, error: null };
+  const talked: Talked = { turns: [], endedBy: 'turn_limit', owner: { tokensIn: 0, tokensOut: 0, costUsd: 0 }, error: null, wire: NO_WIRE };
   const seen: Exchange[] = [];
   let message = scenario.opening;
   for (let index = 0; index < scenario.maxTurns; index++) {
     enoughMessages();
     await attach(page, index ? [] : files);
     const bodies: string[] = [];
+    const sent: string[] = [];
     try {
-      await converse(page, message, 'confirm', `${scenario.id} turn ${index + 1}`, bodies);
+      await converse(page, message, 'confirm', `${scenario.id} turn ${index + 1}`, bodies, sent);
     } catch (error) {
-      talked.turns.push(scenarioTurn(message, bodies));
+      talked.turns.push(turnOf(message, bodies, sent));
+      talked.wire = addWire(talked.wire, wireOf(bodies, sent));
       return { ...talked, endedBy: 'error', error: (error as Error).message.split('\n')[0] };
     }
-    const turn = scenarioTurn(message, bodies);
+    const turn = turnOf(message, bodies, sent);
     talked.turns.push(turn);
+    talked.wire = addWire(talked.wire, wireOf(bodies, sent));
     seen.push({ who: 'owner', text: message }, { who: 'assistant', text: turn.assistant, cards: turn.cards.map((card) => cardLine(card, scenario.language)) });
     if (index + 1 === scenario.maxTurns) break;
     let reply: Awaited<ReturnType<typeof askOwner>>;
@@ -203,7 +219,7 @@ async function asked(browser: Browser, scenario: Scenario, files: AttachedFile[]
   const { context, page } = await hostPage(browser, A, { next: '/', viewport: { width: 1440, height: 900 } });
   try {
     await context.addCookies([{ name: 'django_language', value: scenario.language, domain: new URL(A).hostname, path: '/' }]);
-    await openPanelAtHome(page);
+    await (MODE === 'browser' ? openBrowserPanelAtHome(page) : openPanelAtHome(page));
     const talked = await conversation(page, scenario, files, deps);
     const wallMs = Date.now() - started;
     await capture(page, `qa/${RUN}/${scenario.id}`).catch(() => undefined);
@@ -218,7 +234,8 @@ async function asked(browser: Browser, scenario: Scenario, files: AttachedFile[]
       return errors.length === turn.errors.length ? turn : { ...turn, errors };
     });
     const score = scoreScenario(scenario, checks, turns);
-    return { status: 'scored', why: null, score, checks, turns, endedBy: talked.endedBy, wallMs, usage: parseUsage(saasSql(USAGE_SQL)), owner: talked.owner, moveKind: moved.kind };
+    const usage = parseUsage(saasSql(USAGE_SQL));
+    return { status: 'scored', why: null, score, checks, turns, endedBy: talked.endedBy, wallMs, usage, owner: talked.owner, moveKind: moved.kind, mode: MODE, wire: talked.wire };
   } finally {
     // The scenario is measured by now: a context that cannot save its trace says so and loses nothing.
     await context.close().catch((error: Error) => console.warn(`${scenario.id}: the browser context did not close: ${error.message}`));
@@ -231,6 +248,10 @@ test.beforeAll(async ({ browser }) => {
   expect(process.env.VERIFACTU_GATEWAY_URL ?? '', 'a scenario run never has a VeriFactu gateway').toBe('');
   const configured = run('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', 'from apps.verifactu import gateway; print(gateway.configured())'], HUB_DIR, process.env);
   expect(configured.trim().split('\n').at(-1), 'the Hub of the stack has a VeriFactu gateway: unset VERIFACTU_GATEWAY_URL').toBe('False');
+  if (MODE === 'browser') {
+    const built = existsSync(DEFINITIONS) && readdirSync(DEFINITIONS).some((name) => name.endsWith('.d.ts'));
+    expect(built, 'the browser\'s assistant reads the types of the operations: run `uv run pnpm build:definitions` before the Hub').toBe(true);
+  }
   if (REAL) seedRealProviders();
   // The owner signs in once, so its membership exists before the copy every scenario starts from.
   const { context } = await hostPage(browser, A, { next: '/' });
@@ -260,13 +281,13 @@ for (const scenario of SCENARIOS) {
       return;
     }
     if (problem) {
-      bench(dated, { status: 'excluded', why: problem });
+      bench(dated, { status: 'excluded', why: problem, mode: MODE });
       test.skip(true, `excluded: ${problem}`);
     }
     const files = await filesOf(browser, dated);
     const why = notRunnable(dated, answerChoice(process.env).vision);
     if (why) {
-      bench(dated, { status: 'not_runnable', why });
+      bench(dated, { status: 'not_runnable', why, mode: MODE });
       test.skip(true, why);
     }
     const measured = await asked(browser, dated, files);

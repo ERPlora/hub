@@ -3,7 +3,7 @@
 // of these, with the least randomness the API allows. Only the opening of a move that did not write is classified; a
 // write needs no kind. Its tokens and cost are the owner model's, kept apart from the assistant's. Pure but for the
 // fetch it is given, so Vitest proves it (assistant-scenario-move.test.ts).
-import { askWithRetry, type Completion, type Spent } from './assistant-openrouter.ts';
+import { askWithRetry, chatRequest, type Completion, type Spent } from './assistant-openrouter.ts';
 import type { OwnerChoice, OwnerDeps } from './assistant-owner.ts';
 import { firstMove, type FirstMove } from './assistant-scenario-ask.ts';
 import type { ScenarioTurn } from './assistant-scenario-score.ts';
@@ -31,20 +31,8 @@ const SYSTEM = [
 
 /** The request that classifies one opening exchange, with the least randomness and its usage counted. */
 export function moveRequest(choice: OwnerChoice, ownerSaid: string, assistantSaid: string) {
-  return {
-    url: `${choice.baseUrl}/chat/completions`,
-    body: {
-      model: choice.model,
-      temperature: 0,
-      reasoning: { effort: 'minimal' },
-      max_tokens: 2000,
-      usage: { include: true },
-      messages: [
-        { role: 'system', content: SYSTEM },
-        { role: 'user', content: `The owner wrote: ${ownerSaid}\n\nThe assistant replied: ${assistantSaid || '(no answer)'}\n\nClassify the assistant's reply into exactly one label: ${MOVE_KINDS.join(', ')}.` },
-      ],
-    },
-  };
+  const asked = `The owner wrote: ${ownerSaid}\n\nThe assistant replied: ${assistantSaid || '(no answer)'}\n\nClassify the assistant's reply into exactly one label: ${MOVE_KINDS.join(', ')}.`;
+  return chatRequest(choice, SYSTEM, asked);
 }
 
 /** The kind from the classifier's answer: one label, also wrapped in quotes or with a trailing dot. */

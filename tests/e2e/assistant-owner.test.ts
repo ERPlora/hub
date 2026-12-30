@@ -24,13 +24,28 @@ const transcript: Exchange[] = [
 
 describe('ownerChoice', () => {
   it('is Sonnet through OpenRouter unless QA_OWNER_MODEL names another, with the key read from its variable', () => {
-    expect(ownerChoice({ QA_OPENROUTER_API_KEY: 'k' })).toEqual({ model: OWNER_DEFAULT, baseUrl: 'https://openrouter.ai/api/v1', keyEnv: 'QA_OPENROUTER_API_KEY' });
+    expect(ownerChoice({ QA_OPENROUTER_API_KEY: 'k' })).toEqual({ provider: 'openrouter', model: OWNER_DEFAULT, baseUrl: 'https://openrouter.ai/api/v1', keyEnv: 'QA_OPENROUTER_API_KEY' });
     expect(OWNER_DEFAULT).toBe('anthropic/claude-sonnet-5.5');
     expect(ownerChoice({ QA_OPENROUTER_API_KEY: 'k', QA_OWNER_MODEL: 'openai/gpt-5.5' }).model).toBe('openai/gpt-5.5');
   });
 
   it('stops a run without the key, saying which variable to export', () => {
     expect(() => ownerChoice({})).toThrow(/QA_OPENROUTER_API_KEY/);
+  });
+
+  it("is the same Sonnet straight from Anthropic with QA_OWNER_PROVIDER=anthropic, its key the provider's own", () => {
+    expect(ownerChoice({ QA_OWNER_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'k' })).toEqual({
+      provider: 'anthropic',
+      model: 'claude-sonnet-5-5',
+      baseUrl: 'https://api.anthropic.com/v1',
+      keyEnv: 'ANTHROPIC_API_KEY',
+    });
+    expect(ownerChoice({ QA_OWNER_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'k', QA_OWNER_MODEL: 'claude-haiku-5-5' }).model).toBe('claude-haiku-5-5');
+    expect(() => ownerChoice({ QA_OWNER_PROVIDER: 'anthropic', QA_OPENROUTER_API_KEY: 'k' })).toThrow(/ANTHROPIC_API_KEY/);
+  });
+
+  it('stops a run that names a provider it does not know', () => {
+    expect(() => ownerChoice({ QA_OWNER_PROVIDER: 'gemini', QA_OPENROUTER_API_KEY: 'k' })).toThrow(/QA_OWNER_PROVIDER.*openrouter.*anthropic/);
   });
 });
 
@@ -70,6 +85,19 @@ describe('ownerRequest', () => {
     expect(asked).toContain('YOU: Añade la tarta de zanahoria a 5,50');
     expect(asked).toContain('ASSISTANT: Hecho.');
     expect(asked).toContain('[On the screen you confirmed: Crear producto: Tarta de zanahoria]');
+  });
+
+  it("asks Anthropic's model with its own API: the instructions apart, the least thinking and no sampling setting", () => {
+    const request = ownerRequest(ownerChoice({ QA_OWNER_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'k' }), scenario, transcript);
+    expect(request.provider).toBe('anthropic');
+    expect(request.url).toBe('https://api.anthropic.com/v1/messages');
+    expect(request.body).toEqual({
+      model: 'claude-sonnet-5-5',
+      max_tokens: 2000,
+      output_config: { effort: 'low' },
+      system: ownerSystem(scenario),
+      messages: [{ role: 'user', content: expect.stringContaining('YOU: Añade la tarta de zanahoria a 5,50') }],
+    });
   });
 });
 
