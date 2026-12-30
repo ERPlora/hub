@@ -8,6 +8,7 @@ import { defineComponent, h, ref } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { mountScreen, settle } from './__tests__/screen';
+import { wait } from './layer';
 import type { ScreenReading } from './reading';
 import { screenTools } from './tools';
 
@@ -15,15 +16,35 @@ vi.mock('@ionic/vue', async (importOriginal) => (await import('./__tests__/overl
 
 const CALL: PageCall = { call_id: 'c1', continuation: null, confirm: vi.fn(), read: [], attached: false, files: [] };
 
-/** The app's router, at the reservations. */
-async function reservations() {
+/** The app's router, at the reservations, with the pages as Ionic's outlet shows them: a screen it goes to for the
+ *  first time comes in `showAfter` ms later, titled with its path; one it goes back to shows at once, below the page
+ *  that leaves, which stays on top until it has slid away, `showAfter` ms later. */
+async function reservations(showAfter = 0) {
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)*', component: defineComponent({ render: () => null }) }] });
   await router.push('/reservation/reservations');
+  const pages = new Map<string, HTMLElement>();
+  const pageAt = (path: string) => pages.get(path) ?? (path === '/reservation/reservations' ? document.querySelector<HTMLElement>('[data-testid="shown"]') : null);
+  router.afterEach((to, from) => {
+    if (to.path === from.path) return;
+    const leaving = pageAt(from.path);
+    let coming = pageAt(to.path);
+    if (coming) coming.classList.remove('ion-page-hidden');
+    else {
+      coming = Object.assign(document.createElement('div'), { className: 'ion-page' });
+      coming.append(Object.assign(document.createElement('ion-title'), { textContent: to.path }));
+      pages.set(to.path, coming);
+    }
+    const page = coming;
+    setTimeout(() => {
+      if (!page.isConnected) document.querySelector('ion-router-outlet')?.append(page);
+      leaving?.classList.add('ion-page-hidden');
+    }, showAfter);
+  });
   return router;
 }
 
-async function bookings() {
-  const router = await reservations();
+async function bookings(showAfter = 0) {
+  const router = await reservations(showAfter);
   const model = { open: ref(false), name: ref(''), code: ref('B-1'), channel: ref('web'), today: ref(true), day: ref('') };
   const { page } = await mountScreen(() => [
     h(IonButton, { 'aria-label': 'New booking', title: 'New booking', onClick: () => (model.open.value = true) }),
@@ -93,6 +114,31 @@ describe('screen_read', () => {
     expect((await read({ route: '/customer/customers' })).route).toBe('/customer/customers');
     expect(router.currentRoute.value.fullPath).toBe('/customer/customers');
     await expect(read({ route: 'https://example.com' })).rejects.toThrow('Give a route of this app');
+  });
+
+  it('reads the page of the route once it shows, also when it shows after the screen has gone quiet', async () => {
+    const { read } = await bookings(400);
+    expect((await read({ route: '/customer/customers' })).title).toBe('/customer/customers');
+  });
+
+  it('reads the page it goes back to, not the one leaving, which stays on top until it has slid away', async () => {
+    const { read, router } = await bookings(400);
+    await router.push('/customer/customers');
+    await wait(500);
+    expect((await read({ route: '/reservation/reservations' })).buttons.map(({ label }) => label)).toEqual(['New booking']);
+  });
+
+  it('reads the route already open again at once, with no wait for a page that will not come', async () => {
+    const { read } = await bookings();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    try {
+      let done = false;
+      void read({ route: '/reservation/reservations' }).then(() => (done = true));
+      await vi.advanceTimersByTimeAsync(500);
+      expect(done).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('goes to another route and presses nothing when it is given a number too, which is of the reading before', async () => {
@@ -238,7 +284,7 @@ describe('screen_fill and the on-screen keyboard', () => {
       h(FormModal, { open: open.value, 'onUpdate:open': (v: boolean) => (open.value = v), title: 'New booking', submitLabel: 'Book', testid: 'booking' }, () => [
         h(IonInput, { label: 'Name', ...bound('name') }),
         h(IonTextarea, { label: 'Notes', ...bound('notes') }),
-        h(IonInput, { label: 'Party', type: 'number', ...bound('party') }),
+        h(IonInput, { label: 'Party', type: 'number', inputmode: 'decimal', ...bound('party') }),
         h(Combo, { label: 'Table', options: tables, debounce: 0, ...bound('table') }),
         h(DateField, { label: 'Date', testid: 'date', ...bound('day') }),
         h(TimeField, { label: 'Time', testid: 'time', ...bound('time') }),
@@ -269,5 +315,27 @@ describe('screen_fill and the on-screen keyboard', () => {
     expect(JSON.stringify(values.value[key])).toBe(JSON.stringify(model));
     expect(typing()).toBe(false);
     expect(document.querySelector('ion-modal')!.contains(document.activeElement)).toBe(false);
+  });
+
+  it('keeps the keyboard down while it fills: a box that takes the focus meanwhile asks for none, and each gets its own back', async () => {
+    const { fill, window } = await booking();
+    const modes = () => [...document.querySelectorAll('ion-modal input, ion-modal textarea')].map((box) => box.getAttribute('inputmode'));
+    const before = modes();
+    const asked: (string | null)[] = [];
+    const heard = ({ target }: FocusEvent) => target instanceof Element && target.matches('input, textarea') && asked.push(target.getAttribute('inputmode'));
+    document.addEventListener('focusin', heard);
+    try {
+      const answer = await fill([
+        { field: numberOf(window, 'Table'), value: 'Table 2' },
+        { field: numberOf(window, 'Date'), value: '2027-01-15' },
+      ]);
+      expect(answer.fields).toEqual([expect.objectContaining({ status: 'set' }), expect.objectContaining({ status: 'set' })]);
+    } finally {
+      document.removeEventListener('focusin', heard);
+    }
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.every((mode) => mode === 'none')).toBe(true);
+    expect(before).toContain('decimal');
+    expect(modes()).toEqual(before);
   });
 });

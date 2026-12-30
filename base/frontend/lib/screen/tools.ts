@@ -6,7 +6,7 @@ import type { Router } from 'vue-router';
 
 import { describeField, type Field, type FieldValue, valueOf } from './fields';
 import { fillField } from './fill';
-import { settled, topLayer } from './layer';
+import { OPENING_MS, settled, topLayer, until } from './layer';
 import { mayPress, nameOf, press } from './press';
 import { type Numbered, type Reading, readScreen, type ScreenReading } from './reading';
 import { goTo, isOpen } from './route';
@@ -91,6 +91,13 @@ async function pressNumber(screen: Screen, n: unknown): Promise<void> {
   await press(one.el);
 }
 
+/** Goes to `route` and waits for its page: the page left stays in view until Ionic brings the new one in. */
+async function goAndSettle(router: Router, route: unknown): Promise<void> {
+  const before = topLayer();
+  if (await goTo(router, route)) await until(() => topLayer() !== before, OPENING_MS);
+  await settled();
+}
+
 function readTool(screen: Screen, router: Router): AssistantPageTool {
   return {
     name: 'screen_read',
@@ -99,8 +106,7 @@ function readTool(screen: Screen, router: Router): AssistantPageTool {
     run: async ({ route, press: n }) => {
       // The route of the screen open, given with a number, only repeats where it is: the number is of its last reading.
       if (route !== undefined && (n === undefined || !isOpen(router, route))) {
-        await goTo(router, route);
-        await settled();
+        await goAndSettle(router, route);
         return n === undefined ? screen.read() : { note: NOT_PRESSED, ...screen.read() };
       }
       if (n !== undefined) await pressNumber(screen, n);
@@ -167,6 +173,20 @@ function letGo(layer: HTMLElement | undefined): void {
   if (active instanceof HTMLElement && layer?.contains(active)) active.blur();
 }
 
+/** While it fills, a box of the screen that takes the focus (a list keeps it in its field) asks for no keyboard, as
+ *  `inputmode="none"` tells the browser; each gets its own back, once nothing of the screen has the focus. */
+function keyboardDown(layer: HTMLElement | undefined): () => void {
+  const boxes = [...(layer?.querySelectorAll('input, textarea') ?? [])];
+  const modes = boxes.map((box) => box.getAttribute('inputmode'));
+  boxes.forEach((box) => box.setAttribute('inputmode', 'none'));
+  return () =>
+    boxes.forEach((box, at) => {
+      const mode = modes[at];
+      if (mode === null) box.removeAttribute('inputmode');
+      else box.setAttribute('inputmode', mode);
+    });
+}
+
 /** The person's focus outside the screen, as in the assistant's box, goes back where it was. */
 function giveBack(focused: Element | null, layer: HTMLElement | undefined): void {
   if (!(focused instanceof HTMLElement) || !focused.isConnected || layer?.contains(focused)) return;
@@ -182,10 +202,12 @@ function fillTool(screen: Screen): AssistantPageTool {
       if (!Array.isArray(fields) || !fields.length) throw new Error('Give the fields to fill: [{"field": 3, "value": "…"}].');
       const focused = document.activeElement;
       letGo(screen.layer);
+      const keyboardBack = keyboardDown(screen.layer);
       try {
         return { fields: await fillAll(screen, fields as { field: number; value: unknown }[], signal) };
       } finally {
         letGo(screen.layer);
+        keyboardBack();
         giveBack(focused, screen.layer);
       }
     },

@@ -102,11 +102,37 @@ describe('press', () => {
     expect(topLayer()?.textContent).toContain('The form');
   });
 
-  it('gives up waiting for a new screen after a while, when what it pressed changes the one in view', async () => {
+  it.each([
+    ['unfolds', 'aria-expanded'],
+    ['is selected', 'aria-selected'],
+  ])('ends as soon as what it pressed %s in the screen in view, with no wait for a new screen', async (_, state) => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    const on = ref(false);
+    const { page } = await mountScreen(() =>
+      h('button', { type: 'button', 'data-testid': 'notes', [state]: String(on.value), onClick: () => (on.value = !on.value) }, 'Notes'),
+    );
+    let done = false;
+    void press(page.querySelector<HTMLElement>('[data-testid="notes"]')!).then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(300);
+    expect(done).toBe(true);
+    expect(on.value).toBe(true);
+  });
+
+  it('ends as soon as the disclosure it pressed opens', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
     const { page } = await mountScreen(() => h('details', [h('summary', 'More details'), h('p', 'Birthday')]));
     let done = false;
     void press(page.querySelector('summary')!).then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(300);
+    expect(done).toBe(true);
+    expect(page.querySelector('details')!.open).toBe(true);
+  });
+
+  it('gives up waiting after a while when what it pressed shows nothing', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    const { page } = await mountScreen(() => iconOnly('more', 'More'));
+    let done = false;
+    void press(page.querySelector<HTMLElement>('[data-testid="more"]')!).then(() => (done = true));
     await vi.advanceTimersByTimeAsync(2000);
     expect(done).toBe(false);
     await vi.advanceTimersByTimeAsync(1500);

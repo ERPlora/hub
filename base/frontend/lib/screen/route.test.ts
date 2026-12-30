@@ -51,10 +51,13 @@ describe('goTo', () => {
     expect(router.currentRoute.value.fullPath).toBe('/');
   });
 
-  it('is already there when the screen is the one open', async () => {
+  it('says whether the app went to another page: not to the one open, with or without a final slash or another query', async () => {
     const router = await appRouter();
-    await goTo(router, '/customer/customers');
-    await expect(goTo(router, '/customer/customers')).resolves.toBeUndefined();
+    const went = [];
+    for (const route of ['/customer/customers', '/customer/customers', '/customer/customers/', '/customer/customers?page=2', '/customer/customers/1']) {
+      went.push(await goTo(router, route));
+    }
+    expect(went).toEqual([true, false, false, false, true]);
   });
 });
 
