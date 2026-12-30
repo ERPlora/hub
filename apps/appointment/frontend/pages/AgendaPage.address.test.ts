@@ -1,11 +1,17 @@
 // What the agenda shows (its day, «Day» or «Week», and «List», «By professional» or «Repeating») is in the address, as
 // its status already is: a reload, Back or a link opens it as it was left. A device's notice opens it on a day the same
 // way (`?date=`, APPOINTMENT-F28).
-import { expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { flush, mountAppointment, OWNER } from '../__tests__/mount-appointment';
 import AgendaToolbar from '../components/AgendaToolbar.vue';
 import AgendaPage from './AgendaPage.vue';
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+  vi.setSystemTime(new Date('2026-10-06T08:30:00Z'));
+});
+afterEach(() => vi.useRealTimers());
 
 async function setup(path = '/appointment/agenda') {
   const m = await mountAppointment(AgendaPage, { session: OWNER, path });
