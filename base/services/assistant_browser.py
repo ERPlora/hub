@@ -32,7 +32,7 @@ def assistant_browser_turn(ctx: OperationContext, data: BrowserTurnIn) -> dict:
         "messages": page_tools.with_now(attachments.for_gateway(data.messages), data.page_now),
         "instructions": f"{LAST_ROUND}\n\n{data.instructions}" if last else data.instructions,
         "index": data.index,
-        "tools": page_tools.offered(data.page_tools, last=last),
+        "tools": page_tools.offered(page_tools.alone_or_all(data.page_tools), last=last),
         "continuation": data.continuation,
         "stop": "assistant.too_many_steps" if rounds > shared.MAX_ROUNDS + 1 else "",
         "append": [],

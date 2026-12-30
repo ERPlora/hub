@@ -3908,14 +3908,17 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:3ea20c7a6737 -->
+<!-- from WORKBOOK.md sha256:598210ea829e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:
   1. In a business where ERPlora has turned it on, they tap the "Assistant (API)" robot in the top bar, next to the
      sparkles. On a narrow screen, both go in "⋮". The same panel opens; if there was a conversation with the other
-     assistant, a new one starts.
+     assistant, a new one starts. Where ERPlora has left only this assistant, the bar has a single button, the
+     "Assistant" sparkles, and everything that opens the assistant (the "?" help, the setup, the email composer, the
+     invoice and quote sheets and a report's notebook) opens this one; a conversation with the other one that was still
+     open does not go on: a new one starts.
   2. They ask for what they need in their own words. The assistant looks at what can be done in each app that is on,
      reads the data and the app's help and answers, just as if the person opened the screens themselves.
   3. Before each change the "Run this action?" card shows, with everything that will be sent. With "Run it" it is done;
@@ -3927,7 +3930,7 @@ Steps:
      the person's.
   5. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
      tells them so.
-  6. Tapping the robot again closes the panel. The device remembers which of the two was used last.
+  6. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.
 In: the session and the message.
 Out: whatever was accepted, done as if the person did it. Each message counts towards the month's limit (BASE-F104).
 If it fails: as with the other assistant (BASE-F106). If a change is refused, the receipt says why and nothing is
