@@ -2,7 +2,6 @@
 // The records a sampled run of the probes needs before its first probe (`qa/setup.json`), made in `a` by the Hub's own
 // tools with fixed data and no model, and the rule that leaves out of the score a probe whose record the setup cannot
 // make. The setup itself only runs with QA_REAL_PROVIDER=1.
-import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,9 +17,6 @@ import {
   missingFor,
   namesOf,
   parseSetup,
-  parseSetupRun,
-  SETUP_PY,
-  setupCommand,
   settled,
   withDates,
 } from './assistant-setup';
@@ -38,6 +34,18 @@ describe('parseSetup', () => {
     expect(() => parseSetup('{"steps": [{"tool": "a.b.c", "arguments": [], "provides": []}]}', 'setup.json')).toThrow(/arguments/);
     expect(() => parseSetup('{"steps": [{"tool": "a.b.c", "arguments": {}, "provides": "x"}]}', 'setup.json')).toThrow(/provides/);
     expect(() => parseSetup('[]', 'setup.json')).toThrow(/steps/);
+  });
+
+  it('reads a step that reaches the business from outside, as a customer who writes to it', () => {
+    const step = { tool: 'chat.public.send', arguments: { text: 'Hola' }, provides: [], outside: true };
+    expect(parseSetup(JSON.stringify({ steps: [step] }), 'setup.json')).toEqual([step]);
+    expect(() => parseSetup(JSON.stringify({ steps: [{ ...step, outside: 1 }] }), 'setup.json')).toThrow(/step 1: outside/);
+  });
+
+  it('reads the name a later step takes a value by', () => {
+    const step = { id: 'paid', tool: 'sale.order.open', arguments: {}, provides: [] };
+    expect(parseSetup(JSON.stringify({ steps: [step] }), 'setup.json')).toEqual([step]);
+    expect(() => parseSetup(JSON.stringify({ steps: [{ ...step, id: 1 }] }), 'setup.json')).toThrow(/step 1: its id/);
   });
 
   it('is the corpus setup, whose steps all parse', () => {
@@ -76,6 +84,12 @@ describe('settled', () => {
       { step: 2, tool: 'staff.member.create', why: 'error staff.role_not_found' },
       { step: 3, tool: 'customer.customer.create', why: 'its result does not name Ana QA' },
     ]);
+  });
+
+  it('counts the name an outside step sends, which the platform does not say back', () => {
+    const step = { tool: 'whatsapp_inbox.message.receive', arguments: { contact_name: 'Web QA' }, provides: ['Web QA'], outside: true as const };
+    expect(settled([step], [{ outcome: 'ok', code: '', content: '{"id":"1"}' }]).provided).toEqual({ 'whatsapp_inbox.message': ['Web QA'] });
+    expect(settled([{ ...step, outside: undefined }], [{ outcome: 'ok', code: '', content: '{"id":"1"}' }]).provided).toEqual({});
   });
 
   it('refuses a run that did not answer every step', () => {
@@ -142,27 +156,5 @@ describe('hubShellCommand', () => {
       args: ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', 'print(1)'],
       env: { PATH: '/bin', QA_FILE: '/tmp/x.json' },
     });
-  });
-});
-
-describe('the setup command', () => {
-  it('runs in a as its owner with the steps in a file, never in the arguments', () => {
-    const command = setupCommand('/tmp/setup.json', { PATH: '/bin' });
-    expect(command).toEqual({
-      file: 'uv',
-      args: ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', SETUP_PY],
-      env: { PATH: '/bin', QA_SETUP_FILE: '/tmp/setup.json' },
-    });
-  });
-
-  it('runs every step through the tool runner of the assistant, as the owner, and is Python', () => {
-    expect(SETUP_PY).toContain('shared.run_tool(ctx, get(step["tool"]), json.dumps(step["arguments"]))');
-    expect(SETUP_PY).toContain('access_for(owner, scope)');
-    const parsed = spawnSync('python3', ['-c', 'import ast, sys; ast.parse(sys.stdin.read())'], { input: SETUP_PY, encoding: 'utf8' });
-    expect(parsed.status, parsed.stderr).toBe(0);
-  });
-
-  it('reads the results the shell printed on its last line', () => {
-    expect(parseSetupRun('3 objects imported\n[{"outcome": "ok", "code": "", "content": "{}"}]\n')).toEqual([{ outcome: 'ok', code: '', content: '{}' }]);
   });
 });

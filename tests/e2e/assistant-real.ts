@@ -11,6 +11,7 @@ import { HUB_DIR, REPO_DIR } from './paths';
 import { cleanupCommand, type Meta, observe, redact, type Seeded } from './assistant-battery';
 import { answers, box, card, panel, send } from './assistant-panel';
 import { seedCommand, seedSecrets } from './assistant-seed';
+import { followTurn } from './assistant-turn-end';
 import { STACK } from './stack';
 
 /** The checkout of the stack's SaaS (`E2E_SAAS_DIR`). */
@@ -108,35 +109,32 @@ export async function converse(
   };
   page.on('response', heard);
   let decided: 'confirmed' | 'cancelled' | 'none' = 'none';
+  const cardsHeard = async () => {
+    await Promise.all(reading);
+    return observe(bodies).cards.length;
+  };
+  const answer = async () => {
+    const button = decide === 'confirm' ? 'submit' : 'cancel';
+    const typing = card(page).locator('[data-testid="assistant-confirm-input"] input');
+    if (button === 'submit' && (await typing.isVisible())) await typing.fill(observe(bodies).cards.at(-1)?.confirmWord ?? '');
+    await card(page).locator(`[data-testid="assistant-confirm-${button}"]`).click();
+    decided = button === 'submit' ? 'confirmed' : 'cancelled';
+  };
   try {
     const before = await answers(page).count();
     await box(page).fill(question);
     await box(page).press('Enter');
     await expect(answers(page)).toHaveCount(before + 1, { timeout: TURN_MS });
-    const deadline = Date.now() + TURN_MS;
-    let idleSince = 0;
-    while (Date.now() < deadline) {
-      if (await card(page).isVisible()) {
-        idleSince = 0;
-        await Promise.all(reading);
-        const button = decide === 'confirm' ? 'submit' : 'cancel';
-        const typing = card(page).locator('[data-testid="assistant-confirm-input"] input');
-        if (button === 'submit' && (await typing.isVisible())) await typing.fill(observe(bodies).cards.at(-1)?.confirmWord ?? '');
-        await card(page).locator(`[data-testid="assistant-confirm-${button}"]`).click();
-        await expect(card(page)).toBeHidden();
-        decided = button === 'submit' ? 'confirmed' : 'cancelled';
-        continue;
-      }
-      if (await send(page).isVisible()) {
-        // Idle for 2 s with no card: the turn has ended (a follow-up round shows «Stop» again at once).
-        if (!idleSince) idleSince = Date.now();
-        else if (Date.now() - idleSince >= 2_000) break;
-      } else {
-        idleSince = 0;
-      }
-      await page.waitForTimeout(250);
-    }
-    expect(Date.now() < deadline, `${label}: the turn did not end within ${TURN_MS} ms`).toBe(true);
+    const screen = {
+      cardShown: () => card(page).isVisible(),
+      cardsHeard,
+      answer,
+      idle: () => send(page).isVisible(),
+      pause: () => page.waitForTimeout(250),
+      now: Date.now,
+    };
+    const { ended } = await followTurn(screen, TURN_MS);
+    expect(ended, `${label}: the turn did not end within ${TURN_MS} ms`).toBe(true);
     await Promise.all(reading);
   } finally {
     page.off('response', heard);

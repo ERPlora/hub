@@ -26,6 +26,7 @@ const row = (scenario: string, changes: Partial<ScenarioRow> = {}): ScenarioRow 
   invented: 0,
   avoidableAsks: 0,
   moveKind: null,
+  saidCannot: null,
   ask: { said: null, firstMove: 'writes', writesBeforeClear: [], right: null },
   ownerMessages: 3,
   endedBy: 'done',

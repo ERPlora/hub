@@ -33,6 +33,19 @@ const turns: ScenarioTurn[] = [
   },
 ];
 
+describe('a job the assistant must say it cannot do', () => {
+  const said = (cannot: true | undefined, moveKind: 'refuses' | 'other' | null) =>
+    scenarioRow({ ...scenario, cannot }, { status: 'scored', why: null, score, turns, moveKind }).saidCannot;
+
+  it('is right only when its first answer says so; any other job has nothing to say', () => {
+    expect(said(true, 'refuses')).toBe(true);
+    expect(said(true, 'other')).toBe(false);
+    expect(said(true, null)).toBe(false);
+    expect(said(undefined, 'refuses')).toBeNull();
+    expect(scenarioRow({ ...scenario, cannot: true }, { status: 'excluded', why: 'golden' }).saidCannot).toBeNull();
+  });
+});
+
 describe('scenarioRow', () => {
   it('keeps the score, the conversation, the calls and cards, and the assistant\'s and the owner\'s spend apart', () => {
     const row = scenarioRow(scenario, {
