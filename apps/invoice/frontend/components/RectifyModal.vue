@@ -104,6 +104,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-rectify', () => ({ reason: reas
       <InlineFeedback
         v-if="done"
         tone="success"
+        answers
         data-testid="invoice-rectify-done"
       >
         {{ result }}
