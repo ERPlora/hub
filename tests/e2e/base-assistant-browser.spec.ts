@@ -61,6 +61,10 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
   expect(await named(context, name)).toBe(1);
   expect(seen[0].page_tools.map((tool) => tool.name).slice(0, 5)).toEqual(['hub_describe', 'hub_read', 'hub_write', 'screen_read', 'screen_fill']);
   expect(seen[0].index).toMatch(/^demo: item\(/m);
+  // Each app on goes by its id, its name and what it is for, as the Apps screen says them.
+  expect(seen[0].index).toMatch(
+    /\n\nApps on, by id — the name the person calls each one: what it is for\n(?:.+\n)*demo — Demo: Items with lines that show up on every tablet at once: the platform's reference app\.$/m,
+  );
   const [described, read, written] = heard(seen);
   // Without `pnpm build:definitions` the model hears how to build them.
   expect(described).toMatch(/'demo\.item\.create'|build:definitions/);
@@ -135,8 +139,8 @@ test('BASE-F144 — a Chat answer whose key the model does not write goes once, 
     await askForACard(page, 'Contéstale que abrimos a las nueve');
     await expect(card(page)).toContainText(`Text: ${text}`);
     await expect(card(page)).not.toContainText('Client key');
-    await decide(page, 'submit');
-    await expect(lastAnswer(page)).toContainText('Listo.');
+    // Sending a Chat answer is a high-risk write: its card asks for the word, as a person types it.
+    await confirmedWithTheWord(page, 'Listo.');
     expect(JSON.parse(heard(seen)[0])).toMatchObject({ operation: 'chat.message.send', result: { text } });
     expect(psql(`select count(*) from chat_message where text = '${text}'`)).toBe('1');
   } finally {

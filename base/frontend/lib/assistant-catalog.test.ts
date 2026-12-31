@@ -17,6 +17,8 @@ const ME: SessionMe = {
 };
 const INDEX = 'base: file(delete!)\ndemo: item(create!, list) [help]';
 const TOLD = { operations: { 'demo.item.list': { kind: 'query' } }, notes: [], choose_from: [] };
+const APPS = [{ id: 'demo', name: 'Ejemplos', summary: 'Artículos para probar.', state: 'on' }];
+const APPS_ON = 'Apps on, by id — the name the person calls each one: what it is for\ndemo — Ejemplos: Artículos para probar.';
 
 const call = vi.fn();
 const client = { api: { call }, stream: { subscribe: () => Object.assign(() => undefined, { id: 's1' }) } } as unknown as LiveClient;
@@ -31,11 +33,14 @@ beforeEach(() => {
 });
 
 describe('the assistant of the browser by the catalogue', () => {
-  it('has the index the server tells, above the screens of the person', async () => {
-    call.mockResolvedValue({ index: INDEX });
+  it('has the index the server tells, above the screens of the person and the names of the apps', async () => {
+    call.mockImplementation(async (operation: string) => (operation === 'base.operation.index' ? { index: INDEX } : { apps: APPS }));
     const { index, operations } = await byCatalog().context(client);
-    expect(index).toBe(`${INDEX}\n\nScreens:\n/demo/items — Artículos`);
-    expect(call.mock.calls).toEqual([['base.operation.index', {}]]);
+    expect(index).toBe(`${INDEX}\n\nScreens:\n/demo/items — Artículos\n\n${APPS_ON}`);
+    expect(call.mock.calls).toEqual([
+      ['base.operation.index', {}],
+      ['base.app.list', {}],
+    ]);
     expect(operations).toEqual((await byTypes().context(client)).operations);
   });
 
@@ -69,6 +74,17 @@ describe('the assistant of the browser by the catalogue', () => {
     expect(tool(byCatalog(), 'hub_describe').description).not.toMatch(/TypeScript/);
   });
 
+  it('is told that the other operations of an app come with what each is for, to use the one that does it at once', async () => {
+    call.mockResolvedValue({ index: INDEX });
+    const { instructions } = await byCatalog().context(client);
+    expect(instructions).toContain(
+      '`hub_describe` tells you what an app has: the contract of each operation, with what it is for and the JSON Schema of what it takes and returns, and what its other operations are for.',
+    );
+    expect(tool(byCatalog(), 'hub_describe').description).toContain(
+      'Its answer also lists in `choose_from` the other operations of the app with what each is for: when one of them does at once what would take several writes, use that one.',
+    );
+  });
+
   it('offers the same tools with the same arguments', () => {
     const offered = (browser: ReturnType<typeof byTypes>) => browser.tools(client).map(({ name, parameters }) => ({ name, parameters }));
     expect(offered(byCatalog())).toEqual(offered(byTypes()));
@@ -77,9 +93,12 @@ describe('the assistant of the browser by the catalogue', () => {
 });
 
 describe('the assistant of the browser by its types', () => {
-  it('asks the server for nothing', async () => {
-    await byTypes().context(client);
+  it('asks the server for nothing of the catalogue, only the names of the apps', async () => {
+    call.mockResolvedValue({ apps: APPS });
+    const { index } = await byTypes().context(client);
+    expect(index).toMatch(/^demo: item\(/m);
+    expect(index.endsWith(`\n\nScreens:\n/demo/items — Artículos\n\n${APPS_ON}`)).toBe(true);
     expect(await tool(byTypes(), 'hub_describe').run({ app: 'demo' }, new AbortController().signal, pageCall())).toContain('demo.item.list');
-    expect(call).not.toHaveBeenCalled();
+    expect(call.mock.calls).toEqual([['base.app.list', {}]]);
   });
 });
