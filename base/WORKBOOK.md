@@ -3809,8 +3809,11 @@ Pasos:
      Gastos), el cambio lo lleva entero, y la tarjeta dice su nombre y su tamaño.
   5. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
      el asistente va a la pantalla, rellena sus campos sin abrir el teclado de una tableta y lo deja ahí, sin el cursor
-     en ninguno, para que el teclado no tape lo rellenado: nunca pulsa «Guardar», «Enviar», «Cobrar» ni «Borrar», que
-     son de la persona.
+     en ninguno ni nada abierto encima, para que el teclado no tape lo rellenado. Pulsa lo que solo abre (una fila, una
+     pestaña, «Añadir» o un botón que abre una ventana, como «Asignar cliente») y elige en la ventana que abrió desde un
+     formulario, como la clienta de una cita; nunca pulsa «Guardar», «Enviar», «Cobrar» ni «Borrar», que son de la
+     persona. Si un campo no queda puesto, lo dice. Si después la persona le pide que mande él el texto que dejó en un
+     cuadro, lo manda con su tarjeta y el cuadro queda vacío, como al pulsar «Enviar».
   6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
      dice.
   7. Volver a pulsar el botón cierra el panel. Con los dos asistentes, el dispositivo recuerda cuál usó la última vez.

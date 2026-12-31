@@ -23,6 +23,7 @@ import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
 import { cutResult } from './assistant-result-cut';
+import { Drafts } from './screen/drafts';
 import { screenTools } from './screen/tools';
 import { businessZoneNow } from './zone';
 
@@ -126,10 +127,25 @@ async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
   }
 }
 
+/** The sentence the person reads on the card, which every write needs. */
+function summaryOf({ summary }: Record<string, unknown>): string {
+  if (typeof summary !== 'string' || !summary.trim()) {
+    throw new Error('The write needs `summary`, the sentence the person reads on the card: nothing was done. Call it again with it.');
+  }
+  return summary;
+}
+
+/** The tools of the screen, made once: they keep the numbers of the last reading from one round to the next, and the
+ *  texts they left in its boxes, which a write that sends one empties. */
+function screenOf(router: () => Router) {
+  const drafts = new Drafts();
+  let tools: AssistantPageTool[] | undefined;
+  return { drafts, tools: () => (tools ??= screenTools(router(), drafts)) };
+}
+
 /** The mode's part of `configureAssistant`; `ask` and `files` are a test's own. */
 export function assistantBrowser({ me, router, catalog }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
-  /** Made once: they keep the numbers of the last reading of the screen from one round to the next. */
-  let onScreen: AssistantPageTool[] | undefined;
+  const screen = screenOf(router);
   const attempts = attemptKeys();
   const offLine = appsOff();
 
@@ -148,16 +164,14 @@ export function assistantBrowser({ me, router, catalog }: AssistantPage, ask?: A
 
   async function written(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
     const asked = askedOf(args, 'command');
-    const { summary } = args;
-    if (typeof summary !== 'string' || !summary.trim()) {
-      throw new Error('The write needs `summary`, the sentence the person reads on the card: nothing was done. Call it again with it.');
-    }
+    const summary = summaryOf(args);
     const keyed = attempts.keyed(asked);
     const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
     const { accepted } = await confirm(await writeCard(shown, summary, await cardWords(client, asked.operation)));
     if (!accepted) return cancelled(asked);
     const reply = await called(client, { ...asked, input: withAttachments(keyed, files, attachedContent) }, ask);
     attempts.ended(asked, reply);
+    if (reply.parts.ran?.outcome === 'ok') screen.drafts.sent(asked.input);
     return reply;
   }
 
@@ -181,6 +195,6 @@ export function assistantBrowser({ me, router, catalog }: AssistantPage, ask?: A
       const index = [told, screenIndex(session?.menu ?? []), await offLine(client, session)].filter(Boolean).join('\n\n');
       return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), catalog ? CONTRACTS_TOLD.rule : undefined), index, operations };
     },
-    tools: (client) => [...hubTools(client), ...(onScreen ??= screenTools(router()))],
+    tools: (client) => [...hubTools(client), ...screen.tools()],
   };
 }

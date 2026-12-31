@@ -1,6 +1,6 @@
 // What the assistant may press: what only opens, moves or closes. Saving, sending, charging, deleting, and any button
 // it does not recognise, are the person's.
-import { TAB_BARS } from './fields';
+import { inSavingForm, TAB_BARS } from './fields';
 import { clean, OPENING_MS, settled, topLayer, until, wordsOf } from './layer';
 
 export type Pressable = HTMLElement & { type?: unknown; color?: unknown; disabled?: boolean; href?: unknown };
@@ -30,6 +30,10 @@ function isInnerLink(el: Pressable): boolean {
 
 const unfolds = (el: Element): boolean => el.hasAttribute('aria-expanded') || !!el.shadowRoot?.querySelector('[aria-expanded]');
 
+/** It says it opens a window, a list or a menu; Ionic moves the attribute to its native button. */
+const POPS_UP = '[aria-haspopup]:not([aria-haspopup="false"])';
+const popsUp = (el: Element): boolean => el.matches(POPS_UP) || !!el.shadowRoot?.querySelector(POPS_UP);
+
 /** Its name says it adds, opens, edits, shows or closes. */
 export function opensByName(el: Element): boolean {
   const name = nameOf(el).toLowerCase();
@@ -37,9 +41,17 @@ export function opensByName(el: Element): boolean {
   return OPENING_WORDS.has(first) || CLOSING_NAMES.has(name);
 }
 
-export function mayPress(el: Pressable): boolean {
+/** An item of a list that is a button, as a customer found in a search. Ionic's `button` is a property: Vue sets it so,
+ *  and Ionic does not write it back as an attribute. */
+export const isItemButton = (el: Element): boolean => el.matches('ion-item') && (el.hasAttribute('button') || !!(el as { button?: unknown }).button);
+
+/** A choice in a window opened from a form with its own Save only changes the form, as its fields do. */
+const choosesForAForm = (el: Element, openedBy?: Element): boolean => isItemButton(el) && !!openedBy && inSavingForm(openedBy);
+
+/** Whether the assistant may press `el`, in a window `openedBy` that control, if it pressed one. */
+export function mayPress(el: Pressable, openedBy?: Element): boolean {
   if (isNever(el)) return false;
-  return el.matches(MOVES) || isInnerLink(el) || unfolds(el) || opensByName(el);
+  return el.matches(MOVES) || isInnerLink(el) || unfolds(el) || popsUp(el) || opensByName(el) || choosesForAForm(el, openedBy);
 }
 
 /** What tells that the control acted on the screen in view: it unfolded, it is selected, its disclosure opened or it

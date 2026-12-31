@@ -3908,7 +3908,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:a8e52fd860fb -->
+<!-- from WORKBOOK.md sha256:4b539f9dd328 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3936,8 +3936,11 @@ Steps:
      the change carries it whole, and the card says its name and size.
   5. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the
      assistant goes to the screen, fills its fields without opening a tablet's keyboard and leaves it there, with the
-     cursor in none of them, so the keyboard does not cover what was filled: it never presses "Save", "Send", "Charge"
-     or "Delete", which are the person's.
+     cursor in none of them and nothing open over it, so the keyboard does not cover what was filled. It presses what
+     only opens (a row, a tab, "Add" or a button that opens a window, such as "Assign customer") and chooses in the
+     window it opened from a form, such as the customer of an appointment; it never presses "Save", "Send", "Charge" or
+     "Delete", which are the person's. If a field is not left set, it says so. If the person then asks it to send the
+     text it left in a box itself, it sends it with its card and the box is left empty, as with "Send".
   6. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
      tells them so.
   7. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.
