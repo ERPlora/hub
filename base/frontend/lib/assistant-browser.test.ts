@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { openMenu } from '../__tests__/app-menu';
 import { assistantPage } from '../__tests__/assistant-page';
+import { datumWords } from '../__tests__/datum-words';
 import { embedHubHome, forgetHubHome } from '../__tests__/hub-home';
 import { OWNER } from '../__tests__/mount-base';
 import { pageCall } from '../__tests__/page-call';
@@ -33,7 +34,10 @@ const subscribe: LiveClient['stream']['subscribe'] = (op, _params, listener) => 
   if (op === 'base.business.get') listener({ type: 'result', data: { timezone: 'Asia/Tokyo' }, rev: 1 });
   return Object.assign(() => undefined, { id: 's1' });
 };
-const client = { api: { call }, stream: { subscribe } } as unknown as LiveClient;
+/** What the card is written with, apart from what the assistant calls. */
+const words = vi.fn();
+const api = { call: (operation: string, input: unknown) => (operation === 'base.operation.words' ? words : call)(operation, input) };
+const client = { api, stream: { subscribe } } as unknown as LiveClient;
 let ask: AskApproval;
 let cards: AssistantCard[];
 /** What the person attached in the conversation of the call. */
@@ -59,6 +63,7 @@ beforeEach(() => {
   attached = [];
   ask = async () => null;
   call.mockReset();
+  words.mockReset().mockResolvedValue({ fields: {} });
   document.documentElement.lang = 'es';
 });
 afterEach(() => {
@@ -179,6 +184,13 @@ describe('hub_write', () => {
     expect(call).toHaveBeenCalledExactlyOnceWith('demo.item.create', create.input);
     expect(answer).toEqual({ operation: 'demo.item.create', result: { id: 'i1' } });
     expect(ran).toEqual({ operation: 'demo.item.create', kind: 'command', app: 'demo', app_name: 'Ejemplos', outcome: 'ok' });
+  });
+
+  it('says its data in the words of its operation', async () => {
+    words.mockResolvedValue({ fields: { name: datumWords('Nombre') } });
+    await run('hub_write', { ...create, input: { name: 'Mesa 4' } }, false);
+    expect(words).toHaveBeenCalledExactlyOnceWith('base.operation.words', { operation: 'demo.item.create' });
+    expect(cards[0].fields[0].value).toBe('La mesa 4, por 12,50 €\n\nNombre: Mesa 4');
   });
 
   it('does nothing with the no, and the model hears it', async () => {

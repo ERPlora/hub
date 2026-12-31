@@ -83,6 +83,18 @@ export async function openPanelAtHome(page: Page): Promise<void> {
   await openPanel(page);
 }
 
+/** The home of `origin` (`a`'s unless given), loaded again, with the panel of the assistant that works from the browser open: from its own button beside
+ *  the server's, or from the assistant's only one when it is the Hub's only chat (`ASSISTANT_SERVER_CHAT_ENABLED=false`). */
+export async function openBrowserPanelAtHome(page: Page, origin = A): Promise<void> {
+  await page.goto(`${origin}/`);
+  const own = page.getByTestId('assistant-button-browser');
+  const only = page.getByTestId('assistant-button');
+  await expect(own.or(only).first(), 'the bar has no button of the browser’s assistant: start the Hub with ASSISTANT_BROWSER_HUBS=a').toBeVisible();
+  await ((await own.isVisible()) ? own : only).click();
+  await expect(panel(page)).toHaveAttribute('data-open', 'true');
+  await expect(box(page)).toBeVisible();
+}
+
 /** The panel open on the home at a computer's size. */
 export async function openPanelAtTheDesk(page: Page): Promise<void> {
   await page.setViewportSize({ width: 1440, height: 900 });

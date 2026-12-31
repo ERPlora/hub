@@ -87,6 +87,7 @@ ROUTES = {
     ("POST", "/invoice/quote_numbering", "invoice.quote_numbering.update"),
     ("GET", "/invoice/templates", "invoice.template.list"),
     ("GET", "/invoice/templates/detail", "invoice.template.get"),
+    ("GET", "/invoice/records/name", "invoice.record.get"),
     ("POST", "/invoice/templates", "invoice.template.create"),
     ("POST", "/invoice/templates/update", "invoice.template.update"),
     ("POST", "/invoice/templates/delete", "invoice.template.delete"),
