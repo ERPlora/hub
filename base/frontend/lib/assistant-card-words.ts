@@ -4,7 +4,7 @@ import type { AssistantCard, Money } from '@erplora/ui/components';
 import { isQueryRoute, type LiveClient } from '@erplora/ui/sdk';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
-import type { AnswerMarks, DatumWords } from '../operations/catalog';
+import type { DatumWords } from '../operations/catalog';
 import type { Translate } from './translate';
 import { businessNow } from './zone';
 
@@ -17,8 +17,6 @@ export interface CardWords {
   risk: AssistantCard['risk'];
   t: Translate;
   fields: Record<string, DatumWords>;
-  /** Which numbers of its answer are amounts or days; none while it is not known. */
-  answer: AnswerMarks | undefined;
   /** The clock and the currency of the business; none while it is not known. */
   zone: string | undefined;
   money: Money | undefined;
@@ -26,19 +24,14 @@ export interface CardWords {
   read: (operation: string, input: Data) => Promise<Data | undefined>;
 }
 
-/** The words of `operation` in the language of the person; with none at hand, its data go by their own names
- *  and it is taken as dangerous. */
+/** The words of `operation` in the language of the person, with the business's currency as the Hub says it: the tab
+ *  may not know the business yet when the first card comes. With none at hand, its data go by their own names, its
+ *  amounts in the currency the tab knows, and it is taken as dangerous. */
 export async function cardWords(client: LiveClient, operation: string, t: Translate): Promise<CardWords> {
-  const unknown = { risk: 'high' as const, fields: {}, answer: undefined };
-  const { risk, fields, answer } = await client.api.call('base.operation.words', { operation }).catch(() => unknown);
-  return { operation, risk, t, fields, answer, ...businessWords(client), read: readOnce(client) };
-}
-
-/** The clock and the currency of the business. */
-export function businessWords(client: LiveClient): Pick<CardWords, 'zone' | 'money'> {
+  const told = await client.api.call('base.operation.words', { operation }).catch(() => ({ risk: 'high' as const, fields: {}, money: undefined }));
   const business = businessNow(client);
-  const money = business?.currency ? { currency: business.currency, decimals: business.currency_decimals } : undefined;
-  return { zone: business?.timezone, money };
+  const money = told.money ?? (business && { currency: business.currency, decimals: business.currency_decimals });
+  return { operation, risk: told.risk, t, fields: told.fields, zone: business?.timezone, money, read: readOnce(client) };
 }
 
 /** Each record is asked for once, however many data of the card name it. */

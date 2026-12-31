@@ -12,7 +12,8 @@ import { AMOUNTS_IN_CENTS } from './assistant-answer';
 import { assistantBrowser } from './assistant-browser';
 
 const ME: SessionMe = { ...OWNER, language: 'es', menu: [], apps: [{ label: 'demo', state: 'on' }] };
-const BUSINESS = { timezone: 'Europe/Madrid', currency: 'EUR', currency_decimals: 2 };
+const BUSINESS = { timezone: 'Europe/Madrid' };
+const MONEY = { currency: 'EUR', decimals: 2 };
 
 const call = vi.fn();
 const words = vi.fn();
@@ -37,7 +38,7 @@ function assistant() {
 beforeEach(() => {
   document.documentElement.lang = 'es';
   call.mockReset().mockResolvedValue({ rows: [{ price: 2500, day_of_week: 2, start_date: '2027-01-13' }] });
-  words.mockReset().mockResolvedValue({ risk: 'normal', fields: {}, answer: { 'rows.price': 'money', 'rows.day_of_week': 'weekday' } });
+  words.mockReset().mockResolvedValue({ risk: 'normal', fields: {}, answer: { 'rows.price': 'money', 'rows.day_of_week': 'weekday' }, money: MONEY });
 });
 afterEach(() => void (document.documentElement.lang = ''));
 

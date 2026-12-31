@@ -139,6 +139,16 @@ describe('useTeamConversation', () => {
     expect(s.conversation.thread.value.messages.map((m) => m.id)).toEqual(['m1', 'm2', 'm9']);
   });
 
+  it('another answer written after one whose answer was lost goes with a key of its own', async () => {
+    const s = await setup();
+    s.answerBy({ [SEND]: [503, { error: { code: 'internal_error', message: 'Down' } }] });
+    await expect(s.conversation.send(DRAFT)).rejects.toBeInstanceOf(ApiError);
+    s.answerBy({ [SEND]: [200, message('m9', { author: 'agent', text: 'Otra' })] });
+    await s.conversation.send({ text: 'Otra', attachments: [] });
+    const [lost, other] = posted(s, SEND).map((call) => (call.body as Record<string, unknown>).client_key);
+    expect(other).not.toBe(lost);
+  });
+
   it('the server’s refusal of a fourth answer in a row reaches the box', async () => {
     const s = await setup();
     const refusal = { error: { code: 'chat.reply_limit', message: 'The team has sent 3 messages in a row.' } };

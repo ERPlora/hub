@@ -18,7 +18,7 @@ const props = defineProps<{ appointmentId: string }>();
 
 const t = useT();
 const locale = useLocale();
-const { data, status, refresh } = useLive(
+const { data, status, pending, refresh } = useLive(
   'appointment.appointment.history',
   computed(() => ({ id: props.appointmentId, limit: 100 })),
 );
@@ -80,7 +80,7 @@ function change(line: HistoryOut): string {
     data-testid="appointment-history"
   >
     <div
-      v-if="status === 'loading' && !data"
+      v-if="pending && !data"
       class="appointment-history__loading"
       data-testid="appointment-history-loading"
     >

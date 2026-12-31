@@ -40,7 +40,7 @@ const statusKey = (row: AccountOut) => (isMicrosoft(row) && row.status === 'pass
 const t = useT();
 const locale = useLocale();
 const zone = useBusinessZone();
-const { data, status, error, refresh } = useLive('email_inbox.account.list', { settings: true });
+const { data, pending, error, refresh } = useLive('email_inbox.account.list', { settings: true });
 const disconnect = useCommand('email_inbox.account.disconnect');
 
 const connecting = ref(false);
@@ -149,7 +149,7 @@ async function confirmDisconnect(): Promise<void> {
     :rows="data?.rows ?? []"
     :row-key="(row: AccountOut) => row.id"
     :entity-label="{ one: t('email_inbox.settings.entity.one'), many: t('email_inbox.settings.entity.many') }"
-    :loading="status === 'loading'"
+    :loading="pending"
     :error="error ? t('email_inbox.settings.loadError') : undefined"
     :labels="{ add: t('email_inbox.accounts.connect'), loadError: t('email_inbox.settings.loadError'), retry: t('email_inbox.retry') }"
     :columns="columns"

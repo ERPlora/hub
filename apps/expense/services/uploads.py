@@ -14,7 +14,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, OperationError
-from live.operations import INTERNAL, atomic, on_commit, operation
+from live.operations import atomic, on_commit, operation
 from live.outbox import record_event
 
 from apps.expense import documents, events
@@ -41,9 +41,9 @@ NOT_KEPT = _("The document could not be kept. Try again in a moment.")
     input=ExpenseUploadIn,
     output=ExpenseUploadOut,
     expose_api=True,
-    ai=INTERNAL,
 )
 def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
+    """Adds to the expenses an invoice or a receipt the business received, from its PDF or its photo: it is read apart and waits to be reviewed. The same file again gives the expense it already is."""
     expense, existing = receive(ctx, data)
     return {"expense": detail(expense), "existing": existing}
 
@@ -96,6 +96,7 @@ def keep(ctx: OperationContext, key: str, raw: bytes) -> None:
         "for a duplicate or a document that is not an expense. A confirmed one is corrected instead. It cannot be "
         "undone.",
         "risk": "high",
+        "does": ("delete", "remove"),
         "asks": {
             "en": ("throw away that duplicate supplier bill", "delete the expense I uploaded by mistake"),
             "es": ("quita ese gasto repetido", "ese gasto lo subí por error, quítalo"),

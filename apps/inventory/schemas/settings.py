@@ -10,7 +10,9 @@ class ConfigGetIn(Schema):
 class ConfigPatchIn(Schema):
     allow_sell_without_stock: bool | None = Field(
         None,
-        description="True: a sale lowers the stock even below zero. False: an article that does not reach is not lowered.",
+        description="True: a sale lowers the stock even if it goes below zero. False: when a sale asks for more than is "
+        "left, that item's stock is not lowered (the sale is still charged), and a write-off of more than is left is "
+        "refused.",
     )
     low_stock_threshold: int | None = Field(
         None,
@@ -19,7 +21,7 @@ class ConfigPatchIn(Schema):
         description="Whole units: the threshold of a product created without its own.",
     )
     track_stock: bool | None = Field(
-        None, description="Whether articles that did not decide track their stock."
+        None, description="Whether the items that do not set it on their own card track their stock."
     )
 
 
@@ -31,5 +33,5 @@ class ConfigOut(Schema):
         description="Default threshold of a new product, in whole units."
     )
     track_stock: bool = Field(
-        description="Whether articles that did not decide track their stock."
+        description="Whether the items that do not set it on their own card track their stock."
     )

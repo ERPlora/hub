@@ -81,7 +81,7 @@ const filterFields = computed<DataTableFilterField[]>(() => {
   ];
 });
 
-const { data: result, status, error: listError, refresh } = useLiveList('flow.flow.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error: listError, refresh } = useLiveList('flow.flow.list', () => table.query.value, () => table.windows.value);
 // Its first page (or failure) is painted: the page opens a linked card of the gallery below only then.
 useFirstAnswer({ data: result, error: listError }, () => emit('ready'));
 
@@ -226,7 +226,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       :total="result?.total ?? 0"
       v-bind="paging"
       :entity-label="{ one: $t('flow.list.entity.one'), many: $t('flow.list.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :search-placeholder="$t('flow.list.search')"
       :labels="{ loadError: $t('flow.list.loadError'), retry: $t('flow.live.retry') }"

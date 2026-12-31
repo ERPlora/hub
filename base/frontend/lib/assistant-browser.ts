@@ -13,14 +13,12 @@ import type { SessionMe } from '@erplora/ui/shell';
 import type { Router } from 'vue-router';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
-import type { AnswerMarks } from '../operations/catalog';
 import { type AskApproval, questionOf, withApproval } from './approval';
-import { answerMarks, answerTold } from './assistant-answer';
+import { answerTold, type AnswerWords, answerWords } from './assistant-answer';
 import { appsTold } from './assistant-apps';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
 import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
-import { writeCard } from './assistant-card';
-import { businessWords, cardWords } from './assistant-card-words';
+import { drawnCard } from './assistant-card-preview';
 import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
 import { withoutDays } from './assistant-days';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
@@ -32,7 +30,7 @@ import { cutResult } from './assistant-result-cut';
 import { Drafts } from './screen/drafts';
 import { screenTools } from './screen/tools';
 import type { Translate } from './translate';
-import { businessZoneNow } from './zone';
+import { businessNow, businessZoneNow } from './zone';
 
 /** The page the assistant works in: the session of the person and the router of the app, there once it has started. */
 export interface AssistantPage {
@@ -50,8 +48,8 @@ interface Asked {
   kind: RanOperation['kind'];
   app: string;
   app_name: string;
-  /** Which numbers of its answer are amounts or days. */
-  marks?: Promise<AnswerMarks | undefined>;
+  /** What its answer is told with. */
+  words?: Promise<AnswerWords | undefined>;
 }
 
 /** The client, for an operation whose name the model gives. */
@@ -143,7 +141,7 @@ async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
   try {
     const result = await withApproval(() => api.call(operation, input), ask ? { ask } : {});
     const file = readFile(result);
-    const told = answerTold(file?.told ?? result, await asked.marks, businessWords(client));
+    const told = answerTold(file?.told ?? result, await asked.words, businessNow(client));
     return replied(asked, { operation, ...told, result: cutResult(told.result, input) }, { outcome: 'ok', handed: file?.handed });
   } catch (error) {
     return questionOf(error) ? cancelled(asked) : failed(asked, error);
@@ -181,7 +179,7 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   const screen = screenOf(router);
   const attempts = attemptKeys();
   const appsLines = appsTold();
-  const marksOf = answerMarks();
+  const wordsOf = answerWords();
   const reach = roleReach();
 
   const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
@@ -191,19 +189,18 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   async function written(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
     const asked = askedOf(args, 'command');
     if (reach.denies(asked.operation)) return replied(asked, { error: ROLE_DENIED }, { outcome: 'refused' });
-    const summary = summaryOf(args);
+    const shown = { ...asked, summary: summaryOf(args), input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
     const keyed = attempts.keyed(asked);
-    const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
-    const words = await cardWords(client, asked.operation, t);
-    const { accepted } = await confirm(await writeCard(shown, summary, words));
-    if (!accepted) return cancelled(asked);
-    const reply = await called(client, { ...asked, input: withAttachments(keyed, files, attachedContent), marks: Promise.resolve(words.answer) }, ask);
+    const card = await drawnCard(client, shown, t);
+    if ('refused' in card) return failed(asked, card.refused);
+    if (!(await confirm(card)).accepted) return cancelled(asked);
+    const reply = await called(client, { ...asked, input: withAttachments(keyed, files, attachedContent), words: wordsOf(client, asked.operation) }, ask);
     attempts.ended(asked, reply);
     if (reply.parts.ran?.outcome === 'ok') screen.drafts.sent(asked.input);
     return reply;
   }
 
-  const read = (client: LiveClient, asked: Asked) => called(client, { ...asked, marks: marksOf(client, asked.operation) }, ask);
+  const read = (client: LiveClient, asked: Asked) => called(client, { ...asked, words: wordsOf(client, asked.operation) }, ask);
 
   async function described(client: LiveClient, { app, operations }: Record<string, unknown>) {
     const named = (operations as unknown[] | undefined)?.map(String);

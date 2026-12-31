@@ -132,7 +132,8 @@ los correos, bajo su correo: «No recibe correos de esta conversación»; si lo 
 «Bloqueado». Debajo, el hilo: los mensajes del
 cliente a la izquierda y los del equipo a la derecha, con el nombre de quien contestó en el primero de cada tanda, la
 hora en cada uno y un separador por día («Hoy», «Ayer» o la fecha). Las fotos se ven en su sitio y, al tocar una, se
-abre entera en un visor encima de la conversación; los demás archivos son un enlace con su nombre y su tamaño. **Ver
+abre entera en un visor encima de la conversación; los demás archivos son un enlace con su nombre y su tamaño, y un PDF
+o un texto se abre en el mismo visor. **Ver
 anteriores** si hay más. Abajo, «Escribe un mensaje…» con **Adjuntar** y
 **Enviar**, solo con su icono; hasta 5 archivos y 20 MB por mensaje. Encima del cuadro, cuántos mensajes puede mandar
 todavía el equipo hasta que el cliente conteste; sin ninguno, **Enviar** no se puede pulsar. Es la misma ventana de
@@ -346,10 +347,10 @@ Pasos:
    hilo, del mensaje más antiguo al más nuevo.
 2. Los mensajes del cliente van a la izquierda y los del equipo a la derecha, con el nombre de quien contestó y la hora
    de cada uno, separados por días («Hoy», «Ayer» o la fecha), en el reloj del negocio como en la lista; las fotos
-   se ven en su sitio y los demás archivos son un enlace con su nombre y su tamaño, que se abre o se descarga al
-   tocarlo. **Ver anteriores** trae los más antiguos. Al tocar una foto se abre entera en el visor de Archivos, encima de
-   la conversación, con **Descargar** y **Cerrar**; en la app instalada, el botón Atrás del dispositivo cierra la foto y
-   deja la conversación.
+   se ven en su sitio y los demás archivos son un enlace con su nombre y su tamaño. **Ver anteriores** trae los más
+   antiguos. Al tocar una foto, un PDF o un texto se abre en el visor de Archivos, encima de la conversación, con su
+   nombre arriba, **Descargar**, que lo guarda con ese nombre, y **Cerrar**; cualquier otro archivo se descarga con su
+   nombre. En la app instalada, el botón Atrás del dispositivo cierra el visor y deja la conversación.
 3. Al abrirla, la marca de sin leer se va para todo el equipo, la campana baja en todas las pantallas y ya no sale el
    correo al equipo por esa conversación.
 4. **Cerrar** la ventana vuelve a la lista.
@@ -433,7 +434,8 @@ correo con su enlace, sin llave para el navegador, y la llave provisional del na
 Si falla: un correo vacío dice «Escribe tu correo.» y uno que no es una dirección, «Escribe una dirección de correo
 válida.», debajo de su campo, con lo escrito conservado. Si el mensaje no sale, encima del cuadro «No se ha podido
 enviar el mensaje. Lo que has escrito sigue aquí: inténtalo de nuevo.», con el texto y los archivos conservados;
-repetir no lo duplica. Si la comprobación invisible de reCAPTCHA no ve a una persona, encima del cuadro «No hemos podido
+repetir no lo duplica, y si antes cambias el texto o los archivos, sale como un mensaje nuevo. Si la comprobación
+invisible de reCAPTCHA no ve a una persona, encima del cuadro «No hemos podido
 comprobar que eres una persona. Vuelve a intentarlo.», con lo escrito conservado; si Google no contesta, el mensaje
 sale igual. Demasiados mensajes seguidos o el chat cerrado lo dicen encima del cuadro.
 Implicados: CHAT-F11, CHAT-F12, CHAT-F13, CHAT-F14, CHAT-F16
@@ -484,7 +486,8 @@ Entra: el texto y los archivos de la respuesta.
 Sale: la respuesta en la conversación, firmada con el nombre de quien contesta, y sus archivos en el espacio de ficheros
 del negocio; aviso `chat.message.sent`. El correo al cliente (CHAT-F10).
 Si falla: si no sale, el motivo encima del cuadro, con lo escrito y sus archivos conservados; repetir no la duplica,
-tampoco tras cerrar la ventana y volver a abrirla. Sin espacio en el plan para sus archivos, «No queda espacio para ese archivo: tu plan incluye …». Con 3 mensajes seguidos
+tampoco tras cerrar la ventana y volver a abrirla, y si antes cambias el texto o los archivos, sale como una respuesta
+nueva. Sin espacio en el plan para sus archivos, «No queda espacio para ese archivo: tu plan incluye …». Con 3 mensajes seguidos
 del equipo sin que el cliente haya contestado, no sale hasta que el cliente vuelva a escribir, y el asistente te lo
 dice sin enseñar la tarjeta.
 Implicados: CHAT-F10, CHAT-F19, CHAT-F24
@@ -858,12 +861,12 @@ conversación como la lista.
 | Operación | Qué hace | Flujos |
 |---|---|---|
 | `chat.settings.update` | Abre o cierra el chat a los clientes y decide si la web enseña el botón | F01, F05, F13 |
-| `chat.message.send` | Guarda una respuesta del equipo con su texto y sus archivos, firmada con el nombre de quien contesta, y tras guardarla manda su correo al cliente si lo quiere; rechaza la cuarta seguida sin que el cliente haya contestado; pide una clave por mensaje, y repetir no la duplica | F08, F10, F19, F21 |
+| `chat.message.send` | Guarda una respuesta del equipo con su texto y sus archivos, firmada con el nombre de quien contesta, y tras guardarla manda su correo al cliente si lo quiere; rechaza la cuarta seguida sin que el cliente haya contestado; pide una clave por mensaje, y repetir no la duplica; rechaza la misma clave con otro texto u otros archivos | F08, F10, F19, F21 |
 | `chat.conversation.read` | Da la conversación por leída para todo el equipo y deja sin salir el correo al equipo que esperaba | F03, F21 |
 | `chat.conversation.set_status` | Abierta o cerrada | F09, F21 |
 | `chat.conversation.block` | Bloquea el correo de la conversación, con quién y cuándo: ni sus conversaciones ni nadie que lo dé vuelve a escribir; repetir no cambia nada | F22 |
 | `chat.conversation.unblock` | Desbloquea el correo de la conversación; repetir no cambia nada | F22 |
-| `chat.public.send` | Guarda un mensaje del cliente con sus archivos; el primero de un correo empieza su conversación, la une a la ficha de ese correo y da la llave que guarda la página; uno sin llave con un correo que ya tiene conversación entra en ella sin dar nada de ella y manda a ese correo su enlace, como mucho uno por hora; uno nuevo reabre la conversación cerrada y deja al equipo otra vez 3 mensajes; pide una clave por mensaje, y repetir no lo duplica; rechaza el de una conversación bloqueada y el que da un correo bloqueado | F06, F07, F11, F12, F16, F19, F20, F22 |
+| `chat.public.send` | Guarda un mensaje del cliente con sus archivos; el primero de un correo empieza su conversación, la une a la ficha de ese correo y da la llave que guarda la página; uno sin llave con un correo que ya tiene conversación entra en ella sin dar nada de ella y manda a ese correo su enlace, como mucho uno por hora; uno nuevo reabre la conversación cerrada y deja al equipo otra vez 3 mensajes; pide una clave por mensaje, y repetir no lo duplica; rechaza la misma clave con otro texto u otros archivos; rechaza el de una conversación bloqueada y el que da un correo bloqueado | F06, F07, F11, F12, F16, F19, F20, F22 |
 | `chat.public.confirm` | Con la llave del enlace de un correo, confirma ese correo: la llave provisional del navegador que empezó la conversación deja de abrirla y los correos de las respuestas llevan su texto; repetir no cambia nada; con la provisional no cambia nada | F10, F11 |
 | `chat.public.set_emails` | Con la llave del enlace de los correos, nunca con la provisional, guarda si el cliente quiere o no los correos de sus respuestas, también con el chat cerrado | F13, F18 |
 
@@ -1034,7 +1037,10 @@ Todas las claves son UUIDv7.
   pasan si Google no contesta (`fail_open_on_unavailable`); siguen protegiendo el campo trampa y los límites. Las
   lecturas y `chat.public.set_emails` no lo llevan: no envían nada a nadie.
 - **Un mensaje, una vez.** Cada mensaje lleva una clave que pone la página o la ventana del equipo (la misma al
-  reintentar): `Message.client_key` es única.
+  reintentar): `Message.client_key` es única. La clave va con lo escrito (`frontend/lib/message-key.ts`): el mismo
+  mensaje otra vez lleva la misma, y otro texto u otros archivos escritos tras un envío que no se sabe si salió llevan
+  una nueva. La misma clave con otro texto u otros archivos (por nombre, tipo y tamaño) la rechaza el servidor con 409
+  `chat.attempt_key_reused` (`services/attempts.py`), en vez de devolver el mensaje anterior como si fuera el nuevo.
 - **Un correo, una conversación.** Sin llave, `chat.public.send` busca la conversación del correo con la misma
   expresión que la restricción (`of_email` de `queries/public.py`) y la bloquea; sin ninguna, la empieza. Dos primeros
   mensajes de un mismo correo a la vez: el segundo choca con la restricción y entra en la conversación del primero. Con
@@ -1173,7 +1179,8 @@ Todas las claves son UUIDv7.
   `chat.blocked` (una conversación o un correo bloqueados), 404 `chat.conversation_not_found` (una llave que no abre
   ninguna conversación) y
   `chat.file_not_found`, 409 `chat.closed` (la página cerrada), `chat.conversation_ambiguous` (un nombre de varias
-  conversaciones) y `chat.reply_limit` (el cuarto mensaje seguido del equipo), 422 por campo (`email`, `text`, `attachments`), 429 `chat.too_many_messages` y `chat.busy`, y 503
+  conversaciones), `chat.reply_limit` (el cuarto mensaje seguido del equipo) y `chat.attempt_key_reused` (la clave
+  de un mensaje ya guardado con otro texto u otros archivos), 422 por campo (`email`, `text`, `attachments`), 429 `chat.too_many_messages` y `chat.busy`, y 503
   `chat.file_not_kept` y `chat.file_unavailable` cuando el almacén de ficheros no guarda o no da un archivo; en el Hub,
   409 `base.file_no_space` sin espacio en el plan.
 - **La página del cliente, ligera.** No es una pantalla de la SPA: el Chat declara en `public_entries` su paquete
