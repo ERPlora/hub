@@ -1,5 +1,6 @@
 """A sales order asked to be changed in the assistant's chat (SALES_ORDER-F10): its card names the order by its number and
-each line by its product with its boxes, and nothing changes before the person's yes."""
+each line by its product with its boxes, and nothing changes before the person's yes. One no longer pending draws no
+card, to change it or to cancel it (SALES_ORDER-F11)."""
 
 import pytest
 from live.operations import get
@@ -66,6 +67,15 @@ def test_an_order_no_longer_pending_draws_no_card(shop, rep):
     run("sales_order.order.cancel", {"id": str(order.id)})
 
     no_card_but_the_model_hears(asked_of(rep, number=order.number, note="Llamar antes"), "sales_order.order_not_pending")
+
+
+def test_cancelling_an_order_no_longer_pending_draws_no_card(shop, rep):
+    order = take(shop.plaza, (shop.beer, 10))
+    run("sales_order.order.cancel", {"id": str(order.id)})
+
+    plan = turn_as(rep, call("sales_order.order.cancel", {"number": order.number}))
+
+    no_card_but_the_model_hears(plan, "sales_order.order_not_pending")
 
 
 def test_the_model_is_told_that_the_lines_it_sends_are_all_the_order_keeps():
