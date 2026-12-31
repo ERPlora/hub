@@ -134,7 +134,6 @@
   padding: 0 12px;
   color: var(--ion-color-medium);
   font-size: 0.875rem;
-  overflow-wrap: anywhere;
 }
 
 /* Settings › General › Devices (DevicesCard). Where a row cannot keep the device's name and details 12rem wide beside
@@ -181,7 +180,6 @@
 .devices__name {
   margin: 0;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
 .devices__current {

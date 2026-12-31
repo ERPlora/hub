@@ -262,7 +262,7 @@ async function download(): Promise<void> {
 }
 
 .api-docs__path {
-  overflow-wrap: anywhere;
+  min-width: 0;
   font-size: 0.8125rem;
 }
 
@@ -311,7 +311,6 @@ async function download(): Promise<void> {
   background: var(--ion-color-step-50, #f3f3f4);
   font-size: 0.75rem;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .api-docs__link {

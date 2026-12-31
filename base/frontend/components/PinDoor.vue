@@ -179,7 +179,6 @@ function onComplete(pin: string): void {
   font-size: 0.875rem;
   line-height: 1.25;
   text-align: center;
-  overflow-wrap: anywhere;
 }
 
 .pin-door__error {

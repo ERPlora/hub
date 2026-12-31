@@ -306,15 +306,14 @@ which starts at "Files" (the very top), with the open folder highlighted; on a n
 folder" and "Upload file" (its cloud alone). Below, what the open folder holds: tapping a file opens it.
 
 #### The open folder
-<!-- from WORKBOOK.md sha256:df4db3467d43 -->
+<!-- from WORKBOOK.md sha256:eecb219b4297 -->
 On top, the folder's path, with ⋮ beside it if the person can rename, move or delete that folder; "Space", with what is
 used and the plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first
 and then the files, each with its icon, its name, its size (in the list, also when it changed) and a ⋮ with what the
 person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete"; in the folder an app
 shows, "Open", "Download" and the option that leads to its record ("Open the expense"). A folder they can do none of that
-with has no ⋮. In the list, each name takes one line: what does not fit is cut with "…" and the
-extension always shows whole; on a phone, the size and the date go under the name, in grey. Tapping a file opens it in
-the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
+with has no ⋮. In the list, each name shows whole, over the lines it needs; on a phone, the size and the date go
+under the name, in grey. Tapping a file opens it in the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
 
 ### Employees · Staff
 <!-- from WORKBOOK.md sha256:131bdc1ace27 -->
@@ -1610,7 +1609,7 @@ be exported.
 Involved: INVENTORY-F33, BASE-F35
 
 ### BASE-F37 Reset the business by sections
-<!-- from WORKBOOK.md sha256:cc68880b3de0 -->
+<!-- from WORKBOOK.md sha256:0de7aad868d3 -->
 Status: done
 Actor: owner
 Screen: Settings · Data and backups (Reset)
@@ -1626,7 +1625,8 @@ Steps:
      the done or cancelled tasks stay, like the rest of the history. Of Price lists, the active price lists with
      their prices are removed, the general one too, and the active discount rules; the deactivated ones stay.
   4. Tick the sections and tap "Reset the business": "This cannot be undone", with "120 rows will be removed for
-     good:" and the breakdown. Type the business's name ("Type «Casa Ramón» to confirm") and tap "Remove for good" (or
+     good:" and the breakdown. In "Business name", type the one the sentence above says ("To
+     confirm, type Casa Ramón:") and tap "Remove for good" (or
      "Cancel").
   5. "Copying the business's data before emptying…" shows, with "Then Inventory, Customers will be emptied. You can
      leave this screen: it goes on by itself.", and then "Emptying Inventory, Customers…". Meanwhile no other is

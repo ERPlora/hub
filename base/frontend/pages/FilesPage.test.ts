@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { byTestid, file, freshEachTest, input, listing, menu, OP, open } from '../__tests__/files-page';
 import { mocks } from '../__tests__/files-page-spies';
 import { errorFrame, flush, subId } from '../__tests__/mount-base';
+import source from './FilesPage.vue?raw';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/files-page-spies')).componentsWithSpies(importOriginal));
 vi.mock('@erplora/ui/sdk', async (importOriginal) => (await import('../__tests__/files-page-spies')).sdkWithFetchSpy(importOriginal));
@@ -123,20 +124,18 @@ describe('FilesPage · see', () => {
     expect(m.wrapper.find('[data-testid="files-view-list"]').attributes('aria-pressed')).toBe('true');
   });
 
-  it('a name is cut in what it says, never in its extension; the whole name is its title', async () => {
+  it('the list reads each name whole, over the lines it needs: two long names never look the same', async () => {
     const long = 'supplier price list for the second quarter.csv';
     const m = await open({}, listing({ files: [file(long, { content_type: 'text/plain', preview: 'table' })] }));
     await m.wrapper.find('[data-testid="files-view-list"]').trigger('click');
     const name = m.wrapper.find(`[data-item="${long}"] .files-item-name`);
     expect(name.attributes('title')).toBe(long);
-    expect(name.find('.files-item-stem').text()).toBe('supplier price list for the second quarter');
-    expect(name.find('.files-item-ext').text()).toBe('.csv');
     expect(name.text()).toBe(long);
+    const rules = [...source.matchAll(/\n[^\n{}]*\.files-item-(?:name|stem|ext) \{([^}]*)\}/g)].map((rule) => rule[1]).join('');
+    expect(rules).not.toMatch(/nowrap|ellipsis|overflow: hidden/);
     // The size and the date go with the name in one block: beside it on a wide screen, under it on a phone.
     expect(m.wrapper.find(`[data-item="${long}"] .files-item-text .files-item-meta`).exists()).toBe(true);
-    const folder = m.wrapper.find('[data-item="Facturas"] .files-item-name');
-    expect(folder.find('.files-item-ext').exists()).toBe(false);
-    expect(folder.text()).toBe('Facturas');
+    expect(m.wrapper.find('[data-item="Facturas"] .files-item-name').text()).toBe('Facturas');
   });
 
   it('an empty folder says «No files», and who runs the business is told how to add some', async () => {

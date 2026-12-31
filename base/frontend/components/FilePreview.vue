@@ -439,7 +439,6 @@ ion-modal.modal-default.show-modal ~ .file-preview.modal-default {
   margin: 0;
   font-size: 1.0625rem;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
 .file-preview-actions {
@@ -508,6 +507,5 @@ ion-modal.modal-default.show-modal ~ .file-preview.modal-default {
   background: var(--ion-color-light, #f4f5f8);
   font-size: 0.8125rem;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 </style>

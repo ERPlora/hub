@@ -18,8 +18,8 @@ const value = (wrapper: { find: (s: string) => { exists: () => boolean; text: ()
 
 describe('WidgetPanel', () => {
   it('a bar’s label wraps between its words: on a 320 px phone a long product name ended in «…» with nothing to read it whole', () => {
-    const label = source.match(/\.widget-bar-label \{([^}]*)\}/)?.[1] ?? '';
-    expect(label.replace(/\s+/g, ' ').trim()).toBe('overflow-wrap: break-word;');
+    expect(source).toContain('class="widget-bar-label"');
+    expect(source.match(/\.widget-bar-label \{([^}]*)\}/)?.[1] ?? '').not.toMatch(/nowrap|ellipsis|overflow|word-break/);
   });
 
   it('heads a panel that is no figure with its title and its icon', async () => {

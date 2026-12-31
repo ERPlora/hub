@@ -437,7 +437,7 @@
         "confirmTitle": "This cannot be undone",
         "confirmMessage": "{n} row will be removed for good: | {n} rows will be removed for good:",
         "confirmLabel": "Remove for good",
-        "typeName": "Type “{name}” to confirm",
+        "typeName": "Business name",
         "done": "Business reset:",
         "busy": "A reset is under way: wait for it to finish.",
         "keptCopy": "A full copy of the data from before is kept in “Copies”.",
