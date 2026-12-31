@@ -59,14 +59,14 @@ describe('schedule catalogues (en source + es)', () => {
     expect(ES.get('schedule.settings.weekStarts')).toBe('Semana empieza');
   });
 
-  it('promise of the default week only what holds while it is unconfirmed: appointments are refused outside it', () => {
-    // Not «las reservas fuera de él se rechazan»: Reservations does not apply the week until it is saved or
-    // confirmed; Appointments (and Online booking through it) does (hub#172).
+  it('the default week warns with the same consequence as the Home step, true for a restaurant and a salon', () => {
+    // A restaurant has no appointments: the generic «bookings» covers its table reservations and a salon's
+    // appointments, the words of «Confirm your opening hours» on the Home screen.
     expect(ES.get('schedule.hours.defaultWeek.message')).toBe(
-      'Este es un horario por defecto que hemos puesto por ti. Comprueba que coincide con el de tu negocio: las citas fuera de él se rechazan.',
+      'Este es un horario por defecto que hemos puesto por ti. Comprueba que coincide con el de tu negocio: las reservas fuera de tu horario se rechazan.',
     );
     expect(EN.get('schedule.hours.defaultWeek.message')).toBe(
-      'These are default opening hours we set up for you. Check they match your business — appointments outside them are refused.',
+      'These are default opening hours we set up for you. Check they match your business — bookings outside your opening hours are refused.',
     );
   });
 });
