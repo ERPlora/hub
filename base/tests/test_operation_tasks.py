@@ -27,6 +27,12 @@ def catalog() -> dict[str, dict]:
     return build_catalog()
 
 
+def cited_operations() -> dict[str, list[str]]:
+    """What each flow cites that is an operation: a model is written with capitals."""
+    cited = workbook_operations.cited_operations(ROOT)
+    return {flow_id: [name for name in names if name == name.lower()] for flow_id, names in cited.items()}
+
+
 def by_id(tasks) -> dict[str, Task]:
     return {task.id: task for of_app in tasks.values() for task in of_app}
 
@@ -40,7 +46,7 @@ def test_booking_from_the_agenda_is_a_task_of_appointments_with_what_it_uses_in_
 
 def test_every_flow_done_with_operations_is_a_task_and_no_other(tasks):
     flows = qa_coverage.workbook_flows(ROOT)
-    done = {flow_id for flow_id in workbook_operations.cited_operations(ROOT) if flows[flow_id].done}
+    done = {flow_id for flow_id, names in cited_operations().items() if names and flows[flow_id].done}
     assert set(by_id(tasks)) == done
     assert len(done) > 500
 
@@ -57,7 +63,7 @@ def test_a_task_says_whether_its_app_s_help_gives_its_steps(tasks):
 
 
 def test_every_operation_a_workbook_cites_exists(tasks):
-    cited = {name for names in workbook_operations.cited_operations(ROOT).values() for name in names}
+    cited = {name for names in cited_operations().values() for name in names}
     assert cited - set(registry) == set()
 
 
@@ -69,6 +75,12 @@ def test_a_cited_operation_that_does_not_exist_stops_it_with_its_name_and_its_fl
     with pytest.raises(OperationsCatalogError, match=r"appointment\.appointment\.bok"):
         write_catalog(tmp_path / "operations")
     assert not (tmp_path / "operations").exists()
+
+
+def test_a_model_cited_beside_the_operations_is_not_one_of_them(monkeypatch):
+    cited = {"APPOINTMENT-F01": ("tax.TaxCategory", "appointment.appointment.create")}
+    monkeypatch.setattr(workbook_operations, "cited_operations", lambda root: cited)
+    assert tasks_by_app()["appointment"][0].operations == ("appointment.appointment.create",)
 
 
 def test_the_catalogue_writes_the_tasks_of_each_app(catalog, tasks):

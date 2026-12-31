@@ -84,10 +84,6 @@ class TestTheOperationsOfAFlow:
     def test_a_name_that_starts_with_a_dot_takes_the_entity_of_the_one_before(self, tmp_path, services, names):
         assert cited(tmp_path, self.HEADER, f"| Algo | ver | F01 | {services} |") == {"SAMPLE-F01": tuple(names)}
 
-    def test_a_model_written_beside_them_is_no_operation(self, tmp_path):
-        services = "modelo `tax.TaxCategory`; el selector usa `tax.category.list`"
-        assert cited(tmp_path, self.HEADER, f"| Algo | ver | F01 | {services} |") == {"SAMPLE-F01": ("tax.category.list",)}
-
     def test_a_pipe_written_inside_a_cell_does_not_move_the_columns(self, tmp_path):
         row = r"| Las cosas (a \| b) | ver | F01 | `sample.item.list` |"
         assert cited(tmp_path, self.HEADER, row) == {"SAMPLE-F01": ("sample.item.list",)}
