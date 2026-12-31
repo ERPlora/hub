@@ -244,7 +244,7 @@ class Record(UUIDModel):
 
 
 #: The reasons a record waits (VERIFACTU-F17) and those that keep a business from going live (VERIFACTU-F08), by
-#: code; ``%(detail)s`` and ``%(at)s`` where they apply.
+#: code; ``%(reason)s`` (a refusal of the gateway), ``%(aeat_message)s`` and ``%(at)s`` where they apply.
 WAIT_REASONS = {
     "gateway_unavailable": _("ERPlora's sending gateway is not configured on this server"),
     "production_closed": _("ERPlora has not opened real filing with the AEAT on this server yet"),
@@ -264,35 +264,50 @@ WAIT_REASONS = {
     "hub_not_active": _("your ERPlora account has a pending payment or is suspended"),
     "hub_unregistered": _("ERPlora has not linked this business to its account on this server yet"),
     "aeat_wait": _("the AEAT asked to wait until %(at)s"),
-    "unreachable": _("the gateway or the AEAT could not be reached (%(detail)s)"),
+    "unreachable": _("the gateway or the AEAT could not be reached"),
     "refused": _(
-        "ERPlora's gateway could not present it (%(detail)s); it is not sent again by itself until the "
+        "ERPlora's gateway could not present it (%(reason)s); it is not sent again by itself until the "
         "configuration changes or it is sent by hand"
     ),
     "unknown": _("the submission left and no answer came back; it is sent again, declared as late"),
-    "aeat_fault": _("the AEAT refused the whole submission and it is tried again (%(detail)s)"),
-    "xml_invalid": _("its XML does not pass the AEAT's schema (%(detail)s)"),
+    "aeat_fault": _("the AEAT refused the whole submission and it is tried again (%(aeat_message)s)"),
+    "xml_invalid": _("its XML does not pass the AEAT's schema: ERPlora's support has to look at it"),
 }
 
 
-#: What a refusal of the gateway means, by its code, shown in place of the SaaS's own English message.
+#: What a refusal of ERPlora's gateway means, by the code of its contract, said in place of the SaaS's own English
+#: message, which only the server's log keeps.
 GATEWAY_REFUSALS = {
     "hub_unknown": _("ERPlora does not recognise this business: contact ERPlora's support"),
     "representation_not_approved": WAIT_REASONS["representation_not_approved"],
+    "nif_mismatch": _(
+        "the tax ID on the record is not one ERPlora can present for this business: check the issuer's tax ID in "
+        "VeriFactu's settings"
+    ),
+    "no_seal": _("ERPlora's seal is not ready to file on this server: contact ERPlora's support"),
+    "no_certificate": _("your own certificate did not reach the gateway: upload it again"),
+    "certificate_invalid": _(
+        "your own certificate does not open, has expired or is not accepted to connect to the AEAT: upload another one"
+    ),
+    "environment_not_allowed": _("this server only files in the AEAT's test environment"),
+    "payload_too_large": _("the submission is larger than the gateway takes: contact ERPlora's support"),
+    "invalid_payload": _("the gateway did not take the submission as it was sent: contact ERPlora's support"),
 }
+#: A refusal whose code the Hub does not know yet.
+GATEWAY_REFUSED_UNKNOWN = _("for a reason the Hub does not know yet: contact ERPlora's support")
 
 
 def gateway_refusal_text(detail: str) -> str:
-    """A refusal's ``code: message`` in the active language when its code is known; else as the gateway said it."""
+    """A refusal kept as ``code: message``, in the active language: its own sentence, or a general one."""
     known = GATEWAY_REFUSALS.get(detail.split(":", 1)[0].strip())
-    return detail if known is None else str(known)
+    return str(GATEWAY_REFUSED_UNKNOWN if known is None else known)
 
 
 def wait_reason_text(code: str, detail: str = "", at: str = "") -> str:
-    """The reason ``code`` in the active language."""
+    """The reason ``code`` in the active language. Of what was kept with it (``detail``) only the AEAT's own code and
+    words reach the sentence, as it wrote them: they are what its list of errors is searched by."""
     template = WAIT_REASONS.get(code)
     if template is None:
         return code
-    if code == "refused":
-        detail = gateway_refusal_text(detail)
-    return str(template) % {"detail": detail, "at": at}
+    aeat_message = detail if code == "aeat_fault" else ""
+    return str(template) % {"reason": gateway_refusal_text(detail), "aeat_message": aeat_message, "at": at}

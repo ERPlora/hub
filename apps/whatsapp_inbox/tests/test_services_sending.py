@@ -213,12 +213,12 @@ def test_erplora_s_refusal_leaves_the_message_not_delivered_with_its_reason(deli
             "whatsapp_inbox.channel_not_connected",
             "WhatsApp no está conectado. Conecta el número del negocio en Ajustes para recibir y enviar mensajes.",
         ),
-        # A refusal of Meta's the Hub has no name for keeps Meta's words as they came; without any, the Hub's.
+        # A refusal the Hub has no name for is said in its words, with or without Meta's in English.
         (
             httpx.Response(409, json={"error": {"code": "whatsapp.recipient_blocked", "message": "Blocked by user."}}),
             "failed",
             "whatsapp_inbox.send_refused",
-            "Blocked by user.",
+            "erplora.com no ha enviado el mensaje.",
         ),
         (
             httpx.Response(409, json={"error": {"code": "whatsapp.meta_rejected", "message": ""}}),

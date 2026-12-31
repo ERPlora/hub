@@ -5,6 +5,7 @@ import datetime as dt
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.utils import translation
 from live.errors import Conflict, NotFound, PermissionDenied
 
 from apps.online_booking.models import Booking
@@ -186,7 +187,17 @@ def test_a_name_that_fits_several_bookings_says_which(inbox, salon):
             {"customer": "Lucía", "date": TUESDAY.isoformat()},
         )
     assert error.value.code == "online_booking.booking_ambiguous"
-    assert "APT-1" in error.value.message and "APT-4" in error.value.message
+    day = f"{TUESDAY:%b} {TUESDAY.day}, {TUESDAY.year}"
+    assert error.value.message == (
+        f"Several online bookings fit “Lucía”: APT-1 Lucía Pérez ({day}, 10:00\u202fAM), "
+        f"APT-4 Lucía Pérez ({day}, 12:00\u202fPM). Say which one by its number."
+    )
+    with translation.override("es"), pytest.raises(Conflict) as error:
+        run("online_booking.booking.get", {"customer": "Lucía", "date": TUESDAY.isoformat()})
+    # «2 feb 2027, 10:00»: the day as CLDR abbreviates its month in Spanish, the hour in 24 hours.
+    assert error.value.message.startswith(f"Varias reservas online encajan con «Lucía»: APT-1 Lucía Pérez ({TUESDAY.day} ")
+    assert error.value.message.endswith(f" {TUESDAY.year}, 12:00). Di cuál con su número.")
+    assert f" {TUESDAY.year}, 10:00), APT-4 Lucía Pérez ({TUESDAY.day} " in error.value.message
     # Without a day, two different customers whose names fit are ambiguous too.
     with pytest.raises(Conflict) as error:
         run("online_booking.booking.get", {"customer": "a"})

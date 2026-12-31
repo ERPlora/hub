@@ -31,14 +31,25 @@ function brings(sample: Record<string, unknown>, path: string): boolean {
   return true;
 }
 
-/** The data of the event that `value` reads and `sample`, the last one, did not bring; none without a sample. */
-export function notBrought(value: unknown, sample: Sample): string[] {
+/** The data of the event that `value` reads and `sample`, the last one, did not bring; none without a sample. Those
+ *  `asked` are never among them. */
+export function notBrought(value: unknown, sample: Sample, asked: ReadonlySet<string> = new Set()): string[] {
   if (!sample) return [];
-  return [...eventData(value, new Set())].filter((path) => !brings(sample, path));
+  return [...eventData(value, new Set())].filter((path) => !asked.has(path) && !brings(sample, path));
+}
+
+/** The data of the event `doc` asks whether they came («is present»), in any of its conditions: that one is missing is
+ *  a case it handles («By customer is present: no» when the salon confirms), never a datum it misses. */
+export function askedIfPresent(doc: FlowDocument): Set<string> {
+  const filter = doc.trigger.kind === 'event' ? doc.trigger.filter : undefined;
+  const conditions = [filter, ...doc.steps.flatMap((step) => [step.kind === 'condition' ? step.when : undefined, 'run_if' in step ? step.run_if : undefined])];
+  const rows = conditions.flatMap((condition) => Object.entries(condition ?? {}));
+  return new Set(rows.filter(([path, ops]) => path.startsWith('input.') && Object.hasOwn(ops ?? {}, 'exists')).map(([path]) => path));
 }
 
 /** Where `doc` reads a datum `sample` did not bring: `trigger` for its «Only when…», and each step by its id. */
 export function placesNotBrought(doc: FlowDocument, sample: Sample): string[] {
-  const trigger = doc.trigger.kind === 'event' && notBrought(doc.trigger.filter, sample).length ? ['trigger'] : [];
-  return [...trigger, ...doc.steps.filter((step) => notBrought(step, sample).length).map((step) => step.id)];
+  const asked = askedIfPresent(doc);
+  const trigger = doc.trigger.kind === 'event' && notBrought(doc.trigger.filter, sample, asked).length ? ['trigger'] : [];
+  return [...trigger, ...doc.steps.filter((step) => notBrought(step, sample, asked).length).map((step) => step.id)];
 }

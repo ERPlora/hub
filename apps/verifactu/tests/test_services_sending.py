@@ -11,13 +11,14 @@ import pytest
 import respx
 from django.utils import timezone, translation
 from live.context import system_context
+from live.errors import Conflict
 from live.models import OutboxEvent
 
 from apps.verifactu import gateway, xsd
 from apps.verifactu.models.audit import Event
 from apps.verifactu.models.chains import SendControl
 from apps.verifactu.models.config import Config, OwnCertificate
-from apps.verifactu.models.records import Record
+from apps.verifactu.models.records import GATEWAY_REFUSALS, Record, wait_reason_text
 from apps.verifactu.tests.conftest import FIXTURES, HUB_DB, A, aeat_holds, answering, run
 from apps.verifactu.tests.write_checks import (
     ISSUER_NIF,
@@ -70,6 +71,19 @@ def test_a_record_that_stops_its_chain_is_told_once_not_at_every_pass(
     assert Event.objects.filter(message_key="deferred").count() == 1
     record.refresh_from_db()
     assert (record.status, record.wait_reason) == ("pending", "xml_invalid")
+
+
+def test_a_record_the_schema_refuses_sent_by_hand_says_so_without_the_schemas_words(issuer, gateway_answers, caplog):
+    record = Record.objects.get(pk=create(ticket()).record.id)
+    Record.objects.filter(pk=record.id).update(xml="", tax_breakdown=[{**record.tax_breakdown[0], "regime": "99"}])
+    gateway_answers.set(answering())
+    with pytest.raises(Conflict) as refused:
+        run("verifactu.record.transmit", {"record_id": str(record.id)})
+    assert refused.value.code == "verifactu.invalid_record"
+    assert "ClaveRegimen" not in refused.value.message
+    # The schema's own words are for whoever fixes it: the server's log keeps them.
+    assert "ClaveRegimen" in caplog.text
+    assert gateway_answers.calls == []
 
 
 def test_a_submission_carries_the_chain_in_order_and_takes_the_aeats_acceptance(
@@ -219,8 +233,10 @@ def test_a_gateway_that_cannot_be_reached_leaves_it_waiting_longer_each_time(
     result = run("verifactu.contingency.process")
     # Nothing left: never told as «sent».
     assert (result.chains, result.sent, result.reason) == (0, 0, "unreachable")
-    assert "connection refused" in result.message
+    # Said in the reader's words; the technical error stays with the record, for support.
+    assert result.message == wait_reason_text("unreachable")
     record.refresh_from_db()
+    assert record.wait_detail == "connection refused"
     assert (record.status, record.attempts, record.wait_reason) == (
         "pending",
         1,
@@ -246,6 +262,55 @@ def test_a_gateway_that_cannot_be_reached_leaves_it_waiting_longer_each_time(
     )
 
 
+@pytest.mark.parametrize(
+    ("seconds_since_sealed", "late"),
+    [
+        # The AEAT's usual wait between two sendings and the scheduled pass's minute: on time.
+        (120, False),
+        # Its call may last long enough to reach the AEAT past the 240 s it allows.
+        (150, True),
+        # The ticket sealed while the Hub was being updated, that the AEAT held with error 2004.
+        (252, True),
+    ],
+)
+def test_a_first_sending_that_may_reach_the_aeat_past_its_margin_is_declared_late(
+    issuer, gateway_answers, seconds_since_sealed, late
+):
+    """The ticket's own sending never happened (its server stopped right after the sale) and the scheduled pass sends it
+    later, on its first attempt: past the AEAT's margin on FechaHoraHusoGenRegistro, it goes out as late."""
+    gateway_answers.set(answering())
+    record = Record.objects.get(pk=create(ticket()).record.id)
+    sealed = timezone.now() - dt.timedelta(seconds=seconds_since_sealed)
+    Record.objects.filter(pk=record.pk).update(generated_on=sealed, created_at=sealed, next_attempt_at=sealed)
+
+    run("verifactu.contingency.process")
+
+    record.refresh_from_db()
+    assert (record.status, record.attempts, record.incident) == ("accepted", 0, late)
+    [(_, payload)] = gateway_answers.calls
+    assert payload["environment"] == "testing"
+    header = "<sum1:RemisionVoluntaria><sum1:Incidencia>S</sum1:Incidencia></sum1:RemisionVoluntaria>"
+    assert (header in payload["envelope"]) is late
+
+
+def test_a_sending_is_as_late_as_its_oldest_record(issuer, gateway_answers):
+    """The next sale of the chain takes along the ticket whose own sending was lost: the envelope that carries both is
+    declared late, however fresh its newest record is."""
+    gateway_answers.set(answering())
+    lost = create(ticket()).record.id
+    sealed = timezone.now() - dt.timedelta(seconds=252)
+    Record.objects.filter(pk=lost).update(generated_on=sealed, created_at=sealed, next_attempt_at=sealed)
+    create(ticket())
+
+    run("verifactu.contingency.process")
+
+    sent = Record.objects.order_by("sequence").values_list("status", "attempts", "incident")
+    assert list(sent) == [("accepted", 0, True), ("accepted", 0, True)]
+    [(_, payload)] = gateway_answers.calls
+    assert payload["environment"] == "testing"
+    assert "<sum1:RemisionVoluntaria><sum1:Incidencia>S</sum1:Incidencia></sum1:RemisionVoluntaria>" in payload["envelope"]
+
+
 def test_a_request_that_left_without_answer_is_sent_and_goes_again(
     issuer, gateway_answers
 ):
@@ -264,14 +329,15 @@ def test_a_refusal_of_the_gateway_says_why(issuer, gateway_answers):
     gateway_answers.set(
         gateway.Reply(
             kind=gateway.REFUSED,
-            code="verifactu_gateway.nif_mismatch",
+            code="nif_mismatch",
             message="Not the declared NIF.",
         )
     )
     record = Record.objects.get(pk=create(ticket()).record.id)
     result = run("verifactu.record.transmit", {"record_id": str(record.id)})
     assert (result.chains, result.sent, result.reason) == (0, 0, "refused")
-    assert "Not the declared NIF." in result.message
+    assert str(GATEWAY_REFUSALS["nif_mismatch"]) in result.message
+    assert "Not the declared NIF." not in result.message
     record.refresh_from_db()
     assert (record.status, record.wait_reason) == ("pending", "refused")
     assert "Not the declared NIF." in record.wait_detail
@@ -400,7 +466,7 @@ def test_a_record_sealed_behind_a_refused_one_waits_for_the_same_reason(
     row = {
         row.id: row for row in run("verifactu.contingency.list").rows
     }[second.id]
-    assert "no_certificate" in row.last_error
+    assert str(GATEWAY_REFUSALS["no_certificate"]) in row.last_error
     # Told once, not at every pass.
     told = Event.objects.filter(kind=Event.Kind.DEFERRED, params__reason="refused")
     assert told.count() == 2

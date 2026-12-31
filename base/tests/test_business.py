@@ -268,3 +268,27 @@ def test_a_quantity_is_written_in_the_active_language_by_default():
 def test_a_quantity_says_its_unit_unless_it_counts_units(quantity, unit, language, text):
     # As quantityWithUnit of @erplora/ui writes it in the browser: «0,25 kg», and a count of units bare.
     assert business.quantity_with_unit(Decimal(quantity), unit, language=language) == text
+
+
+@pytest.mark.parametrize(
+    ("at", "language", "text"),
+    [
+        (dt.time(20, 0), "en", "8:00 PM"),
+        (dt.time(9, 5), "en", "9:05 AM"),
+        (dt.time(0, 30), "en", "12:30 AM"),
+        (dt.time(20, 0), "es", "20:00"),
+        (dt.time(9, 5), "es", "9:05"),
+        (dt.time(20, 0, 41), "es-es", "20:00"),
+    ],
+)
+def test_a_time_of_day_is_written_as_the_screens_write_one(at, language, text):
+    """The short time of the person's language, as ``formatTimeOfDay`` (@erplora/ui) writes it beside the sentence:
+    12 hours in English and 24 in Spanish, never the seconds."""
+    assert business.time_text(at, language=language) == text
+
+
+def test_a_time_of_day_is_written_in_the_active_language_by_default():
+    with translation.override("en"):
+        assert business.time_text(dt.time(13, 30)) == "1:30 PM"
+    with translation.override("es"):
+        assert business.time_text(dt.time(13, 30)) == "13:30"

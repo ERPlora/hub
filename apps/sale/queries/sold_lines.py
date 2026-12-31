@@ -1,13 +1,13 @@
 """The lines of the charged sales, one per row: what was sold of each product, found as the sales list finds its sales
 and searched by what was sold.
 
-Reports reads them whole to calculate what sells most, and integrations through the API. No tool of the assistant: a
-page of 100 lines would answer that question from a part of the data."""
+Reports reads them whole to calculate what sells most, and integrations through the API: a page of 100 lines would
+answer that question from a part of the data."""
 
 from decimal import Decimal
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.sale.models.sales import SaleLine
 from apps.sale.queries.figures import line_quantity_of, line_revenue_of, lines_left
@@ -55,9 +55,11 @@ def sold_line_row(line: SaleLine, revenue: int, sold_quantity: Decimal) -> dict:
     input=SaleLineListIn,
     output=SaleLinePage,
     expose_api=True,
-    ai=INTERNAL,
 )
 def list_sold_lines(ctx: OperationContext, params: SaleLineListIn) -> dict:
+    """The products and services customers took, a row each, a page at a time, by name, by customer or by the same filters
+    as the list they belong to: its number and day, quantity, price and amount, less what came back. It says when and
+    where something went; never add a page up to say what goes best, which Reports calculates over every row."""
     # The search finds lines, not sales: a product's name finds only its lines, a sale's number or customer all of its.
     # The sales list's own search, which finds sales, is ``sale_search``.
     sales = filtered_sales(ctx, params.model_copy(update={"search": params.sale_search}))

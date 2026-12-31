@@ -1,7 +1,7 @@
 // Why the server refused the draft, said on its fields. The draft also saves itself, and that must not move the page
 // under whoever is typing: only a press of «Save» or «Publish» brings what is wrong into view.
-import { bringMarkIntoView, type FormModalError, useFormRefusal } from '@erplora/ui/components';
-import { nextTick, type Ref } from 'vue';
+import { bringMarkIntoView, type FormModalError, useFormRefusal, useSaidUnderAField } from '@erplora/ui/components';
+import { computed, nextTick, type Ref } from 'vue';
 
 /** Resolves once `sections` have finished unfolding: until then their fields have no place to scroll to. */
 async function unfolded(form: Element | null, sections: readonly string[]): Promise<void> {
@@ -24,7 +24,10 @@ export function useRefusedSave(
   error: Readonly<Ref<FormModalError | null>>,
   shown: { openSections: Ref<string[]>; showForm: () => void },
 ) {
-  const { fieldErrors: fields, showsError } = useFormRefusal(form, error, { inView: () => null });
+  const refusal = useFormRefusal(form, error, { inView: () => null });
+  const fields = refusal.fieldErrors;
+  const saidUnderAField = useSaidUnderAField(form, error);
+  const showsError = computed(() => refusal.showsError.value && !saidUnderAField.value);
 
   /** After a refused press: shows the form, unfolds the sections with something wrong and goes to the first one. */
   async function showWhy(): Promise<void> {

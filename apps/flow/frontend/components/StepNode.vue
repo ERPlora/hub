@@ -13,6 +13,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonReorder, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
+import { useNotBrought } from '../composables/useNotBrought';
 import { usePhrasing } from '../composables/usePhrasing';
 import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { catalogOptions } from '../lib/catalogOptions';
@@ -157,8 +158,8 @@ function setResult(result: 'first' | 'count'): void {
   if (props.step.kind === 'query') emit('update:step', { ...props.step, result });
 }
 
-/** How a field is painted: its words, whether it is required and, in English (the language they are written in), its
- *  description. */
+/** How a field is painted: its words and whether it is required. Its description is what the action tells the
+ *  assistant, with values as it keeps them («(true)», «YYYY-MM-DD»), and no screen shows it. */
 function fieldProps(field: FieldOut) {
   const operation = props.step.kind === 'command' || props.step.kind === 'query' ? props.step.operation : '';
   return {
@@ -166,11 +167,13 @@ function fieldProps(field: FieldOut) {
     operation,
     label: fieldLabel(entryName(action.value?.fields ?? [], field.name), phrasing.value, operation),
     required: field.required,
-    helper: phrasing.value.locale === 'en' && field.description ? field.description : undefined,
   };
 }
 
 const event = useTriggerEvent();
+const notBrought = useNotBrought();
+/** Whether it reads what the last event that starts the automation did not bring: marked in the column, also closed. */
+const unbrought = computed(() => notBrought(props.step).length > 0);
 /** What its lines are said with: the `input.*` of a condition are the data of the event the automation starts on. */
 const words = computed<FlowWords>(() => ({ steps: props.steps, catalog: props.catalog, p: phrasing.value, event: event.value }));
 const title = computed(() => (props.step.kind === 'delay' ? describeDelay(props.step.seconds, phrasing.value, chosenUnit.value) : describeStep(props.step, words.value)));
@@ -197,7 +200,7 @@ const summary = computed(() => {
 
 <template>
   <div
-    class="flow-node"
+    :class="['flow-node', { 'flow-node--unbrought': unbrought }]"
     :data-node="id"
     :data-testid="`flow-step-${id}`"
   >

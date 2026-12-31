@@ -2,6 +2,7 @@
 and the assistant read them.
 """
 
+import datetime as dt
 from dataclasses import replace
 
 from django.utils.translation import gettext_lazy as _
@@ -14,7 +15,7 @@ from apps.reservation.models import Settings
 from apps.reservation.queries.business import business_now, rules_of
 from apps.reservation.queries.gate import blocks_of, engine_blocks, hours_of, slots_of, table_facts
 from apps.table.models import Table
-from base.business import business_zone
+from base.business import business_zone, time_text
 
 #: The gate's refusals, by code: their message and the field of the form they belong to.
 REFUSALS = {
@@ -78,7 +79,11 @@ def refuse(refusal: engine.Refusal) -> Conflict:
     """The refusal as the 409 the form, the API and the assistant read: its message on its field and, when
     the staff may book it anyway (a full slot), the input that does it (`overbook`)."""
     message, field = REFUSALS[refusal.code]
-    params = {key: value for key, value in refusal.params.items() if key != "overbook"}
+    params = {
+        key: time_text(value) if isinstance(value, dt.time) else value
+        for key, value in refusal.params.items()
+        if key != "overbook"
+    }
     # Formatted before ``str()``: a refusal with a count picks its singular or its plural from ``params``.
     text = str(message % params) if params else str(message)
     fields = {field: text}

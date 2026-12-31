@@ -223,6 +223,7 @@
       "markPaid": "Marcar como pagada",
       "readingAgain": "El documento se está leyendo de nuevo",
       "loadError": "No se pudo cargar el gasto",
+      "gone": "Este gasto ya no existe.",
       "downloadFailed": "No se pudo descargar el documento"
     },
     "live": {
