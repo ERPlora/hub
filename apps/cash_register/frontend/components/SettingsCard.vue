@@ -2,17 +2,17 @@
 // The drawer settings (CASH_REGISTER-F01; the old shell's generated settings tab «Cash register»): the
 // heading and a card with one row per setting — «Turn on the cash register», «Require an opening float»,
 // «Require a count to close», «Allow a negative balance», «Blind count», «Daily auto-close» and its hour
-// (00:00 to 23:00) — and «Save». The values are the business's, live (the factory ones until saved, as
+// (on the hour, as the reader's language writes it) — and «Save». The values are the business's, live (the factory ones until saved, as
 // the server says). Untouched, a row follows the server; what is being written is never overwritten.
 // «Save» sends only what changed and says «Settings saved.». A read that fails shows no values at all.
 // Whoever may not change them sees them blocked, with the reason, and no «Save».
-import { InlineFeedback, useRefusal } from '@erplora/ui/components';
+import { formatTimeOfDay, InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { HubIcon, toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonCard, IonCardContent, IonItem, IonLabel, IonList, IonSelect, IonSelectOption, IonSpinner, IonToggle } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
-import { useT } from '../composables/useT';
+import { useLocale, useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
 import type { SettingsFields, SettingsOut, SettingsPatchIn } from '../operations/settings';
 
@@ -34,6 +34,7 @@ const SWITCHES: readonly { key: SwitchKey; described: boolean }[] = [
 const HOURS = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, '0')}:00`);
 
 const t = useT();
+const locale = useLocale();
 const live = useLive('cash_register.settings.get', {});
 const { status, pending, error, refresh } = live;
 const update = useCommand('cash_register.settings.update');
@@ -183,7 +184,7 @@ const failed = computed(() => !server.value && status.value === 'error');
                 :key="hour"
                 :value="hour"
               >
-                {{ hour }}
+                {{ formatTimeOfDay(hour, locale) }}
               </ion-select-option>
             </ion-select>
           </div>
