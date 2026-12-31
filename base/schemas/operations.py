@@ -37,8 +37,8 @@ class OperationDescribeOut(Schema):
     )
     tasks: list[str] = Field(
         description=(
-            "The tasks those operations are used in, all of the app's when none is told: its id, its title and what it "
-            "calls, in order: `APPOINTMENT-F03 Confirm a pending appointment: appointment.list, appointment.confirm`."
+            "The tasks those operations are used in, all of the app's when none is told: the id of its help, its title "
+            "and what it calls, in order: `<id> Confirm a pending appointment: appointment.list, appointment.confirm`."
         )
     )
     notes: list[str] = Field(description="What was not told, and why.")
