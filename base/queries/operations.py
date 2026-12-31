@@ -2,7 +2,7 @@
 
 from django.utils import translation
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import Hidden, operation
 
 from base import operation_words, operations_told
 from base.apps_on import active_apps
@@ -25,7 +25,7 @@ from .app_help import ready_apps
     permission=VIEW_HOME,
     input=OperationIndexIn,
     output=OperationIndexOut,
-    ai=INTERNAL,
+    ai=Hidden(reason="system"),
 )
 def operation_index(ctx: OperationContext, data: OperationIndexIn) -> dict:
     """The operations with a route of the platform and of the apps on in the business, whatever the person may do: the API
@@ -39,7 +39,7 @@ def operation_index(ctx: OperationContext, data: OperationIndexIn) -> dict:
     permission=VIEW_HOME,
     input=OperationDescribeIn,
     output=OperationDescribeOut,
-    ai=INTERNAL,
+    ai=Hidden(reason="system"),
 )
 def operation_describe(ctx: OperationContext, data: OperationDescribeIn) -> dict:
     """What the operations of an app take and answer."""
@@ -52,7 +52,7 @@ def operation_describe(ctx: OperationContext, data: OperationDescribeIn) -> dict
     permission=VIEW_HOME,
     input=OperationWordsIn,
     output=OperationWordsOut,
-    ai=INTERNAL,
+    ai=Hidden(reason="system"),
 )
 def operation_words_get(ctx: OperationContext, data: OperationWordsIn) -> dict:
     """How the screens say each datum an operation takes, in the person's language."""

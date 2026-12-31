@@ -3,7 +3,7 @@
 import pytest
 from live.context import OperationContext
 from live.errors import PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import Hidden, get
 from pydantic import ValidationError
 
 from base import activation, operations_told
@@ -43,7 +43,7 @@ def ask(name: str, *permissions: str, language: str = "en", **data) -> dict:
 @pytest.mark.parametrize("name", ["base.operation.index", "base.operation.describe", "base.operation.words"])
 def test_they_are_reads_of_whoever_sees_the_home_and_no_tool_of_the_server_s_assistant(name):
     op = get(name)
-    assert (op.kind, op.permission, op.ai) == ("query", get("base.help.get").permission, INTERNAL)
+    assert (op.kind, op.permission, op.ai) == ("query", get("base.help.get").permission, Hidden(reason="system"))
     with pytest.raises(PermissionDenied):
         ask(name, "sale.view", **DATA.get(name, {}))
 
