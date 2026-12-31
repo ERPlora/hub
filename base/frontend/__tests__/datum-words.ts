@@ -6,4 +6,4 @@ export function datumWords(label: string, said: Partial<DatumWords> = {}): Datum
 }
 
 /** The mark of a record `read` names by its id. */
-export const namedBy = (read: string, name = ['name'], within: string[] = []) => ({ read, by: 'id', name, within });
+export const namedBy = (read: string, name = ['name'], within: string[] = []) => ({ read, param: 'id', name, within });

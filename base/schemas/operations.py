@@ -51,7 +51,7 @@ class RecordRead(Schema):
     """The read that names the record a datum takes."""
 
     read: str
-    by: str = Field(description="The datum of the read that takes the value.")
+    param: str = Field(description="The datum of the read that takes the value.")
     name: list[str] = Field(description="The data of its answer that name the record: the first one that is not empty.")
     within: list[str] = Field(description="The data beside this one the read takes too.")
 
@@ -60,7 +60,7 @@ class CurrencyRead(Schema):
     """Where the currency of the amounts beside a datum is: in its record or, with no read, in the datum itself."""
 
     read: str
-    by: str
+    param: str
     code: str = Field(description="The datum of the read's answer that is the currency.")
 
 

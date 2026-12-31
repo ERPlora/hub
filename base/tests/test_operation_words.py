@@ -21,8 +21,8 @@ def test_a_price_is_money_and_a_category_is_a_record_read_by_its_id():
     words = spanish("inventory.product.create")
     assert (words["price"]["label"], words["price"]["money"]) == ("Precio", True)
     assert words["category_ids"]["label"] == "Categorías"
-    assert words["category_ids"]["refers"] == {"read": "inventory.category.get", "by": "id", "name": ["name"], "within": []}
-    assert words["tax_category_key"]["refers"]["by"] == "key"
+    assert words["category_ids"]["refers"] == {"read": "inventory.category.get", "param": "id", "name": ["name"], "within": []}
+    assert words["tax_category_key"]["refers"]["param"] == "key"
     assert words["product_type"]["options"]["physical"] not in ("", "physical")
 
 
@@ -44,7 +44,7 @@ def test_the_data_of_each_line_of_a_list_have_their_words():
 
 def test_a_record_with_a_currency_of_its_own_says_where_it_is_read():
     currency = spanish("pricing.price_item.update")["id"]["currency"]
-    assert currency == {"read": "pricing.price_item.get", "by": "id", "code": "currency"}
+    assert currency == {"read": "pricing.price_item.get", "param": "id", "code": "currency"}
 
 
 def test_an_operation_that_does_not_exist_is_not_found():
@@ -73,6 +73,6 @@ def test_optional_nested_and_recursive_data_are_told_and_end():
     words = datum_words(get("reservation.reservation.create"), Data.model_json_schema())
     assert words["leaf"]["fields"]["pin"]["secret"] is True
     assert words["leaves"]["fields"]["weight"]["number"] is True
-    assert words["currency"]["currency"] == {"read": "", "by": "", "code": ""}
+    assert words["currency"]["currency"] == {"read": "", "param": "", "code": ""}
     # An option nobody named is not told: the card says it as it is sent.
     assert words["size"]["options"] == {}

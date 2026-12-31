@@ -23,9 +23,9 @@ export interface DatumWords {
   /** The name of each value of a closed list, by its code. */
   options: Record<string, string>;
   /** The read that names its record: by which datum, with which others beside it, and what of its answer is the name. */
-  refers: { read: string; by: string; name: string[]; within: string[] } | null;
+  refers: { read: string; param: string; name: string[]; within: string[] } | null;
   /** Where the currency of the amounts beside it is: in its record or, with no read, in the datum itself. */
-  currency: { read: string; by: string; code: string } | null;
+  currency: { read: string; param: string; code: string } | null;
   /** The data of an object. */
   fields: Record<string, DatumWords>;
 }

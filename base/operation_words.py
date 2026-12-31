@@ -55,10 +55,15 @@ def _words(op: Operation, name: str, prop: dict, defs: dict, depth: int) -> dict
         "number": any(shape.get("type") == "number" for shape in shapes),
         "secret": any(shape.get("format") == "password" or shape.get("writeOnly") is True for shape in shapes),
         "options": {code: label for shape in shapes for code, label in _options(op, name, shape)},
-        "refers": {**refers, "within": refers.get("within", [])} if isinstance(refers, dict) else None,
-        "currency": currency if isinstance(currency, dict) else {"read": "", "by": "", "code": ""} if currency else None,
+        "refers": _read(refers) | {"within": refers.get("within", [])} if isinstance(refers, dict) else None,
+        "currency": _read(currency) if isinstance(currency, dict) else {"read": "", "param": "", "code": ""} if currency else None,
         "fields": {key: said for shape in shapes for key, said in _properties(op, shape, defs, depth + 1).items()},
     }
+
+
+def _read(mark: dict) -> dict:
+    """The read a mark of the schema names, with the datum it takes (``by`` in the mark) as ``param``."""
+    return {"param" if key == "by" else key: value for key, value in mark.items()}
 
 
 def _shapes(prop: dict, defs: dict) -> Iterator[dict]:
