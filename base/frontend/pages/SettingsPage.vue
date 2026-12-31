@@ -12,6 +12,7 @@ import DevicesCard from '../components/DevicesCard.vue';
 import PinPolicyCard from '../components/PinPolicyCard.vue';
 import SupportAccessCard from '../components/SupportAccessCard.vue';
 import BusinessPanel from '../components/settings/BusinessPanel.vue';
+import CustomFieldsPanel from '../components/settings/CustomFieldsPanel.vue';
 import TicketsPanel from '../components/settings/TicketsPanel.vue';
 import DataPanel from '../components/data/DataPanel.vue';
 import { useBaseI18n } from '../lib/i18n';
@@ -68,6 +69,7 @@ onLeftUnsaved(() => (released.value += 1));
     </template>
     <BusinessPanel v-else-if="tab === 'business'" />
     <TicketsPanel v-else-if="tab === 'tickets'" />
+    <CustomFieldsPanel v-else-if="tab === 'fields'" />
     <DataPanel v-else-if="tab === 'data'" />
   </AppPage>
 </template>

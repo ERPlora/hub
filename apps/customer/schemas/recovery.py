@@ -6,11 +6,11 @@ from uuid import UUID
 from ninja import Field, Schema
 
 from apps.customer.schemas.cards import CustomerDetailOut, CustomerIn
-from apps.customer.schemas.custom_fields import FieldIn
-from apps.customer.schemas.fields import CustomerRefIn, _text
+from apps.customer.schemas.fields import CustomerRefIn
 from apps.customer.schemas.groups import GroupIn
 from apps.customer.schemas.tags import TagIn
 from base.recovery import RecoveredOut
+from base.schemas.custom_fields import FieldValueOfCopyIn
 
 
 class GroupOfCopyIn(GroupIn):
@@ -27,14 +27,6 @@ class TagOfCopyIn(TagIn):
 
     id: UUID | None = Field(None, description="The tag's id in the copy.")
     is_active: bool = Field(True, description="Whether the tag was offered on the cards.")
-
-
-class FieldValueOfCopyIn(FieldIn):
-    """A card's value of an active custom field of the copy: the field's id there, the field as the Fields screen's
-    create takes it, and the value."""
-
-    id: UUID | None = Field(None, description="The field's id in the copy.")
-    value: _text(10000) = Field(description="The card's value, as text.")
 
 
 class HungInCopyIn(Schema):
