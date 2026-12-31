@@ -208,7 +208,7 @@ more than 12 hours and is waiting for review…".
 Involved: ATTENDANCE-F01, ATTENDANCE-F05, ATTENDANCE-F12
 
 ### ATTENDANCE-F03 Clock in from a phone when the business asks for the location
-<!-- from WORKBOOK.md sha256:6f6fe87757fe -->
+<!-- from WORKBOOK.md sha256:112769649a51 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee
 Screen: Clock in
@@ -220,11 +220,12 @@ Steps:
 2. Under the button you see "Your location is checked when you clock in from this device.". Tap "Clock
    in". You see "Getting your location…"; the first time, the phone asks for permission.
 3. Inside the radius, you clock in as always and the working day keeps the position, the accuracy and the
-   distance to the workplace, which **the Hub calculates** (it does not trust the one the device says).
+   distance to the workplace, which **the Hub calculates** (it does not trust the one the device says). Under the
+   button you see "You are 33 m from the workplace.".
 4. Outside the radius you do not clock in and it says so: "You are 850 m from the workplace, outside the
    allowed 100 m. Move closer to clock in, or clock in at the counter.".
 5. Clocking out is never blocked: the position is kept if it can be read and, if not, you clock out
-   anyway.
+   anyway. With a position, you see the clock-out's distance; without one, none (never the clock-in's).
 6. On the counter POS (a shared device) the location is never asked for, even with the setting turned
    on; nor in a browser in which nobody has signed in with their account, which clocks like the counter.
 7. That the device is personal is known by the Hub, never said by whoever clocks: neither the screen, nor
