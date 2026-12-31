@@ -303,6 +303,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
     <InlineFeedback
       v-if="actions.notice.value"
       tone="danger"
+      answers
       dismissible
       data-testid="appointment-agenda-notice"
       @dismiss="actions.notice.value = null"

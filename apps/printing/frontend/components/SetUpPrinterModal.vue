@@ -347,6 +347,7 @@ watch(
       <InlineFeedback
         v-else-if="notice"
         :tone="notice.tone"
+        answers
         :icon="notice.icon"
         :heading="notice.heading && t(notice.heading)"
         :data-testid="`printing-setup-${notice.testid}`"

@@ -39,6 +39,7 @@ const SEEN_ANOTHER_WAY: Record<string, string> = {
   'apps/verifactu/frontend/components/RepresentationGrant.vue#section[verifactu-grant-form]': '«Send again» gives way to the form, which opens right where the button was',
   'apps/verifactu/frontend/components/RepresentationGrant.vue#template': 'the part of that same form for a company',
   'apps/verifactu/frontend/pages/SettingsPage.vue#fresh': 'the result opens right under «Test the connection», the time of the run first; its notice is there since the page opens with the last result',
+  'apps/website/frontend/pages/WebsitePage.vue#save.error': '«Save» and «Publish» bring what was refused into view (useRefusedSave); the draft also saves itself, which must not move the page',
 };
 
 describe('the answer to a press is seen wherever the button is', () => {
