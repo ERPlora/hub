@@ -45,7 +45,7 @@ class SampleOut(Schema):
         description="The amounts it brought, by path (input.total), in its currency, as a person reads them."
     )
     kinds: dict[str, DatumKind] = Field(
-        description="What each datum it brought is, by path: an `amount` is in cents in `payload` and to compare, and a "
+        description="What each datum it brought is, by path: an amount is in cents in `payload` and to compare, and a "
         "text of a step writes it as money."
     )
 

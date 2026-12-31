@@ -126,3 +126,34 @@ def test_a_step_of_a_kind_no_screen_names_is_given_as_it_came():
     steps = {"steps": [{"id": "s1", "kind": "Hacer otra cosa"}, {"id": "s2", "kind": "ask", "on_no": "Lo que sea"}]}
     given = given_as_codes(SimpleNamespace(language="es"), get("flow.flow.create"), json.dumps(steps))
     assert json.loads(given) == steps
+
+
+#: The kind of each datum an event brings, by the plain name the assistant reads: no screen says it, the editor only
+#: picks the input that fits it.
+DATUM_KINDS = {
+    "amount": "Importe",
+    "choice": "Opción de una lista",
+    "yes_no": "Sí o no",
+    "date": "Fecha",
+    "time": "Hora",
+    "date_time": "Fecha y hora",
+    "number": "Número",
+    "id": "Registro",
+    "text": "Texto",
+    "empty": "Vacío",
+}
+
+
+def test_the_kind_of_each_datum_an_event_brings_reaches_the_model_by_its_name_whatever_the_datum_is_called():
+    """Each datum is a key of its own (``input.total``), not the name of a field: the kinds under it are named all the
+    same."""
+    kinds = {f"input.{kind}": kind for kind in DATUM_KINDS}
+    said = {f"input.{kind}": name for kind, name in DATUM_KINDS.items()}
+    assert read_as("flow.event.sample", {"kinds": kinds}, "es") == {"kinds": said}
+    assert read_as("flow.flow.test", {"sample": {"kinds": kinds}}, "es") == {"sample": {"kinds": said}}
+
+
+def test_the_data_an_event_of_the_catalogue_brings_reach_the_model_by_the_name_of_their_kind():
+    data = {"total": {"name": "Total", "kind": "amount"}, "paid": {"name": "Paid", "kind": "yes_no"}}
+    told = read_as("flow.catalog.read", {"events": [{"data": data}]}, "es")
+    assert told == {"events": [{"data": {"total": {"name": "Total", "kind": "Importe"}, "paid": {"name": "Paid", "kind": "Sí o no"}}}]}
