@@ -269,8 +269,8 @@ const estimated = (item: DraftItem) => item.kilos === null;
 }
 
 .deliver-modal__name {
+  min-width: 0;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
 .deliver-modal__meta,

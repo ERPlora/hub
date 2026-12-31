@@ -335,7 +335,6 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
 }
 .flow-history__trouble code {
   font-size: 0.78rem;
-  overflow-wrap: anywhere;
 }
 .flow-history__steps {
   margin: 0;

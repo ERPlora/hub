@@ -409,8 +409,6 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
 .pricing-summary dd {
   margin: 2px 0 0;
   font-weight: 600;
-  /* A code of up to 50 characters breaks inside its cell instead of running over the next one. */
-  overflow-wrap: anywhere;
 }
 .pricing-summary__code {
   display: inline-flex;
@@ -419,6 +417,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
   gap: 6px;
   max-width: 100%;
 }
+/* A code of up to 50 characters breaks inside its cell instead of running over the next one. */
 .pricing-summary__code > span:first-child {
   min-width: 0;
 }

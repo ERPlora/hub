@@ -367,7 +367,6 @@ onBeforeUnmount(() => stopReader?.());
 .person-facts dd {
   min-width: 0;
   margin: 0;
-  overflow-wrap: break-word;
 }
 
 /* On a phone each value goes under its label: an email never breaks in the middle. */

@@ -72,7 +72,6 @@ function ask(): void {
   />
   <p
     v-if="booked"
-    class="ob-result__token"
     data-testid="ob-preview-token"
   >
     {{ $t('online_booking.preview.link') }}:
@@ -167,8 +166,5 @@ function ask(): void {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-.ob-result__token {
-  overflow-wrap: anywhere;
 }
 </style>

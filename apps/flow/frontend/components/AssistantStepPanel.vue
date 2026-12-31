@@ -358,6 +358,9 @@ async function addTool(option: ComboOption | null): Promise<void> {
   padding: 0;
   list-style: none;
 }
+.flow-assistant__chip > span {
+  min-width: 0;
+}
 .flow-assistant__chip {
   display: inline-flex;
   align-items: center;
@@ -366,7 +369,6 @@ async function addTool(option: ComboOption | null): Promise<void> {
   padding: 0.125rem 0.125rem 0.125rem 0.625rem;
   border-radius: 999px;
   background: var(--ion-color-light, #f4f5f8);
-  overflow-wrap: anywhere;
 }
 .flow-assistant__pin {
   display: grid;
