@@ -82,7 +82,7 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     expect(s.text()).toMatchObject({ value: '', readonly: false });
   });
 
-  it('a failed send keeps the text and says why with «Retry», which goes with the same key, even retouched', async () => {
+  it('a failed send keeps the text and says why with «Retry», which goes with the same key', async () => {
     const s = await setup();
     s.answer(503, { error: { code: 'service_unavailable', message: 'The hub did not answer.' } });
     await ionValue(s.text(), 'Hola', 'ionInput');
@@ -92,12 +92,11 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     expect(error.text()).toContain('Couldn’t send. What you wrote is still here.');
     expect(error.text()).toContain('The hub did not answer.');
     expect(s.text().value).toBe('Hola');
-    // The hub may have kept it: a retouched text goes with the same key, so it is never sent twice.
-    await ionValue(s.text(), 'Hola, Ana', 'ionInput');
+    // The hub may have kept it: the same text goes with the same key, so it is never sent twice.
     s.answer(201, { id: 'm9', status: 'queued' });
     await click(s.inDoc('whatsapp-inbox-composer-retry'));
     await flush();
-    expect(s.sent()[1].body).toMatchObject({ text: 'Hola, Ana' });
+    expect(s.sent()[1].body).toMatchObject({ text: 'Hola' });
     expect(s.key(1)).toBe(s.key(0));
     expect(s.find('whatsapp-inbox-composer-error').exists()).toBe(false);
     // Once the hub took it, the next message gets a key of its own.
@@ -105,6 +104,26 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     await click(s.send());
     await flush();
     expect(s.key(2)).not.toBe(s.key(0));
+  });
+
+  it('another answer written after a send that may have been kept goes with a key of its own, the same on its retry', async () => {
+    const s = await setup();
+    s.answer(503, { error: { code: 'service_unavailable', message: 'The hub did not answer.' } });
+    await ionValue(s.text(), 'Cerramos a las 2', 'ionInput');
+    await click(s.send());
+    await flush();
+    // The hub may have kept that one: what is written now is another message, which the hub sends too.
+    await ionValue(s.text(), 'Y vendemos champú', 'ionInput');
+    s.answer(503, { error: { code: 'service_unavailable', message: 'The hub did not answer.' } });
+    await click(s.inDoc('whatsapp-inbox-composer-retry'));
+    await flush();
+    s.answer(201, { id: 'm9', status: 'queued' });
+    await click(s.inDoc('whatsapp-inbox-composer-retry'));
+    await flush();
+    expect(s.sent().map((call) => (call.body as { text: string }).text)).toEqual(['Cerramos a las 2', 'Y vendemos champú', 'Y vendemos champú']);
+    expect(s.key(1)).not.toBe(s.key(0));
+    expect(s.key(2)).toBe(s.key(1));
+    expect(s.text().value).toBe('');
   });
 
   it('Ctrl+Enter sends', async () => {
