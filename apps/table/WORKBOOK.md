@@ -1007,8 +1007,9 @@ Pasos:
 1. Abre **Mesas → Plano de sala**. Cada mesa Ocupada enseña en la etiqueta de debajo, debajo de sus
    comensales, el importe de su cuenta con la moneda del negocio (bajo «Ocupada · 3/4 pax», «42,50 €»), y
    «0,00 €» mientras no se ha pedido nada. Es el mismo importe que esa cuenta enseña en **Cuentas abiertas**
-   de Ventas. El lector de pantalla lo dice con la mesa: «Cuenta 42,50 €».
-2. Con varias cuentas en la mesa (dividida), enseña la suma de todas.
+   de Ventas. El lector de pantalla lo dice con la mesa: «Cuenta 42,50 €». Con las mesas compactas, que no
+   llevan etiqueta, lo dice su ventana al tocarla, arriba del todo: «Cuenta 42,50 €».
+2. Con varias cuentas en la mesa (dividida), enseña la suma de todas, también en su ventana.
 3. En el teléfono, la tarjeta de cada mesa ocupada lo enseña también, junto al tiempo.
 4. Cuando el camarero añade o quita una línea en Ventas, cobra una parte de la cuenta (entonces enseña
    lo que falta por cobrar) o la junta, la divide o la pasa a otra mesa, el importe cambia solo en todos
