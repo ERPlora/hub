@@ -10,16 +10,19 @@ export function useBusinessZone(): ComputedRef<string | undefined> {
   return useBusinessClock().zone;
 }
 
-/** The zone the tab already follows, asked once outside a component; `undefined` until the business answers. */
-export function businessZoneNow({ stream }: Pick<LiveClient, 'stream'>): string | undefined {
-  let zone: string | undefined;
+/** The business the tab already follows, asked once outside a component; `undefined` until it answers. */
+export function businessNow({ stream }: Pick<LiveClient, 'stream'>): Business | undefined {
+  let business: Business | undefined;
   // The stream hands a new listener its last answer before `subscribe` returns.
   const leave = stream.subscribe('base.business.get', {}, (event) => {
-    if (event.type === 'result') zone = (event.data as Business).timezone;
+    if (event.type === 'result') business = event.data as Business;
   });
   leave();
-  return zone;
+  return business;
 }
+
+/** Its zone. */
+export const businessZoneNow = (client: Pick<LiveClient, 'stream'>): string | undefined => businessNow(client)?.timezone;
 
 /** The day it is now in `zone` (`2026-11-24`), or the one the moment `now` fell on: the device's while the zone is not known, or when the browser knows none
  *  by that name. */

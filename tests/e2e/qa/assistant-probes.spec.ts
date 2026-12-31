@@ -37,7 +37,7 @@ import {
   parseUsage,
   toolKind,
   type Usage,
-  USAGE_SQL,
+  usageSql,
   withTurn,
 } from '../assistant-bench';
 import {
@@ -189,7 +189,7 @@ function rankProbes(): Record<string, string[]> {
 }
 
 /** What `a` spent in the stack's SaaS since the probe emptied its month. */
-const spent = (): Usage => parseUsage(saasSql(USAGE_SQL));
+const spent = (): Usage => parseUsage(saasSql(usageSql()));
 
 /** A turn that never ended is the model's failure too: its record says why, with what it streamed and spent. */
 function unfinished(probe: Probe, bodies: string[], latencyMs: number, error: Error): void {

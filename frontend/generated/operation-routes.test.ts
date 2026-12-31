@@ -178,7 +178,7 @@ describe('OPERATION_ROUTES', () => {
     });
   });
 
-  it('binds the 69 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
+  it('binds the 70 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
     const sale = Object.fromEntries(Object.entries(OPERATION_ROUTES).filter(([op]) => op.startsWith('sale.')));
     expect(sale).toEqual({
       'sale.sale.list': { method: 'get', path: '/api/sale/sales' },
@@ -241,6 +241,7 @@ describe('OPERATION_ROUTES', () => {
       'sale.department.create': { method: 'post', path: '/api/sale/departments' },
       'sale.department.update': { method: 'post', path: '/api/sale/departments/update' },
       'sale.department.delete': { method: 'post', path: '/api/sale/departments/delete' },
+      'sale.record.get': { method: 'get', path: '/api/sale/records/name' },
       'sale.quick_note.list': { method: 'get', path: '/api/sale/quick_notes' },
       'sale.quick_note.get': { method: 'get', path: '/api/sale/quick_notes/detail' },
       'sale.quick_note.create': { method: 'post', path: '/api/sale/quick_notes' },
@@ -253,7 +254,7 @@ describe('OPERATION_ROUTES', () => {
     });
   });
 
-  it('binds the forty-three routed service operations to apps/service/api.py (the reactions and the writes over the sessions of the till have no route)', () => {
+  it('binds the forty-five routed service operations to apps/service/api.py (the reactions and the writes over the sessions of the till have no route)', () => {
     expect(OPERATION_ROUTES).toMatchObject({
       'service.service.list': { method: 'get', path: '/api/service/services' },
       'service.service.create': { method: 'post', path: '/api/service/services' },
@@ -301,7 +302,7 @@ describe('OPERATION_ROUTES', () => {
       'service.grant.get': { method: 'get', path: '/api/service/grants/detail' },
       'service.session.get': { method: 'get', path: '/api/service/sessions/detail' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('service.'))).toHaveLength(44);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('service.'))).toHaveLength(45);
   });
 
   it('binds the nineteen cash register operations to apps/cash_register/api.py: queries by GET, commands by POST', () => {
@@ -329,7 +330,7 @@ describe('OPERATION_ROUTES', () => {
     expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('cash_register.'))).toHaveLength(19);
   });
 
-  it('binds the sixty-two routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
+  it('binds the sixty-three routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
     expect(OPERATION_ROUTES).toMatchObject({
       'invoice.invoice.list': { method: 'get', path: '/api/invoice/invoices' },
       'invoice.invoice.export': { method: 'get', path: '/api/invoice/invoices/export' },
@@ -395,7 +396,7 @@ describe('OPERATION_ROUTES', () => {
       'invoice.template.logo_set': { method: 'post', path: '/api/invoice/templates/logo' },
       'invoice.template.logo_remove': { method: 'post', path: '/api/invoice/templates/logo/remove' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(62);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(63);
   });
 
   it('names every operation <app>.<entity>.<action> and keeps every route under /api/', () => {
