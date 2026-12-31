@@ -3835,9 +3835,11 @@ Pasos:
      de un correo, las hojas de factura y presupuesto y el cuaderno de un informe) abre este; una conversación del otro
      que siguiera abierta no continúa: empieza una nueva.
   2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los
-     datos y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Si lo que pide es de
-     una app que el negocio tiene apagada, se lo dice y le indica que se enciende en Apps › «Añadir apps», sin hacerlo
-     con otra app. La hora a la que pasó algo la dice en la hora del negocio, como las pantallas. Antes de proponer un
+     datos y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Sabe el nombre de cada
+     app activa y para qué sirve, así que entiende de qué app le habla la persona: «el agente» es la app Agente, no el
+     propio asistente. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
+     enciende en Apps › «Añadir apps», sin hacerlo con otra app. La hora a la que pasó algo la dice en la hora del
+     negocio, como las pantallas. Antes de proponer un
      cambio hace una pregunta corta, y no propone nada, si la persona cuenta algo sin pedir nada («se han roto 3
      botellas»), si lo que nombra encaja con más de un registro o con ninguno seguro, si falta un dato obligatorio que
      ninguna consulta da o si puede ser una vez o siempre («cerramos el viernes»). Lo que se sabe consultando lo
@@ -5941,7 +5943,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `ASSISTANT_BROWSER_HUBS` (`base/assistant/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
   cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
   `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas (de
-  `operations.json`), las instrucciones, los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
+  `operations.json`), cada app activa por su id, su nombre y para qué sirve, y las apagadas por su nombre
+  (`assistant-apps.ts`, con el `name` y el `summary` de `base.app.list`, leídos una vez por idioma), las instrucciones,
+  los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
   y cinco herramientas: `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, y
   `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla sin guardar. Los
   permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase

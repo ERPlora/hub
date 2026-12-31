@@ -13,7 +13,7 @@ import type { Router } from 'vue-router';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { type AskApproval, questionOf, withApproval } from './approval';
-import { appsOff } from './assistant-apps-off';
+import { appsTold } from './assistant-apps';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
 import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { writeCard } from './assistant-card';
@@ -157,7 +157,7 @@ function screenOf(router: () => Router) {
 export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
   const screen = screenOf(router);
   const attempts = attemptKeys();
-  const offLine = appsOff();
+  const appsLines = appsTold();
 
   const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
   const named = (name: unknown) => operationNamed(name, offered());
@@ -202,7 +202,7 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
       const session = me();
       const operations = offered();
       const told = catalog ? await catalogIndex(client) : operationIndex(operations);
-      const index = [told, screenIndex(session?.menu ?? []), await offLine(client, session)].filter(Boolean).join('\n\n');
+      const index = [told, screenIndex(session?.menu ?? []), await appsLines(client, session)].filter(Boolean).join('\n\n');
       return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), catalog ? CONTRACTS_TOLD.rule : undefined), index, operations };
     },
     tools: (client) => [...hubTools(client), ...screen.tools()],
