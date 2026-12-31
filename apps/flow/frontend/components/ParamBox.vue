@@ -37,7 +37,8 @@ const takes = computed(() => {
   const field = props.field;
   if (!field) return {};
   const whole = field.type === 'integer';
-  return { options: fieldOptions(props.operation, field, phrasing.value), figure: whole || field.type === 'number', whole, moment: momentOf(field.type), onlyData: onlyData(field) };
+  const figure = whole || field.type === 'number';
+  return { options: fieldOptions(props.operation, field, phrasing.value), figure, whole, text: field.type === 'string', moment: momentOf(field.type), onlyData: onlyData(field) };
 });
 /** The datum when it is filled in with several values. */
 const list = computed(() => (props.field && isList(props.field) ? (props.field as FieldOut & { item: ItemOut }) : undefined));
