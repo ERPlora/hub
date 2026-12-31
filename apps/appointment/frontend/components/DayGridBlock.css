@@ -25,7 +25,6 @@
   display: -webkit-box;
   overflow: hidden;
   line-height: 1rem;
-  overflow-wrap: break-word;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--day-grid-lines);
   line-clamp: var(--day-grid-lines);

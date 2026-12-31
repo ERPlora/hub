@@ -366,7 +366,6 @@ const blocked = computed(() => blockingError(error.value));
 /* A name too long for its column ends in «…» (the whole of it in the title); the pill keeps its size. */
 .staff-commissions__full-name {
   min-width: 0;
-  overflow-wrap: break-word;
 }
 
 .staff-commissions__name > :not(.staff-commissions__full-name) {
