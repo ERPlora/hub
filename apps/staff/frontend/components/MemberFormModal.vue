@@ -56,7 +56,7 @@ const ownFields = useTemplateRef<InstanceType<typeof CustomFieldsForm>>('ownFiel
 
 const canDismiss = useUnsavedForm(
   'staff-member-form',
-  () => [open.value ? form.value : original.value, open.value && own.changed.value],
+  () => [open.value ? form.value : original.value, open.value && own.changed.value && own.values.value],
   () => [original.value, false],
 );
 

@@ -24,7 +24,7 @@ const ALWAYS_SMALL: Record<string, string> = {
   'apps/kitchen/frontend/components/TicketFormModal.vue': 'the portions of a dish',
   'apps/sales_order/frontend/components/DeliverModal.vue': 'kilos off a scale, which writes a kilo and a quarter «1.250»',
   'apps/sales_order/frontend/components/OrderLines.vue': 'a discount percent',
-  'apps/staff/frontend/components/MemberFormModal.vue': 'a commission percent',
+  'apps/staff/frontend/components/MemberPayFields.vue': 'a commission percent',
   'apps/tax/frontend/components/RuleCreateModal.vue': 'a tax percent',
 };
 
