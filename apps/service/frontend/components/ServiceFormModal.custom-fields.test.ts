@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
-import { business, mountOpen, page, settle } from '../__tests__/mount-service';
+import { business, ionValue, mountOpen, page, settle } from '../__tests__/mount-service';
 import { service } from '../__tests__/service';
 import ServiceFormModal from './ServiceFormModal.vue';
 
@@ -21,7 +21,7 @@ async function setup(props: Record<string, unknown>, answers: Record<string, [nu
   await m.live();
   await m.result('base.business.get', business());
   await m.result('service.settings.get', { default_tax_category_key: 'service.generic', default_tax_category_name: 'Generic' });
-  await m.result('tax.category.list', page([]));
+  await m.result('tax.category.list', page([{ key: 'service.generic' }]));
   await settle();
   const control = (id: string) => m.inDoc(`service-form-field-${id}`) as Control | null;
   async function type(target: Control | null, value: string) {
@@ -48,7 +48,7 @@ describe('ServiceFormModal: the custom fields of the business', () => {
 
   it('a new service is created with what was typed in them', async () => {
     const s = await setup({ service: null, customFields: EMPTY });
-    await s.type(s.inDoc('service-form-name') as Control, 'Colour');
+    await ionValue(s.inDoc('service-form-name') as HTMLElement, 'Colour', 'ionInput');
     await s.type(s.control('formula'), '7.1');
     await s.submit();
     expect(s.posted('/api/service/services')).toMatchObject([{ name: 'Colour', field_values: [{ field_id: 'formula', value: '7.1' }] }]);
