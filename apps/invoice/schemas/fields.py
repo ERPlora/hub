@@ -125,7 +125,10 @@ INVOICE_NUMBER = "Number of the invoice as printed, such as FACT-2026-000012. Ei
 SEARCH = "Free text to search."
 DIRECTION = "Sort direction: asc or desc."
 CUSTOMER_ID = "Id of a customer card of the Customers app: fills in the recipient's data that is left out."
-NOT_SAID = " Leave it out for the one on their card; empty = none."
+NOT_SAID = (
+    " Leave it out for the one on their card; empty = none, which only a ticket (F2) takes: a full invoice (F1, F3) needs"
+    " it."
+)
 CUSTOMER_REF = (
     "A customer card by its name (or a part of it), phone or email (for voice); same as customer_id."
 )

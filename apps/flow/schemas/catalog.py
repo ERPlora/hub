@@ -41,7 +41,10 @@ class EventChoiceOut(Schema):
 
 
 #: What a datum an event brings is: what its app declares (an ``amount``, a ``choice``) or, without it, what it brought.
-DatumKind = Literal["amount", "choice", "yes_no", "date", "time", "date_time", "number", "id", "text", "empty"]
+DatumKind = Annotated[
+    Literal["amount", "choice", "yes_no", "date", "time", "date_time", "number", "id", "text", "empty"],
+    Field(json_schema_extra={"choices_of": "datum_kind"}),
+]
 
 
 class EventDatumOut(Schema):

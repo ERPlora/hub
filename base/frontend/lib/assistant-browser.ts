@@ -13,7 +13,7 @@ import type { Router } from 'vue-router';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { type AskApproval, questionOf, withApproval } from './approval';
-import { appsOff } from './assistant-apps-off';
+import { appsTold } from './assistant-apps';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
 import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { writeCard } from './assistant-card';
@@ -22,6 +22,7 @@ import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-ca
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
+import { inBusinessTime } from './assistant-moments';
 import { cutResult } from './assistant-result-cut';
 import { Drafts } from './screen/drafts';
 import { screenTools } from './screen/tools';
@@ -57,6 +58,11 @@ const NOT_CONFIRMED = {
   message:
     "The person said no on this call's card, and the card is closed: this call did nothing. What the calls before it did is done and stays done. Say this was not done because they said no, and do not tell them to confirm it.",
 };
+
+/** What the model hears beside the error of a write the server refused: after one, it tended to plan the write anew and
+ *  drop data it had taken from an attached file. */
+const WRITE_REFUSED =
+  'This write did nothing. To send it again, change only what the error names and keep the rest of its input as it was: what the person said or attached still holds.';
 
 const OPERATION_INPUT = { operation: { type: 'string' }, input: { type: 'object' } };
 
@@ -114,7 +120,8 @@ function failed(asked: Asked, error: unknown) {
   const { status, code, message, fields } = error;
   const told = { error: { code, message, ...(fields ? { fields } : {}) } };
   if (status === 401 || status === 403) return replied(asked, told, { outcome: 'refused' });
-  return replied(asked, told, { outcome: 'error', reason: { [document.documentElement.lang.split('-')[0]]: message } });
+  const answer = asked.kind === 'command' ? { ...told, note: WRITE_REFUSED } : told;
+  return replied(asked, answer, { outcome: 'error', reason: { [document.documentElement.lang.split('-')[0]]: message } });
 }
 
 /** Calls the operation; a refusal a manager can lift asks for the approval first. */
@@ -123,7 +130,8 @@ async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
   const api = client.api as unknown as AnyOperation;
   try {
     const result = await withApproval(() => api.call(operation, input), ask ? { ask } : {});
-    return replied(asked, { operation, result: cutResult(result, input) }, { outcome: 'ok' });
+    const told = inBusinessTime(result, businessZoneNow(client));
+    return replied(asked, { operation, result: cutResult(told, input) }, { outcome: 'ok' });
   } catch (error) {
     return questionOf(error) ? cancelled(asked) : failed(asked, error);
   }
@@ -149,7 +157,7 @@ function screenOf(router: () => Router) {
 export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
   const screen = screenOf(router);
   const attempts = attemptKeys();
-  const offLine = appsOff();
+  const appsLines = appsTold();
 
   const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
   const named = (name: unknown) => operationNamed(name, offered());
@@ -194,7 +202,7 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
       const session = me();
       const operations = offered();
       const told = catalog ? await catalogIndex(client) : operationIndex(operations);
-      const index = [told, screenIndex(session?.menu ?? []), await offLine(client, session)].filter(Boolean).join('\n\n');
+      const index = [told, screenIndex(session?.menu ?? []), await appsLines(client, session)].filter(Boolean).join('\n\n');
       return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), catalog ? CONTRACTS_TOLD.rule : undefined), index, operations };
     },
     tools: (client) => [...hubTools(client), ...screen.tools()],
