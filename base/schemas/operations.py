@@ -79,6 +79,8 @@ class DatumWords(Schema):
     refers: RecordRead | None
     currency: CurrencyRead | None
     fields: dict[str, DatumWords] = Field(description="The data of an object, by their names.")
+    hidden: bool = Field(description="Never on the card: the key of an attempt or a datum of the system.")
+    input_of: str | None = Field(description="The datum beside it that names the operation whose words say this object.")
 
 
 class OperationNameIn(Schema):

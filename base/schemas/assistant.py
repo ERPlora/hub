@@ -55,6 +55,18 @@ def held_in(mark: dict, **titles: str) -> dict:
 #: a list of them is said item by item, never by how many it carries.
 IN_OWN_WORDS: dict = {OWN_WORDS: True}
 
+#: The mark of a datum of the system, which the page fills and the person never reads (the version of the record the page
+#: read, a step's key inside its automation, the state of a sign-in): the card of a write leaves it out, as it leaves
+#: out the key of an attempt.
+SYSTEM_DATUM: dict = {"system": True}
+
+
+def input_of(operation_datum: str) -> dict:
+    """The mark of an object that is the data of the operation the datum ``operation_datum`` beside it names (a step's
+    ``params``): the card says each of them with the words of that operation."""
+    return {"input_of": operation_datum}
+
+
 #: The mark of a datum that takes a whole file in base64 (base/assistant/attachments.py): from the chat, the model gives
 #: the name of a file the person attached, and the turn gives the operation that file.
 AN_ATTACHED_FILE: dict = {"attached_file": True}
