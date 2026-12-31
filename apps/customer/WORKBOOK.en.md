@@ -650,7 +650,7 @@ manage cards sees the status without buttons.
 Involved: none
 
 ### CUSTOMER-F16 Erase a customer's personal data (GDPR)
-<!-- from WORKBOOK.md sha256:5859f297f9c4 -->
+<!-- from WORKBOOK.md sha256:03005016aed4 -->
 Status: done
 Actor: owner, administrator
 Screen: Customer card
@@ -658,8 +658,7 @@ Steps:
 1. On the card tap **Erase personal data**.
 2. "Erase personal data (GDPR)" shows with the text "This erases Ana García's personal data, their notes,
    their activity, their health data and their custom fields, and cannot be undone. Sales and invoices
-   keep their reference. An audit entry records who, when and why." and the field "Reason (kept in the
-   audit)".
+   keep their reference. An audit entry records who, when and why." and the field "Reason".
 3. Tap **Erase personal data**. The card closes, goes back to the list as it was left, with its search and its
    filters, and "Personal data erased." shows.
 In: the card and the reason (optional, up to 500 characters). It also works for a card already deleted or

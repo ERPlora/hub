@@ -281,13 +281,13 @@
     "erase": {
       "title": "Borrar datos personales (RGPD)",
       "message": "Borra los datos personales de {name}, sus notas, su actividad, sus datos de salud y sus campos personalizados, y no se puede deshacer. Las ventas y facturas conservan su referencia. Queda una entrada de auditoría con quién, cuándo y por qué.",
-      "reason": "Motivo (queda en la auditoría)",
+      "reason": "Motivo",
       "submit": "Borrar datos personales",
       "done": "Datos personales borrados."
     },
     "picker": {
-      "search": "Buscar por nombre, teléfono, email…",
-      "searchWithoutContact": "Buscar por nombre, NIF, empresa…",
+      "search": "Nombre, teléfono o email…",
+      "searchWithoutContact": "Nombre, NIF o empresa…",
       "searchLabel": "Buscar clientes",
       "noResults": "Sin resultados.",
       "noCustomers": "No hay clientes.",
