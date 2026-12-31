@@ -2276,8 +2276,8 @@ Pasos:
   4. En «Preferencias», «Idioma» («Usar el idioma del negocio», «Español», «English») y «Apariencia» («Paleta de
      tema», «Tema»: «Sistema (auto)», «Claro», «Oscuro») se guardan al elegir y se aplican al momento en cualquier
      dispositivo; «Usar la apariencia del negocio» deshace lo propio. «Tamaño de la interfaz» (60, 70, 80, 90, 100,
-     110 o 120%, por defecto 100%; «Escala toda la interfaz del 60% al 120%. Se guarda en este dispositivo, para quien
-     lo use.») se aplica al momento y lo guarda este dispositivo, no la cuenta: cada dispositivo recuerda el suyo, sea
+     110 o 120 %, por defecto 100 %; «Escala toda la interfaz del 60 % al 120 %. Se guarda en este dispositivo, para
+     quien lo use.») se aplica al momento y lo guarda este dispositivo, no la cuenta: cada dispositivo recuerda el suyo, sea
      quien sea quien entre, y «Usar la apariencia del negocio» no lo toca. El idioma pasa a toda la aplicación abierta, también a
      los textos que manda el servidor (el menú lateral, «Mis apps», el checklist, los paneles de Inicio y la campana),
      sin recargar ni volver a Inicio, y lo mismo en sus otros dispositivos con la sesión abierta, al momento y al

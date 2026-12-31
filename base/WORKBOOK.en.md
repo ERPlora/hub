@@ -2346,7 +2346,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:72e08245be5e -->
+<!-- from WORKBOOK.md sha256:99065f63bd91 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
