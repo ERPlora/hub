@@ -3908,10 +3908,8 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:b72e771dbeb2 -->
-Status: partial — some data that go inside a list or inside another datum show the field's name in English ("Line
-Id" on a refund, "Is Working" in an employee's schedule, "Until" in a blocked time of the calendar), the check's version
-shows when charging and an automation shows its internal keys
+<!-- from WORKBOOK.md sha256:c5e900df787f -->
+Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:

@@ -3782,9 +3782,7 @@ Si falla: un fallo sin nada escrito no deja una burbuja vacía: solo la frase co
 Implicados: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Abrir el asistente que trabaja desde el navegador
-Estado: parcial — algunos datos que van dentro de una lista o de otro dato salen con el nombre del campo en inglés
-(«Line Id» al devolver, «Is Working» en el horario de un empleado, «Until» en un bloqueo de la agenda), al cobrar se ve
-la versión de la cuenta y una automatización sale con sus claves internas
+Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Asistente
 Pasos:
