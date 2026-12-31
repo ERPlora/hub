@@ -135,12 +135,12 @@ def get_plan(ctx: OperationContext, data: AgentPlanIn) -> dict:
     output=AgentUsageOut,
     ai=AI(
         description=(
-            "Reads how many of the agent's replies this business used this month, how many it has and when they come "
-            "back, as erplora.com counts them. They are not the assistant's messages (base.assistant.usage)."
+            "Reads how many of the agent's replies this business used and how many it has, as erplora.com counts them. "
+            "They are not the assistant's messages (base.assistant.usage)."
         ),
         asks={
-            "en": ("how many replies does the agent have left?", "how much of the agent have we used this month?"),
-            "es": ("¿cuántas respuestas le quedan al agente?", "¿cuánto hemos gastado del agente este mes?"),
+            "en": ("how many replies does the agent have left?", "how much of its quota did the agent use?"),
+            "es": ("¿cuántas respuestas le quedan al agente?", "¿cuánto ha gastado el agente de su cupo?"),
         },
     ),
     database=False,  # It waits on erplora.com: no transaction holds the business's connection meanwhile.
