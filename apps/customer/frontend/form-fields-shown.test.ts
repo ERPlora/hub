@@ -19,6 +19,8 @@ const SHOWN_BY: Record<string, string[]> = {
   [CARD_FORM]: ['./components/CustomerFacts.vue', './pages/CustomerDetailPage.vue', './pages/CustomerListPage.vue'],
   './components/GroupFormModal.vue': ['./pages/GroupListPage.vue'],
   './components/TagFormModal.vue': ['./pages/TagListPage.vue', './components/MembershipEditor.vue'],
+  // A custom field's definition shows in its list and on every card, read and edited (its options are the choices).
+  './components/FieldFormModal.vue': ['./pages/FieldListPage.vue', './components/CustomerFacts.vue', CARD_FORM],
 };
 
 /** The windows on the shared FormModal; the one that wraps the card's form asks what that form asks. */

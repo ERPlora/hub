@@ -27,6 +27,11 @@ const routes: RouteRecordRaw[] = [
     component: () => import('./pages/TagListPage.vue'),
     meta: { auth: true },
   },
+  {
+    path: '/customer/fields',
+    component: () => import('./pages/FieldListPage.vue'),
+    meta: { auth: true },
+  },
   // The till's customer search lives in the Sales app's screen (WORKBOOK «Buscador de cliente del
   // TPV»); until Sales exists, this page shows it on the dev server only (its e2e drives it).
   ...(import.meta.env.DEV

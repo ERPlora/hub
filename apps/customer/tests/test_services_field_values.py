@@ -1,4 +1,4 @@
-"""The values of a card's custom fields, saved with the card (BASE-F145)."""
+"""The values of a card's custom fields, saved with the card (CUSTOMER-F29)."""
 
 import uuid
 
@@ -6,9 +6,10 @@ import pytest
 from live.errors import InvalidPayload
 
 from apps.customer import events
+from apps.customer.models import CustomField, CustomFieldValue
 from apps.customer.schemas.cards import CustomerPatchIn
 
-from .conftest import HUB_DB, card, custom_field, invalid, keep, outbox, run, values
+from .conftest import HUB_DB, card, invalid, outbox, run, values
 
 pytestmark = HUB_DB
 
@@ -19,13 +20,14 @@ pytestmark = HUB_DB
 @pytest.fixture
 def fields(db):
     return {
-        "allergies": custom_field(name="Allergies", is_required=True),
-        "visits": custom_field(name="Visits", field_type="number"),
-        "since": custom_field(name="Since", field_type="date"),
-        "vegan": custom_field(name="Vegan", field_type="boolean"),
-        "hair": custom_field(name="Hair", field_type="select", options=["Short", "Long"]
+        "allergies": CustomField.objects.create(name="Allergies", is_required=True),
+        "visits": CustomField.objects.create(name="Visits", field_type="number"),
+        "since": CustomField.objects.create(name="Since", field_type="date"),
+        "vegan": CustomField.objects.create(name="Vegan", field_type="boolean"),
+        "hair": CustomField.objects.create(
+            name="Hair", field_type="select", options=["Short", "Long"]
         ),
-        "old": custom_field(name="Old", is_active=False),
+        "old": CustomField.objects.create(name="Old", is_active=False),
     }
 
 
@@ -67,8 +69,10 @@ def test_an_empty_value_clears_a_field_and_the_old_one_and_zero_still_read_as_bo
     fields,
 ):
     ana = card("Ana")
-    keep(ana, fields["allergies"], "Latex")
-    keep(ana, fields["visits"], "3")
+    CustomFieldValue.objects.create(
+        customer=ana, field=fields["allergies"], value="Latex"
+    )
+    CustomFieldValue.objects.create(customer=ana, field=fields["visits"], value="3")
     run(
         "customer.customer.update",
         CustomerPatchIn(
@@ -80,7 +84,9 @@ def test_an_empty_value_clears_a_field_and_the_old_one_and_zero_still_read_as_bo
 
 def test_a_required_field_is_satisfied_by_its_stored_value(fields):
     ana = card("Ana")
-    keep(ana, fields["allergies"], "Latex")
+    CustomFieldValue.objects.create(
+        customer=ana, field=fields["allergies"], value="Latex"
+    )
     run(
         "customer.customer.update",
         CustomerPatchIn(id=ana.id, field_values=field_values(fields, hair="Short")),
@@ -100,7 +106,7 @@ def test_a_required_field_left_empty_rejects_the_whole_save(fields):
     status, code, errors = invalid(excinfo.value)
     assert (status, code, errors) == (
         422,
-        "base.record_field_required",
+        "customer.field_required",
         {f"field_values.{fields['allergies'].id}": "This field is required."},
     )
     ana.refresh_from_db()
@@ -110,15 +116,15 @@ def test_a_required_field_left_empty_rejects_the_whole_save(fields):
 @pytest.mark.parametrize(
     ("name", "value", "code", "message"),
     [
-        ("visits", "three", "base.record_field_invalid_number", "Enter a number."),
-        ("visits", "nan", "base.record_field_invalid_number", "Enter a number."),
-        ("since", "2026-02-31", "base.record_field_invalid_date", "Enter a valid date."),
-        ("since", "14/10/2026", "base.record_field_invalid_date", "Enter a valid date."),
-        ("vegan", "maybe", "base.record_field_invalid_boolean", "Choose yes or no."),
+        ("visits", "three", "customer.field_invalid_number", "Enter a number."),
+        ("visits", "nan", "customer.field_invalid_number", "Enter a number."),
+        ("since", "2026-02-31", "customer.field_invalid_date", "Enter a valid date."),
+        ("since", "14/10/2026", "customer.field_invalid_date", "Enter a valid date."),
+        ("vegan", "maybe", "customer.field_invalid_boolean", "Choose yes or no."),
         (
             "hair",
             "Purple",
-            "base.record_field_invalid_option",
+            "customer.field_invalid_option",
             "Choose one of the options.",
         ),
     ],
@@ -151,13 +157,13 @@ def test_an_unknown_or_inactive_field_is_unavailable(fields):
         status, code, errors = invalid(excinfo.value)
         assert (status, code, errors[f"field_values.{field_id}"]) == (
             422,
-            "base.record_field_unavailable",
+            "customer.field_unavailable",
             "That field no longer exists.",
         )
 
 
 def test_without_field_values_the_required_fields_are_not_checked(fields):
-    # Creating a card and a plain edit never ask for the custom fields (BASE-F145).
+    # Creating a card and a plain edit never ask for the custom fields (CUSTOMER-F29).
     ana = card("Ana")
     assert (
         run("customer.customer.update", CustomerPatchIn(id=ana.id, city="Madrid")).city
@@ -170,8 +176,8 @@ def test_without_field_values_the_required_fields_are_not_checked(fields):
 
 def size_retired(ana):
     """A «Size» select whose «M» was taken out after Ana's card was saved with it."""
-    size = custom_field(name="Size", field_type="select", options=["S", "M", "L"])
-    keep(ana, size, "M")
+    size = CustomField.objects.create(name="Size", field_type="select", options=["S", "M", "L"])
+    CustomFieldValue.objects.create(customer=ana, field=size, value="M")
     size.options = ["S", "L"]
     size.save(update_fields=["options"])
     return size
@@ -194,7 +200,7 @@ def test_an_option_out_of_the_list_is_still_refused_where_it_is_new(value):
         run("customer.customer.update", CustomerPatchIn(id=bea.id, field_values=[{"field_id": size.id, "value": value}]))
     assert invalid(excinfo.value) == (
         422,
-        "base.record_field_invalid_option",
+        "customer.field_invalid_option",
         {f"field_values.{size.id}": "Choose one of the options."},
     )
 
@@ -211,7 +217,7 @@ def test_a_card_with_an_option_since_taken_out_changes_it_only_to_one_of_the_lis
 def test_a_value_the_card_holds_in_another_field_is_still_refused():
     ana = card("Ana")
     size_retired(ana)
-    cut = custom_field(name="Cut", field_type="select", options=["S", "L"])
+    cut = CustomField.objects.create(name="Cut", field_type="select", options=["S", "L"])
     with pytest.raises(InvalidPayload):
         run("customer.customer.update", CustomerPatchIn(id=ana.id, field_values=[{"field_id": cut.id, "value": "M"}]))
     assert values(ana) == {"Size": "M"}

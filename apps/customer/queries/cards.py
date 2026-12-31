@@ -7,10 +7,8 @@ from live.context import OperationContext
 from live.operations import AI, operation
 
 from apps.customer import consent_notice
-from apps.customer.models import Consent, Customer
+from apps.customer.models import Consent, Customer, CustomField, CustomFieldValue
 from base.phones import candidates
-from base.queries.custom_field_lists import narrowed, saying, with_values
-from base.queries.custom_fields import shown_on
 from apps.customer.queries.reads import _ordered, business_country, find_customer, page
 from apps.customer.schemas.cards import (
     ByPhoneIn,
@@ -38,8 +36,25 @@ def consent_states(customer: Customer) -> list[Consent]:
     )
 
 
-def load_detail(ctx: OperationContext, customer: Customer) -> dict:
+def load_detail(customer: Customer) -> dict:
     """A ``CustomerDetailOut`` of ``customer``. Not an operation: services.py returns it after a write."""
+    values = dict(
+        CustomFieldValue.objects.filter(customer=customer).values_list(
+            "field_id", "value"
+        )
+    )
+    custom_fields = [
+        {
+            "field_id": field.id,
+            "name": field.name,
+            "field_type": field.field_type,
+            "options": field.options,
+            "is_required": field.is_required,
+            "sort_order": field.sort_order,
+            "value": values.get(field.id, ""),
+        }
+        for field in CustomField.objects.filter(is_active=True)
+    ]
     consent = consent_states(customer)
     granted = [
         fact.occurred_at
@@ -58,7 +73,7 @@ def load_detail(ctx: OperationContext, customer: Customer) -> dict:
         "tag_ids": list(
             customer.tags.order_by("name", "id").values_list("id", flat=True)
         ),
-        "custom_fields": shown_on(ctx, customer),
+        "custom_fields": custom_fields,
         "consent": consent,
         "marketing_consent": bool(granted),
         "consent_date": max(granted) if granted else None,
@@ -70,8 +85,7 @@ def _filtered_customers(ctx: OperationContext, params: CustomerFilters) -> Query
     cards = Customer.objects.live()
     term = search_term(params.search or "")
     if term:
-        cards = cards.filter(contact.holds(ctx, term) | saying(ctx, Customer, params.search.strip()))
-    cards = narrowed(ctx, cards, params.field_filters)
+        cards = contact.searched(ctx, cards, term)
     for field in ("name", "email", "tax_id", "company_name"):
         value = (getattr(params, field) or "").strip()
         if value:
@@ -128,9 +142,7 @@ def _customers(ctx: OperationContext, params: CustomerFilters) -> QuerySet:
     ),
 )
 def list_customers(ctx: OperationContext, params: CustomerListIn) -> dict:
-    found = page(_customers(ctx, params), params)
-    with_values(ctx, Customer, found["rows"])
-    return found
+    return page(_customers(ctx, params), params)
 
 
 @operation(
@@ -149,7 +161,7 @@ def list_customers(ctx: OperationContext, params: CustomerListIn) -> dict:
     ),
 )
 def customer_detail(ctx: OperationContext, data: CustomerRefIn) -> dict:
-    return load_detail(ctx, find_customer(ctx, data.id, data.customer))
+    return load_detail(find_customer(ctx, data.id, data.customer))
 
 
 @operation(

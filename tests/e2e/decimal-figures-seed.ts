@@ -129,7 +129,7 @@ async function seedSales(context: BrowserContext, product: { id: string; sku: st
 
 /** A customer whose card has a number field of the business's own, «0.75». */
 async function seedCard(context: BrowserContext): Promise<FigureScreen> {
-  const field = await post<{ id: string }>(context, '/custom-fields', { entity: 'customer.customer', name: `${PREFIX} Superficie ${RUN}`, field_type: 'number' });
+  const field = await post<{ id: string }>(context, '/customer/fields', { name: `${PREFIX} Superficie ${RUN}`, field_type: 'number' });
   const card = await createCard(context, { name: `${PREFIX} Terraza ${RUN}` });
   await post(context, '/customer/customers/update', { id: card.id, field_values: [{ field_id: field.id, value: '0.75' }] }, 200);
   return { screen: 'the card of a customer with a number of its own', address: `/customer/customers/${card.id}`, says: /0[.,]75/ };

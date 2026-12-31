@@ -354,6 +354,9 @@ Pasos:
    nombre («Crear en Reservas: Lucía Gómez · Fecha: 15 oct 2026 · Hora: 14:00»). Si ninguna ficha tiene ese
    número, el asistente pregunta el nombre antes de sacar ninguna tarjeta, y no se crea ninguna ficha. Quien
    no ve el contacto de los clientes no nombra a nadie solo por su teléfono.
+6. Por voz, sin teléfono («apúntame una mesa para seis mañana a las nueve a nombre de Carmen Ruiz»): si el
+   negocio pide un teléfono en cada reserva (de fábrica, sí) y ni la frase ni la ficha elegida lo traen, el
+   asistente lo pregunta antes de sacar la tarjeta; lo mismo con el correo cuando el negocio lo pide.
 Entra: cliente (o nombre y teléfono), fecha, hora, comensales, mesa, duración, origen, notas. El
 teléfono se guarda en formato internacional, como en Clientes (`+34` y las cifras seguidas, sin
 espacios), también el que se teclea con la ficha ya elegida; uno escrito con el prefijo de otro país

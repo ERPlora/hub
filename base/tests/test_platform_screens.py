@@ -38,15 +38,10 @@ READS = {
     "system_updates": "base.system.status",
     "system_events": "base.failed_event.list",
     "system_logs": "base.event.list",
-    "settings_fields": "base.record_field.list",
     "settings_data": "base.blueprint.list",
     "profile": "base.profile.get",
     "support": "base.support.messages",
 }
-
-
-#: What opens a screen whose read lets in more people: anyone who sees a record with custom fields reads what they are.
-WRITES = {"settings_fields": "base.record_field.create"}
 
 
 def source(path: str) -> str:
@@ -88,7 +83,7 @@ def test_the_tabs_of_settings_are_all_of_them_each_for_whoever_has_the_tab():
 
 @pytest.mark.parametrize("screen", [screen for screen in SCREENS if screen.id in READS], ids=lambda screen: screen.id)
 def test_a_screen_is_for_whoever_the_operation_it_reads_lets_in(screen):
-    assert screen.permission == get(WRITES.get(screen.id, READS[screen.id])).permission
+    assert screen.permission == get(READS[screen.id]).permission
 
 
 def test_every_screen_but_the_tabs_of_settings_that_read_nothing_else_names_its_operation():

@@ -1,10 +1,10 @@
 // Customers in Chrome, in Spanish, on the real stack and at three sizes:
-//   - CUSTOMER-F04, BASE-F145 (hub#4725): «Talla» loses its option «M» after a card was saved with it; the card still
+//   - CUSTOMER-F04, CUSTOMER-F29 (hub#4725): «Talla» loses its option «M» after a card was saved with it; the card still
 //     shows «M», its list offers it beside today's options, and a note saves without touching it;
 //   - CUSTOMER-F18, CUSTOMER-F25 (hub#4752): in the quick add of the till and of «Add appointment», a phone that is
 //     another card's asks about her; correcting the phone takes the question away, and «Create and assign» asks again
 //     about whoever has the new one, so no second card of the same person is made in silence.
-// flow: CUSTOMER-F04 BASE-F145 CUSTOMER-F18 CUSTOMER-F25
+// flow: CUSTOMER-F04 CUSTOMER-F29 CUSTOMER-F18 CUSTOMER-F25
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -48,11 +48,11 @@ test.afterAll(async ({ browser }) => {
 
 test('CUSTOMER-F04: a card keeps the option taken out of its select, shows it and saves the rest (hub#4725)', async ({ browser }) => {
   const [context, page] = await inSpanish(browser, '/customer/customers');
-  const size = await api<{ id: string }>(context, A, 'POST', '/custom-fields', { entity: 'customer.customer', name: e2eName('Talla'), field_type: 'select', options: ['S', 'M', 'L'] });
+  const size = await api<{ id: string }>(context, A, 'POST', '/customer/fields', { name: e2eName('Talla'), field_type: 'select', options: ['S', 'M', 'L'] });
   expect(size.status, 'create «Talla»').toBe(201);
   const card = await createCard(context, { name: e2eName('F04 Rosa') });
   expect((await api(context, A, 'POST', '/customer/customers/update', { id: card.id, field_values: [{ field_id: size.data.id, value: 'M' }] })).status).toBe(200);
-  expect((await api(context, A, 'POST', '/custom-fields/update', { id: size.data.id, options: ['S', 'L'] })).status, 'take «M» out').toBe(200);
+  expect((await api(context, A, 'POST', '/customer/fields/update', { id: size.data.id, options: ['S', 'L'] })).status, 'take «M» out').toBe(200);
 
   await page.goto(`/customer/customers/${card.id}`);
   await expect(shown(page).locator('[data-testid=customer-facts]')).toBeVisible();

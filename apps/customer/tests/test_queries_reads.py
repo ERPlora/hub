@@ -7,9 +7,10 @@ import uuid
 import pytest
 from live.errors import Conflict, NotFound
 
-from apps.customer.models import CustomerGroup, CustomerTag, Purchase
+from apps.customer.models import CustomerGroup, CustomerTag, CustomField, Purchase
 from apps.customer.queries import reads
 from apps.customer.schemas.cards import CustomerListIn
+from apps.customer.schemas.custom_fields import FieldListIn
 from apps.customer.schemas.fields import CustomerRefIn
 from apps.customer.schemas.groups import GroupListIn
 from apps.customer.schemas.purchases import PurchaseListIn
@@ -35,6 +36,11 @@ def _tied_tags():
     return [row.id for row in rows], {}, TagListIn
 
 
+def _tied_fields():
+    rows = [CustomField.objects.create(name=f"Field {n}") for n in range(4)]
+    return [row.id for row in rows], {}, FieldListIn
+
+
 def _tied_purchases():
     owner = card("Owner")
     rows = [
@@ -57,6 +63,7 @@ def _tied_purchases():
         ("customer.customer.list", _tied_cards, "last_purchase_at"),
         ("customer.group.list", _tied_groups, "sort_order"),
         ("customer.tag.list", _tied_tags, "color"),
+        ("customer.field.list", _tied_fields, "field_type"),
         ("customer.purchase.list", _tied_purchases, "amount"),
     ],
 )

@@ -13,7 +13,7 @@ Para qué: conocer a los clientes habituales: sus datos, sus alergias, de qué s
 
 ## Recorrido
 
-1. BASE-F145 — el campo propio «Cómo nos conoció», de selección.
+1. CUSTOMER-F29 — el campo propio «Cómo nos conoció», de selección.
 2. CUSTOMER-F27 — el grupo «Habituales».
 3. CUSTOMER-F28 — la etiqueta «VIP».
 4. CUSTOMER-F01 — la ficha de Lucía.

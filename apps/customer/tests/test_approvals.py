@@ -17,7 +17,7 @@ from django.apps import apps
 from django.core.cache import cache
 from django.utils import translation
 
-from apps.customer.models import Customer, CustomerGroup, CustomerTag
+from apps.customer.models import Customer, CustomerGroup, CustomField, CustomerTag
 from base.models.access import Credential
 from base.tests.test_people import with_pin
 
@@ -32,6 +32,9 @@ APPROVABLE = {
     "customer.group.update": ("Change a customer group", "Cambiar un grupo de clientes"),
     "customer.tag.create": ("Create a customer tag", "Crear una etiqueta de clientes"),
     "customer.tag.update": ("Change a customer tag", "Cambiar una etiqueta de clientes"),
+    "customer.field.create": ("Create a custom field", "Crear un campo personalizado"),
+    "customer.field.update": ("Change a custom field", "Cambiar un campo personalizado"),
+    "customer.field.delete": ("Delete a custom field", "Eliminar un campo personalizado"),
 }
 
 
@@ -115,6 +118,15 @@ def test_an_employee_creates_and_changes_a_group_and_a_tag_with_a_manager_s_pin(
     group.refresh_from_db()
     tag.refresh_from_db()
     assert (group.name, tag.name) == ("Usuals", "Nuts")
+
+
+def test_an_employee_creates_changes_and_deletes_a_custom_field_with_a_manager_s_pin(employee):
+    created = through_approval(employee, "/customer/fields", {"name": "Shoe size", "field_type": "number"})
+    assert created.status_code == 201, created.content
+    field = CustomField.objects.get(name="Shoe size")
+    assert through_approval(employee, "/customer/fields/update", {"id": str(field.id), "sort_order": 3}).status_code == 200
+    assert through_approval(employee, "/customer/fields/delete", {"id": str(field.id)}).status_code == 200
+    assert not CustomField.objects.filter(pk=field.pk).exists()
 
 
 def test_a_pass_lets_through_one_request_only(employee):

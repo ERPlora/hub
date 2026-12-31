@@ -1,4 +1,4 @@
-"""What the card of a write says of a card, a group or a tag: the read finds it as its write does, by
+"""What the card of a write says of a card, a group, a tag or a custom field: the read finds it as its write does, by
 its id whatever name comes beside it, else by its name (a card also by its phone or email), the active one first."""
 
 import pytest
@@ -13,14 +13,14 @@ from .conftest import HUB_DB, card, ctx_for
 from .test_assistant_card_records import MODELS, read, two
 
 
-#: The reads of a group or a tag: what names it on a card by its id, and what finds it by the words a
+#: The reads of a group, a tag or a custom field: what names it on a card by its id, and what finds it by the words a
 #: write takes it by, which that write checks before its card.
-NAMED_READS = [f"customer.{kind}.{read}" for kind in ("group", "tag") for read in ("detail", "find")]
+NAMED_READS = [f"customer.{kind}.{read}" for kind in ("group", "tag", "field") for read in ("detail", "find")]
 
 
 @HUB_DB
 @pytest.mark.parametrize("name", NAMED_READS)
-def test_the_reads_find_a_group_or_a_tag_by_its_name_as_their_writes_do(name):
+def test_the_reads_find_a_group_a_tag_or_a_field_by_its_name_as_their_writes_do(name):
     """In any case, the active one before one no longer active, as ``find_group`` and its neighbours find it (hub#1280);
     a name that fits none is not found."""
     kind = name.split(".")[1]
@@ -33,7 +33,7 @@ def test_the_reads_find_a_group_or_a_tag_by_its_name_as_their_writes_do(name):
 
 @HUB_DB
 @pytest.mark.parametrize("name", NAMED_READS)
-def test_the_reads_take_a_group_or_a_tag_by_its_id_whatever_name_comes_beside_it(name):
+def test_the_reads_take_a_group_a_tag_or_a_field_by_its_id_whatever_name_comes_beside_it(name):
     """The id wins, as in their writes (``_find_named``)."""
     kind = name.split(".")[1]
     own, other = two(kind)
@@ -117,7 +117,7 @@ def test_the_card_something_hangs_from_said_by_nothing_is_nobody():
 
 # ── What each read a write checks with asks for ──────────────────────────────────────────────────────────────────
 # A read a write checks before its card asks for what that write asks for, no more: any of the permissions of the writes
-# it checks. A merge and a change of a group or a tag are approved by a manager for whoever lacks their
+# it checks. A merge and a change of a group, a tag or a field are approved by a manager for whoever lacks their
 # permission, so their reads also let in whoever sees the customers: the employee who asks for the approval gets the
 # card that names the record, and whoever does not see the customers (the accountant) hears no name.
 
@@ -128,6 +128,7 @@ ASKS = {
     "customer.customer.duplicate": ("customer.merge", "customer.view"),
     "customer.group.find": ("customer.configure", "customer.delete", "customer.view"),
     "customer.tag.find": ("customer.configure", "customer.delete", "customer.view"),
+    "customer.field.find": ("customer.configure", "customer.view"),
 }
 
 

@@ -394,7 +394,7 @@ def test_every_list_of_texts_says_what_its_texts_are():
     starts = ["2026-11-02T10:00:00+01:00", "2026-11-09T10:00:00+01:00"]
     visits = list_field(assistant.cards.card(get("appointment.appointment.bulk_create"), {"starts": starts}, "es"), "starts")
     assert (visits["value"], visits.get(NAMED)) == (["2 nov 2026, 10:00", "9 nov 2026, 10:00"], True)
-    field = assistant.cards.card(get("base.record_field.create"), {"options": ["Terraza", "Dentro"]}, "es")
+    field = assistant.cards.card(get("customer.field.create"), {"options": ["Terraza", "Dentro"]}, "es")
     options = list_field(field, "options")
     assert (options["value"], options.get(NAMED)) == (["Terraza", "Dentro"], True)
 
@@ -565,7 +565,7 @@ TITLED_IN_SPANISH = {
     **{f"customer.customer.{action}:id": "Cliente" for action in (
         "delete", "erase", "merge", "set_groups", "set_tags", "update",
     )},
-    **{f"base.record_field.{action}:id": "Campo personalizado" for action in ("delete", "update")},
+    **{f"customer.field.{action}:id": "Campo personalizado" for action in ("delete", "update")},
     **{f"customer.group.{action}:id": "Grupo" for action in ("delete", "update")},
     **{f"customer.tag.{action}:id": "Etiqueta" for action in ("delete", "update")},
     **{f"demo.item.{action}:id": "Elemento" for action in ("add_line", "delete", "update")},

@@ -352,7 +352,7 @@ the tab with "Retry".
 Involved: RESERVATION-F01, RESERVATION-F02, SCHEDULE-F02
 
 ### RESERVATION-F06 Take a reservation by hand (phone or counter)
-<!-- from WORKBOOK.md sha256:e64113c15d5d -->
+<!-- from WORKBOOK.md sha256:1f306afa3862 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations ("New reservation")
@@ -373,6 +373,10 @@ Steps:
    name ("Create in Reservations: Lucía Gómez · Date: Oct 15, 2026 · Time: 2:00 PM"). If no card has that number,
    the assistant asks for the name before showing any card, and no card is created. Whoever does not see the
    customers' contact details names nobody by their phone alone.
+6. By voice, without a phone ("book me a table for six tomorrow at nine under the name Carmen Ruiz"): if the
+   business asks for a phone in every reservation (it does out of the box) and neither the request nor the chosen
+   card brings one, the assistant asks for it before showing the card; the same with the email when the business
+   asks for it.
 In: customer (or name and phone), date, time, guests, table, duration, booked through, notes. The phone is
 saved in international format, as in Customers (`+34` and the digits together, without spaces), also the
 one typed with the card already chosen; one written with another country's prefix keeps its own. It is

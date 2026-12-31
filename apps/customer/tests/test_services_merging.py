@@ -10,6 +10,8 @@ from apps.customer import events
 from apps.customer.models import (
     Activity,
     Consent,
+    CustomField,
+    CustomFieldValue,
     CustomerGroup,
     CustomerTag,
     OrderLink,
@@ -17,7 +19,7 @@ from apps.customer.models import (
 )
 from apps.customer.schemas.merging import MergeIn
 
-from .conftest import HUB_DB, NOW, card, custom_field, invalid, keep, outbox, run, values
+from .conftest import HUB_DB, NOW, card, invalid, outbox, run, values
 
 pytestmark = HUB_DB
 
@@ -109,12 +111,12 @@ def test_everything_that_hangs_from_the_duplicate_moves_to_the_survivor(duplicat
     absorbed.groups.add(vip, gold)
     absorbed.tags.add(moroso)
     allergies, hair = (
-        custom_field(name="Allergies"),
-        custom_field(name="Hair"),
+        CustomField.objects.create(name="Allergies"),
+        CustomField.objects.create(name="Hair"),
     )
-    keep(survivor, hair, "Short")
-    keep(absorbed, hair, "Long")
-    keep(absorbed, allergies, "Latex")
+    CustomFieldValue.objects.create(customer=survivor, field=hair, value="Short")
+    CustomFieldValue.objects.create(customer=absorbed, field=hair, value="Long")
+    CustomFieldValue.objects.create(customer=absorbed, field=allergies, value="Latex")
     Activity.objects.create(customer=absorbed, kind="note_added", text="From WhatsApp")
     sale = uuid.uuid7()
     Purchase.objects.create(customer=absorbed, sale_id=sale, amount=1050)

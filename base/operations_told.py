@@ -17,6 +17,8 @@ from base.operations_catalog import INDEX
 
 #: The most characters of contracts told at once.
 MAX_CHARS = 32_000
+#: The most characters of what an operation is for, as the app's other operations are listed.
+MAX_PURPOSE = 160
 TOO_LONG = "Too long to tell at once: name fewer operations to read their contracts."
 HELP_NOTE = "[help]: the app has a help, which `base.help.get` reads with the app's id."
 #: Each says data or a value, never a schema.
@@ -32,6 +34,7 @@ _SCHEMAS = frozenset(
 #: Each holds schemas by the name of what they say.
 _BY_NAME = frozenset({"properties", "patternProperties", "$defs"})
 _GROUPED = re.compile(r"([\w.]+)\((.*)\)")
+_SENTENCE_END = re.compile(r"\.(?=\s|$)")
 
 
 @cache
@@ -80,19 +83,24 @@ class Catalog:
         return [f"{name}!" if writes else name for name, writes in self._apps[app].items()]
 
     def describe(self, app: str, said: Iterable[str]) -> dict:
-        """The contracts of the operations of ``app`` that ``said`` names, all of them when it names none. When they are
-        too long to tell at once, or no name is one, the operations of the app to choose from."""
+        """The contracts of the operations of ``app`` that ``said`` names, all of them when it names none, and its other
+        operations to choose from, each with what it is for: the model reads it before doing in several writes what one
+        of them does at once. When the contracts are too long to tell at once, or no name is one, only the others."""
         if app not in self._apps:
             raise NotFound(f'There is no app "{app}" in the index.', code="base.operations_app_missing")
         contracts = self._texts(app)
         names, notes = _meant(app, said, list(contracts))
         if len(names) > 1 and sum(len(contracts[name]) for name in names) > MAX_CHARS:
             names, notes = [], [*notes, TOO_LONG]
-        return {
-            "operations": {name: json.loads(contracts[name]) for name in names},
-            "notes": notes,
-            "choose_from": [] if names else self._marked(app),
-        }
+        told = {name: json.loads(contracts[name]) for name in names}
+        others = [name for name in self._apps[app] if name not in told]
+        return {"operations": told, "notes": notes, "choose_from": [self._offered(app, name) for name in others]}
+
+    def _offered(self, app: str, name: str) -> str:
+        """``name`` as the index marks it, followed by what it is for when its description says it."""
+        marked = f"{name}!" if self._apps[app][name] else name
+        purpose = _purpose(json.loads(self._contracts(app)[name])["description"])
+        return f"{marked} — {purpose}" if purpose else marked
 
     def contracts(self, names: Iterable[str]) -> dict[str, dict]:
         """The contract of each of ``names``, of whatever app; one that is no operation with a route is left out."""
@@ -121,6 +129,15 @@ class Catalog:
                 code="base.operations_catalog_missing",
                 status=503,
             ) from error
+
+
+def _purpose(description: str) -> str:
+    """The first sentence of the first paragraph of ``description``, on one line of at most ``MAX_PURPOSE``
+    characters."""
+    paragraph = " ".join(description.split("\n\n", 1)[0].split())
+    end = _SENTENCE_END.search(paragraph)
+    sentence = paragraph[: end.end()] if end else paragraph
+    return sentence if len(sentence) <= MAX_PURPOSE else sentence[: MAX_PURPOSE - 1].rstrip() + "…"
 
 
 def _told(contract: dict) -> dict:

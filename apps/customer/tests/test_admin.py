@@ -17,7 +17,9 @@ from apps.customer.admin import (
     CustomerAdmin,
     CustomerGroupAdmin,
     CustomerTagAdmin,
+    CustomFieldAdmin,
     HealthRecordAdmin,
+    CustomFieldValueInline,
     OrderLinkAdmin,
     PurchaseAdmin,
     PurchaseInline,
@@ -28,6 +30,8 @@ from apps.customer.models import (
     Customer,
     CustomerGroup,
     CustomerTag,
+    CustomField,
+    CustomFieldValue,
     OrderLink,
     Purchase,
     HealthRecord,
@@ -35,12 +39,13 @@ from apps.customer.models import (
 
 from base.tenancy.tests.concurrency import PLATFORM_HOST
 
-from .conftest import HUB_DB, custom_field, keep
+from .conftest import HUB_DB
 
 REGISTERED = {
     Customer: CustomerAdmin,
     CustomerGroup: CustomerGroupAdmin,
     CustomerTag: CustomerTagAdmin,
+    CustomField: CustomFieldAdmin,
     Activity: ActivityAdmin,
     Purchase: PurchaseAdmin,
     Consent: ConsentAdmin,
@@ -66,6 +71,7 @@ def test_every_table_is_registered():
     for model, model_admin in REGISTERED.items():
         assert isinstance(admin.site._registry[model], model_admin), model
     assert CustomerAdmin.inlines == [
+        CustomFieldValueInline,
         PurchaseInline,
         ConsentInline,
     ]
@@ -90,8 +96,8 @@ def test_the_staff_has_full_crud_on_every_table(superuser):
 @HUB_DB
 def test_the_lists_and_a_card_render(hub_staff):
     ana = Customer.objects.create(name="Ana García", phone="+34600111222")
-    field = custom_field(name="Allergies")
-    keep(ana, field, "Latex")
+    field = CustomField.objects.create(name="Allergies")
+    CustomFieldValue.objects.create(customer=ana, field=field, value="Latex")
     Purchase.objects.create(customer=ana, sale_id=uuid.uuid7(), amount=1250)
     Consent.objects.create(customer=ana, channel="email", state="granted")
     Activity.objects.create(customer=ana, kind="note_added", text="Prefers mornings")
