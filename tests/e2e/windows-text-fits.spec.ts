@@ -14,7 +14,7 @@ import type { SeenCut } from './declared-cuts';
 import { appOf, hubApps, measuredApps, registeredRoutes, screensAmong } from './journey-screens';
 import { signedInSpanish } from './login';
 import { A } from './stack';
-import { measureInOneFont } from './text-cut';
+import { measureInOneFont } from './one-font';
 import { assistantClosed, chosenCuts, described, freshPage, LANGUAGES, measured, onDesk, pageSpeaking, STEP_MS, WINDOW_MS } from './text-fits-measure';
 import { brought, buttonHooks, buttonOpeners, editOpeners, entryOpeners, listOpeners, type Opener } from './text-fits-openers';
 import type { RecordScreen } from './text-fits-records';

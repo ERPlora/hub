@@ -18,7 +18,8 @@
 //   «⋮» to give it their room).
 // - Split word: a word, a run of letters in a token of at most 16 characters, over two lines with no hyphen (a long
 //   token such as an address may break anywhere; so may a box with `word-break: break-all` or `line-break: anywhere`);
-//   and a number or a code, a figure with its hyphens («TICKET-2026-000001»), whose line breaks after one.
+//   and a number or a code, a figure with its hyphens («TICKET-2026-000001»), whose line breaks after one and is wide
+//   enough for all of it: in a narrower one, such as a list's cell on a phone, there is no better place to break.
 //   A soft hyphen ends a run: there the browser breaks the word and draws its hyphen.
 //   `hyphens: auto` draws the hyphen only where the browser has the dictionary of the text's language: elsewhere the
 //   word breaks at any letter, and is split. Not in the assistant's answer, whose table shares a phone's bubble out among
@@ -37,10 +38,7 @@
 //   phone.
 // - A button out of its row (button-out.ts), a text something else is drawn over (text-covered.ts) and two rows of a list
 //   that their «…» leaves alike (text-alike.ts).
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-
-import type { BrowserContext, Frame, Page } from '@playwright/test';
+import type { Frame, Page } from '@playwright/test';
 
 import { buttonsOut } from './button-out';
 import { alikeRows } from './text-alike';
@@ -59,44 +57,6 @@ export interface CutText {
 /** What may end in «…» with its text in its title, since one press opens it whole: a tile of the till, which adds it to
  *  the check, the excerpt of a step of an automation, which opens the step; and the bar's title of a screen. */
 const SHORTENED = '.pos-tile__name, .flow-card__excerpt, .topbar-title';
-
-/** Roboto's Latin letters, every weight: the font the Android tablets draw the Hub in, taken from the package and not
- *  from the machine, whose fonts and their settings differ from one machine to the next. */
-const ROBOTO = readFileSync(createRequire(import.meta.url).resolve('@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2')).toString(
-  'base64',
-);
-
-/** Runs in the page: Roboto among its fonts, once, and the Hub's font pinned to it. A page whose own font names Roboto
- *  first among those a tablet lacks, such as the website's, draws in it too. */
-function drawInRoboto(woff2: string): void {
-  if (![...document.fonts].some((face) => face.family === 'Roboto')) {
-    const face = new FontFace('Roboto', `url(data:font/woff2;base64,${woff2})`, { weight: '100 900' });
-    document.fonts.add(face);
-    face.load().catch(() => undefined);
-  }
-  const pin = (): void => {
-    document.documentElement?.style.setProperty('--ion-font-family', 'Roboto, sans-serif');
-    // A notice (InlineFeedback) reads its font from --ep-font, which the Hub leaves to the system's.
-    document.documentElement?.style.setProperty('--ep-font', 'Roboto, sans-serif');
-  };
-  pin();
-  document.addEventListener('DOMContentLoaded', pin);
-}
-
-/** Draws every page and frame of `context` in Roboto, as a tablet does, also after a page reloads itself. */
-export async function measureInOneFont(context: BrowserContext): Promise<void> {
-  await context.addInitScript(drawInRoboto, ROBOTO);
-}
-
-/** Draws the page on view in Roboto now (once its fonts settle a list measures its columns again), and says whether
- *  Roboto loaded: a page that refused it would be measured in another font. */
-export async function inRoboto(page: Page | Frame): Promise<boolean> {
-  await page.evaluate(drawInRoboto, ROBOTO);
-  return page.evaluate(async () => {
-    await document.fonts.ready;
-    return [...document.fonts].some((face) => face.family === 'Roboto' && face.status === 'loaded');
-  });
-}
 
 /** Every text of the page, or of a frame in it such as a preview, that a person cannot read whole, once per box and
  *  text; inside the elements that match `whole`, also a text shortened with a title that gives it whole. With `within`,
@@ -370,12 +330,22 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
     }
     return hyphenated.get(key) ?? false;
   };
-  /** Notes the number or code in `token` that ends on another line. A longer one is the name of a file, which may break. */
-  const noteBrokenCode = (node: Text, token: RegExpMatchArray, range: Range): void => {
+  /** The width a line of `block` has. */
+  const lineRoom = (block: Element): number => {
+    const { l, r } = edgesOf(block);
+    return r - l - parseFloat(style(block).paddingLeft) - parseFloat(style(block).paddingRight);
+  };
+  /** Notes the number or code in `token` that ends on another line and would fit on one. A longer one is the name of a file. */
+  const noteBrokenCode = (node: Text, block: Element, token: RegExpMatchArray, range: Range): void => {
     const code = /[\p{L}\p{N}-]*\p{N}[\p{L}\p{N}-]*/u.exec(token[0]);
     if (!code || !/.-./.test(code[0]) || code[0].length > 24) return;
-    const [first, last] = [code.index, code.index + code[0].length - 1].map((at) => lineOf(node, (token.index ?? 0) + at, range));
-    if (first !== last) note({ kind: 'split-word', box: pathOf(blockOf(node) ?? document.body), text: code[0] });
+    const start = (token.index ?? 0) + code.index;
+    const end = start + code[0].length;
+    if (lineOf(node, start, range) === lineOf(node, end - 1, range)) return;
+    range.setStart(node, start);
+    range.setEnd(node, end);
+    const unbroken = rectsOf(range).reduce((px, r) => px + r.width, 0);
+    if (unbroken <= lineRoom(block)) note({ kind: 'split-word', box: pathOf(block), text: code[0] });
   };
   const measureSplit = (node: Text, range: Range): void => {
     const block = blockOf(node);
@@ -390,7 +360,7 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
     }
     const hyphenates = (word: string): boolean => cs.hyphens === 'auto' && (answer || drawsHyphen(block, word));
     for (const token of content.matchAll(/\S+/g)) {
-      if (!answer) noteBrokenCode(node, token, range);
+      if (!answer) noteBrokenCode(node, block, token, range);
       // Its length in letters: a soft hyphen (U+00AD) marks a syllable and takes no room.
       if (token[0].replaceAll('\u00AD', '').length > 16) continue;
       for (const run of token[0].matchAll(/[\p{L}\p{N}]{2,}/gu)) {

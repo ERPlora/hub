@@ -9,7 +9,8 @@ import { capture } from './captures';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { horizontalOverflow } from './page-on-view';
 import { A } from './stack';
-import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
+import { inRoboto, measureInOneFont } from './one-font';
+import { cutTexts } from './text-cut';
 import { openApps } from './topbar';
 
 const SIZES = [
