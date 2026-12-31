@@ -17,6 +17,7 @@ import {
   teamAt,
   visitorWrites,
 } from './chat-helpers';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
 import { FLEET_SIZES } from './page-on-view';
@@ -58,6 +59,8 @@ for (const size of FLEET_SIZES) {
     await expect(messagesBy(window, 'agent').filter({ hasText: LOST })).toHaveCount(1);
 
     await composerBox(window).fill(OTHER);
+    // The first answer may be lost at once: «Enviar» again within a double tap would be taken for its repeat.
+    await afterADoubleTap(page);
     await sendButton(window).click();
     await expect(composerBox(window)).toHaveValue('');
     await expect(messagesBy(window, 'agent').filter({ hasText: OTHER })).toHaveCount(1);
