@@ -38,6 +38,8 @@ const discardCommand = useCommand('expense.expense.discard');
 const { removingHere, removing, backToList } = useRemovedPage('/expense/expenses', () => props.id);
 /** Discarded here, the live notice that the expense is gone is that discard, not a failure to load it. */
 const loadFailed = computed(() => live.status.value === 'error' && !(removingHere.value && live.error.value?.code === 'not_found'));
+/** A link to no expense: none has its id, or its id is not one (a link copied wrong). Retrying brings none back. */
+const gone = computed(() => ['not_found', 'invalid_payload'].includes(live.error.value?.code ?? ''));
 const readCommand = useCommand('expense.reading.retry');
 const draft = ref<ExpenseDraft>();
 const synced = ref('');
@@ -293,8 +295,11 @@ function onEnter(event: KeyboardEvent): void {
       tone="danger"
       :heading="$t('expense.review.loadError')"
     >
-      {{ live.error.value?.message }}
-      <ion-button @click="live.refresh()">
+      {{ gone ? $t('expense.review.gone') : live.error.value?.message }}
+      <ion-button
+        v-if="!gone"
+        @click="live.refresh()"
+      >
         {{ $t('expense.live.retry') }}
       </ion-button>
     </InlineFeedback>
