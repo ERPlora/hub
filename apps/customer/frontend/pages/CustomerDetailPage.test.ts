@@ -51,7 +51,7 @@ describe('CustomerDetailPage: the card, live', () => {
       '/customer/customers',
       'detail',
     ]);
-    expect((page.props('tabs') as { id: string }[]).map((t) => t.id)).toEqual(['customers', 'groups', 'tags', 'fields']);
+    expect((page.props('tabs') as { id: string }[]).map((t) => t.id)).toEqual(['customers', 'groups', 'tags']);
     expect(s.wrapper.findComponent(CustomerFacts).props('customer')).toEqual(DETAIL);
   });
 

@@ -20,6 +20,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAddressValue } from '../../lib/address-choice';
 import { withApproval } from '../../lib/approval';
 import { useBaseI18n } from '../../lib/i18n';
 import { listLink } from '../../lib/list-link';
@@ -32,9 +33,11 @@ const client = useLiveClient();
 
 const { data: offered, status: asked, refresh: askAgain } = useLive('base.record_field.entities', {});
 const entities = computed(() => offered.value?.entities ?? []);
-const chosen = ref('');
-/** The records whose fields are shown: the ones chosen while offered, else the first. */
-const entity = computed(() => entities.value.find((one) => one.entity === chosen.value)?.entity ?? entities.value[0]?.entity ?? '');
+/** The records whose fields are shown, kept in the address: the first ones offered until the person picks others. */
+const entity = useAddressValue('of', {
+  valid: (said) => entities.value.some((one) => one.entity === said),
+  fallback: () => entities.value[0]?.entity ?? '',
+});
 
 const list = useServerTable({ sort: 'sort_order', sortForm: 'split' });
 /** A filter not in use is absent; yes or no as `'true'` or `'false'`. */
@@ -136,7 +139,7 @@ async function confirmDelete(): Promise<void> {
         interface="popover"
         fill="outline"
         mode="md"
-        @update:model-value="chosen = $event"
+        @update:model-value="entity = $event"
       >
         <ion-select-option
           v-for="one in entities"
