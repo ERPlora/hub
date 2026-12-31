@@ -64,3 +64,7 @@ export function throughTheAgent(answer: ProviderAnswer, messages: { content?: un
   const words = choicesOf(answer).map((choice) => choice.delta.content ?? '').join('');
   return { ...calls(asked, words), delayMs: answer.delayMs };
 }
+
+/** `answer` as the turn that offers `tools` gives it: the agent's, with its own. */
+export const withTheTools = (answer: ProviderAnswer, messages: { content?: unknown }[], tools: unknown): ProviderAnswer =>
+  throughTheAgent(handedOver(answer, tools), messages, tools);
