@@ -126,11 +126,13 @@ class Keyed(BaseModel):
 class Sent(BaseModel):
     lines: list[Keyed] = []
     note: str = ""
+    tools: list[Keyed] = Field(default_factory=list, json_schema_extra={"system": True})
 
 
 def test_the_key_of_an_attempt_and_a_datum_of_the_system_are_hidden_at_any_depth():
     line = datum_words(get("sale.sale.complete"), Sent.model_json_schema())["lines"]["fields"]
     assert (line["client_line_id"]["hidden"], line["order_version"]["hidden"], line["operation"]["hidden"]) == (True, True, False)
+    assert datum_words(get("sale.sale.complete"), Sent.model_json_schema())["tools"]["hidden"] is True
 
 
 def test_an_object_said_with_the_words_of_the_operation_beside_it_says_which_datum_names_it():

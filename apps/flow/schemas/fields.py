@@ -89,6 +89,7 @@ AN_AUTOMATION_SAID = {"name_of": "id", **names("flow.flow.detail", by="flow")}
 A_DRAFT = names("flow.draft.get")
 A_RUN = names("flow.run.get", name=("label",))
 A_QUESTION = names("flow.question.get", name=("title",))
+AN_EVENT = names("flow.event.get", by="event", name=("label",))
 
 # Field descriptions shared by several schemas (the assistant reads them).
 D_FLOW_ID = "The automation's id. Give it, or its name in `flow`."

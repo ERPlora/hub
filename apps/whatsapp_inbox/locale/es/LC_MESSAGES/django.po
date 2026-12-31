@@ -1193,3 +1193,9 @@ msgstr "Este Hub no llega a erplora.com, así que desde él no se puede enviar n
 #: apps.py
 msgid "Answers your customers: books their appointments and tables and answers questions about your business."
 msgstr "Contesta a tus clientes: reserva sus citas y sus mesas y responde a preguntas sobre tu negocio."
+
+msgid "Button type"
+msgstr "Tipo de botón"
+
+msgid "Address"
+msgstr "Dirección"

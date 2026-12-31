@@ -136,10 +136,18 @@ def test_every_datum_of_every_write_a_page_sends_has_its_name_in_the_persons_lan
     assert [found for op in writes for found in untranslated_labels(op)] == []
 
 
+#: The values the card still says by their code because the code that would name them is VeriFactu's, which is changed
+#: only beside the person who validated it with the AEAT: an identity document, «dni» or «nie». Only ever shrinks.
+UNNAMED_IN_FISCAL_CODE = {
+    "verifactu.representation.submit:signer_document_type=dni",
+    "verifactu.representation.submit:signer_document_type=nie",
+}
+
+
 def test_every_value_of_a_closed_list_is_said_by_the_name_its_screen_gives_it():
-    """A new automation said «Kind: event» and its steps «Kind: command»: what the editor says «When something happens»
-    and «Do something» went as its code."""
-    assert [found for op in page_writes() for found in unnamed_values(op)] == []
+    """A new automation said «Kind: event» and its steps «Kind: command»: what the editor says «Something happens» and
+    «Do something» went as its code."""
+    assert {found for op in page_writes() for found in unnamed_values(op)} == UNNAMED_IN_FISCAL_CODE
 
 
 def test_no_card_shows_the_version_of_the_record_the_page_read():
@@ -176,7 +184,7 @@ def refund() -> Operation:
 def test_the_checks_find_an_untranslated_name_an_unnamed_value_and_a_version_inside_a_list(refund):
     """The name pydantic makes up, a code of a closed list and a version not marked are found at any depth; a marked
     one is left out with what it holds."""
-    assert untranslated_labels(refund) == ["demo.item.refund:lines", "demo.item.refund:lines.line_id", "demo.item.refund:lines.kind", "demo.item.refund:version"]
+    assert untranslated_labels(refund) == ["demo.item.refund:lines.line_id", "demo.item.refund:lines.kind", "demo.item.refund:version"]
     assert unnamed_values(refund) == ["demo.item.refund:lines.kind=event"]
     assert system_data_shown(refund) == ["demo.item.refund:version"]
 

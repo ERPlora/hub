@@ -461,3 +461,9 @@ msgstr "Informe parcial (X)"
 msgctxt "cash register report"
 msgid "Cash closing (Z)"
 msgstr "Cierre de caja (Z)"
+
+msgid "Notes"
+msgstr "Billetes"
+
+msgid "Coins"
+msgstr "Monedas"

@@ -927,3 +927,136 @@ msgstr "Texto"
 msgctxt "automation datum"
 msgid "Empty"
 msgstr "Vacío"
+
+msgid "Only if"
+msgstr "Solo si"
+
+msgid "If it fails"
+msgstr "Si falla"
+
+msgid "Action"
+msgstr "Acción"
+
+msgid "With"
+msgstr "Con"
+
+msgid "Step"
+msgstr "Paso"
+
+msgid "What the result is"
+msgstr "Qué es el resultado"
+
+msgid "Wait (seconds)"
+msgstr "Espera (segundos)"
+
+msgid "Method"
+msgstr "Método"
+
+msgid "Address"
+msgstr "Dirección"
+
+msgid "Headers"
+msgstr "Cabeceras"
+
+msgid "Seconds to wait"
+msgstr "Segundos de espera"
+
+msgid "Wait for the answer (hours)"
+msgstr "Cuánto esperar la respuesta (horas)"
+
+msgid "Words said"
+msgstr "Palabras que dice"
+
+msgid "If nobody answers yes"
+msgstr "Si nadie dice que sí"
+
+msgid "What to ask it"
+msgstr "Qué le pides"
+
+msgid "What it may use"
+msgstr "Qué puede usar"
+
+msgid "Fixed data"
+msgstr "Datos fijos"
+
+msgid "Changes"
+msgstr "Cambios"
+
+msgid "While a change waits"
+msgstr "Mientras un cambio espera"
+
+msgid "Data it also hands over"
+msgstr "Datos que entrega además"
+
+msgid "Most turns"
+msgstr "Vueltas como mucho"
+
+msgid "Starts"
+msgstr "Arranca"
+
+msgid "What happens"
+msgstr "Qué pasa"
+
+msgid "How often"
+msgstr "Cada cuánto"
+
+msgid "Day of the week"
+msgstr "Día de la semana"
+
+msgid "Day of the month"
+msgstr "Día del mes"
+
+msgid "When"
+msgstr "Cuándo"
+
+msgctxt "automation start"
+msgid "Something happens"
+msgstr "Pasa algo"
+
+msgctxt "automation start"
+msgid "On a schedule"
+msgstr "Según un horario"
+
+msgctxt "automation start"
+msgid "Once, at a date and time"
+msgstr "Una vez, en una fecha y hora"
+
+msgctxt "automation start"
+msgid "Only by hand"
+msgstr "Solo a mano"
+
+msgctxt "automation schedule"
+msgid "Every day"
+msgstr "Todos los días"
+
+msgctxt "automation schedule"
+msgid "Every week"
+msgstr "Todas las semanas"
+
+msgctxt "automation schedule"
+msgid "Every month"
+msgstr "Todos los meses"
+
+msgctxt "automation step"
+msgid "Stop the automation"
+msgstr "Parar la automatización"
+
+msgctxt "automation step"
+msgid "Carry on with the next steps"
+msgstr "Seguir con los pasos siguientes"
+
+msgctxt "automation read"
+msgid "The first one it finds"
+msgstr "El primero que encuentre"
+
+msgctxt "automation read"
+msgid "How many there are"
+msgstr "Cuántos hay"
+
+msgctxt "automation assistant"
+msgid "Ask me first"
+msgstr "Que me lo pregunte"
+
+msgctxt "automation assistant"
+msgid "On its own"
+msgstr "Que lo haga por su cuenta"

@@ -116,7 +116,7 @@ def _shapes(prop: dict, defs: dict) -> Iterator[dict]:
         for branch in branches:
             yield from _shapes({**branch, **own}, defs)
     elif isinstance(prop.get("items"), dict):
-        marks = {key: prop[key] for key in (shared.CHOICES_OF, shared.REFERS) if key in prop}
+        marks = {key: prop[key] for key in (shared.CHOICES_OF, shared.REFERS, *HIDDEN_MARKS) if key in prop}
         yield from _shapes({**marks, **prop["items"]}, defs)
     else:
         yield prop

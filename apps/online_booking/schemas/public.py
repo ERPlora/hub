@@ -145,7 +145,7 @@ class PublicBookIn(AttemptIn, In, TrapIn, RecaptchaIn):
         "", description="Her email (required when the business asks for it)."
     )
     notes: _text(500) = Field(
-        "", description="A note for the business (when it allows notes)."
+        "", title=gettext_noop("Notes"), description="A note for the business (when it allows notes)."
     )
     # Out of the OpenAPI and the assistant's tools: only the page sends it; the assistant reads in its answer the price
     # and the length it booked.
@@ -181,7 +181,7 @@ class TokenIn(In):
 
 
 class PublicCancelIn(TokenIn):
-    reason: _text(500) = Field("", description="Why she cancels (optional).")
+    reason: _text(500) = Field("", title=gettext_noop("Reason"), description="Why she cancels (optional).")
 
 
 class PublicBookingOut(LinkOwnerOut):

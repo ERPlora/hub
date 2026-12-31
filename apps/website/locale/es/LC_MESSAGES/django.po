@@ -669,3 +669,105 @@ msgstr "Google no respondió"
 msgctxt "google reviews state"
 msgid "Not available yet"
 msgstr "Aún no disponibles"
+
+msgid "Photo"
+msgstr "Foto"
+
+msgid "Main colour"
+msgstr "Color principal"
+
+msgid "Second colour"
+msgstr "Color secundario"
+
+msgid "Palette"
+msgstr "Paleta"
+
+msgid "Page background"
+msgstr "Fondo de la página"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Tagline"
+msgstr "Lema"
+
+msgid "Cover photo"
+msgstr "Foto de portada"
+
+msgid "Hidden"
+msgstr "Oculta"
+
+msgid "What to show"
+msgstr "Qué mostrar"
+
+msgid "Categories"
+msgstr "Categorías"
+
+msgid "Show prices"
+msgstr "Mostrar precios"
+
+msgid "Gallery photos"
+msgstr "Fotos de la galería"
+
+msgid "Google Maps link or Place ID"
+msgstr "Enlace de Google Maps o Place ID"
+
+msgid "Instagram"
+msgstr "Instagram"
+
+msgid "Facebook"
+msgstr "Facebook"
+
+msgid "TikTok"
+msgstr "TikTok"
+
+msgid "X"
+msgstr "X"
+
+msgid "Opens"
+msgstr "Abre"
+
+msgid "Closes"
+msgstr "Cierra"
+
+msgid "Day"
+msgstr "Día"
+
+msgid "Opening hours"
+msgstr "Horario"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Social networks"
+msgstr "Redes sociales"
+
+msgid "Address"
+msgstr "Dirección"
+
+msgid "Map link"
+msgstr "Enlace al mapa"
+
+msgid "Top bar"
+msgstr "Barra superior"
+
+msgid "Header"
+msgstr "Cabecera"
+
+msgid "About us"
+msgstr "Sobre nosotros"
+
+msgid "Catalog"
+msgstr "Catálogo"
+
+msgid "Gallery"
+msgstr "Galería"
+
+msgid "Contact"
+msgstr "Contacto"
+
+msgid "Location"
+msgstr "Ubicación"
+
+msgid "Footer"
+msgstr "Pie de página"

@@ -124,7 +124,7 @@ class BookingRefIn(In):
 
 class CancelIn(BookingRefIn):
     reason: _text(500) = Field(
-        "", description="Why it is cancelled (optional; kept in its history)."
+        "", title=gettext_noop("Reason"), description="Why it is cancelled (optional; kept in its history)."
     )
 
 
