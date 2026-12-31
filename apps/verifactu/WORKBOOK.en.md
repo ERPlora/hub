@@ -779,7 +779,7 @@ the start date, "The end date cannot be before the start date."; neither of the 
 Involved: INVOICE-F16
 
 ### VERIFACTU-F17 See the detail of a record and why it waits
-<!-- from WORKBOOK.md sha256:0b5e68344346 -->
+<!-- from WORKBOOK.md sha256:9cdb51207d8e -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Record detail
@@ -794,7 +794,8 @@ Steps:
    pass, in order, and declared as late if it failed before. You do not have to do anything."; if it waits for
    something to be resolved (a refusal of the gateway, which is not sent again by itself; the authorisation; the
    route; the server), "It goes out by itself, in order and declared as late, as soon as that is resolved.".
-   Below, the "Next attempt".
+   Below, the "Next attempt": the time it really goes out, never before the time until which the AEAT asked to
+   wait. The "Next attempt" column of **Contingency** says the same time.
 4. In a business outside Spain it only says "this business is not in Spain: VeriFactu is only for businesses in
    Spain, so nothing is sent to the AEAT", with no next attempt nor buttons to send, correct or cancel:
    it never goes out.
