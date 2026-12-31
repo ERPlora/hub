@@ -148,7 +148,7 @@ describe('DayHoursModal (SCHEDULE-F02)', () => {
 
   it('the server’s refusal of the intervals goes as soon as one of their times changes, or a line is removed', async () => {
     const s = await setup();
-    const same = 'An interval cannot open and close at the same time; 12:00 AM–12:00 AM is open 24 hours.';
+    const same = 'An interval cannot open and close at the same time; 12:00\u202fAM–12:00\u202fAM is open 24 hours.';
     const refused = () => s.answer(422, { error: { code: 'invalid_payload', message: 'Invalid payload', fields: { intervals: same } } });
     const reason = () => s.inDoc('schedule-day-form-intervals-error')?.textContent?.trim();
     refused();

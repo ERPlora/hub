@@ -41,7 +41,7 @@ def test_a_closed_day_drops_its_intervals():
         ([], "An open day needs at least one opening interval."),
         (
             hours(("10:00", "10:00")),
-            "An interval cannot open and close at the same time; 12:00 AM–12:00 AM is open 24 hours.",
+            "An interval cannot open and close at the same time; 12:00\u202fAM–12:00\u202fAM is open 24 hours.",
         ),
         (
             hours(("09:00", "14:00"), ("13:00", "18:00")),

@@ -123,7 +123,7 @@ msgstr "Hay varios con «%(name)s»: %(matches)s. Elige uno."
 msgid "An open day needs at least one opening interval."
 msgstr "Un día abierto necesita al menos un tramo horario."
 
-msgid "An interval cannot open and close at the same time; 12:00 AM–12:00 AM is open 24 hours."
+msgid "An interval cannot open and close at the same time; 12:00 AM–12:00 AM is open 24 hours."
 msgstr "Un tramo no puede empezar y acabar a la misma hora; 00:00–00:00 es abierto 24 horas."
 
 msgid "Two intervals overlap (or one runs past midnight into another); adjust the times so they do not clash."

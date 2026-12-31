@@ -381,7 +381,7 @@ describe('a file the person attached, in a write', () => {
 
 describe('the sentence of the card', () => {
   it.each([
-    ['en', 'Booking for Marta Ruiz, 4 guests, Thursday, December 31 at 9:00 PM, phone 600 123 456', 'Reserva para'],
+    ['en', 'Booking for Marta Ruiz, 4 guests, Thursday, December 31 at 9:00\u202fPM, phone 600 123 456', 'Reserva para'],
     ['es', 'Reserva para Marta Ruiz, 4 personas, el jueves 31 de diciembre a las 21:00, teléfono 600 123 456', 'Booking for'],
   ] as const)('is asked with its example in the language of the person (%s)', (locale, example, other) => {
     const t = createShellI18n({ locale, messages: { en, es } }).global.t as Translate;

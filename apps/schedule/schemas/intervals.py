@@ -12,7 +12,7 @@ from apps.schedule.schemas.fields import D_INTERVALS, T_INTERVALS
 
 MISSING_HOURS = _("An open day needs at least one opening interval.")
 EMPTY_INTERVAL = _(
-    "An interval cannot open and close at the same time; 12:00 AM–12:00 AM is open 24 hours."
+    "An interval cannot open and close at the same time; 12:00\u202fAM–12:00\u202fAM is open 24 hours."
 )
 OVERLAPPING = _(
     "Two intervals overlap (or one runs past midnight into another); adjust the times so they do not clash."

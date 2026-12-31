@@ -86,7 +86,7 @@ describe('SettingsPage', () => {
     await s.show(FACTORY);
     await ionChecked(s.field('only_when_open'), true);
     expect(s.field('hours')?.textContent).toContain(
-      'Your opening hours are still the factory ones, Monday to Friday from 9:00 AM to 6:00 PM: the tables will only be able to order then.',
+      'Your opening hours are still the factory ones, Monday to Friday from 9:00\u202fAM to 6:00\u202fPM: the tables will only be able to order then.',
     );
     await click(s.field('to-schedule'));
     await flush();
