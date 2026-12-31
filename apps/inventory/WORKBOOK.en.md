@@ -925,11 +925,11 @@ Screen: Settings
 Steps:
 1. Open Inventory's **Settings** tab. The administrator and the manager see and save it, the same from the
    tab as through the assistant.
-2. "Track stock" (out of the box, on): it is what the items that have not decided for themselves on
-   their card do.
+2. "Track stock" (out of the box, on): the items that do not set it on their own card follow
+   it.
 3. "Allow selling without stock" (out of the box, off): on, a sale lowers the stock even if it goes
-   negative; off, if a sale asks for more than what is left, that item lowers nothing (the sale is
-   charged all the same) and a write-off without a sale is refused.
+   negative; off, if a sale asks for more than is left, that item's stock is not lowered (the sale is
+   still charged) and a write-off of more than is left is refused.
 4. "Low stock threshold" (out of the box, 10, in whole units): the threshold a product created without
    its own starts with (it only happens through the assistant or the API: the form and the CSV always
    send one). Changing it does not touch the products that already exist.
@@ -987,8 +987,8 @@ Steps:
 In: the paid sale, from Sales: each line with its item, its quantity (exact, already checked against the
 step when charging), whether it is a service and, if it is a menu, its components (INVENTORY-F22).
 Out: the stock goes down and the "Sale" movement stays with the sale as the reference, in the same step.
-With "Allow selling without stock" on, the balance can go negative; off, an item that does not reach
-lowers nothing. Inventory tells that the stock changed and, if it crosses the minimum, of the crossing
+With "Allow selling without stock" on, the balance can go negative; off, an item without enough stock
+is not lowered. Inventory tells that the stock changed and, if it crosses the minimum, of the crossing
 (INVENTORY-F18). If no line moves stock, it notes down that this sale moved nothing, so that its void
 puts nothing back.
 If it fails: the sale is already paid. If Inventory cannot apply it at that moment, it retries on its
@@ -1501,7 +1501,7 @@ Steps:
 In: the delivered order, from Sales orders: its number, its invoice's and each line with its product and the quantity
 delivered.
 Out: the stock goes down and the "Sale" movement stays, as with a sale of the till (INVENTORY-F21): without stock
-control nothing moves, nor with a service, and with "Allow selling without stock" off an item that does not reach is not
+control nothing moves, nor with a service, and with "Allow selling without stock" off an item without enough stock is not
 lowered. Inventory tells that the stock changed and, if it crosses the threshold, of the crossing (INVENTORY-F18).
 If it fails: the order is already invoiced. If Inventory cannot apply it at that moment, it is retried alone; the same
 order delivered twice lowers once.
