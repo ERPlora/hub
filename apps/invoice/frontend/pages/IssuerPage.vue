@@ -30,7 +30,7 @@ const locale = useLocale();
 const zone = useBusinessZone();
 const countries = computed(() => countryOptions(locale.value));
 
-const { data: issuer, status, error } = useLive('invoice.issuer.get', () => ({}));
+const { data: issuer, status, pending, error } = useLive('invoice.issuer.get', () => ({}));
 const update = useCommand('invoice.issuer.update');
 
 type Field = 'legal_name' | 'tax_id' | 'address' | 'postal_code' | 'city' | 'province' | 'country';
@@ -94,7 +94,7 @@ const loadError = computed(() => (status.value === 'error' && !blocked.value ? e
       {{ loadError }}
     </InlineFeedback>
     <div
-      v-if="!issuer && status === 'loading'"
+      v-if="!issuer && pending"
       class="ion-text-center ion-padding"
     >
       <ion-spinner data-testid="invoice-issuer-loading" />

@@ -7,10 +7,10 @@ kept twice, so a statement uploaded again or overlapping the last one adds only 
 from collections import defaultdict
 
 from live.context import OperationContext
-from live.operations import INTERNAL, on_commit, operation
+from live.operations import on_commit, operation
 from live.outbox import record_event
 
-from apps.expense import events
+from apps.expense import assistant_card, events
 from apps.expense.models import BankCharge, BankStatement
 from apps.expense.queries.bank import MANAGE_BANK, find_statement
 from apps.expense.schemas.bank import (
@@ -31,7 +31,13 @@ from apps.expense.services import matching, uploads
     input=StatementImportIn,
     output=StatementImportOut,
     expose_api=True,
-    ai=INTERNAL,
+    ai={
+        "description": "Keeps the debits of a bank statement given one by one, in words or as a table, with a name for the "
+        "statement: of each, its day, what the bank says of it and what went out of the account, in cents "
+        "and above zero; never the income. One already there is not kept twice. A statement in PDF or a photo "
+        "goes to `expense__statement__upload`.",
+        "items": {"rows": assistant_card.statement_rows},
+    },
 )
 def import_statement(ctx: OperationContext, data: StatementImportIn) -> dict:
     new = not_there(ctx, data.rows)
@@ -86,7 +92,13 @@ def not_there(ctx: OperationContext, rows: list[StatementRowIn]) -> list[Stateme
     input=StatementRefIn,
     output=StatementDeletedOut,
     expose_api=True,
-    ai=INTERNAL,
+    ai={
+        "description": "Deletes a bank statement, by its id, with every debit it brought. Its expenses stay in Expenses, but "
+        "those its debits had marked as paid are to pay again. It cannot be undone.",
+        "check": "expense.statement.get",
+        "risk": "high",
+        "preview": {"operation": "expense.statement.get", "fields": ["charges"]},
+    },
 )
 def delete_statement(ctx: OperationContext, data: StatementRefIn) -> dict:
     statement = find_statement(data.id, lock=True)

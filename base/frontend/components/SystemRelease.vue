@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// The version running and when it was published, or that it is not known: never a made-up date. A deploy reconnects
-// the live stream, so the new version shows by itself. Every app ships in one deployment, so there is no per-app list
-// of changes.
+// The head of Updates: its title, the version running and when it was published, or that it is not known: never a
+// made-up date. A deploy reconnects the live stream, so the new version shows by itself. Every app ships in one
+// deployment, so there is no per-app list of changes. A failed read goes under the head, across the tab: beside the
+// title it would have no room.
 import { formatDateTime, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
@@ -23,16 +24,38 @@ const released = computed(() =>
 
 <template>
   <div class="system-release">
-    <p
-      v-if="data === undefined && !failed"
-      class="system-release-date"
-      data-testid="system-release-loading"
-      role="status"
-    >
-      {{ t('base.system.updates.loading') }}
-    </p>
+    <header class="system-release-head">
+      <h2 class="system-release-title">
+        {{ t('base.system.updates.heading') }}
+      </h2>
+      <p
+        v-if="data === undefined && !failed"
+        class="system-release-date"
+        data-testid="system-release-loading"
+        role="status"
+      >
+        {{ t('base.system.updates.loading') }}
+      </p>
+      <div
+        v-else-if="data"
+        class="system-release-version"
+      >
+        <StatusPill
+          tone="info"
+          :dot="false"
+          data-testid="system-release-version"
+          :label="t('base.system.updates.version', { version: data.version })"
+        />
+        <p
+          class="system-release-date"
+          data-testid="system-release-date"
+        >
+          {{ released ? t('base.system.updates.releasedAt', { date: released }) : t('base.system.updates.unknownDate') }}
+        </p>
+      </div>
+    </header>
     <InlineFeedback
-      v-else-if="failed"
+      v-if="failed"
       tone="danger"
       data-testid="system-release-error"
       :heading="t('base.system.error.heading')"
@@ -49,25 +72,31 @@ const released = computed(() =>
         </ion-button>
       </template>
     </InlineFeedback>
-    <template v-else-if="data">
-      <StatusPill
-        tone="info"
-        :dot="false"
-        data-testid="system-release-version"
-        :label="t('base.system.updates.version', { version: data.version })"
-      />
-      <p
-        class="system-release-date"
-        data-testid="system-release-date"
-      >
-        {{ released ? t('base.system.updates.releasedAt', { date: released }) : t('base.system.updates.unknownDate') }}
-      </p>
-    </template>
   </div>
 </template>
 
 <style scoped>
 .system-release {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.system-release-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.system-release-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.system-release-version {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -139,6 +139,7 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
     /** The page's filters, search and sort, without its page: the table's list query. */
     query,
     status: list.status,
+    pending: list.pending,
     error: list.error,
     /** Reopens the stream so the server runs every window again. */
     refresh: list.refresh,

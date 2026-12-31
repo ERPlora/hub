@@ -73,4 +73,14 @@ describe('SystemRelease', () => {
     expect(m.wrapper.find('[data-testid="system-release-error"]').text()).toContain('We could not read the system');
     expect(m.wrapper.find('[data-testid="system-release-retry"]').exists()).toBe(true);
   });
+
+  it('a failed read goes under the title, never in the head beside it, where the version goes', async () => {
+    const m = await open();
+    m.call.push(errorFrame(subId(m.client, OP), 'internal_error'));
+    await flush();
+    const head = m.wrapper.find('header');
+    expect(head.find('h2').text()).toBe('What we have updated');
+    expect(head.find('[data-testid="system-release-error"]').exists()).toBe(false);
+    expect(m.wrapper.find('[data-testid="system-release-error"]').exists()).toBe(true);
+  });
 });

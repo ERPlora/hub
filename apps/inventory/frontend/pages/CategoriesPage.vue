@@ -49,7 +49,7 @@ const table = useServerTable<NonNullable<InputOf<'inventory.category.list'>['sor
   sort: 'order',
   pageSize: 25,
 });
-const { data: result, status, error, refresh } = useLiveList('inventory.category.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('inventory.category.list', () => table.query.value, () => table.windows.value);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
 /** A refused row action or import: no dialog is open, so it is said above the table. */
@@ -179,7 +179,7 @@ async function importFile(file: File): Promise<void> {
       :columns="columns"
       :actions="actions"
       :addable="canAdd"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('inventory.categories.search')"
       :labels="{ add: $t('inventory.categories.new'), loadError: $t('inventory.categories.loadError'), retry: $t('inventory.live.retry') }"

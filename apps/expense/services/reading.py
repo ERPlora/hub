@@ -7,16 +7,15 @@ already taken by another are skipped, and the work itself runs after the COMMIT 
 """
 
 from django.db.models import F, QuerySet
-from django.utils import timezone, translation
-from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
 from live.context import OperationContext
-from live.errors import Conflict
 from live.operations import INTERNAL, operation
 from live.outbox import record_event
 
 from apps.expense import events, reader
 from apps.expense.reader import BATCH, LEASE, MAX_ATTEMPTS
 from apps.expense.models import BankStatement, Expense
+from apps.expense.queries.card_records import refuse_read_again
 from apps.expense.queries.expenses import MANAGE, SYSTEM, detail, find_expense
 from apps.expense.schemas import CountOut, ExpenseOut, ExpenseRefIn, NothingIn, ReadingRecordIn
 from apps.expense.services import statement_reading
@@ -24,9 +23,6 @@ from apps.expense.services.edits import write
 from base import outbound
 from base.operations import business_currency
 
-#: The reasons a person may have a document read again: waiting may have mended them.
-READ_AGAIN = ("unavailable", "quota")
-NOT_READ_AGAIN = _("This document cannot be read again: fill in the expense by hand.")
 #: What a document in another currency leaves for the person to write, in the business's currency.
 AMOUNTS = ("vat_breakdown", "withholding_amount", "total")
 
@@ -124,15 +120,17 @@ def _recorded(ctx: OperationContext, expense: Expense, failure: str) -> None:
     input=ExpenseRefIn,
     output=ExpenseOut,
     expose_api=True,
-    ai=INTERNAL,
+    ai={
+        "description": "Takes the data of an expense out of its document once more, by its id, when nothing answered "
+        "the first time or the month's messages had run out. Any other is filled in on its screen.",
+        "check": "expense.reading.retry_check",
+    },
 )
 def retry(ctx: OperationContext, data: ExpenseRefIn) -> dict:
     """Sends again a document whose reading waiting may have mended (an assistant that did not answer, the month's
     messages used up)."""
     expense = find_expense(data.id, lock=True)
-    if expense.status != Expense.Status.TO_REVIEW or expense.reading_failure not in READ_AGAIN:
-        with translation.override(ctx.language):
-            raise Conflict(str(NOT_READ_AGAIN), code="expense.not_read_again")
+    refuse_read_again(ctx, expense)
     expense.status, expense.reading_failure = Expense.Status.READING, ""
     expense.reading_attempts, expense.resume_at = 0, timezone.now()
     expense.save()
