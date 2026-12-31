@@ -267,7 +267,6 @@ const canDismiss = useUnsavedFormOnOpen('combo-bulk', picked, open);
 }
 .combo-bulk ion-checkbox::part(label) {
   white-space: normal;
-  overflow-wrap: anywhere;
 }
 .combo-bulk__empty {
   margin: 0;
