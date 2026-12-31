@@ -15,7 +15,7 @@ def test_it_writes_the_catalogue_and_says_its_size(tmp_path, capsys):
     files = {path.name: path.stat().st_size for path in tmp_path.iterdir()}
     assert json.loads((tmp_path / "index.json").read_text())
     said = capsys.readouterr().out
-    assert f"{len(registry)} operations of {len(files) - 1} apps" in said
+    assert f"{len(registry)} operations of {len(files) - 2} apps" in said
     assert "with an API route" in said
     assert f"{sum(files.values())} bytes" in said
     largest = max(files, key=files.get)

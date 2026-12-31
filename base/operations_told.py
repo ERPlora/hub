@@ -13,13 +13,15 @@ from pathlib import Path
 from django.conf import settings
 from live.errors import NotFound, OperationError
 
-from base.operations_catalog import INDEX
+from base.operations_catalog import INDEX, TASKS
 
 #: The most characters of contracts told at once.
 MAX_CHARS = 32_000
 #: The most characters of what an operation is for, as the app's other operations are listed.
 MAX_PURPOSE = 160
 TOO_LONG = "Too long to tell at once: name fewer operations to read their contracts."
+#: What goes after the title of a task whose steps ``base.help.get`` does not give.
+NO_STEPS = " (no steps)"
 HELP_NOTE = "[help]: the app has a help, which `base.help.get` reads with the app's id."
 #: Each says data or a value, never a schema.
 _VALUES = frozenset(
@@ -85,7 +87,8 @@ class Catalog:
     def describe(self, app: str, said: Iterable[str]) -> dict:
         """The contracts of the operations of ``app`` that ``said`` names, all of them when it names none, and its other
         operations to choose from, each with what it is for: the model reads it before doing in several writes what one
-        of them does at once. When the contracts are too long to tell at once, or no name is one, only the others."""
+        of them does at once. When the contracts are too long to tell at once, or no name is one, only the others. With
+        them, the tasks they are used in (``_tasks_told``)."""
         if app not in self._apps:
             raise NotFound(f'There is no app "{app}" in the index.', code="base.operations_app_missing")
         contracts = self._contracts(app)
@@ -94,7 +97,36 @@ class Catalog:
             names, notes = [], [*notes, TOO_LONG]
         told = {name: json.loads(contracts[name]) for name in names}
         others = [name for name in self._apps[app] if name not in told]
-        return {"operations": told, "notes": notes, "choose_from": [self._offered(app, name) for name in others]}
+        return {
+            "operations": told,
+            "tasks": self._tasks_told(app, told),
+            "notes": notes,
+            "choose_from": [self._offered(app, name) for name in others],
+        }
+
+    def _tasks_told(self, app: str, operations: Collection[str]) -> list[str]:
+        """The tasks, of any app, that use one of ``operations``; all of ``app``'s when there is none. Each with the
+        operations it calls, in order, the ones of ``app`` without its name."""
+        asked = [task for of_app in self._tasks.values() for task in of_app] if operations else self._tasks[app]
+        return [
+            f"{task['id']} {task['title']}{'' if task['steps'] else NO_STEPS}: "
+            + ", ".join(name.removeprefix(f"{app}.") for name in task["operations"])
+            for task in asked
+            if not operations or any(name in operations for name in task["operations"])
+        ]
+
+    @cached_property
+    def _tasks(self) -> dict[str, list[dict]]:
+        """The tasks of each app that call something with a route, with only that."""
+        callable_ones = {name for operations in self._apps.values() for name in operations}
+        return {
+            app: [
+                task | {"operations": called}
+                for task in tasks
+                if (called := [name for name in task["operations"] if name in callable_ones])
+            ]
+            for app, tasks in self._file(TASKS).items()
+        }
 
     def _offered(self, app: str, name: str) -> str:
         """``name`` as the index marks it, followed by what it is for when its description says it."""
@@ -132,8 +164,9 @@ def _purpose(description: str) -> str:
 
 
 def _told(contract: dict) -> dict:
-    """The contract without its name, which is its key, nor its permission, which the API decides."""
-    kept = {key: value for key, value in contract.items() if key not in ("name", "permission")}
+    """The contract without its name, which is its key, its permission, which the API decides, nor its tasks, which are
+    told beside it."""
+    kept = {key: value for key, value in contract.items() if key not in ("name", "permission", "tasks")}
     return kept | {side: _plain(contract[side]) for side in ("input", "output")}
 
 

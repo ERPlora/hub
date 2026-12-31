@@ -11,7 +11,8 @@ from live.operations import Operation, registry
 from ninja import Schema
 from pydantic import Field
 
-from base.operations_catalog import INDEX, OperationsCatalogError, build_catalog, write_catalog
+from base import workbook_operations
+from base.operations_catalog import INDEX, TASKS, OperationsCatalogError, build_catalog, write_catalog
 
 
 @pytest.fixture(scope="module")
@@ -49,11 +50,12 @@ def entry(monkeypatch, op: Operation) -> dict:
     for name in list(registry):
         monkeypatch.delitem(registry, name)
     monkeypatch.setitem(registry, op.name, op)
+    monkeypatch.setattr(workbook_operations, "cited_operations", lambda root: {})
     return build_catalog()["demo.json"][op.name]
 
 
 def test_every_registered_operation_is_in_the_file_of_its_app(catalog):
-    files = {name: document for name, document in catalog.items() if name != INDEX}
+    files = {name: document for name, document in catalog.items() if name not in (INDEX, TASKS)}
     assert {op["name"] for document in files.values() for op in document.values()} == set(registry)
     assert all(name.split(".")[0] == file.removesuffix(".json") for file, ops in files.items() for name in ops)
     assert "base.json" in files
@@ -61,7 +63,7 @@ def test_every_registered_operation_is_in_the_file_of_its_app(catalog):
 
 def test_an_operation_says_its_contract(catalog):
     op = catalog["appointment.json"]["appointment.appointment.create"]
-    assert set(op) == {"name", "kind", "permission", "route", "description", "input", "output"}
+    assert set(op) == {"name", "kind", "permission", "route", "description", "input", "output", "tasks"}
     assert (op["kind"], op["permission"]) == ("command", registry[op["name"]].permission)
     assert op["route"] == {"method": "post", "path": "/api/appointment/appointments"}
     assert op["input"]["required"] == ["services", "start"]
@@ -80,13 +82,13 @@ def test_what_the_server_makes_is_only_in_the_output(catalog):
 
 def test_every_route_the_browser_calls_is_in_the_catalogue(catalog):
     known = json.loads((Path(settings.BASE_DIR) / "frontend/generated/operations.json").read_text())
-    ours = {name: op["route"] for ops in catalog.values() for name, op in ops.items() if "route" in op}
+    ours = {name: op["route"] for file, ops in catalog.items() if file not in (INDEX, TASKS) for name, op in ops.items()}
     assert {name: (route, ours.get(name)) for name, route in known.items() if ours.get(name) != route} == {}
 
 
 def test_the_browser_can_call_every_operation_with_a_route(catalog):
     known = json.loads((Path(settings.BASE_DIR) / "frontend/generated/operations.json").read_text())
-    routed = {name for file, ops in catalog.items() if file != INDEX for name, op in ops.items() if op["route"]}
+    routed = {name for file, ops in catalog.items() if file not in (INDEX, TASKS) for name, op in ops.items() if op["route"]}
     assert routed - set(known) == set()
 
 
@@ -95,7 +97,7 @@ def test_an_operation_without_a_route_says_so(monkeypatch):
 
 
 def test_the_index_groups_each_app_by_entity(catalog):
-    assert set(catalog[INDEX]) == {file.removesuffix(".json") for file in catalog} - {"index"}
+    assert set(catalog[INDEX]) == {file.removesuffix(".json") for file in catalog} - {"index", "tasks"}
     appointment = catalog[INDEX]["appointment"]["appointment"]
     assert "create" in appointment["writes"]
     assert "list" in appointment["reads"]
@@ -159,7 +161,7 @@ def test_two_runs_write_the_same_files(tmp_path):
     written = {path.name: path.read_bytes() for path in (tmp_path / "first").iterdir()}
     assert written == {path.name: path.read_bytes() for path in (tmp_path / "second").iterdir()}
     assert first.operations == len(registry)
-    assert first.apps == len(written) - 1
+    assert first.apps == len(written) - 2
     assert first.total_bytes == sum(map(len, written.values()))
     assert (first.largest_file, first.largest_bytes) == max(
         ((name, len(content)) for name, content in written.items()), key=lambda file: file[1]

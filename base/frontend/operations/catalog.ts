@@ -5,6 +5,9 @@
 export interface OperationsDescribed {
   /** The contract of each operation by its name: what it is for and the JSON Schema of its data. */
   operations: Record<string, Record<string, unknown>>;
+  /** The tasks those operations are used in, all of the app's when none is told, each by its id and its title with what it
+   *  calls, in order: `APPOINTMENT-F03 Confirm a pending appointment: appointment.list, appointment.confirm`. */
+  tasks: string[];
   /** What was not told, and why. */
   notes: string[];
   /** The other operations of the app, to name the ones needed, as the index marks them and followed by what each is

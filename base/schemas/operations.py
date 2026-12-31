@@ -35,6 +35,12 @@ class OperationDescribeOut(Schema):
     operations: dict[str, dict[str, Any]] = Field(
         description="The contract of each operation by its name: what it is for and the JSON Schema of its data."
     )
+    tasks: list[str] = Field(
+        description=(
+            "The tasks those operations are used in, all of the app's when none is told: its id, its title and what it "
+            "calls, in order: `APPOINTMENT-F03 Confirm a pending appointment: appointment.list, appointment.confirm`."
+        )
+    )
     notes: list[str] = Field(description="What was not told, and why.")
     choose_from: list[str] = Field(
         description=(

@@ -78,10 +78,16 @@ describe('the assistant of the browser by the catalogue', () => {
     call.mockResolvedValue({ index: INDEX });
     const { instructions } = await byCatalog().context(client);
     expect(instructions).toContain(
-      '`hub_describe` tells you what an app has: the contract of each operation, with what it is for and the JSON Schema of what it takes and returns, and what its other operations are for.',
+      '`hub_describe` tells you what an app has: the contract of each operation, with what it is for and the JSON Schema of what it takes and returns, what its other operations are for and the tasks they are used in.',
     );
     expect(tool(byCatalog(), 'hub_describe').description).toContain(
       'Its answer also lists in `choose_from` the other operations of the app with what each is for: when one of them does at once what would take several writes, use that one.',
+    );
+  });
+
+  it('is told what the tasks of an app are and where the steps of one are read', () => {
+    expect(tool(byCatalog(), 'hub_describe').description).toContain(
+      'Its `tasks` are what people do with those operations, each with what it calls, in order: before a task with more than one write, or when you do not know how the app does it, read its steps with `base.help.get` and `{"app": "<app>", "flow": "<id>"}`; one marked `(no steps)` has none.',
     );
   });
 
