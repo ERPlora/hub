@@ -544,7 +544,7 @@ msgid "The quantity does not fit the step of the product (%(step)s %(unit)s)."
 msgstr "La cantidad no encaja con el escalón del producto (%(step)s %(unit)s)."
 
 msgid "Only someone who may sell at an open price can add this line: ask a manager."
-msgstr "Solo puede añadir esta línea quien puede vender a precio libre: pídeselo a un responsable."
+msgstr "Solo puede añadir esta línea quien puede vender a precio libre: pídeselo a un encargado."
 
 msgid "That section is no longer in this business. Reload the list and try again."
 msgstr "Esa sección ya no está en este negocio. Recarga la lista y vuelve a intentarlo."
@@ -1331,3 +1331,19 @@ msgstr "La sección %(name)s ya se añadió, tal como estaba antes de tus últim
 #, python-format
 msgid "The quick note “%(text)s” was already added, as it was before your latest changes: adding it again adds another one."
 msgstr "La nota rápida «%(text)s» ya se añadió, tal como estaba antes de tus últimos cambios: si vuelves a añadirla, se añadirá otra."
+
+#: schemas/receipt_emails.py
+msgid "Document"
+msgstr "Documento"
+
+#: schemas/receipt_emails.py
+msgid "Customer"
+msgstr "Cliente"
+
+#: schemas/receipt_emails.py
+msgid "Marked as a copy"
+msgstr "Marcado como duplicado"
+
+#: schemas/receipt_emails.py
+msgid "Total"
+msgstr "Total"

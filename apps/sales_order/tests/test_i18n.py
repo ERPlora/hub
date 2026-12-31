@@ -29,7 +29,7 @@ def visible_texts() -> set[str]:
         *model_texts((SalesOrder, SalesOrderLine, OrderCounter)),
         *SalesOrder.Status.labels,
         *SalesOrder.Payment.labels,
-        orders.NOT_PENDING,
+        order_reads.NOT_PENDING,
         orders.PRODUCT_GONE,
         orders.PRODUCT_UNKNOWN,
         orders.CUSTOMER_GONE,
@@ -64,7 +64,7 @@ def test_spanish_texts():
         assert [str(nav.label) for nav in config.navigation] == ["Nuevo pedido", "Pedidos"]
         assert [str(label) for label in SalesOrder.Status.labels] == ["Pendiente de entrega", "Facturado", "Cancelado"]
         assert [str(label) for label in SalesOrder.Payment.labels] == ["A crédito", "Efectivo", "Transferencia"]
-        assert str(orders.NOT_PENDING) == "Este pedido ya no está pendiente de entrega."
+        assert str(order_reads.NOT_PENDING) == "Este pedido ya no está pendiente de entrega."
         assert str(delivery.UNWEIGHED % {"count": 2}) == "Faltan por pesar 2 líneas."
         assert translation.gettext("Cash") == "Efectivo"
         assert str(prices.NO_TAX_RULE) % {"name": "Rosas", "category": "Flores"} == (

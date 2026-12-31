@@ -57,6 +57,8 @@ test('«N to confirm» and the bell list the booking of another day to confirm, 
     for (const vp of FLOW_VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await expect(rowOf(page, booked.id)).toBeVisible();
+      // On a phone too the customer stays beside the date: the date goes onto more lines (hub#5465).
+      await expect(rowOf(page, booked.id).locator('[data-column=customer_name]')).toHaveText(`${TAG} Marta`);
       await capture(page, `appointment-to-confirm-${vp.label}`);
     }
     await page.setViewportSize({ width: 1440, height: 900 });

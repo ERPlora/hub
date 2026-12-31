@@ -14,7 +14,7 @@ from live.operations import get as get_operation
 from base import events
 from base.models import HubUser, Membership
 from base.models.roles import BusinessRole
-from base.permissions import OWNER_ONLY, access_for, permissions_of_role
+from base.permissions import INVITATION_ONLY, OWNER_ONLY, access_for, permissions_of_role
 from base.roles import APPROVAL, OFF, ON
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import A, B, HOST, HUB_DB, in_business_a
@@ -87,7 +87,7 @@ class TestCreate:
             line["permission"]: line["state"]
             for app in basic["apps"]
             for line in app["permissions"]
-            if line["permission"] not in OWNER_ONLY
+            if line["permission"] not in OWNER_ONLY | INVITATION_ONLY
         }
         assert response.json() == {
             "key": str(role.pk), "label": "Cashier", "description": "The till", "origin": "own", "members": 0,
@@ -111,8 +111,8 @@ class TestCreate:
 
         role = BusinessRole.objects.get()
         held_by(eva, role)
-        assert access_for(eva, A) == permissions_of_role(Membership.Role.OWNER) - OWNER_ONLY
-        assert not OWNER_ONLY & set(role.states)
+        assert access_for(eva, A) == permissions_of_role(Membership.Role.OWNER) - OWNER_ONLY - INVITATION_ONLY
+        assert not (OWNER_ONLY | INVITATION_ONLY) & set(role.states)
 
     def test_it_does_not_change_with_the_role_it_came_from(self, client, olga, eva, monkeypatch):
         client.force_login(olga)

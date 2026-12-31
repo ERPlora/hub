@@ -23,12 +23,21 @@ export interface DatumWords {
   secret: boolean;
   /** The name of each value of a closed list, by its code. */
   options: Record<string, string>;
-  /** The read that names its record: by which datum, with which others beside it, and what of its answer is the name. */
-  refers: { read: string; param: string; name: string[]; within: string[] } | null;
+  /** The read that names its record: by which datum, with which others beside it, what of its answer is the name and
+   *  which others beside it name the record instead. */
+  refers: { read: string; param: string; name: string[]; within: string[]; unless: string[] } | null;
   /** Where the currency of the amounts beside it is: in its record or, with no read, in the datum itself. */
   currency: { read: string; param: string; code: string } | null;
   /** The data of an object. */
   fields: Record<string, DatumWords>;
+}
+
+/** `base.OperationReachOut`: what the role of the person reaches. */
+export interface OperationReach {
+  /** Whom the assistant serves and the writes their role does not let them run, by who can; empty for no person. */
+  told: string;
+  /** Those writes, by name: the page shows no card for one. */
+  denied: string[];
 }
 
 declare module '@erplora/ui/sdk' {
@@ -36,5 +45,9 @@ declare module '@erplora/ui/sdk' {
     'base.operation.index': { input: Record<string, never>; output: { index: string } };
     'base.operation.describe': { input: { app: string; operations?: string[] }; output: OperationsDescribed };
     'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords> } };
+    /** The name of the record a datum of `operation` names (`datum`, by its path), as the person reads it; `beside`, the
+     *  data of its own object as JSON. */
+    'base.operation.name': { input: { operation: string; datum: string; value: string; beside?: string }; output: { name: string | null } };
+    'base.operation.reach': { input: Record<string, never>; output: OperationReach };
   }
 }

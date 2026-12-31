@@ -30,6 +30,7 @@ the reply's ``kind``:
 """
 
 import json
+import logging
 import time
 from dataclasses import dataclass, field
 
@@ -54,6 +55,8 @@ ANSWERED = "answered"
 REFUSED = "refused"
 UNREACHABLE = "unreachable"
 UNKNOWN = "unknown"
+
+logger = logging.getLogger(__name__)
 
 
 class NotConfigured(Exception):
@@ -180,6 +183,14 @@ def _reply(path: str, payload: dict) -> Reply:  # noqa: PLR0911
     )
 
 
+def _call(path: str, payload: dict) -> Reply:
+    """The gateway's reply; why it failed, as it came, goes to the server's log: the screens say it in their words."""
+    reply = _reply(path, payload)
+    if reply.kind != ANSWERED:
+        logger.warning("verifactu.gateway %s %s %s: %s", path, reply.kind, reply.code, reply.message)
+    return reply
+
+
 def _body(  # noqa: PLR0913, PLR0917
     hub: str,
     nif: str,
@@ -209,7 +220,7 @@ def submit(  # noqa: PLR0913
     certificate: Certificate | None = None,
 ) -> Reply:
     """Hand a submission's envelope to the gateway, which presents it to the AEAT of ``environment``."""
-    return _reply(SUBMIT_PATH, _body(hub, nif, environment, route, certificate, envelope))
+    return _call(SUBMIT_PATH, _body(hub, nif, environment, route, certificate, envelope))
 
 
 def query(  # noqa: PLR0913
@@ -222,7 +233,7 @@ def query(  # noqa: PLR0913
     certificate: Certificate | None = None,
 ) -> Reply:
     """Hand a query's envelope to the gateway."""
-    return _reply(QUERY_PATH, _body(hub, nif, environment, route, certificate, envelope))
+    return _call(QUERY_PATH, _body(hub, nif, environment, route, certificate, envelope))
 
 
 def probe(
@@ -234,4 +245,4 @@ def probe(
     certificate: Certificate | None = None,
 ) -> Reply:
     """Ask the gateway whether it can present for this business now, presenting nothing."""
-    return _reply(PROBE_PATH, _body(hub, nif, environment, route, certificate))
+    return _call(PROBE_PATH, _body(hub, nif, environment, route, certificate))

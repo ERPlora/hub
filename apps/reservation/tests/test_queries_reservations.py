@@ -117,7 +117,10 @@ def test_a_guest_with_several_reservations_must_say_which_day():
     with pytest.raises(Conflict) as caught:
         run("reservation.reservation.get", {"guest": "Ana"})
     assert caught.value.code == "reservation.reservation_ambiguous"
-    assert "15/10" in caught.value.message or "2026-10-15" in caught.value.message
+    assert caught.value.message == (
+        "“Ana” has several reservations: Ana · Oct 15, 2026 · 9:00\u202fPM, Ana · Oct 16, 2026 · 9:00\u202fPM. "
+        "Say which day."
+    )
 
 
 def test_a_missing_or_deleted_reservation_is_not_found():

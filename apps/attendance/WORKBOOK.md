@@ -124,7 +124,9 @@ por su dirección, «Sin acceso» (BASE-F118).
 | Panel «Fichados ahora» del Inicio | una barra gris en el sitio del número | «0» si no hay nadie dentro | «No disponible» en el panel; los demás siguen |
 
 En las tres páginas: «Reconectando…» mientras el directo se recupera (lo pintado se queda), «Esta app
-no está disponible en este negocio» (BASE-F26) si se apaga y «No tienes permiso» si el papel no llega.
+no está disponible en este negocio» (BASE-F26) si se apaga y «No tienes permiso» si el papel no llega. En
+Registros, un mes o un filtro que aún no se había leído dice «Cargando jornadas…» hasta que vuelve la conexión,
+nunca «No hay jornadas en este mes.» ni las jornadas del filtro de antes.
 
 ## Cambios sin guardar en Android
 
@@ -169,7 +171,7 @@ de entrada y de salida; «Fichados ahora» sube y baja.
 Si falla: fichar la entrada con una jornada ya abierta se rechaza con «Ya tienes una jornada abierta:
 ficha la salida antes de volver a entrar.» y la pantalla enseña la jornada abierta (dos toques a la
 vez dejan una sola jornada); sin ficha vinculada, «Tu usuario no está vinculado a ninguna
-ficha de Personal: pide a un responsable que la vincule en Personal.»; con la ficha inactiva o de baja
+ficha de Personal: pide a un encargado que la vincule en Personal.»; con la ficha inactiva o de baja
 temporal,
 «Esa ficha de Personal no está activa (inactiva o de baja temporal): no puede fichar la entrada.» (la
 salida sí se ficha); sin conexión, el error y «Reintentar».
@@ -209,10 +211,12 @@ Pasos:
 2. Bajo el botón ve «Al fichar la entrada desde este dispositivo se comprueba tu ubicación.». Pulsa
    «Fichar entrada». Ve «Obteniendo tu ubicación…»; la primera vez el móvil pide permiso.
 3. Dentro del radio, ficha como siempre y la jornada guarda la posición, la precisión y la distancia
-   al local, que **calcula el Hub** (no se fía de la que diga el dispositivo).
+   al local, que **calcula el Hub** (no se fía de la que diga el dispositivo). Bajo el botón ve «Estás a 33 m del
+   lugar de trabajo.».
 4. Fuera del radio no ficha y lo dice: «Estás a 850 m del lugar de trabajo, fuera de los 100 m
    permitidos. Acércate para fichar o ficha en el mostrador.».
-5. La salida nunca se bloquea: se guarda la posición si se puede y, si no, se ficha igual.
+5. La salida nunca se bloquea: se guarda la posición si se puede y, si no, se ficha igual. Con posición, ve la
+   distancia de la salida; sin ella, ninguna (nunca la de la entrada).
 6. En el TPV del mostrador (un dispositivo compartido) nunca se pide la ubicación, aunque el ajuste esté
    activado; tampoco en un navegador en el que nadie ha entrado con su cuenta, que ficha como el mostrador.
 7. Que el dispositivo es personal lo sabe el Hub, nunca lo dice quien ficha: ni la pantalla, ni el
@@ -277,7 +281,7 @@ Pasos:
    worker la marca en la base de datos en el primer cuarto de hora desde ese momento (mientras no hay ninguna
    jornada abierta, no corre); el Hub la marca también cuando esa persona vuelve a fichar la entrada.
 2. No se inventa ninguna hora de salida: ni «Fichar salida» ni las pausas la cierran (responde «Esta
-   jornada lleva abierta más de 12 horas y está por revisar: la corrige un responsable. Ficha la entrada
+   jornada lleva abierta más de 12 horas y está por revisar: la corrige un encargado. Ficha la entrada
    para empezar una jornada nueva.»); la pone un responsable con una corrección (ATTENDANCE-F08).
 3. La persona puede volver a fichar la entrada sin esperar a esa corrección: Fichar le ofrece «Fichar
    entrada».

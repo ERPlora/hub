@@ -50,8 +50,8 @@ describe('SettingsPage (STAFF-F22)', () => {
     // The hours are picked in the app's time wheel, and always hold one: no Clear.
     const hours = ['default_work_start', 'default_work_end'];
     expect(hours.map((name) => [s.field(name).label, picked(s.field(name)), s.field(name).readonly, s.field(name).required, s.field(name).helperText])).toEqual([
-      ['Working day starts (HH:MM)', '09:00', true, true, 'When each working day of a new schedule starts.'],
-      ['Working day ends (HH:MM)', '18:00', true, true, 'After the start: a schedule’s day does not cross midnight.'],
+      ['Working day starts', '09:00', true, true, 'When each working day of a new schedule starts.'],
+      ['Working day ends', '18:00', true, true, 'After the start: a schedule’s day does not cross midnight.'],
     ]);
     const pause = s.field('default_break_duration');
     // A text box with the number keyboard: a number box drops the comma a person types in Spanish.
@@ -219,7 +219,7 @@ describe('SettingsPage (STAFF-F22)', () => {
       s.save().textContent?.trim(),
     ]).toEqual([
       'Jornada por defecto',
-      'Inicio de jornada (HH:MM)',
+      'Inicio de jornada',
       'De 0 (sin descanso) a 480 minutos, más corto que la jornada.',
       'Guardar',
     ]);

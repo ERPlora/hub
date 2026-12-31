@@ -195,7 +195,7 @@ o devolver una venta y al cambiar una ficha.
 
 ### Ajustes
 «Jornada por defecto», la que propone un horario nuevo de lunes a viernes, con el descanso en mitad del día:
-«Inicio de jornada (HH:MM)», «Fin de jornada (HH:MM)»,
+«Inicio de jornada», «Fin de jornada»,
 «Duración del descanso (minutos)» y **Guardar**. Mientras el negocio no ha guardado nunca, salen los
 valores propuestos.
 
@@ -634,7 +634,8 @@ Pasos:
    céntimo en euros, una sola vez por persona; media unidad sube). Arriba, el total vendido y el total de
    comisiones.
 4. Para otro periodo, elige «Ayer», «Esta semana», «Este mes» o «Personalizado» y pon «Desde» y
-   «Hasta». El periodo, con sus días, va en la dirección: al recargar, volver atrás o abrir el enlace sigue
+   «Hasta», que empiezan con los días que había en pantalla; los dos son obligatorios, así que su calendario no
+   tiene «Borrar». El periodo, con sus días, va en la dirección: al recargar, volver atrás o abrir el enlace sigue
    el mismo.
 5. Cuenta lo que se atribuyó a cada persona en Ventas: la línea que hizo ella (la de una cita, a la
    profesional de la cita) o, si la línea no dice quién, quien atendió la cuenta. Con «Yo» en el TPV, es
@@ -646,9 +647,10 @@ Entra: la tarifa y la comisión de cada ficha y, de Ventas, la producción de ca
 sus sesiones de bono). Ventas es opcional.
 Sale: solo lectura.
 Si falla: sin permiso para ver el equipo, su dirección dice «Sin acceso»; sin Ventas, «Las comisiones salen de las ventas»; con «Hasta» antes que «Desde»,
-«La fecha de fin no puede ser anterior a la de inicio.» bajo «Hasta»; con un solo día, «Un periodo
-personalizado necesita su primer y su último día.»; con más de dos años, «Pide como mucho 731 días de
-una vez.».
+«La fecha de fin no puede ser anterior a la de inicio.» bajo «Hasta»; con un solo día (un enlace que solo
+trae uno), «Un periodo personalizado necesita su primer y su último día.» bajo «Hasta», falte el que falte; con más de dos años, «Pide como mucho 731 días de
+una vez.». Con el periodo rechazado sigue a la vista lo que había; si aún no había nada (un enlace), solo el motivo,
+sin totales ni lista.
 Implicados: SALE-F16, SALE-F27, SALE-F28
 
 ### STAFF-F22 Cambiar los ajustes de Personal
@@ -668,7 +670,7 @@ momento, un horario nuevo propone esa jornada de lunes a viernes, con el descans
 (STAFF-F13), y es la que toma un día que se le pide al asistente sin decir sus horas.
 Si falla: un valor fuera de su rango sale debajo de su campo y no se guarda nada. Una jornada que
 acaba antes de empezar dice «La hora de inicio tiene que ser anterior a la de fin.» debajo de «Fin de
-jornada (HH:MM)» (debajo de «Inicio de jornada (HH:MM)» si solo se cambió el inicio), que se quita al
+jornada» (debajo de «Inicio de jornada» si solo se cambió el inicio), que se quita al
 corregir cualquiera de las dos horas, y un descanso
 que no cabe en la jornada, «El descanso debe caer dentro del intervalo de trabajo.» debajo del
 descanso; no se guarda nada. Como en las ventanas de formulario, el aviso se quita en cuanto se cambia algo y
@@ -712,7 +714,7 @@ Pasos:
 Entra: tu ficha, por tu cuenta vinculada (STAFF-F03).
 Sale: la ausencia Pendiente, con el mismo aviso que STAFF-F17 (`staff.time_off.created`).
 Si falla: los mismos rechazos que al registrar una ausencia; sin ficha vinculada: «Tu usuario no está vinculado a
-ningún miembro del personal: pide a un responsable que lo vincule.».
+ningún miembro del personal: pide a un encargado que lo vincule.».
 Implicados: ninguno
 
 ## Servicios: lo que entra y lo que sale

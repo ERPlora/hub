@@ -38,6 +38,15 @@
 .flow-card--gap {
   border-color: var(--ion-color-danger);
 }
+/* A step that reads what the last event that starts the automation did not bring: its dot on the line and its edge in
+   the colour of the notice above the editor, also while it is closed. */
+.flow-node--unbrought::after {
+  background: var(--ion-color-warning);
+}
+.flow-node--unbrought > .flow-card,
+.flow-node--unbrought > .flow-chip {
+  border-color: var(--ion-color-warning);
+}
 .flow-card__row {
   display: flex;
   align-items: center;

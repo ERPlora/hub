@@ -12,13 +12,13 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
-from live.operations import INTERNAL, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.sales_order import events
 from apps.sales_order.models import OrderCounter, SalesOrder, SalesOrderLine
 from apps.sales_order.prices import Priced, Pricer, Unpriced, weighed
-from apps.sales_order.queries.orders import as_line, find_order, load_order
+from apps.sales_order.queries.orders import as_line, find_order, load_order, must_be_pending
 from apps.sales_order.schemas.orders import LineIn, OrderIn, OrderOut, OrderPatchIn, OrderRefIn
 from apps.sales_order.totals import line_amount, totals
 from base.attempts import attempt_of, done_before
@@ -26,7 +26,6 @@ from base.business import business_zone
 from base.operations import call
 from base.queries.people import acting_name
 
-NOT_PENDING = _("This order is no longer pending delivery.")
 PRODUCT_GONE = _("“%(name)s” is no longer sold: take it out of the order.")
 PRODUCT_UNKNOWN = _("A product of the order is no longer sold: take it out of the order.")
 CUSTOMER_GONE = _("That customer is not in this business.")
@@ -55,11 +54,6 @@ def delivery_day(asked: dt.date | None) -> dt.date:
     if asked < today():
         raise InvalidPayload(str(DELIVERY_PAST), code="invalid_field", fields={"delivery_date": str(DELIVERY_PAST)})
     return asked
-
-
-def must_be_pending(order: SalesOrder) -> None:
-    if order.status != SalesOrder.Status.PENDING:
-        raise Conflict(str(NOT_PENDING), code="sales_order.order_not_pending")
 
 
 def customer_name(ctx: OperationContext, customer_id: UUID) -> str:
@@ -279,7 +273,13 @@ def create_order(ctx: OperationContext, data: OrderIn) -> dict:
     input=OrderPatchIn,
     output=OrderOut,
     expose_api=True,
-    ai=INTERNAL,
+    ai={
+        "description": "Change a sales order still pending delivery, by its number: its lines, its delivery day or its "
+        "note. The lines sent replace all the ones it has: read it first (sales_order.order.get) and send every line that "
+        "stays, with a discount only where it was typed (discount_typed). They are priced again as today.",
+        "risk": "normal",
+        "check": ("sales_order.order.get", "sales_order.order.check_pending"),
+    },
 )
 def update_order(ctx: OperationContext, data: OrderPatchIn) -> dict:
     order = find_order(data.id, data.number, lock=True)
@@ -299,7 +299,7 @@ def update_order(ctx: OperationContext, data: OrderPatchIn) -> dict:
         "description": "Cancel a sales order still pending delivery, by its number: it stays in the list as "
         "cancelled. An invoiced one cannot be cancelled: its invoice is corrected in Invoicing.",
         "risk": "high",
-        "check": "sales_order.order.get",
+        "check": ("sales_order.order.get", "sales_order.order.check_pending"),
         "asks": {
             "en": ("cancel order P-2026-0141", "Bar La Plaza does not want today's order any more"),
             "es": ("cancela el pedido P-2026-0141", "anula el pedido de hoy del Bar La Plaza"),

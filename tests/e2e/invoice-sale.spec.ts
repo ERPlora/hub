@@ -20,7 +20,7 @@ import { pickDay } from './date-time-fields';
 import { cleanUp as cleanCustomers } from './customer-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { a4, a4PageMargin, cleanInvoices, countPrints, deliver, ensureIssuer, flowShots, invoiceOf, snapshotSeries } from './invoice-helpers';
-import { chargeByApi, cleanSales, newestSaleOf, stamp } from './sale-helpers';
+import { chargeByApi, cleanSales, newestSaleOf, stamp, tillReady } from './sale-helpers';
 
 const RUN = stamp();
 let shampoo: Product;
@@ -57,11 +57,6 @@ const FILTER_VIEWPORTS = [
   { label: '834', width: 834, height: 1112 },
   { label: '1440', width: 1440, height: 900 },
 ];
-
-async function tillReady(page: Page): Promise<void> {
-  await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
-  await shown(page).locator('[data-testid^=pos-product-], [data-testid=pos-grid-empty]').first().waitFor({ state: 'visible' });
-}
 
 async function addBySearch(page: Page, product: Product): Promise<void> {
   await shown(page).locator('[data-testid=pos-search-trigger]').click();

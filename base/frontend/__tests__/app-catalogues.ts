@@ -147,6 +147,16 @@ export function misnamedReceipts({ EN, ES }: Pick<AppCatalogues, 'EN' | 'ES'>, f
     .map(([key, message]) => `${key}: ${message}`);
 }
 
+/** «responsable» said of a person, after an article («un responsable», «los responsables»): a role the Hub does not
+ *  have, for Employees calls it «Encargado». Its other senses are no role: an adjective («Declaración responsable»),
+ *  the label of who keeps personal data («Responsable: …») and whoever a task falls to («Responsable»). */
+const MANAGER_SYNONYM = /\b(?:un|una|unos|unas|el|la|los|las|al|del)\s+responsables?\b/i;
+
+/** Every Spanish message of `ES` that names the manager role «responsable», as «key: message». */
+export function managerSynonyms(ES: ReadonlyMap<string, string>): string[] {
+  return [...ES].filter(([, message]) => MANAGER_SYNONYM.test(message)).map(([key, message]) => `${key}: ${message}`);
+}
+
 function expectNoEmptyMessage({ EN, ES }: AppCatalogues): void {
   for (const [key, message] of [...EN, ...ES]) expect(message.trim(), key).not.toBe('');
 }
@@ -172,6 +182,7 @@ function expectNoneFound(found: readonly string[]): void {
 const SPANISH_WORDING: readonly Check[] = [
   ['say «tique» in Spanish, never «ticket»', ({ ES }) => expectNoneFound(anglicisedReceipts(ES))],
   ['address the person as «tú» in Spanish, never «usted»', ({ ES }) => expectNoneFound(formalMessages(ES))],
+  ['call the manager role «encargado» in Spanish, as Employees does, never «responsable»', ({ ES }) => expectNoneFound(managerSynonyms(ES))],
 ];
 
 /** The shared tests `tests` asks for, by the title each app's catalogue test gives them. */
