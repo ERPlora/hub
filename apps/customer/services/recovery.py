@@ -147,12 +147,12 @@ def _why_left_out(field: CustomField, value: str) -> LeftOut | None:
     options or of its type, said by the field's name and never by the value, which is the customer's own; ``None``
     when it comes back."""
     if not field.is_active:
-        return LeftOut(code="base.custom_field_inactive", message=FIELD_INACTIVE_LEFT % {"field": field.name})
+        return LeftOut(code="base.record_field_inactive", message=FIELD_INACTIVE_LEFT % {"field": field.name})
     problem = problem_of(field, value)
     if problem is None:
         return None
     code = problem[0]
-    said = FIELD_OPTION_LEFT if code == "base.custom_field_invalid_option" else FIELD_TYPE_LEFT
+    said = FIELD_OPTION_LEFT if code == "base.record_field_invalid_option" else FIELD_TYPE_LEFT
     return LeftOut(code=code, message=said % {"field": field.name})
 
 

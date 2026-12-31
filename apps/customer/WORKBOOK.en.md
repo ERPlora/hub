@@ -1009,7 +1009,7 @@ does not manage cards sees the block without buttons.
 Involved: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41, APPOINTMENT-F04
 
 ### CUSTOMER-F33 Recover a deleted card
-<!-- from WORKBOOK.md sha256:482570e8159f -->
+<!-- from WORKBOOK.md sha256:271ac185f5a0 -->
 Status: done
 Actor: ERPlora's staff, when the business asks (in the business no screen undoes a deletion)
 Screen: none of the business; the Hubs admin › Separate copies › "Recover into the business…" (BASE-F114)
@@ -1029,7 +1029,7 @@ In: the deleted card, by its identifier, and its groups, tags and custom field v
 identifier there.
 Out: the card live again, none of its details changed, and the card-recovered notice
 (`customer.customer.restored`); and, if it lacked something that hung from it, each group, tag or field made again with
-its notice (`customer.group.created`, `customer.tag.created`, `base.custom_field.created`, and `customer.group.updated` or
+its notice (`customer.group.created`, `customer.tag.created`, `base.record_field.created`, and `customer.group.updated` or
 `customer.tag.updated` if it was deactivated) and those of its groups and tags set (`customer.customer.groups_changed`,
 `customer.customer.tags_changed`).
 If it fails: a card merged into another (CUSTOMER-F13) or with its personal data erased (CUSTOMER-F16) never comes
@@ -1041,8 +1041,8 @@ that name is that one, without making another, and one it no longer has is made 
 CUSTOMER-F04, BASE-F145). A value of a field the business deactivated, or one its field no longer accepts (no
 longer one of its options or no longer of its type), does not come back, but it does not leave the card out: the card
 comes back without it, and Recoveries counts it ("Customers: 2 created, 1 with notes") and says under "notes" which
-field and why, without the value, which is the customer's ("base.custom_field_inactive: came back without its value of
-the field "Size": deactivated in Settings", "base.custom_field_invalid_option: … no longer one of its options")
+field and why, without the value, which is the customer's ("base.record_field_inactive: came back without its value of
+the field "Size": deactivated in Settings", "base.record_field_invalid_option: … no longer one of its options")
 (hub#1438). For a deleted card that comes back, what the business still has stays as it is, even if it took the card
 out of a group or removed a value before deleting it; a value it already has in a field the business made again stays,
 and one of a field the business deactivated or that its field no longer accepts does not come back: the card comes

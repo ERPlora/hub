@@ -1965,18 +1965,18 @@ If it fails: it does not fail: it is navigation. Each tab says in itself when it
 Involved: PRINTING-F06, BASE-F29, BASE-F49, BASE-F62
 
 ### BASE-F145 Add the business's own fields to its records
-<!-- from WORKBOOK.md sha256:0c5d57671b73 -->
+<!-- from WORKBOOK.md sha256:5a7f316cb482 -->
 Status: done
 Actor: owner, administrator, manager; an employee, asking the assistant for it and with a manager's PIN
 Screen: Settings · Fields
-Operations: `base.custom_field.entities`, `base.custom_field.list`, `base.custom_field.create`, `base.custom_field.update`, `base.custom_field.delete`
+Operations: `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete`
 Steps:
   1. In "Fields of" they pick the records they want to add a detail to; the ones of the apps that are on and take them
      show (today, Customers' cards).
   2. They tap "Add" ("New custom field"): "Name", "Type" ("Text", "Number", "Date", "Yes/No", "Select" or "Long text"),
      the "Options" if it is a select, "Order" and, if needed, "Required".
   3. They tap "Save": "Field created" shows, and the field appears on all those records, when viewing and editing them,
-     with its shape (CUSTOMER-F04).
+     with its shape.
   4. When editing ("Edit · Size") "Active" appears: an inactive field does not show on the records and is not demanded,
      and its values stay. Everything can be changed except the type, if there are already records with a value. Taking an
      option out does not touch the records that had it: they keep it and can still be edited. That window has its own
@@ -1984,7 +1984,7 @@ Steps:
   5. "Delete" asks first ("Delete Size? The values saved in it are deleted too."): the field and what each record kept
      in it are deleted, and "Field Size deleted" shows.
 In: the field's definition.
-Out: the field and its notice (`base.custom_field.created`, `.updated`, `.deleted`). "Required" is only demanded when
+Out: the field and its notice (`base.record_field.created`, `.updated`, `.deleted`). "Required" is only demanded when
 saving the full record in its form, never when adding it, importing it or when another app creates it. The values are the
 business's internal data: they are not printed nor shown on the public website, the till or online booking.
 If it fails: "There is already a field with that name. Choose another name." under "Name"; a select field without
@@ -3953,7 +3953,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:0336a8fa682f -->
+<!-- from WORKBOOK.md sha256:ee7ad0609b7a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3965,11 +3965,15 @@ Steps:
      invoice and quote sheets and a report's notebook) opens this one; a conversation with the other one that was still
      open does not go on: a new one starts.
   2. They ask for what they need in their own words. The assistant looks at what can be done in each app that is on,
-     reads the data and the app's help and answers, just as if the person opened the screens themselves.
+     reads the data and the app's help and answers, just as if the person opened the screens themselves. If what they
+     ask belongs to an app the business has turned off, it tells them so and that it is turned on in Apps › "Add apps",
+     without doing it with another app.
   3. Before each change the "Run this action?" card shows: a sentence that says what will be done and, below, each datum
      that will be sent on its own line, with dates and times in the person's language, to check that they match. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
-     are asked right here (BASE-F100).
+     are asked right here (BASE-F100). A message the assistant sends (an answer in Chat, a WhatsApp) goes out only once
+     even if it repeats the change after a network failure: as on the screens, the Hub puts the key that stops it being
+     sent twice, and the card does not show it.
   4. If they attach a file and ask to keep it where a screen takes it (in Files, the invoice of a charge in Expenses),
      the change carries it whole, and the card says its name and size.
   5. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the
@@ -4433,7 +4437,7 @@ in the Microsoft Store one, nor to whoever does not run the business.
 Involved: HUB_APP-F31 (ERPlora/app), BASE-F133
 
 ### BASE-F114 Put a business back as it was at a past moment from the Hub admin
-<!-- from WORKBOOK.md sha256:93d7b148b774 -->
+<!-- from WORKBOOK.md sha256:ef7efec46734 -->
 Status: done (the action and the restore, in its place or to a separate copy, and getting back from the separate copy
 the customers that were lost, the deleted ones as they were, the products, the services with their categories, the
 appointments, the repeating appointments, the price list prices, the modifier groups the business deleted, with their
@@ -4645,7 +4649,7 @@ the business, each deleted card it still held, live again with its card-recovere
 a new card for each customer it no longer had, with its card-created notice (`customer.customer.created`), and on both
 those of its groups and tags set (`customer.customer.groups_changed`, `customer.customer.tags_changed`), each group, tag or own
 field it lacked made again, with its notice (`customer.group.created`, `customer.tag.created`,
-`base.custom_field.created`, and `customer.group.updated` or `customer.tag.updated` if it was deactivated), a new
+`base.record_field.created`, and `customer.group.updated` or `customer.tag.updated` if it was deactivated), a new
 product category for each one it lacked, with its category-created notice (`inventory.category.created`) and that of
 each deleted product that comes back in it (`inventory.product.categorized`), each deleted
 product it still held, live again with its product-recovered notice (`inventory.product.restored`), a new product for

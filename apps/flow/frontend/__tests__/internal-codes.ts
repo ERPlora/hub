@@ -2,7 +2,8 @@
 // («task.task.create», «sale.sale.completed»), the id of a step («s4») or of a record, a name in snake case («in_progress»), the name
 // of a permission to call another system («http:https://…»), the path of a datum («input.by_customer», «secret.SHOP_TOKEN») or the values
 // of a closed list, an action's or an event's, as they are kept («low, medium, high, urgent»; in a field of a form or after
-// the words of a comparison or of an example, «high», «inbound», «invoice») or a yes or a no as it is kept («true»). Each of them has its words. The tests of the screens and the browser walks of Automations share it, so a
+// the words of a comparison or of an example, «high», «inbound», «invoice»), a yes or a no as it is kept («true») or a datum with
+// parts written as code («{"name":…,"variables":[…]}», «[object Object]»). Each of them has its words. The tests of the screens and the browser walks of Automations share it, so a
 // new screen or a new line that shows one fails, whatever the site.
 
 import { readFileSync } from 'node:fs';
@@ -28,6 +29,9 @@ const SNAKE = /(?<![\p{L}\p{N}_.@/-])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?![\p{L}\p{N}
 const CALL_GRANT = /http:https?:\/\//gu;
 const RECORD_ID = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/giu;
 const YES_NO = /(?<![\p{L}\p{N}_.-])(?:true|false)(?![\p{L}\p{N}_])/gu;
+/** A datum with parts written as code: JSON from its first brace to the end of its line, or what a browser writes for an
+ *  object it is given as text. */
+const RAW = /[{[]\s*"[^\n]*|\[object \w+\]/gu;
 
 /** What of a catalog (`flow.catalog.read`) names things inside the Hub; the browser walks read it through the API. */
 export interface CatalogShape {
@@ -75,7 +79,7 @@ const keptValues = (names: CatalogNames): Set<string> => new Set(names.choiceLis
 export function internalCodesIn(text: string, names: CatalogNames): string[] {
   const known = new Set([...names.operations, ...names.events]);
   const found: string[] = [];
-  const unpathed = [DATA_PATH, SECRET_PATH].reduce(
+  const unpathed = [RAW, DATA_PATH, SECRET_PATH].reduce(
     (rest, pattern) =>
       rest.replace(pattern, (path) => {
         found.push(path);

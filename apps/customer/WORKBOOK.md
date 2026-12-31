@@ -985,7 +985,7 @@ Entra: la ficha eliminada, por su identificador, y sus grupos, etiquetas y valor
 uno con su identificador allí.
 Sale: la ficha viva otra vez, sin cambiar ninguno de sus datos, y el aviso de ficha recuperada
 (`customer.customer.restored`); y, si le faltaba algo de lo que colgaba de ella, cada grupo, etiqueta o campo hecho otra
-vez con su aviso (`customer.group.created`, `customer.tag.created`, `base.custom_field.created`, y `customer.group.updated`
+vez con su aviso (`customer.group.created`, `customer.tag.created`, `base.record_field.created`, y `customer.group.updated`
 o `customer.tag.updated` si estaba desactivado) y los de sus grupos y etiquetas puestos
 (`customer.customer.groups_changed`, `customer.customer.tags_changed`).
 Si falla: una ficha unida a otra (CUSTOMER-F13) o con los datos personales borrados (CUSTOMER-F16) no vuelve nunca:
@@ -996,8 +996,8 @@ campos propios de la copia: el grupo, la etiqueta o el campo que el negocio tien
 otro, y el que ya no tiene se vuelve a crear como estaba (CUSTOMER-F06, CUSTOMER-F04, BASE-F145). Un valor de un
 campo que el negocio desactivó, o que su campo ya no admite (ya no es una de sus opciones o ya no es de su tipo), no
 vuelve, pero no deja fuera la ficha: vuelve sin él, y Recuperaciones lo cuenta («Clientes: se crearon 2, 1 con notas»)
-y dice en «notas» de qué campo y por qué, sin el valor, que es del cliente («base.custom_field_inactive: volvió sin su
-valor del campo «Talla»: desactivado en Ajustes», «base.custom_field_invalid_option: … ya no es una de sus opciones»)
+y dice en «notas» de qué campo y por qué, sin el valor, que es del cliente («base.record_field_inactive: volvió sin su
+valor del campo «Talla»: desactivado en Ajustes», «base.record_field_invalid_option: … ya no es una de sus opciones»)
 (hub#1438). A una ficha eliminada que vuelve, lo que el negocio aún tiene se le queda como está, aunque la sacara de un
 grupo o le quitara un valor antes de eliminarla; un valor que ya tiene en un campo que el negocio volvió a crear se
 queda, y uno de un campo que el negocio desactivó o que su campo ya no admite no vuelve: la ficha vuelve igual, sin él y
@@ -1236,12 +1236,12 @@ asistente.
   hechas otra vez, con `live_twin`, la misma regla que la importación; CUSTOMER-F33), y las que ya no tiene se
   vuelven a crear por `customer.customer.recover` (`queries.recovery.cards_not_in_business`), todo o nada por ficha: encadena
   `customer.customer.create`, `customer.group.create`/`update`, `customer.tag.create`/`update`,
-  `base.custom_field.create`, `set_groups` y `set_tags`, con lo del negocio del mismo nombre (`queries.reads.named`, la misma
+  `base.record_field.create`, `set_groups` y `set_tags`, con lo del negocio del mismo nombre (`queries.reads.named`, la misma
   regla que `set_groups` por nombre: el activo primero), y los valores con la comprobación de la ficha
   (`base.services.custom_values.set_values`) sin pedir los obligatorios, como el alta del TPV; un valor de un campo desactivado o que
   su campo ya no admite (`_why_left_out`, con `problem_of`) no deja fuera la ficha: la salida de `recover` y de
   `restore` (`CustomerRecoveredOut`, que mezcla `base.recovery.RecoveredOut`) lo dice en `left_out`
-  (`base.custom_field_inactive`, `base.custom_field_invalid_<forma>`, con el nombre del campo y nunca el valor) y la
+  (`base.record_field_inactive`, `base.record_field_invalid_<forma>`, con el nombre del campo y nunca el valor) y la
   plataforma lo anota en «notas» de Recuperaciones (hub#1438). Es UNA operación por ficha y no pasos
   del gancho detrás de la ficha porque la plataforma suma en «se crearon N» cada operación que acaba bien y porque,
   hecha la ficha, una creada por la recuperación no se distingue de una que el negocio rehízo a mano, que se queda

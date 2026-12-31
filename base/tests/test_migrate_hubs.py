@@ -42,6 +42,8 @@ from base.tenancy.tests.hubs import (  # noqa: F401 (fixtures)
 from control.models.hubs import Hub
 
 PLATFORM = ("base", "live")
+#: The tables a migration took out of the state and a later deploy drops.
+NO_LONGER_USED = {"customer_customfield", "customer_customfieldvalue"}
 #: The deployment's own templates, kept before the ``small`` fixture replaces them.
 REAL_TEMPLATES = migrator.hub_templates.templates
 SMALL_VERTICAL = "small"
@@ -177,7 +179,7 @@ def test_a_missing_template_is_created_by_a_run(small, template_name, monkeypatc
     out = migrate_hubs()
 
     assert f"migrate_hubs: template {extra.db_name}: " in out
-    assert hubs.table_names(extra.db_name) == hubs.hub_tables(extra.apps) | {"django_migrations"}
+    assert hubs.table_names(extra.db_name) == hubs.hub_tables(extra.apps) | {"django_migrations"} | NO_LONGER_USED
 
 
 def test_a_hub_that_fails_is_left_behind_and_the_others_still_migrate(small, new_database, make_hub):

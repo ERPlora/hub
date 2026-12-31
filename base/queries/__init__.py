@@ -23,6 +23,7 @@ from . import (
     home as home,
     hubs as hubs,
     list_export as list_export,
+    operations as operations,
     ownership as ownership,
     people as people,
     profile as profile,

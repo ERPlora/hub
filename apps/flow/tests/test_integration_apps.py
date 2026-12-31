@@ -22,6 +22,7 @@ from apps.flow import events
 from apps.flow.models import FlowRun
 from apps.reservation.models import Reservation
 from apps.task.models import Task
+from base.business import money_text
 
 from .conftest import A, HUB_DB, ctx_for, run
 
@@ -116,7 +117,7 @@ def test_a_sale_over_100_euros_leaves_a_task_and_a_note_on_its_customer(coffee):
                     "operation": "customer.note.add",
                     "params": {
                         "customer_id": "input.customer_id",
-                        "content": "Big sale: {{input.total}} cents",
+                        "content": "Big sale: {{input.total}}",
                         "author_name": "Automations",
                     },
                 },
@@ -136,7 +137,7 @@ def test_a_sale_over_100_euros_leaves_a_task_and_a_note_on_its_customer(coffee):
     task = Task.objects.get()
     assert (task.title, task.priority) == (f"Thank the big sale {sale.number}", "high")
     note = Activity.objects.get(customer_id=ana.id, kind=Activity.Kind.NOTE_ADDED)
-    assert note.text == f"Big sale: {sale.total} cents"
+    assert note.text == f"Big sale: {money_text(sale.total, 'EUR', language='en')}"
     assert note.actor.startswith("flow_run:")
     for flow_id in (task_flow, note_flow):
         assert FlowRun.objects.get(flow_id=flow_id).status == FlowRun.Status.SUCCEEDED

@@ -358,7 +358,9 @@ def test_what_the_platforms_channel_says_is_controls_and_what_a_business_says_wa
     notify(control_pace.CHANNEL)
     time.sleep(0.3)
     assert ear.heard({A, B}) == frozenset()  # the visits' call takes it off the connection: it is kept for control
+    assert ear.waiting()
     assert ear.rung()
+    assert not ear.waiting()
 
 
 def test_the_visits_and_control_share_one_connection(db):

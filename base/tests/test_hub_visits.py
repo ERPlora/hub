@@ -458,6 +458,23 @@ def test_a_hub_that_failed_is_tried_again_at_the_next_pass(hub_a, worker_visits,
         assert OutboxEvent.objects.get(pk=lost.pk).delivered_at is not None
 
 
+def test_a_hub_that_failed_waits_for_its_retry_however_soon_the_next_pass_comes(hub_a, worker_visits, monkeypatch):
+    """The notices of the others bring passes a moment apart: one whose database is down does not take each of them."""
+    tried = []
+
+    def fails(now):
+        tried.append(now)
+        raise RuntimeError("the database went away")
+
+    monkeypatch.setattr(relay, "take", fails)
+    start = timezone.now()
+    for quarter in range(20):
+        worker_visits.serve(start + quarter * dt.timedelta(seconds=0.25))
+    worker_visits.serve(start + TICK)
+
+    assert tried == [start, start + TICK]
+
+
 def test_a_visit_after_a_notice_that_fails_is_tried_again_at_the_next_pass(hub_a, worker_visits, monkeypatch):
     real, failures = relay.take, [RuntimeError("the database went away")]
 

@@ -109,6 +109,26 @@ describe('TestPanel', () => {
     expect(m.find('flow-test-step-s4').text()).toContain(id);
   });
 
+  // hub#3340: a WhatsApp template showed as {"name":…,"language":…,"variables":[…]}, and a datum with parts as code.
+  it('says a template it would send by its text with the data in it, and a datum with parts by each of them', async () => {
+    const NOTIFY = 'whatsapp_inbox.message.notify';
+    const template = { name: 'recordatorio', language: 'es', variables: ['Ana', 'mañana'] };
+    const notify = { ...ANSWER.steps[2], id: 's1', outcome: 'would_run' as const, operation: NOTIFY, params: { phone: '+34600111222', template }, empty: [], errors: {} };
+    const days = { ...notify, id: 's2', operation: 'schedule.week.set_days', params: { days: [{ is_open: true, start_time: '09:00' }] } };
+    const document = { ...DOC, steps: [{ id: 's1', kind: 'command' as const, operation: NOTIFY, params: { phone: 'input.phone', template } }] };
+    const m = await mountFlow(TestPanel, { props: { document, flowId: 'f1', catalog: CATALOG }, answers: { '/api/flow/flows/test': [200, { ...ANSWER, steps: [notify, days] }] }, locale: 'es' });
+    await settle();
+    const values = (id: string) => m.find(`flow-test-step-${id}`).findAll('.flow-test__value').map((row) => row.text());
+    await m.live();
+    expect(m.params('whatsapp_inbox.template.list')).toEqual([{ fillable: true, limit: 100 }]);
+    expect(values('s1')).toEqual(['Teléfono+34600111222', 'Plantillarecordatorio · Ana, mañana']);
+    const body = { id: 't1', name: 'recordatorio', language: 'es', category: 'UTILITY', status: 'APPROVED', body: 'Hola {{1}}, te esperamos {{2}}.', variables: 2 };
+    await m.result('whatsapp_inbox.template.list', { rows: [body], total: 1, limit: 100, offset: 0 });
+    expect(values('s1')).toEqual(['Teléfono+34600111222', 'PlantillaHola Ana, te esperamos mañana.']);
+    expect(values('s2')).toEqual(['DíasAbierto: Sí · Hora de inicio: 09:00']);
+    expect(internalCodesIn(screenText(m.wrapper), catalogNames(CATALOG))).toEqual([]);
+  });
+
   it('waits for the catalog before it says what it would send: a value of a closed list is never said as the action keeps it', async () => {
     const priority = { name: 'priority', type: 'choice', required: false, description: '', choices: ['low', 'medium', 'high', 'urgent'] };
     const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], fields: [priority] }] } as unknown as CatalogOut;

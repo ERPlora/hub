@@ -35,6 +35,7 @@ declare module '@erplora/ui/sdk' {
     'base.device.current': { input: NoInput; output: DeviceCurrent };
     'base.device.mode_set': { input: { mode: DeviceMode }; output: DeviceCurrent };
     'base.device.list': { input: NoInput; output: { devices: DeviceRow[]; unused: number } };
+    'base.device.detail': { input: { id: string }; output: DeviceRow };
     'base.device.rename': { input: { id: string; name: string }; output: { id: string } };
     'base.device.remove': { input: { id: string }; output: { removed: number; yours: boolean } };
     'base.device.prune': { input: NoInput; output: { removed: number } };

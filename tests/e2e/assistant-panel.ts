@@ -17,7 +17,7 @@ import { assistantDoor, openAssistant } from './topbar';
 
 /** What the Hub says in `page` of its assistants (`hub-home`: `assistant_browser`, `assistant_server`), changed by `said`
  *  before the app reads it; from the next page it loads. */
-export async function assistantsSaid(page: Page, said: Record<string, boolean>): Promise<void> {
+export async function assistantsSaid(page: Page, said: Record<string, unknown>): Promise<void> {
   await page.addInitScript((changed) => {
     document.addEventListener('readystatechange', () => {
       const home = document.getElementById('hub-home');

@@ -120,8 +120,8 @@ _ROLES = sorted({HUB_STATE_APPLIED, *APP_EVENTS, *events.ROLE_EVENTS})
 live("base.role.list", on=_ROLES)
 live("base.role.detail", on=_ROLES)
 # The business's own fields, and the records of the apps that are on.
-live("base.custom_field.list", on=sorted([HUB_STATE_APPLIED, *APP_EVENTS, *events.CUSTOM_FIELD_EVENTS]))
-live("base.custom_field.entities", on=sorted([HUB_STATE_APPLIED, *APP_EVENTS]))
+live("base.record_field.list", on=sorted([HUB_STATE_APPLIED, *APP_EVENTS, *events.CUSTOM_FIELD_EVENTS]))
+live("base.record_field.entities", on=sorted([HUB_STATE_APPLIED, *APP_EVENTS]))
 # «No access» names who can give it: the photo brings the people and their roles, «My profile» their names.
 live("base.access.grantors", on=sorted({HUB_STATE_APPLIED, events.PROFILE_UPDATED}))
 # A device's own access: erplora.com's photo brings the roles, and the device reads its session again when it changes.
