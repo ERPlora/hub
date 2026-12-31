@@ -492,7 +492,7 @@ def test_a_field_deleted_while_a_card_that_holds_it_is_written_leaves_no_value(w
     ana, other = card("Ana"), card("ana")
     field = custom_field(name="Shoe size")
     keep(ana, field, "38")
-    delete = get("base.custom_field.delete")
+    delete = get("base.record_field.delete")
     with meanwhile(locks("customer_customer"), lambda: delete(system_context(A), delete.input(id=field.id))) as outcomes:
         write(ana, other, field)
     [outcome] = outcomes

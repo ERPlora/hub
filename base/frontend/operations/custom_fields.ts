@@ -65,11 +65,11 @@ export interface CustomFieldValueIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    'base.custom_field.entities': { input: Record<string, never>; output: { entities: CustomFieldEntity[] } };
-    'base.custom_field.list': { input: CustomFieldListIn; output: { rows: CustomFieldRow[]; total: number; limit: number; offset: number } };
-    'base.custom_field.detail': { input: { id: string }; output: CustomFieldRow };
-    'base.custom_field.create': { input: CustomFieldIn; output: CustomFieldRow };
-    'base.custom_field.update': { input: CustomFieldPatchIn; output: CustomFieldRow };
-    'base.custom_field.delete': { input: { id?: string; field?: string }; output: { id: string } };
+    'base.record_field.entities': { input: Record<string, never>; output: { entities: CustomFieldEntity[] } };
+    'base.record_field.list': { input: CustomFieldListIn; output: { rows: CustomFieldRow[]; total: number; limit: number; offset: number } };
+    'base.record_field.detail': { input: { id: string }; output: CustomFieldRow };
+    'base.record_field.create': { input: CustomFieldIn; output: CustomFieldRow };
+    'base.record_field.update': { input: CustomFieldPatchIn; output: CustomFieldRow };
+    'base.record_field.delete': { input: { id?: string; field?: string }; output: { id: string } };
   }
 }

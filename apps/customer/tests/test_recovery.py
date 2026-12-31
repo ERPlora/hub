@@ -359,8 +359,8 @@ class TestWhatHangsFromACardComesBack:
             "vip": run_in(hub, "customer.group.create", name="VIP", color="warning").id,
             "old": run_in(hub, "customer.group.create", name="Old", sort_order=3).id,
             "regular": run_in(hub, "customer.tag.create", name="Regular", color="success").id,
-            "size": run_in(hub, "base.custom_field.create", entity="customer.customer", name="Size", field_type="select", options=["S", "M"]).id,
-            "pet": run_in(hub, "base.custom_field.create", entity="customer.customer", name="Pet").id,
+            "size": run_in(hub, "base.record_field.create", entity="customer.customer", name="Size", field_type="select", options=["S", "M"]).id,
+            "pet": run_in(hub, "base.record_field.create", entity="customer.customer", name="Pet").id,
         }
         for card in (ana, luis):
             run_in(hub, "customer.customer.set_groups", id=card, group_ids=[made["vip"], made["old"]])
@@ -387,7 +387,7 @@ class TestWhatHangsFromACardComesBack:
         gone(hub, luis)
         run_in(hub, "customer.group.delete", id=made["old"])
         run_in(hub, "customer.tag.delete", id=made["regular"])
-        run_in(hub, "base.custom_field.delete", id=made["pet"])
+        run_in(hub, "base.record_field.delete", id=made["pet"])
         asked = recoveries.ask(copy)
 
         assert run() == 1
@@ -436,7 +436,7 @@ class TestWhatHangsFromACardComesBack:
         run_in(hub, "customer.customer.delete", id=ana)
         run_in(hub, "customer.group.delete", id=made["vip"])
         run_in(hub, "customer.tag.delete", id=made["regular"])
-        run_in(hub, "base.custom_field.delete", id=made["pet"])
+        run_in(hub, "base.record_field.delete", id=made["pet"])
         asked = recoveries.ask(copy)
 
         assert run() == 1
@@ -494,7 +494,7 @@ class TestWhatHangsFromACardComesBack:
     ):
         hub, luis, made, copy = self.luis_lost(recoveries, every_app_on)
         # Size no longer offers M: the card's screen would not save it either.
-        run_in(hub, "base.custom_field.update", id=made["size"], options=["S", "L"])
+        run_in(hub, "base.record_field.update", id=made["size"], options=["S", "L"])
         asked = recoveries.ask(copy)
 
         run()
@@ -505,7 +505,7 @@ class TestWhatHangsFromACardComesBack:
         [note] = result.pop("notes")
         assert result == CUSTOMERS | {"created": 1, "noted": 1}
         assert note["id"] == str(luis)
-        assert note["note"].startswith("base.custom_field_invalid_option: ") and '"Size"' in note["note"]
+        assert note["note"].startswith("base.record_field_invalid_option: ") and '"Size"' in note["note"]
         back = what_hangs(hub, the_new(hub, "Luis Pérez"))
         assert [(name, value) for name, _, value in back["values"]] == [("Pet", "Luna")]
         assert [(name, color) for name, _, color in back["tags"]] == [("Regular", "success")]
@@ -515,9 +515,9 @@ class TestWhatHangsFromACardComesBack:
     ):
         hub, luis, made, copy = self.luis_lost(recoveries, every_app_on)
         # Pet deactivated: it shows on no card, so its value does not come back, and no second Pet is made.
-        run_in(hub, "base.custom_field.update", id=made["pet"], is_active=False)
+        run_in(hub, "base.record_field.update", id=made["pet"], is_active=False)
         # A field required since: a card is made without it, as the till makes one (CUSTOMER-F01).
-        run_in(hub, "base.custom_field.create", entity="customer.customer", name="Allergies", is_required=True)
+        run_in(hub, "base.record_field.create", entity="customer.customer", name="Allergies", is_required=True)
         asked = recoveries.ask(copy)
 
         run()
@@ -526,7 +526,7 @@ class TestWhatHangsFromACardComesBack:
         [result] = fresh(asked).results
         [note] = result.pop("notes")
         assert result == CUSTOMERS | {"created": 1, "noted": 1}
-        assert (note["id"], note["note"].startswith("base.custom_field_inactive: ")) == (str(luis), True)
+        assert (note["id"], note["note"].startswith("base.record_field_inactive: ")) == (str(luis), True)
         back = what_hangs(hub, the_new(hub, "Luis Pérez"))
         assert [(name, value) for name, _, value in back["values"]] == [("Size", "M")]
         assert named(hub, CustomField) == [("Allergies", True), ("Pet", False), ("Size", True)]
@@ -538,8 +538,8 @@ class TestWhatHangsFromACardComesBack:
         copy = recoveries.copy_of(hub)
         # Since the copy: Ana's card deleted, then Size deleted with its values and made again by hand without M.
         run_in(hub, "customer.customer.delete", id=ana)
-        run_in(hub, "base.custom_field.delete", id=made["size"])
-        run_in(hub, "base.custom_field.create", entity="customer.customer", name="Size", field_type="select", options=["S", "L"])
+        run_in(hub, "base.record_field.delete", id=made["size"])
+        run_in(hub, "base.record_field.create", entity="customer.customer", name="Size", field_type="select", options=["S", "L"])
         asked = recoveries.ask(copy)
 
         run()
@@ -549,7 +549,7 @@ class TestWhatHangsFromACardComesBack:
         [note] = result.pop("notes")
         assert result == CUSTOMERS | {"restored": 1, "noted": 1}
         assert note["id"] == str(ana)
-        assert note["note"].startswith("base.custom_field_invalid_option: ") and '"Size"' in note["note"]
+        assert note["note"].startswith("base.record_field_invalid_option: ") and '"Size"' in note["note"]
         back = what_hangs(hub, ana)
         assert [(name, value) for name, _, value in back["values"]] == [("Pet", "Luna")]
         with use_hub(hub):

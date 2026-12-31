@@ -31,7 +31,7 @@ def values_of(field_type: str, *values: str, language: str = "en", ctx=None, **m
 def test_the_options_of_a_new_select_field_are_said_one_by_one(language):
     """The issue's card said «Preferencia de mesa · Selección · 2 elementos»."""
     arguments = {"name": "Preferencia de mesa", "field_type": "select", "options": ["Terraza", "Dentro"]}
-    options = fields_of("base.custom_field.create", arguments, language)["options"]
+    options = fields_of("base.record_field.create", arguments, language)["options"]
     assert (options["value"], options.get(NAMED)) == (["Terraza", "Dentro"], True)
 
 
@@ -39,7 +39,7 @@ def test_the_options_of_a_new_select_field_are_said_one_by_one(language):
 def test_the_new_options_of_a_field_are_said_one_by_one_too():
     field = custom_field(name="Preferencia de mesa", field_type="select", options=["Terraza"])
     arguments = {"id": str(field.id), "options": ["Terraza", "Dentro", "Barra"]}
-    options = fields_of("base.custom_field.update", arguments)["options"]
+    options = fields_of("base.record_field.update", arguments)["options"]
     assert (options["value"], options.get(NAMED)) == (["Terraza", "Dentro", "Barra"], True)
 
 

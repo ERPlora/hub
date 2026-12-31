@@ -1965,11 +1965,11 @@ If it fails: it does not fail: it is navigation. Each tab says in itself when it
 Involved: PRINTING-F06, BASE-F29, BASE-F49, BASE-F62
 
 ### BASE-F145 Add the business's own fields to its records
-<!-- from WORKBOOK.md sha256:0c5d57671b73 -->
+<!-- from WORKBOOK.md sha256:48e007c41f9f -->
 Status: done
 Actor: owner, administrator, manager; an employee, asking the assistant for it and with a manager's PIN
 Screen: Settings · Fields
-Operations: `base.custom_field.entities`, `base.custom_field.list`, `base.custom_field.create`, `base.custom_field.update`, `base.custom_field.delete`
+Operations: `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete`
 Steps:
   1. In "Fields of" they pick the records they want to add a detail to; the ones of the apps that are on and take them
      show (today, Customers' cards).
@@ -1984,7 +1984,7 @@ Steps:
   5. "Delete" asks first ("Delete Size? The values saved in it are deleted too."): the field and what each record kept
      in it are deleted, and "Field Size deleted" shows.
 In: the field's definition.
-Out: the field and its notice (`base.custom_field.created`, `.updated`, `.deleted`). "Required" is only demanded when
+Out: the field and its notice (`base.record_field.created`, `.updated`, `.deleted`). "Required" is only demanded when
 saving the full record in its form, never when adding it, importing it or when another app creates it. The values are the
 business's internal data: they are not printed nor shown on the public website, the till or online booking.
 If it fails: "There is already a field with that name. Choose another name." under "Name"; a select field without
@@ -4433,7 +4433,7 @@ in the Microsoft Store one, nor to whoever does not run the business.
 Involved: HUB_APP-F31 (ERPlora/app), BASE-F133
 
 ### BASE-F114 Put a business back as it was at a past moment from the Hub admin
-<!-- from WORKBOOK.md sha256:93d7b148b774 -->
+<!-- from WORKBOOK.md sha256:ef7efec46734 -->
 Status: done (the action and the restore, in its place or to a separate copy, and getting back from the separate copy
 the customers that were lost, the deleted ones as they were, the products, the services with their categories, the
 appointments, the repeating appointments, the price list prices, the modifier groups the business deleted, with their
@@ -4645,7 +4645,7 @@ the business, each deleted card it still held, live again with its card-recovere
 a new card for each customer it no longer had, with its card-created notice (`customer.customer.created`), and on both
 those of its groups and tags set (`customer.customer.groups_changed`, `customer.customer.tags_changed`), each group, tag or own
 field it lacked made again, with its notice (`customer.group.created`, `customer.tag.created`,
-`base.custom_field.created`, and `customer.group.updated` or `customer.tag.updated` if it was deactivated), a new
+`base.record_field.created`, and `customer.group.updated` or `customer.tag.updated` if it was deactivated), a new
 product category for each one it lacked, with its category-created notice (`inventory.category.created`) and that of
 each deleted product that comes back in it (`inventory.product.categorized`), each deleted
 product it still held, live again with its product-recovered notice (`inventory.product.restored`), a new product for

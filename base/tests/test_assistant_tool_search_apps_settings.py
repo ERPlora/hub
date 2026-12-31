@@ -28,7 +28,7 @@ RENAME_FLOW = "flow.flow.update"
 #: Phrases whose own words bring the tool they ask for into the fifteen a turn offers.
 OFFERED = [
     pytest.param("es", ("apaga el sonido de la cocina",), "kitchen.settings.update", id="live-98-kitchen"),
-    pytest.param("es", ("desactiva el campo Talla",), "base.custom_field.update", id="live-98-field"),
+    pytest.param("es", ("desactiva el campo Talla",), "base.record_field.update", id="live-98-field"),
     pytest.param(
         "es",
         (

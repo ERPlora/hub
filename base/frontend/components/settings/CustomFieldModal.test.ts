@@ -93,7 +93,7 @@ describe('CustomFieldModal', () => {
   it('the server\'s refusals go under their field', async () => {
     const s = await setup(DYE);
     const HAS_VALUES = 'This field already has values: its type cannot change.';
-    s.net.onApi(() => refusal('base.custom_field_has_values', 'field_type', HAS_VALUES));
+    s.net.onApi(() => refusal('base.record_field_has_values', 'field_type', HAS_VALUES));
     await s.choose('custom-field-form-type', 'text');
     await s.save();
     expect(s.el('custom-field-form-type').errorText).toBe(HAS_VALUES);
@@ -126,7 +126,7 @@ describe('CustomFieldModal: a corrected field loses its refusal (hub#3322)', () 
   it('a name already taken: another name takes the reason away; refused again, it comes back', async () => {
     const s = await setup();
     const TAKEN = 'There is already a field with that name. Choose another name.';
-    s.net.onApi(() => refusal('base.custom_field_name_taken', 'name', TAKEN));
+    s.net.onApi(() => refusal('base.record_field_name_taken', 'name', TAKEN));
     await s.type('custom-field-form-name', 'Dye');
     await s.save();
     expect([s.el('custom-field-form-name').errorText, s.el('custom-field-form-error')]).toEqual([TAKEN, null]);
@@ -154,7 +154,7 @@ describe('CustomFieldModal with a manager’s approval (BASE-F84)', () => {
   it('an employee’s field goes once more with the manager’s pass, and is created', async () => {
     const s = await setup();
     let calls = 0;
-    s.net.onApi(() => (calls++ === 0 ? Response.json(asksApproval('base.custom_field.create', 'Create a custom field'), { status: 403 }) : json(DYE, 201)));
+    s.net.onApi(() => (calls++ === 0 ? Response.json(asksApproval('base.record_field.create', 'Create a custom field'), { status: 403 }) : json(DYE, 201)));
     await s.type('custom-field-form-name', 'Dye');
     await s.save();
     await approvalSettled();
@@ -166,7 +166,7 @@ describe('CustomFieldModal with a manager’s approval (BASE-F84)', () => {
   it('an employee’s change goes once more with the manager’s pass', async () => {
     const s = await setup(DYE);
     let calls = 0;
-    s.net.onApi(() => (calls++ === 0 ? Response.json(asksApproval('base.custom_field.update', 'Change a custom field'), { status: 403 }) : json(DYE)));
+    s.net.onApi(() => (calls++ === 0 ? Response.json(asksApproval('base.record_field.update', 'Change a custom field'), { status: 403 }) : json(DYE)));
     await s.save();
     await approvalSettled();
     expect(approvalDialog.questions.map((question) => question.label)).toEqual(['Change a custom field']);

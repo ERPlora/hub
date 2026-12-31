@@ -100,7 +100,7 @@ def test_a_required_field_left_empty_rejects_the_whole_save(fields):
     status, code, errors = invalid(excinfo.value)
     assert (status, code, errors) == (
         422,
-        "base.custom_field_required",
+        "base.record_field_required",
         {f"field_values.{fields['allergies'].id}": "This field is required."},
     )
     ana.refresh_from_db()
@@ -110,15 +110,15 @@ def test_a_required_field_left_empty_rejects_the_whole_save(fields):
 @pytest.mark.parametrize(
     ("name", "value", "code", "message"),
     [
-        ("visits", "three", "base.custom_field_invalid_number", "Enter a number."),
-        ("visits", "nan", "base.custom_field_invalid_number", "Enter a number."),
-        ("since", "2026-02-31", "base.custom_field_invalid_date", "Enter a valid date."),
-        ("since", "14/10/2026", "base.custom_field_invalid_date", "Enter a valid date."),
-        ("vegan", "maybe", "base.custom_field_invalid_boolean", "Choose yes or no."),
+        ("visits", "three", "base.record_field_invalid_number", "Enter a number."),
+        ("visits", "nan", "base.record_field_invalid_number", "Enter a number."),
+        ("since", "2026-02-31", "base.record_field_invalid_date", "Enter a valid date."),
+        ("since", "14/10/2026", "base.record_field_invalid_date", "Enter a valid date."),
+        ("vegan", "maybe", "base.record_field_invalid_boolean", "Choose yes or no."),
         (
             "hair",
             "Purple",
-            "base.custom_field_invalid_option",
+            "base.record_field_invalid_option",
             "Choose one of the options.",
         ),
     ],
@@ -151,7 +151,7 @@ def test_an_unknown_or_inactive_field_is_unavailable(fields):
         status, code, errors = invalid(excinfo.value)
         assert (status, code, errors[f"field_values.{field_id}"]) == (
             422,
-            "base.custom_field_unavailable",
+            "base.record_field_unavailable",
             "That field no longer exists.",
         )
 
@@ -194,7 +194,7 @@ def test_an_option_out_of_the_list_is_still_refused_where_it_is_new(value):
         run("customer.customer.update", CustomerPatchIn(id=bea.id, field_values=[{"field_id": size.id, "value": value}]))
     assert invalid(excinfo.value) == (
         422,
-        "base.custom_field_invalid_option",
+        "base.record_field_invalid_option",
         {f"field_values.{size.id}": "Choose one of the options."},
     )
 

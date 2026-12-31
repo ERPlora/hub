@@ -99,9 +99,9 @@ class BaseConfig(LiveAppConfig):
     }
     # What a manager approves on the spot with their PIN on the employee's own device (BASE-F84).
     approvals = {
-        "base.custom_field.create": _("Create a custom field"),
-        "base.custom_field.update": _("Change a custom field"),
-        "base.custom_field.delete": _("Delete a custom field"),
+        "base.record_field.create": _("Create a custom field"),
+        "base.record_field.update": _("Change a custom field"),
+        "base.record_field.delete": _("Delete a custom field"),
     }
     # The help of the Hub's own screens (base.platform_screens).
     help = Help()
@@ -109,9 +109,10 @@ class BaseConfig(LiveAppConfig):
     @cached_property
     def choices(self) -> dict[str, tuple[tuple[str, Any], ...]]:
         """The closed lists base names that no field holds: the fourteen allergens, which an answer of any app names by
-        these (``base.allergens.NAMED``), why a person may not be given a role, as their page says it, and who wrote a
-        message of the support chat. Those words live with the role rules, which need the models, and with the chat's
+        these (``base.allergens.NAMED``), why a person may not be given a role, as their page says it, who wrote a
+        message of the support chat and the types of a custom field. Those words live with the role rules, which need the models, and with the chat's
         schemas, so they are read once the apps are ready; and the lists the platform's screens name (``base.screen_lists``)."""
+        from base.models.custom_fields import CustomField
         from base.people import ROLE_REFUSALS
         from base.schemas.support_chat import AUTHORS
 
@@ -119,6 +120,7 @@ class BaseConfig(LiveAppConfig):
             "allergens": ALLERGENS,
             "role_refusal": tuple(ROLE_REFUSALS.items()),
             "support_author": AUTHORS,
+            "custom_field_type": tuple(CustomField.FieldType.choices),
             **SCREEN_LISTS,
         }
 

@@ -17,7 +17,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const LIST = 'base.custom_field.list';
+const LIST = 'base.record_field.list';
 const ENTITIES = [
   { entity: 'customer.customer', label: 'Customers' },
   { entity: 'inventory.product', label: 'Products' },
@@ -33,7 +33,7 @@ async function setup({ entities = ENTITIES, ...options }: ShellMountOptions & { 
   const session = { ...OWNER, permissions: [...OWNER.permissions, 'base.configure_custom_fields'] };
   const m = await mountInShell(CustomFieldsPanel, { attachTo: document.body, ...options }, { path: '/settings#fields', session, messages: overBase({}, {}), router: memoryRouter() });
   const call = await m.live();
-  await m.resultOn(call, 'base.custom_field.entities', { entities });
+  await m.resultOn(call, 'base.record_field.entities', { entities });
   await flush();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;

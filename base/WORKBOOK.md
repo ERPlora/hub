@@ -1891,7 +1891,7 @@ Implicados: PRINTING-F06, BASE-F29, BASE-F49, BASE-F62
 Estado: hecho
 Actor: propietario, administrador, responsable; un empleado, pidiéndoselo al asistente y con el PIN de un responsable
 Pantalla: Ajustes · Campos
-Operaciones: `base.custom_field.entities`, `base.custom_field.list`, `base.custom_field.create`, `base.custom_field.update`, `base.custom_field.delete`
+Operaciones: `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete`
 Pasos:
   1. En «Campos de» elige las fichas a las que quiere añadir un dato; salen las de las apps encendidas que los admiten
      (hoy, las de Clientes).
@@ -1905,7 +1905,7 @@ Pasos:
   5. «Eliminar» pregunta antes («¿Eliminar Talla? Se borran también los valores guardados.»): el campo y lo que cada
      ficha guardaba en él se borran, y sale «Campo Talla eliminado».
 Entra: la definición del campo.
-Sale: el campo y su aviso (`base.custom_field.created`, `.updated`, `.deleted`). «Obligatorio» solo se exige al guardar
+Sale: el campo y su aviso (`base.record_field.created`, `.updated`, `.deleted`). «Obligatorio» solo se exige al guardar
 la ficha completa en su formulario, nunca al darla de alta, al importarla ni cuando la crea otra app. Los valores son
 datos internos del negocio: no se imprimen ni salen en la web pública, el TPV ni la reserva online.
 Si falla: «Ya hay un campo con ese nombre. Elige otro nombre.» debajo de «Nombre»; un campo de selección sin opciones,
@@ -4503,7 +4503,7 @@ eliminada que aún guardaba, viva otra vez con su aviso de ficha recuperada (`cu
 nueva por cada cliente que ya no tenía, con su aviso de ficha creada (`customer.customer.created`), y en las dos los de
 sus grupos y etiquetas puestos (`customer.customer.groups_changed`, `customer.customer.tags_changed`), cada grupo, etiqueta o campo
 propio que le faltaba hecho otra vez, con su aviso (`customer.group.created`, `customer.tag.created`,
-`base.custom_field.created`, y `customer.group.updated` o `customer.tag.updated` si estaba desactivado), una categoría de
+`base.record_field.created`, y `customer.group.updated` o `customer.tag.updated` si estaba desactivado), una categoría de
 productos nueva por cada una que le faltaba, con su aviso de categoría creada (`inventory.category.created`) y el de cada
 producto eliminado que vuelve en ella (`inventory.product.categorized`), cada producto
 eliminado que aún guardaba, vivo otra vez con su aviso de producto recuperado (`inventory.product.restored`), un
@@ -6636,9 +6636,9 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.role.update` | F128, F131 |
 | `base.role.delete` | F129 |
 | `base.role.assign` | F130 |
-| `base.custom_field.entities`, `base.custom_field.list`, `base.custom_field.create`, `base.custom_field.update`, `base.custom_field.delete` | F145 |
-| `base.custom_field.detail`, `base.custom_field.find` | F97, F145 |
-| `base.custom_field.values` | F35 |
+| `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete` | F145 |
+| `base.record_field.detail`, `base.record_field.find` | F97, F145 |
+| `base.record_field.values` | F35 |
 | `base.role.find`, `base.role.person` | F128, F129, F130 |
 | `base.approval.approvers`, `base.approval.approve`, `base.approval.spend` | F84 |
 | `base.approval.list`, `base.approval.export` | F85 |

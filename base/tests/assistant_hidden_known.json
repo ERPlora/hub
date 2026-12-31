@@ -47,7 +47,7 @@
     "combo.qr.get"
   ],
   "customer": [
-    "base.custom_field.detail",
+    "base.record_field.detail",
     "customer.group.detail",
     "customer.health.detail",
     "customer.health.grant",

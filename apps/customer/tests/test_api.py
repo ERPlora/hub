@@ -328,7 +328,7 @@ def test_the_card_round_trip(admin_client):  # noqa: PLR0915
     )
     assert (rejected.status_code, rejected.json()["error"]["code"]) == (
         422,
-        "base.custom_field_required",
+        "base.record_field_required",
     )
     updated = post(
         admin_client,

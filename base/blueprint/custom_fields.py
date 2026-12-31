@@ -35,8 +35,8 @@ from base.blueprint.calls import (
 )
 from base.custom_fields import CustomFieldEntity, declared
 
-FIELDS = "base.custom_field.list"
-VALUES = "base.custom_field.values"
+FIELDS = "base.record_field.list"
+VALUES = "base.record_field.values"
 SHAPE = ("name", "field_type", "options", "is_required", "sort_order")
 RECORD_MISSING = _("its record is not there")
 RECORD_UNTOLD = _("“%(name)s” is left out: several records are alike, and the file does not say whose it is")
@@ -68,7 +68,7 @@ def _fields_of(name: str, entity: CustomFieldEntity) -> Dataset:
 
     def load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
         create_each(
-            ctx, rows, loaded, name="base.custom_field.create", key=lambda row: identity(row.get("name")),
+            ctx, rows, loaded, name="base.record_field.create", key=lambda row: identity(row.get("name")),
             existing=[identity(row.name) for row in pages(ctx, FIELDS, entity=name)],
             build=lambda row: {**given(row, SHAPE), "entity": name}, label=lambda row: text_of(row, "name"),
         )  # fmt: skip
@@ -80,7 +80,7 @@ def _fields_of(name: str, entity: CustomFieldEntity) -> Dataset:
         ids=ids_of(FIELDS, **mine),
         count=count_of(FIELDS, **mine),
         load=load,
-        remove=remover("base.custom_field.delete"),
+        remove=remover("base.record_field.delete"),
     )
 
 

@@ -3539,27 +3539,27 @@
     "method": "post",
     "path": "/api/api-docs/settings/update"
   },
-  "base.custom_field.entities": {
+  "base.record_field.entities": {
     "method": "get",
     "path": "/api/custom-fields/entities"
   },
-  "base.custom_field.list": {
+  "base.record_field.list": {
     "method": "get",
     "path": "/api/custom-fields"
   },
-  "base.custom_field.detail": {
+  "base.record_field.detail": {
     "method": "get",
     "path": "/api/custom-fields/detail"
   },
-  "base.custom_field.create": {
+  "base.record_field.create": {
     "method": "post",
     "path": "/api/custom-fields"
   },
-  "base.custom_field.update": {
+  "base.record_field.update": {
     "method": "post",
     "path": "/api/custom-fields/update"
   },
-  "base.custom_field.delete": {
+  "base.record_field.delete": {
     "method": "post",
     "path": "/api/custom-fields/delete"
   },

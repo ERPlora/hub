@@ -370,7 +370,7 @@ def test_a_write_on_a_group_a_tag_or_a_field_says_which_by_its_name(language, gr
     records = {
         "customer.group": (CustomerGroup.objects.create(name="VIP", is_active=False), group),
         "customer.tag": (CustomerTag.objects.create(name="Allergic"), tag),
-        "base.custom_field": (custom_field(name="Allergies"), field),
+        "base.record_field": (custom_field(name="Allergies"), field),
     }
     for entity, (record, title) in records.items():
         for action in ("update", "delete"):
@@ -457,7 +457,7 @@ def test_what_the_person_may_not_read_is_left_out_never_said_by_its_id(needed, w
         ("customer.consent.withdraw", "customer_id"),
         ("customer.group.delete", "id"),
         ("customer.tag.delete", "id"),
-        ("base.custom_field.delete", "id"),
+        ("base.record_field.delete", "id"),
         ("customer.order.link", "order_id"),
     ],
 )
@@ -493,7 +493,7 @@ def test_a_record_of_another_business_is_left_out(hub_a, hub_b):
             ("customer.customer.delete", a_card()),
             ("customer.group.delete", CustomerGroup.objects.create(name="VIP")),
             ("customer.tag.delete", CustomerTag.objects.create(name="Allergic")),
-            ("base.custom_field.delete", custom_field(name="Allergies")),
+            ("base.record_field.delete", custom_field(name="Allergies")),
         ]
         for write, record in writes:  # positive control
             assert "id" in shown(write, {"id": str(record.id)}, ctx=in_a), write

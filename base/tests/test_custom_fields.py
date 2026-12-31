@@ -12,9 +12,11 @@ from live.models import OutboxEvent
 from live.operations import get
 
 from base import custom_fields, events
+from base.api.custom_fields import router
 from base.models.custom_fields import CustomField
 from base.permissions import permissions_of_role
 from base.tenancy.tests.business import A, HUB_DB, in_business_a
+from base.tests.routes import bound_routes
 from base.tests.custom_field_cards import ENTITY, card, custom_field, values
 
 __all__ = ["in_business_a"]
@@ -23,7 +25,7 @@ pytestmark = HUB_DB
 
 
 def run(name: str, role: str = "hub_manager", /, *, without: frozenset[str] = frozenset(), **data):
-    op = get(f"base.custom_field.{name}")
+    op = get(f"base.record_field.{name}")
     ctx = OperationContext(scope=A, actor="tester", permissions=permissions_of_role(role) - without, language="en")
     return op(ctx, op.input(**data))
 
@@ -71,7 +73,7 @@ def test_the_fields_of_records_that_ask_for_a_permission_are_hidden_from_whoever
         run("detail", without=without, id=pet.id)
     with pytest.raises(InvalidPayload) as error:
         run("create", without=without, entity=ENTITY, name="Size")
-    assert error.value.code == "base.custom_field_entity_unknown"
+    assert error.value.code == "base.record_field_entity_unknown"
 
 
 def test_an_app_turned_off_keeps_its_fields_out_of_sight(monkeypatch):
@@ -99,7 +101,7 @@ def test_only_records_that_take_fields_get_one():
     with pytest.raises(InvalidPayload) as error:
         run("create", entity="customer.activity", name="Pet")
     assert refused(error.value) == (
-        422, "base.custom_field_entity_unknown", {"entity": "These records take no custom fields."},
+        422, "base.record_field_entity_unknown", {"entity": "These records take no custom fields."},
     )
 
 
@@ -112,7 +114,7 @@ def test_two_active_fields_of_the_same_records_never_share_a_name():
             attempt()
         assert refused(error.value) == (
             409,
-            "base.custom_field_name_taken",
+            "base.record_field_name_taken",
             {"name": "There is already a field with that name. Choose another name."},
         )
     assert CustomField.objects.filter(pk=other.pk).exists()
@@ -135,7 +137,7 @@ def test_the_type_changes_only_while_no_record_has_a_value():
         run("update", id=size.id, field_type="number")
     assert refused(error.value) == (
         409,
-        "base.custom_field_has_values",
+        "base.record_field_has_values",
         {"field_type": "This field already has values: its type cannot change."},
     )
 
@@ -166,10 +168,10 @@ def test_a_field_said_by_its_name_is_the_active_one_and_several_are_refused():
     custom_field("size", is_active=False)
     with pytest.raises(Conflict) as error:
         run("find", field="size")
-    assert error.value.code == "base.custom_field_ambiguous"
+    assert error.value.code == "base.record_field_ambiguous"
     with pytest.raises(NotFound) as gone:
         run("detail", field="Garden")
-    assert gone.value.code == "base.custom_field_unavailable"
+    assert gone.value.code == "base.record_field_unavailable"
 
 
 def test_an_employee_reads_the_fields_and_changes_none():
@@ -182,6 +184,23 @@ def test_an_employee_reads_the_fields_and_changes_none():
     ):
         with pytest.raises(PermissionDenied):
             attempt()
+
+
+# ── Over HTTP ──
+
+CUSTOM_FIELD_ROUTES = [
+    ("GET", "/custom-fields/entities", "base.record_field.entities"),
+    ("GET", "/custom-fields", "base.record_field.list"),
+    ("GET", "/custom-fields/detail", "base.record_field.detail"),
+    ("POST", "/custom-fields", "base.record_field.create"),
+    ("POST", "/custom-fields/update", "base.record_field.update"),
+    ("POST", "/custom-fields/delete", "base.record_field.delete"),
+]
+
+
+@pytest.mark.parametrize(("method", "path", "operation"), CUSTOM_FIELD_ROUTES)
+def test_the_routes_are_bound_to_their_operations(method, path, operation):
+    assert (method, path, operation) in bound_routes(router)
 
 
 # ── Its values ──

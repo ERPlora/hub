@@ -26,11 +26,11 @@ import { listLink } from '../../lib/list-link';
 import { CUSTOM_FIELD_TYPES, type CustomFieldListIn, type CustomFieldRow } from '../../operations/custom_fields';
 import CustomFieldModal from './CustomFieldModal.vue';
 
-const LIST = 'base.custom_field.list';
+const LIST = 'base.record_field.list';
 const { t } = useBaseI18n();
 const client = useLiveClient();
 
-const { data: offered, status: asked, refresh: askAgain } = useLive('base.custom_field.entities', {});
+const { data: offered, status: asked, refresh: askAgain } = useLive('base.record_field.entities', {});
 const entities = computed(() => offered.value?.entities ?? []);
 const chosen = ref('');
 /** The records whose fields are shown: the ones chosen while offered, else the first. */
@@ -75,7 +75,7 @@ const columns = computed<DataTableColumn<CustomFieldRow>[]>(() => [
 /** The field open in its window: the table keeps its id in the address, so a reload or a link opens it. */
 const { record, shown: editing, open: formOpen, show: edit, create } = useRecordWindow<CustomFieldRow>({
   rows: () => result.value?.rows ?? [],
-  read: (id) => client.api.call('base.custom_field.detail', { id }) as Promise<unknown> as Promise<CustomFieldRow>,
+  read: (id) => client.api.call('base.record_field.detail', { id }) as Promise<unknown> as Promise<CustomFieldRow>,
   readError: () => t('base.customFields.loadError'),
   allowed: () => true,
 });
@@ -84,7 +84,7 @@ const actions = computed<DataTableAction<CustomFieldRow>[]>(() => [
   { id: 'delete', label: t('base.customFields.delete'), icon: 'ion:trash-outline', color: 'danger' },
 ]);
 
-const remove = useCommand('base.custom_field.delete');
+const remove = useCommand('base.record_field.delete');
 const asking = ref(false);
 const deleting = ref<CustomFieldRow>();
 

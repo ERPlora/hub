@@ -263,7 +263,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     const s = await openCard();
     await s.show(DETAIL);
     await s.click('customer-detail-edit');
-    s.net.onApi(() => refusal(422, 'base.custom_field_required', 'This field is required.', { 'field_values.f1': 'This field is required.' }));
+    s.net.onApi(() => refusal(422, 'base.record_field_required', 'This field is required.', { 'field_values.f1': 'This field is required.' }));
     await s.wrapper.get('[data-testid="customer-edit-form"]').trigger('submit');
     await flush();
     expect(s.wrapper.findComponent(CustomerForm).props('errors')).toEqual({ 'field_values.f1': 'This field is required.' });

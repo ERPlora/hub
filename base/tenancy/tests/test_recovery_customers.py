@@ -110,7 +110,7 @@ class TestCustomersComeBack:
         vip = run_in(hub, "customer.group.create", name="VIP").id
         old = run_in(hub, "customer.group.create", name="Old").id
         regular = run_in(hub, "customer.tag.create", name="Regular").id
-        pet = run_in(hub, "base.custom_field.create", name="Pet").id
+        pet = run_in(hub, "base.record_field.create", entity="customer.customer", name="Pet").id
         run_in(hub, "customer.customer.set_groups", id=luis, group_ids=[vip, old])
         run_in(hub, "customer.customer.set_tags", id=luis, tag_ids=[regular])
         run_in(hub, "customer.customer.update", id=luis, field_values=[{"field_id": pet, "value": "Luna"}])
@@ -130,7 +130,7 @@ class TestCustomersComeBack:
         gone(hub, luis)
         for operation, deleted in (("customer.group.delete", old), ("customer.tag.delete", regular)):
             run_in(hub, operation, id=deleted)
-        run_in(hub, "base.custom_field.delete", id=pet)
+        run_in(hub, "base.record_field.delete", id=pet)
         run_in(hub, "inventory.product.delete", id=cake)
         run_in(hub, "inventory.category.delete", id=desserts)
         asked = recoveries.ask(copy, "customer", "inventory")
@@ -152,7 +152,7 @@ class TestCustomersComeBack:
             ("customer.customer.groups_changed", mark),
             ("customer.tag.created", mark),
             ("customer.customer.tags_changed", mark),
-            ("base.custom_field.created", mark),
+            ("base.record_field.created", mark),
             ("inventory.category.created", mark),
             ("inventory.product.categorized", mark),
             ("inventory.product.restored", mark),

@@ -15,7 +15,7 @@ from base.business import babel_locale
 from base.services.custom_values import BOOLEANS, problem_of
 
 #: The read that names a custom field on the card, which also says its type.
-FIELD = "base.custom_field.detail"
+FIELD = "base.record_field.detail"
 #: How the card says a datum left empty (@erplora/ui ``fieldText``).
 EMPTY = "—"
 

@@ -177,7 +177,7 @@ def test_restore_puts_the_card_in_what_the_business_made_again_by_name_and_keeps
     assert (list(ana.groups.all()), list(ana.tags.all())) == ([vip], [regular])
     assert values(ana) == {"Pet": "Max"}
     assert (CustomerGroup.objects.count(), CustomerTag.objects.count(), CustomField.objects.count()) == (1, 1, 2)
-    assert [one.code for one in back.left_out] == ["base.custom_field_inactive"]
+    assert [one.code for one in back.left_out] == ["base.record_field_inactive"]
     assert '"Size"' in back.left_out[0].message
 
 
@@ -201,7 +201,7 @@ def test_restore_brings_the_card_back_without_a_value_its_field_no_longer_takes_
     assert list(ana.tags.values_list("name", flat=True)) == ["Regular"]
     assert values(ana) == {"Pet": "Luna"}
     assert list(CustomField.objects.filter(name="Size").values_list("options", flat=True)) == [["S", "L"]]
-    assert [one.code for one in back.left_out] == ["base.custom_field_invalid_option"]
+    assert [one.code for one in back.left_out] == ["base.record_field_invalid_option"]
     assert '"Size"' in back.left_out[0].message
 
 
@@ -323,7 +323,7 @@ def test_recover_makes_the_card_without_a_value_its_field_no_longer_takes_and_sa
     luis = Customer.objects.get(pk=made.id)
     assert list(luis.tags.values_list("name", flat=True)) == ["Regular"]
     assert values(luis) == {"Pet": "Luna"}
-    assert [one.code for one in made.left_out] == ["base.custom_field_invalid_option", "base.custom_field_invalid_number"]
+    assert [one.code for one in made.left_out] == ["base.record_field_invalid_option", "base.record_field_invalid_number"]
     assert [one.message for one in made.left_out] == [
         FIELD_OPTION_LEFT % {"field": "Size"},
         FIELD_TYPE_LEFT % {"field": "Shoe"},
@@ -345,7 +345,7 @@ def test_recover_leaves_out_a_value_of_a_field_deactivated_says_why_and_never_as
     assert CustomField.objects.filter(name="Pet").count() == 1
     assert str(allergies.id) not in luis.custom_data
     # The required field it has no value of is nothing it came back without: the till makes a card so too.
-    assert [one.code for one in made.left_out] == ["base.custom_field_inactive"]
+    assert [one.code for one in made.left_out] == ["base.record_field_inactive"]
     assert '"Pet"' in made.left_out[0].message
 
 
