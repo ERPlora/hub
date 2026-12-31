@@ -765,7 +765,7 @@ copia y se pregunta al modelo.
 **Su pila, con el chat por servidor encendido.** El camino dorado, y también la batería de sondas
 (`qa/assistant-battery.spec.ts`), van por `/api/assistant/turn`: con `ASSISTANT_SERVER_CHAT_ENABLED=false` ese turno
 responde 403 (`base.assistant_server_off`) y no queda nada que puntuar. El `runserver` de la pila del examen se arranca
-sin esa variable o con `true`, aunque el entorno que se quiera parecer (hoy `pre`) la tenga apagada.
+sin esa variable o con `true`, aunque el entorno que se quiera parecer (hoy `pre` y producción) la tenga apagada.
 
 **No ejecutable** (`assistant-precheck.ts`): un escenario con foto no se pregunta a un modelo que no ve imágenes
 (`QA_ANSWER_VISION`); sale «not runnable: the model does not see images», aparte de los fallos del modelo. Las

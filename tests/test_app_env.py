@@ -70,13 +70,12 @@ def test_recaptcha_checks_the_public_sends_in_production_and_not_in_pre():
     assert data["pre"]["hub"]["RECAPTCHA_ENABLED"] == "false"
 
 
-def test_pre_has_only_the_assistant_of_the_browser_in_every_business_and_production_the_servers_alone():
+@pytest.mark.parametrize("environment", ["pre", "prod"])
+def test_every_environment_has_only_the_assistant_of_the_browser_in_every_business(environment):
     data = json.loads(SETTINGS_FILE.read_text())
 
-    assert data["pre"]["hub"]["ASSISTANT_BROWSER_HUBS"] == "*"
-    assert data["pre"]["hub"]["ASSISTANT_SERVER_CHAT_ENABLED"] == "false"
-    assert "ASSISTANT_BROWSER_HUBS" not in data["prod"]["hub"]
-    assert "ASSISTANT_SERVER_CHAT_ENABLED" not in data["prod"]["hub"]
+    assert data[environment]["hub"]["ASSISTANT_BROWSER_HUBS"] == "*"
+    assert data[environment]["hub"]["ASSISTANT_SERVER_CHAT_ENABLED"] == "false"
     assert app_env.SETTINGS["ASSISTANT_SERVER_CHAT_ENABLED"].default == "true"
 
 
