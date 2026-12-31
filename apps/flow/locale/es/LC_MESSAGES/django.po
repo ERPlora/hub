@@ -892,3 +892,53 @@ msgstr "La app Agente, que hace este paso, está apagada. Enciéndela en «Apps�
 
 msgid "The agent's replies of this month are spent. They come back on the 1st; for more, upgrade the plan."
 msgstr "Las respuestas del agente de este mes se han acabado. Vuelven el día 1; para tener más, sube de plan."
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Amount"
+msgstr "Importe"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "One of a list"
+msgstr "Opción de una lista"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Yes or no"
+msgstr "Sí o no"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Date"
+msgstr "Fecha"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Time"
+msgstr "Hora"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Date and time"
+msgstr "Fecha y hora"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Number"
+msgstr "Número"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Record"
+msgstr "Registro"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Text"
+msgstr "Texto"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Empty"
+msgstr "Vacío"

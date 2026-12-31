@@ -33,7 +33,6 @@ import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useCustomerImport } from '../lib/useCustomerImport';
 import { withDescending } from '../lib/listSort';
-import { useCustomFieldList } from '../../../../base/frontend/lib/custom-field-list';
 import { listLink } from '../../../../base/frontend/lib/list-link';
 import type { CustomerListIn, CustomerRow } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -51,18 +50,16 @@ const { t, locale } = useCustomerI18n();
 const list = useServerTable({ sort: 'name', sortForm: 'split' });
 /** The business's currency (its country's): «Spent» is painted and typed in it (customer-business-currency). */
 const money = useBusinessMoney();
-/** The business's own fields: searched and filtered with the rest, and written in the download. */
-const own = useCustomFieldList<CustomerRow>('customer.customer');
 /** The table's filters (its funnel), as typed: «Spent» in the business's money. A filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 // Only the filters that really apply narrow the list (an amount it cannot read does not); an amount typed before
 // the business answered is read again in its currency when it does.
 watch([filters, () => money.value?.currency, () => money.value?.decimals], () =>
-  list.restart({ narrowed: filtersInUse(filters.value, money.value) > 0 || !!own.params(filters.value).field_filters }),
+  list.restart({ narrowed: filtersInUse(filters.value, money.value) > 0 }),
 );
 
 /** The search, sort and filters of every window of the list (≤ 100 rows each: `useLiveList`). */
-const query = computed(() => ({ ...filterParams(filters.value, money.value), ...own.params(filters.value), ...withDescending(list.query.value) }) as CustomerListIn);
+const query = computed(() => ({ ...filterParams(filters.value, money.value), ...withDescending(list.query.value) }) as CustomerListIn);
 const tableLink = listLink('customer.customer.list', () => query.value);
 const { data: result, status, error, refresh } = useLiveList('customer.customer.list', () => query.value, () => list.windows.value);
 
@@ -97,7 +94,6 @@ const columns = computed<DataTableColumn<CustomerRow>[]>(() => [
     cell: 'spent',
     filter: { type: 'range', amount: true, keys: ['spent_from', 'spent_to'] },
   },
-  ...own.columns.value,
 ]);
 
 /** The filters with no column of their own, after the columns' (Stage, Spent). */
@@ -117,7 +113,6 @@ const filterFields = computed<DataTableFilterField[]>(() => [
       { value: 'false', label: t('customer.list.filters.inactiveOnly') },
     ],
   },
-  ...own.filterFields.value,
 ]);
 
 /** An amount of «Spent» it cannot read, said under its field as every amount filter of the Hub says it (hub#1196);

@@ -27,6 +27,7 @@ class TestIn(In):
         max_length=200_000,
         description="The automation to try, saved or not, as JSON text: `{\"trigger\": …, \"steps\": […]}`. "
         + D_TRIGGER_IN_WORDS,
+        json_schema_extra={"json_of": "flow.flow.create"},
     )
 
 
@@ -45,7 +46,7 @@ class SampleOut(Schema):
         description="The amounts it brought, by path (input.total), in its currency, as a person reads them."
     )
     kinds: dict[str, DatumKind] = Field(
-        description="What each datum it brought is, by path: an `amount` is in cents in `payload` and to compare, and a "
+        description="What each datum it brought is, by path: an amount is in cents in `payload` and to compare, and a "
         "text of a step writes it as money."
     )
 

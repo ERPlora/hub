@@ -230,11 +230,11 @@ def test_the_choices_named_as_elecciones_bring_their_reorder_only_with_the_hubs_
 @pytest.mark.parametrize("role", [Membership.Role.OWNER, Membership.Role.ADMIN])
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_a_value_of_a_customers_field_takes_no_place_from_the_choices_of_a_menu(catalog_of, role, language):
-    """``base.record_field.update`` adds a value to a customer's field («XL» to the size field): said as «la opción XL» /
+    """``customer.field.update`` adds a value to a customer's field («XL» to the size field): said as «la opción XL» /
     «an XL option», its ask was read as a choice of a menu once the Hub's group of the choices existed and fell past
     the tenth place, the last ``base/tests/test_assistant_asks.py`` allows."""
     tools = catalog_of(role, language)
-    name = "base.record_field.update"
+    name = "customer.field.update"
     places = {ask: offered_place(tools, name, ask, language) for ask in shared.asks_of(tools[name])[language]}
 
     assert {ask: place for ask, place in places.items() if place is None or place > TOP - ROOM} == {}

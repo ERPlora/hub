@@ -211,7 +211,7 @@ pantalla» — «Tu rol en este negocio no la abre.», los nombres de quien pued
 «Ir al Inicio».
 
 ### Ajustes · Negocio
-La segunda pestaña de las de abajo de «Ajustes» («General», «Negocio», «Impresión», «Campos» y «Datos y copias»). La
+La segunda pestaña de las de abajo de «Ajustes» («General», «Negocio», «Impresión» y «Datos y copias»). La
 tarjeta «Tu negocio» enseña, sin campos que rellenar, «Nombre del negocio», «País», «Zona
 horaria» (con el nombre con que se elige en erplora.com y la hora que es allí: «Canarias (hora de Europa
 occidental) · 15:38»), «Moneda» e «Idioma del negocio», cada uno con una línea que dice para qué sirve. Debajo, dónde se cambian y, para el propietario y el administrador, «Cambiar en erplora.com» (en la app instalada, en el navegador del dispositivo; en la de Google Play no está). Más abajo,
@@ -221,13 +221,8 @@ Facturación.
 ### Ajustes · Impresión
 La pestaña «Impresión»: una sola fila, «Impresoras y tique», que abre la app Impresión.
 
-### Ajustes · Campos
-La pestaña «Campos»: los datos que tu negocio quiere guardar de sus fichas y que no traen, como la talla de un
-cliente. En «Campos de» se elige de qué fichas; debajo, la tabla de sus campos («Nombre», «Tipo», «Obligatorio»,
-«Orden» y «Activo»), con «Buscar campo…», filtros por tipo, obligatorio y activo, y «Añadir», «Editar» y «Eliminar».
-
 ### Ajustes · Datos y copias
-La pestaña «Datos y copias» de «Ajustes», la última, tras «General», «Negocio», «Impresión» y «Campos». Arriba, un selector
+La pestaña «Datos y copias» de «Ajustes», la última, tras «General», «Negocio» e «Impresión». Arriba, un selector
 con «Importar» (lo que se abre), «Exportar» y
 «Restablecer»; lo elegido queda en el enlace, así que se puede compartir y Atrás sale de Ajustes.
 
@@ -397,15 +392,6 @@ En el panel del asistente:
 | Error | En la burbuja, con su salida: «No se pudo contactar con el asistente. Comprueba la conexión y vuelve a intentarlo.», «El asistente no está disponible ahora mismo. Vuelve a intentarlo en unos minutos.» o «La respuesta se cortó.», con «Reintentar»; «El asistente no está disponible para este negocio: contacta con el soporte de ERPlora.», sin «Reintentar»; «Esta conversación es demasiado larga: empieza una nueva.» con «Nueva conversación»; «Tu sesión ha terminado. Vuelve a entrar para seguir hablando.» con «Volver a entrar». Sin Internet, en el pie, «Sin conexión: puedes escribir y enviar cuando vuelva.». |
 | Sin permiso | Lo que la persona no puede hacer con sus botones, el asistente tampoco: no se le ofrece y, si lo intenta, el recibo dice «No se hizo, sin permiso: …». Con los mensajes del mes agotados, quien no es el propietario ve «Pídele al propietario del negocio que mejore el plan.» en lugar de «Mejorar plan»; en el negocio de ERPlora, que no tiene plan, nadie ve ninguna de las dos: «Este es el negocio de ERPlora: no tiene plan.». |
 
-En la pantalla Ajustes · Campos:
-
-| Estado | Qué ve la persona |
-|---|---|
-| Cargando | Las filas de la tabla en gris. |
-| Vacío | «Sin campos personalizados.» o, con búsqueda o filtro, «Sin resultados»; sin ninguna app encendida que los admita, «Ninguna de tus apps admite campos personalizados». |
-| Error | «No se pudieron cargar los campos personalizados» con «Reintentar». |
-| Sin permiso | Quien no puede crear, cambiar y eliminar campos no tiene la pestaña «Campos»: su dirección le abre «General» (BASE-F48). |
-
 En la pantalla Ajustes · Datos y copias:
 
 | Estado | Qué ve la persona |
@@ -567,7 +553,6 @@ En la pantalla Archivos:
 | BASE-F142 | Elegir de dónde viene un archivo en Android | hecho |
 | BASE-F143 | Irse de la página del navegador con cambios sin guardar | hecho |
 | BASE-F144 | Abrir el asistente que trabaja desde el navegador | hecho |
-| BASE-F145 | Añadir a las fichas los campos propios del negocio | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -1867,15 +1852,15 @@ Implicados: ninguno
 ### BASE-F48 Abrir Ajustes y moverse por sus pestañas
 Estado: hecho
 Actor: propietario, administrador, responsable, empleado
-Pantalla: Ajustes · General, Ajustes · Negocio, Ajustes · Impresión, Ajustes · Campos, Ajustes · Datos y copias
+Pantalla: Ajustes · General, Ajustes · Negocio, Ajustes · Impresión, Ajustes · Datos y copias
 Operaciones: ninguna
 Pasos:
   1. Pulsa «Ajustes» en el menú lateral, o llega desde un enlace de otra pantalla.
-  2. Abajo, las pestañas «General», «Negocio», «Impresión», «Campos» y «Datos y copias», cada una solo para quien puede usar lo
-     que lleva: «Impresión», para quien configura la app Impresión (propietario, administrador y responsable), «Campos», para quien configura los campos propios (los mismos), y «Datos
+  2. Abajo, las pestañas «General», «Negocio», «Impresión» y «Datos y copias», cada una solo para quien puede usar lo
+     que lleva: «Impresión», para quien configura la app Impresión (propietario, administrador y responsable), y «Datos
      y copias», para quien administra el negocio. Un empleado tiene «General» y «Negocio». Se abre «General». La pestaña
      elegida queda en el enlace, así que un enlace guardado vuelve a ella y Atrás sale de Ajustes en vez de recorrer sus
-     pestañas. En el móvil caben las cinco, enteras.
+     pestañas. En el móvil caben las cuatro, enteras.
   3. Los enlaces antiguos siguen llevando a su sitio: el de la antigua «General» abre «General», el de la antigua
      pestaña de impuestos abre «Negocio», y el de una pestaña que ya no existe, o que la persona no tiene, abre la
      primera.
@@ -1886,33 +1871,6 @@ Entra: las apps del negocio.
 Sale: nada guardado.
 Si falla: no falla: es navegación. Cada pestaña dice en ella misma si no ha podido cargar lo suyo.
 Implicados: PRINTING-F06, BASE-F29, BASE-F49, BASE-F62
-
-### BASE-F145 Añadir a las fichas los campos propios del negocio
-Estado: hecho
-Actor: propietario, administrador, responsable; un empleado, pidiéndoselo al asistente y con el PIN de un responsable
-Pantalla: Ajustes · Campos
-Operaciones: `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete`
-Pasos:
-  1. En «Campos de» elige las fichas a las que quiere añadir un dato; salen las de las apps encendidas que los admiten
-     (hoy, las de Clientes).
-  2. Pulsa «Añadir» («Nuevo campo personalizado»): «Nombre», «Tipo» («Texto», «Número», «Fecha», «Sí/No», «Selección»
-     o «Texto largo»), las «Opciones» si es de selección, «Orden» y, si hace falta, «Obligatorio».
-  3. Pulsa «Guardar»: sale «Campo creado», y el campo aparece en todas esas fichas, al verlas y al editarlas, con su
-     forma.
-  4. Al editar («Editar · Talla») aparece «Activo»: un campo inactivo no sale en las fichas ni se exige, y sus valores
-     se quedan. Se cambia todo menos el tipo, si ya hay fichas con un valor. Quitar una opción no toca las fichas que la
-     tenían: la conservan y se siguen pudiendo editar. Esa ventana tiene su propia dirección y «Copiar enlace».
-  5. «Eliminar» pregunta antes («¿Eliminar Talla? Se borran también los valores guardados.»): el campo y lo que cada
-     ficha guardaba en él se borran, y sale «Campo Talla eliminado».
-Entra: la definición del campo.
-Sale: el campo y su aviso (`base.record_field.created`, `.updated`, `.deleted`). «Obligatorio» solo se exige al guardar
-la ficha completa en su formulario, nunca al darla de alta, al importarla ni cuando la crea otra app. Los valores son
-datos internos del negocio: no se imprimen ni salen en la web pública, el TPV ni la reserva online.
-Si falla: «Ya hay un campo con ese nombre. Elige otro nombre.» debajo de «Nombre»; un campo de selección sin opciones,
-«Añade al menos una opción.»; cambiar el tipo de un campo con valores, «Este campo ya tiene valores: su tipo no se puede
-cambiar.». El motivo de un campo se quita en cuanto se corrige ese campo. El enlace de un campo que ya no existe dice
-«Ese campo ya no existe.» y deja la lista.
-Implicados: BASE-F48, BASE-F84, BASE-F35, CUSTOMER-F03, CUSTOMER-F04, CUSTOMER-F13, CUSTOMER-F16, CUSTOMER-F33
 
 ### BASE-F49 Ver el país del negocio
 Estado: hecho
@@ -3834,13 +3792,17 @@ Pasos:
      botón, los destellos «Asistente», y todo lo que abre el asistente (la ayuda «?», la puesta en marcha, el redactor
      de un correo, las hojas de factura y presupuesto y el cuaderno de un informe) abre este; una conversación del otro
      que siguiera abierta no continúa: empieza una nueva.
-  2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los datos
-     y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Si lo que pide es de una app
-     que el negocio tiene apagada, se lo dice y le indica que se enciende en Apps › «Añadir apps», sin hacerlo con otra
-     app. Antes de proponer un cambio hace una pregunta corta, y no propone nada, si la persona cuenta algo sin pedir
-     nada («se han roto 3 botellas»), si lo que nombra encaja con más de un registro o con ninguno seguro, si falta un
-     dato obligatorio que ninguna consulta da o si puede ser una vez o siempre («cerramos el viernes»). Lo que se sabe
-     consultando lo consulta, y lo opcional o lo que tiene un valor por defecto no lo pregunta.
+  2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los
+     datos y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Sabe el nombre de cada
+     app activa y para qué sirve, así que entiende de qué app le habla la persona: «el agente» es la app Agente, no el
+     propio asistente. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
+     enciende en Apps › «Añadir apps», sin hacerlo con otra app. La hora a la que pasó algo la dice en la hora del
+     negocio, como las pantallas. Antes de proponer un
+     cambio hace una pregunta corta, y no propone nada, si la persona cuenta algo sin pedir nada («se han roto 3
+     botellas»), si lo que nombra encaja con más de un registro o con ninguno seguro, si falta un dato obligatorio que
+     ninguna consulta da o si puede ser una vez o siempre («cerramos el viernes»). Lo que se sabe consultando lo
+     consulta, y lo opcional o lo que tiene un valor por defecto no lo pregunta. Lo que dice un fichero que adjunta
+     (las líneas de un albarán, una factura) cuenta como dicho por ella.
   3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?»: una frase que dice lo que se va a hacer y, debajo,
      cada dato que se va a mandar en su línea, como lo dice la pantalla que lo guarda: con su etiqueta en el idioma de
      la persona, los importes con su moneda («Precio: 5,90 €»), las fechas y las horas en su idioma, cada opción por su
@@ -3861,16 +3823,22 @@ Pasos:
      formulario, como la clienta de una cita; nunca pulsa «Guardar», «Enviar», «Cobrar» ni «Borrar», que son de la
      persona. Si un campo no queda puesto, lo dice. Si después la persona le pide que mande él el texto que dejó en un
      cuadro, lo manda con su tarjeta y el cuadro queda vacío, como al pulsar «Enviar».
+     Lo que hizo en la pantalla cuenta como hecho: debajo de esa respuesta no sale «En esta respuesta no se ha completado
+     ninguna acción…» (BASE-F99).
   6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
      dice.
-  7. Volver a pulsar el botón cierra el panel. Con los dos asistentes, el dispositivo recuerda cuál usó la última vez.
+  7. Si pide un fichero («Sácame la carta entera en un CSV», el PDF de una factura, una lista en Excel), bajo la
+     respuesta sale «Descargar» con el nombre del fichero: el mismo que da el botón de su pantalla, que baja como
+     cualquier descarga (BASE-F112). El asistente dice que lo tiene ahí, sin pegar su contenido en el chat.
+  8. Volver a pulsar el botón cierra el panel. Con los dos asistentes, el dispositivo recuerda cuál usó la última vez.
 Entra: la sesión, el mensaje y los ficheros que adjunte.
 Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje cuenta para el límite del mes
 (BASE-F104).
 Si falla: igual que con el otro asistente (BASE-F106). Si un cambio se rechaza, el recibo dice por qué y no se guarda
-nada. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el asistente pide adjuntarlo
-otra vez.
-Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106
+nada; si el asistente lo vuelve a proponer, cambia solo lo que dice el rechazo y conserva los demás datos, también los
+que tomó de un fichero adjunto. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el
+asistente pide adjuntarlo otra vez.
+Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106, BASE-F112
 
 ### BASE-F107 Pasar la QA maestra del Hub
 Estado: hecho
@@ -4518,7 +4486,7 @@ eliminada que aún guardaba, viva otra vez con su aviso de ficha recuperada (`cu
 nueva por cada cliente que ya no tenía, con su aviso de ficha creada (`customer.customer.created`), y en las dos los de
 sus grupos y etiquetas puestos (`customer.customer.groups_changed`, `customer.customer.tags_changed`), cada grupo, etiqueta o campo
 propio que le faltaba hecho otra vez, con su aviso (`customer.group.created`, `customer.tag.created`,
-`base.record_field.created`, y `customer.group.updated` o `customer.tag.updated` si estaba desactivado), una categoría de
+`customer.field.created`, y `customer.group.updated` o `customer.tag.updated` si estaba desactivado), una categoría de
 productos nueva por cada una que le faltaba, con su aviso de categoría creada (`inventory.category.created`) y el de cada
 producto eliminado que vuelve en ella (`inventory.product.categorized`), cada producto
 eliminado que aún guardaba, vivo otra vez con su aviso de producto recuperado (`inventory.product.restored`), un
@@ -4571,7 +4539,7 @@ restaura, la recuperación espera sin hacer nada. Con la plataforma congelada pa
 mantenimiento, hasta que se descongela. Con registros solo del entorno de pruebas, después se recupera la cadena
 (VERIFACTU-F28). El personal de soporte ve la lista, Copias aparte y Recuperaciones, pero no las acciones.
 Implicados: VERIFACTU-F28, BASE-F111 (la misma página de espera que un traslado), CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F06,
-CUSTOMER-F07, CUSTOMER-F12, CUSTOMER-F13, CUSTOMER-F16, BASE-F145, CUSTOMER-F33, INVENTORY-F01, INVENTORY-F04,
+CUSTOMER-F07, CUSTOMER-F12, CUSTOMER-F13, CUSTOMER-F16, CUSTOMER-F29, CUSTOMER-F33, INVENTORY-F01, INVENTORY-F04,
 INVENTORY-F07, INVENTORY-F30, INVENTORY-F34, SERVICE-F01, SERVICE-F04, SERVICE-F05, SERVICE-F07, SERVICE-F08,
 SERVICE-F31, SERVICE-F34, APPOINTMENT-F01, APPOINTMENT-F10, APPOINTMENT-F11, APPOINTMENT-F12, APPOINTMENT-F15, PRICING-F07,
 PRICING-F14, PRICING-F15, MODIFIER-F02, MODIFIER-F04, MODIFIER-F05, MODIFIER-F10, COMBO-F04, COMBO-F05, COMBO-F06, COMBO-F15, FLOW-F21, WHATSAPP_INBOX-F04; hub#1198,
@@ -5190,20 +5158,6 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   encender por sus datos. `base.import.list` se re-ejecuta también con `APP_EVENTS`, y `ImportPanel` y
   `BlueprintCardPending` siguen esa lista. Tests: `base/tests/test_blueprint_waits_for_apps.py`, con dos BD reales y el
   worker de verdad; e2e `tests/e2e/base-template-waits-for-apps.spec.ts`.
-- **Campos propios (BASE-F145).** Una app dice qué fichas suyas los admiten (`custom_field_entities` de su `AppConfig`,
-  `base.custom_fields.CustomFieldEntity`) y nada más: no hay lista central. La definición es una sola tabla
-  (`base.models.custom_fields.CustomField`, con el modelo en `entity`) y el valor vive en el `custom_data` de la ficha,
-  bajo el id de su campo: renombrarlo no pierde nada y borrarlo lo quita de todas (`forget_values`). Las lecturas de
-  la app los dan con `base.queries.custom_fields.shown_on` y sus escrituras los comprueban con
-  `base.services.custom_values.set_values`, que toma antes los campos (`hold_fields`) que la ficha. Un permiso propio
-  de la entidad los esconde a quien no lo tiene, también en Ajustes. Viajan solos en la exportación
-  (`base.blueprint.custom_fields`): los campos antes que las fichas de su app y los valores después, con el cambio de
-  la propia ficha. En la lista de sus fichas, `base.queries.custom_field_lists` busca en los de texto (`saying`), filtra
-  por los de selección y de sí o no (`narrowed`) y da a cada fila sus valores para la descarga (`with_values`), y
-  `useCustomFieldList` pone esas columnas y filtros en la tabla; con 20.000 fichas, filtrar tarda unos 2 ms y buscar
-  unos 9 sin índice, así que no lleva ninguno. Son datos internos: ninguna lectura para imprimir, vender o publicar los lleva. En pantalla,
-  `CustomFieldsForm.vue`, `CustomFieldFacts.vue` y `lib/custom-fields.ts`; en la tarjeta del asistente,
-  `base.custom_field_words.said_values`.
 - Frontend: `base/frontend/pages/SettingsPage.vue` (`/settings`, pestaña en el hash `#data`; `/import` y `/export`
   llevan aquí), `components/data/*` y `lib/data.ts`; la tarjeta `components/BlueprintCard.vue` («Ahora
   no» en `localStorage["hub-blueprint-card-dismissed"]`). Tests: `base/tests/test_blueprint.py`,
@@ -5936,7 +5890,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `ASSISTANT_BROWSER_HUBS` (`base/assistant/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
   cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
   `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas (de
-  `operations.json`), las instrucciones, los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
+  `operations.json`), cada app activa por su id, su nombre y para qué sirve, y las apagadas por su nombre
+  (`assistant-apps.ts`, con el `name` y el `summary` de `base.app.list`, leídos una vez por idioma), las instrucciones,
+  los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
   y cinco herramientas: `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, y
   `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla sin guardar. Los
   permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase
@@ -5946,7 +5902,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   lecturas por la API, como la persona (`assistant-card-words.ts`); una lectura sin ruta deja el identificador.
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
-  librería da en `PageCall.files`, y solo va a la API. `ASSISTANT_BROWSER_HUBS=*` lo pone en todos los negocios. Con
+  librería da en `PageCall.files`, y solo va a la API. Una respuesta que trae un fichero entero (`filename`,
+  `content_type` y su contenido en `content_base64`, `content` o `csv`, la forma de toda exportación y de todo PDF del
+  Hub) no la oye el modelo con el fichero: `assistant-read-file.ts` lo saca, el modelo oye el resto y que está bajo la
+  respuesta, y la librería lo deja allí para descargar (`pageReply` con `handed`), con la marca de Excel si es un CSV
+  escrito, como el asistente del servidor (`base/assistant/handed_files.py`). `ASSISTANT_BROWSER_HUBS=*` lo pone en
+  todos los negocios. Con
   `ASSISTANT_SERVER_CHAT_ENABLED=false` (`base/assistant/server_chat.py`; `hub-home.assistant_server`) el chat no corre
   en el servidor: `base.assistant.turn` responde 403 `base.assistant_server_off` y la librería recibe
   `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,
@@ -5956,8 +5917,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
   el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
   `base.operation.index` y `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es
-  JSON Schema). Por entorno, `deploy/app-env.json`: en `pre`, este asistente en todos los negocios y el chat
-  por servidor apagado; en producción, el del servidor solo.
+  JSON Schema). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
+  cada una con la primera frase de su descripción (su docstring, hasta 160 caracteres), para que el modelo vea la que
+  hace de una vez lo que le costaría varias escrituras: sin eso, al cambiar el menú del día con una foto iba elección
+  por elección y no usaba `combo.combo.renew` (hub#5370). Por entorno, `deploy/app-env.json`: en `pre` y en producción,
+  este asistente en todos los negocios y el chat por servidor apagado.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
   modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la
@@ -6020,11 +5984,13 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `base/tests/test_assistant_result_amounts.py`; cada valor de una lista cerrada que nombran las pantallas va
   escrito con ese nombre en el idioma de la persona, en lugar de su código (`base.assistant.screen_words`, con
   la etiqueta de las opciones del modelo que usa la tarjeta, `choice_label` de `live.assistant`; un sí o no conserva su
-  valor, con su nombre bajo `screen_names`), y el nombre que el modelo devuelve donde una herramienta toma ese valor se
+  valor, con su nombre bajo `screen_names`; los valores de un diccionario de claves abiertas, como las acciones de una
+  clave API en cada app, se nombran como su diccionario, por el mismo recorrido, `each_datum` de `live.assistant`), y el nombre que el modelo devuelve donde una herramienta toma ese valor se
   toma como su código, en el chat antes de comprobar los datos y dibujar la tarjeta y en el paso del asistente de una
-  automatización (`base/tests/test_screen_words.py`): lo comprueban
-  `base/tests/test_assistant_screen_names.py` (toda lista cerrada que devuelve una herramienta, la que declara su
-  esquema y la que solo tiene opciones en el modelo, como los días de la semana; las que aún no nombra ninguna app o
+  automatización (`base/tests/test_screen_words.py`), también dentro de un texto JSON que una herramienta toma con los
+  datos de otra operación (marca `json_of`, como la automatización que prueba «Probar»): lo comprueban
+  `base/tests/test_assistant_screen_names.py` (toda lista cerrada que devuelve una herramienta, también bajo claves
+  abiertas y en cada rama de una unión, con `schema_data` de `live.assistant`, la que declara su esquema y la que solo tiene opciones en el modelo, como los días de la semana; las que aún no nombra ninguna app o
   que el esquema no declara van por herramienta en `assistant_closed_lists_known.json`, que solo encoge; un dato que ya
   es un nombre y se llama como una lista de los modelos lleva su propia marca `choices_of`, como el rol de «Mi perfil»,
   `role_name`, que el de un miembro no convierte en lista de códigos),
@@ -6670,9 +6636,6 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.role.update` | F128, F131 |
 | `base.role.delete` | F129 |
 | `base.role.assign` | F130 |
-| `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete` | F145 |
-| `base.record_field.detail`, `base.record_field.find` | F97, F145 |
-| `base.record_field.values` | F35 |
 | `base.role.find`, `base.role.person` | F128, F129, F130 |
 | `base.approval.approvers`, `base.approval.approve`, `base.approval.spend` | F84 |
 | `base.approval.list`, `base.approval.export` | F85 |

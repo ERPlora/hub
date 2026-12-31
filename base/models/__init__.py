@@ -22,7 +22,6 @@ from . import (
     approvals as approvals,
     blueprints as blueprints,
     business_logo as business_logo,
-    custom_fields as custom_fields,
     identity as identity,
     locations as locations,
     profile as profile,
