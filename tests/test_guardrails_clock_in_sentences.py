@@ -21,8 +21,8 @@ from python_sources import production_sources
 #: A format of ``strftime`` that writes an hour.
 HOUR = re.compile(r"%[HI]")
 
-#: Known and still to be fixed in VeriFactu, whose waiting texts other changes are rewording now: the hour the AEAT
-#: asked to wait until, written with its seconds. Fixing it takes it out of this list, and nothing else goes in.
+#: Known and still to be fixed in VeriFactu (hub#5487): the hour the AEAT asked to wait until, written with its seconds.
+#: Fixing it takes it out of this list, and nothing else goes in.
 PENDING_IN_VERIFACTU = ["apps/verifactu/services/sending.py: at"]
 
 
