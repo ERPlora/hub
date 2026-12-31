@@ -71,6 +71,14 @@
     "method": "get",
     "path": "/api/catalog/images/detail"
   },
+  "base.operation.index": {
+    "method": "get",
+    "path": "/api/operations"
+  },
+  "base.operation.describe": {
+    "method": "get",
+    "path": "/api/operations/describe"
+  },
   "base.help.get": {
     "method": "get",
     "path": "/api/help"
@@ -94,6 +102,10 @@
   "base.import.list": {
     "method": "get",
     "path": "/api/settings/data/imports"
+  },
+  "base.import.detail": {
+    "method": "get",
+    "path": "/api/settings/data/imports/detail"
   },
   "base.import.undo": {
     "method": "post",
@@ -134,6 +146,10 @@
   "base.failed_event.list": {
     "method": "get",
     "path": "/api/system/failed-events"
+  },
+  "base.failed_event.detail": {
+    "method": "get",
+    "path": "/api/system/failed-events/detail"
   },
   "base.failed_event.retry": {
     "method": "post",
@@ -1258,6 +1274,10 @@
   "service.grant.adjust": {
     "method": "post",
     "path": "/api/service/grants/adjust"
+  },
+  "service.grant.link": {
+    "method": "post",
+    "path": "/api/service/grants/link"
   },
   "service.grant.redeem": {
     "method": "post",
@@ -3423,6 +3443,10 @@
     "method": "get",
     "path": "/api/devices"
   },
+  "base.device.detail": {
+    "method": "get",
+    "path": "/api/devices/detail"
+  },
   "base.device.rename": {
     "method": "post",
     "path": "/api/devices/rename"
@@ -3514,6 +3538,10 @@
   "base.api_key.list": {
     "method": "get",
     "path": "/api/keys"
+  },
+  "base.api_key.detail": {
+    "method": "get",
+    "path": "/api/keys/detail"
   },
   "base.api_key.create": {
     "method": "post",
