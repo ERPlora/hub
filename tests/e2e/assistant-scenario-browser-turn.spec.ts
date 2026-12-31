@@ -19,8 +19,8 @@ test('the scenario examination reads a turn of the browser’s assistant by oper
   await login(page, A, '/');
   await scripted(page, [
     [['hub_read', { operation: 'demo.item.list', input: { search: name } }]],
-    [['hub_write', { operation: 'demo.item.create', input: {} }]],
-    [['hub_write', { operation: 'demo.item.create!', input: { name } }]],
+    [['hub_write', { operation: 'demo.item.create', input: {}, summary: `Create ${name}` }]],
+    [['hub_write', { operation: 'demo.item.create!', input: { name }, summary: `Create ${name}` }]],
   ]);
   await page.setViewportSize({ width: 1440, height: 900 });
   await openBrowserPanelAtHome(page);

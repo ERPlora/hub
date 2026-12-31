@@ -877,3 +877,53 @@ msgstr "Una automatización espera tu respuesta"
 #: apps.py
 msgid "Does the steps of your automations that need to think: it reads, decides and carries on."
 msgstr "Hace los pasos de tus automatizaciones en los que hay que pensar: lee, decide y sigue."
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Amount"
+msgstr "Importe"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "One of a list"
+msgstr "Opción de una lista"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Yes or no"
+msgstr "Sí o no"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Date"
+msgstr "Fecha"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Time"
+msgstr "Hora"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Date and time"
+msgstr "Fecha y hora"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Number"
+msgstr "Número"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Record"
+msgstr "Registro"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Text"
+msgstr "Texto"
+
+#: screen_lists.py
+msgctxt "automation datum"
+msgid "Empty"
+msgstr "Vacío"

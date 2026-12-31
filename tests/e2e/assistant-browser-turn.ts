@@ -17,7 +17,8 @@ type Raw = Record<string, unknown>;
 
 const KIND: Record<string, Executed['kind']> = { hub_read: 'query', hub_write: 'command' };
 const NOT_CONFIRMED = 'base.assistant_not_confirmed';
-/** A write the page turned down before its card (no such operation, or a read): the person was never asked. */
+/** A write the page turned down before its card (no such operation, a read, or no `summary` for the card): the person
+ *  was never asked. */
 const BEFORE_THE_CARD = 'assistant.page_tool_failed';
 
 const isObject = (value: unknown): value is Raw => typeof value === 'object' && value !== null && !Array.isArray(value);

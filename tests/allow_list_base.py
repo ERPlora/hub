@@ -58,14 +58,31 @@ def file_at_base(path: str, repo: Path = REPO) -> str | None:
     return shown.stdout
 
 
-def added_to_lists(now_text: str, base_text: str | None) -> list[str]:
+def file_at_main(path: str, repo: Path = REPO) -> str | None:
+    """The file's text where HEAD left origin/main; None where it did not exist there, where main is not available, or
+    on main itself, which has no other point to keep anything."""
+    point = git(repo, "merge-base", "HEAD", MAIN)
+    if point.returncode != 0 or point.stdout.strip() == git(repo, "rev-parse", "HEAD").stdout.strip():
+        return None
+    shown = git(repo, "show", f"{point.stdout.strip()}:{path}")
+    return shown.stdout if shown.returncode == 0 else None
+
+
+def added_to_lists(now_text: str, base_text: str | None, main_text: str | None = None) -> list[str]:
     """Each entry a JSON file of lists by key has now that it did not at the base, as ``key: entry``; none where the
-    file is new, which is the list being born."""
+    file is new, which is the list being born. An entry main still has (``main_text``) is not added: a revert puts back
+    what develop dropped and has not reached main yet."""
     if base_text is None:
         return []
     before: dict[str, list[str]] = json.loads(base_text)
+    kept: dict[str, list[str]] = json.loads(main_text) if main_text is not None else {}
     now: dict[str, list[str]] = json.loads(now_text)
-    return sorted(f"{key}: {entry}" for key, entries in now.items() for entry in entries if entry not in before.get(key, ()))
+    return sorted(
+        f"{key}: {entry}"
+        for key, entries in now.items()
+        for entry in entries
+        if entry not in before.get(key, ()) and entry not in kept.get(key, ())
+    )
 
 
 def grep_at_base(pattern: str, *pathspecs: str, repo: Path = REPO) -> list[str]:
