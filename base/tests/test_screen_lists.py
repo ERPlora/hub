@@ -27,6 +27,27 @@ def test_what_an_api_key_publishes_reaches_the_model_as_its_sheet_says_it():
     assert told == {"apps": [{"actions": ["Leer", "Crear", "Modificar", "Borrar"]}]}
 
 
+@pytest.mark.parametrize(
+    ("operation", "answer", "told"),
+    [
+        (
+            "base.api_key.detail",
+            {"scopes": {"customer": ["read", "delete"], "*": ["read"]}},
+            {"scopes": {"customer": ["Leer", "Borrar"], "*": ["Leer"]}},
+        ),
+        (
+            "base.api_key.list",
+            {"keys": [{"scopes": {"sale": ["update"]}}], "grantable": {"*": ["create"]}},
+            {"keys": [{"scopes": {"sale": ["Modificar"]}}], "grantable": {"*": ["Crear"]}},
+        ),
+        ("base.api_key.revoke", {"key": {"scopes": {"*": ["delete"]}}}, {"key": {"scopes": {"*": ["Borrar"]}}}),
+    ],
+)
+def test_what_an_api_key_may_do_in_each_app_reaches_the_model_as_its_sheet_says_it(operation, answer, told):
+    """Each app is a key of its own, not a datum's name: the actions under it are named all the same."""
+    assert read_as(operation, answer, "es") == told
+
+
 def test_an_app_reaches_the_model_by_the_state_the_apps_screen_shows():
     assert read_as("base.app.get", {"state": "blocked"}, "es") == {"state": "Necesita suscripción"}
     assert read_as("base.app.get", {"state": "on"}, "es") == {"state": "Activa"}

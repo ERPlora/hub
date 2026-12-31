@@ -24,30 +24,24 @@ def told_by_name(op: Operation, answer: dict) -> dict:
     if not isinstance(names, dict):
         return answer
     schema = shared.output_schema(op)
-    told = _Told(schema.get("$defs", {}), names)
-    answer = told.take({key: value for key, value in answer.items() if key != shared.SCREEN_NAMES}, schema, "")
+    told = _Told(names)
+    answer = {key: value for key, value in answer.items() if key != shared.SCREEN_NAMES}
+    answer = shared.each_datum(answer, schema, schema.get("$defs", {}), told.leaf)
     left = {path: rest for path, codes in names.items() if (rest := told.left(path, codes))}
     return {**answer, shared.SCREEN_NAMES: left} if left else answer
 
 
 class _Told:
-    """An answer walked with its schema, each code with a name at its path written as that name (``used``)."""
+    """Each code with a name where it is written as that name (``used``)."""
 
-    def __init__(self, defs: dict, names: dict) -> None:
-        self.defs, self.names, self.used = defs, names, set()
+    def __init__(self, names: dict) -> None:
+        self.names, self.used = names, set()
 
-    def take(self, value: Any, prop: dict, path: str) -> Any:
-        prop = shared.fitting(value, prop, self.defs)
-        if isinstance(value, dict):
-            props = prop.get("properties", {})
-            return {key: self.take(inner, props.get(key, {}), f"{path}.{key}" if path else key) for key, inner in value.items()}
-        if isinstance(value, list):
-            items = prop.get("items")
-            return [self.take(item, items if isinstance(items, dict) else {}, path) for item in value]
-        name = self.names.get(path, {}).get(str(value)) if isinstance(value, str | int) else None
+    def leaf(self, value: Any, prop: dict, at: shared.Datum) -> Any:
+        name = self.names.get(at.path, {}).get(str(value)) if isinstance(value, str | int) else None
         if isinstance(value, bool) or not isinstance(name, str) or not _by_name(prop):
             return value
-        self.used.add((path, str(value)))
+        self.used.add((at.path, str(value)))
         return name
 
     def left(self, path: str, codes: Any) -> dict:
@@ -85,31 +79,22 @@ def given_as_codes(ctx: OperationContext, op: Operation, arguments: str) -> str:
         return arguments
     schema = shared.input_schema(op)
     with translation.override(ctx.language):
-        given = _Given(ctx, op, schema.get("$defs", {})).take(data, schema, "", None)
+        given = shared.each_datum(data, schema, schema.get("$defs", {}), _Given(ctx, op).leaf)
     return arguments if given == data else json.dumps(given, ensure_ascii=False)
 
 
 class _Given:
-    """The model's data walked with ``op``'s input schema, each name of a code taken as the code."""
+    """The model's data, each name of a code taken as the code."""
 
-    def __init__(self, ctx: OperationContext, op: Operation, defs: dict) -> None:
-        self.ctx, self.op, self.defs = ctx, op, defs
+    def __init__(self, ctx: OperationContext, op: Operation) -> None:
+        self.ctx, self.op = ctx, op
 
-    def take(self, value: Any, prop: dict, name: str, mark: str | None) -> Any:
-        prop = shared.fitting(value, prop, self.defs)
-        mark = prop.get(shared.CHOICES_OF, mark)
-        if isinstance(value, dict):
-            props, others = prop.get("properties", {}), prop.get("additionalProperties")
-            others = others if isinstance(others, dict) else {}
-            return {key: self.take(inner, props.get(key, others), key, None) for key, inner in value.items()}
-        if isinstance(value, list):
-            items = prop.get("items")
-            return [self.take(item, items if isinstance(items, dict) else {}, name, mark) for item in value]
+    def leaf(self, value: Any, prop: dict, at: shared.Datum) -> Any:
         if not isinstance(value, str) or not value.strip():
             return value
         if shared.REFERS in prop:
             return self._found(value, prop)
-        return self._coded(value, name, mark, closed_codes(self.op, name, mark, prop))
+        return self._coded(value, at.name, at.mark, closed_codes(self.op, at.name, at.mark, prop))
 
     def _coded(self, value: str, name: str, mark: str | None, codes: tuple | None) -> Any:
         if not codes or value in codes:

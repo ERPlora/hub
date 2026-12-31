@@ -5956,11 +5956,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `base/tests/test_assistant_result_amounts.py`; cada valor de una lista cerrada que nombran las pantallas va
   escrito con ese nombre en el idioma de la persona, en lugar de su código (`base.assistant.screen_words`, con
   la etiqueta de las opciones del modelo que usa la tarjeta, `choice_label` de `live.assistant`; un sí o no conserva su
-  valor, con su nombre bajo `screen_names`), y el nombre que el modelo devuelve donde una herramienta toma ese valor se
+  valor, con su nombre bajo `screen_names`; los valores de un diccionario de claves abiertas, como las acciones de una
+  clave API en cada app, se nombran como su diccionario, por el mismo recorrido, `each_datum` de `live.assistant`), y el nombre que el modelo devuelve donde una herramienta toma ese valor se
   toma como su código, en el chat antes de comprobar los datos y dibujar la tarjeta y en el paso del asistente de una
   automatización (`base/tests/test_screen_words.py`): lo comprueban
-  `base/tests/test_assistant_screen_names.py` (toda lista cerrada que devuelve una herramienta, la que declara su
-  esquema y la que solo tiene opciones en el modelo, como los días de la semana; las que aún no nombra ninguna app o
+  `base/tests/test_assistant_screen_names.py` (toda lista cerrada que devuelve una herramienta, también bajo claves
+  abiertas y en cada rama de una unión, con `schema_data` de `live.assistant`, la que declara su esquema y la que solo tiene opciones en el modelo, como los días de la semana; las que aún no nombra ninguna app o
   que el esquema no declara van por herramienta en `assistant_closed_lists_known.json`, que solo encoge; un dato que ya
   es un nombre y se llama como una lista de los modelos lleva su propia marca `choices_of`, como el rol de «Mi perfil»,
   `role_name`, que el de un miembro no convierte en lista de códigos),
