@@ -2,7 +2,7 @@
 summed up in a balance of income and expenses (WORKBOOK.md)."""
 
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import ngettext_lazy, pgettext_lazy
+from django.utils.translation import ngettext_lazy
 from live.meta import BellCounter, Category, Help, LiveAppConfig, Nav, Widget
 
 from apps.expense.events import EXPENSE_EVENTS, SETTINGS_UPDATED
@@ -71,22 +71,12 @@ class ExpenseConfig(LiveAppConfig):
         "hub_employee": [],
         "hub_accountant": ["expense.view", "expense.view_balance"],
     }
-    # Closed lists no model field holds: the balance's periods, what its result is, how a bank charge
-    # stands and how a document is shown.
+    # Closed lists no model field holds: the balance's periods, what its result is and how a bank charge stands.
     choices = {
         "charge_status": (
             ("missing", _("Without an invoice")),
             ("matched", _("With an invoice")),
             ("not_needed", _("Needs no invoice")),
-        ),
-        "preview": (
-            ("image", pgettext_lazy("kind of document", "Image")),
-            ("pdf", pgettext_lazy("kind of document", "PDF")),
-            ("text", pgettext_lazy("kind of document", "Text")),
-            ("table", pgettext_lazy("kind of document", "Table")),
-            ("json", pgettext_lazy("kind of document", "Data (JSON)")),
-            ("audio", pgettext_lazy("kind of document", "Audio")),
-            ("video", pgettext_lazy("kind of document", "Video")),
         ),
         "period": PERIOD_NAMES,
         "result_is": (

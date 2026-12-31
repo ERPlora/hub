@@ -6,6 +6,7 @@ import datetime as dt
 import json
 
 import pytest
+from django.utils import translation
 from live import assistant as shared
 from live.operations import get
 
@@ -21,7 +22,9 @@ from apps.expense.tests.conftest import (
     ready_to_confirm,
 )
 from base import assistant
+from base.screen_lists import SCREEN_LISTS
 from base.tests.assistant_context import asked, said_yes, turn
+from base.tests.test_assistant_screen_names import closed_lists
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
 
@@ -228,3 +231,13 @@ def test_the_model_reads_the_state_of_a_charge_in_the_words_of_its_screen():
     heard = plan["append"][0]["content"]
     assert "RECIBO IBERDROLA CLIENTES" in heard
     assert "Sin factura" in heard
+
+
+@pytest.mark.parametrize(("name", "path"), [("expense.expense.file", "preview"), ("expense.folder.list", "files[].preview")])
+def test_the_model_reads_the_kind_of_a_document_in_the_words_of_the_files_screen(name, path):
+    op = get(name)
+    [kind] = [closed for closed in closed_lists(op) if closed.path == path]
+    with translation.override("es"):
+        named = {code: shared.screen_name(op, kind.name, kind.mark, code) for code in kind.values}
+        assert named == {code: str(label) for code, label in SCREEN_LISTS["file_preview"]}
+        assert named["table"] == "Hoja de cálculo"
