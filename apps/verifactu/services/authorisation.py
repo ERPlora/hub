@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
-from live.operations import operation
+from live.operations import Hidden, operation
 
 from apps.verifactu import erplora_route, representation
 from apps.verifactu.models.audit import Event
@@ -194,10 +194,8 @@ def _to_send(ctx: OperationContext, data: RepresentationSubmitIn) -> tuple[UUID,
     permission=CONFIGURE,
     input=RepresentationRecordIn,
     output=ConfigOut,
-    ai={
-        "description": "Not an assistant tool: keeps what ERPlora answered to verifactu.representation.submit.",
-        "risk": "high",  # an automation never says that an authorisation was sent
-    },
+    # Only the platform keeps what ERPlora answered, and an automation never says on its own that one was sent.
+    ai=Hidden(reason="system", risk="high"),
 )
 def record_representation(ctx: OperationContext, data: RepresentationRecordIn) -> ConfigOut:
     config = _config()

@@ -9,7 +9,7 @@ from django.apps import apps
 from django.conf import settings
 from django.utils import translation
 from live.live_registry import live_registry
-from live.operations import INTERNAL
+from live.operations import INTERNAL, Hidden
 from live.meta import (
     Category,
     LiveAppConfig,
@@ -186,6 +186,9 @@ INTERNAL_ONES = {
     "verifactu.sending.claim",
     "verifactu.sending.record",
 }
+#: What only the platform runs, kept from the assistant with its reason: keeping what ERPlora answered to an
+#: authorisation, which no automation may claim on its own.
+HIDDEN = {"verifactu.representation.record": Hidden(reason="system", risk="high")}
 HIGH = {
     "verifactu.record.correct",
     "verifactu.record.cancel",
@@ -204,7 +207,6 @@ HIGH = {
     "verifactu.config.sync",
     "verifactu.config.follow_deployment",
     "verifactu.representation.submit",
-    "verifactu.representation.record",
 }
 
 
@@ -214,8 +216,9 @@ def test_every_operation_is_described_for_the_assistant():
     ops = {name: op for name, op in registry.items() if name.startswith("verifactu.")}
     assert set(ops) == OPERATIONS
     assert {name for name, op in ops.items() if op.ai is INTERNAL} == INTERNAL_ONES
+    assert {name: op.ai for name, op in ops.items() if isinstance(op.ai, Hidden)} == HIDDEN
     for name, op in ops.items():
-        if name in INTERNAL_ONES:
+        if name in INTERNAL_ONES or name in HIDDEN:
             continue
         assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), (
             name
