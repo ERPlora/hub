@@ -42,3 +42,9 @@ export async function followTurn(screen: TurnScreen, limitMs: number): Promise<{
   }
   return { cards, ended: false };
 }
+
+/** The cards a turn has brought so far: the ones the server announced over the wire; the browser's assistant draws its
+ *  card in the page with nothing on the wire, so one on view is a new card (the one decided has gone by then). */
+export function cardsSoFar(turn: { browser: boolean; announced: number; decided: number }): number {
+  return turn.browser ? turn.decided + 1 : turn.announced;
+}

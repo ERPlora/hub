@@ -157,4 +157,8 @@ describe('hubShellCommand', () => {
       env: { PATH: '/bin', QA_FILE: '/tmp/x.json' },
     });
   });
+
+  it('runs it in the business it is given', () => {
+    expect(hubShellCommand('print(1)', {}, {}, 'b').args).toEqual(['run', 'python', 'manage.py', 'shell', '--hub', 'b', '-c', 'print(1)']);
+  });
 });

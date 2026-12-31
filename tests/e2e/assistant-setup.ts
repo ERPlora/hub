@@ -143,7 +143,7 @@ export function missingFor(probe: Probe, run: SetupRun): string[] {
 export type ShellCommand = { file: string; args: string[]; env: Record<string, string> };
 
 /** How `script` runs in the Hub's shell on `a`, from its checkout: `env` without its unset variables, `extra` on top. */
-export function hubShellCommand(script: string, env: Record<string, string | undefined>, extra: Record<string, string>): ShellCommand {
+export function hubShellCommand(script: string, env: Record<string, string | undefined>, extra: Record<string, string>, hub = 'a'): ShellCommand {
   const base = Object.fromEntries(Object.entries(env).filter((entry): entry is [string, string] => entry[1] !== undefined));
-  return { file: 'uv', args: ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', script], env: { ...base, ...extra } };
+  return { file: 'uv', args: ['run', 'python', 'manage.py', 'shell', '--hub', hub, '-c', script], env: { ...base, ...extra } };
 }
