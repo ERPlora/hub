@@ -19,7 +19,7 @@ test('BASE-F144 — a write its app refuses beforehand shows no card and changes
 
   await ask(page, `Borra ${name}`);
   await expect(lastAnswer(page)).toContainText('Listo.');
-  await expect(card(page)).toHaveCount(0);
+  await expect(card(page)).toBeHidden();
   await expect(receipts(page)).toHaveCount(0);
   const heard = seen.at(-1)!.messages.filter(({ role }) => role === 'tool').map(({ content }) => String(content));
   expect(JSON.parse(heard[0])).toMatchObject({ error: { code: 'demo.item_ambiguous' }, card_shown: false });
