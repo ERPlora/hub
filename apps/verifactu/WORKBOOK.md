@@ -767,7 +767,8 @@ Pasos:
    «Sale solo en la próxima pasada, en orden y declarado como envío tardío si ya falló antes. No tienes que hacer
    nada.»; si espera a que se resuelva algo (un rechazo de la pasarela, que no se reenvía solo; la autorización; la
    vía; el servidor), «Sale solo, en orden y declarado como envío tardío, en cuanto se resuelva.». Debajo, el
-   «Próximo intento».
+   «Próximo intento»: la hora a la que sale de verdad, nunca antes de la hora hasta la que la AEAT pidió esperar. La
+   columna «Próximo intento» de **Contingencia** dice la misma hora.
 4. En un negocio de fuera de España dice solo «este negocio no está en España: VeriFactu solo es para negocios de
    España, así que no se envía nada a la AEAT», sin próximo intento ni botones para enviar, subsanar o anular:
    nunca sale.

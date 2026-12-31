@@ -28,6 +28,7 @@ from base.text_search import contains_text
 
 from .country import outside_spain
 from .events import event_out
+from .next_attempt import next_attempt
 from .reads import VIEW, page
 from .route import config_row, waiting_of
 
@@ -323,7 +324,7 @@ def get_record(ctx: OperationContext, data: RecordGetIn) -> RecordOut:
         envelope=single_envelope(record),
         attempts=record.attempts,
         # A refusal of the gateway waits for a change, never on a timer (services.sending.prepare).
-        next_attempt_at=record.next_attempt_at
+        next_attempt_at=next_attempt(record)
         if spanish and record.status in Record.UNSENT and record.wait_reason != "refused"
         else None,
         transmitted_at=record.transmitted_at,
