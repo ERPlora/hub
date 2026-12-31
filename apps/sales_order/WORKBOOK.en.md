@@ -188,14 +188,16 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:10f35132db4e -->
+<!-- from WORKBOOK.md sha256:963ea2d68d21 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
 Steps:
 1. With the customer chosen, **Usual** shows what they usually order with the quantity of the last time; a new customer
    says "Nothing ordered yet" with "See the catalog".
-2. In **Catalog**, choose a category or "All"; with the magnifier, search the whole catalog.
+2. In **Catalog**, choose a category or "All"; with the magnifier, search the whole catalog. Each shows its own:
+   **Catalog** the category chosen, also after searching with the magnifier, and the magnifier what was typed in it.
+   With each customer, the catalog starts on "All".
 3. Put the number of boxes of each product with − and + or by typing it, also with the thousands mark ("1.000" in
    Spanish is a thousand boxes): the line comes out in the order with its amount. Its price is the price list's for
    those boxes: with a volume price ("from 10"), the line moves to it on reaching that quantity and back to the one
