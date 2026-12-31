@@ -12,14 +12,13 @@ import { ApiError, type LiveClient } from '@erplora/ui/sdk';
 import type { SessionMe } from '@erplora/ui/shell';
 import type { Router } from 'vue-router';
 
-import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { type AskApproval, questionOf, withApproval } from './approval';
 import { answerTold, type AnswerWords, answerWords } from './assistant-answer';
 import { appsTold } from './assistant-apps';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
 import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { drawnCard } from './assistant-card-preview';
-import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
+import { CONTRACTS_TOLD, contractsOf, operationsCatalog } from './assistant-catalog';
 import { withoutDays } from './assistant-days';
 import { operationNamed, type Operations, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
