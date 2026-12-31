@@ -47,6 +47,7 @@ describe('OrderPanel (SALES_ORDER-F04, F05, F06)', () => {
     s.draft.editing.value = { id: 'o142', number: 'P-2026-0142' };
     await flush();
     expect(s.find('sales-order-panel-title').text()).toBe('Cambiar P-2026-0142');
+    expect(s.find('sales-order-panel-title').find('.ep-text-whole').text()).toBe('P-2026-0142');
   });
 
   it('keeps the order on screen when it could not be saved, with «Reintentar»', async () => {

@@ -452,7 +452,6 @@ ion-modal.pos-sheet .pos-table-tile__number,
 ion-modal.pos-sheet .pos-table-tile__zone,
 ion-modal.pos-sheet .pos-table-tile__pax {
   max-width: 100%;
-  overflow-wrap: break-word;
 }
 ion-modal.pos-sheet .pos-table-tile__number {
   font-size: 1.05rem;
@@ -488,7 +487,6 @@ ion-modal.pos-sheet .pos-table-tile__hold {
 }
 ion-modal.pos-sheet .pos-table-tile__holder {
   min-width: 0;
-  overflow-wrap: break-word;
 }
 ion-modal.pos-sheet .pos-table-tile__time {
   flex: none;

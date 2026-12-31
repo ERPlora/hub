@@ -5,7 +5,7 @@
 // saved.
 // While it has something not saved, leaving the screen asks first. While a discount is refused, neither goes on: the
 // person is taken to that discount instead.
-import { DateField, EmptyState, InlineFeedback } from '@erplora/ui/components';
+import { DateField, EmptyState, InlineFeedback, TextWithCodes } from '@erplora/ui/components';
 import { useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner, IonTextarea } from '@ionic/vue';
 import { computed, useTemplateRef } from 'vue';
@@ -58,7 +58,7 @@ function unlessRefused(then: () => void): void {
         data-testid="sales-order-panel-title"
         class="order-panel__title"
       >
-        {{ draft.editing.value ? $t('sales_order.new.editTitle', { number: draft.editing.value.number }) : $t('sales_order.panel.title') }}
+        <TextWithCodes :text="draft.editing.value ? $t('sales_order.new.editTitle', { number: draft.editing.value.number }) : $t('sales_order.panel.title')" />
       </h2>
       <span
         data-testid="sales-order-panel-customer"

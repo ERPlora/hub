@@ -108,7 +108,7 @@ function onInput(event: CustomEvent<{ value?: string | null }>): void {
           :aria-pressed="choice?.kind === 'department' && choice.id === row.id ? 'true' : 'false'"
           @click="choice = { kind: 'department', id: row.id }"
         >
-          <span class="pos-choice__name">{{ row.name }}</span>
+          <span class="pos-choice__name ep-text-words">{{ row.name }}</span>
           <span
             v-if="row.tax_rate_pct !== null"
             class="pos-choice__rate"
@@ -134,9 +134,10 @@ function onInput(event: CustomEvent<{ value?: string | null }>): void {
 }
 .pos-choice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
+  gap: 0.1rem 0.4rem;
   min-height: 3rem;
   padding: 0.5rem 0.65rem;
   font: inherit;
@@ -153,8 +154,12 @@ function onInput(event: CustomEvent<{ value?: string | null }>): void {
   background: color-mix(in srgb, var(--ion-color-primary, #0091ce) 10%, transparent);
   border-color: var(--ion-color-primary, #0091ce);
 }
+/* Never narrower than its longest word: a rate that does not fit beside it goes under. `clip` and not `hidden`, which
+   would let it shrink below that word. */
 .pos-choice__name {
-  overflow: hidden;
+  flex: 1;
+  max-width: 100%;
+  overflow: clip;
   font-weight: 600;
   text-overflow: ellipsis;
 }
