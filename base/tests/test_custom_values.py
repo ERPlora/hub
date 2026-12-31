@@ -5,6 +5,8 @@ from dataclasses import replace
 
 import pytest
 from django.apps import apps
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from live.context import OperationContext
 from live.errors import InvalidPayload, PermissionDenied
 
@@ -12,6 +14,7 @@ from apps.customer.models import Customer
 from base.queries.custom_fields import shown_on, values_by_name
 from base.schemas.custom_fields import CustomFieldValueIn
 from base.services.custom_values import hold_sent, move_values, put_sent, set_values
+from base.tenancy.context import current_alias
 from base.tenancy.tests.business import A, HUB_DB, in_business_a
 from base.tests.custom_field_cards import card, custom_field
 
@@ -58,14 +61,14 @@ def test_what_a_change_sends_is_said_as_the_column_it_changes():
     assert ana.custom_data == {str(pet.id): "Rex"}
 
 
-def test_only_the_fields_a_change_sends_are_held(django_assert_num_queries):
+def test_only_the_fields_a_change_sends_are_held():
     pet = custom_field("Pet")
-    with django_assert_num_queries(0):
+    with CaptureQueriesContext(connections[current_alias()]) as queries:
         hold_sent(Customer, None)
         hold_sent(Customer, [])
-    with django_assert_num_queries(1) as held:
+        assert len(queries) == 0
         hold_sent(Customer, sent((pet, "Rex")))
-    assert "FOR UPDATE" in held[0]["sql"]
+    assert ["FOR UPDATE" in query["sql"] for query in queries.captured_queries] == [True]
 
 
 def test_a_refused_value_names_every_problem_and_changes_nothing():
