@@ -28,7 +28,7 @@ const router = useRouter();
 const client = useLiveClient();
 
 /** The first member by name: whether there is anyone, and whom to show when the address names nobody. */
-const { data: first, status } = useLive('staff.member.list', { sort: 'name', limit: 1 });
+const { data: first, status, pending } = useLive('staff.member.list', { sort: 'name', limit: 1 });
 const findMembers = asCombo(memberSearch(client));
 
 /** The member the address names, if any. */
@@ -60,7 +60,7 @@ const member = computed<Shown | null>(() => {
 /** The Member field's choice. */
 const choice = computed<ComboOption | null>(() => (member.value ? { id: member.value.id, label: member.value.name } : null));
 const nobody = computed(() => first.value !== undefined && first.value.total === 0);
-const waiting = computed(() => (status.value === 'loading' && !first.value) || (named.value !== '' && !member.value));
+const waiting = computed(() => (pending.value && !first.value) || (named.value !== '' && !member.value));
 
 // A schedule opened on the first member by name: the address names that member before the record, so its link shows
 // the same list.

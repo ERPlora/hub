@@ -71,7 +71,7 @@ watch(
   () => (pages.value = 1),
 );
 const windows = computed(() => Array.from({ length: pages.value }, (_, i) => ({ limit: PAGE, offset: i * PAGE })));
-const { data: messages, status: messagesStatus, error: messagesError } = useLiveList(
+const { data: messages, status: messagesStatus, pending: messagesPending, error: messagesError } = useLiveList(
   'whatsapp_inbox.message.list',
   () => ({ id: props.conversationId }),
   () => windows.value,
@@ -285,7 +285,7 @@ async function removeNote(note: NoteOut): Promise<void> {
         ref="thread"
         :messages="messages?.rows ?? []"
         :notes="notes?.rows ?? []"
-        :loading="messagesStatus === 'loading'"
+        :loading="messagesPending"
         :error="messagesError && !detailError ? messagesError.message : undefined"
         :has-more="hasMore"
         :reconnect-needed="props.channel?.status === 'reconnect_needed'"

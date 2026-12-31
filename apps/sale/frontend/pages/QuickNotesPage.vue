@@ -26,7 +26,7 @@ const { confirm } = useConfirm();
 // `search` of QuickNoteListIn takes 80 characters.
 const table = useServerTable({ operation: 'sale.quick_note.list', sort: 'sort_order', sortForm: 'split', maxSearch: 80 });
 const paging = tablePaging(table);
-const { data: result, status, error, refresh } = useLiveList('sale.quick_note.list', () => table.query.value as QuickNoteListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('sale.quick_note.list', () => table.query.value as QuickNoteListIn, () => table.windows.value);
 
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
@@ -121,7 +121,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuickNoteOut }): v
       :total="result?.total ?? 0"
       v-bind="paging"
       :entity-label="{ one: $t('sale.quickNotes.entity.one'), many: $t('sale.quickNotes.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :addable="canManage"
       :row-clickable="canManage"

@@ -44,7 +44,7 @@ const canBook = computed(() =>
 
 // The templates list takes a search, a sort (by name at first) and a page, all the server's.
 const table = useServerTable({ sort: 'name', sortForm: 'split', maxSearch: 120 });
-const { data: templates, status, refresh } = useLiveList(
+const { data: templates, status, pending, refresh } = useLiveList(
   'whatsapp_inbox.template.list',
   () => table.query.value as TemplateListIn,
   () => table.windows.value,
@@ -214,7 +214,7 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
         :sort="table.sort.value"
         :sort-dir="table.dir.value"
         :entity-label="{ one: $t('whatsapp_inbox.templates.entity.one'), many: $t('whatsapp_inbox.templates.entity.many') }"
-        :loading="status === 'loading'"
+        :loading="pending"
         :error="status === 'error' ? $t('whatsapp_inbox.templates.loadError') : undefined"
         :search-placeholder="$t('whatsapp_inbox.templates.search')"
         :labels="{ add: $t('whatsapp_inbox.templates.add'), loadError: $t('whatsapp_inbox.templates.loadError'), retry: $t('whatsapp_inbox.live.retry') }"

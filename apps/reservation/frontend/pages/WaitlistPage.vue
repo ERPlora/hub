@@ -59,7 +59,7 @@ function onFilters(next: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(next).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList(
+const { data: result, status, pending, error, refresh } = useLiveList(
   'reservation.waitlist.list',
   () => table.query.value,
   () => table.windows.value,
@@ -230,7 +230,7 @@ async function confirmRemove(): Promise<void> {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('reservation.waitlist.entity.one'), many: $t('reservation.waitlist.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('reservation.waitlist.loadError') : undefined"
       :addable="canChange"
       :actions="actions"

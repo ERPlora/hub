@@ -46,7 +46,7 @@ function useTemplateList() {
     starting: computed(() => list.value.find((row) => row.is_default)),
     arrived: computed(() => !live || !!live.data.value),
     /** What it says is what the server says now, not what it said before the sheet was left. */
-    current: computed(() => !live || (!!live.data.value && live.status.value !== 'loading')),
+    current: computed(() => !live || (!!live.data.value && !live.pending.value)),
     error: computed(() => live?.error.value ?? null),
     again: () => live?.refresh(),
     none: !live,

@@ -40,7 +40,7 @@ const canConfigure = computed(() => session.can('verifactu.configure'));
 const { confirm } = useConfirm();
 const tab = shallowRef<'erplora' | 'own'>('erplora');
 
-const { data: config, status, error } = useLive('verifactu.config.get', () => ({}));
+const { data: config, status, pending, error } = useLive('verifactu.config.get', () => ({}));
 const upload = useCommand('verifactu.certificate.upload');
 const remove = useCommand('verifactu.certificate.remove');
 const busy = computed(() => upload.pending.value || remove.pending.value);
@@ -144,7 +144,7 @@ async function removeCertificate(): Promise<void> {
       :error="error"
     />
     <div
-      v-if="!config && status === 'loading'"
+      v-if="!config && pending"
       class="ion-text-center ion-padding"
     >
       <ion-spinner />

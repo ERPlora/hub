@@ -27,7 +27,7 @@ const locale = useLocale();
 const taxName = useTaxName();
 const term = shallowRef('');
 useSearchbarName(useTemplateRef('bar'), () => t('sale.pos.departmentSearch'));
-const { data, status, error } = useLive('sale.department.list', () => ({
+const { data, status, pending, error } = useLive('sale.department.list', () => ({
   search: term.value,
   sort: 'sort_order' as const,
   dir: 'asc' as const,
@@ -75,7 +75,7 @@ function onInput(event: CustomEvent<{ value?: string | null }>): void {
         @ion-input="onInput"
       />
       <div
-        v-if="status === 'loading' && !rows.length"
+        v-if="pending && !rows.length"
         class="pos-choices__state"
       >
         <ion-spinner />

@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { shallowRef } from 'vue';
 
+import { BYE, flush } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { errorFrame, mountComposable } from '../__tests__/mount-sale';
 import { type LoadMoreList, useLoadMoreList } from './useLoadMoreList';
 
@@ -101,5 +102,18 @@ describe('useLoadMoreList', () => {
     expect(s.list().status.value).toBe('error');
     expect(s.list().error.value?.code).toBe('app_inactive');
     expect(s.list().rows.value).toEqual([row('a'), row('b')]);
+  });
+
+  it('without the connection, a new query not read yet is pending, never an answer of none (hub#5461)', async () => {
+    const s = await setup();
+    await s.result(OP, { rows: [row('a'), row('b')], total: 3, limit: 2, offset: 0 });
+    expect(s.list().pending.value).toBe(false);
+    s.net.lastStream().push(BYE);
+    await flush();
+    s.query.value = { status: 'closed' };
+    await flush();
+    expect(s.list().status.value).toBe('reconnecting');
+    expect(s.list().pending.value).toBe(true);
+    expect(s.list().rows.value).toEqual([]);
   });
 });

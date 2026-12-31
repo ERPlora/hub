@@ -176,7 +176,7 @@ const meta = (row: OrderRow) => {
       </div>
     </ion-item>
     <p
-      v-if="checks.status.value !== 'loading' && !rows.length"
+      v-if="!checks.pending.value && !rows.length"
       class="pos-checks__hint pos-checks__hint--center"
       data-testid="pos-checks-empty"
     >

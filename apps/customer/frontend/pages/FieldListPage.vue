@@ -48,7 +48,7 @@ const query = computed(
     }) as FieldListIn,
 );
 const tableLink = listLink('customer.field.list', () => query.value);
-const { data: result, status, error, refresh } = useLiveList('customer.field.list', () => query.value, () => list.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('customer.field.list', () => query.value, () => list.windows.value);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
 const columns = computed<DataTableColumn<FieldRow>[]>(() => [
@@ -125,7 +125,7 @@ const { actions, record, shown: editing, open: formOpen, show: edit, create, del
       :sort="list.sort.value"
       :sort-dir="list.dir.value"
       :entity-label="{ one: $t('customer.fields.entity.one'), many: $t('customer.fields.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' ? error?.message : undefined"
       :addable="canConfigure"
       :actions="actions"
