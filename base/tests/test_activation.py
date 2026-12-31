@@ -44,12 +44,12 @@ def test_the_roots_are_the_modules_on_that_no_other_module_on_needs():
     assert activation.roots(["tax", "customer"], GRAPH) == {"tax", "customer"}
 
 
-def test_every_module_on_has_21_roots_of_33_on_main():
+def test_every_module_on_has_22_roots_of_34_on_main():
     graph = activation.module_graph()
-    assert len(graph) == 33
+    assert len(graph) == 34
     # Sales orders requires Price lists: Price lists is no root, Sales orders is.
     assert sorted(activation.roots(graph, graph)) == [
-        "attendance", "chat", "combo", "demo", "email_inbox", "expense", "flow", "kitchen",
+        "agent", "attendance", "chat", "combo", "demo", "email_inbox", "expense", "flow", "kitchen",
         "modifier", "online_booking", "online_order", "printing", "redsys", "reports", "reservation",
         "sales_order", "task", "tip", "verifactu", "website", "whatsapp_inbox",
     ]  # fmt: skip

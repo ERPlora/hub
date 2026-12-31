@@ -43,6 +43,8 @@ KNOWN_FILE = Path(__file__).with_name("assistant_said_as_said_known.json")
 
 #: The texts a rule above would count whose card does not say the words for a record, by tool and path, and why.
 NOT_COUNTED = {
+    "agent.assignment.assign:app": "the id of an app the agent works in, a code its card says by the app's name",
+    "agent.assignment.unassign:app": "the id of an app the agent works in, a code its card says by the app's name",
     "base.file.create_folder:parent": "a path of the business's files, looked up before the card by its own check",
     "cash_register.movement.add:app": "the registry name of the app that records the line, a code",
     "combo.combo.renew:courses[].group": "the card's own summary names each course the menu has by that name",
