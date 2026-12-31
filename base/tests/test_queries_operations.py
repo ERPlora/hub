@@ -28,18 +28,24 @@ def written(folder, settings):
     settings.OPERATIONS_CATALOG_DIR = folder
 
 
-def ask(name: str, *permissions: str, **data) -> dict:
+DATA = {
+    "base.operation.describe": {"app": "sale"},
+    "base.operation.words": {"operation": "sale.sale.create"},
+}
+
+
+def ask(name: str, *permissions: str, language: str = "en", **data) -> dict:
     op = get(name)
-    ctx = OperationContext(scope=A, actor="ana", permissions=frozenset(permissions or {"base.view_home"}))
+    ctx = OperationContext(scope=A, actor="ana", permissions=frozenset(permissions or {"base.view_home"}), language=language)
     return op(ctx, op.input(**data)).model_dump(mode="json")
 
 
-@pytest.mark.parametrize("name", ["base.operation.index", "base.operation.describe"])
+@pytest.mark.parametrize("name", ["base.operation.index", "base.operation.describe", "base.operation.words"])
 def test_they_are_reads_of_whoever_sees_the_home_and_no_tool_of_the_server_s_assistant(name):
     op = get(name)
     assert (op.kind, op.permission, op.ai) == ("query", get("base.help.get").permission, INTERNAL)
     with pytest.raises(PermissionDenied):
-        ask(name, "sale.view", **({"app": "sale"} if name.endswith("describe") else {}))
+        ask(name, "sale.view", **DATA.get(name, {}))
 
 
 def apps_of(index: str) -> set[str]:
@@ -70,3 +76,11 @@ def test_describe_tells_the_contracts_named():
 def test_describe_takes_up_to_twenty_names():
     with pytest.raises(ValidationError):
         ask("base.operation.describe", app="sale", operations=["sale.sale.list"] * 21)
+
+
+def test_the_words_of_an_operation_are_in_the_language_of_the_person():
+    said = {
+        language: ask("base.operation.words", language=language, operation="inventory.product.create")["fields"]["price"]
+        for language in ("es", "en")
+    }
+    assert (said["es"]["label"], said["en"]["label"], said["es"]["money"]) == ("Precio", "Price", True)

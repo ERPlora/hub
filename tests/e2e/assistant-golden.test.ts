@@ -78,11 +78,11 @@ describe('runEveryStep', () => {
 
 describe('goldenCommand and GOLDEN_PY', () => {
   it('runs a batch in the business as its owner: the setup by the tool runner, the golden path through the assistant\'s turn', () => {
-    const command = goldenCommand({ file: '/tmp/steps.json', mode: 'golden', language: 'es' }, { PATH: '/bin', GONE: undefined });
+    const command = goldenCommand({ file: '/tmp/steps.json', mode: 'golden', language: 'es', through: 'turn' }, { PATH: '/bin', GONE: undefined });
     expect(command).toEqual({
       file: 'uv',
       args: ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', GOLDEN_PY],
-      env: { PATH: '/bin', QA_GOLDEN_FILE: '/tmp/steps.json', QA_GOLDEN_MODE: 'golden', QA_GOLDEN_LANGUAGE: 'es' },
+      env: { PATH: '/bin', QA_GOLDEN_FILE: '/tmp/steps.json', QA_GOLDEN_MODE: 'golden', QA_GOLDEN_LANGUAGE: 'es', QA_GOLDEN_THROUGH: 'turn', QA_GOLDEN_HUB: 'a' },
     });
     expect(GOLDEN_PY).toContain('get_operation("base.assistant.turn")');
     expect(GOLDEN_PY).toContain('shared.run_tool(ctx, get_operation(step["tool"])');
@@ -92,13 +92,27 @@ describe('goldenCommand and GOLDEN_PY', () => {
     expect(parsed.status, parsed.stderr).toBe(0);
   });
 
+  it('runs the golden path by the tool runner when it is not through the turn, so it never needs the server\'s chat', () => {
+    const command = goldenCommand({ file: '/tmp/steps.json', mode: 'golden', language: 'es', through: 'runner' }, {});
+    expect(command.env.QA_GOLDEN_THROUGH).toBe('runner');
+    expect(GOLDEN_PY).toMatch(/run_one = through_turn if golden and os\.environ\["QA_GOLDEN_THROUGH"\] == "turn" else by_runner/);
+  });
+
+  it('runs the batch in the business of the run, as its owner, and by the tool runner unless told otherwise', () => {
+    const command = goldenCommand({ file: '/tmp/steps.json', mode: 'setup', language: 'es', hub: 'b' }, {});
+    expect(command.args.slice(4, 6)).toEqual(['--hub', 'b']);
+    expect(command.env).toMatchObject({ QA_GOLDEN_HUB: 'b', QA_GOLDEN_THROUGH: 'runner' });
+    expect(GOLDEN_PY).toContain('scope = Scope("host", os.environ["QA_GOLDEN_HUB"])');
+    expect(GOLDEN_PY).toContain('Membership.objects.filter(host=os.environ["QA_GOLDEN_HUB"], role=Membership.Role.OWNER)');
+  });
+
   it('runs a step that reaches the business from outside as the platform, never as the owner', () => {
     expect(GOLDEN_PY).toMatch(/if step\.get\("outside"\):\s+return .*from_outside\(step/);
     expect(GOLDEN_PY).toContain('actor="qa-" + uuid.uuid4().hex');
   });
 
   it('goes on with a setup after a step that raises, and stops a golden path there', () => {
-    expect(GOLDEN_PY).toMatch(/if run_one is through_turn:\s+break/);
+    expect(GOLDEN_PY).toMatch(/if golden:\s+break/);
   });
 
   it('reads what each step answered from the shell\'s last line', () => {

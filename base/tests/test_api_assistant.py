@@ -480,8 +480,8 @@ EXCERPT = {
     "score": 0.91,
     "lang": "es",
 }
-#: What the model reads of it: the excerpt with the line its answer cites it by (hub#1079).
-CITED = {**EXCERPT, "cite": "Fuente: Caja > Abrir la caja"}
+#: What the model reads of it: the excerpt without the code of its source, with the line its answer cites it by (hub#1079).
+CITED = {**{key: value for key, value in EXCERPT.items() if key != "source"}, "cite": "Fuente: Caja > Abrir la caja"}
 SEARCH = {"call_id": "d1", "name": "base__docs__search", "arguments": '{"query": "¿Cómo abro la caja?"}'}
 SEARCH_ASKED = {"role": "assistant", "content": "", "tool_calls": [
     {"id": "d1", "type": "function", "function": {"name": "base__docs__search", "arguments": SEARCH["arguments"]}}
