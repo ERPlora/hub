@@ -821,7 +821,7 @@ for what the card showed: if the reservation changes its time before confirming,
 card shows. On behalf of the customer themselves (F18), the reservation said is looked up only among theirs.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:ddfdb43d2fa7 -->
+<!-- from WORKBOOK.md sha256:56923aceefb0 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -836,7 +836,9 @@ card shows. On behalf of the customer themselves (F18), the reservation said is 
 | The waitlist, in order of arrival, with search, filters and pages | view waitlist | F14–F16 | `reservation.waitlist.list` |
 | A waitlist entry, by its id or by its customer, with the words it is named with | view waitlist | F14–F16 | `reservation.waitlist.get` |
 | The rules (with the business's time zone) | view settings | F03, F04 | `reservation.settings.get` |
-| Whom a reservation is for before its card is shown: the card chosen or the one of the phone given alone; it refuses it when there is none | add reservations | F06 | `reservation.reservation.check` |
+| Whom a reservation is for before showing its card (the card chosen or the one of the phone given alone; it refuses when there is none) and whether the book takes it: opening hours, blocked days, a slot with room and the table | add reservations | F06 | `reservation.reservation.check` |
+| Whether the book takes a reservation's change, before showing its card | change reservations | F08 | `reservation.reservation.check_change` |
+| Whether a waitlist entry can be converted, before showing its card | change the waitlist | F16 | `reservation.waitlist.check_convert` |
 | The reservation being confirmed, seated, completed, marked as a no-show or deleted, said with words: what the assistant's card reads to name it and what it checks before showing it | change reservations or delete them | F07, F10–F12, F20 | `reservation.reservation.named` |
 | The reservation being changed or cancelled, the same; on behalf of the customer, only among theirs | change reservations | F08, F09, F18 | `reservation.reservation.find` |
 | The waitlist entry being marked, changed, converted or removed, the same | change the waitlist | F15, F16 | `reservation.waitlist.find` |
