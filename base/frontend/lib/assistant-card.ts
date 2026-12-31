@@ -3,7 +3,7 @@
 import { type AssistantCard, type AssistantField, assistantMessages, formatDateTime, formatMoney, formatTimeOfDay } from '@erplora/ui/components';
 
 import type { DatumWords } from '../operations/catalog';
-import { type CardWords, moneyOf, recordName } from './assistant-card-words';
+import { type CardWords, type DatumAt, moneyOf, recordName } from './assistant-card-words';
 
 export interface CardOf {
   operation: string;
@@ -12,19 +12,21 @@ export interface CardOf {
   input: Record<string, unknown>;
 }
 
-/** Where a datum is said: the words of its object, and the object itself. */
-type Place = CardWords & { beside: CardOf['input'] };
+/** Where a datum is said: the words of its object, the object itself and the path of the datum. */
+type Place = CardWords & DatumAt;
 
 const HIDDEN = '••••••••';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MOMENT = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
 
-/** A day, an hour or a moment in the language of the person; any other text, as it is. */
-function textOf(text: string, zone: string | undefined): string {
+/** A day, an hour or a moment in the language of the person; any other text, as it is. A moment may come with a space
+ *  between its day and its hour, as the API takes it. */
+function textOf(said: string, zone: string | undefined): string {
   const language = document.documentElement.lang || 'en';
-  if (DAY.test(text)) return formatDateTime(text, language, { only: 'day', timeZone: 'UTC' });
-  const moment = MOMENT.exec(text);
-  if (!moment) return formatTimeOfDay(text, language);
+  if (DAY.test(said)) return formatDateTime(said, language, { only: 'day', timeZone: 'UTC' });
+  const moment = MOMENT.exec(said);
+  if (!moment) return formatTimeOfDay(said, language);
+  const text = said.replace(' ', 'T');
   // With no zone it is already the hour of the clock: read and written in the same one, it does not move.
   return moment[1] ? formatDateTime(text, language, { timeZone: zone }) : formatDateTime(`${text}Z`, language, { timeZone: 'UTC' });
 }
@@ -49,7 +51,7 @@ async function saidAs(value: string | number, words: DatumWords, at: Place): Pro
   if (Object.hasOwn(words.options, value)) return words.options[value];
   if (words.money && typeof value === 'number') return at.money && formatMoney(value, document.documentElement.lang || 'en', at.money);
   if (words.number) return figureOf(value);
-  return words.refers && typeof value === 'string' ? recordName(value, words.refers, at) : undefined;
+  return words.refers ? recordName(String(value), words.refers, at) : undefined;
 }
 
 async function listOf(items: unknown[], words: DatumWords | undefined, at: Place): Promise<string> {
@@ -73,13 +75,18 @@ function nameOf(field: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** Each datum of `input`, by its label and its value. */
-async function dataOf(input: CardOf['input'], at: CardWords): Promise<AssistantField[]> {
+const given = (value: unknown) => value !== undefined && value !== null && value !== '';
+
+/** Each datum of `input`, by its label and its value; a record another datum of `input` names instead, not at all. `at`
+ *  has the path of `input` when it is the object of a datum. */
+async function dataOf(input: CardOf['input'], at: CardWords & { path?: string }): Promise<AssistantField[]> {
   const place = { ...at, money: await moneyOf(input, at), beside: input };
+  const words = (name: string) => (Object.hasOwn(at.fields, name) ? at.fields[name] : undefined);
+  const shown = Object.entries(input).filter(([name]) => !words(name)?.refers?.unless.some((other) => given(input[other])));
   return Promise.all(
-    Object.entries(input).map(async ([name, value]) => {
-      const words = Object.hasOwn(at.fields, name) ? at.fields[name] : undefined;
-      return { name, label: words?.label || nameOf(name), kind: 'text' as const, titled: true, value: await valueOf(value, words, place) };
+    shown.map(async ([name, value]) => {
+      const path = at.path ? `${at.path}.${name}` : name;
+      return { name, label: words(name)?.label || nameOf(name), kind: 'text' as const, titled: true, value: await valueOf(value, words(name), { ...place, path }) };
     }),
   );
 }

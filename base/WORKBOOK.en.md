@@ -3908,7 +3908,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:dc57d0e13b96 -->
+<!-- from WORKBOOK.md sha256:c61230f4a3d5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3935,7 +3935,10 @@ Steps:
      that will be sent on its own line, as the screen that keeps it says it: with its label in the person's language,
      amounts with their currency ("Price: €5.90"), dates and times in their language, each option by its name ("Booked
      through: Phone", "Day of the week: Monday") and what is touched (the product, the category, the booking) by its own, to check that
-     they match. A record whose name the person cannot read shows its identifier, and a password is covered. With
+     they match. It names it as the screen that keeps the change does, also when what is touched belongs to another
+     screen or goes inside a list (the dish of a menu, an employee's time off, the method of a payment), and says it
+     once: if it goes by its identifier and by its name, only the record touched shows. A record whose name the person
+     cannot read shows its identifier, and a password is covered. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
      are asked right here (BASE-F100). A message the assistant sends (an answer in Chat, a WhatsApp) goes out only once
      even if it repeats the change after a network failure: as on the screens, the Hub puts the key that stops it being

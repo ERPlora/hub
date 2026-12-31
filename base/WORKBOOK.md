@@ -3808,7 +3808,10 @@ Pasos:
      cada dato que se va a mandar en su línea, como lo dice la pantalla que lo guarda: con su etiqueta en el idioma de
      la persona, los importes con su moneda («Precio: 5,90 €»), las fechas y las horas en su idioma, cada opción por su
      nombre («Origen: Teléfono», «Día de la semana: Lunes») y lo que se toca (el producto, la categoría, la reserva) por
-     el suyo, para comprobar que coinciden. Un registro cuyo nombre la persona no puede leer sale con su identificador,
+     el suyo, para comprobar que coinciden. Lo nombra como en la pantalla que guarda el cambio, también cuando lo que se
+     toca es de otra pantalla o va dentro de una lista (el plato de un menú, la ausencia de un empleado, el medio de un
+     cobro), y lo dice una vez: si va por su identificador y por su nombre, sale solo el registro que se toca. Un
+     registro cuyo nombre la persona no puede leer sale con su identificador,
      y una contraseña, tapada. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
      tiene que aprobar un responsable, se le pide aquí mismo (BASE-F100). Un mensaje que manda el asistente (una respuesta del
      Chat, un WhatsApp) sale una sola vez aunque repita el cambio tras un fallo de la red: como en las pantallas, el Hub
@@ -5902,7 +5905,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app;
   y, en `answer`, qué números de su respuesta son un importe o un día de la semana, con los que `assistant-answer.ts` le
   da al modelo lo que lee: el importe en su moneda y cada fecha con su día, que no calcula él) y con los nombres que leen esas
-  lecturas por la API, como la persona (`assistant-card-words.ts`); una lectura sin ruta deja el identificador.
+  lecturas, como la persona (`assistant-card-words.ts`): las pide todas a `base.operation.name`, que corre en el
+  servidor la lectura que marca el dato de esa escritura (tenga ruta o no) con el permiso con el que la tarjeta del
+  servidor la lee (`base/assistant/card_reads.py`) y devuelve solo el nombre; un dato marcado `unless` no sale si viene
+  el que nombra lo mismo por su identificador.
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
   librería da en `PageCall.files`, y solo va a la API. Una respuesta que trae un fichero entero (`filename`,
