@@ -60,7 +60,7 @@ const canDismiss = useUnsavedForm(
     form: open.value ? form.value : original.value,
     image: image.value,
     rows: open.value && !!professionals.value?.unsaved,
-    own: open.value && own.changed.value,
+    own: open.value && own.changed.value && own.values.value,
   }),
   () => ({ form: original.value, image: draftOf(props.service), rows: false, own: false }),
 );
