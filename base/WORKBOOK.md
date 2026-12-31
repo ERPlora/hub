@@ -1083,7 +1083,7 @@ Pasos:
      Tareas, de «26 apps activadas · 16 de 20 de tu plan» a «27 apps activadas · 17 de 20 de tu plan»; las que
      llegan con ella suman a las activadas, no a las del plan.
 Entra: la app elegida, las que necesita y lo que el negocio tiene contratado en erplora.com.
-Sale: la app en marcha en este negocio, elegida por él: cuenta para el límite de apps de su plan.
+Sale: la app en marcha en este negocio, elegida por él: cuenta para el límite de apps de su plan, salvo Agente, que viene con la plataforma.
 Si falla: con el límite del plan alcanzado no se activa nada y un aviso que flota, que se queda hasta que se cierra, dice
 «Has llegado al límite de 20 apps de tu plan. Mejora el plan o desactiva una.»; mientras las apps elegidas llenan el
 plan, el contador de arriba ofrece «Mejorar plan» al propietario en el navegador (en la app instalada no sale). El límite nunca frena una app que el país del negocio exige (VeriFactu en
