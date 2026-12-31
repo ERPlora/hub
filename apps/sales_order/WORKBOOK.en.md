@@ -261,7 +261,7 @@ removed. While it says so, "Save order" and "Deliver and invoice" do not go on: 
 Involved: SALES_ORDER-F02, PRICING-F10, PRICING-F13
 
 ### SALES_ORDER-F05 Save the order to deliver it later
-<!-- from WORKBOOK.md sha256:10b7774c2984 -->
+<!-- from WORKBOOK.md sha256:798ae3004209 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -272,7 +272,7 @@ Steps:
    without one, its Price lists rule's, which the line keeps with the rule's name. With products sold by weight, it is
    saved with the estimated total, without asking for anything else.
 3. "Order P-2026-0142 saved" comes out and the screen goes back to choosing the customer.
-4. The agent also saves this way the order a customer repeats on WhatsApp, with the customer's yes (WHATSAPP_INBOX-F45): its
+4. The agent also saves this way the order a customer repeats on WhatsApp, with the customer's yes: its
    sales rep is "ERPlora Agent".
 In: the customer, the lines, the delivery and the note.
 Out: the pending order. Sales orders tells of a new order (`sales_order.order.created`).

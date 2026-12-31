@@ -21,7 +21,8 @@ def left_to_do() -> QuerySet[AgentTurn]:
     """The conversations with something for the agent, each with when it is due (``due_at``)."""
     waits = ExpressionWrapper(F("updated_at") + STUCK_AFTER, output_field=DateTimeField())
     return AgentTurn.objects.filter(
-        Exists(to_tell(OuterRef("conversation_id"))) | Q(heard__isnull=False, done__isnull=True) | ~Q(heard=F("done"))
+        Exists(to_tell(OuterRef("conversation_id")))
+        | Q(heard__isnull=False) & (Q(done__isnull=True) | ~Q(heard=F("done")))
     ).annotate(due_at=Coalesce("lease_until", waits))
 
 

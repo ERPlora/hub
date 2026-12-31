@@ -596,7 +596,7 @@ Estado: hecho
 Actor: cliente, propietario
 Pantalla: Reservas; se decide en Bandeja de WhatsApp → Ajustes
 Pasos:
-1. Con el agente contestando a los clientes (WHATSAPP_INBOX-F14), el dueño elige en **Bandeja de WhatsApp → Ajustes →
+1. Con el agente contestando a los clientes, el dueño elige en **Bandeja de WhatsApp → Ajustes →
    Respuestas automáticas** si las reservas se confirman solas o las revisa él antes.
 2. El cliente escribe al WhatsApp del restaurante («mesa para 4 el sábado a las 21»). El agente mira
    cuánto queda libre ese día; el día, la hora y los comensales los dice el cliente, nunca el agente.
@@ -625,7 +625,7 @@ Pasos:
 3. El cambio se hace en el acto con las reglas del cliente que reserva solo; la mesa, las notas internas y reservar
    igualmente siguen siendo cosa del restaurante.
 4. La anulación espera el sí de alguien que pueda cancelar reservas, encima del hilo de su conversación en la Bandeja, con su
-   cliente, su día y su hora (WHATSAPP_INBOX-F25).
+   cliente, su día y su hora.
 5. En **Reservas** la reserva sale a su nueva hora, o «Cancelada»; la mesa retenida se mueve o se suelta,
    como al cambiar o cancelar a mano, y el cliente recibe por WhatsApp lo que ha pasado.
 Entra: el mensaje y la ficha del cliente.

@@ -430,7 +430,7 @@ If it fails: if it does not arrive, the thread does not show it; the phone still
 Involved: erplora.com, the WhatsApp Business app on the phone, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F09 See who is waiting for an answer
-<!-- from WORKBOOK.md sha256:de492a383249 -->
+<!-- from WORKBOOK.md sha256:d3d97db89168 -->
 Status: done
 Actor: everyone
 Screen: Inbox
@@ -444,7 +444,7 @@ Steps:
    template.") and leads with "Answer the customers" to the **Inbox** with the filter **Waiting for a reply**; it also
    counts the
    conversations the agent could not answer, marked "Needs attention" next to the name, and those waiting for your yes to
-   cancel something (F22, F25). It goes down
+   cancel something. It goes down
    by itself as soon as someone answers (from the Hub or from the phone), leaves it pending or closes it, and it does
    not show when nobody is waiting. The phone's away or greeting message does not count as an answer.
 3. In the installed app, each message from a customer that is left unanswered alerts with a system notification,
@@ -510,22 +510,22 @@ If it fails: the notice is retried; repeating it changes nothing.
 Involved: Customers
 
 ### WHATSAPP_INBOX-F14 Let the agent answer your customers
-<!-- from WORKBOOK.md sha256:11c563395873 -->
+<!-- from WORKBOOK.md sha256:55e9e01bd398 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
 Steps:
 1. In **Settings → Automatic answers**, the switch **The agent answers your customers** comes on: there is nothing to set
-   up. With it, the agent answers their questions (F43, F44), books, moves and cancels their appointments if you have
-   Appointments (F21, F22) and their tables if you have Reservations (F24, F25), and repeats their orders if you have Sales
-   orders (F45).
-2. Underneath, how what it books confirms (F16).
-3. With Automations, the switches **Tell the customer by WhatsApp when their appointment is confirmed** (F23) and **Tell the
-   customer by WhatsApp when their reservation is confirmed** (F26) turn that automation on and pause it.
+   up. With it, the agent answers their questions, books, moves and cancels their appointments if you have
+   Appointments and their tables if you have Reservations, and repeats their orders if you have Sales
+   orders.
+2. Underneath, how what it books confirms.
+3. With Automations, the switches **Tell the customer by WhatsApp when their appointment is confirmed** and **Tell the
+   customer by WhatsApp when their reservation is confirmed** turn that automation on and pause it.
 4. When there is no agent to answer now, it says so: "There is no agent to answer by itself", with the reason (your plan
    does not include it, a demo has none, you removed it from WhatsApp or it has used up its answers of the month) and the
    way: **See plans** for the owner on the web, or **Open the agent**.
-In: the agent's plan and answers, which erplora.com says, and whether it is assigned to WhatsApp (AGENT-F01).
+In: the agent's plan and answers, which erplora.com says, and whether it is assigned to WhatsApp.
 Out: the setting saved at once. A business that already used the inbox answering by hand goes on by hand until it turns it
 on; one that had one of the old answering automations on goes on answering by itself, without them.
 If it fails: "Could not save the change. Try again." and the switch goes back to how it was.
@@ -533,12 +533,12 @@ Involved: AGENT-F01, AGENT-F03, FLOW-F33, FLOW-F34, WHATSAPP_INBOX-F16, WHATSAPP
 WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F26, WHATSAPP_INBOX-F43, WHATSAPP_INBOX-F45
 
 ### WHATSAPP_INBOX-F16 Decide whether WhatsApp bookings confirm by themselves
-<!-- from WORKBOOK.md sha256:e7b3d7027f28 -->
+<!-- from WORKBOOK.md sha256:864e43fd11d1 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
 Steps:
-1. With the agent answering (F14), choose below **Appointments confirm by themselves** (or **Reservations confirm by themselves**)
+1. With the agent answering, choose below **Appointments confirm by themselves** (or **Reservations confirm by themselves**)
    or **I review them first**; each option takes its whole row and its text wraps to the next line on the phone, never
    cut.
 2. With "I review them first", where they wait shows: "Each new appointment waits for you in the Diary with “Confirm”."
@@ -559,17 +559,16 @@ Involved: APPOINTMENT-F18, APPOINTMENT-F19, RESERVATION-F04, WHATSAPP_INBOX-F14,
 WHATSAPP_INBOX-F26
 
 ### WHATSAPP_INBOX-F17 Stop answering by itself
-<!-- from WORKBOOK.md sha256:de2f15994e30 -->
+<!-- from WORKBOOK.md sha256:ccdaa63fb04e -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
 Steps:
 1. In **Settings → Automatic answers**, turn **The agent answers your customers** off.
-2. From then on only your team answers: whoever writes gets nothing automatic and counts among those waiting for an answer
-   (F09). What the agent had half done does not go out either.
+2. From then on only your team answers: whoever writes gets nothing automatic and counts among those waiting for an answer. What the agent had half done does not go out either.
 In: the switch.
-Out: the setting saved. Removing the agent from WhatsApp on its own screen (AGENT-F02) is not the same: there, whoever writes
-gets the apology and their conversation is left "Needs attention" (F20).
+Out: the setting saved. Removing the agent from WhatsApp on its own screen is not the same: there, whoever writes
+gets the apology and their conversation is left "Needs attention".
 If it fails: "Could not save the change. Try again." and the switch goes back to how it was.
 Involved: AGENT-F02, WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
 
@@ -589,7 +588,7 @@ If it fails: without a list from the last 24 hours, or if what was written does 
 Involved: APPOINTMENT-F02, RESERVATION-F05, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F38
 
 ### WHATSAPP_INBOX-F20 When the agent cannot answer
-<!-- from WORKBOOK.md sha256:08396f44049c -->
+<!-- from WORKBOOK.md sha256:77cf8135c401 -->
 Status: done
 Actor: system
 Screen: WhatsApp: the customer's chat; Inbox
@@ -603,7 +602,7 @@ Steps:
    the apology is not repeated.
 4. The mark is also set when the agent answers that it does not know something or cannot do it and that someone from the
    team will answer, when nothing can be sent because the number is not connected, and when nobody of the team says yes to
-   what the customer asked to cancel (F22, F25).
+   what the customer asked to cancel.
 5. The mark goes away as soon as someone from the business answers (from the inbox or from the phone) or leaves it pending or
    closed.
 6. Two messages in a row from the same customer are answered in order and never at once: if they write again while the agent
@@ -641,15 +640,15 @@ Involved: APPOINTMENT-F02, APPOINTMENT-F18, CUSTOMER-F10, CUSTOMER-F26, WHATSAPP
 WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F22 The customer cancels or moves her appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:823e1849435c -->
+<!-- from WORKBOOK.md sha256:bf2aead34d71 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Inbox
 Steps:
-1. The customer writes `I can't make it` or `can you move it to Thursday?`.
+1. The customer writes that she cannot make it, or asks to move it to another day or time.
 2. The agent reads her appointments still standing: pending or confirmed and not over. If she has none, or speaks of another
    one on another day or time, nothing changes: she is told which one is seen, if any, and that someone from the team will
-   answer her (F20).
+   answer her.
 3. To move: she is offered times and the same appointment moves, with the same professional and service, by the salon's rules.
 4. To cancel: it is not cancelled by itself. She is told that it is being checked and will be confirmed, and the cancellation
    waits for the yes of someone of the team above the thread of her conversation, with the customer, the day and the time, and
@@ -659,11 +658,11 @@ Steps:
    her, also when a person has the conversation; out of time she is told and the appointment stays. With **Reject**, or if
    nobody answers in 72 hours, nothing is cancelled and the conversation is left "Needs attention": answer her from the
    inbox. It is not marked if someone of the team has already written to her since.
-In: the message, what was said before in the conversation (F24) and that customer's appointments: `I want to change my
+In: the message, what was said before in the conversation and that customer's appointments: `I want to change my
 appointment` and, later, `to Thursday at 12` moves it all the same.
 Out: the appointment cancelled or moved in Appointments as if she cancelled or moved it herself
 (`appointment.appointment.cancelled`, `appointment.appointment.rescheduled`); never somebody else's.
-If it fails: F20; if Appointments refuses it, she is told why.
+If it fails: she gets the apology and her conversation is left "Needs attention"; if Appointments refuses it, she is told why.
 Involved: APPOINTMENT-F04, APPOINTMENT-F06, WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F23 The customer gets the notice when the salon confirms
@@ -729,25 +728,25 @@ Involved: RESERVATION-F05, RESERVATION-F13, RESERVATION-F17, CUSTOMER-F10, CUSTO
 WHATSAPP_INBOX-F19, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F25 The guest cancels or changes their table on WhatsApp
-<!-- from WORKBOOK.md sha256:376b78502f2a -->
+<!-- from WORKBOOK.md sha256:5bd6fd9ce59f -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Inbox
 Steps:
-1. The guest writes `we can't make it` or `can we make it 22?`.
+1. The guest writes that they cannot make it, or asks to move it to another day or time.
 2. The agent reads the reservations of their number still standing: pending or confirmed, and not past their time by more than
-   the restaurant waits for a reservation (RESERVATION-F03). If there is none, or they speak of another one on another day or
-   time, nothing changes: they are told which one is seen, if any, and that someone from the team will answer them (F20).
+   the restaurant waits for a reservation. If there is none, or they speak of another one on another day or
+   time, nothing changes: they are told which one is seen, if any, and that someone from the team will answer them.
 3. Changing the day, the time or how many come is done at once, if there is room, by the rules of a guest who books by
    themselves.
-4. Cancelling waits for the yes of someone of the team above the thread of their conversation, as in F22: it is given by
+4. Cancelling waits for the yes of someone of the team above the thread of their conversation, just as with an appointment: it is given by
    whoever may cancel reservations, and with **Reject** or no answer in 72 hours nothing is cancelled.
-In: the message, what was said before in the conversation (F24) and that guest's reservations: `I want to change the
+In: the message, what was said before in the conversation and that guest's reservations: `I want to change the
 reservation` and, later, `to 22` changes it all the same.
 Out: the reservation changed (`reservation.reservation.updated`) or cancelled (`reservation.reservation.status_changed`) in
 Reservations, and the answer on WhatsApp; never somebody else's: Reservations refuses one that is not on the card of their
 number.
-If it fails: F20; if Reservations refuses it, they are told why.
+If it fails: they get the apology and their conversation is left "Needs attention"; if Reservations refuses it, they are told why.
 Involved: RESERVATION-F09, RESERVATION-F18, WHATSAPP_INBOX-F20, WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F24
 
 ### WHATSAPP_INBOX-F26 The guest gets the notice when the restaurant confirms

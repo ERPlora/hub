@@ -39,7 +39,6 @@ def has_automations(cursor) -> bool:
 
 
 def take_over(apps, schema_editor):
-    alias = schema_editor.connection.alias
     answered = False
     with schema_editor.connection.cursor() as cursor:
         if has_automations(cursor):
@@ -47,10 +46,10 @@ def take_over(apps, schema_editor):
             answered = cursor.fetchone() is not None
             for statement in (LEFT_WAITING, CLOSE_QUESTIONS, END_RUNS, DELETE):
                 cursor.execute(statement, [REPLIES])
-    if not answered and apps.get_model("whatsapp_inbox", "Conversation").objects.using(alias).exists():
-        apps.get_model("whatsapp_inbox", "Settings").objects.using(alias).update_or_create(
-            singleton=True, defaults={"auto_reply": False}
-        )
+    conversations = apps.get_model("whatsapp_inbox", "Conversation").objects
+    settings = apps.get_model("whatsapp_inbox", "Settings").objects
+    if not answered and conversations.using(schema_editor.connection.alias).exists():
+        settings.using(schema_editor.connection.alias).update_or_create(singleton=True, defaults={"auto_reply": False})
 
 
 def bring_back(apps, schema_editor):

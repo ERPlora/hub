@@ -1028,7 +1028,7 @@ msgid "lease"
 msgstr "reserva del turno"
 
 msgid "leased until"
-msgstr "turno reservado hasta"
+msgstr "reservado hasta"
 
 msgid "attempts"
 msgstr "intentos"
@@ -1064,4 +1064,4 @@ msgid "This was already answered or its time ran out. Nothing was done twice."
 msgstr "Ya se contestó o se pasó el plazo. No se ha hecho nada dos veces."
 
 msgid "Only someone who may do it themselves can say yes to “%(name)s”."
-msgstr "Solo puede decir que sí a «%(name)s» quien puede hacerlo por su cuenta."
+msgstr "Solo puede decir que sí a «%(name)s» quien también puede hacerlo."

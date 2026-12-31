@@ -625,12 +625,12 @@ If it fails: time passed, full slot or blocked day: its reason, and nothing chan
 Involved: RESERVATION-F06, RESERVATION-F14
 
 ### RESERVATION-F17 Reservation that comes in through WhatsApp
-<!-- from WORKBOOK.md sha256:f1939dbb517f -->
+<!-- from WORKBOOK.md sha256:6846f2f0736b -->
 Status: done
 Actor: customer, owner
 Screen: Reservations; it is decided in WhatsApp inbox → Settings
 Steps:
-1. With the agent answering the customers (WHATSAPP_INBOX-F14), the owner chooses in **WhatsApp inbox → Settings →
+1. With the agent answering the customers, the owner chooses in **WhatsApp inbox → Settings →
    Automatic answers** whether reservations confirm themselves or they review them first.
 2. The customer writes to the restaurant's WhatsApp ("table for 4 on Saturday at 9 pm"). The agent looks at how much is left
    free that day; the day, the time and the guests are said by the customer, never by the agent.
@@ -650,7 +650,7 @@ Involved: CUSTOMER-F10, RESERVATION-F04, RESERVATION-F19, WHATSAPP_INBOX-F14, WH
 WHATSAPP_INBOX-F24
 
 ### RESERVATION-F18 Change or cancel the reservation through WhatsApp
-<!-- from WORKBOOK.md sha256:f0c4aef0bea5 -->
+<!-- from WORKBOOK.md sha256:f2e938ab631f -->
 Status: done
 Actor: customer, owner
 Screen: Reservations; the cancellation is approved in the WhatsApp inbox
@@ -660,7 +660,7 @@ Steps:
 3. The change is made at once with the rules of the customer who books by themselves; the table, the internal notes and
    booking anyway are still the restaurant's business.
 4. The cancellation waits for the yes of someone who can cancel reservations, above the thread of their conversation in the
-   inbox, with its customer, its day and its time (WHATSAPP_INBOX-F25).
+   inbox, with its customer, its day and its time.
 5. In **Reservations** the reservation shows at its new time, or "Cancelled"; the held table moves or is
    released, as when changing or cancelling by hand, and the customer receives through WhatsApp what has
    happened.

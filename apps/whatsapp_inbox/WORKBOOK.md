@@ -436,7 +436,7 @@ Pasos:
    plantilla aprobada.») y lleva con «Contestar a los clientes» a la **Bandeja de entrada** con el filtro **Esperan
    respuesta**;
    cuenta también las conversaciones que el agente no pudo contestar, marcadas «Necesita atención»
-   junto al nombre, y las que esperan tu sí para anular algo (F22, F25). Baja sola en cuanto alguien contesta (desde el Hub o desde el móvil), la deja pendiente o
+   junto al nombre, y las que esperan tu sí para anular algo. Baja sola en cuanto alguien contesta (desde el Hub o desde el móvil), la deja pendiente o
    la cierra, y no sale cuando no espera nadie. El mensaje de ausencia o de bienvenida del móvil no cuenta como
    respuesta.
 3. En la app instalada, cada mensaje de un cliente que se queda sin contestar avisa con una notificación del
@@ -504,11 +504,11 @@ Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
 1. En **Ajustes → Respuestas automáticas**, el interruptor **El agente contesta a tus clientes** viene encendido: no hay
-   nada que configurar. Con él, el agente responde a sus preguntas (F43, F44), reserva, mueve y anula sus citas si tienes
-   Citas (F21, F22) y sus mesas si tienes Reservas (F24, F25), y repite sus pedidos si tienes Pedidos de venta (F45).
-2. Debajo, cómo se confirma lo que reserva (F16).
-3. Con Automatizaciones, los interruptores **Avisar por WhatsApp a la clienta cuando se confirma su cita** (F23) y **Avisar
-   por WhatsApp al cliente cuando se confirma su reserva** (F26) encienden y ponen en pausa esa automatización.
+   nada que configurar. Con él, el agente responde a sus preguntas, reserva, mueve y anula sus citas si tienes
+   Citas y sus mesas si tienes Reservas, y repite sus pedidos si tienes Pedidos de venta.
+2. Debajo, cómo se confirma lo que reserva.
+3. Con Automatizaciones, los interruptores **Avisar por WhatsApp a la clienta cuando se confirma su cita** y **Avisar
+   por WhatsApp al cliente cuando se confirma su reserva** encienden y ponen en pausa esa automatización.
 4. Si ahora no hay agente que conteste, lo dice: «No hay agente para contestar solo», con el motivo (tu plan no lo incluye,
    las demos no tienen, lo has quitado de WhatsApp o ha gastado sus respuestas del mes) y el camino: **Ver planes** para el
    propietario en la web, o **Abrir el agente**.
@@ -524,7 +524,7 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
-1. Con el agente contestando (F14), elige debajo **Las citas se confirman solas** (o **Las reservas se confirman solas**) o
+1. Con el agente contestando, elige debajo **Las citas se confirman solas** (o **Las reservas se confirman solas**) o
    **Las reviso yo antes**; cada opción ocupa su fila entera y su texto pasa a la línea siguiente en el móvil, nunca
    cortado.
 2. Con «Las reviso yo antes» sale dónde esperan: «Cada cita nueva te espera en la Agenda con “Confirmar”.» o «Cada
@@ -550,7 +550,7 @@ Pantalla: Ajustes
 Pasos:
 1. En **Ajustes → Respuestas automáticas**, apaga **El agente contesta a tus clientes**.
 2. Desde ese momento solo contesta tu equipo: quien escribe no recibe nada automático y cuenta entre los que esperan
-   respuesta (F09). Lo que el agente tuviera a medias tampoco sale.
+   respuesta. Lo que el agente tuviera a medias tampoco sale.
 Entra: el interruptor.
 Sale: el ajuste guardado. Quitar el agente de WhatsApp en su pantalla (AGENT-F02) no es lo mismo: ahí quien escribe
 recibe la disculpa y su conversación queda «Necesita atención» (F20).
@@ -586,7 +586,7 @@ Pasos:
    la disculpa.
 4. La marca se pone también cuando el agente contesta que algo no lo sabe o no puede hacerlo y que alguien del equipo le
    responderá, cuando no se puede escribir porque el número no está conectado, y cuando nadie del equipo dice que sí a lo
-   que el cliente pidió anular (F22, F25).
+   que el cliente pidió anular.
 5. La marca se quita en cuanto alguien del negocio le contesta (desde la bandeja o desde el móvil) o la deja
    pendiente o cerrada.
 6. Dos mensajes seguidos del mismo cliente se contestan en orden y nunca a la vez: si escribe otra vez mientras el agente
@@ -627,9 +627,9 @@ Estado: hecho
 Actor: cliente, propietario
 Pantalla: WhatsApp: chat del cliente; Bandeja de entrada
 Pasos:
-1. La clienta escribe `no puedo ir` o `¿me la cambias al jueves?`.
+1. La clienta escribe que no puede ir, o pide pasarla a otro día u otra hora.
 2. El agente lee sus citas que siguen en pie: pendientes o confirmadas y sin terminar. Si no tiene ninguna, o habla de otra
-   de otro día u hora, no se cambia nada: se le dice cuál se ve, si la hay, y que le contestará alguien del equipo (F20).
+   de otro día u hora, no se cambia nada: se le dice cuál se ve, si la hay, y que le contestará alguien del equipo.
 3. Mover: se le ofrecen huecos y se mueve la misma cita, con la misma profesional y el mismo servicio, con las reglas
    del salón.
 4. Anular: no se anula sola. Ella recibe que se mira y se le confirma, y la anulación espera el sí de alguien del equipo
@@ -644,7 +644,7 @@ Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y las cita
 la cita` y, después, `al jueves a las 12` la mueve igual.
 Sale: la cita anulada o movida en Citas como si la anulara o moviera ella misma
 (`appointment.appointment.cancelled`, `appointment.appointment.rescheduled`); nunca la de otra persona.
-Si falla: F20; si Citas lo rechaza, se le explica.
+Si falla: recibe la disculpa y su conversación queda «Necesita atención»; si Citas lo rechaza, se le explica.
 Implicados: APPOINTMENT-F04, APPOINTMENT-F06, WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F23 La clienta recibe el aviso cuando el salón confirma
@@ -712,18 +712,18 @@ Estado: hecho
 Actor: cliente, propietario
 Pantalla: WhatsApp: chat del cliente; Bandeja de entrada
 Pasos:
-1. El cliente escribe `no podemos ir` o `¿podemos pasarla a las 22?`.
+1. El cliente escribe que no puede ir, o pide pasarla a otro día u otra hora.
 2. El agente lee las reservas de su número que siguen en pie: pendientes o confirmadas, y sin que haya pasado su hora en más
-   de lo que el restaurante espera a una reserva (RESERVATION-F03). Si no tiene ninguna, o habla de otra de otro día u hora,
-   no se cambia nada: se le dice cuál se ve, si la hay, y que le contestará alguien del equipo (F20).
+   de lo que el restaurante espera a una reserva. Si no tiene ninguna, o habla de otra de otro día u hora,
+   no se cambia nada: se le dice cuál se ve, si la hay, y que le contestará alguien del equipo.
 3. Cambiar el día, la hora o cuántos son se hace en el acto, si hay sitio, con las reglas de un cliente que reserva él mismo.
-4. Anular espera el sí de alguien del equipo encima del hilo de su conversación, como en F22: lo da quien puede anular
+4. Anular espera el sí de alguien del equipo encima del hilo de su conversación, igual que con una cita: lo da quien puede anular
    reservas, y con **Rechazar** o sin respuesta en 72 horas no se anula nada.
 Entra: el mensaje, lo que se ha dicho antes en la conversación (F24) y las reservas de ese cliente: `quiero cambiar
 la reserva` y, después, `a las 22` la cambia igual.
 Sale: la reserva cambiada (`reservation.reservation.updated`) o anulada (`reservation.reservation.status_changed`)
 en Reservas, y la respuesta por WhatsApp; nunca la de otra persona: Reservas rechaza la que no es de la ficha de su número.
-Si falla: F20; si Reservas lo rechaza, se le explica.
+Si falla: recibe la disculpa y su conversación queda «Necesita atención»; si Reservas lo rechaza, se le explica.
 Implicados: RESERVATION-F09, RESERVATION-F18, WHATSAPP_INBOX-F20, WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F24
 
 ### WHATSAPP_INBOX-F26 El cliente recibe el aviso cuando el restaurante confirma

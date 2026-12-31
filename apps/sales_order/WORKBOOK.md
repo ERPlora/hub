@@ -259,7 +259,7 @@ Pasos:
    de su regla de Tarifas, que la línea guarda con el nombre de la regla. Con productos al peso, se guarda con el total
    estimado, sin pedir nada más.
 3. Sale «Pedido P-2026-0142 guardado» y la pantalla vuelve a elegir cliente.
-4. El agente también guarda así el pedido que un cliente repite por WhatsApp, con el sí del cliente (WHATSAPP_INBOX-F45):
+4. El agente también guarda así el pedido que un cliente repite por WhatsApp, con el sí del cliente:
    su comercial es «Agente de ERPlora».
 Entra: el cliente, las líneas, la entrega y la nota.
 Sale: el pedido pendiente. Pedidos de venta avisa de un pedido nuevo (`sales_order.order.created`).
