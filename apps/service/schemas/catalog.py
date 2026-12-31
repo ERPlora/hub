@@ -103,7 +103,8 @@ class ServiceIn(In):
         None,
         title=TAX_CATEGORY,
         description="Key of the tax category (Taxes app) the service is charged with; without it, the settings' "
-        "default tax category. Without either, the service is created but cannot be charged.",
+        "default tax category. With neither, the service is refused: give it the one the other services share, or "
+        "ask for it.",
         json_schema_extra=A_TAX_CATEGORY,
     )
     pricing_type: PricingType = Field(
