@@ -1,11 +1,12 @@
-"""``base.operation.index`` and ``base.operation.describe``: the catalogue of operations, read by a person's assistant."""
+"""``base.operation.index``, ``describe``, ``words`` and ``name``: the catalogue of operations, read by a person's assistant."""
 
 import pytest
 from live.context import OperationContext
-from live.errors import PermissionDenied
+from live.errors import NotFound, PermissionDenied
 from live.operations import Hidden, get
 from pydantic import ValidationError
 
+from apps.online_order.models import DeliveryZone
 from base import activation, operations_told
 from base.operations_catalog import write_catalog
 from base.queries.app_help import ready_apps
@@ -31,6 +32,7 @@ def written(folder, settings):
 DATA = {
     "base.operation.describe": {"app": "sale"},
     "base.operation.words": {"operation": "sale.sale.create"},
+    "base.operation.name": {"operation": "online_order.delivery_zone.delete", "datum": "id", "value": "x"},
 }
 
 
@@ -41,7 +43,8 @@ def ask(name: str, *permissions: str, language: str = "en", **data) -> dict:
 
 
 @pytest.mark.parametrize(
-    "name", ["base.operation.index", "base.operation.describe", "base.operation.words", "base.operation.reach"]
+    "name",
+    ["base.operation.index", "base.operation.describe", "base.operation.words", "base.operation.name", "base.operation.reach"],
 )
 def test_they_are_reads_of_whoever_sees_the_home_and_no_tool_of_the_server_s_assistant(name):
     op = get(name)
@@ -94,3 +97,43 @@ def test_the_words_of_an_operation_are_in_the_language_of_the_person():
 )
 def test_the_words_of_an_operation_say_whether_it_is_dangerous_as_its_app_declares(operation, risk):
     assert ask("base.operation.words", operation=operation)["risk"] == risk
+
+
+ZONES = "online_order.manage_settings"
+
+
+def test_the_name_of_a_record_a_write_takes_is_read_by_the_read_its_datum_marks():
+    zone = DeliveryZone.objects.create(name="Centro")
+    named = ask("base.operation.name", "base.view_home", ZONES, operation="online_order.delivery_zone.delete", datum="id", value=str(zone.id))
+    assert named == {"name": "Centro"}
+
+
+def test_a_record_inside_a_list_is_read_with_the_data_of_its_object_its_mark_names():
+    data = {"operation": "reservation.reservation.update", "datum": "table", "value": "4"}
+    asked = []
+
+    def table(ctx, read, input):
+        asked.append(input)
+        return None, read.output(id=None, label="Mesa 4", zone_name="Terraza")
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("base.assistant.card_reads.run", lambda ctx, write, read, input: table(ctx, read, input))
+        named = ask("base.operation.name", "base.view_home", **data, beside='{"zone": "Terraza", "guest": "Ana"}')
+    assert named == {"name": "Mesa 4"}
+    assert asked == [{"zone": "Terraza", "table": "4"}]
+
+
+def test_a_record_the_person_may_not_read_or_that_is_not_there_has_no_name():
+    zone = DeliveryZone.objects.create(name="Centro")
+    data = {"operation": "online_order.delivery_zone.delete", "datum": "id"}
+    assert ask("base.operation.name", **data, value=str(zone.id)) == {"name": None}
+    assert ask("base.operation.name", "base.view_home", ZONES, **data, value=str(zone.id).replace("0", "1", 1)) == {"name": None}
+
+
+@pytest.mark.parametrize(
+    ("operation", "datum"),
+    [("online_order.delivery_zone.delete", "reason"), ("online_order.delivery_zone.delete", ""), ("nothing.at.all", "id")],
+)
+def test_a_datum_that_names_no_record_is_not_found(operation, datum):
+    with pytest.raises(NotFound):
+        ask("base.operation.name", operation=operation, datum=datum, value="x")

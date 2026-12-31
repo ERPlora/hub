@@ -14,6 +14,7 @@ OPERATION_ROUTES = {
     ("GET", "/operations", "base.operation.index"),
     ("GET", "/operations/describe", "base.operation.describe"),
     ("GET", "/operations/words", "base.operation.words"),
+    ("GET", "/operations/name", "base.operation.name"),
     ("GET", "/operations/reach", "base.operation.reach"),
 }
 
@@ -49,6 +50,19 @@ def test_without_the_catalogue_the_answer_says_how_to_write_it(client, make_user
     response = client.get(path, HTTP_HOST=HOST)
     assert (response.status_code, response.json()["error"]["code"]) == (503, "base.operations_catalog_missing")
     assert "manage.py collect_operations" in response.json()["error"]["message"]
+
+
+@HUB_DB
+def test_an_employee_reads_the_name_of_a_record_a_write_takes_over_http(client, make_user):
+    from apps.online_order.models import DeliveryZone
+
+    zone = DeliveryZone.objects.create(name="Centro")
+    client.force_login(make_user("ana", host=A.key, role="hub_owner"))
+    asked = f"/api/operations/name?operation=online_order.delivery_zone.delete&datum=id&value={zone.id}"
+    assert client.get(asked, HTTP_HOST=HOST).json() == {"name": "Centro"}
+    beside = '/api/operations/name?operation=reservation.reservation.update&datum=table&value=4&beside={"zone":"Terraza"}'
+    assert client.get(beside, HTTP_HOST=HOST).status_code == 200
+    assert client.get("/api/operations/name?operation=online_order.delivery_zone.delete&datum=id", HTTP_HOST=HOST).status_code == 422
 
 
 @HUB_DB

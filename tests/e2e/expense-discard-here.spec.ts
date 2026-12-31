@@ -3,7 +3,7 @@
 // screen is watched from inside the page, so a notice painted only for the length of the way back still counts.
 import { expect, test } from '@playwright/test';
 
-import { expenseToReview, forgetExpenses } from './expense-helpers';
+import { expenseBeingRead, expenseToReview, forgetExpenses } from './expense-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
 import { login } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
@@ -35,4 +35,23 @@ for (const [index, size] of FLEET_SIZES.entries()) {
       expect(await said()).toBe(false);
     });
   }
+}
+
+// EXPENSE-F07 enters a document still being read too: uploaded by mistake, it goes without waiting for its reading.
+for (const [index, size] of FLEET_SIZES.entries()) {
+  test(`At ${size.width}, EXPENSE-F07 while its document is still being read: discarded from its review, back to the list`, async ({ page }) => {
+    // flow: EXPENSE-F07
+    await page.setViewportSize(size);
+    const key = `e2e-discard-reading-${Date.now()}-${index}`;
+    keys.push(key);
+    const id = expenseBeingRead(key);
+    await login(page, A, `/expense/expenses/${id}`);
+    await expect(shown(page).getByTestId('expense-discard')).toBeVisible();
+    await expect(shown(page).getByTestId('expense-save')).toHaveCount(0);
+    await expect(shown(page).getByTestId('expense-confirm')).toHaveCount(0);
+    await shown(page).getByTestId('expense-discard').click();
+    await page.locator('.ep-confirm-dialog').last().getByRole('button', { name: /^(Discard|Descartar)$/ }).click();
+    await expect(page).toHaveURL(/\/expense\/expenses$/);
+    await expect(shown(page).getByText(`${key}.pdf`)).toHaveCount(0);
+  });
 }

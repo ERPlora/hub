@@ -23,6 +23,12 @@ EmailStatus = Literal[*ReceiptEmail.Status.values]
 class SendReceiptEmailIn(SalePrintIn):
     """A sale's receipt to email, as the original or a copy."""
 
+    duplicate: bool = Field(
+        True,
+        title=gettext_noop("Marked as a copy"),
+        description="Marked «DUPLICATE»: every one sent from Sales is a copy; only the one right after charging is the "
+        "original.",
+    )
     to: Email = Field(
         title=gettext_noop("Send to"),
         min_length=1,
@@ -41,6 +47,17 @@ class SendReceiptEmailIn(SalePrintIn):
         description="A key of the caller's own for THIS email (a new one per email, the same on a retry): asking again "
         "with it never sends twice.",
     )
+
+
+class ReceiptEmailCheckOut(Schema):
+    """What leaves with a receipt's email, for its card."""
+
+    id: UUID = Field(description="The sale's id.")
+    document: str = Field(title=gettext_noop("Document"), description="The receipt or the invoice, by its number.")
+    customer: str = Field(title=gettext_noop("Customer"), description="Its customer's name; empty without one.")
+    total: int = Field(title=gettext_noop("Total"), description="Its total in cents.", json_schema_extra={"money": True})
+    currency: str = Field(description="The currency it was charged in.")
+    currency_decimals: int = Field(description="The decimals of that currency.")
 
 
 class ReceiptEmailListIn(SaleRefIn):
