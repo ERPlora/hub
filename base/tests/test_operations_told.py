@@ -202,6 +202,12 @@ def test_every_day_of_the_week_of_the_hub_says_which_day_each_number_is(ours):
     assert seen > 20
 
 
+def test_a_charge_tells_the_number_of_the_sale_from_the_one_of_its_ticket(ours):
+    """Asked for the ticket just charged, the number of the sale was said to be the ticket's."""
+    told = json.dumps(ours.describe("sale", ["sale.complete"]))
+    assert "The sale's number, AAAAMMDD-NNNN; not its ticket's, which is `invoice_number`." in told
+
+
 def test_no_contract_of_the_hub_carries_a_mark_of_the_assistant_of_the_server(ours):
     told = json.dumps(ours.describe("appointment", ["appointment.appointment.create"]))
     assert all(f'"{mark}":' not in told for mark in ("refers", "name_of", "as_said", "unless", "money"))

@@ -149,9 +149,10 @@ function untouched(field: number, one: Numbered, where: string): Outcome | null 
 const WRITTEN = new Set(['text', 'long_text']);
 
 /** Fills the field; why it could not, if it could not. */
-async function tried(one: Numbered, value: unknown, drafts: Drafts): Promise<string | undefined> {
+async function tried(one: Numbered, asked: unknown, drafts: Drafts): Promise<string | undefined> {
   const el = one.el as Field;
   try {
+    const value = withoutDays(asked);
     await fillField(el, value);
     if (typeof value === 'string' && WRITTEN.has(kindOf(el))) drafts.wrote(el, value);
     return undefined;
@@ -184,7 +185,7 @@ async function fillAll(screen: Screen, asked: { field: number; value: unknown }[
     const left = untouched(field, one, read.title || read.route);
     if (left) outcomes.push(left);
     else {
-      const reason = await tried(one, withoutDays(value), screen.drafts);
+      const reason = await tried(one, value, screen.drafts);
       outcomes.push(() => leftAs(field, one, reason));
     }
   }

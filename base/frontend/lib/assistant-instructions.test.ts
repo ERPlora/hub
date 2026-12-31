@@ -14,23 +14,21 @@ describe('the instructions of the assistant of the browser', () => {
     expect(instructions('es', zone).split('\n')).toContain(line);
   });
 
-  it('give the next two weeks with the day of each date, so the model never works one out', () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-31T12:00:00Z') });
-    const [line] = instructions('es', 'Europe/Madrid').split('\n').filter((one) => one.startsWith('The next days: '));
-    expect(line).toMatch(/^The next days: tomorrow, Friday 2027-01-01; Saturday 2027-01-02; .*; Friday 2027-01-08; .*; Thursday 2027-01-14\.$/);
-    expect(line.split(';')).toHaveLength(14);
-  });
-
-  it('count the next days on the clock of the business, also when its clocks change', () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-27T23:30:00Z') });
-    expect(instructions('es', 'Europe/Madrid')).toContain('The next days: tomorrow, Monday 2027-03-29; Tuesday 2027-03-30;');
+  it.each([
+    ['2026-12-31T12:00:00Z', 'Europe/Madrid', 'Today is 2026-12-31 (Thu), tomorrow 2027-01-01 (Fri)'],
+    ['2026-12-31T23:30:00Z', 'Europe/Madrid', 'Today is 2027-01-01 (Fri), tomorrow 2027-01-02 (Sat)'],
+    ['2026-12-31T23:30:00Z', 'America/New_York', 'Today is 2026-12-31 (Thu), tomorrow 2027-01-01 (Fri)'],
+    ['2027-03-27T23:30:00Z', 'Europe/Madrid', 'Today is 2027-03-28 (Sun), tomorrow 2027-03-29 (Mon)'],
+  ])('give the date of the days people name, on the clock of the business (%s, %s)', (now, zone, days) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(now) });
+    expect(instructions('es', zone)).toContain(days);
   });
 
   it('say that an amount is read in its currency and sent in cents, and that no day of the week is worked out', () => {
     const text = instructions('es', 'Europe/Madrid');
     expect(text).toMatch(/What you read gives each amount already in its currency \(`25,00 €`\): say it as it comes\..*You send an amount in minor units \(cents\): 25,00 € is 2500/);
     expect(text).not.toMatch(/API takes and returns amounts in minor units/);
-    expect(text).toMatch(/`2027-01-13 \(Wed\)`.*`2 \(Wed\)`.*Never work out the day of the week of a date/);
+    expect(text).toMatch(/`2027-01-13 \(Wed\)`.*`2 \(Wed\)`.*Never work out a date.*with its year/);
   });
 
   it('say the time of the device, with its zone, while the one of the business is not known', () => {

@@ -145,6 +145,27 @@ def test_every_answer_with_an_amount_or_a_day_of_the_week_says_where():
     assert silent == set()
 
 
+def test_the_card_of_every_write_knows_each_amount_it_is_sent():
+    """An amount its words do not name as one is painted as the bare figure, in cents."""
+    unsaid = {
+        op.name: missing for op in registry.values()
+        if op.kind == "command" and (missing := _amounts_unsaid(answer_marks(op.input.model_json_schema()), words_of(op.name)))
+    }
+    assert unsaid == {}
+
+
+def _amounts_unsaid(marks: dict[str, str], words: dict[str, dict]) -> list[str]:
+    unsaid = []
+    for path in (path for path, mark in marks.items() if mark == "money"):
+        *objects, amount = path.split(".")
+        fields = words
+        for name in objects:
+            fields = fields.get(name, {}).get("fields", {})
+        if not fields.get(amount, {}).get("money"):
+            unsaid.append(path)
+    return unsaid
+
+
 def test_no_mark_falls_on_what_may_be_another_thing():
     """A path says one thing for every branch of a union: one that is an amount in a branch and a count in another
     would tell the count as money."""

@@ -66,6 +66,16 @@ describe('what the model reads', () => {
 });
 
 describe('what the model sends', () => {
+  it('on a day that is not the one of its date is not done, nor shown to the person', async () => {
+    const asked = vi.fn();
+    const tools = assistantBrowser(assistantPage(() => ME)).tools(client);
+    const write = tools.find((offered) => offered.name === 'hub_write') as AssistantPageTool;
+    const task = { operation: 'demo.item.create', input: { due_date: '2026-01-01 (Fri)' }, summary: 'Una tarea para mañana' };
+    await expect(write.run(task, new AbortController().signal, pageCall({ confirm: asked }))).rejects.toThrow('2026-01-01 is a Thu, not a Fri');
+    expect(asked).not.toHaveBeenCalled();
+    expect(call).not.toHaveBeenCalled();
+  });
+
   it('as it read it goes to the API as a date and a number', async () => {
     const use = assistant();
     await use('hub_read', { ...LIST, input: { date: '2027-01-13 (Wed)' } });

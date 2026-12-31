@@ -21,6 +21,13 @@ describe('answerTold', () => {
     });
   });
 
+  it('tells the sale to void at 10,50 €, not at 1050', () => {
+    const sale = { number: '20261231-0006', total_amount: 1050, payments: [{ method_name: 'Tarjeta', amount: 1050 }] };
+    expect(told(sale, { total_amount: 'money', 'payments.amount': 'money' })).toEqual({
+      result: { number: '20261231-0006', total_amount: '10,50 €', payments: [{ method_name: 'Tarjeta', amount: '10,50 €' }] },
+    });
+  });
+
   it('writes an amount as the screens do in the language of the person', () => {
     document.documentElement.lang = 'en';
     expect(told({ price: 350 }, { price: 'money' })).toEqual({ result: { price: '€3.50' } });
