@@ -95,7 +95,7 @@ watch(drift, (now, before) => {
   if (now && now !== before) plan.refresh();
 });
 const blocked = computed(() => blockingError(zonesLive.error.value ?? plan.error.value));
-const loading = computed(() => zonesLive.status.value === 'loading' || (zones.value.length > 0 && plan.status.value === 'loading'));
+const loading = computed(() => zonesLive.pending.value || (zones.value.length > 0 && plan.pending.value));
 const loadFailed = computed(() => !blocked.value && (zonesLive.status.value === 'error' || plan.status.value === 'error'));
 
 const failure = ref('');

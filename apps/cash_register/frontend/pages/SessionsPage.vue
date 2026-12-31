@@ -67,7 +67,7 @@ const table = useServerTable({
   // Only the filters that really apply narrow the list (an amount it cannot read does not).
   narrowed: () => filtersInUse(filters.value, business.value) > 0,
 });
-const { data: result, status, error, refresh } = useLiveList('cash_register.session.list', () => table.query.value as SessionListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('cash_register.session.list', () => table.query.value as SessionListIn, () => table.windows.value);
 
 /** The failures that replace the list with a notice: the app is off here, or the person may not look. */
 const blocked = computed(() => (error.value?.code === 'app_inactive' || error.value?.code === 'permission_denied' ? error.value.code : null));
@@ -281,7 +281,7 @@ function onCounted(count: { type: CountType; total: number }): void {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('cash_register.sessions.entity.one'), many: $t('cash_register.sessions.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :actions="actions"
       :max-inline-actions="4"

@@ -261,6 +261,23 @@ describe('CustomerListPage: the screen', () => {
     expect(s.testid('customer-list-reconnecting').text()).toBe('Reconnecting…');
     expect(s.rows()).toHaveLength(2);
   });
+
+  it('without the connection, a search not read yet says it loads, never «No results» nor the rows before (hub#5461)', async () => {
+    const s = await setup();
+    await s.show(PAGE);
+    s.call.push(BYE);
+    await flush();
+    await s.search('ana');
+    expect(s.testid('customer-list-reconnecting').exists()).toBe(true);
+    expect(s.prop('loading')).toBe(true);
+    expect(s.wrapper.findComponent(EmptyState).exists()).toBe(false);
+    expect(s.rows()).toHaveLength(0);
+
+    await s.clock.advance(3000);
+    await s.result(s.net.lastStream(), LIST, EMPTY);
+    expect(s.prop('loading')).toBe(false);
+    expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('No results');
+  });
 });
 
 describe('CustomerListPage: language and markup', () => {

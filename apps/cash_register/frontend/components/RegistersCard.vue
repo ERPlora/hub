@@ -86,7 +86,7 @@ function onAction({ actionId, row }: { actionId: string; row: RegisterOut }): vo
       :page-size="100"
       :page-size-options="[]"
       :column-picker="false"
-      :loading="list.status.value === 'loading'"
+      :loading="list.pending.value"
       :error="tableError"
       :addable="editable"
       :actions="actions"

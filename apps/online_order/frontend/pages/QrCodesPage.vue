@@ -220,7 +220,7 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
       :actions="actions"
       selectable
       :entity-label="{ one: $t('online_order.qrCodes.entity.one'), many: $t('online_order.qrCodes.entity.many') }"
-      :loading="list.status.value === 'loading'"
+      :loading="list.pending.value"
       :error="list.status.value === 'error' ? (list.error.value?.message ?? $t('online_order.qrCodes.loadError')) : undefined"
       :labels="{ loadError: $t('online_order.qrCodes.loadError'), retry: $t('online_order.qrCodes.retry') }"
       route-query

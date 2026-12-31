@@ -33,7 +33,7 @@ const locale = useLocale();
 const zone = useBusinessZone();
 
 const table = useServerTable({ sort: '-at' });
-const { data: result, status, error, refresh } = useLiveList('service.movement.list', () => ({ package_id: props.pkg.id }), () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('service.movement.list', () => ({ package_id: props.pkg.id }), () => table.windows.value);
 
 function what(movement: MovementOut): string {
   if (SESSION.includes(movement.kind)) return movement.service_name ?? t('service.movements.noService');
@@ -75,7 +75,7 @@ const columns = computed<DataTableColumn<MovementOut>[]>(() => [
       :page="table.page.value"
       :page-size="table.pageSize.value"
       :entity-label="{ one: t('service.movements.entity.one'), many: t('service.movements.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' ? error?.message || t('service.movements.error') : undefined"
       :labels="{ loadError: t('service.movements.error'), retry: t('service.live.retry') }"
       :columns="columns"

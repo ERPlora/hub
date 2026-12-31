@@ -55,7 +55,7 @@ const windows = computed(() => {
   return out;
 });
 
-const { data, status, error, refresh } = useLiveList('flow.run.list', () => ({ flow_id: props.flowId }), () => windows.value);
+const { data, pending, error, refresh } = useLiveList('flow.run.list', () => ({ flow_id: props.flowId }), () => windows.value);
 const page = computed(() => data.value as RunPageOut | undefined);
 const runs = computed(() => page.value?.rows ?? []);
 const broken = computed(() => runs.value.filter((run) => run.status === 'failed'));
@@ -128,7 +128,7 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
 <template>
   <div class="flow-history">
     <LoadingNote
-      v-if="status === 'loading' && !page"
+      v-if="pending && !page"
       data-testid="flow-history-loading"
     />
     <InlineFeedback

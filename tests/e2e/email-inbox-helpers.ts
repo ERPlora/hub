@@ -19,6 +19,7 @@ import { api } from './hub-api';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { HUB_DIR } from './paths';
+import { onePagePdf } from './pdf-file';
 import { hubUserIdOf } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
@@ -340,7 +341,7 @@ export function rawEmail(mail: Mail): string {
     'MIME-Version: 1.0',
   ];
   if (!mail.pdf) return [...head, 'Content-Type: text/plain; charset=utf-8', '', mail.text, ''].join('\r\n');
-  const pdf = Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n').toString('base64');
+  const pdf = onePagePdf('Justificante de la cita').toString('base64');
   return [
     ...head,
     'Content-Type: multipart/mixed; boundary="e2e-boundary"',
