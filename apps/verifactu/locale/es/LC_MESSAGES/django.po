@@ -1534,3 +1534,8 @@ msgstr "no se ha podido preparar la consulta"
 #: services/aeat_query.py
 msgid "its answer could not be read"
 msgstr "su respuesta no se ha podido leer"
+
+
+#: models/audit.py
+msgid "The AEAT's test environment refused the own certificate of %(holder)s (%(holder_tax_id)s): it could not verify it (no authority it recognises issued it, it is not valid for this service or it has expired). Upload another one."
+msgstr "La AEAT de pruebas ha rechazado el certificado propio de %(holder)s (%(holder_tax_id)s): no ha podido verificarlo (no lo ha emitido una entidad que reconozca, no vale para este servicio o ha caducado). Sube otro."
