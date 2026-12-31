@@ -18,6 +18,7 @@ from base.schemas.operations import OperationCheckIn, OperationCheckOut
 @operation(
     "base.operation.check",
     kind="command",
+    repeatable=True,  # It writes nothing (live.database_cut, BASE-F111).
     permission=VIEW_HOME,
     input=OperationCheckIn,
     output=OperationCheckOut,
