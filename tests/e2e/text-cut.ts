@@ -34,20 +34,24 @@
 //   chosen. Wider than its field, it is cut if the field draws no «…», and with it too while the field leaves its text
 //   less than 10 rem: a field squeezed beside another, not a longer name in one with a row of its own on the narrowest
 //   phone.
-// - A button out of its row (button-out.ts).
+// - A button out of its row (button-out.ts), a text something else is drawn over (text-covered.ts) and two rows of a list
+//   that their «…» leaves alike (text-alike.ts).
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import type { BrowserContext, Frame, Page } from '@playwright/test';
 
 import { buttonsOut } from './button-out';
+import { alikeRows } from './text-alike';
+import { coveredTexts } from './text-covered';
 
 export interface CutText {
-  kind: 'cut' | 'ellipsis' | 'split-word' | 'out';
-  /** The box that cuts it (or the block that splits the word), through the web components that hold it. */
+  kind: 'cut' | 'ellipsis' | 'split-word' | 'out' | 'covered' | 'alike';
+  /** The box that cuts it (or the block that splits the word, or what it shares its place with), through the web
+   *  components that hold it. */
   box: string;
   /** The text as written, whole (the word, or the figure with its unit, for a split one); of a button out of its row,
-   *  its name. */
+   *  its name; of two rows alike, both. */
   text: string;
 }
 
@@ -99,7 +103,12 @@ export async function inRoboto(page: Page | Frame): Promise<boolean> {
 export async function cutTexts(page: Page | Frame, whole = '', within = ''): Promise<CutText[]> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const cuts = await page.evaluate(scan, { whole, within, titled: SHORTENED });
-  return [...cuts, ...(await buttonsOut(page, within)).map((button) => ({ kind: 'out' as const, ...button }))];
+  return [
+    ...cuts,
+    ...(await buttonsOut(page, within)).map((button) => ({ kind: 'out' as const, ...button })),
+    ...(await coveredTexts(page, within)).map((covered) => ({ kind: 'covered' as const, ...covered })),
+    ...(await alikeRows(page, within)).map((rows) => ({ kind: 'alike' as const, ...rows })),
+  ];
 }
 
 /** Runs in the page: it can only use what it declares. */

@@ -423,7 +423,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The text walk (the tests tagged @screens of tests/e2e/screens-text-fits.spec.ts) over the screens of the apps whose
+  # The text walk (the tests tagged @screens of tests/e2e/screens-text-fits.spec.ts and
+  # windows-text-fits.spec.ts) over the screens, and the windows they open, of the apps whose
   # interface the branch changes, and of the apps whose frontend imports them: a text the change cuts at one of the
   # sizes, in Spanish or in English, turns the PR red, naming the screen, the size and the text, with a screenshot. select
   # chooses the apps (every app when the branch changes what every screen shares) in groups, one job each, side by side
@@ -462,6 +463,7 @@ jobs:
         run: >-
           python3 scripts/nightly_e2e.py
           --spec tests/e2e/screens-text-fits.spec.ts
+          --spec tests/e2e/windows-text-fits.spec.ts
           --spec tests/e2e/numbers-in-language.spec.ts
       # The run's log, both runservers' logs and Playwright's output (the screenshot of each size that cut a text).
       - if: failure()
