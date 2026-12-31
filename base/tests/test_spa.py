@@ -173,9 +173,9 @@ def test_the_shell_embeds_this_hub_s_name_and_where_its_plan_is_changed_on_the_s
         "plan_url": f"{saas}/dashboard/store/plans?business={hub.id}",
         "account_url": f"{saas}/dashboard/account",
         "support_email": "support@erplora.com",
-        # «Members» of the business on erplora.com, where people are invited and given a role.
-        "members_url": f"{saas}/dashboard/businesses/{hub.id}/members",
-        # BASE-F11: «erplora.com» of the bar, not an employee's (test_the_bar_s_way_to_erplora_com_is_for_who_runs_the_business).
+        # BASE-F11: this business and its «Members» on erplora.com, only for who manages it there, not an employee
+        # (test_the_bar_s_way_to_erplora_com_is_for_who_manages_the_business_there).
+        "members_url": "",
         "manage_url": "",
         # The session's way in (base/tests/test_access_spa.py).
         "access": {"credential": "account", "switch_user": False, "idle_minutes": None},
@@ -253,18 +253,43 @@ def test_the_csp_header_frames_only_the_page_itself_and_youtube_s_player_without
 
 
 @pytest.mark.parametrize(
-    ("role", "offered"), [("hub_owner", True), ("hub_admin", True), ("hub_manager", True), ("hub_employee", False)]
+    ("role", "offered"),
+    [
+        ("hub_owner", True),
+        ("hub_admin", True),
+        ("hub_manager", False),
+        ("hub_employee", False),
+        ("hub_accountant", False),
+    ],
 )
-def test_the_bar_s_way_to_erplora_com_is_for_who_runs_the_business(client, settings, make_user, role, offered):
-    # BASE-F11: «erplora.com» of the bar opens this business on erplora.com's panel, for the owner, an
-    # administrator and a manager (``base.open_management``); an employee's bar has none (an empty address).
+def test_the_bar_s_way_to_erplora_com_is_for_who_manages_the_business_there(client, settings, make_user, role, offered):
+    # BASE-F11: «Manage on erplora.com» opens this business on erplora.com's panel, which only the owner and an
+    # administrator may manage: a manager there gets «You do not have permission to manage this business».
     from base.models import Hub
 
     hub = Hub.objects.get(slug=A.key)
     client.force_login(make_user("ana", host=A.key, role=role))
     _, home = json_block(client.get("/demo/items", HTTP_HOST=HOST), "hub-home")
-    expected = f"{settings.SAAS_URL.rstrip('/')}/dashboard/businesses/{hub.id}"
-    assert home["manage_url"] == (expected if offered else "")
+    business = f"{settings.SAAS_URL.rstrip('/')}/dashboard/businesses/{hub.id}"
+    assert (home["manage_url"], home["members_url"]) == ((business, f"{business}/members") if offered else ("", ""))
+
+
+def test_a_role_of_the_business_that_runs_the_hub_gives_a_manager_no_way_to_manage_on_erplora_com(
+    client, make_user, hub_a
+):
+    # erplora.com knows the role of the invitation, not the business's own: a manager given one that runs the hub would
+    # land on its refusal from «Manage on erplora.com» and from «Members» of the people's pages.
+    from base.models import HubUser
+    from base.models.roles import BusinessRole
+    from base.tenancy.context import use_hub
+
+    client.force_login(make_user("marta", host=A.key, role="hub_manager"))
+    with use_hub(hub_a):
+        states = {"base.view_home": "on", "base.administer_hub": "on", "base.open_management": "on"}
+        role = BusinessRole.objects.create(name="Head of floor", origin="hub_admin", states=states)
+        HubUser.objects.update_or_create(username="marta", defaults={"business_role": role})
+    _, home = json_block(client.get("/demo/items", HTTP_HOST=HOST), "hub-home")
+    assert (home["manage_url"], home["members_url"]) == ("", "")
 
 
 def test_the_bar_s_way_to_erplora_com_names_the_business_of_this_hub(client, settings, make_user):
