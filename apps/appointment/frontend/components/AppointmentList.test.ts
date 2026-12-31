@@ -53,6 +53,26 @@ describe('AppointmentList', () => {
     expect(columnHeaders((await setup()).wrapper)).toEqual(['Time', 'Customer']);
   });
 
+  // hub#5465: with its day or its whole date the time took the customer's room, and the customer waited under the row.
+  it.each([
+    [375, 'withDay'],
+    [360, 'withDay'],
+    [375, 'withDate'],
+    [360, 'withDate'],
+  ])('on a phone %i px wide, a time %s keeps the customer beside it', async (windowPx, span) => {
+    layOutPhone(windowPx);
+    expect(columnHeaders((await setup({ [span]: true })).wrapper)).toEqual(['Time', 'Customer']);
+  });
+
+  it('on a phone a week\'s row shows «Charge» and «⋮» alone, as a day\'s does: «Edit» waits in the menu', async () => {
+    layOutPhone(375);
+    const buttons = (s: Awaited<ReturnType<typeof setup>>) =>
+      s.wrapper.findAll('[data-testid="appointment-list-row"]')[0].findAll('.data-table__actions ion-button').map((b) => b.attributes('data-testid'));
+    const ROW_ONE = ['appointment-list-row-1-charge', 'appointment-list-row-1-menu'];
+    expect(buttons(await setup())).toEqual(ROW_ONE);
+    expect(buttons(await setup({ withDay: true }))).toEqual(ROW_ONE);
+  });
+
   it('on a phone keeps the time and the customer; the rest waits under the row, and a wider box adds the status', async () => {
     layOutPhone();
     const s = await setup();
