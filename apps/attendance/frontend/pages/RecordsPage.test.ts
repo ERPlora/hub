@@ -293,6 +293,18 @@ describe('RecordsPage for an employee (ATTENDANCE-F06)', () => {
     expect(s.rows()).toHaveLength(1);
   });
 
+  it('without the connection, a month not read yet never shows the days of the month before as its own (hub#5426)', async () => {
+    const s = await setup({ session: EMPLOYEE });
+    await s.show(page([ROWS[1]]));
+    expect(s.rows()).toHaveLength(1);
+    s.net.lastStream().push(BYE);
+    await flush();
+    s.find('attendance-records-month').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: '2026-09' } }));
+    await flush();
+    expect(s.rows()).toHaveLength(0);
+    expect(s.find('attendance-records-loading').exists()).toBe(true);
+  });
+
   it.each([390, 375, 360])('on a phone %i px wide, the day and its status; the rest waits under the row', async (windowPx) => {
     layOutPhone(windowPx);
     const s = await setup({ session: EMPLOYEE });

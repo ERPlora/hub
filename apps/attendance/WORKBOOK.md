@@ -126,7 +126,7 @@ por su dirección, «Sin acceso» (BASE-F118).
 En las tres páginas: «Reconectando…» mientras el directo se recupera (lo pintado se queda), «Esta app
 no está disponible en este negocio» (BASE-F26) si se apaga y «No tienes permiso» si el papel no llega. En
 Registros, un mes o un filtro que aún no se había leído dice «Cargando jornadas…» hasta que vuelve la conexión,
-nunca «No hay jornadas en este mes.».
+nunca «No hay jornadas en este mes.» ni las jornadas del filtro de antes.
 
 ## Cambios sin guardar en Android
 

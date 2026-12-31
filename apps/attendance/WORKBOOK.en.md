@@ -118,7 +118,7 @@ current location") and "Flag for review after (hours)". Only a manager or an adm
 it; an employee, by its address, "No access" (BASE-F118).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:c1389e91d9d4 -->
+<!-- from WORKBOOK.md sha256:a92fdabf7140 -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
@@ -131,7 +131,7 @@ it; an employee, by its address, "No access" (BASE-F118).
 On all three pages: "Reconnecting…" while the live connection recovers (what is painted stays), "This
 app is not available in this business" (BASE-F26) if it is turned off and "You do not have permission" if the role
 does not reach. In Records, a month or a filter not read yet says "Loading working days…" until the connection is
-back, never "No working days this month.".
+back, never "No working days this month." nor the days of the filter before.
 
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:196df0e68d0e -->
