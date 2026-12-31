@@ -84,6 +84,12 @@ def test_without_an_app_with_help_the_index_does_not_speak_of_it(catalog):
     assert catalog.index({"base"}, helped={"sale"}) == "base: file(delete!)"
 
 
+def test_the_index_of_every_app_leaves_room_for_the_rest(ours):
+    """erplora.com takes 30,000 characters with the screens and the names of the apps behind it, which take up to 17,000
+    (``assistant-browser.test.ts``): past that, it answers nothing in that business."""
+    assert len(ours.index({*ours._apps}, helped={*ours._apps})) <= 13_000
+
+
 def test_what_is_never_done_from_the_chat_is_neither_in_the_index_nor_told(ours):
     """Emptying the business and taking a copy of it with them: the person does both on their screen."""
     [platform] = ours.index({"base"}, helped=()).split("\n")

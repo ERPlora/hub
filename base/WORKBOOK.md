@@ -5895,10 +5895,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (ni catálogo, ni relevancia, ni tarjetas, ni instrucciones), para comparar los dos. Está en los negocios de
   `ASSISTANT_BROWSER_HUBS` (`base/assistant/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
   cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
-  `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas (de
-  `operations.json`), cada app activa por su id, su nombre y para qué sirve, y las apagadas por su nombre
-  (`assistant-apps.ts`, con el `name` y el `summary` de `base.app.list`, leídos una vez por idioma), las instrucciones,
-  los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
+  `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas, cada app activa por su id, su nombre y para qué sirve, y las apagadas por su nombre
+  (`assistant-apps.ts`, con el `name` y el `summary` de `base.app.list`, leídos una vez por idioma), las instrucciones
   y cinco herramientas: `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, y
   `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla sin guardar. Los
   permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase
@@ -5924,11 +5922,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,
   por el reenvío; las herramientas que una app ofrece solas (`assistant_page_tools_alone`) van solas también aquí. Lo
   que no es el chat (`base/assistant/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
-  asistente que conteste. En los negocios de `ASSISTANT_CATALOG_HUBS` (`base/assistant_catalog_mode.py`;
-  `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
-  el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
+  asistente que conteste. Lo que hay y lo que puede llamar lo aprende solo del catálogo que escribe `collect_operations` (en la imagen
+  viene escrito; en un checkout se corre a mano): el índice, del que salen también qué operaciones existen y cuáles
+  escriben, y lo que responde `hub_describe`, por
   `base.operation.index` y `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es
-  JSON Schema y dice con palabras la unidad de cada importe). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
+  JSON Schema, dice con palabras la unidad de cada importe y deja fuera `NOT_FROM_CHAT`). `operations.json` es solo la
+  tabla de rutas del cliente de la API, la de todas las pantallas. Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
   cada una con la primera frase de su descripción (su docstring, hasta 160 caracteres), para que el modelo vea la que
   hace de una vez lo que le costaría varias escrituras: sin eso, al cambiar el menú del día con una foto iba elección
   por elección y no usaba `combo.combo.renew` (hub#5370). El catálogo lleva

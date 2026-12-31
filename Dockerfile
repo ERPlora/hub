@@ -14,10 +14,6 @@ FROM ghcr.io/astral-sh/uv:0.11 AS uv
 FROM --platform=$BUILDPLATFORM node:24-slim AS web
 ARG PNPM_VERSION=10.34.7
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-# Python writes the types of the operations in `pnpm build`; it needs no package besides.
-RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 \
- && rm -rf /var/lib/apt/lists/*
 RUN corepack enable && corepack prepare "pnpm@${PNPM_VERSION}" --activate
 WORKDIR /app
 # @erplora/ui is the packages/ui submodule, a member of this repo's pnpm workspace.
@@ -37,7 +33,6 @@ COPY tsconfig*.json vite.config.ts vitest.load.ts ./
 COPY frontend frontend
 COPY base/frontend base/frontend
 COPY apps apps
-COPY scripts/operation_definitions.py scripts/operation_definitions.py
 RUN pnpm build
 
 # 2) The virtualenv, the compiled catalogues and the collected static files; no database, no secrets.

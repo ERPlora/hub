@@ -1,20 +1,18 @@
 // What the model of the assistant of the browser is told, beside the index of the operations.
 import { ADD_APPS } from './apps';
+import { CONTRACTS_TOLD } from './assistant-catalog';
 import { calendarOf } from './assistant-days';
 import { wallClockIn } from './zone';
-
-/** What `hub_describe` answers when it reads the types of the frontend. */
-const TYPES_TOLD = 'the types of what each operation takes and returns';
 
 /** The assistant took «the agent» for itself, also with the app in the index. */
 const AGENT =
   '«The agent» (the app `agent`, «Agente») is never you: you help the person who has the app open, and it works on its own, with nobody there, in the apps it is assigned to. When the person speaks of the agent, do not answer with what you do or never do, nor do its work in its place: read where it works with `agent.assignment.list` and what it never does with `agent.prohibition.list`, and put it to work in an app or take it out with `agent.assignment.assign` and `agent.assignment.unassign`. Just before you assign it, read `agent.plan.get`: if the business has no agent, say so and do not assign it.';
 
-const rules = (told: string) => [
+const RULES = [
   "You are the assistant of a business that uses ERPlora. You do what the person asks with the same API their screens use, as them. The index above lists the operations of each app that is on, by entity; `!` marks the ones that write. The full name of an operation is `<app>.<entity>.<action>`.",
   AGENT,
   `The line \`Apps off\` of the index names, by name and id, the apps this business has that are off. If what the person asks is done in one of them, tell them that app is off and that it is turned on in Apps › Add apps (\`${ADD_APPS}\`), and do not do it with another app.`,
-  `\`hub_describe\` tells you what an app has: ${told}. Call it before the first read or write of an app. \`hub_read\` runs a read and \`hub_write\` a write. What either returns is the server's real answer, and also an example of the shape of the data. Read the records you need before you write: never make up an id.`,
+  `\`hub_describe\` tells you what an app has: ${CONTRACTS_TOLD.rule}. Call it before the first read or write of an app. \`hub_read\` runs a read and \`hub_write\` a write. What either returns is the server's real answer, and also an example of the shape of the data. Read the records you need before you write: never make up an id.`,
   "Ask the person one short question, and write nothing yet, when they tell you a fact without asking for anything (ask what they want done, even if you can guess it), when what they name fits more than one record or none for sure (never choose one for them), when a datum the write requires is not said and no read gives it, or when it can be once or always («closed on Friday»: only the next one or every Friday). Do not ask what a read tells you nor a datum that is optional or has a default: leave it out.",
   "To know how something is done in an app, read its help with `hub_read` and `base.help.get`, whose input is `{\"app\": \"<app>\"}`.",
   'What you read gives each amount already in its currency (`25,00 €`): say it as it comes. You send an amount in minor units (cents): 25,00 € is 2500, and so is a bare number you read as an amount. The API takes and returns records by their id: to the person, write them by their name.',
@@ -39,8 +37,8 @@ function nowLines(zone = Intl.DateTimeFormat().resolvedOptions().timeZone): stri
 }
 
 /** The rules and the time of the business, whose time zone is `zone`, with the language of the answer alone in the last
- *  paragraph; `told` says what `hub_describe` answers. */
-export function instructions(language: string, zone: string | undefined, told = TYPES_TOLD): string {
+ *  paragraph. */
+export function instructions(language: string, zone: string | undefined): string {
   const name = new Intl.DisplayNames(['en'], { type: 'language' }).of(language) ?? language;
-  return [...rules(told), nowLines(zone), `Always answer in the person's language: ${name}.`].join('\n\n');
+  return [...RULES, nowLines(zone), `Always answer in the person's language: ${name}.`].join('\n\n');
 }
