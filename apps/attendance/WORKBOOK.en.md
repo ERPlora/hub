@@ -160,7 +160,7 @@ With the window as it opened, Back closes it without asking (BASE-F05); a time r
 | ATTENDANCE-F13 | Close the open working day of whoever is terminated | common | done (reaction through the outbox relay) |
 
 ### ATTENDANCE-F01 Clock in on arrival and clock out on leaving
-<!-- from WORKBOOK.md sha256:3703ea61dff4 -->
+<!-- from WORKBOOK.md sha256:da3dabee5e42 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee
 Screen: Clock in
@@ -278,7 +278,7 @@ red notice and the fields' reasons of the last refusal, which do not come back u
 Involved: ATTENDANCE-F03, ATTENDANCE-F05
 
 ### ATTENDANCE-F05 Flag for review a working day nobody closed
-<!-- from WORKBOOK.md sha256:20ef132a5ebb -->
+<!-- from WORKBOOK.md sha256:d5011bfbc8bb -->
 Status: done (server, worker task and screen)
 Actor: system
 Screen: none (the "Needs review" badge shows in Clock in and in Records)

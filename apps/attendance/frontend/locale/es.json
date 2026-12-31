@@ -33,7 +33,7 @@
       "locating": "Obteniendo tu ubicación…",
       "locationRequired": "Al fichar la entrada desde este dispositivo se comprueba tu ubicación.",
       "distance": "Estás a {distance} m del lugar de trabajo.",
-      "workplaceNotSet": "Aún no se ha fijado la ubicación del lugar de trabajo, así que este dispositivo no puede fichar. Pide a un responsable que la fije en los ajustes del control horario o ficha en el mostrador.",
+      "workplaceNotSet": "Aún no se ha fijado la ubicación del lugar de trabajo, así que este dispositivo no puede fichar. Pide a un encargado que la fije en los ajustes del control horario o ficha en el mostrador.",
       "locationDenied": "El acceso a la ubicación está denegado. Permite la ubicación a esta app para fichar desde este dispositivo o ficha en el mostrador.",
       "locationUnavailable": "No se ha podido determinar tu posición. Ponte en un lugar despejado y vuelve a intentarlo.",
       "locationTimeout": "Obtener tu posición ha tardado demasiado. Vuelve a intentarlo.",
@@ -51,7 +51,7 @@
       "loadError": "No se ha podido cargar el control horario. Comprueba la conexión y vuelve a intentarlo.",
       "unlinked": {
         "title": "Tu usuario no está vinculado a ninguna ficha de Personal",
-        "message": "Pide a un responsable que la vincule en Personal para poder fichar."
+        "message": "Pide a un encargado que la vincule en Personal para poder fichar."
       }
     },
     "records": {
@@ -135,7 +135,7 @@
       "accuracy": "Posición leída con una precisión de ±{accuracy} m. Hazlo desde el propio lugar de trabajo.",
       "workplaceMissing": "Fija la ubicación del lugar de trabajo o nadie podrá fichar desde un dispositivo personal.",
       "autoClose": "Marcar a revisar tras (horas)",
-      "autoCloseHelp": "Una jornada que sigue abierta pasadas estas horas se marca para revisar y que un responsable la corrija.",
+      "autoCloseHelp": "Una jornada que sigue abierta pasadas estas horas se marca para revisar y que un encargado la corrija.",
       "save": "Guardar",
       "saved": "Ajustes guardados.",
       "invalidLatitude": "La latitud tiene que ser un número entre -90 y 90.",
@@ -144,7 +144,7 @@
       "invalidAutoClose": "Escribe un número entero de horas entre 1 y 24.",
       "locationDenied": "El acceso a la ubicación está denegado. Permite la ubicación en este navegador para leer la posición del lugar de trabajo o escribe las coordenadas.",
       "locationDeniedInApp": "El acceso a la ubicación está denegado. Permite la ubicación en los ajustes del dispositivo para leer la posición del lugar de trabajo o escribe las coordenadas.",
-      "readOnly": "Solo un responsable o un administrador puede cambiar estos ajustes.",
+      "readOnly": "Solo un encargado o un administrador puede cambiar estos ajustes.",
       "loadError": "No se han podido cargar los ajustes.",
       "locationDevices": "Solo se pide la ubicación a un dispositivo marcado como personal; al TPV del mostrador, nunca. Cada dispositivo se marca como compartido o personal desde él mismo, en Ajustes › Este dispositivo."
     }
