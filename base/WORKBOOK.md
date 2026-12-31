@@ -1533,7 +1533,8 @@ Actor: propietario, administrador
 Pantalla: Ajustes · Datos y copias (Exportar)
 Pasos:
   1. En «Exportar», bajo «Apps» («Elige qué apps registra el archivo y si sus datos viajan con él.»), una fila
-     por app encendida con dos casillas, «App» y «Datos». Vienen todas con la app marcada y sin datos; una app
+     por app encendida, por orden alfabético (la tilde no cambia el sitio de la letra: «Página web» va entre «Mesas» y
+     «Personal»), con dos casillas, «App» y «Datos». Vienen todas con la app marcada y sin datos; una app
      cuyos datos no viajan en el archivo (solo historial, personas, datos fiscales, ajustes o lo ligado a algo de
      fuera) dice «Sus datos no viajan en el archivo», y una sin datos propios, «Nada propio que copiar».
   2. Desmarcar la app desmarca sus datos. «Seleccionar todo» marca todas las apps y los datos que viajan: los de
@@ -1726,8 +1727,8 @@ Pasos:
      lateral y la dirección de la pestaña le dice que no tiene acceso.
 Entra: la versión que corre y cuándo se publicó.
 Sale: nada guardado.
-Si falla: «No se pudo consultar el sistema» — «Las métricas y los registros no están disponibles ahora. Puedes
-volver a intentarlo.» con «Reintentar».
+Si falla: debajo del título y a lo ancho de la pestaña, «No se pudo consultar el sistema» — «Las métricas y los
+registros no están disponibles ahora. Puedes volver a intentarlo.» con «Reintentar»; las novedades siguen debajo.
 Implicados: BASE-F39, BASE-F116
 
 ### BASE-F42 Ver el registro de sucesos del sistema
@@ -3864,7 +3865,7 @@ Pasos:
   2. Recorre la plataforma como su dueño, en el móvil, la tableta y el ordenador, en español y en inglés: el Inicio
      con «Resumen» y «Actividad», «Mis apps» y la campana; «Añadir apps» y las pestañas de Apps («De pago» no sale
      mientras ninguna app se contrate aparte); las pestañas de Ajustes y las secciones de «Datos y copias»; Empleados, la ficha de una persona, los roles, las llaves y las
-     aprobaciones; las cinco pestañas de Sistema; Archivos; «Mi perfil»; una dirección que no existe; y el
+     aprobaciones; las cuatro pestañas de Sistema; Archivos; «Mi perfil»; una dirección que no existe; y el
      asistente, que se abre y contesta.
   3. En cada pantalla comprueba que carga sin error, que nada se sale por un lado y que no queda ningún texto en el
      otro idioma ni sin traducir.
@@ -5243,7 +5244,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   para esa transacción (PgBouncer en modo transacción); todas las demás siguen con los 30 s del clúster. Test:
   `base/tenancy/tests/test_limits.py`.
 - Pantallas: `base/frontend/pages/AppsPage.vue` (`/apps`, pestañas por hash `#all`/`#paid`;
-  reglas en `lib/apps.ts`), `SystemPage.vue` (`/system`, cinco pestañas por hash: ver «Sistema» abajo) y `AppGatePage.vue`, que monta la guarda de `lib/app-gate.ts` (`frontend/main.ts`: cada ruta
+  reglas en `lib/apps.ts`), `SystemPage.vue` (`/system`, cuatro pestañas por hash: ver «Sistema» abajo) y `AppGatePage.vue`, que monta la guarda de `lib/app-gate.ts` (`frontend/main.ts`: cada ruta
   de `apps/<id>/frontend/routes.ts` lleva `meta.app`; la página va por nombre en la misma dirección, como `NotInAppPage`
   del shell, y se comprueba también la primera dirección antes de montar). Pinta `AppBlockedPage.vue` cuando la app no
   está `on` en `base.session.me` y `NoAccessPage.vue` («Sin acceso», BASE-F118) cuando la entrada de menú más larga de

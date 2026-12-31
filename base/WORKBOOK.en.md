@@ -1591,13 +1591,14 @@ administrator exports just like the owner: what is the owner's alone are the ful
 Involved: BASE-F112 (inside the app), BASE-F37, INVENTORY-F01, INVENTORY-F26, INVENTORY-F33, INVENTORY-F36, BASE-F36
 
 ### BASE-F36 Choose which apps, data and tables travel in the export
-<!-- from WORKBOOK.md sha256:21f91630ff69 -->
+<!-- from WORKBOOK.md sha256:237792bba3d1 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
 Steps:
   1. In "Export", under "Apps" ("Choose which apps the file registers and whether their data travels with
-     it."), one row per app on with two boxes, "App" and "Data". They all come with the app ticked and no
+     it."), one row per app on, in alphabetical order (an accent does not move its letter: "Página web" goes
+     between "Mesas" and "Personal" in Spanish), with two boxes, "App" and "Data". They all come with the app ticked and no
      data; an app whose data does not travel in the file (only history, people, fiscal data, settings or what is
      bound to something outside) says "Its data does not travel in the file", and one without data of its own,
      "Nothing of its own to copy".
@@ -1778,7 +1779,7 @@ never have one: instead it says "This is ERPlora's own business: it has no plan.
 Involved: BASE-F10, BASE-F11, BASE-F39, BASE-F57, BASE-F72, BASE-F73, BASE-F135, HUBS-F21, HUBS-F22, BASE-F104
 
 ### BASE-F41 Know which version is running and when it was updated
-<!-- from WORKBOOK.md sha256:0fc075803de9 -->
+<!-- from WORKBOOK.md sha256:1d01e7c0464e -->
 Status: done
 Actor: owner, administrator
 Screen: System · Updates
@@ -1793,8 +1794,8 @@ Steps:
      their side menu and the tab's address tells them they have no access.
 In: the version running and when it was published.
 Out: nothing saved.
-If it fails: "We could not read the system" — "The figures and the logs are not available right now. You can
-try again." with "Retry".
+If it fails: under the title and across the tab, "We could not read the system" — "The figures and the logs are
+not available right now. You can try again." with "Retry"; what is new stays below.
 Involved: BASE-F39, BASE-F116
 
 ### BASE-F42 See the log of what happened in the system
@@ -3980,7 +3981,7 @@ the assistant asks to attach it again.
 Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106, BASE-F112
 
 ### BASE-F107 Pass the master QA of the Hub
-<!-- from WORKBOOK.md sha256:94bcd34257d5 -->
+<!-- from WORKBOOK.md sha256:6a627373fefa -->
 Status: done
 Actor: ERPlora's QA team
 Screen: every screen of the hub's platform
@@ -3992,7 +3993,7 @@ Steps:
   2. It goes through the platform as its owner, on the phone, the tablet and the computer, in Spanish and in English:
      the Home with "Summary" and "Activity", "My apps" and the bell; "Add apps" and the tabs of Apps ("Paid" does
      not show while no app is sold apart); the tabs of Settings and the sections of "Data and backups"; Employees, a person's page, the roles, the keys and the
-     approvals; the five tabs of System; Files; "My profile"; an address that does not exist; and the assistant,
+     approvals; the four tabs of System; Files; "My profile"; an address that does not exist; and the assistant,
      which opens and answers.
   3. On each screen it checks that it loads with no error, that nothing runs off a side and that no text is left in
      the other language or untranslated.
