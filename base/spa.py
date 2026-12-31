@@ -6,7 +6,8 @@ paints the menu and decides on the login without a first round trip. ``spa-confi
 jump to the SaaS's login, which gives it its ``state``. ``hub-home`` carries this hub's name (the SaaS's, which heads the
 Home), where its plan is changed on the SaaS (``/dashboard/store/plans?business=<hub id>``, the menu's «Upgrade
 plan»), the SaaS's account page (the user menu's «My account»), the address of its support (the Support screen) and this
-business on the SaaS's panel (``manage_url``, the bar's «erplora.com»; only with ``base.open_management``), those only
+business on the SaaS's panel with its «Members» (``manage_url`` and ``members_url``; only with ``base.open_management``,
+for who manages it there), those only
 to a session opened with the account, and the session's way in (``access``: «Switch user», the idle lock;
 ``base.queries.access.shell_access``), the person's own appearance (``preferences``) and the apps whose help is ready
 (``help_apps``, ``base.help.get``). The addresses on erplora.com
@@ -89,16 +90,16 @@ def _on_erplora(request: HttpRequest, hub, *, account: bool) -> dict[str, str]:
     with the account. The person who entered a shared till with a PIN has no erplora.com account here."""
     if not account:
         return dict.fromkeys(("plan_url", "account_url", "support_email", "members_url", "manage_url"), "")
-    business = saas_url(f"{SAAS_PANEL_PATH}/businesses/{hub.id}")
+    business = saas_url(f"{SAAS_PANEL_PATH}/businesses/{hub.id}") if _may_manage(request) else ""
     return {
         "plan_url": saas_store.plans_url(hub.slug, hub.id),
         "account_url": saas_url(f"{SAAS_PANEL_PATH}/account"),
         # Where the Support screen says to write when erplora.com does not answer.
         "support_email": settings.SUPPORT_EMAIL,
         # «Members» of the business, where people are invited.
-        "members_url": f"{business}/members",
-        # The menu's «Manage on erplora.com», for who runs it.
-        "manage_url": business if _may_manage(request) else "",
+        "members_url": f"{business}/members" if business else "",
+        # The menu's «Manage on erplora.com».
+        "manage_url": business,
     }
 
 

@@ -5,7 +5,7 @@ from uuid import UUID
 from django.db.models import F, QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import NotFound, PermissionDenied
+from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import INTERNAL, operation
 
 from apps.sales_order.models import SalesOrder, SalesOrderLine
@@ -16,6 +16,7 @@ from base.operations import answer_if_on
 from base.text_search import contains_text
 
 GONE = _("This order no longer exists.")
+NOT_PENDING = _("This order is no longer pending delivery.")
 ROW_FIELDS = (
     "id", "number", "status", "customer_id", "customer_name", "taken_by_name", "created_at", "delivery_date",
     "total_amount", "estimated", "invoice_number",
@@ -31,6 +32,11 @@ def find_order(order_id: UUID | None, number: str | None, *, lock: bool = False)
     if found is None:
         raise NotFound(str(GONE))
     return found
+
+
+def must_be_pending(order: SalesOrder) -> None:
+    if order.status != SalesOrder.Status.PENDING:
+        raise Conflict(str(NOT_PENDING), code="sales_order.order_not_pending")
 
 
 def as_line(line: SalesOrderLine) -> Line:
@@ -122,9 +128,10 @@ def _filtered(params: OrderListIn) -> QuerySet[SalesOrder]:
     input=OrderListIn,
     output=OrderPage,
     expose_api=True,
-    ai=INTERNAL,
 )
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
+    """The sales orders, the newest first, by part of their number or their customer's name, by status (pending, invoiced
+    or cancelled) or by customer: each with its delivery day, its sales rep, its total with VAT and its invoice."""
     column = F(params.sort).desc() if params.dir == "desc" else F(params.sort).asc()
     orders = _filtered(params).order_by(column, *NEWEST)
     return {
@@ -154,3 +161,19 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
 )
 def get_order(ctx: OperationContext, params: OrderRefIn) -> dict:
     return load_order(ctx, find_order(params.id, params.number))
+
+
+@operation(
+    "sales_order.order.check_pending",
+    kind="query",
+    permission="sales_order.manage",
+    input=OrderRefIn,
+    output=OrderOut,
+    ai=INTERNAL,
+)
+def check_pending(ctx: OperationContext, params: OrderRefIn) -> dict:
+    """The order a change or a cancellation names, refused as they refuse it once it is no longer pending: what the
+    assistant checks before their card."""
+    order = find_order(params.id, params.number)
+    must_be_pending(order)
+    return load_order(ctx, order)

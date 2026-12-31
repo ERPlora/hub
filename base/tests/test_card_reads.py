@@ -28,7 +28,12 @@ from base.tests.test_assistant_card_class import sample
 __all__ = ["in_business_a"]
 
 #: A value for a datum whose pattern or length a sample cannot meet, by its name.
-WRITTEN = {"recipe": "sale/daily_close", "attempt_key": "first-attempt"}
+WRITTEN = {
+    "recipe": "sale/daily_close",
+    "attempt_key": "first-attempt",
+    "to": "ana@bar.example",
+    "send_from": "citas@bar.example",
+}
 
 #: The reads that ask, inside, for a permission of a door their write goes through too, by write and read, and why.
 DOORS = {
@@ -41,6 +46,8 @@ LENT_BEYOND_SEEING = {
     ("attendance.record.correct", "attendance.record.detail"): "names the clocking it corrects",
     ("invoice.invoice.create", "invoice.template.get"): "names the template the invoice is laid out with",
     ("invoice.template.delete", "invoice.template.get"): "names the template it deletes",
+    ("invoice.template.logo_remove", "invoice.template.get"): "names the template whose logo it removes",
+    ("invoice.template.logo_set", "invoice.template.get"): "names the template whose logo it changes",
     ("invoice.template.update", "invoice.template.get"): "names the template it changes",
     ("online_order.qr_code.print", "online_order.qr_code.table"): "names the table whose card it prints",
     ("sale.sale.complete", "sale.order_line.check"): "finds each product line the charge takes, which no permission of "
