@@ -1591,13 +1591,14 @@ administrator exports just like the owner: what is the owner's alone are the ful
 Involved: BASE-F112 (inside the app), BASE-F37, INVENTORY-F01, INVENTORY-F26, INVENTORY-F33, INVENTORY-F36, BASE-F36
 
 ### BASE-F36 Choose which apps, data and tables travel in the export
-<!-- from WORKBOOK.md sha256:21f91630ff69 -->
+<!-- from WORKBOOK.md sha256:237792bba3d1 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
 Steps:
   1. In "Export", under "Apps" ("Choose which apps the file registers and whether their data travels with
-     it."), one row per app on with two boxes, "App" and "Data". They all come with the app ticked and no
+     it."), one row per app on, in alphabetical order (an accent does not move its letter: "Página web" goes
+     between "Mesas" and "Personal" in Spanish), with two boxes, "App" and "Data". They all come with the app ticked and no
      data; an app whose data does not travel in the file (only history, people, fiscal data, settings or what is
      bound to something outside) says "Its data does not travel in the file", and one without data of its own,
      "Nothing of its own to copy".

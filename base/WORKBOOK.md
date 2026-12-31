@@ -1533,7 +1533,8 @@ Actor: propietario, administrador
 Pantalla: Ajustes · Datos y copias (Exportar)
 Pasos:
   1. En «Exportar», bajo «Apps» («Elige qué apps registra el archivo y si sus datos viajan con él.»), una fila
-     por app encendida con dos casillas, «App» y «Datos». Vienen todas con la app marcada y sin datos; una app
+     por app encendida, por orden alfabético (la tilde no cambia el sitio de la letra: «Página web» va entre «Mesas» y
+     «Personal»), con dos casillas, «App» y «Datos». Vienen todas con la app marcada y sin datos; una app
      cuyos datos no viajan en el archivo (solo historial, personas, datos fiscales, ajustes o lo ligado a algo de
      fuera) dice «Sus datos no viajan en el archivo», y una sin datos propios, «Nada propio que copiar».
   2. Desmarcar la app desmarca sus datos. «Seleccionar todo» marca todas las apps y los datos que viajan: los de
