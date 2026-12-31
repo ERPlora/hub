@@ -1,5 +1,6 @@
 // Types of apps/flow/schemas/triggers.py and steps.py for the SDK: an automation's document, when it starts and
 // what it does, with the comparisons both make; what they follow, in ./fields.ts.
+import type { Weekday } from '../../../../frontend/sdk-types';
 import type { QuestionRole } from './fields';
 
 export type Operator = 'eq' | 'neq' | 'in' | 'exists' | 'contains' | 'gt' | 'gte' | 'lt' | 'lte';
@@ -15,8 +16,7 @@ export interface ScheduleTrigger {
   kind: 'schedule';
   every: 'day' | 'week' | 'month';
   time: string;
-  /** 0 = Monday … 6 = Sunday. */
-  weekday?: number | null;
+  weekday?: Weekday | null;
   day?: number | null;
 }
 export interface AtTrigger {
