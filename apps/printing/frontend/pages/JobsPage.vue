@@ -63,7 +63,7 @@ const table = useServerTable({
   filters: () => query.value,
   narrowed: () => Object.keys(filters.value).length > 0,
 });
-const { data: result, status, error, refresh } = useLiveList('printing.job.list', () => table.query.value as JobListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('printing.job.list', () => table.query.value as JobListIn, () => table.windows.value);
 const printers = useLive('printing.printer.list', { limit: 100 });
 const retry = useCommand('printing.job.retry');
 
@@ -201,7 +201,7 @@ function onAction({ actionId, row }: { actionId: string; row: JobOut }): void {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('printing.jobs.entity.one'), many: $t('printing.jobs.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :actions="actions"
       :max-inline-actions="2"

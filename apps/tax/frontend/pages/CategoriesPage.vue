@@ -57,7 +57,7 @@ const table = useServerTable({
   filters: () => ({ ...filterParams(filters.value), ...statusParam() }),
   narrowed: () => Object.keys(filters.value).length > 0 || categoryStatus.value !== 'active',
 });
-const { data: result, status, error, refresh } = useLiveList('tax.category.list', () => table.query.value as CategoryListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('tax.category.list', () => table.query.value as CategoryListIn, () => table.windows.value);
 
 const { blocked, filterErrors, tableError } = useListErrors(error, status);
 
@@ -189,7 +189,7 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryRowOut }):
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('tax.categories.entity.one'), many: $t('tax.categories.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :addable="canManage"
       :actions="actions"

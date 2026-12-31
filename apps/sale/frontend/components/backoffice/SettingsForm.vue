@@ -35,7 +35,7 @@ type Draft = boolean | string;
 
 const t = useT();
 const live: UseLive<SettingsOut> = props.editable ? useLive('sale.settings.get', {}) : useLive('sale.pos_settings.get', {});
-const { status, error, refresh } = live;
+const { status, pending, error, refresh } = live;
 const update = useCommand('sale.settings.update');
 const taxName = useTaxName();
 
@@ -111,7 +111,7 @@ async function save(): Promise<void> {
 }
 
 /** Nothing to show: still loading, refused, or failed. */
-const loading = computed(() => !server.value && status.value === 'loading');
+const loading = computed(() => !server.value && pending.value);
 const forbidden = computed(() => !server.value && error.value?.code === 'permission_denied');
 const failed = computed(() => !server.value && status.value === 'error' && !forbidden.value);
 </script>

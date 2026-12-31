@@ -268,7 +268,7 @@ watch(
       :products="shown"
       :category="productCategory"
       :lead-only="servicesMode"
-      :loading="showProducts && products.status.value === 'loading'"
+      :loading="showProducts && products.pending.value"
       :has-more="showProducts && products.hasMore.value"
       :empty-text="emptyText"
       :has-lead="leadShown"

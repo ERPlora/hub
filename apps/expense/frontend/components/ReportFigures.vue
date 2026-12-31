@@ -101,7 +101,7 @@ function count(value: number | undefined): string | null {
 function isLoading(card: Card): boolean {
   if (card.source === 'balance') return props.loading;
   const queue = queues[card.source];
-  return !queue.data.value && queue.status.value === 'loading';
+  return !queue.data.value && queue.pending.value;
 }
 
 function hasFailed(card: Card): boolean {

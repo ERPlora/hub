@@ -201,6 +201,14 @@ describe('RuleCreateModal: sending the rule', () => {
     expect([s.control('region_code').value, s.combo('country_code').props('modelValue'), s.control('valid_from').value]).toEqual(['', null, '']);
   });
 
+  it('every text box tells the form each key at once: Enter or «Add» right after the last key sends what is shown (hub#5481)', async () => {
+    const s = await setup();
+    await s.pick('operation_class', 'exempt');
+    const boxes = [...(s.inDoc('tax-rule-form') as HTMLElement).querySelectorAll('ion-input')];
+    expect(boxes).toHaveLength(9);
+    expect(boxes.map((box) => [box.name, box.debounce ?? 0])).toEqual(boxes.map((box) => [box.name, 0]));
+  });
+
   it('in Spanish, a rate typed with a comma («5,2») is a rule at 5.2 %, never at 52 %', async () => {
     const s = await setup('es');
     s.answer(201, rule({ id: 'new' }));

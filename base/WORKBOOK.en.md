@@ -1591,13 +1591,14 @@ administrator exports just like the owner: what is the owner's alone are the ful
 Involved: BASE-F112 (inside the app), BASE-F37, INVENTORY-F01, INVENTORY-F26, INVENTORY-F33, INVENTORY-F36, BASE-F36
 
 ### BASE-F36 Choose which apps, data and tables travel in the export
-<!-- from WORKBOOK.md sha256:21f91630ff69 -->
+<!-- from WORKBOOK.md sha256:237792bba3d1 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
 Steps:
   1. In "Export", under "Apps" ("Choose which apps the file registers and whether their data travels with
-     it."), one row per app on with two boxes, "App" and "Data". They all come with the app ticked and no
+     it."), one row per app on, in alphabetical order (an accent does not move its letter: "Página web" goes
+     between "Mesas" and "Personal" in Spanish), with two boxes, "App" and "Data". They all come with the app ticked and no
      data; an app whose data does not travel in the file (only history, people, fiscal data, settings or what is
      bound to something outside) says "Its data does not travel in the file", and one without data of its own,
      "Nothing of its own to copy".
@@ -1778,7 +1779,7 @@ never have one: instead it says "This is ERPlora's own business: it has no plan.
 Involved: BASE-F10, BASE-F11, BASE-F39, BASE-F57, BASE-F72, BASE-F73, BASE-F135, HUBS-F21, HUBS-F22, BASE-F104
 
 ### BASE-F41 Know which version is running and when it was updated
-<!-- from WORKBOOK.md sha256:0fc075803de9 -->
+<!-- from WORKBOOK.md sha256:1d01e7c0464e -->
 Status: done
 Actor: owner, administrator
 Screen: System · Updates
@@ -1793,8 +1794,8 @@ Steps:
      their side menu and the tab's address tells them they have no access.
 In: the version running and when it was published.
 Out: nothing saved.
-If it fails: "We could not read the system" — "The figures and the logs are not available right now. You can
-try again." with "Retry".
+If it fails: under the title and across the tab, "We could not read the system" — "The figures and the logs are
+not available right now. You can try again." with "Retry"; what is new stays below.
 Involved: BASE-F39, BASE-F116
 
 ### BASE-F42 See the log of what happened in the system
@@ -2631,7 +2632,7 @@ an administrator can change the files.".
 Involved: BASE-F40, BASE-F94
 
 ### BASE-F74 Preview and download a file
-<!-- from WORKBOOK.md sha256:96032c0a5031 -->
+<!-- from WORKBOOK.md sha256:3f59e93ddaf5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2670,7 +2671,7 @@ After an update of ERPlora, with the page still on the previous version, the pie
 sheet or a document may not arrive: the page loads again by itself, in the same folder and already on the new version,
 and the file opens when tapped again; it never says a good file is damaged. If the server does not answer, "The file
 could not be opened" with "The file's content did not arrive. Check the connection and try again.".
-Involved: CHAT-F03, BASE-F112 (inside the app)
+Involved: CHAT-F03, EMAIL_INBOX-F10, BASE-F112 (inside the app)
 
 ### BASE-F75 Move and rename a file or a folder
 <!-- from WORKBOOK.md sha256:2f18051a71dd -->
@@ -3181,7 +3182,7 @@ or "It could not be copied to the clipboard.".
 Involved: BASE-F89, BASE-F90, BASE-F119, BASE-F125
 
 ### BASE-F87 Rotate an API key
-<!-- from WORKBOOK.md sha256:0d53f808c07f -->
+<!-- from WORKBOOK.md sha256:94d90ff102a8 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · API keys
@@ -3189,7 +3190,8 @@ Steps:
   1. On the key's row, "Rotate".
   2. "Rotate the API key" with "“Online shop” gets a new token. The current one stops working at once."; they confirm
      with "Rotate".
-  3. The new token shows, only once, with "Copy".
+  3. "API key rotated" shows the new token, only once, with "Copy the token now" and "Copy": it is the same key, with its
+     name and what it may do, and only its token changes.
 In: the key.
 Out: the key with a new token; the previous one stops opening anything at once. Event `base.api_key.rotated`.
 If it fails: "The API key could not be rotated.", "That key was revoked: it never works again." or "That key no
@@ -3911,7 +3913,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:b7231e958cdf -->
+<!-- from WORKBOOK.md sha256:e859429c336e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3947,7 +3949,12 @@ Steps:
      even if it repeats the change after a network failure: as on the screens, the Hub puts the key that stops it being
      sent twice, and the card does not show it. An action its app marks as dangerous (deleting a product or a customer's
      card) is not confirmed with one click: as in BASE-F98, it asks to type CONFIRM or, if it names the records one by
-     one, how many they are. If it cannot be known whether it is, it asks all the same.
+     one, how many they are. If it cannot be known whether it is, it asks all the same. If its app declares it, it
+     first says, under "What will happen", what it will do, as in BASE-F98: the Hub works it out for that person with
+     the data that will be sent, without doing anything yet; on an invoice, the "Next number" of its series, the "Issue
+     date", the "Tax base", the "Tax" and the "Total". It is a forecast: the number is not reserved, and the invoice
+     carries the one it gets when it is issued. If it cannot be worked out (the record is no longer there, the person
+     cannot see it or the action would be refused), no card shows and nothing is done, and the assistant tells why.
   4. If they attach a file and ask to keep it where a screen takes it (in Files, the invoice of a charge in Expenses),
      the change carries it whole, and the card says its name and size.
   5. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the
@@ -3980,7 +3987,7 @@ the assistant asks to attach it again.
 Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106, BASE-F112
 
 ### BASE-F107 Pass the master QA of the Hub
-<!-- from WORKBOOK.md sha256:94bcd34257d5 -->
+<!-- from WORKBOOK.md sha256:6a627373fefa -->
 Status: done
 Actor: ERPlora's QA team
 Screen: every screen of the hub's platform
@@ -3992,7 +3999,7 @@ Steps:
   2. It goes through the platform as its owner, on the phone, the tablet and the computer, in Spanish and in English:
      the Home with "Summary" and "Activity", "My apps" and the bell; "Add apps" and the tabs of Apps ("Paid" does
      not show while no app is sold apart); the tabs of Settings and the sections of "Data and backups"; Employees, a person's page, the roles, the keys and the
-     approvals; the five tabs of System; Files; "My profile"; an address that does not exist; and the assistant,
+     approvals; the four tabs of System; Files; "My profile"; an address that does not exist; and the assistant,
      which opens and answers.
   3. On each screen it checks that it loads with no error, that nothing runs off a side and that no text is left in
      the other language or untranslated.

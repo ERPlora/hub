@@ -27,7 +27,7 @@ const ALERT_AFTER_MS = 60_000;
 
 const t = useT();
 const live = useLive('printing.job.summary', {});
-const { data, status, refresh, rerun } = live;
+const { data, status, pending, refresh, rerun } = live;
 
 const now = useNow();
 // A new result is measured against the moment it arrived.
@@ -89,7 +89,7 @@ function alertText(u: UsageSummary): string {
     </h2>
 
     <p
-      v-if="!data && status === 'loading'"
+      v-if="!data && pending"
       class="printing-summary__state"
       data-testid="printing-summary-loading"
     >

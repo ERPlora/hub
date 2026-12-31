@@ -53,7 +53,7 @@ watch(
     />
     <template v-if="alone && !services.rows.value.length">
       <div
-        v-if="services.status.value === 'loading'"
+        v-if="services.pending.value"
         class="pos-services__state"
         data-testid="pos-services-loading"
       >

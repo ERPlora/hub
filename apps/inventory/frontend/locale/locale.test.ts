@@ -10,6 +10,7 @@ import {
   appCatalogues,
   appSources,
   expectInCatalogue,
+  expectWords,
   itChecksAppCatalogues,
   literalKeys,
   usedKeys,
@@ -23,6 +24,17 @@ const { EN, ES } = CATALOGUES;
 
 describe('inventory catalogues (en source + es)', () => {
   itChecksAppCatalogues(CATALOGUES, { placeholders: 'and plural forms', coverage: 'own' });
+
+  it('says in plain English what «Allow selling without stock» does off and whom «Track stock» applies to (hub#5474)', () => {
+    expectWords(CATALOGUES, [
+      [
+        'inventory.settings.allowNegativeHelp',
+        "On: a sale lowers the stock even if it goes below zero. Off: when a sale asks for more than is left, that item's stock is not lowered (the sale is still charged), and a write-off of more than is left is refused.",
+        'Encendido, una venta baja el stock aunque quede en negativo. Apagado, si una venta pide más de lo que queda, ese artículo no baja nada (la venta se cobra igual) y una baja sin venta se rechaza.',
+      ],
+      ['inventory.settings.trackStockHelp', 'Items that do not set it on their own card follow this.', 'Lo que hacen los artículos que no han decidido por sí mismos.'],
+    ]);
+  });
 
   it('says a count in the singular or the plural, never «(s)»', () => {
     expect(pluralsInParentheses(EN, ES)).toEqual([]);

@@ -2,7 +2,7 @@
 
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.expense.models import Settings
 from apps.expense.queries.reminders import due_counts
@@ -30,9 +30,9 @@ def settings_row(settings: Settings) -> dict:
     input=NothingIn,
     output=SettingsOut,
     expose_api=True,
-    # The screen's own read: one more read of the app would push its commands out of a turn's first ten tools.
-    ai=INTERNAL,
 )
 def get_settings(ctx: OperationContext, data: NothingIn) -> dict:
+    """The settings of Expenses: whether each period's listing is emailed to the accountant, to whom, how often and when the
+    next one goes; and the reminder of what falls due, with how many days before."""
     row = settings_row(current_settings())
     return {**row, "recipients": business_mail.recipients(ctx), "senders": business_mail.sender_addresses(ctx)}

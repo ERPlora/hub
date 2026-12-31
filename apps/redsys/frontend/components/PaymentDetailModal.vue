@@ -27,7 +27,7 @@ const money = useBusinessMoney();
 const zone = useBusinessZone();
 const session = useSession();
 const canDecide = computed(() => session.can('redsys.change_payment'));
-const { data: payment, status, error, refresh } = useLive('redsys.payment.get', () => ({ id: props.paymentId }));
+const { data: payment, status, pending, error, refresh } = useLive('redsys.payment.get', () => ({ id: props.paymentId }));
 const saleOpen = shallowRef(false);
 const held = computed(() => props.busy.has(props.paymentId));
 
@@ -69,7 +69,7 @@ function resolved(refund: PaymentRefundOut): string {
       {{ $t('redsys.payments.reconnecting') }}
     </InlineFeedback>
     <p
-      v-if="!payment && status === 'loading'"
+      v-if="!payment && pending"
       role="status"
       data-testid="redsys-payment-loading"
     >

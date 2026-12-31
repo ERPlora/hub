@@ -60,7 +60,7 @@ const table = useServerTable({
   narrowed: () => Object.keys(filters.value).length > 0 || ruleStatus.value !== 'active',
 });
 
-const { data: result, status, error, refresh } = useLiveList('tax.rule.list', () => table.query.value as RuleListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('tax.rule.list', () => table.query.value as RuleListIn, () => table.windows.value);
 
 /** The countries the business has rules for (a filter only narrows what is there): the server's. */
 const { data: countriesInUse } = useLive('tax.rule.countries', {});
@@ -232,7 +232,7 @@ function create(): void {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('tax.rules.entity.one'), many: $t('tax.rules.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :addable="canManage"
       :actions="actions"

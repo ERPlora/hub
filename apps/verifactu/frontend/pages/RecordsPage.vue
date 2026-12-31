@@ -48,7 +48,7 @@ const table = useServerTable('verifactu.record.list', {
   // Only the filters that really apply narrow the list (a total it cannot read does not).
   narrowed: () => filtersInUse(filters.value, money.value) > 0,
 });
-const { data: result, status, error, refresh } = table;
+const { data: result, status, pending, error, refresh } = table;
 
 const blocked = computed(() => blockingError(error.value));
 /** What the server refused (a 422 of the list), a total it cannot read (said as every amount filter of the Hub says
@@ -185,7 +185,7 @@ function onAction({ actionId, row }: { actionId: string; row: RecordRowOut }): v
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('verifactu.records.entity.one'), many: $t('verifactu.records.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :actions="actions"
       :search-placeholder="$t('verifactu.records.search')"

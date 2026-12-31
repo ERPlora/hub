@@ -76,7 +76,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList(
+const { data: result, status, pending, error, refresh } = useLiveList(
   'online_booking.booking.list',
   () => table.query.value,
   () => table.windows.value,
@@ -233,7 +233,7 @@ async function confirmDelete(): Promise<void> {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('online_booking.bookings.entity.one'), many: $t('online_booking.bookings.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('online_booking.bookings.loadError') : undefined"
       :addable="false"
       :actions="actions"

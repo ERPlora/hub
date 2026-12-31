@@ -3,7 +3,8 @@
 
 import re
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from typing import TypeVar
 
 from babel.lists import format_list
 
@@ -13,6 +14,8 @@ from base.business import babel_locale
 #: (Babel) only has «y»; this is the rule ICU applies on top of it, which ``Intl.ListFormat`` follows: «i…», «hi», or
 #: «hi» before any letter but «a» and «e» («Hielo» keeps «y»).
 _SPANISH_E = re.compile(r"(?i)i|hi$|hi[^ae]")
+
+Item = TypeVar("Item")
 
 
 def joined(names: Iterable[str], language: str) -> str:
@@ -34,6 +37,7 @@ def _sort_key(name: str) -> tuple[str, str]:
     return plain.casefold(), name
 
 
-def ordered(names: Iterable[str]) -> list[str]:
-    """``names`` in the order the browser's ``localeCompare`` gives them: «Catálogo» before «Catering»."""
-    return sorted(names, key=_sort_key)
+def ordered(items: Iterable[Item], key: Callable[[Item], str] = str) -> list[Item]:
+    """``items`` in the order the browser's ``localeCompare`` gives their names (``key`` of each; the item itself, by
+    default): «Catálogo» before «Catering»."""
+    return sorted(items, key=lambda item: _sort_key(key(item)))
