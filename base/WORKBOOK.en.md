@@ -3182,7 +3182,7 @@ or "It could not be copied to the clipboard.".
 Involved: BASE-F89, BASE-F90, BASE-F119, BASE-F125
 
 ### BASE-F87 Rotate an API key
-<!-- from WORKBOOK.md sha256:0d53f808c07f -->
+<!-- from WORKBOOK.md sha256:94d90ff102a8 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · API keys
@@ -3190,7 +3190,8 @@ Steps:
   1. On the key's row, "Rotate".
   2. "Rotate the API key" with "“Online shop” gets a new token. The current one stops working at once."; they confirm
      with "Rotate".
-  3. The new token shows, only once, with "Copy".
+  3. "API key rotated" shows the new token, only once, with "Copy the token now" and "Copy": it is the same key, with its
+     name and what it may do, and only its token changes.
 In: the key.
 Out: the key with a new token; the previous one stops opening anything at once. Event `base.api_key.rotated`.
 If it fails: "The API key could not be rotated.", "That key was revoked: it never works again." or "That key no

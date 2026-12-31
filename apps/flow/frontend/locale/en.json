@@ -605,7 +605,7 @@
       "base__api_key__revoked": "an API key is revoked",
       "base__approval__granted": "a manager approves an action",
       "base__approval__used": "an approval is used",
-      "base__approval__noted": "someone allowed to does an action that needs approval",
+      "base__approval__noted": "someone who is allowed does an action that needs approval",
       "base__api_doc__settings_changed": "the API documentation is shown or hidden",
       "base__support_access__changed": "ERPlora's support access is turned on or off",
       "base__support_access__entered": "ERPlora's support enters the business",

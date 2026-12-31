@@ -1129,6 +1129,7 @@
       },
       "token": {
         "title": "API key creada",
+        "titleRotated": "API key rotada",
         "heading": "Copia el token ahora",
         "once": "Este es el único momento en que se muestra el secreto completo. Guárdalo en un lugar seguro: no se volverá a mostrar.",
         "copy": "Copiar",
