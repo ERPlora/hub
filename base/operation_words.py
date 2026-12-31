@@ -106,11 +106,11 @@ def record_read(name: str, path: str) -> dict | None:
     operation ``name`` takes, as its words say it; ``None`` when no datum is there or it names no record."""
     schema = shared.input_schema(_named(name))
     defs = schema.get("$defs", {})
-    shapes = [schema]
+    found = [schema]
     for key in path.split("."):
-        held = [shape["properties"][key] for shape in shapes if key in shape.get("properties", {})]
-        shapes = [inner for prop in held for inner in shapes(prop, defs)]
-    refers = _first(shapes, shared.REFERS)
+        held = [shape["properties"][key] for shape in found if key in shape.get("properties", {})]
+        found = [inner for prop in held for inner in shapes(prop, defs)]
+    refers = _first(found, shared.REFERS)
     return _record_read(refers) if isinstance(refers, dict) else None
 
 
