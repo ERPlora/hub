@@ -11,7 +11,7 @@ from live.operations import operation
 
 from apps.reservation.models import WaitlistEntry
 from apps.reservation.queries.naming import _named, _said_day, _said_time, _who
-from apps.reservation.queries.reads import MAX_CANDIDATES, _guest_matches, _page, _phone_matches, _when
+from apps.reservation.queries.reads import MAX_CANDIDATES, _guest_matches, _page, _phone_matches
 from apps.reservation.schemas.waitlist import WaitlistDetailOut, WaitlistListIn, WaitlistPage, WaitlistRefIn
 from base.ordering import list_order_for
 from base.text_search import contains_text
@@ -67,10 +67,7 @@ def find_entry(
         waiting = [item for item in candidates if item.reservation_id is None]
         candidates = waiting or candidates
         if len(candidates) > 1:
-            matches = ", ".join(
-                f"{item.guest_name} · {_when(item.date, item.preferred_time)}"
-                for item in candidates[:MAX_CANDIDATES]
-            )
+            matches = ", ".join(entry_label(ctx, item) for item in candidates[:MAX_CANDIDATES])
             raise Conflict(
                 str(ENTRY_AMBIGUOUS) % {"said": guest, "matches": matches},
                 code="reservation.entry_ambiguous",

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
 
 import { useOrderDraft } from '../composables/useOrderDraft';
-import type { Products } from '../composables/useProducts';
+import type { CatalogQuery, Products } from '../composables/useProducts';
 import type { CatalogOut, UsualOut } from '../operations';
 import { COLA, flush, LOIN, mountSalesOrder, productRow } from '../__tests__/mount-sales-order';
 import ProductTabs from './ProductTabs.vue';
@@ -19,8 +19,10 @@ function products(usual: Partial<UsualOut> = {}, catalog: Partial<CatalogOut> = 
     status: ref('ready'),
     error: ref(null),
     hasMore: ref(false),
-    find: async (query: unknown) => {
+    query: ref<CatalogQuery>({}),
+    find: async (query: CatalogQuery) => {
       calls.push(query);
+      fake.query.value = query;
     },
     more: async () => {
       calls.push('more');
@@ -44,7 +46,13 @@ async function setup(given = products()) {
     segment.element.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
     await flush();
   };
-  return { ...m, draft, calls: given.calls, tab };
+  const type = async (text: string) => {
+    const bar = m.find('sales-order-product-search');
+    (bar.element as HTMLElement & { value: string }).value = text;
+    bar.element.dispatchEvent(new CustomEvent('ionInput', { detail: { value: text } }));
+    await flush();
+  };
+  return { ...m, draft, calls: given.calls, tab, type };
 }
 
 describe('ProductTabs (SALES_ORDER-F02, F03)', () => {
@@ -78,12 +86,39 @@ describe('ProductTabs (SALES_ORDER-F02, F03)', () => {
   it('searches everything, and says when nothing matches', async () => {
     const s = await setup(products({}, { rows: [], total: 0 }));
     await s.tab('search');
-    const bar = s.find('sales-order-product-search');
-    (bar.element as HTMLElement & { value: string }).value = 'gambas';
-    bar.element.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'gambas' } }));
-    await flush();
+    await s.type('gambas');
     expect(s.calls).toEqual([{ search: 'gambas' }]);
     expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('Nada coincide con «gambas»');
+  });
+
+  it('«Catalog» shows the category chosen, not what the magnifier found', async () => {
+    const s = await setup();
+    await s.tab('search');
+    await s.type('tonic');
+    await s.tab('catalog');
+    expect(s.calls).toEqual([{ search: 'tonic' }, {}]);
+    expect(s.find('sales-order-category-all').attributes('aria-pressed')).toBe('true');
+  });
+
+  it('each list comes back as it was left: «Catalog» on its category, the magnifier on what was typed', async () => {
+    const s = await setup();
+    await s.tab('catalog');
+    await s.find('sales-order-category-cat-fresh').trigger('click');
+    await s.tab('search');
+    await s.type('cola');
+    await s.tab('catalog');
+    await s.tab('search');
+    expect(s.calls).toEqual([{ category: 'cat-fresh' }, {}, { search: 'cola' }, { category: 'cat-fresh' }, { search: 'cola' }]);
+  });
+
+  it('«See the catalog» shows all of it after a search', async () => {
+    const s = await setup(products({ last_order: null, rows: [] }));
+    await s.tab('search');
+    await s.type('tonic');
+    await s.tab('usual');
+    await s.find('sales-order-see-catalog').trigger('click');
+    await flush();
+    expect(s.calls).toEqual([{ search: 'tonic' }, {}]);
   });
 
   it('says when the products could not be read, with «Retry»', async () => {

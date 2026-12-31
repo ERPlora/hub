@@ -393,7 +393,7 @@ caja: ese dinero no pasó por el cajón.
 Si falla: sin una jornada fichada hoy, «No tienes una jornada fichada hoy.»; con Control horario apagado, «Control horario
 no está activo: el reparto sale de las jornadas fichadas.»; con el día de la jornada ya repartido, «Ese día ya está
 repartido: reábrelo para añadir propinas.»; sin ficha de Personal vinculada, «Tu usuario no está vinculado a ninguna
-ficha de Personal: pide a un responsable que la vincule en Personal.», y «Mis propinas» no ofrece declarar; un importe
+ficha de Personal: pide a un encargado que la vincule en Personal.», y «Mis propinas» no ofrece declarar; un importe
 negativo o que no se puede leer se dice debajo de su campo y se quita en cuanto se corrige. Cada aviso sale dentro de la
 ventana, que se queda abierta.
 Implicados: ATTENDANCE-F01, TIP-F10, TIP-F14
@@ -565,7 +565,7 @@ Entra: las propinas de su ficha de Personal y lo pendiente de pagarle (TIP-F12).
 Sale: nada; enseña. Una propina suya anotada, ajustada o anulada, un día aprobado o reabierto, una regla del reparto o un
 pago la cambian sola.
 Si falla: sin ficha de Personal vinculada, «Tu usuario no está vinculado a ninguna ficha de Personal: pide a un
-responsable que la vincule en Personal.». Sin propinas esta semana, «Todavía no tienes propinas esta semana.». El
+encargado que la vincule en Personal.». Sin propinas esta semana, «Todavía no tienes propinas esta semana.». El
 error de carga, con «Reintentar».
 Implicados: STAFF-F03, TIP-F12
 

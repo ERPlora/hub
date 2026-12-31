@@ -9,7 +9,7 @@ from live.ninja import bind, run_operation
 from ninja import Query, Router
 
 from apps.table import queries, services
-from apps.table.schemas.holds import HoldByReservationIn, HoldListIn, HoldPlaceIn, HoldReleaseIn
+from apps.table.schemas.holds import HoldByReservationIn, HoldListIn, HoldPlaceIn, HoldRefIn, HoldReleaseIn
 from apps.table.schemas.sessions import (
     ByIdIn,
     ByOrderIn,
@@ -231,6 +231,11 @@ async def hold_list(request, params: Query[HoldListIn]):
 @bind(router, "table.hold.by_reservation", "/table/holds/by_reservation")
 async def hold_by_reservation(request, params: Query[HoldByReservationIn]):
     return await run_operation(request, queries.holds.hold_by_reservation, params)
+
+
+@bind(router, "table.hold.find", "/table/holds/find")
+async def hold_find(request, params: Query[HoldRefIn]):
+    return await run_operation(request, queries.holds.find_hold, params)
 
 
 @bind(router, "table.hold.place", "/table/holds", status=201)

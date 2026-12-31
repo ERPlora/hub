@@ -1,5 +1,6 @@
 """What the AEAT holds of an issuer (``verifactu.aeat.query``), asked through ERPlora's gateway page by page."""
 
+import logging
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -14,7 +15,7 @@ from apps.verifactu.envelope import InvoiceRef
 from apps.verifactu.models.aeat_records import AeatRecord
 from apps.verifactu.models.audit import Event
 from apps.verifactu.models.config import Config
-from apps.verifactu.models.records import Record, wait_reason_text
+from apps.verifactu.models.records import Record, gateway_refusal_text, wait_reason_text
 from apps.verifactu.queries.aeat_records import aeat_row
 from apps.verifactu.queries.country import refuse_outside_spain
 from apps.verifactu.queries.route import config_row, issuer_identity, own_certificate_material, presenter, sending_route
@@ -27,12 +28,16 @@ from .writes import TRANSMIT, _event
 AEAT_REFUSED = _("The AEAT refused the query: %(detail)s")
 AEAT_UNREACHABLE = _("The AEAT could not be asked: %(detail)s")
 SAME_PAGE = _("it named the same page of records again")
+NOT_PREPARED = _("the query could not be prepared")
+UNREADABLE = _("its answer could not be read")
 TOO_MANY_PAGES = ngettext_lazy(
     "it has more than %(pages)s page of records", "it has more than %(pages)s pages of records", "pages"
 )
 #: A query's pages followed at most (10,000 records each, by the AEAT's web service description, section 6.4.3):
 #: far beyond any business's month.
 MAX_QUERY_PAGES = 50
+
+logger = logging.getLogger(__name__)
 
 
 def _query_page(  # noqa: PLR0913, PLR0917
@@ -59,8 +64,9 @@ def _query_page(  # noqa: PLR0913, PLR0917
         )
         xsd.validate_query(body)
     except (envelope.UndeclarableRecord, xsd.SchemaError) as error:
+        logger.error("verifactu.aeat.query not prepared: %s", error)
         raise Conflict(
-            str(AEAT_UNREACHABLE) % {"detail": str(error)},
+            str(AEAT_UNREACHABLE) % {"detail": str(NOT_PREPARED)},
             code="verifactu.aeat_unreachable",
         ) from None
     _outlast_the_gateway()
@@ -74,7 +80,7 @@ def _query_page(  # noqa: PLR0913, PLR0917
     )
     if reply.kind != gateway.ANSWERED:
         raise Conflict(
-            str(AEAT_UNREACHABLE) % {"detail": reply.message or reply.code},
+            str(AEAT_UNREACHABLE) % {"detail": _not_answered(reply)},
             code="verifactu.aeat_unreachable",
         )
     try:
@@ -84,10 +90,18 @@ def _query_page(  # noqa: PLR0913, PLR0917
             str(AEAT_REFUSED) % {"detail": fault.message}, code="verifactu.aeat_refused"
         ) from None
     except aeat.UnreadableAnswer as error:
+        logger.warning("verifactu.aeat.query unreadable answer: %s", error)
         raise Conflict(
-            str(AEAT_UNREACHABLE) % {"detail": str(error)},
+            str(AEAT_UNREACHABLE) % {"detail": str(UNREADABLE)},
             code="verifactu.aeat_unreachable",
         ) from None
+
+
+def _not_answered(reply: gateway.Reply) -> str:
+    """Why the gateway brought no answer of the AEAT, as a record waiting for the same would say it."""
+    if reply.kind == gateway.REFUSED:
+        return gateway_refusal_text(f"{reply.code}: {reply.message}")
+    return wait_reason_text("unreachable")
 
 
 def _query_aeat(  # noqa: PLR0913, PLR0917

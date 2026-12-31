@@ -25,7 +25,7 @@ def alias_row(alias: TaxAlias) -> dict:
     }
 
 
-_ALIAS_COLUMNS = {"tax_category_key": "category__key"}
+_ALIAS_COLUMNS = {"tax_category_key": "category_shown_name"}
 
 
 @operation(
@@ -55,11 +55,14 @@ _ALIAS_COLUMNS = {"tax_category_key": "category__key"}
 def list_aliases(ctx: OperationContext, params: AliasListIn) -> dict:
     """Sorted by the column asked, ``alias`` and ``id`` as the tie-break."""
     with translation.override(ctx.language):
-        aliases = TaxAlias.objects.select_related("category").filter(is_active=True)
+        aliases = (
+            TaxAlias.objects.select_related("category")
+            .filter(is_active=True)
+            .annotate(category_shown_name=shown_category_text("name", via="category__"))
+        )
         if params.search:
-            search = params.search.strip()
-            aliases = aliases.annotate(category_shown_name=shown_category_text("name", via="category__")).filter(
-                contains_text(search, "alias", "category__key", "category_shown_name")
+            aliases = aliases.filter(
+                contains_text(params.search.strip(), "alias", "category__key", "category_shown_name")
             )
         if params.alias:
             aliases = aliases.filter(contains_text(params.alias.strip(), "alias"))

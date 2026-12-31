@@ -1,10 +1,10 @@
 """The catalogue of operations as the assistant of the browser reads it (``base.operation.index``,
-``describe`` and ``words``)."""
+``describe``, ``words``, ``name`` and ``reach``)."""
 
 from typing import Any, Literal
 
 from ninja import Schema
-from pydantic import Field
+from pydantic import Field, Json
 
 
 class OperationIndexIn(Schema):
@@ -57,6 +57,7 @@ class RecordRead(Schema):
     param: str = Field(description="The datum of the read that takes the value.")
     name: list[str] = Field(description="The data of its answer that name the record: the first one that is not empty.")
     within: list[str] = Field(description="The data beside this one the read takes too.")
+    unless: list[str] = Field(description="The data beside this one that, when they come, name the record instead.")
 
 
 class CurrencyRead(Schema):
@@ -80,6 +81,36 @@ class DatumWords(Schema):
     fields: dict[str, DatumWords] = Field(description="The data of an object, by their names.")
 
 
+class OperationNameIn(Schema):
+    """A datum of an operation that names a record, and its value."""
+
+    operation: str = Field(max_length=100, description="The operation's name, as the index says it.")
+    datum: str = Field(max_length=200, description="The datum, by its path in the data: `payments.method`.")
+    value: str = Field(max_length=500, description="What the datum says of the record: its id, its number or its name.")
+    beside: Json[dict[str, str | int | float | bool | None]] = Field(
+        default_factory=dict,
+        description="The data of its own object, as JSON: the ones its record is read with, as its words say.",
+    )
+
+
+class OperationNameOut(Schema):
+    name: str | None = Field(description="The record's name, as the person reads it; none when it cannot be read.")
+
+
 class OperationWordsOut(Schema):
     risk: Literal["normal", "high"] = Field(description="High when its app declares it dangerous: the person types to confirm it.")
     fields: dict[str, DatumWords] = Field(description="Each datum the operation takes, by its name.")
+
+
+class OperationReachIn(Schema):
+    """What the role of the person who asks reaches; it needs no data."""
+
+
+class OperationReachOut(Schema):
+    told: str = Field(
+        description=(
+            "Whom the assistant serves and the writes of the apps on that their role does not let them run, by who can;"
+            " empty for a caller that is no person of the business."
+        )
+    )
+    denied: list[str] = Field(description="Those writes, by name: the page shows no card for one.")
