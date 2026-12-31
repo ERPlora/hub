@@ -478,7 +478,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:d7ab86f5ed2a -->
+<!-- from WORKBOOK.md sha256:fcf6fb5c4d8c -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -588,7 +588,8 @@ a step that does not come before, a day or a time written another way ("15/01/20
 "Enter a valid date."), a text where a list goes ("Add its values one by one.") or where rows go, an empty
 condition or a wait out of range, next to the step. A piece of data inserted that the last time what starts it
 happened did not bring is marked in its pill and under the value, with the same warning as a condition of "Only
-when…", and is saved all the same. A condition row
+when…", and is saved all the same; one the automation asks whether it is there, in any of its conditions, is not
+marked. A condition row
 without its "Data" is marked, with what was typed ("Choose the "Data" of this condition."), and a step without any
 row says "Add at least one comparison.". What is wrong with the wait shows under
 "How long" ("A wait goes from a minute to 30 days."), which still says what was typed, in its unit. In a piece of data
@@ -682,7 +683,7 @@ real notices, "You do not have permission".
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F14 Save and turn on from the editor
-<!-- from WORKBOOK.md sha256:2cc6b2ec5dd9 -->
+<!-- from WORKBOOK.md sha256:15dd889b7b5a -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -692,7 +693,10 @@ Steps:
    opened on this visit, "You have not tried it yet…". As soon as its History has a run, from its trigger or
    with **Run now**, that warning no longer shows, also when it is opened again. If it reads data the last time what
    starts it happened did not bring, "The last time “…” happened, it did not bring data this automation reads: check
-   the marked ones." It does not prevent turning it on.
+   the marked ones.", and each step that reads them, as the trigger's card when its "Only when…" reads them, has its
+   dot on the line and its edge in the colour of that warning, also when closed. A piece of data the automation asks
+   whether it is there ("By customer is present: no") does not count: that it is missing is a case it already handles.
+   It does not prevent turning it on.
 2. Press **Save** ("Saving…" and then "Saved."): the document is saved and, if the switch changed, it is
    then turned on or paused. What is changed while it saves stays in the editor, unsaved until the next **Save**,
    also in an automation just created.

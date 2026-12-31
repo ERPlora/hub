@@ -13,6 +13,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonReorder, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
+import { useNotBrought } from '../composables/useNotBrought';
 import { usePhrasing } from '../composables/usePhrasing';
 import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { catalogOptions } from '../lib/catalogOptions';
@@ -170,6 +171,9 @@ function fieldProps(field: FieldOut) {
 }
 
 const event = useTriggerEvent();
+const notBrought = useNotBrought();
+/** Whether it reads what the last event that starts the automation did not bring: marked in the column, also closed. */
+const unbrought = computed(() => notBrought(props.step).length > 0);
 /** What its lines are said with: the `input.*` of a condition are the data of the event the automation starts on. */
 const words = computed<FlowWords>(() => ({ steps: props.steps, catalog: props.catalog, p: phrasing.value, event: event.value }));
 const title = computed(() => (props.step.kind === 'delay' ? describeDelay(props.step.seconds, phrasing.value, chosenUnit.value) : describeStep(props.step, words.value)));
@@ -196,7 +200,7 @@ const summary = computed(() => {
 
 <template>
   <div
-    class="flow-node"
+    :class="['flow-node', { 'flow-node--unbrought': unbrought }]"
     :data-node="id"
     :data-testid="`flow-step-${id}`"
   >

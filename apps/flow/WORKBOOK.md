@@ -578,7 +578,7 @@ de un paso que no va antes, un día o una hora escritos de otra forma («15/01/2
 eligieran: «Introduce una fecha válida.»), un texto donde va una lista («Añade sus valores uno a uno.») o donde van filas,
 una condición vacía o una espera fuera de rango, junto al paso. Un dato insertado que no trajo la última vez que pasó lo
 que la arranca se marca en su pastilla y debajo del valor, con el mismo aviso que una condición de «Solo cuando…», y
-se guarda igual. Una fila de
+se guarda igual; uno que la automatización pregunta si está, en cualquiera de sus condiciones, no se marca. Una fila de
 condición sin su «Dato» queda marcada, con lo escrito («Elige el «Dato» de esta condición.»), y un paso sin ninguna
 fila dice «Añade al menos una condición.». Lo de la espera sale debajo de
 «Cuánto» («Una espera va de un minuto a 30 días.»), que sigue diciendo lo escrito y en su unidad. En un dato que es un
@@ -677,7 +677,9 @@ Pasos:
    **Probar** en esta visita, «Todavía no la has probado…». En cuanto su Historial tiene una ejecución, por su
    disparador o con **Ejecutar ahora**, ese aviso ya no sale, tampoco al volver a abrirla. Si lee datos que no trajo
    la última vez que pasó lo que la arranca, «La última vez que pasó «…» no trajo datos que lee esta automatización:
-   revisa los marcados.» No impide encenderla.
+   revisa los marcados.», y cada paso que los lee, como la tarjeta del disparador si los lee su «Solo cuando…», lleva su
+   punto de la línea y su borde en el color del aviso, también cerrado. Un dato que la automatización pregunta si está
+   («Por cliente está presente: no») no cuenta: que falte es un caso que ya trata. No impide encenderla.
 2. Pulsa **Guardar** («Guardando…» y después «Guardada.»): se guarda el documento y, si el interruptor
    cambió, después se enciende o se pausa. Lo que se cambia mientras se guarda se queda en el editor, sin guardar
    hasta el siguiente **Guardar**, también en una automatización recién creada.
