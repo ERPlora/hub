@@ -722,7 +722,7 @@ If it fails: like VERIFACTU-F13.
 Involved: INVOICE-F07, INVOICE-F08, INVOICE-F09, INVOICE-F10
 
 ### VERIFACTU-F15 Send the record to the AEAT and collect its answer
-<!-- from WORKBOOK.md sha256:c81086679c55 -->
+<!-- from WORKBOOK.md sha256:c0284b61efc0 -->
 Status: done — the same server that seals it sends it through the SaaS gateway; without `VERIFACTU_GATEWAY_URL` the records wait in the queue
 Actor: system
 Screen: none
@@ -733,9 +733,11 @@ Steps:
    chain if the AEAT's wait (`TiempoEsperaEnvio`) is over and any of its pending records is due, and gathers its pending
    records in chain order, the earlier ones first, up to 1,000. A chain already being sent is not sent again at the same
    time.
-2. It builds the envelope (the taxpayer, who files if it is ERPlora and, if any already tried to go out before,
-   `Incidencia = S`), validates it against the schema and sends it to ERPlora's gateway, which files it with the
-   AEAT of the records' environment with ERPlora's seal or with your certificate and returns its answer.
+2. It builds the envelope (the taxpayer, who files if it is ERPlora and `Incidencia = S` if it goes out late: any
+   already tried to go out before or has waited so long that it could reach the AEAT past the 240-second margin it
+   allows, like the ticket charged just before the server stopped), validates it against the schema and sends it to
+   ERPlora's gateway, which files it with the AEAT of the records' environment with ERPlora's seal or with your
+   certificate and returns its answer.
 3. With the answer, each record ends "Accepted" (with its CSV), "Accepted with errors" (it is at the AEAT; the code
    is kept), or "Rejected" (with the AEAT's code and message; VERIFACTU-F24). A "duplicate" (3000) of a record the
    AEAT had already accepted counts as accepted. The wait the AEAT asks for is kept in the chain and the next

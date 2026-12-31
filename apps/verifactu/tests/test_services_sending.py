@@ -246,6 +246,55 @@ def test_a_gateway_that_cannot_be_reached_leaves_it_waiting_longer_each_time(
     )
 
 
+@pytest.mark.parametrize(
+    ("seconds_since_sealed", "late"),
+    [
+        # The AEAT's usual wait between two sendings and the scheduled pass's minute: on time.
+        (120, False),
+        # Its call may last long enough to reach the AEAT past the 240 s it allows.
+        (150, True),
+        # The ticket sealed while the Hub was being updated, that the AEAT held with error 2004.
+        (252, True),
+    ],
+)
+def test_a_first_sending_that_may_reach_the_aeat_past_its_margin_is_declared_late(
+    issuer, gateway_answers, seconds_since_sealed, late
+):
+    """The ticket's own sending never happened (its server stopped right after the sale) and the scheduled pass sends it
+    later, on its first attempt: past the AEAT's margin on FechaHoraHusoGenRegistro, it goes out as late."""
+    gateway_answers.set(answering())
+    record = Record.objects.get(pk=create(ticket()).record.id)
+    sealed = timezone.now() - dt.timedelta(seconds=seconds_since_sealed)
+    Record.objects.filter(pk=record.pk).update(generated_on=sealed, created_at=sealed, next_attempt_at=sealed)
+
+    run("verifactu.contingency.process")
+
+    record.refresh_from_db()
+    assert (record.status, record.attempts, record.incident) == ("accepted", 0, late)
+    [(_, payload)] = gateway_answers.calls
+    assert payload["environment"] == "testing"
+    header = "<sum1:RemisionVoluntaria><sum1:Incidencia>S</sum1:Incidencia></sum1:RemisionVoluntaria>"
+    assert (header in payload["envelope"]) is late
+
+
+def test_a_sending_is_as_late_as_its_oldest_record(issuer, gateway_answers):
+    """The next sale of the chain takes along the ticket whose own sending was lost: the envelope that carries both is
+    declared late, however fresh its newest record is."""
+    gateway_answers.set(answering())
+    lost = create(ticket()).record.id
+    sealed = timezone.now() - dt.timedelta(seconds=252)
+    Record.objects.filter(pk=lost).update(generated_on=sealed, created_at=sealed, next_attempt_at=sealed)
+    create(ticket())
+
+    run("verifactu.contingency.process")
+
+    sent = Record.objects.order_by("sequence").values_list("status", "attempts", "incident")
+    assert list(sent) == [("accepted", 0, True), ("accepted", 0, True)]
+    [(_, payload)] = gateway_answers.calls
+    assert payload["environment"] == "testing"
+    assert "<sum1:RemisionVoluntaria><sum1:Incidencia>S</sum1:Incidencia></sum1:RemisionVoluntaria>" in payload["envelope"]
+
+
 def test_a_request_that_left_without_answer_is_sent_and_goes_again(
     issuer, gateway_answers
 ):
