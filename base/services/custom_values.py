@@ -51,10 +51,10 @@ def _is_date(value: str) -> bool:
 
 #: What a value of each type must be, and what is said of one that is not; the texts take anything.
 _CHECKS = {
-    Type.NUMBER: (lambda field, value: _is_number(value), "base.custom_field_invalid_number", INVALID_NUMBER),
-    Type.DATE: (lambda field, value: _is_date(value), "base.custom_field_invalid_date", INVALID_DATE),
-    Type.BOOLEAN: (lambda field, value: value.lower() in BOOLEANS, "base.custom_field_invalid_boolean", INVALID_BOOLEAN),
-    Type.SELECT: (lambda field, value: value in field.options, "base.custom_field_invalid_option", INVALID_OPTION),
+    Type.NUMBER: (lambda field, value: _is_number(value), "base.record_field_invalid_number", INVALID_NUMBER),
+    Type.DATE: (lambda field, value: _is_date(value), "base.record_field_invalid_date", INVALID_DATE),
+    Type.BOOLEAN: (lambda field, value: value.lower() in BOOLEANS, "base.record_field_invalid_boolean", INVALID_BOOLEAN),
+    Type.SELECT: (lambda field, value: value in field.options, "base.record_field_invalid_option", INVALID_OPTION),
 }
 
 
@@ -95,7 +95,7 @@ def set_values(
             problems[str(item.field_id)] = problem
     for field in fields.values() if required else ():
         if field.is_required and not kept.get(str(field.id)):
-            problems.setdefault(str(field.id), ("base.custom_field_required", REQUIRED))
+            problems.setdefault(str(field.id), ("base.record_field_required", REQUIRED))
     if problems:
         code, message = next(iter(problems.values()))
         raise InvalidPayload(

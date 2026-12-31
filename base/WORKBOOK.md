@@ -1891,21 +1891,21 @@ Implicados: PRINTING-F06, BASE-F29, BASE-F49, BASE-F62
 Estado: hecho
 Actor: propietario, administrador, responsable; un empleado, pidiéndoselo al asistente y con el PIN de un responsable
 Pantalla: Ajustes · Campos
-Operaciones: `base.custom_field.entities`, `base.custom_field.list`, `base.custom_field.create`, `base.custom_field.update`, `base.custom_field.delete`
+Operaciones: `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete`
 Pasos:
   1. En «Campos de» elige las fichas a las que quiere añadir un dato; salen las de las apps encendidas que los admiten
      (hoy, las de Clientes).
   2. Pulsa «Añadir» («Nuevo campo personalizado»): «Nombre», «Tipo» («Texto», «Número», «Fecha», «Sí/No», «Selección»
      o «Texto largo»), las «Opciones» si es de selección, «Orden» y, si hace falta, «Obligatorio».
   3. Pulsa «Guardar»: sale «Campo creado», y el campo aparece en todas esas fichas, al verlas y al editarlas, con su
-     forma (CUSTOMER-F04).
+     forma.
   4. Al editar («Editar · Talla») aparece «Activo»: un campo inactivo no sale en las fichas ni se exige, y sus valores
      se quedan. Se cambia todo menos el tipo, si ya hay fichas con un valor. Quitar una opción no toca las fichas que la
      tenían: la conservan y se siguen pudiendo editar. Esa ventana tiene su propia dirección y «Copiar enlace».
   5. «Eliminar» pregunta antes («¿Eliminar Talla? Se borran también los valores guardados.»): el campo y lo que cada
      ficha guardaba en él se borran, y sale «Campo Talla eliminado».
 Entra: la definición del campo.
-Sale: el campo y su aviso (`base.custom_field.created`, `.updated`, `.deleted`). «Obligatorio» solo se exige al guardar
+Sale: el campo y su aviso (`base.record_field.created`, `.updated`, `.deleted`). «Obligatorio» solo se exige al guardar
 la ficha completa en su formulario, nunca al darla de alta, al importarla ni cuando la crea otra app. Los valores son
 datos internos del negocio: no se imprimen ni salen en la web pública, el TPV ni la reserva online.
 Si falla: «Ya hay un campo con ese nombre. Elige otro nombre.» debajo de «Nombre»; un campo de selección sin opciones,
@@ -3835,11 +3835,15 @@ Pasos:
      de un correo, las hojas de factura y presupuesto y el cuaderno de un informe) abre este; una conversación del otro
      que siguiera abierta no continúa: empieza una nueva.
   2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los datos
-     y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas.
+     y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Si lo que pide es de una app
+     que el negocio tiene apagada, se lo dice y le indica que se enciende en Apps › «Añadir apps», sin hacerlo con otra
+     app.
   3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?»: una frase que dice lo que se va a hacer y, debajo,
      cada dato que se va a mandar en su línea, con las fechas y las horas en el idioma de la persona, para comprobar
      que coinciden. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo tiene que
-     aprobar un responsable, se le pide aquí mismo (BASE-F100).
+     aprobar un responsable, se le pide aquí mismo (BASE-F100). Un mensaje que manda el asistente (una respuesta del
+     Chat, un WhatsApp) sale una sola vez aunque repita el cambio tras un fallo de la red: como en las pantallas, el Hub
+     pone la clave que evita el envío doble, y la tarjeta no la enseña.
   4. Si adjunta un fichero y pide guardarlo donde una pantalla lo admite (en Archivos, la factura de un cargo de
      Gastos), el cambio lo lleva entero, y la tarjeta dice su nombre y su tamaño.
   5. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
@@ -4503,7 +4507,7 @@ eliminada que aún guardaba, viva otra vez con su aviso de ficha recuperada (`cu
 nueva por cada cliente que ya no tenía, con su aviso de ficha creada (`customer.customer.created`), y en las dos los de
 sus grupos y etiquetas puestos (`customer.customer.groups_changed`, `customer.customer.tags_changed`), cada grupo, etiqueta o campo
 propio que le faltaba hecho otra vez, con su aviso (`customer.group.created`, `customer.tag.created`,
-`base.custom_field.created`, y `customer.group.updated` o `customer.tag.updated` si estaba desactivado), una categoría de
+`base.record_field.created`, y `customer.group.updated` o `customer.tag.updated` si estaba desactivado), una categoría de
 productos nueva por cada una que le faltaba, con su aviso de categoría creada (`inventory.category.created`) y el de cada
 producto eliminado que vuelve en ella (`inventory.product.categorized`), cada producto
 eliminado que aún guardaba, vivo otra vez con su aviso de producto recuperado (`inventory.product.restored`), un
@@ -5377,7 +5381,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`<label>:` o `<label>_<nombre>:`; hoy Automatizaciones, para que su guarda de bucles siga una cadena a través de
   otra app). Una declaración que no es de la propia app (vacía, `system`, la de otra) la rechaza `base.E017` al
   arrancar y no se usa. Tests: `base/tests/test_relay_carried.py`.
-- **Cuándo entra el worker en cada negocio** (`base/hub_visits.py`, `base/visit_index.py`): en cada vuelta (5 s) el
+- **Cuándo entra el worker en cada negocio** (`base/hub_visits.py`, `base/visit_index.py`): en cada vuelta (cada
+  5 s, o en cuanto llega un aviso: la espera mira cada `WAKE_SECONDS`, 0,25 s, si hay alguno, y ese es también el
+  mínimo entre dos vueltas, así que una ráfaga se atiende junta; `worker.rest`) el
   worker toma de una lista ordenada «negocio → hora de su próxima visita» los negocios cuya hora llegó, uno a uno y
   durante `HUB_PASS_SECONDS` (3 s) como mucho; la vuelta siguiente sigue con los que quedan, primero el que más esperó.
   Al salir de cada uno apunta su próxima hora: la primera entre su próxima tarea, su próxima entrega pendiente y su
@@ -5402,8 +5408,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   worker muere con un negocio tomado, la pasada siguiente de cualquiera lo devuelve con la hora de ahora. Si Valkey no
   contesta, el worker lo registra (`base.worker.visit_index_lost`, ERROR), sigue con una lista en su memoria con todos
   los negocios vencidos, los escucha todos y vuelve a probar Valkey en cada pasada por control; cuando contesta,
-  rehace allí la lista con todos vencidos (`base.worker.visit_index_back`). Una visita doble ocasional no hace daño:
-  cada toma dentro del negocio es `SKIP LOCKED`. Tests: `base/tests/test_visit_index.py`,
+  rehace allí la lista con todos vencidos (`base.worker.visit_index_back`). Un negocio cuya visita falla vuelve
+  a los 5 s (`hub_visits.RETRY`) o con su propio aviso, no en cada vuelta que traen los avisos de los demás. Una visita
+  doble ocasional no hace daño:
+  cada toma dentro del negocio es `SKIP LOCKED`. Tests: `base/tests/test_worker_wakes.py`, `base/tests/test_visit_index.py`,
   `base/tests/test_hub_visits_rest.py` y `base/tests/test_hub_visits.py`.
 - **Las métricas del worker en CloudWatch no entran en ningún negocio** (`base/metrics.py`,
   `base/visit_readings.py`): al final de cada visita, en la misma transacción que lee lo próximo, el worker lee en el
@@ -5929,7 +5937,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,
   por el reenvío; las herramientas que una app ofrece solas (`assistant_page_tools_alone`) van solas también aquí. Lo
   que no es el chat (`base/assistant/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
-  asistente que conteste. Por entorno, `deploy/app-env.json`: en `pre`, este asistente en todos los negocios y el chat
+  asistente que conteste. En los negocios de `ASSISTANT_CATALOG_HUBS` (`base/assistant_catalog_mode.py`;
+  `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
+  el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
+  `base.operation.index` y `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es
+  JSON Schema). Por entorno, `deploy/app-env.json`: en `pre`, este asistente en todos los negocios y el chat
   por servidor apagado; en producción, el del servidor solo.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
@@ -6639,9 +6651,9 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.role.update` | F128, F131 |
 | `base.role.delete` | F129 |
 | `base.role.assign` | F130 |
-| `base.custom_field.entities`, `base.custom_field.list`, `base.custom_field.create`, `base.custom_field.update`, `base.custom_field.delete` | F145 |
-| `base.custom_field.detail`, `base.custom_field.find` | F97, F145 |
-| `base.custom_field.values` | F35 |
+| `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete` | F145 |
+| `base.record_field.detail`, `base.record_field.find` | F97, F145 |
+| `base.record_field.values` | F35 |
 | `base.role.find`, `base.role.person` | F128, F129, F130 |
 | `base.approval.approvers`, `base.approval.approve`, `base.approval.spend` | F84 |
 | `base.approval.list`, `base.approval.export` | F85 |

@@ -17,7 +17,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const LIST = 'base.custom_field.list';
+const LIST = 'base.record_field.list';
 const ENTITIES = [
   { entity: 'customer.customer', label: 'Customers' },
   { entity: 'inventory.product', label: 'Products' },
@@ -33,7 +33,7 @@ async function setup({ entities = ENTITIES, ...options }: ShellMountOptions & { 
   const session = { ...OWNER, permissions: [...OWNER.permissions, 'base.configure_custom_fields'] };
   const m = await mountInShell(CustomFieldsPanel, { attachTo: document.body, ...options }, { path: '/settings#fields', session, messages: overBase({}, {}), router: memoryRouter() });
   const call = await m.live();
-  await m.resultOn(call, 'base.custom_field.entities', { entities });
+  await m.resultOn(call, 'base.record_field.entities', { entities });
   await flush();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
@@ -50,6 +50,7 @@ describe('CustomFieldsPanel', () => {
     s.wrapper.findComponent({ name: 'IonSelect' }).vm.$emit('update:modelValue', 'inventory.product');
     await flush();
     expect(s.params()).toContainEqual({ ...FIRST, entity: 'inventory.product' });
+    expect(s.router.currentRoute.value.fullPath).toBe('/settings?of=inventory.product#fields');
     expect(s.wrapper.findComponent(CustomFieldModal).props('entity')).toBe('inventory.product');
   });
 
@@ -59,18 +60,12 @@ describe('CustomFieldsPanel', () => {
     expect(s.table().exists()).toBe(false);
   });
 
-  it('paints Name, Type, Required, Order and Active; on a phone, the name and its type', async () => {
+  it('paints Name, Type, Required, Order and Active', async () => {
     const s = await setup();
     await s.show(PAGE);
     expect(s.prop<{ label: string }[]>('columns').map((c) => c.label)).toEqual(['Name', 'Type', 'Required', 'Order', 'Active']);
     expect(s.wrapper.findAll('[data-testid="custom-fields-type"]').map((c) => c.text())).toEqual(['Long text', 'Select']);
     expect(s.wrapper.findAll('[data-testid="custom-fields-required"]').map((c) => c.text())).toEqual(['Yes', 'No']);
-    s.wrapper.unmount();
-    layOutPhone();
-    const phone = await setup();
-    await phone.show(PAGE);
-    expect(columnHeaders(phone.wrapper)).toEqual(['Name', 'Type']);
-    expect(await openRow(phone.wrapper, 'f1')).toEqual({ Required: 'Yes', Order: '0', Active: 'Yes' });
   });
 
   it('filters by type, required and active on the server, and downloads what it lists', async () => {
@@ -86,11 +81,16 @@ describe('CustomFieldsPanel', () => {
     expect(request.columns.find((c) => c.key === 'field_type')?.options).toMatchObject({ select: 'Select', textarea: 'Long text' });
   });
 
-  it('«Add» opens the window empty; a row, with its field, which the address keeps', async () => {
+  it('«Add» opens the window empty, for the records picked', async () => {
     const s = await setup();
     await s.show(PAGE);
     await s.wrapper.get('[data-testid="custom-fields-add"]').trigger('click');
     expect(s.wrapper.findComponent(CustomFieldModal).props()).toMatchObject({ open: true, field: null, entity: 'customer.customer' });
+  });
+
+  it('a tap on a row opens the window with its field, which the address keeps', async () => {
+    const s = await setup();
+    await s.show(PAGE);
     s.table().vm.$emit('rowClick', PAGE.rows[1]);
     await flush();
     expect(s.wrapper.findComponent(CustomFieldModal).props('field')).toEqual(PAGE.rows[1]);
@@ -109,5 +109,13 @@ describe('CustomFieldsPanel', () => {
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/custom-fields/delete', query: {}, body: { id: 'f2' } }]);
     expect(toastSuccess).toHaveBeenCalledWith('Field Dye deleted');
     expect(question.props('open')).toBe(false);
+  });
+
+  it('on a phone keeps the name and its type; the rest waits under the row', async () => {
+    layOutPhone();
+    const phone = await setup();
+    await phone.show(PAGE);
+    expect(columnHeaders(phone.wrapper)).toEqual(['Name', 'Type']);
+    expect(await openRow(phone.wrapper, 'f1')).toEqual({ Required: 'Yes', Order: '0', Active: 'Yes' });
   });
 });

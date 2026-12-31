@@ -18,7 +18,7 @@ def _existing(model) -> QuerySet:
 
 
 @operation(
-    "base.custom_field.values",
+    "base.record_field.values",
     kind="query",
     permission=ADMINISTER_HUB,
     input=CustomFieldValuesIn,

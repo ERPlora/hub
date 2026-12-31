@@ -1,4 +1,4 @@
-"""The fields a business adds to its records (``base.custom_field.*``, BASE-F145), and a record's values of them, which its
+"""The fields a business adds to its records (``base.record_field.*``, BASE-F145), and a record's values of them, which its
 own ``custom_data`` keeps under each field's id."""
 
 import json
@@ -30,7 +30,7 @@ from base.schemas.custom_fields import (
 from base.text_search import contains_text
 
 FIELD_UNAVAILABLE = _("That field no longer exists.")
-FIELD_UNAVAILABLE_CODE = "base.custom_field_unavailable"
+FIELD_UNAVAILABLE_CODE = "base.record_field_unavailable"
 SEVERAL_MATCH = _("Several match “%(reference)s”: give the id.")
 
 
@@ -45,17 +45,17 @@ def _fields(ctx: OperationContext) -> QuerySet[CustomField]:
 
 
 @operation(
-    "base.custom_field.entities",
+    "base.record_field.entities",
     kind="query",
     permission=VIEW_HOME,
     input=CustomFieldEntitiesIn,
     output=CustomFieldEntitiesOut,
     ai=AI(
-        "Lists the records the business may add custom fields of its own to, with the name base.custom_field.create "
+        "Lists the records the business may add extra fields of its own to, with the name base.record_field.create "
         "takes them by.",
         asks={
-            "en": ("where can I add custom fields?", "which records take custom fields of our own?"),
-            "es": ("¿dónde puedo añadir campos personalizados?", "¿qué fichas admiten campos personalizados?"),
+            "en": ("which records take custom fields of our own?", "which cards can have extra fields?"),
+            "es": ("¿qué fichas pueden llevar campos propios?", "¿qué fichas admiten campos propios?"),
         },
     ),
 )
@@ -65,17 +65,17 @@ def list_entities(ctx: OperationContext, data: CustomFieldEntitiesIn) -> dict:
 
 
 @operation(
-    "base.custom_field.list",
+    "base.record_field.list",
     kind="query",
     permission=VIEW_HOME,
     input=CustomFieldListIn,
     output=CustomFieldPage,
     ai=AI(
-        "Lists the custom fields the business added to its records (the customers' cards), with their type, options and "
-        "whether they are required.",
+        "Lists the extra fields the business added to its records, with their type, options and whether they are "
+        "required.",
         asks={
-            "en": ("what custom fields do we have?", "which extra fields are on the customer card?"),
-            "es": ("¿qué campos extra tiene la ficha?", "¿qué datos pedimos a los clientes además del nombre?"),
+            "en": ("what custom fields do we have?", "which extra fields do our cards have?"),
+            "es": ("¿qué campos extra tiene la ficha?", "¿qué datos de más pedimos en las fichas?"),
         },
     ),
 )
@@ -94,12 +94,19 @@ def list_fields(ctx: OperationContext, params: CustomFieldListIn) -> dict:
 
 
 @operation(
-    "base.custom_field.detail",
+    "base.record_field.detail",
     kind="query",
     permission=VIEW_HOME,
     input=CustomFieldRefIn,
     output=CustomFieldRow,
-    ai=INTERNAL,
+    ai=AI(
+        "Reads one extra field of the business's own, by its id or name: its type, its options and whether it is "
+        "required.",
+        asks={
+            "en": ("what options does the size field have?", "is the size field required?"),
+            "es": ("¿qué opciones tiene el campo talla?", "¿es obligatorio el campo talla?"),
+        },
+    ),
 )
 def field_detail(ctx: OperationContext, data: CustomFieldRefIn) -> CustomField:
     return find_field(ctx, data)
@@ -108,7 +115,7 @@ def field_detail(ctx: OperationContext, data: CustomFieldRefIn) -> CustomField:
 # What changing or deleting a field takes, by its id or by the words a person said, which both check before the
 # assistant's card.
 @operation(
-    "base.custom_field.find",
+    "base.record_field.find",
     kind="query",
     permission=VIEW_HOME,
     input=CustomFieldRefIn,
@@ -130,7 +137,7 @@ def find_field(ctx: OperationContext, data: CustomFieldRefIn, *, lock: bool = Fa
     if not found:
         raise NotFound(FIELD_UNAVAILABLE, code=FIELD_UNAVAILABLE_CODE)
     if len(found) > 1:
-        raise Conflict(SEVERAL_MATCH % {"reference": data.field}, code="base.custom_field_ambiguous")
+        raise Conflict(SEVERAL_MATCH % {"reference": data.field}, code="base.record_field_ambiguous")
     return found[0]
 
 

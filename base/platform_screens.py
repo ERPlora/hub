@@ -5,7 +5,7 @@ from collections.abc import Collection
 
 from django.utils.translation import pgettext_lazy
 
-from base.permissions import ADMINISTER_HUB, OPEN_MANAGEMENT, OWN_BUSINESS, VIEW_HOME
+from base.permissions import ADMINISTER_HUB, CONFIGURE_CUSTOM_FIELDS, OPEN_MANAGEMENT, OWN_BUSINESS, VIEW_HOME
 from base.workbook_help import Tab
 
 #: A page with tabs has a screen per tab. Its label is the title of its section; its path, its route in the SPA's router
@@ -30,6 +30,7 @@ SCREENS = (
     Tab("settings_business", pgettext_lazy("workbook", "Settings · Business"), "/settings#business", VIEW_HOME),
     # It only leads to the Printing app's printers.
     Tab("settings_printing", pgettext_lazy("workbook", "Settings · Printing"), "/settings#tickets", "printing.manage_settings"),
+    Tab("settings_fields", pgettext_lazy("workbook", "Settings · Fields"), "/settings#fields", CONFIGURE_CUSTOM_FIELDS),
     Tab("settings_data", pgettext_lazy("workbook", "Settings · Data and backups"), "/settings#data", ADMINISTER_HUB),
     Tab("profile", pgettext_lazy("workbook", "My profile"), "/profile", VIEW_HOME),
     Tab("support", pgettext_lazy("workbook", "Support"), "/support", VIEW_HOME),

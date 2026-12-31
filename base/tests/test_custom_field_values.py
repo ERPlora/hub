@@ -1,4 +1,4 @@
-"""Every value the records keep in the business's own fields, with what tells each record (``base.custom_field.values``):
+"""Every value the records keep in the business's own fields, with what tells each record (``base.record_field.values``):
 what a blueprint carries of them."""
 
 import pytest
@@ -17,7 +17,7 @@ pytestmark = HUB_DB
 
 
 def read(role: str = "hub_admin", entity: str = ENTITY, **page):
-    op = get("base.custom_field.values")
+    op = get("base.record_field.values")
     return op(OperationContext(scope=A, actor="tester", permissions=permissions_of_role(role), language="en"), op.input(entity=entity, **page))
 
 

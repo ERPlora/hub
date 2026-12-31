@@ -8,11 +8,12 @@
 // own, or the one chosen here, kept at once in the business's files (`whatsapp_inbox.template_sample.upload`, checked
 // here first by type and size) and kept by the step as `template.header_sample`; a saved step's file is read by its id.
 import { FilePicker, InlineFeedback } from '@erplora/ui/components';
-import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
 import { bytesToBase64 } from '../../../../base/frontend/lib/data';
+import { useFillableTemplates } from '../composables/useFillableTemplates';
 import { useLocale, useT } from '../composables/useT';
 import { asCallText } from '../lib/document';
 import { formatFileSize, HEADER_FILE_RULES, headerFileKind, judgeHeaderFile } from '../lib/headerFile';
@@ -52,7 +53,7 @@ const t = useT();
 const locale = useLocale();
 const client = useLiveClient();
 // What the inbox can send: approved and filled by the Hub; a photo, video or document header asks for its file.
-const templates = useLive('whatsapp_inbox.template.list', { fillable: true, limit: 100 });
+const templates = useFillableTemplates();
 const sampleUpload = useCommand('whatsapp_inbox.template_sample.upload');
 
 const id = computed(() => props.step.id);

@@ -19,8 +19,8 @@ const open = defineModel<boolean>('open', { default: false });
 const props = defineProps<{ field: CustomFieldRow | null; /** The records a new field is of. */ entity: string }>();
 
 const { t } = useBaseI18n();
-const create = useCommand('base.custom_field.create');
-const update = useCommand('base.custom_field.update');
+const create = useCommand('base.record_field.create');
+const update = useCommand('base.record_field.update');
 const pending = computed(() => create.pending.value || update.pending.value);
 const error = computed(() => create.error.value ?? update.error.value);
 

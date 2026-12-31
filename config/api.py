@@ -9,7 +9,7 @@ command through.
 """
 
 from django.conf import settings
-from base import api_help, api_home_health, api_keys, api_release_notes, approvals
+from base import api_help, api_home_health, api_keys, api_operations, api_release_notes, approvals
 from live.ninja import install_error_handlers, mount_app_routers
 from ninja.openapi.docs import Swagger
 from ninja.security import django_auth
@@ -46,9 +46,11 @@ def build_api(*, urls_namespace: str = "api", docs: bool | None = None) -> Owner
 api = build_api()
 # The api.py router of every app of ours: base (platform) and the modules of apps/.
 mount_app_routers(api)
-# Base's routers outside base/api/: a module's help window, the Home's health row and what is new in ERPlora.
+# Base's routers outside base/api/: a module's help window, the Home's health row, the catalogue of operations and what
+# is new in ERPlora.
 api.add_router("", api_help.router)
 api.add_router("", api_home_health.router)
+api.add_router("", api_operations.router)
 api.add_router("", api_release_notes.router)
 # The business's API keys (``erpk_live``) open the routes of the operations the apps publish (``expose_api``).
 api_keys.install(api)

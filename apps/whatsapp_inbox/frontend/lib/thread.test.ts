@@ -1,10 +1,10 @@
 // The thread of a conversation (WHATSAPP_INBOX-F05, F36): its messages and its internal notes in one
-// timeline, oldest first (the server pages them newest first); and a template's text with its variables.
+// timeline, oldest first (the server pages them newest first).
 import { describe, expect, it } from 'vitest';
 
 import type { MessageOut } from '../operations/messages';
 import type { NoteOut } from '../operations/notes';
-import { kindLabel, quotedMessages, quoteText, reactionsByMessage, renderTemplate, timeline } from './thread';
+import { kindLabel, quotedMessages, quoteText, reactionsByMessage, timeline } from './thread';
 
 const message = (id: string, sent_at: string): MessageOut => ({
   id,
@@ -59,14 +59,6 @@ describe('timeline', () => {
 
   it('nothing loaded yet is an empty thread', () => {
     expect(timeline(undefined, undefined)).toEqual([]);
-  });
-});
-
-describe('renderTemplate', () => {
-  it('puts each variable in its {{n}} and leaves the empty ones visible', () => {
-    expect(renderTemplate('Hola {{1}}, te esperamos el {{2}}.', ['Ana', 'viernes'])).toBe('Hola Ana, te esperamos el viernes.');
-    expect(renderTemplate('Hola {{1}}, te esperamos el {{2}}.', ['Ana'])).toBe('Hola Ana, te esperamos el {{2}}.');
-    expect(renderTemplate('Hola {{ 1 }}', ['Ana'])).toBe('Hola Ana');
   });
 });
 

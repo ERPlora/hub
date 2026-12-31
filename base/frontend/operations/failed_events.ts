@@ -34,6 +34,7 @@ export interface FailedEventPage {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.failed_event.list': { input: { limit?: number; offset?: number }; output: FailedEventPage };
+    'base.failed_event.detail': { input: { id: string }; output: FailedEvent };
     'base.failed_event.retry': { input: { id: string }; output: { id: string } };
     'base.failed_event.retry_all': { input: NoInput; output: { count: number } };
     'base.failed_event.discard': { input: { id: string; reason?: string }; output: { id: string } };

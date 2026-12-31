@@ -14,6 +14,7 @@ ROUTES = {
     ("GET", "/device", "base.device.current"),
     ("POST", "/device/mode", "base.device.mode_set"),
     ("GET", "/devices", "base.device.list"),
+    ("GET", "/devices/detail", "base.device.detail"),
     ("POST", "/devices/rename", "base.device.rename"),
     ("POST", "/devices/remove", "base.device.remove"),
     ("POST", "/devices/prune", "base.device.prune"),

@@ -14,9 +14,9 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
+import { renderTemplate } from '../../../../base/frontend/lib/template-blanks';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { acceptsSample, fileToBase64, formatSize, SAMPLE_RULES } from '../lib/files';
-import { renderTemplate } from '../lib/thread';
 import type { FileHeaderFormat, TemplateSampleOut } from '../operations/template_samples';
 import type { TemplateOut } from '../operations/templates';
 import HeaderFilePreview from './HeaderFilePreview.vue';

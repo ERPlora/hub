@@ -1,4 +1,4 @@
-"""Schemas of the fields a business adds to its records (``base.custom_field.*``) and of their values on a record."""
+"""Schemas of the fields a business adds to its records (``base.record_field.*``) and of their values on a record."""
 
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -16,12 +16,15 @@ INT4_MAX = 2_147_483_647
 FIELD_REF_MISSING = _("Give the field's id or its name.")
 OPTIONS_MISSING = _("Add at least one option.")
 CUSTOM_FIELD = gettext_noop("Custom field")
-ENTITY = "The records it is a field of, as base.custom_field.entities names them (customer.customer: the customers)."
+ENTITY = "The records it is a field of, as base.record_field.entities names them (customer.customer: the customers)."
 
-A_FIELD = names("base.custom_field.detail")
-A_FIELD_SAID = names("base.custom_field.find", by="field", as_said=True)
+A_FIELD = names("base.record_field.detail")
+A_FIELD_SAID = names("base.record_field.find", by="field", as_said=True)
 
-FieldType = Literal["text", "number", "date", "boolean", "select", "textarea"]
+FieldType = Annotated[
+    Literal["text", "number", "date", "boolean", "select", "textarea"],
+    Field(json_schema_extra={"choices_of": "base.custom_field_type"}),
+]
 
 
 def _text(max_length: int, min_length: int = 0) -> Any:
@@ -84,12 +87,12 @@ class CustomFieldIn(CustomFieldShape):
 class CustomFieldRefIn(Schema):
     """A field by its ``id`` or by its name (``field``); the id wins."""
 
-    id: UUID | None = Field(None, title=CUSTOM_FIELD, description="The custom field's id.", json_schema_extra=A_FIELD)
+    id: UUID | None = Field(None, title=CUSTOM_FIELD, description="The field's id.", json_schema_extra=A_FIELD)
     field: _text(200) | None = Field(
         None,
         validate_default=True,
         title=CUSTOM_FIELD,
-        description="The custom field's current name, when the id is not known.",
+        description="The field's current name, when the id is not known.",
         json_schema_extra={"name_of": "id", **unless_given(A_FIELD_SAID, "id")},
     )
 
@@ -155,7 +158,7 @@ class CustomFieldEntitiesOut(Schema):
 
 
 class CustomFieldValueIn(Schema):
-    field_id: UUID = Field(title=CUSTOM_FIELD, description="The custom field's id.", json_schema_extra=A_FIELD)
+    field_id: UUID = Field(title=CUSTOM_FIELD, description="The field's id.", json_schema_extra=A_FIELD)
     value: _text(10000) = Field(
         description="The value as text: a number, a date YYYY-MM-DD, true/false, one of a select's options, "
         "or empty to clear it.",
@@ -164,7 +167,7 @@ class CustomFieldValueIn(Schema):
 
 
 class CustomFieldValueOut(Schema):
-    field_id: UUID = Field(description="The custom field's id.")
+    field_id: UUID = Field(description="The field's id.")
     name: str = Field(description="The field's name.")
     field_type: FieldType = Field(description="The field's type.")
     options: list[str] = Field(description="The choices of a select field.")
@@ -208,7 +211,7 @@ class CustomFieldValuesIn(Schema):
 
 class CustomFieldValueRow(Schema):
     record: dict[str, str] = Field(description="What tells the record: its name, its phone…")
-    field: str = Field(description="The custom field's name.")
+    field: str = Field(description="The field's name.")
     value: str = Field(description="What the record keeps in it.")
 
 

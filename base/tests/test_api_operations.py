@@ -1,0 +1,49 @@
+"""The routes of the catalogue of operations (``base/api_operations.py``), mounted on the hub's API."""
+
+import pytest
+
+from base import api_operations
+from base.operations_catalog import write_catalog
+from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
+from base.tests.routes import bound_routes, published_routes, spa_routes
+
+__all__ = ["in_business_a"]
+
+#: base/tests/test_api.py's map of the SPA's routes takes these too.
+OPERATION_ROUTES = {
+    ("GET", "/operations", "base.operation.index"),
+    ("GET", "/operations/describe", "base.operation.describe"),
+}
+
+
+def test_its_routes_call_the_operations_and_the_spa_knows_them():
+    assert bound_routes(api_operations.router) == OPERATION_ROUTES
+    assert spa_routes("base.operation.") == OPERATION_ROUTES
+
+
+@HUB_DB
+def test_the_hub_s_api_publishes_them(client):
+    assert published_routes(client, "base.operation.", HOST) == OPERATION_ROUTES
+
+
+@HUB_DB
+def test_an_employee_reads_the_index_and_several_contracts_and_a_stranger_nothing(client, make_user, settings, tmp_path):
+    settings.OPERATIONS_CATALOG_DIR = tmp_path / "operations"
+    write_catalog(settings.OPERATIONS_CATALOG_DIR)
+    describe = "/api/operations/describe?app=sale&operations=sale.sale.list&operations=sale.sale.get"
+    assert client.get("/api/operations", HTTP_HOST=HOST).status_code in (401, 403)
+
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+
+    assert "\nsale: " in client.get("/api/operations", HTTP_HOST=HOST).json()["index"]
+    assert set(client.get(describe, HTTP_HOST=HOST).json()["operations"]) == {"sale.sale.list", "sale.sale.get"}
+
+
+@HUB_DB
+@pytest.mark.parametrize("path", ["/api/operations", "/api/operations/describe?app=sale"])
+def test_without_the_catalogue_the_answer_says_how_to_write_it(client, make_user, settings, tmp_path, path):
+    settings.OPERATIONS_CATALOG_DIR = tmp_path / "nowhere"
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    response = client.get(path, HTTP_HOST=HOST)
+    assert (response.status_code, response.json()["error"]["code"]) == (503, "base.operations_catalog_missing")
+    assert "manage.py collect_operations" in response.json()["error"]["message"]

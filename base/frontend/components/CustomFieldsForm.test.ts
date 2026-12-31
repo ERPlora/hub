@@ -51,6 +51,7 @@ describe('CustomFieldsForm', () => {
   it('what is typed goes up by the field’s id', async () => {
     const s = await setup();
     s.wrapper.findComponent(IonCheckbox).vm.$emit('ionChange', { detail: { checked: false } });
+    await flush();
     s.wrapper.findComponent(DateField).vm.$emit('update:modelValue', '2027-01-02');
     await flush();
     expect(s.values.value).toMatchObject({ vip: 'false', since: '2027-01-02' });
@@ -59,7 +60,7 @@ describe('CustomFieldsForm', () => {
   it('paints what the server refuses under its field', async () => {
     const s = await setup(FIELDS, { 'field_values.notes': 'Este campo es obligatorio.', 'field_values.vip': 'Elige sí o no.' });
     expect(s.wrapper.findComponent(IonTextarea).props('errorText')).toBe('Este campo es obligatorio.');
-    expect(s.wrapper.get('[role="alert"]').text()).toBe('Elige sí o no.');
+    expect(s.wrapper.get('.custom-fields__error').text()).toBe('Elige sí o no.');
   });
 
   it('a number that is none is told under it and stops the save, until it is one or is emptied', async () => {

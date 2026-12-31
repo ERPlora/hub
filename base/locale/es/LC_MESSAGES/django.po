@@ -2523,6 +2523,11 @@ msgstr "Ajustes · Negocio"
 
 #: platform_screens.py
 msgctxt "workbook"
+msgid "Settings · Fields"
+msgstr "Ajustes · Campos"
+
+#: platform_screens.py
+msgctxt "workbook"
 msgid "Settings · Printing"
 msgstr "Ajustes · Impresión"
 

@@ -1,4 +1,4 @@
-"""The fields a business adds to its records, created, changed and deleted (``base.custom_field.*``, BASE-F145)."""
+"""The fields a business adds to its records, created, changed and deleted (``base.record_field.*``, BASE-F145)."""
 
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
@@ -26,6 +26,10 @@ HAS_VALUES = _("This field already has values: its type cannot change.")
 NAME_TAKEN = _("There is already a field with that name. Choose another name.")
 
 
+# Named «record_field» and not «custom_field»: the assistant ranks its tools by the stem of a word, and «custom» is the one of
+# «customer», so whoever asks about their customers would be offered these first.
+
+
 def _save(field: CustomField) -> None:
     try:
         with atomic():
@@ -33,7 +37,7 @@ def _save(field: CustomField) -> None:
     except IntegrityError as error:
         if NAME_UNIQUE not in str(error):
             raise
-        raise Conflict(NAME_TAKEN, code="base.custom_field_name_taken", fields={"name": NAME_TAKEN}) from None
+        raise Conflict(NAME_TAKEN, code="base.record_field_name_taken", fields={"name": NAME_TAKEN}) from None
 
 
 def _told(field: CustomField) -> dict[str, str]:
@@ -41,16 +45,16 @@ def _told(field: CustomField) -> dict[str, str]:
 
 
 @operation(
-    "base.custom_field.create",
+    "base.record_field.create",
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=CONFIGURE_CUSTOM_FIELDS,
     input=CustomFieldIn,
     output=CustomFieldRow,
     ai=AI(
-        "Creates a custom field on every record of a kind, such as every customer's card (entity customer.customer): "
-        "name, type (text, number, date, boolean, select, textarea), options of a select, order and whether it is "
-        "required when the record is saved in full. base.custom_field.entities lists the kinds of record.",
+        "Creates an extra field, one of the business's own, on every record of a kind (base.record_field.entities lists them): name, type (text, "
+        "number, date, boolean, select, textarea), options of a select, order and whether it is required when the "
+        "record is saved in full.",
         asks={
             "en": ("add a custom field for shoe size", "I want a field for the pet's name on every card"),
             "es": (
@@ -63,7 +67,7 @@ def _told(field: CustomField) -> dict[str, str]:
 def create_field(ctx: OperationContext, data: CustomFieldIn) -> CustomField:
     if data.entity not in offered(ctx):
         raise InvalidPayload(
-            ENTITY_UNKNOWN, code="base.custom_field_entity_unknown", fields={"entity": ENTITY_UNKNOWN}
+            ENTITY_UNKNOWN, code="base.record_field_entity_unknown", fields={"entity": ENTITY_UNKNOWN}
         )
     field = CustomField(**data.model_dump())
     _save(field)
@@ -72,21 +76,21 @@ def create_field(ctx: OperationContext, data: CustomFieldIn) -> CustomField:
 
 
 @operation(
-    "base.custom_field.update",
+    "base.record_field.update",
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=CONFIGURE_CUSTOM_FIELDS,
     input=CustomFieldPatchIn,
     output=CustomFieldRow,
     ai={
-        "description": "Updates a custom field, by its id or current name; its type cannot change once records have "
+        "description": "Updates or deactivates an extra field, by its id or current name; its type cannot change once records have "
         "values, and a select keeps at least one option.",
-        "check": "base.custom_field.find",
+        "check": "base.record_field.find",
         "asks": {
-            "en": ("make the shoe size field required", "let the size field also take XL"),
+            "en": ("make the shoe size field required", "let the size field also take XL", "turn the pet field off"),
             "es": (
                 "haz obligatorio el campo talla",
-                "pon XL entre los valores del campo talla",
+                "que el campo talla admita también XL",
                 "cambia el nombre del campo mascota",
             ),
         },
@@ -97,7 +101,7 @@ def update_field(ctx: OperationContext, data: CustomFieldPatchIn) -> CustomField
     sent = data.model_dump(exclude_none=True, exclude={"id", "field"})
     new_type = sent.get("field_type", field.field_type)
     if new_type != field.field_type and has_values(field):
-        raise Conflict(HAS_VALUES, code="base.custom_field_has_values", fields={"field_type": HAS_VALUES})
+        raise Conflict(HAS_VALUES, code="base.record_field_has_values", fields={"field_type": HAS_VALUES})
     sent["options"] = sent.get("options", field.options) if new_type == CustomField.FieldType.SELECT else []
     if new_type == CustomField.FieldType.SELECT and not sent["options"]:
         raise InvalidPayload(OPTIONS_MISSING, fields={"options": OPTIONS_MISSING})
@@ -111,19 +115,19 @@ def update_field(ctx: OperationContext, data: CustomFieldPatchIn) -> CustomField
 
 
 @operation(
-    "base.custom_field.delete",
+    "base.record_field.delete",
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=CONFIGURE_CUSTOM_FIELDS,
     input=CustomFieldRefIn,
     output=CustomFieldDeletedOut,
     ai={
-        "description": "Deletes a custom field, by its id or name, and the values every record had in it.",
+        "description": "Deletes an extra field, by its id or name, and the values every record had in it.",
         "risk": "high",
-        "check": "base.custom_field.find",
+        "check": "base.record_field.find",
         "asks": {
             "en": ("delete the shoe size field", "remove the pet field from the cards"),
-            "es": ("borra el campo talla", "quita el campo de mascota de las fichas"),
+            "es": ("borra el campo talla", "elimina el campo de mascota de las fichas"),
         },
     },
 )

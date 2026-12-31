@@ -93,8 +93,10 @@ def test_the_spas_route_map_names_every_base_route():
     from base.tests.test_api_docs import API_DOC_ROUTES as API_DOCS
     from base.tests.test_api_health import HEALTH_ROUTES as HEALTH
     from base.tests.test_api_help import HELP_ROUTES as HELP
+    from base.tests.test_api_operations import OPERATION_ROUTES as OPERATIONS
     from base.tests.test_api_release_notes import RELEASE_NOTE_ROUTES as RELEASE_NOTES
     from base.tests.test_approvals import APPROVAL_ROUTES as APPROVALS
+    from base.tests.test_custom_fields import CUSTOM_FIELD_ROUTES as CUSTOM_FIELDS
     from base.tests.test_files_api import ROUTES as FILES
     from base.tests.test_image_catalog import CATALOG_IMAGE_ROUTES as CATALOG_IMAGES
     from base.tests.test_location import LOCATION_ROUTES as LOCATIONS
@@ -131,6 +133,7 @@ def test_the_spas_route_map_names_every_base_route():
         ("GET", "/api/system/status", "base.system.status"),
         ("GET", "/api/system/events", "base.event.list"),
         ("GET", "/api/system/failed-events", "base.failed_event.list"),
+        ("GET", "/api/system/failed-events/detail", "base.failed_event.detail"),
         ("POST", "/api/system/failed-events/retry", "base.failed_event.retry"),
         ("POST", "/api/system/failed-events/retry_all", "base.failed_event.retry_all"),
         ("POST", "/api/system/failed-events/discard", "base.failed_event.discard"),
@@ -146,8 +149,8 @@ def test_the_spas_route_map_names_every_base_route():
     } | {
         (method, f"/api{path}", op)
         for method, path, op in (
-            WAY_IN | PEOPLE | KEYS | APPROVALS | API_DOCS | LOCATIONS | CATALOG_IMAGES | HELP | HEALTH | RELEASE_NOTES
-            | SUPPORT_CHAT | QR_CARDS
+            WAY_IN | PEOPLE | set(CUSTOM_FIELDS) | KEYS | APPROVALS | API_DOCS | LOCATIONS | CATALOG_IMAGES | HELP | HEALTH | RELEASE_NOTES
+            | SUPPORT_CHAT | QR_CARDS | OPERATIONS
         )
     }
 
@@ -160,6 +163,7 @@ DATA_ROUTES = {
     ("POST", "/api/settings/data/blueprints/import", "base.blueprint.import"),
     ("GET", "/api/settings/data/export", "base.blueprint.export"),
     ("GET", "/api/settings/data/imports", "base.import.list"),
+    ("GET", "/api/settings/data/imports/detail", "base.import.detail"),
     ("POST", "/api/settings/data/imports/undo", "base.import.undo"),
     ("GET", "/api/settings/data/datasets", "base.dataset.list"),
     ("POST", "/api/settings/data/reset", "base.hub.reset"),

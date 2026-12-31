@@ -23,13 +23,13 @@ GROUP = {"name": "VIP", "description": "Our best", "color": "#AA0000", "sort_ord
 TAG = {"name": "Allergic", "color": "#00AA00"}
 FIELD = {"entity": "customer.customer", "name": "Shoe size", "field_type": "select", "options": ["38", "39"], "is_required": False, "sort_order": 2}
 LISTS = {"customer.group": ("customer.group.list", GROUP), "customer.tag": ("customer.tag.list", TAG),
-         "customer.customer_field": ("base.custom_field.list", FIELD)}  # fmt: skip
+         "customer.customer_field": ("base.record_field.list", FIELD)}  # fmt: skip
 
 
 def a_catalogue(ctx):
     call(ctx, "customer.group.create", **GROUP)
     call(ctx, "customer.tag.create", **TAG)
-    call(ctx, "base.custom_field.create", **FIELD)
+    call(ctx, "base.record_field.create", **FIELD)
 
 
 def the_catalogue(ctx) -> dict:
@@ -43,7 +43,7 @@ def test_a_backup_brings_the_groups_tags_and_custom_fields_back(ctx):
     a_catalogue(ctx)
     before = the_catalogue(ctx)
     file = exported(ctx, ["customer"])
-    for key, (operation, _) in LISTS.items():
+    for _key, (operation, _) in LISTS.items():
         for row in call(ctx, operation, limit=100).rows:
             call(ctx, operation.replace(".list", ".delete"), id=row.id)
 
@@ -72,8 +72,8 @@ def test_the_catalogue_travels_in_a_template_too(ctx):
 
 def cards_with_values(ctx):
     a_catalogue(ctx)
-    call(ctx, "base.custom_field.create", entity="customer.customer", name="Allergies", field_type="text")
-    fields = {row.name: str(row.id) for row in call(ctx, "base.custom_field.list", limit=100).rows}
+    call(ctx, "base.record_field.create", entity="customer.customer", name="Allergies", field_type="text")
+    fields = {row.name: str(row.id) for row in call(ctx, "base.record_field.list", limit=100).rows}
     lucia = call(ctx, "customer.customer.create", name="Lucía Pérez", phone="+34600111222")
     call(ctx, "customer.customer.update", id=lucia.id, field_values=[
         {"field_id": fields["Shoe size"], "value": "38"}, {"field_id": fields["Allergies"], "value": "Nuts"},
@@ -96,8 +96,8 @@ def the_values(ctx) -> list[tuple[str, str, str]]:
 def no_cards_nor_fields(ctx) -> None:
     for row in call(ctx, "customer.customer.list", limit=100).rows:
         call(ctx, "customer.customer.delete", id=row.id)
-    for row in call(ctx, "base.custom_field.list", limit=100).rows:
-        call(ctx, "base.custom_field.delete", id=row.id)
+    for row in call(ctx, "base.record_field.list", limit=100).rows:
+        call(ctx, "base.record_field.delete", id=row.id)
 
 
 def values_part(report: dict) -> dict:
@@ -179,7 +179,7 @@ def no_cards(ctx) -> None:
 
 def nothing_of_customers(ctx) -> None:
     no_cards(ctx)
-    for key, (operation, _) in LISTS.items():
+    for _key, (operation, _) in LISTS.items():
         for row in call(ctx, operation, limit=100).rows:
             call(ctx, operation.replace(".list", ".delete"), id=row.id)
 
@@ -302,7 +302,7 @@ def two_customers_alike_but_for_their_tax_id(ctx) -> None:
     """Each with a group, a tag and a custom field value of her own."""
     a_catalogue(ctx)
     call(ctx, "customer.group.create", name="Freelancers")
-    [size] = call(ctx, "base.custom_field.list", limit=100).rows
+    [size] = call(ctx, "base.record_field.list", limit=100).rows
     for tax_id, group, value in (("00000001R", "VIP", "38"), ("00000002W", "Freelancers", "39")):
         maria = call(ctx, "customer.customer.create", name="María García", tax_id=tax_id, address=f"Street {value}")
         call(ctx, "customer.customer.set_groups", id=maria.id, groups=[group])
