@@ -369,6 +369,13 @@ def preview(
     refused = checked(ctx, op, arguments, found=found)
     if refused is not None:
         return refused, None
+    return will_do(ctx, op, arguments)
+
+
+def will_do(ctx: OperationContext, op: Operation, arguments: dict) -> tuple[ToolOutcome | None, list[dict] | None]:
+    """What the dangerous write ``op`` will do with ``arguments`` (``live.assistant.preview``), read as ``ctx``'s
+    person with the write's permission, in the Hub's words; ``(None, None)`` when its app declares no preview. The
+    browser's assistant draws its card with it too (``base.operation.preview``)."""
     declared = shared.preview_of(op)
     if declared is not None:
         ctx = card_reads.for_the_card(ctx, op, registry[declared["operation"]])

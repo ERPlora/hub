@@ -10,7 +10,7 @@ from django.db.models import Count, Expression, F, QuerySet, Sum
 from django.db.models.functions import Coalesce, TruncMonth
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.expense.models import Expense, ExpenseTaxLine
 from apps.expense.queries.expenses import VIEW_BALANCE
@@ -139,11 +139,10 @@ def breakdown(ctx: OperationContext, data: BalanceIn) -> dict:
     input=NothingIn,
     output=PayableOut,
     expose_api=True,
-    # The Panel's own read of what does not depend on its period, so a period the balance refuses keeps it; the
-    # assistant reads the same in the summary and the breakdown.
-    ai=INTERNAL,
 )
 def payable(ctx: OperationContext, data: NothingIn) -> dict:
+    """What the business owes its suppliers today, whatever the date of each bill: the total in cents, how many bills they
+    are, and the next due dates, overdue first."""
     owed = _owed()
     return {"payable": owed["total"], "payable_count": owed["count"], "upcoming": _upcoming()}
 

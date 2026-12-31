@@ -17,8 +17,7 @@ import { type AskApproval, questionOf, withApproval } from './approval';
 import { appsTold } from './assistant-apps';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
 import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
-import { writeCard } from './assistant-card';
-import { cardWords } from './assistant-card-words';
+import { drawnCard } from './assistant-card-preview';
 import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
@@ -185,11 +184,11 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   async function written(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
     const asked = askedOf(args, 'command');
     if (reach.denies(asked.operation)) return replied(asked, { error: ROLE_DENIED }, { outcome: 'refused' });
-    const summary = summaryOf(args);
+    const shown = { ...asked, summary: summaryOf(args), input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
     const keyed = attempts.keyed(asked);
-    const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
-    const { accepted } = await confirm(await writeCard(shown, summary, await cardWords(client, asked.operation, t)));
-    if (!accepted) return cancelled(asked);
+    const card = await drawnCard(client, shown, t);
+    if ('refused' in card) return failed(asked, card.refused);
+    if (!(await confirm(card)).accepted) return cancelled(asked);
     const reply = await called(client, { ...asked, input: withAttachments(keyed, files, attachedContent) }, ask);
     attempts.ended(asked, reply);
     if (reply.parts.ran?.outcome === 'ok') screen.drafts.sent(asked.input);

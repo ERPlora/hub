@@ -85,7 +85,7 @@ const columns = computed<DataTableColumn<PurchaseRow>[]>(() => [
     :sort-dir="list.dir.value"
     :filters="filters"
     :entity-label="{ one: t('customer.purchases.entity.one'), many: t('customer.purchases.entity.many') }"
-    :loading="live.status.value === 'loading'"
+    :loading="live.pending.value"
     :error="live.status.value === 'error' ? live.error.value?.message || t('customer.purchases.loadError') : undefined"
     :labels="{ loadError: t('customer.purchases.loadError'), retry: t('customer.live.retry') }"
     :columns="columns"

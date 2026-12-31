@@ -21,10 +21,6 @@ from python_sources import production_sources
 #: A format of ``strftime`` that writes an hour.
 HOUR = re.compile(r"%[HI]")
 
-#: Known and still to be fixed in VeriFactu (hub#5487): the hour the AEAT asked to wait until, written with its seconds.
-#: Fixing it takes it out of this list, and nothing else goes in.
-PENDING_IN_VERIFACTU = ["apps/verifactu/services/sending.py: at"]
-
 
 def _writes_an_hour(node: ast.AST) -> bool:
     """``node`` is an hour written by hand: a format spec (``{at:%H:%M}``) or a ``strftime`` with one."""
@@ -118,14 +114,9 @@ def test_the_check_lets_through_an_hour_said_in_the_readers_language_and_an_hour
 def test_no_sentence_of_the_hub_carries_an_hour_written_by_hand():
     sources = [(path, source) for path, source in production_sources() if path.parts[0] != "control"]
     known = frozenset(name for _path, source in sources for name in writers(source))
-    found = [
-        (f"{path}: {text}", f"{path}:{line}: {text}")
-        for path, source in sources
-        for line, text in hours_in_sentences(source, known)
+    offenses = [
+        f"{path}:{line}: {text}" for path, source in sources for line, text in hours_in_sentences(source, known)
     ]
-    pending = [where for where, _ in found if where in PENDING_IN_VERIFACTU]
-    offenses = [said for where, said in found if where not in PENDING_IN_VERIFACTU]
     assert offenses == [], (
         "write the hour with base.business.time_text, or the day and the hour with moment_text:\n" + "\n".join(offenses)
     )
-    assert sorted(pending) == PENDING_IN_VERIFACTU, "VeriFactu's is fixed or repeated: keep its list exact"

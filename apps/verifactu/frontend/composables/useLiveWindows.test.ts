@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { shallowRef } from 'vue';
 
+import { itLoadsANewQueryOffline } from '../../../../base/frontend/__tests__/offline-query';
 import { errorFrame, mountComposable } from '../__tests__/mount-verifactu';
 import { type LiveWindows, useLiveWindows, windowsOf } from './useLiveWindows';
 
@@ -25,6 +26,8 @@ async function setup(size = 2) {
 }
 
 describe('useLiveWindows', () => {
+  itLoadsANewQueryOffline(setup, (s) => s.result(OP, { rows: [row('a'), row('b')], total: 3, limit: 2, offset: 0 }), { status: 'rejected' });
+
   it('asks the first window with the query, the size as limit and offset 0', async () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ status: 'issued', limit: 2, offset: 0 }]);

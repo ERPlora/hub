@@ -22,7 +22,7 @@ const emit = defineEmits<{ choose: [choice: { id: string | null; name: string | 
 const t = useT();
 const term = shallowRef('');
 useSearchbarName(useTemplateRef('bar'), () => t('sale.pos.staffSearch'));
-const { data, status, error } = useLive('staff.member.list', () => ({
+const { data, pending, error } = useLive('staff.member.list', () => ({
   status: 'active' as const,
   search: term.value,
   sort: 'name',
@@ -98,7 +98,7 @@ function onInput(event: CustomEvent<{ value?: string | null }>): void {
         {{ $t('sale.pos.staffLoadFailed') }}
       </p>
       <p
-        v-else-if="status === 'loading' && !rows.length"
+        v-else-if="pending && !rows.length"
         class="pos-sheet-hint"
         data-testid="pos-staff-loading"
       >

@@ -35,7 +35,7 @@ const HOURS = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2
 
 const t = useT();
 const live = useLive('cash_register.settings.get', {});
-const { status, error, refresh } = live;
+const { status, pending, error, refresh } = live;
 const update = useCommand('cash_register.settings.update');
 
 /** The business's values: the live ones, or what the last save answered until the stream catches up. */
@@ -94,7 +94,7 @@ async function save(): Promise<void> {
   toastSuccess(t('cash_register.settings.saved'));
 }
 
-const loading = computed(() => !server.value && status.value === 'loading');
+const loading = computed(() => !server.value && pending.value);
 const failed = computed(() => !server.value && status.value === 'error');
 </script>
 

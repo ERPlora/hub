@@ -31,7 +31,7 @@ const locale = useLocale();
 const zone = useBusinessZone();
 
 const table = useServerTable('verifactu.contingency.list', { sort: 'next_attempt_at', dir: 'asc', maxSearch: 120 });
-const { data: result, status, error, refresh } = table;
+const { data: result, status, pending, error, refresh } = table;
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 
@@ -154,7 +154,7 @@ async function onAction({ actionId, row }: { actionId: string; row: QueueRowOut 
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('verifactu.contingency.entity.one'), many: $t('verifactu.contingency.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :actions="actions"
       :search-placeholder="$t('verifactu.contingency.search')"

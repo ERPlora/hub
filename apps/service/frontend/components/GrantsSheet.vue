@@ -27,7 +27,7 @@ const zone = useBusinessZone();
 const session = useSession();
 
 const table = useServerTable({ sort: '-granted_at' });
-const { data: result, status, error, refresh } = useLiveList(
+const { data: result, status, pending, error, refresh } = useLiveList(
   'service.grant.list',
   () => ({ package_id: props.pkg.id, sort: table.query.value.sort as GrantSort }),
   () => table.windows.value,
@@ -128,7 +128,7 @@ function onAction({ actionId, row }: { actionId: string; row: ListedGrantOut }):
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: t('service.grants.entity.one'), many: t('service.grants.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' ? error?.message || t('service.grants.error') : undefined"
       :actions="actions"
       :labels="{ loadError: t('service.grants.error'), retry: t('service.live.retry') }"
