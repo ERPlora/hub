@@ -57,5 +57,7 @@ declare module '@erplora/ui/sdk' {
     'invoice.template.delete': { input: TemplateRefIn; output: TemplateLinkOut };
     'invoice.template.logo_set': { input: TemplateLogoIn; output: TemplateOut };
     'invoice.template.logo_remove': { input: TemplateRefIn; output: TemplateOut };
+    /** The name of the one record the input says by its id. */
+    'invoice.record.get': { input: Record<string, string>; output: { name: string } };
   }
 }

@@ -119,7 +119,7 @@ test('BASE-F144 — a file the person attached is kept in Files by a write that 
   await expect(panel(page)).toContainText(name);
 
   await askForACard(page, 'Guarda este albarán');
-  await expect(card(page)).toContainText(`Content base64: ${name} (31 B)`);
+  await expect(card(page)).toContainText(`File: ${name} (31 B)`);
   await shotsKept(page, 'BASE-F144-FILE', () => expect(card(page)).toBeVisible());
   await page.setViewportSize({ width: 1440, height: 900 });
   await decide(page, 'submit');
