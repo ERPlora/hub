@@ -143,6 +143,7 @@ async function send(): Promise<void> {
       <InlineFeedback
         v-if="state"
         :tone="state.tone"
+        answers
         :role="state.role"
         data-testid="sale-receipt-email-state"
       >

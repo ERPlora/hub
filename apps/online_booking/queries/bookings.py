@@ -17,7 +17,7 @@ from apps.customer.queries.contact import searched, sees_contact
 from apps.customer.search import normalize
 from apps.online_booking.models import Booking
 from apps.online_booking.schemas.bookings import BookingListIn, BookingOut, BookingPage, BookingRefIn
-from base.business import business_zone
+from base.business import business_zone, moment_text
 from base.ordering import list_order
 from base.text_search import contains_text
 
@@ -193,8 +193,7 @@ def list_bookings(ctx: OperationContext, params: BookingListIn) -> dict:
 
 
 def _label(appointment: Appointment) -> str:
-    when = appointment.start.astimezone(business_zone())
-    return f"{appointment.number} {appointment.customer_name} ({when:%d/%m %H:%M})"
+    return f"{appointment.number} {appointment.customer_name} ({moment_text(appointment.start)})"
 
 
 def find_booking(ctx: OperationContext, ref: BookingRefIn) -> Appointment:

@@ -93,7 +93,7 @@ def test_the_data_of_the_change_a_question_asks_about_reach_the_model_without_th
 @pytest.mark.parametrize("operation", QUESTION_READS)
 def test_who_a_question_is_asked_of_and_what_a_no_or_a_silence_does_reach_the_model_as_the_editor_says_them(operation):
     asked = {"role": "manager", "on_no": "continue", "on_timeout": "no"}
-    said = {"role": "Los responsables", "on_no": "Seguir con los pasos siguientes", "on_timeout": "Contarlo como un no"}
+    said = {"role": "Los encargados", "on_no": "Seguir con los pasos siguientes", "on_timeout": "Contarlo como un no"}
     if operation == "flow.question.list":
         asked, said = {"rows": [asked]}, {"rows": [said]}
     assert read_as(operation, asked, "es") == said
@@ -109,7 +109,7 @@ def test_a_question_asked_of_whoever_runs_the_business_says_no_code_and_a_stop_i
 def test_a_step_written_with_the_names_the_model_read_is_taken_with_their_codes(operation):
     ask = {"id": "s8", "kind": "Preguntar antes a alguien", "title": "Shall I?"}
     said = [{"id": f"s{at}", "kind": name} for at, name in enumerate(STEP_KINDS.values())] + [
-        {**ask, "role": "Los responsables", "on_no": "Seguir con los pasos siguientes", "on_timeout": "Contarlo como un no"},
+        {**ask, "role": "Los encargados", "on_no": "Seguir con los pasos siguientes", "on_timeout": "Contarlo como un no"},
         {**ask, "role": "los empleados", "on_no": "Parar la automatización aquí", "on_timeout": "Parar la automatización aquí"},
         {**ask, "kind": "ask", "role": "", "on_no": "stop", "on_timeout": "Seguir con los pasos siguientes"},
     ]
@@ -125,7 +125,7 @@ def test_a_step_written_with_the_names_the_model_read_is_taken_with_their_codes(
 def test_the_automation_to_try_written_with_the_names_the_model_read_is_tried_with_their_codes():
     """«Try it» takes the automation as JSON text: the names written inside are taken as their codes, as when it is
     saved, and the text keeps everything else."""
-    ask = {"id": "s2", "kind": "Preguntar antes a alguien", "title": "Shall I?", "role": "Los responsables", "on_no": "Seguir con los pasos siguientes"}
+    ask = {"id": "s2", "kind": "Preguntar antes a alguien", "title": "Shall I?", "role": "Los encargados", "on_no": "Seguir con los pasos siguientes"}
     document = {"trigger": {"kind": "manual"}, "steps": [{"id": "s1", "kind": "Hacer algo"}, ask]}
     given = given_as_codes(SimpleNamespace(language="es"), get("flow.flow.test"), json.dumps({"id": None, "document": json.dumps(document)}))
     tried = json.loads(json.loads(given)["document"])

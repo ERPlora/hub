@@ -703,7 +703,7 @@
         },
         "max_discount_percent": {
           "label": "Descuento máximo que puede aplicar solo quien cobra, por descuento (%)",
-          "description": "Se mira cada descuento por separado: el de una línea, el de la cuenta o un importe fijo. Por encima, solo lo puede dar un responsable y la cuenta guarda quién lo autorizó. Los descuentos se pueden sumar, así que el ahorro total del cliente puede ser mayor. 100 = sin límite."
+          "description": "Se mira cada descuento por separado: el de una línea, el de la cuenta o un importe fijo. Por encima, solo lo puede dar un encargado y la cuenta guarda quién lo autorizó. Los descuentos se pueden sumar, así que el ahorro total del cliente puede ser mayor. 100 = sin límite."
         },
         "enable_parked_tickets": {
           "label": "Permitir aparcar cuentas"

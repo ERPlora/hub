@@ -40,6 +40,13 @@ describe('ComboTiles', () => {
     expect(s.find('pos-menu-m2').exists()).toBe(true);
   });
 
+  it('hands up how many menus it paints, once the read answers', async () => {
+    const s = await setup();
+    expect(s.wrapper.emitted('total')).toBeUndefined();
+    await s.result(OP, page([menu(), menu({ id: 'm2' })], 2));
+    expect(s.wrapper.emitted('total')?.at(-1)).toEqual([2]);
+  });
+
   it('a tap hands the menu up', async () => {
     const s = await setup();
     await s.result(OP, page([menu()]));

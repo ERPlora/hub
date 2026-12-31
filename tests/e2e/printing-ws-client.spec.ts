@@ -28,7 +28,7 @@ import { A } from './stack';
 import { cleanInventory, createProduct, dialog, fill, type Product } from './inventory-helpers';
 import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { FLOW_VIEWPORTS, forgetDevices, printerJobs } from './printing-helpers';
-import { cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
+import { cleanSales, drawerOff, restoreDrawer, stamp, tillReady } from './sale-helpers';
 import { rowAction } from './service-helpers';
 import { dismissToasts, toastSaying } from './toast-helpers';
 import { appPage as openAsApp, calls, setMode } from './fake-print-app';
@@ -80,12 +80,6 @@ async function pressTest(page: Page, context: BrowserContext): Promise<void> {
   const before = (await jobsOf(context)).length;
   await rowAction(page, 'printing-printers', printer, 'test');
   await expect.poll(async () => (await jobsOf(context)).length).toBe(before + 1);
-}
-
-/** The till, painted. */
-async function tillReady(page: Page): Promise<void> {
-  await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
-  await shown(page).locator('[data-testid^=pos-product-], [data-testid=pos-grid-empty]').first().waitFor({ state: 'visible' });
 }
 
 /** A coffee charged in cash at the till, the way a person does. */

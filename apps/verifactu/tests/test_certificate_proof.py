@@ -13,7 +13,7 @@ identified both, so it says nothing of the certificate.
 The gateway is the only stand-in (``gateway_answers``): nothing here opens a connection."""
 
 import pytest
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.errors import Conflict
 from live.models import OutboxEvent
 
@@ -154,19 +154,25 @@ def test_a_record_the_aeat_rejects_for_its_content_still_proves_the_certificate(
 
 
 @pytest.mark.parametrize(
-    ("reply", "detail", "said"),
+    ("reply", "detail", "said", "told"),
     [
-        (CERTIFICATE_REFUSED, "", "it could not verify it (no authority it recognises issued it"),
+        (
+            CERTIFICATE_REFUSED,
+            "",
+            "it could not verify it (no authority it recognises issued it",
+            "certificate_not_verified_by_aeat",
+        ),
         (
             HOLDER_MAY_NOT_FILE,
             "Codigo[4112].El titular del certificado debe ser Obligado Emisión, Colaborador Social, Apoderado o Sucesor.",
             "refused this certificate (Codigo[4112].El titular del certificado debe ser Obligado Emisión, Colaborador "
             "Social, Apoderado o Sucesor.): upload another one.",
+            "certificate_rejected_by_aeat",
         ),
     ],
     ids=["302_cannot_verify", "4112_holder_may_not_file"],
 )
-def test_the_aeat_of_testing_refusing_the_certificate_rejects_it(issuer, gateway_answers, reply, detail, said):
+def test_the_aeat_of_testing_refusing_the_certificate_rejects_it(issuer, gateway_answers, reply, detail, said, told):
     upload()
     send_a_ticket(gateway_answers, reply)
 
@@ -175,7 +181,7 @@ def test_the_aeat_of_testing_refusing_the_certificate_rejects_it(issuer, gateway
     assert out.aeat_proof == "rejected"
     assert out.aeat_proof_detail.startswith("The AEAT's test environment refused this certificate")
     assert said in out.aeat_proof_detail
-    assert Event.objects.filter(message_key="certificate_rejected_by_aeat", severity="warning").count() == 1
+    assert Event.objects.filter(message_key=told, severity="warning").count() == 1
 
 
 @pytest.mark.parametrize(
@@ -216,7 +222,7 @@ def test_the_same_verdict_again_is_told_once(issuer, gateway_answers):
     send_a_ticket(gateway_answers, CERTIFICATE_REFUSED)
     changes = OutboxEvent.objects.filter(name="verifactu.config.changed").count()
     send_a_ticket(gateway_answers, CERTIFICATE_REFUSED)
-    assert Event.objects.filter(message_key="certificate_rejected_by_aeat").count() == 1
+    assert Event.objects.filter(message_key="certificate_not_verified_by_aeat").count() == 1
     assert OutboxEvent.objects.filter(name="verifactu.config.changed").count() == changes
 
 
@@ -302,3 +308,14 @@ def test_a_business_already_live_keeps_filing_with_a_new_untested_certificate(is
     assert config.route_ready_for_production is True
     not_proven = {"own_certificate_untested", "own_certificate_rejected"}
     assert not (codes(config.reasons) | codes(config.live_blockers)) & not_proven
+
+
+def test_a_certificate_the_aeat_could_not_verify_is_told_without_its_http_status(issuer, gateway_answers):
+    upload()
+    send_a_ticket(gateway_answers, CERTIFICATE_REFUSED)
+    event = Event.objects.get(message_key__startswith="certificate_", severity="warning")
+    with translation.override("es"):
+        said = event.message()
+    assert "HTTP" not in said
+    assert "302" not in said
+    assert said.startswith("La AEAT de pruebas ha rechazado el certificado propio de")

@@ -190,8 +190,9 @@ def slot_for(slots, at: dt.time) -> Slot | None:
     return next((slot for slot in slots if slot.covers_time(at)), None)
 
 
-def _hhmm(moment: dt.datetime, zone: dt.tzinfo | None) -> str:
-    return f"{wall(moment, zone):%H:%M}"
+def _wall_time(moment: dt.datetime, zone: dt.tzinfo | None) -> dt.time:
+    """``moment``'s time on the business's wall clock: the refusal that names it writes it in its reader's language."""
+    return wall(moment, zone).time()
 
 
 def verdict(  # noqa: C901, PLR0911, PLR0912, PLR0913
@@ -246,8 +247,8 @@ def verdict(  # noqa: C901, PLR0911, PLR0912, PLR0913
                 "table_taken",
                 {
                     "table": table.label,
-                    "start": _hhmm(clash.start, request.zone),
-                    "end": _hhmm(clash.end, request.zone),
+                    "start": _wall_time(clash.start, request.zone),
+                    "end": _wall_time(clash.end, request.zone),
                 },
             )
     return None

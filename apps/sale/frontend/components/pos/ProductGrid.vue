@@ -2,7 +2,7 @@
 // The till's product grid: a tile per product of the category in use, the «Open price» tile always
 // last (SALE-F09; the same for everyone: whoever may not sell at an open price gets a manager's
 // approval when the line is added), «Load more» while the server has more rows than the windows asked, «No products.» (or the
-// reason the page passes) when there is nothing, and a spinner until the first answer. The grid
+// reason the page passes) when there is nothing, not even the `lead` slot's tiles, and a spinner until the first answer. The grid
 // scrolls inside its column, so the cart's footer never leaves the screen. The `lead` slot goes first in the
 // grid (the menus and the services in «All», SALE-F12 and F38); `leadOnly` shows only them («Services»). With a
 // `category`, the tiles of the other categories stay mounted, hidden: going back to them paints nothing again.
@@ -26,6 +26,8 @@ const props = defineProps<{
   hasMore?: boolean;
   /** Why there is no grid (Inventory not active, the catalogue did not load); «No products.» by default. */
   emptyText?: string;
+  /** The `lead` slot shows tiles, so the grid is not empty without products. */
+  hasLead?: boolean;
 }>();
 const emit = defineEmits<{ pick: [product: ProductOut]; openPrice: []; loadMore: [] }>();
 
@@ -58,7 +60,7 @@ const none = computed(() => !props.leadOnly && !props.products.some(inCategory))
       <ion-spinner />
     </div>
     <p
-      v-else-if="none"
+      v-else-if="none && !hasLead"
       class="pos-grid__state"
       role="status"
       data-testid="pos-grid-empty"
