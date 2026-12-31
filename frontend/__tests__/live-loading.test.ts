@@ -20,6 +20,7 @@ describe('loadingByState', () => {
       'W.vue#status',
     ]);
     expect(found("switch (row.state) {\n  case 'loading':\n    return '';\n}")).toEqual(["W.vue#case 'loading'"]);
+    expect(found(":loading=\"current().status.value === 'loading'\"")).toEqual(['W.vue#status.value']);
   });
 
   it('writes each one once per file, in the order it is met', () => {

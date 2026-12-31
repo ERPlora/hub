@@ -6,7 +6,7 @@ import { uncommented } from './held-by';
 const OPERAND = String.raw`[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)*`;
 const LOADING = String.raw`(?:'loading'|"loading")`;
 const COMPARED = new RegExp(
-  String.raw`(?<![\w$.])(${OPERAND})\s*[!=]==?\s*${LOADING}|${LOADING}\s*[!=]==?\s*(${OPERAND})|\bcase\s+${LOADING}\s*:`,
+  String.raw`(${OPERAND})\s*[!=]==?\s*${LOADING}|${LOADING}\s*[!=]==?\s*(${OPERAND})|\bcase\s+${LOADING}\s*:`,
   'g',
 );
 
