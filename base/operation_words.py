@@ -13,6 +13,8 @@ from live.operations import Operation, registry
 
 #: How deep an object inside another is told: a schema may hold itself.
 MAX_DEPTH = 4
+#: The currency is in the datum itself.
+NO_READ = {"read": "", "param": "", "code": ""}
 
 
 def words_of(name: str) -> dict[str, dict]:
@@ -45,10 +47,20 @@ def _words(op: Operation, name: str, prop: dict, defs: dict, depth: int) -> dict
         "number": any(shape.get("type") == "number" for shape in shapes),
         "secret": any(shape.get("format") == "password" or shape.get("writeOnly") is True for shape in shapes),
         "options": {code: label for shape in shapes for code, label in _options(op, name, shape)},
-        "refers": {**refers, "within": refers.get("within", [])} if isinstance(refers, dict) else None,
-        "currency": currency if isinstance(currency, dict) else {"read": "", "by": "", "code": ""} if currency else None,
+        "refers": _record_read(refers) if isinstance(refers, dict) else None,
+        "currency": _read_by(currency) if isinstance(currency, dict) else dict(NO_READ) if currency else None,
         "fields": {key: said for shape in shapes for key, said in _properties(op, shape, defs, depth + 1).items()},
     }
+
+
+def _read_by(mark: dict) -> dict:
+    """``mark`` with the datum its read takes as ``param``: in what a screen receives, ``by`` is who did something."""
+    return {"param" if key == "by" else key: value for key, value in mark.items()}
+
+
+def _record_read(mark: dict) -> dict:
+    name = mark["name"]
+    return {**_read_by(mark), "name": [name] if isinstance(name, str) else name, "within": mark.get("within", [])}
 
 
 def _shapes(prop: dict, defs: dict) -> Iterator[dict]:

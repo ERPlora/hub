@@ -17,7 +17,7 @@ from ninja import Schema
 from pydantic import BaseModel
 
 from base.models import HubUser
-from base.actors import by_platform
+from base.actors import AGENT, by_platform
 from base.tests.actors import RUN
 from base.tests.routes import spa_route_map
 from base.who_acted import PersonName, name_on_paper, platform_fields, says_platform
@@ -28,6 +28,8 @@ HUB = Path(__file__).resolve().parents[2]
 WHO_ACTED = re.compile(r"(^|_)(by|by_name|by_username|actor|author_name|waiter|waiter_name|who)$")
 #: What gives an app the name, or the mark, of whoever acts in an operation.
 NAMES_THE_CALLER = frozenset({"actor", "_actor", "acting_name", "actor_name", "actor_label"})
+#: Fields called ``by`` that name the datum a read looks a record up with, no one who acted.
+NOT_WHO_ACTED = {"base.schemas.operations.CurrencyRead.by", "base.schemas.operations.RecordRead.by"}
 MARKS = ("system", f"flow_run:{RUN}", f"copy_recovery:{RUN}")
 
 
@@ -53,6 +55,13 @@ class TestThePiece:
         assert entry.model_dump() == {
             "created_by": name, "by_platform": False, "voided_by": name, "voided_by_platform": False, "waiter": name,
         }
+
+    @pytest.mark.parametrize("language, said", [("en", "ERPlora Agent"), ("es", "Agente de ERPlora")])
+    def test_the_agent_is_named_in_the_reader_s_language_and_is_not_the_platform(self, language, said):
+        entry = Entry.model_validate({"created_by": AGENT})
+        assert entry.by_platform is False
+        with translation.override(language):
+            assert name_on_paper(AGENT) == said
 
     def test_nobody_is_the_platform_except_where_it_has_not_happened_yet(self):
         entry = Entry.model_validate({"created_by": ""})
@@ -145,7 +154,7 @@ class TestEveryScreen:
             for schema in schemas_in(operations[name].output, seen)
             for field in leaks(schema, people.get(app_of(schema), set()))
         }
-        assert sorted(found) == []
+        assert found == NOT_WHO_ACTED
 
 
 def kept_from_the_caller(source: str) -> set[str]:

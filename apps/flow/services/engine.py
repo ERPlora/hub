@@ -18,13 +18,13 @@ from live.outbox import record_event
 from apps.flow import document, events
 from apps.flow.apps import RUN_ACTOR
 from apps.flow.models import Flow, FlowRun, Question
-from apps.flow.queries.catalog import catalog_operations, grantable_operations, needs_a_person, read_permissions
+from apps.flow.queries.catalog import catalog_operations, grantable_operations, needs_a_person
 from apps.flow.queries.problems import HIGH_RISK_CODE
 from apps.flow.queries.reads import TURN
 from apps.flow.queries.reasons import say
 from apps.flow.queries.runs import LEAVES
 from apps.flow.queries.values import map_params, prepared, says_of, words_for
-from base.sensitive import DATA_PERMISSIONS
+from base.acting_alone import permissions_for
 from base.validation_messages import refused_fields
 
 from .writes import _actor
@@ -160,7 +160,7 @@ def _step_context(ctx: OperationContext, run: FlowRun, flow: Flow, op: Operation
     return OperationContext(
         scope=ctx.scope,
         actor=f"{RUN_ACTOR}{run.id}",
-        permissions=frozenset({op.permission}) | read_permissions(ctx.scope, op) | DATA_PERMISSIONS,
+        permissions=permissions_for(op),
         language=flow.language,
     )
 
