@@ -612,7 +612,7 @@ A product without a category is sold all the same: it shows under "All".
 Involved: KITCHEN-F04, SALE-F01, INVENTORY-F37
 
 ### INVENTORY-F09 Import products from a CSV or an Excel
-<!-- from WORKBOOK.md sha256:8e402ba57e41 -->
+<!-- from WORKBOOK.md sha256:28566a230291 -->
 Status: done
 Actor: administrator, manager
 Screen: Import products
@@ -658,7 +658,7 @@ readings), "Quantity too large", "The
 quantity does not respect the step allowed for this unit", "Unit of measure not recognized", "A text is
 longer than its column allows", "Another product of the catalog already has that EAN-13" and "The tax
 category is missing" or "Tax category not recognized"; and, after the name of an own field, why its cell is not
-valid ("Weight: Enter a number."); through the assistant or the API, also "Product type not
+valid ("Enter a number."); through the assistant or the API, also "Product type not
 recognized", "A service has no stock." and "The price must refer to a unit of the same kind as the product's unit.". If
 Taxes cannot save a learnt text or a created
 category, the report says so and its rows stay as failed with that reason. "Cancel" in the tax window

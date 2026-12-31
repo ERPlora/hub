@@ -637,7 +637,7 @@ Si falla: motivos de fila: «Faltan nombre o SKU», «Precio no numérico» (tam
 maneras (con sus dos lecturas), «Cantidad demasiado grande», «La cantidad no respeta el incremento permitido para esta unidad», «Unidad de
 medida no reconocida», «Un texto es más largo de lo que admite su columna», «Ese EAN-13 ya lo tiene
 otro producto del catálogo» y «Falta la categoría fiscal» o «Categoría fiscal no reconocida»; y, con el
-nombre de un campo propio delante, por qué no vale su celda («Peso: Introduce un número.»); por el asistente o la API, también «Tipo de producto no reconocido», «Un servicio no lleva stock.» y «El precio tiene que referirse a una
+nombre de un campo propio delante, por qué no vale su celda («Introduce un número.»); por el asistente o la API, también «Tipo de producto no reconocido», «Un servicio no lleva stock.» y «El precio tiene que referirse a una
 unidad del mismo tipo que la del producto.». Si Impuestos no puede guardar un texto aprendido o una categoría
 creada, se dice en el informe y sus filas quedan como fallidas con ese motivo. «Cancelar» en la
 ventana fiscal no importa nada. «Parar» deja lo ya creado y el informe dice «La importación se
