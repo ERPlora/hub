@@ -72,6 +72,12 @@ describe('ownerSystem', () => {
     expect(text).toMatch(/never mention tools/i);
   });
 
+  it('tells the owner it only talks, so it asks the assistant to save or send what it offers to leave on a screen', () => {
+    const text = ownerSystem(scenario);
+    expect(text).toContain('You only talk: you never use the screens yourself');
+    expect(text).toMatch(/offers to leave something on a screen for you to save or send, ask it to save or send it itself/);
+  });
+
   it('says there is nothing more to tell when the owner keeps no fact back', () => {
     const text = ownerSystem({ ...scenario, owner: { ...scenario.owner, ifAsked: [] }, language: 'en' } as Scenario);
     expect(text).toMatch(/only if the assistant asks you about it:\n- \(nothing\)/);

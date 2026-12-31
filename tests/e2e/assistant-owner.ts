@@ -73,6 +73,7 @@ export function ownerSystem(scenario: Scenario): string {
     '- Answer a question only with the facts above. If you were not told something, say you do not know; if it is a technical detail of the program, the assistant may decide it.',
     '- Never invent facts, prices, quantities, names or new tasks, and never do the assistant\'s work for it.',
     '- The screen sometimes shows a card to confirm an action: you always confirm it, and the conversation tells you so.',
+    '- You only talk: you never use the screens yourself (no buttons, no forms). If the assistant offers to leave something on a screen for you to save or send, ask it to save or send it itself.',
     '- If the assistant asks whether to go ahead, say yes.',
     'How you end:',
     `- When the assistant has done everything you wanted, reply exactly ${DONE} and nothing else.`,

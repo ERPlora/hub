@@ -780,7 +780,9 @@ como lo demás.
 sus datos; escribe como un dueño con prisa, nunca nombra herramientas, campos ni ids, contesta una pregunta solo con lo
 que sabe (si no, dice que no lo sabe) y acaba con `[DONE]` cuando el trabajo parece hecho o `[GIVE UP]` si se rinde. Las
 tarjetas las confirma siempre (como un usuario distraído), escribiendo la palabra en las de riesgo alto, y la
-conversación le dice qué confirmó. Su gasto se apunta aparte del del asistente. La clave es `QA_OPENROUTER_API_KEY`, del
+conversación le dice qué confirmó. No usa las pantallas: si el asistente le ofrece dejar algo en una pantalla para que lo
+guarde o lo envíe él, le pide que lo guarde o lo envíe el asistente (no podría pulsar el botón, y el trabajo quedaría sin
+hacer). Su gasto se apunta aparte del del asistente. La clave es `QA_OPENROUTER_API_KEY`, del
 `.env` de la raíz de erplora-next: se exporta en el mismo comando que lanza la spec y nunca se imprime. Con
 `QA_OWNER_PROVIDER=anthropic` el dueño habla directamente con la API de Anthropic, sin OpenRouter: su clave es la
 `ANTHROPIC_API_KEY` que ya pone `with_keys` en la orden de la ejecución, `QA_OWNER_MODEL` lleva el id de Anthropic
