@@ -28,6 +28,8 @@ HUB = Path(__file__).resolve().parents[2]
 WHO_ACTED = re.compile(r"(^|_)(by|by_name|by_username|actor|author_name|waiter|waiter_name|who)$")
 #: What gives an app the name, or the mark, of whoever acts in an operation.
 NAMES_THE_CALLER = frozenset({"actor", "_actor", "acting_name", "actor_name", "actor_label"})
+#: Fields called ``by`` that name the datum a read looks a record up with, no one who acted.
+NOT_WHO_ACTED = {"base.schemas.operations.CurrencyRead.by", "base.schemas.operations.RecordRead.by"}
 MARKS = ("system", f"flow_run:{RUN}", f"copy_recovery:{RUN}")
 
 
@@ -152,7 +154,7 @@ class TestEveryScreen:
             for schema in schemas_in(operations[name].output, seen)
             for field in leaks(schema, people.get(app_of(schema), set()))
         }
-        assert sorted(found) == []
+        assert found == NOT_WHO_ACTED
 
 
 def kept_from_the_caller(source: str) -> set[str]:
