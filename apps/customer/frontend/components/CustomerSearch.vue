@@ -97,8 +97,11 @@ const reading = ref(false);
 // A term made only of a phone's characters is a phone (the product's rule).
 const looksLikePhone = (text: string): boolean => /^[+\d][\d\s().-]{5,}$/.test(text.trim());
 
+// The component stays mounted on the till between sales: each opening starts over the first cards by
+// name, never with what the sale before typed (hub#5440).
 watch(open, (isOpen) => {
   if (!isOpen) return;
+  term.value = '';
   failure.value = '';
   quickOpen.value = false;
 });
