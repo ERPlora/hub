@@ -327,6 +327,29 @@ interface Mail {
   pdf?: string;
 }
 
+/** A PDF of one page that says `text`, as a viewer draws it: its objects and the table of where each one starts. */
+function onePagePdf(text: string): Buffer {
+  const content = `BT /F1 24 Tf 72 720 Td (${text}) Tj ET`;
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  let pdf = '%PDF-1.4\n';
+  const starts = objects.map((body, at) => {
+    const start = pdf.length;
+    pdf += `${at + 1} 0 obj\n${body}\nendobj\n`;
+    return start;
+  });
+  const table = starts.map((start) => `${String(start).padStart(10, '0')} 00000 n \n`).join('');
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${table}`;
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(pdf, 'latin1');
+}
+
 /** An email as a mail server keeps it, with a PDF attached when asked. */
 export function rawEmail(mail: Mail): string {
   const head = [
@@ -340,7 +363,7 @@ export function rawEmail(mail: Mail): string {
     'MIME-Version: 1.0',
   ];
   if (!mail.pdf) return [...head, 'Content-Type: text/plain; charset=utf-8', '', mail.text, ''].join('\r\n');
-  const pdf = Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n').toString('base64');
+  const pdf = onePagePdf('Justificante de la cita').toString('base64');
   return [
     ...head,
     'Content-Type: multipart/mixed; boundary="e2e-boundary"',

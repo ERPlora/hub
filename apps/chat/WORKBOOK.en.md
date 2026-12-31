@@ -124,7 +124,7 @@ its arrow.
 When a message arrives, its conversation goes up to the top on its own, with the unread mark, on every open screen.
 
 #### Conversation (window)
-<!-- from WORKBOOK.md sha256:9dcfd51ae5e3 -->
+<!-- from WORKBOOK.md sha256:7262c9854700 -->
 It opens over the list, which stays underneath; the screen's address carries the open conversation. At the top, the
 customer (the name of their record, with the link to it, or their email) and their email, the status buttons **Open /
 Closed** and the "⋮" menu, with **Block** or, if they are blocked, **Unblock**. If the customer has unsubscribed from the
@@ -132,7 +132,7 @@ emails, under their email: "Gets no emails from this conversation"; if you block
 Below, the thread: the
 customer's messages on the left and the team's on the right, with the name of whoever answered on the first of each run,
 the time on each one and a separator per day ("Today", "Yesterday" or the date). Photos are seen in place and, when one
-is tapped, it opens whole in a viewer over the conversation; other files are a link with their name and size. **See earlier ones** if there are more. At the bottom, "Write a message…" with
+is tapped, it opens whole in a viewer over the conversation; other files are a link with their name and size, and a PDF or a text opens in the same viewer. **See earlier ones** if there are more. At the bottom, "Write a message…" with
 **Attach** and **Send**, only with their icon; up to 5 files and 20 MB per message. Above the box, how many messages the
 team can still send until the customer answers; with none left, **Send** cannot be pressed. It is the same conversation
 window the customer sees, from the team's side.
@@ -345,7 +345,7 @@ If it fails: the reason with **Retry**.
 Involved: BASE-F119
 
 ### CHAT-F03 Open a conversation, which is then read for the whole team
-<!-- from WORKBOOK.md sha256:754fd9bd37e8 -->
+<!-- from WORKBOOK.md sha256:31b240adcea3 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -356,10 +356,10 @@ Steps:
    thread, from the oldest message to the newest.
 2. The customer's messages go on the left and the team's on the right, with the name of whoever answered and the time
    of each one, split by days ("Today", "Yesterday" or the date), on the business's clock as in the list; photos are
-   seen in place and other files are a link with their name and size, which opens or downloads when tapped. **See
-   earlier ones** brings the older ones. When a photo is tapped, it opens whole in the viewer of Files, over the
-   conversation, with **Download** and **Close**; in the installed app, the device's Back button closes the photo and
-   leaves the conversation.
+   seen in place and other files are a link with their name and size. **See earlier ones** brings the older ones. When
+   a photo, a PDF or a text is tapped, it opens in the viewer of Files, over the conversation, with its name on top,
+   **Download**, which saves it under that name, and **Close**; any other file is downloaded under its name. In the
+   installed app, the device's Back button closes the viewer and leaves the conversation.
 3. On opening it, the unread mark goes away for the whole team, the bell goes down on every screen and the email to the
    team no longer goes out for that conversation.
 4. **Close** the window to go back to the list.

@@ -2573,7 +2573,7 @@ pieza con la que la página lee un PDF, una hoja o un documento puede no llegar:
 misma carpeta y ya con la versión nueva, y el archivo se abre al pulsarlo otra vez; nunca dice que un archivo bueno está
 dañado. Si el servidor no responde, «No se pudo abrir el archivo» con «No llegó el contenido del archivo. Revisa la
 conexión e inténtalo de nuevo.».
-Implicados: CHAT-F03, BASE-F112 (dentro de la app)
+Implicados: CHAT-F03, EMAIL_INBOX-F10, BASE-F112 (dentro de la app)
 
 ### BASE-F75 Mover y renombrar un archivo o una carpeta
 Estado: hecho

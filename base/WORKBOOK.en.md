@@ -2631,7 +2631,7 @@ an administrator can change the files.".
 Involved: BASE-F40, BASE-F94
 
 ### BASE-F74 Preview and download a file
-<!-- from WORKBOOK.md sha256:96032c0a5031 -->
+<!-- from WORKBOOK.md sha256:3f59e93ddaf5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2670,7 +2670,7 @@ After an update of ERPlora, with the page still on the previous version, the pie
 sheet or a document may not arrive: the page loads again by itself, in the same folder and already on the new version,
 and the file opens when tapped again; it never says a good file is damaged. If the server does not answer, "The file
 could not be opened" with "The file's content did not arrive. Check the connection and try again.".
-Involved: CHAT-F03, BASE-F112 (inside the app)
+Involved: CHAT-F03, EMAIL_INBOX-F10, BASE-F112 (inside the app)
 
 ### BASE-F75 Move and rename a file or a folder
 <!-- from WORKBOOK.md sha256:2f18051a71dd -->
