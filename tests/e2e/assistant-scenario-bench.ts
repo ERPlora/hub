@@ -127,11 +127,13 @@ export function scenarioRow(scenario: Scenario, measured: ScenarioMeasured): Sce
     errors: turns.flatMap((turn) => turn.errors),
     transcript: transcriptOf(turns),
     mode: measured.mode,
-    rounds: measured.wire?.rounds ?? null,
-    describes: measured.wire?.describes ?? null,
-    apiErrors: measured.wire?.apiErrors ?? null,
+    ...wireColumns(measured.wire),
   };
 }
+
+/** What the conversation cost on the wire, or nulls when it was not asked. */
+const wireColumns = (wire: Wire | undefined): Pick<ScenarioRow, 'rounds' | 'describes' | 'apiErrors'> =>
+  wire ? { rounds: wire.rounds, describes: wire.describes, apiErrors: wire.apiErrors } : { rounds: null, describes: null, apiErrors: null };
 
 /** The run's report with `row` in it (a scenario asked again replaces its row), in the order of the run's scenarios. */
 export function withScenario(report: BenchReport | null, meta: BenchMeta, row: ScenarioRow, order: string[]): BenchReport {
