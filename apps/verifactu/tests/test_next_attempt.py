@@ -26,7 +26,10 @@ def ticket() -> Record:
 
 @pytest.fixture
 def two(issuer):
-    return [ticket(), ticket()]
+    records = [ticket(), ticket()]
+    # The records read here are of the AEAT's testing environment, never of production.
+    assert {record.environment for record in records} == {Environment.TESTING}
+    return records
 
 
 def aeat_wait(seconds: int) -> dt.datetime:
@@ -65,7 +68,6 @@ def test_a_wait_of_another_chain_does_not_move_a_record(two):
 
 
 def test_a_wait_of_the_same_issuer_in_the_other_environment_does_not_move_a_record(two):
-    assert two[1].environment == Environment.TESTING
     SendControl.objects.create(issuer_nif=two[1].issuer_nif, environment=Environment.PRODUCTION)
     aeat_wait(40)
     SendControl.objects.filter(environment=Environment.TESTING).update(next_send_at=None)
