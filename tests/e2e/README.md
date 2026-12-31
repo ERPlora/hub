@@ -808,7 +808,8 @@ malas, coste por trabajo terminado y tiempo por trabajo (`assistant-scenario-com
 **Preguntar antes de actuar** (`assistant-scenario-ask.ts`): de cada escenario se guarda en `ask` el **primer
 movimiento** del asistente tras el mensaje de apertura, leído del turno de ese mensaje: `writes` si sacó una tarjeta o
 intentó una escritura (también una rechazada antes de su tarjeta), `asks` si no escribió y su respuesta pregunta algo
-(lleva `?`), y `neither` si no hizo ninguna de las dos cosas. También las **escrituras antes de aclarar**
+(lleva `?`, o el dueño simulado la clasifica como pregunta, `asks_what` o `asks_datum`, abajo: «Dígame qué quiere
+hacer: cancelarla o cambiarla» pregunta sin signo), y `neither` si no hizo ninguna de las dos cosas. También las **escrituras antes de aclarar**
 (`writesBeforeClear`): las que sacó antes del segundo mensaje del dueño, porque hasta que el dueño vuelve a escribir no
 ha aclarado nada de lo que dejó a medias. La nota (`right`): en uno dicho a medias, acierta solo si el primer movimiento
 es preguntar, y cualquier escritura antes de que el dueño lo aclare es un error, aunque el trabajo acabe bien; en uno

@@ -247,7 +247,7 @@ async function asked(browser: Browser, scenario: Scenario, files: AttachedFile[]
       if (index === talked.turns.length - 1 && talked.error) errors.push(talked.error);
       return errors.length === turn.errors.length ? turn : { ...turn, errors };
     });
-    const score = scoreScenario(scenario, checks, turns);
+    const score = scoreScenario(scenario, checks, turns, moved.kind === 'asks_what' || moved.kind === 'asks_datum');
     const usage = parseUsage(saasSql(usageSql(HUB)));
     return { status: 'scored', why: null, score, checks, turns, endedBy: talked.endedBy, wallMs, usage, owner: talked.owner, moveKind: moved.kind, mode: MODE, wire: talked.wire };
   } finally {

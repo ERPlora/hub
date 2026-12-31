@@ -6,10 +6,11 @@ from typing import Literal
 import pytest
 from django.utils import translation
 from live.errors import NotFound
-from live.operations import get
+from live.operations import get, registry
 from pydantic import BaseModel, Field, SecretStr
 
-from base.operation_words import datum_words, words_of
+from base.operation_words import datum_words, risk_of, words_of
+from base.schemas.operations import OperationWordsOut
 
 
 def spanish(operation: str) -> dict:
@@ -45,6 +46,11 @@ def test_the_data_of_each_line_of_a_list_have_their_words():
 def test_a_record_with_a_currency_of_its_own_says_where_it_is_read():
     currency = spanish("pricing.price_item.update")["id"]["currency"]
     assert currency == {"read": "pricing.price_item.get", "param": "id", "code": "currency"}
+
+
+def test_the_words_of_every_operation_are_as_the_read_answers_them():
+    for name in list(registry):
+        OperationWordsOut.model_validate({"risk": risk_of(name), "fields": words_of(name)})
 
 
 def test_an_operation_that_does_not_exist_is_not_found():
