@@ -132,7 +132,8 @@ los correos, bajo su correo: «No recibe correos de esta conversación»; si lo 
 «Bloqueado». Debajo, el hilo: los mensajes del
 cliente a la izquierda y los del equipo a la derecha, con el nombre de quien contestó en el primero de cada tanda, la
 hora en cada uno y un separador por día («Hoy», «Ayer» o la fecha). Las fotos se ven en su sitio y, al tocar una, se
-abre entera en un visor encima de la conversación; los demás archivos son un enlace con su nombre y su tamaño. **Ver
+abre entera en un visor encima de la conversación; los demás archivos son un enlace con su nombre y su tamaño, y un PDF
+o un texto se abre en el mismo visor. **Ver
 anteriores** si hay más. Abajo, «Escribe un mensaje…» con **Adjuntar** y
 **Enviar**, solo con su icono; hasta 5 archivos y 20 MB por mensaje. Encima del cuadro, cuántos mensajes puede mandar
 todavía el equipo hasta que el cliente conteste; sin ninguno, **Enviar** no se puede pulsar. Es la misma ventana de
@@ -346,10 +347,10 @@ Pasos:
    hilo, del mensaje más antiguo al más nuevo.
 2. Los mensajes del cliente van a la izquierda y los del equipo a la derecha, con el nombre de quien contestó y la hora
    de cada uno, separados por días («Hoy», «Ayer» o la fecha), en el reloj del negocio como en la lista; las fotos
-   se ven en su sitio y los demás archivos son un enlace con su nombre y su tamaño, que se abre o se descarga al
-   tocarlo. **Ver anteriores** trae los más antiguos. Al tocar una foto se abre entera en el visor de Archivos, encima de
-   la conversación, con **Descargar** y **Cerrar**; en la app instalada, el botón Atrás del dispositivo cierra la foto y
-   deja la conversación.
+   se ven en su sitio y los demás archivos son un enlace con su nombre y su tamaño. **Ver anteriores** trae los más
+   antiguos. Al tocar una foto, un PDF o un texto se abre en el visor de Archivos, encima de la conversación, con su
+   nombre arriba, **Descargar**, que lo guarda con ese nombre, y **Cerrar**; cualquier otro archivo se descarga con su
+   nombre. En la app instalada, el botón Atrás del dispositivo cierra el visor y deja la conversación.
 3. Al abrirla, la marca de sin leer se va para todo el equipo, la campana baja en todas las pantallas y ya no sale el
    correo al equipo por esa conversación.
 4. **Cerrar** la ventana vuelve a la lista.
