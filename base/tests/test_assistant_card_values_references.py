@@ -584,6 +584,7 @@ TITLED_IN_SPANISH = {
     **{f"flow.flow.{action}:id": "Automatización" for action in (
         "delete", "duplicate", "grant", "run", "set_enabled", "update",
     )},
+    "flow.draft.dismiss:id": "Borrador",
     "flow.question.answer:id": "Pregunta",
     "flow.run.retry:id": "Ejecución",
     **{f"inventory.category.{action}:id": "Categoría" for action in ("delete", "update")},
@@ -597,11 +598,15 @@ TITLED_IN_SPANISH = {
         f"online_booking.booking.{action}:id": "Reserva"
         for action in ("cancel", "complete", "confirm", "delete", "no_show")
     },
+    **{f"online_order.delivery_zone.{action}:id": "Zona de reparto" for action in ("delete", "update")},
+    **{f"online_order.order.{action}:id": "Pedido" for action in ("accept", "reject")},
     "online_order.qr_code.print:id": "Mesa",
     "online_order.qr_code.regenerate:id": "Mesa",
     **{f"pricing.price_item.{action}:id": "Precio" for action in ("remove", "update")},
     **{f"pricing.price_list.{action}:id": "Tarifa" for action in ("activate", "deactivate", "delete", "set_default", "update")},
     **{f"pricing.rule.{action}:id": "Regla de descuento" for action in ("activate", "deactivate", "delete", "update")},
+    **{f"redsys.payment.{action}:id": "Cobro con tarjeta" for action in ("mark_not_paid", "mark_paid", "print_receipt")},
+    **{f"redsys.refund.{action}:id": "Devolución" for action in ("mark_done", "retry")},
     **{f"reports.block.{action}:id": "Bloque" for action in (
         "delete", "duplicate", "move", "pin", "unpin",
     )},
