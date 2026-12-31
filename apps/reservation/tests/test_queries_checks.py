@@ -119,7 +119,7 @@ def test_the_phone_and_the_email_of_the_card_chosen_count():
     open_week()
     set_rules(require_email=True)
     lucia = make_customer("Lucía", phone="+34600111222", email="lucia@bar.example")
-    said = {"customer_id": str(lucia.pk), "date": ANA["date"], "time": "21:00", "party_size": 2}
+    said = {"customer_id": str(lucia.id), "date": ANA["date"], "time": "21:00", "party_size": 2}
     assert checked(BOOK, said) is None
 
 
