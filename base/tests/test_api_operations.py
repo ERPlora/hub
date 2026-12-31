@@ -17,6 +17,7 @@ OPERATION_ROUTES = {
     ("GET", "/operations/name", "base.operation.name"),
     ("POST", "/operations/check", "base.operation.check"),
     ("GET", "/operations/reach", "base.operation.reach"),
+    ("GET", "/operations/preview", "base.operation.preview"),
 }
 
 
@@ -83,3 +84,16 @@ def test_an_employee_reads_what_their_role_reaches_and_a_stranger_nothing(client
 
     assert reach["told"].startswith("You talk to the «Employee» of this business.")
     assert "base.role.create" in reach["denied"]
+
+
+@HUB_DB
+def test_an_owner_reads_what_a_dangerous_write_will_do_over_http_and_why_it_cannot_be_read(client, make_user):
+    make_user("saas:3", host=A.key, role="hub_employee", first_name="Eva", email="eva@example.com")
+    client.force_login(make_user("ana", host=A.key, role="hub_owner"))
+    asked = '/api/operations/preview?operation=base.person.pin_remove&input={"person":"saas:%s"}'
+
+    previewed = client.get(asked % 3, HTTP_HOST=HOST).json()
+    missing = client.get(asked % 9, HTTP_HOST=HOST)
+
+    assert [(field["name"], field["value"]) for field in previewed["preview"]] == [("email", "eva@example.com")]
+    assert (missing.status_code, missing.json()["error"]["code"]) == (409, "base.person_not_found")

@@ -1,5 +1,6 @@
 // Types of base/schemas/operations.py for the SDK (`client.api.call`), written by hand: keep them in step with it and
 // with `frontend/generated/operations.json`.
+import type { AssistantField, Money } from '@erplora/ui/components';
 
 /** `base.OperationDescribeOut`. */
 export interface OperationsDescribed {
@@ -55,12 +56,16 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.operation.index': { input: Record<string, never>; output: { index: string } };
     'base.operation.describe': { input: { app: string; operations?: string[] }; output: OperationsDescribed };
-    'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords> } };
+    /** `money`, the business's currency, which the card's amounts are said in unless a datum names another. */
+    'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords>; money: Money } };
     /** The name of the record a datum of `operation` names (`datum`, by its path), as the person reads it; `beside`, the
      *  data of its own object as JSON. */
     'base.operation.name': { input: { operation: string; datum: string; value: string; beside?: string }; output: { name: string | null } };
     /** Why the write `operation` would refuse `input`, as far as it is known before it runs; it writes nothing. */
     'base.operation.check': { input: { operation: string; input: Record<string, unknown> }; output: { refused: OperationRefusal | null } };
     'base.operation.reach': { input: Record<string, never>; output: OperationReach };
+    /** What the write `operation` will do with `input` (the data it would be sent with, as JSON), datum by datum as its
+     *  card says it; none when its app declares no preview. */
+    'base.operation.preview': { input: { operation: string; input: string }; output: { preview: AssistantField[] | null } };
   }
 }

@@ -8,7 +8,13 @@ from base import services
 from base.api.assistant import MAX_ASSISTANT_TURN_BODY
 from base.queries import operations, role_reach
 from base.request_body import accept_body_up_to
-from base.schemas.operations import OperationCheckIn, OperationDescribeIn, OperationNameIn, OperationWordsIn
+from base.schemas.operations import (
+    OperationCheckIn,
+    OperationDescribeIn,
+    OperationNameIn,
+    OperationPreviewIn,
+    OperationWordsIn,
+)
 
 router = Router(tags=["base"])
 
@@ -43,3 +49,8 @@ async def operation_check(request, data: OperationCheckIn):
 @bind(router, "base.operation.reach", "/operations/reach")
 async def operation_reach(request):
     return await run_operation(request, role_reach.operation_reach)
+
+
+@bind(router, "base.operation.preview", "/operations/preview")
+async def operation_preview(request, params: Query[OperationPreviewIn]):
+    return await run_operation(request, operations.operation_preview, params)

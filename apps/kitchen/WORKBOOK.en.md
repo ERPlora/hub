@@ -92,8 +92,8 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
 
 - Switching Kitchen on also switches on **Sales** and **Inventory**. **Tables** and **Customers** are not
   needed: without Tables, the ticket carries the check's label or its type.
-- For paper to come out you need **Printing** with an active printer for the "Kitchen" (or "Bar") function
-  set up (PRINTING-F04). Without Printing, or without any active printer of that function, Kitchen works
+- For paper to come out you need **Printing** with an active printer for the "Kitchen" (or "Bar") role
+  set up (PRINTING-F04). Without Printing, or without any active printer of that role, Kitchen works
   with the display only: it sends nothing to the print queue and the bell gives no warning.
 - Initial setup, step by step:
   1. In **Kitchen → Stations**, create the real stations (Grill, Bar, Desserts) with their destination
@@ -190,10 +190,10 @@ station shows under "No station" and prints on the kitchen printer.
 Menu **Kitchen → Stations**. A single table, which fills the screen: Station (with its colour), Receives (the
 categories that go to it, by their name, and how many single products: "Drinks, Coffees and 2 products"; "—" if it
 receives nothing; it is the first column to hide when it does not fit), Destination ("Screen and paper", "Screen
-only", "Paper only"), Printer (the function —"Kitchen", "Bar"— and, if one was chosen, the specific printer), In
+only", "Paper only"), Printer (the role —"Kitchen", "Bar"— and, if one was chosen, the specific printer), In
 progress (dishes to cook at that station) and Active ("Yes"/"No"); search box "Search station…". "Add
-station" opens the panel with Name ("e.g. Grill"), Colour, Destination, Printer function, Printer ("Printer of its
-function" or one of the active printers of Printing; the one the station already had and Printing does not have
+station" opens the panel with Name ("e.g. Grill"), Colour, Destination, Printer role, Printer ("Printer of its
+role" or one of the active printers of Printing; the one the station already had and Printing does not have
 shows as "<name> (not in Printing)"), "Categories it receives", "Single products" and Active. With no printers to
 choose, "Add a printer in Printing to choose one." shows under Printer, and if they could not be read, "The
 printers could not be loaded. Close and open the window again.". Both selections are multiple and offer the
@@ -304,8 +304,8 @@ Screen: Stations
 Steps:
 1. Press "Add station": the panel opens.
 2. Write the name ("e.g. Grill") and choose the colour, the destination ("Screen and paper", "Screen
-   only", "Paper only"), the printer function ("Kitchen" or "Bar") and the printer: "Printer of its
-   function" or one of the active receipt printers of Printing (the switched-off ones and the A4 one do not
+   only", "Paper only"), the printer role ("Kitchen" or "Bar") and the printer: "Printer of its
+   role" or one of the active receipt printers of Printing (the switched-off ones and the A4 one do not
    show).
 3. Press "Create station": the panel closes and the station shows in the table, "Active: Yes", "In
    progress: 0".
@@ -320,7 +320,7 @@ already has is rejected
 ("There is already a station with that name. Choose a different name."); the name of a deleted one is free
 again. A printer the business does not have (written through the API or asked of the assistant) is rejected
 under its field, with the ones it has: "Printing has no active printer called “Kitchen”. Choose one of these:
-Barra, Cocina 2; or leave it empty to print on the printer of its function." (with none, "Printing has no
+Barra, Cocina 2; or leave it empty to print on the printer of its role." (with none, "Printing has no
 active printer to choose. Leave it empty, or add the printer in Printing first."); to the assistant, before
 showing its card. With Printing switched off there are no printers to choose and nothing to check: the
 station keeps the printer it is given. Whoever cannot manage stations does not see the button.
@@ -490,8 +490,8 @@ Actor: system
 Screen: none
 Steps:
 1. On receiving the round, Kitchen asks Printing for one sheet per printer: the dishes of each station
-   that is not "Screen only", by its function ("Kitchen", "Bar") or by the station's specific printer; a
-   dish without a station, by "Kitchen". If no active printer has that function (and the station does not
+   that is not "Screen only", by its role ("Kitchen", "Bar") or by the station's specific printer; a
+   dish without a station, by "Kitchen". If no active printer has that role (and the station does not
    name a specific printer), it asks for no sheet: those dishes are seen on the display only. It is the
    same for the round the waiter sends (KITCHEN-F18) and for the one Sales sends by itself, which prints
    when it reaches Kitchen.
@@ -507,7 +507,7 @@ In: the dishes with the destination and the printer frozen on receiving.
 Out: one job per printer in Printing's queue, only once even if it is asked for twice: the round Kitchen
 sent is not printed again when the notice from Sales reaches it.
 If it fails: it never blocks the waiter. Without Printing, or without any active printer of its dishes'
-function, no paper comes out, nothing is sent to the queue and there is no warning (the kitchen works with
+role, no paper comes out, nothing is sent to the queue and there is no warning (the kitchen works with
 the display); the same goes for the pass and the rush notice. If Printing rejects the job, the ticket stays on the display and can be
 reprinted (KITCHEN-F09); at the till, the waiter sees "Order N sent to the kitchen, but it did not print.
 Check the kitchen printer in Printing." (KITCHEN-F18).
@@ -531,7 +531,7 @@ Steps:
 In: the ticket To prepare, Preparing, Ready or Served.
 Out: new jobs in Printing's queue (each reprint is a different job).
 If it fails: "The ticket could not be printed:", followed by the reason Printing gives; without Printing, or
-without any active printer of its dishes' function, "No printer prints this ticket: turn on Printing and add
+without any active printer of its dishes' role, "No printer prints this ticket: turn on Printing and add
 an active kitchen or bar printer." and nothing is sent to the queue. A cancelled ticket asked of the assistant or
 through the API is not reprinted: "That ticket is cancelled: there is nothing to reprint.", and nothing is sent to
 the queue.

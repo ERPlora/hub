@@ -1,13 +1,18 @@
 """The catalogue of operations, for the assistant that works from the browser."""
 
+import json
+
 from django.utils import translation
+from live.assistant import ToolOutcome
 from live.context import OperationContext
-from live.errors import NotFound
+from live.errors import Conflict, InvalidPayload, NotFound, OperationError, PermissionDenied
 from live.operations import Hidden, operation, registry
 
 from base import operation_words, operations_told
 from base.apps_on import active_apps
-from base.assistant import card_reads
+from base.assistant import card_reads, cards
+from base.business import currency_decimals
+from base.operations import business_currency
 from base.permissions import VIEW_HOME
 from base.schemas.operations import (
     OperationDescribeIn,
@@ -16,6 +21,8 @@ from base.schemas.operations import (
     OperationIndexOut,
     OperationNameIn,
     OperationNameOut,
+    OperationPreviewIn,
+    OperationPreviewOut,
     OperationWordsIn,
     OperationWordsOut,
 )
@@ -59,9 +66,12 @@ def operation_describe(ctx: OperationContext, data: OperationDescribeIn) -> dict
     ai=Hidden(reason="system"),
 )
 def operation_words_get(ctx: OperationContext, data: OperationWordsIn) -> dict:
-    """How the screens say each datum an operation takes, in the person's language, and whether it is dangerous."""
+    """How the screens say each datum an operation takes, in the person's language, whether it is dangerous and the
+    business's currency its amounts are said in: the tab may not know the business yet when the first card comes."""
+    currency = business_currency(ctx.scope)
+    money = {"currency": currency, "decimals": currency_decimals(currency)}
     with translation.override(ctx.language):
-        return {"risk": operation_words.risk_of(data.operation), "fields": operation_words.words_of(data.operation)}
+        return {"risk": operation_words.risk_of(data.operation), "fields": operation_words.words_of(data.operation), "money": money}
 
 
 @operation(
@@ -84,3 +94,33 @@ def operation_name(ctx: OperationContext, data: OperationNameIn) -> dict:
     said = {} if failure is not None else answer.model_dump(mode="json")
     names = (said.get(name) for name in refers["name"])
     return {"name": next((name for name in names if isinstance(name, str) and name.strip()), None)}
+
+
+@operation(
+    "base.operation.preview",
+    kind="query",
+    permission=VIEW_HOME,
+    input=OperationPreviewIn,
+    output=OperationPreviewOut,
+    ai=Hidden(reason="system"),
+)
+def operation_preview(ctx: OperationContext, data: OperationPreviewIn) -> dict:
+    """What a dangerous write will do with ``input``, as its card says it before the person's yes: read as the person,
+    with the write's permission, by the read its app declares; none when it declares none. One that cannot be read is
+    refused with the read's own code and message, and nothing is confirmed blind."""
+    failure, preview = cards.will_do(ctx, operation_words.named(data.operation), data.input)
+    if failure is not None:
+        raise _refusal(failure)
+    return {"preview": preview}
+
+
+def _refusal(failure: ToolOutcome) -> OperationError:
+    """The read's refusal as the API says it: 403 when the person may not, 422 when the data do not fit, 409 otherwise
+    (the outcome keeps the read's code, not its status)."""
+    error = json.loads(failure.content)["error"]
+    message, fields = error["message"], error.get("fields")
+    if failure.outcome == "refused":
+        return PermissionDenied(message, code=failure.code)
+    if failure.code == InvalidPayload.code:
+        return InvalidPayload(message, fields=fields)
+    return Conflict(message, code=failure.code, fields=fields)

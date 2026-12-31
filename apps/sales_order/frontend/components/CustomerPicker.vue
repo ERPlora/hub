@@ -19,7 +19,7 @@ const money = useBusinessMoney();
 const table = useServerTable({ sort: 'name' });
 const words = computed(() => table.query.value.search);
 
-const { data, status, error, refresh } = useLiveList(
+const { data, status, pending, error, refresh } = useLiveList(
   'sales_order.order.customers',
   () => (words.value ? { search: words.value } : {}),
   () => table.windows.value,
@@ -71,7 +71,7 @@ const columns = computed(() => [
       :total="data?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('sales_order.customers.search')"
       :entity-label="{ one: $t('sales_order.customers.entity.one'), many: $t('sales_order.customers.entity.many') }"

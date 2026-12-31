@@ -44,6 +44,7 @@ function filterParams(values: DataTableFilters): Partial<OverrideListIn> {
 const {
   data: result,
   status,
+  pending,
   error,
   refresh,
 } = useLiveList('schedule.override.list', () => ({ ...filterParams(filters.value), ...table.query.value }) as OverrideListIn, () => table.windows.value);
@@ -123,7 +124,7 @@ const tableLabels = computed<Partial<DataTableLabels>>(() => ({
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('schedule.overrides.entity.one'), many: $t('schedule.overrides.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :addable="canAdd"
       :row-clickable="canChange"

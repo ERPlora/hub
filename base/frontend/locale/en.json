@@ -1129,6 +1129,7 @@
       },
       "token": {
         "title": "API key created",
+        "titleRotated": "API key rotated",
         "heading": "Copy the token now",
         "once": "This is the only time the whole secret is shown. Keep it somewhere safe: it will not be shown again.",
         "copy": "Copy",
@@ -1667,8 +1668,24 @@
             }
           },
           "expense": {
+            "charge": {
+              "link": "Link with an expense",
+              "mark_needed": "Mark as needing an invoice",
+              "mark_not_needed": "Mark as needing no invoice",
+              "unmatch": "Let go of the expense",
+              "upload_invoice": "Upload the invoice"
+            },
             "expense": {
-              "mark_paid": "Mark as paid"
+              "mark_paid": "Mark as paid",
+              "upload": "Upload an expense"
+            },
+            "reading": {
+              "retry": "Read again"
+            },
+            "statement": {
+              "delete": "Delete the statement and its charges",
+              "import": "Import the charges",
+              "upload": "Upload a bank statement"
             }
           },
           "reports": {

@@ -20,6 +20,7 @@ const client = {
   api: {
     call: async (operation: string, input: unknown) => {
       if (operation === 'base.operation.check') return check(input);
+      if (operation === 'base.operation.preview') return { preview: null };
       return operation === 'base.operation.words' ? { risk: 'normal', fields: {} } : asked(operation, input);
     },
   },

@@ -17,8 +17,7 @@ import { type AskApproval, questionOf, withApproval } from './approval';
 import { appsTold } from './assistant-apps';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
 import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
-import { writeCard } from './assistant-card';
-import { cardWords } from './assistant-card-words';
+import { drawnCard } from './assistant-card-preview';
 import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
 import { refusalOf, type RefusedFirst, WRITE_REFUSED } from './assistant-check';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
@@ -171,11 +170,11 @@ async function written(client: LiveClient, { asked, summary, confirm, files }: P
     attempts.unsent(asked);
     return refusedFirst(asked, refusal);
   }
-  const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
-  const { accepted } = await confirm(await writeCard(shown, summary, await cardWords(client, asked.operation, t)));
-  if (!accepted) {
-    attempts.unsent(asked);
-    return cancelled(asked);
+  const shown = { ...asked, summary, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
+  const card = await drawnCard(client, shown, t);
+  if ('refused' in card || !(await confirm(card)).accepted) {
+    if (!again) attempts.unsent(asked);
+    return 'refused' in card ? failed(asked, card.refused) : cancelled(asked);
   }
   const reply = await called(client, { ...asked, input }, ask);
   attempts.ended(asked, reply);

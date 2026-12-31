@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { click, EMPLOYEE, errorFrame, flush, ionValue, MANAGER, type MountOptions, mountInbox, settle, WITHOUT_CONTACT } from '../__tests__/mount-inbox';
+import { afterIonic } from '../../../../base/frontend/__tests__/window-leaves';
 import { useUnsentWriting } from '../../../../base/frontend/lib/unsent-writing';
 import { inboxWriting } from '../lib/writing';
 import type { ChannelOut } from '../operations/channel';
@@ -81,12 +82,16 @@ const message = (id: string, sent_at: string): MessageOut => ({
 const NOTE: NoteOut = { id: 'n1', conversation_id: 'c1', text: 'Llamar', author_id: '01a16000-0000-7000-8000-0000000000b1', author_name: 'Ana', created_at: '2026-10-15T09:55:00Z', can_delete: true };
 const page = <T>(rows: T[], total = rows.length) => ({ rows, total, limit: 50, offset: 0 });
 
-/** CustomerSearch of the Customers app, stood in for by a button that picks Marta's card. */
+/** CustomerSearch of the Customers app with its window: «open» opens it, «pick» hands Marta's card and closes it; Ionic
+ *  says it closed it later, with its `didDismiss`. */
 const CustomerSearchStub = defineComponent({
-  emits: ['update:modelValue'],
+  props: { open: Boolean },
+  emits: ['update:modelValue', 'update:open', 'didDismiss'],
   setup(_, { emit }) {
-    return () =>
-      h('button', { 'data-testid': 'customer-search-stub', onClick: () => emit('update:modelValue', { customer_id: 'k9', customer_name: 'Marta' }) }, 'pick');
+    return () => [
+      h('button', { 'data-testid': 'customer-search-stub-open', onClick: () => emit('update:open', true) }, 'open'),
+      h('button', { 'data-testid': 'customer-search-stub', onClick: () => (emit('update:modelValue', { customer_id: 'k9', customer_name: 'Marta' }), emit('update:open', false)) }, 'pick'),
+    ];
   },
 });
 
@@ -240,6 +245,22 @@ describe('ConversationPanel: the card (WHATSAPP_INBOX-F37)', () => {
       { id: 'c1', customer_id: 'k9' },
       { id: 'c1', create: true },
     ]);
+  });
+
+  it('a card picked in Customers’ search: the search leaves the panel only once Ionic has closed its window', async () => {
+    const s = await setup();
+    await click(s.inDoc('customer-search-stub-open'));
+    s.answer(200, detail({ customer_id: 'k9', customer_name: 'Marta' }));
+    await click(s.inDoc('customer-search-stub'));
+    await s.result(DETAIL, detail({ customer_id: 'k9', customer_name: 'Marta' }));
+    await settle();
+    // Ionic is still putting the window back where it was: taken out now, it throws.
+    const search = s.wrapper.findComponent(CustomerSearchStub);
+    expect(search.exists()).toBe(true);
+    search.vm.$emit('didDismiss');
+    await afterIonic();
+    expect(s.wrapper.findComponent(CustomerSearchStub).exists()).toBe(false);
+    expect(s.find('whatsapp-inbox-detail-customer').text()).toContain('Marta');
   });
 
   it('with a card: its name, «View card» and «Unlink»', async () => {
