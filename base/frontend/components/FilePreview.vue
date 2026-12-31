@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Images, audio and video load from the hub's own address (`fileUrl`: Files', or the app's that shows the file, with
 // the session), never from the bucket;
-// a page that already holds one (a conversation's photo) gives its address instead (`url`).
+// a page that already holds one (a conversation's photo) gives its address instead (`url`), or its bytes (`blob`, a
+// message's file), which are read here and never fetched.
 // Other previewable files are fetched through the SDK and drawn here, never painted as HTML: a PDF with pdf.js (its
 // first 30 pages), a text as text, a CSV or each sheet of a spreadsheet as a table, a JSON as a tree that folds and a
 // Word document as its formatted text. A spreadsheet or document over `OFFICE_PREVIEW_MAX_BYTES` is never fetched.
@@ -41,6 +42,8 @@ const props = defineProps<{
   open: boolean;
   /** Where the page already holds the image, audio or video, in place of Files' address. */
   url?: string;
+  /** The file's bytes, when the page already holds them. */
+  blob?: Blob | null;
 }>();
 const emit = defineEmits<{ close: []; download: [] }>();
 
@@ -73,7 +76,18 @@ let loading = 0;
 
 const kind = computed(() => (props.file ? viewerOf(props.file) : ''));
 const maxOffice = computed(() => formatSize(OFFICE_PREVIEW_MAX_BYTES, locale.value));
-const inlineUrl = computed(() => props.url || (props.file ? fileUrl(props.file, true) : ''));
+/** The address of the bytes the page holds, let go once it holds others or the viewer goes. */
+const heldUrl = shallowRef('');
+watch(
+  () => props.blob,
+  (blob, _, onCleanup) => {
+    heldUrl.value = blob ? URL.createObjectURL(blob) : '';
+    const made = heldUrl.value;
+    if (made) onCleanup(() => URL.revokeObjectURL(made));
+  },
+  { immediate: true },
+);
+const inlineUrl = computed(() => props.url || heldUrl.value || (props.file ? fileUrl(props.file, true) : ''));
 const zoomable = computed(() => kind.value === 'image' || kind.value === 'pdf');
 
 async function load(file: PreviewedFile): Promise<void> {
@@ -99,7 +113,7 @@ async function load(file: PreviewedFile): Promise<void> {
   }
   let blob: Blob;
   try {
-    ({ blob } = await fetchFile(fileUrl(file, true), file.content_type));
+    blob = props.blob ?? (await fetchFile(fileUrl(file, true), file.content_type)).blob;
   } catch (error) {
     if (mine !== loading) return;
     console.error('files: the preview could not be opened', error);

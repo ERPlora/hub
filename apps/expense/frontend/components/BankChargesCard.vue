@@ -14,7 +14,7 @@ const BANK = '/expense/bank';
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const dates = computed(() => ({ date_from: props.period.date_from, date_to: props.period.date_to }));
-const { data, status, refresh } = useLive('expense.charge.summary', () => dates.value);
+const { data, status, pending, refresh } = useLive('expense.charge.summary', () => dates.value);
 
 const amount = (cents: number) => formatMoney(cents, locale.value, money.value);
 /** With no statement uploaded there is nothing to tell: the card invites to upload one instead of saying zero. */
@@ -41,7 +41,7 @@ const difference = computed<StatCardStatus | undefined>(() => (data.value?.diffe
     :note="note"
     :status="difference"
     :to="to"
-    :loading="!data && status === 'loading'"
+    :loading="!data && pending"
     :error="status === 'error'"
     :empty-label="$t('expense.bank.upload')"
     testid="expense-stat-bank"

@@ -570,7 +570,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:d96ab3a23ab9 -->
+<!-- from WORKBOOK.md sha256:bcd4c92db346 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -610,8 +610,9 @@ Steps:
    "Next number" of its series (the one said or, if none is, the one the sheet starts at; it is not reserved), the "Issue
    date" (today unless another one was said), the "Tax base", the "Tax" and the "Total", worked out as issuing works
    them out, and, if it carries a withholding, the "IRPF withholding" and the "Amount due". Type "CONFIRM" and tap
-   "Run it": that very invoice is issued. If another invoice takes that number first, nothing is issued and the card comes
-   again with the next one.
+   "Run it": that very invoice is issued. The number is a forecast: if another invoice takes it first, with the assistant
+   of the server nothing is issued and the card comes again with the next one, and with the one of the browser the
+   invoice comes out with the next one of its series.
 In: what the person types; the configured issuer. Through the API or the assistant, the name, the tax ID, the address and
 the country that are not said are those of the customer's card; one that arrives empty stays empty, and an empty country is
 Spain. The date, the due date and the withholding can also be told to the

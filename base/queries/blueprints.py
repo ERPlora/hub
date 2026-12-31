@@ -9,7 +9,7 @@ from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
 from live.operations import AI, operation
 
-from base import blueprint, home
+from base import blueprint, home, listing
 from base.apps_on import active_apps
 from base.models import Hub
 from base.models.blueprints import ImportBatch
@@ -230,4 +230,4 @@ def dataset_list(ctx: OperationContext, data: DatasetListIn) -> dict:
             for config in home.shown_modules.shown_modules(demo_hub=bool(hub and hub.is_demo))
             if config.label in on
         ]
-        return {"apps": sorted(apps, key=lambda app: app["label"])}
+        return {"apps": listing.ordered(apps, key=lambda app: app["label"])}

@@ -1,6 +1,6 @@
 // A station's dialog (WORKBOOK «Pantallas · Estaciones»; KITCHEN-F01, F02, F04): Name («e.g. Grill»), Colour,
-// Destination (screen and paper, screen only, paper only), Printer function (Kitchen, Bar), Printer (the printer of
-// its function, or one of the business's printers, `kitchen.station.printers`), the categories and the single products
+// Destination (screen and paper, screen only, paper only), Printer role (Kitchen, Bar), Printer (the printer of
+// its role, or one of the business's printers, `kitchen.station.printers`), the categories and the single products
 // it receives (`kitchen.routing.catalog`) and Active; «Create station» or, editing, «Save» with only what changed, the
 // station first and then what it receives (`kitchen.routing.replace`). A refusal (a name taken, a station switched off)
 // shows in the dialog.
@@ -81,27 +81,27 @@ describe('StationFormModal', () => {
     expect(f.posted().map((call) => call.body)).toEqual([{ station_id: 'st-1', is_active: false }]);
   });
 
-  it('offers the printer of its function and the business\'s printers, read from Printing as it opens', async () => {
+  it('offers the printer of its role and the business\'s printers, read from Printing as it opens', async () => {
     const f = await form(null);
     expect(f.sent()[0]).toMatchObject({ method: 'GET', path: PRINTERS });
     expect(f.field('printer_name').label).toBe('Printer');
     expect(f.field('printer_name').value).toBe('');
-    expect(f.options('printer_name')).toEqual(['Printer of its function', 'Barra', 'Cocina 2']);
+    expect(f.options('printer_name')).toEqual(['Printer of its role', 'Barra', 'Cocina 2']);
   });
 
   it('a printer the business no longer has stays chosen and says so', async () => {
     const f = await form(station('st-1', { printer_name: 'Kitchen' }));
     expect(f.field('printer_name').value).toBe('Kitchen');
-    expect(f.options('printer_name')).toEqual(['Printer of its function', 'Barra', 'Cocina 2', 'Kitchen (not in Printing)']);
+    expect(f.options('printer_name')).toEqual(['Printer of its role', 'Barra', 'Cocina 2', 'Kitchen (not in Printing)']);
   });
 
   it('without printers to choose it says where to add one', async () => {
     const f = await form(null, { [PRINTERS]: [200, { names: [] }] });
-    expect(f.options('printer_name')).toEqual(['Printer of its function']);
+    expect(f.options('printer_name')).toEqual(['Printer of its role']);
     expect((f.field('printer_name') as Control & { helperText?: string }).helperText).toBe('Add a printer in Printing to choose one.');
   });
 
-  it('when the printers cannot be read it says so and still saves on the printer of its function', async () => {
+  it('when the printers cannot be read it says so and still saves on the printer of its role', async () => {
     const f = await form(null, { [PRINTERS]: [500, { error: { code: 'error', message: 'Down' } }], '/api/kitchen/stations': [201, station('st-9')] });
     expect((f.field('printer_name') as Control & { helperText?: string }).helperText).toBe('The printers could not be loaded. Close and open the window again.');
     await ionValue(f.field('name'), 'Grill', 'ionInput');

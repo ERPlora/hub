@@ -6,6 +6,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
@@ -57,9 +58,9 @@ for (const size of FLEET_SIZES) {
       await expect(box).toHaveValue(LOST);
       await expect(ours(page).filter({ hasText: LOST })).toHaveCount(1);
 
-      // She taps the box to write over it: a second press of «Enviar» within a double tap of the first would be one.
-      await part(page, 'composer-text').click();
       await box.fill(OTHER);
+      // The first answer may be lost at once: «Enviar» again within a double tap would be taken for its repeat.
+      await afterADoubleTap(page);
       await part(page, 'composer-send').click();
       await expect(box).toHaveValue('');
       await expect(part(page, 'composer-error')).toHaveCount(0);

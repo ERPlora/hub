@@ -12,7 +12,7 @@ from live.context import OperationContext, Scope
 
 from apps.invoice.models import Issuer
 from base import operations as platform
-from base.business import business_zone
+from base.business import business_zone, time_text
 from apps.verifactu import certificates, erplora_route, gateway, producer
 from apps.verifactu.models.chains import SendControl
 from apps.verifactu.models.config import Config, Environment, OwnCertificate
@@ -259,8 +259,9 @@ def wait(code: str, detail: str = "", at: str = "") -> dict:
     return {"code": code, "message": wait_reason_text(code, detail, at)}
 
 
-def _local_time(moment: dt.datetime) -> str:
-    return timezone.localtime(moment, business_zone()).strftime("%H:%M:%S")
+def wait_until_text(moment: dt.datetime) -> str:
+    """The hour the AEAT asked to wait until, on the business's clock and as its reader writes an hour."""
+    return time_text(timezone.localtime(moment, business_zone()).time())
 
 
 def waiting_of(record: Record, config: Config, scope: Scope | None) -> list[dict]:
@@ -272,7 +273,7 @@ def waiting_of(record: Record, config: Config, scope: Scope | None) -> list[dict
         issuer_nif=record.issuer_nif, environment=record.environment
     ).first()
     if control and control.next_send_at and control.next_send_at > timezone.now():
-        reasons.append(wait("aeat_wait", at=_local_time(control.next_send_at)))
+        reasons.append(wait("aeat_wait", at=wait_until_text(control.next_send_at)))
     if record.wait_reason in ATTEMPT_FAILURES:
         reasons.append(wait(record.wait_reason, record.wait_detail))
     return reasons

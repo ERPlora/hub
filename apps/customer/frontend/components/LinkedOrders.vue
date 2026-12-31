@@ -34,7 +34,7 @@ const columns = computed<DataTableColumn<OrderRow>[]>(() => [
     :page="list.page.value"
     :page-size="list.pageSize.value"
     :entity-label="{ one: t('customer.orders.entity.one'), many: t('customer.orders.entity.many') }"
-    :loading="live.status.value === 'loading'"
+    :loading="live.pending.value"
     :error="live.status.value === 'error' ? live.error.value?.message || t('customer.orders.loadError') : undefined"
     :labels="{ loadError: t('customer.orders.loadError'), retry: t('customer.live.retry') }"
     :columns="columns"

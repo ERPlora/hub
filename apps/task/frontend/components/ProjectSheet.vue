@@ -283,7 +283,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
           :sort="table.sort.value"
           :sort-dir="table.dir.value"
           :entity-label="{ one: t('task.tasks.entity.one'), many: t('task.tasks.entity.many') }"
-          :loading="tasks.status.value === 'loading'"
+          :loading="tasks.pending.value"
           :error="tasks.status.value === 'error' ? tasks.error.value?.message || t('task.projects.sheet.tasksError') : undefined"
           :labels="{ loadError: t('task.projects.sheet.tasksError'), retry: t('task.live.retry') }"
           :columns="columns"

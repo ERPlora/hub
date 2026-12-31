@@ -194,7 +194,7 @@ function onAction({ actionId, row }: DataTableActionEvent<WaitingOrderOut>): voi
       :columns="columns"
       :actions="actions"
       :entity-label="{ one: $t('online_order.orders.entity.one'), many: $t('online_order.orders.entity.many') }"
-      :loading="list.status.value === 'loading'"
+      :loading="list.pending.value"
       :error="list.status.value === 'error' ? (list.error.value?.message ?? $t('online_order.orders.loadError')) : undefined"
       :labels="{ loadError: $t('online_order.orders.loadError'), retry: $t('online_order.orders.retry') }"
       route-query

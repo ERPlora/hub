@@ -23,7 +23,7 @@ const periodError = computed(() => fieldErrors(summary.error.value).period);
 const shown = computed(() => (summary.data.value?.period === selection.value.period ? summary.data.value : undefined));
 const dashboard = computed(() => ({ path: '/expense/dashboard', query: { period: selection.value.period } }));
 const amount = (value: number | null | undefined) => value === null || value === undefined ? null : formatMoney(value, locale.value, money.value);
-const reading = computed(() => [review, owed].some((read) => !read.data.value && read.status.value === 'loading'));
+const reading = computed(() => [review, owed].some((read) => !read.data.value && read.pending.value));
 const loading = computed(() => reading.value || (!shown.value && summary.status.value !== 'error'));
 const failed = computed(() => [review, owed].some((read) => read.status.value === 'error') || (summary.status.value === 'error' && !periodError.value));
 const trend = computed(() => {

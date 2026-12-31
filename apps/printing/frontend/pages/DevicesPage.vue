@@ -144,7 +144,7 @@ function onAction({ actionId, row }: { actionId: string; row: DeviceOut }): void
       />
       <template v-else>
         <InlineFeedback
-          v-if="list.status.value !== 'loading' && !tableError && !printsHere"
+          v-if="!list.pending.value && !tableError && !printsHere"
           tone="info"
           data-testid="printing-devices-this"
         >
@@ -154,7 +154,7 @@ function onAction({ actionId, row }: { actionId: string; row: DeviceOut }): void
           </div>
         </InlineFeedback>
         <InlineFeedback
-          v-else-if="list.status.value !== 'loading' && !tableError"
+          v-else-if="!list.pending.value && !tableError"
           :tone="thisDevice ? 'success' : 'info'"
           :icon="thisDevice ? 'checkmark-circle-outline' : 'information-circle-outline'"
           data-testid="printing-devices-this"
@@ -178,7 +178,7 @@ function onAction({ actionId, row }: { actionId: string; row: DeviceOut }): void
           :page-size="100"
           :page-size-options="[]"
           :column-picker="false"
-          :loading="list.status.value === 'loading'"
+          :loading="list.pending.value"
           :error="tableError"
           :addable="canManage && printsHere && !thisDevice"
           :actions="actions"
