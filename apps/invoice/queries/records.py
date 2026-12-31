@@ -2,7 +2,7 @@
 neither Inventory nor Services: it asks their own reads by name, as whoever writes reads them."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import Hidden, operation
 
 from apps.invoice.schemas.records import RecordRefIn
 from base.operations import call
@@ -20,7 +20,7 @@ READS = {"product_id": "inventory.product.get", "service_id": "service.service.g
     permission="invoice.view_invoice",
     input=RecordRefIn,
     output=RecordNameOut,
-    ai=INTERNAL,
+    ai=Hidden(reason="system"),
 )
 def get_record(ctx: OperationContext, data: RecordRefIn) -> dict:
     field = next(name for name in READS if getattr(data, name) is not None)
