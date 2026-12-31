@@ -57,7 +57,7 @@ const failed = computed(() => {
   const failure = signup.failure.value;
   if (!failure) return '';
   if (failure.reason === 'connect') return failure.message;
-  return t(`whatsapp_inbox.settings.connection.${FAILURES[failure.reason]}`, { reason: failure.message });
+  return t(`whatsapp_inbox.settings.connection.${FAILURES[failure.reason]}`);
 });
 
 function start(): void {
