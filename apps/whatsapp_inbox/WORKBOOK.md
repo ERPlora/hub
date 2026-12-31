@@ -1053,7 +1053,11 @@ Actor: todos
 Pantalla: Bandeja de entrada
 Pasos:
 1. Cada mensaje enviado lleva su estado: **Enviando…**, **Enviado**, **Entregado**, **Leído**, **No
-   entregado** (con el motivo de Meta o de erplora.com) o **No enviado** (con **Reintentar**). Si no se
+   entregado** (con el motivo de Meta o de erplora.com dicho en palabras del Hub, en el idioma de quien lo lee:
+   «El número del cliente no puede recibir mensajes de WhatsApp…», que han pasado más de 24 horas desde su último
+   mensaje, que Meta no lo entrega para que el cliente no reciba demasiados mensajes de marketing y, para un motivo
+   sin nombre, «Meta no ha entregado el mensaje. Si vuelve a pasar, contacta con el soporte.»; nunca el texto de
+   Meta en inglés) o **No enviado** (con **Reintentar**). Si no se
    entregó porque WhatsApp retiró el permiso del número, dice «Hay que reconectar» con **Volver a conectar**,
    que lleva a **Tu número** en **Ajustes** (solo quien puede configurar; sin **Reintentar**, que volvería a
    fallar); con el número de vuelta, el mensaje queda con «El permiso de WhatsApp para tu número había

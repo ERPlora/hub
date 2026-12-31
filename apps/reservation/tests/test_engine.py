@@ -206,7 +206,7 @@ def test_the_table_must_be_free_for_the_whole_window():
     table = TableFacts(label="5", in_service=True, booked=(booked,))
     refusal = verdict(table=table)
     assert refusal.code == "table_taken"
-    assert refusal.params == {"table": "5", "start": "21:30", "end": "23:30"}
+    assert refusal.params == {"table": "5", "start": dt.time(21, 30), "end": dt.time(23, 30)}
     # Back to back is free: 19:00–21:00 then 21:00–23:00.
     before = TableFacts(label="5", in_service=True, booked=(Window(at(19), at(21)),))
     assert code(table=before) is None
@@ -319,7 +319,7 @@ def test_the_table_clashes_by_real_time_the_night_the_clocks_go_back():
     refusal = verdict(at_night(BACK, 2, 30), now=NOW, slots=(ALL_NIGHT,), table=booked)
     assert (refusal.code, refusal.params) == (
         "table_taken",
-        {"table": "5", "start": "01:37", "end": "02:07"},
+        {"table": "5", "start": dt.time(1, 37), "end": dt.time(2, 7)},
     )
 
 
@@ -330,7 +330,7 @@ def test_the_table_clashes_by_real_time_the_night_the_clocks_go_forward():
     )
     # 01:00 plus 90 real minutes is 03:30 summer time: 03:00 clashes, 03:30 is back to back.
     refusal = verdict(at_night(FORWARD, 3), now=now, slots=(ALL_NIGHT,), table=booked)
-    assert (refusal.code, refusal.params["end"]) == ("table_taken", "03:30")
+    assert (refusal.code, refusal.params["end"]) == ("table_taken", dt.time(3, 30))
     assert code(at_night(FORWARD, 3, 30), now=now, slots=(ALL_NIGHT,), table=booked) is None
 
 

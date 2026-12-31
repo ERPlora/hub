@@ -25,7 +25,7 @@ const client = { api: { call }, stream: { subscribe } } as unknown as LiveClient
 const confirm = vi.fn();
 
 beforeEach(() => {
-  call.mockReset().mockResolvedValue({ apps: [], index: '' });
+  call.mockReset().mockResolvedValue({ apps: [], index: '', told: '', denied: [] });
   confirm.mockReset().mockResolvedValue({ call_id: 'p1', accepted: true });
   embedHubHome({ not_from_chat: ['base.blueprint.export', RESET] });
 });

@@ -87,6 +87,10 @@
     "method": "get",
     "path": "/api/operations/name"
   },
+  "base.operation.reach": {
+    "method": "get",
+    "path": "/api/operations/reach"
+  },
   "base.help.get": {
     "method": "get",
     "path": "/api/help"

@@ -9,6 +9,7 @@ What the table app does with each change (holds, the check opened when seating) 
 import datetime as dt
 
 import pytest
+from django.utils import translation
 from live.context import system_context
 from live.errors import NotFound, PermissionDenied
 
@@ -233,7 +234,7 @@ def test_a_table_out_of_service_or_already_booked_then_refuses(week):
     assert error.code == "reservation.table_taken"
     assert (
         error.message
-        == "Table 5 (no zone) already has a reservation from 21:00 to 23:00."
+        == "Table 5 (no zone) already has a reservation from 9:00\u202fPM to 11:00\u202fPM."
     )
     assert (
         book(
@@ -244,6 +245,16 @@ def test_a_table_out_of_service_or_already_booked_then_refuses(week):
         ).table_label
         == "5 (no zone)"
     )
+
+
+def test_a_table_already_booked_is_told_with_the_hours_as_the_readers_language_writes_them(week):
+    """The book's list writes a reservation's hour in 12 hours in English and in 24 in Spanish: so does the refusal."""
+    five = make_table("5")
+    book(table="5")
+    luis = dict(table_id=str(five.id), time="22:30", guest_name="Luis", guest_phone="600333444")
+    with translation.override("es"):
+        error = refusal(lambda: book(**luis))
+    assert error.message == error.fields["table_id"] == "La mesa 5 (sin zona) ya tiene una reserva de 21:00 a 23:00."
 
 
 def test_the_table_is_held_for_its_real_time_the_night_the_clocks_go_back():
@@ -263,7 +274,7 @@ def test_the_table_is_held_for_its_real_time_the_night_the_clocks_go_back():
     error = refusal(lambda: book(time="02:30", **luis))
     assert (error.code, error.message) == (
         "reservation.table_taken",
-        "Table 5 (no zone) already has a reservation from 01:37 to 02:07.",
+        "Table 5 (no zone) already has a reservation from 1:37\u202fAM to 2:07\u202fAM.",
     )
     assert book(time="03:00", **luis).end_time == dt.time(4, 0)
 
@@ -286,7 +297,7 @@ def test_the_table_is_held_for_its_real_time_the_night_the_clocks_go_forward(mon
     error = refusal(lambda: book(time="03:00", **luis))
     assert (error.code, error.message) == (
         "reservation.table_taken",
-        "Table 5 (no zone) already has a reservation from 01:00 to 03:30.",
+        "Table 5 (no zone) already has a reservation from 1:00\u202fAM to 3:30\u202fAM.",
     )
     assert book(time="03:30", **luis).end_time == dt.time(4, 30)
 

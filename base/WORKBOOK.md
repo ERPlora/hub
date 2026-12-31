@@ -3813,7 +3813,8 @@ Pasos:
      toca es de otra pantalla o va dentro de una lista (el plato de un menú, la ausencia de un empleado, el medio de un
      cobro), y lo dice una vez: si va por su identificador y por su nombre, sale solo el registro que se toca. Un
      registro cuyo nombre la persona no puede leer sale con su identificador,
-     y una contraseña, tapada. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
+     y una contraseña, tapada. La frase va en el idioma de la persona, y un texto suyo que se guarda (un motivo, una nota)
+     va con sus palabras. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
      tiene que aprobar un responsable, se le pide aquí mismo (BASE-F100). Un mensaje que manda el asistente (una respuesta del
      Chat, un WhatsApp) sale una sola vez aunque repita el cambio tras un fallo de la red: como en las pantallas, el Hub
      pone la clave que evita el envío doble, y la tarjeta no la enseña. Una acción que su app marca como peligrosa
@@ -3830,9 +3831,16 @@ Pasos:
      cuadro, lo manda con su tarjeta y el cuadro queda vacío, como al pulsar «Enviar».
      Lo que hizo en la pantalla cuenta como hecho: debajo de esa respuesta no sale «En esta respuesta no se ha completado
      ninguna acción…» (BASE-F99).
-  6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
-     dice. Vaciar el negocio y descargar una copia de sus datos no los hace nunca él, tampoco para el propietario: son de
-     la persona, en Ajustes › Datos y copias.
+  6. Lo que la persona no puede hacer con sus botones, el asistente tampoco. Sabe con qué rol habla y qué acciones de
+     las apps encendidas no le deja hacer ese rol, con quién puede (BASE-F100): si le pide una, no sale la tarjeta ni se
+     hace nada, y le dice en una frase que su rol no le deja y quién puede, como la pantalla al pulsar el botón. La que un
+     responsable puede aprobar sí sale con su tarjeta, que pide la aprobación. Lo que el Hub rechaza por otro motivo, el
+     asistente lo intenta y le dice por qué no se hizo.
+     Si su rol solo le deja ver lo suyo en una app (sus ventas, sus citas), el asistente lo sabe: de lo de otra persona
+     dice que solo puede ver lo suyo, nunca que la otra no tiene nada, y por las cifras del negocio, que su rol no le deja
+     verlas, nunca da las suyas como las del negocio.
+     Vaciar el negocio y descargar una copia de sus datos no los hace nunca él, tampoco para el propietario: son de la
+     persona, en Ajustes › Datos y copias.
   7. Si pide un fichero («Sácame la carta entera en un CSV», el PDF de una factura, una lista en Excel), bajo la
      respuesta sale «Descargar» con el nombre del fichero: el mismo que da el botón de su pantalla, que baja como
      cualquier descarga (BASE-F112). El asistente dice que lo tiene ahí, sin pegar su contenido en el chat.
