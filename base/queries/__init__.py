@@ -11,7 +11,6 @@ from . import (
     blueprints as blueprints,
     business_logo as business_logo,
     catalog_images as catalog_images,
-    custom_field_lists as custom_field_lists,
     custom_field_values as custom_field_values,
     custom_fields as custom_fields,
     demos as demos,

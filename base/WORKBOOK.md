@@ -5201,10 +5201,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `base.services.custom_values.set_values`, que toma antes los campos (`hold_fields`) que la ficha. Un permiso propio
   de la entidad los esconde a quien no lo tiene, también en Ajustes. Viajan solos en la exportación
   (`base.blueprint.custom_fields`): los campos antes que las fichas de su app y los valores después, con el cambio de
-  la propia ficha. En la lista de sus fichas, `base.queries.custom_field_lists` busca en los de texto (`saying`), filtra
-  por los de selección y de sí o no (`narrowed`) y da a cada fila sus valores para la descarga (`with_values`), y
-  `useCustomFieldList` pone esas columnas y filtros en la tabla; con 20.000 fichas, filtrar tarda unos 2 ms y buscar
-  unos 9 sin índice, así que no lleva ninguno. Son datos internos: ninguna lectura para imprimir, vender o publicar los lleva. En pantalla,
+  la propia ficha. Son datos internos: ninguna lectura para imprimir, vender o publicar los lleva. En pantalla,
   `CustomFieldsForm.vue`, `CustomFieldFacts.vue` y `lib/custom-fields.ts`; en la tarjeta del asistente,
   `base.custom_field_words.said_values`.
 - Frontend: `base/frontend/pages/SettingsPage.vue` (`/settings`, pestaña en el hash `#data`; `/import` y `/export`

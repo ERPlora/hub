@@ -9,7 +9,6 @@ from live.operations import AI, operation
 from apps.customer import consent_notice
 from apps.customer.models import Consent, Customer
 from base.phones import candidates
-from base.queries.custom_field_lists import narrowed, saying, with_values
 from base.queries.custom_fields import shown_on
 from apps.customer.queries.reads import _ordered, business_country, find_customer, page
 from apps.customer.schemas.cards import (
@@ -70,8 +69,7 @@ def _filtered_customers(ctx: OperationContext, params: CustomerFilters) -> Query
     cards = Customer.objects.live()
     term = search_term(params.search or "")
     if term:
-        cards = cards.filter(contact.holds(ctx, term) | saying(ctx, Customer, params.search.strip()))
-    cards = narrowed(ctx, cards, params.field_filters)
+        cards = contact.searched(ctx, cards, term)
     for field in ("name", "email", "tax_id", "company_name"):
         value = (getattr(params, field) or "").strip()
         if value:
@@ -128,9 +126,7 @@ def _customers(ctx: OperationContext, params: CustomerFilters) -> QuerySet:
     ),
 )
 def list_customers(ctx: OperationContext, params: CustomerListIn) -> dict:
-    found = page(_customers(ctx, params), params)
-    with_values(ctx, Customer, found["rows"])
-    return found
+    return page(_customers(ctx, params), params)
 
 
 @operation(

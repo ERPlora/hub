@@ -2418,7 +2418,6 @@
       "failure_reason": "Failure reason",
       "field": "Field",
       "field_type": "Field type",
-      "field_filters": "Custom fields",
       "field_values": "Field values",
       "fields": "Fields",
       "filename": "Filename",

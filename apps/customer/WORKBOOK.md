@@ -257,15 +257,13 @@ Pasos:
 1. Escribe en el buscador. Busca a la vez en nombre, email, teléfono, NIF y empresa, sin distinguir
    mayúsculas ni acentos («garcia» encuentra «García»). Un término hecho solo de cifras y signos de
    teléfono (con espacios, guiones o paréntesis, con el + o el 00 delante) se busca por sus cifras, sin
-   el 00 ni el cero nacional, así que la ficha se encuentra se escriba como se escriba. Busca también en los campos
-   propios de texto. Quien no ve el contacto de
-   los clientes busca solo en nombre, NIF, empresa y esos campos: un teléfono o un email no le encuentran a nadie.
+   el 00 ni el cero nacional, así que la ficha se encuentra se escriba como se escriba. Quien no ve el contacto de
+   los clientes busca solo en nombre, NIF y empresa: un teléfono o un email no le encuentran a nadie.
 2. Con los filtros: etapa, origen, activo y gastado por rango («Desde / Hasta», en la moneda del negocio,
    la de su país en Ajustes → Negocio, con sus decimales: el yen no tiene; con o sin su símbolo, «12,50 zł»).
    El importe se escribe como en cualquier campo de importe del Hub y como en las demás listas: con
    o sin puntos de miles («1.000,50», «1,000.50», «2 500»); «1.000» en euros puede ser mil euros o un euro, y
-   pide escribir los decimales. Los campos propios de selección y de sí o no son también filtros; «No» incluye las
-   fichas que no lo tienen dicho. «Descargar» lleva todos los campos propios, que en la tabla no son columna.
+   pide escribir los decimales.
 3. Ordena por nombre, etapa, gastado, última compra o fecha de alta (nunca por email ni por teléfono: el orden
    diría el contacto a quien no lo ve). De entrada, por nombre de la A a la Z, 50 por página (como mucho 100).
 4. Toca una fila para abrir su ficha.

@@ -256,7 +256,7 @@ was already created, as it was before your latest changes. Open it in Customers:
 Involved: WHATSAPP_INBOX-F04, BASE-F114 (the ERPlora staff bring back from a separate copy the cards that were lost, each by this same creation, with its groups and tags, CUSTOMER-F06, and its custom fields, CUSTOMER-F04)
 
 ### CUSTOMER-F02 Search and filter cards
-<!-- from WORKBOOK.md sha256:2f4bc8dd7f18 -->
+<!-- from WORKBOOK.md sha256:0aca2a10042e -->
 Status: done
 Actor: everyone
 Screen: Customers
@@ -264,15 +264,13 @@ Steps:
 1. Type in the search. It searches at once in name, email, phone, tax ID and company, ignoring case and
    accents ("garcia" finds "García"). A term made only of digits and phone signs (with spaces, dashes or
    brackets, with the + or the 00 in front) is searched by its digits, without the 00 or the national zero,
-   so the card is found however it is written. It also searches in the business's own text fields. Whoever does not see the customers' contact details
-   searches only in name, tax ID, company and those fields: a phone or an email finds nobody for them.
+   so the card is found however it is written. Whoever does not see the customers' contact details
+   searches only in name, tax ID and company: a phone or an email finds nobody for them.
 2. With the filters: stage, source, active and spent by range ("From / To", in the business's currency,
    the one of its country in Settings → Business, with its decimals: the yen has none; with or without its
    symbol, "12,50 zł"). The amount is typed as in any amount field of the Hub and as in the other lists:
    with or without thousands separators ("1.000,50", "1,000.50", "2 500"); in euros "1.000"
-   could be a thousand euros or one euro, and it asks for the decimals. The business's own select and
-   yes or no fields are filters too; "No" includes the cards that do not say it. "Download" carries all its own fields,
-   which are no column in the table.
+   could be a thousand euros or one euro, and it asks for the decimals.
 3. Sort by name, stage, spent, last purchase or date added (never by email or phone: the order would tell the
    contact details to whoever does not see them). To begin with, by name from A to Z, 50 per page (at most 100).
 4. Tap a row to open its card.
