@@ -166,6 +166,17 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, card(360), '.appointment')).toEqual([]);
   });
 
+  // hub#5437: «Ajustar la propina de 20261231-» with «0005» alone below: a line may break after any hyphen.
+  test('e2e-text-cut: a number or a code broken at its hyphen is split; whole on the next line, in words or in a long name, it is not', async ({ page }) => {
+    const box = (width: number, text: string) => `<div class="head" style="width: ${width}px">${text}</div>`;
+    const split = (text: string) => [{ kind: 'split-word', box: 'div.head', text }];
+    expect(await pageOf(page, box(90, '20261231-0005'))).toEqual(split('20261231-0005'));
+    expect(await pageOf(page, box(130, '(TICKET-2026-000001)')), 'longer than a word, in brackets').toEqual(split('TICKET-2026-000001'));
+    expect(await pageOf(page, box(120, 'Propina de 20261231-0005')), 'whole below').toEqual([]);
+    expect(await pageOf(page, box(90, 'Fernández-Villaverde')), 'no figure').toEqual([]);
+    expect(await pageOf(page, box(200, 'distribuciones-hosteleras-factura-0412')), 'the name of a file').toEqual([]);
+  });
+
   test('e2e-text-cut: a short word split over two lines is split; a long token broken anywhere is not', async ({ page }) => {
     expect(await pageOf(page, '<div class="head" style="width: 40px; overflow-wrap: anywhere">Profesional</div>')).toEqual([
       { kind: 'split-word', box: 'div.head', text: 'Profesional' },
