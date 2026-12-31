@@ -30,9 +30,6 @@ msgstr "Grupos"
 msgid "Tags"
 msgstr "Etiquetas"
 
-msgid "Fields"
-msgstr "Campos"
-
 msgid "name"
 msgstr "nombre"
 
@@ -201,51 +198,6 @@ msgstr "cliente"
 
 msgid "customers"
 msgstr "clientes"
-
-msgid "Text"
-msgstr "Texto"
-
-msgid "Number"
-msgstr "Número"
-
-msgid "Date"
-msgstr "Fecha"
-
-msgid "Yes/No"
-msgstr "Sí/No"
-
-msgid "Select"
-msgstr "Selección"
-
-msgid "Long text"
-msgstr "Texto largo"
-
-msgid "type"
-msgstr "tipo"
-
-msgid "options"
-msgstr "opciones"
-
-msgid "required"
-msgstr "obligatorio"
-
-msgid "custom field"
-msgstr "campo personalizado"
-
-msgid "custom fields"
-msgstr "campos personalizados"
-
-msgid "field"
-msgstr "campo"
-
-msgid "value"
-msgstr "valor"
-
-msgid "custom field value"
-msgstr "valor de campo personalizado"
-
-msgid "custom field values"
-msgstr "valores de campos personalizados"
 
 msgid "Note added"
 msgstr "Nota añadida"
@@ -421,9 +373,6 @@ msgstr "Ese grupo ya no existe."
 msgid "That tag no longer exists."
 msgstr "Esa etiqueta ya no existe."
 
-msgid "That field no longer exists."
-msgstr "Ese campo ya no existe."
-
 msgid "Sales is not active in this business."
 msgstr "Ventas no está activa en este negocio."
 
@@ -449,39 +398,11 @@ msgstr "Indica el id del grupo o su nombre."
 msgid "Give the tag's id or its name."
 msgstr "Indica el id de la etiqueta o su nombre."
 
-msgid "Give the field's id or its name."
-msgstr "Indica el id del campo o su nombre."
-
-msgid "Add at least one option."
-msgstr "Añade al menos una opción."
-
 msgid "That kind is the customer app's own: use another one."
 msgstr "Ese tipo es de la app de clientes: usa otro."
 
 msgid "This is not a valid phone number of its country: check the digits or write it with its international prefix (+44…)."
 msgstr "No es un teléfono válido de su país: revisa las cifras o escríbelo con su prefijo internacional (+44…)."
-
-msgid "This field is required."
-msgstr "Este campo es obligatorio."
-
-msgid "Enter a number."
-msgstr "Introduce un número."
-
-msgid "Enter a valid date."
-msgstr "Introduce una fecha válida."
-
-msgid "Choose yes or no."
-msgstr "Elige sí o no."
-
-msgid "Choose one of the options."
-msgstr "Elige una de las opciones."
-
-msgid "This field already has values on some cards: its type cannot change."
-msgstr "Este campo ya tiene valores en algunas fichas: su tipo no se puede cambiar."
-
-#, python-format
-msgid "came back without its value of the field \"%(field)s\": deactivated in Customers"
-msgstr "volvió sin su valor del campo «%(field)s»: desactivado en Clientes"
 
 #, python-format
 msgid "came back without its value of the field \"%(field)s\": no longer one of its options"
@@ -496,9 +417,6 @@ msgstr "Ya hay un grupo con ese nombre. Elige otro nombre."
 
 msgid "There is already a tag with that name. Choose another name."
 msgstr "Ya hay una etiqueta con ese nombre. Elige otro nombre."
-
-msgid "There is already a field with that name. Choose another name."
-msgstr "Ya hay un campo con ese nombre. Elige otro nombre."
 
 msgid "Pick another card: a card cannot be merged into itself."
 msgstr "Elige otra ficha: no se puede fusionar una ficha consigo misma."
@@ -585,9 +503,6 @@ msgstr "Pedido abierto"
 msgid "Customer"
 msgstr "Cliente"
 
-msgid "Custom field"
-msgstr "Campo personalizado"
-
 msgid "Merge two customer cards"
 msgstr "Fusionar dos fichas de cliente"
 
@@ -603,23 +518,11 @@ msgstr "Crear una etiqueta de clientes"
 msgid "Change a customer tag"
 msgstr "Cambiar una etiqueta de clientes"
 
-msgid "Create a custom field"
-msgstr "Crear un campo personalizado"
-
-msgid "Change a custom field"
-msgstr "Cambiar un campo personalizado"
-
-msgid "Delete a custom field"
-msgstr "Eliminar un campo personalizado"
-
 msgid "View customers, groups, tags, activity, purchases and consents"
 msgstr "Ver los clientes, los grupos, las etiquetas, la actividad, las compras y los consentimientos"
 
 msgid "Add, edit and import customers, add notes, groups and tags, and record consent"
 msgstr "Dar de alta, editar e importar clientes, añadir notas, grupos y etiquetas, y registrar el consentimiento"
-
-msgid "Create and change groups, tags and custom fields"
-msgstr "Crear y cambiar grupos, etiquetas y campos personalizados"
 
 msgid "Merge duplicate customers"
 msgstr "Unir fichas de clientes duplicadas"
@@ -636,14 +539,6 @@ msgstr "Borrar los datos personales de un cliente"
 msgid "Note in a customer's activity what other apps bring"
 msgstr "Anotar en la actividad de un cliente lo que traen otras apps"
 
-msgctxt "custom field value"
-msgid "Yes"
-msgstr "Sí"
-
-msgctxt "custom field value"
-msgid "No"
-msgstr "No"
-
 msgid "I want to receive offers and news from this business through this channel. I can unsubscribe whenever I want."
 msgstr "Quiero recibir ofertas y novedades de este negocio por este canal. Puedo darme de baja cuando quiera."
 
@@ -656,17 +551,8 @@ msgstr "Grupos de clientes"
 msgid "Customer tags"
 msgstr "Etiquetas de clientes"
 
-msgid "Custom field values"
-msgstr "Valores de los campos personalizados"
-
 msgid "its card is not there"
 msgstr "su ficha no está"
-
-msgid "“%(name)s” is left out: several cards share this name, phone and email, and the file does not say whose it is"
-msgstr "«%(name)s» se queda fuera: varias fichas comparten este nombre, teléfono y email, y el fichero no dice de cuál es"
-
-msgid "the custom field “%(field)s” is not there"
-msgstr "el campo personalizado «%(field)s» no está"
 
 msgid "Groups and tags of each customer"
 msgstr "Grupos y etiquetas de cada cliente"
@@ -706,3 +592,10 @@ msgstr "clave del intento"
 #: models.py
 msgid "attempt content"
 msgstr "contenido del intento"
+
+msgid "Create and change groups and tags"
+msgstr "Crear y cambiar grupos y etiquetas"
+
+#, python-format
+msgid "came back without its value of the field \"%(field)s\": deactivated in Settings"
+msgstr "volvió sin su valor del campo «%(field)s»: desactivado en Ajustes"
