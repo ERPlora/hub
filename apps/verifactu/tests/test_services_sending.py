@@ -11,6 +11,7 @@ import pytest
 import respx
 from django.utils import timezone, translation
 from live.context import system_context
+from live.errors import Conflict
 from live.models import OutboxEvent
 
 from apps.verifactu import gateway, xsd
@@ -70,6 +71,19 @@ def test_a_record_that_stops_its_chain_is_told_once_not_at_every_pass(
     assert Event.objects.filter(message_key="deferred").count() == 1
     record.refresh_from_db()
     assert (record.status, record.wait_reason) == ("pending", "xml_invalid")
+
+
+def test_a_record_the_schema_refuses_sent_by_hand_says_so_without_the_schemas_words(issuer, gateway_answers, caplog):
+    record = Record.objects.get(pk=create(ticket()).record.id)
+    Record.objects.filter(pk=record.id).update(xml="", tax_breakdown=[{**record.tax_breakdown[0], "regime": "99"}])
+    gateway_answers.set(answering())
+    with pytest.raises(Conflict) as refused:
+        run("verifactu.record.transmit", {"record_id": str(record.id)})
+    assert refused.value.code == "verifactu.invalid_record"
+    assert "ClaveRegimen" not in refused.value.message
+    # The schema's own words are for whoever fixes it: the server's log keeps them.
+    assert "ClaveRegimen" in caplog.text
+    assert gateway_answers.calls == []
 
 
 def test_a_submission_carries_the_chain_in_order_and_takes_the_aeats_acceptance(
