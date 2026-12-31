@@ -30,6 +30,8 @@ export interface HubHome {
   /** Whether that one learns the operations from the catalogue of the server (`lib/assistant-catalog.ts`). */
   assistant_catalog?: boolean;
   assistant_server?: boolean;
+  /** With that assistant, the fields of each write that are the key of its attempt (`base/attempt_fields.py`). */
+  attempt_keys?: Record<string, string[]>;
   /** erplora.com's door to the ERPlora app of each system it publishes (hub#683; `lib/app-downloads.ts`). */
   app_downloads?: Record<string, string>;
   /** The pieces the apps put on the toolbar of every list (`base/table_tools.py`; `lib/table-tools.ts`). */
