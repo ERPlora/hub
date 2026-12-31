@@ -46,6 +46,12 @@ describe('the instructions of the assistant of the browser', () => {
     expect(text).toMatch(/its name and type, where the API asks for them, you write as text/);
   });
 
+  it('count what a file the person attached shows as said by them, also when a write is sent again', () => {
+    expect(instructions('es', 'Europe/Madrid').split('\n\n')).toContain(
+      'What a file the person attached shows (the lines of a delivery note, an invoice) they have said: use its data where a write takes it, also when you send a write again after an error.',
+    );
+  });
+
   it('leave the key of the attempt of a write to the page, in one sentence', () => {
     const text = instructions('es', 'Europe/Madrid');
     expect(text).toMatch(/^Leave out of `input` the key .*`client_message_id`.*: this page puts it.*\.$/m);

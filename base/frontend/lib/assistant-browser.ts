@@ -58,6 +58,11 @@ const NOT_CONFIRMED = {
     "The person said no on this call's card, and the card is closed: this call did nothing. What the calls before it did is done and stays done. Say this was not done because they said no, and do not tell them to confirm it.",
 };
 
+/** What the model hears beside the error of a write the server refused: after one, it tended to plan the write anew and
+ *  drop data it had taken from an attached file. */
+const WRITE_REFUSED =
+  'This write did nothing. To send it again, change only what the error names and keep the rest of its input as it was: what the person said or attached still holds.';
+
 const OPERATION_INPUT = { operation: { type: 'string' }, input: { type: 'object' } };
 
 const DESCRIBE = {
@@ -114,7 +119,8 @@ function failed(asked: Asked, error: unknown) {
   const { status, code, message, fields } = error;
   const told = { error: { code, message, ...(fields ? { fields } : {}) } };
   if (status === 401 || status === 403) return replied(asked, told, { outcome: 'refused' });
-  return replied(asked, told, { outcome: 'error', reason: { [document.documentElement.lang.split('-')[0]]: message } });
+  const answer = asked.kind === 'command' ? { ...told, note: WRITE_REFUSED } : told;
+  return replied(asked, answer, { outcome: 'error', reason: { [document.documentElement.lang.split('-')[0]]: message } });
 }
 
 /** Calls the operation; a refusal a manager can lift asks for the approval first. */
