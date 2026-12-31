@@ -712,7 +712,7 @@ Pasos:
 Entra: tu ficha, por tu cuenta vinculada (STAFF-F03).
 Sale: la ausencia Pendiente, con el mismo aviso que STAFF-F17 (`staff.time_off.created`).
 Si falla: los mismos rechazos que al registrar una ausencia; sin ficha vinculada: «Tu usuario no está vinculado a
-ningún miembro del personal: pide a un responsable que lo vincule.».
+ningún miembro del personal: pide a un encargado que lo vincule.».
 Implicados: ninguno
 
 ## Servicios: lo que entra y lo que sale

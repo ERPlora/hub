@@ -27,7 +27,7 @@ en su fecha (FLOW-F21, F22), y también con **Ejecutar ahora**.
 ### Quién la usa
 
 Solo el **propietario** y el **administrador** ven, montan y cambian las automatizaciones: una
-automatización actúa en nombre del negocio sin nadie delante. El **responsable** y el **empleado** solo
+automatización actúa en nombre del negocio sin nadie delante. El **encargado** y el **empleado** solo
 contestan lo que una automatización les pregunta, en **Esperan tu respuesta** (FLOW-F29): es lo único que
 ven de la app. La campana y la app instalada les avisan cuando hay algo que contestar (FLOW-F40).
 
@@ -97,7 +97,7 @@ Configuración inicial, paso a paso:
 
 ### Automatizaciones
 Una sola pantalla, de arriba abajo: **Esperan tu respuesta**, con lo que te pregunta una automatización
-(un responsable o un empleado solo ven esto); **Propuestas por el asistente**, con los borradores que
+(un encargado o un empleado solo ven esto); **Propuestas por el asistente**, con los borradores que
 te escribió; **Tus automatizaciones**, con su buscador, sus filtros y el interruptor de cada una; y **la
 galería**, con automatizaciones hechas para empezar y las que traen otras apps. **Nueva automatización**
 y cada fila abren el editor, y **¿Cómo funciona esto?** abre la guía.
@@ -110,7 +110,7 @@ Menú **Automatizaciones**, una sola entrada. De arriba abajo:
 - **Esperan tu respuesta** — solo si hay alguna pregunta que puedas contestar: cada tarjeta, de qué
   automatización viene, la pregunta y sus detalles (en un cambio del asistente, además, justo debajo de la
   pregunta, lo que quiere hacer —«Anular una reserva»— y cada dato que mandaría, en palabras), a quién se le hizo, qué pasa si nadie contesta y qué hace un no, **Añadir una nota
-  (opcional)**, **Aprobar** y **No** (FLOW-F29). Un responsable o un empleado,
+  (opcional)**, **Aprobar** y **No** (FLOW-F29). Un encargado o un empleado,
   que solo contestan, ven solo esto: «No hay nada esperando tu respuesta.» cuando no hay nada.
 - **Propuestas por el asistente** — solo si hay borradores, los que escribió el asistente cuando le
   pediste una automatización, que no hacen nada hasta que los revises y los actives; por cada uno, su
@@ -229,7 +229,7 @@ Pasos:
 Entra: la sesión.
 Sale: nada guardado.
 Si falla: sin permiso, «No tienes permiso»; con la app apagada, «Esta app no está disponible en este
-negocio»; cualquier otro fallo, en rojo con **Reintentar**. Un responsable o un empleado solo ven
+negocio»; cualquier otro fallo, en rojo con **Reintentar**. Un encargado o un empleado solo ven
 **Esperan tu respuesta**, con lo que una automatización les pregunta.
 Implicados: FLOW-F02, FLOW-F04, FLOW-F18
 
@@ -1050,8 +1050,8 @@ Pasos:
 1. En **Pasos**, pulsa **Preguntar antes a alguien**. Se abre su tarjeta.
 2. Escribe **La pregunta** y, si quieres, **Detalles (opcional)**, con datos insertados: se rellenan en el
    momento de preguntar.
-3. En **Quién tiene que contestar** elige «Quien lleva el negocio» (de fábrica), «Un responsable» o «Un
-   empleado»: «Los responsables la contestan en Automatizaciones, en «Esperan tu respuesta»; quien lleva el
+3. En **Quién tiene que contestar** elige «Quien lleva el negocio» (de fábrica), «Un encargado» o «Un
+   empleado»: «Los encargados la contestan en Automatizaciones, en «Esperan tu respuesta»; quien lleva el
    negocio también puede.».
 4. Ajusta **Cuánto esperar la respuesta** (de 1 a 720 horas; de fábrica, 72).
 5. En **Si dicen que no**, «Parar la automatización aquí» o «Seguir con los pasos siguientes»; en **Si nadie
@@ -1060,7 +1060,7 @@ Pasos:
 6. Pulsa **Guardar**. Este paso no pide permiso.
 Entra: la pregunta, sus detalles, a quién, cuánto esperar y qué hacer con un no y con el silencio.
 Sale: el paso. Al ejecutarse, la pregunta espera en «Esperan tu respuesta» (FLOW-F29) con su texto ya rellenado,
-cada dato insertado en palabras (FLOW-F11: «Sí», «2 nov 2026, 10:00»), y la ejecución se para ahí (`flow.question.asked`); el historial dice «Preguntó a los responsables; espera una
+cada dato insertado en palabras (FLOW-F11: «Sí», «2 nov 2026, 10:00»), y la ejecución se para ahí (`flow.question.asked`); el historial dice «Preguntó a los encargados; espera una
 respuesta hasta el …». Cambiar después la automatización no cambia una pregunta ya hecha. **Probar** dice
 «Preguntaría a … y esperaría hasta … horas» con la pregunta rellenada como saldrá, sin preguntar; si
 la pregunta o los detalles llevan un dato de un paso que no ha corrido, lo señala en su lugar (FLOW-F13). Un sí a esta
@@ -1079,7 +1079,7 @@ Pantalla: Automatizaciones
 Pasos:
 1. En **Automatizaciones**, **Esperan tu respuesta** enseña cada pregunta que puedes contestar, la que caduca
    antes primero: de qué automatización viene, la pregunta y sus detalles (con sus datos en palabras),
-   «Preguntado a los responsables.
+   «Preguntado a los encargados.
    Quien lleva el negocio también puede contestar.», qué pasa si nadie contesta («Si nadie contesta antes
    del …, cuenta como un no.») y qué hace un no. Si es un cambio que quiere hacer el asistente, la
    tarjeta dice primero qué quiere hacer: justo debajo de la pregunta («El asistente quiere cambiar algo en
@@ -1104,7 +1104,7 @@ Sale: la respuesta con quién, cuándo y la nota (`flow.question.answered`). Un 
 siguientes, que pueden leer «Aprobada», «Nota» y «Contestada por»; un no hace lo que dice el paso: para la
 ejecución («Cancelada: Marta contestó que no a «…».»; en un cambio del asistente, «…» es su acción, «Anular una
 reserva», en el idioma de quien lee el historial) o sigue. El historial dice «Marta contestó que sí:
-«…»». Quien lleva el negocio ve todas; un responsable, las de los responsables y los empleados; un
+«…»». Quien lleva el negocio ve todas; un encargado, las de los encargados y los empleados; un
 empleado, las de los empleados.
 Si falla: la tarjeta se queda con el motivo: «Alguien ya contestó a esta. No se ha hecho nada dos veces.»
 (dos personas a la vez: gana una sola), «Demasiado tarde: nadie la contestó a tiempo y se cerró. No se ha
@@ -1616,12 +1616,12 @@ Los avisos llevan ids, nunca nombres ni contenidos.
 
 ### Quién puede qué
 
-| Permiso | Propietario | Administrador | Responsable | Empleado | Servicio |
+| Permiso | Propietario | Administrador | Encargado | Empleado | Servicio |
 |---|---|---|---|---|---|
 | Ver las automatizaciones, sus ejecuciones y los borradores | sí | sí | no | no | `flow.view` |
 | Crear, cambiar, encender, conceder, ejecutar, borrar; probar; decidir borradores; contestar lo que se pregunta a quien lleva el negocio | sí | sí | no | no | `flow.manage` |
 | Ver «Esperan tu respuesta» y contestar lo que se pregunta a los empleados | sí | sí | sí | sí | `flow.answer` |
-| Contestar lo que se pregunta a los responsables | sí | sí | sí | no | `flow.answer_manager` |
+| Contestar lo que se pregunta a los encargados | sí | sí | sí | no | `flow.answer_manager` |
 
 ## Para quien lo mantiene
 

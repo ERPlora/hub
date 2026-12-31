@@ -17,7 +17,7 @@ app), **Only continue if…** (a condition: if it is not met, the automation end
 at their time or on their date (FLOW-F21, F22), and also with **Run now**.
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:75ce73dd16ec -->
+<!-- from WORKBOOK.md sha256:289f9a6719ba -->
 
 Only the **owner** and the **administrator** see, build and change the automations: an automation acts
 on behalf of the business with nobody in front of it. The **manager** and the **employee** only answer
@@ -93,7 +93,7 @@ Initial setup, step by step:
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Automations
-<!-- from WORKBOOK.md sha256:3a7b50696967 -->
+<!-- from WORKBOOK.md sha256:669b5b934569 -->
 A single screen, from top to bottom: **Waiting for your answer**, with what an automation asks you (a
 manager or an employee only see this); **Proposed by the assistant**, with the drafts it wrote for you;
 **Your automations**, with their search box, their filters and the switch of each one; and **the
@@ -101,7 +101,7 @@ gallery**, with ready-made automations to start from and the ones other apps bri
 and each row open the editor, and **How does this work?** opens the guide.
 
 #### What it shows, from top to bottom
-<!-- from WORKBOOK.md sha256:3f3e9fd58dd2 -->
+<!-- from WORKBOOK.md sha256:f34ee87870f8 -->
 Menu **Automations**, a single entry. From top to bottom:
 
 - The **New automation** button, top right: only its **+**, with its name on hover. On a phone it goes in the
@@ -219,7 +219,7 @@ know whether it worked" and "What it cannot do yet". The bar's back arrow goes b
 | FLOW-F40 | Learn that an automation is waiting for your answer | done |
 
 ### FLOW-F01 Open Automations
-<!-- from WORKBOOK.md sha256:d7b9fe169d6d -->
+<!-- from WORKBOOK.md sha256:85de42261aa4 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automations
@@ -1065,7 +1065,7 @@ to 30 are not saved: the reason shows under the field, which still says what was
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F26
 
 ### FLOW-F28 Ask someone first
-<!-- from WORKBOOK.md sha256:188919fcfa6c -->
+<!-- from WORKBOOK.md sha256:7c5eec15c989 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1097,7 +1097,7 @@ question that names a secret is not either.
 Involved: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38, FLOW-F40
 
 ### FLOW-F29 Answer what an automation asks
-<!-- from WORKBOOK.md sha256:cd1aaae6bedc -->
+<!-- from WORKBOOK.md sha256:ee0b2e1e8266 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Automations
@@ -1666,7 +1666,7 @@ Notices carry ids, never names or contents.
 | WhatsApp inbox | Keeping the header's file and reading it when the step opens | F32 | `whatsapp_inbox.template_sample.upload`, `.detail` |
 
 ### Who may do what
-<!-- from WORKBOOK.md sha256:3e06ba799884 -->
+<!-- from WORKBOOK.md sha256:20f42263c692 -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|

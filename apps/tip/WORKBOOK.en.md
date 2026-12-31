@@ -395,7 +395,7 @@ changes.".
 Involved: SALE-F30, SALE-F31, CASH_REGISTER-F18
 
 ### TIP-F07 Declare the shift's cash tips
-<!-- from WORKBOOK.md sha256:7ce57680b626 -->
+<!-- from WORKBOOK.md sha256:c296b1828a68 -->
 Status: done
 Vertical: restaurant
 Actor: employee, assistant
@@ -583,7 +583,7 @@ permission".
 Involved: ATTENDANCE-F01, TIP-F12
 
 ### TIP-F14 See my tips
-<!-- from WORKBOOK.md sha256:7ec3d4b49fe1 -->
+<!-- from WORKBOOK.md sha256:987eeb238537 -->
 Status: done
 Vertical: common
 Actor: employee, assistant
