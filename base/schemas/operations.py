@@ -1,5 +1,5 @@
 """The catalogue of operations as the assistant of the browser reads it (``base.operation.index``,
-``describe`` and ``words``)."""
+``describe``, ``words`` and ``reach``)."""
 
 from typing import Any, Literal
 
@@ -83,3 +83,17 @@ class DatumWords(Schema):
 class OperationWordsOut(Schema):
     risk: Literal["normal", "high"] = Field(description="High when its app declares it dangerous: the person types to confirm it.")
     fields: dict[str, DatumWords] = Field(description="Each datum the operation takes, by its name.")
+
+
+class OperationReachIn(Schema):
+    """What the role of the person who asks reaches; it needs no data."""
+
+
+class OperationReachOut(Schema):
+    told: str = Field(
+        description=(
+            "Whom the assistant serves and the writes of the apps on that their role does not let them run, by who can;"
+            " empty for a caller that is no person of the business."
+        )
+    )
+    denied: list[str] = Field(description="Those writes, by name: the page shows no card for one.")

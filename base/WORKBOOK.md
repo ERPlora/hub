@@ -3825,8 +3825,11 @@ Pasos:
      cuadro, lo manda con su tarjeta y el cuadro queda vacío, como al pulsar «Enviar».
      Lo que hizo en la pantalla cuenta como hecho: debajo de esa respuesta no sale «En esta respuesta no se ha completado
      ninguna acción…» (BASE-F99).
-  6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
-     dice.
+  6. Lo que la persona no puede hacer con sus botones, el asistente tampoco. Sabe con qué rol habla y qué acciones de
+     las apps encendidas no le deja hacer ese rol, con quién puede (BASE-F100): si le pide una, no sale la tarjeta ni se
+     hace nada, y le dice en una frase que su rol no le deja y quién puede, como la pantalla al pulsar el botón. La que un
+     responsable puede aprobar sí sale con su tarjeta, que pide la aprobación. Lo que el Hub rechaza por otro motivo, el
+     asistente lo intenta y le dice por qué no se hizo.
   7. Si pide un fichero («Sácame la carta entera en un CSV», el PDF de una factura, una lista en Excel), bajo la
      respuesta sale «Descargar» con el nombre del fichero: el mismo que da el botón de su pantalla, que baja como
      cualquier descarga (BASE-F112). El asistente dice que lo tiene ahí, sin pegar su contenido en el chat.

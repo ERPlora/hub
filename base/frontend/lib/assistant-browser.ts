@@ -24,6 +24,7 @@ import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
 import { inBusinessTime } from './assistant-moments';
+import { ROLE_DENIED, roleReach } from './assistant-reach';
 import { readFile } from './assistant-read-file';
 import { cutResult } from './assistant-result-cut';
 import { Drafts } from './screen/drafts';
@@ -165,12 +166,12 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   const screen = screenOf(router);
   const attempts = attemptKeys();
   const appsLines = appsTold();
+  const reach = roleReach();
 
   const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
-  const named = (name: unknown) => operationNamed(name, offered());
 
   function askedOf(args: Record<string, unknown>, kind: Asked['kind']): Asked {
-    const operation = named(args.operation);
+    const operation = operationNamed(args.operation, offered());
     if (!Object.hasOwn(OPERATION_ROUTES, operation)) throw new Error(`"${operation}" is not an operation of the index: nothing was done.`);
     const actual = isQueryRoute(OPERATION_ROUTES[operation]) ? 'query' : 'command';
     if (actual !== kind) throw new Error(actual === 'query' ? 'This operation reads: use hub_read.' : 'This operation writes: use hub_write.');
@@ -181,6 +182,7 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
 
   async function written(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
     const asked = askedOf(args, 'command');
+    if (reach.denies(asked.operation)) return replied(asked, { error: ROLE_DENIED }, { outcome: 'refused' });
     const summary = summaryOf(args);
     const keyed = attempts.keyed(asked);
     const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
@@ -210,7 +212,8 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
       const operations = offered();
       const told = catalog ? await catalogIndex(client) : operationIndex(operations);
       const index = [told, screenIndex(session?.menu ?? []), await appsLines(client, session)].filter(Boolean).join('\n\n');
-      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), catalog ? CONTRACTS_TOLD.rule : undefined), index, operations };
+      const said = { told: catalog ? CONTRACTS_TOLD.rule : undefined, person: await reach.told(client) };
+      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), said), index, operations };
     },
     tools: (client) => [...hubTools(client), ...screen.tools()],
   };

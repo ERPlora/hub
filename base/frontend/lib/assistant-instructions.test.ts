@@ -14,6 +14,12 @@ describe('the instructions of the assistant of the browser', () => {
     expect(instructions('es', zone).split('\n')).toContain(line);
   });
 
+  it('say whom the assistant serves, in its own paragraph before the time, and nothing for no one', () => {
+    const person = 'You talk to the «Camarero» of this business.';
+    expect(instructions('es', 'Europe/Madrid', { person })).toMatch(/\n\nYou talk to the «Camarero» of this business\.\n\nNow: /);
+    expect(instructions('es', 'Europe/Madrid', { person: '' })).not.toMatch(/\n\n\n/);
+  });
+
   it('say the time of the device, with its zone, while the one of the business is not known', () => {
     const device = Intl.DateTimeFormat().resolvedOptions().timeZone;
     expect(instructions('es', undefined)).toMatch(new RegExp(`^Now: .+, ${device}$`, 'm'));

@@ -30,9 +30,16 @@ function nowLine(zone = Intl.DateTimeFormat().resolvedOptions().timeZone): strin
   return `Now: ${weekday} ${day} ${time}, ${zone}`;
 }
 
-/** The rules and the time of the business, whose time zone is `zone`, with the language of the answer alone in the last
- *  paragraph; `told` says what `hub_describe` answers. */
-export function instructions(language: string, zone: string | undefined, told = TYPES_TOLD): string {
+/** What the instructions say beside the rules: what `hub_describe` answers and whom the assistant serves, the lines on
+ *  the person's role. */
+export interface Said {
+  told?: string;
+  person?: string;
+}
+
+/** The rules, whom the assistant serves and the time of the business, whose time zone is `zone`, with the language of the
+ *  answer alone in the last paragraph. */
+export function instructions(language: string, zone: string | undefined, { told = TYPES_TOLD, person = '' }: Said = {}): string {
   const name = new Intl.DisplayNames(['en'], { type: 'language' }).of(language) ?? language;
-  return [...rules(told), nowLine(zone), `Always answer in the person's language: ${name}.`].join('\n\n');
+  return [...rules(told), person, nowLine(zone), `Always answer in the person's language: ${name}.`].filter(Boolean).join('\n\n');
 }

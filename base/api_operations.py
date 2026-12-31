@@ -22,3 +22,8 @@ async def operation_describe(request, params: Query[OperationDescribeIn]):
 @bind(router, "base.operation.words", "/operations/words")
 async def operation_words(request, params: Query[OperationWordsIn]):
     return await run_operation(request, operations.operation_words_get, params)
+
+
+@bind(router, "base.operation.reach", "/operations/reach")
+async def operation_reach(request):
+    return await run_operation(request, operations.operation_reach)

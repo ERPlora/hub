@@ -14,6 +14,7 @@ import { OWNER } from '../__tests__/mount-base';
 import { pageCall } from '../__tests__/page-call';
 import type { AskApproval } from './approval';
 import { assistantBrowser } from './assistant-browser';
+import { ROLE_DENIED } from './assistant-reach';
 import { HANDED } from './assistant-read-file';
 import { MAX_RESULT_CHARS } from './assistant-result-cut';
 
@@ -35,9 +36,11 @@ const subscribe: LiveClient['stream']['subscribe'] = (op, _params, listener) => 
   if (op === 'base.business.get') listener({ type: 'result', data: { timezone: 'Asia/Tokyo' }, rev: 1 });
   return Object.assign(() => undefined, { id: 's1' });
 };
-/** What the card is written with, apart from what the assistant calls. */
+/** What the card is written with, and what the role of the person reaches, apart from what the assistant calls. */
 const words = vi.fn();
-const api = { call: (operation: string, input: unknown) => (operation === 'base.operation.words' ? words : call)(operation, input) };
+const reach = vi.fn();
+const apart: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.reach': reach };
+const api = { call: (operation: string, input: unknown) => (apart[operation] ?? call)(operation, input) };
 const client = { api, stream: { subscribe } } as unknown as LiveClient;
 let ask: AskApproval;
 let cards: AssistantCard[];
@@ -65,6 +68,7 @@ beforeEach(() => {
   ask = async () => null;
   call.mockReset();
   words.mockReset().mockResolvedValue({ risk: 'normal', fields: {} });
+  reach.mockReset().mockResolvedValue({ told: '', denied: [] });
   document.documentElement.lang = 'es';
 });
 afterEach(() => {
@@ -107,6 +111,13 @@ describe('what the model is told', () => {
     const { instructions } = await browser().context(client);
     expect(instructions).toMatch(/^Now: \w+day \d{4}-\d{2}-\d{2} \d{2}:\d{2}, Asia\/Tokyo$/m);
     expect(call.mock.calls.map(([operation]) => operation)).toEqual(['base.app.list']);
+  });
+
+  it('says whom it serves and the writes their role does not let them run, before the time', async () => {
+    reach.mockResolvedValue({ told: 'You talk to the «Camarero» of this business.', denied: ['demo.item.delete'] });
+    const { instructions } = await browser().context(client);
+    expect(instructions).toMatch(/\n\nYou talk to the «Camarero» of this business\.\n\nNow: /);
+    expect(reach).toHaveBeenCalledExactlyOnceWith('base.operation.reach', {});
   });
 
   it('has the screens of the menu of the person below the operations', async () => {
@@ -348,6 +359,23 @@ describe('a file the person attached, in a write', () => {
     await expect(run('hub_write', upload)).rejects.toThrow('no attachment "albaran.pdf"');
     expect(cards).toEqual([]);
     expect(call).not.toHaveBeenCalled();
+  });
+});
+
+describe('a write their role does not let them run', () => {
+  it('shows no card and calls nothing: the model hears it is out of their role, and the receipt that it was refused', async () => {
+    reach.mockResolvedValue({ told: 'You talk to the «Camarero» of this business.', denied: ['demo.item.delete'] });
+    const page = browser();
+    await page.context(client);
+    call.mockClear();
+    const write = page.tools(client).find(({ name }) => name === 'hub_write') as AssistantPageTool;
+    const confirm = vi.fn();
+    const reply = await write.run({ operation: 'demo.item.delete', input: { id: 'x' }, summary: 'Borrar' }, new AbortController().signal, pageCall({ confirm }));
+    const { answer, ran } = (reply as ReturnType<typeof pageReply>).parts;
+    expect(confirm).not.toHaveBeenCalled();
+    expect(call).not.toHaveBeenCalled();
+    expect(answer).toEqual({ error: ROLE_DENIED });
+    expect(ran?.outcome).toBe('refused');
   });
 });
 

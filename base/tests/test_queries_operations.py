@@ -40,7 +40,9 @@ def ask(name: str, *permissions: str, language: str = "en", **data) -> dict:
     return op(ctx, op.input(**data)).model_dump(mode="json")
 
 
-@pytest.mark.parametrize("name", ["base.operation.index", "base.operation.describe", "base.operation.words"])
+@pytest.mark.parametrize(
+    "name", ["base.operation.index", "base.operation.describe", "base.operation.words", "base.operation.reach"]
+)
 def test_they_are_reads_of_whoever_sees_the_home_and_no_tool_of_the_server_s_assistant(name):
     op = get(name)
     assert (op.kind, op.permission, op.ai) == ("query", get("base.help.get").permission, Hidden(reason="system"))

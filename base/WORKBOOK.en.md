@@ -3908,7 +3908,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:7fe12bab7249 -->
+<!-- from WORKBOOK.md sha256:ecd1b3277ae8 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3952,8 +3952,11 @@ Steps:
      text it left in a box itself, it sends it with its card and the box is left empty, as with "Send".
      What it did on the screen counts as done: "No action was completed in this answer…" (BASE-F99) does not show under
      that answer.
-  6. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
-     tells them so.
+  6. What the person cannot do with their own buttons, the assistant cannot do either. It knows which role it is talking
+     to and which actions of the apps that are on that role does not let them do, and who can (BASE-F100): if they ask
+     for one, no card shows and nothing is done, and it says in one sentence that their role does not let them and who
+     can, as the screen does when the button is pressed. One a manager can approve does show with its card, which asks
+     for the approval. What the Hub refuses for another reason, the assistant tries and says why it was not done.
   7. If they ask for a file («Sácame la carta entera en un CSV», an invoice's PDF, a list in Excel), «Download» with the
      file's name shows under the answer: the same file its screen's button gives, saved as any download (BASE-F112).
      The assistant says it is there, without pasting its content into the chat.

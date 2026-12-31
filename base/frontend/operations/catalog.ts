@@ -31,10 +31,19 @@ export interface DatumWords {
   fields: Record<string, DatumWords>;
 }
 
+/** `base.OperationReachOut`: what the role of the person reaches. */
+export interface OperationReach {
+  /** Whom the assistant serves and the writes their role does not let them run, by who can; empty for no person. */
+  told: string;
+  /** Those writes, by name: the page shows no card for one. */
+  denied: string[];
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.operation.index': { input: Record<string, never>; output: { index: string } };
     'base.operation.describe': { input: { app: string; operations?: string[] }; output: OperationsDescribed };
     'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords> } };
+    'base.operation.reach': { input: Record<string, never>; output: OperationReach };
   }
 }
