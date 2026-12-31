@@ -563,6 +563,8 @@
       "retriedFailed": "It was resumed and stopped by an error again: {message}"
     },
     "events": {
+      "agent__assignment__assigned": "the agent is assigned to an app",
+      "agent__assignment__unassigned": "the agent is removed from an app",
       "base__hub__registered": "the business is registered",
       "base__hub__state_applied": "the business is brought up to date from erplora.com",
       "base__hub__cancelled": "the business is cancelled",
@@ -1066,6 +1068,11 @@
       "expense__settings__updated": "the expenses settings change"
     },
     "actions": {
+      "agent__assignment__assign": "Assign the agent to an app",
+      "agent__assignment__list": "Read the apps the agent works in",
+      "agent__assignment__unassign": "Remove the agent from an app",
+      "agent__plan__get": "Read whether the plan includes the agent",
+      "agent__prohibition__list": "Read what the agent never does",
       "combo__option__get": "Read a choice of a set menu",
       "expense__statement__upload": "Upload a bank statement in PDF or a photo",
       "sale__record__get": "Read the name of a sales record",
@@ -1967,6 +1974,9 @@
       "send": "Send"
     },
     "fields": {
+      "included": "Included in the plan",
+      "replies_per_month": "Replies a month",
+      "work": "What the agent does",
       "added": "Added",
       "bank_charge": "Bank charge",
       "by_payment_method": "By payment method",

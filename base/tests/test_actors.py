@@ -49,6 +49,7 @@ def test_carried_says_which_actors_are_passed_on(actor, carried):
         pytest.param("API · Zapier", False, id="an API key"),
         pytest.param("another_run:01a1cff9-afb1-777e-af7c-92ec1c30390e", False, id="undeclared"),
         pytest.param("systems", False, id="only starts as the system"),
+        pytest.param(actors.AGENT, False, id="the agent, who is named"),
     ],
 )
 def test_by_platform_says_which_actors_are_no_one_but_the_platform(actor, by_platform):

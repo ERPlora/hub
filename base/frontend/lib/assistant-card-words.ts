@@ -42,7 +42,7 @@ function readOnce(client: LiveClient): CardWords['read'] {
 /** The name of the record `value` says, or nothing when it cannot be read; `beside` are the data of its own object. */
 export async function recordName(value: string, refers: NonNullable<DatumWords['refers']>, { beside, read }: Pick<CardWords, 'read'> & { beside: Data }): Promise<string | undefined> {
   const within = refers.within.filter((name) => beside[name] !== undefined && beside[name] !== null && beside[name] !== '');
-  const answer = await read(refers.read, { ...Object.fromEntries(within.map((name) => [name, beside[name]])), [refers.by]: value });
+  const answer = await read(refers.read, { ...Object.fromEntries(within.map((name) => [name, beside[name]])), [refers.param]: value });
   return refers.name.map((name) => answer?.[name]).find((name): name is string => typeof name === 'string' && name.trim() !== '');
 }
 
@@ -51,7 +51,7 @@ export async function moneyOf(input: Data, { fields, money, read }: CardWords): 
   const named = Object.keys(input).find((name) => Object.hasOwn(fields, name) && fields[name].currency && input[name]);
   const from = named === undefined ? null : fields[named].currency;
   if (named === undefined || !from) return money;
-  const code = from.read ? (await read(from.read, { [from.by]: input[named] }))?.[from.code] : input[named];
+  const code = from.read ? (await read(from.read, { [from.param]: input[named] }))?.[from.code] : input[named];
   return typeof code === 'string' ? currencyOf(code.trim().toUpperCase()) : undefined;
 }
 

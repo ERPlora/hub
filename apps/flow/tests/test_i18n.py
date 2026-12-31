@@ -30,6 +30,7 @@ def visible_texts() -> set[str]:
     config = apps.get_app_config("flow")
     lazies = [
         *config_texts(config),
+        config.agent_work,
         *module_texts(queries, services, schemas, recipes),
     ]
     lazies += model_texts(MODELS)

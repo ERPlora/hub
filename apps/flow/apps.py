@@ -50,6 +50,8 @@ class FlowConfig(LiveAppConfig):
     # What another app's reaction records in answer to a run's work keeps the run's actor (base.relay passes it on), so
     # the loop guard follows a chain through that app too (FLOW-F21).
     carried_actors = [RUN_ACTOR]
+    # What the agent does here (apps.agent.work): the owner reads it before assigning it.
+    agent_work = _("Does the steps of your automations that need to think: it reads, decides and carries on.")
     default_auto_field = "django.db.models.BigAutoField"
     # The state of an automation as its row says it: what the assistant reads beside the code of its `state`.
     choices = {
