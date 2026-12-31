@@ -31,8 +31,14 @@ describe('the statements', () => {
     expect(copyCountStatement(HUB)).toBe(`select count(*) from pg_database where datname = '${HUB}_qa'`);
   });
 
-  it('drops the copy at the end of the run', () => {
-    expect(dropCopyStatements(HUB)).toEqual([`drop database if exists "${HUB}_qa"`]);
+  it('drops both copies at the end of the run', () => {
+    expect(dropCopyStatements(HUB)).toEqual([`drop database if exists "${HUB}_qa"`, `drop database if exists "${HUB}_qa_ready"`]);
+  });
+
+  it('keeps a second copy, of the business with a scenario ready, and puts that one back', () => {
+    expect(copyOf(HUB, 'ready')).toBe(`${HUB}_qa_ready`);
+    expect(snapshotStatements(HUB, 'ready')).toEqual([closing, `drop database if exists "${HUB}_qa_ready"`, `create database "${HUB}_qa_ready" template "${HUB}"`]);
+    expect(restoreStatements(HUB, 'ready')).toEqual([closing, `drop database "${HUB}"`, `create database "${HUB}" template "${HUB}_qa_ready"`]);
   });
 });
 

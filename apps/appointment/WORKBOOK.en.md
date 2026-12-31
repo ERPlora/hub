@@ -1146,12 +1146,12 @@ Cancelling, marking as no-show, charging and deleting are **high risk** for the 
 confirmation before doing them.
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:e39dcab4db83 -->
+<!-- from WORKBOOK.md sha256:1313227f6a8e -->
 
 | Event | When | What it carries |
 |---|---|---|
 | `appointment.appointment.created` | Booking (one per appointment of the batch and of the series) | The appointment, its number, the customer (with their name, emptied when their data are erased), the professional and its time |
-| `appointment.appointment.confirmed`, `.started`, `.completed`, `.marked_no_show`, `.cancelled`, `.deleted` | Each change of state | The appointment |
+| `appointment.appointment.confirmed`, `.started`, `.completed`, `.marked_no_show`, `.cancelled`, `.deleted` | Each change of state | The appointment; `confirmed`, also `by_customer` when it is born confirmed because the customer booked it |
 | `appointment.appointment.restored` | A deleted appointment comes back to the agenda (recovering from a separate copy) | The appointment |
 | `appointment.appointment.rescheduled` | Moving (time, professional or services) | The appointment, the new time and the new professional |
 | `appointment.appointment.updated` | Changing notes or contact details | The appointment |

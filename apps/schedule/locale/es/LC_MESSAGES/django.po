@@ -220,3 +220,55 @@ msgstr "Semana habitual"
 
 msgid "Temporary changes"
 msgstr "Cambios temporales"
+
+msgctxt "business open because"
+msgid "Open"
+msgstr "Abierto"
+
+msgctxt "business open because"
+msgid "Open past midnight"
+msgstr "Abierto pasada la medianoche"
+
+msgctxt "business open because"
+msgid "Closed at this hour"
+msgstr "Cerrado a esta hora"
+
+msgctxt "business open because"
+msgid "Closed today"
+msgstr "Cerrado hoy"
+
+msgctxt "business open because"
+msgid "No hours"
+msgstr "Sin horario"
+
+msgctxt "business open because"
+msgid "Closed for a special day"
+msgstr "Cerrado por un día especial"
+
+msgctxt "business open because"
+msgid "Hours of a special day"
+msgstr "Horario de un día especial"
+
+msgctxt "special day not added because"
+msgid "Already existed"
+msgstr "Ya existía"
+
+msgctxt "special day not added because"
+msgid "Hours not valid"
+msgstr "Horario no válido"
+
+msgctxt "day hours rule"
+msgid "Special day"
+msgstr "Día especial"
+
+msgctxt "day hours rule"
+msgid "Hours changed for the day"
+msgstr "Horario cambiado para el día"
+
+msgctxt "day hours rule"
+msgid "Weekly hours"
+msgstr "Horario semanal"
+
+msgctxt "day hours rule"
+msgid "No hours"
+msgstr "Sin horario"

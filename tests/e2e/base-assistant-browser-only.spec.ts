@@ -41,7 +41,7 @@ test('BASE-F144 — the only assistant: one button with the sparkles, a read and
   const turn = playedTurn(page, BROWSER_TURN);
   turn.script.push(
     asks(call('r1', 'hub_read', { operation: 'demo.item.list', input: { search: name } })),
-    asks(call('w1', 'hub_write', { operation: 'demo.item.create', input: { name } })),
+    asks(call('w1', 'hub_write', { operation: 'demo.item.create', input: { name }, summary: 'A new item for the garden' })),
     says('Listo.'),
   );
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -55,7 +55,7 @@ test('BASE-F144 — the only assistant: one button with the sparkles, a read and
   await expect(panel(page).locator('.assistant-title ion-icon')).toHaveAttribute('name', 'sparkles-outline');
 
   await askForACard(page, `Crea ${name}`);
-  await expect(card(page)).toContainText(`Create in Demo: ${name}`);
+  await expect(card(page)).toContainText(`Create in Demo: A new item for the garden Name: ${name}`);
   await decide(page, 'submit');
   await expect(lastAnswer(page)).toContainText('Listo.');
   await expect(receipts(page).last()).toContainText('Done: Create in Demo');

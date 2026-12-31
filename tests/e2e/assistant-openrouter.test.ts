@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { added, askWithRetry, completion, type Completion, sumSpent } from './assistant-openrouter';
 import { neverAnswers } from './assistant-openrouter-helpers';
 
-const request = { url: 'https://openrouter.ai/api/v1/chat/completions', body: { model: 'm', messages: [] } };
+const request = { provider: 'openrouter' as const, url: 'https://openrouter.ai/api/v1/chat/completions', body: { model: 'm', max_tokens: 10, messages: [] } };
 const answer = (content: string, usage: Record<string, number> = { prompt_tokens: 5, completion_tokens: 2, cost: 0.001 }): Completion => ({ choices: [{ message: { content } }], usage });
 
 describe('completion', () => {
@@ -29,6 +29,35 @@ describe('completion', () => {
     const error = await completion({ fetcher, key: 'secret' }, request).then(() => null, (e: Error) => e);
     expect(error?.message).toMatch(/404.*model not found/);
     expect(error?.message).not.toContain('secret');
+  });
+
+  it("posts to Anthropic with its key header and version, and reads its answer as any other's", async () => {
+    const seen: RequestInit[] = [];
+    const fetcher = async (_url: string, init: RequestInit) => {
+      seen.push(init);
+      const content = [{ type: 'thinking', thinking: '' }, { type: 'text', text: 'En ' }, { type: 'text', text: 'Postres' }];
+      return new Response(JSON.stringify({ type: 'message', content, usage: { input_tokens: 120, output_tokens: 9 } }));
+    };
+    const anthropic = { provider: 'anthropic' as const, url: 'https://api.anthropic.com/v1/messages', body: { model: 'claude-haiku-5-5', max_tokens: 10, messages: [] } };
+    const got = await completion({ fetcher, key: 'secret' }, anthropic);
+    expect(got).toEqual({ choices: [{ message: { content: 'En Postres' } }], usage: { prompt_tokens: 120, completion_tokens: 9 } });
+    const headers = seen[0].headers as Record<string, string>;
+    expect(headers['x-api-key']).toBe('secret');
+    expect(headers['anthropic-version']).toBe('2023-06-01');
+    expect(headers.Authorization).toBeUndefined();
+  });
+
+  it("posts to OpenAI with its key as a bearer and reads its answer, which carries no cost", async () => {
+    const seen: RequestInit[] = [];
+    const fetcher = async (_url: string, init: RequestInit) => {
+      seen.push(init);
+      return new Response(JSON.stringify({ object: 'chat.completion', choices: [{ message: { role: 'assistant', content: 'Vale' } }], usage: { prompt_tokens: 80, completion_tokens: 3 } }));
+    };
+    const openai = { provider: 'openai' as const, url: 'https://api.openai.com/v1/chat/completions', body: { model: 'gpt-5.4-mini', max_completion_tokens: 10, messages: [] } };
+    const got = await completion({ fetcher, key: 'secret' }, openai);
+    expect(got.choices?.[0]?.message?.content).toBe('Vale');
+    expect(added({ tokensIn: 0, tokensOut: 0, costUsd: 0 }, got)).toEqual({ tokensIn: 80, tokensOut: 3, costUsd: null });
+    expect((seen[0].headers as Record<string, string>).Authorization).toBe('Bearer secret');
   });
 
   it('gives up on a model that does not answer, so a call never waits for ever', async () => {

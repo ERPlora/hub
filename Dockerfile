@@ -61,10 +61,11 @@ RUN find packages/live/live -name '*.po' -exec sh -c 'msgfmt --check-format -o "
 COPY . .
 COPY --from=web /app/frontend/dist frontend/dist
 # register_apps --check: no image with invalid module metadata, icons or
-# documentation; it reads only files (no database, no network).
+# documentation; it reads only files (no database, no network). collect_operations writes operations/ the same way.
 RUN DEBUG=1 python manage.py compilemessages --ignore=packages \
  && DEBUG=1 python manage.py collectstatic --noinput \
  && DEBUG=1 python manage.py register_apps --check \
+ && DEBUG=1 python manage.py collect_operations \
  && rm -rf packages
 
 # 3) Runtime: read-only filesystem except /tmp (the sidecar writes its config there).

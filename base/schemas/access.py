@@ -39,10 +39,14 @@ class AccessSettingsIn(Schema):
     """No input."""
 
 
+PIN_MINUTES = {"choices_of": "pin_minutes"}
+PIN_DIGITS = {"choices_of": "pin_digits"}
+
+
 class AccessSettingsOut(Schema):
     pin_policy: Literal["always", "per_shift", "never"]
-    pin_inactivity_minutes: Literal[1, 5, 10, 15, 30]
-    pin_length: Literal[4, 6]
+    pin_inactivity_minutes: Literal[1, 5, 10, 15, 30] = Field(json_schema_extra=PIN_MINUTES)
+    pin_length: Literal[4, 6] = Field(json_schema_extra=PIN_DIGITS)
     can_change: bool = Field(description="Whether the person who asks may change them (who runs the hub).")
 
 
@@ -54,8 +58,9 @@ class AccessSettingsUpdateIn(Schema):
         None,
         validate_default=True,
         description="Minutes without use before it asks again; needed with pin_policy always, and only used with it.",
+        json_schema_extra=PIN_MINUTES,
     )
-    pin_length: Literal[4, 6] | None = None
+    pin_length: Literal[4, 6] | None = Field(None, json_schema_extra=PIN_DIGITS)
 
     @field_validator("pin_inactivity_minutes")
     @classmethod

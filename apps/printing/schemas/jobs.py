@@ -14,6 +14,7 @@ from apps.printing.schemas.fields import (
     A_JOB,
     A_JOB_PRINTER_SAID,
     A_JOB_SAID,
+    DOCUMENT_TYPE_OR_NONE,
     JOB,
     REFERENCE,
     Closed,
@@ -124,7 +125,7 @@ class JobOut(Schema):
     id: UUID = Field(description="The job's id.")
     job_key: str = Field(description="Its idempotency key.")
     kind: JobKind = Field(description="document, test_page or drawer (open the drawer only).")
-    document_type: str = Field(description="The document (empty for a test page or the drawer).")
+    document_type: str = Field(description="The document (empty for a test page or the drawer).", json_schema_extra=DOCUMENT_TYPE_OR_NONE)
     reference: str = Field(description="What names it: the number of its document (T-000123) or its title.")
     label: str = Field(
         description="How the queue titles it, in the reader's language: its document and its number («Receipt "

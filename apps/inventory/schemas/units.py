@@ -14,7 +14,7 @@ class UnitListIn(PageIn):
 
 
 class UnitOut(Schema):
-    code: UnitCode = Field(description="Code.")
+    code: UnitCode = Field(description="Code.", json_schema_extra={"choices_of": "unit"})
     name: str = Field(description="Name, in the request's language.")
     category: str = Field(description="count, mass, volume or time.")
     factor_num: int = Field(

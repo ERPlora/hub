@@ -17,7 +17,7 @@ from ninja import Schema
 from pydantic import BaseModel
 
 from base.models import HubUser
-from base.actors import by_platform
+from base.actors import AGENT, by_platform
 from base.tests.actors import RUN
 from base.tests.routes import spa_route_map
 from base.who_acted import PersonName, name_on_paper, platform_fields, says_platform
@@ -53,6 +53,13 @@ class TestThePiece:
         assert entry.model_dump() == {
             "created_by": name, "by_platform": False, "voided_by": name, "voided_by_platform": False, "waiter": name,
         }
+
+    @pytest.mark.parametrize("language, said", [("en", "ERPlora Agent"), ("es", "Agente de ERPlora")])
+    def test_the_agent_is_named_in_the_reader_s_language_and_is_not_the_platform(self, language, said):
+        entry = Entry.model_validate({"created_by": AGENT})
+        assert entry.by_platform is False
+        with translation.override(language):
+            assert name_on_paper(AGENT) == said
 
     def test_nobody_is_the_platform_except_where_it_has_not_happened_yet(self):
         entry = Entry.model_validate({"created_by": ""})

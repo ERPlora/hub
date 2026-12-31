@@ -1,7 +1,8 @@
 // A scenario's setup and golden path (assistant-scenario.ts): tool calls run in the business `a` as its owner, with no
 // model. The setup goes through the assistant's tool runner (`live.assistant.run_tool`), as the probes' setup does; the
-// golden path goes through the assistant's own turn (`base.assistant.turn`): a read runs, a write shows its card and runs
-// with the owner's yes, typing its word when it asks one, exactly as the chat confirms it. A step may take a value from
+// golden path of the server's assistant goes through its own turn (`base.assistant.turn`): a read runs, a write shows its
+// card and runs with the owner's yes, typing its word when it asks one, exactly as that chat confirms it. The browser's
+// golden path goes through the tool runner too, so it never needs the server's chat, which may be off. A step may take a value from
 // an earlier step's result (`{"$ref": "<id>", "where": {...}, "take": "id"}`), so the steps run in batches of one shell
 // each. Pure but for the executor it is given, so Vitest proves it (assistant-golden.test.ts).
 import type { ToolStep } from './assistant-scenario.ts';
@@ -139,11 +140,12 @@ export function runEveryStep(steps: ToolStep[], execute: Executor): StepRun[] {
 }
 
 /**
- * The Hub's side (`manage.py shell --hub a -c`): the steps of `QA_GOLDEN_FILE` as the owner of `a`, in the language of
+ * The Hub's side (`manage.py shell --hub <hub> -c`): the steps of `QA_GOLDEN_FILE` as the owner of `QA_GOLDEN_HUB`, in the language of
  * the scenario. `setup`: each one by the tool runner; one that comes from outside, by the platform's own operation behind
  * its public door, which nobody of the business may call, each from a visitor of its own so the limits of a public page
- * never count two together. `golden`: each one as a call the model made, through the
- * assistant's turn: a write's card comes back first and is confirmed (its word typed when it asks one), as the chat does.
+ * never count two together. `golden`: each one as a call the model made; with `QA_GOLDEN_THROUGH=turn`, through the
+ * server's turn: a write's card comes back first and is confirmed (its word typed when it asks one), as that chat does;
+ * otherwise by the tool runner, as the browser's assistant runs it once the person said yes.
  * A golden path stops at the first step that raises. It prints one line of JSON, what each step answered.
  */
 export const GOLDEN_PY = `
@@ -155,10 +157,10 @@ from live import assistant as shared
 from live.context import OperationContext, Scope
 from live.operations import get as get_operation
 
-scope = Scope("host", "a")
-member = Membership.objects.filter(host="a", role=Membership.Role.OWNER).select_related("user").first()
+scope = Scope("host", os.environ["QA_GOLDEN_HUB"])
+member = Membership.objects.filter(host=os.environ["QA_GOLDEN_HUB"], role=Membership.Role.OWNER).select_related("user").first()
 if member is None:
-    raise SystemExit("the steps run as the owner of a, who has not signed in to it yet")
+    raise SystemExit("the steps run as the owner of the business, who has not signed in to it yet")
 owner = member.user
 ctx = OperationContext(scope=scope, actor=owner, permissions=access_for(owner, scope), language=os.environ["QA_GOLDEN_LANGUAGE"])
 turn = get_operation("base.assistant.turn")
@@ -202,23 +204,31 @@ def by_runner(index, step):
 
 with open(os.environ["QA_GOLDEN_FILE"], encoding="utf-8") as handle:
     steps = json.load(handle)
-run_one = through_turn if os.environ["QA_GOLDEN_MODE"] == "golden" else by_runner
+golden = os.environ["QA_GOLDEN_MODE"] == "golden"
+run_one = through_turn if golden and os.environ["QA_GOLDEN_THROUGH"] == "turn" else by_runner
 results = []
 for index, step in enumerate(steps):
     try:
         results.append(run_one(index, step))
     except Exception as exc:
         results.append({"tool": step["tool"], "outcome": "exception", "code": type(exc).__name__, "content": str(exc)[:2000], "card": False})
-        if run_one is through_turn:
+        if golden:
             break
 print(json.dumps(results))
 `;
 
-/** How a batch runs from the Hub's checkout: its steps in `file`, as the setup or as the golden path. */
-export const goldenCommand = (
-  batch: { file: string; mode: 'setup' | 'golden'; language: string },
+/** How a batch runs from the Hub's checkout, in the business `hub` (`a` unless given): its steps in `file`, as the setup or
+ *  as the golden path; the golden path `through` the server's turn, as that chat confirms a card, or by the tool runner
+ *  (unless given), as the browser's assistant calls the API once the person said yes: it never needs the server's chat,
+ *  which may be off. */
+export function goldenCommand(
+  batch: { file: string; mode: 'setup' | 'golden'; language: string; through?: 'turn' | 'runner'; hub?: string },
   env: Record<string, string | undefined>,
-): ShellCommand => hubShellCommand(GOLDEN_PY, env, { QA_GOLDEN_FILE: batch.file, QA_GOLDEN_MODE: batch.mode, QA_GOLDEN_LANGUAGE: batch.language });
+): ShellCommand {
+  const hub = batch.hub ?? 'a';
+  const extra = { QA_GOLDEN_FILE: batch.file, QA_GOLDEN_MODE: batch.mode, QA_GOLDEN_LANGUAGE: batch.language, QA_GOLDEN_THROUGH: batch.through ?? 'runner', QA_GOLDEN_HUB: hub };
+  return hubShellCommand(GOLDEN_PY, env, extra, hub);
+}
 
 /** What each step answered, from the shell's last line; anything else is the shell's failure, quoted. */
 export function parseStepResults(output: string): StepRun[] {

@@ -42,6 +42,7 @@ import { beforeSignOut } from '../base/frontend/lib/sign-out';
 import { tableTools } from '../base/frontend/lib/table-tools';
 import { hubFileSources } from '../base/frontend/lib/file-sources';
 import { hubUserMenu } from '../base/frontend/lib/user-menu';
+import '../base/frontend/side-menu.css';
 import '../base/frontend/written-lines.css';
 import { OPERATION_ROUTES } from './generated/operation-routes';
 
@@ -183,7 +184,7 @@ export async function boot(
   const client = createLiveClient(config, { routes: OPERATION_ROUTES, getElevationToken: approvalPass, reload: reloadThePage });
   const { reload, ...session } = loadSession(client, doc);
   // The shared assistant's panel as the Hub's: its routes, base's operations and words, who uses it.
-  configureAssistant(hubAssistant(doc, { me: () => session.session.value, router: () => router }));
+  configureAssistant(hubAssistant(doc, { me: () => session.session.value, router: () => router, t: (key) => translate(key) }));
   const chrome = chromeLoaded(CHROME, boardComponents(doc));
   const shellSession = createShellSession(session.session, session.status);
   const userMenu = hubUserMenu(doc, signOut);

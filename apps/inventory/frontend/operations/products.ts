@@ -53,6 +53,7 @@ export interface ProductIn {
   box_weight?: DecimalIn | null;
   /** `null` follows the business's setting. */
   track_stock?: boolean | null;
+  /** Where the till groups it: a new product goes in the categories of the products like it. */
   category_ids?: string[];
   allergens?: AllergenCode[];
   /** Absent: active. An inactive one stays out of the till until it is activated. */

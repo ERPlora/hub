@@ -32,6 +32,14 @@ APPOINTMENT_TEMPLATE = "appointment_confirmed"
 #: with three values: the day, the time and the guests.
 RESERVATION_TEMPLATE = "reservation_confirmed"
 
+
+def _told_once(notice: dict, later: tuple[str, dict], elsewhere: tuple[str, dict]) -> list[dict]:
+    """The notice as two steps, each with its «Only if…»: ``later``, when the business confirms the booking after it
+    was made, and ``elsewhere``, when it is born confirmed anywhere but in the WhatsApp conversation, whose automatic
+    answer has already told them (WHATSAPP_INBOX-F16)."""
+    return [{"id": step_id, **notice, "run_if": run_if} for step_id, run_if in (later, elsewhere)]
+
+
 RECIPES = [
     {
         "id": "appointment_confirmed",
@@ -59,28 +67,31 @@ RECIPES = [
             },
             {"id": "s4", "kind": "condition", "when": {"steps.s3.conversation_id": {"exists": True}}},
             {"id": "s5", "kind": "query", "operation": "appointment.appointment.get", "params": {"id": "input.id"}},
-            {
-                "id": "s6",
-                "kind": "command",
-                "operation": "whatsapp_inbox.message.notify",
-                "params": {
-                    "phone": "steps.s3.phone",
-                    "text": _(
-                        "Confirmed! We are expecting you on {{steps.s5.start_date_label}} at "
-                        "{{steps.s5.start_time_label}} for your {{steps.s5.service_names}} with "
-                        "{{steps.s5.staff_name}}."
-                    ),
-                    "template": {
-                        "name": APPOINTMENT_TEMPLATE,
-                        "variables": [
-                            "{{steps.s5.start_date_label}}",
-                            "{{steps.s5.start_time_label}}",
-                            "{{steps.s5.service_names}}",
-                            "{{steps.s5.staff_name}}",
-                        ],
+            *_told_once(
+                {
+                    "kind": "command",
+                    "operation": "whatsapp_inbox.message.notify",
+                    "params": {
+                        "phone": "steps.s3.phone",
+                        "text": _(
+                            "Confirmed! We are expecting you on {{steps.s5.start_date_label}} at "
+                            "{{steps.s5.start_time_label}} for your {{steps.s5.service_names}} with "
+                            "{{steps.s5.staff_name}}."
+                        ),
+                        "template": {
+                            "name": APPOINTMENT_TEMPLATE,
+                            "variables": [
+                                "{{steps.s5.start_date_label}}",
+                                "{{steps.s5.start_time_label}}",
+                                "{{steps.s5.service_names}}",
+                                "{{steps.s5.staff_name}}",
+                            ],
+                        },
                     },
                 },
-            },
+                ("s6", {"input.by_customer": {"exists": False}}),
+                ("s7", {"input.by_customer": {"eq": True}, "steps.s5.source": {"neq": "whatsapp"}}),
+            ),
         ],
         "grants": {
             "customer.customer.detail": _("Reads the customer's card, for the number to write to."),
@@ -119,26 +130,29 @@ RECIPES = [
                 "params": {"phone": "steps.s1.guest_phone"},
             },
             {"id": "s4", "kind": "condition", "when": {"steps.s3.conversation_id": {"exists": True}}},
-            {
-                "id": "s5",
-                "kind": "command",
-                "operation": "whatsapp_inbox.message.notify",
-                "params": {
-                    "phone": "steps.s3.phone",
-                    "text": _(
-                        "Confirmed! We are expecting you on {{steps.s1.date_label}} at {{steps.s1.time_label}}, "
-                        "table for {{steps.s1.party_size}}."
-                    ),
-                    "template": {
-                        "name": RESERVATION_TEMPLATE,
-                        "variables": [
-                            "{{steps.s1.date_label}}",
-                            "{{steps.s1.time_label}}",
-                            "{{steps.s1.party_size}}",
-                        ],
+            *_told_once(
+                {
+                    "kind": "command",
+                    "operation": "whatsapp_inbox.message.notify",
+                    "params": {
+                        "phone": "steps.s3.phone",
+                        "text": _(
+                            "Confirmed! We are expecting you on {{steps.s1.date_label}} at {{steps.s1.time_label}}, "
+                            "table for {{steps.s1.party_size}}."
+                        ),
+                        "template": {
+                            "name": RESERVATION_TEMPLATE,
+                            "variables": [
+                                "{{steps.s1.date_label}}",
+                                "{{steps.s1.time_label}}",
+                                "{{steps.s1.party_size}}",
+                            ],
+                        },
                     },
                 },
-            },
+                ("s5", {"input.previous_status": {"exists": True}}),
+                ("s6", {"input.previous_status": {"exists": False}, "steps.s1.source": {"neq": "whatsapp"}}),
+            ),
         ],
         "grants": {
             "reservation.reservation.get": _("Reads the reservation, for its number, day, time and guests."),
@@ -218,7 +232,7 @@ _APPOINTMENTS = _(
     "another one before; it is cancelled only once the salon says yes.\n"
     "- With none still standing, or when the one she wants to move or cancel is on another day or time than that one, "
     "move and cancel nothing: tell her which one you see, if any, and that someone from the team will answer her "
-    "here as soon as possible, and fill in `for_the_team`.\n\n"
+    "here as soon as possible, and fill in “What is left to the team”.\n\n"
     "Then write only the WhatsApp to send her, in the language she wrote in, short and friendly: what was booked, moved "
     "or cancelled (day, time and professional, and whether it is confirmed or the salon will confirm it), the times on "
     "offer, what you still need to know, or why it could not be done."
@@ -255,7 +269,7 @@ _TABLES = _(
     "cancelled another one before; it is cancelled only once the restaurant says yes.\n"
     "- With none still standing, or when the one they want to change or cancel is on another day or time than that "
     "one, change and cancel nothing: tell them which one you see, if any, and that someone from the team will answer "
-    "them here as soon as possible, and fill in `for_the_team`.\n\n"
+    "them here as soon as possible, and fill in “What is left to the team”.\n\n"
     "Then write only the WhatsApp to send them, in the language they wrote in, short and friendly: what was booked, "
     "changed or cancelled (day, time and guests, and whether it is confirmed or the restaurant will confirm it), the "
     "times on offer, what you still need to know, or why it could not be done."
@@ -385,10 +399,15 @@ RECIPES += [
                 ],
                 # Whose card a booking or a place on the waiting list goes on and with which phone, and whose
                 # reservation a change or a cancellation is: their card and their number, put in over whatever the
-                # assistant sends. Reservas takes the card by its id before any name the assistant may give
+                # assistant sends. A booking comes by WhatsApp: a guest's own rules, and the notice knows the answer
+                # tells it (F16). Reservas takes the card by its id before any name the assistant may give
                 # (``customer``), and refuses any reservation that is not theirs (``reservation.customer_mismatch``).
                 "pinned": {
-                    "reservation.reservation.create": {"customer_id": _THEIR_CARD, "guest_phone": _THEIR_NUMBER},
+                    "reservation.reservation.create": {
+                        "customer_id": _THEIR_CARD,
+                        "guest_phone": _THEIR_NUMBER,
+                        "source": "whatsapp",
+                    },
                     "reservation.reservation.update": {"on_behalf_of": _THEIR_CARD},
                     "reservation.reservation.cancel": {"on_behalf_of": _THEIR_CARD},
                     "reservation.waitlist.create": {"customer_id": _THEIR_CARD, "guest_phone": _THEIR_NUMBER},

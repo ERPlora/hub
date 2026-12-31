@@ -673,7 +673,7 @@ If it fails: the failure's message; in the installed app, if it cannot open it, 
 Involved: none
 
 ### VERIFACTU-F13 Record an issued invoice
-<!-- from WORKBOOK.md sha256:9affc7ef9618 -->
+<!-- from WORKBOOK.md sha256:7252058c0594 -->
 Status: done — Invoicing asks for it by name inside its issuing; the worker's outbox relay stays as a backup
 Actor: whoever issues (their own session); in the reaction to the notice, the system
 Screen: none
@@ -695,7 +695,8 @@ Steps:
    (testing or real). It **always** validates its XML against the official schema; with the producer's data already
    received it keeps it, and without them it validates it with a provisional `SistemaInformatico` that is not kept
    (its XML is built before the first submission).
-5. The record shows in **Records** as "Pending" and goes out with the next pass (VERIFACTU-F15).
+5. The record shows in **Records** as "Pending" and its submission goes out by itself as soon as the sale is saved,
+   without the charge waiting for it (VERIFACTU-F15).
 In: the issued invoice, from Invoicing (by its id).
 Out: the sealed record (it announces `verifactu.record.created`).
 If it fails: if it does not add up or the XML does not pass the schema, nothing is written nor a number spent, and
@@ -721,14 +722,17 @@ If it fails: like VERIFACTU-F13.
 Involved: INVOICE-F07, INVOICE-F08, INVOICE-F09, INVOICE-F10
 
 ### VERIFACTU-F15 Send the record to the AEAT and collect its answer
-<!-- from WORKBOOK.md sha256:98eae5d797ec -->
-Status: done — the worker sends it through the SaaS gateway; without `VERIFACTU_GATEWAY_URL` the records wait in the queue
+<!-- from WORKBOOK.md sha256:c81086679c55 -->
+Status: done — the same server that seals it sends it through the SaaS gateway; without `VERIFACTU_GATEWAY_URL` the records wait in the queue
 Actor: system
 Screen: none
 Steps:
-1. The sending pass (the automatic one, VERIFACTU-F20, or "Process queue") takes each chain whose AEAT wait
-   (`TiempoEsperaEnvio`) is over and whose first pending record is due, and gathers its pending records in chain
-   order, up to 1,000 in one submission.
+1. As soon as a new record (registration, cancellation or correction) is saved, the system sends its chain in the
+   background: charging does not wait for the AEAT. Whatever does not go out then goes out with the next record of that
+   chain or with the automatic pass (VERIFACTU-F20), and "Process queue" sends it by hand. Each submission takes the
+   chain if the AEAT's wait (`TiempoEsperaEnvio`) is over and any of its pending records is due, and gathers its pending
+   records in chain order, the earlier ones first, up to 1,000. A chain already being sent is not sent again at the same
+   time.
 2. It builds the envelope (the taxpayer, who files if it is ERPlora and, if any already tried to go out before,
    `Incidencia = S`), validates it against the schema and sends it to ERPlora's gateway, which files it with the
    AEAT of the records' environment with ERPlora's seal or with your certificate and returns its answer.
@@ -736,18 +740,19 @@ Steps:
    is kept), or "Rejected" (with the AEAT's code and message; VERIFACTU-F24). A "duplicate" (3000) of a record the
    AEAT had already accepted counts as accepted. The wait the AEAT asks for is kept in the chain and the next
    submission does not go out before it.
-4. If there is no answer (the gateway or the AEAT down): the record stays "Pending" with "Attempts" +1 and the next
-   attempt at 5, 10, 20, 40 and 60 minutes, without limit. If the request went out but nothing came back, it stays
-   "Sent" and is sent again with an incident (the AEAT will say "duplicate" if it already had it).
+4. Each submission is tried only once. If there is no answer (the gateway or the AEAT down): the record stays "Pending"
+   with its reason and with "Attempts" +1, and goes out ahead of the next record sealed in its chain; if none is sealed,
+   the next attempt is at 5, 10, 20, 40 and 60 minutes, without limit. If the request went out but nothing came back, it
+   stays "Sent" and is sent again with an incident (the AEAT will say "duplicate" if it already had it). A submission cut
+   half-way (the server stops) is repeated a few minutes later, also with an incident.
 In: the pending records; the route; the gateway's answer.
 Out: the status and the answer in each record (it announces `verifactu.record.transmitted` and, as the case may be,
 `verifactu.record.rejected` or `verifactu.record.accepted_with_errors`, without amounts).
 If it fails: with no gateway configured, no producer's data or no route ready, nothing is sent and each record
 says why it waits (VERIFACTU-F17). A record is never taken as accepted without the AEAT's answer. A business
 outside Spain never sends anything: what was sealed before is kept as it is, without going out, and says why.
-A business's record is always presented as that business, never as ERPlora's hub (hub#454): the worker goes
-through each business in its database and on its scope, and each pass presents what its database holds as its
-business, whatever tax ID the record bears. ERPlora's hub's database holds ERPlora's records only (hub#602, hub#1130).
+A business's record is always presented as that business, never as ERPlora's hub (hub#454): each
+submission works in the business's database and on its scope, and presents what that database holds as its business, whatever tax ID the record bears. ERPlora's hub's database holds ERPlora's records only (hub#602, hub#1130).
 Involved: VERIFACTU-F20, FLOW-F04 (the card of the Automations gallery that creates an urgent task when the AEAT
 rejects a record)
 
@@ -832,21 +837,23 @@ paper does (the receipt of an online payment printed by whoever sees the online 
 Involved: INVOICE-F17, INVOICE-F18
 
 ### VERIFACTU-F20 Send later what could not go out (automatic contingency)
-<!-- from WORKBOOK.md sha256:2cb1286314fb -->
+<!-- from WORKBOOK.md sha256:a9d2a1d5214d -->
 Status: done — the worker runs it in each business, at most every minute and only while there is something to send
 Actor: system
 Screen: Contingency
 Steps:
 1. While selling, nothing stops because of this: if the gateway, the AEAT or the network are down, charging goes on
-   and the record waits.
+   and the record waits; the next one sealed in its chain takes it along ahead of itself. The automatic
+   pass picks up what has no other behind it: the last ticket of the day, the wait the AEAT asked for or a submission
+   that was cut.
 2. The system does the sending pass on every chain that is due, each one in its environment, in order and respecting
-   the wait the AEAT asked for; if passes were missed (server stopped), on coming back a single one is done. A record
-   just sealed goes out in the next minute, and one waiting for its retry or for the AEAT's wait, in the first minute
-   it is due. Whatever cannot go out even when it is due (the route not finished, the gateway not configured, a
+   the wait the AEAT asked for; if passes were missed (server stopped), on coming back a single one is done. What
+   waits for its retry or for the AEAT's wait goes out in the first minute it is due. The pass leaves each chain being
+   sent in the background and goes on: while the AEAT answers, the rest of the businesses' work does not wait. Whatever cannot go out even when it is due (the route not finished, the gateway not configured, a
    business outside Spain) is tried again every minute; whatever the gateway refused waits for a change or for
    "Retry". With nothing to send there is no pass.
 3. Whatever fails again waits longer (5, 10, 20, 40 and 60 minutes), with no limit of attempts.
-4. The pass's event is left in **Events**, for example "Queue processed. Sent: 3 · accepted: 3 · rejected: 0 ·
+4. Each submission's event is left in **Events**, for example "Queue processed. Sent: 3 · accepted: 3 · rejected: 0 ·
    waiting: 0.".
 In: the pending records.
 Out: the submissions and their answers (it announces `verifactu.contingency.processed`).
@@ -855,13 +862,14 @@ out. The pass presents each record as the business it belongs to, never as ERPlo
 Involved: VERIFACTU-F15
 
 ### VERIFACTU-F21 Process the queue by hand
-<!-- from WORKBOOK.md sha256:3fc320123965 -->
+<!-- from WORKBOOK.md sha256:ce4999ada09f -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Contingency
 Steps:
 1. In **Contingency**, tap "Process queue" ("Processing…").
-2. The same pass as the automatic one is done at that moment.
+2. The same pass as the automatic one is done at that moment, and the screen waits for its result. A chain already being
+   sent by itself is left alone: it counts as "waiting".
 3. Under the table the result shows; the table updates by itself.
 In: the queue.
 Out: like VERIFACTU-F20.
@@ -911,7 +919,7 @@ with errors can.".
 Involved: INVOICE-F08
 
 ### VERIFACTU-F25 Resend a given record
-<!-- from WORKBOOK.md sha256:d1ac231356c1 -->
+<!-- from WORKBOOK.md sha256:a74e67bac01f -->
 Status: done — through the SaaS gateway
 Actor: employee, manager, administrator, assistant
 Screen: Record detail
@@ -925,8 +933,8 @@ Out: the submission and its answer (it announces `verifactu.record.transmitted`)
 If it fails: with no gateway, "It cannot be sent now: ERPlora's sending gateway is not configured on this server. It
 stays in the queue and goes out as soon as it can."; already accepted or rejected, "This record is not in the queue:
 it is already in the AEAT, or the AEAT rejected it."; with the AEAT's wait under
-way, for example "The AEAT asked to wait: it goes out by itself at 12:05.". It never says "accepted" without an
-answer.
+way, for example "The AEAT asked to wait: it goes out by itself at 12:05."; if its chain is being sent at that moment,
+"This chain is being sent right now: try again in a moment.". It never says "accepted" without an answer.
 Involved: VERIFACTU-F15
 
 ### VERIFACTU-F26 Verify the fingerprint chain

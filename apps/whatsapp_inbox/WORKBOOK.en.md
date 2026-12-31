@@ -579,7 +579,7 @@ Involved: RESERVATION-F17, CUSTOMER-F26, FLOW-F33, FLOW-F34, FLOW-F35, FLOW-F37,
 WHATSAPP_INBOX-F26
 
 ### WHATSAPP_INBOX-F16 Decide whether WhatsApp bookings confirm by themselves
-<!-- from WORKBOOK.md sha256:482afd63833b -->
+<!-- from WORKBOOK.md sha256:75f6854a8f8f -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
@@ -596,8 +596,9 @@ In: how the app that keeps the bookings confirms today. Without changing it, App
 Reservations reviews.
 Out: the rule changed in Appointments or in Reservations; the automatic answer reads it before each booking and tells
 the assistant, which tells whoever writes whether it is confirmed or the business will confirm it. With "Appointments
-confirm by themselves", the appointment is born confirmed and that also triggers the notice of F23; with "Reservations
-confirm by themselves", the reservation is born confirmed and that also triggers the notice of F26.
+confirm by themselves" (or "Reservations confirm by themselves"), what the automatic answer books is born confirmed and
+whoever writes gets a single confirmation, that answer: the notice of F23 (or of F26) goes out when the business
+confirms later, or when it is born confirmed another way.
 If it fails: "Could not save how appointments confirm. Try again." (or "Could not save how reservations confirm. Try
 again."), and the switch goes back to how it was.
 Involved: APPOINTMENT-F18, APPOINTMENT-F19, RESERVATION-F04, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F23,
@@ -738,7 +739,7 @@ If it fails: F20; if Appointments refuses it, it is explained to her.
 Involved: APPOINTMENT-F04, APPOINTMENT-F06, FLOW-F28, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
 
 ### WHATSAPP_INBOX-F23 The customer gets the notice when the salon confirms
-<!-- from WORKBOOK.md sha256:0fc4ea3c2099 -->
+<!-- from WORKBOOK.md sha256:b46a4b9f70d0 -->
 Status: done
 Actor: owner, manager, customer
 Screen: Automations; WhatsApp: the customer's chat
@@ -758,7 +759,8 @@ Steps:
    because WhatsApp does not let free text through.
 6. The notice goes out with any confirmation of an appointment with a conversation, also that of an appointment born
    already confirmed because **Confirm bookings made by the customer automatically** is on in Appointments
-   (APPOINTMENT-F18).
+   (APPOINTMENT-F18), except the one booked in the WhatsApp conversation itself: the automatic answer already replies
+   to that one (F21) and the customer gets a single confirmation.
 In: the confirmed appointment (Appointments), the customer's card (Customers) and the conversation whose number is
 exactly the one on her card.
 Out: a WhatsApp to the customer, which shows in her conversation in the inbox (`whatsapp_inbox.message.sent`); the
@@ -771,7 +773,7 @@ Involved: APPOINTMENT-F03, APPOINTMENT-F18, CUSTOMER-F11, FLOW-F31, FLOW-F33, WH
 WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### WHATSAPP_INBOX-F24 The guest asks for a table on WhatsApp
-<!-- from WORKBOOK.md sha256:0003d8ba88c0 -->
+<!-- from WORKBOOK.md sha256:b96a872f7790 -->
 Status: done
 Actor: customer, owner
 Screen: WhatsApp: the customer's chat; Automations
@@ -803,7 +805,7 @@ on both sides: the last 20 written turns of the 24 hours before (what the busine
 one), also what you answered them from the inbox or from
 the phone. Photos and voice notes with no text, reactions, what did not reach them and the old chats that connecting the
 number brought are left out.
-Out: a reservation confirmed or pending, or an entry on the waiting list (Reservations,
+Out: a reservation with WhatsApp as its source, confirmed or pending, or an entry on the waiting list (Reservations,
 `reservation.reservation.created`), with the phone they write from and the name they give in the message (if they
 give none, their WhatsApp one), linked to their card or, if their phone has none, to a new one with WhatsApp as its
 source (Customers), and an answer by WhatsApp; never on someone else's card even if the message names it, nor with
@@ -842,7 +844,7 @@ If it fails: F20; if Reservations refuses it, it is explained to them.
 Involved: RESERVATION-F09, RESERVATION-F18, FLOW-F28, FLOW-F38, WHATSAPP_INBOX-F20, WHATSAPP_INBOX-F24
 
 ### WHATSAPP_INBOX-F26 The guest gets the notice when the restaurant confirms
-<!-- from WORKBOOK.md sha256:4ecb72a4a6f1 -->
+<!-- from WORKBOOK.md sha256:d6b4d6f5308b -->
 Status: done
 Actor: owner, manager, customer
 Screen: Automations; Reservations; WhatsApp: the customer's chat
@@ -861,8 +863,9 @@ Steps:
 5. Outside the 24 hours since the guest's last message, the notice goes out with the approved Utility template,
    because WhatsApp does not let free text through.
 6. The notice goes out with any confirmation of a reservation with a conversation, also that of a reservation born
-   already confirmed because "Confirm new reservations automatically" is on. Seating it, completing it, cancelling it
-   or marking it as a no-show do not notify.
+   already confirmed because "Confirm new reservations automatically" is on, except the one booked in the WhatsApp
+   conversation itself: the automatic answer already replies to that one (F24) and the guest gets a single
+   confirmation. Seating it, completing it, cancelling it or marking it as a no-show do not notify.
 In: the confirmed reservation (Reservations) and the conversation whose number is exactly the reservation's.
 Out: a WhatsApp to the guest, which shows in their conversation in the inbox (`whatsapp_inbox.message.sent`); the
 same notice never goes out twice.

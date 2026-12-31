@@ -89,4 +89,13 @@ FIELD_LABELS = {
 }
 
 #: Each closed list by the name of its datum in the schemas, as ``LiveAppConfig.choices`` takes them.
-CHOICES = {"palette": PALETTE_LABELS, "mode": MODE_LABELS, "source": SOURCE_LABELS, "day": DAY_LABELS}
+#: How the Google reviews of the page stand, in words its card's messages agree with.
+REVIEWS_STATES = (
+    ("empty", pgettext_lazy("google reviews state", "No link")),
+    ("unavailable", pgettext_lazy("google reviews state", "Not available yet")),
+    ("waiting", pgettext_lazy("google reviews state", "Waiting for Google")),
+    ("failed", pgettext_lazy("google reviews state", "Google did not answer")),
+    ("ready", pgettext_lazy("google reviews state", "Shown")),
+)
+
+CHOICES = {"palette": PALETTE_LABELS, "mode": MODE_LABELS, "source": SOURCE_LABELS, "day": DAY_LABELS, "state": REVIEWS_STATES}

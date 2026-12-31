@@ -74,6 +74,13 @@ describe('readScreen: a page', () => {
     await mountScreen(() => [h(InlineFeedback, { tone: 'danger' }, () => 'The day is closed.'), h('p', 'Calendar')]);
     expect(read().screen).toMatchObject({ notices: ['The day is closed.'], text: 'Calendar' });
   });
+
+  it('says the words of a button apart, as its title and the hint beside it', async () => {
+    await mountScreen(() => [
+      h('button', { type: 'button', 'aria-expanded': 'false' }, [h('span', 'Notes for the client'), h('span', { class: 'hint' }, 'Optional')]),
+    ]);
+    expect(read().screen.buttons).toEqual([{ n: 1, label: 'Notes for the client Optional' }]);
+  });
 });
 
 describe('readScreen: a window', () => {

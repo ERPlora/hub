@@ -10,6 +10,7 @@ from django.utils import translation
 from apps.flow import document, queries, recipes
 from apps.flow.models import Flow
 from apps.flow.tests.test_recipes import without
+from apps.flow.words import screen_words
 from apps.whatsapp_inbox import recipes as inbox_recipes
 from apps.whatsapp_inbox.recipes import RECIPES
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, A, ctx_for, run
@@ -160,7 +161,9 @@ def test_the_gallery_offers_the_answer_that_books_appointments_beside_the_table_
 
 BOOKING_REF = "whatsapp_inbox/appointment_from_whatsapp"
 TABLE_REF = "whatsapp_inbox/reservation_from_whatsapp"
+QUESTIONS_REF = "whatsapp_inbox/questions_from_whatsapp"
 ANSWERS = (BOOKING_REF, TABLE_REF)
+FILL_IN = {"en": "fill in", "es": "rellena"}
 #: What each answer's assistant may use, and nothing more: free times or tables and the booking's own changes, its
 #: cancellation included (F22, F25). A read that names other people (a diary, the reservations book, a customer list)
 #: never: what it reads goes out to whoever writes.
@@ -286,7 +289,7 @@ def test_the_table_answer_cancels_only_their_next_reservation_and_on_their_behal
     for language in ("en", "es"):
         step = assistant_step(TABLE_REF, language)
         assert step["pinned"] == {
-            "reservation.reservation.create": {"customer_id": THEIR_CARD, "guest_phone": THEIR_NUMBER},
+            "reservation.reservation.create": {"customer_id": THEIR_CARD, "guest_phone": THEIR_NUMBER, "source": "whatsapp"},
             "reservation.reservation.update": {"on_behalf_of": THEIR_CARD},
             "reservation.reservation.cancel": {"on_behalf_of": THEIR_CARD},
             "reservation.waitlist.create": {"customer_id": THEIR_CARD, "guest_phone": THEIR_NUMBER},
@@ -353,7 +356,11 @@ def test_who_has_the_table_answer_on_without_its_card_fixed_is_offered_the_versi
     [assistant] = [step for step in flow.steps if step["kind"] == "assistant"]
     assert assistant["pinned"]["reservation.reservation.cancel"] == {"on_behalf_of": THEIR_CARD}
     assert assistant["pinned"]["reservation.reservation.update"] == {"on_behalf_of": THEIR_CARD}
-    assert assistant["pinned"]["reservation.reservation.create"] == {"customer_id": THEIR_CARD, "guest_phone": THEIR_NUMBER}
+    assert assistant["pinned"]["reservation.reservation.create"] == {
+        "customer_id": THEIR_CARD,
+        "guest_phone": THEIR_NUMBER,
+        "source": "whatsapp",
+    }
     assert assistant["pinned"]["reservation.waitlist.create"] == {"customer_id": THEIR_CARD, "guest_phone": THEIR_NUMBER}
 
 
@@ -424,8 +431,27 @@ def test_an_answer_that_cannot_see_the_booking_they_mean_leaves_the_change_for_t
     team has to hear of it."""
     for language, words in (("en", "is on another day or time"), ("es", "es de otro día u hora")):
         [line] = [line for line in assistant_step(ref, language)["prompt"].splitlines() if words in line]
-        assert "`for_the_team`" in line, language
+        assert line.endswith(f"{fill_in(language, 'for_the_team')}."), language
         assert {"en": "With none still standing", "es": "Si no hay ninguna en pie"}[language] in line
+
+
+def fill_in(language: str, datum: str) -> str:
+    """How an instruction asks for a datum the assistant hands over: by the words the editor gives it, quoted as it
+    quotes a datum («rellena «Lo que se deja al equipo».»), never by the name the code keeps (hub#3019)."""
+    said = screen_words(language)
+    return f"{FILL_IN[language]} {said['quoted'].format(text=said['fields'][datum])}"
+
+
+@pytest.mark.parametrize("ref", [*ANSWERS, QUESTIONS_REF])
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_every_answer_asks_for_the_menu_and_what_is_left_to_the_team_in_the_words_of_the_editor(ref, language):
+    """F20, F42: the owner reads that instruction in the editor; the assistant hands both over by those words."""
+    step = assistant_step(ref, language)
+
+    assert set(step["also"]) == {"catalog", "for_the_team"}
+    for datum in step["also"]:
+        assert fill_in(language, datum) in step["prompt"], datum
+        assert f"`{datum}`" not in step["prompt"], datum
 
 
 @pytest.mark.parametrize("ref", ANSWERS)
@@ -460,10 +486,11 @@ def test_who_has_the_table_answer_on_without_the_conversation_is_offered_the_ver
 
 def test_the_table_answer_books_only_on_their_card():
     """Their card, found by their number or just made, and their number are fixed on a booking and on a place on the
-    waiting list; the prompt asks them for neither."""
+    waiting list, and a booking comes by WhatsApp (RESERVATION-F17); the prompt asks them for neither."""
     step = assistant_step(TABLE_REF)
-    for tool in ("reservation.reservation.create", "reservation.waitlist.create"):
-        assert step["pinned"][tool] == {"customer_id": "{{steps.s6.id}}{{steps.s7.id}}", "guest_phone": "steps.s1.phone"}, tool
+    theirs = {"customer_id": "{{steps.s6.id}}{{steps.s7.id}}", "guest_phone": "steps.s1.phone"}
+    assert step["pinned"]["reservation.reservation.create"] == {**theirs, "source": "whatsapp"}
+    assert step["pinned"]["reservation.waitlist.create"] == theirs
     assert "with the phone" not in step["prompt"]
 
 

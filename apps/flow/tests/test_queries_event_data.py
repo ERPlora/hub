@@ -39,8 +39,15 @@ def test_the_close_of_the_till_reaches_the_model_with_the_data_it_brings_named_a
         [event] = told({"names": [CLOSED, "task.task.create"]}, language)["events"]
         fields = screen_words(language)["fields"]
         assert event["data"] == {
-            f"input.{name}": fields[name]
-            for name in ("session_id", "number", "expected_balance", "closing_balance", "difference", "auto_closed")
+            f"input.{name}": {"name": fields[name], "kind": kind}
+            for name, kind in {
+                "session_id": "id",
+                "number": "text",
+                "expected_balance": "amount",
+                "closing_balance": "amount",
+                "difference": "amount",
+                "auto_closed": "yes_no",
+            }.items()
         }
 
 
@@ -69,7 +76,8 @@ def test_the_tool_says_what_the_data_are_and_what_to_do_without_them():
     said = description(get("flow.catalog.read"))
     assert (
         "An event read by name comes with its `data`: what it brought the last time it happened here, by path, each "
-        "with its name on the screens. Use those paths unchanged, with no doubt about them. An event may "
+        "with its name on the screens and its `kind`: an `amount` is in cents, and a step's text writes it as money. "
+        "Use those paths unchanged, with no doubt about them. An event may "
         "bring at times a datum its last one did not: never say that it does not exist, that is a guess too. Empty "
         "`data`: it has not happened here yet, or brought nothing. Put each guess in the draft's `notes`."
     ) in said
@@ -77,3 +85,28 @@ def test_the_tool_says_what_the_data_are_and_what_to_do_without_them():
 
 def test_the_draft_tells_the_model_to_say_a_doubt_with_the_words_of_the_screens():
     assert "never by its path (`input.difference`)" in description(get("flow.draft.propose"))
+
+
+def test_each_datum_says_what_it_is_by_what_its_app_declares_and_else_by_what_it_brought():
+    """An amount and a value of a list are what the app of the event declares, also when the last one came empty; what it
+    declares nothing of, what its value is."""
+    sale = {
+        "total": None, "document_type": "invoice", "items_count": 3, "weight": "9.750", "paid": True, "note": "Hola", "code": "0042",
+        "day": "2026-12-29", "hour": "21:30:00", "at": "2026-12-29T21:30:00+01:00", "customer_id": "0190b5e2-7c4a-7d3e-9f10-2a3b4c5d6e7f",
+        "gone": None, "tip": {"total": 100},
+    }  # fmt: skip
+    happened("sale.sale.completed", sale)
+    [event] = told({"names": ["sale.sale.completed"]})["events"]
+    kinds = {path.removeprefix("input."): datum["kind"] for path, datum in event["data"].items()}
+    assert kinds == {
+        "total": "amount", "document_type": "choice", "items_count": "number", "weight": "number", "paid": "yes_no", "note": "text",
+        "code": "text", "day": "date", "hour": "time", "at": "date_time", "customer_id": "id", "gone": "empty", "tip.total": "number",
+    }  # fmt: skip
+
+
+def test_the_sample_of_an_event_says_the_same_kinds():
+    happened(CLOSED, {"difference": -1000, "auto_closed": False})
+    sample = run("flow.event.sample", {"event": CLOSED}, ctx_for(language="es"))
+    assert sample.kinds == {"input.difference": "amount", "input.auto_closed": "yes_no"}
+    assert sample.amounts == {"input.difference": "-10,00\xa0€"}
+    assert run("flow.event.sample", {"event": "sale.sale.completed"}).kinds == {}

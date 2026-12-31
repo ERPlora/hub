@@ -4,9 +4,10 @@
 import type { AssistantPageTool } from '@erplora/ui/components';
 import type { Router } from 'vue-router';
 
-import { describeField, type Field, type FieldValue, valueOf } from './fields';
+import { Drafts } from './drafts';
+import { describeField, type Field, type FieldValue, kindOf, valueOf } from './fields';
 import { fillField } from './fill';
-import { settled, topLayer } from './layer';
+import { OPENING_MS, settled, topLayer, until } from './layer';
 import { mayPress, nameOf, press } from './press';
 import { type Numbered, type Reading, readScreen, type ScreenReading } from './reading';
 import { goTo, isOpen } from './route';
@@ -52,13 +53,18 @@ const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.str
 class Screen {
   private last: { reading: Reading; layer: HTMLElement } | null = null;
   private next = 1;
+  /** The control the assistant pressed to open each window. */
+  private readonly openers = new WeakMap<HTMLElement, HTMLElement>();
 
-  constructor(private readonly router: Router) {}
+  constructor(
+    private readonly router: Router,
+    readonly drafts: Drafts,
+  ) {}
 
   read(): ScreenReading {
     const layer = topLayer();
     if (!layer) throw new Error('No screen is open.');
-    const reading = readScreen(layer, { route: this.router.currentRoute.value.fullPath, from: this.next });
+    const reading = readScreen(layer, { route: this.router.currentRoute.value.fullPath, from: this.next, openedBy: this.openers.get(layer) });
     this.next = reading.next;
     this.last = { reading, layer };
     return reading.screen;
@@ -76,6 +82,19 @@ class Screen {
     return this.last?.layer;
   }
 
+  /** The control that opened the window of the last reading, if the assistant pressed it. */
+  get openedBy(): HTMLElement | undefined {
+    return this.last ? this.openers.get(this.last.layer) : undefined;
+  }
+
+  /** Presses `el`; what it opens on top remembers it. */
+  async press(el: HTMLElement): Promise<void> {
+    const before = topLayer();
+    await press(el);
+    const now = topLayer();
+    if (now && now !== before) this.openers.set(now, el);
+  }
+
   /** What `n` of the last reading names, still there. */
   numbered(n: unknown): Numbered | undefined {
     const one = this.current().numbered.get(Number(n));
@@ -87,8 +106,15 @@ async function pressNumber(screen: Screen, n: unknown): Promise<void> {
   const one = screen.numbered(n);
   if (!one) throw new Error('That number is not of the last reading: read the screen again and use its numbers.');
   if (one.value !== undefined) throw new Error('That number is a field: fill it with screen_fill.');
-  if (!mayPress(one.el)) throw new Error(`Only the person presses «${nameOf(one.el)}»: ask them to.`);
-  await press(one.el);
+  if (!mayPress(one.el, screen.openedBy)) throw new Error(`Only the person presses «${nameOf(one.el)}»: ask them to.`);
+  await screen.press(one.el);
+}
+
+/** Goes to `route` and waits for its page: the page left stays in view until Ionic brings the new one in. */
+async function goAndSettle(router: Router, route: unknown): Promise<void> {
+  const before = topLayer();
+  if (await goTo(router, route)) await until(() => topLayer() !== before, OPENING_MS);
+  await settled();
 }
 
 function readTool(screen: Screen, router: Router): AssistantPageTool {
@@ -99,8 +125,7 @@ function readTool(screen: Screen, router: Router): AssistantPageTool {
     run: async ({ route, press: n }) => {
       // The route of the screen open, given with a number, only repeats where it is: the number is of its last reading.
       if (route !== undefined && (n === undefined || !isOpen(router, route))) {
-        await goTo(router, route);
-        await settled();
+        await goAndSettle(router, route);
         return n === undefined ? screen.read() : { note: NOT_PRESSED, ...screen.read() };
       }
       if (n !== undefined) await pressNumber(screen, n);
@@ -118,10 +143,15 @@ function untouched(field: number, one: Numbered, where: string): Outcome | null 
   return null;
 }
 
+/** Boxes a message is written in, which the assistant may then send itself. */
+const WRITTEN = new Set(['text', 'long_text']);
+
 /** Fills the field; why it could not, if it could not. */
-async function tried(one: Numbered, value: unknown): Promise<string | undefined> {
+async function tried(one: Numbered, value: unknown, drafts: Drafts): Promise<string | undefined> {
+  const el = one.el as Field;
   try {
-    await fillField(one.el as Field, value);
+    await fillField(el, value);
+    if (typeof value === 'string' && WRITTEN.has(kindOf(el))) drafts.wrote(el, value);
     return undefined;
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
@@ -152,7 +182,7 @@ async function fillAll(screen: Screen, asked: { field: number; value: unknown }[
     const left = untouched(field, one, read.title || read.route);
     if (left) outcomes.push(left);
     else {
-      const reason = await tried(one, value);
+      const reason = await tried(one, value, screen.drafts);
       outcomes.push(() => leftAs(field, one, reason));
     }
   }
@@ -165,6 +195,20 @@ async function fillAll(screen: Screen, asked: { field: number; value: unknown }[
 function letGo(layer: HTMLElement | undefined): void {
   const active = document.activeElement;
   if (active instanceof HTMLElement && layer?.contains(active)) active.blur();
+}
+
+/** While it fills, a box of the screen that takes the focus (a list keeps it in its field) asks for no keyboard, as
+ *  `inputmode="none"` tells the browser; each gets its own back, once nothing of the screen has the focus. */
+function keyboardDown(layer: HTMLElement | undefined): () => void {
+  const boxes = [...(layer?.querySelectorAll('input, textarea') ?? [])];
+  const modes = boxes.map((box) => box.getAttribute('inputmode'));
+  boxes.forEach((box) => box.setAttribute('inputmode', 'none'));
+  return () =>
+    boxes.forEach((box, at) => {
+      const mode = modes[at];
+      if (mode === null) box.removeAttribute('inputmode');
+      else box.setAttribute('inputmode', mode);
+    });
 }
 
 /** The person's focus outside the screen, as in the assistant's box, goes back where it was. */
@@ -182,18 +226,20 @@ function fillTool(screen: Screen): AssistantPageTool {
       if (!Array.isArray(fields) || !fields.length) throw new Error('Give the fields to fill: [{"field": 3, "value": "…"}].');
       const focused = document.activeElement;
       letGo(screen.layer);
+      const keyboardBack = keyboardDown(screen.layer);
       try {
         return { fields: await fillAll(screen, fields as { field: number; value: unknown }[], signal) };
       } finally {
         letGo(screen.layer);
+        keyboardBack();
         giveBack(focused, screen.layer);
       }
     },
   };
 }
 
-/** The tools of the screen for the app whose router is `router`. */
-export function screenTools(router: Router): AssistantPageTool[] {
-  const screen = new Screen(router);
+/** The tools of the screen for the app whose router is `router`; what they write in its boxes goes to `drafts`. */
+export function screenTools(router: Router, drafts = new Drafts()): AssistantPageTool[] {
+  const screen = new Screen(router, drafts);
   return [readTool(screen, router), fillTool(screen)];
 }

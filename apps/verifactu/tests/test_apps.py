@@ -159,6 +159,8 @@ OPERATIONS = {
     "verifactu.contingency.process",
     "verifactu.contingency.retry",
     "verifactu.contingency.next_pass",
+    "verifactu.sending.claim",
+    "verifactu.sending.record",
     "verifactu.chain.validate",
     "verifactu.aeat.query",
     "verifactu.chain.recover_from_aeat",
@@ -175,8 +177,14 @@ OPERATIONS = {
     "verifactu.representation.model",
 }
 #: High risk: sending to the AEAT, the queue, correcting and cancelling, the chain's recovery and the configuration.
-#: The reads that are no assistant tool.
-INTERNAL_READS = {"verifactu.config.check_go_live", "verifactu.record.find", "verifactu.record.invoice"}
+#: What is no assistant tool: the reads before a card, and the two halves of a sending of the platform's.
+INTERNAL_ONES = {
+    "verifactu.config.check_go_live",
+    "verifactu.record.find",
+    "verifactu.record.invoice",
+    "verifactu.sending.claim",
+    "verifactu.sending.record",
+}
 HIGH = {
     "verifactu.record.correct",
     "verifactu.record.cancel",
@@ -203,9 +211,9 @@ def test_every_operation_is_described_for_the_assistant():
 
     ops = {name: op for name, op in registry.items() if name.startswith("verifactu.")}
     assert set(ops) == OPERATIONS
-    assert {name for name, op in ops.items() if op.ai is INTERNAL} == INTERNAL_READS
+    assert {name for name, op in ops.items() if op.ai is INTERNAL} == INTERNAL_ONES
     for name, op in ops.items():
-        if name in INTERNAL_READS:
+        if name in INTERNAL_ONES:
             continue
         assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), (
             name

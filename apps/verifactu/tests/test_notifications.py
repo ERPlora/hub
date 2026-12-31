@@ -11,7 +11,7 @@ from live.errors import Conflict
 from live.outbox import channel_for
 
 from apps.verifactu.models.records import Record
-from apps.verifactu.tests.conftest import HUB_DB_COMMITTED, A, B, answering, ctx_for, run
+from apps.verifactu.tests.conftest import HUB_DB_COMMITTED, A, B, answering, ctx_for, run, sendings_lost
 
 pytestmark = HUB_DB_COMMITTED
 
@@ -75,8 +75,8 @@ def test_sealing_in_hub_b_notifies_the_channel_of_b_only(listen, in_business_b):
     assert received(on_a, timeout=QUIET) == []
 
 
-def test_sending_in_hub_b_notifies_the_channel_of_b_only(listen, gateway_answers, in_business_b):
-    with in_business_b():
+def test_sending_in_hub_b_notifies_the_channel_of_b_only(listen, gateway_answers, in_business_b, monkeypatch):
+    with sendings_lost(monkeypatch), in_business_b():
         run("invoice.invoice.create", {"series_code": "TICKET", "lines": CUT}, ctx_for(scope=B))
     gateway_answers.set(answering())
     on_a, on_b = listen(A), listen(B)

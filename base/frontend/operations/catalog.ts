@@ -1,0 +1,39 @@
+// Types of base/schemas/operations.py for the SDK (`client.api.call`), written by hand: keep them in step with it and
+// with `frontend/generated/operations.json`.
+
+/** `base.OperationDescribeOut`. */
+export interface OperationsDescribed {
+  /** The contract of each operation by its name: what it is for and the JSON Schema of its data. */
+  operations: Record<string, Record<string, unknown>>;
+  /** What was not told, and why. */
+  notes: string[];
+  /** The operations of the app, to name the ones needed; only when no contract is told. */
+  choose_from: string[];
+}
+
+/** `base.DatumWords`: a datum an operation takes as the screens say it; a list, by what each of its items is. */
+export interface DatumWords {
+  /** Its name in the language of the person. */
+  label: string;
+  /** An amount, in the minor unit of its currency. */
+  money: boolean;
+  /** A figure that may carry decimals. */
+  number: boolean;
+  secret: boolean;
+  /** The name of each value of a closed list, by its code. */
+  options: Record<string, string>;
+  /** The read that names its record: by which datum, with which others beside it, and what of its answer is the name. */
+  refers: { read: string; param: string; name: string[]; within: string[] } | null;
+  /** Where the currency of the amounts beside it is: in its record or, with no read, in the datum itself. */
+  currency: { read: string; param: string; code: string } | null;
+  /** The data of an object. */
+  fields: Record<string, DatumWords>;
+}
+
+declare module '@erplora/ui/sdk' {
+  interface Operations {
+    'base.operation.index': { input: Record<string, never>; output: { index: string } };
+    'base.operation.describe': { input: { app: string; operations?: string[] }; output: OperationsDescribed };
+    'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords> } };
+  }
+}

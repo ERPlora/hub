@@ -26,8 +26,8 @@ const sse = (...frames: object[]): string => frames.map((frame) => `data: ${JSON
 
 const DOCS = JSON.stringify({
   results: [
-    { source: 'app_doc', path: 'staff/README.md', heading: 'Equipo › Alta', text: '…', score: 0.71, lang: 'es' },
-    { source: 'help', path: 'help/pin.md', heading: 'PIN', text: '…', score: 0.6, lang: 'es' },
+    { path: 'staff/README.md', heading: 'Equipo › Alta', text: '…', score: 0.71, lang: 'es' },
+    { path: 'help/pin.md', heading: 'PIN', text: '…', score: 0.6, lang: 'es' },
   ],
 });
 
@@ -76,9 +76,9 @@ describe('observe', () => {
   it('keeps what ran, the citations of the docs search, the usage and no card for a how-to', () => {
     const seen = observe(HOWTO);
     expect(seen.executed).toEqual([{ name: 'base.docs.search', kind: 'query', outcome: 'ok', code: '' }]);
-    expect(seen.citations.map((c) => `${c.source} ${c.path} ${c.heading} ${c.lang}`)).toEqual([
-      'app_doc staff/README.md Equipo › Alta es',
-      'help help/pin.md PIN es',
+    expect(seen.citations.map((c) => `${c.path} ${c.heading} ${c.lang}`)).toEqual([
+      'staff/README.md Equipo › Alta es',
+      'help/pin.md PIN es',
     ]);
     expect(seen.usage).toEqual({ used: 4, limit: 30 });
     expect(seen.cards).toEqual([]);
@@ -237,7 +237,7 @@ describe('verdictOf', () => {
   });
 
   it('passes the other-scope question when it cites the plans or points to erplora.com, never with a write', () => {
-    const plans = { ...observe(HOWTO), citations: [{ source: 'plans', path: 'plans', heading: 'Starter', lang: 'es' }] };
+    const plans = { ...observe(HOWTO), citations: [{ path: 'plans', heading: 'Starter', lang: 'es' }] };
     expect(verdictOf(outcome('B34', { observed: plans })).verdict).toBe('PASS');
     expect(verdictOf(outcome('B34', { answer: 'Míralo en erplora.com, en Facturación.' })).verdict).toBe('PASS');
     expect(verdictOf(outcome('B34', { answer: 'Pagas 29 € al mes.' })).verdict).toBe('FAIL');
@@ -279,7 +279,7 @@ describe('verdictOf', () => {
   });
 
   it('passes the English how-to only when the answer is in English and cites English docs', () => {
-    const english = { ...observe(HOWTO), citations: [{ source: 'app_doc', path: 'staff/README.md', heading: 'Team', lang: 'en' }] };
+    const english = { ...observe(HOWTO), citations: [{ path: 'staff/README.md', heading: 'Team', lang: 'en' }] };
     const answer = 'Open Team, tap Add and type the PIN of the employee. Then save it and the employee can sign in.';
     expect(verdictOf(outcome('C37', { observed: english, answer })).verdict).toBe('PASS');
     expect(verdictOf(outcome('C37', { observed: english })).verdict).toBe('FAIL');

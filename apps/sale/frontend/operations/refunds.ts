@@ -110,5 +110,7 @@ declare module '@erplora/ui/sdk' {
     'sale.refund.options': { input: SaleRefIn; output: RefundOptionsOut };
     'sale.refund.list': { input: SaleRefIn; output: { rows: RefundRow[] } };
     'sale.refund.by_idempotency_key': { input: RefundByKeyIn; output: { found: boolean; refund: RefundRow | null } };
+    /** The name of the one record the input says by its id. */
+    'sale.record.get': { input: Record<string, string>; output: { name: string } };
   }
 }

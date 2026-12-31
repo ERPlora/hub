@@ -1,0 +1,9 @@
+/* The Hub's longest side menu, eight entries, whole without scrolling on a low screen (a tablet in landscape, a phone),
+ * and with the QR code painted under it on a taller one: below the height at which entries and code fit with room to
+ * spare, the entries sit closer. `shell-menu` is the menu's own box, which the shell declares. */
+@container shell-menu (max-height: 899px) {
+  ion-menu.dash-menu ion-item.nav-item {
+    --padding-top: 2px;
+    --padding-bottom: 2px;
+  }
+}
