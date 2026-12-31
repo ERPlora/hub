@@ -273,7 +273,7 @@ describe('CustomerForm: «Edit» (F04)', () => {
       'preferred_channel',
       'notes',
     ]);
-    expect(s.wrapper.get('section[data-testid="customer-form"] h3').text()).toBe('Custom fields');
+    expect(s.wrapper.get('section[data-testid="customer-form-custom-fields"] h3').text()).toBe('Custom fields');
     expect(s.wrapper.findComponent(IonCheckbox).exists()).toBe(true);
     expect(s.wrapper.get('[data-testid="customer-form-active"]').text()).toBe('Active');
   });

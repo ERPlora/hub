@@ -17,9 +17,10 @@ const props = withDefaults(
     fields: readonly CustomFieldValueOut[];
     /** The messages of the last refusal, by `field_values.<id>`. */
     errors?: Record<string, string>;
+    /** The record's form: the block is `<testid>-custom-fields` and each control `<testid>-field-<id>`. */
     testid?: string;
   }>(),
-  { errors: () => ({}), testid: 'custom-fields' },
+  { errors: () => ({}), testid: 'record-form' },
 );
 
 const { t, locale } = useBaseI18n();
@@ -64,7 +65,7 @@ defineExpose({ readable });
 <template>
   <section
     v-if="fields.length"
-    :data-testid="testid"
+    :data-testid="`${testid}-custom-fields`"
   >
     <h3>{{ t('base.customFields.title') }}</h3>
     <div class="custom-fields">
