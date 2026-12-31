@@ -3867,7 +3867,10 @@ Pasos:
      ninguna acción…» (BASE-F99).
   6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
      dice.
-  7. Volver a pulsar el botón cierra el panel. Con los dos asistentes, el dispositivo recuerda cuál usó la última vez.
+  7. Si pide un fichero («Sácame la carta entera en un CSV», el PDF de una factura, una lista en Excel), bajo la
+     respuesta sale «Descargar» con el nombre del fichero: el mismo que da el botón de su pantalla, que baja como
+     cualquier descarga (BASE-F112). El asistente dice que lo tiene ahí, sin pegar su contenido en el chat.
+  8. Volver a pulsar el botón cierra el panel. Con los dos asistentes, el dispositivo recuerda cuál usó la última vez.
 Entra: la sesión, el mensaje y los ficheros que adjunte.
 Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje cuenta para el límite del mes
 (BASE-F104).
@@ -3875,7 +3878,7 @@ Si falla: igual que con el otro asistente (BASE-F106). Si un cambio se rechaza, 
 nada; si el asistente lo vuelve a proponer, cambia solo lo que dice el rechazo y conserva los demás datos, también los
 que tomó de un fichero adjunto. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el
 asistente pide adjuntarlo otra vez.
-Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106
+Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106, BASE-F112
 
 ### BASE-F107 Pasar la QA maestra del Hub
 Estado: hecho
@@ -5951,7 +5954,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   lecturas por la API, como la persona (`assistant-card-words.ts`); una lectura sin ruta deja el identificador.
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
-  librería da en `PageCall.files`, y solo va a la API. `ASSISTANT_BROWSER_HUBS=*` lo pone en todos los negocios. Con
+  librería da en `PageCall.files`, y solo va a la API. Una respuesta que trae un fichero entero (`filename`,
+  `content_type` y su contenido en `content_base64`, `content` o `csv`, la forma de toda exportación y de todo PDF del
+  Hub) no la oye el modelo con el fichero: `assistant-read-file.ts` lo saca, el modelo oye el resto y que está bajo la
+  respuesta, y la librería lo deja allí para descargar (`pageReply` con `handed`), con la marca de Excel si es un CSV
+  escrito, como el asistente del servidor (`base/assistant/handed_files.py`). `ASSISTANT_BROWSER_HUBS=*` lo pone en
+  todos los negocios. Con
   `ASSISTANT_SERVER_CHAT_ENABLED=false` (`base/assistant/server_chat.py`; `hub-home.assistant_server`) el chat no corre
   en el servidor: `base.assistant.turn` responde 403 `base.assistant_server_off` y la librería recibe
   `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,

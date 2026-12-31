@@ -14,6 +14,7 @@ import { OWNER } from '../__tests__/mount-base';
 import { pageCall } from '../__tests__/page-call';
 import type { AskApproval } from './approval';
 import { assistantBrowser } from './assistant-browser';
+import { HANDED } from './assistant-read-file';
 import { MAX_RESULT_CHARS } from './assistant-result-cut';
 
 const ME: SessionMe = {
@@ -175,6 +176,18 @@ describe('hub_read', () => {
     const { answer, ran } = await run('hub_read', { operation: 'demo.item.list' });
     expect(answer).toEqual({ error: { code: 'permission_denied', message: 'No tienes permiso.' } });
     expect(ran?.outcome).toBe('refused');
+  });
+
+  it('hands the file it answers with under the answer, and the model hears its name, never its content', async () => {
+    const content = btoa('\xEF\xBB\xBFName;SKU\nCana;BEB-01\n');
+    call.mockResolvedValue({ filename: 'Productos-2026-12-31.csv', content_type: 'text/csv', rows: 1, content_base64: content });
+    const { answer, ran, handed } = await run('hub_read', { operation: 'base.list.export', input: { format: 'csv' } });
+    expect(handed).toEqual({ filename: 'Productos-2026-12-31.csv', content_type: 'text/csv', content });
+    expect(answer).toEqual({
+      operation: 'base.list.export',
+      result: { filename: 'Productos-2026-12-31.csv', content_type: 'text/csv', rows: 1, handed: HANDED },
+    });
+    expect(ran?.outcome).toBe('ok');
   });
 });
 

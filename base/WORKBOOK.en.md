@@ -3953,7 +3953,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:593c7eb76118 -->
+<!-- from WORKBOOK.md sha256:7274ac538aae -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3997,14 +3997,17 @@ Steps:
      that answer.
   6. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
      tells them so.
-  7. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.
+  7. If they ask for a file («Sácame la carta entera en un CSV», an invoice's PDF, a list in Excel), «Download» with the
+     file's name shows under the answer: the same file its screen's button gives, saved as any download (BASE-F112).
+     The assistant says it is there, without pasting its content into the chat.
+  8. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.
 In: the session, the message and the files they attach.
 Out: whatever was accepted, done as if the person did it. Each message counts towards the month's limit (BASE-F104).
 If it fails: as with the other assistant (BASE-F106). If a change is refused, the receipt says why and nothing is
 saved; if the assistant proposes it again, it changes only what the refusal names and keeps the rest of the data, also
 what it took from an attached file. A file attached before the page was reloaded is no longer there: no card shows and
 the assistant asks to attach it again.
-Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106
+Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106, BASE-F112
 
 ### BASE-F107 Pass the master QA of the Hub
 <!-- from WORKBOOK.md sha256:94bcd34257d5 -->
