@@ -5,9 +5,9 @@ from django.utils.translation import gettext_lazy as _
 from apps.whatsapp_inbox.models.conversations import Message
 from apps.whatsapp_inbox.models.templates import Template
 
-# Why a hand-over to erplora.com did not end well. A row keeps only the Hub's code (and, for a refusal of Meta's the
-# Hub has no name for, Meta's words as they came): the text is said when the row is read, in the reader's language,
-# never in the one of whoever wrote it (the worker writes in English).
+# Why a message or a template did not go well. A message keeps the code and, for a reason of Meta's or a refusal of
+# erplora.com's, their own words as they came, for support: the reader always gets the Hub's words, said when the row
+# is read, in the reader's language, never in the one of whoever wrote it (Meta and the worker write in English).
 NOT_CONNECTED = _(
     "WhatsApp is not connected. Connect the business's number in Settings to receive and send messages."
 )
@@ -24,6 +24,21 @@ SEND_UNKNOWN = _(
     "erplora.com did not confirm the message. Try again: it is never sent twice."
 )
 CONVERSATION_ERASED = _("The conversation was erased before the message left.")
+WINDOW_CLOSED = _(
+    "More than 24 hours have passed since the customer's last message: WhatsApp only lets you write to "
+    "them with an approved template."
+)
+#: Meta's reasons for not delivering a message that a business meets on a normal day, by Meta's code.
+META_UNDELIVERABLE_CODE = "131026"
+META_UNDELIVERABLE = _(
+    "The customer's number cannot receive WhatsApp messages: they may not have WhatsApp or may need to update it."
+)
+META_WINDOW_CLOSED_CODE = "131047"
+META_MARKETING_LIMIT_CODE = "131049"
+META_MARKETING_LIMIT = _(
+    "Meta did not deliver it so that the customer does not get too many marketing messages. Try again later."
+)
+META_UNDELIVERED = _("Meta did not deliver the message. If it happens again, contact support.")
 TEMPLATE_REFUSED = _("Meta did not accept the template.")
 META_UNREACHABLE = _("Meta did not answer. Try again in a few minutes.")
 META_RATE_LIMITED = _("Meta asks to wait before trying again. Try again in a few minutes.")
@@ -54,6 +69,9 @@ _MESSAGE_REASONS = {
     SEND_UNKNOWN_CODE: SEND_UNKNOWN,
     "whatsapp_inbox.conversation_erased": CONVERSATION_ERASED,
     META_PAYMENT_MISSING_CODE: META_PAYMENT_MISSING,
+    META_UNDELIVERABLE_CODE: META_UNDELIVERABLE,
+    META_WINDOW_CLOSED_CODE: WINDOW_CLOSED,
+    META_MARKETING_LIMIT_CODE: META_MARKETING_LIMIT,
 }
 #: A template's code → the Hub's words for it (the same for a hand-over and for a deletion).
 _TEMPLATE_REASONS = {
@@ -66,15 +84,15 @@ _TEMPLATE_REASONS = {
 
 
 def message_reason(row: Message) -> str:
-    """Why it did not go well, in the reader's language: the Hub's words for its own codes (a row written before
-    the code alone was kept says it so too); a refusal it has no name for, as Meta or erplora.com said it; and one of
-    its own codes kept without words that it no longer names, as erplora.com's refusal."""
+    """Why it did not go well, in the reader's language: the Hub's words for each code it knows; for one of its own
+    it no longer names (erplora.com's refusal among them), that erplora.com did not send it; for any other of Meta's,
+    that Meta did not deliver it. Nothing for a message that went well."""
+    if not (row.error_code or row.error_message):
+        return ""
     own = _MESSAGE_REASONS.get(row.error_code)
     if own is not None:
         return str(own)
-    if row.error_code.startswith(_HUB_CODE) and not row.error_message:
-        return str(SEND_REFUSED)
-    return row.error_message
+    return str(SEND_REFUSED if row.error_code.startswith(_HUB_CODE) else META_UNDELIVERED)
 
 
 def template_reason(row: Template) -> str:
