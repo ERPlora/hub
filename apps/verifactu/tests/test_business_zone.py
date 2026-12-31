@@ -7,7 +7,7 @@ import datetime as dt
 import re
 
 import pytest
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.errors import Conflict
 
 from apps.verifactu import certificates
@@ -70,19 +70,32 @@ def test_a_record_is_generated_at_the_business_s_hour_and_its_chain_still_checks
     assert run("verifactu.chain.validate").valid is True
 
 
-def test_a_record_held_back_by_the_aeat_says_until_when_on_the_business_s_clock(held_back, settings):
-    settings.VERIFACTU_GATEWAY_URL = "http://saas.internal:8001"
-    detail = run("verifactu.record.get", {"record_id": str(held_back.id)})
+def aeat_wait_reason(record: Record) -> str:
+    """The reason the detail of ``record`` gives for the AEAT's wait."""
+    detail = run("verifactu.record.get", {"record_id": str(record.id)})
     (reason,) = [reason for reason in detail.waiting if reason.code == "aeat_wait"]
-    assert "23:31:00" in reason.message
-    assert "00:31:00" not in reason.message
+    return reason.message
 
 
-def test_sending_now_what_the_aeat_holds_back_says_when_on_the_business_s_clock(held_back, gateway_answers):
+def test_a_record_held_back_by_the_aeat_says_until_when_on_the_business_s_clock_as_its_reader_writes_it(
+    held_back, settings
+):
+    settings.VERIFACTU_GATEWAY_URL = "http://saas.internal:8001"
+    assert aeat_wait_reason(held_back) == "the AEAT asked to wait until 11:31\u202fPM"
+    with translation.override("es"):
+        assert aeat_wait_reason(held_back) == "la AEAT pidió esperar hasta las 23:31"
+
+
+def test_sending_now_what_the_aeat_holds_back_says_when_on_the_business_s_clock_as_its_reader_writes_it(
+    held_back, gateway_answers
+):
     with pytest.raises(Conflict) as refused:
         run("verifactu.record.transmit", {"record_id": str(held_back.id)})
     assert refused.value.code == "verifactu.aeat_wait"
-    assert "23:31:00" in str(refused.value)
+    assert refused.value.message == "The AEAT asked to wait: it goes out by itself at 11:31\u202fPM."
+    with translation.override("es"), pytest.raises(Conflict) as refused:
+        run("verifactu.record.transmit", {"record_id": str(held_back.id)})
+    assert refused.value.message == "La AEAT pidió esperar: sale solo a las 23:31."
     assert gateway_answers.calls == []
 
 
