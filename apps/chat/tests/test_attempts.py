@@ -3,6 +3,7 @@ the first try kept; another text or other files with that key are another messag
 the earlier one as if it were the new one."""
 
 import base64
+import dataclasses
 import uuid
 
 import pytest
@@ -32,7 +33,8 @@ def reused_in(language: str) -> str:
 
 
 def answer(chat, text: str, key: str, **fields):
-    return run("chat.message.send", {"conversation_id": str(chat.id), "text": text, "client_key": key, **fields}, team())
+    payload = {"conversation_id": str(chat.id), "text": text, "client_key": key, **fields}
+    return run("chat.message.send", payload, dataclasses.replace(team(), language="es"))
 
 
 @pytest.mark.parametrize(
@@ -45,14 +47,14 @@ def answer(chat, text: str, key: str, **fields):
     ids=["another text", "without its file", "another photo of the same name"],
 )
 @pytest.mark.usefixtures("hub_files")
-def test_the_team_s_key_with_another_answer_is_refused_and_keeps_only_the_first(first, then):
+def test_the_team_s_key_with_another_answer_is_refused_in_its_language_and_keeps_only_the_first(first, then):
     chat, key = conversation(), str(uuid.uuid4())
     answer(chat, key=key, **first)
 
     with pytest.raises(Conflict) as refused:
         answer(chat, key=key, **then)
 
-    assert (refused.value.code, refused.value.message) == ("chat.attempt_key_reused", reused_in("en"))
+    assert (refused.value.code, refused.value.message) == ("chat.attempt_key_reused", reused_in("es"))
     assert Message.objects.count() == 1
     assert len(recorded(events.MESSAGE_SENT)) == 1
     chat.refresh_from_db()

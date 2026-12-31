@@ -18,6 +18,7 @@ import {
   visitorWrites,
 } from './chat-helpers';
 import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
 import { FLEET_SIZES } from './page-on-view';
 import { A } from './stack';
 
@@ -38,6 +39,7 @@ for (const size of FLEET_SIZES) {
     const email = `perdida.${label}.${Date.now()}@cliente.example`;
     await visitorWrites(browser, email, '¿Abrís el domingo?');
     const { context, page } = await teamAt(browser, '/chat/conversations', size);
+    await saveSessionForTheSweep(context);
     const id = (await conversationOf(context, email))!.id;
     let cut = true;
     await context.route('**/api/chat/messages/send', async (route) => {

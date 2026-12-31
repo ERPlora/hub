@@ -338,6 +338,15 @@ describe('useConversation', () => {
     scope.stop();
   });
 
+  it('sends the same words again, once the first message was kept, as another message with a key of its own', async () => {
+    const { api, calls } = door({ 'chat.public.send': [{ key: KEY, message: message('m1') }, { key: KEY, message: message('m2') }] });
+    const { chat, scope } = start(api);
+    await chat.send({ text: 'Gracias', attachments: [] });
+    await chat.send({ text: 'Gracias', attachments: [] });
+    expect(calls.map(({ input }) => input.client_key)).toEqual(['uuid-1', 'uuid-2']);
+    scope.stop();
+  });
+
   it('sends another message written after one that did not leave with a key of its own', async () => {
     const lost = new ApiError(0, 'network_error', 'Could not connect to the server.');
     const { api, calls } = door({ 'chat.public.send': [lost, { key: KEY, message: message('m1') }] });

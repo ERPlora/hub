@@ -31,6 +31,8 @@ describe('the key of the message being written', () => {
     ['another text', draft('And we sell hair products')],
     ['without its file', draft('We close at 2 pm', [])],
     ['another file of the same name', draft('We close at 2 pm', [{ ...PHOTO, data: 'BBBB' }])],
+    ['the same file under another name', draft('We close at 2 pm', [{ ...PHOTO, name: 'other.jpg' }])],
+    ['the same file as another type', draft('We close at 2 pm', [{ ...PHOTO, content_type: 'image/png' }])],
     ['one more file', draft('We close at 2 pm', [PHOTO, { ...PHOTO, name: 'other.jpg' }])],
   ])('with %s written after a try, is a new one, the same on its own retry', (_, other) => {
     const b = box();
@@ -38,6 +40,13 @@ describe('the key of the message being written', () => {
     b.send(other);
     b.send(other);
     expect(b.keys).toEqual(['key-1', 'key-2', 'key-2']);
+  });
+
+  it('once its message was kept, holds nothing of it, its files included', () => {
+    const held: MessageKey = { key: 'key-1' };
+    keyFor(held, draft('With a photo'));
+    startAnother(held);
+    expect(held.tried).toBeUndefined();
   });
 
   it('is a new one once its message was kept, even for the same words', () => {
