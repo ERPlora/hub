@@ -97,6 +97,22 @@ test('BASE-F144 — a dangerous write runs only once the person types the word',
   expect(await named(context, name)).toBe(0);
 });
 
+test('BASE-F144 — the card names a record by its name though its read has no route of its own', async ({ page, context }) => {
+  await login(page, A, '/');
+  const { data } = await api<{ rows: { id: string; tax_category_name: string; parent_id: string | null }[] }>(context, A, 'GET', '/tax/rules');
+  const rule = data.rows.find(({ parent_id }) => parent_id === null)!;
+  await scripted(page, [[['hub_write', { operation: 'tax.rule.deactivate', input: { id: rule.id }, summary: 'Turn the rule off' }]]]);
+  await openTheBrowsers(page);
+
+  await askForACard(page, 'Desactiva esa regla');
+  await expect(card(page)).toContainText(`Rule: ${rule.tax_category_name}`);
+  await expect(card(page)).not.toContainText(rule.id);
+  await shotsKept(page, 'BASE-F144-NAMED', () => expect(card(page)).toBeVisible());
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await decide(page, 'cancel');
+  await expect(receipts(page).last()).toContainText('Not done, cancelled');
+});
+
 test('BASE-F144 — a file the person attached is kept in Files by a write that names it', async ({ page, context }) => {
   const name = `albaran-${Date.now().toString(36)}.txt`;
   const text = 'Albarán 27: 4 cajas de tomate\n';

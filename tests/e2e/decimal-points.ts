@@ -16,6 +16,7 @@ function pointedIn(frame: Frame, within: string): Promise<string[]> {
     const POINTED = /(?<![\w.,])\d+\.\d+(?!\.?\d)/g;
     const ADDRESS = /\bhttps?:\/\/\S+/g;
     const THOUSANDS = /^[1-9]\d{0,2}\.\d{3}$/;
+    const VERSION = /^\d+\.\d+$/;
     const SPOKEN = ['title', 'aria-label', 'aria-valuetext', 'placeholder', 'alt'];
     // A `pre` shows a document as it was sent, such as the XML of the tax agency: its schema writes the point.
     const SILENT = 'script, style, template, noscript, pre';
@@ -25,13 +26,20 @@ function pointedIn(frame: Frame, within: string): Promise<string[]> {
       const said = (text ?? '').replace(/\s+/g, ' ').trim();
       if ((said.replace(ADDRESS, '').match(POINTED) ?? []).some((number) => !THOUSANDS.test(number))) found.add(said.slice(0, 160));
     };
+    // A version keeps its point in every language: a bare «2.0» after the term that calls it a version, such as the
+    // `Version` every record declares to the tax agency.
+    const version = (text: Text): boolean =>
+      VERSION.test(text.data.trim()) && /\bversi[oó]n\b/i.test(text.parentElement?.previousElementSibling?.textContent ?? '');
     const field = (el: Element): void => {
       if (el instanceof HTMLTextAreaElement) read(el.value);
       // A number field draws its value in the browser's language: its `value` always holds a point.
       if (el instanceof HTMLInputElement && !['number', 'hidden', 'password'].includes(el.type)) read(el.value);
     };
     const walk = (node: Node): void => {
-      if (node instanceof Text) return read(node.data);
+      if (node instanceof Text) {
+        if (!version(node)) read(node.data);
+        return;
+      }
       if (node instanceof Element) {
         if (node.matches(SILENT) || !node.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: false })) {
           // What draws no box of its own (`display: contents`) still shows what it holds.
