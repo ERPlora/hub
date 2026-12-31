@@ -11,6 +11,7 @@ import importlib
 from collections import defaultdict
 from pathlib import Path
 
+from django.utils import translation
 from live.context import OperationContext
 from live.meta import all_live_app_configs
 from live.operations import Hidden, Operation, operation, registry
@@ -18,9 +19,9 @@ from live.operations import Hidden, Operation, operation, registry
 from base import approvals
 from base.apps_on import active_apps
 from base.assistant.tools import is_tool
-from base.assistant.who_can import role_name, who_can
+from base.assistant.who_can import who_can
 from base.models import Membership
-from base.permissions import VIEW_HOME, permissions_of_role, refused_outright, role_held
+from base.permissions import VIEW_HOME, permissions_of_role, refused_outright, role_held, role_label
 from base.schemas.operations import OperationReachIn, OperationReachOut
 from base.sensitive import VIEW_BUSINESS_TOTALS
 
@@ -58,9 +59,10 @@ def reach(ctx: OperationContext) -> dict:
     held = role_held(ctx.actor, ctx.scope)
     if held is None:
         return {"told": "", "denied": []}
-    name = f"«{held.own.name}»" if held.own is not None else role_name(held.invitation, ctx.language)
+    with translation.override(ctx.language):
+        name = role_label(held)
     denied = _denied(ctx)
-    lines = [f"You talk to the {name} of this business."]
+    lines = [f"You talk to the «{name}» of this business."]
     if denied:
         by_who: dict[str, list[str]] = defaultdict(list)
         for op in denied:

@@ -123,3 +123,10 @@ def test_the_figures_of_who_sees_every_sale_but_not_the_business_totals_are_thei
 
     assert "sale" not in own_apps(told)
     assert role_reach.FIGURES in told.split("\n")
+
+
+def test_erplora_s_support_inside_a_business_is_told_whom_it_serves_as_the_screens_name_it(make_user):
+    member = make_user("help", host=A.key, role=Membership.SUPPORT)
+    ctx = OperationContext(scope=A, actor=member, permissions=access_for(member, A), language="en")
+
+    assert role_reach.reach(ctx)["told"].startswith("You talk to the «ERPlora support» of this business.")
