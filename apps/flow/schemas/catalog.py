@@ -91,7 +91,7 @@ class FieldOut(Schema):
 
 class CatalogActionOut(Schema):
     name: str
-    kind: Literal["command", "query"]
+    kind: Literal["command", "query"] = Field(json_schema_extra={"choices_of": "step_kind"})
     app: str
     app_name: str
     description: str

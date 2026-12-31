@@ -2,6 +2,7 @@
 the bell and the device tell of them (FLOW-F40)."""
 
 import datetime as dt
+from typing import Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_noop
@@ -9,6 +10,9 @@ from ninja import Field, Schema
 
 from apps.flow.schemas.fields import A_QUESTION, In, RunStatus, _text
 from base.schemas.assistant import AssistantFieldOut
+
+#: What a no or a silence does to the run, as the step's editor says it.
+ASK_THEN = {"choices_of": "ask_then"}
 
 
 class QuestionListIn(In):
@@ -38,9 +42,12 @@ class QuestionOut(Schema):
     run_id: UUID
     title: str
     details: str
-    role: str = Field(description="Who it was asked of: '' whoever runs the business, `manager` or `employee`.")
-    on_no: str
-    on_timeout: str
+    role: Literal["", "manager", "employee"] = Field(
+        description="Who it was asked of: '' whoever runs the business, `manager` or `employee`.",
+        json_schema_extra={"choices_of": "asked_of"},
+    )
+    on_no: Literal["stop", "continue"] = Field(json_schema_extra=ASK_THEN)
+    on_timeout: Literal["no", "stop", "continue"] = Field(json_schema_extra=ASK_THEN)
     expires_at: dt.datetime
     created_at: dt.datetime
     action: str = Field(
