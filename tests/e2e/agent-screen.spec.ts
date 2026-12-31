@@ -68,7 +68,7 @@ test('AGENT-F01 to F04: the owner decides where the agent works, and sees its re
 test('AGENT-F01: an app that is off says so, and its switch cannot be touched', async ({ browser }) => {
   await photo.send({ plan: { slug: 'starter', agent_replies_per_month: 1500 } });
   const { context, page } = await localOwner(browser, DESK, { language: 'es' });
-  await turnOffTurnedOn(context, A, ['flow']);
+  expect((await api(context, A, 'POST', '/apps/disable', { app: 'flow' })).status).toBe(200);
   try {
     await page.goto(`${A}/agent`);
     await expect(testid(page, 'agent-app-off-flow')).toHaveText('App sin activar');
