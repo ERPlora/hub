@@ -11,17 +11,14 @@ from ninja import Field, Schema
 from apps.customer.schemas.consent import ConsentStateRow
 from apps.customer.schemas.contact import EMAIL, PHONE
 from apps.customer.schemas.fields import (
-    A_FIELD,
     ANNUAL_DATE,
     CHANNEL,
-    CUSTOM_FIELD,
     SOURCE,
     STAGE,
     AnnualDate,
     Country,
     CustomerRefIn,
     Email,
-    FieldType,
     Name,
     Page,
     PageIn,
@@ -31,7 +28,7 @@ from apps.customer.schemas.fields import (
     _text,
 )
 from apps.customer.schemas.health import NOT_FOR_HEALTH_DATA
-from base.schemas.assistant import IN_OWN_WORDS
+from base.schemas.custom_fields import CustomFieldValueIn, CustomFieldValueOut
 from base.sensitive import BUSINESS_TOTALS, CUSTOMER_CONTACT
 from base.attempt_key import AttemptIn
 
@@ -159,15 +156,6 @@ class CustomerCreateIn(AttemptIn, CustomerIn):
     pass
 
 
-class FieldValueIn(Schema):
-    field_id: UUID = Field(title=CUSTOM_FIELD, description="The custom field's id.", json_schema_extra=A_FIELD)
-    value: _text(10000) = Field(
-        description="The value as text: a number, a date YYYY-MM-DD, true/false, one of a select's options, "
-        "or empty to clear it.",
-        json_schema_extra=IN_OWN_WORDS,
-    )
-
-
 class CustomerPatchIn(CustomerRefIn):
     """Only the fields sent change; ``null`` leaves a field as it is (and clears a date)."""
 
@@ -196,7 +184,7 @@ class CustomerPatchIn(CustomerRefIn):
     is_active: bool | None = Field(
         None, description="Whether the customer counts as active."
     )
-    field_values: list[FieldValueIn] | None = Field(
+    field_values: list[CustomFieldValueIn] | None = Field(
         None,
         max_length=200,
         title=gettext_noop("Custom fields"),
@@ -222,16 +210,6 @@ class CustomerRow(Schema):
 
 
 CustomerPage = Page[CustomerRow]
-
-
-class CustomFieldValueOut(Schema):
-    field_id: UUID = Field(description="The custom field's id.")
-    name: str = Field(description="The field's name.")
-    field_type: FieldType = Field(description="The field's type.")
-    options: list[str] = Field(description="The choices of a select field.")
-    is_required: bool = Field(description="Whether the field is required.")
-    sort_order: int = Field(description="The field's place on the card.")
-    value: str = Field(description="The customer's value; empty when unset.")
 
 
 class CustomerDetailOut(CustomerRow):

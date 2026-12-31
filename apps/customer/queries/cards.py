@@ -7,8 +7,9 @@ from live.context import OperationContext
 from live.operations import AI, operation
 
 from apps.customer import consent_notice
-from apps.customer.models import Consent, Customer, CustomField, CustomFieldValue
+from apps.customer.models import Consent, Customer
 from base.phones import candidates
+from base.queries.custom_fields import shown_on
 from apps.customer.queries.reads import _ordered, business_country, find_customer, page
 from apps.customer.schemas.cards import (
     ByPhoneIn,
@@ -36,25 +37,8 @@ def consent_states(customer: Customer) -> list[Consent]:
     )
 
 
-def load_detail(customer: Customer) -> dict:
+def load_detail(ctx: OperationContext, customer: Customer) -> dict:
     """A ``CustomerDetailOut`` of ``customer``. Not an operation: services.py returns it after a write."""
-    values = dict(
-        CustomFieldValue.objects.filter(customer=customer).values_list(
-            "field_id", "value"
-        )
-    )
-    custom_fields = [
-        {
-            "field_id": field.id,
-            "name": field.name,
-            "field_type": field.field_type,
-            "options": field.options,
-            "is_required": field.is_required,
-            "sort_order": field.sort_order,
-            "value": values.get(field.id, ""),
-        }
-        for field in CustomField.objects.filter(is_active=True)
-    ]
     consent = consent_states(customer)
     granted = [
         fact.occurred_at
@@ -73,7 +57,7 @@ def load_detail(customer: Customer) -> dict:
         "tag_ids": list(
             customer.tags.order_by("name", "id").values_list("id", flat=True)
         ),
-        "custom_fields": custom_fields,
+        "custom_fields": shown_on(ctx, customer),
         "consent": consent,
         "marketing_consent": bool(granted),
         "consent_date": max(granted) if granted else None,
@@ -161,7 +145,7 @@ def list_customers(ctx: OperationContext, params: CustomerListIn) -> dict:
     ),
 )
 def customer_detail(ctx: OperationContext, data: CustomerRefIn) -> dict:
-    return load_detail(find_customer(ctx, data.id, data.customer))
+    return load_detail(ctx, find_customer(ctx, data.id, data.customer))
 
 
 @operation(
