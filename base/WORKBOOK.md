@@ -5930,7 +5930,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   JSON Schema y dice con palabras la unidad de cada importe). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
   cada una con la primera frase de su descripción (su docstring, hasta 160 caracteres), para que el modelo vea la que
   hace de una vez lo que le costaría varias escrituras: sin eso, al cambiar el menú del día con una foto iba elección
-  por elección y no usaba `combo.combo.renew` (hub#5370). Por entorno, `deploy/app-env.json`: en `pre` y en producción,
+  por elección y no usaba `combo.combo.renew` (hub#5370). El catálogo lleva
+  también las tareas de cada app (`tasks.json`, `base/operation_tasks.py`): los flujos hechos de los WORKBOOK, con su
+  título en inglés y las operaciones que usan (la columna «Flujos», `base/workbook_operations.py`); `hub_describe` da en
+  `tasks` las que usan las operaciones pedidas, y sus pasos se siguen pidiendo a `base.help.get`. Un flujo que cita una
+  operación que no existe para `collect_operations`. Por entorno, `deploy/app-env.json`: en `pre` y en producción,
   este asistente en todos los negocios y el chat por servidor apagado.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del

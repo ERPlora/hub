@@ -23,7 +23,7 @@ def contract(name: str, *, kind: str = "query", route: dict | None = ROUTE, desc
     }
 
 
-def catalog_of(folder: Path, *contracts: dict) -> Catalog:
+def catalog_of(folder: Path, *contracts: dict, tasks: dict[str, list[dict]] | None = None) -> Catalog:
     apps: dict[str, dict] = {}
     for one in contracts:
         apps.setdefault(one["name"].split(".")[0], {})[one["name"]] = one
@@ -38,6 +38,7 @@ def catalog_of(folder: Path, *contracts: dict) -> Catalog:
         if one["route"] is None:
             actions["without_route"].append(action)
     (folder / "index.json").write_text(json.dumps(entities))
+    (folder / "tasks.json").write_text(json.dumps({app: [] for app in apps} | (tasks or {})))
     return Catalog(folder)
 
 
@@ -293,6 +294,66 @@ def test_one_operation_alone_is_always_told(tmp_path):
     assert names(shop.describe("shop", ["shop.item.list"])) == ["shop.item.list"]
 
 
+# ── The tasks ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def task(flow_id: str, title: str, *operations: str, steps: bool = True) -> dict:
+    return {"id": flow_id, "title": title, "operations": [*operations], "steps": steps}
+
+
+@pytest.fixture
+def shop(tmp_path) -> Catalog:
+    return catalog_of(
+        tmp_path / "operations",
+        contract("shop.item.list"),
+        contract("shop.item.create", kind="command"),
+        contract("shop.item.sweep", kind="command", route=None),
+        contract("till.sale.create", kind="command"),
+        tasks={
+            "shop": [
+                task("SHOP-F01", "Add an item", "shop.item.list", "shop.item.create"),
+                task("SHOP-F02", "See the items", "shop.item.list", steps=False),
+                task("SHOP-F03", "The items nobody buys go", "shop.item.sweep", steps=False),
+            ],
+            "till": [task("TILL-F01", "Sell an item", "shop.item.list", "till.sale.create")],
+        },
+    )
+
+
+def test_beside_an_operation_come_the_tasks_that_use_it_with_what_each_uses_in_order(shop):
+    assert shop.describe("shop", ["item.create"])["tasks"] == ["SHOP-F01 Add an item: item.list, item.create"]
+    assert shop.describe("shop", ["item.list"])["tasks"] == [
+        "SHOP-F01 Add an item: item.list, item.create",
+        "SHOP-F02 See the items (no steps): item.list",
+        "TILL-F01 Sell an item: item.list, till.sale.create",
+    ]
+
+
+def test_with_no_contract_told_come_all_the_tasks_of_the_app_to_choose_from(shop):
+    """One that only the server does, with no operation the model can call, is not one of them."""
+    assert shop.describe("shop", ["nothing"])["tasks"] == [
+        "SHOP-F01 Add an item: item.list, item.create", "SHOP-F02 See the items (no steps): item.list",
+    ]
+
+
+def test_the_contract_of_an_operation_does_not_repeat_its_tasks(ours):
+    told = ours.describe("appointment", ["appointment.create"])
+    assert "tasks" not in told["operations"]["appointment.appointment.create"]
+    assert (
+        "APPOINTMENT-F01 Book an appointment from the agenda: appointment.list, agenda.lanes, appointment.create"
+        in told["tasks"]
+    )
+
+
+def test_every_task_with_something_to_call_is_told(ours):
+    said = {one.split()[0] for app in ours._apps for one in ours.describe(app, ["no_such_operation"])["tasks"]}
+    callable_ones = {name for operations in ours._apps.values() for name in operations}
+    written = json.loads((ours.directory / "tasks.json").read_text())
+    assert said == {
+        one["id"] for of_app in written.values() for one in of_app if callable_ones & {*one["operations"]}
+    }
+
+
 # ── What the app's other operations are for ─────────────────────────────────────────────────────────────────────
 
 
@@ -332,7 +393,7 @@ def test_what_an_operation_is_for_is_the_first_sentence_of_its_description_on_on
     assert shop.describe("shop", ["list"])["choose_from"] == [f"shop.item.cancel — {purpose}"]
 
 
-@pytest.mark.parametrize("app", ["nothing", "index", "../operations/base"])
+@pytest.mark.parametrize("app", ["nothing", "index", "tasks", "../operations/base"])
 def test_an_app_that_is_not_in_the_catalogue_is_not_found(catalog, app):
     with pytest.raises(NotFound) as caught:
         catalog.describe(app, [])

@@ -1,15 +1,16 @@
 """The catalogue of the Hub's operations, as JSON files: what each one is for, the data it takes and what it answers.
 
 ``manage.py collect_operations`` writes it when the image is built. ``index.json`` lists every app's operations by
-entity, short enough to read first; ``<app>.json`` holds the whole contract of each. All of it comes from the
-operations' own declarations: their schemas, their docstrings and the routes of the API. What an operation says to the
+entity, short enough to read first; ``<app>.json`` holds the whole contract of each; ``tasks.json``, the tasks of each app
+with the operations they use (``base.operation_tasks``). The contracts come from the operations' own declarations: their
+schemas, their docstrings and the routes of the API; the tasks, from the WORKBOOKs. What an operation says to the
 assistant (``ai=``) is not read.
 """
 
 import inspect
 import json
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from django.core.serializers.json import DjangoJSONEncoder
@@ -17,7 +18,12 @@ from django.utils.translation import override
 from live.operations import Operation, registry
 from pydantic.errors import PydanticUserError
 
+from base import operation_tasks
+
 INDEX = "index.json"
+TASKS = "tasks.json"
+#: The files that are no app's contracts.
+OF_ALL = (INDEX, TASKS)
 
 
 class OperationsCatalogError(Exception):
@@ -41,11 +47,11 @@ def write_catalog(directory: Path) -> Collected:
     directory.mkdir(parents=True, exist_ok=True)
     for name, content in files.items():
         (directory / name).write_bytes(content)
-    entries = [entry for name, document in catalog.items() if name != INDEX for entry in document.values()]
+    entries = [entry for name, document in catalog.items() if name not in OF_ALL for entry in document.values()]
     largest = max(files, key=lambda name: len(files[name]))
     return Collected(
         operations=len(entries),
-        apps=len(files) - 1,
+        apps=len(files) - len(OF_ALL),
         with_route=sum(entry["route"] is not None for entry in entries),
         total_bytes=sum(map(len, files.values())),
         largest_file=largest,
@@ -58,12 +64,33 @@ def build_catalog() -> dict[str, dict]:
     with override("en"):
         contracts = {name: _contract(op) for name, op in sorted(registry.items())}
         routes = _routes()
+    tasks = _tasks()
+    used_in = _used_in(tasks)
     apps: dict[str, dict] = defaultdict(dict)
     for name, contract in contracts.items():
-        apps[registry[name].app_label][name] = contract | {"route": routes.get(name)}
-    return {INDEX: {app: _by_entity(entries) for app, entries in apps.items()}} | {
-        f"{app}.json": entries for app, entries in apps.items()
-    }
+        apps[registry[name].app_label][name] = contract | {"route": routes.get(name), "tasks": used_in.get(name, [])}
+    return {
+        INDEX: {app: _by_entity(entries) for app, entries in apps.items()},
+        TASKS: {app: tasks.get(app, []) for app in apps},
+    } | {f"{app}.json": entries for app, entries in apps.items()}
+
+
+def _tasks() -> dict[str, list[dict]]:
+    try:
+        by_app = operation_tasks.tasks_by_app()
+    except operation_tasks.UnknownOperationError as error:
+        raise OperationsCatalogError(str(error)) from error
+    return {app: [asdict(task) | {"operations": [*task.operations]} for task in tasks] for app, tasks in by_app.items()}
+
+
+def _used_in(tasks: dict[str, list[dict]]) -> dict[str, list[dict]]:
+    """The tasks, of any app, each operation takes part in."""
+    used: dict[str, list[dict]] = defaultdict(list)
+    for app in sorted(tasks):
+        for task in tasks[app]:
+            for name in task["operations"]:
+                used[name].append({"id": task["id"], "title": task["title"]})
+    return used
 
 
 def _contract(op: Operation) -> dict:
