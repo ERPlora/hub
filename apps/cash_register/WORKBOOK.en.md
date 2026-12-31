@@ -90,7 +90,7 @@ Tap **Open session** to start the shift with the money in the drawer. In the row
 report to print.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:b071cb767715 -->
+<!-- from WORKBOOK.md sha256:73be3bac2368 -->
 Menu **Cash register**. At the top, the title "Cash register" and the "Open session" button (with a session
 open, tapping it says "There is already an open cash session. Close it before opening another one." and does not
 open the window). Below,
@@ -499,7 +499,7 @@ its float.
 Involved: CASH_REGISTER-F06, F07, F08
 
 ### CASH_REGISTER-F10 Close by itself the drawer forgotten at the end of the day
-<!-- from WORKBOOK.md sha256:a22dc232f2be -->
+<!-- from WORKBOOK.md sha256:b892f4def0b3 -->
 Status: done — the close is applied when opening the next session, and at the cut-off time the Hub does it
 on its own
 Vertical: common
