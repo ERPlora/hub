@@ -135,8 +135,8 @@ test('BASE-F144 — a Chat answer whose key the model does not write goes once, 
     await askForACard(page, 'Contéstale que abrimos a las nueve');
     await expect(card(page)).toContainText(`Text: ${text}`);
     await expect(card(page)).not.toContainText('Client key');
-    await decide(page, 'submit');
-    await expect(lastAnswer(page)).toContainText('Listo.');
+    // Sending a Chat answer is a high-risk write: its card asks for the word, as a person types it.
+    await confirmedWithTheWord(page, 'Listo.');
     expect(JSON.parse(heard(seen)[0])).toMatchObject({ operation: 'chat.message.send', result: { text } });
     expect(psql(`select count(*) from chat_message where text = '${text}'`)).toBe('1');
   } finally {
