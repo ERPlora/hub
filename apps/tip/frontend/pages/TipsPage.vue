@@ -74,7 +74,7 @@ const table = useServerTable({
   narrowed: () => Object.keys(filterQuery.value).length > 0,
 });
 const paging = tablePaging(table);
-const { data: result, status, error, refresh } = useLiveList('tip.tip.list', () => table.query.value as TipListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('tip.tip.list', () => table.query.value as TipListIn, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 
@@ -189,7 +189,7 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       :total="result?.total ?? 0"
       v-bind="paging"
       :entity-label="{ one: $t('tip.list.entity.one'), many: $t('tip.list.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :addable="canAdd"
       :actions="actions"

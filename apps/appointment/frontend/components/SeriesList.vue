@@ -231,7 +231,7 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       :actions="actions"
       :search-placeholder="$t('appointment.series.search')"
       :entity-label="{ one: $t('appointment.series.entity.one'), many: $t('appointment.series.entity.many') }"
-      :loading="list.status.value === 'loading'"
+      :loading="list.pending.value"
       :error="list.status.value === 'error' ? $t('appointment.series.loadError') : undefined"
       :addable="canAdd"
       :labels="{ add: $t('appointment.series.add'), loadError: $t('appointment.series.loadError'), retry: $t('appointment.retry') }"

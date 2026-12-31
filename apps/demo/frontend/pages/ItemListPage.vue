@@ -44,7 +44,7 @@ const table = useServerTable<Sort, 'split'>({
 });
 const paging = tablePaging(table);
 
-const { data: result, status, error, refresh } = useLiveList('demo.item.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('demo.item.list', () => table.query.value, () => table.windows.value);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
@@ -87,7 +87,7 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
         :total="result?.total ?? 0"
         v-bind="paging"
         :page-size-options="PAGE_SIZES"
-        :loading="status === 'loading'"
+        :loading="pending"
         :error="status === 'error' ? error?.message : undefined"
         :addable="canManage"
         :search-placeholder="$t('demo.items.search')"

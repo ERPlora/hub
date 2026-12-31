@@ -30,7 +30,7 @@ const locale = useLocale();
 const business = useBusinessMoney();
 const taxName = useTaxName();
 const term = shallowRef('');
-const { data, status, error } = useLive('inventory.product.list', () => ({
+const { data, pending, error } = useLive('inventory.product.list', () => ({
   search: term.value,
   is_active: true,
   include_sold_out: true,
@@ -89,7 +89,7 @@ useSearchbarName(bar, () => t('sale.pos.searchPlaceholder'));
       </ion-button>
     </div>
     <div
-      v-if="status === 'loading' && !rows.length"
+      v-if="pending && !rows.length"
       class="pos-search__state"
     >
       <ion-spinner />

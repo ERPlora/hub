@@ -3,7 +3,7 @@
 // search) starts again from one window.
 import { type ApiError, type InputOf, type LiveStatus, type OpName, stableJson } from '@erplora/ui/sdk';
 import { MAX_LIMIT, useLiveList, windowsOf } from '@erplora/ui/components';
-import { computed, type ComputedRef, shallowRef, watch } from 'vue';
+import { computed, type ComputedRef, type Ref, shallowRef, watch } from 'vue';
 
 interface Page<Row> {
   rows: Row[];
@@ -18,6 +18,8 @@ export interface LoadMoreList<Row> {
   /** There are rows past the windows open. */
   hasMore: ComputedRef<boolean>;
   status: ComputedRef<LiveStatus>;
+  /** The query of now has no answer yet, whatever the connection says: what the list says it loads by. */
+  pending: Readonly<Ref<boolean>>;
   error: ComputedRef<ApiError | null>;
   loadMore(): void;
   refresh(): void;
@@ -40,7 +42,7 @@ export function useLoadMoreList<Op extends OpName, Row = unknown>(op: Op, query:
   const total = computed(() => page.value?.total);
   const hasMore = computed(() => total.value !== undefined && asked.value < total.value);
   /** Every window asked has answered, so a second tap never asks two windows at once. */
-  const answered = computed(() => page.value?.limit === asked.value && list.status.value !== 'loading');
+  const answered = computed(() => page.value?.limit === asked.value && !list.pending.value);
 
   function loadMore(): void {
     if (hasMore.value && answered.value) count.value += 1;
@@ -51,6 +53,7 @@ export function useLoadMoreList<Op extends OpName, Row = unknown>(op: Op, query:
     total,
     hasMore,
     status: list.status,
+    pending: list.pending,
     error: list.error,
     loadMore,
     refresh: list.refresh,

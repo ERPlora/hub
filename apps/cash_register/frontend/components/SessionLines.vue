@@ -37,7 +37,7 @@ const table = useServerTable({
   maxSearch: 100,
   filters: () => props.query,
 });
-const { data: result, status, error, refresh } = useLiveList('cash_register.movement.list', () => table.query.value as MovementListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('cash_register.movement.list', () => table.query.value as MovementListIn, () => table.windows.value);
 
 const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('cash_register.detail.loadError')) : undefined));
 const when = (row: MovementRow): string => formatDateTime(row.created_at, locale.value, { timeZone: zone.value });
@@ -73,7 +73,7 @@ const columns = computed<DataTableColumn<MovementRow>[]>(() => [
     :sort="table.sort.value"
     :sort-dir="table.dir.value"
     :entity-label="{ one: $t('cash_register.lines.entity.one'), many: $t('cash_register.lines.entity.many') }"
-    :loading="status === 'loading'"
+    :loading="pending"
     :error="tableError"
     :labels="{ loading: $t('cash_register.detail.loading'), retry: $t('cash_register.live.retry') }"
     :columns="columns"

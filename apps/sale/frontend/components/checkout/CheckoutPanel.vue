@@ -114,7 +114,7 @@ const failed = computed(() => !!readError.value && !retrying.value && !chargeOpe
 
 /** The amount to charge; `undefined` until the server has worked it out and the business has said its money (hub#921:
  *  nothing is typed or charged before it, nor the total painted with two decimals that the yen does not have). */
-const total = computed(() => (preview.status.value === 'loading' || !business.value ? undefined : preview.data.value?.total));
+const total = computed(() => (preview.pending.value || !business.value ? undefined : preview.data.value?.total));
 const cashLimit = computed(() => preview.data.value?.cash_limit ?? null);
 /** What the cash limit looks at: the whole operation, also when this is one part of a check. */
 const operationTotal = computed(() => (total.value === undefined ? undefined : (preview.data.value?.operation_total ?? total.value)));
@@ -125,7 +125,7 @@ const methods = computed<PaymentMethodOut[]>(() => chargeableMethods(methodPage.
 
 const partialText = computed(() => {
   const wholeTotal = whole.data.value?.total;
-  if (!partial.value || wholeTotal === undefined || whole.status.value === 'loading') return '';
+  if (!partial.value || wholeTotal === undefined || whole.pending.value) return '';
   return t('sale.checkout.payingPart', { n: lineIds.value.length, total: money(wholeTotal) });
 });
 

@@ -4,16 +4,24 @@ import datetime as dt
 from typing import Annotated, Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import BeforeValidator
 
-from apps.expense.schemas import ExpenseUploadIn, PageIn, Status, money, total
+from apps.expense.schemas import AN_EXPENSE, T_EXPENSE, ExpenseUploadIn, PageIn, Status, money, total
+from base.schemas.assistant import names
 
 ChargeStatus = Literal["missing", "matched", "not_needed"]
 #: The longest description a charge keeps: a bank's own runs to a few lines at most.
 DESCRIPTION_MAX = 300
 #: The most charges one import carries: years of a small business's account, within the request body Django takes.
 ROWS_MAX = 5000
+T_CHARGE = gettext_noop("Bank charge")
+T_STATEMENT = gettext_noop("Bank statement")
+#: Where the names of a charge's status are (``ExpenseConfig.choices``).
+OF_CHARGE = {"choices_of": "charge_status"}
+A_CHARGE = names("expense.charge.get")
+A_STATEMENT = names("expense.statement.get")
 
 
 def _description(value: object) -> object:
@@ -32,7 +40,9 @@ class StatementRowIn(Schema):
 
 class StatementImportIn(Schema):
     name: str = Field(min_length=1, max_length=255, description="The statement file's name, as it was on the device.")
-    rows: list[StatementRowIn] = Field(min_length=1, max_length=ROWS_MAX, description="The statement's charges.")
+    rows: list[StatementRowIn] = Field(
+        min_length=1, max_length=ROWS_MAX, title=gettext_noop("Bank charges"), description="The statement's charges."
+    )
 
 
 StatementStatus = Literal["reading", "read", "not_read"]
@@ -57,6 +67,20 @@ class StatementImportOut(Schema):
 
 
 class StatementRefIn(Schema):
+    id: UUID = Field(title=T_STATEMENT, json_schema_extra=A_STATEMENT)
+
+
+class StatementNameOut(Schema):
+    """What the card of a statement's deletion says of it."""
+
+    id: UUID
+    name: str
+    charges: int = Field(title=gettext_noop("Charges that are deleted"), description="How many charges go with it.")
+
+
+class FoundOut(Schema):
+    """What a write was checked on before its card."""
+
     id: UUID
 
 
@@ -79,7 +103,14 @@ class StatementPage(Schema):
 
 
 class ChargeRefIn(Schema):
+    id: UUID = Field(title=T_CHARGE, json_schema_extra=A_CHARGE)
+
+
+class ChargeNameOut(Schema):
+    """What the card of a write on a charge says of it."""
+
     id: UUID
+    name: str
 
 
 class ChargeUploadIn(ChargeRefIn, ExpenseUploadIn):
@@ -87,7 +118,11 @@ class ChargeUploadIn(ChargeRefIn, ExpenseUploadIn):
 
 
 class ChargeLinkIn(ChargeRefIn):
-    expense_id: UUID = Field(description="The expense already in Expenses that goes with the charge.")
+    expense_id: UUID = Field(
+        title=T_EXPENSE,
+        description="The expense already in Expenses that goes with the charge.",
+        json_schema_extra=AN_EXPENSE,
+    )
 
 
 class CandidatesIn(ChargeRefIn):
@@ -137,7 +172,7 @@ class ChargeOut(Schema):
     description: str
     details: str = Field(description="Who was paid and the bank's remarks, when the statement brings them.")
     amount: int = money("What went out of the account, in cents.")
-    status: ChargeStatus
+    status: ChargeStatus = Field(json_schema_extra=OF_CHARGE)
     expense: ChargeExpenseOut | None
     difference: int | None = money(
         "The charge less its expense's total, in cents, when they differ (a pair linked by hand); none when they agree."
@@ -153,8 +188,8 @@ class ChargeUploadOut(Schema):
 
 class ChargeListIn(PageIn):
     search: str | None = Field(None, max_length=120, description="A piece of the charge's description.")
-    status: ChargeStatus | None = None
-    statement_id: UUID | None = None
+    status: ChargeStatus | None = Field(None, json_schema_extra=OF_CHARGE)
+    statement_id: UUID | None = Field(None, title=T_STATEMENT, json_schema_extra=A_STATEMENT)
     date_from: dt.date | None = Field(None, description="Charged on or after this day.")
     date_to: dt.date | None = Field(None, description="Charged on or before this day.")
     sort: Literal["date", "description", "amount"] = Field("date", description="Column to sort by.")
