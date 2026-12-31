@@ -3953,7 +3953,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:dedfb264751b -->
+<!-- from WORKBOOK.md sha256:87fe0dc2eb37 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3971,6 +3971,7 @@ Steps:
      the person tells something without asking for anything ("3 bottles got broken"), if what they name fits more than
      one record or none for sure, if a required datum is missing that no read gives, or if it can be once or always
      ("we're closed on Friday"). What a read tells, it reads, and it does not ask for what is optional or has a default.
+     What a file they attach says (the lines of a delivery note, an invoice) counts as said by them.
   3. Before each change the "Run this action?" card shows: a sentence that says what will be done and, below, each datum
      that will be sent on its own line, as the screen that keeps it says it: with its label in the person's language,
      amounts with their currency ("Price: €5.90"), dates and times in their language, each option by its name ("Booked
@@ -3997,8 +3998,9 @@ Steps:
 In: the session, the message and the files they attach.
 Out: whatever was accepted, done as if the person did it. Each message counts towards the month's limit (BASE-F104).
 If it fails: as with the other assistant (BASE-F106). If a change is refused, the receipt says why and nothing is
-saved. A file attached before the page was reloaded is no longer there: no card shows and the assistant asks to attach
-it again.
+saved; if the assistant proposes it again, it changes only what the refusal names and keeps the rest of the data, also
+what it took from an attached file. A file attached before the page was reloaded is no longer there: no card shows and
+the assistant asks to attach it again.
 Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106
 
 ### BASE-F107 Pass the master QA of the Hub
