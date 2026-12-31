@@ -12,6 +12,7 @@ import {
   formatMoney,
   formatQuantity,
   InlineFeedback,
+  TextWithCodes,
 } from '@erplora/ui/components';
 import { IonButton, IonIcon } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
@@ -128,7 +129,7 @@ const estimated = (item: DraftItem) => item.kilos === null;
         data-testid="sales-order-deliver-who"
         class="deliver-modal__who"
       >
-        <span>{{ header.name || $t('sales_order.deletedCustomer') }}<template v-if="header.number"> · {{ header.number }}</template></span>
+        <span><TextWithCodes :text="[header.name || $t('sales_order.deletedCustomer'), header.number].filter(Boolean).join(' · ')" /></span>
         <strong v-if="step === 'charge'">{{ price(header.total) }}</strong>
       </p>
 

@@ -284,7 +284,7 @@ async function send(files: File[]): Promise<void> {
         </template>
         <template #number="{ row }">
           <span
-            class="expense-list__wrap"
+            class="expense-list__wrap ep-text-whole"
             data-testid="expense-number"
           >{{ row.number || '—' }}</span>
         </template>
