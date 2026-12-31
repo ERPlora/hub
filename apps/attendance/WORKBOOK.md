@@ -211,10 +211,12 @@ Pasos:
 2. Bajo el botón ve «Al fichar la entrada desde este dispositivo se comprueba tu ubicación.». Pulsa
    «Fichar entrada». Ve «Obteniendo tu ubicación…»; la primera vez el móvil pide permiso.
 3. Dentro del radio, ficha como siempre y la jornada guarda la posición, la precisión y la distancia
-   al local, que **calcula el Hub** (no se fía de la que diga el dispositivo).
+   al local, que **calcula el Hub** (no se fía de la que diga el dispositivo). Bajo el botón ve «Estás a 33 m del
+   lugar de trabajo.».
 4. Fuera del radio no ficha y lo dice: «Estás a 850 m del lugar de trabajo, fuera de los 100 m
    permitidos. Acércate para fichar o ficha en el mostrador.».
-5. La salida nunca se bloquea: se guarda la posición si se puede y, si no, se ficha igual.
+5. La salida nunca se bloquea: se guarda la posición si se puede y, si no, se ficha igual. Con posición, ve la
+   distancia de la salida; sin ella, ninguna (nunca la de la entrada).
 6. En el TPV del mostrador (un dispositivo compartido) nunca se pide la ubicación, aunque el ajuste esté
    activado; tampoco en un navegador en el que nadie ha entrado con su cuenta, que ficha como el mostrador.
 7. Que el dispositivo es personal lo sabe el Hub, nunca lo dice quien ficha: ni la pantalla, ni el

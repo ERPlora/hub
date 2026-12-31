@@ -334,6 +334,34 @@ describe('ClockPage from a personal device when the business asks for the locati
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/attendance/clock_out', query: {}, body: {} }]);
   });
 
+  it('a clock-out without a position shows no distance, not the one of the clock-in', async () => {
+    device.mode = 'personal';
+    const { GeoError } = await import('../lib/geo');
+    geo.getPosition.mockResolvedValueOnce({ lat: 40.4171, lng: -3.7038, accuracy_m: 9.5 }).mockRejectedValueOnce(new GeoError('denied'));
+    const s = await setup(current(), REQUIRED);
+    s.answerBy({
+      '/api/attendance/clock_in': [200, day({ source: 'personal', in_distance_m: 32.8, in_within_radius: true })],
+      '/api/attendance/clock_out': [200, day({ source: 'personal', in_distance_m: 32.8, clock_out_at: '2026-10-06T15:00:00Z', status: 'closed' })],
+    });
+    await click(s.find('attendance-clock-in').element);
+    await flush();
+    expect(s.text('attendance-clock-distance')).toBe('You are 33 m from the workplace.');
+    await click(s.find('attendance-clock-out').element);
+    await flush();
+    expect(s.text('attendance-clock-message')).toBe('Clocked out at 5:00 PM.');
+    expect(s.has('attendance-clock-distance')).toBe(false);
+  });
+
+  it('a clock-out with a position shows its own distance', async () => {
+    device.mode = 'personal';
+    geo.getPosition.mockResolvedValue({ lat: 40.4340, lng: -3.7038, accuracy_m: 9.5 });
+    const s = await setup(OPEN, REQUIRED);
+    s.answerBy({ '/api/attendance/clock_out': [200, day({ in_distance_m: 32.8, out_distance_m: 1911.2, clock_out_at: '2026-10-06T15:00:00Z', status: 'closed' })] });
+    await click(s.find('attendance-clock-out').element);
+    await flush();
+    expect(s.text('attendance-clock-distance')).toBe('You are 1911 m from the workplace.');
+  });
+
   it('follows the device: made personal while the page is open, it asks from the next clock-in', async () => {
     geo.getPosition.mockResolvedValue({ lat: 40.4173, lng: -3.7038, accuracy_m: 9.5 });
     const s = await setup(current(), REQUIRED);
