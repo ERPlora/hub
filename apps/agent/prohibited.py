@@ -173,6 +173,8 @@ GROUPS = (
                     "email_inbox.draft.send_now",
                     "email_inbox.draft.schedule",
                     "sale.email.send",
+                    "invoice.email.send",
+                    "invoice.quote_email.send",
                 ),
             ),
         ),

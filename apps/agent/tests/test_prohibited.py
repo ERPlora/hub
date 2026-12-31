@@ -25,7 +25,7 @@ NEVER = {
     "redsys.settings.set_key",
     "email_inbox.account.connect", "email_inbox.account.update",
     "email_inbox.message.send", "email_inbox.message.retry", "email_inbox.draft.send", "email_inbox.draft.send_now",
-    "email_inbox.draft.schedule", "sale.email.send",
+    "email_inbox.draft.schedule", "sale.email.send", "invoice.email.send", "invoice.quote_email.send",
     "customer.health.detail", "customer.health.update",
     "base.hub.reset", "base.blueprint.export", "base.hub.dump_link",
 }  # fmt: skip
