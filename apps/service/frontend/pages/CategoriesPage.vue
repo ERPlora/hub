@@ -26,7 +26,7 @@ const canDelete = computed(() => session.can('service.delete_category'));
 
 const table = useServerTable({ operation: 'service.category.list', sort: 'sort_order' });
 const paging = tablePaging(table);
-const { data: result, status, error, refresh } = useLiveList('service.category.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('service.category.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<CategoryOut>[]>(() => [
@@ -110,7 +110,7 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryOut }): vo
       :total="result?.total ?? 0"
       v-bind="paging"
       :entity-label="{ one: $t('service.categories.entity.one'), many: $t('service.categories.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('service.categories.loadError') : undefined"
       :addable="canAdd"
       :row-clickable="canChange"

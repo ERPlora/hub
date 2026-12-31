@@ -47,6 +47,8 @@ export interface LiveWindows<Row> {
   /** The windows asked, in order. */
   windows: ComputedRef<ListWindow[]>;
   status: ComputedRef<LiveStatus>;
+  /** Some window has no answer for its query of now yet, whatever the connection says: what a table says it loads by. */
+  pending: ComputedRef<boolean>;
   error: ComputedRef<ApiError | null>;
   /** Opens the next window (only once the last one answered; a planned list grows by its plan). */
   loadMore(): void;
@@ -148,6 +150,7 @@ export function useLiveWindows<Op extends OpName, Row = unknown>(
     return 'live';
   });
 
+  const pending = computed(() => all.value.some((live) => live.pending.value));
   const error = computed(() => all.value.map((live) => live.error.value).find((e): e is ApiError => !!e) ?? null);
 
   function loadMore(): void {
@@ -155,9 +158,9 @@ export function useLiveWindows<Op extends OpName, Row = unknown>(
     // A window asked for and not opened yet counts as loading too.
     if (windows.value.length !== all.value.length) return;
     const last = all.value.at(-1);
-    if (!hasMore.value || !last?.data.value || last.status.value === 'loading') return;
+    if (!hasMore.value || !last?.data.value || last.pending.value) return;
     count.value += 1;
   }
 
-  return { rows, total, hasMore, windows, status, error, loadMore, refresh: () => first.refresh() };
+  return { rows, total, hasMore, windows, status, pending, error, loadMore, refresh: () => first.refresh() };
 }

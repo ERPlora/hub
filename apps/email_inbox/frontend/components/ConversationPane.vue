@@ -243,7 +243,7 @@ defineExpose({ flush, showWritten });
         :zone="zone"
         :messages="messages.data.value?.rows ?? []"
         :notes="notes?.rows ?? []"
-        :loading="messages.status.value === 'loading'"
+        :loading="messages.pending.value"
         :error="threadError"
         :has-more="view.hasMore.value"
         :actions="canReply && !moving"

@@ -107,7 +107,7 @@ function clearQuery(): void {
 /** What the list reads, but its page: the day, unless a search looks through the whole book. */
 const listParams = () => ({ ...query.value, ...table.query.value });
 const tableLink = listLink('reservation.reservation.list', listParams);
-const { data: result, status, error, refresh } = useLiveList('reservation.reservation.list', listParams, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('reservation.reservation.list', listParams, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const guestOf = (row: ReservationOut): string => row.guest_name || t('reservation.erasedCustomer');
@@ -267,7 +267,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('reservation.list.entity.one'), many: $t('reservation.list.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('reservation.list.loadError') : undefined"
       :filter-errors="filterErrors"
       :addable="canAdd"

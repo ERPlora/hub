@@ -64,7 +64,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('service.package.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('service.package.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<PackageOut>[]>(() => [
@@ -209,7 +209,7 @@ function onRowClick(row: PackageOut): void {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('service.packages.entity.one'), many: $t('service.packages.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('service.packages.loadError') : undefined"
       :addable="canAdd && !deletedView"
       :row-clickable="deletedView ? canSeeSales : canChange"

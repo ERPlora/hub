@@ -47,7 +47,7 @@ function useThread(conversationId: string) {
 
   return {
     thread,
-    loading: computed(() => newest.status.value === 'loading' || earlier.value === 'loading'),
+    loading: computed(() => newest.pending.value || earlier.value === 'loading'),
     failed: computed(() => newest.status.value === 'error' || earlier.value === 'failed'),
     loadEarlier,
     retry: () => (earlier.value === 'failed' ? loadEarlier() : newest.refresh()),

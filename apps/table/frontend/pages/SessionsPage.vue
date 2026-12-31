@@ -86,7 +86,7 @@ function onSegment(event: CustomEvent<{ value?: string | number }>): void {
   if (SEGMENTS.includes(value)) segment.value = value;
 }
 
-const { data: result, status, error, refresh } = useLiveList('table.session.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('table.session.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const tableOf = (row: SessionOut): string => (row.table_number ? t('table.tableLabel', { number: row.table_number }) : t('table.sessions.noTable'));
@@ -268,7 +268,7 @@ async function confirmDelete(): Promise<void> {
       :total="result?.total ?? 0"
       v-bind="paging"
       :entity-label="{ one: $t('table.sessions.entity.one'), many: $t('table.sessions.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('table.sessions.loadError') : undefined"
       :actions="actions"
       :search-placeholder="$t('table.sessions.search')"

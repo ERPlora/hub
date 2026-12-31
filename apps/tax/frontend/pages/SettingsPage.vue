@@ -33,7 +33,7 @@ const locale = useLocale();
 const session = useSession();
 const locked = computed(() => !session.can('tax.manage'));
 
-const { data: settings, status, error, refresh } = useLive('tax.settings.get', {});
+const { data: settings, status, pending: reading, error, refresh } = useLive('tax.settings.get', {});
 const { run: update, pending, error: saveError } = useCommand('tax.settings.update');
 
 /** The region being chosen and the one the server keeps. */
@@ -98,7 +98,7 @@ async function save(): Promise<void> {
   >
     <div class="tax-settings">
       <p
-        v-if="chosen === undefined && status === 'loading'"
+        v-if="chosen === undefined && reading"
         class="tax-settings__state"
         data-testid="tax-settings-loading"
       >

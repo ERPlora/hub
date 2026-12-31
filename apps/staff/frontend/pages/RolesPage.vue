@@ -53,6 +53,7 @@ function filterParams(values: DataTableFilters): Partial<RoleListIn> {
 const {
   data: result,
   status,
+  pending,
   error,
   refresh,
 } = useLiveList(
@@ -143,7 +144,7 @@ function openForm(role: RoleOut): void {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('staff.roles.entity.one'), many: $t('staff.roles.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? error?.message : undefined"
       :addable="canManage"
       :row-clickable="canManage"

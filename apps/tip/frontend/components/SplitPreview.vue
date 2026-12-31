@@ -37,7 +37,7 @@ const today = useBusinessToday();
 /** The day picked, in the address; none: the business's day. */
 const day = useAddressDay('day', () => today.value);
 
-const { data, status, error, refresh } = useLive('tip.policy.preview', () => ({ day: day.value }));
+const { data, status, pending, error, refresh } = useLive('tip.policy.preview', () => ({ day: day.value }));
 const pool = useLive('tip.pool.get', () => ({ day: day.value }));
 /** The day picked, approved: what was fixed then, which no failure of the preview takes off the screen. */
 const fixed = computed<PoolOut | undefined>(() => (pool.data.value?.settled && pool.data.value.day === day.value ? pool.data.value : undefined));
@@ -142,7 +142,7 @@ const figures = computed(() =>
       :page-size="100"
       :page-size-chooser="false"
       :entity-label="{ one: $t('tip.split.preview.entity.one'), many: $t('tip.split.preview.entity.many') }"
-      :loading="status === 'loading' && !fixed"
+      :loading="pending && !fixed"
       :error="tableError"
       :labels="{ loading: $t('tip.split.preview.loading'), loadError: $t('tip.split.preview.loadError'), retry: $t('sale.live.retry') }"
       :columns="columns"
