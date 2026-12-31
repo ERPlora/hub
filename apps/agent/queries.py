@@ -186,7 +186,7 @@ def get_usage(ctx: OperationContext, data: AgentUsageIn) -> dict:
     ai=AI(
         description=(
             "Says how much the business's agent (what works on its own when nobody is there; not you, the assistant) thinks "
-            "each reply: normal, or deep, whose replies count as two of the month's."
+            "each reply: normal or deep. A deep reply counts as two of the month's."
         ),
         asks={
             "en": ("how much does the agent think?", "is the agent on normal or deep?"),

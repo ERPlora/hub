@@ -82,8 +82,8 @@ def unassign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     input=SettingsUpdateIn,
     output=SettingsOut,
     ai={
-        "description": "Choose how much the business's agent thinks each reply, everywhere it works: normal, or deep, whose "
-        "replies count as two of the month's. Say so before turning deep on.",
+        "description": "Choose how much the business's agent thinks each reply, everywhere it works: normal or deep. A deep "
+        "reply counts as two of the month's: say so before turning it on.",
         "risk": "normal",
         "asks": {
             "en": ("make the agent think more", "put the agent back to normal"),
