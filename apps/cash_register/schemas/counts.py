@@ -39,7 +39,7 @@ def counts_something(denominations, total: int | None) -> bool:
 
 
 class Denominations(Closed):
-    bills: dict[FaceValue, Pieces] = Field(title=gettext_noop("Notes"),
+    bills: dict[FaceValue, Pieces] = Field(title=gettext_noop("Banknotes"),
         default_factory=dict,
         description="Notes: face value in major units («50») → how many.",
     )

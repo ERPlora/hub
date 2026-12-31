@@ -462,7 +462,7 @@ msgctxt "cash register report"
 msgid "Cash closing (Z)"
 msgstr "Cierre de caja (Z)"
 
-msgid "Notes"
+msgid "Banknotes"
 msgstr "Billetes"
 
 msgid "Coins"
