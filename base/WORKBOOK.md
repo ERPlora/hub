@@ -306,7 +306,7 @@ Pulsar un archivo lo abre en el visor, con su nombre, «Descargar» y «Cerrar»
 
 ### Empleados · Personal
 Lo que se abre con «Empleados» en el menú lateral: la primera pestaña de abajo, «Personal», con las plazas del plan,
-«Invitar en erplora.com» para quien administra (en la app instalada, en el navegador del dispositivo; en la de Google Play no está), «Las personas se invitan, se les cambia el rol y se quitan en
+«Invitar en erplora.com» para el propietario y el administrador (en la app instalada, en el navegador del dispositivo; en la de Google Play no está), «Las personas se invitan, se les cambia el rol y se quitan en
 erplora.com, en «Miembros» del negocio.» y la tabla de personas (en el móvil, cada persona y su estado; lo demás, al abrir la fila). Las otras
 pestañas: «Roles» y, solo para quien administra, «API keys» y «Aprobaciones»; cada una en la dirección, así que
 «Atrás» sale de Empleados.
@@ -851,7 +851,7 @@ Implicados: BASE-F135, BASE-F40
 
 ### BASE-F11 Ir a erplora.com a gestionar o mejorar el plan
 Estado: hecho
-Actor: propietario, administrador, responsable
+Actor: propietario, administrador
 Pantalla: El menú lateral, «Mejorar plan», «Gestionar en erplora.com»
 Pasos:
   1. Al pie del menú lateral, bajo el código QR y alineado con él, está «Mejorar plan». Solo lo ve el
@@ -861,9 +861,10 @@ Pasos:
   2. Lo pulsa: se abre en una pestaña nueva la página del plan de este negocio en erplora.com, ya dentro con su
      cuenta: no vuelve a escribir la contraseña aunque ese navegador no tuviera abierta la sesión de erplora.com. Igual
      desde cualquier otro «Mejorar plan» del Hub: Sistema, Empleados, Apps y el panel del asistente.
-  3. El propietario, el administrador o el encargado que entró con su cuenta tiene además, al pie del menú (justo
-     debajo de «Mejorar plan», si lo tiene), «Gestionar en erplora.com», con el icono de enlace externo (en el menú
-     plegado, solo el icono).
+  3. El propietario o el administrador que entró con su cuenta tiene además, al pie del menú (justo debajo de «Mejorar
+     plan», si lo tiene), «Gestionar en erplora.com», con el icono de enlace externo (en el menú plegado, solo el
+     icono). Son quienes gestionan el negocio en erplora.com, por el rol con el que se les invitó allí: un rol propio
+     del negocio no lo da ni lo quita.
      No vende: también está en la app instalada, salvo en la de Google Play.
   4. Lo pulsa: se abre este negocio en el panel de erplora.com, ya dentro con su cuenta, en una pestaña nueva; en la
      app instalada, en el navegador del dispositivo. El Hub se queda donde estaba.
@@ -875,8 +876,9 @@ app instalada no consigue abrir el navegador, lo dice: «No se ha podido abrir e
 pase no llega (el servidor da un error o no contesta en 8 segundos), se abre la dirección de siempre: erplora.com pide
 entrar con la cuenta y sigue hasta el mismo sitio. Si el navegador bloquea la pestaña nueva, abre esa dirección el
 propio enlace. Con el pase gastado o pasado el minuto, erplora.com lo dice y ofrece entrar y seguir allí; a una cuenta
-que ya no es de este negocio le dice que no lo es (ACCOUNTS-F29). Un empleado, una sesión abierta con PIN o con la placa
-y la app de Google Play no tienen «Gestionar en erplora.com». Quien no es el propietario no tiene «Mejorar plan» en
+que ya no es de este negocio le dice que no lo es (ACCOUNTS-F29). El encargado, el empleado y la gestoría no tienen
+«Gestionar en erplora.com»: en erplora.com solo abren el negocio, y allí les diría que no tienen permiso para
+gestionarlo. Tampoco lo tienen una sesión abierta con PIN o con la placa ni la app de Google Play. Quien no es el propietario no tiene «Mejorar plan» en
 ningún sitio del Hub, ni la Tienda de erplora.com: el administrador, el encargado y el empleado no compran. En el negocio
 propio de ERPlora, que no tiene plan ni compra nada, tampoco los tiene su propietario; «Gestionar en erplora.com», sí.
 Implicados: BASE-F40, BASE-F104, ACCOUNTS-F29, BASE-F132
@@ -5580,7 +5582,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   caducaría en un minuto y lo leería cualquier script: `signing.dumps({user, hub, next, nonce}, key=INTERNAL_SHARED_SECRET,
   salt="erplora.hub-pass.v1")`, y devuelve `SAAS_URL/hub-pass/?pass=…`. Solo en una sesión abierta con la cuenta
   (`_session_account`; si no, `base.saas_pass_needs_account`: nunca PIN, placa ni demo); `next=business`, además, con
-  `base.open_management` (`base.saas_pass_needs_management`); `next=plan`, nunca en el hub de ERPlora (409
+  `base.open_management`, solo del propietario y del administrador (`base.saas_pass_needs_management`); `next=plan`, nunca en el hub de ERPlora (409
   `base.saas_pass_no_plan`); sin secreto, 503 `base.saas_pass_unavailable`, porque el
   firmante de Django caería en `SECRET_KEY`. No se consulta al SaaS (PLAN-SAAS §2) y el pase no va a ningún log.
   `base/frontend/lib/saas-pass.ts` (`useSaasPass`) es la segunda puerta de salida del Hub: abre `about:blank` dentro del
@@ -5603,9 +5605,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `tests/e2e/base-chrome.spec.ts`, `tests/e2e/base-assistant.spec.ts` y `tests/e2e/whatsapp-inbox-plan-cap.spec.ts`.
 - `base/spa.py` incrusta en `hub-home` `access` (`credential`, `switch_user`, `idle_minutes`) y `preferences` (la
   apariencia propia); `plan_url` y `account_url` solo en una sesión abierta con la cuenta
-  (gh:hub#2506), y `manage_url` (`SAAS_URL/dashboard/businesses/<id del hub>`, BASE-F11) además solo con el permiso
-  `base.open_management` (propietario y administrador por `base.*`; el encargado, a mano en `base/apps.py`: no tiene
-  `base.administer_hub`). Lo que es solo del propietario es `base.own_business` (`OWNER_ONLY` de `base/permissions.py`):
+  (gh:hub#2506), y `manage_url` (`SAAS_URL/dashboard/businesses/<id del hub>`, BASE-F11) y `members_url` (sus
+  «Miembros») además solo con el permiso `base.open_management`: del propietario y del administrador por `base.*`, que son
+  a quienes erplora.com deja gestionar el negocio (al encargado, al empleado y a la gestoría les dice «No tienes permiso
+  para gestionar este negocio»). Lo da solo el rol de la invitación (`INVITATION_ONLY` de `base/permissions.py`): un rol
+  del negocio no lo tiene entre los suyos (`grantable`), y `access_for` se lo suma al administrador que tiene uno, porque
+  erplora.com no conoce los roles del negocio. Lo que es solo del propietario es `base.own_business` (`OWNER_ONLY` de `base/permissions.py`):
   `permissions_of_role` da al propietario todo lo declarado y al administrador todo menos eso, y ninguna app lo da a
   otro rol (`base/tests/test_permissions.py`). Lo exigen `base.hub.reset`, `base.hub.dumps` y `base.hub.dump_link`, y
   en la pantalla, «Mejorar plan», la Tienda y «Restablecer el negocio» con «Copias de los datos»
@@ -6089,7 +6094,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   queda en el fichero. Los flujos se publican como los de un módulo, en las pantallas que la persona ve y solo si su rol
   los hace: de los roles que nombra `Actor:` (gestoría, empleado, responsable, administrador y propietario, `ROLES` de
   `base/platform_screens.py`, msgids `pgettext("workbook", …)`), `permission_of` toma el que menos puede y pide lo que
-  tiene ese rol y no tienen los de abajo (`base.view_home`, `base.open_management`, `base.administer_hub` o
+  tiene ese rol y no tienen los de abajo (`base.view_home`, `base.view_team_contact`, `base.administer_hub` o
   `base.own_business`); lo que no es un rol (soporte, el sistema, cualquiera del negocio) no cuenta, y un flujo sin
   ninguno le sale a quien ve su pantalla. Un rol propio recibe los flujos de lo que puede, por el mismo permiso. La
   ayuda de un módulo no mira el `Actor:`: la recibe entera quien lo abre. Las rutas de `base` no llevan `meta.app`: las que tienen ayuda llevan `help: true`

@@ -317,9 +317,9 @@ extension always shows whole; on a phone, the size and the date go under the nam
 the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
 
 ### Employees · Staff
-<!-- from WORKBOOK.md sha256:131bdc1ace27 -->
+<!-- from WORKBOOK.md sha256:c09a5761b418 -->
 What "Employees" in the side menu opens: the first tab at the bottom, "Staff", with the plan's places, "Invite on
-erplora.com" for whoever runs the business (in the installed app, in the device's browser; the Google Play copy does not have it), "People are invited, given a role and removed on erplora.com, in
+erplora.com" for the owner and the administrator (in the installed app, in the device's browser; the Google Play copy does not have it), "People are invited, given a role and removed on erplora.com, in
 “Members” of the business." and the table of people (on a phone, each person and their status; the rest, when the row opens). The other tabs: "Roles" and,
 only for whoever runs the business, "API keys" and "Approvals"; each one in the address, so "Back" leaves
 Employees.
@@ -890,9 +890,9 @@ knew: "Could not load notifications" with "Retry".
 Involved: BASE-F135, BASE-F40
 
 ### BASE-F11 Go to erplora.com to manage or upgrade the plan
-<!-- from WORKBOOK.md sha256:27a1d934db64 -->
+<!-- from WORKBOOK.md sha256:35ed8fedd27e -->
 Status: done
-Actor: owner, administrator, manager
+Actor: owner, administrator
 Screen: The side menu, "Upgrade plan", "Manage on erplora.com"
 Steps:
   1. At the foot of the side menu, under the QR code and lined up with it, is "Upgrade plan". Only the owner
@@ -902,9 +902,10 @@ Steps:
   2. They tap it: this business's plan page on erplora.com opens in a new tab, already signed in with their
      account: they do not type the password again even if that browser did not have the erplora.com session open. The
      same from any other "Upgrade plan" of the Hub: System, Employees, Apps and the assistant's panel.
-  3. The owner, the administrator or the manager who came in with their account also has, at the foot of the menu
-     (right below "Upgrade plan", if they have it), "Manage on erplora.com", with the external link icon (on the folded
-     menu, only the icon).
+  3. The owner or the administrator who came in with their account also has, at the foot of the menu (right below
+     "Upgrade plan", if they have it), "Manage on erplora.com", with the external link icon (on the folded menu, only the
+     icon). They are the ones who manage the business on erplora.com, by the role they were invited with there: a role
+     of the business's own neither gives it nor takes it away.
      It does not sell: the installed app has it too, except the Google Play one.
   4. They tap it: this business opens on erplora.com's panel, already signed in with their account, in a new tab; in
      the installed app, in the device's browser. The Hub stays where it was.
@@ -916,8 +917,10 @@ does nothing). If the installed app cannot open the browser, it says so: "Could 
 pass does not come (the server gives an error or does not answer in 8 seconds), the usual address opens: erplora.com
 asks to sign in with the account and goes on to the same place. If the browser blocks the new tab, the link itself opens
 that address. With the pass spent or the minute gone, erplora.com says so and offers to sign in and go on there; to an
-account that no longer belongs to this business it says it does not (ACCOUNTS-F29). An employee, a session opened with
-a PIN or with the badge and the Google Play app do not have "Manage on erplora.com". Whoever is not the owner has no
+account that no longer belongs to this business it says it does not (ACCOUNTS-F29). The manager, the employee and the
+accountancy firm do not have "Manage on erplora.com": on erplora.com they only open the business, and there it would
+tell them they do not have permission to manage it. Nor do a session opened with a PIN or with the badge and the Google
+Play app. Whoever is not the owner has no
 "Upgrade plan" anywhere in the Hub, nor erplora.com's Store: the administrator, the manager and the employee do not buy.
 In ERPlora's own business, which has no plan and buys nothing, its owner has neither; "Manage on erplora.com", yes.
 Involved: BASE-F40, BASE-F104, ACCOUNTS-F29, BASE-F132
