@@ -17,8 +17,8 @@ FROM_SALE_TOLD = (
     "that ticket (the sale's invoice_id)."
 )
 SUBSTITUTE_TOLD = (
-    "Give a customer the full invoice of their ticket: a full invoice (F3) that replaces the ticket (by its id or "
-    "number), with the ticket's very figures; the ticket is not touched. It needs the customer's name, tax ID and "
+    "Give a customer the full invoice of their ticket (by its id or number): a full invoice (F3) that replaces it, "
+    "with the ticket's very figures. The ticket is not touched. It needs the customer's name, tax ID and "
     "address: what is left out comes from their customer card, and one that neither gives refuses it, so ask the "
     "customer for it before. A ticket has one full invoice: asking again answers it without issuing another."
 )

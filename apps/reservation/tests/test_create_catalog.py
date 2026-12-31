@@ -8,8 +8,8 @@ from base.operations_told import Catalog
 
 CREATE = "reservation.reservation.create"
 CREATE_TOLD = (
-    "Take a reservation: the guest (a customer card, or a name and phone), the day, the time and how many come; "
-    "optionally the table, how long it is kept, the source and notes. Every reservation needs the guest's phone unless "
+    "Take a reservation: the guest (a customer card, or a name and phone), the day, the time and how many come. "
+    "Optionally the table, how long it is kept, the source and notes. Every reservation needs the guest's phone unless "
     "the restaurant turned that off (require_phone of reservation.settings.get), and an email only when it turned that "
     "on (require_email); those of the chosen customer card count. When neither the request nor the card gives one that "
     "is needed, ask the guest's before offering the booking: without it the booking is refused."
