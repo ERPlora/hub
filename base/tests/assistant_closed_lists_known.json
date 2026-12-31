@@ -24,9 +24,6 @@
     "verifactu.stats.contingency_summary": {"severity": ["danger", "ok"]}
   },
   "undeclared": {
-    "base.docs.search": ["results[].source"],
-    "base.profile.get": ["role"],
-    "base.profile.update": ["role"],
     "invoice.invoice.by_source": ["invoice.customer_id_type", "invoice.invoice_type", "invoice.rectification_kind", "invoice.rectifications[].invoice_type", "invoice.rectifications[].status", "invoice.rectifies.invoice_type", "invoice.rectifies.status", "invoice.source_type", "invoice.status", "invoice.substituted_by.invoice_type", "invoice.substituted_by.status", "invoice.substitutes.invoice_type", "invoice.substitutes.status"],
     "invoice.invoice.create": ["customer_id_type", "invoice_type", "rectification_kind", "rectifications[].invoice_type", "rectifications[].status", "rectifies.invoice_type", "rectifies.status", "source_type", "status", "substituted_by.invoice_type", "substituted_by.status", "substitutes.invoice_type", "substitutes.status"],
     "invoice.invoice.create_from_sale": ["invoice.customer_id_type", "invoice.invoice_type", "invoice.rectification_kind", "invoice.rectifications[].invoice_type", "invoice.rectifications[].status", "invoice.rectifies.invoice_type", "invoice.rectifies.status", "invoice.source_type", "invoice.status", "invoice.substituted_by.invoice_type", "invoice.substituted_by.status", "invoice.substitutes.invoice_type", "invoice.substitutes.status"],

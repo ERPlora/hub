@@ -33,7 +33,9 @@ class ProfileOut(Schema):
         description=(
             "The role that rules what the person may do here, by its name: the business's own as it named it, else "
             "their invitation's in the reader's language; empty without one."
-        )
+        ),
+        # Already a name: a mark of its own keeps the choices of a member's role, which are codes, from naming it.
+        json_schema_extra={"choices_of": "role_name"},
     )
     has_pin: bool
     current_pin_length: int | None = Field(description="How many digits the person's PIN has; null without one.")
