@@ -6,7 +6,8 @@ permissions its steps ask for (WORKBOOK «Para quien lo mantiene»). Pure: no da
   it points at. There is no index into a list: the old engine could not walk one either.
 - A **template** is text with ``{{path}}`` inside; it is always text, and a missing field is empty. Each datum goes
   in as the code keeps it («true», an ISO day, an amount in cents), for a machine; a text a person reads passes a
-  ``say`` that writes each one in words (``queries.values.words_for``, FLOW-F28 and F31).
+  ``say`` that writes each one in words (``queries.values.words_for``, FLOW-F28 and F31), and a text an action keeps, one
+  that writes its amounts as money (``queries.values.says_of``, FLOW-F11).
 - A **condition** is ``{path: {operator: value}}``, every comparison at once. A field that is not there
   never matches, except with ``exists: false``.
 - A **schedule** is every day, week (``weekday``, Monday 0) or month (``day``) at ``time``, read in the
@@ -53,8 +54,8 @@ _SEGMENT = r"[A-Za-z_][A-Za-z0-9_]*"
 PATH_RE = re.compile(rf"^(?:{'|'.join(ROOTS)})(?:\.{_SEGMENT})+$")
 TEMPLATE_RE = re.compile(r"\{\{\s*([^{}]*?)\s*\}\}")
 _MISSING = object()
-#: How a text says the datum ``value`` its path names: ``say(path, value) -> text``.
-Say = Callable[[str, Any], str]
+#: How a text says the datum ``value`` its path names: ``say(path, value)``, its words or the value to leave as it is.
+Say = Callable[[str, Any], Any]
 
 
 def is_path(text: Any) -> bool:
@@ -86,7 +87,7 @@ def resolve(value: Any, data: dict, say: Say | None = None) -> Any:
         found = lookup(value, data)[1]
         return found if say is None or found is None else say(value, found)
     if TEMPLATE_RE.search(value):
-        written = say or (lambda _path, datum: _text(datum))
+        written = say or (lambda _path, datum: datum)
         return TEMPLATE_RE.sub(lambda match: _said(written, match.group(1), data), value)
     return value
 
@@ -109,7 +110,7 @@ def _values(item: Any, data: dict, say: Say | None) -> list[Any]:
 def _said(say: Say, path: str, data: dict) -> str:
     """The datum ``path`` names, as ``say`` writes it; a missing one, empty."""
     found = lookup(path, data)[1]
-    return "" if found is None else say(path, found)
+    return "" if found is None else _text(say(path, found))
 
 
 def references(value: Any) -> list[str]:

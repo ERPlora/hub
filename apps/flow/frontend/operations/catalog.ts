@@ -6,6 +6,9 @@ export interface EventChoiceOut {
   label: string;
 }
 
+/** What a datum an event brings is: an amount in cents, a value of a list… */
+export type DatumKind = 'amount' | 'choice' | 'yes_no' | 'date' | 'time' | 'date_time' | 'number' | 'id' | 'text' | 'empty';
+
 export interface CatalogEventOut {
   name: string;
   app: string;
@@ -13,8 +16,8 @@ export interface CatalogEventOut {
   /** The data it brings that only take the values of a list, by name (`direction`); absent or empty: none. */
   choices?: Record<string, EventChoiceOut[]>;
   /** Of an event read by its name (`names`), the data it brought the last time, by path, each with its name on the
-   *  screens; empty: it has not happened here or brought nothing; `null` or absent: not read by its name. */
-  data?: Record<string, string> | null;
+   *  screens and what it is; empty: it has not happened here or brought nothing; `null` or absent: not read by its name. */
+  data?: Record<string, { name: string; kind: DatumKind }> | null;
 }
 
 /** What each value of a list is. */
