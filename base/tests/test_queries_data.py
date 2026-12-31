@@ -361,7 +361,7 @@ def test_every_app_on_is_listed_with_what_of_it_travels_and_how_many_rows(owner)
         ("inventory.product_field", "Campos personalizados: Productos", 0, False),
         ("inventory.category", "Categorías de productos", 6, False),
         ("inventory.product", "Productos", 16, False),
-        ("inventory.product_field_value", "Valores de campos personalizados: Productos", 0, False),
+        ("inventory.product_field_value", "Valores de los campos personalizados: Productos", 0, False),
     ]
     assert [(part.key, part.personal) for part in apps["customer"].datasets] == [
         ("customer.customer_field", False),
