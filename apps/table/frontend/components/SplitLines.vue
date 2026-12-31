@@ -17,7 +17,7 @@ const emit = defineEmits<{ toggle: [lineId: string]; confirm: []; back: [] }>();
 
 const locale = useLocale();
 const money = useBusinessMoney();
-const { data, status, error } = useLive('sale.order.get', () => ({ order_id: props.orderId }));
+const { data, pending, error } = useLive('sale.order.get', () => ({ order_id: props.orderId }));
 const lines = computed(() => data.value?.lines ?? []);
 </script>
 
@@ -25,7 +25,7 @@ const lines = computed(() => data.value?.lines ?? []);
   <div class="table-split">
     <p>{{ $t('table.split.hint') }}</p>
     <p
-      v-if="status === 'loading' && !data"
+      v-if="pending && !data"
       class="table-split__loading"
       data-testid="table-sheet-split-loading"
     >

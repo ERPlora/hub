@@ -67,7 +67,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('table.table.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('table.table.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 // The zones of the filter and of the form (a room has a handful).
@@ -168,7 +168,7 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       :total="result?.total ?? 0"
       v-bind="paging"
       :entity-label="{ one: $t('table.tables.entity.one'), many: $t('table.tables.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('table.tables.loadError') : undefined"
       :filter-errors="filterErrors"
       :addable="canAdd"

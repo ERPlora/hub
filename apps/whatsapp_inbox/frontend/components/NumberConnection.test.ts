@@ -224,7 +224,7 @@ describe('NumberConnection: disconnecting (WHATSAPP_INBOX-F02)', () => {
     const dialog = s.inDoc('whatsapp-inbox-number-disconnect-dialog');
     expect(dialog?.getAttribute('aria-label')).toBe('Disconnect the WhatsApp number?');
     expect(dialog?.textContent).toContain('+34 910 000 000');
-    expect(dialog?.textContent).toContain('The conversations kept stay.');
+    expect(dialog?.textContent).toContain('Your saved conversations are kept.');
     expect(s.paths()).toEqual([]);
     (s.inDoc('whatsapp-inbox-number-disconnect-dialog-submit') as HTMLElement).click();
     await settle();

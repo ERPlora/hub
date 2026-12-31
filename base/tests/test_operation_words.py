@@ -82,7 +82,7 @@ def test_a_record_with_a_currency_of_its_own_says_where_it_is_read():
 
 def test_the_words_of_every_operation_are_as_the_read_answers_them():
     for name in list(registry):
-        OperationWordsOut.model_validate({"risk": risk_of(name), "fields": words_of(name)})
+        OperationWordsOut.model_validate({"risk": risk_of(name), "fields": words_of(name), "money": {"currency": "EUR", "decimals": 2}})
 
 
 def test_an_operation_that_does_not_exist_is_not_found():

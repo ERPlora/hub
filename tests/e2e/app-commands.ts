@@ -1,8 +1,9 @@
 // Apps' own commands as a spec runs them: turning on the apps it needs, waiting while the worker sets one up, and
 // turning off afterwards what it turned on.
-import { type BrowserContext, expect } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
 
 import { turnOffRecorded, turnOnRecording } from './apps-turned-on';
+import { login } from './login';
 import { api } from './hub-api';
 
 /** How long the run's worker may take to make an app's tables in a business's own database: its tick, the
@@ -54,5 +55,26 @@ export async function turnOffTurnedOn(context: BrowserContext, origin: string, t
   await turnOffRecorded(turnedOn, async (app) => {
     const off = await api(context, origin, 'POST', '/apps/disable', { app });
     expect(off.status, `turn off ${app}: ${JSON.stringify(off.data)}`).toBe(200);
+  });
+}
+
+/** For the specs of one file: turns on in `origin`, before them, the apps of `needed` that are off and, after them,
+ *  turns off again the ones it turned on: the business is left as it was found. */
+export function appsOnForTheFile(origin: string, needed: readonly string[]): void {
+  const turnedOn: string[] = [];
+  const signedIn = async (browser: Browser): Promise<BrowserContext> => {
+    const context = await browser.newContext();
+    await login(await context.newPage(), origin, '/');
+    return context;
+  };
+  test.beforeAll(async ({ browser }) => {
+    const context = await signedIn(browser);
+    await turnOnMissing(context, origin, needed, turnedOn);
+    await context.close();
+  });
+  test.afterAll(async ({ browser }) => {
+    const context = await signedIn(browser);
+    await turnOffTurnedOn(context, origin, turnedOn);
+    await context.close();
   });
 }

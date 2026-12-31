@@ -35,7 +35,7 @@ const locale = useLocale();
 /** The business's currency (its country's), a dash until it answers: never a euro by default. */
 const money = useBusinessMoney();
 
-const { data: menu, status, error } = useLive('combo.combo.get', () => ({ id: props.id }));
+const { data: menu, status, pending, error } = useLive('combo.combo.get', () => ({ id: props.id }));
 const blocked = computed(() => blockingError(error.value));
 // The stream keeps the last menu it painted; once the server says it is gone, nothing of it is offered.
 const gone = computed(() => error.value?.code === 'not_found');
@@ -196,7 +196,7 @@ async function confirmRemove(): Promise<void> {
           {{ $t('combo.courses.title') }}
         </h2>
         <p
-          v-if="status === 'loading' && !menu"
+          v-if="pending && !menu"
           class="combo-builder__muted"
           data-testid="combo-builder-loading"
         >

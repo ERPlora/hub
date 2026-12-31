@@ -28,7 +28,7 @@ const notes = useLoadMoreList<'sale.quick_note.list', QuickNoteOut>(
     {{ $t('sale.pos.lineNoteQuickError') }}
   </p>
   <p
-    v-else-if="notes.status.value === 'loading' && !notes.rows.value.length"
+    v-else-if="notes.pending.value && !notes.rows.value.length"
     class="pos-sheet-hint"
     data-testid="pos-quick-notes-loading"
   >

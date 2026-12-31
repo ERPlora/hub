@@ -16,7 +16,7 @@ const props = defineProps<{ customerId: string }>();
 
 const t = useT();
 const locale = useLocale();
-const { data, status } = useLive(
+const { data, status, pending } = useLive(
   'appointment.appointment.list_for_customer',
   computed(() => ({ customer_id: props.customerId, limit: 10 })),
 );
@@ -32,7 +32,7 @@ const visits = computed(() => data.value?.rows ?? []);
       {{ $t('appointment.visits.title') }}
     </h3>
     <div
-      v-if="status === 'loading' && !data"
+      v-if="pending && !data"
       class="visit-history__state"
     >
       <ion-spinner name="dots" />{{ $t('appointment.loading') }}

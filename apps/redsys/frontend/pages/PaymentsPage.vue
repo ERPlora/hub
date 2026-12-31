@@ -64,7 +64,7 @@ const table = useServerTable({
   filters: () => (chosenStatus.value ? { status: chosenStatus.value } : {}),
   narrowed: () => chosenStatus.value !== undefined,
 });
-const { data: result, status, error, refresh } = useLiveList('redsys.payment.list', () => table.query.value as PaymentListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('redsys.payment.list', () => table.query.value as PaymentListIn, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('redsys.payments.loadError')) : undefined));
 
@@ -259,7 +259,7 @@ function decideSelected(action: Decision): void {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('redsys.payments.entity.one'), many: $t('redsys.payments.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :actions="actions"
       :search-placeholder="$t('redsys.payments.search')"
