@@ -4,6 +4,7 @@
 import { type AssistantPageTool, pageReply } from '@erplora/ui/components';
 import type { Router } from 'vue-router';
 
+import { withoutDays } from '../assistant-days';
 import { Drafts } from './drafts';
 import { describeField, type Field, type FieldValue, kindOf, valueOf } from './fields';
 import { fillField } from './fill';
@@ -183,7 +184,7 @@ async function fillAll(screen: Screen, asked: { field: number; value: unknown }[
     const left = untouched(field, one, read.title || read.route);
     if (left) outcomes.push(left);
     else {
-      const reason = await tried(one, value, screen.drafts);
+      const reason = await tried(one, withoutDays(value), screen.drafts);
       outcomes.push(() => leftAs(field, one, reason));
     }
   }

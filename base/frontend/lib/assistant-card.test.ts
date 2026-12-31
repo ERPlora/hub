@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { writeCard } from './assistant-card';
 import type { CardWords } from './assistant-card-words';
 
-const WORDS: CardWords = { risk: 'normal', t: (key) => key, fields: {}, zone: 'Europe/Madrid', money: undefined, read: async () => undefined };
+const WORDS: CardWords = { risk: 'normal', t: (key) => key, fields: {}, answer: {}, zone: 'Europe/Madrid', money: undefined, read: async () => undefined };
 const ASKED = { operation: 'reservation.create', app: 'reservation', app_name: 'Reservas' };
 
 /** What the card says below its action and its app, line by line. */
@@ -35,10 +35,11 @@ describe('the card of a write', () => {
   });
 
   it('writes a moment on the clock of the business, and one with no zone as it is written', async () => {
-    expect((await said({ a: '2026-07-01T20:00:00Z', b: '2026-07-01T20:00:00+02:00', c: '2026-07-01T20:00' })).slice(2)).toEqual([
+    expect((await said({ a: '2026-07-01T20:00:00Z', b: '2026-07-01T20:00:00+02:00', c: '2026-07-01T20:00', d: '2027-01-01 14:00' })).slice(2)).toEqual([
       'A: 1 jul 2026, 22:00',
       'B: 1 jul 2026, 20:00',
       'C: 1 jul 2026, 20:00',
+      'D: 1 ene 2027, 14:00',
     ]);
   });
 

@@ -11,6 +11,7 @@ from functools import cache, cached_property
 from pathlib import Path
 
 from django.conf import settings
+from live.assistant import is_money
 from live.errors import NotFound, OperationError
 
 from base.operations_catalog import INDEX
@@ -19,6 +20,10 @@ from base.operations_catalog import INDEX
 MAX_CHARS = 32_000
 TOO_LONG = "Too long to tell at once: name fewer operations to read their contracts."
 HELP_NOTE = "[help]: the app has a help, which `base.help.get` reads with the app's id."
+#: What is told of the unit of an amount, which its schema only marks: in what is sent and in what is read, which the
+#: browser writes in its currency before the model reads it.
+SENT_AMOUNT = "Minor units: 2500 is 25.00."
+READ_AMOUNT = "Read already in its currency."
 #: Each says data or a value, never a schema.
 _VALUES = frozenset(
     "$ref type format description enum const default examples required minimum maximum exclusiveMinimum exclusiveMaximum"
@@ -117,14 +122,15 @@ class Catalog:
 def _told(contract: dict) -> dict:
     """The contract without its name, which is its key, nor its permission, which the API decides."""
     kept = {key: value for key, value in contract.items() if key not in ("name", "permission")}
-    return kept | {side: _plain(contract[side]) for side in ("input", "output")}
+    return kept | {"input": _plain(contract["input"], SENT_AMOUNT), "output": _plain(contract["output"], READ_AMOUNT)}
 
 
-def _plain(schema: object, named: str | None = None) -> object:
+def _plain(schema: object, unit: str, named: str | None = None) -> object:
     """``schema``, of the datum ``named`` when it is one's, with only the keywords of JSON Schema: the schemas also carry
-    marks for the Hub's own code. Of the titles, only those that say more than a name of the code."""
+    marks for the Hub's own code, of which an amount's is told as its ``unit``. Of the titles, only those that say more
+    than a name of the code."""
     if isinstance(schema, list):
-        return [_plain(one) for one in schema]
+        return [_plain(one, unit) for one in schema]
     if not isinstance(schema, dict):
         return schema
     kept = {}
@@ -132,9 +138,11 @@ def _plain(schema: object, named: str | None = None) -> object:
         if key in _VALUES or (key == "title" and named is not None and value != _automatic_title(named)):
             kept[key] = value
         elif key in _SCHEMAS:
-            kept[key] = _plain(value)
+            kept[key] = _plain(value, unit)
         elif key in _BY_NAME:
-            kept[key] = {name: _plain(one, name if key == "properties" else None) for name, one in value.items()}
+            kept[key] = {name: _plain(one, unit, name if key == "properties" else None) for name, one in value.items()}
+    if is_money(schema):
+        kept["description"] = f"{schema.get('description', '')} {unit}".strip()
     return kept
 
 

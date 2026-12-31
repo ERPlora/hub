@@ -16,7 +16,7 @@ const SEND = { operation: 'demo.item.create', input: { name: TEXT }, summary: 'M
 
 const call = vi.fn();
 /** The card asks the server for the words of the operation; the write itself is `call`. */
-const api = { call: (operation: string, input: unknown) => (operation === 'base.operation.words' ? Promise.resolve({ fields: {} }) : call(operation, input)) };
+const api = { call: (operation: string, input: unknown) => (operation === 'base.operation.words' ? Promise.resolve({ fields: {}, answer: {} }) : call(operation, input)) };
 const subscribe: LiveClient['stream']['subscribe'] = () => Object.assign(() => undefined, { id: 's1' });
 const client = { api, stream: { subscribe } } as unknown as LiveClient;
 

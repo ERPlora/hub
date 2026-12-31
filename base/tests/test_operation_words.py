@@ -9,8 +9,9 @@ from live.errors import NotFound
 from live.operations import get, registry
 from pydantic import BaseModel, Field, SecretStr
 
-from base.operation_words import datum_words, risk_of, words_of
+from base.operation_words import ANSWER_DEPTH, answer_marks, answered_marks, datum_words, risk_of, shapes, words_of
 from base.schemas.operations import OperationWordsOut
+from base.weekdays import numbering
 
 
 def spanish(operation: str) -> dict:
@@ -50,7 +51,9 @@ def test_a_record_with_a_currency_of_its_own_says_where_it_is_read():
 
 def test_the_words_of_every_operation_are_as_the_read_answers_them():
     for name in list(registry):
-        OperationWordsOut.model_validate({"risk": risk_of(name), "fields": words_of(name)})
+        OperationWordsOut.model_validate(
+            {"risk": risk_of(name), "fields": words_of(name), "answer": answered_marks(name)}
+        )
 
 
 def test_an_operation_that_does_not_exist_is_not_found():
@@ -82,3 +85,87 @@ def test_optional_nested_and_recursive_data_are_told_and_end():
     assert words["currency"]["currency"] == {"read": "", "param": "", "code": ""}
     # An option nobody named is not told: the card says it as it is sent.
     assert words["size"]["options"] == {}
+
+
+# ── What an answer carries that its number alone does not say ────────────────────────────────────────────────────
+
+
+def test_an_answer_says_where_its_amounts_and_its_days_of_the_week_are_through_its_lists():
+    assert answered_marks("service.service.list")["rows.price"] == "money"
+    assert answered_marks("appointment.recurring.list")["rows.day_of_week"] == "weekday"
+    assert answered_marks("schedule.settings.get") == {"week_starts_on": "iso_weekday"}
+
+
+def test_an_answer_with_nothing_to_say_has_no_marks():
+    assert answered_marks("base.operation.index") == {}
+
+
+def test_an_operation_that_does_not_exist_has_no_answer():
+    with pytest.raises(NotFound):
+        answered_marks("reservation.nothing.create")
+
+
+def _marked(node: object, found: list[dict]) -> list[dict]:
+    """Every schema at any depth of ``node`` that is an amount or a day of the week."""
+    if isinstance(node, dict):
+        if node.get("money") is True or numbering(node):
+            found.append(node)
+        for inner in node.values():
+            _marked(inner, found)
+    elif isinstance(node, list):
+        for inner in node:
+            _marked(inner, found)
+    return found
+
+
+@pytest.mark.parametrize("wrapped", [
+    lambda one: one,
+    lambda one: {"anyOf": [one, {"type": "null"}]},
+    lambda one: {"type": "array", "items": one},
+    lambda one: {"$ref": "#/$defs/One"},
+])
+def test_an_amount_is_found_however_its_schema_writes_it(wrapped):
+    price = {"type": "integer", "money": True}
+    schema = {"$defs": {"One": price}, "properties": {"line": {"type": "object", "properties": {"price": wrapped(price)}}}}
+    assert answer_marks(schema) == {"line.price": "money"}
+
+
+def test_a_schema_that_holds_itself_ends():
+    schema = {"$defs": {"Node": {"type": "object", "properties": {
+        "total": {"type": "integer", "money": True}, "inner": {"$ref": "#/$defs/Node"},
+    }}}, "$ref": "#/$defs/Node"}
+    assert len(answer_marks(schema)) == ANSWER_DEPTH
+
+
+def test_every_answer_with_an_amount_or_a_day_of_the_week_says_where():
+    silent = {
+        name for name, op in registry.items()
+        if _marked(op.output.model_json_schema(), []) and not answered_marks(name)
+    }
+    assert silent == set()
+
+
+def test_no_mark_falls_on_what_may_be_another_thing():
+    """A path says one thing for every branch of a union: one that is an amount in a branch and a count in another
+    would tell the count as money."""
+    mixed = {name: paths for name, op in registry.items() if (paths := _mixed(op.output.model_json_schema()))}
+    assert mixed == {}
+
+
+def _mixed(schema: dict) -> list[str]:
+    marks = answer_marks(schema)
+    defs = schema.get("$defs", {})
+    found = []
+
+    def walk(prop: dict, path: tuple[str, ...]) -> None:
+        for shape in shapes(prop, defs):
+            if shape.get("type") in ("integer", "number") and ".".join(path) in marks and not (
+                shape.get("money") is True or numbering(shape)
+            ):
+                found.append(".".join(path))
+            if len(path) < ANSWER_DEPTH:
+                for name, inner in shape.get("properties", {}).items():
+                    walk(inner, (*path, name))
+
+    walk(schema, ())
+    return found

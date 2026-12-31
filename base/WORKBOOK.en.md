@@ -3953,7 +3953,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:36f724c2767f -->
+<!-- from WORKBOOK.md sha256:48a8c466611d -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3970,7 +3970,8 @@ Steps:
      Agent app, not the assistant itself. If what they ask belongs to an app the business has turned off, it tells
      them so and that it is turned on in Apps › "Add apps", without doing it with another app. It tells when something
      happened in the time of the business, as the
-     screens do. Before proposing a change it asks one short question, and proposes nothing, if the person tells
+     screens do; an amount, in its currency ("€25.00"), and a date or a series that repeats, with its day of the week.
+     Before proposing a change it asks one short question, and proposes nothing, if the person tells
      something without asking for anything ("3 bottles got broken"), if what they name fits more than one record or
      none for sure, if a required datum is missing that no read gives, or if it can be once or always ("we're closed
      on Friday"). What a read tells, it reads, and it does not ask for what is optional or has a default.

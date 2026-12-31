@@ -260,6 +260,12 @@ describe('screen_fill', () => {
     expect([model.name.value, model.channel.value, model.code.value]).toEqual(['Marta Ruiz', 'phone', 'B-1']);
   });
 
+  it('writes a date said with its day of the week, as the model reads it, as the date alone', async () => {
+    const { fill, window, model } = await opened();
+    await fill([{ field: numberOf(window, 'Name'), value: '2027-01-08 (Fri)' }]);
+    expect(model.name.value).toBe('2027-01-08');
+  });
+
   it('keeps the text it wrote in a box, which a write that sends it empties; not a choice it made', async () => {
     const drafts = new Drafts();
     const tools = await bookings(0, drafts);

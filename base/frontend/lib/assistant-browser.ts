@@ -12,17 +12,19 @@ import type { SessionMe } from '@erplora/ui/shell';
 import type { Router } from 'vue-router';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
+import type { AnswerMarks } from '../operations/catalog';
 import { type AskApproval, questionOf, withApproval } from './approval';
+import { answerMarks, answerTold } from './assistant-answer';
 import { appsTold } from './assistant-apps';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
 import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { writeCard } from './assistant-card';
-import { cardWords } from './assistant-card-words';
+import { businessWords, cardWords } from './assistant-card-words';
 import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
+import { withoutDays } from './assistant-days';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
-import { inBusinessTime } from './assistant-moments';
 import { cutResult } from './assistant-result-cut';
 import { Drafts } from './screen/drafts';
 import { screenTools } from './screen/tools';
@@ -45,6 +47,8 @@ interface Asked {
   kind: RanOperation['kind'];
   app: string;
   app_name: string;
+  /** Which numbers of its answer are amounts or days. */
+  marks?: Promise<AnswerMarks | undefined>;
 }
 
 /** The client, for an operation whose name the model gives. */
@@ -130,11 +134,21 @@ async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
   const api = client.api as unknown as AnyOperation;
   try {
     const result = await withApproval(() => api.call(operation, input), ask ? { ask } : {});
-    const told = inBusinessTime(result, businessZoneNow(client));
-    return replied(asked, { operation, result: cutResult(told, input) }, { outcome: 'ok' });
+    const told = answerTold(result, await asked.marks, businessWords(client));
+    return replied(asked, { operation, ...told, result: cutResult(told.result, input) }, { outcome: 'ok' });
   } catch (error) {
     return questionOf(error) ? cancelled(asked) : failed(asked, error);
   }
+}
+
+/** What the model asked for of `operation`, a read or a write as the tool it used says. */
+function askedAs(operation: string, { input, kind }: { input?: unknown; kind: Asked['kind'] }, me: SessionMe | undefined): Asked {
+  if (!Object.hasOwn(OPERATION_ROUTES, operation)) throw new Error(`"${operation}" is not an operation of the index: nothing was done.`);
+  const actual = isQueryRoute(OPERATION_ROUTES[operation]) ? 'query' : 'command';
+  if (actual !== kind) throw new Error(actual === 'query' ? 'This operation reads: use hub_read.' : 'This operation writes: use hub_write.');
+  const app = operation.split('.')[0];
+  const app_name = app === 'base' ? 'ERPlora' : (me?.menu.find(({ id }) => id === app)?.label ?? app);
+  return { operation, input: withoutDays((input ?? {}) as Asked['input']), kind, app, app_name };
 }
 
 /** The sentence the person reads on the card, which every write needs. */
@@ -158,32 +172,28 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   const screen = screenOf(router);
   const attempts = attemptKeys();
   const appsLines = appsTold();
+  const marksOf = answerMarks();
 
   const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
   const named = (name: unknown) => operationNamed(name, offered());
 
-  function askedOf(args: Record<string, unknown>, kind: Asked['kind']): Asked {
-    const operation = named(args.operation);
-    if (!Object.hasOwn(OPERATION_ROUTES, operation)) throw new Error(`"${operation}" is not an operation of the index: nothing was done.`);
-    const actual = isQueryRoute(OPERATION_ROUTES[operation]) ? 'query' : 'command';
-    if (actual !== kind) throw new Error(actual === 'query' ? 'This operation reads: use hub_read.' : 'This operation writes: use hub_write.');
-    const app = operation.split('.')[0];
-    const app_name = app === 'base' ? 'ERPlora' : (me()?.menu.find(({ id }) => id === app)?.label ?? app);
-    return { operation, input: (args.input ?? {}) as Asked['input'], kind, app, app_name };
-  }
+  const askedOf = (args: Record<string, unknown>, kind: Asked['kind']) => askedAs(named(args.operation), { ...args, kind }, me());
 
   async function written(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
     const asked = askedOf(args, 'command');
     const summary = summaryOf(args);
     const keyed = attempts.keyed(asked);
     const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
-    const { accepted } = await confirm(await writeCard(shown, summary, await cardWords(client, asked.operation, t)));
+    const words = await cardWords(client, asked.operation, t);
+    const { accepted } = await confirm(await writeCard(shown, summary, words));
     if (!accepted) return cancelled(asked);
-    const reply = await called(client, { ...asked, input: withAttachments(keyed, files, attachedContent) }, ask);
+    const reply = await called(client, { ...asked, input: withAttachments(keyed, files, attachedContent), marks: Promise.resolve(words.answer) }, ask);
     attempts.ended(asked, reply);
     if (reply.parts.ran?.outcome === 'ok') screen.drafts.sent(asked.input);
     return reply;
   }
+
+  const read = (client: LiveClient, asked: Asked) => called(client, { ...asked, marks: marksOf(client, asked.operation) }, ask);
 
   async function described(client: LiveClient, { app, operations }: Record<string, unknown>) {
     const named = (operations as unknown[] | undefined)?.map(String);
@@ -192,7 +202,7 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
 
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
     { ...DESCRIBE, ...(catalog ? { description: CONTRACTS_TOLD.tool } : {}), run: async (args) => described(client, args) },
-    { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
+    { ...READ, run: async (args) => read(client, askedOf(args, 'query')) },
     { ...WRITE, run: async (args, _signal, call) => written(client, args, call) },
   ];
 

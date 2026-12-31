@@ -1,8 +1,8 @@
 """How the screens say each datum an operation takes: its name in the person's language, the names of its options, and
-whether it is an amount, a secret or a record another read names.
+whether it is an amount, a secret or a record another read names; and which data of its answer are amounts or days.
 
 All of it comes from what the operation's schema and the models of its app already declare. The assistant of the
-browser writes with it the data of the card a person confirms.
+browser writes with it the data of the card a person confirms, and tells its model what an operation answered.
 """
 
 from collections.abc import Iterator
@@ -11,8 +11,12 @@ from live import assistant as shared
 from live.errors import NotFound
 from live.operations import Operation, registry
 
+from base.weekdays import numbering
+
 #: How deep an object inside another is told: a schema may hold itself.
 MAX_DEPTH = 4
+#: The same, of an answer, which nests deeper than what is sent.
+ANSWER_DEPTH = 8
 #: The currency is in the datum itself.
 NO_READ = {"read": "", "param": "", "code": ""}
 
@@ -35,6 +39,27 @@ def risk_of(name: str) -> str:
     return shared.risk(_named(name))
 
 
+def answered_marks(name: str) -> dict[str, str]:
+    """``answer_marks`` of what the operation ``name`` answers."""
+    return answer_marks(shared.output_schema(_named(name)))
+
+
+def answer_marks(schema: dict) -> dict[str, str]:
+    """The data of ``schema``, an answer, that are a number a reader takes for another thing: an amount in minor units
+    (``money``) or a day of the week (``numbering``), by their path (``rows.price``, through the lists)."""
+    return {".".join(path): mark for path, mark in _marks(schema, schema.get("$defs", {}), ())}
+
+
+def _marks(prop: dict, defs: dict, path: tuple[str, ...]) -> Iterator[tuple[tuple[str, ...], str]]:
+    for shape in shapes(prop, defs):
+        mark = "money" if shared.is_money(shape) else numbering(shape)
+        if mark:
+            yield path, mark
+        inner = shape.get("properties", {}) if len(path) < ANSWER_DEPTH else {}
+        for name, one in inner.items():
+            yield from _marks(one, defs, (*path, name))
+
+
 def datum_words(op: Operation, schema: dict) -> dict[str, dict]:
     """The words of each property of ``schema``, an object ``op`` takes."""
     return _properties(op, schema, schema.get("$defs", {}), 0)
@@ -48,18 +73,18 @@ def _properties(op: Operation, schema: dict, defs: dict, depth: int) -> dict[str
 
 def _words(op: Operation, name: str, prop: dict, defs: dict, depth: int) -> dict:
     """One datum, a list by what each of its items is and a union by what any of its branches says."""
-    shapes = list(_shapes(prop, defs))
-    refers = _first(shapes, shared.REFERS)
-    currency = _first(shapes, "currency")
+    said = list(shapes(prop, defs))
+    refers = _first(said, shared.REFERS)
+    currency = _first(said, "currency")
     return {
         "label": shared.label(op, name, prop.get("title")),
-        "money": any(map(shared.is_money, shapes)),
-        "number": any(shape.get("type") == "number" for shape in shapes),
-        "secret": any(shape.get("format") == "password" or shape.get("writeOnly") is True for shape in shapes),
-        "options": {code: label for shape in shapes for code, label in _options(op, name, shape)},
+        "money": any(map(shared.is_money, said)),
+        "number": any(shape.get("type") == "number" for shape in said),
+        "secret": any(shape.get("format") == "password" or shape.get("writeOnly") is True for shape in said),
+        "options": {code: label for shape in said for code, label in _options(op, name, shape)},
         "refers": _record_read(refers) if isinstance(refers, dict) else None,
         "currency": _read_by(currency) if isinstance(currency, dict) else dict(NO_READ) if currency else None,
-        "fields": {key: said for shape in shapes for key, said in _properties(op, shape, defs, depth + 1).items()},
+        "fields": {key: words for shape in said for key, words in _properties(op, shape, defs, depth + 1).items()},
     }
 
 
@@ -73,7 +98,7 @@ def _record_read(mark: dict) -> dict:
     return {**_read_by(mark), "name": [name] if isinstance(name, str) else name, "within": mark.get("within", [])}
 
 
-def _shapes(prop: dict, defs: dict) -> Iterator[dict]:
+def shapes(prop: dict, defs: dict) -> Iterator[dict]:
     """What ``prop`` may be, with the marks it carries itself: each branch of its union, each item of its list."""
     ref = prop.get("$ref")
     if ref:
@@ -82,10 +107,10 @@ def _shapes(prop: dict, defs: dict) -> Iterator[dict]:
     own = {key: value for key, value in prop.items() if key not in ("anyOf", "oneOf")}
     if branches:
         for branch in branches:
-            yield from _shapes({**branch, **own}, defs)
+            yield from shapes({**branch, **own}, defs)
     elif isinstance(prop.get("items"), dict):
         marks = {key: prop[key] for key in (shared.CHOICES_OF, shared.REFERS) if key in prop}
-        yield from _shapes({**marks, **prop["items"]}, defs)
+        yield from shapes({**marks, **prop["items"]}, defs)
     else:
         yield prop
 

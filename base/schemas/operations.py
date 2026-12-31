@@ -80,3 +80,9 @@ class DatumWords(Schema):
 class OperationWordsOut(Schema):
     risk: Literal["normal", "high"] = Field(description="High when its app declares it dangerous: the person types to confirm it.")
     fields: dict[str, DatumWords] = Field(description="Each datum the operation takes, by its name.")
+    answer: dict[str, Literal["money", "weekday", "iso_weekday"]] = Field(
+        description=(
+            "The numbers of its answer that say another thing, by their path through its objects and lists "
+            "(`rows.price`): an amount in the minor unit of its currency, or a day of the week (from Monday, 0 or 1)."
+        )
+    )

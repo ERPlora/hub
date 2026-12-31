@@ -30,10 +30,14 @@ export interface DatumWords {
   fields: Record<string, DatumWords>;
 }
 
+/** The numbers of an answer that say another thing, by their path through its objects and lists (`rows.price`): an amount
+ *  in the minor unit of its currency, or a day of the week, from Monday 0 or (ISO 8601) from Monday 1. */
+export type AnswerMarks = Record<string, 'money' | 'weekday' | 'iso_weekday'>;
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.operation.index': { input: Record<string, never>; output: { index: string } };
     'base.operation.describe': { input: { app: string; operations?: string[] }; output: OperationsDescribed };
-    'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords> } };
+    'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords>; answer: AnswerMarks } };
   }
 }

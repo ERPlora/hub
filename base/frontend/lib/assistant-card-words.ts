@@ -4,7 +4,7 @@ import type { AssistantCard, Money } from '@erplora/ui/components';
 import { isQueryRoute, type LiveClient } from '@erplora/ui/sdk';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
-import type { DatumWords } from '../operations/catalog';
+import type { AnswerMarks, DatumWords } from '../operations/catalog';
 import type { Translate } from './translate';
 import { businessNow } from './zone';
 
@@ -15,6 +15,8 @@ export interface CardWords {
   risk: AssistantCard['risk'];
   t: Translate;
   fields: Record<string, DatumWords>;
+  /** Which numbers of its answer are amounts or days; none while it is not known. */
+  answer: AnswerMarks | undefined;
   /** The clock and the currency of the business; none while it is not known. */
   zone: string | undefined;
   money: Money | undefined;
@@ -25,10 +27,16 @@ export interface CardWords {
 /** The words of `operation` in the language of the person; with none at hand, its data go by their own names
  *  and it is taken as dangerous. */
 export async function cardWords(client: LiveClient, operation: string, t: Translate): Promise<CardWords> {
-  const { risk, fields } = await client.api.call('base.operation.words', { operation }).catch(() => ({ risk: 'high' as const, fields: {} }));
+  const unknown = { risk: 'high' as const, fields: {}, answer: undefined };
+  const { risk, fields, answer } = await client.api.call('base.operation.words', { operation }).catch(() => unknown);
+  return { risk, t, fields, answer, ...businessWords(client), read: readOnce(client) };
+}
+
+/** The clock and the currency of the business. */
+export function businessWords(client: LiveClient): Pick<CardWords, 'zone' | 'money'> {
   const business = businessNow(client);
-  const money = business && { currency: business.currency, decimals: business.currency_decimals };
-  return { risk, t, fields, zone: business?.timezone, money, read: readOnce(client) };
+  const money = business?.currency ? { currency: business.currency, decimals: business.currency_decimals } : undefined;
+  return { zone: business?.timezone, money };
 }
 
 /** Each record is asked for once, however many data of the card name it. */
@@ -60,7 +68,8 @@ export async function moneyOf(input: Data, { fields, money, read }: CardWords): 
   return typeof code === 'string' ? currencyOf(code.trim().toUpperCase()) : undefined;
 }
 
-function currencyOf(currency: string): Money | undefined {
+/** The currency of the code `currency` with its decimals; nothing when the code is none. */
+export function currencyOf(currency: string): Money | undefined {
   try {
     const { maximumFractionDigits } = new Intl.NumberFormat('en', { style: 'currency', currency, useGrouping: 'always' }).resolvedOptions();
     return { currency, decimals: maximumFractionDigits ?? 2 };

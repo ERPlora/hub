@@ -17,7 +17,7 @@ type Place = CardWords & { beside: CardOf['input'] };
 
 const HIDDEN = '••••••••';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
+const MOMENT = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
 
 /** A day, an hour or a moment in the language of the person; any other text, as it is. */
 function textOf(text: string, zone: string | undefined): string {
