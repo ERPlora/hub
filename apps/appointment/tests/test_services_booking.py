@@ -219,7 +219,7 @@ def test_a_batch_books_every_time_or_none(salon):
         "appointment.slot_taken",
         lambda: run("appointment.appointment.bulk_create", {**data, "starts": clash}),
     )
-    assert "16:15" in error.message
+    assert error.message.startswith(f"{MONDAY:%b} {MONDAY.day}, {MONDAY.year}, 4:15\u202fPM: ")
 
 
 def test_every_booking_tells_the_same_created_event_one_per_appointment(salon):
