@@ -155,7 +155,7 @@ lost, mark it sold out or delete it. Tapping the row opens its card, with the ba
 The table's toolbar imports the catalog from a CSV or an Excel and downloads it in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:d928dbc9f5ab -->
+<!-- from WORKBOOK.md sha256:42e5441c259a -->
 Table with Name, SKU, Price (with the quantity it is for when that is not one unit: "€32.00 / kg",
 "€6.50 / 100 g"), Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
@@ -183,8 +183,8 @@ edited"), Price, "Cost (<currency>)", "Initial stock" (only when
 creating), "Low stock threshold", "EAN-13", "Description", "Type" ("Physical" or "Service", only when
 creating), the "Track stock for this item" box with its note, "Unit of measure", "Approximate weight per box
 (kg)" (only with a unit of weight), "Tax category"
-("Pick a tax category"), "Categories" (if there are any) and the "Show on website" box (ticked when
-creating), and "Save" / "Save changes" ("Saving…"). If the name or the tax category is missing when it is
+("Pick a tax category"), "Categories" (if there are any), the "Show on website" box (ticked when
+creating) and the business's own fields (INVENTORY-F40), and "Save" / "Save changes" ("Saving…"). If the name or the tax category is missing when it is
 pressed, each is marked ("Fill in this field.").
 
 The item's photo (INVENTORY-F30 to F32): the table carries before the name, in its same cell, the photo's
@@ -200,10 +200,10 @@ Empty: "No products". Loading: "Loading…". Error: the table's notice with "Ret
 form shows inside the panel; that of a row action, in a notice that floats and leaves on its own, without moving the table.
 
 #### Product card
-<!-- from WORKBOOK.md sha256:a471dbb5b9a4 -->
+<!-- from WORKBOOK.md sha256:782e23076c0d -->
 Window with the product's name: SKU, Price (with the quantity it is for when that is not one unit:
 "€32.00 / kg"), Stock, Status ("Yes · Sold out" if it is sold out) and "Website"
-("Shown" or "Hidden"); the
+("Shown" or "Hidden"), the business's own fields; the
 SKU's barcode on a white plate with the SKU below; "Print barcode" and, with stock permission and on a
 physical product, "Receive stock" and "Count stock", and "Write off stock" if the item tracks its
 stock; with permission to change products, "Mark sold out" or "Put back on sale". A failure when
@@ -324,7 +324,7 @@ When creating and editing a product, "Cancel" ("Cancel editing"), the panel's "�
 same, in the browser too (hub#1023).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:c1bde1809003 -->
+<!-- from WORKBOOK.md sha256:8c13818da316 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -344,6 +344,7 @@ same, in the browser too (hub#1023).
 | INVENTORY-F37 | Order the till's categories | done |
 | INVENTORY-F38 | Translate a product or a category for the public menu | not done — the name and the description are kept in a single language (hub#2312) |
 | INVENTORY-F39 | Lower the stock when a sales order is delivered | done |
+| INVENTORY-F40 | Fill in the business's own fields on a product and search by them | done |
 | | **Import and export** | |
 | INVENTORY-F09 | Import products from a CSV or an Excel | done |
 | INVENTORY-F10 | Import categories from a CSV or an Excel | done |
@@ -1507,6 +1508,28 @@ If it fails: the order is already invoiced. If Inventory cannot apply it at that
 order delivered twice lowers once.
 Involved: SALES_ORDER-F06, SALES_ORDER-F07
 
+### INVENTORY-F40 Fill in the business's own fields on a product and search by them
+<!-- from WORKBOOK.md sha256:5031ead03847 -->
+Status: done
+Actor: administrator, manager
+Screen: Products
+Steps:
+1. The business creates its fields in Settings · Fields, under "Fields of" "Products".
+2. In **Products**, the form of **+** and the one of "Edit" show them at the end, under "Custom fields", each with its
+   shape. They are filled in and saved with the rest of the product.
+3. The product's card shows them with their value, or "—" without one.
+4. The table's search also finds what the text ones say. The select and yes/no ones are filters; "No" includes the
+   products that do not say it.
+5. **Download** takes them in Excel and in PDF, each in its column; in the table they are not a column.
+In: the business's fields, from the platform.
+Out: the product with its values; Inventory tells of the change as with any edit. They are internal data: they do not
+show in the till, on the label, on a receipt or on the website. In a backup or a template the fields and their values
+travel, each on the product with that SKU.
+If it fails: the reason shows under its field and nothing of the product is saved: "This field is required.", "Enter a
+number.", "Enter a valid date.". A required field is asked for when saving the form; the import, the table's switch or a
+create of the assistant or the API that says none do not ask for it.
+Involved: BASE-F145, INVENTORY-F01, INVENTORY-F02
+
 ## What the verticals share
 <!-- from WORKBOOK.md sha256:ddaf4af257f8 -->
 
@@ -1548,12 +1571,12 @@ name that matches several, draws no card: before asking for the yes, Inventory l
 assistant says which one is not there (in a goods receipt, on which line) or asks which one it is.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:88dbedf99903 -->
+<!-- from WORKBOOK.md sha256:e6e43431395d -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
-| The products with their stock and whether they are sold out, with search, filters (name, SKU, price, stock, status, sold out) and pages; "on sale" gives what the till offers | view products | F03, F05, F27, F29, F32, F33, F36 | `inventory.product.list` |
-| A product's full card (by its id, its SKU or its name) | view products | F02, F25 | `inventory.product.get` |
+| The products with their stock and whether they are sold out, with search, filters (name, SKU, price, stock, status, sold out) and pages; "on sale" gives what the till offers | view products | F03, F05, F27, F29, F32, F33, F36, F40 | `inventory.product.list` |
+| A product's full card (by its id, its SKU or its name) | view products | F02, F25, F40 | `inventory.product.get` |
 | The whole sales catalog: products on sale (active and not sold out) with price, cost (empty for whoever does not see the costs), tax category, unit, allergens, description, photo and whether they have stock control | view products | F27 | `inventory.product.list_for_sale` |
 | The products at their threshold or below, from the one with least to the one with most | view products | F17 | `inventory.product.list_low_stock` |
 | Which categories each active product has | view products | F08, F27 | `inventory.product_category.list` |
@@ -1569,13 +1592,13 @@ assistant says which one is not there (in a goods receipt, on which line) or ask
 | Up to five library images for a product's photo, by its name and titled in the language of whoever asks; it sets none | view products | F30 | `inventory.product.suggest_image` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:e15f22c8ba8c -->
+<!-- from WORKBOOK.md sha256:61b2bd0a9924 -->
 
 | What it does | Who can | Confirmation in the assistant | Flows | Service |
 |---|---|---|---|---|
-| Creates a product, with its categories, its allergens and its initial stock | create products | one tap | F01, F20, F26, F35, F36 | `inventory.product.create` |
+| Creates a product, with its categories, its allergens and its initial stock | create products | one tap | F01, F20, F26, F35, F36, F40 | `inventory.product.create` |
 | Creates many products at once and says which row went in, which was skipped and which failed | import products | one tap | F09, F12, F26, F33, F35 | `inventory.product.bulk_create` |
-| Changes a product: data, allergens, active or inactive, stock control and categories | change products | one tap | F02, F03, F05, F08, F12, F20, F35, F36 | `inventory.product.update` |
+| Changes a product: data, allergens, active or inactive, stock control and categories | change products | one tap | F02, F03, F05, F08, F12, F20, F35, F36, F40 | `inventory.product.update` |
 | Deletes a product | delete products | type to confirm | F04 | `inventory.product.delete` |
 | Gives a deleted product back to the catalog, as it was (the system only, when recovering from a separate copy) | system | not the assistant's: only the platform does it | F34 | `inventory.product.restore` |
 | Marks a product as sold out or puts it back on sale | change products | one tap | F29 | `inventory.product.set_sold_out` |

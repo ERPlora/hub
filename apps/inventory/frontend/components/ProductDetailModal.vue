@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The product sheet (WORKBOOK «Ficha del producto»), the old detail modal: its photo on top, larger (or its initials,
 // INVENTORY-F32), SKU, Price, Allergens, Stock («—» for
-// an article without stock control), Status and whether the website shows it (INVENTORY-F36), and, with the permission to move stock and on a
+// an article without stock control), Status, whether the website shows it (INVENTORY-F36) and the business's own fields, and, with the permission to move stock and on a
 // physical product, «Receive stock», «Count stock» and, when it tracks its stock, «Write off stock»
 // (the page opens their dialog). For whoever can change products, «Mark sold out» or «Put back on sale»
 // (INVENTORY-F29): the sheet shows the live row, so the button turns once the stream brings it; a
@@ -16,9 +16,11 @@ import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonNote } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import CustomFieldFacts from '../../../../base/frontend/components/CustomFieldFacts.vue';
 import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import { useT } from '../composables/useT';
 import { formatMoney, formatQuantity, perUnitPrice, useBusinessMoney } from '../lib/format';
+import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 import { printRefusal } from '../../../../base/frontend/lib/print-paper';
 import { type QueuedNotice, type QueuedPaper, queuedNotice } from '../../../../base/frontend/lib/print-queued';
 import { printLabel as printLabelSheet } from '../lib/print-label';
@@ -27,7 +29,7 @@ import type { StockAction } from './StockModal.vue';
 
 type Product = OutputOf<'inventory.product.list'>['rows'][number];
 
-const props = defineProps<{ product: Product | null }>();
+const props = withDefaults(defineProps<{ product: Product | null; customFields?: readonly CustomFieldValueOut[] }>(), { customFields: () => [] });
 const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{ stock: [kind: StockAction] }>();
 
@@ -179,6 +181,10 @@ async function setSoldOut(value: boolean): Promise<void> {
         </ion-note>
       </ion-item>
     </ion-list>
+    <CustomFieldFacts
+      :fields="customFields"
+      testid="inventory-product-detail-custom-fields"
+    />
     <BarcodePlate
       v-if="product"
       ref="plate"

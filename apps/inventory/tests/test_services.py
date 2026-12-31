@@ -38,7 +38,7 @@ from apps.inventory.schemas.categories import (
 from apps.inventory.schemas.fields import CategoryRefIn, DeletedOut, ProductRefIn
 from apps.inventory.schemas.imports import CategoryImportIn, ImportReportOut, ProductImportIn
 from apps.inventory.schemas.product_categories import ProductCategoryIn, ProductCategoryLinkOut
-from apps.inventory.schemas.products import ProductCreateIn, ProductOut, ProductPatchIn, ProductSoldOutIn, ProductsOut
+from apps.inventory.schemas.products import ProductCreateIn, ProductDetailOut, ProductOut, ProductPatchIn, ProductSoldOutIn, ProductsOut
 from apps.inventory.schemas.sale_reactions import SaleCompletedIn, SaleStockOut, SaleVoidedIn
 from apps.inventory.schemas.settings import ConfigOut, ConfigPatchIn
 from apps.inventory.schemas.stock import CountIn, ReceiveIn, WriteOffIn
@@ -163,9 +163,9 @@ def refused(exc_type, action):
 @pytest.mark.parametrize(
     ("name", "permission", "input", "output", "risk"),
     [
-        ("inventory.product.create", "inventory.add_product", ProductCreateIn, ProductOut, "normal"),
+        ("inventory.product.create", "inventory.add_product", ProductCreateIn, ProductDetailOut, "normal"),
         ("inventory.product.bulk_create", "inventory.import_product", ProductImportIn, ImportReportOut, "normal"),
-        ("inventory.product.update", "inventory.change_product", ProductPatchIn, ProductOut, "normal"),
+        ("inventory.product.update", "inventory.change_product", ProductPatchIn, ProductDetailOut, "normal"),
         ("inventory.product.delete", "inventory.delete_product", ProductRefIn, DeletedOut, "high"),
         ("inventory.product.set_sold_out", "inventory.change_product", ProductSoldOutIn, ProductOut, "normal"),
         ("inventory.product_category.add", "inventory.change_product", ProductCategoryIn, ProductCategoryLinkOut, "normal"),
