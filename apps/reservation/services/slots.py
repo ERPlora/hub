@@ -14,6 +14,7 @@ from apps.reservation.schemas.fields import DeletedOut
 from apps.reservation.schemas.slots import TimeSlotIn, TimeSlotOut, TimeSlotRefIn
 from apps.reservation.services.gate import lock_book
 from apps.reservation.services.writes import _stamp
+from base.business import time_text
 
 SLOT_OVERLAPS = _("That slot overlaps another one of the same day (%(start)s–%(end)s).")
 
@@ -56,8 +57,8 @@ def create_slot(ctx: OperationContext, data: TimeSlotIn) -> dict:
     )
     if clash is not None:
         text = str(SLOT_OVERLAPS) % {
-            "start": f"{clash.start_time:%H:%M}",
-            "end": f"{clash.end_time:%H:%M}",
+            "start": time_text(clash.start_time),
+            "end": time_text(clash.end_time),
         }
         raise Conflict(
             text, code="reservation.slot_overlaps", fields={"start_time": text}

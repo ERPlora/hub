@@ -44,6 +44,8 @@ const props = defineProps<{
   figure?: boolean;
   /** The number it takes is a whole one: «1.000» is a thousand. */
   whole?: boolean;
+  /** What it takes is text: what is typed goes as it is written, a figure («600000123») or «true» too. */
+  text?: boolean;
   /** What it takes is a day, a time or both. */
   moment?: Moment;
   /** What it takes are rows of data: only a datum of the automation is inserted, nothing is typed. */
@@ -133,8 +135,10 @@ function send(next: ValuePart[]): void {
   }
   const parts = kept.filter((part) => part.kind === 'field' || part.text !== '');
   const [only] = parts;
-  const alone = props.figure && parts.length === 1 && only.kind === 'text' ? only.text : null;
-  const value = alone === null ? partsToValue(parts) : (props.whole ? readWhole : readValue)(alone, phrasing.value.locale);
+  const single = parts.length === 1 && only.kind === 'text' ? only.text : null;
+  const alone = props.figure ? single : null;
+  let value = alone === null ? partsToValue(parts) : (props.whole ? readWhole : readValue)(alone, phrasing.value.locale);
+  if (props.text && single !== null) value = single;
   typed.value = alone === null ? null : { text: alone, value };
   emit('update:modelValue', value);
 }

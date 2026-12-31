@@ -3,38 +3,16 @@
 // first 20 cards; a pick reads the whole card and hands the sale a COPY of its tax details; «+ New
 // customer «…»» creates one with name and phone (or picks the live card that already has that phone)
 // and assigns it; «Remove customer» leaves the sale without one. The sale owns the hole; this paints it.
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, ref, render } from 'vue';
+import { describe, expect, it } from 'vitest';
 
-import { customerRow, DETAIL, pageOf } from '../__tests__/fixtures';
+import { customerRow, DETAIL } from '../__tests__/fixtures';
+import { guardTimers, mountSearch as setup } from '../__tests__/customer-search';
 import { EMPLOYEE, flush, json, mountCustomer, refusal, sent, VIEWER, WITHOUT_CONTACT } from '../__tests__/mount-customer';
-import type { SessionMe } from '@erplora/ui/shell';
 import CustomerPicker from './CustomerPicker.vue';
 import CustomerSearch, { type CustomerSnapshot, personName, snapshotOf } from './CustomerSearch.vue';
 import source from './CustomerSearch.vue?raw';
 
-// No timer may outlive a test: Vitest tears the page's window down at the end of the file, and a timer
-// still armed then (Ionic's searchbar arms one for 300 ms when it loads) fires into a missing
-// `requestAnimationFrame`: an «Unhandled error» and exit 1 with every test green. Fake timeouts that follow
-// the real clock (the harness's flush() still runs) let each test's end count them.
-beforeAll(() => {
-  // Vue arms a one-off 3 s timer (its devtools hook) the first time it renders: armed here, on the real
-  // clock, it is not a test's.
-  render(null, document.createElement('div'));
-});
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true, advanceTimeDelta: 1 });
-});
-afterEach(async () => {
-  try {
-    document.body.innerHTML = '';
-    // What was taken off the page before it loaded arms its timer in the next frames: let them run first.
-    await flush();
-    expect(vi.getTimerCount(), 'timers still armed when the test ends').toBe(0);
-  } finally {
-    vi.useRealTimers();
-  }
-});
+guardTimers();
 
 // DETAIL is Ana García of ACME: the document goes to the company, the screen names the person.
 const SNAPSHOT: CustomerSnapshot = {
@@ -46,59 +24,6 @@ const SNAPSHOT: CustomerSnapshot = {
   customer_country: 'ES',
 };
 const PHONE_INVALID = 'Not a valid phone of its country: check the digits or write it with its international prefix (+44…).';
-
-/** Waits until Ionic has loaded every component on the page (Stencil marks each one `hydrated`), as a
- *  browser paints a screen before anyone taps it: a component taken off the page before it loads finishes
- *  loading off it, and the timer it arms then (the searchbar's) is never cleared. */
-async function loaded(): Promise<void> {
-  const loading = () =>
-    [...document.querySelectorAll('*')].filter(
-      (el) => el.localName.startsWith('ion-') && customElements.get(el.localName) && !el.classList.contains('hydrated'),
-    );
-  for (let frame = 0; frame < 10 && loading().length; frame++) await new Promise(requestAnimationFrame);
-  expect(loading().map((el) => el.localName), 'Ionic components still loading').toEqual([]);
-}
-
-async function setup(initial: CustomerSnapshot | null = null, session?: SessionMe, open = false) {
-  const value = ref<CustomerSnapshot | null>(initial);
-  const isOpen = ref(open);
-  const Host = defineComponent({
-    setup: () => () =>
-      h(CustomerSearch, {
-        modelValue: value.value,
-        'onUpdate:modelValue': (v: CustomerSnapshot | null) => (value.value = v),
-        open: isOpen.value,
-        'onUpdate:open': (v: boolean) => (isOpen.value = v),
-      }),
-  });
-  const m = await mountCustomer(Host, { attachTo: document.body, session });
-  await loaded();
-  const el = <T extends HTMLElement = HTMLElement & { value?: string; disabled?: boolean; errorText?: string }>(id: string) =>
-    document.querySelector<T>(`[data-testid="${id}"]`);
-  const click = async (id: string) => {
-    el(id)!.click();
-    await flush();
-  };
-  async function type(id: string, text: string) {
-    const input = el(id)!;
-    input.value = text;
-    input.dispatchEvent(new CustomEvent('ionInput', { detail: { value: text } }));
-    await flush();
-  }
-  async function results(rows = [customerRow('c1', 'Ana García'), customerRow('c2', 'Luis')]) {
-    const call = await m.live();
-    await m.result(call, 'customer.customer.list', pageOf(rows));
-    return call;
-  }
-  /** «+ New customer “Marta”» opened from an empty search, with `phone` typed. */
-  async function quickAdd(phone: string) {
-    await results([]);
-    await type('customer-picker-search', 'Marta');
-    await click('customer-search-quick-add');
-    await type('customer-search-quick-phone', phone);
-  }
-  return { ...m, value, isOpen, el, click, type, results, quickAdd };
-}
 
 describe('snapshotOf: the tax copy the sale keeps', () => {
   it('names the company as the fiscal recipient when the card has one, and keeps the person to show', () => {
@@ -222,6 +147,18 @@ describe('CustomerSearch: assigning (F17)', () => {
     await s.results();
     expect(s.el('customer-picker-result-c1')!.classList.contains('customer-picker__item--selected')).toBe(true);
   });
+
+  it('the next sale opens it empty, over the first 20 cards by name, whatever the sale before searched (hub#5440)', async () => {
+    const s = await setup(null, undefined, true);
+    await s.results();
+    await s.type('customer-picker-search', 'Ana');
+    s.net.onApi(() => json(DETAIL));
+    await s.click('customer-picker-result-c1');
+    await s.nextSale();
+    expect(s.el('customer-picker-search')!.value).toBe('');
+    expect(await s.firstCards([customerRow('c2', 'Luis'), customerRow('c3', 'Peter Walsh')])).toEqual(['customer-picker-result-c2', 'customer-picker-result-c3']);
+    expect(s.el('customer-search-quick-add')).toBeNull();
+  });
 });
 
 describe('CustomerSearch: «+ New customer» (F18)', () => {
@@ -260,6 +197,17 @@ describe('CustomerSearch: «+ New customer» (F18)', () => {
       customer_address: '',
       customer_country: '',
     });
+  });
+
+  it('after a quick add the next sale opens it empty, without the name typed for the new card (hub#5440)', async () => {
+    const s = await setup(null, undefined, true);
+    await s.quickAdd('600 999 888');
+    s.net.onApi((call) => (sent(call).path.endsWith('/by_phone') ? json({ rows: [] }) : json({ ...DETAIL, id: 'c9', name: 'Marta' }, 201)));
+    await s.click('customer-search-quick-submit');
+    await s.nextSale();
+    expect(s.el('customer-picker-search')!.value).toBe('');
+    expect(await s.firstCards([customerRow('c2', 'Luis'), customerRow('c3', 'Peter Walsh')])).toEqual(['customer-picker-result-c2', 'customer-picker-result-c3']);
+    expect([s.el('customer-search-quick-form'), s.el('customer-search-quick-add')]).toEqual([null, null]);
   });
 
   it('a phone that is already a live card\'s is shown and asked about: nothing is assigned until a choice (F12, F18)', async () => {
@@ -487,6 +435,7 @@ describe('CustomerSearch: the quick add with unsaved changes asks before closing
       reopen: async () => {
         s.isOpen.value = true;
         await flush();
+        await s.type('customer-picker-search', 'Marta');
         await s.click('customer-search-quick-add');
       },
     });

@@ -247,6 +247,7 @@ const canDismiss = useUnsavedFormOnOpen('combo-bulk', picked, open);
       <InlineFeedback
         v-if="reason"
         tone="warning"
+        answers
         data-testid="combo-bulk-reason"
       >
         {{ $t('combo.bulk.none') }}

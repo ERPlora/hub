@@ -114,7 +114,6 @@ def test_a_record_the_schema_refuses_is_never_sealed(issuer, at_emission):
     with pytest.raises(Conflict) as refused:
         ticket()
     assert refused.value.code == "verifactu.invalid_record"
-    assert "ClaveRegimen" in str(refused.value)
     assert not Invoice.objects.exists()
     assert not Record.objects.exists()
     assert not Chain.objects.filter(sequence__gt=0).exists()

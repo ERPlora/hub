@@ -32,6 +32,14 @@ export interface DatumWords {
   fields: Record<string, DatumWords>;
 }
 
+/** `base.OperationReachOut`: what the role of the person reaches. */
+export interface OperationReach {
+  /** Whom the assistant serves and the writes their role does not let them run, by who can; empty for no person. */
+  told: string;
+  /** Those writes, by name: the page shows no card for one. */
+  denied: string[];
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.operation.index': { input: Record<string, never>; output: { index: string } };
@@ -40,5 +48,6 @@ declare module '@erplora/ui/sdk' {
     /** The name of the record a datum of `operation` names (`datum`, by its path), as the person reads it; `beside`, the
      *  data of its own object as JSON. */
     'base.operation.name': { input: { operation: string; datum: string; value: string; beside?: string }; output: { name: string | null } };
+    'base.operation.reach': { input: Record<string, never>; output: OperationReach };
   }
 }

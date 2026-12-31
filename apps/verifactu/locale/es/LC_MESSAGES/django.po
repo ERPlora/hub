@@ -599,29 +599,25 @@ msgstr "ERPlora no reconoce este negocio: contacta con el soporte de ERPlora"
 msgid "the AEAT asked to wait until %(at)s"
 msgstr "la AEAT pidió esperar hasta las %(at)s"
 
-#: models.py:440
-msgid "the gateway or the AEAT could not be reached (%(detail)s)"
-msgstr "no se ha podido contactar con la pasarela o con la AEAT (%(detail)s)"
+#: models/records.py
+msgid "the gateway or the AEAT could not be reached"
+msgstr "no se ha podido contactar con la pasarela o con la AEAT"
 
-#: models.py:441
-msgid ""
-"ERPlora's gateway could not present it (%(detail)s); it is not sent again by "
-"itself until the configuration changes or it is sent by hand"
-msgstr ""
-"la pasarela de ERPlora no ha podido presentarlo (%(detail)s); no se vuelve a "
-"enviar por sí solo hasta que cambie la configuración o se envíe a mano"
+#: models/records.py
+msgid "ERPlora's gateway could not present it (%(reason)s); it is not sent again by itself until the configuration changes or it is sent by hand"
+msgstr "la pasarela de ERPlora no ha podido presentarlo (%(reason)s); no se vuelve a enviar por sí solo hasta que cambie la configuración o se envíe a mano"
 
 #: models.py:443
 msgid "the submission left and no answer came back; it is sent again, declared as late"
 msgstr "el envío salió y no volvió respuesta; se vuelve a enviar, declarado como tardío"
 
-#: models.py:446
-msgid "the AEAT refused the whole submission and it is tried again (%(detail)s)"
-msgstr "la AEAT rechazó el envío entero y se vuelve a intentar (%(detail)s)"
+#: models/records.py
+msgid "the AEAT refused the whole submission and it is tried again (%(aeat_message)s)"
+msgstr "la AEAT rechazó el envío entero y se vuelve a intentar (%(aeat_message)s)"
 
-#: models.py:448
-msgid "its XML does not pass the AEAT's schema (%(detail)s)"
-msgstr "su XML no pasa el esquema de la AEAT (%(detail)s)"
+#: models/records.py
+msgid "its XML does not pass the AEAT's schema: ERPlora's support has to look at it"
+msgstr "su XML no pasa el esquema de la AEAT: tiene que revisarlo el soporte de ERPlora"
 
 #: models.py:462
 msgid "Record created"
@@ -831,9 +827,9 @@ msgstr "El negocio ha vuelto al entorno de pruebas de la AEAT."
 msgid "Data received from your ERPlora account (version %(version)s)."
 msgstr "Datos recibidos de tu cuenta de ERPlora (versión %(version)s)."
 
-#: models.py:598
-msgid "Invoice %(invoice_number)s cannot be sent: its XML does not pass the AEAT's schema (%(detail)s)."
-msgstr "La factura %(invoice_number)s no se puede enviar: su XML no pasa el esquema de la AEAT (%(detail)s)."
+#: models/audit.py
+msgid "Invoice %(invoice_number)s cannot be sent: its XML does not pass the AEAT's schema."
+msgstr "La factura %(invoice_number)s no se puede enviar: su XML no pasa el esquema de la AEAT."
 
 #: models.py:618
 msgid "queried at"
@@ -867,13 +863,13 @@ msgstr "Di qué factura: su id o su número."
 msgid "The fingerprint must be 64 hexadecimal characters."
 msgstr "La huella debe tener 64 caracteres hexadecimales."
 
-#: apps/verifactu/services/sealing.py
-msgid "This invoice cannot be declared to the AEAT: its amounts do not square (%(detail)s). No record was sealed and no number of the chain was spent."
-msgstr "Esta factura no se puede declarar a la AEAT: sus importes no cuadran (%(detail)s). No se ha sellado ningún registro ni se ha gastado ningún número de la cadena."
+#: services/sealing.py
+msgid "This invoice cannot be declared to the AEAT: %(why)s. No record was sealed and no number of the chain was spent."
+msgstr "Esta factura no se puede declarar a la AEAT: %(why)s. No se ha sellado ningún registro ni se ha gastado ningún número de la cadena."
 
-#: apps/verifactu/services/sealing.py
-msgid "The record does not pass the AEAT's schema (%(detail)s). No record was sealed and no number of the chain was spent."
-msgstr "El registro no pasa el esquema de la AEAT (%(detail)s). No se ha sellado ningún registro ni se ha gastado ningún número de la cadena."
+#: services/sealing.py
+msgid "The record does not pass the AEAT's schema. No record was sealed and no number of the chain was spent."
+msgstr "El registro no pasa el esquema de la AEAT. No se ha sellado ningún registro ni se ha gastado ningún número de la cadena."
 
 #: apps/verifactu/services/sealing.py
 msgid "A full or rectifying invoice %(type)s needs the customer's tax ID: it cannot be declared without it."
@@ -1466,3 +1462,80 @@ msgstr "A mano"
 #: events.py
 msgid "From the AEAT"
 msgstr "Desde la AEAT"
+
+
+#: models/records.py
+msgid "the tax ID on the record is not one ERPlora can present for this business: check the issuer's tax ID in VeriFactu's settings"
+msgstr "el NIF del registro no es uno por el que ERPlora pueda presentar para este negocio: revisa el NIF del emisor en los ajustes de VeriFactu"
+
+#: models/records.py
+msgid "ERPlora's seal is not ready to file on this server: contact ERPlora's support"
+msgstr "el sello de ERPlora no está listo para presentar en este servidor: contacta con el soporte de ERPlora"
+
+#: models/records.py
+msgid "your own certificate did not reach the gateway: upload it again"
+msgstr "tu propio certificado no ha llegado a la pasarela: vuelve a subirlo"
+
+#: models/records.py
+msgid "your own certificate does not open, has expired or is not accepted to connect to the AEAT: upload another one"
+msgstr "tu propio certificado no se abre, ha caducado o no sirve para conectar con la AEAT: sube otro"
+
+#: models/records.py
+msgid "this server only files in the AEAT's test environment"
+msgstr "este servidor solo presenta en el entorno de pruebas de la AEAT"
+
+#: models/records.py
+msgid "the submission is larger than the gateway takes: contact ERPlora's support"
+msgstr "el envío es más grande de lo que admite la pasarela: contacta con el soporte de ERPlora"
+
+#: models/records.py
+msgid "the gateway did not take the submission as it was sent: contact ERPlora's support"
+msgstr "la pasarela no ha aceptado el envío tal como se mandó: contacta con el soporte de ERPlora"
+
+#: models/records.py
+msgid "for a reason the Hub does not know yet: contact ERPlora's support"
+msgstr "por un motivo que el Hub aún no conoce: contacta con el soporte de ERPlora"
+
+#: services/sealing.py
+msgid "it has no description"
+msgstr "no tiene descripción"
+
+#: services/sealing.py
+msgid "it has no VAT breakdown"
+msgstr "no tiene desglose de IVA"
+
+#: services/sealing.py
+msgid "it has %(lines)s VAT line and the AEAT takes %(most)s at most"
+msgid_plural "it has %(lines)s VAT lines and the AEAT takes %(most)s at most"
+msgstr[0] "tiene %(lines)s línea de IVA y la AEAT admite %(most)s como mucho"
+msgstr[1] "tiene %(lines)s líneas de IVA y la AEAT admite %(most)s como mucho"
+msgstr[2] "tiene %(lines)s líneas de IVA y la AEAT admite %(most)s como mucho"
+
+#: services/sealing.py
+msgid "its VAT breakdown cannot be read"
+msgstr "su desglose de IVA no se puede leer"
+
+#: services/sealing.py
+msgid "a line without VAT carries tax"
+msgstr "una línea sin IVA lleva impuesto"
+
+#: services/sealing.py
+msgid "the VAT of a line does not match its rate"
+msgstr "el IVA de una línea no cuadra con su tipo"
+
+#: services/sealing.py
+msgid "its totals are not the sum of its VAT breakdown"
+msgstr "sus totales no son la suma de su desglose de IVA"
+
+#: services/aeat_query.py
+msgid "the query could not be prepared"
+msgstr "no se ha podido preparar la consulta"
+
+#: services/aeat_query.py
+msgid "its answer could not be read"
+msgstr "su respuesta no se ha podido leer"
+
+
+#: models/audit.py
+msgid "The AEAT's test environment refused the own certificate of %(holder)s (%(holder_tax_id)s): it could not verify it (no authority it recognises issued it, it is not valid for this service or it has expired). Upload another one."
+msgstr "La AEAT de pruebas ha rechazado el certificado propio de %(holder)s (%(holder_tax_id)s): no ha podido verificarlo (no lo ha emitido una entidad que reconozca, no vale para este servicio o ha caducado). Sube otro."

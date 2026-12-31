@@ -262,7 +262,7 @@ def test_erplora_s_next_photo_still_wins_over_its_answer():
             envelope(409, "whatsapp.meta_rejected", "This authorization code has expired."),
             409,
             "whatsapp_inbox.meta_rejected",
-            "Meta did not accept the connection: This authorization code has expired.",
+            "Meta did not accept the connection: nothing was connected. Try again.",
         ),
         (
             envelope(409, "whatsapp.number_not_in_account"),
@@ -304,7 +304,7 @@ def test_erplora_s_next_photo_still_wins_over_its_answer():
             envelope(401, "unauthorized"),
             503,
             "whatsapp_inbox.saas_refused",
-            "erplora.com did not take the request (unauthorized). Try again later.",
+            "erplora.com did not take the request. Try again later.",
         ),
     ],
 )

@@ -55,6 +55,25 @@ describe('ParamBox: a day, a time or both (hub#4445)', () => {
   });
 });
 
+describe('ParamBox: a text (hub#5443)', () => {
+  async function typed(type: FieldOut['type'], text: string) {
+    const s = await setup({ name: 'title', type }, '');
+    (s.find('pb-text-0').element as HTMLTextAreaElement).value = text;
+    await s.find('pb-text-0').trigger('input');
+    return s.emitted().at(-1);
+  }
+
+  it('keeps what is typed as it is written, figures and «true» too, for its action takes text', async () => {
+    expect(await typed('string', '2026')).toBe('2026');
+    expect(await typed('string', '600000123')).toBe('600000123');
+    expect(await typed('string', 'true')).toBe('true');
+  });
+
+  it('a number is still read as one', async () => {
+    expect(await typed('integer', '2026')).toBe(2026);
+  });
+});
+
 describe('ParamBox: a list (hub#4475)', () => {
   const TAGS = { name: 'tags', type: 'array', item: { type: 'string', choices: [] } } as const;
   const SERVICES = { name: 'services', type: 'array', required: true, item: { type: 'object', choices: [], words: 'service', by_id: 'service_id' } } as const;

@@ -96,14 +96,16 @@ def get_rule(ctx: OperationContext, params: RuleGetIn) -> dict:
         return {**rule_row(rule), "label": rule_label(rule)}
 
 
-#: By category, country and region; a component right after its root (the screen's default).
+#: By category (the name its column shows, then its key), country and region; a component right after its root
+#: (the screen's default).
 _GROUPED = (
+    "category_shown_name",
     "category__key",
     "country_code",
     "region_code",
     Coalesce("parent_id", "id"),
 )
-_RULE_COLUMNS = {"tax_category_key": "category__key"}
+_RULE_COLUMNS = {"tax_category_key": "category_shown_name"}
 
 
 @operation(
@@ -135,7 +137,9 @@ _RULE_COLUMNS = {"tax_category_key": "category__key"}
 def list_rules(ctx: OperationContext, params: RuleListIn) -> dict:
     """Sorted by the column asked (by category, a component follows its root); ``id`` as the tie-break."""
     with translation.override(ctx.language):
-        rules = TaxRule.objects.select_related("category")
+        rules = TaxRule.objects.select_related("category").annotate(
+            category_shown_name=shown_category_text("name", via="category__")
+        )
         if params.status != "all":
             rules = rules.filter(is_active=params.status == "active")
         exact = {
@@ -155,7 +159,7 @@ def list_rules(ctx: OperationContext, params: RuleListIn) -> dict:
             rules = rules.filter(rate_pct__lte=params.rate_max)
         if params.search:
             search = params.search.strip()
-            rules = rules.annotate(category_shown_name=shown_category_text("name", via="category__")).filter(
+            rules = rules.filter(
                 contains_text(search, "category__key", "category_shown_name", "country_code", "region_code", "operation_class")
             )
         column = _RULE_COLUMNS.get(params.sort, params.sort)
