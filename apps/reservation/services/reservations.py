@@ -218,9 +218,8 @@ def update_reservation(ctx: OperationContext, data: ReservationPatchIn) -> dict:
 
 def _told(change: Change) -> dict[str, Any]:
     """What the event of a change says of it: the day, the time, the guests, the duration, her name and the table."""
-    as_text = {"date": lambda day: day.isoformat(), "time": lambda at: f"{at:%H:%M}"}
     told = {
-        field: as_text.get(field, lambda value: value)(value)
+        field: value.isoformat() if field == "date" else f"{value:%H:%M}" if field == "time" else value
         for field, value in change.fields.items()
         if field in (*SLOT_FIELDS, "guest_name")
     }

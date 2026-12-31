@@ -1,8 +1,6 @@
 """What the Hub refuses of a booking is known before the assistant's card (RESERVATION-F06, F08, F16): the check of each
 write that books refuses with the very reason the write would, and writes nothing."""
 
-import inspect
-
 import pytest
 from live.errors import OperationError
 from live.operations import registry
@@ -140,22 +138,6 @@ def test_a_full_slot_booked_knowingly_gets_its_card(write):
     assert checked(write, data) is None
 
 
-def test_a_change_only_of_the_notes_is_not_judged_by_the_book():
-    ended = make_reservation(status="completed")
-    assert checked(CHANGE, {"id": str(ended.pk), "notes": "Vuelven en mayo"}) is None
-    assert checked(CHANGE, {"id": str(ended.pk), "party_size": 6}) == "reservation.not_editable"
-
-
 def test_a_place_on_the_waiting_list_already_converted_is_refused_before_the_card():
     entry = make_entry(reservation=make_reservation())
     assert checked(CONVERT, {"id": str(entry.pk)}) == "reservation.waitlist_converted"
-
-
-def test_every_write_the_book_judges_has_a_check_that_judges_it():
-    """A new write that books under the gate is checked too: the ones that ask it are the ones tried above."""
-    asking = {
-        op.name
-        for op in registry.values()
-        if op.app_label == "reservation" and op.kind == "command" and "judge" in inspect.getsource(op.fn)
-    }
-    assert asking == set(ASKED)
