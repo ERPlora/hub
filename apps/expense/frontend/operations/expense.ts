@@ -1,3 +1,4 @@
+import type { CustomFieldValueIn, CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 export type ExpenseStatus = 'reading' | 'to_review' | 'confirmed';
 export type ExpenseKind = 'invoice' | 'receipt';
 export type ExpenseCategory = 'goods' | 'supplies' | 'rent' | 'services' | 'repairs' | 'insurance' | 'marketing' | 'transport' | 'bank_fees' | 'other';
@@ -125,6 +126,10 @@ export interface Supplier {
   expense_count: number;
   created_at: string;
   updated_at: string;
+  /** Only in the list: its value in each of the business's own fields that has one, by the field's id. */
+  field_values?: Record<string, string>;
+  /** Only in one supplier read or saved: the business's own fields with its values. */
+  custom_fields?: CustomFieldValueOut[];
 }
 
 export interface Balance {
@@ -186,11 +191,11 @@ declare module '@erplora/ui/sdk' {
     'expense.expense.mark_paid': { input: { id: string }; output: ExpenseDetail };
     'expense.reading.retry': { input: { id: string }; output: ExpenseDetail };
     'expense.supplier.list': {
-      input: { limit?: number; offset?: number; search?: string; sort?: SupplierSort; dir?: 'asc' | 'desc' };
+      input: { limit?: number; offset?: number; search?: string; field_filters?: string[]; sort?: SupplierSort; dir?: 'asc' | 'desc' };
       output: { rows: Supplier[]; total: number; limit: number; offset: number };
     };
     'expense.supplier.get': { input: { id: string }; output: Supplier };
-    'expense.supplier.update': { input: { id: string; name?: string; tax_id?: string }; output: Supplier };
+    'expense.supplier.update': { input: { id: string; name?: string; tax_id?: string; field_values?: CustomFieldValueIn[] }; output: Supplier };
     'expense.balance.summary': { input: { period?: BalancePeriod }; output: Balance };
     'expense.balance.breakdown': { input: { period?: BalancePeriod }; output: BalanceBreakdown };
     'expense.balance.payable': { input: Record<string, never>; output: Payable };

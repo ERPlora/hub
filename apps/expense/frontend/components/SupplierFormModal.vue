@@ -3,23 +3,33 @@ import { FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput } from '@ionic/vue';
-import { ref, watch } from 'vue';
+import { ref, useTemplateRef, watch } from 'vue';
 
+import CustomFieldsForm from '../../../../base/frontend/components/CustomFieldsForm.vue';
+import { useCustomFieldsForm } from '../../../../base/frontend/lib/custom-fields-form';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 import type { Supplier } from '../operations/expense';
 
-const props = defineProps<{
-  supplier: Supplier | null;
-  /** The supplier is open at its own address: «Copy link», and the whole screen on a phone. */
-  copyLink?: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    supplier: Supplier | null;
+    /** The supplier is open at its own address: «Copy link», and the whole screen on a phone. */
+    copyLink?: boolean;
+    /** The business's own fields, with what the supplier keeps in them. */
+    customFields?: readonly CustomFieldValueOut[];
+  }>(),
+  { customFields: () => [] },
+);
 const open = defineModel<boolean>('open', { default: false });
 
 const { t } = useBaseI18n();
 const save = useCommand('expense.supplier.update');
 const name = ref('');
 const taxId = ref('');
+const own = useCustomFieldsForm(() => props.customFields);
+const ownFields = useTemplateRef<InstanceType<typeof CustomFieldsForm>>('ownFields');
 
 watch(
   () => [open.value, props.supplier?.id] as const,
@@ -28,17 +38,18 @@ watch(
     if (!isOpen || !supplier) return;
     name.value = supplier.name;
     taxId.value = supplier.tax_id;
+    own.reset();
     save.error.value = null;
   },
   { immediate: true },
 );
 // After the opening fill above, so the window's first values are what «not changed» means.
-const mayClose = useUnsavedFormOnOpen('expense-supplier-form', () => [name.value, taxId.value], open);
+const mayClose = useUnsavedFormOnOpen('expense-supplier-form', () => [name.value, taxId.value, own.changed.value], open);
 
 async function submit(): Promise<void> {
-  if (!props.supplier) return;
+  if (!props.supplier || !(ownFields.value?.readable() ?? true)) return;
   try {
-    await save.run({ id: props.supplier.id, name: name.value, tax_id: taxId.value });
+    await save.run({ id: props.supplier.id, name: name.value, tax_id: taxId.value, ...own.sent() });
     open.value = false;
     toastSuccess(t('expense.suppliers.saved'));
   } catch {
@@ -89,6 +100,13 @@ async function submit(): Promise<void> {
         :aria-invalid="fieldErrors.tax_id ? 'true' : 'false'"
         :class="{ 'ion-invalid ion-touched': fieldErrors.tax_id }"
         @ion-input="taxId = String($event.detail.value ?? '')"
+      />
+      <CustomFieldsForm
+        ref="ownFields"
+        v-model="own.values.value"
+        :fields="customFields"
+        :errors="fieldErrors"
+        testid="expense-supplier"
       />
     </template>
   </FormModal>
