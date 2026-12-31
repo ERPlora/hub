@@ -1942,6 +1942,10 @@
       "expense__supplier__list": "Look for suppliers",
       "expense__supplier__update": "Change a supplier",
       "expense__expense__count_due": "Count the expenses to pay",
+      "expense__charge__get": "Read what a bank charge is called",
+      "expense__charge__link_check": "Check that a bank charge can be linked with an expense",
+      "expense__reading__retry_check": "Check that the document of an expense can be read again",
+      "expense__statement__get": "Read what a bank statement is called",
       "expense__settings__get": "Read the expenses settings",
       "expense__settings__update": "Change the expenses settings"
     },
@@ -1988,6 +1992,7 @@
       "bank_charge": "Bank charge",
       "by_payment_method": "By payment method",
       "charge": "Bank charge",
+      "charges": "Charges",
       "charges_read": "Charges read",
       "combos": "Menus",
       "dish_id": "Dish",

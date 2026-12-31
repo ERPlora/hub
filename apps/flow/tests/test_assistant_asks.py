@@ -202,6 +202,7 @@ SEARCHED = {
     "flow.event.sample": "ver un evento de ejemplo",
     "flow.flow.status": "contar las automatizaciones de un evento",
     "flow.flow.grant": "conceder permisos a una automatización",
+    "flow.flow.test": "probar una automatización con el último evento",
 }
 
 
