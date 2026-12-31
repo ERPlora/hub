@@ -642,7 +642,7 @@ is away today could not be loaded" in its place (on the **Home**, "Unavailable")
 Involved: none
 
 ### STAFF-F21 Give each professional's rate and commission
-<!-- from WORKBOOK.md sha256:fa49eed3c51f -->
+<!-- from WORKBOOK.md sha256:1fa7f92be2e1 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager (the whole team); employee (their own row of Commissions)
 Screen: Staff (Rate/h column and form), Commissions
@@ -659,7 +659,8 @@ Steps:
    due to them (sold × commission ÷ 100, rounded to the smallest unit of the business's currency, the cent
    in euros, only once per person; half a unit rounds up). At the top, the total sold and the total of
    commissions.
-4. For another period, choose "Yesterday", "This week", "This month" or "Custom" and set "From" and "To". The
+4. For another period, choose "Yesterday", "This week", "This month" or "Custom" and set "From" and "To",
+   which start with the days that were on screen; both are required, so their calendar has no "Clear". The
    period, with its days, goes in the address: on reloading, going back or opening the link it stays the same.
 5. It counts what was attributed to each person in Sales: the line they did (an appointment's, to the
    appointment's professional) or, if the line does not say who, whoever served the check. With «Me» at
@@ -673,8 +674,10 @@ their voucher sessions added). Sales is optional.
 Out: read only.
 If it fails: without the permission to see the team, its address says "No access"; without Sales, "Commissions come
 from the sales"; with "To" before "From", "The end date cannot be before the start date." under "To";
-with only one day, "A period of your own needs its first and its last day."; with more than two years,
-"Ask for at most 731 days at a time.".
+with only one day (a link that brings only one), "A period of your own needs its first and its last day." under
+"To", whichever is missing; with more than two years,
+"Ask for at most 731 days at a time.". With the period refused, what was there stays in sight; if there was nothing yet
+(a link), only the reason, with no totals or list.
 Involved: SALE-F16, SALE-F27, SALE-F28
 
 ### STAFF-F22 Change the Staff settings

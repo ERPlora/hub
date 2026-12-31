@@ -634,7 +634,8 @@ Pasos:
    céntimo en euros, una sola vez por persona; media unidad sube). Arriba, el total vendido y el total de
    comisiones.
 4. Para otro periodo, elige «Ayer», «Esta semana», «Este mes» o «Personalizado» y pon «Desde» y
-   «Hasta». El periodo, con sus días, va en la dirección: al recargar, volver atrás o abrir el enlace sigue
+   «Hasta», que empiezan con los días que había en pantalla; los dos son obligatorios, así que su calendario no
+   tiene «Borrar». El periodo, con sus días, va en la dirección: al recargar, volver atrás o abrir el enlace sigue
    el mismo.
 5. Cuenta lo que se atribuyó a cada persona en Ventas: la línea que hizo ella (la de una cita, a la
    profesional de la cita) o, si la línea no dice quién, quien atendió la cuenta. Con «Yo» en el TPV, es
@@ -646,9 +647,10 @@ Entra: la tarifa y la comisión de cada ficha y, de Ventas, la producción de ca
 sus sesiones de bono). Ventas es opcional.
 Sale: solo lectura.
 Si falla: sin permiso para ver el equipo, su dirección dice «Sin acceso»; sin Ventas, «Las comisiones salen de las ventas»; con «Hasta» antes que «Desde»,
-«La fecha de fin no puede ser anterior a la de inicio.» bajo «Hasta»; con un solo día, «Un periodo
-personalizado necesita su primer y su último día.»; con más de dos años, «Pide como mucho 731 días de
-una vez.».
+«La fecha de fin no puede ser anterior a la de inicio.» bajo «Hasta»; con un solo día (un enlace que solo
+trae uno), «Un periodo personalizado necesita su primer y su último día.» bajo «Hasta», falte el que falte; con más de dos años, «Pide como mucho 731 días de
+una vez.». Con el periodo rechazado sigue a la vista lo que había; si aún no había nada (un enlace), solo el motivo,
+sin totales ni lista.
 Implicados: SALE-F16, SALE-F27, SALE-F28
 
 ### STAFF-F22 Cambiar los ajustes de Personal
