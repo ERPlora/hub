@@ -709,9 +709,11 @@ Pasos:
    AEAT (`TiempoEsperaEnvio`) ya pasó y a alguno de sus registros pendientes le toca, y junta sus registros pendientes
    en orden de cadena, los anteriores primero, hasta 1.000. Una cadena que ya se está enviando no se envía a la vez
    otra vez.
-2. Construye el sobre (el obligado, quien presenta si es ERPlora y, si alguno ya intentó salir antes,
-   `Incidencia = S`), lo valida contra el esquema y lo manda a la pasarela de ERPlora, que lo presenta a la
-   AEAT del entorno de los registros con el sello de ERPlora o con tu certificado y devuelve su respuesta.
+2. Construye el sobre (el obligado, quien presenta si es ERPlora y `Incidencia = S` si sale tarde: alguno ya
+   intentó salir antes o lleva tanto esperando que podría llegar a la AEAT pasados los 240 segundos de margen que
+   admite, como el tique cobrado justo antes de que se parase el servidor), lo valida contra el esquema y lo manda a
+   la pasarela de ERPlora, que lo presenta a la AEAT del entorno de los registros con el sello de ERPlora o con tu
+   certificado y devuelve su respuesta.
 3. Con la respuesta, cada registro queda «Aceptado» (con su CSV), «Aceptado con errores» (está en la AEAT; se
    guarda el código), o «Rechazado» (con el código y el mensaje de la AEAT; VERIFACTU-F24). Un «duplicado»
    (3000) de un registro que la AEAT ya tenía aceptado cuenta como aceptado. La espera que pide la AEAT se
@@ -768,7 +770,8 @@ Pasos:
    «Sale solo en la próxima pasada, en orden y declarado como envío tardío si ya falló antes. No tienes que hacer
    nada.»; si espera a que se resuelva algo (un rechazo de la pasarela, que no se reenvía solo; la autorización; la
    vía; el servidor), «Sale solo, en orden y declarado como envío tardío, en cuanto se resuelva.». Debajo, el
-   «Próximo intento».
+   «Próximo intento»: la hora a la que sale de verdad, nunca antes de la hora hasta la que la AEAT pidió esperar. La
+   columna «Próximo intento» de **Contingencia** dice la misma hora.
 4. En un negocio de fuera de España dice solo «este negocio no está en España: VeriFactu solo es para negocios de
    España, así que no se envía nada a la AEAT», sin próximo intento ni botones para enviar, subsanar o anular:
    nunca sale.
@@ -1327,7 +1330,9 @@ id no se lee: la acción toma el id. Test: `test_assistant_said_records.py` y `t
 - **Qué se guarda**: `Record.xml` es el **registro** (`<sum1:RegistroAlta>` o `<sum1:RegistroAnulacion>`),
   congelado; el sobre de un envío se monta con los registros de la cadena bajo **una** cabecera (obligado,
   `Representante` = ERPlora cuando presenta ERPlora y el obligado es otro, y `RemisionVoluntaria/Incidencia = S`
-  si alguno ya intentó salir). La cabecera no entra en la huella. Cada registro enviado guarda el
+  si alguno ya intentó salir o si el más antiguo se generó hace más de `sending.ON_TIME`: el margen de 240 s que la AEAT
+  admite en `FechaHoraHusoGenRegistro` menos lo que puede durar la llamada a la pasarela, porque pasado ese margen la
+  AEAT lo guarda con el error 2004). La cabecera no entra en la huella. Cada registro enviado guarda el
   `transmission_id` y el SHA-256 del sobre que viajó.
 - **XSD real** (`xsd.py`): `xmlschema` sobre `xsd/SuministroLR.xsd` (importa `SuministroInformacion.xsd`, que
   importa la firma `xmldsig-core-schema.xsd`), los tres en local y en modo `sandbox` (nunca red). Se valida el

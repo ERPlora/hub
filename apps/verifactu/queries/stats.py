@@ -18,6 +18,7 @@ from apps.verifactu.schemas.stats import (
 )
 
 from .events import event_out
+from .next_attempt import with_next_attempt
 from .reads import VIEW
 from .route import config_row
 
@@ -122,7 +123,7 @@ def contingency_summary(ctx: OperationContext, data: NoInput) -> ContingencySumm
     failing = queued.filter(attempts__gt=0).exists()
     return ContingencySummaryOut(
         queued_count=count,
-        overdue_count=queued.filter(next_attempt_at__lte=timezone.now()).count(),
+        overdue_count=with_next_attempt(queued).filter(next_attempt__lte=timezone.now()).count(),
         severity="ok" if count == 0 else ("danger" if failing else "warning"),
     )
 
