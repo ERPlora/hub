@@ -56,7 +56,7 @@ def test_the_device_is_told_the_customers_own_bookings_and_cancellations_never_t
     assert first["title"] == "Appointment cancelled · Pepa Gil"
     assert first["body"].split(" · ")[0] == "Colour"
     assert first["body"].split(" · ")[-1] == "Bea Ruiz"
-    assert first["body"].split(" · ")[1].endswith(" at 16:00")
+    assert first["body"].split(" · ")[1].endswith(" at 4:00\u202fPM")
     assert first["route"] == f"/appointment/agenda?date={TUESDAY.isoformat()}"
     assert told[2]["title"] == f"New appointment · {salon.lucia.name}"
     assert told[2]["route"] == f"/appointment/agenda?date={MONDAY.isoformat()}"

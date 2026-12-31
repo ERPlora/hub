@@ -54,11 +54,11 @@ ACTS_ON_THE_INBOX = {"online_booking.confirm_booking", "online_booking.change_bo
 
 #: How the diary says Lucía's booking of Tuesday at 10:00 with Ana, and Pablo's of Wednesday at 17:30 with Bea.
 LUCIAS = {
-    "en": "Lucía Pérez · Tuesday, March 5, 2030 · 10:00 · Ana López",
+    "en": "Lucía Pérez · Tuesday, March 5, 2030 · 10:00\u202fAM · Ana López",
     "es": "Lucía Pérez · martes, 5 de marzo de 2030 · 10:00 · Ana López",
 }
 PABLOS = {
-    "en": "Pablo Ruiz · Wednesday, March 6, 2030 · 17:30 · Bea Ruiz",
+    "en": "Pablo Ruiz · Wednesday, March 6, 2030 · 5:30\u202fPM · Bea Ruiz",
     "es": "Pablo Ruiz · miércoles, 6 de marzo de 2030 · 17:30 · Bea Ruiz",
 }
 
