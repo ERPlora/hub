@@ -182,6 +182,11 @@ EVENT_MESSAGES = {
         "The AEAT's test environment refused the own certificate of %(holder)s (%(holder_tax_id)s) (%(detail)s): "
         "upload another one."
     ),
+    "certificate_not_verified_by_aeat": _(
+        "The AEAT's test environment refused the own certificate of %(holder)s (%(holder_tax_id)s): it could not "
+        "verify it (no authority it recognises issued it, it is not valid for this service or it has expired). Upload "
+        "another one."
+    ),
     "route_own": _("From now on you send with your own certificate."),
     "route_erplora": _("From now on ERPlora files on your behalf."),
     "went_live": _("The business went live: records go to the real AEAT."),
@@ -193,7 +198,6 @@ EVENT_MESSAGES = {
     "representation_returned": _("ERPlora returned the representation authorisation: %(note)s"),
     "representation_revoked": _("The representation authorisation was revoked."),
     "representation_none": _("ERPlora holds no signed representation authorisation for this business."),
-    "xml_invalid": _(
-        "Invoice %(invoice_number)s cannot be sent: its XML does not pass the AEAT's schema (%(detail)s)."
-    ),
+    # The schema's own words stay in ``params`` for whoever fixes it; the sentence does not carry them.
+    "xml_invalid": _("Invoice %(invoice_number)s cannot be sent: its XML does not pass the AEAT's schema."),
 }

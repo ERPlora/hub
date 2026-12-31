@@ -728,7 +728,7 @@ and the table keeps working. While they arrive, each figure shows "…".
 Involved: none
 
 ### STAFF-F24 Ask for my own time off
-<!-- from WORKBOOK.md sha256:04d853fd7624 -->
+<!-- from WORKBOOK.md sha256:df7a76679e04 -->
 Status: done (server and screen)
 Actor: employee (and any person with a linked record), assistant
 Screen: Time Off
