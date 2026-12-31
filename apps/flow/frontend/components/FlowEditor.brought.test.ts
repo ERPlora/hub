@@ -50,6 +50,7 @@ it('a condition on what the new event did not bring is marked in the card, said 
     'La última vez que pasó «se crea una ficha de cliente» no trajo «Nombre de la forma de pago». Si no lo trae nunca, elige otro dato o quítalo.',
   );
   expect(s.warned()).toBe(true);
+  expect(s.wrapper.findComponent(TriggerCard).classes()).toContain('flow-node--unbrought');
   await click(s.find('flow-editor-save').element);
   await settle();
   const created = s.sent().find((call) => call.method === 'POST' && call.path === '/api/flow/flows');
@@ -64,4 +65,30 @@ it('a step that reads what the new event did not bring opens, with its datum mar
   expect(s.find('flow-step-panel-s1').exists()).toBe(true);
   expect(s.find('flow-ask-title-s1-unbrought').text()).toBe('La última vez que pasó «se crea una ficha de cliente» no trajo «Total». Si no lo trae nunca, elige otro dato o quítalo.');
   expect(s.warned()).toBe(true);
+});
+
+it('a datum the automation only asks whether it came says nothing above and marks nothing (hub#5447)', async () => {
+  const notice = { kind: 'command', operation: 'whatsapp_inbox.message.notify', params: { phone: 'steps.s3.phone', text: 'Confirmed!' } };
+  const told = [
+    { id: 's6', ...notice, run_if: { 'input.by_customer': { exists: false } } },
+    { id: 's7', ...notice, run_if: { 'input.by_customer': { eq: true } } },
+  ] as FlowDocument['steps'];
+  const s = await editing({}, told);
+  await s.choose(CREATED.name);
+  expect(s.warned()).toBe(false);
+  await click(s.find('flow-step-open-s7').element);
+  await settle();
+  expect(s.find('flow-step-runif-cond-s7-unbrought-0').exists()).toBe(false);
+  expect(s.find('flow-step-s7').classes()).not.toContain('flow-node--unbrought');
+});
+
+it('a step that reads what the last event did not bring is marked in the column, also closed (hub#5447)', async () => {
+  const s = await editing({}, [ASK, { id: 's2', kind: 'delay', seconds: 60 }]);
+  await s.choose(CREATED.name);
+  await click(s.find('flow-step-open-s1').element);
+  await settle();
+  expect(s.find('flow-step-panel-s1').exists()).toBe(false);
+  expect(s.warned()).toBe(true);
+  expect(s.find('flow-step-s1').classes()).toContain('flow-node--unbrought');
+  expect(s.find('flow-step-s2').classes()).not.toContain('flow-node--unbrought');
 });

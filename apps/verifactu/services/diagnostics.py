@@ -111,7 +111,9 @@ def run_diagnostic(ctx: OperationContext, data: NoInput) -> DiagnosticOut:
             if reply.kind == gateway.REFUSED
             else gateway_detail
         )
-        if not gateway_ready:
+        if reply.kind in (gateway.UNREACHABLE, gateway.UNKNOWN):
+            codes.append("unreachable")
+        elif not gateway_ready:
             codes.append("refused")
     details = {"refused": refusal}
     result = {

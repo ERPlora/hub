@@ -9,6 +9,8 @@ import { click, EMPLOYEE } from '../__tests__/mount-inbox';
 import { message, NOW, setupThread as setup } from '../__tests__/thread-view';
 import type { NoteOut } from '../operations/notes';
 
+const UNDELIVERABLE = "The customer's number cannot receive WhatsApp messages: they may not have WhatsApp or may need to update it.";
+
 const note = (over: Partial<NoteOut> = {}): NoteOut => ({
   id: 'n1',
   conversation_id: 'c1',
@@ -50,13 +52,15 @@ describe('ThreadView', () => {
     const s = await setup({
       messages: [
         message({ id: 'e', direction: 'outbound', origin: 'phone_app', status: 'sent', body: 'Desde el móvil' }),
-        message({ id: 'f', direction: 'outbound', origin: 'hub', status: 'failed', error_message: 'Re-engagement message', sent_at: '2026-10-15T09:10:00Z' }),
+        message({ id: 'f', direction: 'outbound', origin: 'hub', status: 'failed', error_code: '131026', error_message: UNDELIVERABLE, sent_at: '2026-10-15T09:10:00Z' }),
       ],
     });
     const [echo, failed] = s.bubbles();
     expect(echo.find('[data-testid="whatsapp-inbox-message-from-phone"]').text()).toBe('From the phone');
     expect(failed.find('[data-testid="whatsapp-inbox-message-status"]').text()).toBe('Not delivered');
-    expect(failed.text()).toContain("Meta's reason: Re-engagement message");
+    // The server says Meta's reason in the reader's language: the thread shows it whole, never as «Meta's reason».
+    expect(failed.find('[data-testid="whatsapp-inbox-message-error"]').text()).toBe(UNDELIVERABLE);
+    expect(failed.text()).not.toMatch(/Meta's reason|Motivo de Meta/);
   });
 
   it('a template Meta refused for want of a payment method says the Hub’s words as they come, never as Meta’s reason (WHATSAPP_INBOX-F33)', async () => {

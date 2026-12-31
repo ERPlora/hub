@@ -22,7 +22,7 @@ msgid "Your team: records, roles, weekly schedules, time off with approval and c
 msgstr "Tu equipo: fichas, roles, horarios semanales, ausencias con aprobación y comisiones."
 
 msgid "Staff keeps who works in your business and when: each professional's record with their role, contact details, hourly rate and commission, whether they take bookings, and their weekly schedule with breaks. Employees ask for time off and a manager approves or rejects it; approved time off is taken out of their availability, and everyone sees who is away today. A record can be linked to the person's account, so they see their own record and requests."
-msgstr "Personal guarda quién trabaja en tu negocio y cuándo: la ficha de cada profesional con su rol, sus datos de contacto, su tarifa por hora y su comisión, si recibe citas y su horario semanal con descansos. Los empleados piden sus ausencias y un responsable las aprueba o las rechaza; una ausencia aprobada sale de su disponibilidad y todos ven quién falta hoy. La ficha se puede vincular a la cuenta de la persona, que así ve su propia ficha y sus solicitudes."
+msgstr "Personal guarda quién trabaja en tu negocio y cuándo: la ficha de cada profesional con su rol, sus datos de contacto, su tarifa por hora y su comisión, si recibe citas y su horario semanal con descansos. Los empleados piden sus ausencias y un encargado las aprueba o las rechaza; una ausencia aprobada sale de su disponibilidad y todos ven quién falta hoy. La ficha se puede vincular a la cuenta de la persona, que así ve su propia ficha y sus solicitudes."
 
 msgid "Roles"
 msgstr "Roles"
@@ -376,7 +376,7 @@ msgid "That time-off request cannot change to that status from its current one."
 msgstr "Esa solicitud de ausencia no puede pasar a ese estado desde el actual."
 
 msgid "Your user is not linked to any staff member: ask a manager to link it."
-msgstr "Tu usuario no está vinculado a ningún miembro del personal: pide a un responsable que lo vincule."
+msgstr "Tu usuario no está vinculado a ningún miembro del personal: pide a un encargado que lo vincule."
 
 msgid "You can only cancel your own pending requests."
 msgstr "Solo puedes cancelar tus propias solicitudes pendientes."

@@ -26,7 +26,6 @@ const props = defineProps<{
   /** Opens the picker; the chosen path, or `null` when it was closed. */
   pick: () => Promise<string | null>;
   required?: boolean;
-  helper?: string;
   errorText?: string;
   /** One of the values of a list, whose label is painted once above them. */
   bare?: boolean;
@@ -38,14 +37,15 @@ const takes = computed(() => {
   const field = props.field;
   if (!field) return {};
   const whole = field.type === 'integer';
-  return { options: fieldOptions(props.operation, field, phrasing.value), figure: whole || field.type === 'number', whole, moment: momentOf(field.type), onlyData: onlyData(field) };
+  const figure = whole || field.type === 'number';
+  return { options: fieldOptions(props.operation, field, phrasing.value), figure, whole, text: field.type === 'string', moment: momentOf(field.type), onlyData: onlyData(field) };
 });
 /** The datum when it is filled in with several values. */
 const list = computed(() => (props.field && isList(props.field) ? (props.field as FieldOut & { item: ItemOut }) : undefined));
 /** What either box is given, whatever the datum takes. */
 const shared = computed(() => {
-  const { modelValue, label, testid, steps, catalog, pick, required, helper, errorText } = props;
-  return { modelValue, label, testid, steps, catalog, pick, required, helper, errorText };
+  const { modelValue, label, testid, steps, catalog, pick, required, errorText } = props;
+  return { modelValue, label, testid, steps, catalog, pick, required, errorText };
 });
 </script>
 

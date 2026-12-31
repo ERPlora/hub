@@ -31,7 +31,7 @@ from .writes import _after_commit
 RESUME_BATCH = 50
 
 #: erplora.com's 409 codes the Hub knows by name → its code, said in its own words when read (queries); any other
-#: is «erplora.com did not send it», with Meta's reason as it came.
+#: is «erplora.com did not send it», and the row keeps Meta's reason as it came only for support.
 _REFUSALS = {
     "whatsapp.not_connected": "whatsapp_inbox.channel_not_connected",
     "whatsapp.reconnect_needed": "whatsapp_inbox.reconnect_needed",
