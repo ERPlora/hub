@@ -9,7 +9,7 @@ from uuid import UUID
 
 from live.context import OperationContext, Scope, system_context
 from live.meta import CheckoutStep, module_configs
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.sale.schemas.checkout import CheckoutStepsOut
 from apps.sale.schemas.fields import EmptyIn
@@ -73,15 +73,14 @@ def _returned_by(business: OperationContext, app: str, step: CheckoutStep, sale_
         return None
 
 
-# Not an assistant tool: the steps of the charge sheet, the screen's own layout (each step reads and writes through its
-# own app's operations).
 @operation(
     "sale.checkout.steps",
     kind="query",
     permission="sale.take_payment",
     input=EmptyIn,
     output=CheckoutStepsOut,
-    ai=INTERNAL,
 )
 def checkout_steps(ctx: OperationContext, data: EmptyIn) -> dict:
+    """What the apps turned on add to a charge between its amount and its payments, a tip for one, in their order: none
+    when no app adds anything, and then a charge takes nothing on top of the sale."""
     return {"steps": steps_at_the_charge(ctx)}

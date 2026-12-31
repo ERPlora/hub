@@ -8,7 +8,7 @@ from uuid import UUID
 from ninja import Field, Schema
 from pydantic import StringConstraints, ValidationInfo, field_validator
 
-from apps.sales_order.schemas.orders import CUSTOMER_ID, PageIn
+from apps.sales_order.schemas.orders import CUSTOMER_ID, ITS_TAX_CATEGORY, PageIn
 
 Search = Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)]
 
@@ -48,7 +48,7 @@ class ProductRow(Schema):
         description="Of one that cannot be ordered yet, the tax rule it misses in Taxes › Rules, in a sentence; empty "
         "for any other."
     )
-    tax_category_key: str
+    tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
     tracks_stock: bool
     stock: Decimal = Field(description="What is left: boxes, or kilos of one sold by weight.")
     low_stock: bool = Field(description="It tracks its stock and is at its minimum or below, with some left.")
@@ -77,7 +77,7 @@ class UsualOut(Schema):
 
 class PricesIn(Schema):
     customer_id: UUID = Field(description=CUSTOMER_ID)
-    product_ids: list[UUID] = Field(min_length=1, max_length=100, description="The products of the order on screen.")
+    product_ids: list[UUID] = Field(min_length=1, max_length=100, description="The products to price.")
     boxes: list[Annotated[int, Field(ge=1, le=9999)]] = Field(
         description="The boxes of each of those products, in the same order: a volume price applies from its quantity."
     )

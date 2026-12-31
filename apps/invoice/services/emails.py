@@ -16,6 +16,7 @@ from apps.invoice import events
 from apps.invoice.models import InvoiceEmail
 from apps.invoice.queries.emails import (
     DELIVER,
+    DEMO,
     NO_REPLY,
     QUEUED_AT_MOST,
     REASONS,
@@ -25,6 +26,7 @@ from apps.invoice.queries.emails import (
     message_of,
     proposed_address,
     quote_message_of,
+    sender_address,
 )
 from apps.invoice.queries.quotes import find_quote
 from apps.invoice.queries.rows import find_invoice
@@ -55,9 +57,7 @@ HOUR = 3600
 
 ADDRESS_MISSING = _("Enter the email to send it to.")
 QUOTE_ADDRESS_MISSING = _("Enter the email to send the quote to.")
-DEMO = _("A demo does not send emails.")
 KEY_REUSED = _("That request key already belongs to another email.")
-NOT_A_SENDER = _("You cannot send from that address.")
 TOO_MANY = _("This business has sent all the emails it can send in an hour. Try again later.")
 
 
@@ -71,18 +71,6 @@ def _refuse_unless_it_may_send(ctx: OperationContext, send_from: str | None) -> 
         if not business_mail.reply_address(ctx.scope):
             raise Conflict(str(REASONS[NO_REPLY]), code=NO_REPLY)
     return ""
-
-
-def sender_address(ctx: OperationContext, send_from: str, app: str) -> str:
-    """``send_from`` as the business's mail knows it, when ``ctx`` may send from it now (EMAIL_INBOX-F20); the code of
-    why not starts with ``app``, the words are an invoice's. Called in the reader's language."""
-    sender = business_mail.sender_of(ctx, send_from)
-    if sender is None:
-        raise InvalidPayload(str(NOT_A_SENDER), fields={"send_from": str(NOT_A_SENDER)})
-    if sender.refusal:
-        said = REASONS[f"invoice.email_{sender.refusal}"]
-        raise Conflict(str(said), code=f"{app}.email_{sender.refusal}")
-    return sender.address
 
 
 def _count_one_more(ctx: OperationContext) -> None:
