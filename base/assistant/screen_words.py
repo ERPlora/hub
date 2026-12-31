@@ -69,6 +69,12 @@ def said_in_words(prop: dict) -> tuple[Operation, str] | None:
     return read, by
 
 
+#: The mark of a text that is a JSON document of the data another operation takes
+#: (``json_schema_extra={"json_of": "<operation>"}``, as the automation «Try it» takes): a name the model wrote in it is
+#: taken as its code as that operation's would be.
+JSON_OF = "json_of"
+
+
 def given_as_codes(ctx: OperationContext, op: Operation, arguments: str) -> str:
     """``arguments`` (JSON text) with each name the model gave where ``op`` takes a code taken as that code; as they came
     when there is none."""
@@ -105,6 +111,9 @@ class _Given:
             return value
         if shared.REFERS in prop:
             return self._found(value, prop)
+        if JSON_OF in prop:
+            its = registry.get(str(prop[JSON_OF]))
+            return value if its is None else given_as_codes(self.ctx, its, value)
         return self._coded(value, name, mark, closed_codes(self.op, name, mark, prop))
 
     def _of_its_kind(self, value: Any, prop: dict) -> Any:

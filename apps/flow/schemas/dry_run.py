@@ -27,6 +27,7 @@ class TestIn(In):
         max_length=200_000,
         description="The automation to try, saved or not, as JSON text: `{\"trigger\": …, \"steps\": […]}`. "
         + D_TRIGGER_IN_WORDS,
+        json_schema_extra={"json_of": "flow.flow.create"},
     )
 
 

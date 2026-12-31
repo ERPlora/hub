@@ -122,6 +122,25 @@ def test_a_step_written_with_the_names_the_model_read_is_taken_with_their_codes(
     assert json.loads(given)["steps"] == taken
 
 
+def test_the_automation_to_try_written_with_the_names_the_model_read_is_tried_with_their_codes():
+    """«Try it» takes the automation as JSON text: the names written inside are taken as their codes, as when it is
+    saved, and the text keeps everything else."""
+    ask = {"id": "s2", "kind": "Preguntar antes a alguien", "title": "Shall I?", "role": "Los responsables", "on_no": "Seguir con los pasos siguientes"}
+    document = {"trigger": {"kind": "manual"}, "steps": [{"id": "s1", "kind": "Hacer algo"}, ask]}
+    given = given_as_codes(SimpleNamespace(language="es"), get("flow.flow.test"), json.dumps({"id": None, "document": json.dumps(document)}))
+    tried = json.loads(json.loads(given)["document"])
+    assert tried == {
+        "trigger": {"kind": "manual"},
+        "steps": [{"id": "s1", "kind": "command"}, {**ask, "kind": "ask", "role": "manager", "on_no": "continue"}],
+    }
+
+
+def test_an_automation_to_try_that_is_no_json_or_has_no_name_to_take_is_given_as_it_came():
+    for text in ("{not json", json.dumps({"trigger": {"kind": "manual"}, "steps": [{"id": "s1", "kind": "command"}]})):
+        arguments = json.dumps({"document": text})
+        assert given_as_codes(SimpleNamespace(language="es"), get("flow.flow.test"), arguments) == arguments
+
+
 def test_a_step_of_a_kind_no_screen_names_is_given_as_it_came():
     steps = {"steps": [{"id": "s1", "kind": "Hacer otra cosa"}, {"id": "s2", "kind": "ask", "on_no": "Lo que sea"}]}
     given = given_as_codes(SimpleNamespace(language="es"), get("flow.flow.create"), json.dumps(steps))
