@@ -93,15 +93,20 @@ async function windowCuts(screen: RecordScreen, openersOf: (page: Page) => Promi
   return onceEach(seen);
 }
 
+/** Fails with the texts cut in the windows of `screen`, or with what stopped them, and lets the walk go on: one screen
+ *  hides none of the others. */
+async function windowsRead(screen: RecordScreen, openersOf: (page: Page) => Promise<Opener[]>): Promise<void> {
+  const seen = await windowCuts(screen, openersOf).then((cuts) => cuts.map(described), (error: unknown) => [`${screen.screen}: ${String(error)}`]);
+  expect.soft(seen, `texts cut in the windows of ${screen.screen}`).toEqual([]);
+}
+
 for (const language of LANGUAGES) {
   test(`every window the lists of every screen open, with their «+», their «Columns» and the actions of their rows, reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and with the interface at 120 % @screens`, async () => {
     test.setTimeout(300_000);
     page = await pageSpeaking(page, language.code);
     const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), MEASURED);
     test.setTimeout(300_000 + 30_000 * screens.length);
-    const seen: SeenCut[] = [];
-    for (const screen of screens) seen.push(...(await windowCuts({ screen, address: addressOf(screen) }, listOpeners)));
-    expect(seen.map(described), 'texts cut').toEqual([]);
+    for (const screen of screens) await windowsRead({ screen, address: addressOf(screen) }, listOpeners);
   });
 
   test(`every window the screen of one record opens, with its buttons and its lists, reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and with the interface at 120 %`, async () => {
@@ -116,10 +121,9 @@ for (const language of LANGUAGES) {
     // The bar's own windows («My apps», the help, the notices) are the same on every screen: opened once, from the start.
     await screenOpened(HOME);
     const common = await buttonHooks(page);
-    const seen = MEASURED.includes('base') ? await windowCuts(HOME, buttonOpeners) : [];
+    if (MEASURED.includes('base')) await windowsRead(HOME, buttonOpeners);
     for (const record of records) {
-      seen.push(...(await windowCuts(record, async (on) => [...(await listOpeners(on)), ...(await buttonOpeners(on, common))])));
+      await windowsRead(record, async (on) => [...(await listOpeners(on)), ...(await buttonOpeners(on, common))]);
     }
-    expect(seen.map(described), 'texts cut').toEqual([]);
   });
 }

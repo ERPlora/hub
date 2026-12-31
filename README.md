@@ -686,11 +686,11 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    (los `apps.py`, el Python de `base/`, `config/` y los módulos que leen las claves del `.env` de la e2e). El check
    sale verde con ellos saltados solo si los saltó la selección. El mismo job elige qué pantallas mide el recorrido de
    textos (los tests `@screens`
-   de `screens-text-fits.spec.ts`, y los de `numbers-in-language.spec.ts`, en el job `screens`; `scripts/affected_screens.py`): las de las apps cuya interfaz
+   de `screens-text-fits.spec.ts` y `windows-text-fits.spec.ts`, y los de `numbers-in-language.spec.ts`, en el job `screens`; `scripts/affected_screens.py`): las de las apps cuya interfaz
    cambia la rama (su `frontend/`, sus plantillas y estáticos, su `apps.py`) y las de las apps cuyo frontend importa el
    suyo; las de todas si cambia lo que comparten todas las pantallas (el `frontend/`, las plantillas y los estáticos de
    `base/`, el shell, `@erplora/ui`, las dependencias y el build) o el propio recorrido; ninguna si la rama no cambia
-   interfaz. Van en grupos de hasta 13 apps, un job por grupo, en paralelo con el humo y más cortos que él, así que
+   interfaz. Van en grupos de hasta 6 apps, un job por grupo, en paralelo con el humo y más cortos que él, así que
    no alargan la rama: una PR que corta un texto en un tamaño sale en rojo con la pantalla, el tamaño y el texto. La
    cola de fusión, `main` y `pre` corren siempre todo lo demás; el recorrido de textos ya corrió en la rama, y cada
    noche recorre todas las apps.
