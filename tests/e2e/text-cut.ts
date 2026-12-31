@@ -17,7 +17,8 @@
 //   screen past its two lines, as the market's bars end it, but not beside buttons with words (the bar folds them into
 //   «⋮» to give it their room).
 // - Split word: a word, a run of letters in a token of at most 16 characters, over two lines with no hyphen (a long
-//   token such as an address may break anywhere; so may a box with `word-break: break-all` or `line-break: anywhere`).
+//   token such as an address may break anywhere; so may a box with `word-break: break-all` or `line-break: anywhere`);
+//   and a number or a code, a figure with its hyphens («TICKET-2026-000001»), whose line breaks after one.
 //   A soft hyphen ends a run: there the browser breaks the word and draws its hyphen.
 //   `hyphens: auto` draws the hyphen only where the browser has the dictionary of the text's language: elsewhere the
 //   word breaks at any letter, and is split. Not in the assistant's answer, whose table shares a phone's bubble out among
@@ -34,20 +35,24 @@
 //   chosen. Wider than its field, it is cut if the field draws no «…», and with it too while the field leaves its text
 //   less than 10 rem: a field squeezed beside another, not a longer name in one with a row of its own on the narrowest
 //   phone.
-// - A button out of its row (button-out.ts).
+// - A button out of its row (button-out.ts), a text something else is drawn over (text-covered.ts) and two rows of a list
+//   that their «…» leaves alike (text-alike.ts).
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import type { BrowserContext, Frame, Page } from '@playwright/test';
 
 import { buttonsOut } from './button-out';
+import { alikeRows } from './text-alike';
+import { coveredTexts } from './text-covered';
 
 export interface CutText {
-  kind: 'cut' | 'ellipsis' | 'split-word' | 'out';
-  /** The box that cuts it (or the block that splits the word), through the web components that hold it. */
+  kind: 'cut' | 'ellipsis' | 'split-word' | 'out' | 'covered' | 'alike';
+  /** The box that cuts it (or the block that splits the word, or what it shares its place with), through the web
+   *  components that hold it. */
   box: string;
   /** The text as written, whole (the word, or the figure with its unit, for a split one); of a button out of its row,
-   *  its name. */
+   *  its name; of two rows alike, both. */
   text: string;
 }
 
@@ -99,7 +104,12 @@ export async function inRoboto(page: Page | Frame): Promise<boolean> {
 export async function cutTexts(page: Page | Frame, whole = '', within = ''): Promise<CutText[]> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const cuts = await page.evaluate(scan, { whole, within, titled: SHORTENED });
-  return [...cuts, ...(await buttonsOut(page, within)).map((button) => ({ kind: 'out' as const, ...button }))];
+  return [
+    ...cuts,
+    ...(await buttonsOut(page, within)).map((button) => ({ kind: 'out' as const, ...button })),
+    ...(await coveredTexts(page, within)).map((covered) => ({ kind: 'covered' as const, ...covered })),
+    ...(await alikeRows(page, within)).map((rows) => ({ kind: 'alike' as const, ...rows })),
+  ];
 }
 
 /** Runs in the page: it can only use what it declares. */
@@ -360,6 +370,13 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
     }
     return hyphenated.get(key) ?? false;
   };
+  /** Notes the number or code in `token` that ends on another line. A longer one is the name of a file, which may break. */
+  const noteBrokenCode = (node: Text, token: RegExpMatchArray, range: Range): void => {
+    const code = /[\p{L}\p{N}-]*\p{N}[\p{L}\p{N}-]*/u.exec(token[0]);
+    if (!code || !/.-./.test(code[0]) || code[0].length > 24) return;
+    const [first, last] = [code.index, code.index + code[0].length - 1].map((at) => lineOf(node, (token.index ?? 0) + at, range));
+    if (first !== last) note({ kind: 'split-word', box: pathOf(blockOf(node) ?? document.body), text: code[0] });
+  };
   const measureSplit = (node: Text, range: Range): void => {
     const block = blockOf(node);
     if (!block) return;
@@ -373,6 +390,7 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
     }
     const hyphenates = (word: string): boolean => cs.hyphens === 'auto' && (answer || drawsHyphen(block, word));
     for (const token of content.matchAll(/\S+/g)) {
+      if (!answer) noteBrokenCode(node, token, range);
       // Its length in letters: a soft hyphen (U+00AD) marks a syllable and takes no room.
       if (token[0].replaceAll('\u00AD', '').length > 16) continue;
       for (const run of token[0].matchAll(/[\p{L}\p{N}]{2,}/gu)) {
