@@ -1987,6 +1987,8 @@
       "send": "Send"
     },
     "fields": {
+      "level": "How much it thinks",
+      "spent": "No reply left",
       "resets_at": "Come back",
       "included": "Included in the plan",
       "replies_per_month": "Replies a month",
@@ -3909,6 +3911,10 @@
         "usb": "USB",
         "invoice": "Invoice",
         "receipt": "Receipt"
+      },
+      "level": {
+        "deep": "Deep",
+        "normal": "Normal"
       },
       "leave_type": {
         "other": "Other",

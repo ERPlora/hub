@@ -1987,6 +1987,8 @@
       "send": "Enviar"
     },
     "fields": {
+      "level": "Cuánto piensa",
+      "spent": "Sin respuestas libres",
       "resets_at": "Vuelven",
       "included": "Incluido en el plan",
       "replies_per_month": "Respuestas al mes",
@@ -3909,6 +3911,10 @@
         "usb": "USB",
         "invoice": "Factura",
         "receipt": "Tique"
+      },
+      "level": {
+        "deep": "Profundo",
+        "normal": "Normal"
       },
       "leave_type": {
         "other": "Otros",
