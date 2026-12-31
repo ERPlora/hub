@@ -40,6 +40,7 @@ describe('the assistant of the browser by the catalogue', () => {
     expect(call.mock.calls).toEqual([
       ['base.operation.index', {}],
       ['base.app.list', {}],
+      ['base.operation.reach', {}],
     ]);
     expect(operations).toEqual((await byTypes().context(client)).operations);
   });
@@ -99,12 +100,15 @@ describe('the assistant of the browser by the catalogue', () => {
 });
 
 describe('the assistant of the browser by its types', () => {
-  it('asks the server for nothing of the catalogue, only the names of the apps', async () => {
+  it('asks the server for nothing of the catalogue, only the names of the apps and what the role reaches', async () => {
     call.mockResolvedValue({ apps: APPS });
     const { index } = await byTypes().context(client);
     expect(index).toMatch(/^demo: item\(/m);
     expect(index.endsWith(`\n\nScreens:\n/demo/items — Artículos\n\n${APPS_ON}`)).toBe(true);
     expect(await tool(byTypes(), 'hub_describe').run({ app: 'demo' }, new AbortController().signal, pageCall())).toContain('demo.item.list');
-    expect(call.mock.calls).toEqual([['base.app.list', {}]]);
+    expect(call.mock.calls).toEqual([
+      ['base.app.list', {}],
+      ['base.operation.reach', {}],
+    ]);
   });
 });

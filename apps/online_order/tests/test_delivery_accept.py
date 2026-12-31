@@ -129,7 +129,7 @@ def test_a_deleted_card_is_accepted_without_a_customer_and_its_note_has_no_phone
     deleted_card()
     assert accept(sent.id).status == "accepted"
     check = Check.objects.get()
-    assert (check.label, linked_customer(check), OrderLink.objects.count()) == ("Delivery · 13:30", None, 0)
+    assert (check.label, linked_customer(check), OrderLink.objects.count()) == ("Delivery · 1:30\u202fPM", None, 0)
     assert check_lines(check)[-1][2] == WHERE
 
 
@@ -140,7 +140,7 @@ def test_a_merged_card_s_order_opens_the_check_of_the_card_that_stays(open_all_d
     run("online_order.customer.reassign", {"id": str(stays.id), "absorbed_id": str(absorbed)}, system_context(A))
     accept(sent.id)
     check = Check.objects.get()
-    assert (check.label, linked_customer(check)) == ("Ana García López · 13:30", stays.id)
+    assert (check.label, linked_customer(check)) == ("Ana García López · 1:30\u202fPM", stays.id)
     assert check_lines(check)[-1][2] == f"{WHERE} · +34 600 999 888"
 
 

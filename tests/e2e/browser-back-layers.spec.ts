@@ -12,7 +12,7 @@ import { appsOnForTheFile } from './local-owner-apps';
 import { login } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { openInside } from './router';
-import { openTillCart } from './sale-helpers';
+import { openTillCart, tillReady } from './sale-helpers';
 import { A } from './stack';
 import { untilStill } from './still';
 
@@ -30,7 +30,7 @@ async function tillFromTheAgenda(page: Page): Promise<void> {
   await fromHome(page, AGENDA);
   await openInside(page, '/sale/pos');
   await expect(till(page)).toBeVisible();
-  await expect(shown(page).locator('[data-testid^=pos-product-], [data-testid=pos-grid-empty]').first()).toBeVisible();
+  await tillReady(page);
   await untilStill(page);
 }
 

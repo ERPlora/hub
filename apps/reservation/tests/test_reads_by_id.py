@@ -55,6 +55,10 @@ def test_a_missing_or_deleted_entry_is_not_found_and_a_guest_waiting_twice_must_
     with pytest.raises(Conflict) as caught:
         run("reservation.waitlist.get", {"guest": "Ana Ruiz"})
     assert caught.value.code == "reservation.entry_ambiguous"
+    assert caught.value.message == (
+        "“Ana Ruiz” is on the waitlist several times: Ana Ruiz · Oct 15, 2026 · 9:00\u202fPM, "
+        "Ana Ruiz · Oct 16, 2026 · 9:00\u202fPM. Say which day."
+    )
 
 
 # ── reservation.time_slot.get ────────────────────────────────────────────────────────────────────

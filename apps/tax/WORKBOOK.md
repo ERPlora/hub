@@ -254,7 +254,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Reglas
 Pasos:
-1. Abre **Impuestos**, en la pestaña **Reglas**: salen las activas.
+1. Abre **Impuestos**, en la pestaña **Reglas**: salen las activas, ordenadas por Categoría. Esa columna ordena por el
+   nombre que enseña, en el idioma de quien mira, también el de una categoría propia.
 2. Busca por categoría o país, o filtra por País, Región, Categoría, Tipo o Calificación.
 3. Elige Estado «Desactivadas» (o «Todas») para ver las desactivadas; su fila ofrece «Reactivar». El estado
    elegido va en la dirección, como la búsqueda y los filtros: al recargar, volver atrás o abrir el enlace, la lista
@@ -444,7 +445,8 @@ Actor: propietario, administrador, responsable
 Pantalla: Alias
 Pasos:
 1. Abre **Impuestos**, en la pestaña **Alias**.
-2. Busca por alias o categoría, o filtra por Categoría u Origen.
+2. Busca por alias o categoría, o filtra por Categoría u Origen. Ordenar por Categoría sigue el nombre que enseña
+   la columna, en el idioma de quien mira.
 Entra: nada; lee los alias del negocio.
 Sale: nada (solo lectura).
 Si falla: el aviso de la tabla con «Reintentar».
