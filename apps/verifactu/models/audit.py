@@ -193,7 +193,6 @@ EVENT_MESSAGES = {
     "representation_returned": _("ERPlora returned the representation authorisation: %(note)s"),
     "representation_revoked": _("The representation authorisation was revoked."),
     "representation_none": _("ERPlora holds no signed representation authorisation for this business."),
-    "xml_invalid": _(
-        "Invoice %(invoice_number)s cannot be sent: its XML does not pass the AEAT's schema (%(detail)s)."
-    ),
+    # The schema's own words stay in ``params`` for whoever fixes it; the sentence does not carry them.
+    "xml_invalid": _("Invoice %(invoice_number)s cannot be sent: its XML does not pass the AEAT's schema."),
 }

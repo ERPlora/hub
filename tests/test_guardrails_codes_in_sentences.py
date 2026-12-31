@@ -22,17 +22,6 @@ from python_sources import production_sources
 #: The names of the data that hold a code or an internal text.
 CODE = re.compile(r"(?:\w+_)?(?:kind|status|state|detail)|type|error")
 
-#: Known and still to be fixed in VeriFactu (hub#3965): what a person reads there still carries the English of the
-#: gateway, of the connection or of the schema. Fixing one takes it out of this list, and nothing else goes in.
-PENDING_IN_VERIFACTU = [
-    "apps/verifactu/models/records.py: detail",
-    "apps/verifactu/queries/config.py: certificate.aeat_proof_detail",
-    "apps/verifactu/services/aeat_query.py: str(error)",
-    "apps/verifactu/services/aeat_query.py: str(error)",
-    "apps/verifactu/services/sealing.py: detail",
-    "apps/verifactu/services/sealing.py: str(error)",
-    "apps/verifactu/services/sending.py: str(error)",
-]
 
 
 def _datum(value: ast.AST) -> str | None:
@@ -130,15 +119,10 @@ def test_the_check_lets_through_what_is_already_said_in_words():
 
 
 def test_no_sentence_of_the_hub_carries_a_code_or_an_internal_text():
-    found = [
-        (f"{path}: {text}", f"{path}:{line}: {text}")
-        for path, source in production_sources()
-        for line, text in codes_in_sentences(source)
+    offenses = [
+        f"{path}:{line}: {text}" for path, source in production_sources() for line, text in codes_in_sentences(source)
     ]
-    pending = [where for where, _ in found if where in PENDING_IN_VERIFACTU]
-    offenses = [said for where, said in found if where not in PENDING_IN_VERIFACTU]
     assert offenses == [], (
         "say it in the reader's language, with a sentence for each known case and a general one for the rest:\n"
         + "\n".join(offenses)
     )
-    assert sorted(pending) == PENDING_IN_VERIFACTU, "one of VeriFactu's is fixed or repeated: keep its list exact"

@@ -17,7 +17,7 @@ from apps.verifactu import gateway, xsd
 from apps.verifactu.models.audit import Event
 from apps.verifactu.models.chains import SendControl
 from apps.verifactu.models.config import Config, OwnCertificate
-from apps.verifactu.models.records import Record
+from apps.verifactu.models.records import GATEWAY_REFUSALS, Record, wait_reason_text
 from apps.verifactu.tests.conftest import FIXTURES, HUB_DB, A, aeat_holds, answering, run
 from apps.verifactu.tests.write_checks import (
     ISSUER_NIF,
@@ -219,8 +219,10 @@ def test_a_gateway_that_cannot_be_reached_leaves_it_waiting_longer_each_time(
     result = run("verifactu.contingency.process")
     # Nothing left: never told as «sent».
     assert (result.chains, result.sent, result.reason) == (0, 0, "unreachable")
-    assert "connection refused" in result.message
+    # Said in the reader's words; the technical error stays with the record, for support.
+    assert result.message == wait_reason_text("unreachable")
     record.refresh_from_db()
+    assert record.wait_detail == "connection refused"
     assert (record.status, record.attempts, record.wait_reason) == (
         "pending",
         1,
@@ -264,14 +266,15 @@ def test_a_refusal_of_the_gateway_says_why(issuer, gateway_answers):
     gateway_answers.set(
         gateway.Reply(
             kind=gateway.REFUSED,
-            code="verifactu_gateway.nif_mismatch",
+            code="nif_mismatch",
             message="Not the declared NIF.",
         )
     )
     record = Record.objects.get(pk=create(ticket()).record.id)
     result = run("verifactu.record.transmit", {"record_id": str(record.id)})
     assert (result.chains, result.sent, result.reason) == (0, 0, "refused")
-    assert "Not the declared NIF." in result.message
+    assert str(GATEWAY_REFUSALS["nif_mismatch"]) in result.message
+    assert "Not the declared NIF." not in result.message
     record.refresh_from_db()
     assert (record.status, record.wait_reason) == ("pending", "refused")
     assert "Not the declared NIF." in record.wait_detail
@@ -400,7 +403,7 @@ def test_a_record_sealed_behind_a_refused_one_waits_for_the_same_reason(
     row = {
         row.id: row for row in run("verifactu.contingency.list").rows
     }[second.id]
-    assert "no_certificate" in row.last_error
+    assert str(GATEWAY_REFUSALS["no_certificate"]) in row.last_error
     # Told once, not at every pass.
     told = Event.objects.filter(kind=Event.Kind.DEFERRED, params__reason="refused")
     assert told.count() == 2

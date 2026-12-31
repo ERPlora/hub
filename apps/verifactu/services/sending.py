@@ -2,6 +2,8 @@
 envelope. A person's sending (VERIFACTU-F21, F25) waits for its answer here, inside its operation; the others wait for
 theirs outside any transaction (``dispatch``)."""
 
+import logging
+
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -30,6 +32,8 @@ from .answers import GATEWAY_REFUSAL, Shipment, _Tally, settle
 from .dispatch import present
 from .sealing import INVALID_RECORD, _build_xml
 from .writes import _config, _event
+
+logger = logging.getLogger(__name__)
 
 SENDING = _("This chain is being sent right now: try again in a moment.")
 AEAT_WAIT = _("The AEAT asked to wait: it goes out by itself at %(at)s.")
@@ -177,7 +181,8 @@ def _envelope(ctx: OperationContext, batch: list[Record], route: str, *, inciden
 def _invalid(ctx: OperationContext, batch: list[Record], error: Exception, tally: _Tally, *, strict: bool) -> None:
     """A defect of ours: the chain stops loudly instead of sending what the AEAT would refuse."""
     if strict:
-        raise Conflict(str(INVALID_RECORD) % {"detail": str(error)}, code="verifactu.invalid_record") from None
+        logger.error("verifactu.sending %s does not pass the schema: %s", batch[0].invoice_number, error)
+        raise Conflict(str(INVALID_RECORD), code="verifactu.invalid_record") from None
     # Told once, as every wait: a pass a minute repeats nothing while the defect stays the same.
     tally.because("xml_invalid", str(error))
     if _mark(ctx, _unsent(batch[0].issuer_nif, batch[0].environment), "xml_invalid", str(error), tally):
