@@ -10,19 +10,19 @@ from functools import reduce
 from operator import or_
 
 from django.contrib.postgres.lookups import Unaccent
-from django.db.models import Case, CharField, F, Q, TextField, Value, When
+from django.db.models import Case, CharField, Expression, F, Q, TextField, Value, When
 from django.db.models.functions import Cast
 from django.db.models.lookups import IContains
 
 
-def contains_text(term: str, *fields: str) -> Q:
+def contains_text(term: str, *fields: str | Expression) -> Q:
     """The rows where any of ``fields`` contains ``term``, ignoring case and accents.
 
-    A field is a column or a path through relations (``"product__name"``); one that is not text (a number, an id) is
+    A field is a column, a path through relations (``"product__name"``) or an expression; one that is not text (a number, an id) is
     searched as its text. ``%`` and ``_`` in the term are searched as themselves.
     """
     # Unaccent is bilateral: the lookup strips the term's accents as well as the column's.
-    return reduce(or_, (Q(IContains(Unaccent(Cast(F(field), TextField())), term)) for field in fields))
+    return reduce(or_, (Q(IContains(Unaccent(Cast(F(field) if isinstance(field, str) else field, TextField())), term)) for field in fields))
 
 
 def plain_text(text: str) -> str:

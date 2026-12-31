@@ -58,6 +58,7 @@ def test_by_name_a_to_z_with_its_columns():
         "total_purchases": 2,
         "total_spent": 1250,
         "last_purchase_at": None,
+        "field_values": {},
     }
 
 
@@ -338,3 +339,18 @@ def test_no_number_is_nobody_never_the_whole_list(asked):
     card("Ana", phone="+34600111222")
     card("Empty")
     assert found(asked) == []
+
+
+# The business's own fields in the list (CUSTOMER-F02)
+
+
+def test_the_list_finds_narrows_and_brings_the_custom_fields():
+    pet = custom_field(name="Pet")
+    vip = custom_field(name="VIP", field_type="boolean")
+    ana, bea = card("Ana"), card("Bea")
+    keep(ana, pet, "Lúna")
+    keep(bea, vip, "true")
+    assert [row.name for row in listed(search="luna").rows] == ["Ana"]
+    assert [row.name for row in listed(search="bea").rows] == ["Bea"]
+    assert [row.name for row in listed(field_filters=[f"{vip.id}:true"]).rows] == ["Bea"]
+    assert [row.field_values for row in listed().rows] == [{str(pet.id): "Lúna"}, {str(vip.id): "true"}]

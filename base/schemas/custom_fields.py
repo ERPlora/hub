@@ -176,6 +176,25 @@ class CustomFieldValueOut(Schema):
     value: str = Field(description="The record's value; empty when unset.")
 
 
+class CustomFieldFiltersIn(Schema):
+    """What the list of records that take custom fields takes besides its own filters."""
+
+    field_filters: list[str] = Field(
+        [],
+        max_length=20,
+        description="Only records with these values in the custom fields that are a choice or a yes or no, each as "
+        "<field id>:<value> (an option, true or false); the ids are in base.record_field.list.",
+    )
+
+
+class CustomFieldsOnRow(Schema):
+    """What a row of that list brings besides its own columns."""
+
+    field_values: dict[str, str] = Field(
+        default_factory=dict, description="Its value in each active custom field that has one, by the field's id."
+    )
+
+
 class FieldValueOfCopyIn(CustomFieldShape):
     """A record's value of an active custom field of a separate copy of the business: the field's id there, the field as
     its create takes it, and the value."""
