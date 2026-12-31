@@ -85,6 +85,20 @@ describe('the data of the card', () => {
     expect(reads()).toEqual([['table.table.get', { zone: 'Terraza', table: '4' }]]);
   });
 
+  it('are a hold set aside by its table, whom and when, read with who set it aside, never by its reference', async () => {
+    const fields = {
+      source: datumWords('Origen', { options: { manual: 'A mano' } }),
+      source_ref: datumWords('Retención', { refers: { ...namedBy('table.hold.find', ['label'], ['source']), param: 'source_ref' } }),
+    };
+    const answers = { 'table.hold.find': { id: 'h1', label: '12 (Sala) · Pedro · 1 ene 2027, 21:00–23:00' } };
+    const reference = '4e8c5c35-0b41-4e38-92e4-b33b07837010';
+    expect(await said({ source: 'manual', source_ref: reference }, fields, answers)).toEqual([
+      'Origen: A mano',
+      'Retención: 12 (Sala) · Pedro · 1 ene 2027, 21:00–23:00',
+    ]);
+    expect(reads()).toEqual([['table.hold.find', { source: 'manual', source_ref: reference }]]);
+  });
+
   it('are as sent when a record cannot be read: no answer, no name, or no route for its read', async () => {
     const at = (read: string) => ({ id: datumWords('Categoría', { refers: namedBy(read) }) });
     expect(await said({ id: CATEGORY }, at('inventory.category.get'))).toEqual([`Categoría: ${CATEGORY}`]);

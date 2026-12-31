@@ -2991,6 +2991,10 @@
     "method": "get",
     "path": "/api/table/holds/by_reservation"
   },
+  "table.hold.find": {
+    "method": "get",
+    "path": "/api/table/holds/find"
+  },
   "table.hold.place": {
     "method": "post",
     "path": "/api/table/holds"
