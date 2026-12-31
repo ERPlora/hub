@@ -11,6 +11,7 @@ import { computed, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 
 import PinDoor from '../components/PinDoor.vue';
+import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { announceSwitch, createBadgeReader, enterWith, replaceWith, safeNext } from '../lib/access';
 import { useBaseI18n } from '../lib/i18n';
 import { handOverAssistant } from '../lib/sign-out';
@@ -61,6 +62,7 @@ function cancel(): void {
     <ion-content>
       <main class="switch-user">
         <section class="switch-user__card">
+          <ReconnectingNotice :status="status" />
           <h1
             class="switch-user__title"
             data-testid="switch-user-title"

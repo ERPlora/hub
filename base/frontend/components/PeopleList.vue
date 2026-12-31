@@ -16,6 +16,7 @@ import { managementOffered } from '../lib/management';
 import { usePlanLink } from '../lib/plan-link';
 import type { Person } from '../operations/people';
 import PlanUpgradeLink from './PlanUpgradeLink.vue';
+import ReconnectingNotice from './ReconnectingNotice.vue';
 
 const { t, locale } = useBaseI18n();
 const router = useRouter();
@@ -80,6 +81,7 @@ function open(row: Person): void {
 
 <template>
   <section class="people">
+    <ReconnectingNotice :status="status" />
     <header class="people-head">
       <p
         v-if="seats"

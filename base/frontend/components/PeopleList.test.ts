@@ -17,6 +17,7 @@ import {
   subId,
   tap,
 } from '../__tests__/mount-base';
+import { bringTheConnectionBack, dropTheConnection, reconnectingNotice, tableLoads } from '../__tests__/offline-screen';
 import type { Person, Seats } from '../operations/people';
 import PeopleList from './PeopleList.vue';
 import { layOutPhone } from '../../../frontend/testing/table-box';
@@ -285,6 +286,18 @@ describe('PeopleList', () => {
     await flush();
     expect(m.wrapper.text()).toContain('The people of this business could not be loaded.');
     expect(m.wrapper.find('[data-testid="people-row"]').exists()).toBe(false);
+  });
+
+  it('without the connection before the people arrive, it says «Reconnecting…» and keeps loading (hub#5499)', async () => {
+    const m = await open();
+    await dropTheConnection(m);
+    expect(reconnectingNotice(m).text()).toBe('Reconnecting…');
+    expect(tableLoads(m.wrapper)).toBe(true);
+
+    await m.result(await bringTheConnectionBack(m), 'base.person.list', { people: PEOPLE, seats: SEATS });
+    expect(reconnectingNotice(m).exists()).toBe(false);
+    expect(tableLoads(m.wrapper)).toBe(false);
+    expect(m.wrapper.text()).toContain('Eva Gil');
   });
 });
 

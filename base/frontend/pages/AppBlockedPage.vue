@@ -11,6 +11,7 @@ import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { ADD_APPS, MY_APPS } from '../lib/apps';
 import { useBaseI18n } from '../lib/i18n';
 import { useMayBuy } from '../lib/plan-link';
@@ -45,6 +46,7 @@ function toMyApps(): void {
 <template>
   <AppPage :title="title">
     <div class="app-blocked">
+      <ReconnectingNotice :status="status" />
       <p
         v-if="checking"
         class="app-blocked-checking"

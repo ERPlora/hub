@@ -4,6 +4,7 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { business, errorFrame, flush, mountBase, OWNER, POLISH, subId } from '../__tests__/mount-base';
+import { bringTheConnectionBack, dropTheConnection, reconnectingNotice, tableLoads } from '../__tests__/offline-screen';
 import HomeActivity from './HomeActivity.vue';
 import { layOutPhone } from '../../../frontend/testing/table-box';
 
@@ -173,5 +174,17 @@ describe('HomeActivity', () => {
     const error = m.wrapper.get('[data-testid="home-activity-error"]');
     expect(error.text()).toContain('No se han podido cargar las últimas ventas');
     expect(error.find('[data-testid="home-activity-retry"]').exists()).toBe(true);
+  });
+
+  it('without the connection before the sales arrive, it says «Reconnecting…» and keeps loading (hub#5499)', async () => {
+    const m = await mountBase(HomeActivity, { session: WITH_SALES, locale: 'es' });
+    await m.live();
+    await dropTheConnection(m);
+    expect(reconnectingNotice(m).text()).toBe('Reconectando…');
+    expect(tableLoads(m.wrapper)).toBe(true);
+
+    await m.result(await bringTheConnectionBack(m), 'sale.sale.list', { rows: [sale('1')], total: 1, limit: 100, offset: 0 });
+    expect(reconnectingNotice(m).exists()).toBe(false);
+    expect(tableLoads(m.wrapper)).toBe(false);
   });
 });
