@@ -200,9 +200,9 @@ shows when the row opens with its arrow. It updates by itself when a sale is
 charged, voided or refunded and when a record changes.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:fc71cca964e9 -->
+<!-- from WORKBOOK.md sha256:7d887cbf3924 -->
 "Default working day", the one a new schedule proposes from Monday to Friday, with the break in the middle
-of the day: "Working day starts (HH:MM)", "Working day ends (HH:MM)", "Break
+of the day: "Working day starts", "Working day ends", "Break
 duration (minutes)" and **Save**. While the business has never saved, the proposed values show.
 
 ## States of each screen
@@ -681,7 +681,7 @@ with only one day (a link that brings only one), "A period of your own needs its
 Involved: SALE-F16, SALE-F27, SALE-F28
 
 ### STAFF-F22 Change the Staff settings
-<!-- from WORKBOOK.md sha256:515c76c67231 -->
+<!-- from WORKBOOK.md sha256:9b2ef3573ad3 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Settings
@@ -697,8 +697,8 @@ Out: the business's settings (`staff.settings.updated`), with the hours always i
 a new schedule proposes that working day from Monday to Friday, with the break in the middle of the day
 (STAFF-F13), and it is the one a day takes when the assistant is asked for it without its hours.
 If it fails: a value outside its range shows under its field and nothing is saved. A working day that ends
-before it starts says "The start time must be before the end time." under "Working day ends (HH:MM)"
-(under "Working day starts (HH:MM)" if only the start was changed), which goes when either time is
+before it starts says "The start time must be before the end time." under "Working day ends"
+(under "Working day starts" if only the start was changed), which goes when either time is
 corrected, and a break that does not fit in the
 working day, "The break must fall inside the working hours." under the break; nothing is saved. As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is

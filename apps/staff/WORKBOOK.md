@@ -195,7 +195,7 @@ o devolver una venta y al cambiar una ficha.
 
 ### Ajustes
 «Jornada por defecto», la que propone un horario nuevo de lunes a viernes, con el descanso en mitad del día:
-«Inicio de jornada (HH:MM)», «Fin de jornada (HH:MM)»,
+«Inicio de jornada», «Fin de jornada»,
 «Duración del descanso (minutos)» y **Guardar**. Mientras el negocio no ha guardado nunca, salen los
 valores propuestos.
 
@@ -670,7 +670,7 @@ momento, un horario nuevo propone esa jornada de lunes a viernes, con el descans
 (STAFF-F13), y es la que toma un día que se le pide al asistente sin decir sus horas.
 Si falla: un valor fuera de su rango sale debajo de su campo y no se guarda nada. Una jornada que
 acaba antes de empezar dice «La hora de inicio tiene que ser anterior a la de fin.» debajo de «Fin de
-jornada (HH:MM)» (debajo de «Inicio de jornada (HH:MM)» si solo se cambió el inicio), que se quita al
+jornada» (debajo de «Inicio de jornada» si solo se cambió el inicio), que se quita al
 corregir cualquiera de las dos horas, y un descanso
 que no cabe en la jornada, «El descanso debe caer dentro del intervalo de trabajo.» debajo del
 descanso; no se guarda nada. Como en las ventanas de formulario, el aviso se quita en cuanto se cambia algo y
