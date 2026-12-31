@@ -51,6 +51,10 @@ class MovementOut(Schema):
         "sale (Sales off, or a sale not theirs to see)."
     )
     appointment_id: UUID | None
+    at_till: bool = Field(
+        description="A session held for a line of a check and spent when the sale was charged; false = one spent "
+        "outside the till, whose actor is who spent it and whose note says why (and on an adjustment)."
+    )
     note: str
     actor: str
     by_platform: bool = says_platform("actor")

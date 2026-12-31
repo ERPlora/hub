@@ -84,6 +84,31 @@ def test_a_session_of_the_movements_says_the_professional_who_did_it(tax):
     ]
 
 
+def test_a_session_of_the_movements_says_whether_it_was_spent_at_the_till(tax):
+    # flow: SERVICE-F19, SERVICE-F21 (hub#5473): a session spent outside the till is who spent it and the note
+    # written, and Movements has to tell it from one of the till, held for a line of a check, even once a sale is
+    # linked to it. Before, both read the same and the sheet showed neither who nor the note.
+    cut = make_service("Cut", tax=tax)
+    package = make_package("Bono", [cut], max_uses=5)
+    grant = make_grant(package, make_customer("Lucía"), days_ago=3)
+    now = timezone.now()
+    by_hand = make_redemption(
+        grant, cut, note="done at the basin", actor="bea", sale_id=uuid.uuid7(), redeemed_at=now - dt.timedelta(days=2)
+    )
+    till = make_redemption(
+        grant,
+        cut,
+        order_line_id=uuid.uuid7(),
+        sale_id=uuid.uuid7(),
+        settled_at=now - dt.timedelta(days=1),
+        redeemed_at=now - dt.timedelta(days=1),
+    )
+    courtesy = GrantAdjustment.objects.create(grant=grant, uses_delta=1, reason="gift", actor="boss", created_at=now)
+    rows = {row.id: row for row in run("service.movement.list", MovementListIn(package_id=package.id)).rows}
+    assert [rows[key].at_till for key in (by_hand.id, till.id, courtesy.id)] == [False, True, False]
+    assert (rows[by_hand.id].note, rows[by_hand.id].actor) == ("done at the basin", "bea")
+
+
 def test_naming_the_professional_of_each_session_costs_no_query_per_row(tax):
     # hub#1236: the professional is read with her session (select_related), so a voucher with many sessions done by
     # many professionals reads in as many queries as one with a single session.
