@@ -11,7 +11,7 @@ import { shot } from './captures';
 import { login } from './login';
 import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { A } from './stack';
-import { openTillCart } from './sale-helpers';
+import { openTillCart, tillReady } from './sale-helpers';
 import { insideTheApp, leftTheApp, pressBack } from './system-back-helpers';
 import { openApps } from './topbar';
 
@@ -20,8 +20,7 @@ async function tillInsideTheApp(page: Page): Promise<void> {
   await login(page, A);
   await insideTheApp(page);
   await page.goto('/sale/pos');
-  await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
-  await shown(page).locator('[data-testid^=pos-product-], [data-testid=pos-grid-empty]').first().waitFor({ state: 'visible' });
+  await tillReady(page);
 }
 
 for (const vp of VIEWPORTS) {

@@ -27,6 +27,7 @@ from . import (
     profile as profile,
     qr_cards as qr_cards,
     release_notes as release_notes,
+    role_reach as role_reach,
     roles as roles,
     seats as seats,
     sessions as sessions,

@@ -6,7 +6,7 @@ from ninja.decorators import decorate_view
 
 from base import services
 from base.api.assistant import MAX_ASSISTANT_TURN_BODY
-from base.queries import operations
+from base.queries import operations, role_reach
 from base.request_body import accept_body_up_to
 from base.schemas.operations import OperationCheckIn, OperationDescribeIn, OperationNameIn, OperationWordsIn
 
@@ -38,3 +38,8 @@ async def operation_name(request, params: Query[OperationNameIn]):
 @decorate_view(accept_body_up_to(MAX_ASSISTANT_TURN_BODY))
 async def operation_check(request, data: OperationCheckIn):
     return await run_operation(request, services.operation_check.check_operation, data)
+
+
+@bind(router, "base.operation.reach", "/operations/reach")
+async def operation_reach(request):
+    return await run_operation(request, role_reach.operation_reach)

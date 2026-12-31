@@ -16,6 +16,7 @@ OPERATION_ROUTES = {
     ("GET", "/operations/words", "base.operation.words"),
     ("GET", "/operations/name", "base.operation.name"),
     ("POST", "/operations/check", "base.operation.check"),
+    ("GET", "/operations/reach", "base.operation.reach"),
 }
 
 
@@ -71,3 +72,14 @@ def test_what_a_write_would_refuse_is_asked_over_http_and_bad_data_are_an_answer
     asked = {"operation": "customer.tag.delete", "input": {"id": "0192f5a0-0000-7000-8000-000000000001"}}
     response = client.post("/api/operations/check", asked, content_type="application/json", HTTP_HOST=HOST)
     assert (response.status_code, response.json()["refused"]["code"]) == (200, "customer.tag_unavailable")
+
+
+@HUB_DB
+def test_an_employee_reads_what_their_role_reaches_and_a_stranger_nothing(client, make_user):
+    assert client.get("/api/operations/reach", HTTP_HOST=HOST).status_code in (401, 403)
+
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    reach = client.get("/api/operations/reach", HTTP_HOST=HOST).json()
+
+    assert reach["told"].startswith("You talk to the «Employee» of this business.")
+    assert "base.role.create" in reach["denied"]

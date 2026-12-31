@@ -34,7 +34,7 @@ const REPORT: CommissionReportOut = {
   total_commission: 535,
 };
 
-type Control = HTMLElement & { value?: unknown; label?: string; errorText?: string; fill?: string };
+type Control = HTMLElement & { value?: unknown; label?: string; errorText?: string; fill?: string; required?: boolean };
 
 const CHOICES = ['today', 'yesterday', 'this_week', 'this_month', 'custom'];
 
@@ -143,6 +143,13 @@ describe('CommissionsPage', () => {
     await s.pick('this_month');
     expect(s.report()).toEqual([{ period: 'this_month' }]);
     expect(s.find('staff-commissions-from').exists()).toBe(false);
+  });
+
+  it('Custom: a period always has its two days, so neither calendar offers Clear', async () => {
+    const s = await setup();
+    await s.show(REPORT);
+    await s.pick('custom');
+    expect([s.control('staff-commissions-from').required, s.control('staff-commissions-to').required]).toEqual([true, true]);
   });
 
   it('on a phone, the same five choices in a select (the strip would hide «Custom» past the edge); picking one there follows it', async () => {

@@ -3,7 +3,7 @@
 import datetime as dt
 
 import pytest
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.errors import Conflict
 
 from apps.cash_register.models import Session
@@ -28,14 +28,21 @@ def test_the_last_cut_off_is_at_its_hour_on_the_businesss_clock():
 
 
 @pytest.mark.usefixtures("in_canary")
-def test_the_refusal_past_the_cut_off_says_the_hour_the_business_set():
-    open_session(10000)
+def test_the_refusal_past_the_cut_off_says_the_hour_the_business_set_as_its_reader_writes_it():
+    session = open_session(10000)
     Session.objects.update(opened_at=timezone.now() - dt.timedelta(days=2))
     run("cash_register.settings.update", {"auto_close_enabled": True, "auto_close_time": "04:00"})
     with pytest.raises(Conflict) as refused:
         run("cash_register.session.closing_summary", {"closing_balance": 10000})
     assert refused.value.code == "cash_register.session_auto_close_due"
-    assert "04:00" in str(refused.value)
+    assert refused.value.message == (
+        f"Session {session.number} was due to close by itself at 4:00\u202fAM: open a new session (this one closes then)."
+    )
+    with translation.override("es"), pytest.raises(Conflict) as refused:
+        run("cash_register.session.closing_summary", {"closing_balance": 10000})
+    assert refused.value.message == (
+        f"La sesión {session.number} debía cerrarse sola a las 4:00: abre una sesión nueva (esta se cierra entonces)."
+    )
 
 
 def test_a_session_opened_before_the_businesss_midnight_is_of_that_day(night_elsewhere):

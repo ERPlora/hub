@@ -1,5 +1,5 @@
 """The catalogue of operations as the assistant of the browser reads it (``base.operation.index``,
-``describe``, ``words``, ``name`` and ``check``)."""
+``describe``, ``words``, ``name``, ``check`` and ``reach``)."""
 
 from typing import Any, Literal
 
@@ -121,3 +121,17 @@ class OperationRefusal(Schema):
 
 class OperationCheckOut(Schema):
     refused: OperationRefusal | None = Field(description="Why the write would do nothing; none when nothing is known against it.")
+
+
+class OperationReachIn(Schema):
+    """What the role of the person who asks reaches; it needs no data."""
+
+
+class OperationReachOut(Schema):
+    told: str = Field(
+        description=(
+            "Whom the assistant serves and the writes of the apps on that their role does not let them run, by who can;"
+            " empty for a caller that is no person of the business."
+        )
+    )
+    denied: list[str] = Field(description="Those writes, by name: the page shows no card for one.")

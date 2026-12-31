@@ -3911,7 +3911,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:05dcf04f3c26 -->
+<!-- from WORKBOOK.md sha256:1a88fc3ffa7b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3940,7 +3940,8 @@ Steps:
      they match. It names it as the screen that keeps the change does, also when what is touched belongs to another
      screen or goes inside a list (the dish of a menu, an employee's time off, the method of a payment), and says it
      once: if it goes by its identifier and by its name, only the record touched shows. A record whose name the person
-     cannot read shows its identifier, and a password is covered. With
+     cannot read shows its identifier, and a password is covered. The sentence is in the person's language, and a text
+     of theirs that is saved (a reason, a note) keeps their words. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
      are asked right here (BASE-F100). A message the assistant sends (an answer in Chat, a WhatsApp) goes out only once
      even if it repeats the change after a network failure: as on the screens, the Hub puts the key that stops it being
@@ -3958,8 +3959,14 @@ Steps:
      text it left in a box itself, it sends it with its card and the box is left empty, as with "Send".
      What it did on the screen counts as done: "No action was completed in this answer…" (BASE-F99) does not show under
      that answer.
-  6. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
-     tells them so.
+  6. What the person cannot do with their own buttons, the assistant cannot do either. It knows which role it is talking
+     to and which actions of the apps that are on that role does not let them do, and who can (BASE-F100): if they ask
+     for one, no card shows and nothing is done, and it says in one sentence that their role does not let them and who
+     can, as the screen does when the button is pressed. One a manager can approve does show with its card, which asks
+     for the approval. What the Hub refuses for another reason, the assistant tries and says why it was not done.
+     If their role lets them see only their own in an app (their sales, their appointments), the assistant knows it: of
+     another person's it says it can only see theirs, never that the other has none, and of the business's figures, that
+     their role does not let them see them, never giving theirs as the business's.
   7. If they ask for a file («Sácame la carta entera en un CSV», an invoice's PDF, a list in Excel), «Download» with the
      file's name shows under the answer: the same file its screen's button gives, saved as any download (BASE-F112).
      The assistant says it is there, without pasting its content into the chat.

@@ -1,7 +1,7 @@
 // flow: INVENTORY-F31, SERVICE-F35 — the photo of an article and of a service whose upload fails (apps/inventory and
 // apps/service WORKBOOK.md), in Chrome against the real Inventory, Services and Taxes apps, at 390, 834 and 1440: the
-// connection drops only while the photo goes up, the form says the record saved and the photo did not, and its main
-// button stays on. The price changed then and «Retry» save both: the new price and the photo are on the record, and
+// connection drops only while the photo goes up, the form says the record saved and the photo did not, in view though the
+// photo was chosen at the foot of the form (hub#4087), and its main button stays on. The price changed then and «Retry» save both: the new price and the photo are on the record, and
 // nothing typed after the failure is lost. What this file creates is deleted after it.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -58,12 +58,16 @@ async function refuseUpload(page: Page, path: string): Promise<() => Promise<voi
   return () => page.unroute(pattern);
 }
 
-/** Saves the form with a photo of its own while the upload fails: the form stays, says so and lets it be saved. */
+/** Saves the form with a photo of its own while the upload fails, chosen where a person chooses it, down at the photo:
+ *  the form stays, says so where it is seen and lets it be saved. */
 async function saveWithRefusedPhoto(form: Locator, prefix: string, submit: Locator): Promise<void> {
   await form.locator(`[data-testid=${prefix}-image-file]`).setInputFiles({ name: 'mine.png', mimeType: 'image/png', buffer: PHOTO_PNG });
-  await expect(form.locator(`[data-testid=${prefix}-image-preview] img`)).toHaveAttribute('src', /^data:image\/png;base64,/);
+  const preview = form.locator(`[data-testid=${prefix}-image-preview] img`);
+  await expect(preview).toHaveAttribute('src', /^data:image\/png;base64,/);
+  await preview.scrollIntoViewIfNeeded();
   await submit.click();
-  await expect(form.locator(`[data-testid=${prefix}-photo-failed]`)).toBeVisible();
+  await expect(form.locator(`[data-testid=${prefix}-photo-failed]`)).toBeInViewport();
+  await expect(form.locator(`[data-testid=${prefix}-photo-retry]`)).toBeInViewport({ ratio: 1 });
   await expect(form.locator(`[data-testid=${prefix}-photo-failed]`)).toContainText(/but the photo has not|pero la foto no/);
   await expect(submit).toHaveJSProperty('disabled', false);
   await expect(form).toBeVisible();

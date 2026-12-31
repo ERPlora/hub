@@ -25,6 +25,7 @@ import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
 import { inBusinessTime } from './assistant-moments';
+import { ROLE_DENIED, roleReach } from './assistant-reach';
 import { readFile } from './assistant-read-file';
 import { cutResult } from './assistant-result-cut';
 import { Drafts } from './screen/drafts';
@@ -83,7 +84,9 @@ const READ = {
   parameters: { type: 'object', properties: OPERATION_INPUT, required: ['operation'], additionalProperties: false },
 };
 
-const WRITE = {
+/** `hub_write`, with the example of its card's sentence in the person's language: given one in Spanish alone, the model
+ *  wrote the sentence in Spanish to a person in English. */
+const writeTool = (t: Translate) => ({
   name: 'hub_write',
   description:
     'Runs one write operation of the index by its name, as the person, with an input that fits its types. What runs is `input`; `summary` is only the sentence the person reads on the card, above what will be sent, before they say yes or no: never ask for confirmation in your text.',
@@ -93,14 +96,13 @@ const WRITE = {
       ...OPERATION_INPUT,
       summary: {
         type: 'string',
-        description:
-          "One short sentence in the person's language that says what will be done with its main data, as a person would say it, with no ids nor names of fields: «Reserva para Marta Ruiz, 4 personas, el jueves 31 de diciembre a las 21:00, teléfono 600 123 456».",
+        description: `One short sentence in the person's language that says what will be done with its main data, as a person would say it, with no ids nor names of fields: «${t('base.assistant.card.summaryExample')}».`,
       },
     },
     required: ['operation', 'input', 'summary'],
     additionalProperties: false,
   },
-};
+});
 
 /** How a call ended, and the file it answered with, which goes under the answer. */
 type Ended = Pick<RanOperation, 'outcome' | 'reason'> & { handed?: HandedFile };
@@ -194,18 +196,24 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   const screen = screenOf(router);
   const writing: Writing = { attempts: attemptKeys(), drafts: screen.drafts, t, ask };
   const appsLines = appsTold();
+  const reach = roleReach();
 
   const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
-  const named = (name: unknown) => operationNamed(name, offered());
 
   function askedOf(args: Record<string, unknown>, kind: Asked['kind']): Asked {
-    const operation = named(args.operation);
+    const operation = operationNamed(args.operation, offered());
     if (!Object.hasOwn(OPERATION_ROUTES, operation)) throw new Error(`"${operation}" is not an operation of the index: nothing was done.`);
     const actual = isQueryRoute(OPERATION_ROUTES[operation]) ? 'query' : 'command';
     if (actual !== kind) throw new Error(actual === 'query' ? 'This operation reads: use hub_read.' : 'This operation writes: use hub_write.');
     const app = operation.split('.')[0];
     const app_name = app === 'base' ? 'ERPlora' : (me()?.menu.find(({ id }) => id === app)?.label ?? app);
     return { operation, input: (args.input ?? {}) as Asked['input'], kind, app, app_name };
+  }
+
+  async function write(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
+    const asked = askedOf(args, 'command');
+    if (reach.denies(asked.operation)) return replied(asked, { error: ROLE_DENIED }, { outcome: 'refused' });
+    return written(client, { asked, summary: summaryOf(args), confirm, files }, writing);
   }
 
   async function described(client: LiveClient, { app, operations }: Record<string, unknown>) {
@@ -216,7 +224,7 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
     { ...DESCRIBE, ...(catalog ? { description: CONTRACTS_TOLD.tool } : {}), run: async (args) => described(client, args) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
-    { ...WRITE, run: async (args, _signal, { confirm, files }) => written(client, { asked: askedOf(args, 'command'), summary: summaryOf(args), confirm, files }, writing) },
+    { ...writeTool(t), run: async (args, _signal, call) => write(client, args, call) },
   ];
 
   return {
@@ -226,7 +234,8 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
       const operations = offered();
       const told = catalog ? await catalogIndex(client) : operationIndex(operations);
       const index = [told, screenIndex(session?.menu ?? []), await appsLines(client, session)].filter(Boolean).join('\n\n');
-      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), catalog ? CONTRACTS_TOLD.rule : undefined), index, operations };
+      const said = { told: catalog ? CONTRACTS_TOLD.rule : undefined, person: await reach.told(client) };
+      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), said), index, operations };
     },
     tools: (client) => [...hubTools(client), ...screen.tools()],
   };
