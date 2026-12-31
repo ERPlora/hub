@@ -112,13 +112,13 @@ def list_prohibitions(ctx: OperationContext, data: ProhibitionListIn) -> dict:
     output=AgentPlanOut,
     ai=AI(
         description=(
-            "Says whether this business has the agent and how many of its replies the plan includes. Without it, "
-            "missing says why: the plan does not include it (a paid plan does), or the business is a demo. They are not "
+            "Says whether this business has the agent and how many replies a month the plan gives it; without "
+            "it, the reason: the plan comes without it (a paid plan has it), or the business is a demo. They are not "
             "the assistant's messages. How many were already used: agent.usage.get."
         ),
         asks={
-            "en": ("does my plan include the agent?", "how many replies of the agent are included?"),
-            "es": ("¿mi plan incluye el agente?", "¿cuántas respuestas del agente incluye mi plan?"),
+            "en": ("do I have the agent in my plan?", "how many replies does the agent have in my plan?"),
+            "es": ("¿tengo el agente en mi plan?", "¿cuántas respuestas tiene el agente en mi plan?"),
         },
     ),
 )

@@ -10,6 +10,7 @@ from django.utils.translation import ngettext_lazy, pgettext_lazy
 from live.meta import BellCounter, Category, DeviceNotice, Help, LiveAppConfig, Nav
 
 from apps.flow.events import QUESTION_ASKED, WAITING_EVENTS
+from apps.flow.screen_lists import SCREEN_LISTS
 
 #: The actor prefix of what a run does (``flow_run:<id>``): the outbox keeps it, the loop guard reads it.
 RUN_ACTOR = "flow_run:"
@@ -59,7 +60,9 @@ class FlowConfig(LiveAppConfig):
             ("active", pgettext_lazy("automation state", "Active")),
             ("paused", pgettext_lazy("automation state", "Paused")),
             ("unfinished", pgettext_lazy("automation state", "Unfinished")),
-        )
+        ),
+        # The lists of its screens that no field holds.
+        **SCREEN_LISTS,
     }
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). An automation (flow.flow), its steps and
     # the question it waits on (flow.question) are named by their phrases and never by the word: «automatización» shares
