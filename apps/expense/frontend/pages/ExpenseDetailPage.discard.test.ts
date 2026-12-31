@@ -5,8 +5,9 @@ import { expenseDetail } from '../__tests__/fixtures';
 import { browserAt } from '../../../../base/frontend/__tests__/browser-history';
 import { errorFrame, memoryRouter } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
-import { flush } from '../__tests__/mount-expense';
+import { ACCOUNTANT, flush, mountExpense } from '../__tests__/mount-expense';
 import { openReview } from '../__tests__/review-page';
+import ExpenseDetailPage from './ExpenseDetailPage.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn(async () => true) }));
 vi.mock('@erplora/ui/components', async (importOriginal) =>
@@ -105,5 +106,31 @@ describe('ExpenseDetailPage discard', () => {
     await mounted.wrapper.get('[data-testid="expense-discard"]').trigger('click');
     await flush();
     expect(router.currentRoute.value.path).toBe('/expense/expenses/e1');
+  });
+
+  // A document uploaded by mistake goes without waiting for its reading to end; the reading that comes after does nothing.
+  it('discards a document still being read from its review, with the same question, and offers nothing to save or confirm', async () => {
+    mocks.confirm.mockClear();
+    const detail = expenseDetail({ status: 'reading' });
+    const mounted = await openReview(detail, []);
+    mounted.answerBy({ '/api/expense/expenses/discard': [200, { id: detail.id }] });
+    await flush();
+    expect(mounted.wrapper.find('[data-testid="expense-save"]').exists()).toBe(false);
+    expect(mounted.wrapper.find('[data-testid="expense-confirm"]').exists()).toBe(false);
+    await mounted.wrapper.get('[data-testid="expense-discard"]').trigger('click');
+    await flush();
+    expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Discard this expense and its document?' }));
+    expect(mounted.sent()).toContainEqual(expect.objectContaining({ method: 'POST', path: '/api/expense/expenses/discard', body: { id: detail.id } }));
+    expect(mounted.router.currentRoute.value.path).toBe('/expense/expenses');
+  });
+
+  it('offers no discard of a document being read to whoever may only see the expenses', async () => {
+    const detail = expenseDetail({ status: 'reading' });
+    const mounted = await mountExpense(ExpenseDetailPage, { path: `/expense/expenses/${detail.id}`, props: { id: detail.id }, session: ACCOUNTANT, stubs: { ExpenseDocument: true } });
+    await mounted.live();
+    await mounted.result('expense.expense.get', detail, { id: detail.id });
+    await flush();
+    expect(mounted.wrapper.text()).toContain('This expense is still being read');
+    expect(mounted.wrapper.find('[data-testid="expense-discard"]').exists()).toBe(false);
   });
 });

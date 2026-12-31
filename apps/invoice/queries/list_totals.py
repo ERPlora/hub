@@ -5,7 +5,7 @@ them. Only what the caller's figures may add up counts: a person without the bus
 from django.db.models import Count, Q, Sum
 from django.db.models.functions import Coalesce
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.invoice.queries.invoices import narrowed
 from apps.invoice.queries.overdue import overdue
@@ -22,9 +22,10 @@ from apps.invoice.schemas.list_totals import InvoiceTotalsOut
     permission="invoice.view_invoice",
     input=InvoiceFiltersIn,
     output=InvoiceTotalsOut,
-    ai=INTERNAL,
 )
 def list_totals(ctx: OperationContext, params: InvoiceFiltersIn) -> dict:
+    """What the documents of the list add up to with its same search and filters, tax included: how much was issued, how
+    much of it is still to be collected and how much of that is overdue, each with its count."""
     own = INVOICES.counted(ctx)
     listed = narrowed(own, params)
     invoiced = added_once(listed, listed=listed).aggregate(amount=Coalesce(Sum("total_amount"), 0), count=Count("id"))

@@ -21,7 +21,7 @@ from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in
 __all__ = ["HOST", "HUB_DB", "HUB_DB_COMMITTED", "A", "B", "in_business_a"]
 
 
-def ctx_for(role: str = "hub_admin", scope: Scope = A, *, actor: str = "tester") -> OperationContext:
+def ctx_for(role: str = "hub_admin", scope: Scope = A, *, actor: str = "tester", language: str = "en") -> OperationContext:
     """The context a person with ``role`` on ``scope`` gets: the owner and the admin, every declared permission; the
     others, what each app's ``role_permissions`` gives them."""
     configs = all_live_app_configs()
@@ -29,7 +29,7 @@ def ctx_for(role: str = "hub_admin", scope: Scope = A, *, actor: str = "tester")
         permissions = {permission for config in configs for permission in config.permissions}
     else:
         permissions = permissions_for_role(configs, role)
-    return OperationContext(scope=scope, actor=actor, permissions=frozenset(permissions), language="en")
+    return OperationContext(scope=scope, actor=actor, permissions=frozenset(permissions), language=language)
 
 
 def run(name: str, data: dict | None = None, ctx: OperationContext | None = None):
