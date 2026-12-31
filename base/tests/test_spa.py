@@ -9,6 +9,7 @@ from django.utils.csp import CSP
 from live.csp import base_policy, debug_policy
 
 from base import table_tools
+from base.assistant.tools import NOT_FROM_CHAT
 from base.attempt_fields import attempt_fields
 from base.queries import app_help
 from base.tenancy.tests.business import HOST, HUB_DB, A, B
@@ -224,6 +225,13 @@ def test_the_assistant_of_the_browser_knows_the_field_of_each_write_that_is_the_
     _, home = json_block(client.get("/demo/items", HTTP_HOST=HOST), "hub-home")
     assert home["attempt_keys"] == attempt_fields()
     assert home["attempt_keys"]["chat.message.send"] == ["client_key"]
+
+
+def test_the_assistant_of_the_browser_knows_what_is_never_done_from_the_chat(client, settings, make_user):
+    settings.ASSISTANT_BROWSER_HUBS = [A.key]
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    _, home = json_block(client.get("/demo/items", HTTP_HOST=HOST), "hub-home")
+    assert home["not_from_chat"] == sorted(NOT_FROM_CHAT) == ["base.blueprint.export", "base.hub.reset"]
 
 
 def test_the_shell_says_whether_the_chat_of_the_assistant_runs_on_the_server(client, settings, make_user):

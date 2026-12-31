@@ -7,6 +7,7 @@ import pytest
 from live.errors import NotFound, OperationError
 
 from base import operations_told
+from base.assistant.tools import NOT_FROM_CHAT
 from base.operations_catalog import write_catalog
 from base.operations_told import MAX_CHARS, MAX_PURPOSE, Catalog
 
@@ -79,6 +80,16 @@ def test_the_note_on_the_mark_says_how_the_help_is_read():
 
 def test_without_an_app_with_help_the_index_does_not_speak_of_it(catalog):
     assert catalog.index({"base"}, helped={"sale"}) == "base: file(delete!)"
+
+
+def test_what_is_never_done_from_the_chat_is_neither_in_the_index_nor_told(ours):
+    """Emptying the business and taking a copy of it with them: the person does both on their screen."""
+    [platform] = ours.index({"base"}, helped=()).split("\n")
+    assert "hub(dump_link, dumps)" in platform and "blueprint(import!, inspect!, list)" in platform
+    told = ours.describe("base", sorted(NOT_FROM_CHAT))
+    assert told["operations"] == {}
+    assert told["notes"] == [f"Not an operation of this app: {name}" for name in sorted(NOT_FROM_CHAT)]
+    assert not [one for one in told["choose_from"] if one.startswith(tuple(NOT_FROM_CHAT))]
 
 
 # ── An app's contracts ───────────────────────────────────────────────────────────────────────────────────────────

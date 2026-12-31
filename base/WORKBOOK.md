@@ -3826,7 +3826,8 @@ Pasos:
      Lo que hizo en la pantalla cuenta como hecho: debajo de esa respuesta no sale «En esta respuesta no se ha completado
      ninguna acción…» (BASE-F99).
   6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
-     dice.
+     dice. Vaciar el negocio y descargar una copia de sus datos no los hace nunca él, tampoco para el propietario: son de
+     la persona, en Ajustes › Datos y copias.
   7. Si pide un fichero («Sácame la carta entera en un CSV», el PDF de una factura, una lista en Excel), bajo la
      respuesta sale «Descargar» con el nombre del fichero: el mismo que da el botón de su pantalla, que baja como
      cualquier descarga (BASE-F112). El asistente dice que lo tiene ahí, sin pegar su contenido en el chat.

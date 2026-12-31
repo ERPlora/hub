@@ -32,6 +32,8 @@ export interface HubHome {
   assistant_server?: boolean;
   /** With that assistant, the fields of each write that are the key of its attempt (`base/attempt_fields.py`). */
   attempt_keys?: Record<string, string[]>;
+  /** With that assistant, the operations never done from the chat (`lib/assistant-not-from-chat.ts`). */
+  not_from_chat?: string[];
   /** erplora.com's door to the ERPlora app of each system it publishes (hub#683; `lib/app-downloads.ts`). */
   app_downloads?: Record<string, string>;
   /** The pieces the apps put on the toolbar of every list (`base/table_tools.py`; `lib/table-tools.ts`). */
