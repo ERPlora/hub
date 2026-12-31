@@ -6,8 +6,8 @@ import pytest
 from live.errors import Conflict, NotFound, PermissionDenied
 
 from apps.customer import events
-from apps.customer.models import CustomField, CustomerGroup, CustomerTag
-from apps.customer.schemas.fields import DeletedOut, FieldRefIn as FieldRef, GroupRefIn, TagRefIn
+from apps.customer.models import CustomerGroup, CustomerTag
+from apps.customer.schemas.fields import DeletedOut, GroupRefIn, TagRefIn
 from apps.customer.schemas.groups import GroupIn, GroupPatchIn
 
 from .conftest import HUB_DB, card, invalid, outbox, run
@@ -15,7 +15,7 @@ from .conftest import HUB_DB, card, invalid, outbox, run
 pytestmark = HUB_DB
 
 
-# Groups, tags and custom fields (CUSTOMER-F27..F29; group_name_unique.pg, tag_field_name_unique.pg)
+# Groups and tags (CUSTOMER-F27, F28; group_name_unique.pg, tag_field_name_unique.pg)
 
 
 def test_group_crud_with_its_notices():
@@ -80,18 +80,13 @@ def test_a_taken_group_name_is_refused_under_the_name_field():
         )
 
 
-def test_only_owner_and_admin_delete_groups_and_tags_but_the_manager_deletes_fields():
+def test_only_owner_and_admin_delete_groups_and_tags():
     group = CustomerGroup.objects.create(name="VIP")
     tag = CustomerTag.objects.create(name="Moroso")
-    field = CustomField.objects.create(name="Allergies")
     with pytest.raises(PermissionDenied):
         run("customer.group.delete", GroupRefIn(id=group.id), "hub_manager")
     with pytest.raises(PermissionDenied):
         run("customer.tag.delete", TagRefIn(id=tag.id), "hub_manager")
-    assert (
-        run("customer.field.delete", FieldRef(field="allergies"), "hub_manager").id
-        == field.id
-    )
     with pytest.raises(NotFound) as excinfo:
         run("customer.group.delete", GroupRefIn(id=uuid.uuid7()))
     assert excinfo.value.code == "customer.group_unavailable"

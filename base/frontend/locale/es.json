@@ -287,7 +287,8 @@
         "data": "Datos y copias",
         "business": "Negocio",
         "tickets": "Impresión",
-        "general": "General"
+        "general": "General",
+        "fields": "Campos"
       }
     },
     "data": {
@@ -1806,7 +1807,9 @@
         "outdated": "esta versión de la app de ERPlora no puede imprimir; actualízala"
       }
     },
-    "rows": { "changed": "{name}: {now}." },
+    "rows": {
+      "changed": "{name}: {now}."
+    },
     "pageFrame": {
       "loadError": "No se pudo cargar el documento",
       "retry": "Reintentar"
@@ -1871,6 +1874,48 @@
       "platform": "la plataforma",
       "agentDid": "Agente de ERPlora",
       "agent": "el Agente de ERPlora"
+    },
+    "customFields": {
+      "title": "Campos personalizados",
+      "entity": "Campos de",
+      "search": "Buscar campo…",
+      "empty": "Sin campos personalizados.",
+      "noResults": "Sin resultados",
+      "noResultsMessage": "Ningún campo coincide con la búsqueda o los filtros.",
+      "noEntities": "Ninguna de tus apps admite campos personalizados",
+      "noEntitiesMessage": "Activa Clientes en Apps para añadir campos a sus fichas.",
+      "loadError": "No se pudieron cargar los campos personalizados",
+      "retry": "Reintentar",
+      "reconnecting": "Reconectando…",
+      "add": "Añadir",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "yes": "Sí",
+      "no": "No",
+      "new": "Nuevo campo personalizado",
+      "editTitle": "Editar · {name}",
+      "name": "Nombre",
+      "type": "Tipo",
+      "options": "Opciones (separadas por coma)",
+      "required": "Obligatorio",
+      "order": "Orden",
+      "active": "Activo",
+      "created": "Campo creado",
+      "updated": "Campo actualizado",
+      "deleteTitle": "Eliminar campo",
+      "deleteMessage": "¿Eliminar {name}? Se borran también los valores guardados.",
+      "deleted": "Campo {name} eliminado",
+      "one": "campo",
+      "many": "campos",
+      "invalidNumber": "Introduce un número.",
+      "types": {
+        "text": "Texto",
+        "number": "Número",
+        "date": "Fecha",
+        "boolean": "Sí/No",
+        "select": "Selección",
+        "textarea": "Texto largo"
+      }
     }
   }
 }

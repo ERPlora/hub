@@ -1,5 +1,5 @@
 """What every schema of the customer app shares: text and choice fields, pages, the messages, titles and marks
-of several topics, and naming a card, a group, a tag or a custom field by its id or as a person says it."""
+of several topics, and naming a card, a group or a tag by its id or as a person says it."""
 
 from typing import Annotated, Any, Generic, Literal, TypeVar
 from uuid import UUID
@@ -30,8 +30,6 @@ CUSTOMER_REF_MISSING = _("Give the customer's id, or their name, phone or email.
 ABSORBED_REF_MISSING = _("Give the duplicate's id, or its name, phone or email.")
 GROUP_REF_MISSING = _("Give the group's id or its name.")
 TAG_REF_MISSING = _("Give the tag's id or its name.")
-FIELD_REF_MISSING = _("Give the field's id or its name.")
-OPTIONS_MISSING = _("Add at least one option.")
 OWN_KIND = _("That kind is the customer app's own: use another one.")
 
 # How the Customers screens name the data the models do not (the assistant's card names each datum by its title).
@@ -43,7 +41,6 @@ TAG = gettext_noop("Tag")
 GROUP_COLOR = gettext_noop("Group color")
 TAG_COLOR = gettext_noop("Tag color")
 CUSTOMER = gettext_noop("Customer")
-CUSTOM_FIELD = gettext_noop("Custom field")
 
 # The assistant's card names the record a write acts on by these reads (base/assistant/cards.py ``REFERS``), run as whoever
 # asks, never by its id. An open order is Sales's, which Customers does not require: ``customer.order.get`` asks Sales
@@ -52,20 +49,18 @@ CUSTOM_FIELD = gettext_noop("Custom field")
 A_CUSTOMER = names("customer.customer.detail")
 A_GROUP = names("customer.group.detail")
 A_TAG = names("customer.tag.detail")
-A_FIELD = names("customer.field.detail")
 A_ORDER = names("customer.order.get", by="order_id")
-# A card, a group, a tag or a custom field said in words in every other write: read as the write finds it, and said as
+# A card, a group or a tag said in words in every other write: read as the write finds it, and said as
 # said when the words fit none or several, as the merge does not (hub#1280). Beside its own record's id the write never
 # looks at the words, and the card neither reads nor shows them (``unless_given``). Each write checks them with that same
 # read before its card, so words that fit none or several draw no card: a card by ``id`` or by words with
 # ``customer.customer.find``, the one something hangs from by ``customer_id`` or by words with ``customer.customer.said``,
-# a group, a tag or a field with ``customer.group.find`` and its neighbours. Their marks read with another read than the
+# a group or a tag with ``customer.group.find`` and its neighbour. Their marks read with another read than the
 # id beside them, so each also says which id it is the name of (``name_of``): Automations offers the two as one datum.
 A_CARD_SAID = names("customer.customer.find", by="customer", as_said=True)
 A_CUSTOMER_OF_SAID = names("customer.customer.said", by="customer", as_said=True)
 A_GROUP_SAID = names("customer.group.find", by="group", as_said=True)
 A_TAG_SAID = names("customer.tag.find", by="tag", as_said=True)
-A_FIELD_SAID = names("customer.field.find", by="field", as_said=True)
 #: A group or a tag of the card by its id, each named on the card.
 GroupId = Annotated[UUID, Field(json_schema_extra=A_GROUP)]
 TagId = Annotated[UUID, Field(json_schema_extra=A_TAG)]
@@ -146,7 +141,6 @@ Source = Literal[
     "walk_in", "website", "phone", "referral", "social", "whatsapp", "email", "import", "other"
 ]
 PreferredChannel = Literal["none", "email", "sms", "whatsapp", "phone"]
-FieldType = Literal["text", "number", "date", "boolean", "select", "textarea"]
 ConsentChannel = Literal["email", "sms", "whatsapp", "phone", "postal"]
 ConsentSource = Literal["counter", "web_form", "phone", "email", "import", "receipt"]
 Purpose = Annotated[
@@ -267,18 +261,6 @@ class TagRefIn(Schema):
     )
 
     _named = field_validator("tag")(_named_unless("id", TAG_REF_MISSING))
-
-
-class FieldRefIn(Schema):
-    id: UUID | None = Field(None, title=CUSTOM_FIELD, description="The custom field's id.", json_schema_extra=A_FIELD)
-    field: Reference | None = Field(
-        None,
-        validate_default=True,
-        description="The custom field's current name, when the id is not known.",
-        json_schema_extra={"name_of": "id", **unless_given(A_FIELD_SAID, "id")},
-    )
-
-    _named = field_validator("field")(_named_unless("id", FIELD_REF_MISSING))
 
 
 class DeletedOut(Schema):
