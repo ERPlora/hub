@@ -4,6 +4,7 @@
 // probe's tool was among the tools the turn offered (a ranking failure is the same for every model). The report is
 // `.artifacts/qa/<run>/bench.json`; assistant-bench-compare.ts reads several of them. Pure, so Vitest proves it.
 import { type Frame, observe, parseFrames } from './assistant-battery.ts';
+import type { AssistantMode } from './assistant-mode.ts';
 import { type Catalog, catalogKey, type Probe, type ProbeOutcome } from './assistant-probes.ts';
 import { probeVerdict } from './assistant-probes-verdict.ts';
 import type { ScenarioRow } from './assistant-scenario-bench.ts';
@@ -84,6 +85,8 @@ export interface BenchMeta {
   setup?: { file: string; failed: { step: number; tool: string; why: string }[] } | null;
   /** A scenario run's simulated owner (assistant-owner.ts), the same model for every assistant compared. */
   owner?: { model: string } | null;
+  /** A scenario run's mode of the assistant (assistant-mode.ts); a report without it is of the server's. */
+  mode?: AssistantMode;
 }
 
 export interface BenchReport {
@@ -225,11 +228,11 @@ export function notAsked(probe: Probe, error: Error): ProbeOutcome {
   return { probe, answer: '', observed: observe([]), decided: 'none', notices: [], screenshot: '', problems };
 }
 
-/** What `a` spent this month in the stack's SaaS, as one line `tokens in|tokens out|embedding tokens|cost`. */
-export const USAGE_SQL =
+/** What the business `hub` spent this month in the stack's SaaS, as one line `tokens in|tokens out|embedding tokens|cost`. */
+export const usageSql = (hub = 'a'): string =>
   "select coalesce(sum(tokens_input), 0) || '|' || coalesce(sum(tokens_output), 0) || '|' || " +
   "coalesce(sum(tokens_embedding), 0) || '|' || coalesce(sum(cost_usd), 0) " +
-  "from assistant_assistantusage where hub_id = (select id from hubs_hub where slug = 'a')";
+  `from assistant_assistantusage where hub_id = (select id from hubs_hub where slug = '${hub}')`;
 
 export function parseUsage(line: string): Usage {
   const values = line.trim().split('|').map(Number);
@@ -285,6 +288,8 @@ export function keptReport(report: BenchReport | null, meta: BenchMeta): BenchRe
   if (kept && kept.meta.model.label !== meta.model.label) {
     throw new Error(`the run ${meta.run} was answered by ${kept.meta.model.label}, not ${meta.model.label}: ask it in a new run`);
   }
+  const [was, now] = [kept?.meta.mode ?? 'server', meta.mode ?? 'server'];
+  if (kept && was !== now) throw new Error(`the run ${meta.run} was asked in the ${was}'s mode, not the ${now}'s: ask it in a new run`);
   return kept;
 }
 

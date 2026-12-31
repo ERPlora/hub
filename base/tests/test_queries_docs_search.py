@@ -35,8 +35,9 @@ EXCERPT = {
     "score": 0.91,
     "lang": "es",
 }
-#: The excerpt as the model reads it: with the line its answer cites it by, in the person's language (hub#1079).
-CITED = {**EXCERPT, "cite": "Fuente: Caja > Abrir la caja"}
+#: The excerpt as the model reads it: without the code of its source, with the line its answer cites it by, in the
+#: person's language (hub#1079).
+CITED = {**{key: value for key, value in EXCERPT.items() if key != "source"}, "cite": "Fuente: Caja > Abrir la caja"}
 
 
 def ctx(language="es", permissions=frozenset({"base.view_home"}), actor="ana"):
@@ -110,6 +111,14 @@ class TestTheOperation:
         gateway.reply(DOCS, json={"results": [EXCERPT]})
 
         assert [excerpt["cite"] for excerpt in search(language)["results"]] == [cite]
+
+    @pytest.mark.parametrize("source", ["help", "app_doc", "workbook", "plans"])
+    def test_the_model_never_reads_the_code_of_the_source_of_an_excerpt(self, gateway, source):
+        """hub#2675: erplora.com says which of its sources an excerpt comes from by a code no screen names; the answer
+        cites it by its headings, as the assistant of erplora.com's panel does with the same search."""
+        gateway.reply(DOCS, json={"results": [{**EXCERPT, "source": source}]})
+
+        assert search()["results"] == [CITED]
 
     def test_an_excerpt_without_headings_is_cited_by_its_path(self, gateway):
         gateway.reply(DOCS, json={"results": [{**EXCERPT, "heading": ""}]})

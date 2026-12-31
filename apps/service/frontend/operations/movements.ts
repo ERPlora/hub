@@ -42,5 +42,7 @@ export interface MovementOut {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'service.movement.list': { input: MovementListIn; output: Page<MovementOut> };
+    /** The name of the one record the input says by its id. */
+    'service.record.get': { input: Record<string, string>; output: { name: string } };
   }
 }
