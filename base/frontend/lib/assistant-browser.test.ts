@@ -127,7 +127,8 @@ describe('what the model is told', () => {
     const inARound = (name: string) => assistant.tools(client).find((offered) => offered.name === name)!;
     await expect(inARound('screen_fill').run({ fields: [{ field: 1, value: 'x' }] }, signal, pageCall())).rejects.toThrow('Read the screen first');
     await inARound('screen_read').run({}, signal, pageCall());
-    expect(await inARound('screen_fill').run({ fields: [{ field: 1, value: 'x' }] }, signal, pageCall())).toEqual({ fields: [{ field: 1, status: 'missing' }] });
+    const filled = await inARound('screen_fill').run({ fields: [{ field: 1, value: 'x' }] }, signal, pageCall());
+    expect(filled).toEqual(pageReply({ answer: { fields: [{ field: 1, status: 'missing' }] }, changedPage: false }));
   });
 });
 
@@ -154,6 +155,12 @@ describe('hub_read', () => {
     const { result } = answer as { result: { cut: string } };
     expect(JSON.stringify(result).length).toBeLessThanOrEqual(MAX_RESULT_CHARS);
     expect(result.cut).toContain('of the 500 rows');
+  });
+
+  it('tells the moments on the clock of the business', async () => {
+    call.mockResolvedValue({ rows: [{ cancelled_at: '2026-12-31T20:00:00Z' }] });
+    const { answer } = await run('hub_read', { operation: 'demo.item.list' });
+    expect(answer).toEqual({ operation: 'demo.item.list', result: { rows: [{ cancelled_at: '2027-01-01T05:00:00+09:00' }] } });
   });
 
   it('refuses a write, which has its own tool, and what is not an operation', async () => {

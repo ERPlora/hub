@@ -46,6 +46,13 @@ describe('the instructions of the assistant of the browser', () => {
     expect(text).toMatch(/its name and type, where the API asks for them, you write as text/);
   });
 
+  it('say that the moments read are already at the hour of the business, and go back with their offset', () => {
+    const text = instructions('es', 'Europe/Madrid');
+    expect(text).toMatch(/moments you read are already at the hour of the business.*say that hour as it is written/);
+    expect(text).toMatch(/send a moment with the offset of the business on that day/);
+    expect(text).not.toMatch(/moments in UTC/);
+  });
+
   it('leave the key of the attempt of a write to the page, in one sentence', () => {
     const text = instructions('es', 'Europe/Madrid');
     expect(text).toMatch(/^Leave out of `input` the key .*`client_message_id`.*: this page puts it.*\.$/m);

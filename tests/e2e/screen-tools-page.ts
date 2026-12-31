@@ -27,7 +27,7 @@ export interface Filled {
 }
 
 type Driven = Window & {
-  __screenModule?: { screenTools: (router: unknown, drafts: unknown) => { name: string; run: (args: object, signal: AbortSignal, call: object) => Promise<unknown> }[] };
+  __screenModule?: { screenTools: (router: unknown, drafts: unknown) => { name: string; run: (args: object, signal: AbortSignal, call: object) => Promise<{ parts: { answer: unknown } }> }[] };
   __drafts?: { sent: (input: unknown) => void };
   __screen?: (name: string, args: object) => Promise<unknown>;
 };
@@ -42,7 +42,7 @@ export async function withScreenTools(page: Page): Promise<void> {
     const app = (document.querySelector('#app') as Element & { __vue_app__: { config: { globalProperties: { $router: unknown } } } }).__vue_app__;
     const tools = driven.__screenModule!.screenTools(app.config.globalProperties.$router, driven.__drafts);
     const call = { call_id: 'e2e', continuation: null, confirm: async () => ({ approved: false }), read: [], attached: false };
-    driven.__screen = (name, args) => tools.find((tool) => tool.name === name)!.run(args, new AbortController().signal, call);
+    driven.__screen = async (name, args) => (await tools.find((tool) => tool.name === name)!.run(args, new AbortController().signal, call)).parts.answer;
   });
 }
 

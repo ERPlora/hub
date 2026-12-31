@@ -3834,13 +3834,14 @@ Pasos:
      botón, los destellos «Asistente», y todo lo que abre el asistente (la ayuda «?», la puesta en marcha, el redactor
      de un correo, las hojas de factura y presupuesto y el cuaderno de un informe) abre este; una conversación del otro
      que siguiera abierta no continúa: empieza una nueva.
-  2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los datos
-     y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Si lo que pide es de una app
-     que el negocio tiene apagada, se lo dice y le indica que se enciende en Apps › «Añadir apps», sin hacerlo con otra
-     app. Antes de proponer un cambio hace una pregunta corta, y no propone nada, si la persona cuenta algo sin pedir
-     nada («se han roto 3 botellas»), si lo que nombra encaja con más de un registro o con ninguno seguro, si falta un
-     dato obligatorio que ninguna consulta da o si puede ser una vez o siempre («cerramos el viernes»). Lo que se sabe
-     consultando lo consulta, y lo opcional o lo que tiene un valor por defecto no lo pregunta.
+  2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los
+     datos y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Si lo que pide es de
+     una app que el negocio tiene apagada, se lo dice y le indica que se enciende en Apps › «Añadir apps», sin hacerlo
+     con otra app. La hora a la que pasó algo la dice en la hora del negocio, como las pantallas. Antes de proponer un
+     cambio hace una pregunta corta, y no propone nada, si la persona cuenta algo sin pedir nada («se han roto 3
+     botellas»), si lo que nombra encaja con más de un registro o con ninguno seguro, si falta un dato obligatorio que
+     ninguna consulta da o si puede ser una vez o siempre («cerramos el viernes»). Lo que se sabe consultando lo
+     consulta, y lo opcional o lo que tiene un valor por defecto no lo pregunta.
   3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?»: una frase que dice lo que se va a hacer y, debajo,
      cada dato que se va a mandar en su línea, como lo dice la pantalla que lo guarda: con su etiqueta en el idioma de
      la persona, los importes con su moneda («Precio: 5,90 €»), las fechas y las horas en su idioma, cada opción por su
@@ -3861,6 +3862,8 @@ Pasos:
      formulario, como la clienta de una cita; nunca pulsa «Guardar», «Enviar», «Cobrar» ni «Borrar», que son de la
      persona. Si un campo no queda puesto, lo dice. Si después la persona le pide que mande él el texto que dejó en un
      cuadro, lo manda con su tarjeta y el cuadro queda vacío, como al pulsar «Enviar».
+     Lo que hizo en la pantalla cuenta como hecho: debajo de esa respuesta no sale «En esta respuesta no se ha completado
+     ninguna acción…» (BASE-F99).
   6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
      dice.
   7. Volver a pulsar el botón cierra el panel. Con los dos asistentes, el dispositivo recuerda cuál usó la última vez.

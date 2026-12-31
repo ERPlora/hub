@@ -1,7 +1,7 @@
 // The two tools with which the assistant works on the screen as a person does: `screen_read` reads it (after going to a
 // route of the app, or pressing what only opens), and `screen_fill` fills its fields by the numbers of the last
 // reading. Saving, sending, charging and deleting are the person's.
-import type { AssistantPageTool } from '@erplora/ui/components';
+import { type AssistantPageTool, pageReply } from '@erplora/ui/components';
 import type { Router } from 'vue-router';
 
 import { Drafts } from './drafts';
@@ -124,12 +124,13 @@ function readTool(screen: Screen, router: Router): AssistantPageTool {
     parameters: READ_PARAMETERS,
     run: async ({ route, press: n }) => {
       // The route of the screen open, given with a number, only repeats where it is: the number is of its last reading.
-      if (route !== undefined && (n === undefined || !isOpen(router, route))) {
+      const elsewhere = route !== undefined && !isOpen(router, route);
+      if (route !== undefined && (n === undefined || elsewhere)) {
         await goAndSettle(router, route);
-        return n === undefined ? screen.read() : { note: NOT_PRESSED, ...screen.read() };
+        return pageReply({ answer: { ...(n === undefined ? {} : { note: NOT_PRESSED }), ...screen.read() }, changedPage: elsewhere });
       }
       if (n !== undefined) await pressNumber(screen, n);
-      return screen.read();
+      return pageReply({ answer: screen.read(), changedPage: n !== undefined });
     },
   };
 }
@@ -217,6 +218,9 @@ function giveBack(focused: Element | null, layer: HTMLElement | undefined): void
   if (focused !== document.activeElement) focused.focus({ preventScroll: true });
 }
 
+/** Whether the field was left with the value, though the screen may then say it is not good. */
+const wasFilled = ({ status, reason }: Outcome): boolean => status === 'set' || (status === 'invalid' && !reason);
+
 function fillTool(screen: Screen): AssistantPageTool {
   return {
     name: 'screen_fill',
@@ -228,7 +232,8 @@ function fillTool(screen: Screen): AssistantPageTool {
       letGo(screen.layer);
       const keyboardBack = keyboardDown(screen.layer);
       try {
-        return { fields: await fillAll(screen, fields as { field: number; value: unknown }[], signal) };
+        const left = await fillAll(screen, fields as { field: number; value: unknown }[], signal);
+        return pageReply({ answer: { fields: left }, changedPage: left.some(wasFilled) });
       } finally {
         letGo(screen.layer);
         keyboardBack();
