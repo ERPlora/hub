@@ -243,8 +243,29 @@ describe('hub_write', () => {
   it('tells the model what the server found wrong, and the receipt why it failed', async () => {
     call.mockRejectedValue(new ApiError(422, 'invalid_payload', 'Revisa los datos.', { name: 'Ya existe.' }));
     const { answer, ran } = await run('hub_write', create);
-    expect(answer).toEqual({ error: { code: 'invalid_payload', message: 'Revisa los datos.', fields: { name: 'Ya existe.' } } });
+    expect(answer).toMatchObject({ error: { code: 'invalid_payload', message: 'Revisa los datos.', fields: { name: 'Ya existe.' } } });
     expect([ran?.outcome, ran?.reason]).toEqual(['error', { es: 'Revisa los datos.' }]);
+  });
+
+  it('that the server refuses tells the model nothing was done and to send it again with the rest of its data as it was', async () => {
+    call.mockRejectedValue(new ApiError(409, 'inventory.sku_taken', 'Ese SKU ya existe en el catálogo.', { sku: 'Ese SKU ya existe en el catálogo.' }));
+    const { answer } = await run('hub_write', create);
+    expect(answer).toEqual({
+      error: { code: 'inventory.sku_taken', message: 'Ese SKU ya existe en el catálogo.', fields: { sku: 'Ese SKU ya existe en el catálogo.' } },
+      note: 'This write did nothing. To send it again, change only what the error names and keep the rest of its input as it was: what the person said or attached still holds.',
+    });
+  });
+
+  it('that the API says this person may not do carries no word about sending it again', async () => {
+    call.mockRejectedValue(new ApiError(403, 'permission_denied', 'No tienes permiso.'));
+    const { answer, ran } = await run('hub_write', create);
+    expect([answer, ran?.outcome]).toEqual([{ error: { code: 'permission_denied', message: 'No tienes permiso.' } }, 'refused']);
+  });
+
+  it('that a read the server refuses carries no word about sending a write again', async () => {
+    call.mockRejectedValue(new ApiError(404, 'not_found', 'No existe.'));
+    const { answer } = await run('hub_read', { operation: 'demo.item.list' });
+    expect(answer).toEqual({ error: { code: 'not_found', message: 'No existe.' } });
   });
 
   it('that could not even be sent tells the model what it lacks', async () => {
