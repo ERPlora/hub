@@ -3908,7 +3908,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:ee7ad0609b7a -->
+<!-- from WORKBOOK.md sha256:929ca1338ca1 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3922,7 +3922,10 @@ Steps:
   2. They ask for what they need in their own words. The assistant looks at what can be done in each app that is on,
      reads the data and the app's help and answers, just as if the person opened the screens themselves. If what they
      ask belongs to an app the business has turned off, it tells them so and that it is turned on in Apps › "Add apps",
-     without doing it with another app.
+     without doing it with another app. Before proposing a change it asks one short question, and proposes nothing, if
+     the person tells something without asking for anything ("3 bottles got broken"), if what they name fits more than
+     one record or none for sure, if a required datum is missing that no read gives, or if it can be once or always
+     ("we're closed on Friday"). What a read tells, it reads, and it does not ask for what is optional or has a default.
   3. Before each change the "Run this action?" card shows: a sentence that says what will be done and, below, each datum
      that will be sent on its own line, with dates and times in the person's language, to check that they match. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
