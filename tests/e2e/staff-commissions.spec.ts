@@ -162,6 +162,11 @@ test('STAFF-F21 (paso 3: la comisión del día): the owner sees what each profes
     await pickDay(page, view.locator('[data-testid=staff-commissions-to]'), aWeekAgo);
     await expect(view.locator('[data-testid=staff-commissions-to]')).toContainText('The end date cannot be before the start date.');
 
+    // A link with only «From»: the period needs both days, said under «To», never «Enter a valid date.».
+    await page.goto(`${A}/staff/commissions?period=custom&date_from=${aWeekAgo}`);
+    await expect(shown(page).locator('[data-testid=staff-commissions-to]')).toContainText('A period of your own needs its first and its last day.');
+    await expect(shown(page).getByText('Enter a valid date.')).toHaveCount(0);
+
     await pickPeriod(page, 'today');
     await expect(rowOf(page, ana.id)).toContainText('€3.90');
   } finally {

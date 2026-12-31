@@ -653,7 +653,8 @@ Pantalla: Buscador de cliente del TPV
 Pasos:
 1. En la pantalla de venta toca «Asignar cliente». Si el negocio exige cliente, al cobrar sin él el
    buscador se abre solo.
-2. El buscador enseña las 20 primeras fichas por nombre; al escribir busca como CUSTOMER-F02.
+2. Cada vez que se abre, el buscador empieza vacío y enseña las 20 primeras fichas por nombre: lo que se
+   buscó o se dio de alta en la venta anterior no se queda escrito. Al escribir busca como CUSTOMER-F02.
 3. Toca la ficha: el botón pasa a enseñar su nombre y la venta recibe una COPIA de sus datos
    fiscales (nombre, NIF, dirección y país).
 4. **Quitar cliente** deja la venta sin cliente. Al cobrar, aparcar, dejar en la mesa o eliminar la

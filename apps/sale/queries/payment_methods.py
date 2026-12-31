@@ -9,7 +9,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import AI, INTERNAL, operation
+from live.operations import AI, operation
 
 from apps.sale.models.payment_methods import FACTORY_METHOD_NAMES, PaymentMethod
 from apps.sale.models.settings import Settings
@@ -188,10 +188,10 @@ def list_payment_methods(ctx: OperationContext, params: PaymentMethodListIn) -> 
     permission="sale.view_paymentmethod",
     input=PaymentMethodListIn,
     output=SaleMethodPage,
-    ai=INTERNAL,
 )
 def sale_payment_methods(ctx: OperationContext, params: PaymentMethodListIn) -> dict:
-    """What the sales are filtered by: a sale may have been paid with a method the till does not offer."""
+    """The payment methods the sales can be filtered by: every active one, also those the till does not offer, such as the
+    online payment."""
     with translation.override(ctx.language):
         return _page(
             active_methods(), params, lambda method: {"name": method.name, "display_name": method.display_name}

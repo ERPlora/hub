@@ -9,7 +9,7 @@ from live.errors import NotFound
 from live.operations import get, registry
 from pydantic import BaseModel, Field, SecretStr
 
-from base.operation_words import datum_words, risk_of, words_of
+from base.operation_words import datum_words, record_read, risk_of, words_of
 from base.schemas.operations import OperationWordsOut
 
 
@@ -22,7 +22,9 @@ def test_a_price_is_money_and_a_category_is_a_record_read_by_its_id():
     words = spanish("inventory.product.create")
     assert (words["price"]["label"], words["price"]["money"]) == ("Precio", True)
     assert words["category_ids"]["label"] == "Categorías"
-    assert words["category_ids"]["refers"] == {"read": "inventory.category.get", "param": "id", "name": ["name"], "within": []}
+    assert words["category_ids"]["refers"] == {
+        "read": "inventory.category.get", "param": "id", "name": ["name"], "within": [], "unless": []
+    }
     assert words["tax_category_key"]["refers"]["param"] == "key"
     assert words["product_type"]["options"]["physical"] not in ("", "physical")
 
@@ -30,6 +32,36 @@ def test_a_price_is_money_and_a_category_is_a_record_read_by_its_id():
 def test_a_day_of_the_week_and_a_source_have_the_names_of_their_options():
     assert spanish("reservation.time_slot.create")["day_of_week"]["options"]["1"] == "Martes"
     assert spanish("reservation.reservation.create")["source"]["options"]["phone"] == "Teléfono"
+
+
+def test_a_record_another_datum_of_its_object_takes_instead_says_which():
+    payment = spanish("sale.sale.complete")["payments"]["fields"]
+    assert payment["method"]["refers"]["unless"] == ["method_id"]
+    assert payment["method_id"]["refers"]["unless"] == []
+
+
+def test_the_read_that_names_a_datum_is_found_by_its_path():
+    assert record_read("sale.sale.complete", "payments.method")["read"] == "sale.payment_method.find"
+    assert record_read("online_order.delivery_zone.delete", "id")["read"] == "online_order.delivery_zone.get"
+    assert record_read("sale.sale.complete", "payments.amount") is None
+    assert record_read("sale.sale.complete", "payments.amount.more") is None
+    assert record_read("sale.sale.complete", "nothing") is None
+
+
+def marked(fields: dict, path: str = "") -> list[tuple[str, dict]]:
+    """The path of each datum of ``fields`` that names a record, at any depth, with the read that names it."""
+    found = []
+    for name, words in fields.items():
+        at = f"{path}.{name}" if path else name
+        found += [(at, words["refers"])] if words["refers"] else []
+        found += marked(words["fields"], at)
+    return found
+
+
+def test_every_record_a_card_names_is_found_by_the_path_of_its_datum():
+    named = [(name, path, refers) for name in sorted(registry) for path, refers in marked(words_of(name))]
+    assert len(named) > 400
+    assert [(name, path) for name, path, refers in named if record_read(name, path) != refers] == []
 
 
 def test_the_words_are_in_the_active_language():

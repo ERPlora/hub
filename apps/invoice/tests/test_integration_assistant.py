@@ -504,6 +504,8 @@ NAMED = {
     "invoice.quote_email.send": ("quote_id",),
     "invoice.template.update": ("template_id",),
     "invoice.template.delete": ("template_id",),
+    "invoice.template.logo_remove": ("template_id",),
+    "invoice.template.logo_set": ("template_id",),
 }
 #: The records a write of invoice names through another app: a customer card, which only Customers names (a sale and a
 #: refund are named by invoicing's own reads, as its screens name an invoice's source).
@@ -767,9 +769,9 @@ def test_whoever_may_run_a_write_reads_the_record_its_card_names():
                 if marked is None or not mine.has(registry[marked["read"]].permission):
                     unread.append((role, name, datum))
     # Positive control: the employee issues, prints, emails and marks as paid (9 records) and makes, changes, answers,
-    # marks sent, emails and invoices quotes (12); the manager, the admin and the owner run every one of the 27, the
+    # marks sent, emails and invoices quotes (12); the manager, the admin and the owner run every one of the 29, the
     # templates' too.
-    assert checked == 21 + 27 * 3
+    assert checked == 21 + 29 * 3
     assert unread == []
 
 

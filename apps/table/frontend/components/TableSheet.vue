@@ -6,7 +6,8 @@
 //   be seated says why, in the words of the server, and the window stays open to pick another. At a table its reservations paint Reserved,
 //   whose party it is comes first: one of them, or none (TABLE-F28).
 // - Blocked: why it cannot be seated.
-// - Occupied: with two checks (split), which one first; then its guests, since when, who serves and its
+// - Occupied: what its checks add up to, which the plan says under the table only while it has room for it; with
+//   two checks (split), which one first; then its guests, since when, who serves and its
 //   customer, Transfer and Merge (the page picks the destination on the plan), Split check (the lines of its
 //   check in Sales, marked), Guests, Remove table (parks it) and Close table (asks first; Sales refuses a
 //   check with something ordered and the reason shows here).
@@ -24,7 +25,8 @@ import { refusedWith } from '../../../../base/frontend/lib/file-refusal';
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { usePartyLines, whoseParty } from '../composables/usePartyLines';
 import { useLocale, useT } from '../composables/useT';
-import { clock, minutesSince } from '../lib/format';
+import { tableBill } from '../lib/floor-view';
+import { clock, minutesSince, useBusinessMoney } from '../lib/format';
 import type { PickMode } from '../lib/floor';
 import type { ReservationShownOut, TableCheckOut, TableOut } from '../operations/floor';
 import type { SettingsOut } from '../operations/settings';
@@ -54,6 +56,7 @@ type Party = ReservationShownOut | typeof FLOOR_WALK_IN;
 const t = useT();
 const locale = useLocale();
 const session = useSession();
+const money = useBusinessMoney();
 
 const step = ref<Step>('main');
 const checkId = ref<string | null>(null);
@@ -87,6 +90,7 @@ const free = computed(() => {
 });
 const check = computed(() => props.table?.checks.find((row) => row.id === checkId.value) ?? null);
 const title = computed(() => (props.table ? t('table.sheet.title', { number: props.table.number }) : ''));
+const bill = computed(() => props.table && tableBill(props.table, locale.value, money.value));
 const asksParty = computed(() => free.value && canSeat.value && !!props.table?.reservations.length);
 const startGuests = computed(() => {
   const capacity = props.table?.capacity || 1;
@@ -328,6 +332,13 @@ function splitCheck(): void {
       <!-- Occupied -->
       <template v-else-if="table.status === 'occupied'">
         <p
+          v-if="bill"
+          class="table-sheet__bill"
+          data-testid="table-sheet-bill"
+        >
+          {{ $t('table.floor.bill', { amount: bill }) }}
+        </p>
+        <p
           v-if="holdLine"
           class="table-sheet__hold"
           data-testid="table-sheet-hold"
@@ -484,6 +495,11 @@ function splitCheck(): void {
 </template>
 
 <style scoped>
+.table-sheet__bill {
+  margin: 0 0 0.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .table-sheet__hold {
   margin: 0 0 0.6rem;
   font-weight: 600;

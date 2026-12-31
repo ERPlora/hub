@@ -1,6 +1,6 @@
 // What a customer can order (SALES_ORDER-F02, F03): what they usually order, with their last order, and the catalog by
-// category or search, both priced for them by the server. They are read once when the customer is chosen, not
-// followed live: prices are read again with the next customer, a category or a search.
+// category or search, both priced for them by the server. They are read once when the customer is chosen, from the
+// whole catalog, not followed live: prices are read again with the next customer, a category or a search.
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { computed, type Ref, ref, shallowRef, watch } from 'vue';
 
@@ -39,8 +39,10 @@ export function useProducts(customerId: Ref<string | null>) {
   }
   const page = (customer: string, offset: number) => read(() => client.api.call('sales_order.order.catalog', inputOf(customer, query.value, offset)));
 
-  async function load(): Promise<void> {
+  /** The customer's products, with their catalog on `from`: the whole catalog unless told otherwise. */
+  async function load(from: CatalogQuery = {}): Promise<void> {
     const customer = customerId.value;
+    query.value = from;
     usual.value = null;
     catalog.value = null;
     priceList.value = null;
@@ -61,9 +63,11 @@ export function useProducts(customerId: Ref<string | null>) {
     const customer = customerId.value;
     const shown = catalog.value;
     if (!more) query.value = next;
+    const asked = query.value;
     if (!customer || (more && !shown)) return;
     const found = await page(customer, more && shown ? shown.rows.length : 0);
-    if (!found || customer !== customerId.value) return;
+    // Only the answer to the last list asked for counts: one asked before it and arriving later would show another list.
+    if (!found || customer !== customerId.value || asked !== query.value) return;
     priceList.value ??= found.price_list;
     catalog.value = more && shown ? { ...found, rows: [...shown.rows, ...found.rows] } : found;
   }
@@ -72,7 +76,7 @@ export function useProducts(customerId: Ref<string | null>) {
 
   const hasMore = computed(() => !!catalog.value && catalog.value.rows.length < catalog.value.total);
 
-  return { usual, catalog, status, error, query, priceList, hasMore, find, more: () => find(query.value, true), retry: load };
+  return { usual, catalog, status, error, query, priceList, hasMore, find, more: () => find(query.value, true), retry: () => load(query.value) };
 }
 
 export type Products = ReturnType<typeof useProducts>;

@@ -173,10 +173,23 @@ describe('StepNode', () => {
       { value: 'high', label: 'High' },
       { value: 'urgent', label: 'Urgent' },
     ]);
-    expect(priority.props('helper')).toBe('Priority.');
+    expect(priority.props('helper')).toBeUndefined();
     expect(internalCodesIn(screenText(s.wrapper), catalogNames(CATALOG))).toEqual([]);
     await click(s.find('flow-step-unparam-s1-priority').element);
     expect(s.emitted().at(-1)).toEqual({ id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Hi' } });
+  });
+
+  it('under a datum goes nothing of what the action tells the assistant about it, in English as in Spanish (hub#5435)', async () => {
+    const internal = 'Only active (true) or inactive (false) customers; the day it is due (YYYY-MM-DD), by its id.';
+    const active = { name: 'is_active', type: 'boolean', required: false, description: internal, choices: [] };
+    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], fields: [...CATALOG.actions[0].fields, active] }] } as CatalogOut;
+    const step: Step = { id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Hi', is_active: true } };
+    for (const locale of ['en', 'es'] as const) {
+      const m = await mountFlow(StepNode, { locale, props: { step, index: 0, steps: [step], catalog, open: true, errors: {}, choices: [], pick: async () => null } });
+      expect(m.wrapper.findAllComponents(ValueBox).map((box) => box.props('helper')), locale).toEqual([undefined, undefined]);
+      expect(m.wrapper.text(), locale).not.toContain('(true)');
+      expect(m.wrapper.text(), locale).not.toContain('What has to be done.');
+    }
   });
 
   it('a yes-or-no field offers Yes and No, never the text «true»', async () => {

@@ -238,7 +238,7 @@
         },
         "require_blind_count": {
           "label": "Arqueo ciego",
-          "description": "Quien cuenta la caja no ve el efectivo esperado hasta declarar el recuento. Los responsables siguen viéndolo."
+          "description": "Quien cuenta la caja no ve el efectivo esperado hasta declarar el recuento. Los encargados siguen viéndolo."
         },
         "auto_close_enabled": {
           "label": "Cierre automático diario",

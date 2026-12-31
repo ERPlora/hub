@@ -21,7 +21,7 @@ import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { a4, cleanInvoices, ensureIssuer, issueByHand, openInvoice, snapshotSeries } from './invoice-helpers';
 import { fleetShots, flowShots, forgetDevices, printerJobs, setUpFromItself, waitsIn } from './printing-helpers';
-import { chargeByApi, cleanSales, drawerOff, newestSaleOf, restoreDrawer, stamp } from './sale-helpers';
+import { chargeByApi, cleanSales, drawerOff, newestSaleOf, restoreDrawer, stamp, tillReady } from './sale-helpers';
 import { rowAction } from './service-helpers';
 import { dismissToasts, toastSaying } from './toast-helpers';
 import { pressBarAction } from './topbar';
@@ -102,11 +102,6 @@ const jobsOf = (context: BrowserContext, printer: string): Promise<Job[]> => pri
 async function newest(context: BrowserContext, printer: string, count: number): Promise<Job> {
   await expect.poll(async () => (await jobsOf(context, printer)).length).toBe(count);
   return (await jobsOf(context, printer))[0];
-}
-
-async function tillReady(page: Page): Promise<void> {
-  await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
-  await shown(page).locator('[data-testid^=pos-product-], [data-testid=pos-grid-empty]').first().waitFor({ state: 'visible' });
 }
 
 async function addCoffee(page: Page): Promise<void> {
