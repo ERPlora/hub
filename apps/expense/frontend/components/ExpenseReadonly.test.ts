@@ -20,6 +20,18 @@ describe('ExpenseReadonly', () => {
     expect(s.wrapper.get('[data-testid="expense-readonly-payment"]').text()).toContain('Pending');
   });
 
+  it('writes the VAT and withholding rates with the sign where the language puts it: «21%» in English, «21 %» in Spanish', async () => {
+    const expense = expenseDetail({ status: 'confirmed', withholding_rate: '15.00', withholding_amount: 1500 });
+    const english = await mountExpense(ExpenseReadonly, { props: { expense } });
+    await english.live();
+    expect(english.wrapper.get('[data-testid="expense-readonly-vat"]').text()).toBe('Base €100.00 · 21% · VAT €21.00');
+    expect(english.wrapper.get('[data-testid="expense-readonly-withholding"]').text()).toContain('15% · €15.00');
+
+    const spanish = await mountExpense(ExpenseReadonly, { locale: 'es', props: { expense } });
+    await spanish.live();
+    expect(spanish.wrapper.get('[data-testid="expense-readonly-vat"]').text()).toContain('21 %');
+  });
+
   it('reads the payment as «Pagada» or «Pendiente», never as «Sí»', async () => {
     const paid = await mountExpense(ExpenseReadonly, { locale: 'es', props: { expense: expenseDetail({ status: 'confirmed', paid: true }) } });
     await paid.live();

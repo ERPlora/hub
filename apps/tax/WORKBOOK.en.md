@@ -315,7 +315,7 @@ Screen: Rules
 Steps:
 1. In Rules tap **+** and fill in the country, the category and the type as in any rule.
 2. In Qualification choose "Exempt", "Not subject", "Not subject (place of supply)" or "Reverse charge". The
-   % is set to 0 and locked, with the note "This operation carries no tax, so its rate is 0 %.".
+   % is set to 0 and locked, with the note "This operation carries no tax, so its rate is 0%.".
 3. If it is "Exempt", type the Exemption reason (up to 10 characters, for example E1); the Regime is
    optional (empty = the general one, 01).
 4. Tap "Add".

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatPercent } from '@erplora/ui/components';
 import { IonSkeletonText } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -18,7 +19,7 @@ function amount(value: number): string {
 }
 
 function percent(value: string | null): string {
-  return value === null ? '—' : `${new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(Number(value))} %`;
+  return value === null ? '—' : formatPercent(value, locale.value);
 }
 
 function text(value: string): string {

@@ -77,11 +77,11 @@ describe('CommissionsPage', () => {
       ['commission_rate', 'Commission %'],
       ['commission', 'Commission'],
     ]);
-    expect(s.cells(0)).toEqual(['Ana López', 'Stylist', '€27.21', '15 %', '€4.08']);
-    expect(s.cells(1)).toEqual(['Bea Ruiz', '—', '€0.00', '0 %', '€0.00']);
+    expect(s.cells(0)).toEqual(['Ana López', 'Stylist', '€27.21', '15%', '€4.08']);
+    expect(s.cells(1)).toEqual(['Bea Ruiz', '—', '€0.00', '0%', '€0.00']);
     expect(s.cells(2)[0]).toContain('Dora Gil');
     expect(s.cells(2)[0]).toContain('No longer works here');
-    expect(s.cells(2).slice(1)).toEqual(['Barber', '€10.12', '12.5 %', '€1.27']);
+    expect(s.cells(2).slice(1)).toEqual(['Barber', '€10.12', '12.5%', '€1.27']);
     expect(s.wrapper.findAll('[data-testid="staff-commissions-left"]')).toHaveLength(1);
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Staff');
     expect((s.wrapper.findComponent(AppPage).props('tabs') ?? []).map((t: { id: string }) => t.id)).toContain('commissions');
@@ -103,7 +103,7 @@ describe('CommissionsPage', () => {
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Commission']);
     const [name, commission] = s.cells(2);
     expect([name.includes('Dora Gil'), name.includes('No longer works here'), commission]).toEqual([true, true, '€1.27']);
-    expect(await openRow(s.wrapper, 'm1')).toEqual({ Role: 'Stylist', Production: '€27.21', 'Commission %': '15 %' });
+    expect(await openRow(s.wrapper, 'm1')).toEqual({ Role: 'Stylist', Production: '€27.21', 'Commission %': '15%' });
   });
 
   it('above the list, what the period sold and its commissions, and the days it counts', async () => {
@@ -218,7 +218,7 @@ describe('CommissionsPage', () => {
     await s.show({ ...REPORT, rows: [REPORT.rows[0]], total_sold: 2721, total_commission: 408 });
     expect(s.find('staff-commissions-forbidden').exists()).toBe(false);
     expect(s.rows()).toHaveLength(1);
-    expect(s.cells(0)).toEqual(['Ana López', 'Stylist', '€27.21', '15 %', '€4.08']);
+    expect(s.cells(0)).toEqual(['Ana López', 'Stylist', '€27.21', '15%', '€4.08']);
     expect(s.find('staff-commissions-total-commission').text()).toContain('€4.08');
   });
 
@@ -262,13 +262,13 @@ describe('CommissionsPage: the business\'s currency (staff-business-currency)', 
     const s = await setup();
     await s.result(BUSINESS, business(JAPANESE));
     await s.show({ ...REPORT, rows: [{ ...REPORT.rows[0], sold: 2721, commission: 408 }], total_sold: 2721, total_commission: 408 });
-    expect(s.cells(0).slice(2)).toEqual(['¥2,721', '15 %', '¥408']);
+    expect(s.cells(0).slice(2)).toEqual(['¥2,721', '15%', '¥408']);
   });
 
   it('until the business answers, amounts are dashes, never euros', async () => {
     const s = await setup();
     await s.show(REPORT);
-    expect(s.cells(0).slice(2)).toEqual(['—', '15 %', '—']);
+    expect(s.cells(0).slice(2)).toEqual(['—', '15%', '—']);
     expect(s.find('staff-commissions-total-sold').text()).toMatch(/^Production\s*—$/);
   });
 });

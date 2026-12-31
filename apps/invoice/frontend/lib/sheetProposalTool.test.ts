@@ -90,6 +90,11 @@ describe('proposalReport', () => {
     );
   });
 
+  it('says a row’s rate with the sign where the language puts it', () => {
+    const said = proposalReport({ added: [PAINT], pending: [PAINT], lines: ROWS, money: EUR, locale: 'en', document: 'quote' });
+    expect(said.proposed[0]?.rows?.[0]).toMatchObject({ tax_rate: '21%' });
+  });
+
   it('says the sheet’s sections and totals without the proposals, and the total once accepted', () => {
     const said = report([PAINT], [PAINT, UPKEEP]);
     expect(plainText(said.sheet)).toBe(
