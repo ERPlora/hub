@@ -48,3 +48,19 @@ it('a reload or a link opens the report on its period and its days', async () =>
   const yesterday = await setup('/staff/commissions?period=yesterday');
   expect(yesterday.report()).toEqual([{ period: 'yesterday' }]);
 });
+
+it('a link with only one day of «Custom» asks without the other day, never with an empty one the server reads as a wrong date', async () => {
+  const withoutTo = await setup('/staff/commissions?period=custom&date_from=2026-08-17');
+  expect(withoutTo.report()).toEqual([{ date_from: '2026-08-17', date_to: null }]);
+  const withoutFrom = await setup('/staff/commissions?period=custom&date_to=2026-08-19');
+  expect(withoutFrom.report()).toEqual([{ date_from: null, date_to: '2026-08-19' }]);
+});
+
+it('a link whose period the server refuses, with nothing on screen yet: only why, under «To», never that no one earns a commission', async () => {
+  const s = await setup('/staff/commissions?period=custom&date_from=2026-08-17');
+  const error = { code: 'invalid_payload', message: 'Invalid parameters.', fields: { date_to: 'A period of your own needs its first and its last day.' } };
+  s.net.lastStream().push(`event: error\ndata: ${JSON.stringify({ id: s.subId(OP), error })}\n\n`);
+  await s.reopen();
+  expect((s.find('staff-commissions-to').element as HTMLElement & { errorText?: string }).errorText).toBe('A period of your own needs its first and its last day.');
+  expect([s.find('staff-commissions-empty').exists(), s.find('staff-commissions-total-sold').exists()]).toEqual([false, false]);
+});

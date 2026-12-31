@@ -38,6 +38,7 @@ describe('the assistant of the browser by the catalogue', () => {
     expect(call.mock.calls).toEqual([
       ['base.operation.index', {}],
       ['base.app.list', {}],
+      ['base.operation.reach', {}],
     ]);
     expect(operations).toEqual([
       { name: 'base.file.delete', kind: 'command', risk: null },

@@ -68,7 +68,7 @@ def test_a_deleted_card_is_accepted_into_a_check_without_a_customer(open_for_pic
     run("customer.customer.delete", {"id": str(Order.objects.get().customer_id)}, ctx_for("hub_owner"))
     assert accept(sent.id).status == "accepted"
     check = Check.objects.get()
-    assert (check.label, linked_customer(check), OrderLink.objects.count()) == ("Pickup · 13:30", None, 0)
+    assert (check.label, linked_customer(check), OrderLink.objects.count()) == ("Pickup · 1:30\u202fPM", None, 0)
     assert events("sale.order.fired")[-1]["channel"] == "takeaway"
 
 
@@ -85,7 +85,7 @@ def test_a_merged_card_hands_its_orders_to_the_card_that_stays_and_the_check_tak
     assert run("online_order.order.list", {}, employee()).rows[0].customer_name == "Ana García López"
     accept(sent.id)
     check = Check.objects.get()
-    assert (check.label, linked_customer(check)) == ("Ana García López · 13:30", stays.id)
+    assert (check.label, linked_customer(check)) == ("Ana García López · 1:30\u202fPM", stays.id)
 
 
 def test_the_relay_hands_a_merge_in_customers_to_this_app():

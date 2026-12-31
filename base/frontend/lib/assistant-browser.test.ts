@@ -2,7 +2,7 @@
 // and session as the screens. A read runs at once; a write, only after the person says yes to its card.
 import { type AssistantCard, type AssistantPageTool, type Decision, type PageCall, pageReply } from '@erplora/ui/components';
 import { ApiError, type LiveClient } from '@erplora/ui/sdk';
-import type { SessionMe } from '@erplora/ui/shell';
+import { createShellI18n, type SessionMe } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
@@ -13,9 +13,13 @@ import { embedHubHome, forgetHubHome } from '../__tests__/hub-home';
 import { OWNER } from '../__tests__/mount-base';
 import { OPERATIONS_INDEX } from '../__tests__/operations-index';
 import { pageCall } from '../__tests__/page-call';
+import en from '../locale/en.json';
+import es from '../locale/es.json';
 import type { AskApproval } from './approval';
 import { assistantBrowser } from './assistant-browser';
+import { ROLE_DENIED } from './assistant-reach';
 import { HANDED } from './assistant-read-file';
+import type { Translate } from './translate';
 import { MAX_RESULT_CHARS } from './assistant-result-cut';
 
 const ME: SessionMe = {
@@ -41,7 +45,9 @@ const MOST_OF_THE_INDEX = 13_000;
 /** What the card is written with, apart from what the assistant calls. */
 const words = vi.fn();
 const index = vi.fn();
-const APART: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.index': index };
+/** What the role of the person reaches. */
+const reach = vi.fn();
+const APART: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.index': index, 'base.operation.reach': reach };
 const api = { call: (operation: string, input: unknown) => (APART[operation] ?? call)(operation, input) };
 const client = { api, stream: { subscribe } } as unknown as LiveClient;
 let ask: AskApproval;
@@ -71,6 +77,7 @@ beforeEach(() => {
   call.mockReset();
   index.mockReset().mockResolvedValue({ index: OPERATIONS_INDEX });
   words.mockReset().mockResolvedValue({ risk: 'normal', fields: {}, answer: {} });
+  reach.mockReset().mockResolvedValue({ told: '', denied: [] });
   document.documentElement.lang = 'es';
 });
 afterEach(() => {
@@ -113,6 +120,13 @@ describe('what the model is told', () => {
     const { instructions } = await browser().context(client);
     expect(instructions).toMatch(/^Now: \w+day \d{4}-\d{2}-\d{2} \d{2}:\d{2}, Asia\/Tokyo$/m);
     expect(call.mock.calls.map(([operation]) => operation)).toEqual(['base.app.list']);
+  });
+
+  it('says whom it serves and the writes their role does not let them run, before the time', async () => {
+    reach.mockResolvedValue({ told: 'You talk to the «Camarero» of this business.', denied: ['demo.item.delete'] });
+    const { instructions } = await browser().context(client);
+    expect(instructions).toMatch(/\n\nYou talk to the «Camarero» of this business\.\n\nNow: /);
+    expect(reach).toHaveBeenCalledExactlyOnceWith('base.operation.reach', {});
   });
 
   it('has the screens of the menu of the person below the operations', async () => {
@@ -355,6 +369,36 @@ describe('a file the person attached, in a write', () => {
     await expect(run('hub_write', upload)).rejects.toThrow('no attachment "albaran.pdf"');
     expect(cards).toEqual([]);
     expect(call).not.toHaveBeenCalled();
+  });
+});
+
+describe('the sentence of the card', () => {
+  it.each([
+    ['en', 'Booking for Marta Ruiz, 4 guests, Thursday 31 December at 21:00, phone 600 123 456', 'Reserva para'],
+    ['es', 'Reserva para Marta Ruiz, 4 personas, el jueves 31 de diciembre a las 21:00, teléfono 600 123 456', 'Booking for'],
+  ] as const)('is asked with its example in the language of the person (%s)', (locale, example, other) => {
+    const t = createShellI18n({ locale, messages: { en, es } }).global.t as Translate;
+    const write = assistantBrowser({ ...PAGE, t }).tools(client).find(({ name }) => name === 'hub_write') as AssistantPageTool;
+    const { summary } = write.parameters.properties as Record<string, { description: string }>;
+    expect(summary.description).toContain(`«${example}»`);
+    expect(summary.description).not.toContain(other);
+  });
+});
+
+describe('a write their role does not let them run', () => {
+  it('shows no card and calls nothing: the model hears it is out of their role, and the receipt that it was refused', async () => {
+    reach.mockResolvedValue({ told: 'You talk to the «Camarero» of this business.', denied: ['demo.item.delete'] });
+    const page = browser();
+    await page.context(client);
+    call.mockClear();
+    const write = page.tools(client).find(({ name }) => name === 'hub_write') as AssistantPageTool;
+    const confirm = vi.fn();
+    const reply = await write.run({ operation: 'demo.item.delete', input: { id: 'x' }, summary: 'Borrar' }, new AbortController().signal, pageCall({ confirm }));
+    const { answer, ran } = (reply as ReturnType<typeof pageReply>).parts;
+    expect(confirm).not.toHaveBeenCalled();
+    expect(call).not.toHaveBeenCalled();
+    expect(answer).toEqual({ error: ROLE_DENIED });
+    expect(ran?.outcome).toBe('refused');
   });
 });
 

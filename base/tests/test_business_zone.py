@@ -116,3 +116,12 @@ def test_a_paper_writes_its_moment_on_the_businesss_clock_as_the_printer_prints_
         assert (business.paper_date(instant), business.paper_time(instant)) == ("02/11/2026 09:00", "09:00")
     with in_hub("Europe/Madrid", hub_a):
         assert (business.paper_date(instant), business.paper_time(instant)) == ("02/11/2026 10:00", "10:00")
+
+
+@HUB_DB
+@pytest.mark.parametrize(("language", "text"), [("en", "Nov 2, 2026, 9:00 AM"), ("es", "2 nov 2026, 9:00")])
+def test_an_instant_is_written_on_the_business_clock_as_the_screens_write_one(hub_a, language, text):
+    """Its medium day and its short hour (``formatDateTime`` of @erplora/ui), on the Canaries' clock, not the
+    deployment's."""
+    with in_hub(CANARY, hub_a):
+        assert business.moment_text(dt.datetime.fromisoformat(INSTANT), language=language) == text

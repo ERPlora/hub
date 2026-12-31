@@ -24,6 +24,7 @@ import { CONTRACTS_TOLD, contractsOf, operationsCatalog } from './assistant-cata
 import { withoutDays } from './assistant-days';
 import { operationNamed, type Operations, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
+import { ROLE_DENIED, roleReach } from './assistant-reach';
 import { readFile } from './assistant-read-file';
 import { cutResult } from './assistant-result-cut';
 import { Drafts } from './screen/drafts';
@@ -86,7 +87,9 @@ const READ = {
   parameters: { type: 'object', properties: OPERATION_INPUT, required: ['operation'], additionalProperties: false },
 };
 
-const WRITE = {
+/** `hub_write`, with the example of its card's sentence in the person's language: given one in Spanish alone, the model
+ *  wrote the sentence in Spanish to a person in English. */
+const writeTool = (t: Translate) => ({
   name: 'hub_write',
   description:
     'Runs one write operation of the index by its name, as the person, with an input that fits its types. What runs is `input`; `summary` is only the sentence the person reads on the card, above what will be sent, before they say yes or no: never ask for confirmation in your text.',
@@ -96,14 +99,13 @@ const WRITE = {
       ...OPERATION_INPUT,
       summary: {
         type: 'string',
-        description:
-          "One short sentence in the person's language that says what will be done with its main data, as a person would say it, with no ids nor names of fields: «Reserva para Marta Ruiz, 4 personas, el jueves 31 de diciembre a las 21:00, teléfono 600 123 456».",
+        description: `One short sentence in the person's language that says what will be done with its main data, as a person would say it, with no ids nor names of fields: «${t('base.assistant.card.summaryExample')}».`,
       },
     },
     required: ['operation', 'input', 'summary'],
     additionalProperties: false,
   },
-};
+});
 
 /** How a call ended, and the file it answered with, which goes under the answer. */
 type Ended = Pick<RanOperation, 'outcome' | 'reason'> & { handed?: HandedFile };
@@ -176,13 +178,14 @@ export function assistantBrowser({ me, router, t }: AssistantPage, ask?: AskAppr
   const attempts = attemptKeys();
   const appsLines = appsTold();
   const marksOf = answerMarks();
-
+  const reach = roleReach();
   const catalog = operationsCatalog();
 
   const asking = async (client: LiveClient, args: Record<string, unknown>, kind: Asked['kind']) => askedOf(args, kind, { operations: await catalog.operations(client), me: me() });
 
   async function written(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
     const asked = await asking(client, args, 'command');
+    if (reach.denies(asked.operation)) return replied(asked, { error: ROLE_DENIED }, { outcome: 'refused' });
     const summary = summaryOf(args);
     const keyed = attempts.keyed(asked);
     const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
@@ -200,7 +203,7 @@ export function assistantBrowser({ me, router, t }: AssistantPage, ask?: AskAppr
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
     { ...DESCRIBE, run: async ({ app, operations }) => contractsOf(client, String(app), (operations as unknown[] | undefined)?.map(String)) },
     { ...READ, run: async (args) => read(client, await asking(client, args, 'query')) },
-    { ...WRITE, run: async (args, _signal, call) => written(client, args, call) },
+    { ...writeTool(t), run: async (args, _signal, call) => written(client, args, call) },
   ];
 
   return {
@@ -209,7 +212,8 @@ export function assistantBrowser({ me, router, t }: AssistantPage, ask?: AskAppr
       const session = me();
       const told = await catalog.index(client);
       const index = [told, screenIndex(session?.menu ?? []), await appsLines(client, session)].filter(Boolean).join('\n\n');
-      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client)), index, operations: await catalog.operations(client) };
+      const said = instructions(session?.language ?? 'en', businessZoneNow(client), await reach.told(client));
+      return { instructions: said, index, operations: await catalog.operations(client) };
     },
     tools: (client) => [...hubTools(client), ...screen.tools()],
   };

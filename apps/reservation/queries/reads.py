@@ -1,7 +1,6 @@
 """What the book's reads share, and its writes too: a blocked date's row, a page of a list, finding a guest as a person
 says her, and what only the platform runs."""
 
-import datetime as dt
 import re
 
 from django.db.models import Q
@@ -56,7 +55,3 @@ def _guest_matches(ctx: OperationContext, said: str) -> Q:
     text = said.strip()
     named = contains_text(text, "guest_name")
     return (named | contains_text(text, "guest_email") | _phone_matches(text)) if sees_contact(ctx) else named
-
-
-def _when(day: dt.date, at: dt.time) -> str:
-    return f"{day:%Y-%m-%d} {at:%H:%M}"

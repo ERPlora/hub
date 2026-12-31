@@ -81,6 +81,42 @@ describe('PosCatalog: «All» with the services of Services', () => {
     ]);
   });
 
+  it('with services and no articles, «All» shows them without saying «No products.» under them (SALE-F01)', async () => {
+    const s = await setup();
+    await s.result(SERVICES, page([service({ id: 'sv1' })]));
+    await s.result(PRODUCTS, page([]), { sort: 'name' });
+    expect(s.inAll('pos-service-sv1')).toHaveLength(1);
+    expect(s.find('pos-grid-empty').exists()).toBe(false);
+    expect(s.find('pos-open-price-tile').exists()).toBe(true);
+  });
+
+  it('with menus and no articles, «All» shows them without saying «No products.» under them', async () => {
+    const s = await setup({ showCombos: true });
+    await s.result(MENUS, page([MENU]));
+    await s.result(SERVICES, page([]));
+    await s.result(PRODUCTS, page([]), { sort: 'name' });
+    expect(s.inAll('pos-menu-m1')).toHaveLength(1);
+    expect(s.find('pos-grid-empty').exists()).toBe(false);
+  });
+
+  it('with neither services, menus nor articles, «All» says «No products.»', async () => {
+    const s = await setup({ showCombos: true });
+    await s.result(MENUS, page([]));
+    await s.result(SERVICES, page([]));
+    await s.result(PRODUCTS, page([]), { sort: 'name' });
+    expect(s.find('pos-grid-empty').text()).toBe('No products.');
+  });
+
+  it('a category with no articles says «No products.», though «All» has services', async () => {
+    const s = await setup();
+    await s.result(SERVICES, page([service({ id: 'sv1' })]));
+    await s.result(PRODUCTS, page([product({ id: 'p1', category_ids: ['c2'] })]), { sort: 'name' });
+    await s.result(CATEGORIES, page([category({ id: 'c1' }), category({ id: 'c2' })]));
+    s.wrapper.findComponent(CategoryStrip).vm.$emit('update:modelValue', 'c1');
+    await s.reopen();
+    expect(s.find('pos-grid-empty').text()).toBe('No products.');
+  });
+
   it('with products hidden, «All» shows the services with the open price and counts only them', async () => {
     const s = await setup({ showProducts: false });
     await s.result(SERVICES, page([service({ id: 'sv1' })], 1));

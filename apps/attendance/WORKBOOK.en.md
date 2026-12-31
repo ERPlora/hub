@@ -118,7 +118,7 @@ current location") and "Flag for review after (hours)". Only a manager or an adm
 it; an employee, by its address, "No access" (BASE-F118).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:727517905d32 -->
+<!-- from WORKBOOK.md sha256:a92fdabf7140 -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
@@ -130,7 +130,8 @@ it; an employee, by its address, "No access" (BASE-F118).
 
 On all three pages: "Reconnecting…" while the live connection recovers (what is painted stays), "This
 app is not available in this business" (BASE-F26) if it is turned off and "You do not have permission" if the role
-does not reach.
+does not reach. In Records, a month or a filter not read yet says "Loading working days…" until the connection is
+back, never "No working days this month." nor the days of the filter before.
 
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:196df0e68d0e -->
@@ -159,7 +160,7 @@ With the window as it opened, Back closes it without asking (BASE-F05); a time r
 | ATTENDANCE-F13 | Close the open working day of whoever is terminated | common | done (reaction through the outbox relay) |
 
 ### ATTENDANCE-F01 Clock in on arrival and clock out on leaving
-<!-- from WORKBOOK.md sha256:3703ea61dff4 -->
+<!-- from WORKBOOK.md sha256:da3dabee5e42 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee
 Screen: Clock in
@@ -207,7 +208,7 @@ more than 12 hours and is waiting for review…".
 Involved: ATTENDANCE-F01, ATTENDANCE-F05, ATTENDANCE-F12
 
 ### ATTENDANCE-F03 Clock in from a phone when the business asks for the location
-<!-- from WORKBOOK.md sha256:6f6fe87757fe -->
+<!-- from WORKBOOK.md sha256:112769649a51 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee
 Screen: Clock in
@@ -219,11 +220,12 @@ Steps:
 2. Under the button you see "Your location is checked when you clock in from this device.". Tap "Clock
    in". You see "Getting your location…"; the first time, the phone asks for permission.
 3. Inside the radius, you clock in as always and the working day keeps the position, the accuracy and the
-   distance to the workplace, which **the Hub calculates** (it does not trust the one the device says).
+   distance to the workplace, which **the Hub calculates** (it does not trust the one the device says). Under the
+   button you see "You are 33 m from the workplace.".
 4. Outside the radius you do not clock in and it says so: "You are 850 m from the workplace, outside the
    allowed 100 m. Move closer to clock in, or clock in at the counter.".
 5. Clocking out is never blocked: the position is kept if it can be read and, if not, you clock out
-   anyway.
+   anyway. With a position, you see the clock-out's distance; without one, none (never the clock-in's).
 6. On the counter POS (a shared device) the location is never asked for, even with the setting turned
    on; nor in a browser in which nobody has signed in with their account, which clocks like the counter.
 7. That the device is personal is known by the Hub, never said by whoever clocks: neither the screen, nor
@@ -277,7 +279,7 @@ red notice and the fields' reasons of the last refusal, which do not come back u
 Involved: ATTENDANCE-F03, ATTENDANCE-F05
 
 ### ATTENDANCE-F05 Flag for review a working day nobody closed
-<!-- from WORKBOOK.md sha256:20ef132a5ebb -->
+<!-- from WORKBOOK.md sha256:d5011bfbc8bb -->
 Status: done (server, worker task and screen)
 Actor: system
 Screen: none (the "Needs review" badge shows in Clock in and in Records)

@@ -22,7 +22,7 @@ from apps.cash_register.queries.unassigned import (
 )
 from apps.cash_register.schemas.fields import EmptyIn
 from apps.cash_register.schemas.sessions import CurrentOut, SessionGetIn, SessionListIn, SessionOut, SessionPage
-from base.business import business_zone
+from base.business import business_zone, time_text
 from base.ordering import list_order
 from base.sensitive import VIEW_COSTS
 from base.text_search import contains_text
@@ -145,7 +145,7 @@ def session_to_close(
     if cut is not None:
         raise Conflict(
             str(AUTO_CLOSE_DUE)
-            % {"number": session.number, "time": f"{timezone.localtime(cut, business_zone()):%H:%M}"},
+            % {"number": session.number, "time": time_text(timezone.localtime(cut, business_zone()).time())},
             code="cash_register.session_auto_close_due",
         )
     return session
