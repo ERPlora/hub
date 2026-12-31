@@ -3908,7 +3908,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:929ca1338ca1 -->
+<!-- from WORKBOOK.md sha256:7072d4aec37a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3927,7 +3927,10 @@ Steps:
      one record or none for sure, if a required datum is missing that no read gives, or if it can be once or always
      ("we're closed on Friday"). What a read tells, it reads, and it does not ask for what is optional or has a default.
   3. Before each change the "Run this action?" card shows: a sentence that says what will be done and, below, each datum
-     that will be sent on its own line, with dates and times in the person's language, to check that they match. With
+     that will be sent on its own line, as the screen that keeps it says it: with its label in the person's language,
+     amounts with their currency ("Price: €5.90"), dates and times in their language, each option by its name ("Booked
+     through: Phone", "Day of the week: Monday") and what is touched (the product, the category, the booking) by its own, to check that
+     they match. A record whose name the person cannot read shows its identifier, and a password is covered. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
      are asked right here (BASE-F100). A message the assistant sends (an answer in Chat, a WhatsApp) goes out only once
      even if it repeats the change after a network failure: as on the screens, the Hub puts the key that stops it being

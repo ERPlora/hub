@@ -13,6 +13,7 @@ __all__ = ["in_business_a"]
 OPERATION_ROUTES = {
     ("GET", "/operations", "base.operation.index"),
     ("GET", "/operations/describe", "base.operation.describe"),
+    ("GET", "/operations/words", "base.operation.words"),
 }
 
 

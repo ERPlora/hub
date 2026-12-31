@@ -95,6 +95,7 @@ ROUTES = {
     ("GET", "/sale/refunds", "sale.refund.list"),
     ("GET", "/sale/refunds/options", "sale.refund.options"),
     ("GET", "/sale/refunds/by_key", "sale.refund.by_idempotency_key"),
+    ("GET", "/sale/records/name", "sale.record.get"),
 }
 
 
@@ -405,3 +406,11 @@ def test_a_sold_out_article_is_a_409_over_http_and_the_check_stays_as_it_was(emp
     assert spanish.json()["error"]["message"] == "«Croquettes» está agotado."
     check = get(employee_client, "/sale/orders/detail", order_id=order["id"]).json()
     assert [line["sku"] for line in check["lines"]] == ["COF"]
+
+
+@HUB_DB
+def test_a_record_is_read_by_its_name_over_http(admin_client):
+    note = post(admin_client, "/sale/quick_notes", {"text": "No salt"}).json()
+    named = get(admin_client, "/sale/records/name", quick_note_id=note["id"])
+    assert (named.status_code, named.json()) == (200, {"name": "No salt"})
+    assert get(admin_client, "/sale/records/name").status_code == 422
