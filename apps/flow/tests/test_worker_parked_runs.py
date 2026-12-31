@@ -28,7 +28,7 @@ from apps.flow import http, services
 from apps.flow.models import Flow, FlowRun
 from apps.task.models import Task
 from apps.whatsapp_inbox.models.conversations import Message
-from apps.whatsapp_inbox.tests.conftest import inbound, system
+from apps.whatsapp_inbox.tests.conftest import answers_by_hand, inbound, system
 from base import hub_visits, outbound
 from base.tenancy.context import use_control, use_hub
 from base.tenancy.tests import hubs
@@ -190,6 +190,7 @@ def test_what_the_assistant_answers_reaches_the_customer_past_the_minute(gateway
     ``whatsapp_inbox.channel_not_connected``, because the turn went on as the platform hub, which has no number."""
     scope = scope_of(hub_b)
     with use_hub(hub_b):
+        answers_by_hand()
         system("whatsapp_inbox.channel.sync", CONNECTED, scope)
         system("whatsapp_inbox.message.receive", inbound("wamid.IN", "34600111222", sent_at=timezone.now().isoformat()), scope)
     gateway.reply(CHAT, json=said("Table for four at nine"))

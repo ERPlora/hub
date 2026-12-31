@@ -2,6 +2,7 @@
 erplora.com's doors (``agent_talk``)."""
 
 import datetime as dt
+from contextlib import nullcontext
 
 import pytest
 from django.utils import timezone
@@ -29,6 +30,7 @@ from apps.whatsapp_inbox.tests.agent_talk import (
     writes,
 )
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, A, connect, ctx_for, receive, run, send, system
+from base.assistant import on_behalf
 from base.tests.agent_turns import offered, put_to_work, said, wants, words
 
 pytestmark = HUB_DB_COMMITTED
@@ -201,7 +203,7 @@ def test_when_the_number_cannot_send_the_conversation_needs_attention_and_nothin
 
 
 @pytest.mark.parametrize("person", ["inbox", "assistant", "phone", "assigned"])
-def test_once_a_person_has_the_conversation_it_keeps_quiet_in_it(gateway, tick, make_user, client, person):
+def test_once_a_person_has_the_conversation_it_keeps_quiet_in_it(gateway, tick, make_user, person):
     connect()
     door_takes(gateway, 3)
     gateway.reply(CHAT, json=said("¿Para qué día?"))
@@ -209,8 +211,9 @@ def test_once_a_person_has_the_conversation_it_keeps_quiet_in_it(gateway, tick, 
     tick()
     conversation = Conversation.objects.get()
     luis = ctx_for("hub_admin", actor=make_user("luis"))
-    if person in ("inbox", "assistant"):  # the browser's assistant writes through the same door, as the person
-        send({"id": str(conversation.id), "text": "Hola Lucía, soy Luis"}, luis)
+    if person in ("inbox", "assistant"):
+        with on_behalf.running() if person == "assistant" else nullcontext():
+            send({"id": str(conversation.id), "text": "Hola Lucía, soy Luis"}, luis)
     elif person == "phone":
         later = (NOW + dt.timedelta(minutes=1)).isoformat()
         receive("wamid.ECHO", "34600111222", direction="outbound", text="Soy Luis", contact_name="", sent_at=later)

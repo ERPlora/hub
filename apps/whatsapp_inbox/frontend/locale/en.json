@@ -329,7 +329,7 @@
       "notices": {
         "title": "When you confirm a booking",
         "appointment": "Tell the customer by WhatsApp when their appointment is confirmed",
-        "reservation": "Tell the guest by WhatsApp when their reservation is confirmed",
+        "reservation": "Tell the customer by WhatsApp when their reservation is confirmed",
         "saveError": "Could not save the notice. Try again."
       },
       "appointments": {

@@ -459,6 +459,8 @@ export function cleanUp(): void {
   const ids = [...new Set([...byMessage.split(','), ...byPhone.split(',')].filter(Boolean))];
   if (ids.length) {
     const list = ids.map((id) => `'${id.replace(/'/g, '')}'`).join(',');
+    psql(`delete from whatsapp_inbox_agentturn where conversation_id in (${list})`);
+    psql(`delete from whatsapp_inbox_proposal where conversation_id in (${list})`);
     psql(`delete from whatsapp_inbox_note where conversation_id in (${list})`);
     psql(`delete from whatsapp_inbox_message where conversation_id in (${list})`);
     psql(`delete from whatsapp_inbox_conversation where id in (${list})`);

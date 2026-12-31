@@ -1,16 +1,11 @@
-// An appointment that comes by WhatsApp, seen where the salon works: the Diary and the customer's card (hub#514;
-// apps/whatsapp_inbox/WORKBOOK.md WHATSAPP_INBOX-F14, F21, F22; apps/customer/WORKBOOK.md CUSTOMER-F26). «Book
-// appointments» is on offer in Automations' gallery and in WhatsApp's settings; the owner turns it on with the salon
-// reviewing new appointments (F16). A customer with no card writes for a haircut at 10:00: she gets a card whose origin
-// is WhatsApp, and after the owner's «Approve» in «Waiting for your answer», which says for whom, with whom and which
-// service by its name (hub#835: it said «Services: 1 item»), the Diary shows it on its day, Pending. She then asks
-// to come at 12:00 and, after the yes, the Diary shows the new time; then she cancels, and after the yes the Diary shows it Cancelled. Only one answer answers on the number: turning «Book
-// a table» on says so and turns this one off.
-// End to end with the real dependencies, as reservation-whatsapp.spec.ts does: the Hub of this stack, its SaaS's gateway
-// and, behind it, the e2e's provider (assistant-provider.ts, started by this spec; the SaaS seeded with it, README «El
-// asistente»). The provider's `E2E-ASK` marker stands for the assistant's choice; whose card it goes on and that she
-// herself asks are fixed by the answer's step, never by the assistant.
-// flow: WHATSAPP_INBOX-F14 WHATSAPP_INBOX-F16 WHATSAPP_INBOX-F21 WHATSAPP_INBOX-F22 CUSTOMER-F26 FLOW-F33 APPOINTMENT-F18
+// An appointment that comes by WhatsApp, seen where the salon works: the Diary and the customer's card
+// (apps/whatsapp_inbox/WORKBOOK.md WHATSAPP_INBOX-F21, F22; apps/customer/WORKBOOK.md CUSTOMER-F26). The salon reviews new
+// appointments (F16). A customer with no card writes for a haircut at 10:00: the agent books it on a card whose origin is
+// WhatsApp, and the Diary shows it on its day, Pending. She asks to come at 12:00 and the Diary shows it; then she cancels,
+// which waits for the yes of the team over her conversation, and after «Approve» the Diary shows it Cancelled, by her.
+// End to end with the real dependencies, as reservation-whatsapp.spec.ts does. The provider's `E2E-ASK` marker stands for what
+// the agent chooses; whose card it goes on and that she herself asks, the Hub says.
+// flow: WHATSAPP_INBOX-F14 WHATSAPP_INBOX-F16 WHATSAPP_INBOX-F21 WHATSAPP_INBOX-F22 CUSTOMER-F26 APPOINTMENT-F18
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -20,35 +15,23 @@ import { aMonday, salonCleanUp } from './appointment-helpers';
 import { emptyMonth } from './assistant-real';
 import { cardDeletes } from './customer-helpers';
 import { pickDay } from './date-time-fields';
-import { confirmDialog, parkedEvent, signedIn } from './flow-helpers';
+import { signedIn } from './flow-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
-import { chats, relay } from './provider-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { post } from './service-helpers';
-import { toastSaying } from './toast-helpers';
-import { answerSpec, customerWrites } from './whatsapp-answer-helpers';
+import { answerSpec, cancellationWaiting, customerWrites, written } from './whatsapp-answer-helpers';
 import { cleanUp as inboxCleanUp, e2ePhone, keepPhoto, restorePhoto } from './whatsapp-helpers';
 
 const TASK = 'FIX-HUB-WHATSAPP-INBOX-OFFER-BOOK-APPOINTMENTS';
-const ANSWER = 'whatsapp_inbox/appointment_from_whatsapp';
-const NOTICE = 'whatsapp_inbox/appointment_confirmed';
 const THANKS = 'Thanks for writing! Let me look and I will come straight back to you.';
 const TAG = 'E2E WaAppt';
 const CUSTOMER = `${TAG} Marta`;
 const DAY = aMonday();
 
-/** The inbox's answers and notices (with their runs and questions), this spec's appointments, cards, service,
+/** This spec's appointments, cards, service,
  *  professional and open day, the conversations and channel of the inbox's specs, and the month's messages of `a`. */
 function cleanUp(): void {
-  const flows = "select id from flow_flow where recipe like 'whatsapp_inbox/%'";
-  psql(
-    [
-      `delete from flow_question where flow_id in (${flows})`,
-      `delete from flow_flowrun where flow_id in (${flows})`,
-      `delete from flow_flow where id in (${flows})`,
-      ...salonCleanUp(TAG),
-    ].join('; '),
-  );
+  psql(salonCleanUp(TAG).join('; '));
   inboxCleanUp();
   psql(cardDeletes(`select id from customer_customer where name like '${TAG}%'`).join('; '));
   emptyMonth();
@@ -79,40 +62,6 @@ async function theSalon(context: BrowserContext, stamp: string): Promise<{ servi
   return { service, member };
 }
 
-/** She writes `text` from `phone`: the relay starts the answer, which asks the assistant; what it wants waits in «Waiting
- *  for your answer», saying `says` and her once, by her card, never by her phone (hub#2948), until the owner's
- *  «Approve», and then the assistant hears what Citas answered. */
-async function askAndApprove(page: Page, phone: string, text: string, viewport: string, says: string[], shot?: string): Promise<void> {
-  await customerWrites(phone, text, CUSTOMER);
-  const flowId = psql(`select id from flow_flow where recipe = '${ANSWER}'`);
-  const before = chats(provider()).length;
-  await relay(parkedEvent(flowId));
-  expect(chats(provider())).toHaveLength(before + 1);
-
-  await page.goto('/flow/automations');
-  const question = shown(page)
-    .locator('[data-testid=flow-inbox] article')
-    .filter({ hasText: 'The agent wants to change something in “Appointments”' });
-  await expect(question).toBeVisible();
-  for (const word of says) await expect(question).toContainText(word);
-  await expect(question).not.toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-/);
-  await expect(question.locator('[data-testid^=flow-question-data-] li').filter({ hasText: /^\s*Customer:/ })).toHaveText([`Customer: ${CUSTOMER}`]);
-  await expect(question).not.toContainText(phone.slice(-9));
-  if (shot) {
-    await question.scrollIntoViewIfNeeded();
-    await noHorizontalScroll(page, viewport);
-    await settled(page);
-    await capture(page, shot);
-  }
-  await question.locator('[data-testid^=flow-question-yes-]').click();
-  await expect(toastSaying(page, 'Approved: the automation carries on.')).toBeVisible();
-  await expect(question).toHaveCount(0);
-  const answered = chats(provider()).length;
-  await relay(parkedEvent(flowId));
-  expect(chats(provider()), `${viewport}: the assistant heard what Citas answered`).toHaveLength(answered + 1);
-  expect(JSON.stringify(provider().seen.at(-1)?.body)).toContain('"role":"tool"');
-}
-
 /** The Diary on `DAY`, and her appointment's row in it. */
 async function diaryRow(page: Page, id: string) {
   await page.goto('/appointment/agenda');
@@ -123,60 +72,34 @@ async function diaryRow(page: Page, id: string) {
 }
 
 for (const viewport of VIEWPORTS) {
-  test(`WHATSAPP_INBOX-F14 F21 F22 CUSTOMER-F26 «Book appointments»: a new customer gets her card from WhatsApp and her appointment after the owner's yes, at ${viewport.label}`, async ({ browser }) => {
-    // Three requests, each three ticks of the relay (a `manage.py shell` of its own) and a turn of the assistant.
+  test(`WHATSAPP_INBOX-F21 F22 CUSTOMER-F26 a new customer books, moves and cancels her appointment by WhatsApp, at ${viewport.label}`, async ({ browser }) => {
     test.setTimeout(900_000);
     const stamp = `${viewport.label}${Date.now().toString(36)}`;
-    const { context, page } = await signedIn(browser, '/flow/automations', viewport);
+    const { context, page } = await signedIn(browser, '/whatsapp_inbox/settings', viewport);
     try {
       const { service, member } = await theSalon(context, stamp);
 
-      // FLOW-F33: on offer in Automations' gallery, «Comes with WhatsApp inbox».
-      await expect(shown(page).locator(`[data-testid="flow-recipe-${ANSWER}"]`)).toContainText('WhatsApp → appointment booked');
-
-      // F14: in WhatsApp's settings the card says what it does; on, after a question, with its notice.
-      await page.goto('/whatsapp_inbox/settings');
-      const card = shown(page).locator('[data-testid=whatsapp-inbox-autoreply-appointments]');
-      await expect(card).toContainText('Book appointments');
-      await expect(card).toContainText('checks the free times');
-      await expect(card).toContainText('Off');
-      await card.locator('[data-testid=whatsapp-inbox-autoreply-appointments-on]').click();
-      await confirmDialog(page, 'Book appointments');
-      await expect(card.locator('[data-testid=whatsapp-inbox-autoreply-appointments-done]')).toHaveText(
-        'Done. Write to yourself from another phone: “I want an appointment tomorrow”.',
-      );
-      await expect(card).toContainText('On');
-      for (const ref of [ANSWER, NOTICE]) {
-        expect(psql(`select enabled::text from flow_flow where recipe = '${ref}'`)).toBe('true');
-      }
-      // F16: how they confirm is Citas' own rule, read from it.
-      await expect(card.locator('[data-testid=whatsapp-inbox-autoreply-appointments-confirm] ion-radio')).toHaveCount(2);
-      await expect(card.locator('[data-testid=whatsapp-inbox-autoreply-appointments-review]')).toHaveText(
+      // F14, F16: the agent answers from the start, and how what it books confirms is Citas' own rule, read from it.
+      await expect(shown(page).locator('[data-testid=whatsapp-inbox-autoreply-on]')).toContainText('The agent answers your customers');
+      await expect(shown(page).locator('[data-testid=whatsapp-inbox-autoreply-appointments-review]')).toHaveText(
         'Each new appointment waits for you in the Diary with “Confirm”.',
       );
-      await card.locator('[data-testid=whatsapp-inbox-autoreply-appointments-off]').scrollIntoViewIfNeeded();
+      await shown(page).locator('[data-testid=whatsapp-inbox-autoreply]').scrollIntoViewIfNeeded();
       await noHorizontalScroll(page, viewport.label);
       await settled(page);
       await capture(page, `${TASK}-settings-${viewport.label}`);
 
-      // F21, CUSTOMER-F26: she has no card yet and asks for a haircut at 10:00; the card is made before the assistant is
-      // asked, and the booking waits saying for whom, with whom and which service (hub#835). The assistant also writes her
-      // phone, as a real one does: the booking takes her card and leaves it aside.
       const phone = e2ePhone();
-      const booking = { customer: phone, services: [{ service_id: service.id }], staff_id: member.id, start: `${DAY}T10:00` };
-      await askAndApprove(
-        page,
-        phone,
-        `A haircut at 10:00, please\nE2E-ASK appointment__appointment__create ${JSON.stringify(booking)}`,
-        viewport.label,
-        [CUSTOMER, member.full_name, `Services: ${service.name}`],
-        `${TASK}-question-${viewport.label}`,
-      );
+      const ask = (text: string, tool: string, data: object) => customerWrites(provider(), phone, `${text}\nE2E-ASK ${tool} ${JSON.stringify(data)}`, CUSTOMER);
+
+      // F21, CUSTOMER-F26: she has no card yet and asks for a haircut at 10:00.
+      const booking = { services: [{ service_id: service.id }], staff_id: member.id, start: `${DAY}T10:00` };
+      const { conversation } = await ask('A haircut at 10:00, please', 'appointment__appointment__create', booking);
+      expect(written(conversation)[0]).toBe(THANKS);
       expect(psql(`select name || ' ' || source from customer_customer where phone = '${phone}'`)).toBe(`${CUSTOMER} whatsapp`);
       const cardId = psql(`select id from customer_customer where phone = '${phone}'`);
       const id = psql(`select id from appointment_appointment where customer_id = '${cardId}'`);
       expect(psql(`select source || ' ' || status || ' ' || customer_phone from appointment_appointment where id = '${id}'`)).toBe(`whatsapp pending ${phone}`);
-      expect(psql(`select count(*) from whatsapp_inbox_message where body = '${THANKS}'`)).toBe('1');
 
       // Her card, with its origin, in Customers.
       await page.goto(`/customer/customers/${cardId}`);
@@ -195,36 +118,26 @@ for (const viewport of VIEWPORTS) {
       await settled(page);
       await capture(page, `${TASK}-diary-${viewport.label}`);
 
-      // F22: she asks to come at 12:00; after the yes, the Diary shows the new time, with the same professional.
-      const move = { id, customer: phone, start: `${DAY}T12:00` };
-      await askAndApprove(page, phone, `Can I come at 12:00?\nE2E-ASK appointment__appointment__reschedule ${JSON.stringify(move)}`, viewport.label, [CUSTOMER]);
+      // F22: she asks to come at 12:00, with the same professional.
+      await ask('Can I come at 12:00?', 'appointment__appointment__reschedule', { id, start: `${DAY}T12:00` });
       const moved = await diaryRow(page, id);
       await expect(moved).toContainText('12:00');
       await expect(moved).not.toContainText('10:00');
       expect(psql(`select staff_id from appointment_appointment where id = '${id}'`)).toBe(member.id);
 
-      // F22: she cannot come; after the yes, the Diary shows it cancelled, by her.
-      const cancel = { id, reason: 'She asked by WhatsApp' };
-      await askAndApprove(page, phone, `I can't make it, please cancel\nE2E-ASK appointment__appointment__cancel ${JSON.stringify(cancel)}`, viewport.label, [CUSTOMER]);
-      expect(psql(`select status || ' ' || cancelled_by_customer::text from appointment_appointment where id = '${id}'`)).toBe('cancelled true');
-      await page.goto('/whatsapp_inbox/settings');
-
-      // Only one answer answers on the number: «Book a table» says so, and this one goes off with its notice.
-      const tables = shown(page).locator('[data-testid=whatsapp-inbox-autoreply-tables]');
-      await tables.locator('[data-testid=whatsapp-inbox-autoreply-tables-on]').click();
-      await confirmDialog(page, 'Book a table', async () => {
-        await expect(page.locator('ion-modal.ep-form-modal').filter({ hasText: 'Book a table' })).toContainText(
-          'Only one automatic answer can answer on your number: turning this one on turns “Book appointments” off.',
-        );
-      });
-      await expect(tables).toContainText('On');
-      const appointments = shown(page).locator('[data-testid=whatsapp-inbox-autoreply-appointments]');
-      await expect(appointments).toContainText('Off');
-      await expect(appointments.locator('[data-testid=whatsapp-inbox-autoreply-appointments-on]')).toBeVisible();
-      for (const ref of [ANSWER, NOTICE]) {
-        expect(psql(`select enabled::text from flow_flow where recipe = '${ref}'`)).toBe('false');
-      }
+      // F22: she cannot come; it waits for the yes of the team, and then the appointment is cancelled, by her.
+      await ask("I can't make it, please cancel", 'appointment__appointment__cancel', { id, reason: 'She asked by WhatsApp' });
+      expect(psql(`select status from appointment_appointment where id = '${id}'`)).toBe('pending');
+      const waiting = await cancellationWaiting(page, conversation);
+      await expect(waiting).toContainText('Cancel an appointment');
+      await expect(waiting).toContainText(CUSTOMER);
+      await expect(waiting).not.toContainText(id);
       await noHorizontalScroll(page, viewport.label);
+      await settled(page);
+      await capture(page, `${TASK}-waiting-${viewport.label}`);
+      await shown(page).locator('[data-testid=whatsapp-inbox-proposal-yes]').click();
+      await expect(waiting).toHaveCount(0);
+      expect(psql(`select status || ' ' || cancelled_by_customer::text from appointment_appointment where id = '${id}'`)).toBe('cancelled true');
     } finally {
       await context.close();
     }

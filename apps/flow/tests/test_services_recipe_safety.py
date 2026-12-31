@@ -12,7 +12,6 @@ Salesforce's enforced release updates, Zapier's automatic migration to a new app
 applying a narrower permission without asking (a wider one waits for consent).
 """
 
-import copy
 import json
 import uuid
 
@@ -289,28 +288,6 @@ def test_an_automation_no_recipe_built_is_read_as_it_is(declared):  # noqa: F811
     assert "pinned" not in stored(flow_id).steps[0]
 
 
-# ── The WhatsApp table answer, as it is on main ─────────────────────────────────────────────────────────────────────
-
-
-def test_the_table_answer_turned_on_before_hub_447_is_read_with_its_card_and_number_fixed(monkeypatch):
-    from apps.whatsapp_inbox import recipes as inbox_recipes
-
-    today = {recipe["id"]: recipe for recipe in inbox_recipes.RECIPES}["reservation_from_whatsapp"]
-    [fixed] = [step["pinned"] for step in today["steps"] if step["kind"] == "assistant"]
-    older = copy.deepcopy(inbox_recipes.RECIPES)
-    [table_answer] = [recipe for recipe in older if recipe["id"] == "reservation_from_whatsapp"]
-    [step] = [step for step in table_answer["steps"] if step["kind"] == "assistant"]
-    del step["pinned"]
-    with monkeypatch.context() as patch:
-        patch.setattr(inbox_recipes, "RECIPES", older)
-        flow_id = str(run("flow.recipe.enable", {"recipe": "whatsapp_inbox/reservation_from_whatsapp"}, ctx_for("hub_owner")).flow.id)
-
-    assert "pinned" not in next(step for step in stored(flow_id).steps if step["id"] == "s10")
-    s10 = next(step for step in read(flow_id).steps if step["id"] == "s10")
-    assert s10["pinned"] == fixed
-    assert fixed[CANCEL] == {"on_behalf_of": "{{steps.s6.id}}{{steps.s7.id}}"}
-
-
 # ── «Only when…»: a clause its app added since never waits for the owner either ─────────────────────────────────────
 
 GAP = "appointment/gap"
@@ -387,22 +364,6 @@ def test_one_built_from_today_s_version_whose_condition_was_taken_off_still_neve
     assert starts(CANCELLED, {"by_customer": False, "number": "C-1"}) == 0
 
 
-def test_the_table_answer_turned_on_before_its_app_left_out_old_messages_never_answers_one(monkeypatch):
-    from apps.whatsapp_inbox import recipes as inbox_recipes
-
-    older = copy.deepcopy(inbox_recipes.RECIPES)
-    [table_answer] = [recipe for recipe in older if recipe["id"] == "reservation_from_whatsapp"]
-    del table_answer["trigger"]["filter"]["input.source"]
-    with monkeypatch.context() as patch:
-        patch.setattr(inbox_recipes, "RECIPES", older)
-        flow_id = str(run("flow.recipe.enable", {"recipe": "whatsapp_inbox/reservation_from_whatsapp"}, ctx_for("hub_owner")).flow.id)
-    assert "input.source" not in stored(flow_id).trigger_filter
-
-    message = {"id": str(uuid.uuid4()), "direction": "inbound", "source": "history", "phone": "+34600111222"}
-    assert starts("whatsapp_inbox.message.received", message) == 0
-    assert read(flow_id).trigger["filter"]["input.source"] == {"eq": "live"}
-
-
 # ── What its app fixes is not taken off from the automation (FLOW-F36, FLOW-F37) ───────────────────────────────────
 # Like Chrome and Android with a narrowed permission, what the app narrowed is not widened again from the automation:
 # the editor shows it as set by its app and an update that leaves it out is refused, never saved to come back unseen.
@@ -453,18 +414,6 @@ def test_taking_its_app_s_condition_off_is_refused_and_says_whose_it_is(declared
     assert app_name("appointment") in error.fields["trigger.filter"]
     assert "“By customer”" in error.fields["trigger.filter"]
     assert (stored(flow_id).trigger_filter, stored(flow_id).version) == (ONLY_THE_CUSTOMER, before.version)
-
-
-def test_each_condition_its_app_puts_is_refused_on_its_own_like_the_table_answer_s_live_messages_only():
-    # The table answer by WhatsApp has two: inbound messages and, this task's fix, only the live ones. Leaving out
-    # either one while keeping the other is refused, and nothing changes.
-    flow_id = str(run("flow.recipe.enable", {"recipe": "whatsapp_inbox/reservation_from_whatsapp"}, ctx_for("hub_owner")).flow.id)
-    before = stored(flow_id)
-    for kept, words in (("input.direction", "Source"), ("input.source", "Direction")):
-        trigger = {"kind": "event", "event": "whatsapp_inbox.message.received", "filter": {kept: before.trigger_filter[kept]}}
-        error = refused(flow_id, {"trigger": trigger})
-        assert (error.code, f"“{words}”" in error.fields["trigger.filter"]) == ("flow.recipe_fixed", True)
-    assert (stored(flow_id).trigger_filter, stored(flow_id).version) == (before.trigger_filter, before.version)
 
 
 def test_taking_a_datum_its_app_fixes_off_or_leaving_it_empty_is_refused_and_says_whose_it_is(declared):  # noqa: F811

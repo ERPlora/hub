@@ -7,7 +7,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, get, operation
+from live.operations import get, operation
 from live.outbox import record_event
 
 from apps.agent import acting
@@ -32,14 +32,17 @@ ANSWERED = _("This was already answered or its time ran out. Nothing was done tw
 BEYOND_YOU = _("Only someone who may do it themselves can say yes to “%(name)s”.")
 
 
-# Not an assistant tool: the yes is the person's own, given where the change is shown.
 @operation(
     "whatsapp_inbox.proposal.answer",
     kind="command",
     permission="whatsapp_inbox.reply",
     input=ProposalAnswerIn,
     output=ProposalAnsweredOut,
-    ai=INTERNAL,
+    ai={
+        "description": "Not an assistant tool: the yes or the no of a person to a cancellation a customer asked for by "
+        "WhatsApp, given where it is shown; with the yes it is made at once and the customer is told.",
+        "risk": "high",
+    },
 )
 def answer_proposal(ctx: OperationContext, data: ProposalAnswerIn) -> dict:
     """A yes makes the change now, as the agent, and the customer is told how it ended; a no changes nothing and leaves the

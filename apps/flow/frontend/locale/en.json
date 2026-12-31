@@ -1937,7 +1937,8 @@
       "expense__supplier__update": "Change a supplier",
       "expense__expense__count_due": "Count the expenses to pay",
       "expense__settings__get": "Read the expenses settings",
-      "expense__settings__update": "Change the expenses settings"
+      "expense__settings__update": "Change the expenses settings",
+      "whatsapp_inbox__proposal__list": "Read what waits for a yes in a WhatsApp conversation"
     },
     "facts": {
       "created": "created",
@@ -3640,8 +3641,6 @@
       "last_send": "Last sending",
       "next_send": "Next sending",
       "on": "On",
-      "period_from": "Period from",
-      "period_to": "Period to",
       "remind_days": "Days before the due date",
       "remind_enabled": "Remind of the expenses to pay",
       "send_enabled": "Send to the accountant",
@@ -3661,7 +3660,9 @@
       "ticket_name": "Name on the ticket",
       "week_voided": "Voided this week",
       "who": "Who did it, in words",
-      "cards": "Cards"
+      "cards": "Cards",
+      "auto_reply": "The agent answers by itself",
+      "may_approve": "Whether they can say yes"
     },
     "fieldsOf": {
       "email_inbox__conversation": {

@@ -1,13 +1,13 @@
 # Workbook — Agente (app)
 Prefijo: AGENT
 Alcance MVP: restaurante y peluquería
-Estado de la app: en construcción. Se decide en su pantalla dónde trabaja, el servidor impide lo prohibido y hace los
-pasos de las automatizaciones; la Bandeja de WhatsApp todavía no le da trabajo por su cuenta.
+Estado de la app: en construcción. Se decide en su pantalla dónde trabaja, el servidor impide lo prohibido y contesta a
+los clientes en la Bandeja de WhatsApp y hace los pasos de las automatizaciones; faltan el chat de la web y el correo.
 
 ## Para qué sirve y para quién
 
 El agente trabaja para el negocio cuando no hay nadie: contesta a los clientes por WhatsApp, reserva sus citas y sus
-mesas y hace los pasos de las automatizaciones en los que hay que pensar. El propietario decide en qué apps trabaja, y lo
+mesas, repite sus pedidos y hace los pasos de las automatizaciones en los que hay que pensar. El propietario decide en qué apps trabaja, y lo
 que hace queda apuntado a su nombre.
 
 ### En detalle
@@ -18,7 +18,9 @@ que hace queda apuntado a su nombre.
   trabajo: solo se quita de una o se vuelve a poner. Donde trabaja puede hacerlo todo menos lo que la plataforma le
   prohíbe.
 - **Trabaja en las apps que le dan trabajo**, hoy la Bandeja de WhatsApp y Automatizaciones. Las citas y las mesas las
-  reserva desde ellas: no hace falta asignarlo a Citas ni a Reservas.
+  reserva desde ellas, y los pedidos los toma igual: no hace falta asignarlo a Citas, a Reservas ni a Pedidos de venta. Quitarlo de
+  una no lo quita de la otra.
+- **Con un cliente solo conoce lo público del negocio y lo de ese cliente**: nunca lo de otro ni las cifras de dentro.
 - **Hay cosas que no hace nunca**: cobrar, devolver, anular ventas o facturas, facturar, enviar nada a Hacienda, tocar
   claves o permisos, ver datos de salud ni sacar una copia del negocio. La lista es la misma para todos los negocios y
   dice el motivo de cada una.
@@ -155,8 +157,9 @@ Sale: la respuesta, para la app. Cada tarea gasta una respuesta del mes, consult
 de 15 minutos, o contesta sin entregar la respuesta y hay que volver a pedírsela, gasta otra.
 Si falla: sin el agente en el plan, sin asignar a esa app o con las respuestas del mes agotadas, no empieza. Si erplora.com
 no contesta, lo intenta tres veces sin repetir nada del negocio; si no termina en 12 vueltas, se para. La app que le dio la
-tarea dice por qué: en Automatizaciones, en su Historial (FLOW-F38).
-Implicados: AGENT-F01, AGENT-F05, FLOW-F38
+tarea dice por qué: en Automatizaciones, en su Historial (FLOW-F38); en WhatsApp, en los ajustes de la bandeja, y el
+cliente recibe una disculpa (WHATSAPP_INBOX-F20).
+Implicados: AGENT-F01, AGENT-F05, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
 
 ## Servicios: lo que entra y lo que sale
 
@@ -200,7 +203,8 @@ Implicados: AGENT-F01, AGENT-F05, FLOW-F38
   operaciones que puede usar o `None` para todas, lo que entrega junto a la respuesta y el actor de la cadena) y la
   conversación. Corre en un hilo del worker (`turn.after_commit`), sin transacción ni conexión mientras espera al modelo, y
   devuelve la respuesta o lanza `turn.Failed` con su código. Con `work`, la app hace ella misma las llamadas de cada vuelta
-  y puede dejar una esperando el sí de una persona, como Automatizaciones (`apps/flow/services/assistant_steps.py`).
+  y puede dejar una esperando el sí de una persona, como Automatizaciones (`apps/flow/services/assistant_steps.py`), o
+  fijar para quién trabaja, como la Bandeja de WhatsApp (`apps/whatsapp_inbox/services/agent_turns.py`).
 - **Tiene tres herramientas** (`tools.py`): `describe`, `read` y `write`, sobre el catálogo de operaciones
   (`base/operations_told.py`), más `answer` (`answer.py`), con la que entrega la respuesta. Ninguna sabe nada de una app.
 - **Los hilos**: sus tareas ocupan como mucho `AGENT_THREADS` (2) de los hilos del trabajo lento del worker, y nunca el
@@ -211,8 +215,9 @@ Implicados: AGENT-F01, AGENT-F05, FLOW-F38
   con el mismo permiso (la ficha de salud se lee con «ver clientes»), así que cada una pide el suyo. Códigos de rechazo:
   `agent.not_in_plan` (402), `agent.not_assigned` y `agent.prohibited` (403), `agent.operation_unknown` y `app_inactive`
   (404).
-- **Los permisos** son los del paso de una automatización (`base/acting_alone.py`): el de la operación, las lecturas de
-  su app y los de datos.
+- **Los permisos** son los del paso de una automatización (`base/acting_alone.py`: el de la operación, las lecturas de su
+  app y los de datos) y, además, las lecturas de las apps que la suya requiere: un pedido lee el cliente, sus productos y su
+  IVA.
 - **Lo prohibido se escribe a mano** en `prohibited.py`, por el nombre de la operación, sin mirar el riesgo que declara.
   Una prueba falla si un nombre deja de existir, y otras si aparece una operación nueva sobre datos de salud o que cambia
   facturas y no está en la lista. Al añadir una operación que cobra, factura o toca secretos, se añade ahí.
@@ -228,4 +233,5 @@ Implicados: AGENT-F01, AGENT-F05, FLOW-F38
 
 - No deja elegir tareas ni operaciones sueltas: solo a qué apps está asignado.
 - No busca en la web ni conoce el cambio entre monedas: solo trabaja con las operaciones del Hub.
-- No lee solo lo de un cliente cuando la tarea viene de él: quien da la tarea limita lo que puede usar y con qué datos.
+- No sabe por sí mismo que habla con un cliente: la app que le da la tarea limita lo que puede usar, con qué datos y qué
+  oye (`apps/whatsapp_inbox/customer_rules.py`).

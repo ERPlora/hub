@@ -8,18 +8,18 @@ from django.utils.translation import gettext_lazy as _
 from live.assistant import ToolOutcome, error_content
 from live.context import OperationContext, Scope
 from live.errors import AppInactive, NotFound, OperationError, PermissionDenied
-from live.operations import registry
+from live.operations import Operation, registry
 
 from apps.agent.prohibited import BY_OPERATION
 from apps.agent.queries import is_assigned
 from apps.agent.task import Task
-from base.acting_alone import permissions_for
+from base.acting_alone import permissions_for, reads_of
 from base.actors import AGENT
 from base.agent_plan import agent_plan
 from base.apps_on import active_apps
 from base.assistant import tools
 from base.caused_by import caused_by
-from base.entitlement import turned_off
+from base.entitlement import requires_of, turned_off
 from base.operations import call as run_as
 from base.routed import serves
 from base.system import app_name
@@ -64,7 +64,14 @@ def context_for(scope: Scope, app: str, name: str, *, language: str) -> Operatio
     must_work_in(scope, app, language)
     with translation.override(language):
         _must_be_allowed(name)
-    return OperationContext(scope=scope, actor=AGENT, permissions=permissions_for(registry[name]), language=language)
+    return OperationContext(scope=scope, actor=AGENT, permissions=_permissions(registry[name]), language=language)
+
+
+def _permissions(op: Operation) -> frozenset[str]:
+    """What an operation with nobody in front holds (``permissions_for``) and the reads of the apps its own app requires,
+    which it asks for what it needs: an order, Customers for its customer and Inventory for its products."""
+    behind = (reads_of(label) for label in requires_of(op.app_label))
+    return permissions_for(op).union(*behind)
 
 
 def must_work_in(scope: Scope, app: str, language: str) -> None:

@@ -103,6 +103,7 @@ def test_navigation_is_the_inbox_and_the_settings_with_registered_icons():
 
 
 HIGH_RISK = {
+    "whatsapp_inbox.proposal.answer",
     "whatsapp_inbox.message.send",
     "whatsapp_inbox.message.retry",
     "whatsapp_inbox.conversation.set_status",
@@ -147,6 +148,7 @@ NOT_FOR_API_KEYS = {
     "whatsapp_inbox.agent_turn.next_resume",
     "whatsapp_inbox.proposal.expire_due",
     "whatsapp_inbox.proposal.next_expiry",
+    "whatsapp_inbox.proposal.answer",
 }
 #: What names a note or a template on the card of a write (hub#571): only the card reads them, the model finds those
 #: records in their lists; no tool, no door of the API.
@@ -171,8 +173,8 @@ REPLY_ONLY = {
     "whatsapp_inbox.message.auto_reply", "whatsapp_inbox.conversation.flag_unanswered", "whatsapp_inbox.public_info.get",
 }
 
-#: The yes or the no of a person to what the agent left waiting, given where it is shown (WHATSAPP_INBOX-F22, F25).
-ANSWER_ONLY = {"whatsapp_inbox.proposal.list", "whatsapp_inbox.proposal.answer"}
+#: What waits for the yes of a person, which only the open conversation reads (WHATSAPP_INBOX-F22, F25).
+ANSWER_ONLY = {"whatsapp_inbox.proposal.list"}
 
 
 def test_every_operation_is_described_for_the_assistant_and_says_its_risk():

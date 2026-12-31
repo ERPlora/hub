@@ -39,6 +39,13 @@ def test_it_acts_as_itself_with_what_that_operation_needs_and_no_more(assigned):
 
 
 @HUB_DB
+def test_it_reads_what_the_apps_behind_the_operation_s_keep(assigned):
+    ctx = acting.context_for(A, "flow", "sales_order.order.create", language="en")
+    assert {"sales_order.manage", "customer.view", "inventory.view_product", "tax.view"} <= ctx.permissions
+    assert "customer.manage" not in ctx.permissions
+
+
+@HUB_DB
 def test_what_it_does_is_recorded_as_done_by_the_agent(assigned):
     made = acting.call(A, "flow", TASK, {"title": "Call the supplier"}, language="en")
     assert made.title == "Call the supplier"

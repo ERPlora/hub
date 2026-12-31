@@ -625,18 +625,16 @@ If it fails: time passed, full slot or blocked day: its reason, and nothing chan
 Involved: RESERVATION-F06, RESERVATION-F14
 
 ### RESERVATION-F17 Reservation that comes in through WhatsApp
-<!-- from WORKBOOK.md sha256:d9ed54e0abf4 -->
+<!-- from WORKBOOK.md sha256:f1939dbb517f -->
 Status: done
-Actor: customer, owner, assistant
-Screen: Reservations; it is turned on in WhatsApp inbox → Settings and approved in Automations
+Actor: customer, owner
+Screen: Reservations; it is decided in WhatsApp inbox → Settings
 Steps:
-1. In **WhatsApp inbox → Settings → What do you use it for?**, the owner turns on **Book a table** and
-   chooses whether reservations confirm themselves or they review them first.
-2. The customer writes to the restaurant's WhatsApp ("table for 4 on Saturday at 9 pm"). The assistant
-   looks at how much is left free that day and proposes the reservation; the day, the time and the guests
-   are said by the customer, never by the assistant.
-3. The reservation waits in **Automations**, in "Waiting for your answer", with the phone of whoever asks
-   for it. With "Approve" it goes into Reservations with the rules of the customer who books by themselves
+1. With the agent answering the customers (WHATSAPP_INBOX-F14), the owner chooses in **WhatsApp inbox → Settings →
+   Automatic answers** whether reservations confirm themselves or they review them first.
+2. The customer writes to the restaurant's WhatsApp ("table for 4 on Saturday at 9 pm"). The agent looks at how much is left
+   free that day; the day, the time and the guests are said by the customer, never by the agent.
+3. With room, the reservation goes into Reservations at once, with the rules of the customer who books by themselves
    (guests, notice, maximum days; a full slot, never), linked to the card that already has that phone or
    to a new one with WhatsApp as its source, and with the phone they write from, never another; with the
    name they give in the message or their WhatsApp one and, if none arrives, under their phone.
@@ -647,29 +645,23 @@ In: the message, the phone and the customer's card.
 Out: the reservation, booked through WhatsApp (announces: `reservation.reservation.created`).
 If it fails: the reasons why a reservation made by the customer themselves is not accepted (a time already past,
 the guests, the notice or the days ahead outside the rules, the blocked day, the business closed, no slot at that
-time or the full slot): they are told them and offered other
-times or the waitlist. With "No" in "Waiting for your answer", or if nobody answers in 72 hours, nothing
-is booked.
-Involved: CUSTOMER-F10, RESERVATION-F04, RESERVATION-F19, WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F16,
+time or the full slot): they are told them and offered other times or the waitlist.
+Involved: CUSTOMER-F10, RESERVATION-F04, RESERVATION-F19, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F16,
 WHATSAPP_INBOX-F24
 
 ### RESERVATION-F18 Change or cancel the reservation through WhatsApp
-<!-- from WORKBOOK.md sha256:d3c4c9972128 -->
+<!-- from WORKBOOK.md sha256:f0c4aef0bea5 -->
 Status: done
-Actor: customer, owner, assistant
-Screen: Reservations; it is approved in Automations
+Actor: customer, owner
+Screen: Reservations; the cancellation is approved in the WhatsApp inbox
 Steps:
-1. With **Book a table** on in the WhatsApp inbox, the customer writes "we won't be able to make it" or "can
-   we come at nine?".
-2. Their next reservation still standing is looked up by the number they write from (a cancelled one does not count). The change or the cancellation of
-   that same reservation waits in **Automations**, in "Waiting for your answer", named by its customer,
-   its day and its time; a cancellation is only approved by whoever can cancel reservations.
-3. With "Approve", it is checked that the reservation belongs to whoever writes (their card); if not, it
-   is refused without telling anything about it, not even whether it exists. Named with words, it is looked
-   up only among theirs, and the card in "Waiting for your answer" names it only if it is theirs. It is
-   changed with the rules of the customer who books by themselves; the table, the internal notes and
+1. The customer writes "we won't be able to make it" or "can we come at nine?".
+2. The agent looks up by the number they write from their reservations still standing (a cancelled one does not count).
+3. The change is made at once with the rules of the customer who books by themselves; the table, the internal notes and
    booking anyway are still the restaurant's business.
-4. In **Reservations** the reservation shows at its new time, or "Cancelled"; the held table moves or is
+4. The cancellation waits for the yes of someone who can cancel reservations, above the thread of their conversation in the
+   inbox, with its customer, its day and its time (WHATSAPP_INBOX-F25).
+5. In **Reservations** the reservation shows at its new time, or "Cancelled"; the held table moves or is
    released, as when changing or cancelling by hand, and the customer receives through WhatsApp what has
    happened.
 In: the message and the customer's card.
@@ -678,8 +670,7 @@ Out: the cancelled or changed reservation (announces: `reservation.reservation.s
 If it fails: "That reservation belongs to a different guest, so it cannot be managed on their behalf.";
 "The table and the restaurant's internal notes are set by the restaurant: they cannot be changed from
 the guest's own booking."; or the reason why the reservation is not accepted: it is explained to them through
-WhatsApp and the reservation stays as it was. With "No" in "Waiting for your answer", or if nobody
-answers in 72 hours, nothing changes.
+WhatsApp and the reservation stays as it was. With a no, or if nobody answers in 72 hours, nothing is cancelled.
 Involved: RESERVATION-F08, RESERVATION-F09, RESERVATION-F17, WHATSAPP_INBOX-F25
 
 ### RESERVATION-F19 Tell through WhatsApp when the restaurant confirms

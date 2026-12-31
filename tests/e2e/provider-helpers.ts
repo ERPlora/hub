@@ -71,12 +71,12 @@ export function panelSpec(): () => Provider {
 }
 
 /** One tick of the worker's relay (in `a`'s database: the e2e stack's worker relays nothing): the outbox event `id` handed
- *  to Automations' reaction, and what it leaves for after its COMMIT made at once. It does not block this process: the
+ *  to the reaction of `app`, and what it leaves for after its COMMIT made at once. It does not block this process: the
  *  provider the SaaS asks lives here, and must answer. */
-export async function relay(id: string): Promise<void> {
+export async function relay(id: string, app = 'flow'): Promise<void> {
   await promisify(execFile)('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', RELAY], {
     cwd: HUB_DIR,
-    env: { ...process.env, FLOW_EVENT: id },
+    env: { ...process.env, FLOW_EVENT: id, RELAY_APP: app },
   });
 }
 

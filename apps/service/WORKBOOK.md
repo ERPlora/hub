@@ -1539,7 +1539,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   (las de «Contrato con Ventas», sin requerirla), Reservas online (`service.service.list` y `.update` en sus
   Ajustes, y los modelos con «Mostrar precios» y «Mostrar duración», que requiere) y Tarifas
   (`service.service.list` y `.get`, sin requerirla). Menús no admite servicios (solo artículos de
-  Inventario) y la respuesta automática de WhatsApp lo leerá por el asistente (WHATSAPP_INBOX-F21).
+  Inventario) y el agente lo oye al contestar por WhatsApp (WHATSAPP_INBOX-F21).
 - **La foto del servicio (SERVICE-F34 y F35)**: la misma pieza que
   la foto del artículo (bullet «La foto del artículo» del WORKBOOK de Inventario, INVENTORY-F30 a F33).
   `Service.image` guarda una referencia lógica, nunca una URL: `catalog:<carpeta>/<nombre>` (la librería

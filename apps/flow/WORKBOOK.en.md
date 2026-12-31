@@ -1301,7 +1301,7 @@ themselves, nothing changes.
 Involved: FLOW-F33, FLOW-F36
 
 ### FLOW-F36 Repair a set-up automation with a fault its app already fixed
-<!-- from WORKBOOK.md sha256:640f4caf56f9 -->
+<!-- from WORKBOOK.md sha256:46d1262dc2fd -->
 Status: done (server and screen)
 Actor: the platform, owner, administrator, assistant
 Screen: Automations
@@ -1309,12 +1309,12 @@ Steps:
 1. You do not have to do anything: what its app fixed after you set it up reaches your automation by itself,
    even if you tweaked it, and without any notice above **Your automations**. The card in **Comes with …**
    still says "New version", as with any other change by its app.
-2. If its app narrowed when it starts, it no longer starts in the cases its app left out: the WhatsApp reply
-   set up before its app left out the old messages the inbox brings no longer answers any of them. When it is
+2. If its app narrowed when it starts, it no longer starts in the cases its app left out: one that starts
+   with each message, set up before its app left out the old ones, no longer starts with any of them. When it is
    opened, its "Only when…" already says so.
 3. If its app fixed a piece of data of its **Ask the agent** step, that step already carries
    it: when opened it shows in its **Fixed data**, and the agent does not see it nor can change it.
-   That way, the WhatsApp reply set up before its app fixed the card of whoever writes does not
+   That way, one set up before its app fixed the customer does not
    cancel or change another person's reservation either, not even after **Approve**.
 4. What its app sets is not removed from your automation: in the editor, that condition of the "Only when…"
    ("By customer · equal to · Yes") and that fixed piece of data ("Book an appointment › Source": "WhatsApp")
@@ -1340,7 +1340,7 @@ that leaves out what its app sets, or leaves empty a piece of data it fixes (ask
 another program), is not saved, and nothing changes: next to "Only when…", ""…" puts a condition on "…":
 give it another value, start it with something else or make a copy."; next to **Fixed data**, ""…" fixes "…"
 of "…": give it another value, take "…" off what it may use or make a copy.". Each one names the app, the piece
-of data and the query or action as the editor shows them (""WhatsApp inbox" fixes "Customer" of "Book an
+of data and the query or action as the editor shows them (""Appointments" fixes "Customer" of "Book an
 appointment"…"), as every other refusal when an automation is saved does, never by their internal names.
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
@@ -1400,7 +1400,7 @@ request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The agent does its step inside an automation
-<!-- from WORKBOOK.md sha256:360d104f92ce -->
+<!-- from WORKBOOK.md sha256:eafbc6f12309 -->
 Status: done
 Actor: the platform, agent
 Screen: none (it is seen in History)
@@ -1412,7 +1412,7 @@ Steps:
    it changes is recorded as "ERPlora Agent". The
    step's fixed data (FLOW-F37) are not shown to it: they are filled in with the run's data, like the request,
    and go into each query or action that carries them, over whatever the agent sends for them or even if
-   it sends nothing. That way, the WhatsApp reply only cancels or changes the reservation of whoever writes,
+   it sends nothing. That way, one that changes reservations with the customer fixed only changes that customer's,
    even if it is asked for another person's. In an automation another app brings, also those its app fixed
    after it was set up (FLOW-F36). Here it neither searches the web nor knows the exchange rate between currencies, even though the
    assistant can in the chat. It does have the business's date and time with the next seven days by their names (BASE-F93).
@@ -1441,10 +1441,10 @@ Steps:
      it (APPOINTMENT-F06). An automation an app brings may also carry a notice to wait: as soon as the change is left
      waiting it is sent, once per change, in the agent's words in the language of whoever waits (or, when it gives
      none, in the ones the app brings). It is one more of its permissions, the history says so ("The agent used
-     "…".") and, when it cannot be sent, the change waits all the same (WHATSAPP_INBOX-F24). With a no, or
+     "…".") and, when it cannot be sent, the change waits all the same. With a no, or
      nobody answering in time, the automation may also do another action of its own so that whoever was told is not
      forgotten, such as marking their conversation.
-     When each message of a conversation starts a run (WHATSAPP_INBOX-F24), the agent also hears which changes it already
+     When each message of a conversation starts a run, the agent also hears which changes it already
      asked for in it in the last 72 hours and how each one stands: waiting for a yes, somebody said no, nobody answered in
      time, done or it could not be done. One that would do the same as another that still waits, even
      with another reason or other notes written beside it, is not proposed twice: the agent hears that it already waits and the history says that it tried and was not accepted;
@@ -1456,7 +1456,7 @@ Steps:
    screens (BASE-F95). The run carries on with the steps after it. What it answers is handed over apart from what it
    says to itself while it works, which is neither kept nor sent to anybody. In an automation an app brings it may hand
    over with it other data the app asks for (which part of the menu to send, what it does not know), which the steps after
-   it read (WHATSAPP_INBOX-F43, F44).
+   it read.
 In: the request, what the step names and the automation has been granted, and the run's data.
 Out: what it answered in the end, after the changes, for the steps after it and in the history; with "Ask me
 first", also the person's last answer. What it looks up or changes notifies as if the automation did it: one that
@@ -1501,7 +1501,7 @@ up, a business without the agent or that does not work or a request that does no
 Involved: AGENT-F03, FLOW-F37, FLOW-F38
 
 ### FLOW-F40 Learn that an automation is waiting for your answer
-<!-- from WORKBOOK.md sha256:0971757b7144 -->
+<!-- from WORKBOOK.md sha256:75be5ecd13dc -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Automations
@@ -1512,7 +1512,7 @@ Steps:
    until you say yes or no."; the ring of the bell shows how long is left until the first one expires.
 2. "Answer now" opens **Automations**, with **Waiting for your answer** at the very top.
 3. In the installed app a system notification alerts too, one per question: "An automation is waiting for your
-   answer", with the automation and what it asks ("Answer on WhatsApp · Book a table"; in a change by the agent,
+   answer", with the automation and what it asks (in a change by the agent,
    its action in your language). Tapping it opens **Automations**.
 4. When someone answers it, when it expires or when the automation is deleted, the bell stops counting it
    by itself; with none, it does not show.

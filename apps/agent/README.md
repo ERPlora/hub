@@ -3,7 +3,7 @@
 El agente trabaja para el negocio cuando no hay nadie. Tiene su pantalla (a qué apps está asignado, cuántas respuestas lleva
 este mes y lo que no hace nunca), su identidad y su motor: hace los pasos «Pedírselo al agente» de Automatizaciones.
 
-- **Estado**: en construcción (`AGENT-F01` a `F06`, hechos; las respuestas de WhatsApp todavía pasan por Automatizaciones).
+- **Estado**: en construcción (`AGENT-F01` a `F06`, hechos; faltan el chat de la web y el correo).
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta «Para quien lo
   mantiene»). Lo que se cambie de la app se cambia antes allí.
 

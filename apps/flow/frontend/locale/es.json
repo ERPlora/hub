@@ -1937,7 +1937,8 @@
       "expense__supplier__update": "Cambiar un proveedor",
       "expense__expense__count_due": "Contar los gastos por pagar",
       "expense__settings__get": "Leer los ajustes de Gastos",
-      "expense__settings__update": "Cambiar los ajustes de Gastos"
+      "expense__settings__update": "Cambiar los ajustes de Gastos",
+      "whatsapp_inbox__proposal__list": "Leer lo que espera un sí en una conversación de WhatsApp"
     },
     "facts": {
       "created": "alta",
@@ -3640,8 +3641,6 @@
       "last_send": "Último envío",
       "next_send": "Próximo envío",
       "on": "El día",
-      "period_from": "Periodo desde",
-      "period_to": "Periodo hasta",
       "remind_days": "Días antes del vencimiento",
       "remind_enabled": "Avisar de los gastos por pagar",
       "send_enabled": "Enviar a la gestoría",
@@ -3661,7 +3660,9 @@
       "ticket_name": "Nombre en la comanda",
       "week_voided": "Anuladas esta semana",
       "who": "Quién lo hizo, en palabras",
-      "cards": "Tarjetas"
+      "cards": "Tarjetas",
+      "auto_reply": "El agente contesta solo",
+      "may_approve": "Si puede decir que sí"
     },
     "fieldsOf": {
       "email_inbox__conversation": {

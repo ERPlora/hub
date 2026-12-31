@@ -1,19 +1,22 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:624b5bbb4c37 -->
+<!-- from WORKBOOK.md sha256:5ac70716ebc9 -->
 
 The agent works for the business when nobody is there: it answers customers on WhatsApp, books their appointments and
-tables and does the steps of the automations that need to think. The owner decides which apps it works in, and what it
+tables, repeats their orders and does the steps of the automations that need to think. The owner decides which apps it works in, and what it
 does is recorded in its name.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:71d567163a71 -->
+<!-- from WORKBOOK.md sha256:07d7b939060c -->
 
 - **It is not the assistant.** The assistant helps the person who has the app open; the agent works alone. Each has its
   own quota in the plan and neither spends the other's.
 - **There is one agent per business.** With a plan that includes it, it works from the first day in every app that gives
   it work: it is only removed from one or put back. Where it works it can do everything but what the platform forbids it.
-- **It works in the apps that give it work**, today WhatsApp inbox and Automations. It books appointments and tables from
-  them: there is no need to assign it to Appointments or Reservations.
+- **It works in the apps that give it work**, today WhatsApp inbox and Automations. It books appointments and tables
+  from them, and takes orders the same way: there is no need to assign it to Appointments, Reservations or Sales orders.
+  Removing it from one does not remove it from the other.
+- **With a customer it only knows what the business shows and what is that customer's**: never another's nor the figures
+  inside.
 - **There are things it never does**: charge, refund, void sales or invoices, issue invoices, send anything to the tax
   agency, touch keys or permissions, see health data or take a copy of the business. The list is the same for every
   business and says the reason of each one.
@@ -152,7 +155,7 @@ the app is off or if it is something it never does.
 Involved: AGENT-F01, AGENT-F04, AGENT-F06
 
 ### AGENT-F06 Do the task an app gives it
-<!-- from WORKBOOK.md sha256:6ea08494ec2c -->
+<!-- from WORKBOOK.md sha256:a80d46bf9114 -->
 Status: done
 Actor: system
 Screen: none (it is seen in the app that gives it the task)
@@ -166,8 +169,9 @@ Out: the answer, for the app. Each task spends one reply of the month, whatever 
 than 15 minutes, or it answers without handing over the answer and has to be asked again, it spends another.
 If it fails: without the agent in the plan, not assigned to that app or with the month's replies used up, it does not start.
 If erplora.com does not answer, it tries three times without repeating anything of the business; if it does not finish in 12
-turns, it stops. The app that gave it the task says why: in Automations, in its History (FLOW-F38).
-Involved: AGENT-F01, AGENT-F05, FLOW-F38
+turns, it stops. The app that gave it the task says why: in Automations, in its History (FLOW-F38); on WhatsApp, in the inbox's
+settings, and the customer gets an apology (WHATSAPP_INBOX-F20).
+Involved: AGENT-F01, AGENT-F05, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
 
 ## Services: what comes in and what goes out
 <!-- from WORKBOOK.md sha256:5862baf14624 -->

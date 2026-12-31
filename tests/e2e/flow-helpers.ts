@@ -258,7 +258,7 @@ from live.models import OutboxEvent
 from base import relay
 event = OutboxEvent.objects.get(pk=os.environ["FLOW_EVENT"])
 with transaction.atomic():
-    relay.deliver("flow", event)
+    relay.deliver(os.environ.get("RELAY_APP", "flow"), event)
 `;
 
 /** The newest `flow.run.parked` of the automation `flowId` in the outbox: what the worker hands flow's reaction. */

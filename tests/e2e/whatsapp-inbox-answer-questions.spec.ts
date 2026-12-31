@@ -1,17 +1,14 @@
-// flow: WHATSAPP_INBOX-F42 WHATSAPP_INBOX-F43 WHATSAPP_INBOX-F44
-// «Answer questions», turned on from WhatsApp's settings, answers a customer who asks about the business: the menu she
-// asks for reaches her after the assistant's words in messages of its own, written from the catalog, and what the
-// assistant does not know leaves her conversation «Needs attention». With the real dependencies of an answer (this
-// stack's Hub and SaaS and, behind it, the e2e's provider: README «El asistente»); `E2E-ASK answer …` stands for what the
-// assistant hands over. In three sizes, in Spanish.
+// flow: WHATSAPP_INBOX-F14 WHATSAPP_INBOX-F43 WHATSAPP_INBOX-F44
+// The agent answers a customer who asks about the business: the menu she asks for reaches her after the agent's words in
+// messages of its own, written from the catalog, and what the agent does not know leaves her conversation «Needs attention».
+// With the real dependencies of an answer (this stack's Hub and SaaS and, behind it, the e2e's provider: README «El
+// asistente»); `E2E-ASK answer …` stands for what the agent hands over. In three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { confirmDialog, parkedEvent } from './flow-helpers';
 import { api } from './hub-api';
 import { appsOnForTheFile } from './local-owner-apps';
 import { FLEET_SIZES, shown } from './page-on-view';
-import { chats, relay } from './provider-helpers';
 import { psql } from './psql';
 import { localOwner } from './reports-local-auth';
 import { noHorizontalScroll, settled } from './service-helpers';
@@ -19,26 +16,22 @@ import { A } from './stack';
 import { answerSpec, customerWrites } from './whatsapp-answer-helpers';
 import { cleanUp, e2ePhone, keepPhoto, PREFIX, restorePhoto } from './whatsapp-helpers';
 
-const ANSWER = 'whatsapp_inbox/questions_from_whatsapp';
 const PART = `${PREFIX}Tapas`;
 const DISH = `${PREFIX}Croquetas`;
 const HERS = 'Aquí tienes las tapas.';
 const UNKNOWN = 'No lo sé: alguien del equipo te contesta por aquí.';
-const FLOWS = "select id from flow_flow where recipe like 'whatsapp_inbox/%'";
 const DISHES = `select id from inventory_product where name = '${DISH}'`;
 
 const part = (page: Page, name: string) => shown(page).locator(`[data-testid=whatsapp-inbox-${name}]`);
-/** What the assistant hands over in the turn that hears it. */
+/** What the agent hands over in the turn that hears it. */
 const handsOver = (answer: { text: string; catalog: string; for_the_team: string }) => `E2E-ASK answer ${JSON.stringify(answer)}`;
 
-appsOnForTheFile(['inventory', 'flow', 'whatsapp_inbox']);
+appsOnForTheFile(['inventory', 'whatsapp_inbox']);
 
 test.beforeAll(keepPhoto);
 const provider = answerSpec(() => {
   psql(
     [
-      `delete from flow_flowrun where flow_id in (${FLOWS})`,
-      `delete from flow_flow where id in (${FLOWS})`,
       `delete from inventory_productcategory where product_id in (${DISHES})`,
       `delete from inventory_product where name = '${DISH}'`,
       `delete from inventory_category where name = '${PART}'`,
@@ -48,15 +41,11 @@ const provider = answerSpec(() => {
 });
 test.afterAll(restorePhoto);
 
-async function asks(phone: string, text: string): Promise<string> {
-  const message = await customerWrites(phone, text, `${PREFIX}Lucía`);
-  await relay(parkedEvent(psql(`select id from flow_flow where recipe = '${ANSWER}'`)));
-  return message.conversation_id;
-}
+const asks = (phone: string, text: string) => customerWrites(provider(), phone, text, `${PREFIX}Lucía`);
 
 for (const size of FLEET_SIZES) {
   const label = `${size.width}x${size.height}`;
-  test(`«Contestar preguntas» sends the menu and leaves to the team what it does not know (${label})`, async ({ browser }) => {
+  test(`the agent sends the menu and leaves to the team what it does not know (${label})`, async ({ browser }) => {
     test.setTimeout(240_000);
     const { context, page } = await localOwner(browser, size, { language: 'es' });
     try {
@@ -67,20 +56,15 @@ for (const size of FLEET_SIZES) {
       expect(made.status, JSON.stringify(made.data)).toBe(201);
 
       await page.goto('/whatsapp_inbox/settings');
-      const card = part(page, 'autoreply-questions');
-      await expect(card).toContainText('No reserva: lo que no sabe te lo deja a ti.');
-      await part(page, 'autoreply-questions-on').click();
-      await confirmDialog(page, 'Contestar preguntas');
-      await expect(part(page, 'autoreply-questions-done')).toHaveText('Listo. Escríbete desde otro móvil: “¿a qué hora abrís?”.');
-      await part(page, 'autoreply-questions-off').scrollIntoViewIfNeeded();
+      await expect(part(page, 'autoreply-on')).toContainText('El agente contesta a tus clientes');
+      await part(page, 'autoreply-on').scrollIntoViewIfNeeded();
       await noHorizontalScroll(page, label);
       await settled(page);
       await capture(page, `whatsapp-answer-questions-settings-${label}`);
 
       const phone = e2ePhone();
-      const before = chats(provider()).length;
-      const conversation = await asks(phone, handsOver({ text: HERS, catalog: PART, for_the_team: '' }));
-      expect(JSON.stringify(chats(provider())[before].body)).toContain(`- ${DISH} — 8,50`);
+      const { conversation, asked } = await asks(phone, handsOver({ text: HERS, catalog: PART, for_the_team: '' }));
+      expect(asked[0]).toContain(`- ${DISH} — 8,50`);
       await page.goto(`/whatsapp_inbox/inbox?conversation=${conversation}`);
       const sent = shown(page).locator('[data-testid=whatsapp-inbox-message][data-side=outbound]');
       await expect(sent).toHaveCount(3);

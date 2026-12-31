@@ -1276,12 +1276,12 @@ Pasos:
 1. No tienes que hacer nada: lo que su app corrigió después de que la montaras llega solo a tu automatización,
    aunque la hayas retocado, y sin ningún aviso encima de **Tus automatizaciones**. La tarjeta de **Viene con …**
    sigue diciendo «Versión nueva», como con cualquier otro cambio de su app.
-2. Si su app estrechó cuándo arranca, ya no arranca en los casos que su app dejó fuera: la respuesta por WhatsApp
-   montada antes de que su app dejara fuera los mensajes antiguos que trae la bandeja ya no contesta a ninguno. Al
+2. Si su app estrechó cuándo arranca, ya no arranca en los casos que su app dejó fuera: una que empieza
+   con cada mensaje, montada antes de que su app dejara fuera los antiguos, ya no empieza con ninguno de ellos. Al
    abrirla, su «Solo cuando…» ya lo dice.
 3. Si su app fijó un dato de su paso **Pedírselo al agente**, ese paso ya lo lleva: al abrirla sale en
-   sus **Datos fijos**, y el agente no lo ve ni puede cambiarlo. Así, la respuesta por WhatsApp
-   montada antes de que su app fijara la ficha de quien escribe tampoco anula ni cambia la reserva de otra persona,
+   sus **Datos fijos**, y el agente no lo ve ni puede cambiarlo. Así, una
+   montada antes de que su app fijara el cliente tampoco anula ni cambia la reserva de otra persona,
    ni siquiera tras el **Aprobar**.
 4. Lo que su app pone no se quita desde tu automatización: en el editor, esa condición del «Solo cuando…» («Por
    cliente · igual a · Sí») y ese dato fijo («Reservar una cita › Origen»: «WhatsApp») dicen «Lo fija …: puedes
@@ -1306,7 +1306,7 @@ fuera lo que su app pone, o deja vacío un dato que fija (pidiéndoselo al asist
 guarda, y nada cambia: junto a «Solo cuando…», ««…» pone una condición en «…»: dale otro valor, haz que empiece
 con otra cosa o haz una copia.»; junto a **Datos fijos**, ««…» fija «…» de «…»: dale otro valor, quita «…» de lo
 que puede usar o haz una copia.». Cada aviso nombra la app, el dato y la consulta o acción como los pinta el editor
-(««Bandeja de WhatsApp» fija «Cliente» de «Reservar una cita»…»), igual que el resto de avisos al guardar una
+(««Citas» fija «Cliente» de «Reservar una cita»…»), igual que el resto de avisos al guardar una
 automatización, nunca con sus nombres internos.
 Implicados: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
@@ -1374,8 +1374,8 @@ Pasos:
    el paso nombra **y** la automatización tiene concedido; nunca con los permisos de una persona. Lo que cambia
    queda apuntado como «Agente de ERPlora». Los datos fijos del paso
    (FLOW-F37) no se le enseñan: se rellenan con los datos de la ejecución, como el encargo, y van en cada consulta o
-   acción que los lleva, por encima de lo que el agente mande para ellos o aunque no los mande. Así, la
-   respuesta por WhatsApp solo anula o cambia la reserva de quien escribe, aunque le pidan la de otra persona. En
+   acción que los lleva, por encima de lo que el agente mande para ellos o aunque no los mande. Así, una
+   que cambia reservas con el cliente fijo solo cambia las de ese cliente, aunque le pidan la de otra persona. En
    una automatización que trae otra app, también los que su app fijó después de montarla (FLOW-F36).
    Aquí no busca en la web ni conoce el tipo de cambio entre monedas, aunque en el chat el asistente pueda. Sí tiene la
    fecha y la hora del negocio con los siete días siguientes por su nombre (BASE-F93).
@@ -1401,9 +1401,9 @@ Pasos:
      Una automatización que trae una app puede llevar además un aviso de espera: en cuanto el cambio queda esperando se
      manda, una vez por cambio, con las palabras del agente en el idioma de quien espera (o, si no las da, con las que
      trae la app). Es otro de sus permisos, el historial lo dice («El agente ha usado «…».») y, si no se puede mandar,
-     el cambio espera igual (WHATSAPP_INBOX-F24). Con un no, o si nadie contesta a tiempo, la automatización puede hacer
+     el cambio espera igual. Con un no, o si nadie contesta a tiempo, la automatización puede hacer
      además otra acción suya para que quien fue avisado no quede olvidado, como marcar su conversación.
-     Cuando cada mensaje de una conversación arranca una ejecución (WHATSAPP_INBOX-F24), el agente oye además qué
+     Cuando cada mensaje de una conversación arranca una ejecución, el agente oye además qué
      cambios pidió ya en ella en las últimas 72 horas y cómo está cada uno: espera un sí, alguien dijo que no, nadie
      contestó a tiempo, está hecho o no se pudo hacer. Uno que haría lo mismo que otro que aún espera, aunque cambien
      el motivo o las notas que escribe al lado, no se propone dos veces: el agente oye que ya espera y el historial dice que lo ha intentado y no se ha aceptado;
@@ -1414,8 +1414,7 @@ Pasos:
    con el mismo formato que en su panel: tablas, listas, citas y enlaces a pantallas del negocio (BASE-F95). La
    ejecución sigue con los pasos de después. Lo que contesta lo entrega aparte de lo que se dice a sí mismo mientras
    trabaja, que ni se guarda ni se manda a nadie. En una automatización que trae una app puede entregar con ello otros
-   datos que la app le pide (qué parte de la carta mandar, qué no sabe), que leen los pasos de después
-   (WHATSAPP_INBOX-F43, F44).
+   datos que la app le pide (qué parte de la carta mandar, qué no sabe), que leen los pasos de después.
 Entra: el encargo, lo que el paso nombra y la automatización tiene concedido, y los datos de la ejecución.
 Sale: lo que contestó al final, después de los cambios, para los pasos de después y en el historial; con «Que me
 lo pregunte», además, la última respuesta de la persona. Lo que consulta o cambia avisa como si lo hiciera la
@@ -1469,7 +1468,7 @@ Pasos:
    la primera.
 2. «Contestar ahora» abre **Automatizaciones**, con **Esperan tu respuesta** arriba del todo.
 3. En la app instalada avisa además una notificación del sistema, una por pregunta: «Una automatización espera tu
-   respuesta», con la automatización y lo que pregunta («Contestar por WhatsApp · Reservar una mesa»; en un cambio
+   respuesta», con la automatización y lo que pregunta (en un cambio
    del agente, su acción en tu idioma). Al tocarla se abre **Automatizaciones**.
 4. Al contestarla alguien, al caducar o al borrar la automatización, la campana deja de contarla sola; sin
    ninguna, no sale.
@@ -2083,11 +2082,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
 - **«Necesita tu atención»** (eventos que no se entregaron): el reparto del worker ya entrega los avisos a esta
   app y, tras 8 intentos fallidos, da uno por perdido y lo deja anotado; la pantalla que los enseña y los vuelve a
   intentar es la administración de los avisos (PLAN-HUB bloque 7), de la plataforma, y todavía no existe.
-- **La tarjeta «Contestar los WhatsApp»** vuelve cuando la Bandeja declare su aviso. Las recetas de la Bandeja las
-  declara esa app en su `recipes.py` sobre este registro: el aviso de cita confirmada (WHATSAPP_INBOX-F23) y el de
-  reserva confirmada (F26), y las respuestas que piden cita y mesa (F14, F15), con el paso «Pedírselo al agente»
-  (FLOW-F37): un paso ya pide cita para cualquier profesional (FLOW-F12, hub#699), y «WhatsApp → cita reservada» sale en
-  la galería (hub#514).
-- **Encender una receta desde la pantalla de su propia app**: hoy se enciende desde la galería de Automatizaciones; la pantalla de cada app puede llamar a `flow.recipe.enable`
-  cuando la tenga.
+- **Contestar los WhatsApp no es una automatización**: lo hace el agente desde la Bandeja (WHATSAPP_INBOX-F14), así que
+  quitarlo de Automatizaciones no deja a WhatsApp sin respuestas. De la Bandeja vienen aquí los avisos de cita confirmada
+  (WHATSAPP_INBOX-F23) y de reserva confirmada (F26), que también se encienden desde sus Ajustes.
 - **Límites en un permiso** («solo con este cliente»): se concede la acción entera.
