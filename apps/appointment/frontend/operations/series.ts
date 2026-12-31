@@ -1,5 +1,5 @@
 // Types of apps/appointment/schemas/series.py for the SDK; what they follow, in ./fields.ts.
-import type { Page } from '../../../../frontend/sdk-types';
+import type { Page, Weekday } from '../../../../frontend/sdk-types';
 import type { PageIn } from './fields';
 import type { ServiceRefIn } from './references';
 
@@ -19,7 +19,7 @@ export interface RecurringOut {
   services: RecurringLineOut[];
   service_names: string;
   frequency: Frequency;
-  day_of_week: number | null;
+  day_of_week: Weekday | null;
   /** `HH:MM:SS`. */
   time: string;
   duration_minutes: number;
@@ -59,7 +59,7 @@ export interface RecurringCreateIn {
   staff_id?: string | null;
   staff?: string | null;
   frequency: Frequency;
-  day_of_week?: number | null;
+  day_of_week?: Weekday | null;
   start_date: string;
   time: string;
   duration_minutes?: number | null;
@@ -75,7 +75,7 @@ export interface RecurringUpdateIn {
   /** The day that date is taken to, when it changes day. */
   moves_to?: string | null;
   frequency?: Frequency | null;
-  day_of_week?: number | null;
+  day_of_week?: Weekday | null;
   time?: string | null;
   duration_minutes?: number | null;
   staff_id?: string | null;
