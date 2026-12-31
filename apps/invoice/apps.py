@@ -12,6 +12,8 @@ from apps.invoice.revenue_periods import PERIOD_NAMES
 
 #: Who the documents asked for from the ticket's public page say issued them.
 PUBLIC_ACTOR = "ticket code"
+#: The types of image a template's logo may be, by their usual names.
+IMAGE_TYPES = (("image/jpeg", "JPG"), ("image/png", "PNG"), ("image/webp", "WebP"))
 
 
 class InvoiceConfig(LiveAppConfig):
@@ -85,8 +87,8 @@ class InvoiceConfig(LiveAppConfig):
     # The copy of each emailed PDF: a record of what left, which nobody uploads, so it takes none of the plan's space.
     uncounted_media = ["invoice/sent/"]
     # Closed lists no model field holds: the kinds of a free block of a quote or an invoice, the revenue's periods,
-    # where a catalog item comes from and the unit an item is counted in.
-    choices = {"block_kind": BLOCK_KINDS, "period": PERIOD_NAMES, "catalog_source": CATALOG_SOURCES, "unit": LINE_UNITS}
+    # where a catalog item comes from, the unit an item is counted in and the types of a logo's image.
+    choices = {"block_kind": BLOCK_KINDS, "period": PERIOD_NAMES, "catalog_source": CATALOG_SOURCES, "unit": LINE_UNITS, "image_type": IMAGE_TYPES}
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included). Receiving the
     # issuer from the SaaS (``invoice.sync_issuer``) is declared by no role: only the system holds it.
     role_permissions = {
@@ -210,11 +212,17 @@ class InvoiceConfig(LiveAppConfig):
 
     def ready(self) -> None:
         # A quote's and an invoice's status as their lists show them, expired and overdue included, which no model field
-        # holds.
-        from apps.invoice.models_quote import SHOWN_STATUSES  # the models are not loaded yet when this module is
+        # holds, and where the issuer comes from.
+        from apps.invoice.models import Issuer  # the models are not loaded yet when this module is
+        from apps.invoice.models_quote import SHOWN_STATUSES
         from apps.invoice.queries.overdue import SHOWN_STATUSES as SHOWN_INVOICE_STATUSES
 
-        self.choices = {**self.choices, "shown_status": SHOWN_STATUSES, "invoice_shown_status": SHOWN_INVOICE_STATUSES}
+        self.choices = {
+            **self.choices,
+            "issuer_source": Issuer.Source.choices,
+            "shown_status": SHOWN_STATUSES,
+            "invoice_shown_status": SHOWN_INVOICE_STATUSES,
+        }
 
     def fiscal_documents_kept(self) -> bool:
         """The platform asks (``base.tenancy.offboarding``) before it drops the database of a business that left: its

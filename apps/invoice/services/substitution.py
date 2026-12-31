@@ -55,7 +55,7 @@ TICKET_RECTIFIED = _(
             ),
         },
         "description": "The customer asks for the full invoice of their ticket: issue a full invoice (F3) that replaces "
-        "the ticket (by its number), with the customer's name, tax ID and address (or their card) and the ticket's "
+        "the ticket of a sale (by the ticket's number), with the customer's name, tax ID and address (or their card) and the ticket's "
         "very figures. The ticket is not touched. A ticket has one; asking again answers it without issuing another.",
         "risk": "high",
     },
