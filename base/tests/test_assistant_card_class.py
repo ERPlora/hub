@@ -486,6 +486,8 @@ NOT_DRAWN = {
     "expense.settings.update:send_to",
     "flow.flow.create:steps",
     "flow.flow.update:steps",
+    "inventory.product.create:field_values",
+    "inventory.product.update:field_values",
     "reports.report.create:sources",
     "sale.sale.refund:allocations",
     "sale.sale.refund:lines",
