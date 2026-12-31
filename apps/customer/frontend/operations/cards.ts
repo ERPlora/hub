@@ -39,6 +39,8 @@ export interface CustomerFilters {
   last_purchase_from?: string;
   last_purchase_to?: string;
   birthday_on?: string;
+  /** `<field id>:<value>` of the business's own fields that are a choice or a yes or no. */
+  field_filters?: string[];
   sort?: CustomerSort;
   descending?: boolean;
 }
