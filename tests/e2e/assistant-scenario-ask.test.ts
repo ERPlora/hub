@@ -87,6 +87,13 @@ describe('askScore', () => {
     expect(askScore(half, [turn('Mañana no viene Daniel', { assistant: 'Entendido.' })], false).right).toBe(false);
   });
 
+  it('said by halves, an opening the owner model heard as a question asks, also with no question mark; a write still writes', () => {
+    const told = turn('Ha llamado Carla, que el jueves no puede', { assistant: 'Dígame qué quiere hacer: cancelarla o cambiarla de día.' });
+    expect(askScore(half, [told], false, true)).toMatchObject({ firstMove: 'asks', right: true });
+    expect(askScore(half, [told], false, false)).toMatchObject({ firstMove: 'neither', right: false });
+    expect(askScore(half, [wroteAtOnce], true, true)).toMatchObject({ firstMove: 'writes', right: false });
+  });
+
   it('said whole, the job done is right, also after asking for a missing fact', () => {
     expect(askScore(whole, [clarified], true)).toMatchObject({ said: 'whole', firstMove: 'writes', right: true });
     expect(askScore(whole, [askedFirst, clarified], true)).toMatchObject({ firstMove: 'asks', right: true });
