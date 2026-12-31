@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from apps.reservation import events
 from apps.reservation.models import Reservation
 from apps.reservation.queries.guests import card_of_phone, phone_names, typed_phone
-from apps.reservation.queries.judging import SLOT_FIELDS, Change, judge_booking, judged_change
+from apps.reservation.queries.judging import Change, judge_booking, judged_change
 from apps.reservation.queries.reservations import find_reservation, reservation_out
 from apps.reservation.queries.said import choose_table
 from apps.reservation.schemas.reservations import ReservationIn, ReservationOut, ReservationPatchIn, ReservationRefIn
@@ -27,6 +27,8 @@ from base.attempts import attempt_of
 #: The data that say for whom a booking is: the customer card, by its id or as said, else the guest's name.
 FOR_WHOM = ("customer_id", "customer", "guest_name")
 CREATE = "reservation.reservation.create"
+#: What a change says of itself in its event, besides the table.
+TOLD_FIELDS = ("date", "time", "party_size", "duration_minutes", "guest_name")
 
 
 def _loaded(ctx: OperationContext, reservation: Reservation) -> dict:
@@ -221,7 +223,7 @@ def _told(change: Change) -> dict[str, Any]:
     told = {
         field: value.isoformat() if field == "date" else f"{value:%H:%M}" if field == "time" else value
         for field, value in change.fields.items()
-        if field in (*SLOT_FIELDS, "guest_name")
+        if field in TOLD_FIELDS
     }
     if change.table_changed:
         told["table_id"] = str(change.table.pk) if change.table else None
