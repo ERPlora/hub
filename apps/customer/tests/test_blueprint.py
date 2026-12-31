@@ -116,6 +116,18 @@ def test_a_backup_brings_what_each_card_keeps_in_its_custom_fields_back_with_the
     assert (values_part(report)["created"], values_part(report)["already"]) == (3, 0)
 
 
+def test_a_card_without_a_required_field_brings_back_the_values_it_has(ctx):
+    cards_with_values(ctx)
+    call(ctx, "base.record_field.create", entity="customer.customer", name="Birthplace", is_required=True)
+    before = the_values(ctx)
+    file = exported(ctx, ["customer"])
+    no_cards_nor_fields(ctx)
+
+    report = loaded_back(ctx, file)
+
+    assert (the_values(ctx), values_part(report)["failed"]) == (before, 0)
+
+
 def test_loading_the_backup_again_duplicates_no_value(ctx):
     cards_with_values(ctx)
 

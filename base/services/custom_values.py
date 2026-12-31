@@ -19,7 +19,7 @@ from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.permissions import refusal
 
-from base.custom_fields import entity_of, permission_of
+from base.custom_fields import asks_required, entity_of, permission_of
 from base.models.custom_fields import CustomField
 from base.queries.custom_fields import FIELD_UNAVAILABLE, FIELD_UNAVAILABLE_CODE, fields_of
 from base.schemas.custom_fields import CustomFieldValueIn
@@ -93,7 +93,7 @@ def set_values(
         problem = _put(kept, fields.get(item.field_id), item)
         if problem:
             problems[str(item.field_id)] = problem
-    for field in fields.values() if required else ():
+    for field in fields.values() if required and asks_required() else ():
         if field.is_required and not kept.get(str(field.id)):
             problems.setdefault(str(field.id), ("base.record_field_required", REQUIRED))
     if problems:

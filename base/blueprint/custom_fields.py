@@ -2,7 +2,7 @@
 fields go before the records of their app and the values after them. An app declares its records and nothing else.
 
 A value is told by its record's own columns (``known_by``) and written with the record's own change (``update``), so a
-load goes through the same checks as its screen, except a required field left empty, which its change asks for.
+load goes through the same checks as its screen; only a required field left empty does not stop it.
 """
 
 from collections import defaultdict
@@ -33,7 +33,7 @@ from base.blueprint.calls import (
     rows_of,
     text_of,
 )
-from base.custom_fields import CustomFieldEntity, declared
+from base.custom_fields import CustomFieldEntity, declared, required_left_out
 
 FIELDS = "base.record_field.list"
 VALUES = "base.record_field.values"
@@ -173,7 +173,8 @@ class _Values:
         if not sent:
             return
         try:
-            call(self.ctx, self.update, id=record, field_values=sent)
+            with required_left_out():
+                call(self.ctx, self.update, id=record, field_values=sent)
         except (OperationError, ValidationError) as exc:
             self.loaded.failed += len(sent) - 1
             self.loaded.refuse(label, reason(exc))

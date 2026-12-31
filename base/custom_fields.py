@@ -10,6 +10,9 @@ operations read and write the values with ``base.queries.custom_fields.shown_on`
 They are the business's own data: no print, public page or till read carries them.
 """
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 
 from django.db.models import Model
@@ -40,6 +43,24 @@ class CustomFieldEntity:
     update: str = ""
     finder: str = ""
     personal: bool = False
+
+
+_optional: ContextVar[bool] = ContextVar("custom_fields_optional", default=False)
+
+
+@contextmanager
+def required_left_out() -> Iterator[None]:
+    """No required field is asked for inside: what loads records in bulk writes them with their own change, which asks
+    for them as their form does."""
+    token = _optional.set(True)
+    try:
+        yield
+    finally:
+        _optional.reset(token)
+
+
+def asks_required() -> bool:
+    return not _optional.get()
 
 
 def entity_of(model: type[Model] | Model) -> str:
