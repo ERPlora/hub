@@ -51,6 +51,14 @@
       "phone": "Teléfono",
       "postal": "Correo postal"
     },
+    "fieldType": {
+      "text": "Texto",
+      "number": "Número",
+      "date": "Fecha",
+      "boolean": "Sí/No",
+      "select": "Selección",
+      "textarea": "Texto largo"
+    },
     "stats": {
       "label": "Cifras",
       "customers": "Clientes",
@@ -114,7 +122,10 @@
       "stage": "Etapa",
       "preferredChannel": "Canal preferido",
       "notes": "Notas internas",
-      "active": "Activo"
+      "customFields": "Campos personalizados",
+      "active": "Activo",
+      "required": "{name} *",
+      "invalidNumber": "Introduce un número."
     },
     "importCsv": {
       "importing": "Importando…",
@@ -152,7 +163,8 @@
         "active": "Activo",
         "birthday": "Cumpleaños",
         "anniversary": "Aniversario",
-        "notes": "Notas internas"
+        "notes": "Notas internas",
+        "customFields": "Campos personalizados"
       }
     },
     "delete": {
@@ -355,6 +367,37 @@
       "entity": {
         "one": "etiqueta",
         "many": "etiquetas"
+      }
+    },
+    "fields": {
+      "title": "Campos personalizados",
+      "search": "Buscar campo…",
+      "empty": "Sin campos personalizados.",
+      "noResults": "Ningún campo coincide con la búsqueda o los filtros.",
+      "loadError": "No se pudieron cargar los campos personalizados",
+      "columns": {
+        "name": "Nombre",
+        "type": "Tipo",
+        "required": "Obligatorio",
+        "order": "Orden",
+        "active": "Activo"
+      },
+      "new": "Nuevo campo personalizado",
+      "editTitle": "Editar · {name}",
+      "name": "Nombre",
+      "type": "Tipo",
+      "options": "Opciones (separadas por coma)",
+      "required": "Obligatorio",
+      "order": "Orden",
+      "active": "Activo",
+      "created": "Campo creado",
+      "updated": "Campo actualizado",
+      "deleteTitle": "Eliminar campo",
+      "deleteMessage": "¿Eliminar {name}? Se borran también los valores guardados en las fichas.",
+      "deleted": "Campo {name} eliminado",
+      "entity": {
+        "one": "campo",
+        "many": "campos"
       }
     },
     "colors": {

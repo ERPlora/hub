@@ -1,5 +1,5 @@
 """What every read of the customer app shares, and services/ too inside the command's own transaction: how a person
-names a card (by its id, else by its email, phone or name), a group, a tag (by its name), the one live
+names a card (by its id, else by its email, phone or name), a group, a tag or a custom field (by its name), the one live
 card of an email address, the country a phone without prefix belongs to, and how a list pages, sorts and counts its
 cards."""
 
@@ -10,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 
-from apps.customer.models import Customer, CustomerGroup, CustomerTag
+from apps.customer.models import Customer, CustomerGroup, CustomerTag, CustomField
 from apps.customer.schemas.fields import PageIn
 from base import operations as platform
 from base.ordering import list_order
@@ -24,6 +24,7 @@ SEVERAL_CUSTOMERS_MATCH = _(
 )
 GROUP_UNAVAILABLE = _("That group no longer exists.")
 TAG_UNAVAILABLE = _("That tag no longer exists.")
+FIELD_UNAVAILABLE = _("That field no longer exists.")
 SEVERAL_MATCH = _("Several match “%(reference)s”: give the id.")
 
 CUSTOMER_UNAVAILABLE_CODE = "customer.customer_unavailable"
@@ -114,13 +115,13 @@ def _find_named(  # noqa: PLR0913
 
 
 def named(model, name: str):
-    """The group or tag the business has under ``name``, the case aside: the active one first, as a
+    """The group, tag or custom field the business has under ``name``, the case aside: the active one first, as a
     card's selection by name takes it (``set_groups``, ``set_tags``); ``None`` when it has none."""
     return model.objects.filter(name__iexact=name.strip()).order_by("-is_active", "id").first()
 
 
 def lost_since_copy(model, items: list) -> list:
-    """Those of ``items``, groups or tags of a card of a separate copy, the business deleted since: it
+    """Those of ``items``, groups, tags or custom fields of a card of a separate copy, the business deleted since: it
     holds none of its ``model`` by their id there. One it still has, renamed or deactivated, is its own (hub#1356)."""
     held = set(model.objects.filter(pk__in=[item.id for item in items if item.id]).values_list("pk", flat=True))
     return [item for item in items if item.id not in held]
@@ -148,6 +149,19 @@ def find_tag(
         name,
         missing=TAG_UNAVAILABLE,
         code="customer.tag_unavailable",
+        lock=lock,
+    )
+
+
+def find_field(
+    field_id: UUID | None, name: str | None, *, lock: bool = False
+) -> CustomField:
+    return _find_named(
+        CustomField,
+        field_id,
+        name,
+        missing=FIELD_UNAVAILABLE,
+        code="customer.field_unavailable",
         lock=lock,
     )
 

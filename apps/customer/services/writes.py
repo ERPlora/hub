@@ -1,5 +1,5 @@
 """What every write of the customer app shares: who acts, a phone as kept, what a write changes, when a consent
-fact happened, the locks on cards, groups and tags (and on the one live card of an email address, for another
+fact happened, the locks on cards, groups, tags and fields (and on the one live card of an email address, for another
 app's row that points at it), and a name already taken among the active ones."""
 
 from datetime import datetime, timedelta
@@ -62,7 +62,7 @@ def _occurred_at(sent: datetime | None, now: datetime) -> datetime:
 
 
 def _save_named(instance, message, code: str) -> None:
-    """Saves a group or a tag; a name already taken among the active ones is a 409 under «name»."""
+    """Saves a group, tag or field; a name already taken among the active ones is a 409 under «name»."""
     try:
         with atomic():
             instance.save()
@@ -73,13 +73,13 @@ def _save_named(instance, message, code: str) -> None:
 
 
 def lock_rows(model, ids) -> list[UUID]:
-    """Locks the cards, groups or tags ``ids`` (deleted cards too) in id order; the ids of those
+    """Locks the cards, groups, tags or custom fields ``ids`` (deleted cards too) in id order; the ids of those
     still there.
 
-    Every write on a card locks it before what hangs from it (its activity, purchases, consents,
-    groups, tags, health data and orders), and then the groups or tags it points at; the Hub admin's
+    Every write on a card locks it before what hangs from it (its activity, purchases, consents, values,
+    groups, tags, health data and orders), and then the groups, tags or fields it points at; the Hub admin's
     «Delete» (admin.py) locks them too before Django gathers what hangs from them and deletes it, as the
-    business's own «Delete» of a group or a tag does. Whichever comes second waits for the other:
+    business's own «Delete» of a group, a tag or a field does. Whichever comes second waits for the other:
     the deletion takes what the write added, or the write finds the row gone, instead of failing at its
     COMMIT. Several rows are taken in id order, as a merge takes its two cards.
     """

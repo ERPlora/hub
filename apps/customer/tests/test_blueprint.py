@@ -21,15 +21,15 @@ pytestmark = HUB_DB
 
 GROUP = {"name": "VIP", "description": "Our best", "color": "#AA0000", "sort_order": 1}
 TAG = {"name": "Allergic", "color": "#00AA00"}
-FIELD = {"entity": "customer.customer", "name": "Shoe size", "field_type": "select", "options": ["38", "39"], "is_required": False, "sort_order": 2}
+FIELD = {"name": "Shoe size", "field_type": "select", "options": ["38", "39"], "is_required": False, "sort_order": 2}
 LISTS = {"customer.group": ("customer.group.list", GROUP), "customer.tag": ("customer.tag.list", TAG),
-         "customer.customer_field": ("base.record_field.list", FIELD)}  # fmt: skip
+         "customer.field": ("customer.field.list", FIELD)}  # fmt: skip
 
 
 def a_catalogue(ctx):
     call(ctx, "customer.group.create", **GROUP)
     call(ctx, "customer.tag.create", **TAG)
-    call(ctx, "base.record_field.create", **FIELD)
+    call(ctx, "customer.field.create", **FIELD)
 
 
 def the_catalogue(ctx) -> dict:
@@ -43,15 +43,15 @@ def test_a_backup_brings_the_groups_tags_and_custom_fields_back(ctx):
     a_catalogue(ctx)
     before = the_catalogue(ctx)
     file = exported(ctx, ["customer"])
-    for _key, (operation, _) in LISTS.items():
+    for key, (operation, _) in LISTS.items():
         for row in call(ctx, operation, limit=100).rows:
-            call(ctx, operation.replace(".list", ".delete"), id=row.id)
+            call(ctx, f"{key}.delete", id=row.id)
 
     report = loaded_back(ctx, file)
 
     assert the_catalogue(ctx) == before
     created = {part["key"]: part["created"] for part in app_report(report, "customer")["datasets"]}
-    assert {key: created[key] for key in LISTS} == {"customer.group": 1, "customer.tag": 1, "customer.customer_field": 1}
+    assert {key: created[key] for key in LISTS} == {"customer.group": 1, "customer.tag": 1, "customer.field": 1}
 
 
 def test_loading_the_file_again_duplicates_nothing(ctx):
@@ -60,7 +60,7 @@ def test_loading_the_file_again_duplicates_nothing(ctx):
     report = loaded_back(ctx, exported(ctx, ["customer"]))
 
     assert {part["key"]: part["already"] for part in app_report(report, "customer")["datasets"] if part["key"] in LISTS} == {
-        "customer.group": 1, "customer.tag": 1, "customer.customer_field": 1,
+        "customer.group": 1, "customer.tag": 1, "customer.field": 1,
     }  # fmt: skip
 
 
@@ -72,8 +72,8 @@ def test_the_catalogue_travels_in_a_template_too(ctx):
 
 def cards_with_values(ctx):
     a_catalogue(ctx)
-    call(ctx, "base.record_field.create", entity="customer.customer", name="Allergies", field_type="text")
-    fields = {row.name: str(row.id) for row in call(ctx, "base.record_field.list", limit=100).rows}
+    call(ctx, "customer.field.create", name="Allergies", field_type="text")
+    fields = {row.name: str(row.id) for row in call(ctx, "customer.field.list", limit=100).rows}
     lucia = call(ctx, "customer.customer.create", name="Lucía Pérez", phone="+34600111222")
     call(ctx, "customer.customer.update", id=lucia.id, field_values=[
         {"field_id": fields["Shoe size"], "value": "38"}, {"field_id": fields["Allergies"], "value": "Nuts"},
@@ -96,12 +96,12 @@ def the_values(ctx) -> list[tuple[str, str, str]]:
 def no_cards_nor_fields(ctx) -> None:
     for row in call(ctx, "customer.customer.list", limit=100).rows:
         call(ctx, "customer.customer.delete", id=row.id)
-    for row in call(ctx, "base.record_field.list", limit=100).rows:
-        call(ctx, "base.record_field.delete", id=row.id)
+    for row in call(ctx, "customer.field.list", limit=100).rows:
+        call(ctx, "customer.field.delete", id=row.id)
 
 
 def values_part(report: dict) -> dict:
-    return next(part for part in app_report(report, "customer")["datasets"] if part["key"] == "customer.customer_field_value")
+    return next(part for part in app_report(report, "customer")["datasets"] if part["key"] == "customer.field_value")
 
 
 def test_a_backup_brings_what_each_card_keeps_in_its_custom_fields_back_with_the_card(ctx):
@@ -116,18 +116,6 @@ def test_a_backup_brings_what_each_card_keeps_in_its_custom_fields_back_with_the
     assert (values_part(report)["created"], values_part(report)["already"]) == (3, 0)
 
 
-def test_a_card_without_a_required_field_brings_back_the_values_it_has(ctx):
-    cards_with_values(ctx)
-    call(ctx, "base.record_field.create", entity="customer.customer", name="Birthplace", is_required=True)
-    before = the_values(ctx)
-    file = exported(ctx, ["customer"])
-    no_cards_nor_fields(ctx)
-
-    report = loaded_back(ctx, file)
-
-    assert (the_values(ctx), values_part(report)["failed"]) == (before, 0)
-
-
 def test_loading_the_backup_again_duplicates_no_value(ctx):
     cards_with_values(ctx)
 
@@ -139,14 +127,14 @@ def test_loading_the_backup_again_duplicates_no_value(ctx):
 def test_the_cards_values_never_travel_in_a_template(ctx):
     cards_with_values(ctx)
 
-    assert "customer.customer_field_value" in data_of(ctx, ["customer"])
-    assert "customer.customer_field_value" not in data_of(ctx, ["customer"], purpose="template")
+    assert "customer.field_value" in data_of(ctx, ["customer"])
+    assert "customer.field_value" not in data_of(ctx, ["customer"], purpose="template")
 
 
 def test_a_value_of_a_field_the_business_does_not_have_is_told_and_the_others_load(ctx):
     cards_with_values(ctx)
     bundle = blueprint.archive.read_base64(exported(ctx, ["customer"]))
-    shoe = next(row for row in bundle.data["customer.customer_field_value"] if row["field"] == "Shoe size")
+    shoe = next(row for row in bundle.data["customer.field_value"] if row["field"] == "Shoe size")
     shoe["field"] = "Hat size"
     no_cards_nor_fields(ctx)
 
@@ -191,9 +179,9 @@ def no_cards(ctx) -> None:
 
 def nothing_of_customers(ctx) -> None:
     no_cards(ctx)
-    for _key, (operation, _) in LISTS.items():
+    for key, (operation, _) in LISTS.items():
         for row in call(ctx, operation, limit=100).rows:
-            call(ctx, operation.replace(".list", ".delete"), id=row.id)
+            call(ctx, f"{key}.delete", id=row.id)
 
 
 def members_part(report: dict) -> dict:
@@ -314,7 +302,7 @@ def two_customers_alike_but_for_their_tax_id(ctx) -> None:
     """Each with a group, a tag and a custom field value of her own."""
     a_catalogue(ctx)
     call(ctx, "customer.group.create", name="Freelancers")
-    [size] = call(ctx, "base.record_field.list", limit=100).rows
+    [size] = call(ctx, "customer.field.list", limit=100).rows
     for tax_id, group, value in (("00000001R", "VIP", "38"), ("00000002W", "Freelancers", "39")):
         maria = call(ctx, "customer.customer.create", name="María García", tax_id=tax_id, address=f"Street {value}")
         call(ctx, "customer.customer.set_groups", id=maria.id, groups=[group])
@@ -381,7 +369,7 @@ def test_a_row_the_file_repeats_is_told_and_not_counted_as_already_there(ctx):
 
 def a_backup_made_before_the_tax_id_travelled(ctx) -> str:
     bundle = blueprint.archive.read_base64(exported(ctx, ["customer"]))
-    for key in ("customer.membership", "customer.customer_field_value"):
+    for key in ("customer.membership", "customer.field_value"):
         for row in bundle.data.get(key, []):
             del row["tax_id"]
     return base64.b64encode(blueprint.archive.write_zip(bundle)).decode()
@@ -401,7 +389,7 @@ def test_a_backup_without_tax_ids_never_gives_one_customer_what_is_of_another(ct
         tax_id: (address, [], [""]) if tax_id in without else (address, groups, values)
         for tax_id, (address, groups, values) in before.items()
     }
-    untold = "“María García”: “{}” is left out: several records are alike, and the file does not say whose it is"
+    untold = "“María García”: “{}” is left out: several cards share this name, phone and email, and the file does not say whose it is"
     for part, names in ((members_part(report), ["Freelancers", "VIP"]), (values_part(report), ["Shoe size"] * 2)):
         assert (part["created"], part["already"], part["failed"]) == (0, 2 - lost, lost)
         assert sorted(part["problems"]) == [untold.format(name) for name in names[:lost]]

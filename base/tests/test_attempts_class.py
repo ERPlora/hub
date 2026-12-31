@@ -29,7 +29,7 @@ MADE = {
     "base.role.create": "base.BusinessRole",
     "combo.group.create": "combo.ChoiceGroup",
     "combo.option.create": "combo.ChoiceOption",
-    "base.record_field.create": "base.CustomField",
+    "customer.field.create": "customer.CustomField",
     "invoice.template.create": "invoice.DocumentTemplate",
 }
 

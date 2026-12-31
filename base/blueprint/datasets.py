@@ -15,7 +15,6 @@ from live.meta import module_configs
 
 from base import activation, blueprint_products
 from base.apps_on import active_apps
-from base.blueprint import custom_fields
 from base.blueprint.calls import (
     NO_NAME,
     PAGE,
@@ -470,16 +469,13 @@ HOOK = "blueprint_datasets"
 @cache
 def every_dataset() -> tuple[Dataset, ...]:
     """Every dataset, in load order: app by app, each after the apps it requires, so that what a row names is there
-    before it (a product before the modifier group that applies to it); inside an app, in its own order, its custom
-    fields first and their values last."""
-    by_app: dict[str, list[Dataset]] = custom_fields.before()
+    before it (a product before the modifier group that applies to it); inside an app, in its own order."""
+    by_app: dict[str, list[Dataset]] = {}
     for part in PLATFORM_DATASETS:
         by_app.setdefault(part.app, []).append(part)
     for config in module_configs():
         if (declared := getattr(config, HOOK, None)) is not None:
             by_app.setdefault(config.label, []).extend(declared())
-    for app, values in custom_fields.after().items():
-        by_app[app].extend(values)
     order = activation.in_requires_order(by_app, activation.module_graph())
     return tuple(part for app in order for part in by_app[app])
 

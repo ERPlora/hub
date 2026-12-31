@@ -11,7 +11,6 @@ from base import live as base_live
 from base.events import (
     APP_EVENTS,
     BLUEPRINT_IMPORTED,
-    CUSTOM_FIELD_EVENTS,
     FAILED_EVENT_CREATED,
     FAILED_EVENT_DISCARDED,
     FAILED_EVENT_RETRIED,
@@ -86,9 +85,6 @@ def test_the_three_queries_and_their_events():
         "base.file.list": sorted({HUB_STATE_APPLIED, *FILE_EVENTS}),
         # The person's own access: the photo brings the roles (their sessions stay open when one changes).
         "base.session.access": [HUB_STATE_APPLIED],
-        # The business's own fields, and the records of the apps that are on.
-        "base.record_field.list": sorted({HUB_STATE_APPLIED, *APP_EVENTS, *CUSTOM_FIELD_EVENTS}),
-        "base.record_field.entities": sorted({HUB_STATE_APPLIED, *APP_EVENTS}),
         # Support access: turned on or off by whoever runs the business, and each entry of support.
         "base.support_access.get": sorted({SUPPORT_ACCESS_CHANGED, SUPPORT_ACCESS_ENTERED}),
     }

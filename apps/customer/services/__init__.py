@@ -22,6 +22,8 @@ from . import (
     purchases as purchases,
     groups as groups,
     tags as tags,
+    fields as fields,
     writes as writes,
+    field_values as field_values,
     assistant_cards as assistant_cards,
 )

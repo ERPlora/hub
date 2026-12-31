@@ -49,9 +49,6 @@ def test_every_event_is_named_as_the_convention_says():
         "base.role.deleted",
         "base.role.assigned",
         # The business's API keys.
-        "base.record_field.created",
-        "base.record_field.updated",
-        "base.record_field.deleted",
         "base.api_key.created",
         "base.api_key.rotated",
         "base.api_key.revoked",
