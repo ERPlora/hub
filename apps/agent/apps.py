@@ -16,6 +16,8 @@ class AgentConfig(LiveAppConfig):
     icon = "lucide:bot"
     category = Category.ORGANIZATION
     premium = False
+    # It comes with the platform: it takes none of the apps the plan lets a business choose (base.activation).
+    takes_plan_place = False
     summary = _("It works for your business when nobody is there: it answers, books and does what you automated.")
     description = _(
         "The agent works for your business when nobody is at the till. You choose the apps it works in: in WhatsApp it "

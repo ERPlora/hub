@@ -231,6 +231,12 @@ def test_only_the_chosen_modules_on_count():
     assert activation.chosen_on(current, among={"invoice", "sale"}) == 1
 
 
+def test_the_agent_comes_with_the_platform_and_takes_no_place_of_the_plan():
+    current = states(invoice="on*", agent="on*")
+    assert activation.chosen_on(current) == 1
+    assert activation.chosen_on(current, among={"invoice", "agent"}) == 1
+
+
 # ── An app's veto ───────────────────────────────────────────────────────────────────────────────────────────────
 
 
