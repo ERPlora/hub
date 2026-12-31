@@ -42,7 +42,7 @@ def risk_of(name: str) -> str:
 
 def answered_marks(name: str) -> dict[str, str]:
     """``answer_marks`` of what the operation ``name`` answers."""
-    return answer_marks(shared.output_schema(_named(name)))
+    return answer_marks(shared.output_schema(named(name)))
 
 
 def answer_marks(schema: dict) -> dict[str, str]:
