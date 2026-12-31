@@ -1,6 +1,7 @@
 // What the model of the assistant of the browser is told: how its tools work and, last and alone, the language.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { instructions } from './assistant-instructions';
 
 afterEach(() => vi.useRealTimers());
@@ -67,6 +68,17 @@ describe('the instructions of the assistant of the browser', () => {
   it('say that an app that is off is said, with where it is turned on, and not done through another app', () => {
     const text = instructions('es', 'Europe/Madrid');
     expect(text).toMatch(/^The line `Apps off` .*is off.*Apps › Add apps \(`\/apps#all`\).*do not do it with another app\.$/m);
+  });
+
+  it('say that the agent is another part of the business and never the assistant, with the operations that tell of it', () => {
+    const [who, agent] = instructions('es', 'Europe/Madrid').split('\n\n');
+    expect(who).toMatch(/^You are the assistant of a business/);
+    expect(agent).toMatch(/^«The agent».* is never you\b.*works on its own.*in the apps it is assigned to/);
+    expect(agent).toMatch(/do not answer with what you do or never do/);
+    expect(agent).toMatch(/before you assign it.*`agent\.plan\.get`.*say so and do not assign it/);
+    const named = [...agent.matchAll(/`(agent\.\w+\.\w+)`/g)].map(([, operation]) => operation);
+    expect(named).toEqual(['agent.assignment.list', 'agent.prohibition.list', 'agent.assignment.assign', 'agent.assignment.unassign', 'agent.plan.get']);
+    expect(named.filter((operation) => !Object.hasOwn(OPERATION_ROUTES, operation))).toEqual([]);
   });
 
   it.each([
