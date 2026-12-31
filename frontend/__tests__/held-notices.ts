@@ -84,8 +84,13 @@ function commandErrors(script: string): string[] {
 /** The props of the component that hand it the reason of a whole try, by the names it reads them; one named after a field
  *  (`customerError`) or their list (`errors`) is judged where that field is painted. */
 function handedReasons(script: string): string[] {
+  return declaredProps(script).flatMap((name) => (HANDED.test(name) ? [name, `props.${name}`] : []));
+}
+
+/** The props a component declares (`defineProps<{ failure: …; testid: string }>()`), by name. */
+export function declaredProps(script: string): string[] {
   const declared = /\bdefineProps<\{([\s\S]*?)\}>\s*\(/.exec(script)?.[1] ?? '';
-  return [...declared.matchAll(/(?:^|[;{\n])\s*([\w$]+)\??\s*:/g)].flatMap(([, name]) => (HANDED.test(name) ? [name, `props.${name}`] : []));
+  return [...declared.matchAll(/(?:^|[;{\n])\s*([\w$]+)\??\s*:/g)].map(([, name]) => name);
 }
 
 /** The names a component at `path` reads the reason of a whole try by: a ref it keeps, a command's error, a prop its page hands it. */

@@ -135,6 +135,11 @@ describe('unseenAnswers: whatever a press changes, wherever the page paints it',
     expect(scanOf(watched, warning.replace('form.lines.length > 9', 'many'))).toEqual([]);
   });
 
+  it('leaves alone a press that only empties what a notice says: it takes the notice away', () => {
+    const cleared = "const failure = ref<string | null>(null);\nfunction save() {\n  failure.value = null;\n}";
+    expect(scanOf(cleared, '<InlineFeedback v-if="failure">{{ failure }}</InlineFeedback><header><ion-button @click="save">Save</ion-button></header>')).toEqual([]);
+  });
+
   it('still sees a notice a watch only clears, when what it is about changes', () => {
     const cleared = `${"const sent = ref<string | null>(null);\nasync function print() {\n  sent.value = await queue();\n}"}\nwatch(() => props.id, () => {\n  sent.value = null;\n});`;
     expect(scanOf(cleared, '<InlineFeedback v-if="sent">{{ sent }}</InlineFeedback><ion-button @click="print">Print</ion-button>')).toEqual([`${FILE}#sent`]);
@@ -172,5 +177,56 @@ describe('unseenAnswers: whatever a press changes, wherever the page paints it',
     expect(scanOf(editable, '<ExpenseForm :readonly="!editing" /><footer><ion-button @click="editing = true">Edit</ion-button></footer>', { 'apps/x/frontend/components/ExpenseForm.vue': page('', '<ion-input />') })).toEqual([]);
     const far = '<header><ion-button @click="adding = true">Add</ion-button></header><article><p>…</p><form v-if="adding"><ion-input /></form></article>';
     expect(scanOf(adding, far)).toEqual([`${FILE}#form`]);
+  });
+});
+
+describe('unseenAnswers: a notice the main button of a window writes, or a notice of a component of its own', () => {
+  const SAVE = "const unsaved = ref<string | null>(null);\nasync function save() {\n  unsaved.value = await upload();\n}";
+
+  it('sees a notice the main button of a window writes: the window brings into view only its own refusal', () => {
+    const window = (more: string): string =>
+      `<FormModal @submit="save"><InlineFeedback v-if="unsaved" tone="warning"${more}>{{ unsaved }}</InlineFeedback><ion-input /></FormModal>`;
+    expect(scanOf(SAVE, window(''))).toEqual([`${FILE}#unsaved`]);
+    expect(scanOf(SAVE, window(' answers'))).toEqual([]);
+  });
+
+  const NOTICE = 'apps/x/frontend/components/PhotoNotice.vue';
+  const noticeOf = (more: string, said = 'failure'): Record<string, string> => ({
+    [NOTICE]: page(
+      'const props = withDefaults(defineProps<{ failure: { reason: string } | null; disabled?: boolean }>(), { disabled: false });',
+      `<InlineFeedback v-if="${said}" tone="warning"${more}>{{ ${said}.reason }}<template #actions><ion-button @click="emit('retry')">Retry</ion-button></template></InlineFeedback>`,
+    ),
+  });
+  const HANDLE =
+    "import PhotoNotice from '../components/PhotoNotice.vue';\nimport { usePhotoSave } from '../lib/photo';\nconst photo = usePhotoSave<Item>(steps, image);\nasync function save() {\n  await photo.save(item);\n}";
+  const SAVES = {
+    'apps/x/frontend/lib/photo.ts':
+      'export function usePhotoSave<R>(steps: Steps, draft: Ref<Draft>) {\n  const failure = shallowRef<{ reason: string } | null>(null);\n  async function save(saved: R) {\n    failure.value = await steps.upload(saved, draft.value);\n  }\n  return { save, failure };\n}',
+  };
+  const withNotice = (more: string, said?: string): Record<string, string> => ({ ...SAVES, ...noticeOf(more, said) });
+
+  it('sees a notice of a component of its own, painted from what a press away from it changes', () => {
+    const header = '<header><ion-button @click="save">Save</ion-button></header><PhotoNotice :failure="photo.failure.value" />';
+    expect(scanOf(HANDLE, header, withNotice(''))).toEqual([`${FILE}#photo.failure`]);
+    expect(scanOf(HANDLE, header, withNotice('', 'props.failure'))).toEqual([`${FILE}#photo.failure`]);
+    expect(scanOf(HANDLE, header, withNotice(' answers'))).toEqual([]);
+  });
+
+  it('sees it in a window too, whose main button is away from it though its «Retry» is on it', () => {
+    const window = '<FormModal @submit="save"><PhotoNotice :failure="photo.failure.value" @retry="save" /><ion-input /></FormModal>';
+    expect(scanOf(HANDLE, window, withNotice(''))).toEqual([`${FILE}#photo.failure`]);
+    expect(scanOf(HANDLE, window, withNotice(' answers'))).toEqual([]);
+  });
+
+  it('leaves alone a component handed what no press writes, or what a composable from outside the hub reads', () => {
+    const header = '<header><ion-button @click="save">Save</ion-button></header><PhotoNotice :failure="photo.failure.value" />';
+    expect(scanOf(HANDLE, header.replace('photo.failure.value', 'loadFailure'), withNotice(''))).toEqual([]);
+    const read = HANDLE.replace("import { usePhotoSave } from '../lib/photo';", "import { usePhotoSave } from '@erplora/ui/sdk';");
+    expect(scanOf(read, header, withNotice(''))).toEqual([]);
+  });
+
+  it('leaves alone a component that only holds a notice among other things: it is judged in its own file', () => {
+    const holder = { ...SAVES, [NOTICE]: page('const props = defineProps<{ failure: { reason: string } | null }>();', '<div><InlineFeedback v-if="failure" tone="warning">{{ failure.reason }}</InlineFeedback><ion-input /></div>') };
+    expect(scanOf(HANDLE, '<header><ion-button @click="save">Save</ion-button></header><PhotoNotice :failure="photo.failure.value" />', holder)).toEqual([]);
   });
 });

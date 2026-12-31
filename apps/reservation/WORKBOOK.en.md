@@ -274,7 +274,7 @@ Steps:
 In: day, from, to, maximum of reservations, maximum of guests (optional).
 Out: the slot (announces: `reservation.time_slot.created`, `reservation.time_slot.deleted`).
 If it fails: "To" before or equal to "From": "A slot has to end after it starts."; a slot that overlaps
-another one of the same day: "That slot overlaps another one of the same day (13:00–16:00).". The reason
+another one of the same day: "That slot overlaps another one of the same day (1:00 PM–4:00 PM).". The reason
 of a field goes away as soon as that field is corrected, even if another one says the same; that of a
 slot that overlaps, also when the day or "To" changes.
 Involved: RESERVATION-F05, RESERVATION-F06
@@ -403,7 +403,7 @@ blocked (holiday or closure): no reservations are taken then."; business closed 
 time slot covers it."; full slot: "That time slot is fully booked for that date." (the staff is asked
 "Book it anyway?" and, if they confirm it, the reservation goes in; online or through WhatsApp, never);
 table out of service: "Table 5 (Terrace) cannot be booked: it is blocked or out of service."; table already
-reserved at that time: "Table 5 already has a reservation from 21:00 to 23:00.". Two reservations at once
+reserved at that time: "Table 5 already has a reservation from 9:00 PM to 11:00 PM.". Two reservations at once
 on the last place or on the same table and time: one goes in and the other gets its reason (in the full
 slot, the staff can then book anyway; on the table, never). In the window, the reason of a field (the
 Table included) shows under it and goes away as soon as that field is corrected, even if another one says

@@ -200,9 +200,9 @@ shows when the row opens with its arrow. It updates by itself when a sale is
 charged, voided or refunded and when a record changes.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:fc71cca964e9 -->
+<!-- from WORKBOOK.md sha256:7d887cbf3924 -->
 "Default working day", the one a new schedule proposes from Monday to Friday, with the break in the middle
-of the day: "Working day starts (HH:MM)", "Working day ends (HH:MM)", "Break
+of the day: "Working day starts", "Working day ends", "Break
 duration (minutes)" and **Save**. While the business has never saved, the proposed values show.
 
 ## States of each screen
@@ -642,7 +642,7 @@ is away today could not be loaded" in its place (on the **Home**, "Unavailable")
 Involved: none
 
 ### STAFF-F21 Give each professional's rate and commission
-<!-- from WORKBOOK.md sha256:fa49eed3c51f -->
+<!-- from WORKBOOK.md sha256:1fa7f92be2e1 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager (the whole team); employee (their own row of Commissions)
 Screen: Staff (Rate/h column and form), Commissions
@@ -659,7 +659,8 @@ Steps:
    due to them (sold × commission ÷ 100, rounded to the smallest unit of the business's currency, the cent
    in euros, only once per person; half a unit rounds up). At the top, the total sold and the total of
    commissions.
-4. For another period, choose "Yesterday", "This week", "This month" or "Custom" and set "From" and "To". The
+4. For another period, choose "Yesterday", "This week", "This month" or "Custom" and set "From" and "To",
+   which start with the days that were on screen; both are required, so their calendar has no "Clear". The
    period, with its days, goes in the address: on reloading, going back or opening the link it stays the same.
 5. It counts what was attributed to each person in Sales: the line they did (an appointment's, to the
    appointment's professional) or, if the line does not say who, whoever served the check. With «Me» at
@@ -673,12 +674,14 @@ their voucher sessions added). Sales is optional.
 Out: read only.
 If it fails: without the permission to see the team, its address says "No access"; without Sales, "Commissions come
 from the sales"; with "To" before "From", "The end date cannot be before the start date." under "To";
-with only one day, "A period of your own needs its first and its last day."; with more than two years,
-"Ask for at most 731 days at a time.".
+with only one day (a link that brings only one), "A period of your own needs its first and its last day." under
+"To", whichever is missing; with more than two years,
+"Ask for at most 731 days at a time.". With the period refused, what was there stays in sight; if there was nothing yet
+(a link), only the reason, with no totals or list.
 Involved: SALE-F16, SALE-F27, SALE-F28
 
 ### STAFF-F22 Change the Staff settings
-<!-- from WORKBOOK.md sha256:515c76c67231 -->
+<!-- from WORKBOOK.md sha256:9b2ef3573ad3 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Settings
@@ -694,8 +697,8 @@ Out: the business's settings (`staff.settings.updated`), with the hours always i
 a new schedule proposes that working day from Monday to Friday, with the break in the middle of the day
 (STAFF-F13), and it is the one a day takes when the assistant is asked for it without its hours.
 If it fails: a value outside its range shows under its field and nothing is saved. A working day that ends
-before it starts says "The start time must be before the end time." under "Working day ends (HH:MM)"
-(under "Working day starts (HH:MM)" if only the start was changed), which goes when either time is
+before it starts says "The start time must be before the end time." under "Working day ends"
+(under "Working day starts" if only the start was changed), which goes when either time is
 corrected, and a break that does not fit in the
 working day, "The break must fall inside the working hours." under the break; nothing is saved. As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is

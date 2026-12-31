@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:c502ecc27914 -->
+<!-- from WORKBOOK.md sha256:e49b97d839ff -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -168,7 +168,8 @@ tablet) closes the same things in the same order; with nothing open, it goes bac
 Sheets that open on top: open price, amount of a service without a fixed price, note, discount,
 "Void «<article>»", "Park check",
 "Who is serving this check", "You have a check in progress" and the customer search. Empty: "Tap a
-product to add it." and, with no articles, "No products." (or the reason: Inventory is not active).
+product to add it." and, when the tab shows nothing to sell (no articles and, in "All", no services or
+menus), "No products." (or the reason: Inventory is not active).
 Notices above the grid: articles without VAT ("N items cannot be sold…" with "Review the catalogue", only
 for whoever can fix it). Load error: "Error loading the till" with "Retry".
 
