@@ -37,7 +37,10 @@ const subscribe: LiveClient['stream']['subscribe'] = (op, _params, listener) => 
 };
 /** What the card is written with, apart from what the assistant calls. */
 const words = vi.fn();
-const api = { call: (operation: string, input: unknown) => (operation === 'base.operation.words' ? words : call)(operation, input) };
+/** What the server knows against a write before its card. */
+const checked = vi.fn();
+const PAGE_READS: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.check': checked };
+const api = { call: (operation: string, input: unknown) => (PAGE_READS[operation] ?? call)(operation, input) };
 const client = { api, stream: { subscribe } } as unknown as LiveClient;
 let ask: AskApproval;
 let cards: AssistantCard[];
@@ -65,6 +68,7 @@ beforeEach(() => {
   ask = async () => null;
   call.mockReset();
   words.mockReset().mockResolvedValue({ risk: 'normal', fields: {} });
+  checked.mockReset().mockResolvedValue({ refused: null });
   document.documentElement.lang = 'es';
 });
 afterEach(() => {

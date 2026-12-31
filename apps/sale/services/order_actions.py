@@ -304,6 +304,7 @@ def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
         "sale.order.void_ordered, which a manager approves. Find the check with sale.order.list(search=...).",
         "risk": "high",
         "check": "sale.order.check_void",
+        "approved_as": "sale.order.void_ordered",
         "asks": {
             "en": (
                 "delete that empty check",

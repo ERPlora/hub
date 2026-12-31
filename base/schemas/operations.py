@@ -1,5 +1,5 @@
 """The catalogue of operations as the assistant of the browser reads it (``base.operation.index``,
-``describe``, ``words`` and ``name``)."""
+``describe``, ``words``, ``name`` and ``check``)."""
 
 from typing import Any, Literal
 
@@ -100,3 +100,24 @@ class OperationNameOut(Schema):
 class OperationWordsOut(Schema):
     risk: Literal["normal", "high"] = Field(description="High when its app declares it dangerous: the person types to confirm it.")
     fields: dict[str, DatumWords] = Field(description="Each datum the operation takes, by its name.")
+
+
+class OperationCheckIn(Schema):
+    """A write and the data it would run with."""
+
+    operation: str = Field(max_length=100, description="The operation's name, as the index says it.")
+    input: dict[str, Any] = Field(description="The data the write would be called with.")
+
+
+class OperationRefusal(Schema):
+    outcome: Literal["error", "refused"] = Field(description="`refused` when the person may not do it, `error` otherwise.")
+    code: str
+    message: str = Field(description="Why, in the person's language.")
+    fields: dict[str, str] | None = Field(default=None, description="What is wrong with each datum, by its name.")
+    approved_as: str | None = Field(
+        default=None, description="The write that does the same with a manager's approval, when this person may ask for it."
+    )
+
+
+class OperationCheckOut(Schema):
+    refused: OperationRefusal | None = Field(description="Why the write would do nothing; none when nothing is known against it.")

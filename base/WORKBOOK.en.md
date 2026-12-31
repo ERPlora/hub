@@ -3908,7 +3908,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:c5e900df787f -->
+<!-- from WORKBOOK.md sha256:05dcf04f3c26 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3963,7 +3963,11 @@ Steps:
   8. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.
 In: the session, the message and the files they attach.
 Out: whatever was accepted, done as if the person did it. Each message counts towards the month's limit (BASE-F104).
-If it fails: as with the other assistant (BASE-F106). If a change is refused, the receipt says why and nothing is
+If it fails: as with the other assistant (BASE-F106). What the Hub is already known to refuse (a value that is not
+valid, a record that does not exist, what the action's app checks) never reaches the card: the assistant says why, or
+corrects the value and goes on; and if the app has another action that does the same with a manager's approval
+(deleting a check with something ordered on it, SALE-F18), it proposes that one and says the approval will be needed.
+If a change is refused later, the receipt says why and nothing is
 saved; if the assistant proposes it again, it changes only what the refusal names and keeps the rest of the data, also
 what it took from an attached file. A file attached before the page was reloaded is no longer there: no card shows and
 the assistant asks to attach it again.

@@ -20,6 +20,7 @@ import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { writeCard } from './assistant-card';
 import { cardWords } from './assistant-card-words';
 import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
+import { refusalOf, type RefusedFirst, WRITE_REFUSED } from './assistant-check';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
@@ -60,11 +61,6 @@ const NOT_CONFIRMED = {
   message:
     "The person said no on this call's card, and the card is closed: this call did nothing. What the calls before it did is done and stays done. Say this was not done because they said no, and do not tell them to confirm it.",
 };
-
-/** What the model hears beside the error of a write the server refused: after one, it tended to plan the write anew and
- *  drop data it had taken from an attached file. */
-const WRITE_REFUSED =
-  'This write did nothing. To send it again, change only what the error names and keep the rest of its input as it was: what the person said or attached still holds.';
 
 const OPERATION_INPUT = { operation: { type: 'string' }, input: { type: 'object' } };
 
@@ -129,6 +125,10 @@ function failed(asked: Asked, error: unknown) {
   return replied(asked, answer, { outcome: 'error', reason: { [document.documentElement.lang.split('-')[0]]: message } });
 }
 
+/** A write refused before its card: the person was asked nothing, so only one they may not do leaves its receipt. */
+const refusedFirst = (asked: Asked, { answer, notAllowed }: RefusedFirst) =>
+  notAllowed ? replied(asked, answer, { outcome: 'refused' }) : pageReply({ answer });
+
 /** Calls the operation; a refusal a manager can lift asks for the approval first. A file it answers with goes to the
  *  person, under the answer, and the model hears the rest. */
 async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
@@ -152,6 +152,35 @@ function summaryOf({ summary }: Record<string, unknown>): string {
   return summary;
 }
 
+/** What a write needs of the assistant that makes it. */
+interface Writing {
+  attempts: ReturnType<typeof attemptKeys>;
+  drafts: Drafts;
+  t: Translate;
+  ask?: AskApproval;
+}
+
+/** The write `asked`, once nothing is known against it and the person says yes to its card. */
+async function written(client: LiveClient, { asked, summary, confirm, files }: Pick<PageCall, 'confirm' | 'files'> & { asked: Asked; summary: string }, { attempts, drafts, t, ask }: Writing) {
+  const again = attempts.sent(asked);
+  const input = withAttachments(attempts.keyed(asked), files, attachedContent);
+  const refusal = again ? undefined : await refusalOf(client, asked.operation, input);
+  if (refusal) {
+    attempts.unsent(asked);
+    return refusedFirst(asked, refusal);
+  }
+  const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
+  const { accepted } = await confirm(await writeCard(shown, summary, await cardWords(client, asked.operation, t)));
+  if (!accepted) {
+    attempts.unsent(asked);
+    return cancelled(asked);
+  }
+  const reply = await called(client, { ...asked, input }, ask);
+  attempts.ended(asked, reply);
+  if (reply.parts.ran?.outcome === 'ok') drafts.sent(asked.input);
+  return reply;
+}
+
 /** The tools of the screen, made once: they keep the numbers of the last reading from one round to the next, and the
  *  texts they left in its boxes, which a write that sends one empties. */
 function screenOf(router: () => Router) {
@@ -163,7 +192,7 @@ function screenOf(router: () => Router) {
 /** The mode's part of `configureAssistant`; `ask` and `files` are a test's own. */
 export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
   const screen = screenOf(router);
-  const attempts = attemptKeys();
+  const writing: Writing = { attempts: attemptKeys(), drafts: screen.drafts, t, ask };
   const appsLines = appsTold();
 
   const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
@@ -179,19 +208,6 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
     return { operation, input: (args.input ?? {}) as Asked['input'], kind, app, app_name };
   }
 
-  async function written(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
-    const asked = askedOf(args, 'command');
-    const summary = summaryOf(args);
-    const keyed = attempts.keyed(asked);
-    const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
-    const { accepted } = await confirm(await writeCard(shown, summary, await cardWords(client, asked.operation, t)));
-    if (!accepted) return cancelled(asked);
-    const reply = await called(client, { ...asked, input: withAttachments(keyed, files, attachedContent) }, ask);
-    attempts.ended(asked, reply);
-    if (reply.parts.ran?.outcome === 'ok') screen.drafts.sent(asked.input);
-    return reply;
-  }
-
   async function described(client: LiveClient, { app, operations }: Record<string, unknown>) {
     const named = (operations as unknown[] | undefined)?.map(String);
     return catalog ? describedByCatalog(client, String(app), named) : definitionsOf(String(app), named, files);
@@ -200,7 +216,7 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
     { ...DESCRIBE, ...(catalog ? { description: CONTRACTS_TOLD.tool } : {}), run: async (args) => described(client, args) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
-    { ...WRITE, run: async (args, _signal, call) => written(client, args, call) },
+    { ...WRITE, run: async (args, _signal, { confirm, files }) => written(client, { asked: askedOf(args, 'command'), summary: summaryOf(args), confirm, files }, writing) },
   ];
 
   return {
