@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // SERVICE-F19 «Ver los movimientos de un bono»: «Voucher movements — {package}» lists `service.movement.list` live in
 // a server-side table, the most recent first: each session with its step and its service, and each courtesy and
-// correction with what moved, who and why.
+// correction with what moved, who and why; a session spent outside the till (SERVICE-F21), who spent it and its note.
 import { DataTable, type DataTableColumn, EmptyState, StatusPill, useLiveList, useServerTable } from '@erplora/ui/components';
 import { computed } from 'vue';
 
@@ -41,13 +41,19 @@ function what(movement: MovementOut): string {
   return movement.kind === 'corrected' ? t('service.movements.correctedDelta', counts) : t('service.movements.given', counts);
 }
 
+function andWhy(said: string, why: string): string {
+  return why ? `${said} — ${why}` : said;
+}
+
 function who(movement: MovementOut): string {
   const named = { who: byWhom(t, movement.actor, movement.by_platform) };
   if (movement.kind === 'released') return t('service.movements.releasedBy', named);
-  if (movement.kind === 'returned') return `${t('service.movements.returnedBy', named)} — ${movement.reason}`;
+  if (movement.kind === 'returned') return andWhy(t('service.movements.returnedBy', named), movement.reason);
+  // One of the till says neither: its sale is its why.
+  if (movement.kind === 'consumed' && !movement.at_till) return andWhy(t('service.movements.spentBy', named), movement.note);
   if (SESSION.includes(movement.kind)) return '';
   const key = movement.kind === 'corrected' ? 'service.movements.correctedBy' : 'service.movements.givenBy';
-  return `${t(key, named)} — ${movement.reason}`;
+  return andWhy(t(key, named), movement.reason);
 }
 
 const columns = computed<DataTableColumn<MovementOut>[]>(() => [
