@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from django.utils import translation
 from live import stream_changes
 from live.live_registry import live_registry
@@ -159,17 +160,30 @@ def test_a_pending_request_does_not_re_run_who_is_away_or_the_availability():
     } <= affected
 
 
+def refused_report_fields(params: dict) -> dict:
+    """What the live report refuses of ``params``, by field, in Spanish; it opens no subscription."""
+    item = {"id": "report", "op": "staff.commission.report", "params": params}
+    with translation.override("es"):
+        subscription, frame = stream_changes.build(item)
+    assert subscription is None
+    data = next(line for line in frame.decode().splitlines() if line.startswith("data: "))
+    return json.loads(data.removeprefix("data: "))["error"]["fields"]
+
+
 def test_a_period_of_the_report_that_ends_before_it_starts_says_only_why_in_the_person_s_language():
     """Personal › Commissions › Custom reads the report live: with «To» before «From», the reason under «To» is the
     report's own sentence, never prefixed by pydantic's «Value error,» (STAFF-F21)."""
-    item = {
-        "id": "report",
-        "op": "staff.commission.report",
-        "params": {"date_from": "2026-12-08", "date_to": "2026-12-02"},
+    assert refused_report_fields({"date_from": "2026-12-08", "date_to": "2026-12-02"}) == {
+        "date_to": "La fecha de fin no puede ser anterior a la de inicio."
     }
-    with translation.override("es"):
-        subscription, frame = stream_changes.build(item)
-    data = next(line for line in frame.decode().splitlines() if line.startswith("data: "))
-    error = json.loads(data.removeprefix("data: "))["error"]
-    assert subscription is None
-    assert error["fields"] == {"date_to": "La fecha de fin no puede ser anterior a la de inicio."}
+
+
+@pytest.mark.parametrize(
+    "params",
+    [{"date_from": "2026-12-31", "date_to": None}, {"date_from": None, "date_to": "2026-12-31"}],
+    ids=["without_to", "without_from"],
+)
+def test_a_period_of_the_report_with_one_day_missing_says_it_needs_both_under_to(params):
+    """Personal › Commissions › Custom with one of its days missing (a link with only one) is told the period needs
+    both, under «To», whichever day is missing, never «Enter a valid date.» (STAFF-F21)."""
+    assert refused_report_fields(params) == {"date_to": "Un periodo personalizado necesita su primer y su último día."}

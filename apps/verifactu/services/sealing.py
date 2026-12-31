@@ -1,10 +1,12 @@
 """What a record declares and how it is sealed: the invoice's figures checked, its XML built and validated
 against the AEAT's schemas, and the record chained under the head of its issuer's chain."""
 
+import logging
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext, Scope
 from live.errors import Conflict
 from live.outbox import record_event
@@ -22,11 +24,21 @@ from .dispatch import send_after_commit
 from .writes import _actor, _event, _lock_chain
 
 IMPOSSIBLE_RECORD = _(
-    "This invoice cannot be declared to the AEAT: its amounts do not square (%(detail)s). No record was sealed and no "
-    "number of the chain was spent."
+    "This invoice cannot be declared to the AEAT: %(why)s. No record was sealed and no number of the chain was spent."
 )
+NO_DESCRIPTION = _("it has no description")
+NO_BREAKDOWN = _("it has no VAT breakdown")
+TOO_MANY_RATES = ngettext_lazy(
+    "it has %(lines)s VAT line and the AEAT takes %(most)s at most",
+    "it has %(lines)s VAT lines and the AEAT takes %(most)s at most",
+    "lines",
+)
+UNREADABLE_BREAKDOWN = _("its VAT breakdown cannot be read")
+UNTAXED_WITH_TAX = _("a line without VAT carries tax")
+QUOTA_MISMATCH = _("the VAT of a line does not match its rate")
+TOTALS_MISMATCH = _("its totals are not the sum of its VAT breakdown")
 INVALID_RECORD = _(
-    "The record does not pass the AEAT's schema (%(detail)s). No record was sealed and no number of the chain was spent."
+    "The record does not pass the AEAT's schema. No record was sealed and no number of the chain was spent."
 )
 RECIPIENT_REQUIRED = _(
     "A full or rectifying invoice %(type)s needs the customer's tax ID: it cannot be declared without it."
@@ -37,6 +49,8 @@ NO_WAY_TO_THE_AEAT = _(
 )
 
 CENT = Decimal(1)
+
+logger = logging.getLogger(__name__)
 #: The types whose record names its recipient, and needs one. The AEAT refuses a Destinatarios block on a ticket (F2)
 #: and on its rectification (R5) (error 1190): their customer stays on the document only.
 WITH_RECIPIENT = ("F1", "F3", "R1", "R2", "R3", "R4")
@@ -67,21 +81,19 @@ def _round(value: Decimal) -> int:
     return int(value.quantize(CENT, rounding=ROUND_HALF_UP))
 
 
-def _impossible(detail: str) -> Conflict:
-    return Conflict(
-        str(IMPOSSIBLE_RECORD) % {"detail": detail}, code="verifactu.impossible_record"
-    )
+def _impossible(why: str) -> Conflict:
+    return Conflict(str(IMPOSSIBLE_RECORD) % {"why": why}, code="verifactu.impossible_record")
 
 
 def _check_declarable(invoice: Invoice) -> None:
     """VeriFactu's own guard (Invoicing audits first): what cannot be declared is never sealed."""
     entries = invoice.tax_breakdown if isinstance(invoice.tax_breakdown, list) else []
     if not invoice.description.strip():
-        raise _impossible("DescripcionOperacion")
+        raise _impossible(str(NO_DESCRIPTION))
     if not entries:
-        raise _impossible("Desglose")
+        raise _impossible(str(NO_BREAKDOWN))
     if len(entries) > envelope_breakdown.MAX_BREAKDOWN_LINES:
-        raise _impossible(f"Desglose: {len(entries)} > {envelope_breakdown.MAX_BREAKDOWN_LINES}")
+        raise _impossible(TOO_MANY_RATES % {"lines": len(entries), "most": envelope_breakdown.MAX_BREAKDOWN_LINES})
     tolerance = max(1, invoice.lines.count())
     base = tax = 0
     for entry in entries:
@@ -92,17 +104,13 @@ def _check_declarable(invoice: Invoice) -> None:
             rate = Decimal(str(entry.get("rate") or "0"))
             surcharge_rate = Decimal(str(entry.get("surcharge_rate") or "0"))
         except (KeyError, TypeError, ValueError, ArithmeticError):
-            raise _impossible("Desglose") from None
+            raise _impossible(str(UNREADABLE_BREAKDOWN)) from None
         if entry.get("qualification", "subject") != "subject" and (quota or surcharge):
-            raise _impossible(
-                f"{entry.get('qualification')} {chain.format_amount(quota + surcharge)}"
-            )
+            raise _impossible(str(UNTAXED_WITH_TAX))
         for amount, percent in ((quota, rate), (surcharge, surcharge_rate)):
             expected = _round(Decimal(line_base) * percent / 100)
             if abs(amount - expected) > tolerance:
-                raise _impossible(
-                    f"{chain.format_amount(line_base)} × {chain.format_rate(percent)} % ≠ {chain.format_amount(amount)}"
-                )
+                raise _impossible(str(QUOTA_MISMATCH))
         base += line_base
         tax += quota + surcharge
     if (base, tax, base + tax) != (
@@ -110,7 +118,7 @@ def _check_declarable(invoice: Invoice) -> None:
         invoice.tax_amount,
         invoice.total_amount,
     ):
-        raise _impossible("CuotaTotal / ImporteTotal")
+        raise _impossible(str(TOTALS_MISMATCH))
     # The sign (an ordinary document never below zero, a rectifying one never above) is Invoicing's database's
     # own check constraint: it cannot reach here.
 
@@ -277,10 +285,9 @@ def _seal(ctx: OperationContext, config: Config, record: Record) -> Record:
         # Built and validated when sealed: a record the schema refuses could never leave and would stop its chain.
         _build_xml(record, system_for(ctx))
     except (xsd.SchemaError, envelope.UndeclarableRecord) as error:
-        raise Conflict(
-            str(INVALID_RECORD) % {"detail": str(error)},
-            code="verifactu.invalid_record",
-        ) from None
+        # A defect of ours: the schema's own words are for whoever fixes it, in the server's log.
+        logger.error("verifactu.record %s does not pass the schema: %s", record.invoice_number, error)
+        raise Conflict(str(INVALID_RECORD), code="verifactu.invalid_record") from None
     record.save()
     head.sequence = record.sequence
     head.last_record = record

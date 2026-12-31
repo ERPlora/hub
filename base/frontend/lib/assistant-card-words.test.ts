@@ -20,10 +20,17 @@ const subscribe: LiveClient['stream']['subscribe'] = (_op, _params, listener) =>
 };
 const client = { api: { call }, stream: { subscribe } } as unknown as LiveClient;
 
-/** The data of the card of a write whose operation has the words `fields`, line by line. */
-async function said(input: Record<string, unknown>, fields: Record<string, DatumWords>, answers: Record<string, unknown> = {}): Promise<string[]> {
-  call.mockImplementation(async (operation: string) => {
+/** The data of the card of a write whose operation has the words `fields`, line by line; `names`, the name the server
+ *  reads of the record of each datum, by its path, and `answers`, what any other read answers. */
+async function said(
+  input: Record<string, unknown>,
+  fields: Record<string, DatumWords>,
+  names: Record<string, string | null> = {},
+  answers: Record<string, unknown> = {},
+): Promise<string[]> {
+  call.mockImplementation(async (operation: string, asked: { datum?: string }) => {
     if (operation === 'base.operation.words') return { fields, risk: 'normal' };
+    if (operation === 'base.operation.name' && asked.datum !== undefined && asked.datum in names) return { name: names[asked.datum] };
     if (operation in answers) return answers[operation];
     throw new ApiError(404, 'not_found', 'x');
   });
@@ -33,6 +40,7 @@ async function said(input: Record<string, unknown>, fields: Record<string, Datum
 }
 
 const reads = () => call.mock.calls.filter(([operation]) => operation !== 'base.operation.words');
+const named = (datum: string, value: string, beside = '{}') => ['base.operation.name', { operation: 'inventory.product.create', datum, value, beside }];
 
 beforeEach(() => {
   call.mockReset();
@@ -49,12 +57,8 @@ describe('the data of the card', () => {
       category_ids: datumWords('Categorías', { refers: namedBy('inventory.category.get') }),
     };
     const input = { price: 590, product_type: 'physical', category_ids: [CATEGORY] };
-    expect(await said(input, fields, { 'inventory.category.get': { name: 'Postres' } })).toEqual([
-      'Precio: 5,90 €',
-      'Tipo: Producto físico',
-      'Categorías: Postres',
-    ]);
-    expect(reads()).toEqual([['inventory.category.get', { id: CATEGORY }]]);
+    expect(await said(input, fields, { category_ids: 'Postres' })).toEqual(['Precio: 5,90 €', 'Tipo: Producto físico', 'Categorías: Postres']);
+    expect(reads()).toEqual([named('category_ids', CATEGORY)]);
   });
 
   it('are a booking by its name and a day of the week by its own', async () => {
@@ -62,8 +66,8 @@ describe('the data of the card', () => {
       id: datumWords('Reserva', { refers: namedBy('reservation.reservation.get', ['label']) }),
       day_of_week: datumWords('Día de la semana', { options: { 1: 'Martes' } }),
     };
-    const answers = { 'reservation.reservation.get': { label: 'Laura QA · 31 dic 2026, 21:00' } };
-    expect(await said({ id: BOOKING, day_of_week: 1 }, fields, answers)).toEqual(['Reserva: Laura QA · 31 dic 2026, 21:00', 'Día de la semana: Martes']);
+    const names = { id: 'Laura QA · 31 dic 2026, 21:00' };
+    expect(await said({ id: BOOKING, day_of_week: 1 }, fields, names)).toEqual(['Reserva: Laura QA · 31 dic 2026, 21:00', 'Día de la semana: Martes']);
   });
 
   it('are the data of each line of a list, each record read once', async () => {
@@ -73,25 +77,49 @@ describe('the data of the card', () => {
       }),
     };
     const lines = [{ category_id: CATEGORY, price: 100 }, { category_id: CATEGORY, price: 250 }];
-    expect(await said({ lines }, fields, { 'inventory.category.get': { name: 'Postres' } })).toEqual([
+    expect(await said({ lines }, fields, { 'lines.category_id': 'Postres' })).toEqual([
       'Líneas: Categoría: Postres · Precio: 1,00 €; Categoría: Postres · Precio: 2,50 €',
     ]);
-    expect(reads()).toHaveLength(1);
+    expect(reads()).toEqual([named('lines.category_id', CATEGORY)]);
   });
 
   it('read a record with what its read takes beside it', async () => {
-    const fields = { table: datumWords('Mesa', { refers: { ...namedBy('table.table.get', ['label'], ['zone', 'floor']), param: 'table' } }), zone: datumWords('Zona') };
-    expect(await said({ table: '4', zone: 'Terraza' }, fields, { 'table.table.get': { label: 'Mesa 4' } })).toEqual(['Mesa: Mesa 4', 'Zona: Terraza']);
-    expect(reads()).toEqual([['table.table.get', { zone: 'Terraza', table: '4' }]]);
+    const fields = { table: datumWords('Mesa', { refers: { ...namedBy('table.table.get', ['label'], { within: ['zone', 'floor'] }), param: 'table' } }), zone: datumWords('Zona') };
+    expect(await said({ table: '4', zone: 'Terraza', floor: '' }, fields, { table: 'Mesa 4' })).toEqual(['Mesa: Mesa 4', 'Zona: Terraza', 'Floor: —']);
+    expect(reads()).toEqual([named('table', '4', '{"zone":"Terraza"}')]);
   });
 
-  it('are as sent when a record cannot be read: no answer, no name, or no route for its read', async () => {
-    const at = (read: string) => ({ id: datumWords('Categoría', { refers: namedBy(read) }) });
-    expect(await said({ id: CATEGORY }, at('inventory.category.get'))).toEqual([`Categoría: ${CATEGORY}`]);
-    expect(await said({ id: CATEGORY }, at('inventory.category.get'), { 'inventory.category.get': { name: '' } })).toEqual([`Categoría: ${CATEGORY}`]);
-    call.mockClear();
-    expect(await said({ id: CATEGORY }, at('combo.group.get'), { 'combo.group.get': { name: 'x' } })).toEqual([`Categoría: ${CATEGORY}`]);
-    expect(reads()).toEqual([]);
+  it('are a hold set aside by its table, whom and when, read with who set it aside, never by its reference', async () => {
+    const fields = {
+      source: datumWords('Origen', { options: { manual: 'A mano' } }),
+      source_ref: datumWords('Retención', { refers: { ...namedBy('table.hold.find', ['label'], { within: ['source'] }), param: 'source_ref' } }),
+    };
+    const reference = '4e8c5c35-0b41-4e38-92e4-b33b07837010';
+    expect(await said({ source: 'manual', source_ref: reference }, fields, { source_ref: '12 (Sala) · Pedro · 1 ene 2027, 21:00–23:00' })).toEqual([
+      'Origen: A mano',
+      'Retención: 12 (Sala) · Pedro · 1 ene 2027, 21:00–23:00',
+    ]);
+    expect(reads()).toEqual([named('source_ref', reference, '{"source":"manual"}')]);
+  });
+
+  it('are a record by its name though its read has no route of its own, and by its number', async () => {
+    const fields = { id: datumWords('Plato', { refers: namedBy('combo.option.get') }), number: datumWords('Cita', { refers: namedBy('appointment.appointment.find') }) };
+    expect(await said({ id: CATEGORY, number: 42 }, fields, { id: 'Tarta de queso', number: 'Ana · 2 ene, 9:00' })).toEqual(['Plato: Tarta de queso', 'Cita: Ana · 2 ene, 9:00']);
+    expect(reads()).toEqual([named('id', CATEGORY), named('number', '42')]);
+  });
+
+  it('say once a record another datum of its object names: its id, not the words said beside it', async () => {
+    const method = datumWords('Medio', { refers: namedBy('sale.payment_method.find', ['name'], { unless: ['method_id'] }) });
+    const fields = { payments: datumWords('Pagos', { fields: { method_id: datumWords('Medio', { refers: namedBy('sale.record.get') }), method } }) };
+    const names = { 'payments.method_id': 'Efectivo', 'payments.method': 'Tarjeta' };
+    expect(await said({ payments: [{ method_id: CATEGORY, method: 'cash' }, { method: 'card' }] }, fields, names)).toEqual(['Pagos: Medio: Efectivo, Medio: Tarjeta']);
+  });
+
+  it('are as sent when a record cannot be read: no answer or no name', async () => {
+    const fields = { id: datumWords('Categoría', { refers: namedBy('inventory.category.get') }) };
+    expect(await said({ id: CATEGORY }, fields)).toEqual([`Categoría: ${CATEGORY}`]);
+    expect(await said({ id: CATEGORY }, fields, { id: '' })).toEqual([`Categoría: ${CATEGORY}`]);
+    expect(await said({ id: CATEGORY }, fields, { id: null })).toEqual([`Categoría: ${CATEGORY}`]);
   });
 
   it('hide a secret and write a figure with its decimals as the language does', async () => {
@@ -111,7 +139,7 @@ describe('the currency of an amount', () => {
   it('is the one of the record it names', async () => {
     const list = datumWords('Tarifa', { currency: { read: 'pricing.price_list.get', param: 'id', code: 'currency' } });
     const answers = { 'pricing.price_list.get': { currency: 'USD' } };
-    expect(await said({ price: 1250, list_id: 'l1' }, { price, list_id: list }, answers)).toEqual(['Precio: 12,50 $', 'Tarifa: l1']);
+    expect(await said({ price: 1250, list_id: 'l1' }, { price, list_id: list }, {}, answers)).toEqual(['Precio: 12,50 $', 'Tarifa: l1']);
   });
 
   it('is never made up: the amount is as sent when it cannot be known', async () => {

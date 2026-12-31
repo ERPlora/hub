@@ -79,10 +79,17 @@ describe('useMetaSignup', () => {
     expect(connect).not.toHaveBeenCalled();
   });
 
-  it('Meta refusing, with its reason, connects nothing', () => {
+  it('Meta’s window left without finishing is a closed window, never Meta’s words', () => {
     const { signup, connect, state } = start();
     back({ state, error: 'access_denied', error_description: 'Permissions error' });
-    expect(signup.failure.value).toEqual({ reason: 'meta', message: 'Permissions error' });
+    expect(signup.failure.value).toEqual({ reason: 'closed', message: '' });
+    expect(connect).not.toHaveBeenCalled();
+  });
+
+  it('Meta refusing for another reason connects nothing and keeps none of its words', () => {
+    const { signup, connect, state } = start();
+    back({ state, error: 'server_error', error_description: 'Something went wrong' });
+    expect(signup.failure.value).toEqual({ reason: 'meta', message: '' });
     expect(connect).not.toHaveBeenCalled();
   });
 
@@ -96,10 +103,10 @@ describe('useMetaSignup', () => {
   });
 
   it('erplora.com refusing the connection says its reason', async () => {
-    const { signup, state } = start(vi.fn().mockRejectedValue(new Error('Meta did not accept the connection: expired.')));
+    const { signup, state } = start(vi.fn().mockRejectedValue(new Error('Meta did not accept the connection: nothing was connected. Try again.')));
     back({ state, code: 'AQD' });
     await vi.runAllTimersAsync();
-    expect(signup.failure.value).toEqual({ reason: 'connect', message: 'Meta did not accept the connection: expired.' });
+    expect(signup.failure.value).toEqual({ reason: 'connect', message: 'Meta did not accept the connection: nothing was connected. Try again.' });
     expect(signup.step.value).toBe('idle');
   });
 

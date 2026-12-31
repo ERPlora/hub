@@ -39,9 +39,10 @@ function timing(table: TableOut, options: FloorViewOptions): Timing {
   };
 }
 
-function bill(table: TableOut, options: FloorViewOptions): string | undefined {
-  if (table.status !== 'occupied' || typeof table.amount !== 'number' || !options.money) return undefined;
-  return formatMoney(table.amount, options.locale, options.money);
+/** What the open checks of an occupied table add up to, in the business's currency; nothing while it is not known. */
+export function tableBill(table: TableOut, locale: string, money: Money | undefined): string | undefined {
+  if (table.status !== 'occupied' || typeof table.amount !== 'number' || !money) return undefined;
+  return formatMoney(table.amount, locale, money);
 }
 
 interface Spoken {
@@ -81,7 +82,7 @@ export function floorView(table: TableOut, options: FloorViewOptions): FloorTabl
   const holder = holdName(table.hold, t('table.erasedCustomer'));
   const pax = table.status === 'occupied' ? t('table.floor.paxOf', { guests: table.guests ?? 0, capacity: table.capacity }) : t('table.pax', { count: table.capacity });
   const short = time.timed ? elapsed(minutes) : table.status === 'reserved' && holdTime ? holdTime : statusLabel;
-  const amount = bill(table, options);
+  const amount = tableBill(table, options.locale, options.money);
   return {
     id: table.id,
     number: table.number,

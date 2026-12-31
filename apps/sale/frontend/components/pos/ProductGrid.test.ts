@@ -67,6 +67,13 @@ describe('ProductGrid', () => {
     expect(reason.find('pos-grid-empty').text()).toBe('Inventory is not active.');
   });
 
+  it('with tiles before the products («All» with services or menus), no product says nothing; the open price stays', async () => {
+    const m = await setup({ products: [], hasLead: true });
+    expect(m.find('pos-grid-empty').exists()).toBe(false);
+    expect(m.find('pos-open-price-tile').exists()).toBe(true);
+    expect((await setup({ products: [], hasLead: true, emptyText: 'Inventory is not active.' })).find('pos-grid-empty').exists()).toBe(false);
+  });
+
   it('with a category, the tiles of the others stay mounted, hidden; none of it says «No products.»', async () => {
     const products = [product({ id: 'p1', category_ids: ['drinks'] }), product({ id: 'p2', category_ids: ['food'] })];
     const m = await setup({ products, category: 'food' });

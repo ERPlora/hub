@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The notice of a product's, a service's or a set menu's form (INVENTORY-F30/F31, SERVICE-F34/F35, COMBO-F14) once the
 // record saved and its photo did not: the form's own sentence, handed the server's reason (or «The photo could not be
-// saved. Try again.»), and «Retry», which the form answers by saving again: what was changed since and the photo.
+// saved. Try again.»), and «Retry», which the form answers by saving again: what was changed since and the photo. It
+// answers «Save» at the foot of the form, far from where it is painted, so it comes into view when it comes up.
 // Hooks (`testid`): `-photo-failed` and `-photo-retry`.
 import { InlineFeedback } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
@@ -30,6 +31,7 @@ const reason = computed(() => props.failure?.reason || t('base.imageField.notSav
   <InlineFeedback
     v-if="failure"
     tone="warning"
+    answers
     :data-testid="`${testid}-photo-failed`"
   >
     <slot :reason="reason" />

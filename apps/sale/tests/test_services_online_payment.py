@@ -329,7 +329,8 @@ def test_the_filter_searches_the_names_it_shows_and_comes_in_pages(online):
 
 def test_the_filter_asks_what_the_list_of_methods_asks():
     op, listed = get("sale.sale.payment_methods"), get("sale.payment_method.list")
-    assert (op.kind, op.permission, op.ai, op.expose_api) == ("query", listed.permission, INTERNAL, False)
+    assert (op.kind, op.permission, op.expose_api) == ("query", listed.permission, False)
+    assert assistant.tools.is_tool(op)
 
 
 def test_the_assistant_s_card_names_it_as_the_screen_does(online):

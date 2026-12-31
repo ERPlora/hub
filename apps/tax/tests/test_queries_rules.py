@@ -110,6 +110,28 @@ def test_a_component_comes_right_after_its_root(no_seed):
     assert [row.id for row in rules().rows] == [first.id, surcharge.id, second.id]
 
 
+def test_by_category_the_rules_follow_the_name_the_column_shows_in_the_reader_language(no_seed):
+    """An own category sorts by its text and a factory one by its label in the reader's language, never by its key
+    (food.takeaway would come before retail.alcohol); a component stays right under its root both ways."""
+    on_takeaway = rule(category("food.takeaway", "Takeaway food"), "10")
+    retail = category("retail.alcohol", system=True)
+    on_retail = rule(retail, "21")
+    surcharge = rule(retail, "5.2", parent=on_retail, tax_type="surcharge")
+
+    def order(language="en", direction="asc"):
+        return [row.id for row in rules(language=language, dir=direction).rows]
+
+    assert order() == [on_retail.id, surcharge.id, on_takeaway.id]
+    assert order(direction="desc") == [on_takeaway.id, on_retail.id, surcharge.id]
+    assert order("es") == [on_takeaway.id, on_retail.id, surcharge.id]  # «Takeaway food» before «Venta — alcohol…»
+
+
+def test_rules_tied_on_another_column_follow_the_name_of_their_category(no_seed):
+    on_takeaway = rule(category("food.takeaway", "Takeaway food"), "10")
+    on_retail = rule(category("retail.alcohol", system=True), "10")
+    assert [row.id for row in rules(sort="rate_pct").rows] == [on_retail.id, on_takeaway.id]
+
+
 def test_only_a_component_says_its_component_the_label_a_root_names_its_breakdown_with_is_none(no_seed):
     generic = category("product.generic")
     root = rule(generic, "21", component_label="IVA")

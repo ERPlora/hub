@@ -722,7 +722,7 @@ If it fails: like VERIFACTU-F13.
 Involved: INVOICE-F07, INVOICE-F08, INVOICE-F09, INVOICE-F10
 
 ### VERIFACTU-F15 Send the record to the AEAT and collect its answer
-<!-- from WORKBOOK.md sha256:c81086679c55 -->
+<!-- from WORKBOOK.md sha256:c0284b61efc0 -->
 Status: done — the same server that seals it sends it through the SaaS gateway; without `VERIFACTU_GATEWAY_URL` the records wait in the queue
 Actor: system
 Screen: none
@@ -733,9 +733,11 @@ Steps:
    chain if the AEAT's wait (`TiempoEsperaEnvio`) is over and any of its pending records is due, and gathers its pending
    records in chain order, the earlier ones first, up to 1,000. A chain already being sent is not sent again at the same
    time.
-2. It builds the envelope (the taxpayer, who files if it is ERPlora and, if any already tried to go out before,
-   `Incidencia = S`), validates it against the schema and sends it to ERPlora's gateway, which files it with the
-   AEAT of the records' environment with ERPlora's seal or with your certificate and returns its answer.
+2. It builds the envelope (the taxpayer, who files if it is ERPlora and `Incidencia = S` if it goes out late: any
+   already tried to go out before or has waited so long that it could reach the AEAT past the 240-second margin it
+   allows, like the ticket charged just before the server stopped), validates it against the schema and sends it to
+   ERPlora's gateway, which files it with the AEAT of the records' environment with ERPlora's seal or with your
+   certificate and returns its answer.
 3. With the answer, each record ends "Accepted" (with its CSV), "Accepted with errors" (it is at the AEAT; the code
    is kept), or "Rejected" (with the AEAT's code and message; VERIFACTU-F24). A "duplicate" (3000) of a record the
    AEAT had already accepted counts as accepted. The wait the AEAT asks for is kept in the chain and the next
@@ -777,7 +779,7 @@ the start date, "The end date cannot be before the start date."; neither of the 
 Involved: INVOICE-F16
 
 ### VERIFACTU-F17 See the detail of a record and why it waits
-<!-- from WORKBOOK.md sha256:0b5e68344346 -->
+<!-- from WORKBOOK.md sha256:31d6f5b7f742 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Record detail
@@ -787,12 +789,15 @@ Steps:
    answer and the XML.
 3. If it is not at the AEAT, "Not at the AEAT yet" says why ("ERPlora's sending gateway is not configured on this
    server", "your own certificate is not loaded or has expired", that the AEAT asked to wait until a given time,
-   that the gateway or the AEAT could not be reached) and a single when: if everything it waits for clears by
+   that the gateway or the AEAT could not be reached, or why ERPlora's gateway does not present it, with a sentence
+   for each reason and a general one for an unknown reason, never the gateway's text or a technical error) and a
+   single when: if everything it waits for clears by
    itself (the AEAT asked to wait, no connection, no answer, an AEAT fault), "It goes out by itself with the next
    pass, in order, and declared as late if it failed before. You do not have to do anything."; if it waits for
    something to be resolved (a refusal of the gateway, which is not sent again by itself; the authorisation; the
    route; the server), "It goes out by itself, in order and declared as late, as soon as that is resolved.".
-   Below, the "Next attempt".
+   Below, the "Next attempt": the time it really goes out, never before the time until which the AEAT asked to
+   wait. The "Next attempt" column of **Contingency** says the same time.
 4. In a business outside Spain it only says "this business is not in Spain: VeriFactu is only for businesses in
    Spain, so nothing is sent to the AEAT", with no next attempt nor buttons to send, correct or cancel:
    it never goes out.

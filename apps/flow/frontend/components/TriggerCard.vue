@@ -8,6 +8,7 @@ import { Combo, type ComboOption, DateTimeField, DecimalInput, serverWhole, Time
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
+import { useNotBrought } from '../composables/useNotBrought';
 import { usePhrasing } from '../composables/usePhrasing';
 import { catalogOptions } from '../lib/catalogOptions';
 import type { DataChoice } from '../lib/document';
@@ -38,6 +39,9 @@ const phrasing = usePhrasing();
 
 const KINDS: readonly TriggerKind[] = ['event', 'schedule', 'at', 'manual'];
 const trigger = computed(() => props.modelValue);
+const notBrought = useNotBrought();
+/** Whether its «Only when…» reads what the last such event did not bring: marked in the column, also closed. */
+const unbrought = computed(() => trigger.value.kind === 'event' && notBrought(trigger.value.filter).length > 0);
 
 const events = computed<ComboOption[]>(() =>
   catalogOptions(props.catalog?.events ?? [], (name) => eventLabel(name, props.catalog, phrasing.value), phrasing.value.locale),
@@ -110,7 +114,7 @@ const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['
 
 <template>
   <div
-    class="flow-node flow-node--trigger"
+    :class="['flow-node flow-node--trigger', { 'flow-node--unbrought': unbrought }]"
     data-node="trigger"
   >
     <div class="flow-card">

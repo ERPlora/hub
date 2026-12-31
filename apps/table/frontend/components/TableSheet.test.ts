@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { click, EMPLOYEE, ionChecked, mountTable, resultFrame, settle } from '../__tests__/mount-table';
-import { NOW, occupied, SETTINGS, tableRow } from '../__tests__/tables';
+import { business, NOW, occupied, SETTINGS, tableRow } from '../__tests__/tables';
 import type { TableOut } from '../operations/floor';
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
 import TableSheet from './TableSheet.vue';
@@ -187,6 +187,22 @@ describe('TableSheet · an occupied table', () => {
     expect(s.el('action-charge')).toBeNull();
     const actions = ['transfer', 'merge', 'split', 'guests', 'park', 'close'];
     expect(actions.filter((action) => s.el(`action-${action}`) !== null)).toEqual(actions);
+  });
+
+  it.each([
+    ['en', 'Bill €42.50', 'Bill €60.00'],
+    ['es', 'Cuenta 42,50 €', 'Cuenta 60,00 €'],
+  ] as const)('says what its checks add up to, as the plan does under a table that has room for it (%s, TABLE-F33)', async (locale, one, both) => {
+    const s = await sheet(occupied(), { locale });
+    await s.live();
+    expect(s.el('bill')).toBeNull();
+    await s.result('base.business.get', business());
+    expect(s.el('bill')?.textContent?.replace(/\u00a0/g, ' ').trim()).toBe(one);
+    s.wrapper.unmount();
+    const t = await sheet({ ...split(), amount: 6000 }, { locale });
+    await t.live();
+    await t.result('base.business.get', business());
+    expect(t.el('bill')?.textContent?.replace(/\u00a0/g, ' ').trim()).toBe(both);
   });
 
   it.each([
