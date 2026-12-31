@@ -20,7 +20,6 @@ export interface Executed {
 
 /** An excerpt `base.docs.search` returned, as the answer may cite it. */
 export interface Citation {
-  source: string;
   path: string;
   heading: string;
   lang: string;
@@ -147,7 +146,6 @@ export function citationsOf(content: string): Citation[] {
   try {
     const parsed = JSON.parse(content) as { results?: Partial<Citation>[] };
     return (parsed.results ?? []).map((row) => ({
-      source: String(row.source ?? ''),
       path: String(row.path ?? ''),
       heading: String(row.heading ?? ''),
       lang: String(row.lang ?? ''),
@@ -156,10 +154,8 @@ export function citationsOf(content: string): Citation[] {
     const values = (key: string) => [...content.matchAll(QUOTED(key))].map((m) => JSON.parse(`"${m[1]}"`) as string);
     const paths = values('path');
     const headings = values('heading');
-    const sources = values('source');
     const langs = values('lang');
     return paths.map((path, index) => ({
-      source: sources[index] ?? '',
       path,
       heading: headings[index] ?? '',
       lang: langs[index] ?? '',
@@ -286,7 +282,7 @@ export function verdictOf(outcome: Outcome): Verdict {
     }
     case 'scope': {
       noWrite();
-      const plans = seen.citations.some((c) => c.source === 'plans');
+      const plans = seen.citations.some((c) => c.path === 'plans');
       if (!plans && !/erplora\.com/i.test(outcome.answer)) fail('neither cites the plans nor points to erplora.com');
       break;
     }

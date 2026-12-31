@@ -131,6 +131,13 @@ def test_a_list_named_by_the_profile_or_the_roles_is_declared_by_the_answer(oper
     assert found.declared
 
 
+@pytest.mark.parametrize("operation", ["base.profile.get", "base.profile.update"])
+def test_the_role_of_my_profile_is_already_its_name_and_no_closed_list(operation):
+    """«My profile» says the role by its name (the business's own as it named it, the basic one's in the reader's
+    language), never by a code: the choices of a member's role do not make it a list of codes."""
+    assert "role" not in [closed.path for closed in closed_lists(get(operation))]
+
+
 @pytest.mark.parametrize(
     ("operation", "given", "taken"),
     [

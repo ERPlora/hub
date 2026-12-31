@@ -79,6 +79,10 @@
     "method": "get",
     "path": "/api/operations/describe"
   },
+  "base.operation.words": {
+    "method": "get",
+    "path": "/api/operations/words"
+  },
   "base.help.get": {
     "method": "get",
     "path": "/api/help"
@@ -1035,6 +1039,10 @@
     "method": "get",
     "path": "/api/sale/refunds/by_key"
   },
+  "sale.record.get": {
+    "method": "get",
+    "path": "/api/sale/records/name"
+  },
   "schedule.week.get": {
     "method": "get",
     "path": "/api/schedule/week"
@@ -1154,6 +1162,10 @@
   "service.service.suggest_image": {
     "method": "get",
     "path": "/api/service/services/image/suggest"
+  },
+  "service.record.get": {
+    "method": "get",
+    "path": "/api/service/records/name"
   },
   "service.catalog.status": {
     "method": "get",
@@ -1610,6 +1622,10 @@
   "invoice.template.logo_remove": {
     "method": "post",
     "path": "/api/invoice/templates/logo/remove"
+  },
+  "invoice.record.get": {
+    "method": "get",
+    "path": "/api/invoice/records/name"
   },
   "online_booking.booking.list": {
     "method": "get",
@@ -4014,5 +4030,25 @@
   "sales_order.order.deliver": {
     "method": "post",
     "path": "/api/sales_order/orders/deliver"
+  },
+  "agent.assignment.list": {
+    "method": "get",
+    "path": "/api/agent/assignments"
+  },
+  "agent.assignment.assign": {
+    "method": "post",
+    "path": "/api/agent/assignments"
+  },
+  "agent.assignment.unassign": {
+    "method": "post",
+    "path": "/api/agent/assignments/unassign"
+  },
+  "agent.prohibition.list": {
+    "method": "get",
+    "path": "/api/agent/prohibitions"
+  },
+  "agent.plan.get": {
+    "method": "get",
+    "path": "/api/agent/plan"
   }
 }

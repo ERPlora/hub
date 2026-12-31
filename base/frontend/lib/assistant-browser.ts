@@ -17,6 +17,7 @@ import { appsOff } from './assistant-apps-off';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
 import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { writeCard } from './assistant-card';
+import { cardWords } from './assistant-card-words';
 import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
@@ -153,7 +154,7 @@ export function assistantBrowser({ me, router, catalog }: AssistantPage, ask?: A
     }
     const keyed = attempts.keyed(asked);
     const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
-    const { accepted } = await confirm(writeCard(shown, summary, businessZoneNow(client)));
+    const { accepted } = await confirm(await writeCard(shown, summary, await cardWords(client, asked.operation)));
     if (!accepted) return cancelled(asked);
     const reply = await called(client, { ...asked, input: withAttachments(keyed, files, attachedContent) }, ask);
     attempts.ended(asked, reply);

@@ -1180,3 +1180,7 @@ msgstr "WhatsApp no está conectado: conecta el número en Ajustes para enviar."
 
 msgid "This Hub cannot reach erplora.com, so nothing can be sent from it."
 msgstr "Este Hub no llega a erplora.com, así que desde él no se puede enviar nada."
+
+#: apps.py
+msgid "Answers your customers: books their appointments and tables and answers questions about your business."
+msgstr "Contesta a tus clientes: reserva sus citas y sus mesas y responde a preguntas sobre tu negocio."
