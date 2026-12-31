@@ -1426,6 +1426,7 @@
           "approve": "Approve",
           "archive": "Archive",
           "assign": "Assign",
+          "unassign": "Unassign",
           "attach": "Apply",
           "auto_close": "Close the sessions due to close by themselves",
           "avatar_remove": "Remove the profile photo",
@@ -1862,7 +1863,9 @@
     },
     "whoActed": {
       "platformDid": "Done by the platform",
-      "platform": "the platform"
+      "platform": "the platform",
+      "agentDid": "ERPlora Agent",
+      "agent": "the ERPlora Agent"
     }
   }
 }

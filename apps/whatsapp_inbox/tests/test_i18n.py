@@ -36,6 +36,7 @@ def visible_texts() -> set[str]:
     config = apps.get_app_config("whatsapp_inbox")
     lazies = [
         *config_texts(config),
+        config.agent_work,
         # The Home's bell and the device's notices (WHATSAPP_INBOX-F09).
         *(counter.label for counter in config.bell),
         *(text for notice in config.notices for text in (*notice.title, *notice.body) if isinstance(text, Promise)),

@@ -761,3 +761,7 @@ msgstr "Contestar ahora"
 
 msgid "An automation is waiting for your answer"
 msgstr "Una automatización espera tu respuesta"
+
+#: apps.py
+msgid "Does the steps of your automations that need to think: it reads, decides and carries on."
+msgstr "Hace los pasos de tus automatizaciones en los que hay que pensar: lee, decide y sigue."

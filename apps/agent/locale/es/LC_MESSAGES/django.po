@@ -1,0 +1,168 @@
+# Spanish translation of the agent app (English is the source).
+msgid ""
+msgstr ""
+"Project-Id-Version: hub-next agent\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+msgid "Agent"
+msgstr "Agente"
+
+msgid "It works for your business when nobody is there: it answers, books and does what you automated."
+msgstr "Trabaja para tu negocio cuando no hay nadie: contesta, reserva y hace lo que automatizaste."
+
+msgid "The agent works for your business when nobody is at the till. You choose the apps it works in: in WhatsApp it answers your customers and books their appointments and tables, and in Automations it does the steps that need to think. What it does is recorded in its name. It never charges, refunds, voids sales or invoices nor sends anything to the tax agency."
+msgstr "El agente trabaja para tu negocio cuando no hay nadie en la caja. Tú eliges las apps en las que trabaja: en WhatsApp contesta a tus clientes y reserva sus citas y sus mesas, y en Automatizaciones hace los pasos en los que hay que pensar. Lo que hace queda apuntado a su nombre. Nunca cobra, devuelve, anula ventas ni facturas ni envía nada a Hacienda."
+
+msgid "See where the agent works and what it never does"
+msgstr "Ver dónde trabaja el agente y qué no hace nunca"
+
+msgid "Assign the agent to an app or remove it"
+msgstr "Asignar el agente a una app o quitarlo"
+
+msgid "app"
+msgstr "app"
+
+msgid "assigned on"
+msgstr "asignado el"
+
+msgid "app of the agent"
+msgstr "app del agente"
+
+msgid "apps of the agent"
+msgstr "apps del agente"
+
+msgid "Money"
+msgstr "Dinero"
+
+msgid "Charge"
+msgstr "Cobrar"
+
+msgid "Taking money needs a person who sees who pays and how."
+msgstr "Cobrar dinero necesita una persona que vea quién paga y cómo."
+
+msgid "Give money back"
+msgstr "Devolver dinero"
+
+msgid "Giving money back cannot be undone: a person of the team decides it."
+msgstr "Una devolución no se puede deshacer: la decide una persona del equipo."
+
+msgid "Void a sale or an open check"
+msgstr "Anular una venta o una cuenta abierta"
+
+msgid "Voiding takes an amount off the day's figures: a person of the team answers for it."
+msgstr "Anular quita un importe de las cifras del día: responde de ello una persona del equipo."
+
+msgid "Invoices and the tax agency"
+msgstr "Facturas y Hacienda"
+
+msgid "Issue an invoice"
+msgstr "Emitir una factura"
+
+msgid "An issued invoice cannot be deleted and is reported to the tax agency."
+msgstr "Una factura emitida no se puede borrar y se comunica a Hacienda."
+
+msgid "Rectify or void an invoice"
+msgstr "Rectificar o anular una factura"
+
+msgid "Correcting an invoice changes what is declared to the tax agency."
+msgstr "Corregir una factura cambia lo que se declara a Hacienda."
+
+msgid "Create VeriFactu records or send them to the tax agency"
+msgstr "Crear registros de VeriFactu o enviarlos a Hacienda"
+
+msgid "A VeriFactu record is final: neither the business nor ERPlora can change it afterwards."
+msgstr "Un registro de VeriFactu es definitivo: después no lo puede cambiar ni el negocio ni ERPlora."
+
+msgid "Submit the representation document"
+msgstr "Presentar el documento de representación"
+
+msgid "It authorises ERPlora before the tax agency: its owner signs and submits it."
+msgstr "Autoriza a ERPlora ante Hacienda: lo firma y lo presenta su titular."
+
+msgid "Keys and permissions"
+msgstr "Claves y permisos"
+
+msgid "Create or renew an API key"
+msgstr "Crear o renovar una clave de API"
+
+msgid "A key lets another system into your business: a person decides who gets it."
+msgstr "Una clave deja entrar a otro sistema en tu negocio: una persona decide a quién se la da."
+
+msgid "Set a PIN"
+msgstr "Poner un PIN"
+
+msgid "A PIN is personal: each person chooses their own."
+msgstr "El PIN es personal: cada uno elige el suyo."
+
+msgid "Approve what needs somebody's yes"
+msgstr "Aprobar lo que espera el sí de alguien"
+
+msgid "A permission is asked so that a person decides: the agent cannot answer for them."
+msgstr "Un permiso se pide para que decida una persona: el agente no puede contestar por ella."
+
+msgid "Save secrets, payment keys or certificates"
+msgstr "Guardar secretos, claves de pago o certificados"
+
+msgid "They are typed or uploaded by whoever keeps them, and never go through the agent."
+msgstr "Los escribe o los sube quien los guarda, y nunca pasan por el agente."
+
+msgid "Connect or change an email account"
+msgstr "Conectar o cambiar una cuenta de correo"
+
+msgid "Whoever controls the mailbox reads the business's mail: a person connects it."
+msgstr "Quien controla el buzón lee el correo del negocio: lo conecta una persona."
+
+msgid "Decide where the agent works"
+msgstr "Decidir dónde trabaja el agente"
+
+msgid "Only the owner or an administrator assigns the agent to an app or removes it."
+msgstr "Solo el propietario o un administrador asigna el agente a una app o lo quita."
+
+msgid "Protected data"
+msgstr "Datos protegidos"
+
+msgid "Read or change a customer's health data"
+msgstr "Ver o cambiar los datos de salud de un cliente"
+
+msgid "Allergies and other health data have special protection by law: only your team sees them."
+msgstr "Las alergias y los demás datos de salud tienen una protección especial por ley: solo los ve tu equipo."
+
+msgid "Empty the business"
+msgstr "Vaciar el negocio"
+
+msgid "It deletes the data of your apps: only the owner does it."
+msgstr "Borra los datos de tus apps: solo lo hace el propietario."
+
+msgid "Export a copy of the business or link to its download"
+msgstr "Exportar una copia del negocio o dar el enlace para descargarla"
+
+msgid "A copy takes your data out of ERPlora: a person decides who gets it."
+msgstr "Una copia saca tus datos de ERPlora: una persona decide a quién se la da."
+
+msgid "This business has no agent: its plan does not include it."
+msgstr "Este negocio no tiene agente: su plan no lo incluye."
+
+#, python-format
+msgid "The agent is not assigned to %(app)s."
+msgstr "El agente no está asignado a %(app)s."
+
+#, python-format
+msgid "The agent has no operation “%(name)s”."
+msgstr "El agente no tiene la operación «%(name)s»."
+
+#, python-format
+msgid "The agent never does this: %(title)s. %(reason)s"
+msgstr "El agente nunca hace esto: %(title)s. %(reason)s"
+
+msgid "The agent has no work in this app."
+msgstr "El agente no tiene trabajo en esta app."
+
+msgid "Your plan does not include the agent"
+msgstr "Tu plan no incluye el agente"
+
+msgid "A demo has no agent"
+msgstr "Una demo no tiene agente"
