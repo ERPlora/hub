@@ -16,6 +16,7 @@ from apps.reservation import engine, events
 from apps.reservation.models import Reservation
 from apps.reservation.queries.business import business_now, starts_at
 from apps.reservation.queries.gate import in_service
+from apps.reservation.queries.judging import refuse
 from apps.reservation.queries.reservations import unconfirmed
 from apps.reservation.schemas.fields import DeletedOut, NoIn
 from apps.reservation.schemas.reservations import (
@@ -25,7 +26,7 @@ from apps.reservation.schemas.reservations import (
     ReservationRefIn,
     ReservationSeatedOut,
 )
-from apps.reservation.services.gate import lock_book, refuse
+from apps.reservation.services.gate import lock_book
 from apps.reservation.services.other_apps import status_changed, sync_hold
 from apps.reservation.services.reservations import _loaded, _named
 from apps.reservation.services.seating import check_is_open, seat_at_table

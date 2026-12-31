@@ -3,38 +3,27 @@
 from typing import Any
 
 from django.utils import timezone
-from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict
 from live.assistant import label
 from live.operations import get, operation
 from live.outbox import record_event
 from pydantic import ValidationError
 
-from apps.reservation import engine, events
+from apps.reservation import events
 from apps.reservation.models import Reservation
-from apps.reservation.queries.guests import card_of_phone, phone_names
+from apps.reservation.queries.guests import card_of_phone, phone_names, typed_phone
+from apps.reservation.queries.judging import SLOT_FIELDS, Change, judge_booking, judged_change
 from apps.reservation.queries.reservations import find_reservation, reservation_out
 from apps.reservation.queries.said import choose_table
 from apps.reservation.schemas.reservations import ReservationIn, ReservationOut, ReservationPatchIn, ReservationRefIn
 from apps.reservation.services.attempts import reservation_before
-from apps.reservation.services.gate import judge, lock_book
-from apps.reservation.services.guests import _guest_contact, booking_card, typed_phone
+from apps.reservation.services.gate import lock_book
+from apps.reservation.services.guests import _guest_contact, booking_card
 from apps.reservation.services.other_apps import drop_hold, status_changed, sync_hold
 from apps.reservation.services.writes import S, _stamp
 from base.assistant import card_order
 from base.attempts import attempt_of
 
-#: What a reservation may still change once seated, completed, cancelled or not shown.
-NOTES_ONLY = {"notes", "internal_notes"}
-NOT_EDITABLE = _("This reservation can no longer change: only its notes.")
-STAFF_ONLY = _(
-    "The table and the restaurant's internal notes are set by the restaurant: they cannot be changed from the "
-    "guest's own booking."
-)
-#: What only the restaurant sets on a booking, never a channel acting for the guest, booking a full slot anyway
-#: included.
-STAFF_ONLY_FIELDS = ("table_id", "table", "zone", "no_table", "internal_notes", "overbook")
 #: The data that say for whom a booking is: the customer card, by its id or as said, else the guest's name.
 FOR_WHOM = ("customer_id", "customer", "guest_name")
 CREATE = "reservation.reservation.create"
@@ -134,18 +123,7 @@ def create_reservation(ctx: OperationContext, data: ReservationIn) -> dict:
         phone = card.phone or phone
         # Named by her phone alone: under her card's name (a guest who books herself: her phone, on a new card).
         name = name or card.name
-    request = engine.Request(
-        date=data.date,
-        time=data.time,
-        party_size=data.party_size,
-        duration_minutes=minutes,
-        source=data.source,
-        check_contact=True,
-        overbook=data.overbook,
-        phone=phone,
-        email=email,
-    )
-    judge(ctx, settings, request, table)
+    judge_booking(ctx, settings, data, (phone, email), table)
     confirmed = settings.auto_confirm
     reservation = Reservation(
         customer=card,
@@ -188,11 +166,6 @@ def created_event(ctx: OperationContext, reservation: Reservation) -> None:
     )
 
 
-#: What a change may send, and what of it the gate judges again.
-SLOT_FIELDS = ("date", "time", "party_size", "duration_minutes")
-CONTACT_FIELDS = ("guest_name", "guest_phone", "guest_email")
-
-
 @operation(
     "reservation.reservation.update",
     kind="command",
@@ -217,91 +190,45 @@ CONTACT_FIELDS = ("guest_name", "guest_phone", "guest_email")
         "changes; the change passes the same gate as booking. A confirmed reservation moves its hold on the floor plan. "
         "Once seated, completed, cancelled or not shown, only its notes change.",
         "risk": "normal",
-        "check": ("reservation.reservation.find", "reservation.reservation.new_table"),
+        "check": (
+            "reservation.reservation.find", "reservation.reservation.new_table", "reservation.reservation.check_change"
+        ),
     },
 )
-def update_reservation(ctx: OperationContext, data: ReservationPatchIn) -> dict:  # noqa: C901
+def update_reservation(ctx: OperationContext, data: ReservationPatchIn) -> dict:
     settings = lock_book()
     reservation = _named(ctx, data)
-    if data.on_behalf_of is not None and any(
-        getattr(data, field) not in (None, False) for field in STAFF_ONLY_FIELDS
-    ):
-        raise Conflict(str(STAFF_ONLY), code="reservation.staff_only_field")
-    sent = data.model_fields_set - {"id", "guest", "day", "zone", "on_behalf_of"}
-    changes: dict[str, Any] = {
-        field: getattr(data, field)
-        for field in (*SLOT_FIELDS, *CONTACT_FIELDS, "notes", "internal_notes")
-        if field in sent and getattr(data, field) is not None
-    }
-    if "guest_phone" in changes:
-        # First, as in booking (RESERVATION-F06): a phone that is not a number is said before the table or the
-        # gate; and before the comparison, so the same number typed another way is no change.
-        changes["guest_phone"] = typed_phone(ctx, changes["guest_phone"])
-    old_table = reservation.table
-    new_table = old_table
-    if data.no_table:
-        new_table = None
-    elif data.table_id is not None or data.table:
-        new_table = choose_table(data.table_id, data.table, data.zone)
-    changes = {
-        field: value
-        for field, value in changes.items()
-        if getattr(reservation, field) != value
-    }
-    table_changed = (new_table.pk if new_table else None) != reservation.table_id
-    if reservation.status not in (S.PENDING, S.CONFIRMED) and (
-        set(changes) - NOTES_ONLY or table_changed
-    ):
-        raise Conflict(str(NOT_EDITABLE), code="reservation.not_editable")
-    judged = set(changes) & set(SLOT_FIELDS) or table_changed
-    for field, value in changes.items():
-        setattr(reservation, field, value)
-    reservation.table = new_table
-    if judged:
-        request = engine.Request(
-            date=reservation.date,
-            time=reservation.time,
-            party_size=reservation.party_size,
-            duration_minutes=reservation.duration_minutes,
-            source=judged_as(reservation, data),
-            check_when=bool({"date", "time"} & set(changes)),
-            overbook=data.overbook,
-        )
-        judge(ctx, settings, request, new_table, exclude=(reservation.pk,))
-    if not changes and not table_changed:
+    change = judged_change(ctx, settings, data, reservation)
+    if not change.fields and not change.table_changed:
         return _loaded(ctx, reservation)
+    old_table, reservation.table = reservation.table, change.table
+    for field, value in change.fields.items():
+        setattr(reservation, field, value)
     _stamp(reservation, ctx)
     reservation.save()
-    told = {
-        field: (
-            value.isoformat()
-            if field == "date"
-            else f"{value:%H:%M}"
-            if field == "time"
-            else value
-        )
-        for field, value in changes.items()
-        if field in (*SLOT_FIELDS, "guest_name")
-    }
-    if table_changed:
-        told["table_id"] = str(new_table.pk) if new_table else None
+    told = _told(change)
     record_event(ctx, events.RESERVATION_UPDATED, {"id": str(reservation.pk), **told})
-    if reservation.status == S.CONFIRMED and (told or table_changed):
-        if new_table is None and old_table is not None:
+    if reservation.status == S.CONFIRMED and told:
+        if change.table is None and old_table is not None:
             drop_hold(ctx, reservation)
         else:
             sync_hold(ctx, reservation, S.CONFIRMED)
     return _loaded(ctx, reservation)
 
 
+def _told(change: Change) -> dict[str, Any]:
+    """What the event of a change says of it: the day, the time, the guests, the duration, her name and the table."""
+    as_text = {"date": lambda day: day.isoformat(), "time": lambda at: f"{at:%H:%M}"}
+    told = {
+        field: as_text.get(field, lambda value: value)(value)
+        for field, value in change.fields.items()
+        if field in (*SLOT_FIELDS, "guest_name")
+    }
+    if change.table_changed:
+        told["table_id"] = str(change.table.pk) if change.table else None
+    return told
+
+
 def _named(ctx: OperationContext, data: ReservationRefIn) -> Reservation:
     """The reservation the input names, locked; on the guest's behalf, only hers (``find_reservation``)."""
     return find_reservation(ctx, data, lock=True)
-
-
-def judged_as(reservation: Reservation, data: ReservationPatchIn) -> str:
-    """Whose rules judge a change (duda 8): the staff's, whatever the booking's origin; on the guest's behalf,
-    those of a guest who books herself."""
-    if data.on_behalf_of is None:
-        return Reservation.Source.PHONE
-    return reservation.source if reservation.source in engine.GUEST_SOURCES else Reservation.Source.WHATSAPP
