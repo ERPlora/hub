@@ -254,7 +254,7 @@ test('KITCHEN-F01: the printer of a station is one of the business’s, chosen i
     const form = page.locator('ion-modal[data-testid=kitchen-station-form]');
     await form.locator('[data-testid=kitchen-station-form-name] input').fill(PASTRY);
     const select = form.locator('[data-testid=kitchen-station-form-printer_name]');
-    await expect(select).toContainText('Printer of its function');
+    await expect(select).toContainText('Printer of its role');
     await select.click();
     await expect(page.locator('ion-popover.select-popover ion-radio').filter({ hasText: PRINTER })).toBeVisible();
     await page.keyboard.press('Escape');

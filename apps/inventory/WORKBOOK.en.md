@@ -101,7 +101,7 @@ but not the quantity left on the till, which does not exist here. Also:
 - **Sales** does not depend on Inventory. With both on, the till sells from this catalog and the sale
   lowers the stock (INVENTORY-F21). **Kitchen** does need Inventory: it decides what goes to each
   station by product and by category.
-- **Printing**, only for the barcode label: a printer with the "Label" function (INVENTORY-F25).
+- **Printing**, only for the barcode label: a printer with the "Label" role (INVENTORY-F25).
 - When Inventory is turned on, the business receives the units of measure (unit, kilo, gram, tonne,
   litre, millilitre, minute and hour), and the "Finish setting up your business" list asks for the first
   product (INVENTORY-F28).
@@ -1070,15 +1070,15 @@ Steps:
    goes to someone else, who opens it as it is, and Back closes it.
 2. Tap "Print barcode".
 3. The label (name, barcode and price) goes to Printing's queue, to the printer with the "Label"
-   function, and the card says which one it went to ("Sent to Counter."), with the notice in view even when scrolled
+   role, and the card says which one it went to ("Sent to Counter."), with the notice in view even when scrolled
    down to the code. The device that collects that printer's jobs
    prints it; if no device prints it now, the card says the label waits in its queue until the one next to it is on
    and set up in Printing → Devices ("In Counter's queue, but no device is printing now: …"), never "Sent to …". Each
    tap prints one label.
-4. If no printer has the "Label" function, the label waits in the queue and the card says so: "The
-   label is waiting in the print queue: no printer has the «Label» function. Give it to one in
+4. If no printer has the "Label" role, the label waits in the queue and the card says so: "The
+   label is waiting in the print queue: no printer has the “Label” role. Give it to one in
    Printing.".
-In: the product's SKU, name and price; the printer with the "Label" function, from Printing. It can also
+In: the product's SKU, name and price; the printer with the "Label" role, from Printing. It can also
 be asked for through the assistant ("print the shampoo's label") or through the API. If no device that is on prints
 that queue, the assistant says the label waits in the queue and will come out when a device set up to print it does,
 never that it has printed it.
@@ -1636,7 +1636,7 @@ data of whoever caused it.
 | Taxes | Recognise the text of a CSV's tax column: the key, the name in any language or a learnt text | F09, F10 | `tax.alias.resolve` |
 | Taxes | Create a tax category or learn a text from the import | F09 | `tax.category.create`, `tax.alias.create` |
 | Sales | The number of a sale's ticket or invoice, for a movement's Reference | F16 | `sale.sale.get` |
-| Printing | Send the label to the printer with the "Label" function | F25 | `printing.job.create` |
+| Printing | Send the label to the printer with the "Label" role | F25 | `printing.job.create` |
 | Platform | The business's currency (its country's; in ERPlora's own hub, that of its issuer's country), to write the CSV's prices and costs, read them when importing and put it on the label | F09, F11, F25 | `base.business.get` |
 | Platform | The title of the library image set on an item, so the assistant's card names it by its title and not by its reference | F30 | `base.catalog_image.get` |
 

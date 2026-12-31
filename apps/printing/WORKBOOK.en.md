@@ -713,9 +713,9 @@ Steps:
    The printer and the job said in words are looked for before the card is shown, as the action will look for them,
    and the card says the one it found, never the words said: "test the zza-cocina" says "ZZA-Cocina", and "retry
    t-000123", the job as the queue titles it ("Receipt T-000123"; of several jobs with that number, the newest,
-   which is the one the action takes). Asked for by its function ("the kitchen one") or by a name the business does
+   which is the one the action takes). Asked for by its role ("the kitchen one") or by a name the business does
    not have, the card comes with the name of its own ("ZZA-Cocina"), and it never comes for a printer or a job the
-   business does not have nor, when choosing the printer of a function, for one of another function or an inactive
+   business does not have nor, when choosing the printer of a role, for one of another role or an inactive
    one. If it does not know which one it is, it asks. The "yes" holds only for what the card showed: if another job
    with that number arrives first, it retries or cancels none and shows the card again.
 3. What it leaves in a queue no device that is on prints (none set up with that printer, or the one
@@ -839,7 +839,7 @@ Steps:
 In: the printer.
 Out: its state, how many jobs are waiting and since when, when it last printed and its last
 error.
-If it fails: with a name the business does not have, it says which ones it has, by their name and their function:
+If it fails: with a name the business does not have, it says which ones it has, by their name and their role:
 "There is no printer called “Cocina”. The business's printers: “ZZA-Barra” (Receipt) and “ZZA-Cocina” (Kitchen).".
 Involved: PRINTING-F01
 
