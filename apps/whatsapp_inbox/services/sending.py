@@ -24,7 +24,7 @@ from apps.whatsapp_inbox.queries.channel import channel, send_blocked
 from apps.whatsapp_inbox.queries.conversations import find_conversation
 from apps.whatsapp_inbox.queries.messages import MESSAGE_NOT_FOUND, message_out
 from apps.whatsapp_inbox.queries.reads import e164, live_conversations, preview
-from apps.whatsapp_inbox.queries.reasons import NOT_CONNECTED
+from apps.whatsapp_inbox.queries.reasons import NOT_CONNECTED, WINDOW_CLOSED
 from apps.whatsapp_inbox.queries.scheduled_pending import ON_ITS_WAY
 from apps.whatsapp_inbox.queries.templates import live_templates
 from apps.whatsapp_inbox.schemas.messages import MessageOut, MessageRefIn
@@ -44,10 +44,6 @@ from .writes import (
     _only_card_of,
 )
 
-WINDOW_CLOSED = _(
-    "More than 24 hours have passed since the customer's last message: WhatsApp only lets you write to "
-    "them with an approved template."
-)
 NEVER_WROTE = _(
     "This customer hasn't written to you yet: WhatsApp only lets you write to them first with an approved "
     "template. Once they reply, you can write to them freely for 24 hours."

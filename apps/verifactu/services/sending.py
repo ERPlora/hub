@@ -2,6 +2,9 @@
 envelope. A person's sending (VERIFACTU-F21, F25) waits for its answer here, inside its operation; the others wait for
 theirs outside any transaction (``dispatch``)."""
 
+import datetime as dt
+import logging
+
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -31,11 +34,18 @@ from .dispatch import present
 from .sealing import INVALID_RECORD, _build_xml
 from .writes import _config, _event
 
+logger = logging.getLogger(__name__)
+
 SENDING = _("This chain is being sent right now: try again in a moment.")
 AEAT_WAIT = _("The AEAT asked to wait: it goes out by itself at %(at)s.")
 CANNOT_SEND = _(
     "It cannot be sent now: %(why)s. It stays in the queue and goes out as soon as it can."
 )
+#: How far behind its own clock the AEAT takes a record's FechaHoraHusoGenRegistro as current (error 2004 past it).
+AEAT_CLOCK_MARGIN = dt.timedelta(seconds=240)
+#: The oldest a record may be when its envelope is built and still reach the AEAT inside that margin, however long the
+#: call to the gateway lasts.
+ON_TIME = AEAT_CLOCK_MARGIN - dt.timedelta(seconds=gateway.LONGEST_WAIT_SECONDS)
 
 
 def _mark(ctx: OperationContext, records, code: str, detail: str, tally: _Tally) -> int:
@@ -143,10 +153,11 @@ def _due(ctx: OperationContext, batch: list[Record], now, tally: _Tally) -> bool
     return False
 
 
-def _late(control: SendControl, batch: list[Record]) -> bool:
-    """Whether any of ``batch`` tried to leave before: it failed, or the sending that had it never came back."""
+def _late(control: SendControl, batch: list[Record], now) -> bool:
+    """Whether ``batch`` goes out late: any of it tried to leave before (it failed, or the sending that had it never came
+    back), or it may reach the AEAT past its margin (its own sending was lost, the server stopped right after the sale)."""
     lost = control.sending_until is not None and batch[0].created_at < control.sending_until
-    return lost or any(
+    return lost or batch[0].generated_on < now - ON_TIME or any(
         record.attempts or record.wait_reason or record.status == Record.Status.SENT for record in batch
     )
 
@@ -177,7 +188,8 @@ def _envelope(ctx: OperationContext, batch: list[Record], route: str, *, inciden
 def _invalid(ctx: OperationContext, batch: list[Record], error: Exception, tally: _Tally, *, strict: bool) -> None:
     """A defect of ours: the chain stops loudly instead of sending what the AEAT would refuse."""
     if strict:
-        raise Conflict(str(INVALID_RECORD) % {"detail": str(error)}, code="verifactu.invalid_record") from None
+        logger.error("verifactu.sending %s does not pass the schema: %s", batch[0].invoice_number, error)
+        raise Conflict(str(INVALID_RECORD), code="verifactu.invalid_record") from None
     # Told once, as every wait: a pass a minute repeats nothing while the defect stays the same.
     tally.because("xml_invalid", str(error))
     if _mark(ctx, _unsent(batch[0].issuer_nif, batch[0].environment), "xml_invalid", str(error), tally):
@@ -211,7 +223,7 @@ def prepare(
     if not batch or not (strict or _due(ctx, batch, now, tally)):
         tally.waiting += len(batch)
         return None
-    incident = _late(control, batch)
+    incident = _late(control, batch, now)
     try:
         whole = _envelope(ctx, batch, route, incident=incident)
     except (xsd.SchemaError, envelope.UndeclarableRecord) as error:

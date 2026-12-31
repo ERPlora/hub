@@ -974,7 +974,7 @@ If it fails: a new booking with that service is refused (`appointment.service_no
 Involved: SERVICE-F04
 
 ### APPOINTMENT-F27 See the week's agenda
-<!-- from WORKBOOK.md sha256:397689684fc8 -->
+<!-- from WORKBOOK.md sha256:2c0f2144314d -->
 Status: done
 Actor: employee (theirs), manager
 Screen: Agenda (By professional · Week)
@@ -982,7 +982,8 @@ Steps:
 1. In "By professional", tap **Week**: one column per day, from Monday to Sunday, and one row per
    professional; ‹ › moves week by week.
 2. Each day's appointments come in order, one below the other. In "List", **Week** shows the appointments
-   of the seven days.
+   of the seven days: each row says the day, the time and the customer, as the day's list does, on a phone too,
+   where the day and the time go onto two lines.
 In: the week's appointments and the bookable professionals.
 Out: nothing (it only reads).
 If it fails: "The professionals could not be loaded." with **Retry**, instead of the grid.

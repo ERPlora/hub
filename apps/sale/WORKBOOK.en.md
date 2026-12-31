@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:c502ecc27914 -->
+<!-- from WORKBOOK.md sha256:e49b97d839ff -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -168,7 +168,8 @@ tablet) closes the same things in the same order; with nothing open, it goes bac
 Sheets that open on top: open price, amount of a service without a fixed price, note, discount,
 "Void «<article>»", "Park check",
 "Who is serving this check", "You have a check in progress" and the customer search. Empty: "Tap a
-product to add it." and, with no articles, "No products." (or the reason: Inventory is not active).
+product to add it." and, when the tab shows nothing to sell (no articles and, in "All", no services or
+menus), "No products." (or the reason: Inventory is not active).
 Notices above the grid: articles without VAT ("N items cannot be sold…" with "Review the catalogue", only
 for whoever can fix it). Load error: "Error loading the till" with "Retry".
 
@@ -1885,11 +1886,11 @@ Involved: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F
 MODIFIER-F07, MODIFIER-F08, ONLINE_ORDER-F04
 
 ### SALE-F43 Read what was sold line by line
-<!-- from WORKBOOK.md sha256:2c3c86378153 -->
+<!-- from WORKBOOK.md sha256:298ea16c68b0 -->
 Status: done
 Vertical: common
 Actor: employee (the lines of their sales), manager (everyone's)
-Screen: none (Reports and the API read it)
+Screen: none (Reports, the assistant and the API read it)
 Steps:
 1. Reports, to answer "which products sell the most and which the least?" (REPORTS-F01), or an integration through
    the API ask for the lines of the sales with the same filters as the sales list: status, payment, customer,
@@ -1898,8 +1899,8 @@ Steps:
    by the sale's number or its customer, every line of that sale. The sales list's search arrives apart, as the search
    of the sales: a notebook opened with **Analyze** from Sales searching for "Ana" reads the lines of the sales the list
    showed, never a "Banana split" sold to someone else, and the lines' search looks for what was sold within them. The
-   assistant does not read them on their own: that question is asked in the Reports notebook, which calculates over
-   every line and not over a page.
+   assistant reads them to say when and in which sale something was sold; what sells the most is asked in the Reports
+   notebook, which calculates over every line and not over a page.
 2. Each line says its sale (number, business day, time of the charge and status), what was sold (the product, the name
    the receipt prints it with and the product's category; a service or an open price has no product), the quantity,
    the price per unit, the line's discount in %, the line's total, what it counts as sold and who served the sale.
@@ -1918,7 +1919,7 @@ field, as in the sales list.
 Involved: SALE-F28, REPORTS-F01
 
 ### SALE-F44 Share the receipt
-<!-- from WORKBOOK.md sha256:a024114005c7 -->
+<!-- from WORKBOOK.md sha256:753c2cb88ba5 -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all)
@@ -1948,10 +1949,11 @@ VeriFactu record could not be read, and its paper never prints without its QR.")
 PDF cannot be made right now. Try again later.". Inside the app, if the system's share menu does not open, "Could not
 share the receipt: the device’s share menu did not open". If the fallback download fails, the same notice with its
 reason and, inside the app, the app's notice saying why it did not save it. The button can be pressed again.
+Through the assistant: "give me the receipt of sale 20261014-0007 as a PDF" leaves the PDF in the chat to download.
 Involved: SALE-F29, SALE-F34, BASE-F112, HUB_APP-F38 (ERPlora/app)
 
 ### SALE-F45 Send the receipt by email
-<!-- from WORKBOOK.md sha256:236b5b5447dd -->
+<!-- from WORKBOOK.md sha256:9f916873df9e -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all)
@@ -2001,6 +2003,9 @@ business could not be read. Try again in a moment." and it cannot be sent. From 
 has access to, "You cannot send from that address." under "Send from"; if the account asks to check the password, or to
 sign in with Microsoft again if it is a Microsoft one, it is said and nothing goes out; if its server refuses it or does
 not answer, the receipt stays as not sent with its reason, like any sending.
+Through the assistant: "email Pablo the receipt of sale 20261014-0007"; its card says which address it goes to, the
+receipt or the invoice by its number, its customer and its total, and asks to type "CONFIRM", since what leaves cannot be
+called back. What could not be sent draws no card: the assistant says why.
 Involved: SALE-F29, SALE-F34, CUSTOMER-F16, EMAIL_INBOX-F20
 
 ## What the verticals share
@@ -2044,7 +2049,7 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:4bb0e5129378 -->
+<!-- from WORKBOOK.md sha256:f4c997613a57 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -2052,8 +2057,9 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total, what it counts as sold, as the figures do (`revenue`: its total minus its share of what was refunded, 0 when voided), and in quantity (`sold_quantity`: its quantity minus what came back, 0 when voided), and who served the sale; with the sales list's filters, a search by what was sold too, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
 | A whole sale: header, customer with its tax ID and address (on an invoice), lines, payments, VAT breakdown and what was refunded | see sales | F29 | `sale.sale.get` |
 | The business as the paper names it: name, tax ID and lines (address and receipt header); for a sale, those of its fiscal document | see sales | F21, F29 | `sale.letterhead.get` |
-| A sale's ticket or invoice as a PDF: the receipt printer's paper, with its fiscal QR, on an 80 mm strip; with its fiscal document pending or its VeriFactu record unreadable, it is not made and says why; the receipt's window asks for it, it is no tool of the assistant (which reprints the receipt) | see sales | F29, F44, F45 | `sale.sale.pdf` |
+| A sale's ticket or invoice as a PDF: the receipt printer's paper, with its fiscal QR, on an 80 mm strip; with its fiscal document pending or its VeriFactu record unreadable, it is not made and says why; the receipt's window asks for it, and so does the assistant, which leaves it in the chat to download | see sales | F29, F44, F45 | `sale.sale.pdf` |
 | The emails of a sale's receipt, the latest first: to whom (only for whoever sees the customers' contact details), when, whether it left and, if not, why; and the email on its customer's card, the one proposed | see sales | F45 | `sale.email.list` |
+| What would leave with a receipt's email (the document by its number, its customer and its total), or why it cannot leave: what the assistant's card shows and checks; not an assistant tool, with no route in the API | see sales | F45 | `sale.email.check` |
 | The sale recorded with a charge attempt key | see sales | F06 | `sale.sale.by_idempotency_key` |
 | The figures of a period of business days, with the tax its sales were declared with (empty if they mix taxes) | see sales | F28 | `sale.sale.stats` |
 | What was sold today and today's tickets | see sales | F28 | `sale.sale.today` |
@@ -2068,7 +2074,9 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | The POS settings (to edit them) | settings | F34 | `sale.settings.get` |
 | The settings the POS needs to sell | see sales | F01–F05 | `sale.pos_settings.get` |
 | The sections, in their order, with today's VAT | see sales | F09, F35 | `sale.department.list` |
+| One section, by its id or its name | see sales | F35 | `sale.department.get` |
 | The quick notes, in their order | see sales | F13, F36 | `sale.quick_note.list` |
+| One quick note, by its id or its text | see sales | F36 | `sale.quick_note.get` |
 | Today's business day | see sales | F28 | `sale.business_day.get` |
 | For each payment of a sale, what was refunded and what is left, and for each line what already came back | see sales | F31 | `sale.refund.options` |
 | A sale's refunds, with the state and the number of their corrective invoice | see sales | F31 | `sale.refund.list` |

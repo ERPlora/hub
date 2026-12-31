@@ -1413,6 +1413,7 @@
       "card": {
         "confirmWord": "CONFIRM",
         "summary": "What will be done",
+        "summaryExample": "Booking for Marta Ruiz, 4 guests, Thursday 31 December at 21:00, phone 600 123 456",
         "actions": {
           "accept": "Accept",
           "activate": "Activate",
@@ -1493,6 +1494,8 @@
           "link": "Link",
           "link_customer": "Link a customer",
           "link_order": "Link a check",
+          "logo_remove": "Remove the logo",
+          "logo_set": "Change the logo",
           "mark_abandoned": "Mark as abandoned",
           "mark_charged": "Mark as charged",
           "mark_completed": "Mark as completed",

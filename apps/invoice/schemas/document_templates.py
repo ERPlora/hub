@@ -13,8 +13,8 @@ from pydantic import AfterValidator, BeforeValidator, StringConstraints
 from apps.invoice.models_template import NAME_MAX_LENGTH
 from apps.invoice.schemas.blocks import BLOCKS, MAX_BLOCKS, Blocks, BlockOut
 from apps.invoice.schemas.fields import _text
-from base.schemas.assistant import IN_OWN_WORDS, colour, names
-from base.schemas.public_images import ImageUploadIn
+from base.schemas.assistant import AN_ATTACHED_FILE, IN_OWN_WORDS, colour, names
+from base.schemas.public_images import IMAGE_BASE64_MAX, ImageType, ImageUploadIn
 
 COLOR_INVALID = _("That colour is not valid.")
 NOTES_MAX_LENGTH = 2000
@@ -110,9 +110,20 @@ class TemplateUpdateIn(_TemplateFields):
 
 
 class TemplateLogoIn(ImageUploadIn):
-    template_id: UUID = Field(description=TEMPLATE_ID)
+    template_id: UUID = Field(title=A_TEMPLATE_TITLE, description=TEMPLATE_ID, json_schema_extra=A_TEMPLATE)
     filename: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] = Field(
-        description="The name of the image file."
+        title=gettext_noop("File name"), description="The name of the image file."
+    )
+    content_type: ImageType = Field(
+        title=gettext_noop("File type"),
+        description="image/jpeg, image/png or image/webp: from the chat, the one the name of the attached image ends in.",
+        json_schema_extra={"choices_of": "invoice.image_type"},
+    )
+    data_base64: str = Field(
+        max_length=IMAGE_BASE64_MAX,
+        title=gettext_noop("Logo"),
+        description="The image in base64, 5 MB at most; from the chat, the name of the one the person attached.",
+        json_schema_extra=AN_ATTACHED_FILE,
     )
 
 

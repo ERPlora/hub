@@ -92,7 +92,6 @@
       "imageError": "No se ha podido cargar la imagen.",
       "audioError": "No se ha podido cargar la nota de voz.",
       "template": "Plantilla: {name}",
-      "failedReason": "Motivo de Meta: {reason}",
       "permissionExpired": "El permiso de WhatsApp para tu número había caducado.",
       "kinds": {
         "image": "Foto",
@@ -295,7 +294,7 @@
         "connectedHistory": "WhatsApp conectado: {number}. Sus contactos y chats llegan a la bandeja en unos minutos.",
         "blocked": "El navegador no ha dejado abrir la ventana de Meta. Permite las ventanas emergentes de este sitio e inténtalo de nuevo.",
         "closed": "Se ha cerrado la ventana de Meta antes de terminar: no se ha conectado nada.",
-        "metaFailed": "Meta no ha terminado la conexión: {reason}",
+        "metaFailed": "Meta no ha terminado la conexión: no se ha conectado nada. Vuelve a intentarlo.",
         "disconnect": "Desconectar",
         "disconnectTitle": "¿Desconectar el número de WhatsApp?",
         "disconnectMessage": "{number} deja de recibir y enviar mensajes en la bandeja hasta que se vuelva a conectar.",

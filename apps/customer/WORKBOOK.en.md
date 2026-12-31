@@ -685,14 +685,15 @@ Involved: RESERVATION-F22, SERVICE-F29, WHATSAPP_INBOX-F11, EMAIL_INBOX-F21, CHA
 ONLINE_BOOKING-F12, TABLE-F31, ONLINE_ORDER-F17, SALES_ORDER-F14, FLOW-F16, FLOW-F23, FLOW-F24, INVOICE-F26, SALE-F45
 
 ### CUSTOMER-F17 Assign a customer to the sale at the till
-<!-- from WORKBOOK.md sha256:98cc9efce34d -->
+<!-- from WORKBOOK.md sha256:0fb3fb537225 -->
 Status: done — the search is `CustomerSearch` (see "Till customer search · API"); Sales & POS mounts it on its screen
 Actor: everyone
 Screen: Till customer search
 Steps:
 1. On the sale screen tap "Assign customer". If the business requires a customer, charging without one
    opens the search by itself.
-2. The search shows the first 20 cards by name; typing searches like CUSTOMER-F02.
+2. Each time it opens, the search starts empty and shows the first 20 cards by name: what was searched
+   for or added in the sale before does not stay typed. Typing searches like CUSTOMER-F02.
 3. Tap the card: the button starts showing its name and the sale receives a COPY of its tax details
    (name, tax ID, address and country).
 4. **Remove customer** leaves the sale without a customer. On charging, parking, leaving it at the table

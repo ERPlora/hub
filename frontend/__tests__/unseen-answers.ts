@@ -5,8 +5,9 @@
 import { dirname, join } from 'node:path';
 
 import { bound, hubFile, ownFunctions, readWhole, type Reader, SOURCES, walk } from './form-modal-field-names';
-import { isNotice, namesSaidBy, reasonsAt, whileItHasSomethingToSay } from './held-notices';
+import { declaredProps, isNotice, namesSaidBy, reasonsAt, whileItHasSomethingToSay } from './held-notices';
 import { CHANGES, reads } from './held-reasons';
+import { keptRefs } from './kept-refs';
 import { argumentsOf } from './refusal-sinks';
 
 type Element = Parameters<typeof bound>[0];
@@ -66,6 +67,8 @@ interface Press {
   holders: readonly Element[];
   /** What runs: the handler, with the script's own functions it reaches. */
   runs: string;
+  /** What it writes (`writtenBy`). */
+  writes: ReadonlySet<string>;
 }
 
 /** `text` with the bodies of the script's own functions it reaches. */
@@ -88,16 +91,18 @@ function walkWithHolder(nodes: Nodes, visit: (element: Element, holders: readonl
   }
 }
 
-/** Every press of the template (a click, a submit, an event of a component of its own) and what it runs. */
-function pressesOf(nodes: Nodes, script: string): Press[] {
+/** Every press of the template (a click, a submit, an event of a component of its own), what it runs and writes. */
+function pressesOf({ path, nodes, script, readFile }: Component): Press[] {
   const own = ownFunctions(script);
+  const kept = keptRefs(path, script, readFile);
   const found: Press[] = [];
   walkWithHolder(nodes, (element, holders) => {
     for (const p of element.props) {
       if (!('arg' in p) || p.name !== 'on' || !p.exp?.content) continue;
       const event = p.arg?.content ?? '';
       if (CHANGES.test(event) || NOT_A_PRESS.test(event)) continue;
-      found.push({ on: element, holders, runs: reached(p.exp.content, own) });
+      const runs = reached(p.exp.content, own);
+      found.push({ on: element, holders, runs, writes: writtenBy(runs, kept) });
     }
   });
   return found;
@@ -108,12 +113,18 @@ function pressesOf(nodes: Nodes, script: string): Press[] {
 const assignments = (operator: string): RegExp =>
   new RegExp(String.raw`(?<![\w$.]|(?:const|let|var)\s+|:\s*|[(,]\s*)([A-Za-z_$][\w$]*)(?:\.value)?(?:\??\.[\w$]+|\[[^\]]*\])*\s*` + operator, 'g');
 
-/** What `runs` writes: the refs it assigns (`sent.value = …`, `editing = course`) and the commands it runs (`mark.run(…)`),
- *  whose error and answer it writes. */
-function writtenBy(runs: string): Set<string> {
-  const assigned = [...runs.matchAll(assignments(String.raw`(?:=(?![=>])|\+\+|--|[-+*/]=)`))];
+/** What `runs` writes: the refs it assigns (`sent.value = …`, `editing = course`), the commands it runs (`mark.run(…)`),
+ *  whose error and answer it writes, and, when it calls a function of what a composable of the hub handed back
+ *  (`photo.save(saved)`), the refs of `kept` that composable keeps (`photo.failure`). */
+function writtenBy(runs: string, kept: ReadonlySet<string>): Set<string> {
+  const assigned = [...runs.matchAll(assignments(String.raw`(?:=(?![=>])|\+\+|--|[-+*/]=)`))].filter((match) => !EMPTY.test(runs.slice(match.index + match[0].length)));
   const commands = [...runs.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\.(?:run|mutate)\(/g)];
-  return new Set([...assigned.map(([, name]) => name), ...commands.flatMap(([, name]) => [`${name}.error`, `${name}.data`])]);
+  const called = new Set([...runs.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\.(?!run\(|mutate\()[\w$]+\(/g)].map(([, name]) => name));
+  return new Set([
+    ...assigned.map(([, name]) => name),
+    ...commands.flatMap(([, name]) => [`${name}.error`, `${name}.data`]),
+    ...[...kept].filter((name) => called.has(name.split('.')[0]) && name.includes('.')),
+  ]);
 }
 
 const touches = (names: ReadonlySet<string>, written: ReadonlySet<string>): string[] => [...names].filter((name) => written.has(name));
@@ -144,7 +155,7 @@ function typedNames(nodes: Nodes, script: string): Set<string> {
 /** What only a press writes: not what follows what the person types, which a notice would chase key by key. */
 function onlyPressed(nodes: Nodes, script: string, presses: readonly Press[]): Set<string> {
   const typed = typedNames(nodes, script);
-  return new Set(presses.flatMap((press) => [...writtenBy(press.runs)]).filter((name) => !typed.has(name)));
+  return new Set(presses.flatMap((press) => [...press.writes]).filter((name) => !typed.has(name)));
 }
 
 /** Whether the script brings `element` into view itself, by its template ref (`ref="nothingNotice"`). */
@@ -153,17 +164,48 @@ function broughtByItsRef(element: Element, script: string): boolean {
   return !!name && script.split('\n').some((line) => new RegExp(String.raw`(?<![\w$])${name}\b`).test(line) && BRINGS.test(line));
 }
 
+/** A component of the hub as the guard reads it: its file, its template, its script and the components it imports. */
+interface Component {
+  path: string;
+  nodes: Nodes;
+  script: string;
+  imports: Record<string, string>;
+  readFile: Reader;
+}
+
+/** Whether `element` is a notice that does not come into view by itself. */
+const staysWhereItIs = (element: Element, script: string): boolean =>
+  element.tag === 'InlineFeedback' && !has(element, 'answers') && !broughtByItsRef(element, script);
+
+/** The names a notice of the page paints from: what it says and shows up for, or, for a component of the page's own that
+ *  is a notice (`<ImageNotSaved :failure="photo.failure.value">`, whose template is one), what the page hands each prop
+ *  that notice shows up for or says, when it stays where it is. */
+function paintedFrom(element: Element, { path, script, imports, readFile }: Component): Set<string> {
+  if (staysWhereItIs(element, script)) return new Set([...namesSaidBy(element, script), ...reads(bound(element, 'tone') ?? '', script, new Set())]);
+  const component = imports[element.tag];
+  const child = component && !has(element, 'answers') ? readWhole(join(dirname(path), component), readFile) : undefined;
+  if (!child) return new Set();
+  const props = new Set(declaredProps(child.script));
+  const shown = new Set<string>();
+  walkWithHolder(child.template.nodes, (inside, holders) => {
+    if (holders.length > 0 || !staysWhereItIs(inside, child.script)) return;
+    for (const name of namesSaidBy(inside, child.script)) if (props.has(name.replace(/^props\./, ''))) shown.add(name.replace(/^props\./, ''));
+  });
+  const handed = [...shown].map((prop) => bound(element, prop.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)) ?? '');
+  return reads(handed.join(' ; '), script, new Set());
+}
+
 /** The notices a press away from them writes that do not come into view by themselves, by the names they are painted
  *  from. */
-function pressedNotices(nodes: Nodes, script: string, presses: readonly Press[]): string[] {
-  const written = onlyPressed(nodes, script, presses);
+function pressedNotices(page: Component, presses: readonly Press[]): string[] {
+  const written = onlyPressed(page.nodes, page.script, presses);
   const found: string[] = [];
-  walkWithHolder(nodes, (element, holders) => {
-    if (element.tag !== 'InlineFeedback' || has(element, 'answers') || broughtByItsRef(element, script)) return;
-    const names = new Set([...namesSaidBy(element, script), ...reads(bound(element, 'tone') ?? '', script, new Set())]);
+  walkWithHolder(page.nodes, (element, holders) => {
+    const names = paintedFrom(element, page);
+    if (names.size === 0) return;
     const away = presses.filter((press) => !beside(press, element, holders));
-    const said = touches(names, new Set(away.flatMap((press) => [...writtenBy(press.runs)]).filter((name) => written.has(name))));
-    if (said.length > 0 && !(whileItHasSomethingToSay(names) && knowsItsForm(script))) found.push(said.join(', '));
+    const said = touches(names, new Set(away.flatMap((press) => [...press.writes]).filter((name) => written.has(name))));
+    if (said.length > 0 && !(whileItHasSomethingToSay(names) && knowsItsForm(page.script))) found.push(said.join(', '));
   });
   return found;
 }
@@ -184,9 +226,10 @@ const shownBy = (element: Element): string =>
   element.props.flatMap((p) => ('arg' in p && ['if', 'else-if', 'show', 'bind'].includes(p.name) ? [p.exp?.content ?? ''] : [])).join(' ; ');
 
 /** Whether what a press shows (a form, a notice) is next to its button: in it, around it, among the button's siblings, or
- *  in the same row of a list. */
+ *  in the same row of a list. The main button of a window is at its foot, away from what the window holds. */
 function beside(press: Press, shown: Element, holders: readonly Element[]): boolean {
-  if (press.on === shown || holders.includes(press.on) || press.holders.includes(shown)) return true;
+  if (press.on === shown || press.holders.includes(shown)) return true;
+  if (holders.includes(press.on)) return !WINDOWS.has(press.on.tag);
   if (swaps(shown, press, holders)) return true;
   const shared = holders.filter((holder) => press.holders.includes(holder));
   const nearest = shared.at(-1);
@@ -217,15 +260,8 @@ function nameOf(element: Element): string {
   return /^[A-Z]/.test(element.tag) || !testid ? element.tag : `${element.tag}[${testid}]`;
 }
 
-/** The forms a press opens or fills away from its button, which nothing brings into view. */
-interface Component {
-  path: string;
-  nodes: Nodes;
-  script: string;
-  imports: Record<string, string>;
-  readFile: Reader;
-}
 
+/** The forms a press opens or fills away from its button, which nothing brings into view. */
 function pressedForms({ path, nodes, script, imports, readFile }: Component, presses: readonly Press[]): string[] {
   const written = onlyPressed(nodes, script, presses);
   const found = new Set<string>();
@@ -237,7 +273,7 @@ function pressedForms({ path, nodes, script, imports, readFile }: Component, pre
     const own = component ? readFile(join(dirname(path), component)) : undefined;
     for (const press of presses) {
       if (beside(press, element, holders) || BRINGS.test(press.runs) || BRINGS.test(own ?? '')) continue;
-      const handed = touches(names, writtenBy(press.runs)).filter((name) => written.has(name) && (revealed || handsARecord(press.runs, name)));
+      const handed = touches(names, press.writes).filter((name) => written.has(name) && (revealed || handsARecord(press.runs, name)));
       if (handed.length > 0) found.add(nameOf(element));
     }
   });
@@ -264,9 +300,10 @@ export function unseenAnswers(path: string, readFile: Reader): string[] {
     const said = [...reasons].filter((name) => names.has(name));
     if (said.length > 0 && !(whileItHasSomethingToSay(names) && knowsItsForm(script))) found.add(said.join(', '));
   });
-  const presses = pressesOf(template.nodes, script);
-  for (const said of pressedNotices(template.nodes, script, presses)) found.add(said);
-  for (const form of pressedForms({ path, nodes: template.nodes, script, imports: template.imports, readFile }, presses)) found.add(form);
+  const page = { path, nodes: template.nodes, script, imports: template.imports, readFile };
+  const presses = pressesOf(page);
+  for (const said of pressedNotices(page, presses)) found.add(said);
+  for (const form of pressedForms(page, presses)) found.add(form);
   if (marksFields(script) && !knowsItsForm(script)) found.add('useRefusal');
   if (/\buseMissingFields\(/.test(script) && !showsWhatIsMissing(script)) found.add('useMissingFields');
   return [...found].map((what) => `${path}#${what}`);

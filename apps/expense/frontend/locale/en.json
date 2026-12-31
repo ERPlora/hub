@@ -223,6 +223,7 @@
       "markPaid": "Mark as paid",
       "readingAgain": "The document is being read again",
       "loadError": "The expense could not be loaded",
+      "gone": "This expense no longer exists.",
       "downloadFailed": "The document could not be downloaded"
     },
     "live": {

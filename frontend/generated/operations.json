@@ -83,6 +83,14 @@
     "method": "get",
     "path": "/api/operations/words"
   },
+  "base.operation.name": {
+    "method": "get",
+    "path": "/api/operations/name"
+  },
+  "base.operation.reach": {
+    "method": "get",
+    "path": "/api/operations/reach"
+  },
   "base.help.get": {
     "method": "get",
     "path": "/api/help"
@@ -2998,6 +3006,10 @@
   "table.hold.by_reservation": {
     "method": "get",
     "path": "/api/table/holds/by_reservation"
+  },
+  "table.hold.find": {
+    "method": "get",
+    "path": "/api/table/holds/find"
   },
   "table.hold.place": {
     "method": "post",

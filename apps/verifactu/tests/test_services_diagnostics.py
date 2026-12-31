@@ -5,6 +5,7 @@ from django.utils import translation
 
 from apps.invoice.models import Invoice
 from apps.verifactu import gateway
+from apps.verifactu.models.audit import Event
 from apps.verifactu.models.config import Config
 from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, run
@@ -76,3 +77,25 @@ def test_the_test_invoice_is_only_for_the_test_environment(issuer):
         code_of(lambda: run("verifactu.test_invoice.create"))
         == "verifactu.testing_only"
     )
+
+
+def test_the_connection_test_says_why_the_gateway_is_not_ready_in_the_readers_words(issuer, gateway_answers):
+    english = "ERPlora has no usable seal to present with."
+    gateway_answers.set(gateway.Reply(kind=gateway.ANSWERED, ready=False, message=english))
+    with translation.override("es"):
+        result = run("verifactu.diagnostic.run")
+        (refused,) = [reason for reason in result.reasons if reason.code == "refused"]
+        event = Event.objects.get(kind=Event.Kind.CONNECTION_TEST)
+        told = event.message()
+    assert english not in refused.message
+    assert english not in told
+    assert refused.message in told
+
+
+def test_a_gateway_the_connection_test_cannot_reach_is_told_as_unreachable(issuer, gateway_answers):
+    error = "The gateway could not be reached: [Errno 61] Connection refused."
+    gateway_answers.set(gateway.Reply(kind=gateway.UNREACHABLE, message=error))
+    result = run("verifactu.diagnostic.run")
+    assert [reason.code for reason in result.reasons] == ["unreachable"]
+    assert "Errno" not in result.reasons[0].message
+    assert "Errno" not in Event.objects.get(kind=Event.Kind.CONNECTION_TEST).message()

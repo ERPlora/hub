@@ -163,9 +163,8 @@ IN_PERSON = {
     "table.session.link_order",
 }
 
-#: The reads that find what a write takes by the words a person said, by the names that write gives its data, and the
-#: hold a release takes by its reference: no tool and no route, only the card's and the check's (hub#3364); and where
-#: many checks sit at once, which Sales asks. A set:
+#: The reads that find what a write takes by the words a person said, by the names that write gives its data: no tool
+#: and no route, only the card's and the check's (hub#3364); and where many checks sit at once, which Sales asks. A set:
 #: a test that takes an app's operations out and puts them back leaves them in another order in the registry.
 INTERNAL_READS = {
     "table.session.by_orders",
@@ -175,8 +174,10 @@ INTERNAL_READS = {
     "table.zone.find",
     "table.table.new_zone",
     "table.session.customer",
-    "table.hold.find",
 }
+#: The read that names the hold a release takes has a route, for the card of the assistant in the browser, and says
+#: why it is no tool.
+ROUTED_CARD_READ = "table.hold.find"
 #: The writes that check what they take by the words said before their card (``ai={"check": …}``), with the reads that
 #: find it as the write will: words several records fit, or none, draw no card and the model asks which one.
 CHECKED = {
@@ -220,14 +221,15 @@ def test_every_operation_is_a_tool_of_the_assistant():
     # platform's own writes and the read the scheduler asks (permission ``table.system``) are no tool and say none.
     # Where many checks sit at once is no tool either: Sales asks it to name a page of checks, and the model asks
     # by one check.
-    from live.operations import INTERNAL, registry
+    from live.operations import INTERNAL, Hidden, registry
 
     from base.assistant.tools import is_tool
 
     operations = [op for name, op in registry.items() if name.startswith("table.")]
     assert len(operations) == 49
     assert {op.name for op in operations if op.ai is INTERNAL} == INTERNAL_READS
-    operations = [op for op in operations if op.ai is not INTERNAL]
+    assert registry[ROUTED_CARD_READ].ai == Hidden(reason="system")
+    operations = [op for op in operations if op.ai is not INTERNAL and op.name != ROUTED_CARD_READ]
     assert sum(is_tool(op) for op in operations) == 34  # positive control: the platform's 7 are left out
     for op in operations:
         assert isinstance(op.ai, dict) and op.ai.get("description"), op.name

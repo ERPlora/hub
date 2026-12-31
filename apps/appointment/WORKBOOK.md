@@ -922,7 +922,8 @@ Pasos:
 1. En «Por profesional», pulsa **Semana**: una columna por día, de lunes a domingo, y una fila por
    profesional; ‹ › avanza de semana en semana.
 2. Las citas de cada día salen en orden, una debajo de otra. En «Lista», **Semana** enseña las citas de
-   los siete días.
+   los siete días: cada fila dice el día, la hora y la clienta, como la lista del día, también en el teléfono,
+   donde el día y la hora pasan a dos líneas.
 Entra: las citas de la semana y los profesionales reservables.
 Sale: nada (solo lee).
 Si falla: «No se han podido cargar los profesionales.» con **Reintentar**, en lugar de la rejilla.

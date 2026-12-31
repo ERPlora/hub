@@ -712,7 +712,7 @@ msgid "Answer what automations ask employees"
 msgstr "Contestar lo que las automatizaciones preguntan a los empleados"
 
 msgid "Answer what automations ask managers"
-msgstr "Contestar lo que las automatizaciones preguntan a los responsables"
+msgstr "Contestar lo que las automatizaciones preguntan a los encargados"
 
 msgctxt "automation state"
 msgid "Active"
@@ -820,7 +820,7 @@ msgstr "Sale de un paso anterior que no ha corrido"
 
 msgctxt "automation question"
 msgid "The managers"
-msgstr "Los responsables"
+msgstr "Los encargados"
 
 msgctxt "automation question"
 msgid "The employees"

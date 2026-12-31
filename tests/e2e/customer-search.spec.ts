@@ -34,10 +34,13 @@ test('assign a customer, create one from the search, pick the card that has the 
   await expect(preview.locator('[data-testid=customer-search-trigger]')).toHaveText(card.name);
   await page.screenshot({ path: shot('customer-search-assigned') });
 
-  // «+ New customer «…»»: what was typed goes to «Name»; with a phone, created and assigned.
+  // «+ New customer «…»»: what was typed goes to «Name»; with a phone, created and assigned. The search opens
+  // empty, not with the name searched before (hub#5440).
   const newName = e2eName('Till Marta');
+  const searchBox = modal.locator('[data-testid=customer-picker-search] input');
   await preview.locator('[data-testid=customer-search-trigger]').click();
-  await modal.locator('[data-testid=customer-picker-search] input').fill(newName);
+  await expect(searchBox).toHaveValue('');
+  await searchBox.fill(newName);
   await expect(modal.locator('[data-testid=customer-picker-empty]')).toBeVisible();
   await modal.locator('[data-testid=customer-search-quick-add]').click();
   await expect(inputOf(modal, 'customer-search-quick-name')).toHaveValue(newName);
@@ -48,9 +51,11 @@ test('assign a customer, create one from the search, pick the card that has the 
   await expect(snapshot).toContainText(newName);
 
   // A phone that is already a live card's: the card is shown and asked about; nothing is assigned
-  // until the cashier chooses (F12: it may be another person with the same phone).
+  // until the cashier chooses (F12: it may be another person with the same phone). The name typed for the new
+  // card is not left in the search either.
   await preview.locator('[data-testid=customer-search-trigger]').click();
-  await modal.locator('[data-testid=customer-picker-search] input').fill(`${phone.slice(0, 3)} ${phone.slice(3)}`);
+  await expect(searchBox).toHaveValue('');
+  await searchBox.fill(`${phone.slice(0, 3)} ${phone.slice(3)}`);
   await modal.locator('[data-testid=customer-search-quick-add]').click();
   await expect(inputOf(modal, 'customer-search-quick-phone')).toHaveValue(`${phone.slice(0, 3)} ${phone.slice(3)}`);
   await inputOf(modal, 'customer-search-quick-name').fill(e2eName('Should not exist'));

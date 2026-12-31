@@ -61,8 +61,8 @@ class BaseConfig(LiveAppConfig):
     list_exports = {"base.approval.list": {"csv": "base.approval.export"}}
     # Everyone of the hub sees the Home; whoever runs the hub is also told its platform steps and the failed events.
     # Everyone sees and opens the files; whoever runs the hub uploads, renames and deletes them.
-    # «Manage on erplora.com» at the menu's foot: the owner, an administrator and a manager open this business on
-    # erplora.com's panel; a manager does not administer the hub, so it is a permission of its own.
+    # «Manage on erplora.com» at the menu's foot: the owner and an administrator, the ones erplora.com lets manage the
+    # business, open it on its panel (base.permissions.INVITATION_ONLY).
     # The four data permissions (base.sensitive) say which sensitive data a role sees: a manager sees them all, an
     # employee only the customers' contact details, which serving them needs.
     # Owning the business is the owner's alone (base.permissions.OWNER_ONLY): no role but the owner gets it.
@@ -86,7 +86,6 @@ class BaseConfig(LiveAppConfig):
         "hub_manager": [
             "base.view_home",
             "base.view_files",
-            "base.open_management",
             "base.view_costs",
             "base.view_customer_contact",
             "base.view_team_contact",

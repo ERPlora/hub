@@ -27,9 +27,17 @@ export interface HoldByReservationIn {
   reservation_id: string;
 }
 
-export interface HoldReleaseIn {
+export interface HoldRefIn {
   source?: HoldSource;
   source_ref: string;
+}
+
+export type HoldReleaseIn = HoldRefIn;
+
+/** The hold still on that a release takes by its reference, named as the assistant's card names it. */
+export interface HoldFoundOut {
+  id: string;
+  label: string;
 }
 
 export interface HoldOut {
@@ -52,6 +60,7 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     'table.hold.list': { input: HoldListIn; output: Page<HoldListedOut> };
     'table.hold.by_reservation': { input: HoldByReservationIn; output: HoldOut };
+    'table.hold.find': { input: HoldRefIn; output: HoldFoundOut };
     'table.hold.place': { input: HoldPlaceIn; output: HoldOut };
     'table.hold.release': { input: HoldReleaseIn; output: HoldOut };
   }

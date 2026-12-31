@@ -1413,6 +1413,7 @@
       "card": {
         "confirmWord": "CONFIRMAR",
         "summary": "Qué se va a hacer",
+        "summaryExample": "Reserva para Marta Ruiz, 4 personas, el jueves 31 de diciembre a las 21:00, teléfono 600 123 456",
         "actions": {
           "accept": "Aceptar",
           "activate": "Activar",
@@ -1493,6 +1494,8 @@
           "link": "Vincular",
           "link_customer": "Vincular un cliente",
           "link_order": "Vincular una cuenta",
+          "logo_remove": "Quitar el logo",
+          "logo_set": "Cambiar el logo",
           "mark_abandoned": "Marcar como abandonado",
           "mark_charged": "Marcar como cobrada",
           "mark_completed": "Marcar como completado",

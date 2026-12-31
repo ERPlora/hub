@@ -1784,8 +1784,9 @@ Pasos:
    que se usa en los documentos nuevos, o se quedan sin modelo si el borrado era ese.
 7. Por la API y al asistente («haz que los presupuestos nuevos salgan del modelo Reformas», «borra el modelo Obras») se
    ven, se guardan, se eligen para los documentos nuevos y se borran los modelos; un cambio cambia solo lo que se dice.
-   El logo propio de un modelo se sube con el fichero de la imagen, como el del negocio, y no se le pide al asistente;
-   quitarlo le devuelve el del negocio.
+   El logo propio de un modelo se sube con el fichero de la imagen, como el del negocio; al asistente se le adjunta en el
+   chat («ponle este logo al modelo Reformas») y su tarjeta dice el modelo y la imagen. Quitarlo le devuelve el del
+   negocio.
 8. Un presupuesto o una factura a mano hechos por la API o por el asistente nacen del modelo de los documentos nuevos, o
    del que se diga («hazle un presupuesto a Bodas Mar con el modelo Obras: 10 horas a 40 €»): traen sus bloques y su nota
    al pie, salvo los que se envían, que se quedan como se escriben aunque vayan vacíos. Un presupuesto en borrador o
@@ -2070,6 +2071,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Las facturas, con búsqueda, filtros (también las vencidas sin cobrar), orden y páginas (hasta 100) | ver | F16 | `invoice.invoice.list` |
 | Una factura con sus líneas, desglose y enlaces, por su id o su número | ver | F17, SALES_ORDER-F09 | `invoice.invoice.get` |
 | Las facturas que deja la búsqueda y los filtros de la lista, en un Excel (una fila por factura y tipo de impuesto) | ver las de todos | F24 | `invoice.invoice.export` |
+| Lo que suman las facturas de una búsqueda y sus filtros, con IVA: lo facturado, lo que queda por cobrar y lo vencido, con cuántas son | ver (cada uno las suyas) | F16 | `invoice.invoice.totals` |
 | Los ingresos de un periodo: base, IVA y total, facturas y tiques, documentos y su media, pendiente de cobro, el acumulado por día y la comparación con el periodo anterior | ver las de todos | F44, F45, F46 | `invoice.invoice.revenue` |
 | El desglose de los ingresos de un periodo: los últimos 12 meses, la base por tipo de IVA y los cinco mejores clientes | ver las de todos | F45, F46 | `invoice.invoice.revenue_breakdown` |
 | Lo que debe cada cliente: la suma de sus facturas emitidas sin cobrar (menos lo que retiene y lo que restaron sus rectificativas) y lo vencido de ella, de todas sus facturas sea quien sea quien las emitió | ver | SALES_ORDER-F01 | `invoice.invoice.owed` |
@@ -2083,12 +2085,13 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | La rectificativa que emitiría rectificar una factura, sin emitirla ni gastar número (lo que el asistente enseña antes de su confirmación y dentro de ella) | rectificar | F08 | `invoice.invoice.rectification_preview` |
 | El tipo con que empieza una línea tecleada: el general del territorio, de su propia regla en Impuestos (vacío sin ella) | emitir | F03 | `invoice.invoice.line_defaults` |
 | Los productos de Inventario y los servicios de Servicios que puede llevar una partida, con búsqueda y hasta 50: su descripción, su precio sin impuesto, el tipo y la categoría fiscal; de qué catálogos puede tomarlos quien escribe y cuál de las dos apps no está activada | emitir | F47 | `invoice.catalog_item.search` |
-| El tipo con que empieza una línea tecleada en la hoja de un presupuesto, el mismo que en una factura a mano; no es herramienta del asistente | hacer presupuestos | F36 | `invoice.quote.line_defaults` |
-| Los productos y los servicios que puede llevar una partida de un presupuesto, los mismos que en una factura; no es herramienta del asistente | hacer presupuestos | F47 | `invoice.quote.catalog` |
-| El tipo y el recargo de equivalencia que da cada categoría fiscal a una partida en la fecha de la factura; no es herramienta del asistente | emitir | F47 | `invoice.invoice.category_rates` |
-| Lo mismo en la fecha de un presupuesto; no es herramienta del asistente | hacer presupuestos | F29, F47 | `invoice.quote.category_rates` |
+| El tipo con que empieza una línea tecleada en la hoja de un presupuesto, el mismo que en una factura a mano | hacer presupuestos | F36 | `invoice.quote.line_defaults` |
+| Los productos y los servicios que puede llevar una partida de un presupuesto, los mismos que en una factura | hacer presupuestos | F47 | `invoice.quote.catalog` |
+| El tipo y el recargo de equivalencia que da cada categoría fiscal a una partida en la fecha de la factura | emitir | F47 | `invoice.invoice.category_rates` |
+| Lo mismo en la fecha de un presupuesto | hacer presupuestos | F29, F47 | `invoice.quote.category_rates` |
 | Las series, con búsqueda, filtros y páginas | ver | F12, F13 | `invoice.series.list` |
 | El siguiente número de una serie, sin gastarlo | ver | F13 | `invoice.series.peek_next` |
+| El siguiente número de una serie con otro prefijo, formato y número, antes de guardarlos | llevar las series | F13 | `invoice.series.preview` |
 | Una serie, por su id o su código, y cómo se nombra fuera de su pantalla: su código, su año y su nombre | ver | F13 | `invoice.series.get` |
 | Una devolución de Ventas, por su id: la venta que devuelve, lo devuelto y el número de su rectificativa | ver | F09, F10 | `invoice.refund.get` |
 | El nombre del producto o del servicio de una partida, por su id, tal como lo nombran Inventario o Servicios a quien escribe: solo para la tarjeta del asistente; lo que no existe, una app apagada o lo que esa persona no puede leer no se nombra | ver | F47 | `invoice.record.get` |
@@ -2101,10 +2104,11 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Los huecos de la numeración | ver | F15 | `invoice.numbering.gaps` |
 | El libro de números entregados | ver | F15 | `invoice.numbering.allocations` |
 | El emisor y los datos de cobro | ver | F21, F27 | `invoice.issuer.get` |
-| El emisor y los datos de cobro que imprime la hoja de un presupuesto, los mismos; no es herramienta del asistente | ver los presupuestos | F36 | `invoice.quote.issuer` |
+| El emisor y los datos de cobro que imprime la hoja de un presupuesto, los mismos | ver los presupuestos | F36 | `invoice.quote.issuer` |
 | Los presupuestos, con búsqueda, filtros (también los caducados), orden y páginas (hasta 100) | ver los presupuestos | F31 | `invoice.quote.list` |
 | Un presupuesto con sus filas, sus bloques y sus importes, por su id o su número | ver los presupuestos | F31, F36 | `invoice.quote.get` |
 | La numeración de los presupuestos del año: prefijo, formato y el número que llevará el próximo, sin gastarlo | ver los presupuestos | F32 | `invoice.quote_numbering.get` |
+| El número que llevaría el próximo presupuesto con otro prefijo y otro formato, antes de guardarlos | llevar las series | F32 | `invoice.quote_numbering.preview` |
 | El PDF de un presupuesto, en un fichero | ver los presupuestos | F33 | `invoice.quote.pdf` |
 | El A4 de un presupuesto que ya no se escribe tal como lo enseña su página (la de su PDF), servido como página para el marco de la pantalla | ver los presupuestos | F31 | `invoice.quote.page` |
 | Los correos en que se ha enviado un presupuesto (a quién, cuándo, cómo acabó cada uno y si guarda el PDF que llevaba), el correo de la ficha de su cliente y a quién del negocio puede ir | ver los presupuestos | F34, F43 | `invoice.quote_email.list` |
