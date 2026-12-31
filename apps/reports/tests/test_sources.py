@@ -4,10 +4,12 @@ their currency and the moments on the business's clock. Too much data is refused
 
 import datetime as dt
 import types
+from importlib import import_module
 from pathlib import Path
 
 import pytest
 from django.apps import apps as installed
+from django.conf import settings
 from django.utils import timezone
 from live.context import system_context
 from live.meta import LiveAppConfig
@@ -344,6 +346,9 @@ LEDGER_LIST = Operation(
 @pytest.fixture
 def ledger(monkeypatch):
     """A made-up app installed in the Hub and turned on in the business, with one list, which Reports knows nothing of."""
+    # Loading the routes mounts the api.py of every installed app, and this app has no module to look into: they are
+    # loaded before it is installed, so that it does not matter which test of the process would load them first.
+    import_module(settings.ROOT_URLCONF)
     monkeypatch.setitem(installed.app_configs, "ledger", LedgerConfig("ledger", types.ModuleType("ledger")))
     monkeypatch.setitem(registry, LEDGER_LIST.name, LEDGER_LIST)
     AppActivation.objects.create(host=A.key, app="ledger", state="on", chosen=True)
