@@ -8,8 +8,8 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 
 import { api } from './hub-api';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
-import { shown, THREE_SIZES } from './page-on-view';
-import { cleanSalesOrders, customerWithoutGroup, hook, orderPanel, savedOrderOf, shopFor, snapOrder } from './sales-order-helpers';
+import { THREE_SIZES } from './page-on-view';
+import { cleanSalesOrders, customerWithoutGroup, hook, orderPanel, pickCustomer, savedOrderOf, shopFor, snapOrder } from './sales-order-helpers';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 
@@ -31,14 +31,6 @@ test.afterAll(() => {
 const euros = (cents: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(cents / 100);
 const plain = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
 
-async function pick(page: Page, customer: Customer): Promise<void> {
-  await hook(page, 'sales-order-customers-search').locator('input').fill(customer.name);
-  const row = shown(page).locator('[data-testid=sales-order-customers-row]', { hasText: customer.name });
-  await expect(row).toHaveCount(1);
-  await row.click();
-  await expect(hook(page, 'sales-order-customer-name')).toHaveText(customer.name);
-}
-
 async function catalogRow(page: Page, productId: string): Promise<Locator> {
   await hook(page, 'sales-order-products-tabs').locator('ion-segment-button', { hasText: 'Catálogo' }).click();
   const row = hook(page, `sales-order-product-${productId}`);
@@ -57,11 +49,11 @@ async function rowPriceOf(page: Page, productId: string): Promise<string> {
  *  shows for `then`, and the order with its line. */
 async function changeCustomer(page: Page, productId: string, first: Customer, then: Customer) {
   await page.goto(`${A}/sales_order/new`);
-  await pick(page, first);
+  await pickCustomer(page, first);
   await catalogRow(page, productId);
   for (let box = 0; box < 3; box++) await hook(page, `sales-order-product-${productId}-quantity-plus`).click();
   await hook(page, 'sales-order-change-customer').click();
-  await pick(page, then);
+  await pickCustomer(page, then);
   const rowPrice = await rowPriceOf(page, productId);
   const panel = await orderPanel(page);
   return { rowPrice, panel, line: hook(panel, `sales-order-line-${productId}`) };

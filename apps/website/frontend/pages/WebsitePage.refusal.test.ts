@@ -11,9 +11,10 @@ import WebsitePage from './WebsitePage.vue';
 
 const MAP = 'Enter a link that starts with https://.';
 const TAGLINE = 'Too long.';
+const WHATSAPP = "This is not a valid number of the business's country: check the digits or write it with its country code (+44…).";
+const BY_TWO_FIELDS = { code: 'invalid_payload', message: 'Invalid payload', fields: { 'content.location.map_url': MAP, 'content.hero.tagline': TAGLINE } };
 
-async function setup() {
-  const refusal = { code: 'invalid_payload', message: 'Invalid payload', fields: { 'content.location.map_url': MAP, 'content.hero.tagline': TAGLINE } };
+async function setup(refusal: object = BY_TWO_FIELDS) {
   const m = await mountWebsite(WebsitePage, { api: () => Response.json({ error: refusal }, { status: 422 }) });
   const call = await m.live();
   await m.result(call, 'website.site.get', SITE, 1);
@@ -50,6 +51,19 @@ describe('WebsitePage: a refused save', () => {
     expect(seen, 'the folded section of the other field unfolds first').not.toHaveBeenCalled();
     s.wrapper.get('[data-testid="website-section-location"]').element.classList.add('accordion-expanded');
     await vi.waitFor(() => expect(seen.mock.contexts).toEqual([s.field('hero-tagline')]), { timeout: 3000 });
+    seen.mockRestore();
+  });
+
+  it('says the reason of its one refused field only under it, and «Save» goes to that field, not to the notice on top', async () => {
+    const seen = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    const s = await setup({ code: 'invalid_payload', message: WHATSAPP, fields: { 'content.contact.whatsapp': WHATSAPP } });
+    await ionValue(s.field('contact-whatsapp'), '1234 5678', 'ionInput');
+    await s.wrapper.get('[data-testid="website-save"]').trigger('click');
+    await settle();
+    s.wrapper.get('[data-testid="website-section-contact"]').element.classList.add('accordion-expanded');
+    await vi.waitFor(() => expect(seen.mock.contexts).toEqual([s.field('contact-whatsapp')]), { timeout: 3000 });
+    expect(s.field('contact-whatsapp').errorText).toBe(WHATSAPP);
+    expect(s.wrapper.find('[data-testid="website-save-error"]').exists(), 'the notice on top would only say it twice').toBe(false);
     seen.mockRestore();
   });
 
