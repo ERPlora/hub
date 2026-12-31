@@ -107,7 +107,7 @@ intervals, such as a split shift or an interval that runs past midnight. While t
 yellow notice asks you to check it and confirm it with "Yes, these are my hours".
 
 #### Detail
-<!-- from WORKBOOK.md sha256:b89a82ec275d -->
+<!-- from WORKBOOK.md sha256:25f6d58dbeb3 -->
 A table of **seven fixed rows**, one per weekday, with the columns **Day**, **Hours** and **Status**; there
 is no add button: a day is edited. **Hours** says, for example, "10:00–14:00 · 17:00–20:00", "Open 24
 hours", "Closed" or "Not set"; **Status** says "Open", "Closed" or "—" (not set); above it, **Columns**.
@@ -117,7 +117,7 @@ English). The row action **Edit** (or tapping the row) opens "Edit hours — {da
 **+ Add interval**, the hint "Split shifts: one line per interval (10:00–14:00 and 17:00–20:00). A closing
 time earlier than the opening one runs past midnight (22:00–02:00)." and **Save day**. While nobody has
 saved or confirmed the week, the yellow notice "These are default opening hours we set up for you. Check
-they match your business — appointments outside them are refused." shows above the table with the button
+they match your business — bookings outside your opening hours are refused." shows above the table with the button
 **Yes, these are my hours** (the button, only for whoever can change the
 hours). On a phone it is the same table, with the day and its status; **Hours** shows when the row opens
 with its arrow.

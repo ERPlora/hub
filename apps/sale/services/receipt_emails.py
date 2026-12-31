@@ -9,20 +9,19 @@ from uuid import UUID
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope, system_context
-from live.errors import Conflict, InvalidPayload, OperationError
+from live.errors import Conflict, OperationError
 from live.operations import INTERNAL, get, operation
 from live.outbox import record_event
 
-from apps.invoice.services.emails import DEMO, EMAILS_PER_HOUR, HOUR, KEY_REUSED, sender_address
+from apps.invoice.services.emails import EMAILS_PER_HOUR, HOUR, KEY_REUSED
 from apps.sale import events
 from apps.sale.models.receipt_emails import ReceiptEmail
-from apps.sale.models.sales import FiscalStatus, Sale
 from apps.sale.queries.business import actor
+from apps.sale.queries.receipt_email_check import CHECK, sent_from
 from apps.sale.queries.receipt_emails import (
     DELIVER,
     NO_REPLY,
     QUEUED_AT_MOST,
-    REASONS,
     SENDING_AT_MOST,
     UNAVAILABLE,
     UNCONFIRMED,
@@ -43,7 +42,6 @@ from apps.sale.schemas.receipt_emails import (
     SendReceiptEmailIn,
 )
 from base import business_mail, outbound, throttle
-from base.operations import is_demo_hub
 
 __all__ = ["EMAILS_PER_HOUR"]
 
@@ -56,23 +54,6 @@ TOLD = {
     "sent": events.RECEIPT_EMAIL_SENT,
     "failed": events.RECEIPT_EMAIL_FAILED,
 }
-
-
-def _refuse_unless_it_may_send(ctx: OperationContext, sale: Sale, data: SendReceiptEmailIn) -> str:
-    """The business's own address it leaves from (empty: ERPlora's), once it may leave from there to ``data.to``."""
-    with translation.override(ctx.language):
-        if is_demo_hub(ctx.scope):
-            raise Conflict(str(DEMO), code="sale.email_demo")
-        if sale.invoice_status == FiscalStatus.PENDING:
-            raise Conflict(str(REASONS["sale.document_pending"]), code="sale.document_pending")
-        if data.send_from:
-            return sender_address(ctx, data.send_from, "sale")
-        if not business_mail.reply_address(ctx.scope):
-            raise Conflict(str(REASONS[NO_REPLY]), code=NO_REPLY)
-        if not business_mail.is_member(ctx.scope, data.to):
-            refused = str(business_mail.NOT_ONE_OF_US)
-            raise InvalidPayload(refused, fields={"to": refused})
-    return ""
 
 
 def _count_one_more(ctx: OperationContext) -> None:
@@ -99,14 +80,29 @@ def _tell(ctx: OperationContext, step: str, email: ReceiptEmail) -> None:
     output=ReceiptEmailOut,
     expose_api=True,
     ai={
-        "description": "Not an assistant tool: the button of the receipt's window, which follows how it ends. What "
-        "leaves cannot be called back, and no automation sends it alone.",
+        "description": "Emails the receipt or the invoice of one sale, as a PDF, to one address. From ERPlora's address it "
+        "goes only to one of the business's people, who forwards it to the customer (sale.email.list names them); from an "
+        "address of the business's own, to any, such as the customer's. It leaves in a moment, really and "
+        "once per call: sale.email.list says whether it left. The sale does not change.",
+        # What leaves cannot be called back, and no automation sends it alone.
         "risk": "high",
+        "check": ("sale.sale.get", CHECK),
+        "asks": {
+            "en": (
+                "I want the receipt of the last sale by email",
+                "email the ticket of sale 20261014-0007 to Pablo so he forwards it",
+            ),
+            "es": (
+                "mándame por correo el tique de la última venta",
+                "envía a Pablo por correo el tique de la venta 20261014-0007 para que lo reenvíe",
+            ),
+        },
+        "preview": {"operation": CHECK, "fields": ["document", "customer", "total"]},
     },
 )
 def send_email(ctx: OperationContext, data: SendReceiptEmailIn) -> dict:
     sale = visible_sale(ctx, data.sale_id, data.sale)
-    send_from = _refuse_unless_it_may_send(ctx, sale, data)
+    send_from = sent_from(ctx, sale, data)
     wanted = {
         "sale": sale,
         "to_address": data.to,
