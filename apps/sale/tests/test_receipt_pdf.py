@@ -5,14 +5,16 @@ know nothing of how it was made. Whoever may reprint the receipt may have its PD
 business, or one the person does not see, does not exist here."""
 
 import dataclasses
+import json
 from decimal import Decimal
+from types import SimpleNamespace
 
 import pypdfium2.raw as pdfium
 import pytest
 import zxingcpp
 from django.utils import translation
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.invoice.tests.printed import opened, qr_urls, sizes, text, words
 from apps.printing.models import PrintJob
@@ -20,6 +22,8 @@ from apps.sale.tests.conftest import HUB_DB, B, ctx_for, run
 from apps.sale.tests.test_integration_invoice import ISSUER
 from base.business import money_text
 from base.tenancy.context import use_hub
+from base.tests.test_assistant_yes_for_its_card import turn_as
+from base.tests.test_services_assistant import call
 
 pytestmark = HUB_DB
 
@@ -189,9 +193,14 @@ def test_a_sale_of_another_business_does_not_exist_in_this_one(bar, hub_b):
     assert pdf(sale).filename.endswith(".pdf")
 
 
-def test_it_is_the_receipt_window_s_and_no_tool_of_the_assistant_which_reprints_the_receipt_instead():
-    assert get("sale.sale.pdf").ai is INTERNAL
-    assert get("sale.sale.print").ai is not INTERNAL
+def test_the_assistant_hands_the_person_the_pdf_and_the_model_hears_only_its_name(bar):
+    sale = charge()
+    plan = turn_as(ctx_for(language="es"), call("sale.sale.pdf", {"sale": sale.number}))
+    [ran] = plan["executed"]
+    assert (ran["name"], ran["outcome"], ran["file"]["content_type"]) == ("sale.sale.pdf", "ok", "application/pdf")
+    assert ran["file"]["filename"].endswith(".pdf")
+    assert "Coffee" in text(SimpleNamespace(content_base64=ran["file"]["content"]))
+    assert ran["file"]["content"] not in json.dumps(plan["append"]) + json.dumps(plan["messages"])
 
 
 def _lines(out) -> list[str]:

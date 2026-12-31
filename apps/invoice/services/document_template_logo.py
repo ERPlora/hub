@@ -6,8 +6,9 @@ address still finds it, and another template may show the same one.
 """
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
+from apps.invoice import assistant_cards
 from apps.invoice.models_template import LOGO_FOLDER, DocumentTemplate
 from apps.invoice.queries.document_templates import find_template, template_detail
 from apps.invoice.schemas.document_templates import TemplateLogoIn, TemplateOut, TemplateRefIn
@@ -25,14 +26,18 @@ def _change_logo(ctx: OperationContext, template: DocumentTemplate, name: str) -
     return template_detail(ctx.scope, template)
 
 
-# Not an assistant tool: it takes the image file the person picks in the template's window.
 @operation(
     "invoice.template.logo_set",
     kind="command",
     permission=KEEP,
     input=TemplateLogoIn,
     output=TemplateOut,
-    ai=INTERNAL,
+    ai={
+        "description": "Give a template of quotes and invoices a logo of its own, from an image the person attached in the "
+        "chat: its documents show it in place of the business's logo.",
+        "risk": "normal",
+        "summary": assistant_cards.logo,
+    },
 )
 def logo_set(ctx: OperationContext, data: TemplateLogoIn) -> dict:
     """The template's own logo from now on, in place of the business's."""
@@ -41,7 +46,6 @@ def logo_set(ctx: OperationContext, data: TemplateLogoIn) -> dict:
     return _change_logo(ctx, template, kept.name)
 
 
-# Not an assistant tool: the logo is chosen and removed where its picture is seen, in the template's window.
 @operation(
     "invoice.template.logo_remove",
     kind="command",
@@ -49,8 +53,8 @@ def logo_set(ctx: OperationContext, data: TemplateLogoIn) -> dict:
     permission=KEEP,
     input=TemplateRefIn,
     output=TemplateOut,
-    ai=INTERNAL,
 )
 def logo_remove(ctx: OperationContext, data: TemplateRefIn) -> dict:
-    """The template shows the business's logo again; nothing changes when it had none of its own."""
+    """Remove the logo of its own that a template of quotes and invoices has: its documents show the business's logo
+    again. Nothing changes when it had none."""
     return _change_logo(ctx, find_template(data.template_id, lock=True), "")

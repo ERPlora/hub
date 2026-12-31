@@ -28,6 +28,8 @@ class SalesOrderConfig(LiveAppConfig):
     verticals = ["distribution"]
     requires = ["customer", "inventory", "pricing", "invoice"]
     default_auto_field = "django.db.models.BigAutoField"
+    # «Fuera de línea» takes something offline: it is no line of an order, which changing one takes.
+    assistant_synonyms = (("offline", "unpublish", "fuera de linea"),)
     # How an order's invoice is paid today, as the order says it (``sales_order.view`` of its locale).
     choices = {
         "payment_status": (

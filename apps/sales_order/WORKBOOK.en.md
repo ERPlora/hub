@@ -27,7 +27,7 @@ Inventory on delivery.
   viewed, delivered and invoiced, changed, repeated or cancelled.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:e0759bf4eb39 -->
+<!-- from WORKBOOK.md sha256:719748110df1 -->
 
 - Everyone, also the **employee** (the sales rep), sees the orders, takes a new one, changes or cancels it while it is
   pending, and delivers and invoices it.
@@ -35,10 +35,11 @@ Inventory on delivery.
   that figure.
 - Invoicing also needs the permission to create invoices of Invoicing, which the employee already has; whoever lacks
   it (a role of its own that takes orders and does not invoice) does not get «Deliver and invoice».
-- The **assistant** (by voice or by text, with the session of whoever speaks) takes an order, says what one has,
-  delivers and invoices it or cancels it: "put down 10 boxes of lager for Bar La Plaza for Thursday", "what is in order
-  142?", "deliver and invoice order P-2026-0142 at 30 days", "cancel order P-2026-0141". Before saving, invoicing or
-  cancelling it asks to confirm with its card. The list of orders and changing one are done on the screen.
+- The **assistant** (by voice or by text, with the session of whoever speaks) takes an order, finds the ones there are and
+  says what they have, what a customer usually orders and at what price, changes a pending order, delivers and invoices it
+  or cancels it: "put down 10 boxes of lager for Bar La Plaza for Thursday", "which orders are still to be delivered?",
+  "change order P-2026-0142 to 12 boxes of beer", "deliver and invoice order P-2026-0142 at 30 days", "cancel order
+  P-2026-0141". Before saving, changing, invoicing or cancelling it asks to confirm with its card.
 
 ## Adopted reference
 <!-- from WORKBOOK.md sha256:51eb04631416 -->
@@ -381,7 +382,7 @@ If it fails: "This order no longer exists" if the order is not of this business.
 Involved: SALES_ORDER-F06, INVOICE-F08, INVOICE-F19
 
 ### SALES_ORDER-F10 Change a pending order
-<!-- from WORKBOOK.md sha256:6a6c5661adfc -->
+<!-- from WORKBOOK.md sha256:ef4b29323ef4 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -404,6 +405,9 @@ it says which, by the name its line keeps: "“Caja de miel” is no longer sold
 order that no longer exists says so, "This order no longer exists", and leaves the screen on a new order. If its
 customer is no longer there (their card was deleted or their data erased), it is not changed: it says "This customer is
 no longer available." and goes back to **Orders**, where it can be cancelled.
+Through the assistant: "change order P-2026-0142: 12 boxes of beer and delivery on Monday"; its card says the order by its
+number, every line it is left with, each with its product and its boxes, and the delivery and the note that change. An
+order no longer pending draws no card: it says why.
 Involved: SALES_ORDER-F05
 
 ### SALES_ORDER-F11 Cancel a pending order
@@ -470,12 +474,13 @@ Involved: CUSTOMER-F16
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:2a6bdf9b314d -->
+<!-- from WORKBOOK.md sha256:f2294997b995 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The orders, with a search by number or customer, a status filter, an order and pages (up to 100) | view | F08 | `sales_order.order.list` |
 | An order with its lines and its breakdown and, if it is invoiced, how its invoice stands today, by its id or its number | view | F06, F09, F10, F12 | `sales_order.order.get` |
+| The order about to be changed or cancelled, refused if it is no longer pending: what the assistant checks before its card; not an assistant tool, with no route in the API | manage | F10, F11 | `sales_order.order.check_pending` |
 | The customers to choose from, with their last order and what they owe, and the three recent ones | view | F01 | `sales_order.order.customers` |
 | A customer's usual (what they have ordered, with the quantity of the last time) and their last order, with today's prices | view | F02, F03 | `sales_order.order.usual` |
 | The catalog for a customer: products by category or search, with their price without VAT, their VAT and their stock | view | F02 | `sales_order.order.catalog` |
