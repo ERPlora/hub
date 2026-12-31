@@ -802,8 +802,8 @@ def test_a_tool_the_role_may_not_run_is_not_in_its_catalogue(context_of, role):
 
 
 def test_the_tools_still_without_asks_are_reported_per_app_and_none_of_a_listed_app():
-    """The backlog over every tool of the Hub (a business with every app on, as its owner sees it): reported, not
-    failed, for the apps not listed yet; a listed app has none."""
+    """The backlog over every tool of the Hub that needs its asks (``needs_asks``; a business with every app on, as its
+    owner sees it): reported, not failed, for the apps not listed yet; a listed app has none."""
     tools = [op for op in registry.values() if assistant.tools.is_tool(op)]
     by_language = {language: backlog(filter(needs_asks, tools), language) for language in LANGUAGES}
     for language, counted in by_language.items():

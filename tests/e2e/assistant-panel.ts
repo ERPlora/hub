@@ -15,6 +15,17 @@ import { assistantDoor, openAssistant } from './topbar';
 
 // ── The panel ──
 
+/** What the Hub says in `page` of its assistants (`hub-home`: `assistant_browser`, `assistant_server`), changed by `said`
+ *  before the app reads it; from the next page it loads. */
+export async function assistantsSaid(page: Page, said: Record<string, unknown>): Promise<void> {
+  await page.addInitScript((changed) => {
+    document.addEventListener('readystatechange', () => {
+      const home = document.getElementById('hub-home');
+      if (document.readyState === 'interactive' && home) home.textContent = JSON.stringify({ ...JSON.parse(home.textContent!), ...changed });
+    });
+  }, said);
+}
+
 export const panel = (page: Page): Locator => page.locator('[data-testid="assistant-panel"]');
 export const box = (page: Page): Locator => panel(page).locator('[data-testid="assistant-input"] textarea');
 /** The assistant's answers, each one its row (a failure before any word has no bubble). */
@@ -48,11 +59,11 @@ export async function cancelInSpanish(page: Page): Promise<void> {
 }
 
 /** The word typed in the card that asks for it and the card confirmed: the assistant says it is done. */
-export async function confirmedWithTheWord(page: Page): Promise<void> {
+export async function confirmedWithTheWord(page: Page, done: string = DONE.en): Promise<void> {
   await card(page).locator('[data-testid="assistant-confirm-input"] input').fill('confirm');
   await expect(card(page).locator('[data-testid="assistant-confirm-submit"] button')).toBeEnabled();
   await decide(page, 'submit');
-  await expect(lastAnswer(page)).toContainText(DONE.en);
+  await expect(lastAnswer(page)).toContainText(done);
 }
 
 export async function home(page: Page): Promise<void> {
@@ -70,6 +81,18 @@ export async function openPanel(page: Page): Promise<void> {
 export async function openPanelAtHome(page: Page): Promise<void> {
   await home(page);
   await openPanel(page);
+}
+
+/** The home of `origin` (`a`'s unless given), loaded again, with the panel of the assistant that works from the browser open: from its own button beside
+ *  the server's, or from the assistant's only one when it is the Hub's only chat (`ASSISTANT_SERVER_CHAT_ENABLED=false`). */
+export async function openBrowserPanelAtHome(page: Page, origin = A): Promise<void> {
+  await page.goto(`${origin}/`);
+  const own = page.getByTestId('assistant-button-browser');
+  const only = page.getByTestId('assistant-button');
+  await expect(own.or(only).first(), 'the bar has no button of the browser’s assistant: start the Hub with ASSISTANT_BROWSER_HUBS=a').toBeVisible();
+  await ((await own.isVisible()) ? own : only).click();
+  await expect(panel(page)).toHaveAttribute('data-open', 'true');
+  await expect(box(page)).toBeVisible();
 }
 
 /** The panel open on the home at a computer's size. */

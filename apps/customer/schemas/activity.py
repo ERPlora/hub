@@ -1,7 +1,7 @@
 """Schemas of a card's activity: the notes, the entries of other apps and the list of them."""
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_noop
@@ -25,6 +25,10 @@ class NoteIn(AttemptIn, CustomerOfIn):
         title=gettext_noop("Author"),
         description="The author's name, when it is not the person signed in.",
     )
+
+
+#: The kinds of this app's own entries, the closed list the activity names; beside them, the key another app chose.
+OwnKind = Literal[*Activity.Kind.values]
 
 
 def _own_kinds() -> set[str]:
@@ -68,8 +72,9 @@ class ActivityListIn(CustomerOfIn, PageIn):
 class ActivityRow(Schema):
     id: UUID = Field(description="The entry's id.")
     customer_id: UUID = Field(description="The customer's id.")
-    kind: str = Field(
-        description="The entry's key: note_added, purchase_recorded, consent_granted… or another app's."
+    kind: OwnKind | str = Field(
+        description="The entry's kind: one of this app's, or the key another app wrote, which no screen shows (the "
+        "activity says that entry by its title)."
     )
     title: str = Field(description="Its title, when the writer gave one.")
     text: str = Field(description="The note, the words shown or the reason.")

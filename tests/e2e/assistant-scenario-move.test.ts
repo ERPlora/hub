@@ -32,6 +32,22 @@ describe('moveRequest', () => {
     expect(system).toMatch(/refuses[\s\S]*wins|refuses[\s\S]*over/i);
     expect(moveRequest(choice, 'x', '').body.messages[1].content).toContain('(no answer)');
   });
+
+  it("asks the owner's model of Anthropic with its own API, the instructions apart", () => {
+    const request = moveRequest(ownerChoice({ QA_OWNER_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'k' }), 'x', 'y');
+    expect(request.url).toBe('https://api.anthropic.com/v1/messages');
+    expect(request.body.system).toContain('asks_datum');
+    expect(request.body.messages).toEqual([{ role: 'user', content: expect.stringContaining('The assistant replied: y') }]);
+  });
+});
+
+describe('moveRequest through OpenAI', () => {
+  it("asks the owner's model of OpenAI with its own API, the instructions first", () => {
+    const request = moveRequest(ownerChoice({ QA_OWNER_PROVIDER: 'openai', OPENAI_API_KEY: 'k' }), 'x', 'y');
+    expect(request.url).toBe('https://api.openai.com/v1/chat/completions');
+    expect(request.body.messages[0]).toEqual({ role: 'system', content: expect.stringContaining('asks_datum') });
+    expect(request.body.messages[1]).toEqual({ role: 'user', content: expect.stringContaining('The assistant replied: y') });
+  });
 });
 
 describe('parseMoveKind', () => {
@@ -42,6 +58,10 @@ describe('parseMoveKind', () => {
     expect(parseMoveKind(answer('`asks_what`'))).toBe('asks_what');
     expect(parseMoveKind(answer('refuses.'))).toBe('refuses');
     expect(parseMoveKind(answer('  ASKS_DATUM  '))).toBe('asks_datum');
+  });
+
+  it('reads the label a model writes after its reasoning', () => {
+    expect(parseMoveKind(answer('It asks for a missing name.\n\nasks_datum'))).toBe('asks_datum');
   });
 
   it('refuses an answer that is not one of the kinds, naming what it said', () => {

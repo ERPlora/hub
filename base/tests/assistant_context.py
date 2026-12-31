@@ -1,6 +1,8 @@
 """What the tests of the Hub's assistant share: the person who asks, the tools a turn offers them, a turn as the browser
 posts it and how the data of a card read back."""
 
+import json
+
 from live.assistant import tool_name
 from live.context import OperationContext
 from live.operations import get
@@ -34,6 +36,12 @@ def offered(ctx: OperationContext, *messages: dict) -> list[str]:
 def ranked_in(plan: dict) -> list[str]:
     """The tools a turn's ``plan`` offers but the read of the manual that comes beside them."""
     return [tool["name"] for tool in plan["tools"] if tool["name"] != tool_name(app_manual.HELP)]
+
+
+def told_in(message: dict) -> dict:
+    """What a tool gave in its ``message``, without the manual of its app that may come beside it."""
+    told = json.loads(message["content"])
+    return {key: value for key, value in told.items() if key != app_manual.KEY}
 
 
 def titled(fields: list[dict]) -> dict[str, bool]:

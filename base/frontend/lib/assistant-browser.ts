@@ -2,9 +2,8 @@
 // the session of the person, as any screen; what the person may not do, the API refuses. Every write asks first.
 import {
   type AssistantBrowser,
-  type AssistantCard,
-  type AssistantField,
   type AssistantPageTool,
+  type HandedFile,
   type PageCall,
   pageReply,
   type RanOperation,
@@ -15,17 +14,30 @@ import type { Router } from 'vue-router';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { type AskApproval, questionOf, withApproval } from './approval';
+import { appsTold } from './assistant-apps';
+import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
+import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
+import { writeCard } from './assistant-card';
+import { cardWords } from './assistant-card-words';
+import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
+import { inBusinessTime } from './assistant-moments';
+import { readFile } from './assistant-read-file';
 import { cutResult } from './assistant-result-cut';
+import { Drafts } from './screen/drafts';
 import { screenTools } from './screen/tools';
+import type { Translate } from './translate';
 import { businessZoneNow } from './zone';
 
 /** The page the assistant works in: the session of the person and the router of the app, there once it has started. */
 export interface AssistantPage {
   me: () => SessionMe | undefined;
   router: () => Router;
+  t: Translate;
+  /** Whether it learns the operations from the catalogue of the server, not from the types of the frontend. */
+  catalog?: boolean;
 }
 
 /** An operation the model asked for, with the name of its app as the person knows it. */
@@ -48,6 +60,11 @@ const NOT_CONFIRMED = {
   message:
     "The person said no on this call's card, and the card is closed: this call did nothing. What the calls before it did is done and stays done. Say this was not done because they said no, and do not tell them to confirm it.",
 };
+
+/** What the model hears beside the error of a write the server refused: after one, it tended to plan the write anew and
+ *  drop data it had taken from an attached file. */
+const WRITE_REFUSED =
+  'This write did nothing. To send it again, change only what the error names and keep the rest of its input as it was: what the person said or attached still holds.';
 
 const OPERATION_INPUT = { operation: { type: 'string' }, input: { type: 'object' } };
 
@@ -73,13 +90,28 @@ const READ = {
 const WRITE = {
   name: 'hub_write',
   description:
-    'Runs one write operation of the index by its name, as the person, with an input that fits its types. The person sees a card with what will be sent and says yes or no first: never ask for confirmation in your text.',
-  parameters: { type: 'object', properties: OPERATION_INPUT, required: ['operation', 'input'], additionalProperties: false },
+    'Runs one write operation of the index by its name, as the person, with an input that fits its types. What runs is `input`; `summary` is only the sentence the person reads on the card, above what will be sent, before they say yes or no: never ask for confirmation in your text.',
+  parameters: {
+    type: 'object',
+    properties: {
+      ...OPERATION_INPUT,
+      summary: {
+        type: 'string',
+        description:
+          "One short sentence in the person's language that says what will be done with its main data, as a person would say it, with no ids nor names of fields: «Reserva para Marta Ruiz, 4 personas, el jueves 31 de diciembre a las 21:00, teléfono 600 123 456».",
+      },
+    },
+    required: ['operation', 'input', 'summary'],
+    additionalProperties: false,
+  },
 };
 
+/** How a call ended, and the file it answered with, which goes under the answer. */
+type Ended = Pick<RanOperation, 'outcome' | 'reason'> & { handed?: HandedFile };
+
 /** The reply that tells the model `answer` and leaves the receipt of `asked` as it `ended`. */
-function replied({ operation, kind, app, app_name }: Asked, answer: unknown, ended: Pick<RanOperation, 'outcome' | 'reason'>) {
-  return pageReply({ answer, ran: { operation, kind, app, app_name, ...ended } });
+function replied({ operation, kind, app, app_name }: Asked, answer: unknown, { handed, ...ended }: Ended) {
+  return pageReply({ answer, ran: { operation, kind, app, app_name, ...ended }, ...(handed ? { handed } : {}) });
 }
 
 const cancelled = (asked: Asked) => replied(asked, { error: NOT_CONFIRMED }, { outcome: 'cancelled' });
@@ -93,38 +125,46 @@ function failed(asked: Asked, error: unknown) {
   const { status, code, message, fields } = error;
   const told = { error: { code, message, ...(fields ? { fields } : {}) } };
   if (status === 401 || status === 403) return replied(asked, told, { outcome: 'refused' });
-  return replied(asked, told, { outcome: 'error', reason: { [document.documentElement.lang.split('-')[0]]: message } });
+  const answer = asked.kind === 'command' ? { ...told, note: WRITE_REFUSED } : told;
+  return replied(asked, answer, { outcome: 'error', reason: { [document.documentElement.lang.split('-')[0]]: message } });
 }
 
-/** Calls the operation; a refusal a manager can lift asks for the approval first. */
+/** Calls the operation; a refusal a manager can lift asks for the approval first. A file it answers with goes to the
+ *  person, under the answer, and the model hears the rest. */
 async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
   const { operation, input } = asked;
   const api = client.api as unknown as AnyOperation;
   try {
     const result = await withApproval(() => api.call(operation, input), ask ? { ask } : {});
-    return replied(asked, { operation, result: cutResult(result, input) }, { outcome: 'ok' });
+    const file = readFile(result);
+    const told = inBusinessTime(file?.told ?? result, businessZoneNow(client));
+    return replied(asked, { operation, result: cutResult(told, input) }, { outcome: 'ok', handed: file?.handed });
   } catch (error) {
     return questionOf(error) ? cancelled(asked) : failed(asked, error);
   }
 }
 
-function kindOf(value: unknown): AssistantField['kind'] {
-  if (value === null) return 'empty';
-  if (Array.isArray(value)) return 'list';
-  if (typeof value === 'object') return 'object';
-  return typeof value === 'boolean' ? 'bool' : 'text';
+/** The sentence the person reads on the card, which every write needs. */
+function summaryOf({ summary }: Record<string, unknown>): string {
+  if (typeof summary !== 'string' || !summary.trim()) {
+    throw new Error('The write needs `summary`, the sentence the person reads on the card: nothing was done. Call it again with it.');
+  }
+  return summary;
 }
 
-/** The card of a write: the operation and what will be sent, as it is. */
-function cardOf({ operation, input, app, app_name }: Asked): AssistantCard {
-  const fields = Object.entries(input).map(([name, value]) => ({ name, label: name, kind: kindOf(value), value, named: true }));
-  return { operation, app, app_name, action: operation.split('.').at(-1) ?? '', risk: 'normal', fields, count: null, confirm_word: '', blocked: false };
+/** The tools of the screen, made once: they keep the numbers of the last reading from one round to the next, and the
+ *  texts they left in its boxes, which a write that sends one empties. */
+function screenOf(router: () => Router) {
+  const drafts = new Drafts();
+  let tools: AssistantPageTool[] | undefined;
+  return { drafts, tools: () => (tools ??= screenTools(router(), drafts)) };
 }
 
 /** The mode's part of `configureAssistant`; `ask` and `files` are a test's own. */
-export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
-  /** Made once: they keep the numbers of the last reading of the screen from one round to the next. */
-  let onScreen: AssistantPageTool[] | undefined;
+export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
+  const screen = screenOf(router);
+  const attempts = attemptKeys();
+  const appsLines = appsTold();
 
   const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
   const named = (name: unknown) => operationNamed(name, offered());
@@ -139,15 +179,28 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
     return { operation, input: (args.input ?? {}) as Asked['input'], kind, app, app_name };
   }
 
-  async function written(client: LiveClient, asked: Asked, confirm: PageCall['confirm']) {
-    const { accepted } = await confirm(cardOf(asked));
-    return accepted ? called(client, asked, ask) : cancelled(asked);
+  async function written(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
+    const asked = askedOf(args, 'command');
+    const summary = summaryOf(args);
+    const keyed = attempts.keyed(asked);
+    const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
+    const { accepted } = await confirm(await writeCard(shown, summary, await cardWords(client, asked.operation, t)));
+    if (!accepted) return cancelled(asked);
+    const reply = await called(client, { ...asked, input: withAttachments(keyed, files, attachedContent) }, ask);
+    attempts.ended(asked, reply);
+    if (reply.parts.ran?.outcome === 'ok') screen.drafts.sent(asked.input);
+    return reply;
+  }
+
+  async function described(client: LiveClient, { app, operations }: Record<string, unknown>) {
+    const named = (operations as unknown[] | undefined)?.map(String);
+    return catalog ? describedByCatalog(client, String(app), named) : definitionsOf(String(app), named, files);
   }
 
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
-    { ...DESCRIBE, run: async ({ app, operations }) => definitionsOf(String(app), (operations as string[] | undefined)?.map(named), files) },
+    { ...DESCRIBE, ...(catalog ? { description: CONTRACTS_TOLD.tool } : {}), run: async (args) => described(client, args) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
-    { ...WRITE, run: async (args, _signal, { confirm }) => written(client, askedOf(args, 'command'), confirm) },
+    { ...WRITE, run: async (args, _signal, call) => written(client, args, call) },
   ];
 
   return {
@@ -155,9 +208,10 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
     async context(client) {
       const session = me();
       const operations = offered();
-      const index = [operationIndex(operations), screenIndex(session?.menu ?? [])].filter(Boolean).join('\n\n');
-      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client)), index, operations };
+      const told = catalog ? await catalogIndex(client) : operationIndex(operations);
+      const index = [told, screenIndex(session?.menu ?? []), await appsLines(client, session)].filter(Boolean).join('\n\n');
+      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), catalog ? CONTRACTS_TOLD.rule : undefined), index, operations };
     },
-    tools: (client) => [...hubTools(client), ...(onScreen ??= screenTools(router()))],
+    tools: (client) => [...hubTools(client), ...screen.tools()],
   };
 }

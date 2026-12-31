@@ -6,6 +6,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop
 from live.operations import registry
 from ninja import Field, Schema
 from pydantic import StringConstraints, field_validator, model_validator
@@ -14,13 +15,17 @@ from pydantic_core import PydanticCustomError, ValidationError
 from apps.reports import sources
 from apps.reports.sources import PAGING
 from base.attempt_key import AttemptIn
+from base.schemas.assistant import A_HANDED_FILE, ReadOn, held_in, names
 from base.who_acted import PersonName
 
 PeriodKey = Literal[
     "", "today", "yesterday", "last_7_days", "last_30_days", "this_week", "last_week", "this_month", "last_month",
     "this_year", "last_year", "custom",
 ]
-ChartKind = Literal["line", "bar", "list"]
+#: The kinds a block's chart is drawn as, named as its chart switch names them (the block's ``chart``).
+ChartKind = Annotated[Literal["line", "bar", "list"], Field(json_schema_extra={"choices_of": "chart"})]
+#: What a figure, a chart or a column of a table holds (``ReportsConfig.choices``).
+ValueFormat = Annotated[Literal["currency", "number", "percent"], Field(json_schema_extra={"choices_of": "value_format"})]
 #: How a block's chart is shown: one of the kinds the function draws, or as a table.
 ChartView = Literal["", "line", "bar", "list", "table"]
 ReportSort = Literal["updated_at", "-updated_at", "title", "-title"]
@@ -37,6 +42,13 @@ NOT_A_FILTER = _("This list has no such filter.")
 NOT_A_SOURCE = _("This is not a list Reports can read.")
 ITS_OWN_ORDER = _("Reports reads every row in its own order: leave it out.")
 PERIOD_DAYS = _("A custom period needs its first and its last day, the last not before the first.")
+
+#: What the assistant's card calls the record a write acts on, and the reads that name it (never by its id): a report by
+#: its name, a block by what it asked, with its report.
+T_REPORT = gettext_noop("Report")
+T_BLOCK = gettext_noop("Block")
+A_REPORT = names("reports.report.find")
+A_BLOCK = held_in(names("reports.block.find"), report=T_REPORT)
 
 
 # What a block reads
@@ -145,7 +157,15 @@ class BlockKeptIn(Schema):
 
 
 class BlockRefIn(Schema):
+    id: UUID = Field(title=T_BLOCK, json_schema_extra=A_BLOCK)
+
+
+class BlockFoundOut(Schema):
+    """A block as a card names it."""
+
     id: UUID
+    name: str = Field(description="What it asked.")
+    report: str = Field(description="The name of its report.")
 
 
 class BlockDuplicateIn(AttemptIn, BlockRefIn):
@@ -172,7 +192,7 @@ class FigureOut(Schema):
     type: Literal["figure"]
     label: str
     value: float | None
-    format: Literal["currency", "number", "percent"]
+    format: ValueFormat
 
 
 class TableOut(Schema):
@@ -180,7 +200,7 @@ class TableOut(Schema):
     columns: list[str]
     rows: list[list[Any]]
     #: The columns that hold amounts or percentages, by name, with the formats of a figure.
-    formats: dict[str, Literal["currency", "number", "percent"]] = Field(default_factory=dict)
+    formats: dict[str, ValueFormat] = Field(default_factory=dict)
 
 
 class ChartOut(Schema):
@@ -190,7 +210,7 @@ class ChartOut(Schema):
     labels: list[str]
     values: list[float | None]
     #: What its values are, with the formats of a figure.
-    format: Literal["currency", "number", "percent"] = "number"
+    format: ValueFormat = "number"
 
 
 class ImageOut(Schema):
@@ -314,9 +334,9 @@ class PinnedBlocksOut(Schema):
 
 
 class PeriodIn(Schema):
-    period: PeriodKey = "this_month"
-    period_from: dt.date | None = None
-    period_to: dt.date | None = None
+    period: PeriodKey = Field("this_month", description="The dates its blocks count; empty, all of them.")
+    period_from: dt.date | None = Field(None, description="The first day of a `custom` period.")
+    period_to: dt.date | None = Field(None, description="The last day of a `custom` period.")
 
     @model_validator(mode="after")
     def _its_days(self):
@@ -331,11 +351,26 @@ class PeriodIn(Schema):
 
 class ReportCreateIn(PeriodIn):
     title: str = Field("", max_length=120)
-    sources: list[ReportSourceIn] = Field(default_factory=list, max_length=MAX_SOURCES)
+    sources: list[ReportSourceIn] = Field(
+        default_factory=list,
+        max_length=MAX_SOURCES,
+        description="The list a screen opens it with; leave it out: a report without one reads any data.",
+    )
 
 
 class ReportRefIn(Schema):
+    id: UUID = Field(title=T_REPORT, json_schema_extra=A_REPORT)
+
+
+class ReportFoundOut(Schema):
+    """A report as a card names it."""
+
     id: UUID
+    name: str = Field(description="Its name, or how the screens call one without a name yet.")
+
+
+class ReportDetailIn(ReportRefIn):
+    offset: ReadOn = 0
 
 
 class ReportDuplicateIn(AttemptIn, ReportRefIn):
@@ -346,8 +381,8 @@ class ReportTitleIn(ReportRefIn):
     title: Title
 
 
-class ReportPeriodIn(PeriodIn):
-    id: UUID
+class ReportPeriodIn(PeriodIn, ReportRefIn):
+    pass
 
 
 class ReportListIn(Schema):
@@ -425,8 +460,16 @@ class ToolListOut(Schema):
 
 
 class ExportFileOut(Schema):
-    """A report or a block exported to a file, for the person to download."""
+    """A report exported to a file, for the person to download."""
 
-    filename: str = Field(description="The file's name: the report's, or what the block asked.")
-    content_type: str = Field(description="The file's type: a PDF, an Excel or a CSV.")
-    content_base64: str = Field(description="The file, in base64.")
+    filename: str = Field(description="The file's name: the report's.")
+    content_type: str = Field(description="The file's type: a PDF or an Excel.")
+    content_base64: str = Field(description="The file, in base64.", json_schema_extra=A_HANDED_FILE)
+
+
+class BlockCsvOut(Schema):
+    """The table of a block as a CSV, for the person to download."""
+
+    filename: str = Field(description="The file's name: what the block asked.")
+    content_type: str = Field(description="The file's type, a CSV.")
+    csv: str = Field(description="The file's contents, with a header row.", json_schema_extra=A_HANDED_FILE)

@@ -1084,7 +1084,7 @@ confirmación antes de hacerlas.
 | Aviso | Cuándo | Qué lleva |
 |---|---|---|
 | `appointment.appointment.created` | Reserva (una por cita del lote y de la serie) | La cita, su número, la clienta (con su nombre, que se vacía al borrar sus datos), el profesional y su hora |
-| `appointment.appointment.confirmed`, `.started`, `.completed`, `.marked_no_show`, `.cancelled`, `.deleted` | Cada cambio de estado | La cita |
+| `appointment.appointment.confirmed`, `.started`, `.completed`, `.marked_no_show`, `.cancelled`, `.deleted` | Cada cambio de estado | La cita; `confirmed`, además `by_customer` cuando nace confirmada porque la reservó la clienta |
 | `appointment.appointment.restored` | Una cita borrada vuelve a la agenda (recuperar desde una copia aparte) | La cita |
 | `appointment.appointment.rescheduled` | Mover (hora, profesional o servicios) | La cita, la hora y el profesional nuevos |
 | `appointment.appointment.updated` | Cambiar notas o contacto | La cita |

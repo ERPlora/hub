@@ -34,6 +34,7 @@ class FilesUsageOut(Schema):
     limit: int | None = Field(description="The space the plan includes, in bytes; None: no limit, or the plan is not known.")
     percent: int | None = Field(description="How much of that space they take up; None without a limit or a figure.")
     status: Literal["within", "near", "full"] | None = Field(
+        json_schema_extra={"choices_of": "usage_status"},
         description="Within the limit, close to it (from 80 %) or reached; None without a limit or a figure."
     )
 

@@ -231,7 +231,9 @@ class AssistantMoneyOut(Schema):
 class AssistantFieldOut(Schema):
     name: str
     label: str
-    kind: Literal["text", "money", "bool", "list", "object", "empty"]
+    kind: Literal["text", "money", "bool", "list", "object", "empty"] = Field(
+        json_schema_extra={"choices_of": "base.field_kind"}
+    )
     value: Any = None
     titled: bool = Field(
         default=False,
@@ -348,9 +350,9 @@ class DocsSearchIn(Schema):
 
 
 class DocsExcerptOut(Schema):
-    """An excerpt of ERPlora's documentation that answers, with where it comes from to cite it."""
+    """An excerpt of ERPlora's documentation that answers, with where it comes from to cite it. Not which of
+    erplora.com's sources it comes from: a code no screen names, which its panel's assistant leaves out too."""
 
-    source: str = Field(description="Where it comes from: help, app_doc (an app's documentation), workbook or plans.")
     path: str
     heading: str = Field(description="The headings it sits under, to cite it.")
     text: str

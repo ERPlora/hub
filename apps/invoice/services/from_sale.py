@@ -156,6 +156,11 @@ def _net_price(
     },
 )
 def create_from_sale(ctx: OperationContext, data: FromSaleIn) -> dict:
+    """Issue the fiscal document of a charged sale (by its id or its number): its ticket (F2) or, when it was charged as
+    an invoice, its full invoice (F1). It is issued by itself when the sale is charged, so a charged sale already has
+    it unless it was left pending: asking again issues nothing and answers that one (issued false, already true). A
+    customer who asks for a full invoice of a sale charged with a ticket gets it with invoice.invoice.substitute on
+    that ticket (the sale's invoice_id)."""
     sale = _sale_source(ctx, data)
     existing = Invoice.objects.filter(
         source_sale_id=sale.id, source_type=Invoice.Source.SALE

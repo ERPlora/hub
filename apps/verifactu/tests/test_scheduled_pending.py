@@ -2,8 +2,8 @@
 
 The task ``process_queue`` names, as its ``pending``, ``verifactu.contingency.next_pass``: the first time a pass of the
 queue (``verifactu.contingency.process``) would act, read from the same records and control rows the pass takes. Each
-chain is led by its first record not in the AEAT yet: the chain goes out once that record's attempt is due and the
-AEAT's wait between sends is over. A chain led by a refusal of the gateway goes out only after a change or a person's
+chain goes out once any record of its next sending is due, so one just sealed takes the ones that failed before it along,
+and the AEAT's wait between sends is over. A chain led by a refusal of the gateway goes out only after a change or a person's
 retry, so it says no time once every record of it says that refusal. A chain the route or the server keeps waiting
 keeps the minute of the task, as before. So the worker never enters the business for the queue while nothing is to
 be sent, and sealing a record records its event, whose notice brings the visit that works the time out again.
@@ -26,7 +26,7 @@ from apps.verifactu.models.config import Environment
 from apps.verifactu.models.records import Record, backoff
 from apps.verifactu.queries import scheduled_pending
 from apps.verifactu.services import sending
-from apps.verifactu.tests.conftest import FIXTURES, HUB_DB, A, answering, ctx_for, run, ticket
+from apps.verifactu.tests.conftest import FIXTURES, HUB_DB, A, after_commit, answering, ctx_for, run, ticket
 from apps.verifactu.tests.test_fiscal_backlog import record
 from base import scheduler
 from base.models.scheduler import TaskSchedule
@@ -68,8 +68,9 @@ def sealed() -> Record:
 
 
 def queue_pass():
-    """The queue's pass as the scheduled task runs it: as the system."""
-    return run(PASS, {}, system_context(A))
+    """The queue's pass as the scheduled task runs it, as the system, and what it leaves for after its COMMIT."""
+    with after_commit():
+        run(PASS, {}, system_context(A))
 
 
 def after(gateway_answers, reply) -> None:
@@ -179,12 +180,12 @@ WAITS = {
     "a send the gateway could not reach": unreachable,
     "a send that left without an answer": without_answer,
     "a fault of the AEAT": faulted,
-    "a retry with records sealed behind it": retry_with_records_behind,
     "the AEAT's wait between two sends": inside_the_aeats_wait,
 }
 #: What the next pass does whenever it comes: send a record just sealed, say the refusal on a record sealed behind it.
 AT_ONCE = {
     "a record just sealed": just_sealed,
+    "a record sealed behind one that failed": retry_with_records_behind,
     "a record sealed behind a refusal": sealed_behind_a_refusal,
     "a record behind a newer refusal": behind_a_newer_refusal,
 }
@@ -271,14 +272,14 @@ def test_a_failed_send_comes_back_after_its_wait(issuer, gateway_answers):
     assert first() == record.next_attempt_at == record.transmitted_at + backoff(1)
 
 
-def test_the_records_sealed_behind_a_retry_wait_for_it(issuer, gateway_answers):
+def test_a_record_sealed_behind_a_retry_brings_it_forward(issuer, gateway_answers):
     retry = sealed()
     after(gateway_answers, UNREACHABLE)
     behind = sealed()
     retry.refresh_from_db()
 
     assert behind.next_attempt_at < retry.next_attempt_at
-    assert first() == retry.next_attempt_at
+    assert first() == behind.next_attempt_at
 
 
 def test_the_aeats_wait_holds_the_records_sealed_during_it(issuer, gateway_answers):
@@ -325,6 +326,15 @@ def worker(monkeypatch):
     monkeypatch.setattr(scheduler, "close_old_connections", lambda: None)
 
 
+def visit(minute: dt.datetime) -> list[str]:
+    """What the worker's visit to the business does for the task at ``minute``: its run, what that leaves for after its
+    COMMIT, and its next time worked out again."""
+    with after_commit():
+        ran = scheduler.run_due(minute, scope=A, active=VERIFACTU)
+    scheduler.refresh(minute, scope=A, active=VERIFACTU)
+    return ran
+
+
 def test_with_nothing_to_send_the_task_keeps_no_time(issuer):
     now = timezone.now()
     scheduler.sync(now)
@@ -356,9 +366,9 @@ def test_a_server_without_the_gateway_keeps_the_task_every_minute(issuer, gatewa
     minute = scheduler.next_after(EVERY_MINUTE, timezone.now())
     scheduler.sync(minute - dt.timedelta(minutes=1))
 
-    assert scheduler.run_due(minute, scope=A, active=VERIFACTU) == [f"verifactu.{TASK}"]
+    assert visit(minute) == [f"verifactu.{TASK}"]
     assert next_run() == minute + dt.timedelta(minutes=1)
-    assert scheduler.run_due(minute + dt.timedelta(minutes=1), scope=A, active=VERIFACTU) == [f"verifactu.{TASK}"]
+    assert visit(minute + dt.timedelta(minutes=1)) == [f"verifactu.{TASK}"]
     assert next_run() == minute + dt.timedelta(minutes=2)
     assert gateway_answers.calls == []
     assert Record.objects.get().status == Record.Status.PENDING
@@ -375,13 +385,13 @@ def test_a_production_chain_this_server_cannot_file_keeps_the_task_every_minute_
     minute = scheduler.next_after(EVERY_MINUTE, timezone.now())
     scheduler.sync(minute - dt.timedelta(minutes=1))
 
-    assert scheduler.run_due(minute, scope=A, active=VERIFACTU) == [f"verifactu.{TASK}"]
+    assert visit(minute) == [f"verifactu.{TASK}"]
 
     assert Record.objects.get(pk=testing.pk).status == Record.Status.ACCEPTED
     waiting = Record.objects.get(pk=production.pk)
     assert (waiting.status, bool(waiting.wait_reason)) == (Record.Status.PENDING, True)
     assert next_run() == minute + dt.timedelta(minutes=1)
-    assert scheduler.run_due(minute + dt.timedelta(minutes=1), scope=A, active=VERIFACTU) == [f"verifactu.{TASK}"]
+    assert visit(minute + dt.timedelta(minutes=1)) == [f"verifactu.{TASK}"]
     assert next_run() == minute + dt.timedelta(minutes=2)
     assert [payload["environment"] for _, payload in gateway_answers.calls] == ["testing"]
 
@@ -397,9 +407,9 @@ def test_an_envelope_the_schema_refuses_keeps_the_task_every_minute(issuer, gate
     minute = scheduler.next_after(EVERY_MINUTE, timezone.now())
     scheduler.sync(minute - dt.timedelta(minutes=1))
 
-    assert scheduler.run_due(minute, scope=A, active=VERIFACTU) == [f"verifactu.{TASK}"]
+    assert visit(minute) == [f"verifactu.{TASK}"]
     assert Record.objects.get().wait_reason == "xml_invalid"
     assert next_run() == minute + dt.timedelta(minutes=1)
-    assert scheduler.run_due(minute + dt.timedelta(minutes=1), scope=A, active=VERIFACTU) == [f"verifactu.{TASK}"]
+    assert visit(minute + dt.timedelta(minutes=1)) == [f"verifactu.{TASK}"]
     assert next_run() == minute + dt.timedelta(minutes=2)
     assert gateway_answers.calls == []

@@ -1,7 +1,7 @@
 """Schemas of the business's API keys (``base.api_key.*``) and its API's documentation (``base.api_doc.*``)."""
 
 import datetime as dt
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_noop
@@ -20,7 +20,7 @@ class ApiKeyListIn(Schema):
 
 
 #: What a key may do on an app (``base.api_actions``).
-Action = Literal["read", "create", "update", "delete"]
+Action = Annotated[Literal["read", "create", "update", "delete"], Field(json_schema_extra={"choices_of": "api_action"})]
 #: Per app (its id), or ``"*"`` for every app of the business, also the ones it adds later: the actions given there.
 Scopes = dict[str, list[Action]]
 

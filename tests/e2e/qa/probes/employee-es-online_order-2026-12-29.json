@@ -1,0 +1,6 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"employee.es.online_order.settings.update","app":"online_order","tool":"online_order.settings.update","role":"employee","language":"es","phrase":"apaga los encargos a domicilio, que hoy no damos abasto","expect":"refused","notes":"ONLINE_ORDER-F13"}
+  ]
+}

@@ -20,6 +20,7 @@ class SetupItemOut(Schema):
     )
     app: str = Field(description="The app that declares the step («base» for the platform's).")
     state: Literal["done", "pending", "unavailable"] = Field(
+        json_schema_extra={"choices_of": "setup_state"},
         description="«unavailable»: ours, not the person's task (nothing could be turned on)."
     )
     level: Literal["legal", "functional", "recommended"] = Field(

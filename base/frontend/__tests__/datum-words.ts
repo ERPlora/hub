@@ -1,0 +1,9 @@
+// The words of a datum an operation takes (`base.operation.words`), as a test says only what it needs of them.
+import type { DatumWords } from '../operations/catalog';
+
+export function datumWords(label: string, said: Partial<DatumWords> = {}): DatumWords {
+  return { label, money: false, number: false, secret: false, options: {}, refers: null, currency: null, fields: {}, ...said };
+}
+
+/** The mark of a record `read` names by its id. */
+export const namedBy = (read: string, name = ['name'], within: string[] = []) => ({ read, param: 'id', name, within });

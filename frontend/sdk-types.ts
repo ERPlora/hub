@@ -37,6 +37,9 @@ export interface Page<T> {
   offset: number;
 }
 
+/** A day of the week as the Hub numbers it, from Monday: 0 Monday, 1 Tuesday, 2 Wednesday, 3 Thursday, 4 Friday, 5 Saturday, 6 Sunday. */
+export type Weekday = number;
+
 export interface ItemListIn {
   search?: string;
   status?: ItemStatus;

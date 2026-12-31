@@ -1,5 +1,6 @@
 """A block's CSV: its table or, without one, the data of its chart, as its last calculation gave them (a figure with a
-decimal point, a day as ``2026-11-30``) so that any spreadsheet reads it, in UTF-8 with the mark Excel needs."""
+decimal point, a day as ``2026-11-30``) so that any spreadsheet reads it. Whoever saves the file writes the mark Excel
+needs."""
 
 import csv
 import io
@@ -7,14 +8,14 @@ import json
 from typing import Any
 
 from django.utils import translation
-from live.list_files import BOM, text_cell
+from live.list_files import text_cell
 
 from apps.reports import exporting
 
 CONTENT_TYPE = "text/csv"
 
 
-def block_csv(block: dict[str, Any], language: str) -> bytes | None:
+def block_csv(block: dict[str, Any], language: str) -> str | None:
     """The CSV of ``block``; ``None`` when its calculation has neither a table nor a chart."""
     data = exporting.data_outputs(exporting.outputs(block))
     tables = [output for output in data if output["type"] == "table"]
@@ -26,7 +27,7 @@ def block_csv(block: dict[str, Any], language: str) -> bytes | None:
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow([text_cell(str(column)) for column in columns])
     writer.writerows([_cell(value) for value in row] for row in rows)
-    return (BOM + buffer.getvalue()).encode()
+    return buffer.getvalue()
 
 
 def _cell(value: Any) -> str:

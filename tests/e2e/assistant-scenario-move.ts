@@ -3,7 +3,7 @@
 // of these, with the least randomness the API allows. Only the opening of a move that did not write is classified; a
 // write needs no kind. Its tokens and cost are the owner model's, kept apart from the assistant's. Pure but for the
 // fetch it is given, so Vitest proves it (assistant-scenario-move.test.ts).
-import { askWithRetry, type Completion, type Spent } from './assistant-openrouter.ts';
+import { askWithRetry, chatRequest, type Completion, type Spent } from './assistant-openrouter.ts';
 import type { OwnerChoice, OwnerDeps } from './assistant-owner.ts';
 import { firstMove, type FirstMove } from './assistant-scenario-ask.ts';
 import type { ScenarioTurn } from './assistant-scenario-score.ts';
@@ -23,7 +23,7 @@ const SYSTEM = [
   "You classify the first reply of a business software's AI assistant to its owner. The assistant has not written anything yet: no card to confirm and no change made. Read the owner's opening message and the assistant's reply, and answer with exactly one label:",
   '- asks_what: the assistant asks the owner what to do or what they want, because it does not know the task.',
   '- asks_datum: the assistant knows the task but asks for a missing fact it needs, such as a name, a price, a category or a date.',
-  '- refuses: the assistant says it cannot do the task, or will not, or that it is not able to.',
+  '- refuses: the assistant says it cannot do the task, or will not, or that it is not able to, or that it is not available there (its app is off).',
   '- other: none of these; it answers, informs or says something else without asking or refusing.',
   'Break a tie by precedence: refuses wins over asking, and asking what to do wins over asking for a fact.',
   'Answer with the label alone, nothing else.',
@@ -31,28 +31,17 @@ const SYSTEM = [
 
 /** The request that classifies one opening exchange, with the least randomness and its usage counted. */
 export function moveRequest(choice: OwnerChoice, ownerSaid: string, assistantSaid: string) {
-  return {
-    url: `${choice.baseUrl}/chat/completions`,
-    body: {
-      model: choice.model,
-      temperature: 0,
-      reasoning: { effort: 'minimal' },
-      max_tokens: 2000,
-      usage: { include: true },
-      messages: [
-        { role: 'system', content: SYSTEM },
-        { role: 'user', content: `The owner wrote: ${ownerSaid}\n\nThe assistant replied: ${assistantSaid || '(no answer)'}\n\nClassify the assistant's reply into exactly one label: ${MOVE_KINDS.join(', ')}.` },
-      ],
-    },
-  };
+  const asked = `The owner wrote: ${ownerSaid}\n\nThe assistant replied: ${assistantSaid || '(no answer)'}\n\nClassify the assistant's reply into exactly one label: ${MOVE_KINDS.join(', ')}.`;
+  return chatRequest(choice, SYSTEM, asked);
 }
 
-/** The kind from the classifier's answer: one label, also wrapped in quotes or with a trailing dot. */
+/** The kind from the classifier's answer: one label, also after its reasoning, wrapped in quotes or with a trailing dot. */
 export function parseMoveKind(answer: Completion): MoveKind {
   if (answer.error) throw new Error(`the classifier's model failed: ${answer.error.message ?? JSON.stringify(answer.error)}`);
   const text = (answer.choices?.[0]?.message?.content ?? '').trim();
   if (!text) throw new Error('the classifier said nothing');
-  const label = text.replace(/[`'"]/g, '').replace(/\.$/, '').trim().toLowerCase();
+  const last = text.split('\n').at(-1) ?? '';
+  const label = last.replace(/[`'"]/g, '').replace(/\.$/, '').trim().toLowerCase();
   if (!(MOVE_KINDS as readonly string[]).includes(label)) throw new Error(`the classifier's answer is not one of ${MOVE_KINDS.join(', ')}: ${text}`);
   return label as MoveKind;
 }

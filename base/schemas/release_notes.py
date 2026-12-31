@@ -22,7 +22,7 @@ class ReleaseNoteOut(Schema):
     #: The day the change reached the businesses.
     date: dt.date
     #: Something new, an improvement or a fix.
-    kind: Literal["new", "improved", "fixed"]
+    kind: Literal["new", "improved", "fixed"] = Field(json_schema_extra={"choices_of": "release_kind"})
     title: str
     #: What the person can do now, in a sentence or two of plain text.
     body: str

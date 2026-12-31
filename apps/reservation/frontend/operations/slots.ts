@@ -1,14 +1,14 @@
 // Types of apps/reservation/schemas/slots.py for the SDK; what they follow, in ./fields.ts.
-import type { Page } from '../../../../frontend/sdk-types';
+import type { Page, Weekday } from '../../../../frontend/sdk-types';
 import type { DeletedOut, PageIn } from './fields';
 
 export interface TimeSlotListIn extends PageIn {
-  day_of_week?: number;
+  day_of_week?: Weekday;
   sort?: string;
 }
 
 export interface TimeSlotIn {
-  day_of_week: number;
+  day_of_week: Weekday;
   start_time: string;
   end_time: string;
   max_reservations?: number;
@@ -17,13 +17,13 @@ export interface TimeSlotIn {
 
 export interface TimeSlotRefIn {
   id?: string | null;
-  day_of_week?: number | null;
+  day_of_week?: Weekday | null;
   start_time?: string | null;
 }
 
 export interface TimeSlotOut {
   id: string;
-  day_of_week: number;
+  day_of_week: Weekday;
   start_time: string;
   end_time: string;
   max_reservations: number;

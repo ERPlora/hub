@@ -260,6 +260,7 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
     ``shared.MAX_ROUNDS`` offers no tool, so the model answers with what was done and what is left; a tool it asks for
     anyway runs nothing (``_assistant_late``), and if it still asks for one after hearing so, the turn
     goes no further (``stop``)."""
+    assistant.server_chat.require()
     if ctx.actor is None:
         raise Unauthorized(gettext("Sign in to talk to the assistant."))
     tools = assistant.tools.catalog(ctx)

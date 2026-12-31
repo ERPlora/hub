@@ -10,7 +10,8 @@ SaaS's registry: without its apps registered there is no release, so it does no 
   ``task_failed`` rule reports it.
 
 Then it names, as an error, each ready business still without a database of its own (one that shared a database and was
-not cut yet, ``manage.py cut_shared_hubs``): it never serves one, nor runs it on control. Every tick (5 s), the hubs
+not cut yet, ``manage.py cut_shared_hubs``): it never serves one, nor runs it on control. Every tick (5 s, or as soon
+as a notice arrives on its LISTEN: :func:`rest`), the hubs
 with their own database that have something to do are visited (``base.hub_visits``: one whose channel was notified after
 a COMMIT, whose next task of an app on or next try of a delivery came, or whose check came, a minute after its last visit
 if someone used it in the last hour and an hour if not; which is due is a list every worker shares,
@@ -94,8 +95,11 @@ from control.models.hubs import Hub
 
 logger = logging.getLogger(__name__)
 
-#: How often the loop looks for work; a stop request wakes it up at once.
+#: How often the loop looks for work; a stop request wakes it up at once, and a notice within ``WAKE_SECONDS``.
 TICK_SECONDS = 5.0
+#: How often the wait looks for a notice, a ``select`` on the LISTEN's socket: the longest a notice waits for its pass,
+#: and the shortest pause between two passes, so a burst of notices is taken together.
+WAKE_SECONDS = 0.25
 #: The waits while the SaaS has not migrated ``shared`` yet: they double, 5 s first, 60 s at most.
 RETRY_FIRST_SECONDS = 5
 RETRY_MAX_SECONDS = 60
@@ -117,16 +121,16 @@ def run(
     clock: Callable[[], dt.datetime] = timezone.now,
     databases_only: bool = False,
 ) -> int:
-    """Register the apps, then run a tick (:class:`Ticks`) every ``tick_seconds`` until ``stop`` is set; return the
-    process's exit code.
+    """Register the apps, then run a tick (:class:`Ticks`) every ``tick_seconds``, or sooner after a notice, until
+    ``stop`` is set; return the process's exit code.
 
-    ``wait(seconds)`` sleeps until the time is up or a stop is requested: ``stop.wait`` unless a test replaces it.
+    ``wait(seconds)`` sleeps until the time is up or a stop is requested: ``stop.wait``, and between two ticks
+    :func:`rest`, unless a test replaces it.
     ``stop`` alone says whether to stop. ``clock()`` is now (a test's fake clock). ``databases_only`` (``run_worker
     --databases-only``, the e2e's worker): only the hubs' databases are made, the tables of the apps they turn on made
     and the demos that ended dropped; no task runs and no outbox is relayed, which the e2e's specs play themselves.
     """
-    wait = stop.wait if wait is None else wait
-    result = _register(stop, wait)
+    result = _register(stop, wait or stop.wait)
     if isinstance(result, int):
         return result
     _name_the_businesses_without_a_database()
@@ -139,10 +143,22 @@ def run(
     ticks = Ticks(stop, databases_only=databases_only)
     while not stop.is_set():
         ticks.tick(clock())
-        wait(tick_seconds)
+        if wait is None:
+            rest(stop, ticks.ear, tick_seconds)
+        else:
+            wait(tick_seconds)
     ticks.close()
     logger.info("worker: stopped.")
     return 0
+
+
+def rest(stop: StopRequest, ear: control_pace.Ear, seconds: float) -> None:
+    """Wait ``seconds``, or until a stop is requested or a notice waits on ``ear`` for the next pass to take it."""
+    while True:
+        step = min(seconds, WAKE_SECONDS)
+        seconds -= step
+        if stop.wait(step) or seconds <= 0 or ear.waiting():
+            return
 
 
 def _register(stop: StopRequest, wait: Callable[[float], object]) -> catalog.register_apps.RegisterResult | int:
@@ -171,8 +187,8 @@ class Ticks:
     def __init__(self, stop: StopRequest, *, databases_only: bool) -> None:
         self._stop, self._databases_only = stop, databases_only
         self._slow = {name: Background(name) for name in ("data", "usage", "move", "metrics")}
-        ear = control_pace.Ear()
-        self._visits, self._pace = hub_visits.HubVisits(ear), control_pace.ControlPace(ear)
+        self.ear = control_pace.Ear()
+        self._visits, self._pace = hub_visits.HubVisits(self.ear), control_pace.ControlPace(self.ear)
         self._emitter = metrics.emitter(self._visits.publishes_metrics)
         self._frozen, self._next_reap = False, None
 

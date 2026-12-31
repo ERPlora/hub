@@ -632,16 +632,6 @@
     ]
   },
   {
-    "path": "apps/verifactu/services/sending.py",
-    "file_name": "sending.py",
-    "functions": [
-      {
-        "name": "_send_chain",
-        "complexity": 52
-      }
-    ]
-  },
-  {
     "path": "apps/flow/services/flow_document.py",
     "file_name": "flow_document.py",
     "functions": [
@@ -687,16 +677,6 @@
     "functions": [
       {
         "name": "operation_problem",
-        "complexity": 17
-      }
-    ]
-  },
-  {
-    "path": "apps/flow/queries/values.py",
-    "file_name": "values.py",
-    "functions": [
-      {
-        "name": "map_params",
         "complexity": 17
       }
     ]

@@ -3,6 +3,7 @@
 from django.utils.translation import gettext_lazy as _
 from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep
 
+from apps.service.choices import CHOICES
 from apps.service.events import SERVICE_EVENTS
 
 
@@ -17,6 +18,7 @@ class ServiceConfig(LiveAppConfig):
         "Redemption": "history",
     }
     kind = "app"
+    choices = CHOICES
     verbose_name = _("Services")
     # The old module's `briefcase`, registered in the shell (ION_ICONS).
     icon = "ion:briefcase-outline"

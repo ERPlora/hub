@@ -1,11 +1,8 @@
 // Puts a value in a field as a person does, by the kind of field it is: typed into its box, chosen among its options,
 // ticked, picked in the calendar or the clock of a date or time field, or searched and chosen in its list. What does not
 // fit is thrown, with what the person would be told.
-import { type Field, kindOf, optionsOf } from './fields';
-import { clean, isSeen, settled, until } from './layer';
-
-/** How long a picker or a list may take to open, or a picker to close. */
-const OPENING_MS = 2500;
+import { type Field, kindOf, optionsOf, valueOf } from './fields';
+import { clean, isSeen, OPENING_MS, until } from './layer';
 
 const fold = (text: string): string => clean(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -24,7 +21,7 @@ function textOf(value: unknown): string {
 }
 
 /** Writes in the field's box and says so as a keystroke does: Ionic hands it to the page's model. */
-function type(el: Field, text: string): void {
+export function typeIn(el: Field, text: string): void {
   const box = el.matches('input, textarea') ? el : el.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
   if (!box) throw new Error('This field has nowhere to write.');
   box.value = text;
@@ -69,31 +66,64 @@ const SHAPES = {
 
 const openPicker = (): HTMLElement | undefined => [...document.querySelectorAll<HTMLElement>('ion-datetime')].filter(isSeen).at(-1);
 
+type Overlay = HTMLElement & { animated?: boolean; dismiss?: () => Promise<boolean> };
+
+/** Runs `step` with Ionic's animation of `overlay` off, so it opens and closes at once; the person's next opening
+ *  animates as always. */
+async function atOnce(overlay: Overlay | null | undefined, step: () => Promise<void>): Promise<void> {
+  if (!overlay) return step();
+  const before = overlay.animated;
+  overlay.animated = false;
+  try {
+    await step();
+  } finally {
+    overlay.animated = before;
+  }
+}
+
 /** The field only shows the value: its calendar or its clock, opened, is what takes it, as its Done does. */
 async function pick(el: Field, kind: 'date' | 'time', value: unknown): Promise<void> {
   const text = textOf(value);
   if (!SHAPES[kind].shape.test(text)) throw new Error(SHAPES[kind].how);
-  el.click();
-  if (!(await until(() => !!openPicker(), OPENING_MS))) throw new Error('Its calendar did not open.');
-  const picker = openPicker()!;
-  picker.dispatchEvent(new CustomEvent('ionChange', { detail: { value: text } }));
-  await until(() => !picker.isConnected || !isSeen(picker), OPENING_MS);
+  let closed = false;
+  await atOnce(el.closest('.ep-picker-field')?.querySelector<Overlay>('ion-popover'), async () => {
+    el.click();
+    if (!(await until(() => !!openPicker(), OPENING_MS))) throw new Error('Its calendar did not open.');
+    const picker = openPicker()!;
+    picker.dispatchEvent(new CustomEvent('ionChange', { detail: { value: text } }));
+    closed = await until(() => !picker.isConnected || !isSeen(picker), OPENING_MS);
+    // One that does not close by itself is closed as its Cancel does: nothing is left open over the form.
+    if (!closed) await picker.closest<Overlay>('ion-popover, ion-modal')?.dismiss?.();
+  });
+  // The field shows what its picker took a moment after it closes.
+  if (!closed || !(await until(() => valueOf(el) === text, OPENING_MS))) throw new Error(`It did not take ${text}.`);
+}
+
+/** Types the words and waits for the list to answer them: it says it is busy while the server is asked. */
+async function answered(el: Field, words: string): Promise<HTMLElement> {
+  typeIn(el, words);
+  const listId = el.querySelector('input')?.getAttribute('aria-controls') ?? '';
+  if (!(await until(() => !!document.getElementById(listId), OPENING_MS))) throw new Error('Its list did not open.');
+  const list = document.getElementById(listId)!;
+  await until(() => list.getAttribute('aria-busy') !== 'true', OPENING_MS);
+  return list;
+}
+
+/** Chooses the option called so, or the only one found, or closes the list; the list is gone when it ends, so nothing
+ *  of it gives the focus back later. */
+async function chooseIn(el: Field, list: HTMLElement, words: string): Promise<void> {
+  const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
+  const labels = options.map((option) => clean(option.innerText));
+  const at = labels.length === 1 ? 0 : pickOption(labels, words);
+  if (at >= 0) options[at].click();
+  else el.querySelector('input')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await until(() => !list.isConnected || !isSeen(list), OPENING_MS);
+  if (at < 0) throw new Error(labels.length ? `Several options fit, say which: ${labels.slice(0, 10).join('; ')}.` : 'No option fits that.');
 }
 
 async function searchAndChoose(el: Field, value: unknown): Promise<void> {
   const words = textOf(value);
-  type(el, words);
-  const listId = el.querySelector('input')?.getAttribute('aria-controls') ?? '';
-  if (!(await until(() => !!document.getElementById(listId), OPENING_MS))) throw new Error('Its list did not open.');
-  await settled();
-  const list = document.getElementById(listId)!;
-  await until(() => list.getAttribute('aria-busy') !== 'true', OPENING_MS);
-  const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
-  const labels = options.map((option) => clean(option.innerText));
-  const at = labels.length === 1 ? 0 : pickOption(labels, words);
-  if (at >= 0) return options[at].click();
-  el.querySelector('input')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  throw new Error(labels.length ? `Several options fit, say which: ${labels.slice(0, 10).join('; ')}.` : 'No option fits that.');
+  await atOnce(el.closest('.combo')?.querySelector<Overlay>('ion-popover'), async () => chooseIn(el, await answered(el, words), words));
 }
 
 export async function fillField(el: Field, value: unknown): Promise<void> {
@@ -102,5 +132,5 @@ export async function fillField(el: Field, value: unknown): Promise<void> {
   if (kind === 'choice' || kind === 'choices') return choose(el, value);
   if (kind === 'date' || kind === 'time') return pick(el, kind, value);
   if (kind === 'search_choice') return searchAndChoose(el, value);
-  return type(el, textOf(value));
+  return typeIn(el, textOf(value));
 }

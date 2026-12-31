@@ -15,7 +15,7 @@ _QUESTIONS = _(
     "———\n{{steps.s1.history}}\n———\n\n"
     "They are {{steps.s1.display_name}}. Answer only what they ask about this business, following the conversation, and "
     "never tell them anything about other customers. You cannot book, change or cancel anything: when they ask for it, say "
-    "that someone from the team will answer them here, and fill in `for_the_team`.\n\n"
+    "that someone from the team will answer them here as soon as possible, and fill in “What is left to the team”.\n\n"
     "Write only the WhatsApp to send them, in the language they wrote in, short and friendly."
 )
 

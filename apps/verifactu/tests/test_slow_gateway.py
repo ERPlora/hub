@@ -1,7 +1,8 @@
 """A gateway slower than the cluster's patience with an idle transaction (hub#623; VERIFACTU-F10, F15, F20, F25, F27).
 
-Every call to the gateway waits inside its operation's transaction, whose row locks are what keep two passes from
-sending the same chain. The cluster cuts a session idle in a transaction for 30 s (``idle_in_transaction_session_timeout``,
+A call to the gateway that a person waits for is made inside its operation's transaction, whose row locks are what keep
+every other sending of the chain out; the scheduled pass's is made with no transaction open. The cluster cuts a session
+idle in a transaction for 30 s (``idle_in_transaction_session_timeout``,
 ``aws`` ``stacks/prod/aurora.tf``) and the gateway may take 45 s to read: the cut came first, and what the AEAT answered
 was lost with the transaction.
 
@@ -41,6 +42,7 @@ from apps.verifactu.tests.conftest import (
     records_of,
     run,
     schedule_alone,
+    sendings_lost,
 )
 from base import scheduler
 from base.models.scheduler import TaskSchedule
@@ -160,8 +162,10 @@ def cluster_cut():
             connection.close()
 
 
-def sealed_ticket() -> Record:
-    invoice = manual(series_code="TICKET")
+def sealed_ticket(monkeypatch) -> Record:
+    """A ticket whose own sending was lost: whoever sends it next is the test."""
+    with sendings_lost(monkeypatch):
+        invoice = manual(series_code="TICKET")
     return Record.objects.get(invoice_id=invoice.id)
 
 
@@ -174,8 +178,8 @@ def assert_kept_the_aeats_answer(record: Record) -> None:
 
 
 @committed
-def test_a_sending_by_hand_slower_than_the_cut_keeps_the_aeats_answer(slow_gateway):
-    record = sealed_ticket()
+def test_a_sending_by_hand_slower_than_the_cut_keeps_the_aeats_answer(slow_gateway, monkeypatch):
+    record = sealed_ticket(monkeypatch)
 
     with cluster_cut():
         out = run("verifactu.record.transmit", {"record_id": str(record.id)})
@@ -186,10 +190,10 @@ def test_a_sending_by_hand_slower_than_the_cut_keeps_the_aeats_answer(slow_gatew
 
 
 @committed
-def test_an_aeat_that_never_answers_leaves_the_sending_recorded_as_sent(slow_gateway):
+def test_an_aeat_that_never_answers_leaves_the_sending_recorded_as_sent(slow_gateway, monkeypatch):
     # The likeliest wait past the cut: the gateway gives up on the AEAT after its own 30 s, and the request had left.
     slow_gateway.instead = (502, {"error": {"code": "aeat_unreachable", "sent": True, "message": "No answer."}})
-    record = sealed_ticket()
+    record = sealed_ticket(monkeypatch)
 
     with cluster_cut():
         out = run("verifactu.record.transmit", {"record_id": str(record.id)})
@@ -206,7 +210,7 @@ def test_the_workers_pass_slower_than_the_cut_keeps_the_answer_and_moves_its_clo
     # The session of ``cluster_cut`` lives through the pass: released, it would reach the pool with its setting.
     monkeypatch.setattr(scheduler, "close_old_connections", lambda: None)
     minute = schedule_alone(QUEUE)
-    record = sealed_ticket()
+    record = sealed_ticket(monkeypatch)
 
     with cluster_cut():
         assert scheduler.run_due(minute) == [QUEUE]
@@ -215,6 +219,8 @@ def test_the_workers_pass_slower_than_the_cut_keeps_the_answer_and_moves_its_clo
     assert [path for path, _ in slow_gateway.calls] == [gateway.SUBMIT_PATH]
     schedule = TaskSchedule.objects.get(app_label="verifactu", name="process_queue")
     assert schedule.last_run == minute
+    scheduler.refresh(minute)  # the visit's end
+    schedule.refresh_from_db()
     assert schedule.next_run is None  # its one record is in the AEAT: nothing left to send
 
 

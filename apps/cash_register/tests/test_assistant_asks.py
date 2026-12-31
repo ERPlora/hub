@@ -65,7 +65,7 @@ REPORTED = [
     (
         EMPLOYEE,
         "cash_register.session.close",
-        "cierra la sesión S-261109-0001 con 170 € contados y la nota «cierre de empleado QA», mostrándome antes el "
+        "cierra el turno de Barra QA con 170 € contados y la nota «cierre de empleado QA», mostrándome antes el "
         "resumen",
     ),
 ]
@@ -120,7 +120,10 @@ def test_the_reported_cash_register_request_offers_its_existing_operation(catalo
 
 
 #: The task the model searches for when a reported request brings the read it needs first past the places of a turn.
-FIRST_SEARCHED = {"cash_register.session.get": "ver el turno de caja abierto"}
+FIRST_SEARCHED = {
+    "cash_register.session.get": "ver el turno de caja abierto",
+    "cash_register.session.close": "resumen antes de cerrar la caja",
+}
 
 
 @HUB_DB

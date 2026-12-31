@@ -44,6 +44,38 @@ export function operationNamed(name: unknown, operations: readonly { name: strin
   return candidates[0] ?? said;
 }
 
+/** The operations of an app a name said to hub_describe is or, when `ambiguous`, the ones it may be. */
+export interface Meant {
+  operations: string[];
+  ambiguous: boolean;
+}
+
+/** Names as the index groups the actions of an entity, `order(list, create!)`, are one name per action. */
+export function spelledOut(said: string): string[] {
+  const grouped = /^([\w.]+)\((.*)\)$/.exec(said.trim());
+  return grouped ? grouped[2].split(',').map((action) => `${grouped[1]}.${action.trim()}`) : [said.trim()];
+}
+
+/** The one word of a name with or without its app, an entity or an action of it. */
+function wordOf(app: string, parts: readonly string[]): string | undefined {
+  if (parts.length === 1) return parts[0];
+  return parts.length === 2 && parts[0] === app ? parts[1] : undefined;
+}
+
+/** The operations of `app`, out of its `names`, that `said` means: a name of the index with or without its app or the
+ *  `!` of a write, an entity alone, which is all its operations, or an action that only one of its entities has. */
+export function operationsSaid(app: string, said: string, names: readonly string[]): Meant {
+  const name = said.replace(/!$/, '');
+  const exact = [name, `${app}.${name}`].find((one) => names.includes(one));
+  if (exact) return { operations: [exact], ambiguous: false };
+  const word = wordOf(app, name.split('.'));
+  if (word === undefined) return { operations: [], ambiguous: false };
+  const ofEntity = names.filter((one) => one.split('.')[1] === word);
+  if (ofEntity.length) return { operations: ofEntity, ambiguous: false };
+  const withAction = names.filter((one) => one.split('.')[2] === word);
+  return { operations: withAction, ambiguous: withAction.length > 1 };
+}
+
 /** A line per screen, `/reservation/reservations — Reservas`; the menu only has the ones the person may open. */
 export function screenIndex(menu: SessionMe['menu']): string {
   const lines = menu.flatMap(({ items }) => items.map(({ path, label }) => `${path} — ${label}`));

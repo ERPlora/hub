@@ -63,6 +63,14 @@ describe('internal codes on a screen of Automations', () => {
     expect(internalCodesIn('Activo: Sí · untrue · falsetto · true_value', NAMES)).toEqual(['true_value']);
   });
 
+  // hub#3340: «Try it» painted a WhatsApp template as the code it is kept in.
+  it('finds a value with parts written as code', () => {
+    expect(internalCodesIn('Plantilla\n{"name":"recordatorio","variables":["mañana"]}\nTeléfono', NAMES)).toEqual(['{"name":"recordatorio","variables":["mañana"]}']);
+    expect(internalCodesIn('Lines: ["Café","Té"]', NAMES)).toEqual(['["Café","Té"]']);
+    expect(internalCodesIn('Lines: [object Object]', NAMES)).toEqual(['[object Object]']);
+    expect(internalCodesIn('Hola {{1}}, write {{secret.NAME}} · Mesa [2] · «Café»: 2', NAMES)).toEqual([]);
+  });
+
   it('reads a screen a piece of text at a time, so a value painted beside its label is still a word of its own', () => {
     const row = document.createElement('div');
     row.innerHTML = '<span>Activo</span><span>true</span><p>Encontró algo <b>igual a</b> sí</p>';

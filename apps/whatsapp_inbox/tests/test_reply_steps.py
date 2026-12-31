@@ -36,6 +36,17 @@ def test_the_assistant_hears_what_the_business_shows_as_a_quotation(ref, languag
 
 
 @pytest.mark.parametrize("ref", ANSWERS)
+@pytest.mark.parametrize(("language", "soon", "team"), [
+    ("en", "as soon as possible", "someone from the team will answer"),
+    ("es", "lo antes posible", "alguien del equipo le contestará"),
+])
+def test_whoever_is_left_to_the_team_is_told_they_answer_as_soon_as_possible(ref, language, soon, team):
+    lines = [line for line in the_assistants(built(ref, language))["prompt"].splitlines() if team in line]
+    assert len(lines) == 2  # what it does not know, and what it cannot do from here
+    assert all(soon in line for line in lines)
+
+
+@pytest.mark.parametrize("ref", ANSWERS)
 def test_what_it_does_not_know_marks_the_conversation_once_its_answer_is_sent(ref):
     steps = built(ref)
     a = the_assistants(steps)["id"]

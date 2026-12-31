@@ -1,9 +1,9 @@
 // A value goes into a field as a person puts it there, by the kind of field it is, and the page's own model hears it:
 // typed into the box of a text field, chosen among the options of a choice, ticked, picked in the calendar or the clock
 // of a date or time field, and searched and chosen in a list.
-import { Combo, DateField, TimeField } from '@erplora/ui/components';
-import { IonCheckbox, IonInput, IonRadio, IonRadioGroup, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
-import { describe, expect, it, vi } from 'vitest';
+import { Combo, type ComboOption, DateField, TimeField } from '@erplora/ui/components';
+import { IonCheckbox, IonInput, IonPopover, IonRadio, IonRadioGroup, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Component, h, ref } from 'vue';
 
 import { mountScreen } from './__tests__/screen';
@@ -11,6 +11,8 @@ import { type Field, fieldsIn } from './fields';
 import { fillField } from './fill';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('./__tests__/overlay-elements')).ionicWithOverlayElements(importOriginal));
+
+afterEach(() => vi.useRealTimers());
 
 /** Mounts one field bound to a model, in a form; the model and the field to fill. */
 async function bound(component: Component, props: Record<string, unknown> = {}, slot?: () => unknown) {
@@ -107,6 +109,37 @@ describe('fillField: a day or a time', () => {
     expect(model.value).toBe('21:00');
   });
 
+  /** A time field whose clock does nothing with a value, or closes and shows it `lateMs` later. */
+  async function clock(lateMs?: number) {
+    const open = ref(false);
+    const shown = ref('');
+    const taken = (event: CustomEvent<{ value: string }>) => {
+      if (lateMs === undefined) return;
+      open.value = false;
+      setTimeout(() => (shown.value = event.detail.value), lateMs);
+    };
+    const { page } = await mountScreen(() =>
+      h('div', { class: 'ep-picker-field' }, [
+        h(IonInput, { label: 'Time', readonly: true, modelValue: shown.value, onClick: () => (open.value = true) }),
+        h(IonPopover, { isOpen: open.value, class: 'ep-picker-field__popover--time', onWillDismiss: () => (open.value = false) }, () =>
+          h('ion-datetime', { 'on:ionChange': taken }),
+        ),
+      ]),
+    );
+    return fieldsIn(page)[0] as Field;
+  }
+
+  it('says so when the clock does not take the time, and leaves nothing open', async () => {
+    await expect(fillField(await clock(), '16:00')).rejects.toThrow('It did not take 16:00.');
+    expect(document.querySelector('ion-datetime')).toBeNull();
+  });
+
+  it('waits for the field to show the time its clock took, a moment after it closes', async () => {
+    const field = await clock(200);
+    await fillField(field, '16:00');
+    expect(field.value).toBe('16:00');
+  });
+
   it('says how to write a day or a time that is written otherwise', async () => {
     const day = await bound(DateField, { label: 'Date', testid: 'date' });
     await expect(fillField(day.field, '15/01/2027')).rejects.toThrow('Write the day as YYYY-MM-DD.');
@@ -136,5 +169,53 @@ describe('fillField: a list to search and choose', () => {
     await expect(fillField(field, 'terrace')).rejects.toThrow('Several options fit, say which: Table 2 (Terrace); Table 12 (Terrace).');
     await expect(fillField(field, 'Bar')).rejects.toThrow('No option fits that.');
     expect(model.value).toBeNull();
+  });
+
+  it('chooses as soon as the list has answered, with no fixed wait', async () => {
+    const { model, field } = await bound(Combo, { label: 'Table', options: tables, debounce: 0, modelValue: null });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    let done = false;
+    void fillField(field, 'table 2 (terrace)').then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(100);
+    expect(done).toBe(true);
+    expect(model.value).toEqual(tables[1]);
+  });
+
+  it('waits for the answer of a search on the server, and chooses among what it answered', async () => {
+    const search = (text: string) =>
+      new Promise<ComboOption[]>((resolve) => setTimeout(() => resolve(tables.filter(({ label }) => label.includes(text))), 200));
+    const { model, field } = await bound(Combo, { label: 'Table', search, debounce: 150, modelValue: null });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    let done = false;
+    void fillField(field, '12').then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(300);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(150);
+    expect(done).toBe(true);
+    expect(model.value).toEqual(tables[2]);
+  });
+});
+
+describe('fillField: what opens a window of its own', () => {
+  type Overlay = HTMLElement & { animated?: boolean };
+
+  it.each([
+    ['the calendar of a day', DateField, { label: 'Date', testid: 'date' }, '2027-01-15', '2027-01-15'],
+    ['the clock of a time', TimeField, { label: 'Time', testid: 'time' }, '21:00', '21:00'],
+    ['the list of a search', Combo, { label: 'Table', options: [{ id: 't1', label: 'Table 1' }], debounce: 0, modelValue: null }, 'Table 1', { id: 't1', label: 'Table 1' }],
+  ])('opens and closes %s at once, without its animation, which it gets back after', async (_, component, props, value, model) => {
+    const filled = await bound(component as Component, props);
+    const overlay = document.querySelector<Overlay>('ion-popover')!;
+    const before = overlay.animated;
+    const whileOpen: unknown[] = [];
+    const observer = new MutationObserver(() => overlay.childElementCount && whileOpen.push(overlay.animated));
+    observer.observe(overlay, { childList: true });
+    await fillField(filled.field, value);
+    observer.disconnect();
+    expect(JSON.stringify(filled.model.value)).toBe(JSON.stringify(model));
+    expect(whileOpen.length).toBeGreaterThan(0);
+    expect(whileOpen.every((animated) => animated === false)).toBe(true);
+    expect(overlay.childElementCount).toBe(0);
+    expect(overlay.animated).toBe(before);
   });
 });

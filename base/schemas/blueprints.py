@@ -9,14 +9,17 @@ from ninja import Schema
 from pydantic import Field
 
 from base.schemas.assistant import AN_ATTACHED_FILE, names
+from base.schemas.profile import LANGUAGE_LIST
 from base.who_acted import says_platform
+
+LOAD_STATUS = {"choices_of": "load_status"}
 
 
 # ── Data: blueprints, imports and reset ───────────────
 
 #: A file uploaded in base64: 20 MB of zip (``base.blueprint.archive.MAX_FILE_BYTES``) is 27 962 028 characters.
 FILE_BASE64_MAX = 28_000_000
-BlueprintPurpose = Literal["backup", "template"]
+BlueprintPurpose = Annotated[Literal["backup", "template"], Field(json_schema_extra={"choices_of": "blueprint_purpose"})]
 #: How a dataset of a load went: «applied», «partial», «already» (it was there), «failed», «empty» (nothing to copy)
 #: or «discarded» (personal data in a template).
 DatasetStatus = Literal["applied", "partial", "already", "failed", "empty", "discarded"]
@@ -57,7 +60,7 @@ class TemplateOut(Schema):
     key: str = Field(description="«<vertical>.<language>».")
     name: str
     description: str
-    language: str
+    language: str = Field(json_schema_extra=LANGUAGE_LIST)
     country: str = Field(description="ISO 3166 code: the country its taxes and prices are for.")
     vertical: str
     version: str
@@ -97,6 +100,7 @@ class BlueprintDatasetOut(BlueprintPartOut):
 
 class BlueprintAppSummaryOut(BlueprintAppOut):
     status: Literal["on", "turns_on", "inactive", "unknown"] = Field(
+        json_schema_extra={"choices_of": "review_status"},
         description="«on»; «turns_on»: off in this hub, the load turns it on first (with the apps it needs) and then "
         "loads it; «inactive»: off and left off (only its data names it, the plan gives no right to it or the app does "
         "not go on in this business), nothing of it loads; «unknown»: this hub does not have it."
@@ -106,7 +110,7 @@ class BlueprintAppSummaryOut(BlueprintAppOut):
 
 class BlueprintSummaryOut(Schema):
     name: str
-    language: str
+    language: str = Field(json_schema_extra=LANGUAGE_LIST)
     country: str
     purpose: BlueprintPurpose
     created_at: str = Field(description="When the file was made; empty for a template of the catalogue.")
@@ -133,7 +137,7 @@ class BlueprintImportIn(BlueprintSourceIn):
 class DatasetLoadOut(Schema):
     key: str
     label: str
-    status: DatasetStatus
+    status: DatasetStatus = Field(json_schema_extra=LOAD_STATUS)
     rows: int = Field(description="Rows the blueprint brings.")
     created: int
     already: int = Field(description="Rows already there: left as they were.")
@@ -144,7 +148,7 @@ class DatasetLoadOut(Schema):
 class AppLoadOut(Schema):
     id: str
     label: str
-    status: AppLoadStatus
+    status: AppLoadStatus = Field(json_schema_extra=LOAD_STATUS)
     reason: str = Field(
         "",
         description="Why an app of the blueprint that was off could not be turned on («inactive»: the plan's limit of "

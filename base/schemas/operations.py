@@ -1,0 +1,85 @@
+"""The catalogue of operations as the assistant of the browser reads it (``base.operation.index``,
+``describe`` and ``words``)."""
+
+from typing import Any, Literal
+
+from ninja import Schema
+from pydantic import Field
+
+
+class OperationIndexIn(Schema):
+    """The operations this business can use; it needs no data."""
+
+
+class OperationIndexOut(Schema):
+    index: str = Field(
+        description=(
+            "A line per app that is on, with its operations by entity, `!` on the ones that write and `[help]` on the "
+            "apps with a help."
+        )
+    )
+
+
+class OperationDescribeIn(Schema):
+    """An app, and which of its operations."""
+
+    app: str = Field(max_length=100, description="The app's id, as the index starts its line.")
+    operations: list[str] = Field(
+        default_factory=list,
+        max_length=20,
+        description="The operations to read, as the index names them. Empty: all of the app's.",
+    )
+
+
+class OperationDescribeOut(Schema):
+    operations: dict[str, dict[str, Any]] = Field(
+        description="The contract of each operation by its name: what it is for and the JSON Schema of its data."
+    )
+    notes: list[str] = Field(description="What was not told, and why.")
+    choose_from: list[str] = Field(
+        description=(
+            "The other operations of the app, to name the ones needed, as the index marks them and followed by what "
+            "each is for when its description says it: `combo.combo.renew! — Change the dishes of a menu…`."
+        )
+    )
+
+
+class OperationWordsIn(Schema):
+    """An operation, by its name."""
+
+    operation: str = Field(max_length=100, description="The operation's name, as the index says it.")
+
+
+class RecordRead(Schema):
+    """The read that names the record a datum takes."""
+
+    read: str
+    param: str = Field(description="The datum of the read that takes the value.")
+    name: list[str] = Field(description="The data of its answer that name the record: the first one that is not empty.")
+    within: list[str] = Field(description="The data beside this one the read takes too.")
+
+
+class CurrencyRead(Schema):
+    """Where the currency of the amounts beside a datum is: in its record or, with no read, in the datum itself."""
+
+    read: str
+    param: str
+    code: str = Field(description="The datum of the read's answer that is the currency.")
+
+
+class DatumWords(Schema):
+    """A datum as the screens say it; a list, by what each of its items is."""
+
+    label: str = Field(description="Its name, in the person's language.")
+    money: bool = Field(description="An amount, in the minor unit of its currency.")
+    number: bool = Field(description="A figure that may carry decimals.")
+    secret: bool = Field(description="Never to be shown.")
+    options: dict[str, str] = Field(description="The name of each value of a closed list, by its code.")
+    refers: RecordRead | None
+    currency: CurrencyRead | None
+    fields: dict[str, DatumWords] = Field(description="The data of an object, by their names.")
+
+
+class OperationWordsOut(Schema):
+    risk: Literal["normal", "high"] = Field(description="High when its app declares it dangerous: the person types to confirm it.")
+    fields: dict[str, DatumWords] = Field(description="Each datum the operation takes, by its name.")

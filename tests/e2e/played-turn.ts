@@ -33,19 +33,20 @@ export const readThenAsks = (read: Call, result: unknown, ...calls: Call[]) =>
 /** What the page answered to the last call of the round's request, as the model hears it. */
 export const lastHeard = (body: Body): unknown => JSON.parse(String(body.messages.at(-1)?.content ?? 'null'));
 
-/** The turn played by the spec: each round answered by the next of `script` (`Answer`). */
-export function playedTurn(page: Page) {
+/** The turn played by the spec: each round answered by the next of `script` (`Answer`); `route`, that of the assistant
+ *  that works from the browser instead of the server's. */
+export function playedTurn(page: Page, route = '**/api/assistant/turn') {
   const bodies: Body[] = [];
   const script: Answer[] = [];
   let release = () => {};
-  void page.route('**/api/assistant/turn', async (route) => {
-    const body = route.request().postDataJSON() as Body;
+  void page.route(route, async (request) => {
+    const body = request.request().postDataJSON() as Body;
     bodies.push(body);
     const next = script.shift();
     const answer = typeof next === 'function' ? next(body) : next;
-    if (answer) return route.fulfill({ status: 200, contentType: 'text/event-stream', body: answer });
+    if (answer) return request.fulfill({ status: 200, contentType: 'text/event-stream', body: answer });
     await new Promise<void>((resolve) => (release = resolve));
-    await route.abort().catch(() => undefined);
+    await request.abort().catch(() => undefined);
   });
   const offered = (round: number) => bodies[round]?.page_tools?.map((tool) => tool.name);
   return { bodies, script, offered, release: () => release() };

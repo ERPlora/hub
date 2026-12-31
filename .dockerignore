@@ -12,6 +12,7 @@
 frontend/dist
 frontend/definitions
 staticfiles
+operations
 docs
 qa
 db.sqlite3

@@ -352,7 +352,7 @@ the tab with "Retry".
 Involved: RESERVATION-F01, RESERVATION-F02, SCHEDULE-F02
 
 ### RESERVATION-F06 Take a reservation by hand (phone or counter)
-<!-- from WORKBOOK.md sha256:e64113c15d5d -->
+<!-- from WORKBOOK.md sha256:1f306afa3862 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations ("New reservation")
@@ -373,6 +373,10 @@ Steps:
    name ("Create in Reservations: Lucía Gómez · Date: Oct 15, 2026 · Time: 2:00 PM"). If no card has that number,
    the assistant asks for the name before showing any card, and no card is created. Whoever does not see the
    customers' contact details names nobody by their phone alone.
+6. By voice, without a phone ("book me a table for six tomorrow at nine under the name Carmen Ruiz"): if the
+   business asks for a phone in every reservation (it does out of the box) and neither the request nor the chosen
+   card brings one, the assistant asks for it before showing the card; the same with the email when the business
+   asks for it.
 In: customer (or name and phone), date, time, guests, table, duration, booked through, notes. The phone is
 saved in international format, as in Customers (`+34` and the digits together, without spaces), also the
 one typed with the card already chosen; one written with another country's prefix keeps its own. It is
@@ -683,14 +687,15 @@ answers in 72 hours, nothing changes.
 Involved: RESERVATION-F08, RESERVATION-F09, RESERVATION-F17, WHATSAPP_INBOX-F25
 
 ### RESERVATION-F19 Tell through WhatsApp when the restaurant confirms
-<!-- from WORKBOOK.md sha256:e2b47ca2d6b4 -->
+<!-- from WORKBOOK.md sha256:32ba2a95497f -->
 Status: done
 Actor: manager, customer
 Screen: Reservations
 Steps:
 1. With the automation "Tell the customer by WhatsApp when their reservation is confirmed" turned on in
    Automations, the staff taps "Confirm" on a Pending reservation, or the reservation
-   is born already confirmed because "Confirm new reservations automatically" is on.
+   is born already confirmed because "Confirm new reservations automatically" is on. One booked in the WhatsApp
+   conversation and born confirmed does not notify: the automatic answer already tells them.
 2. The reservation gives its day and its time ready to tell the customer ("Tuesday, March 5, 2030",
    "21:30"), in their language and on the business's clock, and its guests.
 3. If the reservation's phone (the one of its conversation, if it came through WhatsApp) has a WhatsApp conversation with the business, the customer receives through that

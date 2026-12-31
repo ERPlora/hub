@@ -167,7 +167,7 @@
         "sale_id": {"$ref": "sale", "take": "id"},
         "reason": "Caña mal tirada",
         "lines": [{"line_id": {"$ref": "sale", "where": {"sku": "VIN-01"}, "take": "id"}, "quantity": "1"}],
-        "allocations": [{"payment_id": {"$ref": "sale", "where": {"method_type": "cash"}, "take": "id"}, "amount": 220}]
+        "allocations": [{"payment_id": {"$ref": "sale", "where": {"method_name": "Efectivo"}, "take": "id"}, "amount": 220}]
       }
     },
     {
