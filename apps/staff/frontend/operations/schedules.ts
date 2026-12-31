@@ -1,10 +1,10 @@
 // Types of apps/staff/schemas/schedules.py for the SDK; what they follow, in ./fields.ts.
-import type { Page } from '../../../../frontend/sdk-types';
+import type { Page, Weekday } from '../../../../frontend/sdk-types';
 import type { ByIdIn, DeletedOut, PageIn } from './fields';
 
-/** One weekday (Monday = 0); a weekday not sent is a day off. */
+/** One weekday; a weekday not sent is a day off. */
 export interface DayIn {
-  weekday: number;
+  weekday: Weekday;
   start_time: string;
   end_time: string;
   break_start?: string | null;
@@ -44,7 +44,7 @@ export interface ScheduleListIn extends PageIn {
 }
 
 export interface DayOut {
-  weekday: number;
+  weekday: Weekday;
   start_time: string;
   end_time: string;
   break_start: string | null;
