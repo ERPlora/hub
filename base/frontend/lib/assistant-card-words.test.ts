@@ -90,7 +90,7 @@ describe('the data of the card', () => {
     expect(await said({ id: CATEGORY }, at('inventory.category.get'))).toEqual([`Categoría: ${CATEGORY}`]);
     expect(await said({ id: CATEGORY }, at('inventory.category.get'), { 'inventory.category.get': { name: '' } })).toEqual([`Categoría: ${CATEGORY}`]);
     call.mockClear();
-    expect(await said({ id: CATEGORY }, at('sale.record.get'), { 'sale.record.get': { name: 'x' } })).toEqual([`Categoría: ${CATEGORY}`]);
+    expect(await said({ id: CATEGORY }, at('combo.group.get'), { 'combo.group.get': { name: 'x' } })).toEqual([`Categoría: ${CATEGORY}`]);
     expect(reads()).toEqual([]);
   });
 
