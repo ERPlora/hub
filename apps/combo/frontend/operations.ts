@@ -110,6 +110,21 @@ export interface GroupReorderIn extends ComboRefIn {
   group_ids: string[];
 }
 
+export interface CourseDishesIn {
+  /** The course as the menu calls it («Starters», «Mains»), never translated. */
+  group: string;
+  /** Each dish this course lists, in its order: the product's SKU or name as written, never translated nor made up. */
+  products: string[];
+}
+
+/** The dishes of a photo of today's menu (a blackboard, a sheet), not the menu's own picture. */
+export interface MenuRenewIn extends ComboOfIn {
+  /** Only the courses the photo lists; the others stay as they are. */
+  courses: CourseDishesIn[];
+  /** In cents, only when the photo shows a price other than the menu's. */
+  price?: number | null;
+}
+
 export interface ForSaleIn extends PageIn {
   search?: string;
 }
@@ -271,6 +286,7 @@ declare module '@erplora/ui/sdk' {
     'combo.combo.set_image': { input: ComboImageIn; output: ComboDetailOut };
     'combo.combo.upload_image': { input: ComboImageUploadIn; output: ComboDetailOut };
     'combo.combo.suggest_image': { input: ComboImageSuggestIn; output: ComboImageSuggestOut };
+    'combo.combo.renew': { input: MenuRenewIn; output: ComboDetailOut };
     'combo.group.create': { input: GroupIn; output: WithMenu<GroupOut> };
     'combo.group.update': { input: GroupPatchIn; output: WithMenu<GroupOut> };
     'combo.group.delete': { input: GroupRefIn; output: WithMenu<DeletedOut> };
