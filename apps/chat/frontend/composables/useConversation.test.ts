@@ -338,6 +338,16 @@ describe('useConversation', () => {
     scope.stop();
   });
 
+  it('sends another message written after one that did not leave with a key of its own', async () => {
+    const lost = new ApiError(0, 'network_error', 'Could not connect to the server.');
+    const { api, calls } = door({ 'chat.public.send': [lost, { key: KEY, message: message('m1') }] });
+    const { chat, scope } = start(api);
+    await expect(chat.send({ text: '¿Abrís el domingo?', attachments: [] })).rejects.toBe(lost);
+    await chat.send({ text: '¿Y vendéis champú?', attachments: [] });
+    expect(calls.map(({ input }) => input.client_key)).toEqual(['uuid-1', 'uuid-2']);
+    scope.stop();
+  });
+
   it('forgets the key when a message goes to a conversation that no longer exists', async () => {
     const { api } = door({
       'chat.public.messages': [{ messages: [message('m1')], has_more: false }],
