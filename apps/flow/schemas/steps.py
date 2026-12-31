@@ -28,7 +28,7 @@ from apps.flow.schemas.fields import (
     StepId,
     _text,
 )
-from base.schemas.assistant import SYSTEM_DATUM
+from base.schemas.assistant import SYSTEM_DATUM, input_of
 from base.schemas.shapes import says_shape
 
 # What a step's «Only if…» and its failure do is said once, in the description of the steps that hold them.
@@ -47,7 +47,7 @@ class _OperationStep(In):
     operation: str = Field(title=gettext_noop("Action"),
         max_length=96, description="The operation of another app, by its name."
     )
-    params: dict[str, Any] = Field(title=gettext_noop("With"),
+    params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"),
         default_factory=dict,
         description="What the operation receives, each input by its name.",
     )
@@ -198,12 +198,12 @@ D_PINNED = (
 
 class UnansweredNotice(In):
     operation: OperationName = Field(title=gettext_noop("Action"), description="The action done: a permission of the automation.")
-    params: dict[str, Any] = Field(title=gettext_noop("With"), default_factory=dict, description="What it receives, each input by its name.")
+    params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"), default_factory=dict, description="What it receives, each input by its name.")
 
 
 class WaitingNotice(In):
     operation: OperationName = Field(title=gettext_noop("Action"), description="The action that tells them: a permission of the automation.")
-    params: dict[str, Any] = Field(title=gettext_noop("With"), default_factory=dict, description="What it receives, each input by its name.")
+    params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"), default_factory=dict, description="What it receives, each input by its name.")
     said: InputName = Field(title=gettext_noop("Words said"),
         description="The input of `params` the assistant words, in the language of whoever waits; without its words, "
         "the one written there goes."

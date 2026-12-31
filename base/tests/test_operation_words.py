@@ -148,3 +148,9 @@ def test_the_version_of_a_check_a_charge_is_read_with_is_hidden():
 def test_a_value_its_datum_alone_can_take_has_the_name_its_screen_gives_it():
     """A step of an automation takes one kind each, and the editor names it («Do something»), not its code."""
     assert spanish("flow.flow.create")["steps"]["fields"]["kind"]["options"]["command"] == "Hacer algo"
+
+
+def test_the_data_a_step_of_an_automation_sends_are_said_with_the_words_of_its_action():
+    """A new automation said «Priority: high» inside its step: those are data of the action the step names."""
+    step = spanish("flow.flow.create")["steps"]["fields"]
+    assert (step["params"]["input_of"], step["kind"]["options"]["command"]) == ("operation", "Hacer algo")
