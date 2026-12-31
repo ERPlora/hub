@@ -54,6 +54,8 @@ TriggerKind = Literal["event", "schedule", "at", "manual"]
 RunStatus = Literal[*FlowRun.Status.values]
 DraftStatus = Literal[*Draft.Status.values]
 QuestionRole = Literal[*QUESTION_ROLES]
+#: What a no or a silence does to the run, as the step's editor says it.
+ASK_THEN = {"choices_of": "ask_then"}
 
 
 def _text(max_length: int, min_length: int = 0):

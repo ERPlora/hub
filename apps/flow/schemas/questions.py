@@ -8,11 +8,8 @@ from uuid import UUID
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
-from apps.flow.schemas.fields import A_QUESTION, In, RunStatus, _text
+from apps.flow.schemas.fields import A_QUESTION, ASK_THEN, In, RunStatus, _text
 from base.schemas.assistant import AssistantFieldOut
-
-#: What a no or a silence does to the run, as the step's editor says it.
-ASK_THEN = {"choices_of": "ask_then"}
 
 
 class QuestionListIn(In):

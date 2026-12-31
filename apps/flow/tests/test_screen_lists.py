@@ -2,8 +2,13 @@
 of the catalogue adds as a step, each step of «Try it» and what it would do there, the data an «Ask the assistant» step
 fixes, the data of the change a question asks about, and who a question is asked of and what a no or a silence does."""
 
-import pytest
+import json
+from types import SimpleNamespace
 
+import pytest
+from live.operations import get
+
+from base.assistant.screen_words import given_as_codes
 from base.tests.screen_read import read_as
 
 STEP_KINDS = {
@@ -98,3 +103,26 @@ def test_a_question_asked_of_whoever_runs_the_business_says_no_code_and_a_stop_i
     told = read_as("flow.question.get", {"role": "", "on_no": "stop", "on_timeout": "stop"}, "en")
     assert told == {"role": "", "on_no": "Stop the automation here", "on_timeout": "Stop the automation here"}
     assert read_as("flow.question.get", {"role": "employee"}, "es") == {"role": "Los empleados"}
+
+
+@pytest.mark.parametrize("operation", ["flow.flow.create", "flow.flow.update"])
+def test_a_step_written_with_the_names_the_model_read_is_taken_with_their_codes(operation):
+    ask = {"id": "s8", "kind": "Preguntar antes a alguien", "title": "Shall I?"}
+    said = [{"id": f"s{at}", "kind": name} for at, name in enumerate(STEP_KINDS.values())] + [
+        {**ask, "role": "Los responsables", "on_no": "Seguir con los pasos siguientes", "on_timeout": "Contarlo como un no"},
+        {**ask, "role": "los empleados", "on_no": "Parar la automatización aquí", "on_timeout": "Parar la automatización aquí"},
+        {**ask, "kind": "ask", "role": "", "on_no": "stop", "on_timeout": "Seguir con los pasos siguientes"},
+    ]
+    taken = [{"id": f"s{at}", "kind": code} for at, code in enumerate(STEP_KINDS)] + [
+        {**ask, "kind": "ask", "role": "manager", "on_no": "continue", "on_timeout": "no"},
+        {**ask, "kind": "ask", "role": "employee", "on_no": "stop", "on_timeout": "stop"},
+        {**ask, "kind": "ask", "role": "", "on_no": "stop", "on_timeout": "continue"},
+    ]
+    given = given_as_codes(SimpleNamespace(language="es"), get(operation), json.dumps({"steps": said}))
+    assert json.loads(given)["steps"] == taken
+
+
+def test_a_step_of_a_kind_no_screen_names_is_given_as_it_came():
+    steps = {"steps": [{"id": "s1", "kind": "Hacer otra cosa"}, {"id": "s2", "kind": "ask", "on_no": "Lo que sea"}]}
+    given = given_as_codes(SimpleNamespace(language="es"), get("flow.flow.create"), json.dumps(steps))
+    assert json.loads(given) == steps
