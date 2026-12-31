@@ -175,7 +175,7 @@ test('WHATSAPP_INBOX-F01: Meta’s window cancelled connects nothing and says Me
   await pressAndFinish(page, 'Connect WhatsApp');
 
   await expect(number(page).locator('[data-testid=whatsapp-inbox-number-failed]')).toHaveText(
-    'Meta did not finish the connection: Permissions error',
+    'Meta’s window was closed before finishing: nothing was connected.',
   );
   await expect(number(page)).toContainText('Not connected');
   await expect(connectButton(page)).toBeVisible();

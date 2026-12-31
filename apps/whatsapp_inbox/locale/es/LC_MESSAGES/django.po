@@ -649,8 +649,8 @@ msgid "ERPlora does not recognise this business: contact ERPlora's support"
 msgstr "ERPlora no reconoce este negocio: contacta con el soporte de ERPlora"
 
 #, python-format
-msgid "Meta did not accept the connection: %(reason)s"
-msgstr "Meta no ha aceptado la conexión: %(reason)s"
+msgid "Meta did not accept the connection: nothing was connected. Try again."
+msgstr "Meta no ha aceptado la conexión: no se ha conectado nada. Vuelve a intentarlo."
 
 msgid "Meta did not share any WhatsApp number with ERPlora: nothing was connected. Try again."
 msgstr "Meta no ha compartido ningún número de WhatsApp con ERPlora: no se ha conectado nada. Inténtalo de nuevo."
@@ -662,8 +662,8 @@ msgid "WhatsApp is not available in ERPlora yet."
 msgstr "WhatsApp todavía no está disponible en ERPlora."
 
 #, python-format
-msgid "erplora.com did not take the request (%(code)s). Try again later."
-msgstr "erplora.com no ha aceptado la petición (%(code)s). Inténtalo más tarde."
+msgid "erplora.com did not take the request. Try again later."
+msgstr "erplora.com no ha aceptado la petición. Inténtalo más tarde."
 
 msgid "Tell the customer by WhatsApp when their appointment is confirmed"
 msgstr "Avisar por WhatsApp a la clienta cuando se confirma su cita"
