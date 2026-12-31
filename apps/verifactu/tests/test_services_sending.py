@@ -277,6 +277,24 @@ def test_a_first_sending_that_may_reach_the_aeat_past_its_margin_is_declared_lat
     assert (header in payload["envelope"]) is late
 
 
+def test_a_sending_is_as_late_as_its_oldest_record(issuer, gateway_answers):
+    """The next sale of the chain takes along the ticket whose own sending was lost: the envelope that carries both is
+    declared late, however fresh its newest record is."""
+    gateway_answers.set(answering())
+    lost = create(ticket()).record.id
+    sealed = timezone.now() - dt.timedelta(seconds=252)
+    Record.objects.filter(pk=lost).update(generated_on=sealed, created_at=sealed, next_attempt_at=sealed)
+    create(ticket())
+
+    run("verifactu.contingency.process")
+
+    sent = Record.objects.order_by("sequence").values_list("status", "attempts", "incident")
+    assert list(sent) == [("accepted", 0, True), ("accepted", 0, True)]
+    [(_, payload)] = gateway_answers.calls
+    assert payload["environment"] == "testing"
+    assert "<sum1:RemisionVoluntaria><sum1:Incidencia>S</sum1:Incidencia></sum1:RemisionVoluntaria>" in payload["envelope"]
+
+
 def test_a_request_that_left_without_answer_is_sent_and_goes_again(
     issuer, gateway_answers
 ):
