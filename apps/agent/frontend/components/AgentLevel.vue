@@ -91,10 +91,12 @@ async function choose(level: AgentLevel): Promise<void> {
       >
         {{ $t(`agent.level.${level}`) }}
       </ChoiceButton>
+      <template #below>
+        <p class="settings-card__note">
+          {{ $t('agent.level.note') }}
+        </p>
+      </template>
     </ChoiceGroup>
-    <p class="settings-card__note">
-      {{ $t('agent.level.note') }}
-    </p>
   </section>
 </template>
 
