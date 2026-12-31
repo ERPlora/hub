@@ -197,7 +197,7 @@ and in Spanish when the browser asks for neither, as a search engine does; what 
 | WEBSITE-F13 | Read the dishes in the visitor's language | not done — the catalog shows the products as they were written (hub#2312) |
 
 ### WEBSITE-F01 Fill in and save the draft
-<!-- from WORKBOOK.md sha256:4e9312f05222 -->
+<!-- from WORKBOOK.md sha256:2da778fb691e -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -212,7 +212,8 @@ Out: the saved draft; customers see nothing until it is published (WEBSITE-F07).
 (only if something changed). The WhatsApp is kept with its country code: one written without it («600 000 111») is a
 number of the business's country (+34 600 000 111 in Spain).
 If it fails: «The website could not be saved» and the reason under each field (an opening hour's, under its day), until that
-field is corrected, without losing what was typed. On **Save** or **Publish** the page goes to the first refused field
+field is corrected, without losing what was typed; a reason already said under its field is not repeated in the notice on
+top, which then does not show. On **Save** or **Publish** the page goes to the first refused field
 and unfolds its section if it was folded; when the draft saves on its own, the page does not move. The reasons: texts
 too long, a link that does not start with https, «Enter a phone number: digits, spaces and an optional + in front.»,
 «This is not a valid number of the business's country: check the digits or write it with its country code (+44…).»
