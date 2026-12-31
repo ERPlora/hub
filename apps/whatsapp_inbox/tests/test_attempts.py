@@ -54,7 +54,7 @@ def reused_in(language: str) -> str:
         ({"template": REMINDER}, {"text": REMINDER_TEXT}),
         ({"template": REMINDER}, {"template": {**REMINDER, "variables": ["Ana", "sábado"]}}),
         ({"template": REMINDER}, {"template": {**REMINDER, "language": "en"}}),
-        ({"template": REMINDER}, {"template": {"name": "promo"}}),
+        ({"template": REMINDER}, {"template": {**REMINDER, "name": "promo"}}),
     ],
     ids=["another text", "a template after a text", "a text after a template", "another value", "another language", "another template"],
 )
