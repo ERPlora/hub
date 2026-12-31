@@ -1,0 +1,31 @@
+{
+  "agent": {
+    "title": "Agente",
+    "loading": "Cargando el agente…",
+    "reconnecting": "Reconectando…",
+    "retry": "Reintentar",
+    "where": {
+      "title": "Dónde trabaja",
+      "switch": "El agente trabaja en {app}",
+      "off": "App sin activar",
+      "empty": "Todavía no hay ninguna app que le dé trabajo.",
+      "loadError": "No se han podido cargar las apps.",
+      "refused": "No se ha podido guardar el cambio."
+    },
+    "quota": {
+      "label": "Respuestas al mes",
+      "note": "Incluidas en tu plan"
+    },
+    "never": {
+      "title": "Lo que no hace nunca",
+      "empty": "No hay nada en esta lista.",
+      "loadError": "No se ha podido cargar esta lista."
+    },
+    "missing": {
+      "plan": "Tu plan no incluye el agente",
+      "demo": "Las demos no tienen agente",
+      "does": "El agente trabaja para tu negocio cuando no hay nadie: contesta a tus clientes por WhatsApp y reserva sus citas y sus mesas. También hace los pasos de tus automatizaciones en los que hay que pensar.",
+      "seePlans": "Ver planes"
+    }
+  }
+}

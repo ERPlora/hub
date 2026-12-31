@@ -7,7 +7,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { scripted, type Turn } from './assistant-browser-script';
-import { askForACard, assistantsSaid, card, decide, freshPage, lastAnswer, panel, receipts, shots } from './assistant-panel';
+import { askForACard, assistantsSaid, card, confirmationReady, confirmedWithTheWord, decide, freshPage, lastAnswer, panel, receipts, shots } from './assistant-panel';
 import { shot } from './captures';
 import { CHAT_APPS, conversationOf, forgetChatLimits, visitorWrites } from './chat-helpers';
 import { api } from './hub-api';
@@ -73,6 +73,24 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
   expect(await named(context, `${name} no`)).toBe(0);
   expect(heard(seen).at(-1)).toContain('base.assistant_not_confirmed');
   await shotsKept(page, 'BASE-F144-PANEL');
+});
+
+test('BASE-F144 — a dangerous write runs only once the person types the word', async ({ page, context }) => {
+  const name = `Mesa borrada ${Date.now().toString(36)}`;
+  await login(page, A, '/');
+  const { data: item } = await api<{ id: string }>(context, A, 'POST', '/demo/items', { name });
+  await scripted(page, [[['hub_write', { operation: 'demo.item.delete', input: { id: item.id }, summary: `Delete ${name}` }]]]);
+  await openTheBrowsers(page);
+
+  await askForACard(page, `Borra ${name}`);
+  await expect(card(page)).toContainText(`What will be done: Delete ${name}`);
+  await expect(card(page).locator('[data-testid="assistant-confirm-submit"] button')).toBeDisabled();
+  await shotsKept(page, 'BASE-F144-DANGER', () => confirmationReady(page));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect(await named(context, name)).toBe(1);
+  await confirmedWithTheWord(page, 'Listo.');
+  await expect(receipts(page).last()).toContainText('Done: Delete in Demo');
+  expect(await named(context, name)).toBe(0);
 });
 
 test('BASE-F144 — a file the person attached is kept in Files by a write that names it', async ({ page, context }) => {

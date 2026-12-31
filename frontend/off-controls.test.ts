@@ -21,6 +21,8 @@ const NEXT_TO_IT = 'beside it, the screen says why it is off';
 const ROW_STATUS = 'the row says why: its status, or «Go to the check» while its check is open at the till';
 
 const OFF_WITH_ITS_REASON: Record<string, string> = {
+  "apps/agent/frontend/components/AgentAssignments.vue#!editable || !row.active || saving · editable: session.can('agent.manage') · saving: assigning.pending.value || unassigning.pending.value":
+    `${NEXT_TO_IT}: «App not turned on»; without the permission, ${PERMISSION}`,
   'apps/appointment/frontend/components/AppointmentList.vue#!allows(id, row)': ROW_STATUS,
   'apps/appointment/frontend/components/SeriesList.vue#!canChange': PERMISSION,
   "apps/attendance/frontend/pages/SettingsPage.vue#!canEdit · canEdit: session.can('attendance.manage_settings')": PERMISSION,

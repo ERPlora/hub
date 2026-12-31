@@ -1,9 +1,9 @@
 """The closed lists of the platform's answers that no field of its models names, by the words its screens say: the PIN
 pad's settings, what an API key publishes, an app's state on the Apps screen, an import's report and why it cannot be
 retried, what a file to import brings, the level of an event and of a setup step, a file's preview, the reset and the
-copies of the business, the files' space of the plan, the release notes, a role's type and its permissions, and the
-setup checklist. ``BaseConfig.choices`` declares them, each answer's datum points at its own (``choices_of``), and the
-assistant reads each value by that word, never by its code."""
+copies of the business, the files' space of the plan, the release notes, a role's type and its permissions, the
+setup checklist and the kind of a datum of the assistant's card. ``BaseConfig.choices`` declares them, each answer's
+datum points at its own (``choices_of``), and the assistant reads each value by that word, never by its code."""
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
@@ -113,5 +113,15 @@ SCREEN_LISTS = {
         ("done", pgettext_lazy("setup step", "Done")),
         ("pending", pgettext_lazy("setup step", "Pending")),
         ("unavailable", pgettext_lazy("setup step", "Not available yet")),
+    ),
+    # The card paints each datum by its kind and never says it: a plain name, for an answer that carries a card's data
+    # (what an automation's question asks about).
+    "field_kind": (
+        ("text", pgettext_lazy("card datum", "Text")),
+        ("money", pgettext_lazy("card datum", "Amount")),
+        ("bool", pgettext_lazy("card datum", "Yes or no")),
+        ("list", pgettext_lazy("card datum", "List")),
+        ("object", pgettext_lazy("card datum", "Object")),
+        ("empty", pgettext_lazy("card datum", "Empty")),
     ),
 }

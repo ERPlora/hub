@@ -2,12 +2,13 @@
 // route, or pressing what only opens), and `screen_fill` fills its fields by their numbers. Saving is the person's.
 import { Combo, DateField, FormModal, TimeField } from '@erplora/ui/components';
 import type { PageCall } from '@erplora/ui/components';
-import { IonButton, IonInput, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
+import { IonButton, IonInput, IonItem, IonModal, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { mountScreen, settle } from './__tests__/screen';
+import { Drafts } from './drafts';
 import { wait } from './layer';
 import type { ScreenReading } from './reading';
 import { screenTools } from './tools';
@@ -43,7 +44,7 @@ async function reservations(showAfter = 0) {
   return router;
 }
 
-async function bookings(showAfter = 0) {
+async function bookings(showAfter = 0, drafts = new Drafts()) {
   const router = await reservations(showAfter);
   const model = { open: ref(false), name: ref(''), code: ref('B-1'), channel: ref('web'), today: ref(true), day: ref('') };
   const { page } = await mountScreen(() => [
@@ -59,7 +60,7 @@ async function bookings(showAfter = 0) {
       ]),
     ]),
   ]);
-  const [read, fill] = screenTools(router);
+  const [read, fill] = screenTools(router, drafts);
   const run = <T>(tool: typeof read, args: Record<string, unknown> = {}) => tool.run(args, new AbortController().signal, CALL) as Promise<T>;
   return { router, page, model, read: (args?: Record<string, unknown>) => run<ScreenReading>(read, args), fill: (fields: unknown[]) => run<{ fields: unknown[] }>(fill, { fields }) };
 }
@@ -196,6 +197,44 @@ describe('screen_read', () => {
   });
 });
 
+describe('screen_read in a window opened from a form', () => {
+  /** «New appointment» with «Assign customer», which opens the search of customers, a window of its own outside the form,
+   *  as Ionic moves it; `searching` opens that window from the start, as the person would. */
+  async function appointment(searching = false) {
+    const router = await reservations();
+    const model = { search: ref(searching), customer: ref('') };
+    const chosen = () => {
+      model.customer.value = 'Marta Ruiz';
+      model.search.value = false;
+    };
+    await mountScreen(() => [
+      h(FormModal, { open: true, title: 'New appointment', submitLabel: 'Add', testid: 'appointment' }, () => [
+        h(IonButton, { 'aria-haspopup': 'dialog', onClick: () => (model.search.value = true) }, () => model.customer.value || 'Assign customer'),
+        h(IonInput, { label: 'Notes' }),
+      ]),
+      h(IonModal, { isOpen: model.search.value }, () => [h('ion-title', 'Choose customer'), h(IonItem, { button: true, onClick: chosen }, () => 'Marta Ruiz')]),
+    ]);
+    const [read] = screenTools(router);
+    return { model, read: (args: Record<string, unknown> = {}) => read.run(args, new AbortController().signal, CALL) as Promise<ScreenReading> };
+  }
+
+  it('presses what opens a window from the form and chooses in it, which leaves the choice in the form for its Save', async () => {
+    const { model, read } = await appointment();
+    const search = await read({ press: numberOf(await read(), 'Assign customer') });
+    expect([search.title, search.buttons.map(({ label, person }) => [label, person])]).toEqual(['Choose customer', [['Marta Ruiz', undefined]]]);
+    const back = await read({ press: numberOf(search, 'Marta Ruiz') });
+    expect([back.title, model.customer.value, numberOf(back, 'Marta Ruiz') > 0]).toEqual(['New appointment', 'Marta Ruiz', true]);
+  });
+
+  it('leaves the choice to the person in a window it did not open', async () => {
+    const { model, read } = await appointment(true);
+    const search = await read();
+    expect(search.buttons.map(({ label, person }) => [label, person])).toEqual([['Marta Ruiz', true]]);
+    await expect(read({ press: numberOf(search, 'Marta Ruiz') })).rejects.toThrow('Only the person presses «Marta Ruiz»');
+    expect(model.customer.value).toBe('');
+  });
+});
+
 describe('screen_fill', () => {
   async function opened() {
     const tools = await bookings();
@@ -222,6 +261,18 @@ describe('screen_fill', () => {
       { field: numberOf(window, 'Channel'), label: 'Channel', status: 'invalid', value: 'Phone call', reason: 'It is none of its options: Web, Phone call.' },
     ]);
     expect([model.name.value, model.channel.value, model.code.value]).toEqual(['Marta Ruiz', 'phone', 'B-1']);
+  });
+
+  it('keeps the text it wrote in a box, which a write that sends it empties; not a choice it made', async () => {
+    const drafts = new Drafts();
+    const tools = await bookings(0, drafts);
+    const window = await tools.read({ press: numberOf(await tools.read(), 'New booking') });
+    await tools.fill([
+      { field: numberOf(window, 'Name'), value: 'Marta Ruiz' },
+      { field: numberOf(window, 'Channel'), value: 'Phone call' },
+    ]);
+    drafts.sent({ name: 'Marta Ruiz', channel: 'Phone call' });
+    expect([tools.model.name.value, tools.model.channel.value]).toEqual(['', 'phone']);
   });
 
   it('does not overwrite what the person changed since the last reading', async () => {
