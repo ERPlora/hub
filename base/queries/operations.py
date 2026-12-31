@@ -55,6 +55,6 @@ def operation_describe(ctx: OperationContext, data: OperationDescribeIn) -> dict
     ai=Hidden(reason="system"),
 )
 def operation_words_get(ctx: OperationContext, data: OperationWordsIn) -> dict:
-    """How the screens say each datum an operation takes, in the person's language."""
+    """How the screens say each datum an operation takes, in the person's language, and whether it is dangerous."""
     with translation.override(ctx.language):
-        return {"fields": operation_words.words_of(data.operation)}
+        return {"risk": operation_words.risk_of(data.operation), "fields": operation_words.words_of(data.operation)}
