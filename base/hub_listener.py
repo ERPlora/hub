@@ -3,7 +3,8 @@
 One psycopg connection of its own to control's database, outside Django and the ORM, where every operation of a
 business sends its notice after the COMMIT (``live.outbox.notify``, on ``Scope.channel``). It LISTENs on the channel of
 each business it is asked for and says, without waiting and without sending anything to the database, which of them
-were notified since it last asked: a ``select`` on its socket. Between two notices it holds an idle connection only.
+were notified since it last asked: a ``select`` on its socket, which also tells the worker at rest that something
+waits (:meth:`Listener.waiting`). Between two notices it holds an idle connection only.
 
 A connection made, or made again after one was lost, counts as every channel heard (what was notified meanwhile is
 unknown). One it cannot make is logged at ERROR (``base.worker.listen_failed``) and tried again after a pause that
@@ -77,6 +78,11 @@ class Listener:
             return None
         return frozenset(heard & wanted)
 
+    def waiting(self) -> bool:
+        """Whether something waits for :meth:`heard` to take it: a notice, or the end of its connection. Never while it
+        has no connection: ``heard`` makes it again."""
+        return self._conn is not None and (bool(self._notified) or self._readable())
+
     def close(self) -> None:
         self._drop()
 
@@ -109,9 +115,12 @@ class Listener:
     def _note(self, notice: psycopg.Notify) -> None:
         self._notified.add(notice.channel)
 
-    def _take(self) -> set[str]:
+    def _readable(self) -> bool:
         ready, _, _ = select.select([self._conn.fileno()], [], [], 0)
-        if ready:
+        return bool(ready)
+
+    def _take(self) -> set[str]:
+        if self._readable():
             pgconn = self._conn.pgconn
             pgconn.consume_input()
             while (notice := pgconn.notifies()) is not None:

@@ -158,6 +158,7 @@ declare module '@erplora/ui/sdk' {
       output: { filename: string; content_type: string; content_base64: string };
     };
     'base.import.list': { input: NoInput; output: { imports: ImportRow[]; unfinished: ImportRow | null } };
+    'base.import.detail': { input: { id: string }; output: ImportRow };
     'base.import.undo': { input: { id: string }; output: { id: string; apps: Removal[] } };
     'base.dataset.list': { input: NoInput; output: { apps: AppDatasets[] } };
   }

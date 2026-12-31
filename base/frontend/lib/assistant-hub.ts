@@ -144,5 +144,5 @@ export function hubAssistant(doc: Document, page: AssistantPage): AssistantConfi
     home?.platform === true
       ? { ...HUB_ASSISTANT, canUpgrade: () => false, spentNoteKey: 'base.system.usage.platform' }
       : HUB_ASSISTANT;
-  return home?.assistant_browser === true ? withBrowser(config, page, home.assistant_server === false) : config;
+  return home?.assistant_browser === true ? withBrowser(config, { ...page, catalog: home.assistant_catalog === true }, home.assistant_server === false) : config;
 }

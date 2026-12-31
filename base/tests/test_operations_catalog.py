@@ -84,6 +84,12 @@ def test_every_route_the_browser_calls_is_in_the_catalogue(catalog):
     assert {name: (route, ours.get(name)) for name, route in known.items() if ours.get(name) != route} == {}
 
 
+def test_the_browser_can_call_every_operation_with_a_route(catalog):
+    known = json.loads((Path(settings.BASE_DIR) / "frontend/generated/operations.json").read_text())
+    routed = {name for file, ops in catalog.items() if file != INDEX for name, op in ops.items() if op["route"]}
+    assert routed - set(known) == set()
+
+
 def test_an_operation_without_a_route_says_so(monkeypatch):
     assert entry(monkeypatch, declared())["route"] is None
 

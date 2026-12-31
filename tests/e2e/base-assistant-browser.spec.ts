@@ -5,11 +5,14 @@ import { copyFileSync } from 'node:fs';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { askForACard, assistantsSaid, card, decide, freshPage, lastAnswer, panel, receipts, shots } from './assistant-panel';
 import { shot } from './captures';
+import { CHAT_APPS, conversationOf, forgetChatLimits, visitorWrites } from './chat-helpers';
 import { api } from './hub-api';
 import { login } from './login';
 import { THREE_SIZES } from './page-on-view';
+import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 
@@ -126,6 +129,34 @@ test('BASE-F144 — a file the person attached is kept in Files by a write that 
   const kept = await context.request.get(`${A}/api/files/raw?path=${encodeURIComponent(name)}`);
   expect(await kept.text()).toBe(text);
   await api(context, A, 'POST', '/files/delete', { path: name });
+});
+
+test('BASE-F144 — a Chat answer whose key the model does not write goes once, with the key the page puts', async ({ page, context, browser }) => {
+  test.setTimeout(180_000);
+  const turnedOn: string[] = [];
+  await login(page, A, '/');
+  await turnOnMissing(context, A, CHAT_APPS, turnedOn);
+  try {
+    forgetChatLimits();
+    const email = `navegador.${Date.now()}@cliente.example`;
+    await visitorWrites(browser, email, '¿Abrís esta noche?');
+    const conversation = await conversationOf(context, email);
+    const text = `Abrimos a las nueve ${Date.now().toString(36)}`;
+    const answer = { operation: 'chat.message.send', input: { conversation_id: conversation!.id, text }, summary: `Contestar: ${text}` };
+    await assistantsSaid(page, { attempt_keys: { 'chat.message.send': ['client_key'] } });
+    const seen = await scripted(page, [[['hub_write', answer]]]);
+    await openTheBrowsers(page);
+
+    await askForACard(page, 'Contéstale que abrimos a las nueve');
+    await expect(card(page)).toContainText(`Text: ${text}`);
+    await expect(card(page)).not.toContainText('Client key');
+    await decide(page, 'submit');
+    await expect(lastAnswer(page)).toContainText('Listo.');
+    expect(JSON.parse(heard(seen)[0])).toMatchObject({ operation: 'chat.message.send', result: { text } });
+    expect(psql(`select count(*) from chat_message where text = '${text}'`)).toBe('1');
+  } finally {
+    await turnOffTurnedOn(context, A, turnedOn);
+  }
 });
 
 test('BASE-F144 — what the person may not do, the API refuses and the model hears it', async ({ browser }) => {

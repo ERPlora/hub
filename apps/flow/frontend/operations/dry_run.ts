@@ -1,5 +1,6 @@
 // Types of apps/flow/schemas/dry_run.py for the SDK; what they follow, in ./fields.ts.
 import type { AssistantField } from '@erplora/ui/components';
+import type { DatumKind } from './catalog';
 import type { Operator, StepKind } from './document';
 
 export interface SampleIn {
@@ -13,6 +14,8 @@ export interface SampleOut {
   payload: Record<string, unknown>;
   /** The amounts it brought, by path (`input.total`), in its currency as a person reads them («1,50 €»). */
   amounts: Record<string, string>;
+  /** What each datum it brought is, by path. */
+  kinds?: Record<string, DatumKind>;
 }
 
 export interface TestIn {

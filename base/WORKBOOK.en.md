@@ -3953,7 +3953,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:0336a8fa682f -->
+<!-- from WORKBOOK.md sha256:ee7ad0609b7a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3965,11 +3965,15 @@ Steps:
      invoice and quote sheets and a report's notebook) opens this one; a conversation with the other one that was still
      open does not go on: a new one starts.
   2. They ask for what they need in their own words. The assistant looks at what can be done in each app that is on,
-     reads the data and the app's help and answers, just as if the person opened the screens themselves.
+     reads the data and the app's help and answers, just as if the person opened the screens themselves. If what they
+     ask belongs to an app the business has turned off, it tells them so and that it is turned on in Apps › "Add apps",
+     without doing it with another app.
   3. Before each change the "Run this action?" card shows: a sentence that says what will be done and, below, each datum
      that will be sent on its own line, with dates and times in the person's language, to check that they match. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
-     are asked right here (BASE-F100).
+     are asked right here (BASE-F100). A message the assistant sends (an answer in Chat, a WhatsApp) goes out only once
+     even if it repeats the change after a network failure: as on the screens, the Hub puts the key that stops it being
+     sent twice, and the card does not show it.
   4. If they attach a file and ask to keep it where a screen takes it (in Files, the invoice of a charge in Expenses),
      the change carries it whole, and the card says its name and size.
   5. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the

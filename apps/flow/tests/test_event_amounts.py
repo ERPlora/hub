@@ -1,8 +1,8 @@
 """hub#668 (FLOW-F11, F28, F31): an amount an event brings — ``{{input.total}}`` after a sale is charged — reached
 «Waiting for your answer» and the customer's WhatsApp in cents («Total: 12050»), since an event said nothing about its
 data. Each app now names, beside its events, the data they bring that are amounts (``events.AMOUNTS``): a text a person
-reads says them as money, in the currency the event brings beside them, else the business's. What goes to a machine
-keeps the figure, and a number no app declares is still said as it is. The net below reads every event an app records
+reads says them as money, in the currency the event brings beside them, else the business's, and so does a text another
+action keeps (test_amounts_in_step_texts.py). What goes to a machine keeps the figure, and a number no app declares is still said as it is. The net below reads every event an app records
 and fails on an amount one brings that its app does not declare.
 """
 
@@ -21,10 +21,9 @@ from live.models import OutboxEvent
 from apps.flow.models import FlowRun, Question
 from apps.flow.queries.catalog import event_amounts
 from apps.pricing.tests.conftest import make_list, make_product
-from apps.task.models import Task
 from apps.whatsapp_inbox.models.conversations import Message
 
-from .conftest import A, HUB_DB, TASK_STEP, ctx_for, make_flow, run
+from .conftest import A, HUB_DB, ctx_for, make_flow, run
 from .test_field_words import PayloadReader, services_source
 from .test_step_amounts import AMOUNTS_BY_NAME, money_names, steps
 
@@ -75,12 +74,6 @@ def test_a_whatsapp_after_a_charge_says_its_total_as_money(chatting):
     done = charged([notify("Thanks! Your ticket {{input.sale_number}}: {{input.total}}.")], grants=(NOTIFY,))
     assert done.status == FlowRun.Status.SUCCEEDED, done.error
     assert Message.objects.get(direction="outbound").body == "Thanks! Your ticket T-0042: 120,50\xa0€."
-
-
-def test_what_an_event_brings_reaches_another_action_as_it_is():
-    done = charged([{**TASK_STEP, "params": {"title": "Charged {{input.total}}"}}], grants=("task.task.create",))
-    assert done.status == FlowRun.Status.SUCCEEDED, done.error
-    assert Task.objects.get().title == "Charged 12050"
 
 
 def test_trying_it_says_the_total_of_the_last_charge_as_money(clock):

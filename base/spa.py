@@ -36,7 +36,8 @@ from live.errors import OperationError
 from live.ninja import run_operation_sync
 from live.spa import render_spa, spa_path_pattern
 
-from base import public_home, queries, saas_store, table_tools
+from base import assistant_catalog_mode, public_home, queries, saas_store, table_tools
+from base.attempt_fields import attempt_fields
 from base.access import CREDENTIAL_SESSION_KEY
 from base.assistant import browser_mode, server_chat
 from base.auth import SAAS_PANEL_PATH, saas_url
@@ -129,8 +130,13 @@ def shell(request: HttpRequest, *, blocks: dict | None = None) -> HttpResponse:
             # Whether this business also has the assistant that works from the browser, and whether the chat runs on the
             # server at all.
             "assistant_browser": browser_mode.is_on(HostScopeResolver().resolve(request)),
+            # Whether that one learns the operations from the catalogue of them.
+            "assistant_catalog": assistant_catalog_mode.is_on(HostScopeResolver().resolve(request)),
             "assistant_server": server_chat.is_on(),
         }
+        if extra_json[HUB_HOME_ID]["assistant_browser"]:
+            # The field of each write that is the key of its attempt, which that assistant puts as a screen does.
+            extra_json[HUB_HOME_ID]["attempt_keys"] = attempt_fields()
         widgets = _widgets(request)
         if widgets is not None:
             extra_json[WIDGET_LIST_ID] = widgets

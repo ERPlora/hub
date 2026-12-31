@@ -43,7 +43,7 @@ def test_a_backup_brings_the_groups_tags_and_custom_fields_back(ctx):
     a_catalogue(ctx)
     before = the_catalogue(ctx)
     file = exported(ctx, ["customer"])
-    for key, (operation, _) in LISTS.items():
+    for _key, (operation, _) in LISTS.items():
         for row in call(ctx, operation, limit=100).rows:
             call(ctx, operation.replace(".list", ".delete"), id=row.id)
 
@@ -179,7 +179,7 @@ def no_cards(ctx) -> None:
 
 def nothing_of_customers(ctx) -> None:
     no_cards(ctx)
-    for key, (operation, _) in LISTS.items():
+    for _key, (operation, _) in LISTS.items():
         for row in call(ctx, operation, limit=100).rows:
             call(ctx, operation.replace(".list", ".delete"), id=row.id)
 
