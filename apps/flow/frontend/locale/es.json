@@ -1820,6 +1820,7 @@
       "whatsapp_inbox__note__add": "Apuntar una nota en una conversación de WhatsApp",
       "whatsapp_inbox__note__list": "Leer las notas de una conversación de WhatsApp",
       "whatsapp_inbox__note__get": "Leer una nota de una conversación de WhatsApp",
+      "whatsapp_inbox__proposal__get": "Leer una anulación pedida por WhatsApp",
       "whatsapp_inbox__template__list": "Buscar plantillas de WhatsApp",
       "whatsapp_inbox__template__get": "Leer una plantilla de WhatsApp",
       "whatsapp_inbox__template__detail": "Leer una plantilla de WhatsApp y lo que dice Meta de ella",
