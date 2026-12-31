@@ -1,19 +1,28 @@
 // The business's own fields in the list of the records that take them. The list adds `columns` to its table's (each one
 // goes in the download only: the table never paints it), `filterFields` to its filters (the choices and the yes or no)
-// and `params(filters)` to what it asks the server; its search already looks into the text ones there.
+// and `params(filters)` to what it asks the server; its search already looks into the text ones there. The form and the
+// sheet it opens take the record's fields from `of`.
 import type { DataTableColumn, DataTableFilterField, DataTableFilters } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { computed, type ComputedRef } from 'vue';
 
-import type { CustomFieldRow } from '../operations/custom_fields';
+import type { CustomFieldRow, CustomFieldValueOut } from '../operations/custom_fields';
 import { useBaseI18n } from './i18n';
 
 const PREFIX = 'field:';
+
+/** What a record says of its fields: a row of the list, only what it keeps; one read on its own, each with its value. */
+export interface CustomFieldsOfRecord {
+  field_values?: Record<string, string>;
+  custom_fields?: CustomFieldValueOut[];
+}
 
 export interface CustomFieldList<Row> {
   columns: ComputedRef<DataTableColumn<Row>[]>;
   filterFields: ComputedRef<DataTableFilterField[]>;
   params: (filters: DataTableFilters) => { field_filters?: string[] };
+  /** The fields of `record` with its values; every one empty for a new one (`null`). */
+  of: (record: CustomFieldsOfRecord | null) => CustomFieldValueOut[];
 }
 
 export function useCustomFieldList<Row>(entity: string): CustomFieldList<Row> {
@@ -46,5 +55,12 @@ export function useCustomFieldList<Row>(entity: string): CustomFieldList<Row> {
     return chosen.length ? { field_filters: chosen.map(([key, value]) => `${key.slice(PREFIX.length)}:${String(value)}`) } : {};
   }
 
-  return { columns, filterFields, params };
+  function of(record: CustomFieldsOfRecord | null): CustomFieldValueOut[] {
+    if (record?.custom_fields) return record.custom_fields;
+    return fields.value.map(({ id, name, field_type, options, is_required, sort_order }) => ({
+      field_id: id, name, field_type, options, is_required, sort_order, value: record?.field_values?.[id] ?? '',
+    }));
+  }
+
+  return { columns, filterFields, params, of };
 }

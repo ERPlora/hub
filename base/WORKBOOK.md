@@ -1893,8 +1893,8 @@ Actor: propietario, administrador, responsable; un empleado, pidiéndoselo al as
 Pantalla: Ajustes · Campos
 Operaciones: `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete`
 Pasos:
-  1. En «Campos de» elige las fichas a las que quiere añadir un dato; salen las de las apps encendidas que los admiten
-     (hoy, las de Clientes).
+  1. En «Campos de» elige las fichas a las que quiere añadir un dato; salen las de las apps encendidas que los
+     admiten.
   2. Pulsa «Añadir» («Nuevo campo personalizado»): «Nombre», «Tipo» («Texto», «Número», «Fecha», «Sí/No», «Selección»
      o «Texto largo»), las «Opciones» si es de selección, «Orden» y, si hace falta, «Obligatorio».
   3. Pulsa «Guardar»: sale «Campo creado», y el campo aparece en todas esas fichas, al verlas y al editarlas, con su
@@ -1906,7 +1906,7 @@ Pasos:
      ficha guardaba en él se borran, y sale «Campo Talla eliminado».
 Entra: la definición del campo.
 Sale: el campo y su aviso (`base.record_field.created`, `.updated`, `.deleted`). «Obligatorio» solo se exige al guardar
-la ficha completa en su formulario, nunca al darla de alta, al importarla ni cuando la crea otra app. Los valores son
+la ficha completa en su formulario, nunca en un alta rápida, al importarla ni cuando la crea otra app. Los valores son
 datos internos del negocio: no se imprimen ni salen en la web pública, el TPV ni la reserva online.
 Si falla: «Ya hay un campo con ese nombre. Elige otro nombre.» debajo de «Nombre»; un campo de selección sin opciones,
 «Añade al menos una opción.»; cambiar el tipo de un campo con valores, «Este campo ya tiene valores: su tipo no se puede

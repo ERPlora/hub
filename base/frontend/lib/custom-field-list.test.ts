@@ -58,4 +58,22 @@ describe('useCustomFieldList', () => {
     expect(s.list.params(chosen)).toEqual({ field_filters: ['size:M', 'vip:false'] });
     expect(s.list.params({ source: 'phone' })).toEqual({});
   });
+
+  it('gives a record its fields with what the list says it keeps, and a new one all of them empty', async () => {
+    const s = await setup();
+    await s.result(s.call, 'base.record_field.list', FIELDS);
+    await flush();
+    const valued = (record: Parameters<typeof s.list.of>[0]) => s.list.of(record).map((f) => [f.field_id, f.value]);
+    expect(valued({ field_values: { pet: 'Luna', gone: 'x' } })).toEqual([['pet', 'Luna'], ['size', ''], ['vip', '']]);
+    expect(valued(null)).toEqual([['pet', ''], ['size', ''], ['vip', '']]);
+    expect(s.list.of(null)[1]).toEqual({ field_id: 'size', name: 'size', field_type: 'select', options: ['S', 'M'], is_required: false, sort_order: 0, value: '' });
+  });
+
+  it('keeps the fields of a record read on its own as that read gives them', async () => {
+    const s = await setup();
+    await s.result(s.call, 'base.record_field.list', FIELDS);
+    await flush();
+    const own = [{ ...s.list.of(null)[0], value: 'Rex' }];
+    expect(s.list.of({ custom_fields: own })).toEqual(own);
+  });
 });
