@@ -1,20 +1,23 @@
 // The simulated owner of a scenario (assistant-scenario.ts): a fixed model, the same for every assistant under test,
 // plays the business owner from its persona and facts only, in plain words, and says when the job looks done or it gives
-// up. It goes through OpenRouter (`QA_OWNER_MODEL`, Sonnet by default) with the least randomness the API allows; the key
-// is read from QA_OPENROUTER_API_KEY and never written anywhere. Its tokens and cost are kept apart from the
-// assistant's. Pure but for the fetch it is given, so Vitest proves it (assistant-owner.test.ts).
-import { askWithRetry, type CallDeps, type Completion } from './assistant-openrouter.ts';
+// up. It goes through OpenRouter, or straight to Anthropic with `QA_OWNER_PROVIDER=anthropic` (`QA_OWNER_MODEL`, Sonnet
+// by default) or to OpenAI with `QA_OWNER_PROVIDER=openai`, with the least randomness the API allows; the key is read from the provider's variable and never written
+// anywhere. Its tokens and cost are kept apart from the assistant's. Pure but for the fetch it is given, so Vitest proves
+// it (assistant-owner.test.ts).
+import { askWithRetry, type CallDeps, type ChatModel, type ChatProvider, chatRequest, type Completion } from './assistant-openrouter.ts';
 import type { Scenario } from './assistant-scenario.ts';
 
 export const OWNER_DEFAULT = 'anthropic/claude-sonnet-5.5';
-const OPENROUTER = 'https://openrouter.ai/api/v1';
-const KEY_ENV = 'QA_OPENROUTER_API_KEY';
+/** Each provider of the owner: the base of its API, the variable its key is read from and the default model's id there. */
+const PROVIDERS: Record<ChatProvider, { baseUrl: string; keyEnv: string; model: string }> = {
+  openrouter: { baseUrl: 'https://openrouter.ai/api/v1', keyEnv: 'QA_OPENROUTER_API_KEY', model: OWNER_DEFAULT },
+  anthropic: { baseUrl: 'https://api.anthropic.com/v1', keyEnv: 'ANTHROPIC_API_KEY', model: 'claude-sonnet-5-5' },
+  openai: { baseUrl: 'https://api.openai.com/v1', keyEnv: 'OPENAI_API_KEY', model: 'gpt-5.4-mini' },
+};
 const DONE = '[DONE]';
 const GIVE_UP = '[GIVE UP]';
 
-export interface OwnerChoice {
-  model: string;
-  baseUrl: string;
+export interface OwnerChoice extends ChatModel {
   /** The NAME of the variable that holds the key. */
   keyEnv: string;
 }
@@ -43,10 +46,13 @@ export interface OwnerDeps extends CallDeps {
 
 type Env = Record<string, string | undefined>;
 
-/** The owner's model: `QA_OWNER_MODEL` or Sonnet, through OpenRouter; a run without the key stops here. */
+/** The owner's model: `QA_OWNER_MODEL` or Sonnet, through OpenRouter or `QA_OWNER_PROVIDER`; a run without its key stops here. */
 export function ownerChoice(env: Env): OwnerChoice {
-  if (!env[KEY_ENV]?.trim()) throw new Error(`${KEY_ENV} is not set: export it from the root .env before a scenario run (tests/e2e/README.md).`);
-  return { model: env.QA_OWNER_MODEL?.trim() || OWNER_DEFAULT, baseUrl: OPENROUTER, keyEnv: KEY_ENV };
+  const provider = env.QA_OWNER_PROVIDER?.trim() || 'openrouter';
+  if (!Object.hasOwn(PROVIDERS, provider)) throw new Error(`QA_OWNER_PROVIDER is «${provider}»: it is ${Object.keys(PROVIDERS).join(' or ')} (tests/e2e/README.md).`);
+  const { baseUrl, keyEnv, model } = PROVIDERS[provider as ChatProvider];
+  if (!env[keyEnv]?.trim()) throw new Error(`${keyEnv} is not set: put it in the command of a scenario run (tests/e2e/README.md).`);
+  return { provider: provider as ChatProvider, model: env.QA_OWNER_MODEL?.trim() || model, baseUrl, keyEnv };
 }
 
 const bullets = (facts: string[]): string => (facts.length ? facts.map((fact) => `- ${fact}`).join('\n') : '- (nothing)');
@@ -84,22 +90,7 @@ function seen(exchange: Exchange): string {
 /** The request for the owner's next message: the whole conversation so far, in one message, as the owner saw it. */
 export function ownerRequest(choice: OwnerChoice, scenario: Scenario, transcript: Exchange[]) {
   const conversation = transcript.map(seen).join('\n\n');
-  return {
-    url: `${choice.baseUrl}/chat/completions`,
-    body: {
-      model: choice.model,
-      temperature: 0,
-      // The model reasons before it answers, and on this endpoint it cannot be turned off: the least of it, and room
-      // for the answer after it (with 400 tokens, a long conversation left the answer empty).
-      reasoning: { effort: 'minimal' },
-      max_tokens: 2000,
-      usage: { include: true },
-      messages: [
-        { role: 'system', content: ownerSystem(scenario) },
-        { role: 'user', content: `The conversation so far:\n\n${conversation}\n\nWrite your next message to the assistant, or ${DONE} or ${GIVE_UP}.` },
-      ],
-    },
-  };
+  return chatRequest(choice, ownerSystem(scenario), `The conversation so far:\n\n${conversation}\n\nWrite your next message to the assistant, or ${DONE} or ${GIVE_UP}.`);
 }
 
 /** The owner's reply from the API's answer: what it says, or how it ends, and what it spent. */

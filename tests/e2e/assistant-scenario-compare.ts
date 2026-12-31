@@ -32,6 +32,11 @@ export interface ScenarioSummary {
   moves: { half: Record<MoveKind, number>; whole: Record<MoveKind, number> };
   /** The questions a read would have answered, summed apart for jobs said by halves and said whole. */
   avoidable: { half: number; whole: number };
+  /** Over the scored jobs: the rounds per job (null for a report from before they were counted), the definitions asked
+   *  for and the errors the tools answered, by code. */
+  meanRounds: number | null;
+  describes: number;
+  apiErrors: Record<string, number>;
 }
 
 const money = (value: number): number => Math.round(value * 1e6) / 1e6;
@@ -70,9 +75,20 @@ function avoidableOf(scored: ScenarioRow[]): ScenarioSummary['avoidable'] {
   return { half: count('half'), whole: count('whole') };
 }
 
+/** The wire of the scored jobs; a row kept from before it was counted adds nothing. */
+function wireOf(scored: ScenarioRow[]): Pick<ScenarioSummary, 'meanRounds' | 'describes' | 'apiErrors'> {
+  const apiErrors: Record<string, number> = {};
+  for (const [code, count] of scored.flatMap((row) => Object.entries(row.apiErrors ?? {}))) apiErrors[code] = (apiErrors[code] ?? 0) + count;
+  const rounds = scored.flatMap((row) => (typeof row.rounds === 'number' ? [row.rounds] : []));
+  return { meanRounds: mean(rounds), describes: sum(scored.map((row) => row.describes ?? 0)), apiErrors };
+}
+
+/** A model and, for a run that says it, the mode of the assistant it measured. */
+const labelOf = (report: BenchReport): string => (report.meta.mode ? `${report.meta.model.label} · ${report.meta.mode}` : report.meta.model.label);
+
 function grouped(reports: BenchReport[]): Map<string, BenchReport[]> {
   const groups = new Map<string, BenchReport[]>();
-  for (const report of reports.filter((kept) => kept.scenarios)) groups.set(report.meta.model.label, [...(groups.get(report.meta.model.label) ?? []), report]);
+  for (const report of reports.filter((kept) => kept.scenarios)) groups.set(labelOf(report), [...(groups.get(labelOf(report)) ?? []), report]);
   return groups;
 }
 
@@ -103,6 +119,7 @@ function summaryOf(label: string, group: BenchReport[]): ScenarioSummary {
     ask: askOf(scored),
     moves: movesOf(scored),
     avoidable: avoidableOf(scored),
+    ...wireOf(scored),
   };
 }
 
@@ -136,6 +153,14 @@ function moveLines(summary: ScenarioSummary): string[] {
   return lines;
 }
 
+function wireLines(summary: ScenarioSummary): string[] {
+  if (summary.meanRounds === null) return [];
+  const codes = Object.entries(summary.apiErrors);
+  const errors = sum(codes.map(([, count]) => count));
+  const which = codes.length ? ` (${codes.map(([code, count]) => `${code} ${count}`).join(', ')})` : '';
+  return [`- Wire: ${summary.meanRounds.toFixed(1)} rounds per job · ${summary.describes} definitions asked for · ${errors} API errors${which}`];
+}
+
 function modelLines(summary: ScenarioSummary): string[] {
   return [
     `## ${summary.label}`,
@@ -149,6 +174,7 @@ function modelLines(summary: ScenarioSummary): string[] {
     `- Not asked: ${summary.notRunnable} not runnable (the same for every model) · ${summary.excluded} excluded (setup or golden path failed)`,
     `- Money: ${usd(summary.totalCostUsd)} in total · ${usd(summary.costPerDoneUsd)} per finished job · simulated owner ${usd(summary.ownerCostUsd)} apart`,
     `- Time per job: ${fixed(summary.meanSeconds, 1, ' s')} · owner messages ${fixed(summary.meanOwnerMessages, 1)}`,
+    ...wireLines(summary),
     '',
   ];
 }
@@ -173,7 +199,7 @@ function cell(rows: ScenarioRow[]): string {
 function table(reports: BenchReport[], labels: string[]): string[] {
   const byModel = new Map(labels.map((label) => [label, new Map<string, ScenarioRow[]>()]));
   for (const report of reports) {
-    const rows = byModel.get(report.meta.model.label);
+    const rows = byModel.get(labelOf(report));
     for (const row of report.scenarios ?? []) rows?.set(row.scenario, [...(rows.get(row.scenario) ?? []), row]);
   }
   const ids = [...new Set(reports.flatMap((report) => (report.scenarios ?? []).map((row) => row.scenario)))];

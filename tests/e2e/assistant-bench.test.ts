@@ -19,7 +19,7 @@ import {
   parseOffered,
   parseUsage,
   toolKind,
-  USAGE_SQL,
+  usageSql,
   withTurn,
 } from './assistant-bench';
 import type { Catalog, Probe, ProbeOutcome } from './assistant-probes';
@@ -200,8 +200,9 @@ describe('toolKind', () => {
 describe('parseUsage', () => {
   it('reads the tokens and the cost the business spent, as the SQL sums them', () => {
     expect(parseUsage('5100|230|12|0.002100')).toEqual({ tokensIn: 5100, tokensOut: 230, tokensEmbedding: 12, costUsd: 0.0021 });
-    expect(USAGE_SQL).toContain("slug = 'a'");
-    expect(USAGE_SQL).toContain('assistant_assistantusage');
+    expect(usageSql()).toContain("slug = 'a'");
+    expect(usageSql('b')).toContain("slug = 'b'");
+    expect(usageSql('b')).toContain('assistant_assistantusage');
   });
 
   it('refuses a line it cannot read instead of recording zeros', () => {
