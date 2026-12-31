@@ -28,7 +28,7 @@ from apps.customer.schemas.fields import (
     _text,
 )
 from apps.customer.schemas.health import NOT_FOR_HEALTH_DATA
-from base.schemas.custom_fields import CustomFieldValueIn, CustomFieldValueOut
+from base.schemas.custom_fields import CustomFieldFiltersIn, CustomFieldsOnRow, CustomFieldValueIn, CustomFieldValueOut
 from base.sensitive import BUSINESS_TOTALS, CUSTOMER_CONTACT
 from base.attempt_key import AttemptIn
 
@@ -46,12 +46,13 @@ CustomerSort = Literal[
 ]
 
 
-class CustomerFilters(Schema):
+class CustomerFilters(CustomFieldFiltersIn):
     search: str | None = Field(
         None,
         max_length=200,
         description="Text to look for in the name, tax id and company, and the email and phone for whoever sees the "
-        "customers' contact details, ignoring case and accents; a phone is found however it is typed.",
+        "customers' contact details, and in the text custom fields, ignoring case and accents; a phone is found however "
+        "it is typed.",
     )
     name: str | None = Field(
         None, max_length=200, description="Only customers whose name contains this."
@@ -209,7 +210,11 @@ class CustomerRow(Schema):
     last_purchase_at: datetime | None = Field(description="When they last bought.")
 
 
-CustomerPage = Page[CustomerRow]
+class CustomerListRow(CustomerRow, CustomFieldsOnRow):
+    """A card as the list shows it, with its custom fields for the download."""
+
+
+CustomerPage = Page[CustomerListRow]
 
 
 class CustomerDetailOut(CustomerRow):
