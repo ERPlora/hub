@@ -3913,7 +3913,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:b7231e958cdf -->
+<!-- from WORKBOOK.md sha256:e859429c336e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3949,7 +3949,12 @@ Steps:
      even if it repeats the change after a network failure: as on the screens, the Hub puts the key that stops it being
      sent twice, and the card does not show it. An action its app marks as dangerous (deleting a product or a customer's
      card) is not confirmed with one click: as in BASE-F98, it asks to type CONFIRM or, if it names the records one by
-     one, how many they are. If it cannot be known whether it is, it asks all the same.
+     one, how many they are. If it cannot be known whether it is, it asks all the same. If its app declares it, it
+     first says, under "What will happen", what it will do, as in BASE-F98: the Hub works it out for that person with
+     the data that will be sent, without doing anything yet; on an invoice, the "Next number" of its series, the "Issue
+     date", the "Tax base", the "Tax" and the "Total". It is a forecast: the number is not reserved, and the invoice
+     carries the one it gets when it is issued. If it cannot be worked out (the record is no longer there, the person
+     cannot see it or the action would be refused), no card shows and nothing is done, and the assistant tells why.
   4. If they attach a file and ask to keep it where a screen takes it (in Files, the invoice of a charge in Expenses),
      the change carries it whole, and the card says its name and size.
   5. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the

@@ -6,7 +6,7 @@
 // flow: TIP-F10 RESERVATION-F02
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { appsOnForTheFile } from './app-commands';
 import { capture } from './captures';
 import { touchTwice } from './click-landing';
 import { openPicker, shownMonth } from './date-time-fields';
@@ -17,21 +17,7 @@ import { A } from './stack';
 const KEY = 'FIX-HUB-3739-CALENDAR-MONTH';
 const APPS = ['sale', 'cash_register', 'staff', 'tip', 'table', 'customer', 'schedule', 'reservation'];
 
-const turnedOn: string[] = [];
-
-test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext();
-  await login(await context.newPage(), A, '/');
-  await turnOnMissing(context, A, APPS, turnedOn);
-  await context.close();
-});
-
-test.afterAll(async ({ browser }) => {
-  const context = await browser.newContext();
-  await login(await context.newPage(), A, '/');
-  await turnOffTurnedOn(context, A, turnedOn);
-  await context.close();
-});
+appsOnForTheFile(A, APPS);
 
 /** Two quick taps on «next month» of the open `picker`, then two on «previous month», the second 0.35 s after the
  *  first: two months ahead, then back where it started. */
