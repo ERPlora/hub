@@ -299,13 +299,14 @@ describe('OPERATION_ROUTES', () => {
       'service.grant.tender_options': { method: 'get', path: '/api/service/grants/tender_options' },
       'service.grant.void': { method: 'post', path: '/api/service/grants/void' },
       'service.grant.adjust': { method: 'post', path: '/api/service/grants/adjust' },
+      'service.grant.link': { method: 'post', path: '/api/service/grants/link' },
       'service.grant.redeem': { method: 'post', path: '/api/service/grants/redeem' },
       'service.movement.list': { method: 'get', path: '/api/service/movements' },
       'service.assignment.get': { method: 'get', path: '/api/service/assignments/detail' },
       'service.grant.get': { method: 'get', path: '/api/service/grants/detail' },
       'service.session.get': { method: 'get', path: '/api/service/sessions/detail' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('service.'))).toHaveLength(43);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('service.'))).toHaveLength(44);
   });
 
   it('binds the nineteen cash register operations to apps/cash_register/api.py: queries by GET, commands by POST', () => {
