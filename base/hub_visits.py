@@ -14,7 +14,7 @@ and puts it back with its next time:
   ``IN_USE_WINDOW``: ``services.activation.hubs_seen_since``), ``CHECK_IDLE`` if not. It finds what a lost notice did
   not say, which only shows while someone works there.
 
-A notice brings a business forward to now, also while it is being visited: an operation of the business committed
+A notice wakes the worker (``worker.rest``) and brings a business forward to now, also while it is being visited: an operation of the business committed
 (``live.outbox.notify`` after its COMMIT), heard on the LISTEN of the one worker that listens for the businesses
 (``base.hub_listener``, shared with control's steps: ``base.control_pace.Ear``; who listens, ``VisitIndex.ear``). A
 LISTEN made again, or a worker that starts to listen, brings every business forward; a pass on control that finds a
@@ -33,8 +33,8 @@ brought the visit, may have left some. In that same transaction it reads what th
 (``base.visit_readings``: its fiscal records still to send, its apps stuck turning on) and keeps it in the cache, so the
 metrics never enter its database. Every claim is ``SKIP LOCKED`` and marked in its own transaction, so two workers in
 one business at once (a business taken again by a worker that missed it from the list) never deliver nor run the same
-thing twice. A visit that fails, or that left events for later, is logged and comes back at the next pass, and a failed
-one forgets the business's reading; its connections are released either way.
+thing twice. A visit that left events for later comes back at the next pass; one that fails is logged, comes back after
+``RETRY`` and forgets the business's reading; its connections are released either way.
 """
 
 import datetime as dt
@@ -68,6 +68,9 @@ SWEEP_ALL = dt.timedelta(days=1)
 ACTIVE_WINDOW = dt.timedelta(days=7)
 #: How long after a pass's ``now`` a business comes back "at the next pass": never in the pass that put it back.
 NEXT_PASS = dt.timedelta(milliseconds=1)
+#: How long a business whose visit failed waits for its retry, unless a notice of its own comes first: the notices of the
+#: others bring passes a moment apart, and one whose database is down would take each of them.
+RETRY = dt.timedelta(seconds=5)
 
 
 def _next_visit(due: DueWork, now: dt.datetime, *, in_use: bool, active: bool) -> dt.datetime:
@@ -152,7 +155,7 @@ class HubVisits:
         except Exception:
             logger.exception("worker: the hub %s failed; the next tick tries it again.", hub.slug)
             visit_readings.forget(str(hub.pk))
-            return now + NEXT_PASS
+            return now + RETRY
         finally:
             close_hub_aliases(hub)
             close_old_connections()
