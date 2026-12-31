@@ -89,13 +89,20 @@ async function cutLoop(page: Page, label: string): Promise<never> {
   throw new Error(`${label}: more than ${MAX_ROUNDS} rounds after one message, stopped as a loop`);
 }
 
+/** The word a card asks to type, as a person reads it on the card: the browser's assistant makes its cards in the
+ *  page, so no answer it streams carries the word. */
+async function wordOf(open: Locator, bodies: string[]): Promise<string> {
+  const shown = await open.locator('.ep-confirm-dialog__prompt strong').textContent();
+  return shown?.trim() || (observe(bodies).cards.at(-1)?.confirmWord ?? '');
+}
+
 /** Confirms the card on view (typing its word when it asks one) or cancels it, and waits until that card has gone. */
 async function decideCard(page: Page, shown: Locator, decide: 'confirm' | 'cancel', bodies: string[]): Promise<'confirmed' | 'cancelled'> {
   const button = decide === 'confirm' ? 'submit' : 'cancel';
   const id = await shown.getAttribute('id');
   const open = id ? page.locator(`[id="${id}"]`) : shown;
   const typing = open.locator('[data-testid="assistant-confirm-input"] input');
-  if (button === 'submit' && (await typing.isVisible())) await typing.fill(observe(bodies).cards.at(-1)?.confirmWord ?? '');
+  if (button === 'submit' && (await typing.isVisible())) await typing.fill(await wordOf(open, bodies));
   await open.locator(`[data-testid="assistant-confirm-${button}"]`).click();
   await expect(open).toBeHidden();
   return button === 'submit' ? 'confirmed' : 'cancelled';
