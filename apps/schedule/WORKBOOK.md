@@ -120,7 +120,7 @@ de fila **Editar** (o tocar la fila) abre «Editar horario — {día}» con: **D
 «Jornada partida: una línea por tramo (10:00–14:00 y 17:00–20:00). Un cierre anterior a la apertura pasa
 de medianoche (22:00–02:00).» y **Guardar día**. Mientras nadie haya guardado ni confirmado la semana,
 encima de la tabla sale el aviso amarillo «Este es un horario por defecto que hemos puesto por ti.
-Comprueba que coincide con el de tu negocio: las citas fuera de él se rechazan.» con el botón **Sí,
+Comprueba que coincide con el de tu negocio: las reservas fuera de tu horario se rechazan.» con el botón **Sí,
 este es mi horario** (el botón, solo para quien puede cambiar el horario). En
 el móvil es la misma tabla, con el día y su estado; **Horario** se ve al abrir la fila con su flecha.
 Un día se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
