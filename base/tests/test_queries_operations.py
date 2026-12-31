@@ -1,0 +1,72 @@
+"""``base.operation.index`` and ``base.operation.describe``: the catalogue of operations, read by a person's assistant."""
+
+import pytest
+from live.context import OperationContext
+from live.errors import PermissionDenied
+from live.operations import INTERNAL, get
+from pydantic import ValidationError
+
+from base import activation, operations_told
+from base.operations_catalog import write_catalog
+from base.queries.app_help import ready_apps
+from base.tenancy.tests.business import HUB_DB, A, in_business_a
+
+__all__ = ["in_business_a"]
+
+pytestmark = HUB_DB
+
+
+@pytest.fixture(scope="module")
+def folder(tmp_path_factory):
+    directory = tmp_path_factory.mktemp("catalogue") / "operations"
+    write_catalog(directory)
+    return directory
+
+
+@pytest.fixture(autouse=True)
+def written(folder, settings):
+    settings.OPERATIONS_CATALOG_DIR = folder
+
+
+def ask(name: str, *permissions: str, **data) -> dict:
+    op = get(name)
+    ctx = OperationContext(scope=A, actor="ana", permissions=frozenset(permissions or {"base.view_home"}))
+    return op(ctx, op.input(**data)).model_dump(mode="json")
+
+
+@pytest.mark.parametrize("name", ["base.operation.index", "base.operation.describe"])
+def test_they_are_reads_of_whoever_sees_the_home_and_no_tool_of_the_server_s_assistant(name):
+    op = get(name)
+    assert (op.kind, op.permission, op.ai) == ("query", get("base.help.get").permission, INTERNAL)
+    with pytest.raises(PermissionDenied):
+        ask(name, "sale.view", **({"app": "sale"} if name.endswith("describe") else {}))
+
+
+def apps_of(index: str) -> set[str]:
+    return {line.split(":")[0] for line in index.split("\n") if line != operations_told.HELP_NOTE}
+
+
+def test_the_index_has_the_platform_and_the_apps_on_of_the_business(monkeypatch):
+    index = ask("base.operation.index")["index"]
+    assert {"base", "sale", "reservation"} <= apps_of(index)
+
+    monkeypatch.setattr(activation, "off_apps", lambda scope: frozenset({"reservation"}))
+
+    assert apps_of(ask("base.operation.index")["index"]) == apps_of(index) - {"reservation"}
+
+
+def test_the_index_marks_the_apps_whose_help_is_ready():
+    lines = ask("base.operation.index")["index"].split("\n")
+    marked = {line.split(":")[0] for line in lines if line.endswith(" [help]")}
+    assert marked == set(ready_apps()) & apps_of("\n".join(lines)) != set()
+
+
+def test_describe_tells_the_contracts_named():
+    told = ask("base.operation.describe", app="appointment", operations=["appointment.appointment.create", "cancell"])
+    assert list(told["operations"]) == ["appointment.appointment.create"]
+    assert told["notes"] == ["Not an operation of this app: cancell"]
+
+
+def test_describe_takes_up_to_twenty_names():
+    with pytest.raises(ValidationError):
+        ask("base.operation.describe", app="sale", operations=["sale.sale.list"] * 21)

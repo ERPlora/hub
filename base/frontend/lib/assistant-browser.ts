@@ -15,6 +15,7 @@ import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { type AskApproval, questionOf, withApproval } from './approval';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
 import { writeCard } from './assistant-card';
+import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
@@ -26,6 +27,8 @@ import { businessZoneNow } from './zone';
 export interface AssistantPage {
   me: () => SessionMe | undefined;
   router: () => Router;
+  /** Whether it learns the operations from the catalogue of the server, not from the types of the frontend. */
+  catalog?: boolean;
 }
 
 /** An operation the model asked for, with the name of its app as the person knows it. */
@@ -121,7 +124,7 @@ async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
 }
 
 /** The mode's part of `configureAssistant`; `ask` and `files` are a test's own. */
-export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
+export function assistantBrowser({ me, router, catalog }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
   /** Made once: they keep the numbers of the last reading of the screen from one round to the next. */
   let onScreen: AssistantPageTool[] | undefined;
 
@@ -149,8 +152,13 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
     return accepted ? called(client, { ...asked, input: withAttachments(asked.input, files, attachedContent) }, ask) : cancelled(asked);
   }
 
+  async function described(client: LiveClient, { app, operations }: Record<string, unknown>) {
+    const named = (operations as unknown[] | undefined)?.map(String);
+    return catalog ? describedByCatalog(client, String(app), named) : definitionsOf(String(app), named, files);
+  }
+
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
-    { ...DESCRIBE, run: async ({ app, operations }) => definitionsOf(String(app), (operations as unknown[] | undefined)?.map(String), files) },
+    { ...DESCRIBE, ...(catalog ? { description: CONTRACTS_TOLD.tool } : {}), run: async (args) => described(client, args) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
     { ...WRITE, run: async (args, _signal, call) => written(client, args, call) },
   ];
@@ -160,8 +168,8 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
     async context(client) {
       const session = me();
       const operations = offered();
-      const index = [operationIndex(operations), screenIndex(session?.menu ?? [])].filter(Boolean).join('\n\n');
-      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client)), index, operations };
+      const index = [catalog ? await catalogIndex(client) : operationIndex(operations), screenIndex(session?.menu ?? [])].filter(Boolean).join('\n\n');
+      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), catalog ? CONTRACTS_TOLD.rule : undefined), index, operations };
     },
     tools: (client) => [...hubTools(client), ...(onScreen ??= screenTools(router()))],
   };
