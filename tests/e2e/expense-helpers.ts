@@ -97,18 +97,38 @@ export function insertExpense(key: string, number: string, { supplier = 'Luz E2E
   );
 }
 
-/** An expense of `kind` waiting for its review, of 12,10 €, from `supplier`, written straight in the database: `key`, unique
- *  to it, names its document. Returns its id; `forgetExpenses` removes it. */
-export function expenseToReview(key: string, kind: 'invoice' | 'receipt', supplier: string): string {
+interface Unconfirmed {
+  kind: 'invoice' | 'receipt';
+  status: 'reading' | 'to_review';
+  supplier: string;
+  /** An SQL date, or `null` while nothing has been read. */
+  issueDate: string;
+  total: number;
+}
+
+/** An expense not confirmed yet, written straight in the database: `key`, unique to it, names its document. Returns its
+ *  id; `forgetExpenses` removes it. */
+function unconfirmedExpense(key: string, { kind, status, supplier, issueDate, total }: Unconfirmed): string {
   return psql(
     'insert into expense_expense (id, kind, status, supplier_name, supplier_tax_id, number, issue_date, total, ' +
       'withholding_amount, category, paid, file_key, file_name, file_type, file_size, file_sha256, reading_failure, ' +
-      `reading_attempts, created_at, updated_at) values (gen_random_uuid(), '${kind}', 'to_review', '${supplier}', '', '', ` +
-      `current_date, 1210, 0, '', false, 'e2e/${key}.pdf', '${key}.pdf', 'application/pdf', 100, md5('${key}a') || ` +
+      `reading_attempts, created_at, updated_at) values (gen_random_uuid(), '${kind}', '${status}', '${supplier}', '', '', ` +
+      `${issueDate}, ${total}, 0, '', false, 'e2e/${key}.pdf', '${key}.pdf', 'application/pdf', 100, md5('${key}a') || ` +
       `md5('${key}b'), '', 1, now(), now()) returning id`,
   )
     .trim()
     .split('\n')[0];
+}
+
+/** An expense of `kind` waiting for its review, of 12,10 €, from `supplier`. Returns its id; `forgetExpenses` removes it. */
+export function expenseToReview(key: string, kind: 'invoice' | 'receipt', supplier: string): string {
+  return unconfirmedExpense(key, { kind, status: 'to_review', supplier, issueDate: 'current_date', total: 1210 });
+}
+
+/** A document just uploaded whose reading has not ended: nothing read from it yet. Returns its id; `forgetExpenses`
+ *  removes it. The stack runs no reading, so it stays being read. */
+export function expenseBeingRead(key: string): string {
+  return unconfirmedExpense(key, { kind: 'invoice', status: 'reading', supplier: '', issueDate: 'null', total: 0 });
 }
 
 export function forgetExpenses(keys: readonly string[]): void {

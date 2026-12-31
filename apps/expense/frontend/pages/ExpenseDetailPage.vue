@@ -62,6 +62,8 @@ const current = computed(() => locallySaved.value?.id === props.id ? locallySave
 const dirty = computed(() => draft.value !== undefined && JSON.stringify(draft.value) !== synced.value);
 useUnsavedScreen(dirty);
 const readonly = computed(() => !canManage.value || (current.value?.status !== 'to_review' && !editing.value));
+/** Not confirmed yet, its review discards it, also while its document is still being read. */
+const discardable = computed(() => current.value?.status === 'to_review' || current.value?.status === 'reading');
 const pending = computed(() => update.pending.value || confirmCommand.pending.value || paidCommand.pending.value || discardCommand.pending.value || readCommand.pending.value);
 /** The refusal of the last try, saving or confirming: the form takes each reason away once its field is corrected. */
 const refusal = computed(() => update.error.value ?? confirmCommand.error.value);
@@ -392,12 +394,12 @@ function onEnter(event: KeyboardEvent): void {
       </div>
     </div>
     <template
-      v-if="canManage && !complete && (current?.status === 'to_review' || editing)"
+      v-if="canManage && !complete && (discardable || editing)"
       #footer
     >
       <ion-footer class="ion-no-border expense-review__actions">
         <ion-button
-          v-if="current?.status === 'to_review'"
+          v-if="discardable"
           fill="clear"
           color="danger"
           data-testid="expense-discard"
@@ -416,6 +418,7 @@ function onEnter(event: KeyboardEvent): void {
           {{ $t('expense.review.cancel') }}
         </ion-button>
         <ion-button
+          v-if="current?.status !== 'reading'"
           fill="outline"
           data-testid="expense-save"
           :disabled="pending"
