@@ -69,6 +69,17 @@ describe('the assistant of the browser by the catalogue', () => {
     expect(tool(byCatalog(), 'hub_describe').description).not.toMatch(/TypeScript/);
   });
 
+  it('is told that the other operations of an app come with what each is for, to use the one that does it at once', async () => {
+    call.mockResolvedValue({ index: INDEX });
+    const { instructions } = await byCatalog().context(client);
+    expect(instructions).toContain(
+      '`hub_describe` tells you what an app has: the contract of each operation, with what it is for and the JSON Schema of what it takes and returns, and what its other operations are for.',
+    );
+    expect(tool(byCatalog(), 'hub_describe').description).toContain(
+      'Its answer also lists in `choose_from` the other operations of the app with what each is for: when one of them does at once what would take several writes, use that one.',
+    );
+  });
+
   it('offers the same tools with the same arguments', () => {
     const offered = (browser: ReturnType<typeof byTypes>) => browser.tools(client).map(({ name, parameters }) => ({ name, parameters }));
     expect(offered(byCatalog())).toEqual(offered(byTypes()));

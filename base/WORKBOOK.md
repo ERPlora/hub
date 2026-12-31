@@ -5959,7 +5959,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
   el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
   `base.operation.index` y `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es
-  JSON Schema). Por entorno, `deploy/app-env.json`: en `pre`, este asistente en todos los negocios y el chat
+  JSON Schema). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
+  cada una con la primera frase de su descripción (su docstring, hasta 160 caracteres), para que el modelo vea la que
+  hace de una vez lo que le costaría varias escrituras: sin eso, al cambiar el menú del día con una foto iba elección
+  por elección y no usaba `combo.combo.renew` (hub#5370). Por entorno, `deploy/app-env.json`: en `pre`, este asistente en todos los negocios y el chat
   por servidor apagado; en producción, el del servidor solo.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
