@@ -1,4 +1,4 @@
-import { createShellSession, type SessionMe, SESSION_KEY } from '@erplora/ui/shell';
+import { createShellSession, resolveIcon, type SessionMe, SESSION_KEY } from '@erplora/ui/shell';
 import { LIVE_CLIENT_KEY } from '@erplora/ui/sdk';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, type MaybeRefOrGetter, ref, toValue } from 'vue';
@@ -50,15 +50,15 @@ function shellEntry(id: string) {
 }
 
 describe('SIDEBAR', () => {
-  it("declares the platform's entries in two groups, each with the permission its screen asks, and no module", () => {
+  it("declares the platform's entries in two groups and the Agent under Employees, each with the permission its screen asks", () => {
     const declared = SIDEBAR.groups.map((group) => group.map(({ id, to, permission }) => `${id} ${to} ${permission}`));
     expect(declared).toEqual([
-      ['employees /employees base.view_home', 'files /files base.view_files'],
+      ['employees /employees base.view_home', 'agent /agent agent.view', 'files /files base.view_files'],
       ['apps /apps base.view_home', 'system /system base.administer_hub', 'api /api-docs base.view_home', 'settings /settings base.view_home'],
     ]);
     for (const item of SIDEBAR.groups.flat()) {
-      expect(item.labelKey, item.id).toBe(`sidebar.${item.id}`);
-      expect(item.icon, item.id).toMatch(/^ion:/);
+      expect(item.labelKey, item.id).toBe(item.id === 'agent' ? 'base.sidebar.agent' : `sidebar.${item.id}`);
+      expect(resolveIcon(item.icon), item.id).toBeDefined();
     }
   });
 
@@ -72,7 +72,7 @@ describe('shellSidebar', () => {
   it("hands the shell each entry as it is, with a `visible` in place of its permission", () => {
     const groups = shellSidebar(SIDEBAR).groups;
     expect(groups.map((group) => group.map((item) => item.id))).toEqual([
-      ['employees', 'files'],
+      ['employees', 'agent', 'files'],
       ['apps', 'system', 'api', 'settings'],
     ]);
     for (const item of groups.flat()) {
@@ -80,7 +80,7 @@ describe('shellSidebar', () => {
       expect(item, item.id).not.toHaveProperty('shownWhile');
       expect(typeof item.visible, item.id).toBe('function');
     }
-    expect(groups[0]![1]).toMatchObject({ id: 'files', labelKey: 'sidebar.files', icon: 'ion:folder-outline', to: '/files' });
+    expect(groups[0]![2]).toMatchObject({ id: 'files', labelKey: 'sidebar.files', icon: 'ion:folder-outline', to: '/files' });
   });
 
   it('shows each entry to whoever holds the permission its screen asks, and to nobody else', () => {
@@ -90,6 +90,8 @@ describe('shellSidebar', () => {
     expect(probe(shellEntry('files').visible, withPermissions('base.view_files')).shown()).toBe(true);
     expect(probe(shellEntry('files').visible, withPermissions('base.view_home')).shown()).toBe(false);
     expect(probe(shellEntry('settings').visible, undefined).shown()).toBe(false);
+    expect(probe(shellEntry('agent').visible, withPermissions('base.view_home', 'agent.view')).shown()).toBe(true);
+    expect(probe(shellEntry('agent').visible, EMPLOYEE).shown()).toBe(false);
   });
 
   it('follows the session: the permission given or taken away shows or hides it at once', () => {

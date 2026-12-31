@@ -1,8 +1,8 @@
-"""The agent declares its module metadata, its permissions, what each role gets and its operations; it stays out of the
-store, with no screen yet."""
+"""The agent declares its module metadata, its screen, its help, its permissions, what each role gets and its
+operations."""
 
 from django.apps import apps
-from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
+from live.meta import Category, Help, LiveAppConfig, module_configs, permissions_for_role
 from live.operations import registry
 
 VIEW, MANAGE = "agent.view", "agent.manage"
@@ -24,11 +24,17 @@ def test_it_is_a_module_that_requires_no_app():
     assert str(config.description)
 
 
-def test_it_is_out_of_the_store_and_the_templates_while_it_has_no_screen():
+def test_it_is_in_the_store_with_its_help_and_in_no_template():
     config = agent()
-    assert config.listed is False
+    assert config.listed is True
+    assert config.help == Help()
     assert config.verticals == []
-    assert config.navigation == []
+
+
+def test_its_one_screen_opens_to_whoever_may_see_the_agent():
+    config = agent()
+    assert [(nav.id, nav.path, nav.permission) for nav in config.navigation] == [("agent", "/agent", VIEW)]
+    assert config.navigation[0].icon == config.icon
 
 
 def test_only_the_owner_and_an_administrator_decide_where_it_works():

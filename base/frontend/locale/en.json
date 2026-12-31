@@ -1743,6 +1743,9 @@
         "ask": "Ask the assistant"
       }
     },
+    "sidebar": {
+      "agent": "Agent"
+    },
     "imageLibrary": {
       "title": "Image library",
       "search": "Search image…",

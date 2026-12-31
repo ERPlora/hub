@@ -1743,6 +1743,9 @@
         "ask": "Pedírselo al asistente"
       }
     },
+    "sidebar": {
+      "agent": "Agente"
+    },
     "imageLibrary": {
       "title": "Librería de imágenes",
       "search": "Buscar imagen…",

@@ -109,6 +109,7 @@ async function expectEntriesWholeAndQrAtHand(page: Page, size: Size, language: L
   expect(measured.entries.map((entry) => entry.id)).toEqual([
     'nav-home',
     'nav-employees',
+    'nav-agent',
     'nav-files',
     'nav-apps',
     'nav-system',

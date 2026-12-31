@@ -132,15 +132,15 @@ that does not print, a new version of the Google Play app… No notice is dismis
   it goes.
 
 ### The side menu
-<!-- from WORKBOOK.md sha256:c2c2cc3f390a -->
-On the left (on a phone, from the bar's button): the person at the top and the platform's entries in two groups,
-"Home", "Employees", "Files" · "Apps", "System", "API", "Settings". Each one shows only to whoever holds the
-permission its screen opens with, as in Square or Toast: "System", to whoever runs the business; "API", besides, while
+<!-- from WORKBOOK.md sha256:e0566a5d4132 -->
+On the left (on a phone, from the bar's button): the person at the top and the platform's entries in two groups, "Home",
+"Employees", "Agent", "Files" · "Apps", "System", "API", "Settings". Each one shows only to whoever holds the permission
+its screen opens with, as in Square or Toast: "System" and "Agent", to whoever runs the business; "API", besides, while
 the API documentation is shown (BASE-F91), and it appears or goes when the switch changes, without reloading. An
 employee sees "Home", "Employees", "Files", "Apps" and "Settings". An entry the person does not have, opened by its
-address, says "No access" (BASE-F118). At the bottom, the QR code to open it on a phone (BASE-F132), "Upgrade plan"
-(the owner only) and "Manage on erplora.com". The entries come before the foot: if the menu is not tall enough for both,
-the code folds into a row that shows it on a tap. On a wide screen (a computer, a tablet in landscape) the menu is pinned
+address, says "No access" (BASE-F118). At the bottom, the QR code to open it on a phone (BASE-F132), "Upgrade plan" (the
+owner only) and "Manage on erplora.com". The entries come before the foot: if the menu is not tall enough for both, the
+code folds into a row that shows it on a tap. On a wide screen (a computer, a tablet in landscape) the menu is pinned
 and starts folded to its icons; the bar's button expands and collapses it, and the device remembers how it was left
 (BASE-F140).
 
