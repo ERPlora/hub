@@ -118,7 +118,7 @@ current location") and "Flag for review after (hours)". Only a manager or an adm
 it; an employee, by its address, "No access" (BASE-F118).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:727517905d32 -->
+<!-- from WORKBOOK.md sha256:a92fdabf7140 -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
@@ -130,7 +130,8 @@ it; an employee, by its address, "No access" (BASE-F118).
 
 On all three pages: "Reconnecting…" while the live connection recovers (what is painted stays), "This
 app is not available in this business" (BASE-F26) if it is turned off and "You do not have permission" if the role
-does not reach.
+does not reach. In Records, a month or a filter not read yet says "Loading working days…" until the connection is
+back, never "No working days this month." nor the days of the filter before.
 
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:196df0e68d0e -->
@@ -159,7 +160,7 @@ With the window as it opened, Back closes it without asking (BASE-F05); a time r
 | ATTENDANCE-F13 | Close the open working day of whoever is terminated | common | done (reaction through the outbox relay) |
 
 ### ATTENDANCE-F01 Clock in on arrival and clock out on leaving
-<!-- from WORKBOOK.md sha256:3703ea61dff4 -->
+<!-- from WORKBOOK.md sha256:da3dabee5e42 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee
 Screen: Clock in
@@ -277,7 +278,7 @@ red notice and the fields' reasons of the last refusal, which do not come back u
 Involved: ATTENDANCE-F03, ATTENDANCE-F05
 
 ### ATTENDANCE-F05 Flag for review a working day nobody closed
-<!-- from WORKBOOK.md sha256:20ef132a5ebb -->
+<!-- from WORKBOOK.md sha256:d5011bfbc8bb -->
 Status: done (server, worker task and screen)
 Actor: system
 Screen: none (the "Needs review" badge shows in Clock in and in Records)

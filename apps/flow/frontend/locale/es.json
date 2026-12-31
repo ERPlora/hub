@@ -603,7 +603,7 @@
       "base__api_key__created": "se crea una API key",
       "base__api_key__rotated": "se rota una API key",
       "base__api_key__revoked": "se revoca una API key",
-      "base__approval__granted": "un responsable aprueba una acción",
+      "base__approval__granted": "un encargado aprueba una acción",
       "base__approval__used": "se usa una aprobación",
       "base__approval__noted": "alguien con permiso hace una acción que pide aprobación",
       "base__api_doc__settings_changed": "se muestra u oculta la documentación de la API",
@@ -4451,7 +4451,7 @@
     "ask": {
       "roles": {
         "admin": "quien lleva el negocio",
-        "manager": "los responsables",
+        "manager": "los encargados",
         "employee": "los empleados"
       },
       "title": "La pregunta",
@@ -4459,12 +4459,12 @@
       "role": "Quién tiene que contestar",
       "roleOptions": {
         "admin": "Quien lleva el negocio",
-        "manager": "Un responsable",
+        "manager": "Un encargado",
         "employee": "Un empleado"
       },
       "whoNames": {
         "admin": "Quien lleva el negocio",
-        "manager": "Los responsables",
+        "manager": "Los encargados",
         "employee": "Los empleados"
       },
       "whoAdmin": "{who} la contesta en Automatizaciones, en «Esperan tu respuesta».",

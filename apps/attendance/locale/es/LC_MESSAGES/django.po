@@ -22,7 +22,7 @@ msgid "Clock in and out with one tap, breaks, corrections with a reason and the 
 msgstr "Fichar la entrada y la salida con un toque, pausas, correcciones con motivo y el registro legal de jornada."
 
 msgid "Time clock is your business's working-day record: each person clocks in and out with one tap, with breaks in between; a manager sees the whole team and who is in right now, corrects a wrong day with a mandatory reason that stays in its history, and exports the month in CSV for the accountant or a labour inspection. Days are never deleted and every worker sees their own, as Spanish law requires (art. 34.9 ET), and a personal phone can be asked to be at the workplace to clock in."
-msgstr "Control horario es el registro de jornada de tu negocio: cada persona ficha la entrada y la salida con un toque, con sus pausas en medio; el responsable ve a todo el equipo y quién está dentro ahora, corrige una jornada mal fichada con un motivo obligatorio que queda en su historial y exporta el mes en CSV para la gestoría o la Inspección de Trabajo. Las jornadas nunca se borran y cada trabajador ve las suyas, como pide la ley (art. 34.9 ET), y se puede exigir que un móvil personal esté en el local para fichar."
+msgstr "Control horario es el registro de jornada de tu negocio: cada persona ficha la entrada y la salida con un toque, con sus pausas en medio; el encargado ve a todo el equipo y quién está dentro ahora, corrige una jornada mal fichada con un motivo obligatorio que queda en su historial y exporta el mes en CSV para la gestoría o la Inspección de Trabajo. Las jornadas nunca se borran y cada trabajador ve las suyas, como pide la ley (art. 34.9 ET), y se puede exigir que un móvil personal esté en el local para fichar."
 
 msgctxt "attendance menu"
 msgid "Clock in"
@@ -279,7 +279,7 @@ msgid "Day closed when the person was terminated in Staff."
 msgstr "Jornada cerrada al dar de baja a la persona en Personal."
 
 msgid "Your user is not linked to any staff record: ask a manager to link it in Staff."
-msgstr "Tu usuario no está vinculado a ninguna ficha de Personal: pide a un responsable que la vincule en Personal."
+msgstr "Tu usuario no está vinculado a ninguna ficha de Personal: pide a un encargado que la vincule en Personal."
 
 msgid "You can only clock yourself in and out."
 msgstr "Solo puedes fichar tu propia entrada y salida."
@@ -307,7 +307,7 @@ msgid "Your location is needed to clock in from this device. Allow it, or clock 
 msgstr "Hace falta tu ubicación para fichar desde este dispositivo. Permítela o ficha en el mostrador."
 
 msgid "The workplace location is not set yet, so this device cannot clock in. Ask a manager to set it in the time clock settings, or clock in at the counter."
-msgstr "Aún no se ha fijado la ubicación del lugar de trabajo, así que este dispositivo no puede fichar. Pide a un responsable que la fije en los ajustes del control horario o ficha en el mostrador."
+msgstr "Aún no se ha fijado la ubicación del lugar de trabajo, así que este dispositivo no puede fichar. Pide a un encargado que la fije en los ajustes del control horario o ficha en el mostrador."
 
 #, python-format
 msgid "You are %(distance)s m from the workplace, outside the allowed %(radius)s m. Move closer to clock in, or clock in at the counter."
@@ -331,9 +331,9 @@ msgstr "corregida por (nombre)"
 #, python-format
 msgid "This working day has been open more than %(hours)s hour and is waiting for review: a manager corrects it. Clock in to start a new day."
 msgid_plural "This working day has been open more than %(hours)s hours and is waiting for review: a manager corrects it. Clock in to start a new day."
-msgstr[0] "Esta jornada lleva abierta más de %(hours)s hora y está por revisar: la corrige un responsable. Ficha la entrada para empezar una jornada nueva."
-msgstr[1] "Esta jornada lleva abierta más de %(hours)s horas y está por revisar: la corrige un responsable. Ficha la entrada para empezar una jornada nueva."
-msgstr[2] "Esta jornada lleva abierta más de %(hours)s horas y está por revisar: la corrige un responsable. Ficha la entrada para empezar una jornada nueva."
+msgstr[0] "Esta jornada lleva abierta más de %(hours)s hora y está por revisar: la corrige un encargado. Ficha la entrada para empezar una jornada nueva."
+msgstr[1] "Esta jornada lleva abierta más de %(hours)s horas y está por revisar: la corrige un encargado. Ficha la entrada para empezar una jornada nueva."
+msgstr[2] "Esta jornada lleva abierta más de %(hours)s horas y está por revisar: la corrige un encargado. Ficha la entrada para empezar una jornada nueva."
 
 #: apps.py:74
 msgid "Settings"

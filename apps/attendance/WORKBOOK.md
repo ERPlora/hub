@@ -124,7 +124,9 @@ por su dirección, «Sin acceso» (BASE-F118).
 | Panel «Fichados ahora» del Inicio | una barra gris en el sitio del número | «0» si no hay nadie dentro | «No disponible» en el panel; los demás siguen |
 
 En las tres páginas: «Reconectando…» mientras el directo se recupera (lo pintado se queda), «Esta app
-no está disponible en este negocio» (BASE-F26) si se apaga y «No tienes permiso» si el papel no llega.
+no está disponible en este negocio» (BASE-F26) si se apaga y «No tienes permiso» si el papel no llega. En
+Registros, un mes o un filtro que aún no se había leído dice «Cargando jornadas…» hasta que vuelve la conexión,
+nunca «No hay jornadas en este mes.» ni las jornadas del filtro de antes.
 
 ## Cambios sin guardar en Android
 
@@ -169,7 +171,7 @@ de entrada y de salida; «Fichados ahora» sube y baja.
 Si falla: fichar la entrada con una jornada ya abierta se rechaza con «Ya tienes una jornada abierta:
 ficha la salida antes de volver a entrar.» y la pantalla enseña la jornada abierta (dos toques a la
 vez dejan una sola jornada); sin ficha vinculada, «Tu usuario no está vinculado a ninguna
-ficha de Personal: pide a un responsable que la vincule en Personal.»; con la ficha inactiva o de baja
+ficha de Personal: pide a un encargado que la vincule en Personal.»; con la ficha inactiva o de baja
 temporal,
 «Esa ficha de Personal no está activa (inactiva o de baja temporal): no puede fichar la entrada.» (la
 salida sí se ficha); sin conexión, el error y «Reintentar».
@@ -277,7 +279,7 @@ Pasos:
    worker la marca en la base de datos en el primer cuarto de hora desde ese momento (mientras no hay ninguna
    jornada abierta, no corre); el Hub la marca también cuando esa persona vuelve a fichar la entrada.
 2. No se inventa ninguna hora de salida: ni «Fichar salida» ni las pausas la cierran (responde «Esta
-   jornada lleva abierta más de 12 horas y está por revisar: la corrige un responsable. Ficha la entrada
+   jornada lleva abierta más de 12 horas y está por revisar: la corrige un encargado. Ficha la entrada
    para empezar una jornada nueva.»); la pone un responsable con una corrección (ATTENDANCE-F08).
 3. La persona puede volver a fichar la entrada sin esperar a esa corrección: Fichar le ofrece «Fichar
    entrada».

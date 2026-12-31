@@ -45,7 +45,9 @@ def _proof_detail(certificate: OwnCertificate | None) -> str:
         return ""
     if not certificate.aeat_proof_detail:
         return str(NOT_VERIFIED_BY_THE_AEAT)
-    return str(REFUSED_BY_THE_AEAT) % {"detail": certificate.aeat_proof_detail}
+    # The AEAT's own code and words, as it wrote them: they are what its list of errors is searched by.
+    aeat_message = certificate.aeat_proof_detail
+    return str(REFUSED_BY_THE_AEAT) % {"detail": aeat_message}
 
 
 def certificate_out() -> CertificateOut:

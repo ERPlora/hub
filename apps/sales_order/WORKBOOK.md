@@ -185,7 +185,9 @@ Pantalla: Nuevo pedido
 Pasos:
 1. Con el cliente elegido, **Habitual** enseña lo que suele pedir con la cantidad de la última vez; un cliente nuevo
    dice «Aún no ha pedido nada» con «Ver el catálogo».
-2. En **Catálogo**, elige una categoría o «Todo»; con la lupa, busca en todo el catálogo.
+2. En **Catálogo**, elige una categoría o «Todo»; con la lupa, busca en todo el catálogo. Cada una enseña lo suyo:
+   «Catálogo», la categoría marcada, también después de buscar con la lupa, y la lupa, lo que se escribió en ella. Con
+   cada cliente, el catálogo empieza en «Todo».
 3. Pon la cantidad de cajas de cada producto con − y + o tecleándola, también con el punto de los miles («1.000» son
    mil cajas): la línea sale en el pedido con su importe. Su precio es el de la tarifa para esas cajas: con un precio
    por volumen («desde 10»), la línea pasa a él al llegar a esa cantidad y vuelve al de antes si se baja de ella. Un
