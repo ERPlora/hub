@@ -171,10 +171,9 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   const reach = roleReach();
 
   const offered = () => fromChat(operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label)));
-  const named = (name: unknown) => doneFromChat(operationNamed(name, offered()));
 
   function askedOf(args: Record<string, unknown>, kind: Asked['kind']): Asked {
-    const operation = named(args.operation);
+    const operation = doneFromChat(operationNamed(args.operation, offered()));
     if (!Object.hasOwn(OPERATION_ROUTES, operation)) throw new Error(`"${operation}" is not an operation of the index: nothing was done.`);
     const actual = isQueryRoute(OPERATION_ROUTES[operation]) ? 'query' : 'command';
     if (actual !== kind) throw new Error(actual === 'query' ? 'This operation reads: use hub_read.' : 'This operation writes: use hub_write.');
