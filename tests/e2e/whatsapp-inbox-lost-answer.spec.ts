@@ -11,7 +11,7 @@ import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { untilStill } from './still';
-import { cleanUp, e2ePhone, keepPhoto, PREFIX, pushChannel, receive, restorePhoto } from './whatsapp-helpers';
+import { e2ePhone, PREFIX, receive, whatsappFile } from './whatsapp-helpers';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -21,15 +21,7 @@ const OTHER = 'Y sí, vendemos productos para el pelo.';
 const part = (page: Page, name: string): Locator => shown(page).locator(`[data-testid=whatsapp-inbox-${name}]`);
 const ours = (page: Page): Locator => shown(page).locator('[data-testid=whatsapp-inbox-message][data-side=outbound]');
 
-test.beforeAll(() => {
-  keepPhoto();
-  pushChannel({ status: 'connected' });
-});
-
-test.afterAll(() => {
-  cleanUp();
-  restorePhoto();
-});
+whatsappFile();
 
 for (const size of FLEET_SIZES) {
   const label = `${size.width}x${size.height}`;
