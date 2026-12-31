@@ -5,7 +5,8 @@ from collections.abc import Collection
 
 from django.utils.translation import pgettext_lazy
 
-from base.permissions import ADMINISTER_HUB, CONFIGURE_CUSTOM_FIELDS, OPEN_MANAGEMENT, OWN_BUSINESS, VIEW_HOME
+from base.permissions import ADMINISTER_HUB, CONFIGURE_CUSTOM_FIELDS, OWN_BUSINESS, VIEW_HOME
+from base.sensitive import VIEW_TEAM_CONTACT
 from base.workbook_help import Tab
 
 #: A page with tabs has a screen per tab. Its label is the title of its section; its path, its route in the SPA's router
@@ -41,7 +42,7 @@ SCREENS = (
 ROLES = (
     (pgettext_lazy("workbook", "accountancy firm"), VIEW_HOME),
     (pgettext_lazy("workbook", "employee"), VIEW_HOME),
-    (pgettext_lazy("workbook", "manager"), OPEN_MANAGEMENT),
+    (pgettext_lazy("workbook", "manager"), VIEW_TEAM_CONTACT),
     (pgettext_lazy("workbook", "administrator"), ADMINISTER_HUB),
     (pgettext_lazy("workbook", "owner"), OWN_BUSINESS),
 )

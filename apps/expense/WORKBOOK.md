@@ -360,6 +360,7 @@ del total; al añadir una línea de IVA se quita «Añade al menos una línea de
 los motivos de esa línea y de las que vienen detrás. Volver a pulsar «Confirmar» vuelve a decir lo que
 siga faltando. Si «Confirmar» se rechaza, lo que se cambió mientras tanto sigue en el formulario.
 Si puede ser un duplicado, sale el aviso de posible duplicado. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
+Un enlace a un gasto que ya no existe, también uno mal copiado: «Este gasto ya no existe», sin «Reintentar».
 Salir de la revisión con una corrección sin guardar, también la de un gasto confirmado, pregunta antes
 «¿Descartar los cambios?»: «Seguir editando» la conserva y «Descartar cambios» sale sin ella, y el gasto, abierto otra
 vez, sale como está guardado. Pasar a otro gasto con las flechas no pregunta y la corrección sigue ahí al volver a él; salir

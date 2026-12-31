@@ -84,6 +84,7 @@ const NOT_EMPTY = 'have no empty message';
 const NOT_PASTED = 'have no empty message, and no Spanish that is the English pasted across';
 const TIQUE = 'say «tique» in Spanish, never «ticket»';
 const TU = 'address the person as «tú» in Spanish, never «usted»';
+const MANAGER = 'call the manager role «encargado» in Spanish, as Employees does, never «responsable»';
 const RECEIPT = 'call the «tique» a receipt in English, never a ticket';
 const PLURALS = 'keep the same placeholders and plural forms in both languages';
 const PLACEHOLDERS = 'keep the same placeholders in both languages';
@@ -177,18 +178,19 @@ describe('usedKeys and expectInCatalogue', () => {
 
 describe('the shared tests', () => {
   it('are named as every app’s catalogue test names them', () => {
-    expect(titles({ placeholders: 'and plural forms' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU, RECEIPT, PLURALS, COVERAGE]);
+    expect(titles({ placeholders: 'and plural forms' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU, MANAGER, RECEIPT, PLURALS, COVERAGE]);
     expect(titles({ placeholders: 'only', sameInBoth: {}, coverage: { moreFilesThan: 5, moreKeysThan: 20 } })).toEqual([
       PREFIX,
       SAME_KEYS,
       NOT_PASTED,
       TIQUE,
       TU,
+      MANAGER,
       RECEIPT,
       PLACEHOLDERS,
       COVERAGE,
     ]);
-    expect(titles({ placeholders: 'own', coverage: 'own' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU, RECEIPT]);
+    expect(titles({ placeholders: 'own', coverage: 'own' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU, MANAGER, RECEIPT]);
   });
 
   it('let a sound app through', () => {
@@ -245,6 +247,16 @@ describe('the shared tests', () => {
     const english = tickets(EN, { tickets: 'Tickets', avgTicket: 'Avg. ticket', series: 'Sales number in TICKET and FACT.' });
     const spanish = tickets(ES, { tickets: 'Tiques', avgTicket: 'Tique medio', series: 'Las ventas numeran en TICKET y FACT: TICKET-2026-000031.' });
     expect(() => checkNamed(TIQUE)(shop(english, spanish))).not.toThrow();
+  });
+
+  it('catch a Spanish that calls the manager role «responsable», said of a person, in any case and in the plural (hub#5433)', () => {
+    const check = checkNamed(MANAGER);
+    expect(() => check(shop(EN, edited(ES, 'shop.list.title', 'Un responsable')))).toThrow('shop.list.title: Un responsable');
+    expect(() => check(shop(EN, edited(ES, 'shop.list.empty', 'Preguntado a los responsables.')))).toThrow('shop.list.empty');
+    expect(() => check(shop(EN, edited(ES, 'shop.status.open', 'AVISA A UN RESPONSABLE')))).toThrow('shop.status.open: AVISA A UN RESPONSABLE');
+    for (const sense of ['Un encargado; responsabilidad del negocio', 'Declaración responsable', 'Responsable: ERPLORA CLOUD SL', 'Responsable']) {
+      expect(() => check(shop(EN, edited(ES, 'shop.list.title', sense))), sense).not.toThrow();
+    }
   });
 
   it('catch an English that calls the «tique» a ticket, or does not name it', () => {
@@ -337,6 +349,7 @@ describe('itChecksAppCatalogues', () => {
       NOT_EMPTY,
       TIQUE,
       TU,
+      MANAGER,
       RECEIPT,
       PLURALS,
       COVERAGE,

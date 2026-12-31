@@ -8,7 +8,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import type { OrderDraft } from '../composables/useOrderDraft';
-import type { Products } from '../composables/useProducts';
+import type { CatalogQuery, Products } from '../composables/useProducts';
 import ProductRows from './ProductRows.vue';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
@@ -39,18 +39,32 @@ function repeat(): void {
   toastSuccess(t('sales_order.products.repeated', { date: day(order.created_at) }));
 }
 
+/** What each list shows: «Catalog» its category («All», everything), the magnifier what was typed in it. */
+function queryOf(list: 'catalog' | 'search'): CatalogQuery {
+  if (list === 'catalog') return category.value ? { category: category.value } : {};
+  const text = search.value.trim();
+  return text ? { search: text } : {};
+}
+
+const sameQuery = (one: CatalogQuery, other: CatalogQuery) =>
+  (one.category ?? '') === (other.category ?? '') && (one.search ?? '') === (other.search ?? '');
+
+/** Both lists share the products read: the one shown is read again when the other one left them. */
 function chooseTab(value: unknown): void {
   tab.value = value === 'catalog' || value === 'search' ? value : 'usual';
+  if (tab.value === 'usual') return;
+  const wanted = queryOf(tab.value);
+  if (!sameQuery(wanted, props.products.query.value)) void props.products.find(wanted);
 }
 
 function chooseCategory(id: string): void {
   category.value = id;
-  void props.products.find(id ? { category: id } : {});
+  void props.products.find(queryOf('catalog'));
 }
 
 function find(text: unknown): void {
   search.value = typeof text === 'string' ? text : '';
-  void props.products.find(search.value.trim() ? { search: search.value.trim() } : {});
+  void props.products.find(queryOf('search'));
 }
 
 function clearSearch(): void {
@@ -124,7 +138,7 @@ function clearSearch(): void {
         <ion-button
           data-testid="sales-order-see-catalog"
           fill="outline"
-          @click="tab = 'catalog'"
+          @click="chooseTab('catalog')"
         >
           {{ $t('sales_order.products.seeCatalog') }}
         </ion-button>

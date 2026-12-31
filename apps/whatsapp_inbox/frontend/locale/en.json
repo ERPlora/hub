@@ -85,7 +85,6 @@
       "imageError": "The image could not be loaded.",
       "audioError": "The voice note could not be loaded.",
       "template": "Template: {name}",
-      "failedReason": "Meta's reason: {reason}",
       "permissionExpired": "WhatsApp's permission for your number had expired.",
       "kinds": {
         "image": "Photo",
@@ -288,7 +287,7 @@
         "connectedHistory": "WhatsApp connected: {number}. Its contacts and chats arrive in the inbox in a few minutes.",
         "blocked": "The browser did not let Meta’s window open. Allow pop-up windows for this site and try again.",
         "closed": "Meta’s window was closed before finishing: nothing was connected.",
-        "metaFailed": "Meta did not finish the connection: {reason}",
+        "metaFailed": "Meta did not finish the connection: nothing was connected. Try again.",
         "disconnect": "Disconnect",
         "disconnectTitle": "Disconnect the WhatsApp number?",
         "disconnectMessage": "{number} stops receiving and sending messages in the inbox until it is connected again.",

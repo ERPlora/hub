@@ -5,12 +5,12 @@
 
 import datetime as dt
 
-from babel.dates import format_date, format_time
+from babel.dates import format_date
 from live.context import OperationContext
 
 from apps.customer.queries.contact import sees_contact
 from apps.reservation.models import Reservation, WaitlistEntry
-from base.business import babel_locale
+from base.business import babel_locale, time_text
 
 
 def _said_day(day: dt.date, language: str) -> str:
@@ -18,7 +18,7 @@ def _said_day(day: dt.date, language: str) -> str:
 
 
 def _said_time(at: dt.time, language: str) -> str:
-    return format_time(at.replace(tzinfo=None), "short", locale=babel_locale(language))
+    return time_text(at, language=language)
 
 
 def _said_hours(start: dt.time, end: dt.time, language: str) -> str:

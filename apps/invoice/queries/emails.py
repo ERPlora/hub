@@ -10,6 +10,7 @@ from django.utils import translation
 from django.utils.translation import gettext, pgettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
+from live.errors import Conflict, InvalidPayload
 from live.operations import operation
 
 from apps.invoice.models import Invoice, InvoiceEmail
@@ -37,6 +38,8 @@ QUEUED_AT_MOST = dt.timedelta(minutes=2)
 #: How long one may be on its way before it is told as not confirmed; past what printing and the mail server take.
 SENDING_AT_MOST = dt.timedelta(minutes=10)
 
+DEMO = _("A demo does not send emails.")
+NOT_A_SENDER = _("You cannot send from that address.")
 UNAVAILABLE = "invoice.email_unavailable"
 NO_REPLY = "invoice.email_no_reply"
 #: Why an email was not sent, by the code its log keeps.
@@ -159,6 +162,18 @@ def quote_message_of(ctx: OperationContext, quote_id) -> Message:
             "business": business_name(ctx.scope) or issuer_name(ctx),
         }
         return _message(said, quote, content)
+
+
+def sender_address(ctx: OperationContext, send_from: str, app: str) -> str:
+    """``send_from`` as the business's mail knows it, when ``ctx`` may send from it now (EMAIL_INBOX-F20); the code of
+    why not starts with ``app``, the words are an invoice's. Called in the reader's language."""
+    sender = business_mail.sender_of(ctx, send_from)
+    if sender is None:
+        raise InvalidPayload(str(NOT_A_SENDER), fields={"send_from": str(NOT_A_SENDER)})
+    if sender.refusal:
+        said = REASONS[f"invoice.email_{sender.refusal}"]
+        raise Conflict(str(said), code=f"{app}.email_{sender.refusal}")
+    return sender.address
 
 
 @operation(

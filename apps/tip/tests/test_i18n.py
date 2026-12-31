@@ -65,7 +65,7 @@ def test_spanish_texts():
         assert str(schemas.SAY_REASON) == "Escribe el motivo."
         assert str(schemas.SAME_SUGGESTION) == "Esa sugerencia ya está."
         assert str(queries.MEMBER_NOT_LINKED) == (
-            "Tu usuario no está vinculado a ninguna ficha de Personal: pide a un responsable que la vincule en Personal."
+            "Tu usuario no está vinculado a ninguna ficha de Personal: pide a un encargado que la vincule en Personal."
         )
 
 

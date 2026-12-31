@@ -603,7 +603,7 @@
       "base__api_key__created": "se crea una API key",
       "base__api_key__rotated": "se rota una API key",
       "base__api_key__revoked": "se revoca una API key",
-      "base__approval__granted": "un responsable aprueba una acción",
+      "base__approval__granted": "un encargado aprueba una acción",
       "base__approval__used": "se usa una aprobación",
       "base__approval__noted": "alguien con permiso hace una acción que pide aprobación",
       "base__api_doc__settings_changed": "se muestra u oculta la documentación de la API",
@@ -1294,6 +1294,7 @@
       "invoice__invoice__owed": "Leer lo que deben los clientes",
       "invoice__invoice__totals": "Leer lo que suman las facturas de una búsqueda",
       "sales_order__order__catalog": "Leer el catálogo de un cliente con sus precios",
+      "sales_order__order__check_pending": "Comprobar que un pedido de venta sigue pendiente",
       "sales_order__order__create": "Guardar un pedido de venta",
       "sales_order__order__customers": "Buscar clientes a los que tomar un pedido",
       "sales_order__order__find": "Buscar el pedido de venta que nombra una entrega",
@@ -1566,6 +1567,7 @@
       "sale__order_line__check": "Comprobar el producto de una línea nueva de una cuenta",
       "sale__order_line__department": "Buscar la sección de una línea a precio libre",
       "sale__order_line__service": "Buscar el servicio de una línea",
+      "sale__email__check": "Comprobar que un tique se puede enviar por correo",
       "sale__order__check_void": "Comprobar que se puede anular una cuenta",
       "sale__order__add_combo_line": "Añadir un menú a una cuenta",
       "sale__order__print_bill": "Imprimir una cuenta",
@@ -4445,7 +4447,7 @@
     "ask": {
       "roles": {
         "admin": "quien lleva el negocio",
-        "manager": "los responsables",
+        "manager": "los encargados",
         "employee": "los empleados"
       },
       "title": "La pregunta",
@@ -4453,12 +4455,12 @@
       "role": "Quién tiene que contestar",
       "roleOptions": {
         "admin": "Quien lleva el negocio",
-        "manager": "Un responsable",
+        "manager": "Un encargado",
         "employee": "Un empleado"
       },
       "whoNames": {
         "admin": "Quien lleva el negocio",
-        "manager": "Los responsables",
+        "manager": "Los encargados",
         "employee": "Los empleados"
       },
       "whoAdmin": "{who} la contesta en Automatizaciones, en «Esperan tu respuesta».",

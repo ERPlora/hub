@@ -22,7 +22,7 @@ msgid "Your team's to-do list: tasks with who does them, priority and due date, 
 msgstr "La lista de cosas por hacer de tu equipo: tareas con responsable, prioridad, fecha límite, proyectos y comentarios."
 
 msgid "Tasks is the to-do list of your team: each task has a title, a priority, a due date and the person who takes care of it, and can be grouped in projects, split into subtasks and discussed in a comment thread. Everyone sees the tasks they have to do, overdue ones stand out in red, and managers see and assign the whole team's work."
-msgstr "Tareas es la lista de cosas por hacer de tu equipo: cada tarea tiene un título, una prioridad, una fecha límite y la persona que se encarga de ella, y se puede agrupar en proyectos, partir en subtareas y comentar en un hilo. Cada uno ve las tareas que tiene que hacer, las vencidas salen en rojo y los responsables ven y reparten el trabajo de todo el equipo."
+msgstr "Tareas es la lista de cosas por hacer de tu equipo: cada tarea tiene un título, una prioridad, una fecha límite y la persona que se encarga de ella, y se puede agrupar en proyectos, partir en subtareas y comentar en un hilo. Cada uno ve las tareas que tiene que hacer, las vencidas salen en rojo y los encargados ven y reparten el trabajo de todo el equipo."
 
 msgid "Projects"
 msgstr "Proyectos"

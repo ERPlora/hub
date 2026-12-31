@@ -23,7 +23,7 @@ import { offersRowAction } from './service-helpers';
 import { cleanUp as cleanCustomers, createCard, e2eName, spanishMobile } from './customer-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';
-import { cleanSales, drawerOff, expectTakes, newestSaleOf, openTillCart, restoreDrawer, shots, stamp, VIEWPORTS } from './sale-helpers';
+import { cleanSales, drawerOff, expectTakes, newestSaleOf, openTillCart, restoreDrawer, shots, stamp, tillReady, VIEWPORTS } from './sale-helpers';
 
 const RUN = stamp();
 let water: Product;
@@ -78,11 +78,6 @@ test.beforeAll(async ({ browser }) => {
   methods = Object.fromEntries(list.data.rows.map((row) => [row.type, row.id]));
   await context.close();
 });
-
-async function tillReady(page: Page): Promise<void> {
-  await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
-  await shown(page).locator('[data-testid^=pos-product-], [data-testid=pos-grid-empty]').first().waitFor({ state: 'visible' });
-}
 
 /** Adds a product the way a person finds it: the magnifier, its SKU, the result. */
 async function addBySearch(page: Page, product: Product): Promise<void> {

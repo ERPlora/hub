@@ -76,6 +76,9 @@ test('WEBSITE-F01: a WhatsApp without its country code is a number of the busine
     "This is not a valid number of the business's country: check the digits or write it with its country code (+44…).",
   );
   await expect(field(page, 'website-field-contact-whatsapp')).toHaveValue('600111');
+  // Said once, under the field, and «Save» up the page goes down to it.
+  await expect(page.getByTestId('website-save-error')).toHaveCount(0);
+  await expect(whatsapp).toBeInViewport();
   await threeShots(page, 'F01-whatsapp', () => whatsapp, () => showView(page, 'Edit'));
   // As a business in Spain writes it: the chat is with +34 600 000 111.
   await field(page, 'website-field-contact-whatsapp').fill('600 000 111');

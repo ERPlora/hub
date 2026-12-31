@@ -239,9 +239,10 @@ def test_a_business_reads_only_the_lines_of_its_own_sales(menu, hub_b):
     assert {row.sale_id for row in listed().rows} == {mine.id}
 
 
-def test_the_lines_are_read_by_reports_and_the_api_and_are_no_tool_of_the_assistant():
-    """What sells most is asked in a Reports notebook, which calculates it over every line; a tool that read a page of
-    100 lines would answer it from a part, and its words took the place of other apps' tools among the first ten."""
+def test_the_lines_are_read_by_reports_the_api_and_the_assistant_which_never_adds_a_page_of_them():
+    """What sells most is asked in a Reports notebook, which calculates it over every line: a page of 100 lines would
+    answer it from a part, and the model is told so."""
     lines = registry["sale.sale_line.list"]
     assert lines.expose_api is True
-    assert not assistant.tools.is_tool(lines)
+    assert assistant.tools.is_tool(lines)
+    assert "never add" in lines.ai_spec().description and "Reports" in lines.ai_spec().description

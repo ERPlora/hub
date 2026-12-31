@@ -17,6 +17,7 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from babel import Locale, UnknownLocaleError
+from babel.dates import format_date, format_time, get_datetime_format
 from babel.numbers import (
     format_currency,
     format_decimal,
@@ -71,6 +72,22 @@ def paper_time(moment: dt.datetime) -> str:
     return f"{timezone.localtime(moment, business_zone()):%H:%M}"
 
 
+def time_text(at: dt.time, *, language: str | None = None) -> str:
+    """``at``, a time of the wall clock, as the screens write one in a sentence (``formatTimeOfDay`` of @erplora/ui), in
+    ``language`` (the active one by default): «8:00 PM», «20:00»."""
+    return format_time(at.replace(tzinfo=None), "short", locale=_reader_locale(language))
+
+
+def moment_text(moment: dt.datetime, *, language: str | None = None) -> str:
+    """``moment`` as the screens write an instant (``formatDateTime`` of @erplora/ui), in ``language`` (the active one by
+    default): «Dec 31, 2026, 8:00 PM», «31 dic 2026, 20:00». An aware one is read on the business's clock; a naive one
+    already is a time of it."""
+    wall = timezone.localtime(moment, business_zone()) if timezone.is_aware(moment) else moment
+    locale = _reader_locale(language)
+    day, hour = format_date(wall.date(), "medium", locale=locale), format_time(wall.time(), "short", locale=locale)
+    return get_datetime_format("medium", locale=locale).replace("{1}", day).replace("{0}", hour)
+
+
 def zone_name(zone: dt.tzinfo | None = None) -> str:
     """The IANA name of ``zone``, by default the business's: what a screen shows and what the browser reads."""
     zone = zone or business_zone()
@@ -118,7 +135,7 @@ def money_text(cents: int | Decimal, currency: str, *, language: str | None = No
     cents = Decimal(cents)
     whole = cents == cents.to_integral_value()
     units = cents.scaleb(-get_currency_precision(currency))
-    locale = babel_locale(language or translation.get_language() or settings.LANGUAGE_CODE)
+    locale = _reader_locale(language)
     text = format_currency(
         units if whole else units.normalize(),
         currency,
@@ -132,14 +149,14 @@ def money_text(cents: int | Decimal, currency: str, *, language: str | None = No
 def percent_text(percent: Decimal, *, language: str | None = None) -> str:
     """``percent`` (21 is 21 %) as the Hub writes a percentage, the same as the browser (``Intl.NumberFormat``), in
     ``language`` (the active one by default): «21 %», «21%», «5,2 %»."""
-    locale = babel_locale(language or translation.get_language() or settings.LANGUAGE_CODE)
+    locale = _reader_locale(language)
     return format_percent(percent / 100, locale=locale, decimal_quantization=False)
 
 
 def quantity_text(quantity: Decimal, *, language: str | None = None) -> str:
     """``quantity`` as the screens write one (``formatQuantity`` of @erplora/ui, the browser's ``Intl.NumberFormat``), in
     ``language`` (the active one by default): every decimal it carries and none it does not need («0,532», «2»)."""
-    locale = babel_locale(language or translation.get_language() or settings.LANGUAGE_CODE)
+    locale = _reader_locale(language)
     return format_decimal(quantity.normalize(), locale=locale, decimal_quantization=False)
 
 
@@ -221,6 +238,11 @@ def babel_locale(language: str) -> Locale:
         return Locale.parse((language or "en").replace("_", "-"), sep="-")
     except (ValueError, UnknownLocaleError):
         return Locale.parse("en")
+
+
+def _reader_locale(language: str | None) -> Locale:
+    """The language of who reads: ``language``, or else the active one."""
+    return babel_locale(language or translation.get_language() or settings.LANGUAGE_CODE)
 
 
 def _capital(text: str) -> str:

@@ -1056,7 +1056,7 @@ exist or that matches several brings up no card: the assistant asks which one.
 Involved: CUSTOMER-F17, CUSTOMER-F19, CUSTOMER-F33, TABLE-F10
 
 ### TABLE-F33 See how much each table has run up
-<!-- from WORKBOOK.md sha256:29d1b5dd3652 -->
+<!-- from WORKBOOK.md sha256:2351cd07e822 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
@@ -1064,8 +1064,9 @@ Steps:
 1. Open **Tables → Floor plan**. Each Occupied table shows in the label under it, below its guests, the
    amount of its check in the business's currency (under "Occupied · 3/4 pax", "€42.50"), and "€0.00" while
    nothing has been ordered. It is the same amount that check shows in **Open checks** in Sales. The screen
-   reader says it with the table: "Bill €42.50".
-2. With several checks at the table (split), it shows the sum of them all.
+   reader says it with the table: "Bill €42.50". With compact tables, which have no label, their window says
+   it when touched, at the very top: "Bill €42.50".
+2. With several checks at the table (split), it shows the sum of them all, in its window too.
 3. On the phone, each occupied table's card shows it too, next to the time.
 4. When the waiter adds or removes a line in Sales, charges part of the check (it then shows what is
    still to be charged), or joins, splits or moves it to another table, the amount changes by itself on
