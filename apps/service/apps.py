@@ -5,6 +5,7 @@ from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep
 
 from apps.service.choices import CHOICES
 from apps.service.events import SERVICE_EVENTS
+from base.custom_fields import CustomFieldEntity
 
 
 class ServiceConfig(LiveAppConfig):
@@ -40,6 +41,15 @@ class ServiceConfig(LiveAppConfig):
     # The tax category of each service (tax.TaxCategory), the professionals who perform it
     # (staff.Member) and the owner of a voucher (customer.Customer).
     requires = ["tax", "staff", "customer"]
+    custom_field_entities = (
+        CustomFieldEntity(
+            "Service",
+            _("Services"),
+            known_by=("name", "category"),
+            update="service.service.update",
+            finder="apps.service.blueprint.finder_of_values",
+        ),
+    )
     # The services' own photos (SERVICE-F35; base.images): served by /p/media/ to the hub's sessions only.
     members_media = ["service/services/"]
     default_auto_field = "django.db.models.BigAutoField"

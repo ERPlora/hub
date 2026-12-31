@@ -243,7 +243,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:3c01bb817a4b -->
+<!-- from WORKBOOK.md sha256:dd2333448c59 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -283,6 +283,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SERVICE-F34 | Choose a service's image from the library | done |
 | SERVICE-F35 | Upload the service's own photo | done |
 | SERVICE-F36 | Say later which sale charged a voucher | done (assistant and API); in **Sold vouchers**, not (see "What is left out") |
+| SERVICE-F37 | Fill in the business's own fields on a service and search by them | done |
 
 ### SERVICE-F01 Add a service
 <!-- from WORKBOOK.md sha256:91bd79f6bad7 -->
@@ -1168,6 +1169,27 @@ for one of …." (also if it already paid for another voucher) and "That sale wa
 whoever cannot charge cannot say it. Nothing changes.
 Involved: SERVICE-F14, SERVICE-F17, SERVICE-F24, SALE-F28, STAFF-F21
 
+### SERVICE-F37 Fill in the business's own fields on a service and search by them
+<!-- from WORKBOOK.md sha256:16868028c91b -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Services
+Steps:
+1. The business creates its fields in Settings · Fields, under "Fields of" "Services": the cabin, the supplies…
+2. **New service** and "Editing service" show them under the photo, under "Custom fields", each with its shape. They are
+   filled in and saved with the rest of the service.
+3. The table's search also finds what the text ones say. The select and yes/no ones are filters; "No" includes the
+   services that do not say it.
+4. **Download** takes them, each in its column; in the table they are not a column.
+In: the business's fields, from the platform.
+Out: the service with its values (`service.service.created`, `service.service.updated`). They are internal data: they do
+not show in the till, in Appointments, on a receipt or in Online booking. In a backup or a template the fields and their
+values travel, each on the service with that name and category; those of an archived service stay, as the service does.
+If it fails: the reason shows under its field and nothing of the service is saved: "This field is required.", "Enter a
+number.", "Enter a valid date.". A required field is asked for when saving the form; adding several at once, or a create
+of the assistant or the API that says none, do not ask for it.
+Involved: BASE-F145, SERVICE-F01, SERVICE-F02
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:17b99712b5fa -->
 
@@ -1193,12 +1215,12 @@ fit, or that it does not exist, and asks which one. The "yes" holds only for wha
 confirming another one fits better what was said, nothing is touched and the new card shows.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:b69d3a99527a -->
+<!-- from WORKBOOK.md sha256:55917f972c1c -->
 
 | What it gives | Who may | Flows | Service |
 |---|---|---|---|
-| The services, with search, filters and sorting, in pages (up to 100) | view services | F01–F05 | `service.service.list` |
-| A whole service | view services | F02, F10 | `service.service.get` |
+| The services, with search, filters and sorting, in pages (up to 100) | view services | F01–F05, F37 | `service.service.list` |
+| A whole service | view services | F02, F10, F37 | `service.service.get` |
 | The catalogue to sell and book: the services on offer | view services | F09, F10 | `service.service.list_for_sale` |
 | How many services are on offer and how many can be charged (the "Your service catalogue" step of the Home) | view services | F01 | `service.catalog.status` |
 | The categories, with the services on offer of each | view categories | F07, F08 | `service.category.list` |
@@ -1234,13 +1256,13 @@ All of them, except the checks, the images proposed and the reads of an assignme
 be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:19b1a67fdffd -->
+<!-- from WORKBOOK.md sha256:4b65cd74fcaf -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
-| Adds a service | add services | F01, F03 | `service.service.create` |
+| Adds a service | add services | F01, F03, F37 | `service.service.create` |
 | Adds up to 500 services in one go | edit services | F06 | `service.service.bulk_create` |
-| Changes a service (only what is sent) | edit services | F02, F03 | `service.service.update` |
+| Changes a service (only what is sent) | edit services | F02, F03, F37 | `service.service.update` |
 | Archives a service | archive services | F04 | `service.service.archive` |
 | Restores an archived service | edit services | F05 | `service.service.restore` |
 | Sets a service's photo, from the library, or removes it | edit services | F34 | `service.service.set_image` |

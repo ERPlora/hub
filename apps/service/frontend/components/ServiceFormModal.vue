@@ -13,7 +13,7 @@
 // with «Retry» and the service keeps the photo it had. The form then edits the service it saved: «Retry» or «Save
 // changes» sends what was changed since and the photo again, and a new service is not made twice. A new service whose answer is lost on
 // its way says it could not be confirmed, and «Create service» again is the same attempt, which the server answers with
-// the service it had created.
+// the service it had created. The business's own fields go after the photo, saved with the service.
 import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -22,10 +22,13 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
+import { useCustomFieldsForm } from '../../../../base/frontend/lib/custom-fields-form';
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
+import CustomFieldsForm from '../../../../base/frontend/components/CustomFieldsForm.vue';
 import ImageField from '../../../../base/frontend/components/ImageField.vue';
 import ImageNotSaved from '../../../../base/frontend/components/ImageNotSaved.vue';
 import { draftOf, type ImageDraft, useImageSave } from '../../../../base/frontend/lib/item-image';
+import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { searchServiceCategories, searchTaxCategories } from '../lib/pickers';
@@ -42,8 +45,10 @@ const props = withDefaults(
     service: ServiceOut | null;
     /** May edit services: the professionals section changes them. */
     canChange?: boolean;
+    /** The business's own fields, with what the service keeps in them. */
+    customFields?: readonly CustomFieldValueOut[];
   }>(),
-  { canChange: false },
+  { canChange: false, customFields: () => [] },
 );
 
 const open = defineModel<boolean>('open', { default: false });
@@ -51,8 +56,13 @@ const open = defineModel<boolean>('open', { default: false });
 const professionals = useTemplateRef<InstanceType<typeof ServiceProfessionals>>('professionals');
 const canDismiss = useUnsavedForm(
   'service-form',
-  () => ({ form: open.value ? form.value : original.value, image: image.value, rows: open.value && !!professionals.value?.unsaved }),
-  () => ({ form: original.value, image: draftOf(props.service), rows: false }),
+  () => ({
+    form: open.value ? form.value : original.value,
+    image: image.value,
+    rows: open.value && !!professionals.value?.unsaved,
+    own: open.value && own.changed.value,
+  }),
+  () => ({ form: original.value, image: draftOf(props.service), rows: false, own: false }),
 );
 
 interface Form {
@@ -88,6 +98,10 @@ const photo = useImageSave<ServiceOut>(
 );
 /** The service the form edits: the one it opened on, or the one it saved (`null`: a new one, not made yet). */
 const current = photo.record;
+/** The business's own fields: those of the service it saved, once it did. */
+const customFields = computed(() => current.value?.custom_fields ?? props.customFields);
+const own = useCustomFieldsForm(() => customFields.value);
+const ownFields = useTemplateRef<InstanceType<typeof CustomFieldsForm>>('ownFields');
 const pending = computed(() => creation.pending.value || update.pending.value || photo.pending.value || !!professionals.value?.saving);
 const createError = computed(() =>
   creation.lost.value ? new ApiError(0, 'answer_lost', t('service.services.form.unknown')) : creation.error.value,
@@ -131,6 +145,7 @@ watch(
     form.value = props.service ? fromService(props.service) : { ...blank(), tax: defaultTax() };
     image.value = draftOf(props.service);
     photo.reset(props.service);
+    own.reset();
     taxTouched.value = false;
     tried.value = false;
     creation.start();
@@ -179,7 +194,7 @@ function patch(service: ServiceOut, price: number): ServicePatchIn {
 
 /** The service as the server answers what the window sends: the changes of `record`, or a new one. */
 function send(record: ServiceOut | null, price: number, tax: string): Promise<ServiceOut> {
-  if (record) return update.run(patch(record, price));
+  if (record) return update.run({ ...patch(record, price), ...own.sent() });
   const f = form.value;
   return creation.run({
     name: f.name.trim(),
@@ -189,6 +204,7 @@ function send(record: ServiceOut | null, price: number, tax: string): Promise<Se
     ...(f.buffer.trim() ? { buffer_after: whole(f.buffer) } : {}),
     category_id: f.category?.id ?? null,
     tax_category_key: tax,
+    ...own.sent(),
   });
 }
 
@@ -200,7 +216,7 @@ async function save(): Promise<void> {
   if (!business) return;
   const f = form.value;
   const read = parseMoney(f.price, { money: business });
-  if (!read.ok || !f.tax) return;
+  if (!(ownFields.value?.readable() ?? true) || !read.ok || !f.tax) return;
   const price = read.cents ?? 0;
   // A row or a person that cannot be sent keeps the window open, the reason in its section and the service not sent yet.
   if (professionals.value && !(await professionals.value.saveTyped(business))) return;
@@ -218,6 +234,7 @@ async function save(): Promise<void> {
     return;
   }
   professionals.value?.forgetAssigned();
+  own.reset();
   form.value = fromService(saved);
 }
 </script>
@@ -347,6 +364,13 @@ async function save(): Promise<void> {
           :name="form.name.trim()"
           :folders="PHOTO_FOLDERS"
           :disabled="pending"
+        />
+        <CustomFieldsForm
+          ref="ownFields"
+          v-model="own.values.value"
+          :fields="customFields"
+          :errors="fieldErrors"
+          testid="service-form"
         />
         <ServiceProfessionals
           v-if="service"

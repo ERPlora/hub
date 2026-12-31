@@ -28,6 +28,7 @@ import ServiceFormModal from '../components/ServiceFormModal.vue';
 import { useLocale, useT } from '../composables/useT';
 import { amountFilterErrors, filterCents, formatMoney, useBusinessMoney } from '../lib/format';
 import type { PricingType, ServiceListIn, ServiceOut, ServiceStatus } from '../operations/catalog';
+import { useCustomFieldList } from '../../../../base/frontend/lib/custom-field-list';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
 
@@ -48,6 +49,8 @@ const canArchive = computed(() => session.can('service.delete_service'));
 // Appointments' permission only exists while that app is on: without it there is no agenda to ask.
 const readsAgenda = computed(() => session.can('appointment.view_own_appointment'));
 
+/** The business's own fields: searched and filtered with the rest, and written in the download. */
+const own = useCustomFieldList<ServiceOut>('service.service');
 const filters = ref<DataTableFilters>({});
 /** Under an end of a filter that cannot be read (it is not asked for): a price that is no amount of the business's money,
  *  or reads two ways, and a duration that is no whole number. */
@@ -64,6 +67,7 @@ const cents = (text: string | undefined): number | undefined => filterCents(text
 const query = computed<Partial<ServiceListIn>>(() => {
   const f = filters.value;
   const out: Partial<ServiceListIn> = {
+    ...own.params(f),
     ...(f.name ? { name: f.name } : {}),
     ...(f.category_id ? { category_id: f.category_id } : {}),
     ...(f.pricing_type ? { pricing_type: f.pricing_type as PricingType } : {}),
@@ -143,6 +147,7 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`service.services.status.${value}`) })) },
   },
+  ...own.columns.value,
 ]);
 
 const actions = computed<DataTableAction<ServiceOut>[]>(() => {
@@ -249,6 +254,7 @@ function onRowClick(row: ServiceOut): void {
       server-side
       searchable
       :filters="filters"
+      :filter-fields="own.filterFields.value"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
@@ -302,6 +308,7 @@ function onRowClick(row: ServiceOut): void {
       v-model:open="formOpen"
       :service="editing"
       :can-change="canChange"
+      :custom-fields="own.of(editing)"
     />
     <ConfirmDialog
       v-model:open="archiveOpen"
