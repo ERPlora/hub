@@ -73,13 +73,13 @@ def _erase_card(ctx: OperationContext, customer: Customer, reason: str) -> None:
         customer.name = ERASED_NAME
         customer.attempt_key, customer.attempt_digest = None, ""
         customer.birthday = customer.anniversary = None
-        customer.custom_data = {}
         customer.preferred_channel = Customer.PreferredChannel.NONE
         customer.is_active = False
         customer.deleted_at = customer.deleted_at or now
         customer.erased_at = now
         customer.save()
         customer.activity.all().delete()
+        customer.field_values.all().delete()
         HealthRecord.objects.filter(customer=customer).delete()
         customer.groups.clear()
         customer.tags.clear()

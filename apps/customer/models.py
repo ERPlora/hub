@@ -191,6 +191,77 @@ class Customer(Attempted, UUIDModel):
         super().save(*args, **kwargs)
 
 
+class CustomField(UUIDModel):
+    """A field of the business's own on every card (CUSTOMER-F29); its values are text."""
+
+    class FieldType(models.TextChoices):
+        TEXT = "text", _("Text")
+        NUMBER = "number", _("Number")
+        DATE = "date", _("Date")
+        BOOLEAN = "boolean", _("Yes/No")
+        SELECT = "select", _("Select")
+        TEXTAREA = "textarea", _("Long text")
+
+    name = models.CharField(_("name"), max_length=100)
+    field_type = models.CharField(
+        _("type"), max_length=16, choices=FieldType.choices, default=FieldType.TEXT
+    )
+    # The choices of a ``select`` field; empty for the other types.
+    options = models.JSONField(_("options"), default=list, blank=True)
+    is_required = models.BooleanField(_("required"), default=False)
+    sort_order = models.PositiveIntegerField(_("order"), default=0)
+    # An inactive field is not shown on the cards nor required; its values stay.
+    is_active = models.BooleanField(_("active"), default=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("custom field")
+        verbose_name_plural = _("custom fields")
+        ordering = ["sort_order", "name", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"),
+                condition=Q(is_active=True),
+                name="customer_field_name_unique",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class CustomFieldValue(UUIDModel):
+    """A card's value of a custom field; an empty value is no row."""
+
+    customer = models.ForeignKey(
+        Customer,
+        on_delete=models.CASCADE,
+        related_name="field_values",
+        verbose_name=_("customer"),
+    )
+    field = models.ForeignKey(
+        CustomField,
+        on_delete=models.CASCADE,
+        related_name="values",
+        verbose_name=_("field"),
+    )
+    value = models.TextField(_("value"))
+
+    class Meta:
+        verbose_name = _("custom field value")
+        verbose_name_plural = _("custom field values")
+        ordering = ["field__sort_order", "field__name", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["customer", "field"], name="customer_field_value_unique"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.field}: {self.value}"
+
+
 class Activity(Attempted, UUIDModel):
     """One entry of a card's timeline. A note IS its entry (``note_added``), as in Odoo's chatter.
 

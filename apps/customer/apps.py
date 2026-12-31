@@ -3,8 +3,6 @@
 from django.utils.translation import gettext_lazy as _
 from live.meta import Category, Help, LiveAppConfig, Nav
 
-from base.custom_fields import CustomFieldEntity
-
 
 class CustomerConfig(LiveAppConfig):
     name = "apps.customer"
@@ -34,16 +32,6 @@ class CustomerConfig(LiveAppConfig):
         "keep their tax copy."
     )
     verticals = ["distribution", "hair_salon", "invoicing", "restaurant"]
-    custom_field_entities = (
-        CustomFieldEntity(
-            "Customer",
-            _("Customers"),
-            known_by=("name", "phone", "email", "tax_id"),
-            update="customer.customer.update",
-            finder="apps.customer.blueprint.finder_of_values",
-            personal=True,
-        ),
-    )
     # The CSV of the customers is the one their import reads back (base.list.export).
     list_exports = {"customer.customer.list": {"csv": "customer.customer.export"}}
     default_auto_field = "django.db.models.BigAutoField"
@@ -64,7 +52,7 @@ class CustomerConfig(LiveAppConfig):
     permissions = {
         "customer.view": _("View customers, groups, tags, activity, purchases and consents"),
         "customer.manage": _("Add, edit and import customers, add notes, groups and tags, and record consent"),
-        "customer.configure": _("Create and change groups and tags"),
+        "customer.configure": _("Create and change groups, tags and custom fields"),
         "customer.merge": _("Merge duplicate customers"),
         "customer.export": _("Export customers to CSV"),
         "customer.delete": _("Delete customers, groups and tags"),
@@ -96,8 +84,11 @@ class CustomerConfig(LiveAppConfig):
         "customer.group.update": _("Change a customer group"),
         "customer.tag.create": _("Create a customer tag"),
         "customer.tag.update": _("Change a customer tag"),
+        "customer.field.create": _("Create a custom field"),
+        "customer.field.update": _("Change a custom field"),
+        "customer.field.delete": _("Delete a custom field"),
     }
-    # The product's tabs, with the product's icons (all in @erplora/ui's ION_ICONS).
+    # The product's four tabs, with the product's icons (all in @erplora/ui's ION_ICONS).
     navigation = [
         Nav(
             id="customers",
@@ -114,6 +105,13 @@ class CustomerConfig(LiveAppConfig):
             permission="customer.configure",
         ),
         Nav(id="tags", label=_("Tags"), icon="ion:pricetags", path="/customer/tags", permission="customer.configure"),
+        Nav(
+            id="fields",
+            label=_("Fields"),
+            icon="ion:layers-outline",
+            path="/customer/fields",
+            permission="customer.configure",
+        ),
     ]
     help = Help(
         videos={"es": "ggbb7gK64QA", "en": "Kqkvd9csYU0"},
@@ -135,6 +133,7 @@ class CustomerConfig(LiveAppConfig):
             "CUSTOMER-F23": {"es": ["05K2nQZ_7cQ"], "en": ["pAh0BU7ll1s"]},
             "CUSTOMER-F27": {"es": ["qcRUx6geFOM"], "en": ["PqBsh6c9Tws"]},
             "CUSTOMER-F28": {"es": ["j99LxL3KfoA"], "en": ["NaUVuAl9Obw"]},
+            "CUSTOMER-F29": {"es": ["yptV7z91fyM"], "en": ["UoSCsyIBwto"]},
             "CUSTOMER-F32": {"es": ["ALlhXdz_DWA"], "en": ["zsQt4kSH9_g"]},
         },
     )
@@ -175,8 +174,8 @@ class CustomerConfig(LiveAppConfig):
         ]
 
     def blueprint_datasets(self) -> list:
-        """What of Customers travels in an export of the business (BASE-F35) besides the customers and their custom
-        fields: its groups and tags and, in a backup only, which of them each card is in."""
+        """What of Customers travels in an export of the business (BASE-F35) besides the customers: its groups, tags
+        and custom fields, and, in a backup only, what each card keeps in those fields."""
         from apps.customer import blueprint  # base.blueprint loads the apps' models, not loaded yet when this module is
 
         return blueprint.DATASETS

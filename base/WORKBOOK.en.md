@@ -211,8 +211,8 @@ screen" — "Your role in this business does not open it.", the names of who can
 avatar, and "Go to Home".
 
 ### Settings · Business
-<!-- from WORKBOOK.md sha256:19be6091412e -->
-The second of the tabs at the bottom of "Settings" ("General", "Business", "Printing", "Fields" and "Data and backups").
+<!-- from WORKBOOK.md sha256:4cc196daca61 -->
+The second of the tabs at the bottom of "Settings" ("General", "Business", "Printing" and "Data and backups").
 The "Your business" card shows, with no fields to fill in, "Business name", "Country", "Time
 zone" (with the name it is picked by on erplora.com and the time it is there: "Canaries (Western European
 Time) · 3:38 PM"), "Currency" and "Business language", each with a line that says what it is for. Below, where they are changed and, for the owner and the administrator, "Change on erplora.com" (in the installed app, in the device's browser; the Google Play copy does not have it). Further
@@ -223,15 +223,9 @@ issuer.
 <!-- from WORKBOOK.md sha256:35026ff0c1c7 -->
 The "Printing" tab: a single row, "Printers and receipt", which opens the Printing app.
 
-### Settings · Fields
-<!-- from WORKBOOK.md sha256:bf84fe8edcac -->
-The "Fields" tab: the details your business wants to keep on its records and that they do not bring, such as a
-customer's size. "Fields of" picks the records; below, the table of their fields ("Name", "Type", "Required",
-"Order" and "Active"), with "Search field…", filters by type, required and active, and "Add", "Edit" and "Delete".
-
 ### Settings · Data and backups
-<!-- from WORKBOOK.md sha256:0d0c735a2864 -->
-The "Data and backups" tab of "Settings", the last one, after "General", "Business", "Printing" and "Fields". On top, a
+<!-- from WORKBOOK.md sha256:8ebc254aa44f -->
+The "Data and backups" tab of "Settings", the last one, after "General", "Business" and "Printing". On top, a
 selector with "Import" (what opens), "Export" and "Reset";
 the one chosen stays in the link, so it can be shared and Back leaves Settings.
 
@@ -385,7 +379,7 @@ action?", what it will do, in which app and with which data, and "Run it" and "C
 behind it). In a dangerous action, each datum on its own line and a box to type what it asks before "Run it".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:5fcf61978059 -->
+<!-- from WORKBOOK.md sha256:02ee8f3eb6e2 -->
 
 | State | What the person sees |
 |---|---|
@@ -421,15 +415,6 @@ In the assistant's panel:
 | Error | In the bubble, with its way out: "The assistant could not be reached. Check the connection and try again.", "The assistant is not available right now. Try again in a few minutes." or "The answer was cut off.", with "Try again"; "The assistant is not available for this business: contact ERPlora's support.", without "Try again"; "This conversation is too long: start a new one." with "New conversation"; "Your session has ended. Sign in again to keep talking." with "Sign in again". Without Internet, in the foot, "No connection: you can write, and send when it is back.". |
 | No permission | What the person cannot do with their buttons, the assistant cannot either: it is not offered and, if it tries, the receipt reads "Not done, not allowed: …". With the month's messages spent, whoever is not the owner sees "Ask the business's owner to upgrade the plan." instead of "Upgrade plan"; in ERPlora's own business, which has no plan, nobody sees either: "This is ERPlora's own business: it has no plan.". |
 
-On the Settings · Fields screen:
-
-| State | What the person sees |
-|---|---|
-| Loading | The table's rows in grey. |
-| Empty | "No custom fields." or, with a search or a filter, "No results"; with no app on that takes them, "None of your apps takes custom fields". |
-| Error | "Could not load the custom fields" with "Retry". |
-| No permission | Whoever may not create, change and delete fields has no "Fields" tab: its address opens "General" for them (BASE-F48). |
-
 On the Settings · Data and backups screen:
 
 | State | What the person sees |
@@ -458,7 +443,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:45a3ab6f7399 -->
+<!-- from WORKBOOK.md sha256:aa5f20124b9a -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -601,7 +586,6 @@ On the Employees screens and the API documentation:
 | BASE-F142 | Choose where a file comes from on Android | done |
 | BASE-F143 | Leave the browser's page with unsaved changes | done |
 | BASE-F144 | Open the assistant that works from the browser | done |
-| BASE-F145 | Add the business's own fields to its records | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:fa3d8e7d007d -->
@@ -1941,18 +1925,18 @@ with more than 30 reports a minute from the same person, the hub does not note i
 Involved: none
 
 ### BASE-F48 Open Settings and move through its tabs
-<!-- from WORKBOOK.md sha256:1ba377e2a0b6 -->
+<!-- from WORKBOOK.md sha256:9bfbea0bd0b6 -->
 Status: done
 Actor: owner, administrator, manager, employee
-Screen: Settings · General, Settings · Business, Settings · Printing, Settings · Fields, Settings · Data and backups
+Screen: Settings · General, Settings · Business, Settings · Printing, Settings · Data and backups
 Operations: none
 Steps:
   1. Tap "Settings" in the side menu, or arrive from a link on another screen.
-  2. At the bottom, the tabs "General", "Business", "Printing", "Fields" and "Data and backups", each one only for whoever can use
-     what it holds: "Printing", for whoever sets up the Printing app (owner, administrator and manager), "Fields", for whoever sets up the business's own fields (the same), and "Data and
+  2. At the bottom, the tabs "General", "Business", "Printing" and "Data and backups", each one only for whoever can use
+     what it holds: "Printing", for whoever sets up the Printing app (owner, administrator and manager), and "Data and
      backups", for whoever runs the business. An employee has "General" and "Business". "General" opens. The tab chosen
      stays in the link, so a saved link comes back to it and Back leaves Settings instead of walking its tabs. On the
-     phone the five fit, whole.
+     phone the four fit, whole.
   3. Old links still take you to their place: the one of the old "General" opens "General", the one of the old
      taxes tab opens "Business", and the one of a tab that no longer exists, or that the person does not have, opens
      the first.
@@ -1963,35 +1947,6 @@ In: the business's apps.
 Out: nothing saved.
 If it fails: it does not fail: it is navigation. Each tab says in itself when it could not load its own.
 Involved: PRINTING-F06, BASE-F29, BASE-F49, BASE-F62
-
-### BASE-F145 Add the business's own fields to its records
-<!-- from WORKBOOK.md sha256:5a7f316cb482 -->
-Status: done
-Actor: owner, administrator, manager; an employee, asking the assistant for it and with a manager's PIN
-Screen: Settings · Fields
-Operations: `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete`
-Steps:
-  1. In "Fields of" they pick the records they want to add a detail to; the ones of the apps that are on and take them
-     show (today, Customers' cards).
-  2. They tap "Add" ("New custom field"): "Name", "Type" ("Text", "Number", "Date", "Yes/No", "Select" or "Long text"),
-     the "Options" if it is a select, "Order" and, if needed, "Required".
-  3. They tap "Save": "Field created" shows, and the field appears on all those records, when viewing and editing them,
-     with its shape.
-  4. When editing ("Edit · Size") "Active" appears: an inactive field does not show on the records and is not demanded,
-     and its values stay. Everything can be changed except the type, if there are already records with a value. Taking an
-     option out does not touch the records that had it: they keep it and can still be edited. That window has its own
-     address and "Copy link".
-  5. "Delete" asks first ("Delete Size? The values saved in it are deleted too."): the field and what each record kept
-     in it are deleted, and "Field Size deleted" shows.
-In: the field's definition.
-Out: the field and its notice (`base.record_field.created`, `.updated`, `.deleted`). "Required" is only demanded when
-saving the full record in its form, never when adding it, importing it or when another app creates it. The values are the
-business's internal data: they are not printed nor shown on the public website, the till or online booking.
-If it fails: "There is already a field with that name. Choose another name." under "Name"; a select field without
-options, "Add at least one option."; changing the type of a field with values, "This field already has values: its type
-cannot change.". A field's reason goes as soon as that field is corrected. The link of a field that no longer exists says
-"That field no longer exists." and leaves the list.
-Involved: BASE-F48, BASE-F84, BASE-F35, CUSTOMER-F03, CUSTOMER-F04, CUSTOMER-F13, CUSTOMER-F16, CUSTOMER-F33
 
 ### BASE-F49 See the business's country
 <!-- from WORKBOOK.md sha256:befe3104e7be -->
@@ -4455,7 +4410,7 @@ in the Microsoft Store one, nor to whoever does not run the business.
 Involved: HUB_APP-F31 (ERPlora/app), BASE-F133
 
 ### BASE-F114 Put a business back as it was at a past moment from the Hub admin
-<!-- from WORKBOOK.md sha256:ef7efec46734 -->
+<!-- from WORKBOOK.md sha256:f0e133e38257 -->
 Status: done (the action and the restore, in its place or to a separate copy, and getting back from the separate copy
 the customers that were lost, the deleted ones as they were, the products, the services with their categories, the
 appointments, the repeating appointments, the price list prices, the modifier groups the business deleted, with their
@@ -4667,7 +4622,7 @@ the business, each deleted card it still held, live again with its card-recovere
 a new card for each customer it no longer had, with its card-created notice (`customer.customer.created`), and on both
 those of its groups and tags set (`customer.customer.groups_changed`, `customer.customer.tags_changed`), each group, tag or own
 field it lacked made again, with its notice (`customer.group.created`, `customer.tag.created`,
-`base.record_field.created`, and `customer.group.updated` or `customer.tag.updated` if it was deactivated), a new
+`customer.field.created`, and `customer.group.updated` or `customer.tag.updated` if it was deactivated), a new
 product category for each one it lacked, with its category-created notice (`inventory.category.created`) and that of
 each deleted product that comes back in it (`inventory.product.categorized`), each deleted
 product it still held, live again with its product-recovered notice (`inventory.product.restored`), a new product for
@@ -4722,7 +4677,7 @@ With the platform frozen for a database upgrade, the restore waits, with the bus
 is unfrozen. With records from the test environment only, the chain is recovered afterwards (VERIFACTU-F28). The
 support staff see the list, Separate copies and Recoveries, but not the actions.
 Involved: VERIFACTU-F28, BASE-F111 (the same waiting page as a move), CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F06,
-CUSTOMER-F07, CUSTOMER-F12, CUSTOMER-F13, CUSTOMER-F16, BASE-F145, CUSTOMER-F33, INVENTORY-F01, INVENTORY-F04,
+CUSTOMER-F07, CUSTOMER-F12, CUSTOMER-F13, CUSTOMER-F16, CUSTOMER-F29, CUSTOMER-F33, INVENTORY-F01, INVENTORY-F04,
 INVENTORY-F07, INVENTORY-F30, INVENTORY-F34, SERVICE-F01, SERVICE-F04, SERVICE-F05, SERVICE-F07, SERVICE-F08,
 SERVICE-F31, SERVICE-F34, APPOINTMENT-F01, APPOINTMENT-F10, APPOINTMENT-F11, APPOINTMENT-F12, APPOINTMENT-F15, PRICING-F07,
 PRICING-F14, PRICING-F15, MODIFIER-F02, MODIFIER-F04, MODIFIER-F05, MODIFIER-F10, COMBO-F04, COMBO-F05, COMBO-F06, COMBO-F15, FLOW-F21, WHATSAPP_INBOX-F04; hub#1198,

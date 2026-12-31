@@ -362,12 +362,12 @@ def test_every_app_on_is_listed_with_what_of_it_travels_and_how_many_rows(owner)
         ("inventory.product", "Productos", 16, False),
     ]
     assert [(part.key, part.personal) for part in apps["customer"].datasets] == [
-        ("customer.customer_field", False),
         ("customer.customer", True),
         ("customer.group", False),
         ("customer.tag", False),
         ("customer.membership", True),
-        ("customer.customer_field_value", True),
+        ("customer.field", False),
+        ("customer.field_value", True),
     ]
     assert apps["printing"].datasets == []  # on, registered by an export, with nothing of its own that travels
     assert "base" not in apps

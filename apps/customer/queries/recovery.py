@@ -2,14 +2,14 @@
 deleted and which live card is one of them; and whether a card was made again, an import of a row already imported or
 a card brought back already."""
 
+import json
 from uuid import UUID
 
 from psycopg import sql
 
-from apps.customer.models import Customer
+from apps.customer.models import Customer, CustomField, CustomFieldValue
 from apps.customer.same_card import same_card
-from apps.customer.schemas.recovery import GroupOfCopyIn, TagOfCopyIn
-from base.queries.custom_fields import values_in_copy
+from apps.customer.schemas.recovery import FieldValueOfCopyIn, GroupOfCopyIn, TagOfCopyIn
 
 
 def live_twin(name: str, phone: str, email: str, tax_id: str) -> UUID | None:
@@ -93,7 +93,7 @@ def recoverable_cards_in_copy(conn) -> list[dict]:
     """hub#1285: each card of ``cards_in_copy`` with what hung from it in the copy, as ``customer.customer.recover``
     and ``customer.customer.restore`` take it (``HungInCopyIn``): its groups and its tags, active or not (a card keeps
     an inactive one), and its values of the copy's active custom fields (an inactive field shows on no card and takes
-    no value, BASE-F145), each named as the copy named it and with its id there, in the order its card shows them. The same connection and rule as
+    no value, CUSTOMER-F29), each named as the copy named it and with its id there, in the order its card shows them. The same connection and rule as
     ``cards_in_copy``: its own SQL over the models' names, never the ORM."""
     cards = cards_in_copy(conn)
     if not cards:
@@ -102,7 +102,7 @@ def recoverable_cards_in_copy(conn) -> list[dict]:
     read = (
         ("groups", _members_in_copy(conn, "groups", tuple(GroupOfCopyIn.model_fields))),
         ("tags", _members_in_copy(conn, "tags", tuple(TagOfCopyIn.model_fields))),
-        ("field_values", values_in_copy(conn, Customer)),
+        ("field_values", _values_in_copy(conn)),
     )
     for key, rows in read:
         for card_id, item in rows:
@@ -128,6 +128,38 @@ def _members_in_copy(conn, relation: str, read: tuple[str, ...]) -> list[tuple[U
         sql.Identifier(model.pk.column),
     )
     return [(row[0], dict(zip(read, row[1:], strict=True))) for row in conn.execute(query)]
+
+
+def _values_in_copy(conn) -> list[tuple[UUID, dict]]:
+    """Each value of an active custom field of each card of the copy: the card's id and the field as its create takes
+    it, with the value, in the order the card shows them. A select's options are read as their JSON text, whatever
+    the connection makes of a ``jsonb``."""
+    value, field = CustomFieldValue._meta, CustomField._meta
+    read = tuple(name for name in FieldValueOfCopyIn.model_fields if name != "value")
+    columns = [sql.Identifier("v", value.get_field("customer").column)]
+    columns += [
+        sql.SQL("{}::text").format(sql.Identifier("f", field.get_field(name).column))
+        if name == "options"
+        else sql.Identifier("f", field.get_field(name).column)
+        for name in read
+    ]
+    columns += [sql.Identifier("v", value.get_field("value").column)]
+    query = sql.SQL("SELECT {} FROM {} v JOIN {} f ON f.{} = v.{} WHERE f.{} ORDER BY f.{}, f.{}, f.{}").format(
+        sql.SQL(", ").join(columns),
+        sql.Identifier(value.db_table),
+        sql.Identifier(field.db_table),
+        sql.Identifier(field.pk.column),
+        sql.Identifier(value.get_field("field").column),
+        sql.Identifier(field.get_field("is_active").column),
+        sql.Identifier(field.get_field("sort_order").column),
+        sql.Identifier(field.get_field("name").column),
+        sql.Identifier(field.pk.column),
+    )
+    found = []
+    for row in conn.execute(query):
+        item = dict(zip((*read, "value"), row[1:], strict=True))
+        found.append((row[0], item | {"options": json.loads(item["options"])}))
+    return found
 
 
 def cards_not_in_business(cards: list[dict]) -> list[dict]:

@@ -38,6 +38,7 @@ test('the footer tabs move between Customers, Groups, Tags and Fields; a row ope
   for (const [tab, path, ready] of [
     ['groups', '/customer/groups', 'customer-groups'],
     ['tags', '/customer/tags', 'customer-tags'],
+    ['fields', '/customer/fields', 'customer-fields'],
     ['customers', '/customer/customers', 'customer-list'],
   ] as const) {
     await shown(page).locator(`[data-testid=tab-${tab}]`).click();
@@ -76,6 +77,7 @@ test('every page at 390 / 834 / 1440 without horizontal scroll; the phone shows 
       ['card', `/customer/customers/${card.id}`, ['[data-testid=customer-facts]', '[data-testid^=customer-groups-item-], [data-testid=customer-groups-empty]', '[data-testid=customer-activity-item], [data-testid=customer-activity-empty]']],
       ['groups', '/customer/groups', ['[data-testid=customer-groups-row], [data-testid=customer-groups-empty]']],
       ['tags', '/customer/tags', ['[data-testid=customer-tags-row], [data-testid=customer-tags-empty]']],
+      ['fields', '/customer/fields', ['[data-testid=customer-fields-row], [data-testid=customer-fields-empty]']],
     ] as const) {
       await page.goto(path);
       // Every block of the page painted its data (or its empty state), not just its frame.

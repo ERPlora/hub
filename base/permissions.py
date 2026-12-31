@@ -26,8 +26,6 @@ ADMINISTER_HUB = "base.administer_hub"
 #: Who makes, adjusts and deletes the roles of the business (``base.role.*``): the owner, an administrator and whoever a
 #: role of the business lets.
 MANAGE_ROLES = "base.manage_roles"
-#: Who creates, changes and deletes the fields the business adds to its records (``base.record_field.*``).
-CONFIGURE_CUSTOM_FIELDS = "base.configure_custom_fields"
 #: Who may open this business on erplora.com's panel from the bar (``base/apps.py``: owner, admin and manager).
 OPEN_MANAGEMENT = "base.open_management"
 

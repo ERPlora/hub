@@ -2,7 +2,7 @@
 // The card's data, read-only (CUSTOMER-F03), with the birthday, anniversary, internal notes and custom
 // fields shown without opening Edit; money in the business's currency. The email and the phone come empty (null) to
 // whoever does not see the customers' contact details: then they have no line.
-import { formatDateTime, formatMoney } from '@erplora/ui/components';
+import { decimalMark, formatDateTime, formatMoney } from '@erplora/ui/components';
 import { computed } from 'vue';
 
 import { countryName } from '../lib/countries';
@@ -10,8 +10,7 @@ import { formatDay } from '../lib/dates';
 import { useBusinessMoney } from '../lib/money';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { CustomerDetailOut } from '../operations/cards';
-import CustomFieldFacts from '../../../../base/frontend/components/CustomFieldFacts.vue';
+import type { CustomerDetailOut, CustomFieldValueOut } from '../operations/cards';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ customer: CustomerDetailOut }>();
@@ -43,6 +42,15 @@ const facts = computed(() => {
     { key: 'notes', label: 'customer.detail.facts.notes', value: dash(c.notes), wide: true },
   ];
 });
+
+function fieldValue(field: CustomFieldValueOut): string {
+  if (!field.value) return '—';
+  if (field.field_type === 'boolean') return field.value === 'true' ? t('customer.common.yes') : t('customer.common.no');
+  if (field.field_type === 'date') return formatDay(field.value, locale.value);
+  // Only the mark changes: `formatQuantity` would round to three decimals.
+  if (field.field_type === 'number') return field.value.replace('.', decimalMark(locale.value));
+  return field.value;
+}
 </script>
 
 <template>
@@ -62,10 +70,22 @@ const facts = computed(() => {
         <dd>{{ fact.value }}</dd>
       </div>
     </dl>
-    <CustomFieldFacts
-      :fields="customer.custom_fields"
-      testid="customer-facts-custom"
-    />
+    <section
+      v-if="customer.custom_fields.length"
+      data-testid="customer-facts-custom"
+    >
+      <h3>{{ $t('customer.detail.facts.customFields') }}</h3>
+      <dl class="customer-facts">
+        <div
+          v-for="field in customer.custom_fields"
+          :key="field.field_id"
+          class="customer-facts__item"
+        >
+          <dt>{{ field.name }}</dt>
+          <dd>{{ fieldValue(field) }}</dd>
+        </div>
+      </dl>
+    </section>
   </div>
 </template>
 
@@ -93,5 +113,10 @@ const facts = computed(() => {
   font-weight: 600;
   overflow-wrap: anywhere;
   white-space: pre-line;
+}
+
+h3 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1rem;
 }
 </style>

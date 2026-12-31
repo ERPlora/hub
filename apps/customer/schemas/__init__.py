@@ -2,7 +2,7 @@
 
 Every field has a description: these schemas are also the JSON Schema of the assistant's tools.
 A customer can be named by its ``id`` or, when the id is not known (by voice, by text), by its exact
-name, phone or email (``customer``); groups and tags, by their name. Money is in cents.
+name, phone or email (``customer``); groups, tags and fields, by their name. Money is in cents.
 """
 
 from . import (
@@ -10,6 +10,7 @@ from . import (
     cards as cards,
     consent as consent,
     contact as contact,
+    custom_fields as custom_fields,
     erasing as erasing,
     exports as exports,
     fields as fields,

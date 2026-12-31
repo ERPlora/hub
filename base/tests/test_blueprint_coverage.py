@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from live.meta import module_configs
 
-from base.blueprint import custom_fields, datasets
+from base.blueprint import datasets
 from base.blueprint.calls import STAYS_HOOK, Dataset, Stays
 
 
@@ -37,10 +37,8 @@ def test_every_model_of_every_app_travels_in_a_dataset_or_says_why_it_stays():
 
 
 def silent(parts) -> list[str]:
-    """The datasets that do not say which models' rows they carry: nothing could tell history or people in them. The
-    custom fields of an app's records are rows of the platform's, none of the app's."""
-    fields = {part.key for brought in custom_fields.before().values() for part in brought}
-    return sorted(part.key for part in parts if not part.models and part.key not in fields)
+    """The datasets that do not say which models' rows they carry: nothing could tell history or people in them."""
+    return sorted(part.key for part in parts if not part.models)
 
 
 def test_every_dataset_says_which_models_it_carries():

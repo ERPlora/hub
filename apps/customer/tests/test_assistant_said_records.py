@@ -1,4 +1,4 @@
-"""A write of Customers that takes a card, a group or a tag by the words a person said checks them,
+"""A write of Customers that takes a card, a group, a tag or a custom field by the words a person said checks them,
 before any card, with the read its card names them by: words several records fit, or none, draw no card and the model
 asks which one, and the card it draws names the one found in full, «Luis» as «Luis Gómez» (BASE-F97)."""
 
@@ -6,7 +6,7 @@ import pytest
 from django.utils import timezone
 from live.operations import get
 
-from apps.customer.models import Customer, CustomerGroup, CustomerTag
+from apps.customer.models import Customer, CustomerGroup, CustomerTag, CustomField
 from base.permissions import permissions_of_role
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
@@ -16,7 +16,7 @@ from .test_assistant_card_records import an_order
 
 pytestmark = HUB_DB
 
-MODELS = {"group": CustomerGroup, "tag": CustomerTag}
+MODELS = {"group": CustomerGroup, "tag": CustomerTag, "field": CustomField}
 A_MISSING_ID = "0192f0b2-3333-7000-8000-000000000003"
 #: A visit another app notes in a card's activity.
 A_VISIT = {"kind": "appointment.visit", "title": "Visit"}
@@ -24,13 +24,13 @@ A_VISIT = {"kind": "appointment.visit", "title": "Visit"}
 
 @pytest.fixture
 def records() -> dict:
-    """Four cards («Luis Gómez», «Ana García», «Ana Pérez», «Pedro Ruiz»), one active group and tag each
-    («Regulars», «Punctual») and two of each no longer active with the same name («Old»), which a write by
+    """Four cards («Luis Gómez», «Ana García», «Ana Pérez», «Pedro Ruiz»), one active group, tag and field each
+    («Regulars», «Punctual», «Allergies») and two of each no longer active with the same name («Old»), which a write by
     that name cannot tell apart."""
     luis = card("Luis Gómez")
     card("Ana García")
     card("Ana Pérez")
-    for kind, name in (("group", "Regulars"), ("tag", "Punctual")):
+    for kind, name in (("group", "Regulars"), ("tag", "Punctual"), ("field", "Allergies")):
         MODELS[kind].objects.create(name=name)
         for _ in range(2):
             MODELS[kind].objects.create(name="Old", is_active=False)
@@ -56,10 +56,12 @@ def found_cases(luis: str, pedro: str, order: str) -> list[tuple[str, dict, dict
         ("customer.group.delete", {"group": "regulars"}, {"group": "Regulars"}),
         ("customer.tag.update", {"tag": "punctual", "color": "#ff0000"}, {"tag": "Punctual"}),
         ("customer.tag.delete", {"tag": "punctual"}, {"tag": "Punctual"}),
+        ("customer.field.update", {"field": "allergies", "is_required": True}, {"field": "Allergies"}),
+        ("customer.field.delete", {"field": "allergies"}, {"field": "Allergies"}),
     ]
 
 
-#: What a person says of each write's record that several fit (two cards called Ana, two groups or tags called
+#: What a person says of each write's record that several fit (two cards called Ana, two groups, tags or fields called
 #: «Old» no longer active), and the refusal the model hears instead of a card.
 SEVERAL = [
     ("customer.customer.delete", {"customer": "Ana"}, "customer.customer_ambiguous"),
@@ -78,6 +80,8 @@ SEVERAL = [
     ("customer.group.delete", {"group": "old"}, "customer.group_ambiguous"),
     ("customer.tag.update", {"tag": "old", "color": "#ff0000"}, "customer.tag_ambiguous"),
     ("customer.tag.delete", {"tag": "old"}, "customer.tag_ambiguous"),
+    ("customer.field.update", {"field": "old", "is_required": True}, "customer.field_ambiguous"),
+    ("customer.field.delete", {"field": "old"}, "customer.field_ambiguous"),
 ]
 
 #: What a person says of each write's record that none fits, and the refusal the model hears.
@@ -98,6 +102,8 @@ NONE = [
     ("customer.group.delete", {"group": "Garden"}, "customer.group_unavailable"),
     ("customer.tag.update", {"tag": "Garden", "color": "#ff0000"}, "customer.tag_unavailable"),
     ("customer.tag.delete", {"tag": "Garden"}, "customer.tag_unavailable"),
+    ("customer.field.update", {"field": "Garden", "is_required": True}, "customer.field_unavailable"),
+    ("customer.field.delete", {"field": "Garden"}, "customer.field_unavailable"),
 ]
 
 #: The writes a manager approves for whoever lacks their permission (``approvals`` of the app), with what a person says
@@ -106,6 +112,8 @@ APPROVABLE = [
     ("customer.customer.merge", {"customer": "luis", "absorbed": "pedro"}, {"customer": "Luis Gómez"}),
     ("customer.group.update", {"group": "regulars", "color": "#ff0000"}, {"group": "Regulars"}),
     ("customer.tag.update", {"tag": "punctual", "color": "#ff0000"}, {"tag": "Punctual"}),
+    ("customer.field.update", {"field": "allergies", "is_required": True}, {"field": "Allergies"}),
+    ("customer.field.delete", {"field": "allergies"}, {"field": "Allergies"}),
 ]
 
 

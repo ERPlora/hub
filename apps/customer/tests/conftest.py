@@ -20,8 +20,7 @@ from live.context import OperationContext, Scope, system_context
 from live.models import OutboxEvent
 from live.operations import atomic, get
 
-from base.models.custom_fields import CustomField
-from apps.customer.models import Customer
+from apps.customer.models import Customer, CustomFieldValue
 from apps.customer.schemas.health import HealthGrantIn
 from apps.invoice.tests.conftest import catalog_of, in_hubs
 from apps.sale.tests.conftest import db_dsn, make_user, night_elsewhere
@@ -127,22 +126,12 @@ def invalid(error):
     )
 
 
-def custom_field(**fields):
-    """A field of the business's own on every card."""
-    return CustomField.objects.create(entity="customer.customer", **fields)
-
-
-def keep(customer, field, value):
-    """``customer`` with ``value`` in the custom field ``field``, as its card's save keeps it."""
-    customer.custom_data = {**customer.custom_data, str(field.id): value}
-    customer.save(update_fields=["custom_data"])
-
-
 def values(customer):
-    """What the database holds of ``customer``'s custom fields, by the field's name."""
-    names = {str(field.id): field.name for field in CustomField.objects.all()}
-    held = Customer.objects.values_list("custom_data", flat=True).get(pk=customer.pk)
-    return {names.get(key, key): value for key, value in held.items()}
+    return dict(
+        CustomFieldValue.objects.filter(customer=customer).values_list(
+            "field__name", "value"
+        )
+    )
 
 
 HEALTH_WORDS = "I let this business keep my allergies and my sensitivity tests."

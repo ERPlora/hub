@@ -6,8 +6,8 @@ between the two (its purchases go with it) leaves nothing to void or refund, as 
 never a 500. The Hub admin's «Delete» of a card (its page and the list's «Delete selected») locks it before
 Django gathers what hangs from it: a write under way that holds the card and adds to it (a note, a purchase, a
 consent, a value, a group, its health data) is waited for and what it added goes too, instead of failing at the
-COMMIT; a write that comes second waits for the deletion and finds the card gone. The same for a group or a tag a
-write names, and a card and its duplicate are taken as a merge and an erasure take them, so
+COMMIT; a write that comes second waits for the deletion and finds the card gone. The same for a group, a tag or
+a custom field a write names, and a card and its duplicate are taken as a merge and an erasure take them, so
 none of them waits in a circle.
 """
 
@@ -24,7 +24,6 @@ from live.errors import InvalidPayload, NotFound
 from live.models import OutboxEvent
 from live.operations import atomic, get
 
-from base.models.custom_fields import CustomField
 from apps.customer import events
 from apps.customer.models import (
     Activity,
@@ -32,6 +31,8 @@ from apps.customer.models import (
     Customer,
     CustomerGroup,
     CustomerTag,
+    CustomField,
+    CustomFieldValue,
     HealthRecord,
     OrderLink,
     Purchase,
@@ -52,7 +53,7 @@ from apps.sale.tests.test_concurrency import delete_page_while_held, in_turn, lo
 from base.tenancy.context import current_alias
 from base.tenancy.tests.concurrency import HOW, admin_delete, at_once, meanwhile
 
-from .conftest import HUB_DB_COMMITTED, A, custom_field, keep, reads, run
+from .conftest import HUB_DB_COMMITTED, A, reads, run
 
 #: Several sessions of the business at once, each committing: its plan has room for them all.
 pytestmark = [HUB_DB_COMMITTED, pytest.mark.usefixtures("plan_with_room")]
@@ -205,7 +206,7 @@ def test_a_void_whose_purchase_the_hub_admin_deleted_after_its_card_was_locked_f
 
 
 def _field_value(ana):
-    field = custom_field(name="Shoe size", field_type="text")
+    field = CustomField.objects.create(name="Shoe size", field_type="text")
     return lambda: run(
         "customer.customer.update",
         CustomerPatchIn(id=ana.id, field_values=[{"field_id": field.id, "value": "38"}]),
@@ -251,7 +252,7 @@ CARD_WRITES = {
     "health": _health,
 }
 #: What hangs from a card, all of which goes with it.
-HANGING = (Activity, Purchase, Consent, OrderLink, HealthRecord)
+HANGING = (Activity, Purchase, Consent, OrderLink, CustomFieldValue, HealthRecord)
 
 
 def nothing_hangs_from(ana) -> None:
@@ -309,8 +310,9 @@ def test_a_write_while_the_hub_admin_deletes_the_card_finds_it_gone(hub_staff, w
         card,
         lambda: CustomerGroup.objects.create(name="VIP"),
         lambda: CustomerTag.objects.create(name="Allergic"),
+        lambda: CustomField.objects.create(name="Shoe size", field_type="text"),
     ],
-    ids=["card", "group", "tag"],
+    ids=["card", "group", "tag", "custom field"],
 )
 def test_the_hub_admin_confirmation_page_of_a_row_a_write_holds_does_not_wait(hub_staff, make):
     """The delete page (a GET, before the staff confirm) runs outside a transaction and locks nothing: it answers
@@ -370,7 +372,7 @@ def test_an_erasure_and_the_hub_admin_deleting_the_card_and_its_duplicate_never_
     gone(deleted, kept, duplicate)
     assert OutboxEvent.objects.filter(name=events.CUSTOMER_ERASED).count() == 2
 
-# ── A group or a tag the Hub admin deletes while a write names it ─────────────────────
+# ── A group, a tag or a custom field the Hub admin deletes while a write names it ─────────────────────
 #
 # Setting a card's groups or tags, or its custom values, read the groups, tags or fields it names unheld and
 # then wrote rows that point at them: one deleted in between (the Hub admin's «Delete», or the business's own)
@@ -404,15 +406,28 @@ NAMED_WRITES = {
         lambda ana, tag: run("customer.customer.set_tags", SetTagsIn(id=ana.id, tag_ids=[tag.id])),
         "customer.tag_unavailable",
     ),
+    "custom value": _named(
+        CustomField,
+        "Shoe size",
+        "customer_customfield",
+        lambda ana, field: run(
+            "customer.customer.update",
+            CustomerPatchIn(id=ana.id, field_values=[{"field_id": field.id, "value": "38"}]),
+        ),
+        "customer.field_unavailable",
+    ),
 }
 
 
 def nothing_points_at(target) -> None:
     model = type(target)
     assert not model.objects.filter(pk=target.pk).exists()
-    relation = "groups" if model is CustomerGroup else "tags"
-    through = getattr(Customer, relation).through
-    assert not through.objects.filter(**{f"{model._meta.model_name}_id": target.pk}).exists()
+    if model is CustomField:
+        assert not CustomFieldValue.objects.filter(field_id=target.pk).exists()
+    else:
+        relation = "groups" if model is CustomerGroup else "tags"
+        through = getattr(Customer, relation).through
+        assert not through.objects.filter(**{f"{model._meta.model_name}_id": target.pk}).exists()
 
 
 @pytest.mark.parametrize("how", HOW)
@@ -464,41 +479,6 @@ def test_the_hub_admin_deletes_a_group_or_a_tag_a_merge_moves_to_the_card_that_s
     assert not isinstance(answer, Exception), answer
     assert answer.status_code == 302
     nothing_points_at(target)
-
-
-# ── A custom field deleted while a card that holds a value of it is written ─────────────────────────────────────────
-#
-# The values live on the card itself: deleting the field writes every card that holds one. Whoever writes both takes
-# the field before the card, so neither waits in a circle and no value of a deleted field is left behind.
-
-
-def saves_its_value(ana, _other, field):
-    run("customer.customer.update", CustomerPatchIn(id=ana.id, field_values=[{"field_id": field.id, "value": "40"}]))
-
-
-def merges(ana, other, _field):
-    run("customer.customer.merge", MergeIn(id=other.id, absorbed_id=ana.id))
-
-
-def comes_back(ana, _other, _field):
-    Customer.objects.filter(pk=ana.pk).update(deleted_at=NOW, is_active=False)
-    values = [{"id": str(uuid.uuid7()), "name": "Shoe size", "value": "41"}]
-    restore = get("customer.customer.restore")
-    restore(system_context(A), restore.input.model_validate({"id": str(ana.id), "field_values": values}))
-
-
-@pytest.mark.parametrize("write", [saves_its_value, merges, comes_back])
-def test_a_field_deleted_while_a_card_that_holds_it_is_written_leaves_no_value(write):
-    ana, other = card("Ana"), card("ana")
-    field = custom_field(name="Shoe size")
-    keep(ana, field, "38")
-    delete = get("base.record_field.delete")
-    with meanwhile(locks("customer_customer"), lambda: delete(system_context(A), delete.input(id=field.id))) as outcomes:
-        write(ana, other, field)
-    [outcome] = outcomes
-    assert not isinstance(outcome, Exception), outcome
-    assert not CustomField.objects.exists()
-    assert not Customer.objects.exclude(custom_data={}).exists()
 
 
 # ── A deleted card brought back from a separate copy while the person asks to erase it ─────────────────────────────
