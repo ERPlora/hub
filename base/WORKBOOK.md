@@ -3795,7 +3795,8 @@ Pasos:
   2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los
      datos y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Sabe el nombre de cada
      app activa y para qué sirve, así que entiende de qué app le habla la persona: «el agente» es la app Agente, no el
-     propio asistente. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
+     propio asistente: le dice dónde trabaja y qué no hace nunca, y lo pone a trabajar en una app o le dice que su plan
+     no lo incluye. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
      enciende en Apps › «Añadir apps», sin hacerlo con otra app. La hora a la que pasó algo la dice en la hora del
      negocio, como las pantallas; un importe, en su moneda («25,00 €»), y una fecha o una serie que se repite, con su día
      de la semana. Antes de proponer un

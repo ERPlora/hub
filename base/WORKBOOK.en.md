@@ -3908,11 +3908,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<<<<<<< HEAD
-<!-- from WORKBOOK.md sha256:c61230f4a3d5 -->
-=======
-<!-- from WORKBOOK.md sha256:d23c43003aa8 -->
->>>>>>> assistant-browser-not-from-chat
+<!-- from WORKBOOK.md sha256:b98c974d83e6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3926,7 +3922,8 @@ Steps:
   2. They ask for what they need in their own words. The assistant looks at what can be done in each app that is on,
      reads the data and the app's help and answers, just as if the person opened the screens themselves. It knows the
      name of each app that is on and what it is for, so it understands which app the person means: "the agent" is the
-     Agent app, not the assistant itself. If what they ask belongs to an app the business has turned off, it tells
+     Agent app, not the assistant itself: it tells them where it works and what it never does, and puts it to work in
+     an app or tells them their plan does not include it. If what they ask belongs to an app the business has turned off, it tells
      them so and that it is turned on in Apps › "Add apps", without doing it with another app. It tells when something
      happened in the time of the business, as the
      screens do; an amount, in its currency ("€25.00"), and a date or a series that repeats, with its day of the week.
