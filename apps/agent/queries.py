@@ -10,7 +10,7 @@ from live.operations import AI, operation
 
 from apps.agent import gateway, prohibited
 from apps.agent.apps import VIEW
-from apps.agent.models import Assignment
+from apps.agent.models import Assignment, Settings
 from apps.agent.schemas import (
     AgentPlanIn,
     AgentPlanOut,
@@ -20,12 +20,24 @@ from apps.agent.schemas import (
     AssignmentListOut,
     ProhibitionListIn,
     ProhibitionListOut,
+    SettingsGetIn,
+    SettingsOut,
 )
 from apps.agent.work import AGENT_WORK, apps_with_work
+from base import outbound
 from base.agent_plan import agent_plan
 from base.apps_on import active_apps
 
 USAGE_UNREAD = _("The agent's replies of this month could not be read now.")
+
+
+#: What erplora.com takes of the month's replies for one of each level.
+REPLIES = {Settings.Level.NORMAL: 1, Settings.Level.DEEP: 2}
+
+
+def level() -> Settings.Level:
+    """How much the agent thinks each reply: as the business chose, normal until it does."""
+    return Settings.Level(Settings.objects.values_list("level", flat=True).first() or Settings.Level.NORMAL)
 
 
 def is_assigned(app: str) -> bool:
@@ -156,8 +168,31 @@ def get_usage(ctx: OperationContext, data: AgentUsageIn) -> dict:
     never a number made up."""
     try:
         month = gateway.usage(ctx.scope.key)
-        return {"used": int(month["used"]), "limit": int(month["limit"]), "resets_at": month.get("resets_at")}
+        used, limit = int(month["used"]), int(month["limit"])
+        spent = used + REPLIES[outbound.apart(level)] > limit
+        return {"used": used, "limit": limit, "resets_at": month.get("resets_at"), "spent": spent}
     except (gateway.Failed, KeyError, TypeError, ValueError):
         with translation.override(ctx.language):
             message = str(USAGE_UNREAD)
         raise OperationError(message, code="agent.usage_unavailable", status=503) from None
+
+
+@operation(
+    "agent.settings.get",
+    kind="query",
+    permission=VIEW,
+    input=SettingsGetIn,
+    output=SettingsOut,
+    ai=AI(
+        description=(
+            "Says how much the business's agent (what works on its own when nobody is there; not you, the assistant) thinks "
+            "each reply: normal, or deep, whose replies count as two of the month's."
+        ),
+        asks={
+            "en": ("how much does the agent think?", "is the agent on normal or deep?"),
+            "es": ("¿cuánto piensa el agente?", "¿el agente está en normal o en profundo?"),
+        },
+    ),
+)
+def get_settings(ctx: OperationContext, data: SettingsGetIn) -> dict:
+    return {"level": level()}

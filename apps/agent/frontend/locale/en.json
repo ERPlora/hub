@@ -9,14 +9,21 @@
       "switch": "The agent works in {app}",
       "off": "App not turned on",
       "empty": "No app gives the agent work yet.",
-      "loadError": "The apps could not be loaded.",
-      "refused": "The change could not be saved."
+      "loadError": "The apps could not be loaded."
     },
     "quota": {
       "label": "Replies this month",
       "note": "Used, of the ones you have a month",
       "figure": "{used} / {limit}",
-      "spent": "All used"
+      "spent": "All used",
+      "oneNormal": "Only a normal one left"
+    },
+    "level": {
+      "title": "How much it thinks",
+      "normal": "Normal",
+      "deep": "Deep",
+      "note": "On Deep it thinks each reply more, and each one counts as two.",
+      "loadError": "How much it thinks could not be read."
     },
     "never": {
       "title": "What it never does",
@@ -28,6 +35,7 @@
       "demo": "Demos do not have the agent",
       "does": "The agent works for your business when nobody is there: it answers your customers on WhatsApp and books their appointments and tables. It also does the steps of your automations that need to think.",
       "seePlans": "See plans"
-    }
+    },
+    "refused": "The change could not be saved."
   }
 }

@@ -523,7 +523,7 @@ Steps:
 3. With Automations, the switches **Tell the customer by WhatsApp when their appointment is confirmed** and **Tell the
    customer by WhatsApp when their reservation is confirmed** turn that automation on and pause it.
 4. When there is no agent to answer now, it says so: "There is no agent to answer by itself", with the reason (your plan
-   does not include it, a demo has none, you removed it from WhatsApp or it has used up its answers of the month) and the
+   does not include it, a demo has none, you removed it from WhatsApp or it has no replies left to answer with this month) and the
    way: **See plans** for the owner on the web, or **Open the agent**.
 In: the agent's plan and answers, which erplora.com says, and whether it is assigned to WhatsApp.
 Out: the setting saved at once. A business that already used the inbox answering by hand goes on by hand until it turns it

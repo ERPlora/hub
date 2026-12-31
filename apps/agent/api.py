@@ -4,7 +4,7 @@ from live.ninja import bind, run_operation
 from ninja import Router
 
 from apps.agent import queries, services
-from apps.agent.schemas import AssignmentRefIn
+from apps.agent.schemas import AssignmentRefIn, SettingsUpdateIn
 
 router = Router(tags=["agent"])
 
@@ -37,3 +37,13 @@ async def plan_get(request):
 @bind(router, "agent.usage.get", "/agent/usage")
 async def usage_get(request):
     return await run_operation(request, queries.get_usage)
+
+
+@bind(router, "agent.settings.get", "/agent/settings")
+async def settings_get(request):
+    return await run_operation(request, queries.get_settings)
+
+
+@bind(router, "agent.settings.update", "/agent/settings")
+async def settings_update(request, data: SettingsUpdateIn):
+    return await run_operation(request, services.update_settings, data)

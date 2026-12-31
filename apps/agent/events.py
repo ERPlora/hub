@@ -2,5 +2,6 @@
 
 ASSIGNED = "agent.assignment.assigned"
 UNASSIGNED = "agent.assignment.unassigned"
+SETTINGS_UPDATED = "agent.settings.updated"
 
-ALL = [ASSIGNED, UNASSIGNED]
+ALL = [ASSIGNED, UNASSIGNED, SETTINGS_UPDATED]

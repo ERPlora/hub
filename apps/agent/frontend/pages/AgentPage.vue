@@ -4,15 +4,18 @@ import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { IonSpinner } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import AgentAssignments from '../components/AgentAssignments.vue';
+import AgentLevel from '../components/AgentLevel.vue';
 import AgentMissing from '../components/AgentMissing.vue';
 import AgentProhibitions from '../components/AgentProhibitions.vue';
 import AgentQuota from '../components/AgentQuota.vue';
 
 const { data: plan, status, refresh } = useLive('agent.plan.get', {});
 
+// Another level changes what is left: the month is read again.
+const month = ref(0);
 const failed = computed(() => status.value === 'error' && !plan.value);
 </script>
 
@@ -48,10 +51,14 @@ const failed = computed(() => status.value === 'error' && !plan.value);
       class="agent-page"
     >
       <AgentAssignments class="agent-page__where" />
-      <AgentQuota
-        :unread="failed"
-        @retry="refresh()"
-      />
+      <div class="agent-page__side">
+        <AgentQuota
+          :key="month"
+          :unread="failed"
+          @retry="refresh()"
+        />
+        <AgentLevel @saved="month++" />
+      </div>
       <AgentProhibitions class="agent-page__never" />
     </div>
   </AppPage>
@@ -72,6 +79,15 @@ const failed = computed(() => status.value === 'error' && !plan.value);
 
 .agent-page > .agent-page__where {
   flex: 3 1 420px;
+}
+
+.agent-page__side {
+  display: grid;
+  gap: 16px;
+}
+
+.agent-page__side > * {
+  margin: 0;
 }
 
 .agent-page > .agent-page__never {

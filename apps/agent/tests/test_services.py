@@ -76,3 +76,26 @@ def test_one_business_s_choice_stays_in_it(hub_b):
     with use_hub(hub_b):
         assert run("agent.assignment.list", ctx=ctx_for(scope=B)).rows
         assert not Assignment.objects.exists()
+
+
+@HUB_DB
+def test_it_thinks_the_normal_way_until_the_business_asks_for_more():
+    assert run("agent.settings.get").level == "normal"
+    assert run("agent.settings.update", {"level": "deep"}).level == "deep"
+    assert run("agent.settings.update", {"level": "deep"}).level == "deep"
+    assert run("agent.settings.get").level == "deep"
+    assert events() == [("agent.settings.updated", {"level": "deep"})]
+
+
+@HUB_DB
+@pytest.mark.parametrize("role", ["hub_manager", "hub_employee"])
+def test_only_who_manages_the_agent_changes_how_much_it_thinks(role):
+    with pytest.raises(PermissionDenied):
+        run("agent.settings.update", {"level": "deep"}, ctx_for(role))
+
+
+@HUB_DB
+def test_each_business_has_its_own_level(hub_b):
+    run("agent.settings.update", {"level": "deep"})
+    with use_hub(hub_b):
+        assert run("agent.settings.get", ctx=ctx_for(scope=B)).level == "normal"

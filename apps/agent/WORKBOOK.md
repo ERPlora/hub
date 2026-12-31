@@ -20,14 +20,17 @@ que hace queda apuntado a su nombre.
 - **Trabaja en las apps que le dan trabajo**, hoy la Bandeja de WhatsApp y Automatizaciones. Las citas y las mesas las
   reserva desde ellas, y los pedidos los toma igual: no hace falta asignarlo a Citas, a Reservas ni a Pedidos de venta. Quitarlo de
   una no lo quita de la otra.
+- **Siempre piensa antes de contestar**, y el negocio elige cuánto: Normal o Profundo, que piensa más cada respuesta y
+  gasta el doble. Vale para todas las apps en las que trabaja.
 - **Con un cliente solo conoce lo público del negocio y lo de ese cliente**: nunca lo de otro ni las cifras de dentro.
-- **Hay cosas que no hace nunca**: cobrar, devolver, anular ventas o facturas, facturar, enviar nada a Hacienda, tocar
-  claves o permisos, ver datos de salud ni sacar una copia del negocio. La lista es la misma para todos los negocios y
+- **Hay cosas que no hace nunca**: cobrar, devolver, anular ventas o facturas, facturar, enviar nada a Hacienda, mandar
+  correos, tocar claves o permisos, ver datos de salud ni sacar una copia del negocio. La lista es la misma para todos los negocios y
   dice el motivo de cada una.
 
 ### Quién la usa y qué hace cada uno
 
-- El **propietario** y el **administrador** ven dónde trabaja el agente, lo quitan de una app y lo vuelven a poner.
+- El **propietario** y el **administrador** ven dónde trabaja el agente, lo quitan de una app, lo vuelven a poner y eligen
+  cuánto piensa.
 - El **responsable** y el **empleado** no lo deciden.
 
 ## Antes de empezar
@@ -38,19 +41,22 @@ que hace queda apuntado a su nombre.
 ## Pantallas
 
 ### Agente
-Aquí dices en qué apps trabaja el agente, ves cuántas respuestas al mes incluye tu plan y lees lo que no hace nunca.
+Aquí dices en qué apps trabaja el agente, ves cuántas respuestas al mes incluye tu plan, eliges cuánto piensa y lees lo que no
+hace nunca.
 
 #### Detalle
-Desde «Agente» en el menú lateral, debajo de «Empleados», o desde su icono en «Mis apps». Tres partes:
+Desde «Agente» en el menú lateral, debajo de «Empleados», o desde su icono en «Mis apps». Cuatro partes:
 
 - **Dónde trabaja**: una fila por app que le da trabajo, con su icono, su nombre, lo que hace en ella y un interruptor,
   que se guarda al tocarlo. Una app que el negocio no tiene encendida dice «App sin activar» y su interruptor no se puede
   tocar.
 - **Respuestas este mes**: las usadas y las que hay, «340 / 1000», tal como las cuenta erplora.com. Sin ninguna libre
-  dice «Agotadas».
-- **Lo que no hace nunca**: cuatro grupos con un candado en cada cosa y su motivo. Es para leer: no hay nada que tocar.
+  dice «Agotadas»; en Profundo, con una sola, «Solo queda una normal».
+- **Cuánto piensa**: **Normal** o **Profundo**, que se guarda al tocarlo, y lo que supone: «En Profundo piensa más cada
+  respuesta, y cada una cuenta como dos.».
+- **Lo que no hace nunca**: cinco grupos con un candado en cada cosa y su motivo. Es para leer: no hay nada que tocar.
 
-Sin el agente en el plan, en lugar de las tres partes: «Tu plan no incluye el agente», qué hace y, para el propietario en
+Sin el agente en el plan, en lugar de las cuatro partes: «Tu plan no incluye el agente», qué hace y, para el propietario en
 el navegador, **Ver planes**, que abre los planes en erplora.com. En una demo: «Las demos no tienen agente», sin planes.
 
 ## Estados de cada pantalla
@@ -60,6 +66,7 @@ el navegador, **Ver planes**, que abre los planes en erplora.com. En una demo: �
 | Agente | «Cargando el agente…» | — | — | «Sin acceso» (BASE-F118) / «Esta app no está disponible en este negocio» (BASE-F26) |
 | Dónde trabaja | la forma de las filas | «Todavía no hay ninguna app que le dé trabajo.» | «No se han podido cargar las apps.» con **Reintentar**; si no se guarda un cambio, «No se ha podido guardar el cambio.» con su motivo, y el interruptor vuelve a como estaba | quien puede verlo y no asignarlo ve los interruptores sin poder tocarlos |
 | Respuestas este mes | la forma de la cifra | — | el aviso de la tarjeta, con **Reintentar** | — |
+| Cuánto piensa | la forma de los botones | — | «No se ha podido leer cuánto piensa.» con **Reintentar**; si no se guarda un cambio, «No se ha podido guardar el cambio.» con su motivo, y vuelve a lo que estaba | quien puede verlo y no asignarlo ve lo elegido sin poder tocarlo |
 | Lo que no hace nunca | la forma de la lista | «No hay nada en esta lista.» | «No se ha podido cargar esta lista.» con **Reintentar** | — |
 
 Sin conexión, «Reconectando…» arriba, y lo que ya hay se sigue viendo.
@@ -74,6 +81,7 @@ Sin conexión, «Reconectando…» arriba, y lo que ya hay se sigue viendo.
 | AGENT-F04 | Saber qué no hace nunca y por qué | hecho |
 | AGENT-F05 | Actuar en nombre de una app | hecho |
 | AGENT-F06 | Hacer la tarea que le da una app | hecho |
+| AGENT-F07 | Elegir cuánto piensa | hecho |
 
 ### AGENT-F01 Volver a poner el agente en una app
 Estado: hecho
@@ -114,15 +122,15 @@ Entra: las apps del negocio, su plan y las respuestas usadas, tal como los da er
 Sale: nada cambia.
 Si falla: quien no es propietario ni administrador no lo ve. Si erplora.com no contesta, la tarjeta lo dice con
 **Reintentar**, sin ninguna cifra.
-Implicados: AGENT-F01, AGENT-F02
+Implicados: AGENT-F01, AGENT-F02, AGENT-F07
 
 ### AGENT-F04 Saber qué no hace nunca y por qué
 Estado: hecho
 Actor: propietario, administrador
 Pantalla: Agente · Lo que no hace nunca
 Pasos:
-1. Abre «Agente» en el menú lateral y baja a lo que no hace nunca, en cuatro grupos: dinero, facturas y Hacienda, claves y permisos, y
-   datos protegidos.
+1. Abre «Agente» en el menú lateral y baja a lo que no hace nunca, en cinco grupos: dinero, facturas y Hacienda, claves y permisos,
+   correos y datos protegidos.
 2. Lee el motivo de cada una.
 Entra: la lista de la plataforma, la misma para todos los negocios.
 Sale: nada cambia: el negocio no puede quitar ni añadir nada.
@@ -153,13 +161,29 @@ Pasos:
    no se puede hacer se le dice con su motivo, y sigue con lo demás.
 3. Entrega su respuesta a la app, aparte de lo que se dice a sí mismo mientras trabaja, que no lo lee nadie.
 Entra: la tarea y la conversación que lleva.
-Sale: la respuesta, para la app. Cada tarea gasta una respuesta del mes, consulte lo que consulte; si espera a alguien más
-de 15 minutos, o contesta sin entregar la respuesta y hay que volver a pedírsela, gasta otra.
-Si falla: sin el agente en el plan, sin asignar a esa app o con las respuestas del mes agotadas, no empieza. Si erplora.com
+Sale: la respuesta, para la app. Cada tarea gasta una respuesta del mes, o dos en Profundo, consulte lo que consulte; si espera a alguien más
+de 15 minutos, o contesta sin entregar la respuesta y hay que volver a pedírsela, gasta lo mismo otra vez.
+Si falla: sin el agente en el plan, sin asignar a esa app o con las respuestas del mes agotadas, no empieza; en Profundo,
+tampoco cuando solo queda una: nunca la da en Normal por su cuenta. Si erplora.com
 no contesta, lo intenta tres veces sin repetir nada del negocio; si no termina en 12 vueltas, se para. La app que le dio la
 tarea dice por qué: en Automatizaciones, en su Historial (FLOW-F38); en WhatsApp, en los ajustes de la bandeja, y el
 cliente recibe una disculpa (WHATSAPP_INBOX-F20).
-Implicados: AGENT-F01, AGENT-F05, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
+Implicados: AGENT-F01, AGENT-F05, AGENT-F07, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
+
+### AGENT-F07 Elegir cuánto piensa
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Agente · Cuánto piensa
+Pasos:
+1. Abre «Agente» en el menú lateral y mira cuánto piensa: de fábrica, **Normal**.
+2. Toca **Profundo**: desde la siguiente tarea piensa más cada respuesta en todas las apps en las que trabaja, y cada una
+   cuenta como dos en las respuestas del mes.
+3. Toca **Normal** para volver.
+Entra: lo que elige el negocio.
+Sale: queda guardado. Repetirlo no cambia nada.
+Si falla: si no se guarda, lo dice con su motivo y vuelve a lo que estaba. Con una sola respuesta libre, en Profundo no
+contesta, y la tarjeta de las respuestas dice «Solo queda una normal».
+Implicados: AGENT-F03, AGENT-F06
 
 ## Servicios: lo que entra y lo que sale
 
@@ -170,7 +194,8 @@ Implicados: AGENT-F01, AGENT-F05, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F
 | Las apps en las que puede trabajar, qué hace en cada una, si está encendida y si trabaja en ella | ver | F01, F02, F03 | `agent.assignment.list` |
 | Lo que no hace nunca, por grupos y con su motivo | ver | F04 | `agent.prohibition.list` |
 | Si el negocio tiene agente, cuántas respuestas al mes incluye su plan y, si no lo tiene, por qué | ver | F03 | `agent.plan.get` |
-| Las respuestas usadas este mes, las que hay y cuándo vuelven | ver | F03 | `agent.usage.get` |
+| Las respuestas usadas este mes, las que hay, cuándo vuelven y si no cabe otra | ver | F03 | `agent.usage.get` |
+| Cuánto piensa cada respuesta | ver | F07 | `agent.settings.get` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -178,6 +203,7 @@ Implicados: AGENT-F01, AGENT-F05, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F
 |---|---|---|---|
 | Vuelve a poner el agente en una app encendida que le da trabajo | asignar | F01 | `agent.assignment.assign` |
 | Quita el agente de una app | asignar | F02 | `agent.assignment.unassign` |
+| Elige cuánto piensa cada respuesta | asignar | F07 | `agent.settings.update` |
 
 ### Lo que avisa
 
@@ -185,13 +211,14 @@ Implicados: AGENT-F01, AGENT-F05, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F
 |---|---|---|---|
 | Agente asignado | Volver a ponerlo en una app de la que se había quitado | La app (`app`) | `agent.assignment.assigned` |
 | Agente quitado | Quitarlo de una app en la que estaba | La app (`app`) | `agent.assignment.unassigned` |
+| Cuánto piensa, cambiado | Elegir otro nivel | El nivel (`level`) | `agent.settings.updated` |
 
 ### Quién puede qué
 
 | Permiso | Propietario | Administrador | Responsable | Empleado | Servicio |
 |---|---|---|---|---|---|
 | Ver dónde trabaja el agente y qué no hace nunca | sí | sí | no | no | `agent.view` |
-| Asignar el agente a una app o quitarlo | sí | sí | no | no | `agent.manage` |
+| Asignar el agente a una app o quitarlo, y elegir cuánto piensa | sí | sí | no | no | `agent.manage` |
 
 ## Para quien lo mantiene
 
@@ -226,6 +253,9 @@ Implicados: AGENT-F01, AGENT-F05, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F
 - **La firma** es `base.actors.AGENT`: ni una persona ni «la plataforma». Los historiales la dicen en el idioma de quien
   lee. En el outbox, el evento de una tarea con `cause` lleva el actor de la cadena que la empezó
   (`base/caused_by.py`): así Automatizaciones sigue sabiendo qué ejecución causó cada cosa y corta sus bucles.
+- **Cuánto piensa** es `Settings.level` (sin fila, `normal`). `turn.run` lo lee al empezar una tarea y viaja en cada turno
+  como `level`; erplora.com decide el esfuerzo del modelo y cobra 2 respuestas por una profunda. El Hub solo usa ese 2 para
+  saber si cabe otra (`spent` de `agent.usage.get`).
 - **El cupo** (`base/agent_plan.py`) sale de `plan.agent_replies_per_month` de la foto de erplora.com. El consumo lo cuenta erplora.com en cada turno (`gateway.py`, `/internal/agent/turn`) y lo dice en
   `/internal/agent/usage` (`agent.usage.get`). El negocio de ERPlora no tiene plan: tiene agente y su tope lo pone erplora.com.
 

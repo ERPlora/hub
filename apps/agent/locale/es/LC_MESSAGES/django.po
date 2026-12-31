@@ -20,8 +20,8 @@ msgstr "El agente trabaja para tu negocio cuando no hay nadie en la caja. Tú el
 msgid "See where the agent works and what it never does"
 msgstr "Ver dónde trabaja el agente y qué no hace nunca"
 
-msgid "Assign the agent to an app or remove it"
-msgstr "Asignar el agente a una app o quitarlo"
+msgid "Assign the agent to an app or remove it, and choose how much it thinks"
+msgstr "Asignar el agente a una app o quitarlo, y elegir cuánto piensa"
 
 msgid "app"
 msgstr "app"
@@ -199,3 +199,35 @@ msgstr "Enviar un correo"
 
 msgid "What is sent cannot be called back, and the agent does not answer by email yet: a person sends it."
 msgstr "Lo enviado no se puede recuperar y el agente todavía no contesta por correo: lo envía una persona."
+
+msgid "Change how much it thinks"
+msgstr "Cambiar cuánto piensa"
+
+msgid "Thinking more spends more of the month's replies: a person decides it."
+msgstr "Pensar más gasta más respuestas del mes: lo decide una persona."
+
+msgid "How much it thinks"
+msgstr "Cuánto piensa"
+
+msgid "how much it thinks"
+msgstr "cuánto piensa"
+
+msgid "single row"
+msgstr "fila única"
+
+msgid "updated at"
+msgstr "actualizado el"
+
+msgid "updated by"
+msgstr "actualizado por"
+
+msgid "agent settings"
+msgstr "ajustes del agente"
+
+msgctxt "agent level"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "agent level"
+msgid "Deep"
+msgstr "Profundo"

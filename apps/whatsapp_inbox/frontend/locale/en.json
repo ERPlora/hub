@@ -321,7 +321,7 @@
         "plan": "Your plan does not include it.",
         "demo": "A demo has no agent.",
         "removed": "You removed it from WhatsApp.",
-        "spent": "It has used up its answers of the month.",
+        "spent": "It has no replies left to answer with this month.",
         "what": "Whoever writes gets an apology and their conversation is left as “Needs attention”.",
         "seePlans": "See plans",
         "openAgent": "Open the agent"

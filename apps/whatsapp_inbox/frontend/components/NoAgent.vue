@@ -19,7 +19,7 @@ const { data: assignments } = useLive('agent.assignment.list', {});
 const spent = ref(false);
 
 client.api.call('agent.usage.get', {}).then(
-  (month) => (spent.value = month.used >= month.limit),
+  (month) => (spent.value = month.spent),
   (error: unknown) => console.warn('whatsapp_inbox: the replies of the agent could not be read', error),
 );
 

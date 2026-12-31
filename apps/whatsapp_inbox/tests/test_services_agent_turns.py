@@ -150,8 +150,10 @@ def test_removed_from_automations_it_still_answers_here(gateway, tick):
     assert outbound() == [THANKS, "Abrimos a las 9."]
 
 
-def test_with_its_replies_spent_they_get_the_apology_and_it_keeps_quiet_there(gateway, tick):
+@pytest.mark.parametrize("level", ["normal", "deep"])
+def test_with_its_replies_spent_they_get_the_apology_and_it_keeps_quiet_there(gateway, tick, level):
     connect()
+    run("agent.settings.update", {"level": level}, ctx_for("hub_owner"))
     door_takes(gateway, 2)
     quota_spent(gateway)
     writes("Hola", 1)
@@ -162,7 +164,7 @@ def test_with_its_replies_spent_they_get_the_apology_and_it_keeps_quiet_there(ga
     tick()
 
     assert outbound() == [THANKS, SORRY]
-    assert len(gateway.sent(CHAT)) == 1
+    assert [asked.body["level"] for asked in gateway.sent(CHAT)] == [level]  # never a normal answer instead of a deep one
 
 
 @pytest.mark.parametrize("empty", [said(""), words("")])

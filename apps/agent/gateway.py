@@ -50,11 +50,11 @@ class Said:
     continuation: str | None = None
 
 
-def turn(hub: str, *, messages: list[dict], tools: list[dict], instructions: str, continuation: str | None = None) -> Said:
-    """One turn of the conversation: its words, the tools the model asks for and their ``continuation``."""
+def turn(hub: str, *, messages: list[dict], tools: list[dict], instructions: str, **more: str | None) -> Said:
+    """One turn of the conversation: its words, the tools the model asks for and their ``continuation``. ``more``: how much
+    the model thinks (``level``) and, bringing back what its tools gave, the ``continuation`` it came with."""
     payload: dict[str, Any] = {"hub": hub, "messages": messages, "tools": tools, "instructions": instructions}
-    if continuation:
-        payload["continuation"] = continuation
+    payload.update({name: value for name, value in more.items() if value})
     for pause in PAUSES:
         try:
             return _said(_posted(TURN_PATH, payload, TURN_TIMEOUT))

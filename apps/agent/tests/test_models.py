@@ -4,7 +4,7 @@ import pytest
 from django.db import IntegrityError
 from live.operations import atomic
 
-from apps.agent.models import Assignment
+from apps.agent.models import Assignment, Settings
 
 from .conftest import HUB_DB
 
@@ -16,3 +16,10 @@ def test_an_app_has_one_choice():
     assert (str(row), row.assigned) == ("flow", True)
     with pytest.raises(IntegrityError), atomic():
         Assignment.objects.create(app="flow", assigned=False)
+
+
+@HUB_DB
+def test_a_business_has_one_row_of_settings_and_thinks_the_normal_way():
+    assert Settings.objects.create().level == "normal"
+    with pytest.raises(IntegrityError), atomic():
+        Settings.objects.create()

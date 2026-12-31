@@ -4062,5 +4062,13 @@
   "agent.usage.get": {
     "method": "get",
     "path": "/api/agent/usage"
+  },
+  "agent.settings.get": {
+    "method": "get",
+    "path": "/api/agent/settings"
+  },
+  "agent.settings.update": {
+    "method": "post",
+    "path": "/api/agent/settings"
   }
 }

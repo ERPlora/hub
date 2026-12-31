@@ -18,8 +18,8 @@ const seesTheAgent = (session: SessionMe): SessionMe => ({
   permissions: [...session.permissions, 'agent.view'],
 });
 
-async function mount(state: { plan?: object; app?: object; used?: number } = {}, options: MountOptions = {}) {
-  const usage = { used: state.used ?? 1, limit: 1000, resets_at: null };
+async function mount(state: { plan?: object; app?: object; spent?: boolean } = {}, options: MountOptions = {}) {
+  const usage = { used: 999, limit: 1000, resets_at: null, spent: state.spent ?? false };
   const page = await mountInbox(NoAgent, { session: seesTheAgent(OWNER), api: () => Response.json(usage), ...options });
   await page.live();
   await page.result('agent.plan.get', { ...PLAN, ...state.plan });
@@ -59,8 +59,8 @@ describe('NoAgent', () => {
   });
 
   it('says that its answers of the month are spent, with the plans', async () => {
-    const page = await mount({ used: 1000 });
-    expect(page.find(NOTICE).text()).toContain('It has used up its answers of the month.');
+    const page = await mount({ spent: true });
+    expect(page.find(NOTICE).text()).toContain('It has no replies left to answer with this month.');
     expect(page.find('whatsapp-inbox-no-agent-plans').exists()).toBe(true);
   });
 });

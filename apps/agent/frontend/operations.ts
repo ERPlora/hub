@@ -38,6 +38,15 @@ export interface AgentUsage {
   used: number;
   limit: number;
   resets_at: string | null;
+  /** Whether another reply does not fit, thinking as much as the agent does now. */
+  spent: boolean;
+}
+
+/** A deep reply counts as two of the month's. */
+export type AgentLevel = 'normal' | 'deep';
+
+export interface AgentSettings {
+  level: AgentLevel;
 }
 
 declare module '@erplora/ui/sdk' {
@@ -48,5 +57,7 @@ declare module '@erplora/ui/sdk' {
     'agent.prohibition.list': { input: Record<string, never>; output: { groups: ProhibitionGroup[] } };
     'agent.plan.get': { input: Record<string, never>; output: AgentPlan };
     'agent.usage.get': { input: Record<string, never>; output: AgentUsage };
+    'agent.settings.get': { input: Record<string, never>; output: AgentSettings };
+    'agent.settings.update': { input: AgentSettings; output: AgentSettings };
   }
 }

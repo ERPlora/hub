@@ -40,6 +40,12 @@ def test_a_turn_is_signed_names_the_business_and_brings_the_words_and_the_calls(
     assert [(call.id, call.name) for call in said.calls] == [("call_1", "read")]
 
 
+def test_the_level_travels_with_the_turn(gateway):
+    gateway.reply(TURN, json=words("Hi"))
+    ask(level="deep")
+    assert gateway.sent(TURN)[0].body["level"] == "deep"
+
+
 def test_a_first_turn_carries_no_continuation(gateway):
     gateway.reply(TURN, json=words("Hi"))
     assert ask().calls == ()

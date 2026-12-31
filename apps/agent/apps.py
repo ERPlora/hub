@@ -10,7 +10,7 @@ MANAGE = "agent.manage"
 class AgentConfig(LiveAppConfig):
     name = "apps.agent"
     label = "agent"
-    blueprint_stays = {"Assignment": "settings"}
+    blueprint_stays = {"Assignment": "settings", "Settings": "settings"}
     kind = "app"
     verbose_name = _("Agent")
     icon = "lucide:bot"
@@ -40,6 +40,6 @@ class AgentConfig(LiveAppConfig):
     }
     permissions = {
         VIEW: _("See where the agent works and what it never does"),
-        MANAGE: _("Assign the agent to an app or remove it"),
+        MANAGE: _("Assign the agent to an app or remove it, and choose how much it thinks"),
     }
     role_permissions = {"hub_owner": ["agent.*"], "hub_admin": ["agent.*"]}

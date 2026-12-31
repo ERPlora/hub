@@ -20,6 +20,8 @@ ROUTES = {
     ("GET", "/agent/prohibitions", "agent.prohibition.list"),
     ("GET", "/agent/plan", "agent.plan.get"),
     ("GET", "/agent/usage", "agent.usage.get"),
+    ("GET", "/agent/settings", "agent.settings.get"),
+    ("POST", "/agent/settings", "agent.settings.update"),
 }
 
 
@@ -49,6 +51,14 @@ def test_the_owner_removes_it_reads_it_back_and_assigns_it_again(owner):
     assert {row["app"]: row["assigned"] for row in rows} == {"flow": False, "whatsapp_inbox": True}
     assert get(owner, "/agent/prohibitions").json()["groups"]
     assert post(owner, "/agent/assignments", {"app": "flow"}).json()["assigned"] is True
+
+
+@HUB_DB
+def test_the_owner_makes_it_think_more(owner):
+    assert get(owner, "/agent/settings").json() == {"level": "normal"}
+    assert post(owner, "/agent/settings", {"level": "deep"}).json() == {"level": "deep"}
+    assert get(owner, "/agent/settings").json() == {"level": "deep"}
+    assert post(owner, "/agent/settings", {"level": "deepest"}).status_code == 422
 
 
 @HUB_DB

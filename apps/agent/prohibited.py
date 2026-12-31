@@ -157,6 +157,11 @@ GROUPS = (
                 _("Only the owner or an administrator assigns the agent to an app or removes it."),
                 ("agent.assignment.assign", "agent.assignment.unassign"),
             ),
+            Prohibition(
+                _("Change how much it thinks"),
+                _("Thinking more spends more of the month's replies: a person decides it."),
+                ("agent.settings.update",),
+            ),
         ),
     ),
     ProhibitionGroup(

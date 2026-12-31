@@ -4,7 +4,7 @@ import { flush, mountAgent } from '../__tests__/mount-agent';
 import AgentQuota from './AgentQuota.vue';
 
 const USAGE = '/api/agent/usage';
-const month = (used: number) => ({ used, limit: 1000, resets_at: '2027-01-01T00:00:00Z' });
+const month = (used: number, spent = false) => ({ used, limit: 1000, resets_at: '2027-01-01T00:00:00Z', spent });
 
 async function setup(answer: [number, unknown], locale: 'en' | 'es' = 'es') {
   const m = await mountAgent(AgentQuota, { locale, answers: { [USAGE]: answer } });
@@ -23,8 +23,14 @@ describe('AgentQuota', () => {
   });
 
   it('says when there is none left', async () => {
-    const m = await setup([200, month(1000)], 'en');
+    const m = await setup([200, month(1000, true)], 'en');
     expect(m.find('agent-quota').text()).toContain('All used');
+  });
+
+  it('says when what is left is not enough for a deep reply', async () => {
+    const m = await setup([200, month(999, true)]);
+    expect(m.find('agent-quota').text()).toContain('999 / 1000');
+    expect(m.find('agent-quota').text()).toContain('Solo queda una normal');
   });
 
   it('a month that cannot be read is an error with its retry, never a figure', async () => {

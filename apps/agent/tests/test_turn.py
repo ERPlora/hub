@@ -167,3 +167,19 @@ def test_the_agent_s_work_waits_in_a_share_of_the_threads(settings, monkeypatch)
     monkeypatch.setattr(outbound, "after_commit", lambda fn, *args, lane: asked.append((fn, args, lane)))
     turn.after_commit(print, "x")
     assert asked == [(print, ("x",), outbound.Lane("agent", 3))]
+
+
+@pytest.mark.parametrize("level", ["normal", "deep"])
+def test_every_turn_says_how_much_to_think(gateway, level):
+    run("agent.settings.update", {"level": level})
+    gateway.reply(TURN, json=wants("task.task.list", {}))
+    gateway.reply(TURN, json=said("Nothing to do"))
+    worked()
+    assert [seen.body["level"] for seen in gateway.sent(TURN)] == [level, level]
+
+
+def test_a_deep_answer_that_does_not_fit_is_never_asked_for_as_a_normal_one(gateway):
+    run("agent.settings.update", {"level": "deep"})
+    gateway.reply(TURN, status=429, json={"error": {"code": "agent.quota_exceeded", "retriable": False, "used": 999, "limit": 1000}})
+    assert failure() == "agent.quota_exceeded"
+    assert [seen.body["level"] for seen in gateway.sent(TURN)] == ["deep"]

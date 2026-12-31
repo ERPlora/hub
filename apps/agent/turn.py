@@ -13,7 +13,7 @@ from django.conf import settings
 from live.context import Scope
 from live.errors import OperationError
 
-from apps.agent import acting, answer as answers, gateway, instructions, tools
+from apps.agent import acting, answer as answers, gateway, instructions, queries, tools
 from apps.agent.answer import Answer
 from apps.agent.gateway import Call, Failed, Said
 from apps.agent.task import Conversation, Task
@@ -37,10 +37,10 @@ def run(scope: Scope, task: Task, conversation: Conversation, *, work: Work | No
     agent does not work for that app."""
     try:
         acting.must_work_in(scope, task.app, task.language)
-        told = instructions.of(scope, task)
+        told, level = instructions.of(scope, task), queries.level()
     except OperationError as refused:
         raise Failed(refused.code) from refused
-    ask = partial(_asked, scope, told)
+    ask = partial(_asked, scope, told, level)
     offered = [*tools.offered(task), answers.tool(task.also)]
     work = work or partial(_worked, scope, task)
     for _round in range(MAX_ROUNDS):
@@ -61,10 +61,15 @@ def with_results(conversation: Conversation, said: Said, results: Iterable[tuple
     return Conversation([*conversation.messages, _message(said.text, said.calls), *told], said.continuation)
 
 
-def _asked(scope: Scope, told: str, conversation: Conversation, offered: list[dict]) -> Said:
+def _asked(scope: Scope, told: str, level: str, conversation: Conversation, offered: list[dict]) -> Said:
     outbound.release()  # the model is waited for with no connection held
     return gateway.turn(
-        scope.key, messages=conversation.messages, tools=offered, instructions=told, continuation=conversation.continuation
+        scope.key,
+        messages=conversation.messages,
+        tools=offered,
+        instructions=told,
+        level=level,
+        continuation=conversation.continuation,
     )
 
 

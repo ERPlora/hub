@@ -11,7 +11,7 @@ const PLAN_URL = 'http://localhost:8001/store/plans?business=1';
 async function setup(plan?: AgentPlan, options: Parameters<typeof mountAgent>[1] = {}) {
   document.head.innerHTML = `<script id="hub-home" type="application/json">${JSON.stringify({ name: 'Bar', plan_url: PLAN_URL })}</script>`;
   const m = await mountAgent(AgentPage, {
-    answers: { '/api/agent/prohibitions': [200, { groups: NEVER }], '/api/agent/usage': [200, { used: 340, limit: 1500, resets_at: null }] },
+    answers: { '/api/agent/prohibitions': [200, { groups: NEVER }], '/api/agent/usage': [200, { used: 340, limit: 1500, resets_at: null, spent: false }] },
     ...options,
   });
   const call = await m.live();
@@ -42,6 +42,23 @@ describe('AgentPage', () => {
     expect(m.find('agent-quota').text()).toContain('340 / 1500');
     expect(m.find('agent-never-money').exists()).toBe(true);
     expect(m.find('agent-missing').exists()).toBe(false);
+  });
+
+  it('once it thinks more, reads again what is left', async () => {
+    const m = await setup(PAID, {
+      answers: {
+        '/api/agent/prohibitions': [200, { groups: NEVER }],
+        '/api/agent/usage': [200, { used: 340, limit: 1500, resets_at: null, spent: false }],
+        '/api/agent/settings': [200, { level: 'deep' }],
+      },
+    });
+    await m.reopen();
+    await m.result('agent.settings.get', { level: 'normal' });
+    const asked = () => m.sent().filter((call) => call.path === '/api/agent/usage').length;
+    const before = asked();
+    await m.find('agent-level-deep').trigger('click');
+    await flush();
+    expect(asked()).toBe(before + 1);
   });
 
   it('the business of ERPlora, whose plan carries no figure, sees its month too', async () => {

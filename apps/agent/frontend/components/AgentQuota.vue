@@ -23,11 +23,11 @@ const figure = computed(() => {
   const format = new Intl.NumberFormat(locale.value);
   return t('agent.quota.figure', { used: format.format(usage.value.used), limit: format.format(usage.value.limit) });
 });
-const status = computed(() =>
-  usage.value && usage.value.used >= usage.value.limit
-    ? { tone: 'danger' as const, label: t('agent.quota.spent') }
-    : undefined,
-);
+const status = computed(() => {
+  if (!usage.value?.spent) return undefined;
+  const none = usage.value.used >= usage.value.limit;
+  return { tone: 'danger' as const, label: t(none ? 'agent.quota.spent' : 'agent.quota.oneNormal') };
+});
 
 function read(): void {
   failed.value = false;

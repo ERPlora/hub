@@ -565,6 +565,7 @@
     "events": {
       "agent__assignment__assigned": "se asigna el agente a una app",
       "agent__assignment__unassigned": "se quita el agente de una app",
+      "agent__settings__updated": "cambia cuánto piensa el agente",
       "base__hub__registered": "se da de alta el negocio",
       "base__hub__state_applied": "el negocio se pone al día desde erplora.com",
       "base__hub__cancelled": "se da de baja el negocio",
@@ -1073,6 +1074,8 @@
       "agent__assignment__assign": "Asignar el agente a una app",
       "agent__assignment__list": "Consultar las apps donde trabaja el agente",
       "agent__assignment__unassign": "Quitar el agente de una app",
+      "agent__settings__get": "Consultar cuánto piensa el agente",
+      "agent__settings__update": "Elegir cuánto piensa el agente",
       "agent__plan__get": "Consultar si el plan incluye el agente",
       "agent__usage__get": "Consultar las respuestas del agente de este mes",
       "agent__prohibition__list": "Consultar lo que el agente no hace nunca",
