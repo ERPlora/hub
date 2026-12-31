@@ -3793,11 +3793,15 @@ Pasos:
      de un correo, las hojas de factura y presupuesto y el cuaderno de un informe) abre este; una conversación del otro
      que siguiera abierta no continúa: empieza una nueva.
   2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los datos
-     y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas.
+     y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Si lo que pide es de una app
+     que el negocio tiene apagada, se lo dice y le indica que se enciende en Apps › «Añadir apps», sin hacerlo con otra
+     app.
   3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?»: una frase que dice lo que se va a hacer y, debajo,
      cada dato que se va a mandar en su línea, con las fechas y las horas en el idioma de la persona, para comprobar
      que coinciden. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo tiene que
-     aprobar un responsable, se le pide aquí mismo (BASE-F100).
+     aprobar un responsable, se le pide aquí mismo (BASE-F100). Un mensaje que manda el asistente (una respuesta del
+     Chat, un WhatsApp) sale una sola vez aunque repita el cambio tras un fallo de la red: como en las pantallas, el Hub
+     pone la clave que evita el envío doble, y la tarjeta no la enseña.
   4. Si adjunta un fichero y pide guardarlo donde una pantalla lo admite (en Archivos, la factura de un cargo de
      Gastos), el cambio lo lleva entero, y la tarjeta dice su nombre y su tamaño.
   5. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),

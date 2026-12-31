@@ -13,7 +13,9 @@ import type { Router } from 'vue-router';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { type AskApproval, questionOf, withApproval } from './approval';
+import { appsOff } from './assistant-apps-off';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
+import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { writeCard } from './assistant-card';
 import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
@@ -127,6 +129,8 @@ async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
 export function assistantBrowser({ me, router, catalog }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
   /** Made once: they keep the numbers of the last reading of the screen from one round to the next. */
   let onScreen: AssistantPageTool[] | undefined;
+  const attempts = attemptKeys();
+  const offLine = appsOff();
 
   const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
   const named = (name: unknown) => operationNamed(name, offered());
@@ -147,9 +151,13 @@ export function assistantBrowser({ me, router, catalog }: AssistantPage, ask?: A
     if (typeof summary !== 'string' || !summary.trim()) {
       throw new Error('The write needs `summary`, the sentence the person reads on the card: nothing was done. Call it again with it.');
     }
-    const shown = { ...asked, input: withAttachments(asked.input, files, attachedName) };
+    const keyed = attempts.keyed(asked);
+    const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
     const { accepted } = await confirm(writeCard(shown, summary, businessZoneNow(client)));
-    return accepted ? called(client, { ...asked, input: withAttachments(asked.input, files, attachedContent) }, ask) : cancelled(asked);
+    if (!accepted) return cancelled(asked);
+    const reply = await called(client, { ...asked, input: withAttachments(keyed, files, attachedContent) }, ask);
+    attempts.ended(asked, reply);
+    return reply;
   }
 
   async function described(client: LiveClient, { app, operations }: Record<string, unknown>) {
@@ -168,7 +176,8 @@ export function assistantBrowser({ me, router, catalog }: AssistantPage, ask?: A
     async context(client) {
       const session = me();
       const operations = offered();
-      const index = [catalog ? await catalogIndex(client) : operationIndex(operations), screenIndex(session?.menu ?? [])].filter(Boolean).join('\n\n');
+      const told = catalog ? await catalogIndex(client) : operationIndex(operations);
+      const index = [told, screenIndex(session?.menu ?? []), await offLine(client, session)].filter(Boolean).join('\n\n');
       return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), catalog ? CONTRACTS_TOLD.rule : undefined), index, operations };
     },
     tools: (client) => [...hubTools(client), ...(onScreen ??= screenTools(router()))],
