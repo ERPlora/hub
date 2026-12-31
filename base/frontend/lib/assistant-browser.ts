@@ -27,6 +27,7 @@ import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
 import { readFile } from './assistant-read-file';
+import { doneFromChat, fromChat } from './assistant-not-from-chat';
 import { cutResult } from './assistant-result-cut';
 import { Drafts } from './screen/drafts';
 import { screenTools } from './screen/tools';
@@ -181,8 +182,8 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   const appsLines = appsTold();
   const marksOf = answerMarks();
 
-  const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
-  const named = (name: unknown) => operationNamed(name, offered());
+  const offered = () => fromChat(operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label)));
+  const named = (name: unknown) => doneFromChat(operationNamed(name, offered()));
 
   const askedOf = (args: Record<string, unknown>, kind: Asked['kind']) => askedAs(named(args.operation), { ...args, kind }, me());
 

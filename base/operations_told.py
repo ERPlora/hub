@@ -14,6 +14,7 @@ from django.conf import settings
 from live.assistant import is_money
 from live.errors import NotFound, OperationError
 
+from base.assistant.tools import NOT_FROM_CHAT
 from base.operations_catalog import INDEX
 
 #: The most characters of contracts told at once.
@@ -60,12 +61,13 @@ class Catalog:
 
     @cached_property
     def _apps(self) -> dict[str, dict[str, bool]]:
-        """The operations with a route of each app, sorted, and whether each one writes."""
+        """The operations with a route of each app that may be done from the chat, sorted, and whether each one writes."""
         return {
             app: {
                 f"{app}.{entity}.{action}": action in actions["writes"]
                 for entity, actions in entities.items()
                 for action in sorted({*actions["reads"], *actions["writes"]} - {*actions["without_route"]})
+                if f"{app}.{entity}.{action}" not in NOT_FROM_CHAT
             }
             for app, entities in self._file(INDEX).items()
         }

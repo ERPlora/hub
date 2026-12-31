@@ -3908,7 +3908,11 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
+<<<<<<< HEAD
 <!-- from WORKBOOK.md sha256:c61230f4a3d5 -->
+=======
+<!-- from WORKBOOK.md sha256:d23c43003aa8 -->
+>>>>>>> assistant-browser-not-from-chat
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3957,7 +3961,8 @@ Steps:
      What it did on the screen counts as done: "No action was completed in this answer…" (BASE-F99) does not show under
      that answer.
   6. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
-     tells them so.
+     tells them so. Emptying the business and downloading a copy of its data it never does, not for the owner either: the
+     person does them, in Settings › Data and backups.
   7. If they ask for a file («Sácame la carta entera en un CSV», an invoice's PDF, a list in Excel), «Download» with the
      file's name shows under the answer: the same file its screen's button gives, saved as any download (BASE-F112).
      The assistant says it is there, without pasting its content into the chat.

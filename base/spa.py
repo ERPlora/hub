@@ -40,6 +40,7 @@ from base import assistant_catalog_mode, public_home, queries, saas_store, table
 from base.attempt_fields import attempt_fields
 from base.access import CREDENTIAL_SESSION_KEY
 from base.assistant import browser_mode, server_chat
+from base.assistant.tools import NOT_FROM_CHAT
 from base.auth import SAAS_PANEL_PATH, saas_url
 from base.models.sessions import SessionOwner
 from base.operations import HostScopeResolver
@@ -137,6 +138,8 @@ def shell(request: HttpRequest, *, blocks: dict | None = None) -> HttpResponse:
         if extra_json[HUB_HOME_ID]["assistant_browser"]:
             # The field of each write that is the key of its attempt, which that assistant puts as a screen does.
             extra_json[HUB_HOME_ID]["attempt_keys"] = attempt_fields()
+            # What it neither offers nor runs: the person does it on its screen.
+            extra_json[HUB_HOME_ID]["not_from_chat"] = sorted(NOT_FROM_CHAT)
         widgets = _widgets(request)
         if widgets is not None:
             extra_json[WIDGET_LIST_ID] = widgets
