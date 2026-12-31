@@ -38,6 +38,8 @@ const discardCommand = useCommand('expense.expense.discard');
 const { removingHere, removing, backToList } = useRemovedPage('/expense/expenses', () => props.id);
 /** Discarded here, the live notice that the expense is gone is that discard, not a failure to load it. */
 const loadFailed = computed(() => live.status.value === 'error' && !(removingHere.value && live.error.value?.code === 'not_found'));
+/** A link to no expense: none has its id, or its id is not one (a link copied wrong). Retrying brings none back. */
+const gone = computed(() => ['not_found', 'invalid_payload'].includes(live.error.value?.code ?? ''));
 const readCommand = useCommand('expense.reading.retry');
 const draft = ref<ExpenseDraft>();
 const synced = ref('');
@@ -60,6 +62,8 @@ const current = computed(() => locallySaved.value?.id === props.id ? locallySave
 const dirty = computed(() => draft.value !== undefined && JSON.stringify(draft.value) !== synced.value);
 useUnsavedScreen(dirty);
 const readonly = computed(() => !canManage.value || (current.value?.status !== 'to_review' && !editing.value));
+/** Not confirmed yet, its review discards it, also while its document is still being read. */
+const discardable = computed(() => current.value?.status === 'to_review' || current.value?.status === 'reading');
 const pending = computed(() => update.pending.value || confirmCommand.pending.value || paidCommand.pending.value || discardCommand.pending.value || readCommand.pending.value);
 /** The refusal of the last try, saving or confirming: the form takes each reason away once its field is corrected. */
 const refusal = computed(() => update.error.value ?? confirmCommand.error.value);
@@ -293,8 +297,11 @@ function onEnter(event: KeyboardEvent): void {
       tone="danger"
       :heading="$t('expense.review.loadError')"
     >
-      {{ live.error.value?.message }}
-      <ion-button @click="live.refresh()">
+      {{ gone ? $t('expense.review.gone') : live.error.value?.message }}
+      <ion-button
+        v-if="!gone"
+        @click="live.refresh()"
+      >
         {{ $t('expense.live.retry') }}
       </ion-button>
     </InlineFeedback>
@@ -387,12 +394,12 @@ function onEnter(event: KeyboardEvent): void {
       </div>
     </div>
     <template
-      v-if="canManage && !complete && (current?.status === 'to_review' || editing)"
+      v-if="canManage && !complete && (discardable || editing)"
       #footer
     >
       <ion-footer class="ion-no-border expense-review__actions">
         <ion-button
-          v-if="current?.status === 'to_review'"
+          v-if="discardable"
           fill="clear"
           color="danger"
           data-testid="expense-discard"
@@ -411,6 +418,7 @@ function onEnter(event: KeyboardEvent): void {
           {{ $t('expense.review.cancel') }}
         </ion-button>
         <ion-button
+          v-if="current?.status !== 'reading'"
           fill="outline"
           data-testid="expense-save"
           :disabled="pending"

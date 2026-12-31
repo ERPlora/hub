@@ -12,7 +12,7 @@ from apps.expense.events import SETTINGS_UPDATED
 from apps.expense.models import Settings
 from apps.expense.queries.settings import settings_row
 from apps.expense.schemas.settings import SettingsOut, SettingsPatchIn
-from apps.invoice.services.emails import NOT_A_SENDER
+from apps.invoice.queries.emails import NOT_A_SENDER
 from base import business_mail
 from base.queries.people import acting_name
 

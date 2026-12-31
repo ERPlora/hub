@@ -67,7 +67,7 @@ class IssuerOut(IntraEuOperatorOut, PaymentDetailsOut):
     province: str
     country: str
     address_line: str
-    source: str
+    source: str = Field(json_schema_extra={"enum": ["manual", "saas"], "choices_of": "invoice.issuer_source"})
     synced_version: int | None
     synced_at: dt.datetime | None
     updated_at: dt.datetime | None

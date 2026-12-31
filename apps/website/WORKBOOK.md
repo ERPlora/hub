@@ -211,8 +211,8 @@ subida (WEBSITE-F04); la dirección donde se sirven la pone el servidor.
 Sale: el borrador guardado; los clientes no ven nada hasta publicar (WEBSITE-F07). Aviso `website.site.updated`
 (solo si algo cambió). El WhatsApp se guarda con el prefijo de su país: uno escrito sin él («600 000 111») es un número
 del país del negocio (+34 600 000 111 en España).
-Si falla: «No se pudo guardar la página web» y el motivo bajo cada campo (el de un horario, bajo su día), hasta que se corrige ese campo, sin perder lo escrito. Al
-pulsar **Guardar** o **Publicar**, la página va al primer campo rechazado y despliega su sección si estaba plegada; cuando el
+Si falla: «No se pudo guardar la página web» y el motivo bajo cada campo (el de un horario, bajo su día), hasta que se corrige ese campo, sin perder lo escrito; un
+motivo que ya sale bajo su campo no se repite en el aviso de arriba, que entonces no sale. Al pulsar **Guardar** o **Publicar**, la página va al primer campo rechazado y despliega su sección si estaba plegada; cuando el
 borrador se guarda solo, la página no se mueve. Los motivos: textos demasiado
 largos, un enlace que no empieza por https, «Escribe un teléfono: números, espacios y, si quieres, un + delante.»,
 «No es un número válido del país del negocio: revisa las cifras o escríbelo con el prefijo de su país (+44…).» (el

@@ -38,6 +38,12 @@ test('e2e-decimal-points: a comma, thousands, a version, a date, an address, a d
   expect(await pageOf(page, '<input type="number" step="0.1" value="6.5"><input type="hidden" value="6.5">')).toEqual([]);
 });
 
+test('e2e-decimal-points: a version its term names keeps its point; an amount beside it, or under another term, is named', async ({ page }) => {
+  const declared = '<dl><dt>Versión del sistema de facturación <code>Version</code></dt><dd>2.0</dd><dt>Importe <code>ImporteTotal</code></dt><dd>5.90 €</dd></dl>';
+  expect(await pageOf(page, declared)).toEqual(['5.90 €']);
+  expect(await pageOf(page, '<dl><dt>Versión del sistema</dt><dd>5.90 €</dd><dt>Descuento</dt><dd>2.0</dd></dl>')).toEqual(['5.90 €', '2.0']);
+});
+
 test('e2e-decimal-points: only what `within` matches is read', async ({ page }) => {
   await page.setContent('<p>6.5</p><div class="window">3.2</div>');
   expect(await pointedDecimals(page, '.window')).toEqual(['3.2']);

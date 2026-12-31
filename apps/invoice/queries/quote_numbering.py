@@ -2,7 +2,7 @@
 born with. Apart from the invoice series: none of them is read."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.invoice import fiscal
 from apps.invoice.models_quote import DEFAULT_PREFIX, QuoteSeries
@@ -71,10 +71,10 @@ def get_quote_numbering(ctx: OperationContext, params: QuoteNumberingGetIn) -> d
     permission="invoice.manage_series",
     input=QuoteNumberingPreviewIn,
     output=QuoteNumberingOut,
-    ai=INTERNAL,
 )
 def preview_quote_numbering(ctx: OperationContext, params: QuoteNumberingPreviewIn) -> dict:
-    """«Quote numbering»'s next number with the prefix and the format typed in it, WITHOUT using it nor saving anything."""
+    """The number the next quote would get with a prefix and a format still to be saved: it neither uses the number nor
+    saves anything."""
     year = business_today().year
     current = QuoteSeries.objects.filter(year=year).values_list("current_number", flat=True).first() or 0
     return numbering_row(year, {"prefix": params.prefix, "format": params.format}, current)

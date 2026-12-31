@@ -2,22 +2,22 @@
 for as it is written. Saving the document prices its items by these same rules (``manual_figures.item_key``)."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.invoice.schemas.category_rates import CategoryRatesIn, CategoryRatesOut
 from apps.tax.queries.resolution import resolve_tax
 
 
-# Not an assistant tool: what the invoice's sheet reads while it is written.
 @operation(
     "invoice.invoice.category_rates",
     kind="query",
     permission="invoice.add_invoice",
     input=CategoryRatesIn,
     output=CategoryRatesOut,
-    ai=INTERNAL,
 )
 def category_rates(ctx: OperationContext, params: CategoryRatesIn) -> dict:
+    """The rate and the equivalence surcharge that tax categories, by their keys, give an item of an invoice on its date:
+    today's without one, and none where no tax rule applies that day."""
     return {"rates": [_rate(key, resolve_tax(category_key=key, on=params.date)) for key in params.categories]}
 
 

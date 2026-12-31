@@ -305,7 +305,9 @@ test('who waits and a number to reconnect are said, and go by themselves', async
   pushChannel({ status: 'connected' });
   receive(waiting, 'Hola, ¿abrís el sábado?', `${PREFIX}Dani ${Date.now().toString(36)}`);
   receive(opened, '¿Me dais hora el lunes?', `${PREFIX}Fina ${Date.now().toString(36)}`);
-  receive(answered, 'Gracias por todo', `${PREFIX}Eva ${Date.now().toString(36)}`);
+  // A minute ago: what leaves the phone within seconds of her message is taken for its away message, not an answer.
+  const thanked = new Date(Date.now() - 60_000).toISOString();
+  receive(answered, 'Gracias por todo', `${PREFIX}Eva ${Date.now().toString(36)}`, { sent_at: thanked });
   receive(answered, 'A ti, Eva.', `${PREFIX}Eva`, { direction: 'outbound' });
   await login(page, A, '/whatsapp_inbox/inbox');
   await searchInbox(page, '69900');

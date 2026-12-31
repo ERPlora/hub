@@ -6,6 +6,7 @@ from decimal import Decimal
 from ninja import Field, Schema
 
 from apps.invoice.schemas.blocks import MAX_ROWS
+from apps.tax.schemas.references import ITS_TAX_CATEGORY
 
 
 class CategoryRatesIn(Schema):
@@ -14,7 +15,7 @@ class CategoryRatesIn(Schema):
 
 
 class CategoryRateOut(Schema):
-    tax_category_key: str
+    tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
     tax_rate: Decimal | None = Field(description="Its rate that day, %; none when it has no rule that day.")
     surcharge_rate: Decimal = Field(description="Its equivalence surcharge that day, %, on top of the rate; 0 without one.")
 

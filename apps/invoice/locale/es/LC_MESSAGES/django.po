@@ -1810,3 +1810,15 @@ msgstr ""
 "El presupuesto %(number)s ya está guardado, tal como estaba antes de tus "
 "últimos cambios. Ábrelo en Presupuestos: si vuelves a guardar, saldrá otro "
 "presupuesto."
+
+#: schemas/document_templates.py
+msgid "File name"
+msgstr "Nombre del archivo"
+
+#: schemas/document_templates.py
+msgid "File type"
+msgstr "Tipo de archivo"
+
+#: schemas/document_templates.py
+msgid "Logo"
+msgstr "Logo"
