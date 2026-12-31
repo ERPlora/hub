@@ -2,7 +2,7 @@
 // Spanish: from a bar with its group's price list to one without, and back. Each line takes the new customer's price,
 // the one its row in the catalog shows, and what the order says on screen (the line and the total without VAT) is what
 // is saved, also in a pending order opened to change after a price went up; prices that could not be read say so, with
-// «Reintentar», and hold the order until they are. Every row carries the run's tag; the orders go away after the file.
+// «Reintentar» in view where the order opens (on a phone, its window), and hold the order until they are. Every row carries the run's tag; the orders go away after the file.
 // flow: SALES_ORDER-F01 SALES_ORDER-F02 SALES_ORDER-F05 SALES_ORDER-F10
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -45,13 +45,15 @@ async function rowPriceOf(page: Page, productId: string): Promise<string> {
   return plain(await price.textContent());
 }
 
-/** Puts down three boxes of `productId` for `first` and changes the customer to `then`: the price the row of the catalog
- *  shows for `then`, and the order with its line. */
-async function changeCustomer(page: Page, productId: string, first: Customer, then: Customer) {
+/** Puts down three boxes of `productId` (and of each of `more`) for `first` and changes the customer to `then`: the price
+ *  the row of the catalog shows for `then`, and the order with its line. */
+async function changeCustomer(page: Page, productId: string, first: Customer, then: Customer, more: string[] = []) {
   await page.goto(`${A}/sales_order/new`);
   await pickCustomer(page, first);
-  await catalogRow(page, productId);
-  for (let box = 0; box < 3; box++) await hook(page, `sales-order-product-${productId}-quantity-plus`).click();
+  for (const id of [productId, ...more]) {
+    await catalogRow(page, id);
+    for (let box = 0; box < 3; box++) await hook(page, `sales-order-product-${id}-quantity-plus`).click();
+  }
   await hook(page, 'sales-order-change-customer').click();
   await pickCustomer(page, then);
   const rowPrice = await rowPriceOf(page, productId);
@@ -100,12 +102,17 @@ async function changeAtTodaysPrice(page: Page, context: BrowserContext, productI
   expect(lineAmount).not.toBe(plain(euros(pending.lines[0].amount)));
 }
 
-/** The prices for `then` fail once: the order says so with «Reintentar» and cannot be saved until they are read. */
-async function failAndRetry(page: Page, productId: string, first: Customer, then: Customer, flow: string) {
+/** The prices for `then` fail once: the order says so with «Reintentar», in view as it opens, and cannot be saved until
+ *  they are read. */
+async function failAndRetry(page: Page, productId: string, first: Customer, then: Customer, flow: string, more: string[] = []) {
   const prices = '**/api/sales_order/prices**';
   await page.route(prices, (route) => route.fulfill({ status: 500, json: { error: { code: 'server_error', message: 'Sin conexión' } } }));
-  const { rowPrice, panel, line } = await changeCustomer(page, productId, first, then);
+  const { rowPrice, panel, line } = await changeCustomer(page, productId, first, then, more);
   await expect(hook(panel, 'sales-order-prices-failed')).toContainText('No se pudieron cargar los precios de este cliente');
+  // A window starts where it puts the focus once it has opened: what is in view is judged from there.
+  if (await panel.evaluate((el) => el.matches('ion-modal'))) await expect.poll(() => panel.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  await expect(hook(panel, 'sales-order-prices-failed')).toBeInViewport();
+  await expect(hook(panel, 'sales-order-prices-retry')).toBeInViewport({ ratio: 1 });
   await expect(hook(panel, 'sales-order-save')).toHaveJSProperty('disabled', true);
   await snapOrder(page, flow);
 
@@ -136,3 +143,15 @@ for (const { label: width, ...viewport } of THREE_SIZES) {
     await context.close();
   });
 }
+
+// The order's window on a low phone opens on its lines, taller than the screen with two products: the notice above them
+// was out of view, and «Guardar pedido» and «Entregar y facturar» looked off for no reason (hub#4087).
+test('the prices that could not be read are in view as the order opens on a low phone', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { context, page } = await signedInSpanish(browser, { width: 375, height: 667 }, '/sales_order/new');
+  const tag = `375-${Date.now().toString(36)}`;
+  const shop = await shopFor(context, tag);
+  const other = await customerWithoutGroup(context, tag);
+  await failAndRetry(page, shop.beer.id, shop.bar, other, 'F02-change-customer-prices-failed-375', [shop.loin.id]);
+  await context.close();
+});

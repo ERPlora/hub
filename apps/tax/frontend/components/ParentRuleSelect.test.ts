@@ -58,6 +58,20 @@ describe('ParentRuleSelect (TAX-F06)', () => {
     expect(s.params(OP)[0]).toMatchObject({ rate_pct: '0' });
   });
 
+  it('a region still being typed is not sent: «E», «ES» and «ES-» ask nothing again, the whole code does', async () => {
+    const s = await setup();
+    const changes = s.net.changes.length;
+    for (const region of ['E', 'ES', 'ES-']) {
+      await s.wrapper.setProps({ region });
+      await s.reopen();
+    }
+    expect(s.net.changes.length).toBe(changes);
+    expect(s.params(OP)[0]).not.toHaveProperty('region_code');
+    await s.wrapper.setProps({ region: 'es-cn' });
+    await s.reopen();
+    expect(s.params(OP)[0]).toMatchObject({ region_code: 'es-cn' });
+  });
+
   it('with no root to offer it stays disabled and says why under itself (TAX-F06), not while it still asks', async () => {
     const s = await setup();
     expect([s.select().disabled, s.select().helperText]).toEqual([true, undefined]);

@@ -319,8 +319,8 @@
       "saved": "Settings saved",
       "workday": "Default working day",
       "fields": {
-        "default_work_start": "Working day starts (HH:MM)",
-        "default_work_end": "Working day ends (HH:MM)",
+        "default_work_start": "Working day starts",
+        "default_work_end": "Working day ends",
         "default_break_duration": "Break duration (minutes)"
       },
       "hints": {

@@ -37,9 +37,10 @@ UNSUPPORTED = _("A statement is read from a PDF or a photo; an Excel or a CSV is
     input=ExpenseUploadIn,
     output=StatementUploadOut,
     expose_api=True,
-    ai=INTERNAL,
 )
 def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
+    """Uploads a bank statement from its PDF or its photo: its debits are read apart and matched with the expenses. An
+    Excel or a CSV is imported on the bank's screen instead."""
     with translation.override(ctx.language):
         raw = decoded(data.content_base64)
         refuse_too_large(raw)

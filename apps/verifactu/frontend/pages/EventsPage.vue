@@ -34,7 +34,7 @@ const table = useServerTable('verifactu.event.list', {
   filters: (): Partial<EventListIn> => filterParams(filters.value),
   narrowed: () => filtersInUse(filters.value) > 0,
 });
-const { data: result, status, error, refresh } = table;
+const { data: result, status, pending, error, refresh } = table;
 const blocked = computed(() => blockingError(error.value));
 /** What the server refused (a 422 of the list) and a day «until» before its «from», under each filter: the rows stay. */
 const filterErrors = computed<Record<string, string>>(() => ({
@@ -108,7 +108,7 @@ function open(row: EventOut): void {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('verifactu.events.entity.one'), many: $t('verifactu.events.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :search-placeholder="$t('verifactu.events.search')"
       :labels="{ loading: $t('verifactu.events.loading'), loadError: $t('verifactu.events.loadError'), retry: $t('verifactu.live.retry') }"

@@ -26,7 +26,7 @@ from apps.customer.queries.reads import find_customer
 from apps.service.models.catalog import Service
 from apps.staff.models import Member
 from apps.staff.queries.reads import resolve_member
-from base.business import business_zone
+from base.business import business_zone, time_text
 from base.queries.people import acting_name
 
 #: Run only by the platform (events.py): outside ``appointment.*``, so no role and no API key holds it.
@@ -65,10 +65,6 @@ def _actor(ctx: OperationContext) -> str:
 
 def _wall_text(moment: dt.datetime) -> str:
     return moment.astimezone(business_zone()).isoformat()
-
-
-def _short(moment: dt.datetime) -> str:
-    return f"{moment.astimezone(business_zone()):%d/%m %H:%M}"
 
 
 def _refuse_with_open_check(appointment: Appointment) -> None:
@@ -213,7 +209,7 @@ def _judge(  # noqa: PLR0913
         touched = conflicts_of(agenda, start, end)
         if touched:
             names = ", ".join(
-                f"{item['number']} {item['customer_name']} ({item['start']:%H:%M}–{item['end']:%H:%M})"
+                f"{item['number']} {item['customer_name']} ({time_text(item['start'].time())}–{time_text(item['end'].time())})"
                 for item in touched
             )
             raise Conflict(

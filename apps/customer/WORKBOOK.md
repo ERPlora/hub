@@ -663,7 +663,8 @@ Pantalla: Buscador de cliente del TPV
 Pasos:
 1. En la pantalla de venta toca «Asignar cliente». Si el negocio exige cliente, al cobrar sin él el
    buscador se abre solo.
-2. El buscador enseña las 20 primeras fichas por nombre; al escribir busca como CUSTOMER-F02.
+2. Cada vez que se abre, el buscador empieza vacío y enseña las 20 primeras fichas por nombre: lo que se
+   buscó o se dio de alta en la venta anterior no se queda escrito. Al escribir busca como CUSTOMER-F02.
 3. Toca la ficha: el botón pasa a enseñar su nombre y la venta recibe una COPIA de sus datos
    fiscales (nombre, NIF, dirección y país).
 4. **Quitar cliente** deja la venta sin cliente. Al cobrar, aparcar, dejar en la mesa o eliminar la
@@ -1468,6 +1469,9 @@ El componente `CustomerSearch` de Clientes (Venta lo importa por su ruta, de los
   `customer_id`, `customer_name`, `customer_tax_id`, `customer_address` («calle, CP ciudad, país», en el
   idioma de la página) y `customer_country` (código ISO de dos letras, o vacío). `null` = sin cliente.
 - `v-model:open` (opcional): abre y cierra el buscador; Venta lo pone a `true` cuando exige cliente y no hay.
+- `@did-dismiss` (opcional): Ionic ya ha cerrado la ventana del buscador. Una pantalla que quita el buscador con lo
+  que se eligió (la Bandeja de WhatsApp, cuando la conversación ya tiene ficha) lo deja en la página hasta entonces
+  (`useWindowMount`): quitado mientras Ionic aún cierra la ventana, la página lanza un error.
 - El botón dice «Asignar cliente» o el nombre del cliente. El buscador (un `ion-modal`) busca por nombre,
   teléfono o email entre las 20 primeras fichas, en vivo, y distingue «buscando», «sin resultados»,
   «caído» (con «Reintentar») y «sin permiso». Al elegir lee la ficha entera (`customer.customer.detail`);

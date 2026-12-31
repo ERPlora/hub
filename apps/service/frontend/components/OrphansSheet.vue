@@ -19,7 +19,7 @@ const money = useBusinessMoney();
 const zone = useBusinessZone();
 
 const table = useServerTable({ sort: '-customer_deleted_at' });
-const { data: result, status, error, refresh } = useLiveList('service.grant.list_orphans', () => ({}), () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('service.grant.list_orphans', () => ({}), () => table.windows.value);
 
 function left(orphan: OrphanOut): string {
   if (orphan.remaining === null) return t('service.orphans.unlimited');
@@ -50,7 +50,7 @@ const columns = computed<DataTableColumn<OrphanOut>[]>(() => [
       :page="table.page.value"
       :page-size="table.pageSize.value"
       :entity-label="{ one: t('service.orphans.entity.one'), many: t('service.orphans.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' ? error?.message || t('service.orphans.error') : undefined"
       :labels="{ loadError: t('service.orphans.error'), retry: t('service.live.retry') }"
       :columns="columns"

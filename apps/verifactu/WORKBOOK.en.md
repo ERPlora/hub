@@ -939,7 +939,7 @@ Out: the submission and its answer (it announces `verifactu.record.transmitted`)
 If it fails: with no gateway, "It cannot be sent now: ERPlora's sending gateway is not configured on this server. It
 stays in the queue and goes out as soon as it can."; already accepted or rejected, "This record is not in the queue:
 it is already in the AEAT, or the AEAT rejected it."; with the AEAT's wait under
-way, for example "The AEAT asked to wait: it goes out by itself at 12:05."; if its chain is being sent at that moment,
+way, for example "The AEAT asked to wait: it goes out by itself at 12:05 PM."; if its chain is being sent at that moment,
 "This chain is being sent right now: try again in a moment.". It never says "accepted" without an answer.
 Involved: VERIFACTU-F15
 

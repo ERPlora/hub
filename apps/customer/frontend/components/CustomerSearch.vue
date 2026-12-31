@@ -81,6 +81,8 @@ const props = defineProps<{
 }>();
 const value = defineModel<CustomerSnapshot | null>({ default: null });
 const open = defineModel<boolean>('open', { default: false });
+/** Ionic has closed the window: a screen that takes the search out with what was picked waits for it (useWindowMount). */
+const emit = defineEmits<{ didDismiss: [] }>();
 
 const client = useLiveClient();
 const session = useSession();
@@ -97,8 +99,11 @@ const reading = ref(false);
 // A term made only of a phone's characters is a phone (the product's rule).
 const looksLikePhone = (text: string): boolean => /^[+\d][\d\s().-]{5,}$/.test(text.trim());
 
+// The component stays mounted on the till between sales: each opening starts over the first cards by
+// name, never with what the sale before typed (hub#5440).
 watch(open, (isOpen) => {
   if (!isOpen) return;
+  term.value = '';
   failure.value = '';
   quickOpen.value = false;
 });
@@ -226,7 +231,7 @@ async function useMatch(match: { id: string; name: string }): Promise<void> {
     :can-dismiss="canDismiss"
     data-testid="customer-search-modal"
     :aria-label="$t('customer.pos.choose')"
-    @did-dismiss="open = false"
+    @did-dismiss="open = false; emit('didDismiss')"
   >
     <ion-header>
       <ion-toolbar>

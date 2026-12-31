@@ -1533,7 +1533,8 @@ Actor: propietario, administrador
 Pantalla: Ajustes · Datos y copias (Exportar)
 Pasos:
   1. En «Exportar», bajo «Apps» («Elige qué apps registra el archivo y si sus datos viajan con él.»), una fila
-     por app encendida con dos casillas, «App» y «Datos». Vienen todas con la app marcada y sin datos; una app
+     por app encendida, por orden alfabético (la tilde no cambia el sitio de la letra: «Página web» va entre «Mesas» y
+     «Personal»), con dos casillas, «App» y «Datos». Vienen todas con la app marcada y sin datos; una app
      cuyos datos no viajan en el archivo (solo historial, personas, datos fiscales, ajustes o lo ligado a algo de
      fuera) dice «Sus datos no viajan en el archivo», y una sin datos propios, «Nada propio que copiar».
   2. Desmarcar la app desmarca sus datos. «Seleccionar todo» marca todas las apps y los datos que viajan: los de
@@ -1726,8 +1727,8 @@ Pasos:
      lateral y la dirección de la pestaña le dice que no tiene acceso.
 Entra: la versión que corre y cuándo se publicó.
 Sale: nada guardado.
-Si falla: «No se pudo consultar el sistema» — «Las métricas y los registros no están disponibles ahora. Puedes
-volver a intentarlo.» con «Reintentar».
+Si falla: debajo del título y a lo ancho de la pestaña, «No se pudo consultar el sistema» — «Las métricas y los
+registros no están disponibles ahora. Puedes volver a intentarlo.» con «Reintentar»; las novedades siguen debajo.
 Implicados: BASE-F39, BASE-F116
 
 ### BASE-F42 Ver el registro de sucesos del sistema
@@ -2573,7 +2574,7 @@ pieza con la que la página lee un PDF, una hoja o un documento puede no llegar:
 misma carpeta y ya con la versión nueva, y el archivo se abre al pulsarlo otra vez; nunca dice que un archivo bueno está
 dañado. Si el servidor no responde, «No se pudo abrir el archivo» con «No llegó el contenido del archivo. Revisa la
 conexión e inténtalo de nuevo.».
-Implicados: CHAT-F03, BASE-F112 (dentro de la app)
+Implicados: CHAT-F03, EMAIL_INBOX-F10, BASE-F112 (dentro de la app)
 
 ### BASE-F75 Mover y renombrar un archivo o una carpeta
 Estado: hecho
@@ -3068,7 +3069,8 @@ Pasos:
   1. En la fila de la llave, «Rotar».
   2. «Rotar la API key» con ««Tienda online» recibe un token nuevo. El actual deja de funcionar de inmediato.»; confirma
      con «Rotar».
-  3. Sale el token nuevo, una sola vez, con «Copiar».
+  3. Sale «API key rotada» con el token nuevo, una sola vez, «Copia el token ahora» y «Copiar»: es la misma llave, con
+     su nombre y lo que puede hacer, y solo cambia su token.
 Entra: la llave.
 Sale: la llave con un token nuevo; el anterior deja de abrir nada al momento. Evento `base.api_key.rotated`.
 Si falla: «No se pudo rotar la API key.», «Esa key está revocada: no vuelve a funcionar.» o «Esa key ya no existe.
@@ -3813,12 +3815,19 @@ Pasos:
      toca es de otra pantalla o va dentro de una lista (el plato de un menú, la ausencia de un empleado, el medio de un
      cobro), y lo dice una vez: si va por su identificador y por su nombre, sale solo el registro que se toca. Un
      registro cuyo nombre la persona no puede leer sale con su identificador,
-     y una contraseña, tapada. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
+     y una contraseña, tapada. La frase va en el idioma de la persona, y un texto suyo que se guarda (un motivo, una nota)
+     va con sus palabras. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
      tiene que aprobar un responsable, se le pide aquí mismo (BASE-F100). Un mensaje que manda el asistente (una respuesta del
      Chat, un WhatsApp) sale una sola vez aunque repita el cambio tras un fallo de la red: como en las pantallas, el Hub
      pone la clave que evita el envío doble, y la tarjeta no la enseña. Una acción que su app marca como peligrosa
      (borrar un producto o la ficha de un cliente) no se confirma con un clic: como en BASE-F98, pide escribir
-     CONFIRMAR o, si nombra los registros uno a uno, cuántos son. Si no se puede saber si lo es, se pide igual.
+     CONFIRMAR o, si nombra los registros uno a uno, cuántos son. Si no se puede saber si lo es, se pide igual. Si su
+     app lo declara, antes dice, bajo «Lo que va a pasar», lo que va a hacer, como en BASE-F98: el Hub lo calcula para
+     esa persona con los datos que se van a mandar, sin hacer nada todavía; en una factura, el «Siguiente número» de su
+     serie, la «Fecha de emisión», la «Base imponible», el «Impuesto» y el «Total». Es una previsión: el número no
+     queda reservado, y la factura lleva el que le toca al emitirla. Si no se puede calcular (el registro ya no está, la
+     persona no puede verlo o la acción se rechazaría), no sale la tarjeta ni se hace nada, y el asistente cuenta por
+     qué.
   4. Si adjunta un fichero y pide guardarlo donde una pantalla lo admite (en Archivos, la factura de un cargo de
      Gastos), el cambio lo lleva entero, y la tarjeta dice su nombre y su tamaño.
   5. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
@@ -3830,8 +3839,14 @@ Pasos:
      cuadro, lo manda con su tarjeta y el cuadro queda vacío, como al pulsar «Enviar».
      Lo que hizo en la pantalla cuenta como hecho: debajo de esa respuesta no sale «En esta respuesta no se ha completado
      ninguna acción…» (BASE-F99).
-  6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
-     dice.
+  6. Lo que la persona no puede hacer con sus botones, el asistente tampoco. Sabe con qué rol habla y qué acciones de
+     las apps encendidas no le deja hacer ese rol, con quién puede (BASE-F100): si le pide una, no sale la tarjeta ni se
+     hace nada, y le dice en una frase que su rol no le deja y quién puede, como la pantalla al pulsar el botón. La que un
+     responsable puede aprobar sí sale con su tarjeta, que pide la aprobación. Lo que el Hub rechaza por otro motivo, el
+     asistente lo intenta y le dice por qué no se hizo.
+     Si su rol solo le deja ver lo suyo en una app (sus ventas, sus citas), el asistente lo sabe: de lo de otra persona
+     dice que solo puede ver lo suyo, nunca que la otra no tiene nada, y por las cifras del negocio, que su rol no le deja
+     verlas, nunca da las suyas como las del negocio.
   7. Si pide un fichero («Sácame la carta entera en un CSV», el PDF de una factura, una lista en Excel), bajo la
      respuesta sale «Descargar» con el nombre del fichero: el mismo que da el botón de su pantalla, que baja como
      cualquier descarga (BASE-F112). El asistente dice que lo tiene ahí, sin pegar su contenido en el chat.
@@ -3857,7 +3872,7 @@ Pasos:
   2. Recorre la plataforma como su dueño, en el móvil, la tableta y el ordenador, en español y en inglés: el Inicio
      con «Resumen» y «Actividad», «Mis apps» y la campana; «Añadir apps» y las pestañas de Apps («De pago» no sale
      mientras ninguna app se contrate aparte); las pestañas de Ajustes y las secciones de «Datos y copias»; Empleados, la ficha de una persona, los roles, las llaves y las
-     aprobaciones; las cinco pestañas de Sistema; Archivos; «Mi perfil»; una dirección que no existe; y el
+     aprobaciones; las cuatro pestañas de Sistema; Archivos; «Mi perfil»; una dirección que no existe; y el
      asistente, que se abre y contesta.
   3. En cada pantalla comprueba que carga sin error, que nada se sale por un lado y que no queda ningún texto en el
      otro idioma ni sin traducir.
@@ -5236,7 +5251,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   para esa transacción (PgBouncer en modo transacción); todas las demás siguen con los 30 s del clúster. Test:
   `base/tenancy/tests/test_limits.py`.
 - Pantallas: `base/frontend/pages/AppsPage.vue` (`/apps`, pestañas por hash `#all`/`#paid`;
-  reglas en `lib/apps.ts`), `SystemPage.vue` (`/system`, cinco pestañas por hash: ver «Sistema» abajo) y `AppGatePage.vue`, que monta la guarda de `lib/app-gate.ts` (`frontend/main.ts`: cada ruta
+  reglas en `lib/apps.ts`), `SystemPage.vue` (`/system`, cuatro pestañas por hash: ver «Sistema» abajo) y `AppGatePage.vue`, que monta la guarda de `lib/app-gate.ts` (`frontend/main.ts`: cada ruta
   de `apps/<id>/frontend/routes.ts` lleva `meta.app`; la página va por nombre en la misma dirección, como `NotInAppPage`
   del shell, y se comprueba también la primera dirección antes de montar). Pinta `AppBlockedPage.vue` cuando la app no
   está `on` en `base.session.me` y `NoAccessPage.vue` («Sin acceso», BASE-F118) cuando la entrada de menú más larga de

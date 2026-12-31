@@ -88,7 +88,7 @@ const OFF_FOR_NO_FIELD: Record<string, string> = {
   'apps/task/frontend/components/ComposeBox.vue#off · off: props.disabled || props.pending || !text.value.trim()': ONE_BOX,
   'apps/task/frontend/components/ProjectSheet.vue#busy || !newTask.trim() · busy: update.pending.value || createTask.pending.value': ONE_BOX,
   'apps/tax/frontend/pages/SettingsPage.vue#pending || !dirty · dirty: chosen.value !== undefined && chosen.value !== synced.value': UNCHANGED,
-  "apps/tip/frontend/pages/ReportPage.vue#!canExport · canExport: Boolean(onScreen.value.data.value && money.value) && !exporting.value · onScreen: (owing.value ? due : { data, status, error, refresh }) · owing: view.value === 'due'": `${PAGE_READING}, or the export is still running`,
+  "apps/tip/frontend/pages/ReportPage.vue#!canExport · canExport: Boolean(onScreen.value.data.value && money.value) && !exporting.value · onScreen: (owing.value ? due : { data, status, pending, error, refresh }) · owing: view.value === 'due'": `${PAGE_READING}, or the export is still running`,
   "apps/verifactu/frontend/components/RepresentationGrant.vue#!grant.linked || !issuerReady || send.pending.value · grant: answered.value ?? props.config.representation · issuerReady: props.config.issuer_nif.trim() !== ''": SAYS_SO,
   'apps/verifactu/frontend/components/RepresentationGrant.vue#downloading': STARTED,
   'apps/verifactu/frontend/pages/RecoveryPage.vue#!issuer || working · issuer: nif.value.trim() · working: validate.pending.value || query.pending.value || recover.pending.value || manual.pending.value': NO_ISSUER,

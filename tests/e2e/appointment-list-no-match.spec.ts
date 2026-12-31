@@ -18,7 +18,7 @@ const WEEK = `${A}/appointment/agenda?view=list&span=week&date=${DAY}`;
 const NONE_MATCH = 'Ninguna cita coincide con la búsqueda o el filtro.';
 
 const cleanUp = (): void => void psql(salonCleanUp(TAG).join('; '));
-/** The week's appointment the spec books: on a phone its row shows the time alone, so it is found by its id. */
+/** The week's appointment the spec books, found by its id. */
 let booked = '';
 
 test.beforeAll(async ({ browser }) => {

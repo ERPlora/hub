@@ -51,7 +51,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('modifier.group.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('modifier.group.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<GroupOut>[]>(() => [
@@ -171,7 +171,7 @@ function onAction({ actionId, row }: { actionId: string; row: GroupOut }): void 
       :total="result?.total ?? 0"
       v-bind="paging"
       :entity-label="{ one: $t('modifier.groups.entity.one'), many: $t('modifier.groups.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('modifier.groups.loadError') : undefined"
       :addable="canManage"
       :actions="actions"

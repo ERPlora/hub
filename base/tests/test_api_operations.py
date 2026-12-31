@@ -15,6 +15,8 @@ OPERATION_ROUTES = {
     ("GET", "/operations/describe", "base.operation.describe"),
     ("GET", "/operations/words", "base.operation.words"),
     ("GET", "/operations/name", "base.operation.name"),
+    ("GET", "/operations/reach", "base.operation.reach"),
+    ("GET", "/operations/preview", "base.operation.preview"),
 }
 
 
@@ -62,3 +64,27 @@ def test_an_employee_reads_the_name_of_a_record_a_write_takes_over_http(client, 
     beside = '/api/operations/name?operation=reservation.reservation.update&datum=table&value=4&beside={"zone":"Terraza"}'
     assert client.get(beside, HTTP_HOST=HOST).status_code == 200
     assert client.get("/api/operations/name?operation=online_order.delivery_zone.delete&datum=id", HTTP_HOST=HOST).status_code == 422
+
+
+@HUB_DB
+def test_an_employee_reads_what_their_role_reaches_and_a_stranger_nothing(client, make_user):
+    assert client.get("/api/operations/reach", HTTP_HOST=HOST).status_code in (401, 403)
+
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    reach = client.get("/api/operations/reach", HTTP_HOST=HOST).json()
+
+    assert reach["told"].startswith("You talk to the «Employee» of this business.")
+    assert "base.role.create" in reach["denied"]
+
+
+@HUB_DB
+def test_an_owner_reads_what_a_dangerous_write_will_do_over_http_and_why_it_cannot_be_read(client, make_user):
+    make_user("saas:3", host=A.key, role="hub_employee", first_name="Eva", email="eva@example.com")
+    client.force_login(make_user("ana", host=A.key, role="hub_owner"))
+    asked = '/api/operations/preview?operation=base.person.pin_remove&input={"person":"saas:%s"}'
+
+    previewed = client.get(asked % 3, HTTP_HOST=HOST).json()
+    missing = client.get(asked % 9, HTTP_HOST=HOST)
+
+    assert [(field["name"], field["value"]) for field in previewed["preview"]] == [("email", "eva@example.com")]
+    assert (missing.status_code, missing.json()["error"]["code"]) == (409, "base.person_not_found")

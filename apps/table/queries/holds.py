@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import Hidden, operation
 
 from apps.table.models import Hold
 from apps.table.queries.floor import table_label
@@ -159,7 +159,7 @@ def hold_label(hold: Hold, language: str) -> str:
     permission="table.view_table",
     input=HoldRefIn,
     output=HoldFoundOut,
-    ai=INTERNAL,
+    ai=Hidden(reason="system"),
 )
 def find_hold(ctx: OperationContext, params: HoldRefIn) -> dict:
     """The hold still on that a release takes by its reference, named as its card names it: the release checks it before

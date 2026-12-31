@@ -35,9 +35,9 @@ export function useQuoteInvoice(id: string, draft: InvoiceDraft) {
   }
 
   watch(
-    [live.data, live.status, quote],
-    ([doc, status]) => {
-      if (!doc || quote.value || status === 'loading') return;
+    [live.data, live.pending, quote],
+    ([doc, pending]) => {
+      if (!doc || quote.value || pending) return;
       quote.value = doc;
       draft.load(doc);
       void readCard(doc);

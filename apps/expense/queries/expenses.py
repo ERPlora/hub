@@ -6,16 +6,18 @@ none) and, with a number, the same number and year; a receipt without number, th
 to review carries the warning: confirming it is the person's decision, either way.
 """
 
+import base64
 from uuid import UUID
 
 from django.db.models import BooleanField, Exists, ExpressionWrapper, OuterRef, Q, QuerySet, Sum, Value
 from django.db.models.functions import Coalesce, Lower, NullIf, Trim, Upper
+from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
-from apps.expense.documents import shown_name
+from apps.expense.documents import read, shown_name
 from apps.expense.models import BankCharge, Expense, ExpenseTaxLine
 from apps.expense.queries.unpaid import status_filter
 from apps.expense.schemas import (
@@ -28,6 +30,7 @@ from apps.expense.schemas import (
     ExpenseRefIn,
 )
 from base.files.names import served
+from base.files.store import _store
 from base.ordering import list_order
 from base.text_search import contains_text
 
@@ -127,12 +130,23 @@ def expense_get(ctx: OperationContext, data: ExpenseRefIn) -> dict:
     input=ExpenseFileIn,
     output=ExpenseFileOut,
     expose_api=True,
-    ai=INTERNAL,
 )
 def expense_file(ctx: OperationContext, data: ExpenseFileIn) -> dict:
-    """The document, described with the name it has in Files; the route streams its bytes."""
+    """Hands the person the document of an expense, by its id: the PDF or the photo kept with it."""
     expense = find_expense(data.id)
-    return {**document_of(expense), "name": document_name(expense), "key": expense.file_key}
+    name = document_name(expense)
+    return {
+        **document_of(expense),
+        "name": name,
+        "filename": name,
+        "key": expense.file_key,
+        "content_base64": _in_base64(ctx, expense) if data.content else "",
+    }
+
+
+def _in_base64(ctx: OperationContext, expense: Expense) -> str:
+    with translation.override(ctx.language), _store():
+        return base64.b64encode(read(ctx.scope, expense.file_key)).decode()
 
 
 def find_expense(expense_id: UUID, *, lock: bool = False) -> Expense:

@@ -70,7 +70,7 @@ const aeatTable = useServerTable('verifactu.aeat_record.list', {
   filters: (): Partial<AeatRecordListIn> => filterParams(aeatFilters.value),
   narrowed: () => filtersInUse(aeatFilters.value) > 0,
 });
-const { data: aeat, status: aeatStatus, error: aeatError, refresh: aeatRefresh } = aeatTable;
+const { data: aeat, status: aeatStatus, pending: aeatPending, error: aeatError, refresh: aeatRefresh } = aeatTable;
 const aeatTableError = computed(() => (aeatStatus.value === 'error' && !Object.keys(aeatError.value?.fields ?? {}).length ? aeatError.value?.message : undefined));
 const aeatFilterErrors = computed<Record<string, string>>(() => ({
   ...(aeatError.value?.fields ?? {}),
@@ -284,7 +284,7 @@ async function continueManually(): Promise<void> {
         :sort="aeatTable.sort.value"
         :sort-dir="aeatTable.dir.value"
         :entity-label="{ one: $t('verifactu.recovery.aeatEntity.one'), many: $t('verifactu.recovery.aeatEntity.many') }"
-        :loading="aeatStatus === 'loading'"
+        :loading="aeatPending"
         :error="aeatTableError"
         :search-placeholder="$t('verifactu.recovery.aeatSearch')"
         :labels="{ loading: $t('verifactu.records.loading'), loadError: $t('verifactu.recovery.aeatLoadError'), retry: $t('verifactu.live.retry') }"

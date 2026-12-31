@@ -20,8 +20,11 @@ MIGRATIONS = "base/tests/test_migration_safety.py"
 CARD_READS = "base/tests/test_card_reads.py"
 SCREEN_NAMES = "base/tests/test_assistant_screen_names.py"
 SCREEN_QUOTES = "base/tests/test_assistant_screen_quotes.py"
-#: The tests that hold a closed list of what every operation answers or says of itself to the assistant.
-OF_THE_OPERATIONS = {CARD_READS, SCREEN_NAMES, SCREEN_QUOTES}
+OPEN_BY_DEFAULT = "base/tests/test_assistant_open_by_default.py"
+#: The tests that hold a closed list of what every operation answers, says of itself to the assistant or opens to a
+#: screen, to an API key and to the assistant.
+OF_THE_OPERATIONS = {CARD_READS, SCREEN_NAMES, SCREEN_QUOTES, OPEN_BY_DEFAULT, "base/tests/test_api_actions.py",
+                     "base/tests/test_shapes.py", "base/tests/test_assistant_reads_whole.py"}
 QUOTES = "base/tests/test_locale_quotes.py"
 CATALOGS = {QUOTES, "base/tests/test_locale_plurals.py", "base/tests/test_po.py"}
 #: The server's files of a change to Sales that added a notice whose English text quoted with «…».
@@ -222,13 +225,21 @@ def with_the_tests_of_the_operations(repo: Path) -> Path:
 
 
 @pytest.mark.parametrize("door", ["apps/sale/services.py", "apps/sale/services/orders.py", "apps/sale/queries.py",
-                                  "apps/sale/schemas/orders.py", "base/services/hub.py"])
-def test_a_branch_that_changes_the_operations_of_an_app_runs_the_reads_of_the_cards_and_the_names_of_the_answers(repo, door):
+                                  "apps/sale/schemas/orders.py", "base/services/hub.py", "apps/sale/api.py",
+                                  "apps/sale/live.py", "base/api/home.py", "base/api_help.py", "base/live.py"])
+def test_a_branch_that_changes_the_operations_of_an_app_or_their_routes_runs_the_tests_of_every_operation(repo, door):
     assert set(select(with_the_tests_of_the_operations(repo), door)[0]["paths"]) >= OF_THE_OPERATIONS
 
 
+def test_a_branch_that_gives_a_read_of_an_app_a_route_runs_the_test_that_the_assistant_does_what_a_screen_does(repo):
+    """A route makes the read one a screen uses, which the assistant then does too or says why not."""
+    chosen = select(with_the_tests_of_the_operations(repo), "apps/table/api.py", "frontend/generated/operations.json")[0]
+    assert OPEN_BY_DEFAULT in chosen["paths"]
+
+
 @pytest.mark.parametrize("changed", ["apps/sale/frontend/pages/SalePage.vue", "apps/sale/models.py",
-                                     "apps/sale/tests/test_sale.py", "base/tenancy/services.py"])
+                                     "apps/sale/tests/test_sale.py", "base/tenancy/services.py",
+                                     "apps/sale/tests/test_api.py", "base/tests/test_live.py"])
 def test_a_change_that_declares_no_operation_leaves_the_tests_of_the_operations_to_the_merge_queue(repo, changed):
     assert not set(select(with_the_tests_of_the_operations(repo), changed)[0]["paths"]) & OF_THE_OPERATIONS
 

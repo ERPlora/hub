@@ -3,9 +3,9 @@
 // end in each of the three sizes. The owner enters on a device of their own (a real entry: the hub gives the browser
 // its `hub_device`), first shared — the counter POS, never asked — and then made personal from the device itself
 // (BASE-F62): the clock page follows it live, reads the position, refuses outside the radius saying how far, clocks
-// inside it with the distance the Hub measures, and clocks out wherever; the settings say where a device is made
-// personal. In English at the three sizes and in Spanish on a phone. What the spec creates carries `E2EAttDev`, and the
-// device and the settings go away.
+// inside it with the distance the Hub measures, and clocks out wherever, saying only that clock-out's distance (none
+// without a position); the settings say where a device is made personal. In English at the three sizes and in Spanish
+// on a phone. What the spec creates carries `E2EAttDev`, and the device and the settings go away.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -69,6 +69,7 @@ const SAYS: Record<Lang, Record<string, string>> = {
     clockedOut: 'Clocked out at',
     outside: 'You are 855 m from the workplace, outside the allowed 100 m. Move closer to clock in, or clock in at the counter.',
     distance: 'You are 56 m from the workplace.',
+    farOut: 'You are 855 m from the workplace.',
     devices:
       'Only a device marked as personal is asked for its location; the counter POS never is. Each device is marked shared or personal on the device itself, in Settings › This device.',
   },
@@ -79,6 +80,7 @@ const SAYS: Record<Lang, Record<string, string>> = {
     clockedOut: 'Salida fichada a las',
     outside: 'Estás a 855 m del lugar de trabajo, fuera de los 100 m permitidos. Acércate para fichar o ficha en el mostrador.',
     distance: 'Estás a 56 m del lugar de trabajo.',
+    farOut: 'Estás a 855 m del lugar de trabajo.',
     devices:
       'Solo se pide la ubicación a un dispositivo marcado como personal; al TPV del mostrador, nunca. Cada dispositivo se marca como compartido o personal desde él mismo, en Ajustes › Este dispositivo.',
   },
@@ -168,13 +170,29 @@ async function clockOnADevice(browser: Browser, vp: { label: string; width: numb
     expect(dayOf(memberId)).toBe('personal,true,true,open');
     await snap(page, shot);
 
-    // Clocking out is never blocked by the location, however far.
+    // Clocking out is never blocked by the location, however far; the screen says how far that clock-out was.
     await context.setGeolocation(FAR);
     await view.locator('[data-testid=attendance-clock-out]').click();
     await expect(view.locator('[data-testid=attendance-clock-message]')).toContainText(says.clockedOut);
+    await expect(view.locator('[data-testid=attendance-clock-distance]')).toHaveText(says.farOut);
     expect(
       psql(`select status || ',' || out_within_radius from attendance_record where member_id = '${memberId}' order by clock_in_at desc limit 1`),
     ).toBe('closed,false');
+
+    // Without a position (the permission taken away) the clock-out still goes, and the screen says no distance: never
+    // the one of the clock-in.
+    await context.setGeolocation(NEAR);
+    await afterADoubleTap(page);
+    await view.locator('[data-testid=attendance-clock-in]').click();
+    await expect(view.locator('[data-testid=attendance-clock-distance]')).toHaveText(says.distance);
+    await context.clearPermissions();
+    await view.locator('[data-testid=attendance-clock-out]').click();
+    await expect(view.locator('[data-testid=attendance-clock-message]')).toContainText(says.clockedOut);
+    await expect(view.locator('[data-testid=attendance-clock-distance]')).toHaveCount(0);
+    expect(
+      psql(`select status || ',' || coalesce(out_distance_m::text, '-') from attendance_record where member_id = '${memberId}' order by clock_in_at desc limit 1`),
+    ).toBe('closed,-');
+    await snap(page, `out-no-position-${shot}`);
     // The owner's session on this personal device for the fleet's visual sweep (`ui-clip-sweep.sh --storage-state`),
     // when asked: the device then stays, or its session would end with it.
     if (process.env.E2E_SAVE_STORAGE_STATE) {
