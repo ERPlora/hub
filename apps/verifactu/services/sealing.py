@@ -6,6 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext, Scope
 from live.errors import Conflict
 from live.outbox import record_event
@@ -27,7 +28,11 @@ IMPOSSIBLE_RECORD = _(
 )
 NO_DESCRIPTION = _("it has no description")
 NO_BREAKDOWN = _("it has no VAT breakdown")
-TOO_MANY_RATES = _("it has %(lines)s VAT lines and the AEAT takes %(most)s at most")
+TOO_MANY_RATES = ngettext_lazy(
+    "it has %(lines)s VAT line and the AEAT takes %(most)s at most",
+    "it has %(lines)s VAT lines and the AEAT takes %(most)s at most",
+    "lines",
+)
 UNREADABLE_BREAKDOWN = _("its VAT breakdown cannot be read")
 UNTAXED_WITH_TAX = _("a line without VAT carries tax")
 QUOTA_MISMATCH = _("the VAT of a line does not match its rate")
@@ -88,9 +93,7 @@ def _check_declarable(invoice: Invoice) -> None:
     if not entries:
         raise _impossible(str(NO_BREAKDOWN))
     if len(entries) > envelope_breakdown.MAX_BREAKDOWN_LINES:
-        raise _impossible(
-            str(TOO_MANY_RATES) % {"lines": len(entries), "most": envelope_breakdown.MAX_BREAKDOWN_LINES}
-        )
+        raise _impossible(TOO_MANY_RATES % {"lines": len(entries), "most": envelope_breakdown.MAX_BREAKDOWN_LINES})
     tolerance = max(1, invoice.lines.count())
     base = tax = 0
     for entry in entries:

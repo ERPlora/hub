@@ -1505,8 +1505,11 @@ msgid "it has no VAT breakdown"
 msgstr "no tiene desglose de IVA"
 
 #: services/sealing.py
-msgid "it has %(lines)s VAT lines and the AEAT takes %(most)s at most"
-msgstr "tiene %(lines)s líneas de IVA y la AEAT admite %(most)s como mucho"
+msgid "it has %(lines)s VAT line and the AEAT takes %(most)s at most"
+msgid_plural "it has %(lines)s VAT lines and the AEAT takes %(most)s at most"
+msgstr[0] "tiene %(lines)s línea de IVA y la AEAT admite %(most)s como mucho"
+msgstr[1] "tiene %(lines)s líneas de IVA y la AEAT admite %(most)s como mucho"
+msgstr[2] "tiene %(lines)s líneas de IVA y la AEAT admite %(most)s como mucho"
 
 #: services/sealing.py
 msgid "its VAT breakdown cannot be read"
