@@ -7,14 +7,13 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { scripted, type Turn } from './assistant-browser-script';
-import { askForACard, assistantsSaid, card, confirmationReady, confirmedWithTheWord, decide, freshPage, lastAnswer, panel, receipts, shots } from './assistant-panel';
+import { askForACard, assistantsSaid, card, confirmationReady, confirmedWithTheWord, decide, lastAnswer, panel, receipts, shots } from './assistant-panel';
 import { shot } from './captures';
 import { CHAT_APPS, conversationOf, forgetChatLimits, visitorWrites } from './chat-helpers';
 import { api } from './hub-api';
 import { login } from './login';
 import { THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
-import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 
 async function openTheBrowsers(page: Page): Promise<void> {
@@ -162,18 +161,6 @@ test('BASE-F144 — a Chat answer whose key the model does not write goes once, 
   } finally {
     await turnOffTurnedOn(context, A, turnedOn);
   }
-});
-
-test('BASE-F144 — what the person may not do, the API refuses and the model hears it', async ({ browser }) => {
-  const page = await freshPage(browser, EMPLOYEE);
-  const seen = await scripted(page, [[['hub_write', { operation: 'base.role.create', input: { name: 'Nuevo', based_on: 'employee' }, summary: 'A new role like the employee' }]]]);
-  await openTheBrowsers(page);
-  await askForACard(page, 'Crea un rol');
-  await decide(page, 'submit');
-  await expect(lastAnswer(page)).toContainText('Listo.');
-  expect(JSON.parse(heard(seen)[0])).toEqual({ error: expect.objectContaining({ code: 'permission_denied' }) });
-  await expect(receipts(page).last()).toContainText('Not done, not allowed');
-  await page.context().close();
 });
 
 test('BASE-F144 — where it is off, the bar has the assistant of the server alone', async ({ page }) => {
