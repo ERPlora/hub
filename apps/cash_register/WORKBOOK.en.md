@@ -132,7 +132,7 @@ Two notices may show above the table:
 
 - "Sale lines in no shift": how many sale lines (charges, voids, refunds) and how much cash fell in no
   shift, with "View" for their list (CASH_REGISTER-F17).
-- "Session S-… was due to close by itself at 04:00": the auto-close is on and the session is still open
+- "Session S-… was due to close by itself at 4:00 AM": the auto-close is on and the session is still open
   from an earlier day; "Open session" opens the window and, when opening, the old one closes by itself
   (CASH_REGISTER-F10). That session no longer takes movements, counts or a close: only "Detail" is left
   in its row.
@@ -521,7 +521,7 @@ stop at the cut-off and whatever is charged afterwards already shows as "Sale li
 also in the window to open the next one, to count it in its float; it never goes into the old one or the
 new one.
 If it fails: with the setting off nothing closes. A session past its cut-off takes no movements, counts or
-close: "Session S-… was due to close by itself at 04:00: open a new session (this one closes then)." (409
+close: "Session S-… was due to close by itself at 4:00 AM: open a new session (this one closes then)." (409
 `cash_register.session_auto_close_due`).
 Involved: CASH_REGISTER-F17
 
