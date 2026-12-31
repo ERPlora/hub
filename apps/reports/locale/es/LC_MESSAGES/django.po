@@ -455,3 +455,15 @@ msgstr "%(title)s ya se hizo: si vuelves a duplicar se hará otra copia."
 
 msgid "The copy of the block was already made: duplicating again makes another copy."
 msgstr "La copia del bloque ya se hizo: si vuelves a duplicar se hará otra copia."
+
+msgctxt "reports value"
+msgid "Amount"
+msgstr "Importe"
+
+msgctxt "reports value"
+msgid "Number"
+msgstr "Número"
+
+msgctxt "reports value"
+msgid "Percentage"
+msgstr "Porcentaje"

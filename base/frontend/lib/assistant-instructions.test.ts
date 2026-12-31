@@ -46,6 +46,12 @@ describe('the instructions of the assistant of the browser', () => {
     expect(text).toMatch(/its name and type, where the API asks for them, you write as text/);
   });
 
+  it('count what a file the person attached shows as said by them, also when a write is sent again', () => {
+    expect(instructions('es', 'Europe/Madrid').split('\n\n')).toContain(
+      'What a file the person attached shows (the lines of a delivery note, an invoice) they have said: use its data where a write takes it, also when you send a write again after an error.',
+    );
+  });
+
   it('say that the moments read are already at the hour of the business, and go back with their offset', () => {
     const text = instructions('es', 'Europe/Madrid');
     expect(text).toMatch(/moments you read are already at the hour of the business.*say that hour as it is written/);

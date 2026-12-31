@@ -37,7 +37,10 @@ class OperationDescribeOut(Schema):
     )
     notes: list[str] = Field(description="What was not told, and why.")
     choose_from: list[str] = Field(
-        description="The operations of the app, to name the ones needed; only when no contract is told."
+        description=(
+            "The other operations of the app, to name the ones needed, as the index marks them and followed by what "
+            "each is for when its description says it: `combo.combo.renew! — Change the dishes of a menu…`."
+        )
     )
 
 
