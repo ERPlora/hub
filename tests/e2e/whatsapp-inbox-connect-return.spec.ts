@@ -163,7 +163,7 @@ test('WHATSAPP_INBOX-F01: «Connect WhatsApp» opens Meta’s window, erplora.co
   });
 });
 
-test('WHATSAPP_INBOX-F01: Meta’s window cancelled connects nothing and says Meta’s reason', async ({ page, context }) => {
+test('WHATSAPP_INBOX-F01: Meta’s window cancelled connects nothing and says the window was closed', async ({ page, context }) => {
   pushChannel({ status: 'not_connected' });
   await openSettings(page);
   let connectAsked = false;
@@ -183,7 +183,7 @@ test('WHATSAPP_INBOX-F01: Meta’s window cancelled connects nothing and says Me
   expect(await graphCalls()).toEqual([]);
 });
 
-test('WHATSAPP_INBOX-F01: an expired code is Meta’s refusal, said through erplora.com, and nothing is connected', async ({
+test('WHATSAPP_INBOX-F01: an expired code is Meta’s refusal, said in the Hub’s words without Meta’s, and nothing is connected', async ({
   page,
   context,
 }) => {
@@ -199,7 +199,7 @@ test('WHATSAPP_INBOX-F01: an expired code is Meta’s refusal, said through erpl
   expect(((await answer.json()) as { error: { code: string } }).error.code).toBe('whatsapp_inbox.meta_rejected');
   expect((await graphCalls()).map((call) => `${call.method} ${call.path}`)).toEqual(['GET /oauth/access_token']);
   await expect(number(page).locator('[data-testid=whatsapp-inbox-number-failed]')).toHaveText(
-    'Meta did not accept the connection: This authorization code has expired.',
+    'Meta did not accept the connection: nothing was connected. Try again.',
   );
   await expect(number(page)).toContainText('Not connected');
 });
