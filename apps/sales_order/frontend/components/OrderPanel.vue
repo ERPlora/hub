@@ -39,6 +39,9 @@ useUnsavedScreen(props.draft.unsaved);
 const mayDeliver = useMayDeliver();
 const empty = computed(() => props.draft.items.value.length === 0);
 const held = computed(() => empty.value || props.saving || props.pricing !== 'ready');
+/** What its window starts on (`data-autofocus`): the first notice it has to say, above the lines and out of view on a
+ *  phone if it started on them, or else the lines. */
+const opensOn = computed(() => (props.failure ? 'failure' : props.pricing === 'error' ? 'prices' : 'lines'));
 const lines = useTemplateRef<InstanceType<typeof OrderLines>>('lines');
 
 function unlessRefused(then: () => void): void {
@@ -72,6 +75,8 @@ function unlessRefused(then: () => void): void {
         tone="danger"
         answers
         role="alert"
+        :data-autofocus="opensOn === 'failure' || undefined"
+        tabindex="-1"
         :heading="unconfirmed ? undefined : $t('sales_order.panel.saveFailed')"
       >
         {{ failure }}
@@ -92,6 +97,8 @@ function unlessRefused(then: () => void): void {
         data-testid="sales-order-prices-failed"
         tone="danger"
         role="alert"
+        :data-autofocus="opensOn === 'prices' || undefined"
+        tabindex="-1"
         :heading="$t('sales_order.panel.pricesFailed')"
       >
         {{ pricingFailure }}
@@ -116,7 +123,7 @@ function unlessRefused(then: () => void): void {
         <OrderLines
           ref="lines"
           :draft="draft"
-          data-autofocus
+          :data-autofocus="opensOn === 'lines' || undefined"
           tabindex="-1"
           data-testid="sales-order-lines"
         />

@@ -53,6 +53,14 @@ describe('MessageStepPanel', () => {
     expect(s.emitted().at(-1)!.params).toEqual({ phone: 'steps.s1.phone', text: '' });
   });
 
+  it('a number typed by hand goes as text, so the inbox can say it is not in international format (hub#5443)', async () => {
+    const s = await setup();
+    const typed = s.find('flow-message-phone-s2-text-0');
+    (typed.element as HTMLTextAreaElement).value = '600000123';
+    await typed.trigger('input');
+    expect(s.emitted().at(-1)!.params).toEqual({ phone: '600000123', text: '' });
+  });
+
   it('the message goes as it is within the customer\'s 24 hours, its data written in', async () => {
     const s = await setup();
     expect(s.find('flow-message-texthint-s2').text()).toBe('Sent as it is if the customer wrote to you in the last 24 hours.');

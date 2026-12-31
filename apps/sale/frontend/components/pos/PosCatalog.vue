@@ -64,6 +64,7 @@ const route = useRoute();
 
 const categoryId = shallowRef('');
 const servicesCount = shallowRef<number | undefined>(undefined);
+const menusCount = shallowRef(0);
 /** With products hidden, the services come first. */
 watch(
   () => [props.showProducts, props.showServices],
@@ -75,6 +76,10 @@ watch(
 );
 const servicesMode = computed(() => props.showServices && categoryId.value === SERVICES);
 const inAll = computed(() => categoryId.value === '');
+/** «All» shows services or menus before the articles, so the grid is not empty without articles. */
+const leadShown = computed(
+  () => inAll.value && ((props.showServices && (servicesCount.value ?? 0) > 0) || (props.showCombos && menusCount.value > 0)),
+);
 /** The product grid's category: «All» while the services are on show. */
 const productCategory = computed(() => (categoryId.value === SERVICES ? '' : categoryId.value));
 const searching = shallowRef(false);
@@ -266,6 +271,7 @@ watch(
       :loading="showProducts && products.status.value === 'loading'"
       :has-more="showProducts && products.hasMore.value"
       :empty-text="emptyText"
+      :has-lead="leadShown"
       @pick="pick"
       @open-price="emit('openPrice')"
       @load-more="products.loadMore()"
@@ -276,7 +282,10 @@ watch(
           v-show="inAll"
           class="pos-catalog__lead"
         >
-          <ComboTiles @pick="emit('combo', $event)" />
+          <ComboTiles
+            @pick="emit('combo', $event)"
+            @total="menusCount = $event"
+          />
         </div>
         <div
           v-if="showServices"

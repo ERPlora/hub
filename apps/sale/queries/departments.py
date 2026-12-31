@@ -7,7 +7,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
-from live.operations import AI, INTERNAL, operation
+from live.operations import AI, operation
 
 from apps.sale.models.departments import Department, QuickNote
 from apps.sale.models.orders import OrderLine
@@ -193,9 +193,10 @@ def list_departments(ctx: OperationContext, params: DepartmentListIn) -> dict:
     permission="sale.view_sale",
     input=DepartmentRefIn,
     output=DepartmentOut,
-    ai=INTERNAL,
 )
 def get_department(ctx: OperationContext, params: DepartmentRefIn) -> dict:
+    """One section of the till's open price, by its name: the tax category it charges at, its rate today and its place in
+    the sheet."""
     with translation.override(ctx.language):
         department = find_department(params.id, params.department)
         return department_row(department, department_rates([department]))
@@ -248,9 +249,9 @@ def list_quick_notes(ctx: OperationContext, params: QuickNoteListIn) -> dict:
     permission="sale.view_sale",
     input=QuickNoteRefIn,
     output=QuickNoteOut,
-    ai=INTERNAL,
 )
 def get_quick_note(ctx: OperationContext, params: QuickNoteRefIn) -> dict:
+    """One quick note of the till, by its text, and its place among them."""
     return quick_note_row(find_quick_note(params.id, params.quick_note))
 
 

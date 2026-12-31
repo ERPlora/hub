@@ -356,8 +356,8 @@ describe('TestPanel: what each kind of step would do', () => {
     };
     expect(await said(1, 'en')).toBe('Would ask the managers and wait up to 1 hour');
     expect(await said(2, 'en')).toBe('Would ask the managers and wait up to 2 hours');
-    expect(await said(1, 'es')).toBe('Preguntaría a los responsables y esperaría hasta 1 hora');
-    expect(await said(2, 'es')).toBe('Preguntaría a los responsables y esperaría hasta 2 horas');
+    expect(await said(1, 'es')).toBe('Preguntaría a los encargados y esperaría hasta 1 hora');
+    expect(await said(2, 'es')).toBe('Preguntaría a los encargados y esperaría hasta 2 horas');
   });
 
   // FLOW-F37: the data a step fixes, each with the value it would have, and the tool that would not be used because

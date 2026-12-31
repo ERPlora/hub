@@ -100,4 +100,14 @@ describe('OrderPanel (SALES_ORDER-F04, F05, F06)', () => {
     await s.find('sales-order-prices-retry').trigger('click');
     expect(s.wrapper.emitted('reprice')).toHaveLength(1);
   });
+
+  // Its window starts on what its `data-autofocus` marks: the lines are taller than a phone, and starting on them hid a
+  // notice above, out of view (hub#4087).
+  it('opens its window on what it has to say first: the prices it could not read, or the save that failed', async () => {
+    const opensOn = (s: Awaited<ReturnType<typeof setup>>) =>
+      [...(s.wrapper.element as HTMLElement).querySelectorAll<HTMLElement>('[data-autofocus]')].map((el) => [el.dataset.testid, el.getAttribute('tabindex')]);
+    expect(opensOn(await setup())).toEqual([['sales-order-lines', '-1']]);
+    expect(opensOn(await setup({ pricing: 'error', pricingFailure: 'Sin conexión' }))).toEqual([['sales-order-prices-failed', '-1']]);
+    expect(opensOn(await setup({ failure: 'Sin conexión', pricing: 'error' }))).toEqual([['sales-order-save-failed', '-1']]);
+  });
 });

@@ -54,6 +54,7 @@ ROUTES = {
     ("POST", "/table/holds", "table.hold.place"),
     ("GET", "/table/holds/by_reservation", "table.hold.by_reservation"),
     ("POST", "/table/holds/release", "table.hold.release"),
+    ("GET", "/table/holds/find", "table.hold.find"),
 }
 
 
@@ -292,6 +293,18 @@ def test_a_table_has_asked_for_the_bill_once_printed_until_it_is_paid_over_http(
     assert paid.status_code == 201
     after = get(admin_client, "/table/tables/detail", id=str(table.id)).json()
     assert (after["status"], after["bill_requested"]) == ("available", False)
+
+
+@HUB_DB
+def test_a_hold_is_named_over_http_as_the_card_of_its_release_names_it(employee_client):
+    """The assistant of the browser names the hold a release takes by this read, never by its reference."""
+    hold = make_hold(make_table("12", zone=make_zone("Sala")), ref="pedro-viernes", label="Pedro")
+    named = get(employee_client, "/table/holds/find", source="manual", source_ref="pedro-viernes")
+    assert named.status_code == 200
+    assert named.json()["id"] == str(hold.id)
+    assert named.json()["label"].startswith("12 (Sala) · Pedro · ")
+    missing = get(employee_client, "/table/holds/find", source="reservation", source_ref="pedro-viernes")
+    assert (missing.status_code, missing.json()["error"]["code"]) == (404, "table.hold_not_found")
 
 
 def test_the_spas_route_map_names_every_table_route():

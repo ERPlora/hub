@@ -319,8 +319,8 @@
       "saved": "Ajustes guardados",
       "workday": "Jornada por defecto",
       "fields": {
-        "default_work_start": "Inicio de jornada (HH:MM)",
-        "default_work_end": "Fin de jornada (HH:MM)",
+        "default_work_start": "Inicio de jornada",
+        "default_work_end": "Fin de jornada",
         "default_break_duration": "Duración del descanso (minutos)"
       },
       "hints": {

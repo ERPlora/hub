@@ -12,6 +12,7 @@ import { A } from './stack';
 import { pickDay, pickTime } from './date-time-fields';
 import { bookByApi, DAYS, openTheBookAroundTheFile, SENTINEL, shots, SOON, TAG, TODAY, VIEWPORTS } from './reservation-book-helpers';
 import { ownerPage, rowAction } from './service-helpers';
+import { discardChanges } from './unsaved-back-helpers';
 
 openTheBookAroundTheFile();
 
@@ -61,6 +62,19 @@ test('Availability: the day’s occupancy, a blocked date and a slot added and r
     await shots(page, 'RESERVATION-F01', async () => {
       await expect(slot).toBeVisible();
     });
+    // Another one that overlaps it is refused under «From» with the hours as the list writes them, in 12 hours.
+    await view.locator('[data-testid=reservation-availability-slots-add]').click();
+    await slotForm.locator('[data-testid=reservation-slot-form-day_of_week]').click();
+    await page.locator('ion-popover').getByText(names[free], { exact: true }).click();
+    for (const [end, time] of [['start', '03:30'], ['end', '05:00']]) await pickTime(page, slotForm.locator(`[data-testid=reservation-slot-form-${end}_time]`), time);
+    await slotForm.locator('[data-testid=reservation-slot-form-submit]').click();
+    const overlaps = slotForm.getByText('That slot overlaps another one of the same day (3:00 AM–4:00 AM).');
+    await expect(overlaps).toBeVisible();
+    await shots(page, 'RESERVATION-F01-overlap', async () => {
+      await expect(overlaps).toBeVisible();
+    });
+    await discardChanges(page, () => slotForm.locator('[data-testid=reservation-slot-form-cancel]').click());
+    await expect(slotForm).toBeHidden();
     const slotId = (await slot.getAttribute('data-id'))!;
     await rowAction(page, 'reservation-availability-slots', slotId, 'remove');
     await page.locator('[data-testid=reservation-availability-remove-slot-submit]').click();

@@ -131,6 +131,14 @@ def test_a_connection_that_never_opened_sent_nothing(configured):
 
 
 @respx.mock
+def test_why_a_call_failed_is_left_in_the_servers_log(configured, caplog):
+    respx.post(f"{URL}/internal/verifactu/submit").mock(side_effect=httpx.ConnectError("[Errno 61] Connection refused"))
+    with caplog.at_level("WARNING", logger="apps.verifactu.gateway"):
+        submit()
+    assert "[Errno 61] Connection refused" in caplog.text
+
+
+@respx.mock
 def test_a_request_that_left_and_never_came_back_may_have_reached_the_aeat(configured):
     respx.post(f"{URL}/internal/verifactu/submit").mock(
         side_effect=httpx.ReadTimeout("slow")
