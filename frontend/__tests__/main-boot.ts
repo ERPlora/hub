@@ -39,7 +39,8 @@ export async function sdkModule(importOriginal: () => Promise<unknown>) {
 }
 
 export function shellFakes() {
-  const app = { mount: vi.fn(), config: {} };
+  // The translator the shell's i18n installs on a real app, which answers each key with itself here.
+  const app = { mount: vi.fn(), config: { globalProperties: { $t: (key: string) => key } } };
   const router = {
     isReady: vi.fn(() => Promise.resolve()),
     addRoute: vi.fn(),

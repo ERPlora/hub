@@ -153,7 +153,7 @@ describe('NumberConnection: Meta’s window (WHATSAPP_INBOX-F01)', () => {
   });
 
   it('erplora.com refusing the connection says its reason', async () => {
-    const message = 'Meta did not accept the connection: This authorization code has expired.';
+    const message = 'Meta did not accept the connection: nothing was connected. Try again.';
     const s = await setup(CHANNEL, { [PREPARE]: [200, READY], [CONNECT]: [409, { error: { code: 'whatsapp_inbox.meta_rejected', message } }] });
     await click(s.find('whatsapp-inbox-number-connect').element);
     back({ state: new URL(opened[0]).searchParams.get('state'), code: 'AQD' });
@@ -201,9 +201,11 @@ describe('NumberConnection: Meta’s window (WHATSAPP_INBOX-F01)', () => {
 
     const refused = await setup(CHANNEL);
     await click(refused.find('whatsapp-inbox-number-connect').element);
-    back({ state: new URL(opened.at(-1) as string).searchParams.get('state'), error: 'access_denied', error_description: 'Permissions error' });
+    back({ state: new URL(opened.at(-1) as string).searchParams.get('state'), error: 'server_error', error_description: 'Something went wrong' });
     await flush();
-    expect(refused.find('whatsapp-inbox-number-failed').text()).toBe('Meta did not finish the connection: Permissions error');
+    expect(refused.find('whatsapp-inbox-number-failed').text()).toBe(
+      'Meta did not finish the connection: nothing was connected. Try again.',
+    );
     refused.wrapper.unmount();
 
     vi.spyOn(window, 'open').mockReturnValue(null);

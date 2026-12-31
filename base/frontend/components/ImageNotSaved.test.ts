@@ -1,7 +1,8 @@
 // The notice of a product's, a service's or a set menu's form whose record saved and whose photo did not
 // (INVENTORY-F30/F31, SERVICE-F34/F35, COMBO-F14): the form's own sentence with the server's reason (or «The photo could
-// not be saved. Try again.» when it gave none) and «Retry», which the form answers by saving again.
-import { afterEach, describe, expect, it } from 'vitest';
+// not be saved. Try again.» when it gave none) and «Retry», which the form answers by saving again. It answers «Save» at
+// the foot of a long form, far from the top where it is painted, so it comes into view when it comes up.
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, type PropType } from 'vue';
 
 import { flush, mountBase } from '../__tests__/mount-base';
@@ -9,6 +10,7 @@ import ImageNotSaved from './ImageNotSaved.vue';
 
 afterEach(() => {
   document.body.innerHTML = '';
+  vi.restoreAllMocks();
 });
 
 /** A form's notice: its own sentence in the slot, around the reason the notice hands it. */
@@ -55,5 +57,11 @@ describe('ImageNotSaved', () => {
   it('«Retry» waits while the form is saving', async () => {
     const s = await setup({ failure: { id: 'p1', reason: '' }, disabled: true });
     expect(s.el('f-photo-retry')?.disabled).toBe(true);
+  });
+
+  it('comes into view when the photo is refused, wherever the form was scrolled to', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    await setup({ failure: { id: 'p1', reason: '' } });
+    expect(scrolled.mock.contexts.map((el) => (el as Element).getAttribute('data-testid'))).toContain('f-photo-failed');
   });
 });

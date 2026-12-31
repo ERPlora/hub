@@ -56,6 +56,19 @@ describe('placesNotBrought', () => {
     expect(placesNotBrought(doc({ 'input.name': { eq: 'Ana' } }, steps), CUSTOMER)).toEqual(['s2', 's3']);
   });
 
+  it('a datum the automation asks whether it came is no datum it misses, wherever it reads it (hub#5447)', () => {
+    const notice = { kind: 'command', operation: 'whatsapp_inbox.message.notify', params: { phone: 'steps.s3.phone', text: 'Confirmed!' } };
+    const steps = [
+      { id: 's6', ...notice, run_if: { 'input.by_customer': { exists: false } } },
+      { id: 's7', ...notice, run_if: { 'input.by_customer': { eq: true }, 'steps.s5.source': { neq: 'whatsapp' } } },
+    ] as FlowDocument['steps'];
+    expect(placesNotBrought(doc({}, steps), CUSTOMER)).toEqual([]);
+    expect(placesNotBrought(doc({}, steps.slice(1)), CUSTOMER)).toEqual(['s7']);
+    const guarded = [{ id: 's2', kind: 'condition', when: { 'input.total': { exists: true } } }, ...steps.slice(1)] as FlowDocument['steps'];
+    expect(placesNotBrought(doc({ 'input.by_customer': { exists: true } }, guarded), CUSTOMER)).toEqual([]);
+    expect(notBrought('input.by_customer', CUSTOMER, new Set(['input.by_customer']))).toEqual([]);
+  });
+
   it('none without an example of the event, or when it does not start on one', () => {
     const steps = [{ id: 's1', kind: 'condition', when: { 'input.total': { gt: 100 } } }] as FlowDocument['steps'];
     expect(placesNotBrought(doc({}, steps), null)).toEqual([]);

@@ -19,10 +19,9 @@ from live.errors import Conflict, InvalidPayload
 from apps.customer.phone_cards import card_with_phone
 from apps.online_order.models import Order, OrderLine
 from apps.online_order.queries import HOURS_READS, customer_cards
-from apps.online_order.queries.ordering_ahead import ahead_time
 from apps.online_order.delivery_order import add_delivery_line, refuse_without_address
 from apps.online_order.sale_check import add_lines, send_round
-from base.business import business_zone
+from base.business import business_zone, time_text
 from base.operations import call
 from base.queries.catalog_images import business_language
 
@@ -95,10 +94,11 @@ def ahead_check(ctx: OperationContext, order: Order, lines: list[OrderLine]):
 
 
 def _title(ctx: OperationContext, order: Order, card) -> str:
-    """«Ana García · 13:30», or «Pickup · 13:30» (or «Delivery · 13:30») without the card, in the business's language
-    whoever accepts: the whole team reads the check, and the kitchen's ticket copies it."""
-    time = ahead_time(order)
+    """«Ana García · 1:30 PM», or «Pickup · 1:30 PM» (or «Delivery · 1:30 PM») without the card, in the business's
+    language whoever accepts, its hour too: the whole team reads the check, and the kitchen's ticket copies it."""
+    language = business_language(ctx)
+    time = time_text(timezone.localtime(order.pickup_at, business_zone()).time(), language=language)
     if card is not None:
         return f"{card.name} · {time}"[:LABEL_LENGTH]
-    with translation.override(business_language(ctx)):
+    with translation.override(language):
         return str(UNNAMED_TITLE[order.channel]) % {"time": time}

@@ -779,7 +779,7 @@ the start date, "The end date cannot be before the start date."; neither of the 
 Involved: INVOICE-F16
 
 ### VERIFACTU-F17 See the detail of a record and why it waits
-<!-- from WORKBOOK.md sha256:9cdb51207d8e -->
+<!-- from WORKBOOK.md sha256:31d6f5b7f742 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Record detail
@@ -789,7 +789,9 @@ Steps:
    answer and the XML.
 3. If it is not at the AEAT, "Not at the AEAT yet" says why ("ERPlora's sending gateway is not configured on this
    server", "your own certificate is not loaded or has expired", that the AEAT asked to wait until a given time,
-   that the gateway or the AEAT could not be reached) and a single when: if everything it waits for clears by
+   that the gateway or the AEAT could not be reached, or why ERPlora's gateway does not present it, with a sentence
+   for each reason and a general one for an unknown reason, never the gateway's text or a technical error) and a
+   single when: if everything it waits for clears by
    itself (the AEAT asked to wait, no connection, no answer, an AEAT fault), "It goes out by itself with the next
    pass, in order, and declared as late if it failed before. You do not have to do anything."; if it waits for
    something to be resolved (a refusal of the gateway, which is not sent again by itself; the authorisation; the

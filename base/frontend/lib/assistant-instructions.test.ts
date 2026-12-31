@@ -31,6 +31,18 @@ describe('the instructions of the assistant of the browser', () => {
     expect(text).toMatch(/`2027-01-13 \(Wed\)`.*`2 \(Wed\)`.*Never work out a date.*with its year/);
   });
 
+  it('say whom the assistant serves, in its own paragraph before the time, and nothing for no one', () => {
+    const person = 'You talk to the «Camarero» of this business.';
+    expect(instructions('es', 'Europe/Madrid', { person })).toMatch(/\n\nYou talk to the «Camarero» of this business\.\n\nNow: /);
+    expect(instructions('es', 'Europe/Madrid', { person: '' })).not.toMatch(/\n\n\n/);
+  });
+
+  it('say that the sentence of the card is in the language of the person and that their texts keep their words', () => {
+    expect(instructions('en', 'Europe/Madrid').split('\n\n')).toContain(
+      "In `hub_write`, write `summary` in the person's language, as a person would say what will be done, with no ids nor names of fields; what runs is `input`, so both must say the same. A text of theirs that goes in `input` (a reason, a note) keeps their words, in the language they said it.",
+    );
+  });
+
   it('say the time of the device, with its zone, while the one of the business is not known', () => {
     const device = Intl.DateTimeFormat().resolvedOptions().timeZone;
     expect(instructions('es', undefined)).toMatch(new RegExp(`^Now: .+, ${device}$`, 'm'));

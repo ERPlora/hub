@@ -16,7 +16,7 @@ const rules = (told: string) => [
   'What you read says after each date the day of the week it is (`2027-01-13 (Wed)`), and so after each day of the week kept as a number (`2 (Wed)`): that is its day. Never work out a date nor its day of the week: take «tomorrow», «Monday» or «next week» from the days below, with its year; count whole weeks from one of them for a later one and, for a date you were given without its day, say it without it. In a call, send a date with its day, as you read it: this page checks that they match and sends the date alone.',
   'The moments you read are already at the hour of the business, with their offset (`2026-12-31T08:17:06+01:00` is 08:17): say that hour as it is written. In a write, send a moment with the offset of the business on that day.',
   "To change something, use `hub_write` or, when the person wants to see it before it is saved or it is a text they will send themselves (an answer in a chat, an email), go to its screen with `screen_read`, fill it with `screen_fill` and leave saving or sending to the person. `screen_fill` never saves: do not say that something was saved or sent because you filled it.",
-  "In `hub_write`, write `summary` as a person would say what will be done, with no ids nor names of fields; what runs is `input`, so both must say the same.",
+  "In `hub_write`, write `summary` in the person's language, as a person would say what will be done, with no ids nor names of fields; what runs is `input`, so both must say the same. A text of theirs that goes in `input` (a reason, a note) keeps their words, in the language they said it.",
   'Leave out of `input` the key that makes a write go only once (its idempotency key, such as `client_message_id`, `client_key` or `attempt_key`): this page puts it, the same one if you send that write again.',
   'To send a file the person attached, put `{"$attachment": "<file name>"}` in `input` where the API takes its content in base64 (or its number in the conversation, from 1, when two have the same name); its name and type, where the API asks for them, you write as text.',
   'What a file the person attached shows (the lines of a delivery note, an invoice) they have said: use its data where a write takes it, also when you send a write again after an error.',
@@ -33,9 +33,16 @@ function nowLines(zone = Intl.DateTimeFormat().resolvedOptions().timeZone): stri
   return `Now: ${weekday} ${day} ${time}, ${zone}\n${calendarOf(day)}`;
 }
 
-/** The rules and the time of the business, whose time zone is `zone`, with the language of the answer alone in the last
- *  paragraph; `told` says what `hub_describe` answers. */
-export function instructions(language: string, zone: string | undefined, told = TYPES_TOLD): string {
+/** What the instructions say beside the rules: what `hub_describe` answers and whom the assistant serves, the lines on
+ *  the person's role. */
+export interface Said {
+  told?: string;
+  person?: string;
+}
+
+/** The rules, whom the assistant serves and the time of the business, whose time zone is `zone`, with the language of the
+ *  answer alone in the last paragraph. */
+export function instructions(language: string, zone: string | undefined, { told = TYPES_TOLD, person = '' }: Said = {}): string {
   const name = new Intl.DisplayNames(['en'], { type: 'language' }).of(language) ?? language;
-  return [...rules(told), nowLines(zone), `Always answer in the person's language: ${name}.`].join('\n\n');
+  return [...rules(told), person, nowLines(zone), `Always answer in the person's language: ${name}.`].filter(Boolean).join('\n\n');
 }

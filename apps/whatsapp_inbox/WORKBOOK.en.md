@@ -1074,13 +1074,17 @@ never blames ERPlora); the rest, as when answering from the inbox.
 Involved: Customers (the marketing consent), erplora.com, Meta, FLOW-F32, WHATSAPP_INBOX-F39
 
 ### WHATSAPP_INBOX-F34 Know whether a message got there and was read
-<!-- from WORKBOOK.md sha256:7b1b4aac82d3 -->
+<!-- from WORKBOOK.md sha256:5a7714c64808 -->
 Status: done
 Actor: everyone
 Screen: Inbox
 Steps:
 1. Each message sent carries its status: **Sending…**, **Sent**, **Delivered**, **Read**, **Not delivered** (with
-   Meta's or erplora.com's reason) or **Not sent** (with **Retry**). If it was not delivered because WhatsApp
+   Meta's or erplora.com's reason said in the Hub's words, in the reader's language: "The customer's number cannot
+   receive WhatsApp messages…", that more than 24 hours have passed since their last message, that Meta does not
+   deliver it so that the customer does not get too many marketing messages and, for a reason with no name, "Meta did
+   not deliver the message. If it happens again, contact support."; never Meta's text in English) or **Not sent**
+   (with **Retry**). If it was not delivered because WhatsApp
    withdrew the number's permission, it says "Needs reconnecting" with **Reconnect**, which leads to **Your number**
    in **Settings** (only whoever can configure; without **Retry**, which would fail again); with the number back, the
    message stays with "WhatsApp's permission for your number had expired.".

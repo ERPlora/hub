@@ -61,7 +61,11 @@ describe('readReturn', () => {
     });
     expect(
       readReturn(back({ type: 'erplora.whatsapp.signup', state: STATE, error: 'access_denied', error_description: 'Permissions error' }), OPTIONS, STATE),
-    ).toEqual({ code: '', error: 'Permissions error' });
+    ).toEqual({ code: '', error: 'access_denied' });
+    expect(readReturn(back({ type: 'erplora.whatsapp.signup', state: STATE, error_description: 'Odd' }), OPTIONS, STATE)).toEqual({
+      code: '',
+      error: 'unnamed',
+    });
   });
 
   it('ignores a code from another origin, another attempt or another shape', () => {
