@@ -233,7 +233,7 @@ describe('AppointmentFormModal: New appointment', () => {
   it('asks before booking on top of another appointment, and «Book anyway» books', async () => {
     const s = await setup();
     await fillNew(s);
-    const message = 'This time overlaps with APT-1 Pepa (10:00–10:30). Book it anyway?';
+    const message = 'This time overlaps with APT-1 Pepa (10:00 AM–10:30 AM). Book it anyway?';
     s.answer(409, { error: { code: 'appointment.overlap_needs_confirmation', message } });
     await click(s.submit());
     const dialog = s.wrapper.findAllComponents(ConfirmDialog).find((d) => d.props('testid') === 'appointment-overlap')!;

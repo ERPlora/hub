@@ -62,8 +62,8 @@ describe('staff catalogues (en source + es)', () => {
       ['staff.schedules.form.create', 'Crear horario'],
       ['staff.schedules.form.notWorking', 'No trabaja'],
       ['staff.schedules.delete.message', '¿Eliminar el horario «{name}»? Sus horas dejan de contar para la disponibilidad.'],
-      ['staff.settings.fields.default_work_start', 'Inicio de jornada (HH:MM)'],
-      ['staff.settings.fields.default_work_end', 'Fin de jornada (HH:MM)'],
+      ['staff.settings.fields.default_work_start', 'Inicio de jornada'],
+      ['staff.settings.fields.default_work_end', 'Fin de jornada'],
       ['staff.settings.fields.default_break_duration', 'Duración del descanso (minutos)'],
     ];
     for (const [key, spanish] of words) expect(ES.get(key), key).toBe(spanish);

@@ -15,7 +15,7 @@ from apps.reservation.models import Reservation, WaitlistEntry
 from apps.reservation.queries.business import business_now, current_settings, wall_clock, window_of
 from apps.reservation.queries.gate import HOLDING
 from apps.reservation.queries.naming import _named, _said_day, _said_time, _who
-from apps.reservation.queries.reads import MAX_CANDIDATES, _guest_matches, _page, _phone_matches, _when
+from apps.reservation.queries.reads import MAX_CANDIDATES, _guest_matches, _page, _phone_matches
 from apps.reservation.schemas.reservations import (
     ReservationDetailOut,
     ReservationListIn,
@@ -148,7 +148,7 @@ def _named_by_guest(ctx: OperationContext, rows: QuerySet[Reservation], guest: s
     candidates = list(named.order_by("date", "time", "id")[: MAX_CANDIDATES * 4])
     candidates = [item for item in candidates if item.status in OPEN] or candidates
     if len(candidates) > 1:
-        matches = ", ".join(f"{item.guest_name} · {_when(item.date, item.time)}" for item in candidates[:MAX_CANDIDATES])
+        matches = ", ".join(reservation_label(ctx, item) for item in candidates[:MAX_CANDIDATES])
         raise Conflict(
             str(RESERVATION_AMBIGUOUS) % {"said": guest, "matches": matches},
             code="reservation.reservation_ambiguous",

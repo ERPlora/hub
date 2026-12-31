@@ -582,7 +582,7 @@ Steps:
 4. It is charged on pickup, at the POS, like any check: the charge already brings the customer.
 5. If the customer's card was merged into another in Customers, the pickup order moves to the card that stays, and the
    check opens with it. If it was deleted, the pickup order is accepted all the same: the check opens without a customer
-   and is titled "Pickup · 13:30".
+   and is titled "Pickup · 1:30 PM".
 In: the pending pickup order.
 Out: the takeaway check with its lines and the kitchen ticket, or the rejected pickup order, with who decided it and
 when, and its notice.
@@ -727,7 +727,7 @@ Steps:
    it is charged on delivery: back at the POS, like any check; the charge already brings the customer.
 5. If the customer's card was merged into another in Customers, the order moves to the one that stays, as for pickup.
    If it was deleted, the order is accepted all the same: the check opens without a customer and is titled "Delivery ·
-   21:30", and the delivery charge's note carries the address and the postal code.
+   9:30 PM", and the delivery charge's note carries the address and the postal code.
 In: the pending order.
 Out: the delivery check with its lines, the delivery charge and the kitchen ticket, or the rejected order, with who
 decided it and when, and its notice.

@@ -23,6 +23,7 @@ from base import permissions as permissions_module
 from base.models import HubUser, Membership
 from base.models.roles import BusinessRole
 from base.permissions import (
+    OPEN_MANAGEMENT,
     OWN_BUSINESS,
     OWNER_ONLY,
     access_for,
@@ -239,14 +240,40 @@ class TestARoleOfTheBusiness:
         assert "shop.refund" in access_for(eva, A)
 
 
-def test_a_role_of_the_business_may_hold_every_permission_but_what_is_the_owners_alone():
+def test_a_role_of_the_business_may_hold_every_permission_but_the_owners_alone_and_erplora_com_s():
     configs = all_live_app_configs()
     held = grantable(configs)
 
     assert {permission for permissions in held.values() for permission in permissions} == (
-        {permission for config in configs for permission in config.permissions} - OWNER_ONLY
+        {permission for config in configs for permission in config.permissions} - OWNER_ONLY - {OPEN_MANAGEMENT}
     )
     assert set(held["demo"]) == {"demo.view", "demo.manage"}
+
+
+class TestManagingTheBusinessOnErplora:
+    """erplora.com lets only the owner and an administrator manage the business, by the role of their invitation, and
+    knows no role of the business: the invitation alone gives «Manage on erplora.com» (BASE-F11)."""
+
+    @pytest.mark.parametrize(
+        ("role", "held"),
+        [("hub_owner", True), ("hub_admin", True), ("hub_manager", False), ("hub_employee", False), ("hub_accountant", False)],
+    )
+    def test_only_the_owner_and_an_administrator_hold_it(self, make_user, role, held):
+        assert (OPEN_MANAGEMENT in access_for(make_user(host=SLUG_A, role=role), A)) is held
+
+    def test_a_role_of_the_business_does_not_give_it_to_a_manager(self, make_user):
+        marta = make_user("marta", host=SLUG_A, role="hub_manager")
+        given_a_role_of_the_business("marta", "hub_admin", {"base.administer_hub": ON, OPEN_MANAGEMENT: ON})
+
+        assert "base.administer_hub" in access_for(marta, A)
+        assert OPEN_MANAGEMENT not in access_for(marta, A)
+
+    def test_a_role_of_the_business_does_not_take_it_from_an_administrator(self, make_user):
+        ines = make_user("ines", host=SLUG_A, role="hub_admin")
+        given_a_role_of_the_business("ines", "hub_manager", {"base.view_home": ON, OPEN_MANAGEMENT: OFF})
+
+        assert "base.administer_hub" not in access_for(ines, A)
+        assert OPEN_MANAGEMENT in access_for(ines, A)
 
 
 # ── Any of several writes ─────────────────────────────────────────────────────────────────────────────────────────────

@@ -2,15 +2,16 @@
 English.
 
 A sentence in the reader's language with such a value in the middle reads «ERPlora's gateway could not present it
-(nif_mismatch: Only ERPlora's own hub presents…)» with the Hub in Spanish. Two kinds of value are never put into one as
+(nif_mismatch: Only ERPlora's own hub presents…)» with the Hub in Spanish. Three kinds of value are never put into one as
 they came: a datum that holds a code or somebody's internal text, known by its name (``kind``, ``status``,
-``detail``…), and the text of a Python exception (``str(error)``), which is always in English. The sentence says them
+``detail``…), the text of a Python exception (``str(error)``), which is always in English, and what another server's
+reply carries (``reply.message``, ``reply.code``), which is in its words, not the reader's. The sentence says them
 in words of its own, one for each known case and a general one for the rest.
 
 Static and fast, like ``tests/test_guardrails_validation_messages.py``: a pure function over source text, proven by
 made-up offenders (the positive control), then run over ``base/``, ``control/`` and ``apps/`` outside ``tests/`` and
-the migrations. The screens' own sentences have the same check in ``frontend/__tests__/codes-in-sentences.ts``. It does
-not see a ``message``: a refusal of the Hub's says its own in the reader's language, and a sentence that quotes Meta or
+the migrations. The screens' own sentences have the same check in ``frontend/__tests__/codes-in-sentences.ts``. Any other
+``message`` passes: a refusal of the Hub's says its own in the reader's language, and a sentence that quotes the AEAT or
 a mail server names whose words they are.
 """
 
@@ -21,18 +22,9 @@ from python_sources import production_sources
 
 #: The names of the data that hold a code or an internal text.
 CODE = re.compile(r"(?:\w+_)?(?:kind|status|state|detail)|type|error")
+#: The name the Hub gives the answer of another server (ERPlora's gateways, erplora.com): what it carries is theirs.
+REPLY = "reply"
 
-#: Known and still to be fixed in VeriFactu (hub#3965): what a person reads there still carries the English of the
-#: gateway, of the connection or of the schema. Fixing one takes it out of this list, and nothing else goes in.
-PENDING_IN_VERIFACTU = [
-    "apps/verifactu/models/records.py: detail",
-    "apps/verifactu/queries/config.py: certificate.aeat_proof_detail",
-    "apps/verifactu/services/aeat_query.py: str(error)",
-    "apps/verifactu/services/aeat_query.py: str(error)",
-    "apps/verifactu/services/sealing.py: detail",
-    "apps/verifactu/services/sealing.py: str(error)",
-    "apps/verifactu/services/sending.py: str(error)",
-]
 
 
 def _datum(value: ast.AST) -> str | None:
@@ -51,6 +43,13 @@ def _datum(value: ast.AST) -> str | None:
     elif isinstance(value, ast.Call) and isinstance(value.func, ast.Name) and value.func.id == "str" and value.args:
         return _datum(value.args[0])
     return key.value if isinstance(key, ast.Constant) and isinstance(key.value, str) else None
+
+
+def _of_a_reply(value: ast.AST) -> bool:
+    """Whether ``value`` reads what another server's reply says (``reply.message``, ``reply.message or reply.code``)."""
+    if isinstance(value, ast.BoolOp):
+        return any(_of_a_reply(each) for each in value.values)
+    return isinstance(value, ast.Attribute) and isinstance(value.value, ast.Name) and value.value.id == REPLY
 
 
 def _caught(tree: ast.AST) -> set[str]:
@@ -90,7 +89,9 @@ def codes_in_sentences(source: str) -> list[tuple[int, str]]:
         for value in _sentence_values(scope):
             datum = _datum(value)
             of_an_exception = isinstance(value, ast.Call) and datum in caught
-            if of_an_exception or (datum and CODE.fullmatch(datum) and ast.unparse(value) not in in_words):
+            if of_an_exception or _of_a_reply(value) or (
+                datum and CODE.fullmatch(datum) and ast.unparse(value) not in in_words
+            ):
                 found[(value.lineno, value.col_offset)] = ast.unparse(value)
     return [(line, text) for (line, _), text in sorted(found.items())]
 
@@ -116,6 +117,13 @@ def test_the_check_catches_the_text_of_an_exception_put_into_a_sentence():
     assert codes_in_sentences(source) == [(5, "str(problem)")]
 
 
+def test_the_check_catches_the_text_of_another_servers_reply_put_into_a_sentence():
+    gateway = 'def ask(reply):\n    return str(UNREACHABLE) % {"detail": reply.message or reply.code}\n'
+    meta = 'def connect(reply):\n    return str(REJECTED) % {"reason": reply.message or "—", "code": reply.code}\n'
+    assert codes_in_sentences(gateway) == [(2, "reply.message or reply.code")]
+    assert codes_in_sentences(meta) == [(2, "reply.message or '—'"), (2, "reply.code")]
+
+
 def test_the_check_lets_through_what_is_already_said_in_words():
     by_function = 'said = str(FINAL) % {"status": status_label(booking), "at": moment(row.at)}\n'
     by_name = 'def say(row):\n    status = label(row.status)\n    return str(FINAL) % {"status": status}\n'
@@ -130,15 +138,10 @@ def test_the_check_lets_through_what_is_already_said_in_words():
 
 
 def test_no_sentence_of_the_hub_carries_a_code_or_an_internal_text():
-    found = [
-        (f"{path}: {text}", f"{path}:{line}: {text}")
-        for path, source in production_sources()
-        for line, text in codes_in_sentences(source)
+    offenses = [
+        f"{path}:{line}: {text}" for path, source in production_sources() for line, text in codes_in_sentences(source)
     ]
-    pending = [where for where, _ in found if where in PENDING_IN_VERIFACTU]
-    offenses = [said for where, said in found if where not in PENDING_IN_VERIFACTU]
     assert offenses == [], (
         "say it in the reader's language, with a sentence for each known case and a general one for the rest:\n"
         + "\n".join(offenses)
     )
-    assert sorted(pending) == PENDING_IN_VERIFACTU, "one of VeriFactu's is fixed or repeated: keep its list exact"

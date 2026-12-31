@@ -17,8 +17,8 @@ from apps.appointment.queries.business import current_settings, read_moment
 from apps.appointment.queries.reads import CUSTOMER_SOURCES, load_detail
 from apps.appointment.schemas.appointments import AppointmentOut, AppointmentsOut
 from apps.appointment.schemas.booking import AppointmentCreateIn, BulkCreateIn
-from apps.appointment.services.writes import _booking_basis, _create, _judge, _short
-from base.business import business_zone
+from apps.appointment.services.writes import _booking_basis, _create, _judge
+from base.business import business_zone, moment_text
 
 BATCH_AT = _("%(time)s: %(reason)s")
 
@@ -133,7 +133,7 @@ def bulk_create(ctx: OperationContext, data: BulkCreateIn) -> dict:
             )
         except Conflict as refusal:
             raise Conflict(
-                str(BATCH_AT) % {"time": _short(start), "reason": refusal.message},
+                str(BATCH_AT) % {"time": moment_text(start), "reason": refusal.message},
                 code=refusal.code,
             ) from None
         appointment = _create(

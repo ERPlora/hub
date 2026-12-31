@@ -178,6 +178,7 @@ function setVariable(position: number, value: unknown): void {
       :model-value="params.phone"
       :label="$t('flow.message.phone')"
       :required="true"
+      text
       :error-text="error('phone')"
       :steps="steps"
       :catalog="catalog"

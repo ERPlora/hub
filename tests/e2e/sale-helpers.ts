@@ -93,10 +93,11 @@ export async function newestSaleOf(context: BrowserContext, sku: string): Promis
  *  Sales' `useTillLayout.ts` (`PHONE`, `NARROW_TILL`): this window, or a till narrower than that. */
 const TILL_PHONE = { media: '(max-width: 820px), (max-height: 500px)', narrowerThan: 700 };
 
-/** The till (`/sale/pos`) painted: its frame, and its grid's first product or its empty state. */
+/** The till (`/sale/pos`) painted: its frame, and its grid answered: a product, its empty state, or a service or menu. */
 export async function tillReady(page: Page): Promise<void> {
   await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
-  await shown(page).locator('[data-testid^=pos-product-], [data-testid=pos-grid-empty]').first().waitFor({ state: 'visible' });
+  await shown(page).locator('[data-testid^=pos-product-], [data-testid=pos-grid-empty], [data-testid^=pos-service-], [data-testid^=pos-menu-]').first().waitFor({ state: 'visible' });
+  await expect(shown(page).locator('[data-testid=pos-grid-loading]')).toHaveCount(0);
 }
 
 /**

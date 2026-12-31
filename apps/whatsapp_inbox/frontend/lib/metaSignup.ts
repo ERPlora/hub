@@ -52,13 +52,16 @@ export function newState(hostname: string): string {
 }
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+/** A return that says why without OAuth's code. */
+export const UNNAMED_ERROR = 'unnamed';
 
 export function readReturn(event: MessageEvent, options: SignupOptions, state: string): Return | null {
   if (event.origin !== new URL(options.redirect_uri).origin) return null;
   const message = event.data as Record<string, unknown> | null;
   if (!message || typeof message !== 'object' || message.type !== RETURN_TYPE || message.state !== state) return null;
   const code = text(message.code);
-  const error = text(message.error_description) || text(message.error);
+  // OAuth's own code (`access_denied`…), never Meta's description: the screen says it in the reader's words.
+  const error = text(message.error) || (text(message.error_description) ? UNNAMED_ERROR : '');
   if (!code && !error) return null;
   return { code, error: code ? '' : error };
 }
