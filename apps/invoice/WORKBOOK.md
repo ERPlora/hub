@@ -678,7 +678,7 @@ Implicados: SALE-F29, INVOICE-F05, INVOICE-F18, INVOICE-F39
 
 ### INVOICE-F05 Pasar un tique a factura completa desde el mostrador
 Estado: hecho
-Actor: empleado, responsable, administrador
+Actor: empleado, responsable, administrador, asistente
 Pantalla: Ficha de factura, Factura completa
 Pasos:
 1. El cliente vuelve con su tique y pide la factura a su nombre.
@@ -687,6 +687,9 @@ Pasos:
    pulsa «Emitir factura completa».
 4. Se abre la F3 nueva: «Factura», «Origen» «Sustituye a una factura simplificada» y «Sustituye a» con
    el número del tique; el tique dice «Sustituida por» con el de la F3.
+5. Al asistente se le pide la factura de una venta ya cobrada («el cliente del café con leche me pide factura»):
+   va por aquí a la primera, sobre el tique de esa venta, y antes de sacar la tarjeta pregunta el nombre, el NIF o
+   el domicilio que no traigan ni la frase ni la ficha del cliente.
 Entra: el tique (F2) que se sustituye y los datos fiscales del cliente, tal como quedan en la ventana: la ficha solo
 rellena lo que no se dice, como en INVOICE-F03.
 Sale: la F3 en la serie «FACT» del año, con las líneas y los importes del tique copiados al céntimo

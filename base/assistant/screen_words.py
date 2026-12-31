@@ -24,30 +24,25 @@ def told_by_name(op: Operation, answer: dict) -> dict:
     if not isinstance(names, dict):
         return answer
     schema = shared.output_schema(op)
-    told = _Told(schema.get("$defs", {}), names)
-    answer = told.take({key: value for key, value in answer.items() if key != shared.SCREEN_NAMES}, schema, "")
+    told = _Told(names)
+    answer = {key: value for key, value in answer.items() if key != shared.SCREEN_NAMES}
+    answer = shared.each_datum(answer, schema, schema.get("$defs", {}), told.leaf)
     left = {path: rest for path, codes in names.items() if (rest := told.left(path, codes))}
     return {**answer, shared.SCREEN_NAMES: left} if left else answer
 
 
 class _Told:
-    """An answer walked with its schema, each code with a name at its path written as that name (``used``)."""
+    """Each code with a name where it is written as that name (``used``), at the path ``live`` named it
+    (``each_datum``): a list's items and the values of an object's open keys at their list's or object's."""
 
-    def __init__(self, defs: dict, names: dict) -> None:
-        self.defs, self.names, self.used = defs, names, set()
+    def __init__(self, names: dict) -> None:
+        self.names, self.used = names, set()
 
-    def take(self, value: Any, prop: dict, path: str) -> Any:
-        prop = shared.fitting(value, prop, self.defs)
-        if isinstance(value, dict):
-            props = prop.get("properties", {})
-            return {key: self.take(inner, props.get(key, {}), f"{path}.{key}" if path else key) for key, inner in value.items()}
-        if isinstance(value, list):
-            items = prop.get("items")
-            return [self.take(item, items if isinstance(items, dict) else {}, path) for item in value]
-        name = self.names.get(path, {}).get(str(value)) if isinstance(value, str | int) else None
+    def leaf(self, value: Any, prop: dict, at: shared.Datum) -> Any:
+        name = self.names.get(at.path, {}).get(str(value)) if isinstance(value, str | int) else None
         if isinstance(value, bool) or not isinstance(name, str) or not _by_name(prop):
             return value
-        self.used.add((path, str(value)))
+        self.used.add((at.path, str(value)))
         return name
 
     def left(self, path: str, codes: Any) -> dict:
@@ -72,6 +67,12 @@ def said_in_words(prop: dict) -> tuple[Operation, str] | None:
     if read is None or not isinstance(by, str) or by not in shared.output_schema(read).get("properties", {}):
         return None
     return read, by
+
+
+#: The mark of a text that is a JSON document of the data another operation takes
+#: (``json_schema_extra={"json_of": "<operation>"}``, as the automation «Try it» takes): a name the model wrote in it is
+#: taken as its code as that operation's would be.
+JSON_OF = "json_of"
 
 
 def given_as_codes(ctx: OperationContext, op: Operation, arguments: str) -> str:
@@ -110,6 +111,9 @@ class _Given:
             return value
         if shared.REFERS in prop:
             return self._found(value, prop)
+        if JSON_OF in prop:
+            its = registry.get(str(prop[JSON_OF]))
+            return value if its is None else given_as_codes(self.ctx, its, value)
         return self._coded(value, name, mark, closed_codes(self.op, name, mark, prop))
 
     def _of_its_kind(self, value: Any, prop: dict) -> Any:
