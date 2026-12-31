@@ -227,9 +227,9 @@ def test_each_business_gets_its_own_turn_of_the_same_sweep(gateway, hub_a, hub_b
             assert not FlowRun.objects.filter(pk=other).exists()
 
 
-def both_ways_in_one_tick(held, hub) -> None:
+def both_ways_in_one_tick(held, hub, *, jobs: int = 2) -> None:
     """The relay's job and the sweep's, both for ``hub``, both asked in the same tick and neither made."""
-    assert [(job.args[0], job.database.hub.slug) for job in held.jobs] == [(scope_of(hub), hub.slug)] * 2
+    assert [(job.args[0], job.database.hub.slug) for job in held.jobs] == [(scope_of(hub), hub.slug)] * jobs
 
 
 def second_goes_while_the_first_waits(held, monkeypatch, module, name: str) -> None:
@@ -253,7 +253,8 @@ def test_the_relay_and_the_sweep_in_one_tick_give_one_turn(gateway, held, hub_a,
 
     tick()
 
-    both_ways_in_one_tick(held, hub_b)
+    # Each of the two visits also hands out what still waits for the agent (``base.agent_waits``).
+    both_ways_in_one_tick(held, hub_b, jobs=4)
     assert held.jobs[0].fn is services.assistant_steps.dispatch_assistant
     second_goes_while_the_first_waits(held, monkeypatch, doors, "turn")
     assert turns(gateway) == [hub_b.slug]

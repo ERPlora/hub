@@ -161,7 +161,7 @@ GROUPS = (
     ),
     ProhibitionGroup(
         "email",
-        _("Email"),
+        _("Emails"),
         (
             Prohibition(
                 _("Send an email"),
