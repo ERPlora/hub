@@ -2,6 +2,7 @@
 envelope. A person's sending (VERIFACTU-F21, F25) waits for its answer here, inside its operation; the others wait for
 theirs outside any transaction (``dispatch``)."""
 
+import datetime as dt
 import logging
 
 from django.utils import timezone
@@ -40,6 +41,11 @@ AEAT_WAIT = _("The AEAT asked to wait: it goes out by itself at %(at)s.")
 CANNOT_SEND = _(
     "It cannot be sent now: %(why)s. It stays in the queue and goes out as soon as it can."
 )
+#: How far behind its own clock the AEAT takes a record's FechaHoraHusoGenRegistro as current (error 2004 past it).
+AEAT_CLOCK_MARGIN = dt.timedelta(seconds=240)
+#: The oldest a record may be when its envelope is built and still reach the AEAT inside that margin, however long the
+#: call to the gateway lasts.
+ON_TIME = AEAT_CLOCK_MARGIN - dt.timedelta(seconds=gateway.LONGEST_WAIT_SECONDS)
 
 
 def _mark(ctx: OperationContext, records, code: str, detail: str, tally: _Tally) -> int:
@@ -147,10 +153,11 @@ def _due(ctx: OperationContext, batch: list[Record], now, tally: _Tally) -> bool
     return False
 
 
-def _late(control: SendControl, batch: list[Record]) -> bool:
-    """Whether any of ``batch`` tried to leave before: it failed, or the sending that had it never came back."""
+def _late(control: SendControl, batch: list[Record], now) -> bool:
+    """Whether ``batch`` goes out late: any of it tried to leave before (it failed, or the sending that had it never came
+    back), or it may reach the AEAT past its margin (its own sending was lost, the server stopped right after the sale)."""
     lost = control.sending_until is not None and batch[0].created_at < control.sending_until
-    return lost or any(
+    return lost or batch[0].generated_on < now - ON_TIME or any(
         record.attempts or record.wait_reason or record.status == Record.Status.SENT for record in batch
     )
 
@@ -216,7 +223,7 @@ def prepare(
     if not batch or not (strict or _due(ctx, batch, now, tally)):
         tally.waiting += len(batch)
         return None
-    incident = _late(control, batch)
+    incident = _late(control, batch, now)
     try:
         whole = _envelope(ctx, batch, route, incident=incident)
     except (xsd.SchemaError, envelope.UndeclarableRecord) as error:
