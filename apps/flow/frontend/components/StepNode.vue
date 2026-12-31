@@ -157,8 +157,8 @@ function setResult(result: 'first' | 'count'): void {
   if (props.step.kind === 'query') emit('update:step', { ...props.step, result });
 }
 
-/** How a field is painted: its words, whether it is required and, in English (the language they are written in), its
- *  description. */
+/** How a field is painted: its words and whether it is required. Its description is what the action tells the
+ *  assistant, with values as it keeps them («(true)», «YYYY-MM-DD»), and no screen shows it. */
 function fieldProps(field: FieldOut) {
   const operation = props.step.kind === 'command' || props.step.kind === 'query' ? props.step.operation : '';
   return {
@@ -166,7 +166,6 @@ function fieldProps(field: FieldOut) {
     operation,
     label: fieldLabel(entryName(action.value?.fields ?? [], field.name), phrasing.value, operation),
     required: field.required,
-    helper: phrasing.value.locale === 'en' && field.description ? field.description : undefined,
   };
 }
 
