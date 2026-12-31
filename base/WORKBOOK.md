@@ -3808,7 +3808,8 @@ Pasos:
      la persona, los importes con su moneda («Precio: 5,90 €»), las fechas y las horas en su idioma, cada opción por su
      nombre («Origen: Teléfono», «Día de la semana: Lunes») y lo que se toca (el producto, la categoría, la reserva) por
      el suyo, para comprobar que coinciden. Un registro cuyo nombre la persona no puede leer sale con su identificador,
-     y una contraseña, tapada. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
+     y una contraseña, tapada. La frase va en el idioma de la persona, y un texto suyo que se guarda (un motivo, una nota)
+     va con sus palabras. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
      tiene que aprobar un responsable, se le pide aquí mismo (BASE-F100). Un mensaje que manda el asistente (una respuesta del
      Chat, un WhatsApp) sale una sola vez aunque repita el cambio tras un fallo de la red: como en las pantallas, el Hub
      pone la clave que evita el envío doble, y la tarjeta no la enseña. Una acción que su app marca como peligrosa

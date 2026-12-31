@@ -2,7 +2,7 @@
 // and session as the screens. A read runs at once; a write, only after the person says yes to its card.
 import { type AssistantCard, type AssistantPageTool, type Decision, type PageCall, pageReply } from '@erplora/ui/components';
 import { ApiError, type LiveClient } from '@erplora/ui/sdk';
-import type { SessionMe } from '@erplora/ui/shell';
+import { createShellI18n, type SessionMe } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
@@ -12,10 +12,13 @@ import { datumWords } from '../__tests__/datum-words';
 import { embedHubHome, forgetHubHome } from '../__tests__/hub-home';
 import { OWNER } from '../__tests__/mount-base';
 import { pageCall } from '../__tests__/page-call';
+import en from '../locale/en.json';
+import es from '../locale/es.json';
 import type { AskApproval } from './approval';
 import { assistantBrowser } from './assistant-browser';
 import { ROLE_DENIED } from './assistant-reach';
 import { HANDED } from './assistant-read-file';
+import type { Translate } from './translate';
 import { MAX_RESULT_CHARS } from './assistant-result-cut';
 
 const ME: SessionMe = {
@@ -359,6 +362,19 @@ describe('a file the person attached, in a write', () => {
     await expect(run('hub_write', upload)).rejects.toThrow('no attachment "albaran.pdf"');
     expect(cards).toEqual([]);
     expect(call).not.toHaveBeenCalled();
+  });
+});
+
+describe('the sentence of the card', () => {
+  it.each([
+    ['en', 'Booking for Marta Ruiz, 4 guests, Thursday 31 December at 21:00, phone 600 123 456', 'Reserva para'],
+    ['es', 'Reserva para Marta Ruiz, 4 personas, el jueves 31 de diciembre a las 21:00, teléfono 600 123 456', 'Booking for'],
+  ] as const)('is asked with its example in the language of the person (%s)', (locale, example, other) => {
+    const t = createShellI18n({ locale, messages: { en, es } }).global.t as Translate;
+    const write = assistantBrowser({ ...PAGE, t }).tools(client).find(({ name }) => name === 'hub_write') as AssistantPageTool;
+    const { summary } = write.parameters.properties as Record<string, { description: string }>;
+    expect(summary.description).toContain(`«${example}»`);
+    expect(summary.description).not.toContain(other);
   });
 });
 

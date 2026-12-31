@@ -1413,6 +1413,7 @@
       "card": {
         "confirmWord": "CONFIRM",
         "summary": "What will be done",
+        "summaryExample": "Booking for Marta Ruiz, 4 guests, Thursday 31 December at 21:00, phone 600 123 456",
         "actions": {
           "accept": "Accept",
           "activate": "Activate",

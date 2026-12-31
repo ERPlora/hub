@@ -88,7 +88,9 @@ const READ = {
   parameters: { type: 'object', properties: OPERATION_INPUT, required: ['operation'], additionalProperties: false },
 };
 
-const WRITE = {
+/** `hub_write`, with the example of its card's sentence in the person's language: given one in Spanish alone, the model
+ *  wrote the sentence in Spanish to a person in English. */
+const writeTool = (t: Translate) => ({
   name: 'hub_write',
   description:
     'Runs one write operation of the index by its name, as the person, with an input that fits its types. What runs is `input`; `summary` is only the sentence the person reads on the card, above what will be sent, before they say yes or no: never ask for confirmation in your text.',
@@ -98,14 +100,13 @@ const WRITE = {
       ...OPERATION_INPUT,
       summary: {
         type: 'string',
-        description:
-          "One short sentence in the person's language that says what will be done with its main data, as a person would say it, with no ids nor names of fields: «Reserva para Marta Ruiz, 4 personas, el jueves 31 de diciembre a las 21:00, teléfono 600 123 456».",
+        description: `One short sentence in the person's language that says what will be done with its main data, as a person would say it, with no ids nor names of fields: «${t('base.assistant.card.summaryExample')}».`,
       },
     },
     required: ['operation', 'input', 'summary'],
     additionalProperties: false,
   },
-};
+});
 
 /** How a call ended, and the file it answered with, which goes under the answer. */
 type Ended = Pick<RanOperation, 'outcome' | 'reason'> & { handed?: HandedFile };
@@ -202,7 +203,7 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
     { ...DESCRIBE, ...(catalog ? { description: CONTRACTS_TOLD.tool } : {}), run: async (args) => described(client, args) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
-    { ...WRITE, run: async (args, _signal, call) => written(client, args, call) },
+    { ...writeTool(t), run: async (args, _signal, call) => written(client, args, call) },
   ];
 
   return {
