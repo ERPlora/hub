@@ -43,15 +43,13 @@ def _still_kept(row: OwnCertificate, presented: gateway.Certificate) -> bool:
 
 
 def _told(ctx: OperationContext, row: OwnCertificate) -> None:
-    params = {
-        "holder": row.holder,
-        "holder_tax_id": row.holder_tax_id,
-        # The door that cannot verify a certificate answers nothing but its status.
-        "detail": row.aeat_proof_detail or f"HTTP {aeat.CERTIFICATE_REDIRECT}",
-    }
+    params = {"holder": row.holder, "holder_tax_id": row.holder_tax_id, "detail": row.aeat_proof_detail}
     if row.aeat_proof == OwnCertificate.Proof.ACCEPTED:
         key, severity = "certificate_accepted_by_aeat", Event.Severity.INFO
-    else:
+    elif row.aeat_proof_detail:
         key, severity = "certificate_rejected_by_aeat", Event.Severity.WARNING
+    else:
+        # The door that cannot verify a certificate answers nothing but its status, and its own page says why.
+        key, severity = "certificate_not_verified_by_aeat", Event.Severity.WARNING
     _event(ctx, Event.Kind.CONFIG_CHANGED, key, params, severity=severity, environment=Environment.TESTING)
     record_event(ctx, events.CONFIG_CHANGED, {"fields": ["own_certificate"]})

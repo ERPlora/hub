@@ -81,7 +81,12 @@ class TestTheContract:
         assert (said["user"], said["hub"], said["next"]) == (ACCOUNT_ID, A, "plan")
         assert NONCE.fullmatch(said["nonce"])
 
-    def test_it_says_what_erplora_com_reads_for_the_business(self, client, account):
+    def test_it_says_what_erplora_com_reads_for_the_business(self, client, make_user, fake_saas, spa_manifest):
+        # The business's panel is for who manages it on erplora.com: an administrator.
+        fake_saas(body={**ANA, "user_id": ACCOUNT_ID, "locale": "en", "role": str(Membership.Role.ADMIN)})
+        a_person(make_user, Membership.Role.ADMIN)
+        assert enter(client).status_code == 302
+
         said = read_as_the_saas(the_pass(ask(client, "business")))
 
         assert (said["user"], said["hub"], said["next"]) == (ACCOUNT_ID, A, "business")
@@ -213,18 +218,20 @@ class TestTheBusinessNeedsItsPermission:
         a_person(make_user, role)
         assert enter(client).status_code == 302
 
-    def test_an_employee_with_the_account_goes_to_the_plan_but_not_to_the_business(
-        self, client, make_user, fake_saas, spa_manifest
+    @pytest.mark.parametrize("role", [Membership.Role.MANAGER, Membership.Role.EMPLOYEE])
+    def test_who_does_not_manage_it_on_erplora_com_goes_to_the_plan_but_not_to_the_business(
+        self, client, make_user, fake_saas, spa_manifest, role
     ):
-        self.enter_as(client, make_user, fake_saas, Membership.Role.EMPLOYEE)
+        # erplora.com shows a manager or an employee «You do not have permission to manage this business».
+        self.enter_as(client, make_user, fake_saas, role)
 
         assert read_as_the_saas(the_pass(ask(client, "plan")))["next"] == "plan"
         response = ask(client, "business")
         assert response.status_code == 403
         assert response.json()["error"]["code"] == "base.saas_pass_needs_management"
 
-    @pytest.mark.parametrize("role", [Membership.Role.OWNER, Membership.Role.ADMIN, Membership.Role.MANAGER])
-    def test_who_runs_the_business_goes_to_the_business(self, client, make_user, fake_saas, spa_manifest, role):
+    @pytest.mark.parametrize("role", [Membership.Role.OWNER, Membership.Role.ADMIN])
+    def test_who_manages_it_on_erplora_com_goes_to_the_business(self, client, make_user, fake_saas, spa_manifest, role):
         self.enter_as(client, make_user, fake_saas, role)
 
         assert read_as_the_saas(the_pass(ask(client, "business")))["next"] == "business"
