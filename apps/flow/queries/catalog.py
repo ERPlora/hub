@@ -146,15 +146,6 @@ def asks_first(op: Operation) -> bool:
     return op.name in ASK_FIRST and needs_a_person(op) and not in_person(op)
 
 
-def yes_permission(op: Operation) -> str | None:
-    """What a person needs to let an automation make ``op``'s change, granting it (FLOW-F12) or saying yes to it
-    (``ASK_FIRST``): its own permission or, when that one only reaches what is theirs, the one over everybody's that its
-    app names (``ai.yes_permission``, a key of the ``ai=`` dictionary).
-    The automation's change reaches anybody's (Appointments' ``is_own``), and the yes lends nothing."""
-    declared = op.ai.get("yes_permission") if isinstance(op.ai, dict) else None
-    return declared or op.permission
-
-
 def catalog_operations(scope: Scope) -> dict[str, Operation]:
     """What an automation may be granted and run: the grantable operations that do not need a person."""
     return {name: op for name, op in grantable_operations(scope).items() if not needs_a_person(op)}

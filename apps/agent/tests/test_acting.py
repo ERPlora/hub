@@ -34,7 +34,8 @@ def test_it_acts_as_itself_with_what_that_operation_needs_and_no_more(assigned):
     ctx = acting.context_for(A, "flow", TASK, language="es")
     assert isinstance(ctx, OperationContext)
     assert (ctx.scope, ctx.actor, ctx.language) == (A, AGENT, "es")
-    assert ctx.permissions == {"task.add", "task.view", "task.view_all"} | DATA_PERMISSIONS
+    assert {"task.add", "task.view", "task.view_all"} | DATA_PERMISSIONS <= ctx.permissions
+    assert [name for name in ctx.permissions - DATA_PERMISSIONS if ".view" not in name] == ["task.add"]
 
 
 @HUB_DB

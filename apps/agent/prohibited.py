@@ -117,7 +117,7 @@ GROUPS = (
             Prohibition(
                 _("Approve what needs somebody's yes"),
                 _("A permission is asked so that a person decides: the agent cannot answer for them."),
-                ("base.approval.approve", "flow.question.answer"),
+                ("base.approval.approve", "flow.question.answer", "whatsapp_inbox.proposal.answer"),
             ),
             Prohibition(
                 _("Save secrets, payment keys or certificates"),

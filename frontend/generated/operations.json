@@ -2483,6 +2483,14 @@
     "method": "post",
     "path": "/api/whatsapp_inbox/conversations/flag"
   },
+  "whatsapp_inbox.proposal.list": {
+    "method": "get",
+    "path": "/api/whatsapp_inbox/proposals"
+  },
+  "whatsapp_inbox.proposal.answer": {
+    "method": "post",
+    "path": "/api/whatsapp_inbox/proposals/answer"
+  },
   "whatsapp_inbox.message.list": {
     "method": "get",
     "path": "/api/whatsapp_inbox/messages"

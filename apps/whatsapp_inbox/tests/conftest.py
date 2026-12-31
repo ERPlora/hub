@@ -24,6 +24,7 @@ from psycopg.conninfo import make_conninfo
 
 from apps.invoice.tests.conftest import catalog_of
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
+from apps.whatsapp_inbox.models.settings import Settings
 from base import catalog, hub_visits, worker
 from base.catalog.register_apps import RegisterResult
 from base.models import Membership
@@ -253,6 +254,16 @@ def tick(monkeypatch):
         assert worker.run(stop, tick_seconds=0, wait=lambda _seconds: stop.set() or True, clock=lambda: at) == 0
 
     return run_once
+
+
+@pytest.fixture
+def by_hand(in_business_a):
+    """Business A answers its customers by hand: what they write is not handed to the agent."""
+    answers_by_hand()
+
+
+def answers_by_hand() -> None:
+    Settings.objects.update_or_create(singleton=True, defaults={"auto_reply": False})
 
 
 @pytest.fixture

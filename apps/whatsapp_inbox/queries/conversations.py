@@ -4,7 +4,7 @@ and its figures (what the bell and the device are told lives in ``notices``)."""
 import re
 from uuid import UUID
 
-from django.db.models import Count, Q, Value
+from django.db.models import Count, Exists, OuterRef, Q, Value
 from django.db.models.functions import Coalesce, Lower, NullIf
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -16,6 +16,7 @@ from apps.customer.queries.reads import business_country
 from apps.customer.queries.contact import holds, sees_contact
 from apps.customer.search import name_key, normalize
 from apps.whatsapp_inbox import clock
+from apps.whatsapp_inbox.models.agent import Proposal
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.queries.auto_reply import paused_until
 from apps.whatsapp_inbox.queries.channel import channel, send_blocked
@@ -47,10 +48,12 @@ CONVERSATION_AMBIGUOUS_CODE = "whatsapp_inbox.conversation_ambiguous"
 _PHONE_TEXT = re.compile(r"^[\d\s+().\-/]+$")
 
 #: A customer waiting for an answer (WHATSAPP_INBOX-F09): an open conversation whose last message is the customer's, or
-#: that an automatic answer marked «Needs attention» because it could not answer her (F20). The summary, the bell's
-#: count and the device's notices read this one definition.
+#: that the agent marked «Needs attention» because it could not answer her (F20) or where it left a change waiting for the
+#: yes of the team (F22). The summary, the bell's count and the device's notices read this one definition.
 AWAITING_REPLY = Q(status=Conversation.Status.OPEN) & (
-    Q(last_message_direction=Message.Direction.INBOUND) | Q(needs_attention=True)
+    Q(last_message_direction=Message.Direction.INBOUND)
+    | Q(needs_attention=True)
+    | Exists(Proposal.objects.filter(conversation=OuterRef("pk"), asks=Proposal.Asks.TEAM, status=Proposal.Status.OPEN))
 )
 
 
@@ -180,7 +183,7 @@ def conversation_detail(ctx: OperationContext, row: Conversation) -> dict:
         "window_expires_at": row.window_expires_at(),
         "can_send": blocked is None,
         "send_blocked": blocked,
-        "auto_reply_paused_until": paused_until(ctx, row),
+        "auto_reply_paused_until": paused_until(row),
     }
 
 
