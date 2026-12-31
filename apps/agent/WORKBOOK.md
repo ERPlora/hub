@@ -115,7 +115,7 @@ Implicados: AGENT-F01, AGENT-F04
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Las apps en las que puede trabajar, qué hace en cada una, si está encendida y si está asignado | ver | F01, F02, F03 | `agent.assignment.list` |
-| Lo que no hace nunca, por grupos, con su motivo y las operaciones que abarca | ver | F04 | `agent.prohibition.list` |
+| Lo que no hace nunca, por grupos y con su motivo | ver | F04 | `agent.prohibition.list` |
 | Si el negocio tiene agente, cuántas respuestas al mes incluye su plan y, si no lo tiene, por qué | ver | F03 | `agent.plan.get` |
 
 ### Lo que ofrece: acciones (cambian datos)
@@ -123,14 +123,14 @@ Implicados: AGENT-F01, AGENT-F04
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Asigna el agente a una app encendida que le da trabajo | asignar | F01 | `agent.assignment.assign` |
-| Quita el agente de una app | asignar | F02 | `agent.assignment.remove` |
+| Quita el agente de una app | asignar | F02 | `agent.assignment.unassign` |
 
 ### Lo que avisa
 
 | Aviso | Cuándo | Qué lleva | Servicio |
 |---|---|---|---|
 | Agente asignado | Asignarlo a una app en la que no estaba | La app (`app`) | `agent.assignment.assigned` |
-| Agente quitado | Quitarlo de una app en la que estaba | La app (`app`) | `agent.assignment.removed` |
+| Agente quitado | Quitarlo de una app en la que estaba | La app (`app`) | `agent.assignment.unassigned` |
 
 ### Quién puede qué
 

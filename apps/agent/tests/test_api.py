@@ -16,7 +16,7 @@ __all__ = ["make_user"]
 ROUTES = {
     ("GET", "/agent/assignments", "agent.assignment.list"),
     ("POST", "/agent/assignments", "agent.assignment.assign"),
-    ("POST", "/agent/assignments/remove", "agent.assignment.remove"),
+    ("POST", "/agent/assignments/unassign", "agent.assignment.unassign"),
     ("GET", "/agent/prohibitions", "agent.prohibition.list"),
     ("GET", "/agent/plan", "agent.plan.get"),
 }
@@ -47,7 +47,7 @@ def test_the_owner_assigns_it_and_reads_it_back(owner):
     rows = get(owner, "/agent/assignments").json()["rows"]
     assert {row["app"]: row["assigned"] for row in rows} == {"flow": True, "whatsapp_inbox": False}
     assert get(owner, "/agent/prohibitions").json()["groups"]
-    assert post(owner, "/agent/assignments/remove", {"app": "flow"}).json()["assigned"] is False
+    assert post(owner, "/agent/assignments/unassign", {"app": "flow"}).json()["assigned"] is False
 
 
 @HUB_DB

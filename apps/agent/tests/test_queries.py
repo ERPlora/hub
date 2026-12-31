@@ -4,7 +4,7 @@ import pytest
 from live.errors import PermissionDenied
 
 from apps.agent.models import Assignment
-from apps.agent.prohibited import BY_OPERATION
+from apps.agent.prohibited import GROUPS
 from control.models.hubs import Hub
 
 from .conftest import HUB_DB, A, ctx_for, run, turn_off, with_replies
@@ -29,9 +29,9 @@ def test_they_are_said_in_the_reader_s_language():
 
 
 @HUB_DB
-def test_the_forbidden_list_is_grouped_with_its_reasons_and_its_operations():
+def test_the_forbidden_list_is_whole_and_grouped_with_its_reasons():
     groups = run("agent.prohibition.list", ctx=ctx_for(language="es")).groups
-    assert {name for group in groups for entry in group.entries for name in entry.operations} == set(BY_OPERATION)
+    assert [(group.key, len(group.entries)) for group in groups] == [(group.key, len(group.entries)) for group in GROUPS]
     money = groups[0]
     assert (money.key, money.title) == ("money", "Dinero")
     assert money.entries[0].title == "Cobrar"

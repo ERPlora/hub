@@ -28,6 +28,13 @@ class AgentConfig(LiveAppConfig):
     listed = False
     requires = []
     default_auto_field = "django.db.models.BigAutoField"
+    # Why a business has no agent, as its screen says it.
+    choices = {
+        "missing": (
+            ("plan", _("Your plan does not include the agent")),
+            ("demo", _("A demo has no agent")),
+        )
+    }
     permissions = {
         VIEW: _("See where the agent works and what it never does"),
         MANAGE: _("Assign the agent to an app or remove it"),

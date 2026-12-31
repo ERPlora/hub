@@ -18,7 +18,7 @@ llama a las operaciones y lo que el servidor no le deja hacer nunca. No tiene to
 | Modelos | `Assignment`: una fila por app asignada |
 | Pantallas | ninguna todavía |
 | Operaciones | 3 consultas y 2 acciones; 5 rutas en `/api/agent/…` |
-| Eventos | 2 (`events.py`): `agent.assignment.assigned` y `agent.assignment.removed` |
+| Eventos | 2 (`events.py`): `agent.assignment.assigned` y `agent.assignment.unassigned` |
 | Tareas programadas | ninguna |
 | Migraciones | `0001_initial` |
 

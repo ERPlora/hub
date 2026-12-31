@@ -25,6 +25,7 @@ def visible_texts() -> set[str]:
     lazies = [
         *config_texts(config),
         *config.permissions.values(),
+        *(label for values in config.choices.values() for _code, label in values),
         *model_texts((Assignment,)),
         *module_texts(acting, queries),
         *(group.title for group in prohibited.GROUPS),

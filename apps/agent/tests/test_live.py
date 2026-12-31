@@ -12,6 +12,6 @@ def test_the_registry_is_valid():
 def test_each_query_and_its_events():
     queries = {name: set(on) for name, on in live_registry.subscribable.items() if name.startswith("agent.")}
     assert queries == {
-        "agent.assignment.list": {"agent.assignment.assigned", "agent.assignment.removed", HUB_STATE_APPLIED, *APP_EVENTS},
+        "agent.assignment.list": {"agent.assignment.assigned", "agent.assignment.unassigned", HUB_STATE_APPLIED, *APP_EVENTS},
         "agent.plan.get": {HUB_STATE_APPLIED},
     }

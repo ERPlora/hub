@@ -19,7 +19,6 @@ export interface Assignment {
 export interface Prohibition {
   title: string;
   reason: string;
-  operations: string[];
 }
 
 export interface ProhibitionGroup {
@@ -39,7 +38,7 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     'agent.assignment.list': { input: Record<string, never>; output: { rows: Assignment[] } };
     'agent.assignment.assign': { input: AssignmentRefIn; output: Assignment };
-    'agent.assignment.remove': { input: AssignmentRefIn; output: Assignment };
+    'agent.assignment.unassign': { input: AssignmentRefIn; output: Assignment };
     'agent.prohibition.list': { input: Record<string, never>; output: { groups: ProhibitionGroup[] } };
     'agent.plan.get': { input: Record<string, never>; output: AgentPlan };
   }

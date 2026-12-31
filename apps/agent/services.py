@@ -10,7 +10,7 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.agent.apps import MANAGE
-from apps.agent.events import ASSIGNED, REMOVED
+from apps.agent.events import ASSIGNED, UNASSIGNED
 from apps.agent.models import Assignment
 from apps.agent.queries import assignment
 from apps.agent.schemas import AssignmentOut, AssignmentRefIn
@@ -29,13 +29,12 @@ NO_WORK = _("The agent has no work in this app.")
     input=AssignmentRefIn,
     output=AssignmentOut,
     ai={
-        "description": "Assign the business's agent to an app, so it works there on its own when nobody is there. Read "
-        "agent.assignment.list first for the app's id; the app must be turned on.",
+        "description": "Assign the business's agent to WhatsApp or Automations, so it works there on its own. Read "
+        "agent.assignment.list first for its id; it must be turned on.",
         "risk": "normal",
-        "check": "agent.assignment.list",
         "asks": {
             "en": ("put the agent to work on WhatsApp", "assign the agent to Automations"),
-            "es": ("pon al agente a trabajar en WhatsApp", "asigna el agente a Automatizaciones"),
+            "es": ("asigna el agente a WhatsApp", "asigna el agente a Automatizaciones"),
         },
     },
 )
@@ -50,28 +49,27 @@ def assign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
 
 
 @operation(
-    "agent.assignment.remove",
+    "agent.assignment.unassign",
     kind="command",
     permission=MANAGE,
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     input=AssignmentRefIn,
     output=AssignmentOut,
     ai={
-        "description": "Remove the business's agent from an app: from then on it does nothing there. What it already did "
-        "stays. Read agent.assignment.list first for the app's id.",
+        "description": "Stop the business's agent working in WhatsApp or Automations: from then on it does nothing "
+        "there. What it already did stays. Read agent.assignment.list first for its id.",
         "risk": "normal",
-        "check": "agent.assignment.list",
         "asks": {
             "en": ("take the agent off WhatsApp", "I don't want the agent in Automations any more"),
-            "es": ("quita el agente de WhatsApp", "ya no quiero al agente en Automatizaciones"),
+            "es": ("saca al agente de WhatsApp", "ya no quiero al agente en Automatizaciones"),
         },
     },
 )
-def remove(ctx: OperationContext, data: AssignmentRefIn) -> dict:
+def unassign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     config = _with_work(ctx, data.app)
     deleted, _rows = Assignment.objects.filter(app=config.label).delete()
     if deleted:
-        record_event(ctx, REMOVED, {"app": config.label})
+        record_event(ctx, UNASSIGNED, {"app": config.label})
     return assignment(ctx, config)
 
 

@@ -9,7 +9,7 @@ from base.tenancy.context import use_hub
 
 from .conftest import HUB_DB, ctx_for, run, turn_off
 
-ASSIGN, REMOVE = "agent.assignment.assign", "agent.assignment.remove"
+ASSIGN, UNASSIGN = "agent.assignment.assign", "agent.assignment.unassign"
 
 
 def assigned() -> list[str]:
@@ -25,22 +25,22 @@ def test_it_is_assigned_to_an_app_and_removed_with_their_events():
     answer = run(ASSIGN, {"app": "flow"})
     assert (answer.app, answer.active, answer.assigned) == ("flow", True, True)
     assert assigned() == ["flow"]
-    assert run(REMOVE, {"app": "flow"}).assigned is False
+    assert run(UNASSIGN, {"app": "flow"}).assigned is False
     assert assigned() == []
-    assert events() == [("agent.assignment.assigned", {"app": "flow"}), ("agent.assignment.removed", {"app": "flow"})]
+    assert events() == [("agent.assignment.assigned", {"app": "flow"}), ("agent.assignment.unassigned", {"app": "flow"})]
 
 
 @HUB_DB
 def test_doing_it_again_changes_and_tells_nothing():
     run(ASSIGN, {"app": "flow"})
     assert run(ASSIGN, {"app": "flow"}).assigned is True
-    run(REMOVE, {"app": "flow"})
-    assert run(REMOVE, {"app": "flow"}).assigned is False
+    run(UNASSIGN, {"app": "flow"})
+    assert run(UNASSIGN, {"app": "flow"}).assigned is False
     assert len(events()) == 2
 
 
 @HUB_DB
-@pytest.mark.parametrize("operation", [ASSIGN, REMOVE])
+@pytest.mark.parametrize("operation", [ASSIGN, UNASSIGN])
 @pytest.mark.parametrize("app", ["task", "invented"])
 def test_an_app_with_no_work_for_it_is_refused(operation, app):
     with pytest.raises(InvalidPayload) as caught:
@@ -58,12 +58,12 @@ def test_an_app_that_is_off_is_not_assigned_but_can_be_removed():
     with pytest.raises(AppInactive) as caught:
         run(ASSIGN, {"app": "whatsapp_inbox"}, ctx_for(language="es"))
     assert "WhatsApp" in caught.value.message
-    run(REMOVE, {"app": "flow"})
+    run(UNASSIGN, {"app": "flow"})
     assert assigned() == []
 
 
 @HUB_DB
-@pytest.mark.parametrize("operation", [ASSIGN, REMOVE])
+@pytest.mark.parametrize("operation", [ASSIGN, UNASSIGN])
 def test_a_manager_does_not_decide_it(operation):
     with pytest.raises(PermissionDenied):
         run(operation, {"app": "flow"}, ctx_for("hub_manager"))

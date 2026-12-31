@@ -19,9 +19,9 @@ async def assignment_assign(request, data: AssignmentRefIn):
     return await run_operation(request, services.assign, data)
 
 
-@bind(router, "agent.assignment.remove", "/agent/assignments/remove")
-async def assignment_remove(request, data: AssignmentRefIn):
-    return await run_operation(request, services.remove, data)
+@bind(router, "agent.assignment.unassign", "/agent/assignments/unassign")
+async def assignment_unassign(request, data: AssignmentRefIn):
+    return await run_operation(request, services.unassign, data)
 
 
 @bind(router, "agent.prohibition.list", "/agent/prohibitions")

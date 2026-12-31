@@ -1426,6 +1426,7 @@
           "approve": "Aprobar",
           "archive": "Archivar",
           "assign": "Asignar",
+          "unassign": "Quitar",
           "attach": "Aplicar",
           "auto_close": "Cerrar las sesiones que debían cerrarse solas",
           "avatar_remove": "Quitar la foto del perfil",

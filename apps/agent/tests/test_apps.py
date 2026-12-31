@@ -44,7 +44,7 @@ def test_the_operations_of_the_app():
     assert {name: (op.kind, op.permission) for name, op in registry.items() if name.startswith("agent.")} == {
         "agent.assignment.list": ("query", VIEW),
         "agent.assignment.assign": ("command", MANAGE),
-        "agent.assignment.remove": ("command", MANAGE),
+        "agent.assignment.unassign": ("command", MANAGE),
         "agent.prohibition.list": ("query", VIEW),
         "agent.plan.get": ("query", VIEW),
     }

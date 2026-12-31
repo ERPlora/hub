@@ -140,7 +140,7 @@ GROUPS = (
             Prohibition(
                 _("Decide where the agent works"),
                 _("Only the owner or an administrator assigns the agent to an app or removes it."),
-                ("agent.assignment.assign", "agent.assignment.remove"),
+                ("agent.assignment.assign", "agent.assignment.unassign"),
             ),
         ),
     ),

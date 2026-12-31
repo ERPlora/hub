@@ -4,4 +4,4 @@ from apps.agent import events
 
 
 def test_its_events():
-    assert events.ALL == ["agent.assignment.assigned", "agent.assignment.removed"]
+    assert events.ALL == ["agent.assignment.assigned", "agent.assignment.unassigned"]

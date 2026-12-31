@@ -5,13 +5,20 @@ from typing import Literal
 from ninja import Schema
 from pydantic import Field
 
+from base.schemas.assistant import names
+
 
 class AssignmentListIn(Schema):
     """No input: the apps of the business of the request."""
 
 
 class AssignmentRefIn(Schema):
-    app: str = Field(min_length=1, max_length=64, description="The app, by its id: «whatsapp_inbox».")
+    app: str = Field(
+        min_length=1,
+        max_length=64,
+        description="The app, by its id: «whatsapp_inbox».",
+        json_schema_extra=names("base.app.get", by="app"),
+    )
 
 
 class AssignmentOut(Schema):
@@ -34,7 +41,6 @@ class ProhibitionListIn(Schema):
 class ProhibitionOut(Schema):
     title: str
     reason: str = Field(description="Why the agent never does it.")
-    operations: list[str] = Field(description="The operations it stands for, by name.")
 
 
 class ProhibitionGroupOut(Schema):

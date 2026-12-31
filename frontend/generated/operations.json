@@ -4023,9 +4023,9 @@
     "method": "post",
     "path": "/api/agent/assignments"
   },
-  "agent.assignment.remove": {
+  "agent.assignment.unassign": {
     "method": "post",
-    "path": "/api/agent/assignments/remove"
+    "path": "/api/agent/assignments/unassign"
   },
   "agent.prohibition.list": {
     "method": "get",

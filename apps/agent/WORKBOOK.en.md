@@ -117,29 +117,29 @@ Involved: AGENT-F01, AGENT-F04
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:750318355418 -->
+<!-- from WORKBOOK.md sha256:b38016eac1c1 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The apps it can work in, what it does in each, whether it is turned on and whether the agent is assigned | view | F01, F02, F03 | `agent.assignment.list` |
-| What it never does, in groups, with its reason and the operations it covers | view | F04 | `agent.prohibition.list` |
+| What it never does, in groups and with its reason | view | F04 | `agent.prohibition.list` |
 | Whether the business has the agent, how many replies a month its plan includes and, if it has none, why | view | F03 | `agent.plan.get` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:022122a23461 -->
+<!-- from WORKBOOK.md sha256:8ddef21bf403 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Assigns the agent to an app that is turned on and gives it work | assign | F01 | `agent.assignment.assign` |
-| Removes the agent from an app | assign | F02 | `agent.assignment.remove` |
+| Removes the agent from an app | assign | F02 | `agent.assignment.unassign` |
 
 ### What it notifies
-<!-- from WORKBOOK.md sha256:72b803cdac8c -->
+<!-- from WORKBOOK.md sha256:5bded05f3d18 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
 | Agent assigned | Assigning it to an app it was not in | The app (`app`) | `agent.assignment.assigned` |
-| Agent removed | Removing it from an app it was in | The app (`app`) | `agent.assignment.removed` |
+| Agent removed | Removing it from an app it was in | The app (`app`) | `agent.assignment.unassigned` |
 
 ### Who can do what
 <!-- from WORKBOOK.md sha256:d77e04d6f078 -->

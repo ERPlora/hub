@@ -51,13 +51,13 @@ def _shown(ctx: OperationContext, config: Any, *, active: frozenset[str], assign
     output=AssignmentListOut,
     ai=AI(
         description=(
-            "Lists the apps the business's agent (what works on its own when nobody is there: it answers WhatsApp and "
-            "does steps of automations; not you, the assistant) can work in: what it does in each, whether the app is "
-            "turned on and whether the agent is assigned to it."
+            "Lists where the business's agent (what works on its own when nobody is there: it answers WhatsApp and does "
+            "steps of automations; not you, the assistant) can work: what it does in each place, whether it is turned "
+            "on and whether the agent is assigned to it."
         ),
         asks={
-            "en": ("where does the agent work?", "which apps is the agent assigned to?"),
-            "es": ("¿dónde trabaja el agente?", "¿a qué apps está asignado el agente?"),
+            "en": ("where does the agent work?", "what is the agent assigned to?"),
+            "es": ("¿dónde trabaja el agente?", "¿a qué está asignado el agente?"),
         },
     ),
 )
@@ -79,8 +79,8 @@ def list_assignments(ctx: OperationContext, data: AssignmentListIn) -> dict:
             "platform fixes the list: nobody of the business can change it. It says nothing of what you may do."
         ),
         asks={
-            "en": ("what can't the agent do?", "can the agent charge a sale?"),
-            "es": ("¿qué no puede hacer el agente?", "¿el agente puede cobrar?"),
+            "en": ("what can't the agent do?", "what does the agent never do?"),
+            "es": ("¿qué no puede hacer el agente?", "¿qué es lo que el agente no hace nunca?"),
         },
     ),
 )
@@ -91,10 +91,7 @@ def list_prohibitions(ctx: OperationContext, data: ProhibitionListIn) -> dict:
                 {
                     "key": group.key,
                     "title": str(group.title),
-                    "entries": [
-                        {"title": str(entry.title), "reason": str(entry.reason), "operations": list(entry.operations)}
-                        for entry in group.entries
-                    ],
+                    "entries": [{"title": str(entry.title), "reason": str(entry.reason)} for entry in group.entries],
                 }
                 for group in prohibited.GROUPS
             ]
@@ -109,13 +106,13 @@ def list_prohibitions(ctx: OperationContext, data: ProhibitionListIn) -> dict:
     output=AgentPlanOut,
     ai=AI(
         description=(
-            "Says whether this business has the agent and how many of its replies a month the plan includes. Without it, "
+            "Says whether this business has the agent and how many of its replies the plan includes. Without it, "
             "missing says why: the plan does not include it (a paid plan does), or the business is a demo. They are not "
-            "the assistant's messages. How many were used this month is not here: say so, never make it up."
+            "the assistant's messages. How many were already used is not here: say so, never make it up."
         ),
         asks={
-            "en": ("does my plan include the agent?", "how many agent replies do I have a month?"),
-            "es": ("¿mi plan incluye el agente?", "¿cuántas respuestas del agente tengo al mes?"),
+            "en": ("does my plan include the agent?", "how many replies of the agent are included?"),
+            "es": ("¿mi plan incluye el agente?", "¿cuántas respuestas del agente incluye mi plan?"),
         },
     ),
 )
