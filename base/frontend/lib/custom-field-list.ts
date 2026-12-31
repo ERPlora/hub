@@ -18,7 +18,7 @@ export interface CustomFieldList<Row> {
 
 export function useCustomFieldList<Row>(entity: string): CustomFieldList<Row> {
   const { t } = useBaseI18n();
-  const { data } = useLive('base.custom_field.list', { entity, is_active: true, sort: 'sort_order', limit: 100 });
+  const { data } = useLive('base.record_field.list', { entity, is_active: true, sort: 'sort_order', limit: 100 });
   const fields = computed<CustomFieldRow[]>(() => data.value?.rows ?? []);
   const yesNo = computed(() => [
     { value: 'true', label: t('base.customFields.yes') },

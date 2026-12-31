@@ -183,7 +183,7 @@ class CustomFieldFiltersIn(Schema):
         [],
         max_length=20,
         description="Only records with these values in the custom fields that are a choice or a yes or no, each as "
-        "<field id>:<value> (an option, true or false); the ids are in base.custom_field.list.",
+        "<field id>:<value> (an option, true or false); the ids are in base.record_field.list.",
     )
 
 

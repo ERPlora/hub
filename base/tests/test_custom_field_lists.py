@@ -64,7 +64,7 @@ def test_a_filter_by_anything_else_is_refused():
     for wrong in (f"{pet.id}:Luna", "nonsense", "0199a1b2-0000-7000-8000-000000000001:S"):
         with pytest.raises(InvalidPayload) as error:
             narrowed(ctx(), Customer.objects.all(), [wrong])
-        assert error.value.code == "base.custom_field_unavailable"
+        assert error.value.code == "base.record_field_unavailable"
 
 
 def test_each_row_brings_its_values_by_the_id_of_their_active_field():

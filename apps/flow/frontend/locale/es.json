@@ -2408,6 +2408,7 @@
       "failure_reason": "Motivo del fallo",
       "field": "Campo",
       "field_type": "Tipo de campo",
+      "field_filters": "Campos propios",
       "field_values": "Valores de los campos",
       "fields": "Campos",
       "filename": "Nombre del fichero",

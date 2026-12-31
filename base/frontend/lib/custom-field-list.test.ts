@@ -29,7 +29,7 @@ const FIELDS = { rows: [field('pet', 'text'), field('size', 'select', ['S', 'M']
 describe('useCustomFieldList', () => {
   it('follows the active fields of its records, in their order', async () => {
     const s = await setup();
-    expect(s.client.stream.subscriptions('base.custom_field.list').map((sub) => sub.params)).toEqual([
+    expect(s.client.stream.subscriptions('base.record_field.list').map((sub) => sub.params)).toEqual([
       { entity: 'customer.customer', is_active: true, sort: 'sort_order', limit: 100 },
     ]);
     expect([s.list.columns.value, s.list.filterFields.value]).toEqual([[], []]);
@@ -37,7 +37,7 @@ describe('useCustomFieldList', () => {
 
   it('gives a column to each for the download only, a yes or no in words', async () => {
     const s = await setup();
-    await s.result(s.call, 'base.custom_field.list', FIELDS);
+    await s.result(s.call, 'base.record_field.list', FIELDS);
     await flush();
     expect(s.list.columns.value).toEqual([
       { key: 'field_values.pet', label: 'pet', exportOnly: true },
@@ -48,7 +48,7 @@ describe('useCustomFieldList', () => {
 
   it('filters by a choice and by a yes or no, as the server takes them', async () => {
     const s = await setup();
-    await s.result(s.call, 'base.custom_field.list', FIELDS);
+    await s.result(s.call, 'base.record_field.list', FIELDS);
     await flush();
     expect(s.list.filterFields.value).toEqual([
       { type: 'select', key: 'field:size', label: 'size', options: [{ value: 'S', label: 'S' }, { value: 'M', label: 'M' }] },
