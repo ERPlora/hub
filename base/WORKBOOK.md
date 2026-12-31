@@ -3841,7 +3841,8 @@ Pasos:
      cambio hace una pregunta corta, y no propone nada, si la persona cuenta algo sin pedir nada («se han roto 3
      botellas»), si lo que nombra encaja con más de un registro o con ninguno seguro, si falta un dato obligatorio que
      ninguna consulta da o si puede ser una vez o siempre («cerramos el viernes»). Lo que se sabe consultando lo
-     consulta, y lo opcional o lo que tiene un valor por defecto no lo pregunta.
+     consulta, y lo opcional o lo que tiene un valor por defecto no lo pregunta. Lo que dice un fichero que adjunta
+     (las líneas de un albarán, una factura) cuenta como dicho por ella.
   3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?»: una frase que dice lo que se va a hacer y, debajo,
      cada dato que se va a mandar en su línea, como lo dice la pantalla que lo guarda: con su etiqueta en el idioma de
      la persona, los importes con su moneda («Precio: 5,90 €»), las fechas y las horas en su idioma, cada opción por su
@@ -3871,8 +3872,9 @@ Entra: la sesión, el mensaje y los ficheros que adjunte.
 Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje cuenta para el límite del mes
 (BASE-F104).
 Si falla: igual que con el otro asistente (BASE-F106). Si un cambio se rechaza, el recibo dice por qué y no se guarda
-nada. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el asistente pide adjuntarlo
-otra vez.
+nada; si el asistente lo vuelve a proponer, cambia solo lo que dice el rechazo y conserva los demás datos, también los
+que tomó de un fichero adjunto. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el
+asistente pide adjuntarlo otra vez.
 Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106
 
 ### BASE-F107 Pasar la QA maestra del Hub
