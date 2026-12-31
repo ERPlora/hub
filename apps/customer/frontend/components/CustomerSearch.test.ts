@@ -152,6 +152,12 @@ describe('CustomerSearch: the button', () => {
     expect(nameOf(named)).toBe('Ana García');
   });
 
+  it('says it opens a window, as a screen reader and the assistant read it', async () => {
+    const s = await setup();
+    const trigger = s.el('customer-search-trigger')!;
+    expect(trigger.getAttribute('aria-haspopup') ?? trigger.shadowRoot?.querySelector('button')?.getAttribute('aria-haspopup')).toBe('dialog');
+  });
+
   it('opens the search («Choose customer») over the first 20 cards; the sale can open it too', async () => {
     const s = await setup();
     expect(s.el('customer-search-modal')?.querySelector('[data-testid="customer-picker-search"]')).toBeFalsy();

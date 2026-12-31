@@ -1,6 +1,9 @@
 // The card of a write of the assistant that works from the browser: the sentence the model wrote for the person and,
-// below, every datum that is really sent, so the person can check that both say the same.
-import { type AssistantCard, assistantMessages, formatDateTime, formatTimeOfDay } from '@erplora/ui/components';
+// below, every datum that is really sent as the screens say it, so the person can check that both say the same.
+import { type AssistantCard, type AssistantField, assistantMessages, formatDateTime, formatMoney, formatTimeOfDay } from '@erplora/ui/components';
+
+import type { DatumWords } from '../operations/catalog';
+import { type CardWords, moneyOf, recordName } from './assistant-card-words';
 
 export interface CardOf {
   operation: string;
@@ -9,6 +12,10 @@ export interface CardOf {
   input: Record<string, unknown>;
 }
 
+/** Where a datum is said: the words of its object, and the object itself. */
+type Place = CardWords & { beside: CardOf['input'] };
+
+const HIDDEN = '••••••••';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
 
@@ -28,38 +35,81 @@ function yesOrNo(value: boolean): string {
   return value ? words.yes : words.no;
 }
 
-function valueOf(value: unknown, zone: string | undefined): string {
-  if (typeof value === 'boolean') return yesOrNo(value);
-  if (typeof value === 'string') return textOf(value, zone) || '—';
-  if (Array.isArray(value)) return value.map((item) => valueOf(item, zone)).join(', ') || '—';
-  if (value !== null && typeof value === 'object') return linesOf(value as CardOf['input'], zone).join(' · ') || '—';
-  return String(value ?? '—');
+/** A figure with every decimal it is sent with: rounded, it would not be what is checked. */
+function figureOf(value: string | number): string {
+  const figure = Number(value);
+  if (value === '' || !Number.isFinite(figure)) return String(value);
+  return new Intl.NumberFormat(document.documentElement.lang || 'en', { maximumFractionDigits: 20, useGrouping: 'always' }).format(figure);
 }
 
-/** `guest_phone` → `Guest phone`. */
+/** A datum by what its operation says it is: a secret, an option, an amount, a figure or a record; nothing when it is
+ *  none of them, or its currency or its record cannot be known. */
+async function saidAs(value: string | number, words: DatumWords, at: Place): Promise<string | undefined> {
+  if (words.secret) return HIDDEN;
+  if (Object.hasOwn(words.options, value)) return words.options[value];
+  if (words.money && typeof value === 'number') return at.money && formatMoney(value, document.documentElement.lang || 'en', at.money);
+  if (words.number) return figureOf(value);
+  return words.refers && typeof value === 'string' ? recordName(value, words.refers, at) : undefined;
+}
+
+async function listOf(items: unknown[], words: DatumWords | undefined, at: Place): Promise<string> {
+  const said = await Promise.all(items.map((item) => valueOf(item, words, at)));
+  return said.join(said.some((item) => item.includes(',')) ? '; ' : ', ');
+}
+
+async function valueOf(value: unknown, words: DatumWords | undefined, at: Place): Promise<string> {
+  if (typeof value === 'boolean') return yesOrNo(value);
+  if (typeof value === 'string' || typeof value === 'number') {
+    const said = value !== '' && words ? await saidAs(value, words, at) : undefined;
+    return (said ?? textOf(String(value), at.zone)) || '—';
+  }
+  if (Array.isArray(value)) return (await listOf(value, words, at)) || '—';
+  return (await linesOf((value ?? {}) as CardOf['input'], { ...at, fields: words?.fields ?? {} })).join(' · ') || '—';
+}
+
+/** `guest_phone` → `Guest phone`: a datum its operation has no words for. */
 function nameOf(field: string): string {
   const words = field.replaceAll('_', ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-function linesOf(input: CardOf['input'], zone: string | undefined): string[] {
-  return Object.entries(input).map(([name, value]) => `${nameOf(name)}: ${valueOf(value, zone)}`);
+/** Each datum of `input`, by its label and its value. */
+async function dataOf(input: CardOf['input'], at: CardWords): Promise<AssistantField[]> {
+  const place = { ...at, money: await moneyOf(input, at), beside: input };
+  return Promise.all(
+    Object.entries(input).map(async ([name, value]) => {
+      const words = Object.hasOwn(at.fields, name) ? at.fields[name] : undefined;
+      return { name, label: words?.label || nameOf(name), kind: 'text' as const, titled: true, value: await valueOf(value, words, place) };
+    }),
+  );
 }
 
-/** The card: `summary` in one line and, below, the lines of what is sent, with its moments on the clock of `zone`. */
-export function writeCard({ operation, app, app_name, input }: CardOf, summary: string, zone: string | undefined): AssistantCard {
-  const sentence = summary.replace(/\s+/g, ' ').trim();
-  const lines = linesOf(input, zone);
+const linesOf = async (input: CardOf['input'], at: CardWords) => (await dataOf(input, at)).map(({ label, value }) => `${label}: ${value}`);
+
+/** What a dangerous write asks to type, how many records or else the word, and each datum in a line of its own. */
+async function dangerous(input: CardOf['input'], sentence: string, words: CardWords): Promise<Pick<AssistantCard, 'fields' | 'count' | 'confirm_word'>> {
+  const count = Array.isArray(input.ids) && input.ids.length ? input.ids.length : null;
+  const summary: AssistantField = { name: 'summary', label: words.t('base.assistant.card.summary'), kind: 'text', titled: true, value: sentence };
+  return { fields: [summary, ...(await dataOf(input, words))], count, confirm_word: count ? String(count) : words.t('base.assistant.card.confirmWord') };
+}
+
+async function normal(input: CardOf['input'], sentence: string, words: CardWords): Promise<Pick<AssistantCard, 'fields' | 'count' | 'confirm_word'>> {
+  const lines = await linesOf(input, words);
   const value = [sentence, ...(lines.length ? ['', ...lines] : [])].join('\n');
+  return { fields: [{ name: 'summary', label: '', kind: 'text', value }], count: null, confirm_word: '' };
+}
+
+/** The card: `summary` in one line and, below, the lines of what is sent, in the words of its operation; a dangerous
+ *  one, with what the person types to confirm it. */
+export async function writeCard({ operation, app, app_name, input }: CardOf, summary: string, words: CardWords): Promise<AssistantCard> {
+  const sentence = summary.replace(/\s+/g, ' ').trim();
   return {
     operation,
     app,
     app_name,
     action: operation.split('.').at(-1) ?? '',
-    risk: 'normal',
-    fields: [{ name: 'summary', label: '', kind: 'text', value }],
-    count: null,
-    confirm_word: '',
+    risk: words.risk,
     blocked: false,
+    ...(await (words.risk === 'normal' ? normal : dangerous)(input, sentence, words)),
   };
 }

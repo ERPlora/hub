@@ -132,15 +132,15 @@ that does not print, a new version of the Google Play app… No notice is dismis
   it goes.
 
 ### The side menu
-<!-- from WORKBOOK.md sha256:c2c2cc3f390a -->
-On the left (on a phone, from the bar's button): the person at the top and the platform's entries in two groups,
-"Home", "Employees", "Files" · "Apps", "System", "API", "Settings". Each one shows only to whoever holds the
-permission its screen opens with, as in Square or Toast: "System", to whoever runs the business; "API", besides, while
+<!-- from WORKBOOK.md sha256:e0566a5d4132 -->
+On the left (on a phone, from the bar's button): the person at the top and the platform's entries in two groups, "Home",
+"Employees", "Agent", "Files" · "Apps", "System", "API", "Settings". Each one shows only to whoever holds the permission
+its screen opens with, as in Square or Toast: "System" and "Agent", to whoever runs the business; "API", besides, while
 the API documentation is shown (BASE-F91), and it appears or goes when the switch changes, without reloading. An
 employee sees "Home", "Employees", "Files", "Apps" and "Settings". An entry the person does not have, opened by its
-address, says "No access" (BASE-F118). At the bottom, the QR code to open it on a phone (BASE-F132), "Upgrade plan"
-(the owner only) and "Manage on erplora.com". The entries come before the foot: if the menu is not tall enough for both,
-the code folds into a row that shows it on a tap. On a wide screen (a computer, a tablet in landscape) the menu is pinned
+address, says "No access" (BASE-F118). At the bottom, the QR code to open it on a phone (BASE-F132), "Upgrade plan" (the
+owner only) and "Manage on erplora.com". The entries come before the foot: if the menu is not tall enough for both, the
+code folds into a row that shows it on a tap. On a wide screen (a computer, a tablet in landscape) the menu is pinned
 and starts folded to its icons; the bar's button expands and collapses it, and the device remembers how it was left
 (BASE-F140).
 
@@ -3908,7 +3908,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:b1918519c9f8 -->
+<!-- from WORKBOOK.md sha256:dedfb264751b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3920,17 +3920,32 @@ Steps:
      invoice and quote sheets and a report's notebook) opens this one; a conversation with the other one that was still
      open does not go on: a new one starts.
   2. They ask for what they need in their own words. The assistant looks at what can be done in each app that is on,
-     reads the data and the app's help and answers, just as if the person opened the screens themselves.
+     reads the data and the app's help and answers, just as if the person opened the screens themselves. If what they
+     ask belongs to an app the business has turned off, it tells them so and that it is turned on in Apps › "Add apps",
+     without doing it with another app. Before proposing a change it asks one short question, and proposes nothing, if
+     the person tells something without asking for anything ("3 bottles got broken"), if what they name fits more than
+     one record or none for sure, if a required datum is missing that no read gives, or if it can be once or always
+     ("we're closed on Friday"). What a read tells, it reads, and it does not ask for what is optional or has a default.
   3. Before each change the "Run this action?" card shows: a sentence that says what will be done and, below, each datum
-     that will be sent on its own line, with dates and times in the person's language, to check that they match. With
+     that will be sent on its own line, as the screen that keeps it says it: with its label in the person's language,
+     amounts with their currency ("Price: €5.90"), dates and times in their language, each option by its name ("Booked
+     through: Phone", "Day of the week: Monday") and what is touched (the product, the category, the booking) by its own, to check that
+     they match. A record whose name the person cannot read shows its identifier, and a password is covered. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
-     are asked right here (BASE-F100).
+     are asked right here (BASE-F100). A message the assistant sends (an answer in Chat, a WhatsApp) goes out only once
+     even if it repeats the change after a network failure: as on the screens, the Hub puts the key that stops it being
+     sent twice, and the card does not show it. An action its app marks as dangerous (deleting a product or a customer's
+     card) is not confirmed with one click: as in BASE-F98, it asks to type CONFIRM or, if it names the records one by
+     one, how many they are. If it cannot be known whether it is, it asks all the same.
   4. If they attach a file and ask to keep it where a screen takes it (in Files, the invoice of a charge in Expenses),
      the change carries it whole, and the card says its name and size.
   5. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the
-     assistant goes to the screen, fills its fields and leaves it there, with the cursor in none of them, so a
-     tablet's keyboard does not cover what was filled: it never presses "Save", "Send", "Charge" or "Delete", which are
-     the person's.
+     assistant goes to the screen, fills its fields without opening a tablet's keyboard and leaves it there, with the
+     cursor in none of them and nothing open over it, so the keyboard does not cover what was filled. It presses what
+     only opens (a row, a tab, "Add" or a button that opens a window, such as "Assign customer") and chooses in the
+     window it opened from a form, such as the customer of an appointment; it never presses "Save", "Send", "Charge" or
+     "Delete", which are the person's. If a field is not left set, it says so. If the person then asks it to send the
+     text it left in a box itself, it sends it with its card and the box is left empty, as with "Send".
   6. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
      tells them so.
   7. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.
@@ -3939,7 +3954,7 @@ Out: whatever was accepted, done as if the person did it. Each message counts to
 If it fails: as with the other assistant (BASE-F106). If a change is refused, the receipt says why and nothing is
 saved. A file attached before the page was reloaded is no longer there: no card shows and the assistant asks to attach
 it again.
-Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F99, BASE-F100, BASE-F104, BASE-F106
+Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106
 
 ### BASE-F107 Pass the master QA of the Hub
 <!-- from WORKBOOK.md sha256:94bcd34257d5 -->

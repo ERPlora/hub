@@ -13,6 +13,7 @@ from apps.reservation.models import Reservation
 from apps.reservation.tests.conftest import make_reservation
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, ctx_for, run
+from apps.whatsapp_inbox.tests.test_recipes import fill_in
 from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
     CANCEL_APPOINTMENT,
     CHAT,
@@ -111,7 +112,7 @@ def test_with_several_standing_a_change_of_a_later_one_is_left_for_the_team(gate
     assert str(following.id) in told(gateway)
     assert str(after.id) not in told(gateway)
     [rule] = [line for line in told(gateway).splitlines() if "is on another day or time" in line]
-    assert "`for_the_team`" in rule
+    assert rule.endswith(f"{fill_in('en', 'for_the_team')}.")
     assert outbound()[-1] == "Aquí solo veo la primera: te contesta alguien del equipo."
     assert Conversation.objects.get().needs_attention is True
     assert Question.objects.count() == 0

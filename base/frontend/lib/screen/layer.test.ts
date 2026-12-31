@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h, ref } from 'vue';
 
 import { mountScreen, settle } from './__tests__/screen';
-import { clean, isSeen, settled, topLayer } from './layer';
+import { clean, isSeen, settled, topLayer, until } from './layer';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('./__tests__/overlay-elements')).ionicWithOverlayElements(importOriginal));
 
@@ -82,16 +82,36 @@ describe('settled', () => {
     return seen;
   }
 
-  it('ends once nothing on the screen has changed for a moment', async () => {
+  it('ends a short silence after the screen stopped changing, with no fixed wait', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    await mountScreen(() => h('p', 'Bookings'));
+    expect(await endsAfter([100, 100])).toEqual([false, true]);
+  });
+
+  it('waits for what still changes on the screen, then the short silence', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
     const { page } = await mountScreen(() => h('p', 'Bookings'));
-    setTimeout(() => page.append('Loaded'), 200);
-    expect(await endsAfter([300, 200, 200])).toEqual([false, false, true]);
+    setTimeout(() => page.append('Loaded'), 100);
+    expect(await endsAfter([200, 100])).toEqual([false, true]);
   });
 
   it('waits while the screen shows it is loading, up to a limit', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
     await mountScreen(() => h('ion-spinner'));
     expect(await endsAfter([3000, 3500])).toEqual([false, true]);
+  });
+});
+
+describe('until', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('ends within a frame of what it waits for holding', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    let holds = false;
+    setTimeout(() => (holds = true), 10);
+    let done = false;
+    void until(() => holds, 1000).then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(30);
+    expect(done).toBe(true);
   });
 });

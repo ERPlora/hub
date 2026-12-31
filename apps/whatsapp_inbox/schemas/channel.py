@@ -97,6 +97,7 @@ class ChannelPrepareOut(Schema):
     )
     reason: Literal["not_configured", "window_unavailable", "popups_blocked"] | None = Field(
         None,
+        json_schema_extra={"choices_of": "connect_unavailable"},
         description="Why not: WhatsApp is not set up on erplora.com (not_configured), erplora.com has no page "
         "to bring Meta's answer back (window_unavailable), or this Hub's pages cut the windows they open "
         "(popups_blocked).",

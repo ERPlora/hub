@@ -13,19 +13,28 @@ import type { Router } from 'vue-router';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { type AskApproval, questionOf, withApproval } from './approval';
+import { appsOff } from './assistant-apps-off';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
+import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { writeCard } from './assistant-card';
+import { cardWords } from './assistant-card-words';
+import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
 import { cutResult } from './assistant-result-cut';
+import { Drafts } from './screen/drafts';
 import { screenTools } from './screen/tools';
+import type { Translate } from './translate';
 import { businessZoneNow } from './zone';
 
 /** The page the assistant works in: the session of the person and the router of the app, there once it has started. */
 export interface AssistantPage {
   me: () => SessionMe | undefined;
   router: () => Router;
+  t: Translate;
+  /** Whether it learns the operations from the catalogue of the server, not from the types of the frontend. */
+  catalog?: boolean;
 }
 
 /** An operation the model asked for, with the name of its app as the person knows it. */
@@ -120,10 +129,27 @@ async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
   }
 }
 
+/** The sentence the person reads on the card, which every write needs. */
+function summaryOf({ summary }: Record<string, unknown>): string {
+  if (typeof summary !== 'string' || !summary.trim()) {
+    throw new Error('The write needs `summary`, the sentence the person reads on the card: nothing was done. Call it again with it.');
+  }
+  return summary;
+}
+
+/** The tools of the screen, made once: they keep the numbers of the last reading from one round to the next, and the
+ *  texts they left in its boxes, which a write that sends one empties. */
+function screenOf(router: () => Router) {
+  const drafts = new Drafts();
+  let tools: AssistantPageTool[] | undefined;
+  return { drafts, tools: () => (tools ??= screenTools(router(), drafts)) };
+}
+
 /** The mode's part of `configureAssistant`; `ask` and `files` are a test's own. */
-export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
-  /** Made once: they keep the numbers of the last reading of the screen from one round to the next. */
-  let onScreen: AssistantPageTool[] | undefined;
+export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
+  const screen = screenOf(router);
+  const attempts = attemptKeys();
+  const offLine = appsOff();
 
   const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
   const named = (name: unknown) => operationNamed(name, offered());
@@ -140,17 +166,24 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
 
   async function written(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
     const asked = askedOf(args, 'command');
-    const { summary } = args;
-    if (typeof summary !== 'string' || !summary.trim()) {
-      throw new Error('The write needs `summary`, the sentence the person reads on the card: nothing was done. Call it again with it.');
-    }
-    const shown = { ...asked, input: withAttachments(asked.input, files, attachedName) };
-    const { accepted } = await confirm(writeCard(shown, summary, businessZoneNow(client)));
-    return accepted ? called(client, { ...asked, input: withAttachments(asked.input, files, attachedContent) }, ask) : cancelled(asked);
+    const summary = summaryOf(args);
+    const keyed = attempts.keyed(asked);
+    const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
+    const { accepted } = await confirm(await writeCard(shown, summary, await cardWords(client, asked.operation, t)));
+    if (!accepted) return cancelled(asked);
+    const reply = await called(client, { ...asked, input: withAttachments(keyed, files, attachedContent) }, ask);
+    attempts.ended(asked, reply);
+    if (reply.parts.ran?.outcome === 'ok') screen.drafts.sent(asked.input);
+    return reply;
+  }
+
+  async function described(client: LiveClient, { app, operations }: Record<string, unknown>) {
+    const named = (operations as unknown[] | undefined)?.map(String);
+    return catalog ? describedByCatalog(client, String(app), named) : definitionsOf(String(app), named, files);
   }
 
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
-    { ...DESCRIBE, run: async ({ app, operations }) => definitionsOf(String(app), (operations as unknown[] | undefined)?.map(String), files) },
+    { ...DESCRIBE, ...(catalog ? { description: CONTRACTS_TOLD.tool } : {}), run: async (args) => described(client, args) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
     { ...WRITE, run: async (args, _signal, call) => written(client, args, call) },
   ];
@@ -160,9 +193,10 @@ export function assistantBrowser({ me, router }: AssistantPage, ask?: AskApprova
     async context(client) {
       const session = me();
       const operations = offered();
-      const index = [operationIndex(operations), screenIndex(session?.menu ?? [])].filter(Boolean).join('\n\n');
-      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client)), index, operations };
+      const told = catalog ? await catalogIndex(client) : operationIndex(operations);
+      const index = [told, screenIndex(session?.menu ?? []), await offLine(client, session)].filter(Boolean).join('\n\n');
+      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), catalog ? CONTRACTS_TOLD.rule : undefined), index, operations };
     },
-    tools: (client) => [...hubTools(client), ...(onScreen ??= screenTools(router()))],
+    tools: (client) => [...hubTools(client), ...screen.tools()],
   };
 }

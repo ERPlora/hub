@@ -8,7 +8,7 @@ from django.utils.translation import pgettext
 from ninja import Field
 from pydantic import AfterValidator, BaseModel
 
-from base.actors import by_platform
+from base.actors import AGENT, by_platform
 
 #: On the field that says whether the platform acted, the fields with whoever acted.
 PLATFORM_OF = "platform_of"
@@ -50,5 +50,8 @@ PersonName = Annotated[str, AfterValidator(person_or_nobody)]
 
 
 def name_on_paper(actor: str) -> str:
-    """Whoever acted, for a text the server writes: their name, or that the platform did it, in the active language."""
+    """Whoever acted, for a text the server writes: their name, the agent, or that the platform did it, in the active
+    language."""
+    if actor == AGENT:
+        return pgettext("who acted", "ERPlora Agent")
     return pgettext("who acted", "Done by the platform") if by_platform(actor) else actor

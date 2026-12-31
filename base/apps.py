@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy as _
 from live.meta import Help, LiveAppConfig, all_live_app_configs
 
 from base.allergens import ALLERGENS
+from base.screen_lists import SCREEN_LISTS
 
 #: Where an app is said to go, beside its name: out of the menu turns it off, into it or in it turns it on.
 OUT_OF_THE_MENU = ("del menu", "from the menu", "out of the menu", "off the menu")
@@ -102,11 +103,16 @@ class BaseConfig(LiveAppConfig):
         """The closed lists base names that no field holds: the fourteen allergens, which an answer of any app names by
         these (``base.allergens.NAMED``), why a person may not be given a role, as their page says it, and who wrote a
         message of the support chat. Those words live with the role rules, which need the models, and with the chat's
-        schemas, so they are read once the apps are ready."""
+        schemas, so they are read once the apps are ready; and the lists the platform's screens name (``base.screen_lists``)."""
         from base.people import ROLE_REFUSALS
         from base.schemas.support_chat import AUTHORS
 
-        return {"allergens": ALLERGENS, "role_refusal": tuple(ROLE_REFUSALS.items()), "support_author": AUTHORS}
+        return {
+            "allergens": ALLERGENS,
+            "role_refusal": tuple(ROLE_REFUSALS.items()),
+            "support_author": AUTHORS,
+            **SCREEN_LISTS,
+        }
 
     @cached_property
     def assistant_synonyms(self) -> tuple[tuple[str, ...], ...]:

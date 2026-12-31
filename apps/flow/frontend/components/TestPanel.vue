@@ -19,6 +19,7 @@ import { sentText } from '../lib/sent';
 import { isRecordId } from '../lib/recordId';
 import type { CatalogOut } from '../operations/catalog';
 import type { PinnedOut, TestOut, TestStepOut } from '../operations/dry_run';
+import TemplateSaid from './TemplateSaid.vue';
 
 const props = defineProps<{ document: FlowDocument; flowId: string | null; catalog: CatalogOut | null }>();
 const client = useLiveClient();
@@ -101,6 +102,9 @@ function said(step: TestStepOut, name: string, value: unknown): string {
   const field = props.catalog?.actions.find((action) => action.name === step.operation)?.fields.find((candidate) => candidate.name === name);
   return sentText(value, { operation: step.operation, field }, phrasing.value);
 }
+
+/** A WhatsApp template a message would go with: said by the text the customer would read (FLOW-F31). */
+const isTemplate = (step: TestStepOut, field: string): boolean => step.operation === 'whatsapp_inbox.message.notify' && field === 'template';
 
 /** What a step does («Create a task»), or its kind if the automation no longer has it: never its id. */
 function stepTitle(step: TestStepOut): string {
@@ -198,7 +202,11 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
           class="flow-test__value"
         >
           <span class="flow-test__key">{{ label(step, String(field)) }}</span>
-          <span>{{ said(step, String(field), value) }}</span>
+          <TemplateSaid
+            v-if="isTemplate(step, String(field))"
+            :value="value"
+          />
+          <span v-else>{{ said(step, String(field), value) }}</span>
         </div>
         <div
           v-for="row in pinnedSaid(step)"
@@ -318,6 +326,10 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
   flex-wrap: wrap;
   gap: 0.4rem;
   font-size: 0.88rem;
+}
+.flow-test__value > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .flow-test__key {
   min-width: 6rem;

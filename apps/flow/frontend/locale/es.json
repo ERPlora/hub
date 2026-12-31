@@ -563,6 +563,8 @@
       "retriedFailed": "Se reanudó y volvió a pararse por un error: {message}"
     },
     "events": {
+      "agent__assignment__assigned": "se asigna el agente a una app",
+      "agent__assignment__unassigned": "se quita el agente de una app",
       "base__hub__registered": "se da de alta el negocio",
       "base__hub__state_applied": "el negocio se pone al día desde erplora.com",
       "base__hub__cancelled": "se da de baja el negocio",
@@ -1066,6 +1068,11 @@
       "expense__settings__updated": "cambian los ajustes de Gastos"
     },
     "actions": {
+      "agent__assignment__assign": "Asignar el agente a una app",
+      "agent__assignment__list": "Consultar las apps donde trabaja el agente",
+      "agent__assignment__unassign": "Quitar el agente de una app",
+      "agent__plan__get": "Consultar si el plan incluye el agente",
+      "agent__prohibition__list": "Consultar lo que el agente no hace nunca",
       "combo__option__get": "Leer una opción de un menú",
       "expense__statement__upload": "Subir un extracto del banco en PDF o foto",
       "sale__record__get": "Leer el nombre de un registro de ventas",
@@ -1972,6 +1979,9 @@
       "send": "Enviar"
     },
     "fields": {
+      "included": "Incluido en el plan",
+      "replies_per_month": "Respuestas al mes",
+      "work": "Qué hace el agente",
       "added": "Añadidos",
       "bank_charge": "Cargo del banco",
       "by_payment_method": "Por forma de pago",
@@ -4057,12 +4067,15 @@
         "other": "Otro",
         "phone": "Teléfono",
         "pos": "TPV",
+        "product": "Productos",
         "receipt": "En el tique",
         "referral": "Recomendación",
         "reservation": "Reserva",
+        "sale": "Venta",
         "service": "Servicios",
         "shipped": "De fábrica",
         "social": "Redes sociales",
+        "waitlist": "Lista de espera",
         "walk_in": "En el local",
         "web_form": "Formulario web",
         "website": "Web",

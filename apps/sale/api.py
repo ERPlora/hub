@@ -35,6 +35,7 @@ from apps.sale.schemas.orders import (
     OrderVoidLineIn,
 )
 from apps.sale.schemas.receipt_emails import ReceiptEmailListIn, SendReceiptEmailIn
+from apps.sale.schemas.records import RecordRefIn
 from apps.sale.schemas.refunds import RefundByKeyIn, RefundIn
 from apps.sale.schemas.sales import (
     LetterheadIn,
@@ -485,3 +486,8 @@ async def refund_options(request, params: Query[SaleRefIn]):
 @bind(router, "sale.refund.by_idempotency_key", "/sale/refunds/by_key")
 async def refund_by_key(request, params: Query[RefundByKeyIn]):
     return await run_operation(request, queries.refunds.refund_by_key, params)
+
+
+@bind(router, "sale.record.get", "/sale/records/name")
+async def record_name(request, params: Query[RecordRefIn]):
+    return await run_operation(request, queries.records.get_record, params)

@@ -179,14 +179,6 @@ def asked_first(steps: list[dict]) -> set[str]:
     }
 
 
-def read_permissions(scope: Scope, op: Operation) -> frozenset[str]:
-    """The reads of ``op``'s app (its declared ``<app>.view…`` permissions): what a step may also need to
-    answer with what it did, never to change anything else."""
-    config = active_apps(scope).get(op.app_label)
-    declared = config.permissions if config is not None else []
-    return frozenset(permission for permission in declared if permission.split(".", 1)[-1].startswith("view"))
-
-
 def _resolve_ref(schema: dict, defs: dict) -> dict:
     ref = schema.get("$ref")
     return defs.get(ref.rsplit("/", 1)[-1], {}) if ref else schema
@@ -359,7 +351,8 @@ def in_part(data: CatalogIn, app: str, name: str) -> bool:
         "has more than you can read at once: first read the names in the apps you need (`apps` and `only_names`), "
         "then read whole only the events and actions you will use, by name (`names`). "
         "An event read by name comes with its `data`: what it brought the last time it happened here, by path, each "
-        "with its name on the screens. Use those paths unchanged, with no doubt about them. An event may "
+        "with its name on the screens and its `kind`: an `amount` is in cents, and a step's text writes it as money. "
+        "Use those paths unchanged, with no doubt about them. An event may "
         "bring at times a datum its last one did not: never say that it does not exist, that is a guess too. Empty "
         "`data`: it has not happened here yet, or brought nothing. Put each guess in the draft's `notes`."
     },
@@ -375,7 +368,7 @@ def read_catalog(ctx: OperationContext, data: CatalogIn) -> dict:
                 "app": config.label,
                 "app_name": str(config.verbose_name),
                 "choices": _worded(listed[config.label].get(name, {})),
-                "data": brought(ctx, name) if name in (data.names or ()) else None,
+                "data": brought(ctx, name, event_amounts(name), listed[config.label].get(name, {})) if name in (data.names or ()) else None,
             }
             for name, config in _events_of(apps).items()
             if in_part(data, config.label, name)

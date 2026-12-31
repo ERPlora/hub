@@ -60,6 +60,7 @@ ROUTES = {
     ("POST", "/service/grants/link", "service.grant.link"),
     ("POST", "/service/grants/redeem", "service.grant.redeem"),
     ("GET", "/service/movements", "service.movement.list"),
+    ("GET", "/service/records/name", "service.record.get"),
 } | IMAGE_ROUTES
 
 

@@ -21,6 +21,7 @@ from . import (
     home as home,
     hub_registry as hub_registry,
     list_export as list_export,
+    operations as operations,
     people as people,
     profile as profile,
     public_images as public_images,

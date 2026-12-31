@@ -4,6 +4,7 @@ from ninja import Schema
 from pydantic import Field
 
 from base.schemas.assistant import ReadOn
+from base.schemas.profile import LANGUAGE_LIST
 
 
 class AppHelpIn(Schema):
@@ -59,7 +60,7 @@ class AppHelpOut(Schema):
 
     app: str
     name: str
-    language: str
+    language: str = Field(json_schema_extra=LANGUAGE_LIST)
     video: str | None
     purpose: str
     screens: list[HelpScreenOut]

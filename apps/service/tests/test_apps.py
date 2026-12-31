@@ -126,11 +126,10 @@ def test_navigation_is_the_three_tabs_of_the_old_module_and_the_settings_with_re
     ]
 
 
-#: What only names a record on the assistant's card, and what only the recovery from a separate copy runs (a service
-#: made again with who performed it, what the business kept put back into a category brought back, which service
-#: stands for one of the copy's): no tool (``INTERNAL``).
+#: What only the recovery from a separate copy runs (a service made again with who performed it, what the business kept
+#: put back into a category brought back, which service stands for one of the copy's): no tool (``INTERNAL``). What names
+#: a record on the assistant's card has a route, so it says why it is no tool.
 NO_TOOL = {
-    "service.record.get",
     "service.service.recover",
     "service.category.recover",
     "service.service.return_to_category",
@@ -163,9 +162,9 @@ def test_every_operation_is_a_tool_of_the_assistant():
     # permission is its only door. A command says its risk; a read has none. A tool says what a
     # person types to ask for it, in both languages (live.E020: Services is listed in
     # LIVE_ASSISTANT_ASKS_REQUIRED).
-    from live.operations import AI, INTERNAL, MIN_ASKS, registry
+    from live.operations import AI, INTERNAL, MIN_ASKS, Hidden, registry
 
-    operations = [op for name, op in registry.items() if name.startswith("service.")]
+    operations = {name: op for name, op in registry.items() if name.startswith("service.")}
     # 45 + the service's image (SERVICE-F34, F35): set_image, upload_image, suggest_image
     # + what the assistant's card names by its id: assignment.get, grant.get, session.get
     # + what it names of Sales and Appointments: record.get, which is no tool
@@ -177,7 +176,8 @@ def test_every_operation_is_a_tool_of_the_assistant():
     # + and when the expiry of the holds has work, which only the scheduler reads: session.next_expiry
     # + and what a write takes by the words said, which only its card and its check read: the nine of queries/said.py.
     assert len(operations) == 68
-    for op in operations:
+    assert operations.pop("service.record.get").ai == Hidden(reason="system")
+    for op in operations.values():
         if op.name in NO_TOOL:
             assert op.ai is INTERNAL, op.name
             continue

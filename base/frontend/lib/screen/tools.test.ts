@@ -2,12 +2,14 @@
 // route, or pressing what only opens), and `screen_fill` fills its fields by their numbers. Saving is the person's.
 import { Combo, DateField, FormModal, TimeField } from '@erplora/ui/components';
 import type { PageCall } from '@erplora/ui/components';
-import { IonButton, IonInput, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
+import { IonButton, IonInput, IonItem, IonModal, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { mountScreen, settle } from './__tests__/screen';
+import { Drafts } from './drafts';
+import { wait } from './layer';
 import type { ScreenReading } from './reading';
 import { screenTools } from './tools';
 
@@ -15,15 +17,35 @@ vi.mock('@ionic/vue', async (importOriginal) => (await import('./__tests__/overl
 
 const CALL: PageCall = { call_id: 'c1', continuation: null, confirm: vi.fn(), read: [], attached: false, files: [] };
 
-/** The app's router, at the reservations. */
-async function reservations() {
+/** The app's router, at the reservations, with the pages as Ionic's outlet shows them: a screen it goes to for the
+ *  first time comes in `showAfter` ms later, titled with its path; one it goes back to shows at once, below the page
+ *  that leaves, which stays on top until it has slid away, `showAfter` ms later. */
+async function reservations(showAfter = 0) {
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)*', component: defineComponent({ render: () => null }) }] });
   await router.push('/reservation/reservations');
+  const pages = new Map<string, HTMLElement>();
+  const pageAt = (path: string) => pages.get(path) ?? (path === '/reservation/reservations' ? document.querySelector<HTMLElement>('[data-testid="shown"]') : null);
+  router.afterEach((to, from) => {
+    if (to.path === from.path) return;
+    const leaving = pageAt(from.path);
+    let coming = pageAt(to.path);
+    if (coming) coming.classList.remove('ion-page-hidden');
+    else {
+      coming = Object.assign(document.createElement('div'), { className: 'ion-page' });
+      coming.append(Object.assign(document.createElement('ion-title'), { textContent: to.path }));
+      pages.set(to.path, coming);
+    }
+    const page = coming;
+    setTimeout(() => {
+      if (!page.isConnected) document.querySelector('ion-router-outlet')?.append(page);
+      leaving?.classList.add('ion-page-hidden');
+    }, showAfter);
+  });
   return router;
 }
 
-async function bookings() {
-  const router = await reservations();
+async function bookings(showAfter = 0, drafts = new Drafts()) {
+  const router = await reservations(showAfter);
   const model = { open: ref(false), name: ref(''), code: ref('B-1'), channel: ref('web'), today: ref(true), day: ref('') };
   const { page } = await mountScreen(() => [
     h(IonButton, { 'aria-label': 'New booking', title: 'New booking', onClick: () => (model.open.value = true) }),
@@ -38,7 +60,7 @@ async function bookings() {
       ]),
     ]),
   ]);
-  const [read, fill] = screenTools(router);
+  const [read, fill] = screenTools(router, drafts);
   const run = <T>(tool: typeof read, args: Record<string, unknown> = {}) => tool.run(args, new AbortController().signal, CALL) as Promise<T>;
   return { router, page, model, read: (args?: Record<string, unknown>) => run<ScreenReading>(read, args), fill: (fields: unknown[]) => run<{ fields: unknown[] }>(fill, { fields }) };
 }
@@ -93,6 +115,31 @@ describe('screen_read', () => {
     expect((await read({ route: '/customer/customers' })).route).toBe('/customer/customers');
     expect(router.currentRoute.value.fullPath).toBe('/customer/customers');
     await expect(read({ route: 'https://example.com' })).rejects.toThrow('Give a route of this app');
+  });
+
+  it('reads the page of the route once it shows, also when it shows after the screen has gone quiet', async () => {
+    const { read } = await bookings(400);
+    expect((await read({ route: '/customer/customers' })).title).toBe('/customer/customers');
+  });
+
+  it('reads the page it goes back to, not the one leaving, which stays on top until it has slid away', async () => {
+    const { read, router } = await bookings(400);
+    await router.push('/customer/customers');
+    await wait(500);
+    expect((await read({ route: '/reservation/reservations' })).buttons.map(({ label }) => label)).toEqual(['New booking']);
+  });
+
+  it('reads the route already open again at once, with no wait for a page that will not come', async () => {
+    const { read } = await bookings();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    try {
+      let done = false;
+      void read({ route: '/reservation/reservations' }).then(() => (done = true));
+      await vi.advanceTimersByTimeAsync(500);
+      expect(done).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('goes to another route and presses nothing when it is given a number too, which is of the reading before', async () => {
@@ -150,6 +197,44 @@ describe('screen_read', () => {
   });
 });
 
+describe('screen_read in a window opened from a form', () => {
+  /** «New appointment» with «Assign customer», which opens the search of customers, a window of its own outside the form,
+   *  as Ionic moves it; `searching` opens that window from the start, as the person would. */
+  async function appointment(searching = false) {
+    const router = await reservations();
+    const model = { search: ref(searching), customer: ref('') };
+    const chosen = () => {
+      model.customer.value = 'Marta Ruiz';
+      model.search.value = false;
+    };
+    await mountScreen(() => [
+      h(FormModal, { open: true, title: 'New appointment', submitLabel: 'Add', testid: 'appointment' }, () => [
+        h(IonButton, { 'aria-haspopup': 'dialog', onClick: () => (model.search.value = true) }, () => model.customer.value || 'Assign customer'),
+        h(IonInput, { label: 'Notes' }),
+      ]),
+      h(IonModal, { isOpen: model.search.value }, () => [h('ion-title', 'Choose customer'), h(IonItem, { button: true, onClick: chosen }, () => 'Marta Ruiz')]),
+    ]);
+    const [read] = screenTools(router);
+    return { model, read: (args: Record<string, unknown> = {}) => read.run(args, new AbortController().signal, CALL) as Promise<ScreenReading> };
+  }
+
+  it('presses what opens a window from the form and chooses in it, which leaves the choice in the form for its Save', async () => {
+    const { model, read } = await appointment();
+    const search = await read({ press: numberOf(await read(), 'Assign customer') });
+    expect([search.title, search.buttons.map(({ label, person }) => [label, person])]).toEqual(['Choose customer', [['Marta Ruiz', undefined]]]);
+    const back = await read({ press: numberOf(search, 'Marta Ruiz') });
+    expect([back.title, model.customer.value, numberOf(back, 'Marta Ruiz') > 0]).toEqual(['New appointment', 'Marta Ruiz', true]);
+  });
+
+  it('leaves the choice to the person in a window it did not open', async () => {
+    const { model, read } = await appointment(true);
+    const search = await read();
+    expect(search.buttons.map(({ label, person }) => [label, person])).toEqual([['Marta Ruiz', true]]);
+    await expect(read({ press: numberOf(search, 'Marta Ruiz') })).rejects.toThrow('Only the person presses «Marta Ruiz»');
+    expect(model.customer.value).toBe('');
+  });
+});
+
 describe('screen_fill', () => {
   async function opened() {
     const tools = await bookings();
@@ -176,6 +261,18 @@ describe('screen_fill', () => {
       { field: numberOf(window, 'Channel'), label: 'Channel', status: 'invalid', value: 'Phone call', reason: 'It is none of its options: Web, Phone call.' },
     ]);
     expect([model.name.value, model.channel.value, model.code.value]).toEqual(['Marta Ruiz', 'phone', 'B-1']);
+  });
+
+  it('keeps the text it wrote in a box, which a write that sends it empties; not a choice it made', async () => {
+    const drafts = new Drafts();
+    const tools = await bookings(0, drafts);
+    const window = await tools.read({ press: numberOf(await tools.read(), 'New booking') });
+    await tools.fill([
+      { field: numberOf(window, 'Name'), value: 'Marta Ruiz' },
+      { field: numberOf(window, 'Channel'), value: 'Phone call' },
+    ]);
+    drafts.sent({ name: 'Marta Ruiz', channel: 'Phone call' });
+    expect([tools.model.name.value, tools.model.channel.value]).toEqual(['', 'phone']);
   });
 
   it('does not overwrite what the person changed since the last reading', async () => {
@@ -238,7 +335,7 @@ describe('screen_fill and the on-screen keyboard', () => {
       h(FormModal, { open: open.value, 'onUpdate:open': (v: boolean) => (open.value = v), title: 'New booking', submitLabel: 'Book', testid: 'booking' }, () => [
         h(IonInput, { label: 'Name', ...bound('name') }),
         h(IonTextarea, { label: 'Notes', ...bound('notes') }),
-        h(IonInput, { label: 'Party', type: 'number', ...bound('party') }),
+        h(IonInput, { label: 'Party', type: 'number', inputmode: 'decimal', ...bound('party') }),
         h(Combo, { label: 'Table', options: tables, debounce: 0, ...bound('table') }),
         h(DateField, { label: 'Date', testid: 'date', ...bound('day') }),
         h(TimeField, { label: 'Time', testid: 'time', ...bound('time') }),
@@ -269,5 +366,27 @@ describe('screen_fill and the on-screen keyboard', () => {
     expect(JSON.stringify(values.value[key])).toBe(JSON.stringify(model));
     expect(typing()).toBe(false);
     expect(document.querySelector('ion-modal')!.contains(document.activeElement)).toBe(false);
+  });
+
+  it('keeps the keyboard down while it fills: a box that takes the focus meanwhile asks for none, and each gets its own back', async () => {
+    const { fill, window } = await booking();
+    const modes = () => [...document.querySelectorAll('ion-modal input, ion-modal textarea')].map((box) => box.getAttribute('inputmode'));
+    const before = modes();
+    const asked: (string | null)[] = [];
+    const heard = ({ target }: FocusEvent) => target instanceof Element && target.matches('input, textarea') && asked.push(target.getAttribute('inputmode'));
+    document.addEventListener('focusin', heard);
+    try {
+      const answer = await fill([
+        { field: numberOf(window, 'Table'), value: 'Table 2' },
+        { field: numberOf(window, 'Date'), value: '2027-01-15' },
+      ]);
+      expect(answer.fields).toEqual([expect.objectContaining({ status: 'set' }), expect.objectContaining({ status: 'set' })]);
+    } finally {
+      document.removeEventListener('focusin', heard);
+    }
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.every((mode) => mode === 'none')).toBe(true);
+    expect(before).toContain('decimal');
+    expect(modes()).toEqual(before);
   });
 });

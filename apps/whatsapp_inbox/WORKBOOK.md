@@ -2058,7 +2058,10 @@ preguntar al asistente `public_info.get` (paso `info`, con `on_error: "continue"
 apps de las que lee (Página web, Horarios, Inventario, Servicios) son opcionales: apagada, su parte sale vacía
 (`queries/public_info.py`); el catálogo sin página publicada lo lee `base/public_catalog.py`, la misma pieza que la web.
 Con su herramienta `answer` el asistente entrega dos datos más (`also`, FLOW-F38): `catalog`, la parte de la carta que
-hay que mandar («all» o las categorías), y `for_the_team`, lo que no sabe, que marca la conversación (F20). La carta la
+hay que mandar («all» o las categorías), y `for_the_team`, lo que no sabe, que marca la conversación (F20). La
+instrucción, que el dueño lee y edita en el editor, los pide por las palabras que les da el editor («Catálogo» y «Lo que
+se deja al equipo»), nunca por ese nombre interno; lo vigila `apps/flow/tests/test_ready_made_in_words.py` en todas las
+recetas. La carta la
 escribe `catalog_messages.py` y la manda `message.auto_reply` con la respuesta: la pausa se mira una vez con la
 conversación bloqueada y todo va en una sola entrega en orden (`deliveries.deliver_in_order`), porque las entregas sueltas
 salen por varios hilos a la vez. Un mensaje sin respuesta para esa entrega y `delivery.resume` sigue desde él: lo que va

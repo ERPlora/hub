@@ -726,6 +726,118 @@ msgctxt "automation state"
 msgid "Unfinished"
 msgstr "Sin terminar"
 
+msgctxt "automation step"
+msgid "Do something"
+msgstr "Hacer algo"
+
+msgctxt "automation step"
+msgid "Look something up"
+msgstr "Consultar algo"
+
+msgctxt "automation step"
+msgid "Only continue if…"
+msgstr "Solo sigue si…"
+
+msgctxt "automation step"
+msgid "Wait"
+msgstr "Esperar"
+
+msgctxt "automation step"
+msgid "Call another system"
+msgstr "Llamar a otro sistema"
+
+msgctxt "automation step"
+msgid "Ask someone first"
+msgstr "Preguntar antes a alguien"
+
+msgctxt "automation step"
+msgid "Ask the assistant"
+msgstr "Pedírselo al asistente"
+
+msgctxt "automation trial"
+msgid "Needs a person in front: an automation cannot do it"
+msgstr "Necesita a una persona delante: una automatización no puede hacerlo"
+
+msgctxt "automation trial"
+msgid "Would do it"
+msgstr "Lo haría"
+
+msgctxt "automation trial"
+msgid "It would stop here, and that is the automation working"
+msgstr "Se pararía aquí, y eso es la automatización funcionando"
+
+msgctxt "automation trial"
+msgid "This cannot be checked here: it depends on a step that has not run"
+msgstr "Esto no se puede comprobar aquí: depende de un paso que no ha corrido"
+
+msgctxt "automation trial"
+msgid "Would wait"
+msgstr "Esperaría"
+
+msgctxt "automation trial"
+msgid "They would refuse it"
+msgstr "Se lo rechazarían"
+
+msgctxt "automation trial"
+msgid "They would refuse it: you have not allowed it yet"
+msgstr "Se lo rechazarían: todavía no se lo has permitido"
+
+msgctxt "automation trial"
+msgid "Not available in this business"
+msgstr "No está disponible en este negocio"
+
+msgctxt "automation trial"
+msgid "Would not get here"
+msgstr "No llegaría aquí"
+
+msgctxt "automation trial"
+msgid "Would be skipped: its “Only if…” does not hold"
+msgstr "Se saltaría: no se cumple su «Solo si…»"
+
+msgctxt "automation trial"
+msgid "Would call another system with this"
+msgstr "Llamaría a otro sistema con esto"
+
+msgctxt "automation trial"
+msgid "Would ask and wait for the answer"
+msgstr "Preguntaría y esperaría la respuesta"
+
+msgctxt "automation trial"
+msgid "Would ask the assistant"
+msgstr "Se lo pediría al asistente"
+
+msgctxt "automation trial datum"
+msgid "Filled"
+msgstr "Con valor"
+
+msgctxt "automation trial datum"
+msgid "Empty"
+msgstr "Vacío"
+
+msgctxt "automation trial datum"
+msgid "Comes from an earlier step that has not run"
+msgstr "Sale de un paso anterior que no ha corrido"
+
+msgctxt "automation question"
+msgid "The managers"
+msgstr "Los responsables"
+
+msgctxt "automation question"
+msgid "The employees"
+msgstr "Los empleados"
+
+msgctxt "automation question"
+msgid "Count it as a no"
+msgstr "Contarlo como un no"
+
+msgctxt "automation question"
+msgid "Stop the automation here"
+msgstr "Parar la automatización aquí"
+
+msgctxt "automation question"
+msgid "Carry on with the next steps"
+msgstr "Seguir con los pasos siguientes"
+
 msgid "attempt key"
 msgstr "clave del intento"
 
@@ -761,3 +873,7 @@ msgstr "Contestar ahora"
 
 msgid "An automation is waiting for your answer"
 msgstr "Una automatización espera tu respuesta"
+
+#: apps.py
+msgid "Does the steps of your automations that need to think: it reads, decides and carries on."
+msgstr "Hace los pasos de tus automatizaciones en los que hay que pensar: lee, decide y sigue."

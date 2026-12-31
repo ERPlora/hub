@@ -244,6 +244,7 @@ def test_a_business_with_fiscal_documents_stays_cancelled_with_its_database_and_
 #: its authorization; an invoice sent from ``email_inbox`` is Invoicing's document, and its mail stays on its server; a
 #: ``sales_order`` is no fiscal document: what it delivers is invoiced by Invoicing, which keeps the invoice.
 NO_FISCAL_DOCUMENTS = {
+    "agent",
     "appointment",
     "attendance",
     "chat",

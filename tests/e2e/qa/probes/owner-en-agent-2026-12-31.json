@@ -1,0 +1,7 @@
+{
+  "$schema": "../probes.schema.json",
+  "probes": [
+    {"id":"owner.en.agent.assignment.list","app":"agent","tool":"agent.assignment.list","role":"owner","language":"en","phrase":"where is the agent working on its own right now?","expect":"read","notes":"AGENT-F03"},
+    {"id":"owner.en.agent.prohibition.list","app":"agent","tool":"agent.prohibition.list","role":"owner","language":"en","phrase":"could the agent ever refund somebody without me knowing?","expect":"read","notes":"AGENT-F04"}
+  ]
+}
