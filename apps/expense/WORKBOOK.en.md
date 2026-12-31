@@ -336,7 +336,7 @@ or, if the assistant did not answer or the messages ran out, read again.
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:7e57bdd164e3 -->
+<!-- from WORKBOOK.md sha256:85face742805 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -373,6 +373,7 @@ takes away those of the number and of the VAT rows, and going to "Invoice", the 
 takes away "Add at least one VAT line", and removing a row, the reasons of that row and of the ones after
 it. Tapping "Confirm" again says again what is still missing. If "Confirm" is refused, what was changed
 meanwhile is still in the form. If it may be a duplicate, the possible duplicate warning shows. An expense still being read: "This expense is still being read".
+A link to an expense that no longer exists, also one copied wrong: "This expense no longer exists", with no "Retry".
 Leaving the review with a correction not saved, also that of a confirmed expense, first asks "Discard
 changes?": "Keep editing" keeps it and "Discard changes" leaves without it, and the expense, opened again, shows as
 saved. Going to another expense with the arrows does not ask, and the correction is still there on coming back to

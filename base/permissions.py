@@ -26,7 +26,8 @@ ADMINISTER_HUB = "base.administer_hub"
 #: Who makes, adjusts and deletes the roles of the business (``base.role.*``): the owner, an administrator and whoever a
 #: role of the business lets.
 MANAGE_ROLES = "base.manage_roles"
-#: Who may open this business on erplora.com's panel from the bar (``base/apps.py``: owner, admin and manager).
+#: Who may open this business and its «Members» on erplora.com's panel from the Hub. erplora.com lets only the owner and
+#: an administrator manage it, by the role of their invitation, and knows no role of the business.
 OPEN_MANAGEMENT = "base.open_management"
 
 #: Owning the business: buying for it on erplora.com (the plan, an app of the Store), resetting it and its copies. Only
@@ -37,6 +38,8 @@ OWNER_ONLY = frozenset({OWN_BUSINESS})
 #: The invitations no role of the business rules over: the owner always owns the business, and the accountancy firm
 #: only reads, which is why it takes no place of the plan.
 INVITATION_ALONE = frozenset({Membership.Role.OWNER, Membership.Role.ACCOUNTANT})
+#: What only the role of the invitation gives, whatever role of the business rules over it.
+INVITATION_ONLY = frozenset({OPEN_MANAGEMENT})
 
 
 class RoleHeld(NamedTuple):
@@ -82,7 +85,8 @@ def access_for(user: Any, scope: Scope) -> frozenset[str]:
     A superuser is ERPlora's staff, whose place is the Hub admin on the platform host: on a
     business's host it holds only what a ``Membership`` there gives it, like anyone (the staff copy ``saas-staff:<id>``
     never has one). What each basic role gets, ``permissions_of_role``. The owner and the accountancy firm keep the role
-    of their invitation whatever role of the business their row names (``INVITATION_ALONE``). The role of the business
+    of their invitation whatever role of the business their row names (``INVITATION_ALONE``), and what only the
+    invitation gives (``INVITATION_ONLY``) comes from it under any role of the business. The role of the business
     is read from the business's own database, the one at work (``use_hub``); outside one it fails, as any model of a
     business does.
     """
@@ -93,7 +97,9 @@ def access_for(user: Any, scope: Scope) -> frozenset[str]:
     held = role_held(user, scope)
     if held is None:
         return frozenset()
-    return permissions_of_role(held.invitation) if held.own is None else permissions_of_business_role(held.own)
+    if held.own is None:
+        return permissions_of_role(held.invitation)
+    return permissions_of_business_role(held.own) | (permissions_of_role(held.invitation) & INVITATION_ONLY)
 
 
 def states_of_business_role(
@@ -129,9 +135,11 @@ def refused_outright(user: Any, scope: Scope, approvable: Collection[str]) -> fr
 
 
 def grantable(configs: Iterable[LiveAppConfig]) -> dict[str, tuple[str, ...]]:
-    """Each app's permissions a role of the business may hold: all it declares but what is the owner's alone."""
+    """Each app's permissions a role of the business may hold: all it declares but what is the owner's alone and what
+    only the invitation gives."""
+    withheld = OWNER_ONLY | INVITATION_ONLY
     return {
-        config.label: tuple(permission for permission in config.permissions if permission not in OWNER_ONLY)
+        config.label: tuple(permission for permission in config.permissions if permission not in withheld)
         for config in configs
     }
 
