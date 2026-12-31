@@ -99,7 +99,7 @@ class Catalog:
     def _offered(self, app: str, name: str) -> str:
         """``name`` as the index marks it, followed by what it is for when its description says it."""
         marked = f"{name}!" if self._apps[app][name] else name
-        purpose = _purpose(json.loads(self._contracts(app)[name])["description"])
+        purpose = _purpose(json.loads(self._texts(app)[name])["description"])
         return f"{marked} — {purpose}" if purpose else marked
 
     def contracts(self, names: Iterable[str]) -> dict[str, dict]:
