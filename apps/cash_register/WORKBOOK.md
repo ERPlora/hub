@@ -131,7 +131,7 @@ Encima de la tabla pueden salir dos avisos:
 
 - «Cobros fuera de turno»: cuántas líneas de venta (cobros, anulaciones, devoluciones) y cuánto
   efectivo no entraron en ningún turno, con «Ver» para su lista (CASH_REGISTER-F17).
-- «La sesión S-… debía cerrarse sola a las 04:00»: el cierre automático está encendido y la sesión
+- «La sesión S-… debía cerrarse sola a las 4:00»: el cierre automático está encendido y la sesión
   sigue abierta de un día anterior; «Abrir sesión» abre la ventana y, al abrir, la vieja se cierra sola
   (CASH_REGISTER-F10). Esa sesión ya no admite movimientos, arqueos ni cierre: en su fila solo queda
   «Detalle».
@@ -498,7 +498,7 @@ Sale: la sesión cerrada a la hora del corte, sin recuento y sin persona (avisa:
 se paran en el corte y lo cobrado después ya sale como «Cobros fuera de turno» (F17), también en la
 ventana de abrir la siguiente, para contarlo en su fondo; nunca entra en la vieja ni en la nueva.
 Si falla: con el ajuste apagado no cierra nada. Una sesión pasada su corte no admite movimientos,
-arqueos ni cierre: «La sesión S-… debía cerrarse sola a las 04:00: abre una sesión nueva (esta se
+arqueos ni cierre: «La sesión S-… debía cerrarse sola a las 4:00: abre una sesión nueva (esta se
 cierra entonces).» (409 `cash_register.session_auto_close_due`).
 Implicados: CASH_REGISTER-F17
 
