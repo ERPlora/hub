@@ -19,7 +19,7 @@ const appOn = (label: string) => (session.me.value?.apps ?? []).some((app) => ap
 
 <template>
   <section
-    class="wa-settings__block"
+    class="wa-settings__block wa-autoreply"
     data-testid="whatsapp-inbox-autoreply"
   >
     <h2 data-testid="whatsapp-inbox-autoreply-title">
@@ -71,3 +71,15 @@ const appOn = (label: string) => (session.me.value?.apps ?? []).some((app) => ap
     <ConfirmationNotices v-if="appOn('flow')" />
   </section>
 </template>
+
+<style scoped>
+.wa-autoreply {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.wa-autoreply h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+</style>

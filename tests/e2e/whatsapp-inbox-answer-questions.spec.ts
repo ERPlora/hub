@@ -18,6 +18,8 @@ import { cleanUp, e2ePhone, keepPhoto, PREFIX, restorePhoto } from './whatsapp-h
 
 const PART = `${PREFIX}Tapas`;
 const DISH = `${PREFIX}Croquetas`;
+/** As the business writes it: the stack's works in English. */
+const PRICE = '€8.50';
 const HERS = 'Aquí tienes las tapas.';
 const UNKNOWN = 'No lo sé: alguien del equipo te contesta por aquí.';
 const DISHES = `select id from inventory_product where name = '${DISH}'`;
@@ -64,13 +66,13 @@ for (const size of FLEET_SIZES) {
 
       const phone = e2ePhone();
       const { conversation, asked } = await asks(phone, handsOver({ text: HERS, catalog: PART, for_the_team: '' }));
-      expect(asked[0]).toContain(`- ${DISH} — 8,50`);
+      expect(asked[0]).toContain(`- ${DISH} — ${PRICE}`);
       await page.goto(`/whatsapp_inbox/inbox?conversation=${conversation}`);
       const sent = shown(page).locator('[data-testid=whatsapp-inbox-message][data-side=outbound]');
       await expect(sent).toHaveCount(3);
       await expect(sent.nth(1)).toContainText(HERS);
       await expect(sent.nth(2)).toContainText(PART);
-      await expect(sent.nth(2)).toContainText(`${DISH} — 8,50`);
+      await expect(sent.nth(2)).toContainText(`${DISH} — ${PRICE}`);
       expect(psql(`select needs_attention from whatsapp_inbox_conversation where id = '${conversation}'`)).toBe('f');
       await noHorizontalScroll(page, label);
       await settled(page);
