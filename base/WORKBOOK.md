@@ -1727,8 +1727,8 @@ Pasos:
      lateral y la dirección de la pestaña le dice que no tiene acceso.
 Entra: la versión que corre y cuándo se publicó.
 Sale: nada guardado.
-Si falla: «No se pudo consultar el sistema» — «Las métricas y los registros no están disponibles ahora. Puedes
-volver a intentarlo.» con «Reintentar».
+Si falla: debajo del título y a lo ancho de la pestaña, «No se pudo consultar el sistema» — «Las métricas y los
+registros no están disponibles ahora. Puedes volver a intentarlo.» con «Reintentar»; las novedades siguen debajo.
 Implicados: BASE-F39, BASE-F116
 
 ### BASE-F42 Ver el registro de sucesos del sistema

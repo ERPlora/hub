@@ -1779,7 +1779,7 @@ never have one: instead it says "This is ERPlora's own business: it has no plan.
 Involved: BASE-F10, BASE-F11, BASE-F39, BASE-F57, BASE-F72, BASE-F73, BASE-F135, HUBS-F21, HUBS-F22, BASE-F104
 
 ### BASE-F41 Know which version is running and when it was updated
-<!-- from WORKBOOK.md sha256:0fc075803de9 -->
+<!-- from WORKBOOK.md sha256:1d01e7c0464e -->
 Status: done
 Actor: owner, administrator
 Screen: System · Updates
@@ -1794,8 +1794,8 @@ Steps:
      their side menu and the tab's address tells them they have no access.
 In: the version running and when it was published.
 Out: nothing saved.
-If it fails: "We could not read the system" — "The figures and the logs are not available right now. You can
-try again." with "Retry".
+If it fails: under the title and across the tab, "We could not read the system" — "The figures and the logs are
+not available right now. You can try again." with "Retry"; what is new stays below.
 Involved: BASE-F39, BASE-F116
 
 ### BASE-F42 See the log of what happened in the system
