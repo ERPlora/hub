@@ -3908,7 +3908,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:eee82ada6a15 -->
+<!-- from WORKBOOK.md sha256:dedfb264751b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3934,7 +3934,9 @@ Steps:
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
      are asked right here (BASE-F100). A message the assistant sends (an answer in Chat, a WhatsApp) goes out only once
      even if it repeats the change after a network failure: as on the screens, the Hub puts the key that stops it being
-     sent twice, and the card does not show it.
+     sent twice, and the card does not show it. An action its app marks as dangerous (deleting a product or a customer's
+     card) is not confirmed with one click: as in BASE-F98, it asks to type CONFIRM or, if it names the records one by
+     one, how many they are. If it cannot be known whether it is, it asks all the same.
   4. If they attach a file and ask to keep it where a screen takes it (in Files, the invoice of a charge in Expenses),
      the change carries it whole, and the card says its name and size.
   5. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the
@@ -3952,7 +3954,7 @@ Out: whatever was accepted, done as if the person did it. Each message counts to
 If it fails: as with the other assistant (BASE-F106). If a change is refused, the receipt says why and nothing is
 saved. A file attached before the page was reloaded is no longer there: no card shows and the assistant asks to attach
 it again.
-Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F99, BASE-F100, BASE-F104, BASE-F106
+Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106
 
 ### BASE-F107 Pass the master QA of the Hub
 <!-- from WORKBOOK.md sha256:94bcd34257d5 -->

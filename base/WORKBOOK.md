@@ -3807,7 +3807,9 @@ Pasos:
      y una contraseña, tapada. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
      tiene que aprobar un responsable, se le pide aquí mismo (BASE-F100). Un mensaje que manda el asistente (una respuesta del
      Chat, un WhatsApp) sale una sola vez aunque repita el cambio tras un fallo de la red: como en las pantallas, el Hub
-     pone la clave que evita el envío doble, y la tarjeta no la enseña.
+     pone la clave que evita el envío doble, y la tarjeta no la enseña. Una acción que su app marca como peligrosa
+     (borrar un producto o la ficha de un cliente) no se confirma con un clic: como en BASE-F98, pide escribir
+     CONFIRMAR o, si nombra los registros uno a uno, cuántos son. Si no se puede saber si lo es, se pide igual.
   4. Si adjunta un fichero y pide guardarlo donde una pantalla lo admite (en Archivos, la factura de un cargo de
      Gastos), el cambio lo lleva entero, y la tarjeta dice su nombre y su tamaño.
   5. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
@@ -3826,7 +3828,7 @@ Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje
 Si falla: igual que con el otro asistente (BASE-F106). Si un cambio se rechaza, el recibo dice por qué y no se guarda
 nada. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el asistente pide adjuntarlo
 otra vez.
-Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F99, BASE-F100, BASE-F104, BASE-F106
+Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106
 
 ### BASE-F107 Pasar la QA maestra del Hub
 Estado: hecho
@@ -5884,7 +5886,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase
   del modelo (`summary`) y, debajo, los datos que se mandan de verdad, con las palabras de su operación
   (`base.operation.words`, `base/operation_words.py`: etiqueta, importe, opciones, secreto y la lectura que nombra un
-  registro, sacadas de su esquema y de los modelos de su app, sin nada escrito por app) y con los nombres que leen esas
+  registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app) y con los nombres que leen esas
   lecturas por la API, como la persona (`assistant-card-words.ts`); una lectura sin ruta deja el identificador.
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
