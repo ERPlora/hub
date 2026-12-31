@@ -90,6 +90,19 @@ describe('what the model is told', () => {
     expect(call).toHaveBeenCalledExactlyOnceWith('base.app.list', {});
   });
 
+  it('names the apps that are on by their id, their name and what each one is for, between the screens and the ones off', async () => {
+    call.mockResolvedValue({
+      apps: [
+        { id: 'demo', name: 'Ejemplos', summary: 'Artículos para probar.', state: 'on' },
+        { id: 'sale', name: 'Ventas', summary: 'Cobra en el TPV.', state: 'off' },
+      ],
+    });
+    const { index } = await browser().context(client);
+    expect(index).toMatch(
+      /\/demo\/items — Artículos\n\nApps on, by id — the name the person calls each one: what it is for\ndemo — Ejemplos: Artículos para probar\.\n\nApps off: Ventas \(sale\)$/,
+    );
+  });
+
   it('has the time of the business, from what the tab already follows', async () => {
     const { instructions } = await browser().context(client);
     expect(instructions).toMatch(/^Now: \w+day \d{4}-\d{2}-\d{2} \d{2}:\d{2}, Asia\/Tokyo$/m);
@@ -105,8 +118,10 @@ describe('what the model is told', () => {
   it('fits in what erplora.com takes with every app of the Hub on and all their screens', async () => {
     const every = [...new Set(Object.keys(OPERATION_ROUTES).map((name) => name.split('.')[0]))].filter((app) => app !== 'base');
     const me: SessionMe = { ...ME, menu: every.flatMap((app) => openMenu(app, ['*'])), apps: every.map((label) => ({ label, state: 'on' })) };
+    call.mockResolvedValue({ apps: every.map((id) => ({ id, name: 'N'.repeat(30), summary: 'S'.repeat(120), state: 'on' })) });
     const { index } = await assistantBrowser(assistantPage(() => me)).context(client);
     expect(index).toContain('\n/reservation/reservations — ');
+    expect(index).toContain(`\nreservation — ${'N'.repeat(30)}: ${'S'.repeat(120)}\n`);
     expect(index.length).toBeLessThanOrEqual(30_000);
   });
 

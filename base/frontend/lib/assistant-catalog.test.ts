@@ -17,6 +17,8 @@ const ME: SessionMe = {
 };
 const INDEX = 'base: file(delete!)\ndemo: item(create!, list) [help]';
 const TOLD = { operations: { 'demo.item.list': { kind: 'query' } }, notes: [], choose_from: [] };
+const APPS = [{ id: 'demo', name: 'Ejemplos', summary: 'Artículos para probar.', state: 'on' }];
+const APPS_ON = 'Apps on, by id — the name the person calls each one: what it is for\ndemo — Ejemplos: Artículos para probar.';
 
 const call = vi.fn();
 const client = { api: { call }, stream: { subscribe: () => Object.assign(() => undefined, { id: 's1' }) } } as unknown as LiveClient;
@@ -31,11 +33,14 @@ beforeEach(() => {
 });
 
 describe('the assistant of the browser by the catalogue', () => {
-  it('has the index the server tells, above the screens of the person', async () => {
-    call.mockResolvedValue({ index: INDEX });
+  it('has the index the server tells, above the screens of the person and the names of the apps', async () => {
+    call.mockImplementation(async (operation: string) => (operation === 'base.operation.index' ? { index: INDEX } : { apps: APPS }));
     const { index, operations } = await byCatalog().context(client);
-    expect(index).toBe(`${INDEX}\n\nScreens:\n/demo/items — Artículos`);
-    expect(call.mock.calls).toEqual([['base.operation.index', {}]]);
+    expect(index).toBe(`${INDEX}\n\nScreens:\n/demo/items — Artículos\n\n${APPS_ON}`);
+    expect(call.mock.calls).toEqual([
+      ['base.operation.index', {}],
+      ['base.app.list', {}],
+    ]);
     expect(operations).toEqual((await byTypes().context(client)).operations);
   });
 
@@ -77,9 +82,12 @@ describe('the assistant of the browser by the catalogue', () => {
 });
 
 describe('the assistant of the browser by its types', () => {
-  it('asks the server for nothing', async () => {
-    await byTypes().context(client);
+  it('asks the server for nothing of the catalogue, only the names of the apps', async () => {
+    call.mockResolvedValue({ apps: APPS });
+    const { index } = await byTypes().context(client);
+    expect(index).toMatch(/^demo: item\(/m);
+    expect(index.endsWith(`\n\nScreens:\n/demo/items — Artículos\n\n${APPS_ON}`)).toBe(true);
     expect(await tool(byTypes(), 'hub_describe').run({ app: 'demo' }, new AbortController().signal, pageCall())).toContain('demo.item.list');
-    expect(call).not.toHaveBeenCalled();
+    expect(call.mock.calls).toEqual([['base.app.list', {}]]);
   });
 });
