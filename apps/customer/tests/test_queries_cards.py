@@ -58,6 +58,7 @@ def test_by_name_a_to_z_with_its_columns():
         "total_purchases": 2,
         "total_spent": 1250,
         "last_purchase_at": None,
+        "field_values": {},
     }
 
 
