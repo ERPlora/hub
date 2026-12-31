@@ -31,12 +31,13 @@ test('login on a: shell, topbar with Demo among the apps, empty state, CSP heade
   const csp = response?.headers()['content-security-policy'] ?? '';
 
   await expect(page.locator('ion-app')).toHaveCount(1);
-  // The old hub's side menu, pinned at this width: the platform's entries whose screen exists and the owner may
-  // open (Home, Apps, System, Settings, Employees and Files; «API» only with its docs shown), never an app; the apps are the topbar's sheet.
+  // The side menu, pinned at this width: the platform's entries the owner may open («API» only with its docs shown)
+  // and the agent, the only app in it; the other apps are in the topbar's sheet.
   await expect(page.locator('ion-menu.dash-menu')).toBeVisible();
   await expect(page.locator('ion-menu.dash-menu ion-item.nav-item')).toHaveText([
     /^\s*Home\s*$/,
     /^\s*Employees\s*$/,
+    /^\s*Agent\s*$/,
     /^\s*Files\s*$/,
     /^\s*Apps\s*$/,
     /^\s*System\s*$/,
