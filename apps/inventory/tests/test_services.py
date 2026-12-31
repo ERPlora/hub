@@ -187,7 +187,7 @@ def test_declarations(name, permission, input, output, risk):
     assert (op.kind, op.permission, op.input, op.output, op.expose_api) == ("command", permission, input, output, True)
     # An import's card says its rows by their names and the tax categories they take (import_card); a new product's
     # puts first its name, its price and the VAT it charges (card_order).
-    summary = {"summary"} if input in (ProductImportIn, CategoryImportIn, ProductCreateIn) else set()
+    summary = {"summary"} if input in (ProductImportIn, CategoryImportIn, ProductCreateIn, ProductPatchIn) else set()
     # A write that names a product or a category checks it before its card (hub#2295).
     check = {"check"} if name in CHECKS else set()
     # The reorder's card says each category of the new order by its name, as the till's strip reads it.
