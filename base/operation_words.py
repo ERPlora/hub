@@ -69,8 +69,24 @@ def _read_by(mark: dict) -> dict:
 
 
 def _record_read(mark: dict) -> dict:
+    """``mark`` as the card reads it: ``unless``, the data of its own object that, when they come, name the record
+    instead (its id beside its name), so the card shows only one of them."""
     name = mark["name"]
-    return {**_read_by(mark), "name": [name] if isinstance(name, str) else name, "within": mark.get("within", [])}
+    names = [name] if isinstance(name, str) else name
+    return {**_read_by(mark), "name": names, "within": mark.get("within", []), "unless": mark.get("unless", [])}
+
+
+def record_read(name: str, path: str) -> dict | None:
+    """The read that names the record the datum at ``path`` (``payments.method``: ``method`` of each payment) of the
+    operation ``name`` takes, as its words say it; ``None`` when no datum is there or it names no record."""
+    schema = shared.input_schema(_named(name))
+    defs = schema.get("$defs", {})
+    shapes = [schema]
+    for key in path.split("."):
+        held = [shape["properties"][key] for shape in shapes if key in shape.get("properties", {})]
+        shapes = [inner for prop in held for inner in _shapes(prop, defs)]
+    refers = _first(shapes, shared.REFERS)
+    return _record_read(refers) if isinstance(refers, dict) else None
 
 
 def _shapes(prop: dict, defs: dict) -> Iterator[dict]:
