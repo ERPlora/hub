@@ -14,8 +14,8 @@ export interface SignupWindow {
 
 export type SignupStep = 'idle' | 'waiting' | 'connecting';
 
-/** Why nothing was connected: the browser blocked the window, it was closed, Meta refused (with its words), or
- *  erplora.com refused the connection (with its words). */
+/** Why nothing was connected: the browser blocked the window, it was closed (or left without finishing), Meta
+ *  refused, or erplora.com refused the connection (with its message, already in the reader's language). */
 export interface SignupFailure {
   reason: 'blocked' | 'closed' | 'meta' | 'connect';
   message: string;
@@ -68,7 +68,8 @@ export function useMetaSignup<T>(
     const brought = readReturn(event, options, state);
     if (!brought) return;
     if (brought.error) {
-      fail('meta', brought.error);
+      // OAuth's answer when the person leaves Meta's window without finishing.
+      fail(brought.error === 'access_denied' ? 'closed' : 'meta');
       return;
     }
     void finish(brought.code);
