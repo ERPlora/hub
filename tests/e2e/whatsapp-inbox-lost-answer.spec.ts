@@ -70,6 +70,7 @@ for (const size of FLEET_SIZES) {
         `select string_agg(body, '|' order by sent_at) from whatsapp_inbox_message where conversation_id = '${id}' and direction = 'outbound'`,
       );
       expect(kept).toBe(`${LOST}|${OTHER}`);
+      await ours(page).filter({ hasText: OTHER }).scrollIntoViewIfNeeded();
       await untilStill(page);
       await capture(page, `whatsapp-lost-answer-${label}`);
     } finally {
