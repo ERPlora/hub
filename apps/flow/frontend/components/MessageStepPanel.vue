@@ -393,7 +393,6 @@ function setVariable(position: number, value: unknown): void {
   border-radius: 0.5rem;
   background: var(--ion-card-background);
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 .flow-message__file {
   display: flex;
@@ -411,7 +410,6 @@ function setVariable(position: number, value: unknown): void {
 }
 .flow-message__file-name {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 .flow-message__file-error {
   margin: 0;

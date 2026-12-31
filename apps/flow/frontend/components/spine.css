@@ -66,8 +66,8 @@
   color: var(--ep-text-muted);
 }
 .flow-card__title {
+  max-width: 100%;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 .flow-card__panel {
   display: flex;
@@ -91,13 +91,13 @@
   color: var(--ep-text-muted);
 }
 .flow-card__excerpt {
+  max-width: 100%;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   line-height: 1.35;
   overflow: hidden;
-  overflow-wrap: anywhere;
 }
 .flow-card__error {
   font-size: 0.82rem;

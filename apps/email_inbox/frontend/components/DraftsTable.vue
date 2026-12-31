@@ -234,7 +234,6 @@ function moveTo(at: string): void {
 }
 .ei-draft__to {
   font-weight: 600;
-  overflow-wrap: break-word;
 }
 .ei-draft__subject,
 .ei-draft__preview {
@@ -242,7 +241,6 @@ function moveTo(at: string): void {
 }
 .ei-draft__subject {
   font-weight: 600;
-  overflow-wrap: break-word;
 }
 .ei-draft__preview {
   overflow: hidden;

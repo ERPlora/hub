@@ -343,6 +343,7 @@ async function update(card: Card): Promise<void> {
 }
 
 .wa-autoreply__card {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   align-content: start;
   gap: 8px;
@@ -372,7 +373,6 @@ async function update(card: Card): Promise<void> {
 .wa-autoreply__done,
 .wa-autoreply__warning {
   margin: 0;
-  overflow-wrap: anywhere;
 }
 
 .wa-autoreply__explain,
