@@ -194,9 +194,14 @@ describe('SettingsPage', () => {
     expect(s.field('pickup_orders')?.textContent?.trim()).toBe('Encargos para recoger');
     expect(s.field('delivery_orders')?.textContent?.trim()).toBe('Encargos a domicilio');
     expect(s.inDoc('online-order-pickup-title')?.textContent?.trim()).toBe('Dirección para encargar');
-    expect(s.field('hours')?.textContent).toContain('Tu horario aún es el de fábrica, de lunes a viernes de 9:00 a 18:00: las mesas solo podrán pedir entonces.');
     expect(s.field('to-schedule')?.textContent?.trim()).toBe('Ir a Horarios');
     expect(s.field('save')?.textContent?.trim()).toBe('Guardar');
+  });
+
+  it('says the factory week in Spanish with the hours as Spanish writes them', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show({ ...FACTORY, only_when_open: true });
+    expect(s.field('hours')?.textContent).toContain('Tu horario aún es el de fábrica, de lunes a viernes de 9:00 a 18:00: las mesas solo podrán pedir entonces.');
   });
 });
 

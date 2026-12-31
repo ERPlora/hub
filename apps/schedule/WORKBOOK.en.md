@@ -114,8 +114,8 @@ hours", "Closed" or "Not set"; **Status** says "Open", "Closed" or "—" (not se
 The hours come in the language's clock (24 hours in Spanish, AM/PM in
 English). The row action **Edit** (or tapping the row) opens "Edit hours — {day}" with: **Day**,
 **Closed**, **Open 24 hours**, one line per interval (**Opens**, **Closes** and **Remove interval**),
-**+ Add interval**, the hint "Split shifts: one line per interval (10:00–14:00 and 17:00–20:00). A closing
-time earlier than the opening one runs past midnight (22:00–02:00)." and **Save day**. While nobody has
+**+ Add interval**, the hint "Split shifts: one line per interval (10:00 AM–2:00 PM and 5:00 PM–8:00 PM). A
+closing time earlier than the opening one runs past midnight (10:00 PM–2:00 AM)." and **Save day**. While nobody has
 saved or confirmed the week, the yellow notice "These are default opening hours we set up for you. Check
 they match your business — bookings outside your opening hours are refused." shows above the table with the button
 **Yes, these are my hours** (the button, only for whoever can change the
@@ -250,7 +250,7 @@ other interval with the same opening and closing is not valid.
 Out: the day's intervals, which **replace** the previous ones (they do not pile up), and the notice
 `schedule.week.updated`. The week becomes confirmed (SCHEDULE-F03): whoever saves a day has already seen it.
 If it fails: under the intervals and without saving anything: "An open day needs at least one opening
-interval.", "An interval cannot open and close at the same time; 00:00–00:00 is open 24 hours.", "Two
+interval.", "An interval cannot open and close at the same time; 12:00 AM–12:00 AM is open 24 hours.", "Two
 intervals overlap (or one runs past midnight into another); adjust the times so they do not clash.", "At
 most 12 intervals a day.". The reason goes as soon as a time of the intervals changes or a line is added or
 removed, without tapping "Save day" again, and comes back if the next try is refused too. A half-filled line is
