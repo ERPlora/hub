@@ -93,6 +93,23 @@ describe('flow catalogues (en source + es)', () => {
     ]);
   });
 
+  it('name a datum taken by its id apart from the one without it whenever Spanish does, never by dropping «_id» (hub#5444)', () => {
+    const fields = (catalogue: object) => (catalogue as { flow: { fields: Record<string, string> } }).flow.fields;
+    const [english, spanish] = [fields(en), fields(es)];
+    const blurred = Object.keys(english)
+      .filter((key) => key.endsWith('_id') && key.slice(0, -3) in english)
+      .filter((key) => spanish[key] !== spanish[key.slice(0, -3)] && english[key] === english[key.slice(0, -3)])
+      .map((key) => `${key}: «${english[key]}», as ${key.slice(0, -3)}; in Spanish «${spanish[key]}»`);
+    expect(blurred).toEqual([]);
+    expectWords(CATALOGUES, [
+      ['flow.fields.tax_id', 'Tax ID', 'NIF'],
+      ['flow.fields.tax', 'Tax', 'Impuesto'],
+      ['flow.fields.method_id', 'Payment method', 'Método de pago'],
+      ['flow.fields.recurring_id', 'Repeating series', 'Serie periódica'],
+      ['flow.fields.member_id', 'Team member', 'Persona del equipo'],
+    ]);
+  });
+
   it('quote in English with English quotation marks, never the Spanish «»', () => {
     for (const [key, message] of EN) expect(message, key).not.toMatch(/[«»]/);
     expect(EN.get('flow.quoted')).toBe('“{text}”');

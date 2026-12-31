@@ -24,7 +24,6 @@ const props = defineProps<{
   catalog: CatalogOut | null;
   pick: () => Promise<string | null>;
   required?: boolean;
-  helper?: string;
   errorText?: string;
 }>();
 const emit = defineEmits<{ 'update:modelValue': [value: unknown[]] }>();
@@ -92,10 +91,6 @@ const set = (index: number, value: unknown): void => send(rows.value.map((row, i
     >
       {{ $t('flow.steps.addValue') }}
     </IonButton>
-    <span
-      v-if="helper"
-      class="flow-list__hint"
-    >{{ helper }}</span>
     <span
       v-if="errorText"
       class="flow-list__error"

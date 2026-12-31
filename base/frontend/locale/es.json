@@ -1414,6 +1414,7 @@
       "card": {
         "confirmWord": "CONFIRMAR",
         "summary": "Qué se va a hacer",
+        "summaryExample": "Reserva para Marta Ruiz, 4 personas, el jueves 31 de diciembre a las 21:00, teléfono 600 123 456",
         "actions": {
           "accept": "Aceptar",
           "activate": "Activar",

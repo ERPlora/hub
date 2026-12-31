@@ -130,6 +130,7 @@ async function clockOut(): Promise<void> {
   if (busy.value) return;
   busy.value = 'out';
   notice.value = null;
+  distance.value = null;
   try {
     let where: PositionIn = {};
     if (locationChecked.value) {

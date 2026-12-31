@@ -109,21 +109,16 @@ function notSent(message: MessageOut): boolean {
 }
 
 const EXPIRED = 'whatsapp_inbox.reconnect_needed';
-/** Meta's code for a business with no payment method on its Meta account: the server already says it in the Hub's
- *  words, in the reader's language. */
-const PAYMENT_MISSING = '131042';
 
-/** Why a message was not delivered: erplora.com's refusal for having no number of the business, in the Hub's words
- *  (it is not Meta's, and erplora.com says it in English); Meta's want of a payment method as the server words it;
- *  WhatsApp's expired permission as «Your number» says it while the number still needs reconnecting, and as what
- *  happened once it is back; any other with Meta's reason. */
+/** Why a message was not delivered: erplora.com's refusal for having no number of the business as the composer says
+ *  it; WhatsApp's expired permission as «Your number» says it while the number still needs reconnecting, and as what
+ *  happened once it is back; any other as the server says it, already in the Hub's words and the reader's language. */
 function failedText(message: MessageOut): string {
-  if (message.error_code === PAYMENT_MISSING) return message.error_message;
   if (message.error_code === 'whatsapp_inbox.channel_not_connected') return t('whatsapp_inbox.composer.blocked.not_connected');
   if (message.error_code === EXPIRED) {
     return t(props.reconnectNeeded ? 'whatsapp_inbox.settings.reconnectNeeded' : 'whatsapp_inbox.thread.permissionExpired');
   }
-  return t('whatsapp_inbox.thread.failedReason', { reason: message.error_message });
+  return message.error_message;
 }
 
 /** «Reconnect» on a message refused for the expired permission: only while it still is, for whoever configures. */

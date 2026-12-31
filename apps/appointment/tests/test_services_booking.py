@@ -6,10 +6,11 @@ import datetime as dt
 import uuid
 
 import pytest
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.errors import NotFound
 
 from apps.appointment.models.numbering import Counter
+from apps.appointment.queries.agenda import verdict_message
 
 from .conftest import (
     HUB_DB,
@@ -124,7 +125,12 @@ def test_overlapping_at_the_front_desk_asks_first_and_books_when_confirmed(salon
     error = refused(
         "appointment.overlap_needs_confirmation", lambda: book(salon, "10:15")
     )
-    assert first.number in error.message
+    assert error.message == (
+        f"This time overlaps with {first.number} Lucía Pérez (10:00\u202fAM–10:30\u202fAM). Book it anyway?"
+    )
+    with translation.override("es"):
+        error = refused("appointment.overlap_needs_confirmation", lambda: book(salon, "10:15"))
+    assert error.message == f"Esta hora se solapa con {first.number} Lucía Pérez (10:00–10:30). ¿Reservar igual?"
     second = book(salon, "10:15", confirm_overlap=True)
     assert second.status == "confirmed"
 
@@ -192,7 +198,8 @@ def test_a_batch_leaves_the_margins_between_its_own_times_and_the_agendas(salon)
     }
     batch = "appointment.appointment.bulk_create"
     error = refused("appointment.slot_taken", lambda: run(batch, {**data, "starts": [wall(MONDAY, "15:00"), wall(MONDAY, "15:30")]}))
-    assert "15:30" in error.message
+    # The time that does not fit, as the agenda writes an instant: «Jan 4, 2027, 3:30 PM».
+    assert error.message == f"{MONDAY:%b} {MONDAY.day}, {MONDAY.year}, 3:30\u202fPM: {verdict_message('overlap')}"
     refused("appointment.slot_taken", lambda: run(batch, {**data, "starts": [wall(MONDAY, "16:30")]}))
     assert len(run(batch, {**data, "starts": [wall(MONDAY, "15:30"), wall(MONDAY, "16:15")]}).rows) == 2
 
@@ -212,7 +219,7 @@ def test_a_batch_books_every_time_or_none(salon):
         "appointment.slot_taken",
         lambda: run("appointment.appointment.bulk_create", {**data, "starts": clash}),
     )
-    assert "16:15" in error.message
+    assert error.message.startswith(f"{MONDAY:%b} {MONDAY.day}, {MONDAY.year}, 4:15\u202fPM: ")
 
 
 def test_every_booking_tells_the_same_created_event_one_per_appointment(salon):

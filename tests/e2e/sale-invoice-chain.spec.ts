@@ -15,7 +15,7 @@ import { A } from './stack';
 import { rowAction } from './service-helpers';
 import { ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { chargeByApi, cleanSales, newestSaleOf, stamp } from './sale-helpers';
+import { chargeByApi, cleanSales, newestSaleOf, stamp, tillReady } from './sale-helpers';
 
 const RUN = stamp();
 const YEAR = new Date().getFullYear();
@@ -52,11 +52,6 @@ test.afterAll(() => {
   cleanSales();
   cleanInventory();
 });
-
-async function tillReady(page: Page): Promise<void> {
-  await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
-  await shown(page).locator('[data-testid^=pos-product-], [data-testid=pos-grid-empty]').first().waitFor({ state: 'visible' });
-}
 
 async function addBySearch(page: Page, product: Product): Promise<void> {
   await shown(page).locator('[data-testid=pos-search-trigger]').click();
