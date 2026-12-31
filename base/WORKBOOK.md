@@ -3830,6 +3830,9 @@ Pasos:
      hace nada, y le dice en una frase que su rol no le deja y quién puede, como la pantalla al pulsar el botón. La que un
      responsable puede aprobar sí sale con su tarjeta, que pide la aprobación. Lo que el Hub rechaza por otro motivo, el
      asistente lo intenta y le dice por qué no se hizo.
+     Si su rol solo le deja ver lo suyo en una app (sus ventas, sus citas), el asistente lo sabe: de lo de otra persona
+     dice que solo puede ver lo suyo, nunca que la otra no tiene nada, y por las cifras del negocio, que su rol no le deja
+     verlas, nunca da las suyas como las del negocio.
   7. Si pide un fichero («Sácame la carta entera en un CSV», el PDF de una factura, una lista en Excel), bajo la
      respuesta sale «Descargar» con el nombre del fichero: el mismo que da el botón de su pantalla, que baja como
      cualquier descarga (BASE-F112). El asistente dice que lo tiene ahí, sin pegar su contenido en el chat.

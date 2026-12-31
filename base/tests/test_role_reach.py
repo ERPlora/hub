@@ -1,9 +1,13 @@
-"""What the assistant of the browser is told of the person's role (BASE-F100): whom it serves and the writes of the apps
-on that their role does not let them run, with who can.
+"""What the assistant of the browser is told of the person's role (BASE-F100): whom it serves, the writes of the apps on
+that their role does not let them run, with who can, and where it shows them only their own.
 
 Its index lists every operation of the apps on, whatever the person may do, so a waiter whose role says «No» to voiding
 a sale got its card, typed CONFIRMAR and only then heard the refusal (hub#5398). Now the writes no approval lifts for
 them are named apart, by who can do them, and the page shows no card for one.
+
+Its reads answer an employee who sees only theirs with only their rows, and nothing says so: «¿Cuánto se ha vendido
+hoy?» got their own takings as the business's, and the appointment of a colleague's client «she has none» (hub#5401).
+Now the apps whose records their role keeps to their own are named, and whether the figures they read are theirs alone.
 """
 
 import re
@@ -16,8 +20,9 @@ from base import activation, role_reach
 from base.assistant import tools as shared
 from base.models import Membership
 from base.permissions import access_for
-from base.roles import APPROVAL, OFF
+from base.roles import APPROVAL, OFF, ON
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
+from base.tests.roles import a_role, held_by
 from base.tests.test_not_theirs import waiter
 
 __all__ = ["in_business_a"]
@@ -76,3 +81,44 @@ def test_a_caller_that_is_no_person_of_the_business_is_told_nothing(actor):
     ctx = OperationContext(scope=A, actor=actor, permissions=frozenset({"base.view_home"}), language="en")
 
     assert role_reach.reach(ctx) == {"told": "", "denied": []}
+
+
+def line_of(told: str, start: str) -> str | None:
+    return next((line for line in told.split("\n") if line.startswith(start)), None)
+
+
+def own_apps(told: str) -> set[str]:
+    line = line_of(told, role_reach.ONLY_THEIRS_START)
+    return set() if line is None else set(line.removeprefix(role_reach.ONLY_THEIRS_START).split(":")[0].split(", "))
+
+
+def a_person(make_user, **states) -> OperationContext:
+    member = make_user("bea", host=A.key, role=Membership.Role.EMPLOYEE)
+    if states:
+        held_by(member, a_role("Estilista", **states))
+    return OperationContext(scope=A, actor=member, permissions=access_for(member, A), language="es")
+
+
+def test_an_employee_is_told_the_apps_that_show_them_only_their_own_and_that_their_figures_are_theirs_alone(make_user):
+    told = role_reach.reach(a_person(make_user))["told"]
+
+    assert {"sale", "appointment"} <= own_apps(told)
+    assert line_of(told, role_reach.ONLY_THEIRS_START).endswith(role_reach.ONLY_THEIRS_RULE)
+    assert role_reach.FIGURES in told.split("\n")
+
+
+def test_an_app_whose_records_they_all_see_is_not_named_and_the_figures_go_with_the_business_totals(make_user):
+    states = {"base__view_home": ON, "sale__view_sale": ON, "sale__view_all_sales": ON}
+    told = role_reach.reach(a_person(make_user, **states, base__view_business_totals=ON))["told"]
+
+    assert "sale" not in own_apps(told)
+    assert "appointment" in own_apps(told)
+    assert role_reach.FIGURES not in told.split("\n")
+
+
+def test_the_figures_of_who_sees_every_sale_but_not_the_business_totals_are_theirs_alone(make_user):
+    states = {"base__view_home": ON, "sale__view_sale": ON, "sale__view_all_sales": ON}
+    told = role_reach.reach(a_person(make_user, **states))["told"]
+
+    assert "sale" not in own_apps(told)
+    assert role_reach.FIGURES in told.split("\n")
