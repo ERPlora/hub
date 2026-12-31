@@ -5950,7 +5950,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   automatización (`base/tests/test_screen_words.py`): lo comprueban
   `base/tests/test_assistant_screen_names.py` (toda lista cerrada que devuelve una herramienta, la que declara su
   esquema y la que solo tiene opciones en el modelo, como los días de la semana; las que aún no nombra ninguna app o
-  que el esquema no declara van por herramienta en `assistant_closed_lists_known.json`, que solo encoge),
+  que el esquema no declara van por herramienta en `assistant_closed_lists_known.json`, que solo encoge; un dato que ya
+  es un nombre y se llama como una lista de los modelos lleva su propia marca `choices_of`, como el rol de «Mi perfil»,
+  `role_name`, que el de un miembro no convierte en lista de códigos),
   `apps/customer/tests/test_assistant_screen_names.py` y `apps/staff/tests/test_assistant_schedule_days.py`; los
   catorce alérgenos los nombra la plataforma (`base.allergens.NAMED`); el paso del asistente de Automatizaciones lo
   lee igual); y cada registro que una respuesta nombra por su clave (la categoría fiscal de un producto, de una línea
@@ -6055,7 +6057,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   es 503 `base.assistant_unavailable`, «Ahora no se puede buscar en la documentación de ERPlora.», que el modelo
   cuenta: nunca fragmentos inventados. Cada extracto vuelve con su `cite`, la línea con la que la respuesta lo cita,
   escrita por el Hub en el idioma de la persona: «Fuente: <heading>» (`pgettext("assistant answer", "Source")`), o su
-  `path` si no trae títulos (hub#1079: la respuesta daba los pasos sin nombrar ningún extracto). Las instrucciones
+  `path` si no trae títulos (hub#1079: la respuesta daba los pasos sin nombrar ningún extracto), y sin decir de cuál de
+  las fuentes de erplora.com sale (`source`: `help`, `app_doc`, `workbook` o `plans`, códigos que no nombra ninguna
+  pantalla), como el asistente del panel con la misma búsqueda (hub#2675). Las instrucciones
   mandan contestar el «cómo se hace» solo con lo que devuelve y terminar la respuesta con el `cite` de cada extracto
   usado, al menos uno, tal cual y en su propia línea, y decir que la documentación no lo cubre si no devuelve nada; la
   regla de no inventar un registro sigue. Su pantalla de recibo es `help` («Ayuda»; el chat solo pinta recibos de escrituras). Necesita la
