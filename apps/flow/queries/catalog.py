@@ -179,14 +179,6 @@ def asked_first(steps: list[dict]) -> set[str]:
     }
 
 
-def read_permissions(scope: Scope, op: Operation) -> frozenset[str]:
-    """The reads of ``op``'s app (its declared ``<app>.view…`` permissions): what a step may also need to
-    answer with what it did, never to change anything else."""
-    config = active_apps(scope).get(op.app_label)
-    declared = config.permissions if config is not None else []
-    return frozenset(permission for permission in declared if permission.split(".", 1)[-1].startswith("view"))
-
-
 def _resolve_ref(schema: dict, defs: dict) -> dict:
     ref = schema.get("$ref")
     return defs.get(ref.rsplit("/", 1)[-1], {}) if ref else schema

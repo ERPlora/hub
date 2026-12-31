@@ -1,0 +1,64 @@
+"""The routes of the agent, each bound to its operation."""
+
+import pytest
+from live.ninja import ensure_api_parity
+
+from apps.agent.api import router
+from apps.flow.tests.test_api import get, post
+from apps.sale.tests.conftest import make_user
+from base.tests.routes import bound_routes, published_routes, spa_routes
+from config.api import api
+
+from .conftest import HOST, HUB_DB, A
+
+__all__ = ["make_user"]
+
+ROUTES = {
+    ("GET", "/agent/assignments", "agent.assignment.list"),
+    ("POST", "/agent/assignments", "agent.assignment.assign"),
+    ("POST", "/agent/assignments/remove", "agent.assignment.remove"),
+    ("GET", "/agent/prohibitions", "agent.prohibition.list"),
+    ("GET", "/agent/plan", "agent.plan.get"),
+}
+
+
+@pytest.fixture
+def owner(client, make_user):
+    client.force_login(make_user("ana", host=A.key, role="hub_owner"))
+    return client
+
+
+def test_each_route_is_bound_to_its_operation():
+    assert bound_routes(router) == ROUTES
+
+
+def test_the_api_keeps_parity():
+    assert ensure_api_parity(api) == []
+
+
+@HUB_DB
+def test_openapi_matches_the_spa_route_map(client):
+    assert published_routes(client, "agent.", HOST) == spa_routes("agent.") == ROUTES
+
+
+@HUB_DB
+def test_the_owner_assigns_it_and_reads_it_back(owner):
+    assert post(owner, "/agent/assignments", {"app": "flow"}).json()["assigned"] is True
+    rows = get(owner, "/agent/assignments").json()["rows"]
+    assert {row["app"]: row["assigned"] for row in rows} == {"flow": True, "whatsapp_inbox": False}
+    assert get(owner, "/agent/prohibitions").json()["groups"]
+    assert post(owner, "/agent/assignments/remove", {"app": "flow"}).json()["assigned"] is False
+
+
+@HUB_DB
+def test_an_app_without_work_is_a_422_on_its_field(owner):
+    refused = post(owner, "/agent/assignments", {"app": "task"})
+    assert refused.status_code == 422
+    assert refused.json()["error"]["code"] == "agent.no_work"
+    assert list(refused.json()["error"]["fields"]) == ["app"]
+
+
+@HUB_DB
+def test_an_employee_is_refused(client, make_user):
+    client.force_login(make_user("leo", host=A.key, role="hub_employee"))
+    assert get(client, "/agent/plan").status_code == 403

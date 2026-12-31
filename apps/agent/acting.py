@@ -1,0 +1,68 @@
+"""How the agent calls an operation: in the name of an app it is assigned to, through the same door as the API's routes
+(its validation, its permission, its app turned on), signing as itself and never what the platform forbids."""
+
+from typing import Any
+
+from django.utils import translation
+from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext, Scope
+from live.errors import AppInactive, NotFound, OperationError, PermissionDenied
+from live.operations import registry
+from live.screens import on_screen
+
+from apps.agent.prohibited import BY_OPERATION
+from apps.agent.queries import is_assigned
+from base.acting_alone import permissions_for
+from base.actors import AGENT
+from base.agent_plan import agent_plan
+from base.apps_on import active_apps
+from base.entitlement import turned_off
+from base.operations import call as run_as
+from base.system import app_name
+
+NOT_IN_PLAN = _("This business has no agent: its plan does not include it.")
+NOT_ASSIGNED = _("The agent is not assigned to %(app)s.")
+UNKNOWN = _("The agent has no operation “%(name)s”.")
+PROHIBITED = _("The agent never does this: %(title)s. %(reason)s")
+
+
+class AgentNotInPlan(OperationError):
+    status = 402
+    code = "agent.not_in_plan"
+
+
+def call(scope: Scope, app: str, name: str, data: dict, *, language: str) -> Any:
+    """Runs the operation ``name`` with ``data`` as the agent working for ``app``."""
+    return run_as(context_for(scope, app, name, language=language), name, data)
+
+
+def context_for(scope: Scope, app: str, name: str, *, language: str) -> OperationContext:
+    """What the agent, working for ``app``, runs the operation ``name`` with, or the refusal that says why it may not.
+
+    It is good for that operation alone: another one may be forbidden and open with the same permission, so whoever runs
+    several asks for a context for each (:func:`call`)."""
+    with translation.override(language):
+        _must_work_in(scope, app, language)
+        _must_be_allowed(name)
+    return OperationContext(scope=scope, actor=AGENT, permissions=permissions_for(registry[name]), language=language)
+
+
+def _must_work_in(scope: Scope, app: str, language: str) -> None:
+    active = active_apps(scope)
+    for label in ("agent", app):
+        if label not in active:
+            raise AppInactive(turned_off(label, language))
+    if not agent_plan(scope).included:
+        raise AgentNotInPlan(str(NOT_IN_PLAN))
+    if not is_assigned(app):
+        raise PermissionDenied(str(NOT_ASSIGNED) % {"app": app_name(app)}, code="agent.not_assigned")
+
+
+def _must_be_allowed(name: str) -> None:
+    if name not in registry or not on_screen(name):
+        raise NotFound(str(UNKNOWN) % {"name": name}, code="agent.operation_unknown")
+    never = BY_OPERATION.get(name)
+    if never is not None:
+        raise PermissionDenied(
+            str(PROHIBITED) % {"title": never.title, "reason": never.reason}, code="agent.prohibited"
+        )

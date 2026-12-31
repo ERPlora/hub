@@ -3986,5 +3986,25 @@
   "sales_order.order.deliver": {
     "method": "post",
     "path": "/api/sales_order/orders/deliver"
+  },
+  "agent.assignment.list": {
+    "method": "get",
+    "path": "/api/agent/assignments"
+  },
+  "agent.assignment.assign": {
+    "method": "post",
+    "path": "/api/agent/assignments"
+  },
+  "agent.assignment.remove": {
+    "method": "post",
+    "path": "/api/agent/assignments/remove"
+  },
+  "agent.prohibition.list": {
+    "method": "get",
+    "path": "/api/agent/prohibitions"
+  },
+  "agent.plan.get": {
+    "method": "get",
+    "path": "/api/agent/plan"
   }
 }

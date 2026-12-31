@@ -1862,7 +1862,9 @@
     },
     "whoActed": {
       "platformDid": "Done by the platform",
-      "platform": "the platform"
+      "platform": "the platform",
+      "agentDid": "ERPlora Agent",
+      "agent": "the ERPlora Agent"
     }
   }
 }
