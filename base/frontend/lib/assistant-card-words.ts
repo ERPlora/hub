@@ -57,7 +57,7 @@ export async function moneyOf(input: Data, { fields, money, read }: CardWords): 
 
 function currencyOf(currency: string): Money | undefined {
   try {
-    const { maximumFractionDigits } = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions();
+    const { maximumFractionDigits } = new Intl.NumberFormat('en', { style: 'currency', currency, useGrouping: 'always' }).resolvedOptions();
     return { currency, decimals: maximumFractionDigits ?? 2 };
   } catch {
     return undefined;
