@@ -722,7 +722,7 @@ Actor: propietario, administrador, responsable
 Pantalla: Personal
 Pasos:
 1. El negocio crea sus campos en Ajustes · Campos, en «Campos de» «Personal»: la taquilla, la talla del uniforme…
-2. **Nuevo** y **Editar · {nombre}** los enseñan al final, en «Campos personalizados», cada uno con su forma. Se rellenan
+2. **Nuevo** y la ventana de cada ficha los enseñan al final, en «Campos personalizados», cada uno con su forma. Se rellenan
    y se guardan con el resto de la ficha.
 3. El buscador de la tabla encuentra también lo que dicen los de texto. Los de selección y los de sí o no son filtros;
    «No» incluye las fichas que no lo tienen dicho.

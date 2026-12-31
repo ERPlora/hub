@@ -745,13 +745,13 @@ any staff member: ask a manager to link it.".
 Involved: none
 
 ### STAFF-F25 Fill in the business's own fields on a record and search by them
-<!-- from WORKBOOK.md sha256:e746c2871010 -->
+<!-- from WORKBOOK.md sha256:93f05e6ae338 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Staff
 Steps:
 1. The business creates its fields in Settings · Fields, under "Fields of" "Staff": the locker, the uniform size…
-2. **New** and **Edit · {name}** show them at the end, under "Custom fields", each with its shape. They are filled in and
+2. **New** and each record's window show them at the end, under "Custom fields", each with its shape. They are filled in and
    saved with the rest of the record.
 3. The table's search also finds what the text ones say. The select and yes/no ones are filters; "No" includes the
    records that do not say it.
