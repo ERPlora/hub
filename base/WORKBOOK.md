@@ -3793,13 +3793,16 @@ Pasos:
      de un correo, las hojas de factura y presupuesto y el cuaderno de un informe) abre este; una conversación del otro
      que siguiera abierta no continúa: empieza una nueva.
   2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los
-     datos y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Si lo que pide es de
-     una app que el negocio tiene apagada, se lo dice y le indica que se enciende en Apps › «Añadir apps», sin hacerlo
-     con otra app. La hora a la que pasó algo la dice en la hora del negocio, como las pantallas. Antes de proponer un
+     datos y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Sabe el nombre de cada
+     app activa y para qué sirve, así que entiende de qué app le habla la persona: «el agente» es la app Agente, no el
+     propio asistente. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
+     enciende en Apps › «Añadir apps», sin hacerlo con otra app. La hora a la que pasó algo la dice en la hora del
+     negocio, como las pantallas. Antes de proponer un
      cambio hace una pregunta corta, y no propone nada, si la persona cuenta algo sin pedir nada («se han roto 3
      botellas»), si lo que nombra encaja con más de un registro o con ninguno seguro, si falta un dato obligatorio que
      ninguna consulta da o si puede ser una vez o siempre («cerramos el viernes»). Lo que se sabe consultando lo
-     consulta, y lo opcional o lo que tiene un valor por defecto no lo pregunta.
+     consulta, y lo opcional o lo que tiene un valor por defecto no lo pregunta. Lo que dice un fichero que adjunta
+     (las líneas de un albarán, una factura) cuenta como dicho por ella.
   3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?»: una frase que dice lo que se va a hacer y, debajo,
      cada dato que se va a mandar en su línea, como lo dice la pantalla que lo guarda: con su etiqueta en el idioma de
      la persona, los importes con su moneda («Precio: 5,90 €»), las fechas y las horas en su idioma, cada opción por su
@@ -3829,8 +3832,9 @@ Entra: la sesión, el mensaje y los ficheros que adjunte.
 Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje cuenta para el límite del mes
 (BASE-F104).
 Si falla: igual que con el otro asistente (BASE-F106). Si un cambio se rechaza, el recibo dice por qué y no se guarda
-nada. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el asistente pide adjuntarlo
-otra vez.
+nada; si el asistente lo vuelve a proponer, cambia solo lo que dice el rechazo y conserva los demás datos, también los
+que tomó de un fichero adjunto. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el
+asistente pide adjuntarlo otra vez.
 Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106
 
 ### BASE-F107 Pasar la QA maestra del Hub
@@ -5883,7 +5887,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `ASSISTANT_BROWSER_HUBS` (`base/assistant/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
   cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
   `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas (de
-  `operations.json`), las instrucciones, los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
+  `operations.json`), cada app activa por su id, su nombre y para qué sirve, y las apagadas por su nombre
+  (`assistant-apps.ts`, con el `name` y el `summary` de `base.app.list`, leídos una vez por idioma), las instrucciones,
+  los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
   y cinco herramientas: `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, y
   `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla sin guardar. Los
   permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase
@@ -5967,11 +5973,13 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `base/tests/test_assistant_result_amounts.py`; cada valor de una lista cerrada que nombran las pantallas va
   escrito con ese nombre en el idioma de la persona, en lugar de su código (`base.assistant.screen_words`, con
   la etiqueta de las opciones del modelo que usa la tarjeta, `choice_label` de `live.assistant`; un sí o no conserva su
-  valor, con su nombre bajo `screen_names`), y el nombre que el modelo devuelve donde una herramienta toma ese valor se
+  valor, con su nombre bajo `screen_names`; los valores de un diccionario de claves abiertas, como las acciones de una
+  clave API en cada app, se nombran como su diccionario, por el mismo recorrido, `each_datum` de `live.assistant`), y el nombre que el modelo devuelve donde una herramienta toma ese valor se
   toma como su código, en el chat antes de comprobar los datos y dibujar la tarjeta y en el paso del asistente de una
-  automatización (`base/tests/test_screen_words.py`): lo comprueban
-  `base/tests/test_assistant_screen_names.py` (toda lista cerrada que devuelve una herramienta, la que declara su
-  esquema y la que solo tiene opciones en el modelo, como los días de la semana; las que aún no nombra ninguna app o
+  automatización (`base/tests/test_screen_words.py`), también dentro de un texto JSON que una herramienta toma con los
+  datos de otra operación (marca `json_of`, como la automatización que prueba «Probar»): lo comprueban
+  `base/tests/test_assistant_screen_names.py` (toda lista cerrada que devuelve una herramienta, también bajo claves
+  abiertas y en cada rama de una unión, con `schema_data` de `live.assistant`, la que declara su esquema y la que solo tiene opciones en el modelo, como los días de la semana; las que aún no nombra ninguna app o
   que el esquema no declara van por herramienta en `assistant_closed_lists_known.json`, que solo encoge; un dato que ya
   es un nombre y se llama como una lista de los modelos lleva su propia marca `choices_of`, como el rol de «Mi perfil»,
   `role_name`, que el de un miembro no convierte en lista de códigos),
