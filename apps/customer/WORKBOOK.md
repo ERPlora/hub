@@ -258,7 +258,7 @@ Pasos:
    mayúsculas ni acentos («garcia» encuentra «García»). Un término hecho solo de cifras y signos de
    teléfono (con espacios, guiones o paréntesis, con el + o el 00 delante) se busca por sus cifras, sin
    el 00 ni el cero nacional, así que la ficha se encuentra se escriba como se escriba. Busca también en los campos
-   propios de texto (BASE-F145). Quien no ve el contacto de
+   propios de texto. Quien no ve el contacto de
    los clientes busca solo en nombre, NIF, empresa y esos campos: un teléfono o un email no le encuentran a nadie.
 2. Con los filtros: etapa, origen, activo y gastado por rango («Desde / Hasta», en la moneda del negocio,
    la de su país en Ajustes → Negocio, con sus decimales: el yen no tiene; con o sin su símbolo, «12,50 zł»).

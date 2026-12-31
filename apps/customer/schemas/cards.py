@@ -210,7 +210,7 @@ class CustomerRow(Schema):
     last_purchase_at: datetime | None = Field(description="When they last bought.")
 
 
-class CustomerListRow(CustomerRow, CustomFieldsOnRow):
+class CustomerListRow(CustomFieldsOnRow, CustomerRow):
     """A card as the list shows it, with its custom fields for the download."""
 
 
