@@ -3666,3 +3666,27 @@ msgstr "Pendiente"
 msgctxt "setup step"
 msgid "Not available yet"
 msgstr "Todavía no disponible"
+
+msgctxt "card datum"
+msgid "Text"
+msgstr "Texto"
+
+msgctxt "card datum"
+msgid "Amount"
+msgstr "Importe"
+
+msgctxt "card datum"
+msgid "Yes or no"
+msgstr "Sí o no"
+
+msgctxt "card datum"
+msgid "List"
+msgstr "Lista"
+
+msgctxt "card datum"
+msgid "Object"
+msgstr "Objeto"
+
+msgctxt "card datum"
+msgid "Empty"
+msgstr "Vacío"

@@ -15,7 +15,7 @@ from live.meta import (
     module_configs,
     permissions_for_role,
 )
-from live.operations import INTERNAL, registry
+from live.operations import INTERNAL, Hidden, registry
 
 from apps.invoice import events as E
 from base import home
@@ -250,8 +250,8 @@ def test_every_operation_is_described_for_the_assistant():
     # documents of a merged card is a reaction of the platform; what a quote's sheet reads to be written are the invoice
     # sheet's tools, read with the permissions of quotes; the rates of its items' categories are what either sheet asks
     # as it is written.
+    assert ops.pop("invoice.record.get").ai == Hidden(reason="system")
     for internal in (
-        "invoice.record.get",
         "invoice.invoice.create_preview",
         "invoice.invoice.find",
         "invoice.quote.find",

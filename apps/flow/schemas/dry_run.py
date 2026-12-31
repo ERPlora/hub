@@ -66,13 +66,16 @@ class PinnedOut(Schema):
         "(the card leaves it out).",
     )
     state: Literal["filled", "empty", "unknown"] = Field(
-        description="`filled`; `empty`: its tool would not be used; `unknown`: it reads a step that does not run here."
+        description="`filled`; `empty`: its tool would not be used; `unknown`: it reads a step that does not run here.",
+        json_schema_extra={"choices_of": "pinned_state"},
     )
 
 
 class TestStepOut(Schema):
     id: str
-    kind: str
+    kind: Literal["command", "query", "condition", "delay", "http", "ask", "assistant"] = Field(
+        json_schema_extra={"choices_of": "step_kind"}
+    )
     outcome: Literal[
         "high_risk",
         "would_run",
@@ -87,7 +90,7 @@ class TestStepOut(Schema):
         "would_call",
         "would_ask",
         "would_ask_assistant",
-    ]
+    ] = Field(json_schema_extra={"choices_of": "test_outcome"})
     operation: ActionName = ""
     params: dict[str, Any] = {}
     empty: list[str] = []

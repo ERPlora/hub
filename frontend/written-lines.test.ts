@@ -20,6 +20,7 @@ const ON_PURPOSE: Readonly<Record<string, string>> = {
   "apps/inventory/frontend/components/ImportReportModal.vue: $t('inventory.import.failedLine', { line: row.line, key: row.key || '—', reason: row.reason })": 'the server says it',
   'base/frontend/components/data/ImportReport.vue: app.reason': 'the server says it',
   // The Hub's own words, or a developer's: nobody of the business writes them.
+  'apps/agent/frontend/components/AgentProhibitions.vue: entry.reason': 'the platform’s own list',
   'apps/flow/frontend/components/RecipeShelf.vue: recipe.description': 'a recipe of the Hub',
   'apps/flow/frontend/components/RecipeShelf.vue: grant.reason': 'a recipe of the Hub',
   'apps/redsys/frontend/components/PaymentDetailModal.vue: $t(`redsys.payments.refund.reasons.${refund.reason}`)': 'the key of a message',

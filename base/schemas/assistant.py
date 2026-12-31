@@ -231,7 +231,9 @@ class AssistantMoneyOut(Schema):
 class AssistantFieldOut(Schema):
     name: str
     label: str
-    kind: Literal["text", "money", "bool", "list", "object", "empty"]
+    kind: Literal["text", "money", "bool", "list", "object", "empty"] = Field(
+        json_schema_extra={"choices_of": "base.field_kind"}
+    )
     value: Any = None
     titled: bool = Field(
         default=False,

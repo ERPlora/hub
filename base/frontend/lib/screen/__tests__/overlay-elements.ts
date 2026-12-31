@@ -29,6 +29,13 @@ const overlay = (tag: 'ion-modal' | 'ion-popover') =>
         if (props.isOpen && !shown) host.value?.focus();
         shown = props.isOpen;
       };
+      // Ionic's own `dismiss()`, as a Cancel or a tap outside calls it.
+      const dismiss = async () => {
+        emit('willDismiss');
+        emit('didDismiss', { detail: { role: 'cancel' } });
+        return true;
+      };
+      onMounted(() => Object.assign(host.value ?? {}, { dismiss }));
       onMounted(mark);
       onUpdated(mark);
       const content = () => (tag === 'ion-modal' ? [h('div', { class: 'ion-delegate-host ion-page' }, slots.default?.())] : slots.default?.());

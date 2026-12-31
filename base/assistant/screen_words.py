@@ -32,7 +32,8 @@ def told_by_name(op: Operation, answer: dict) -> dict:
 
 
 class _Told:
-    """Each code with a name where it is written as that name (``used``)."""
+    """Each code with a name where it is written as that name (``used``), at the path ``live`` named it
+    (``each_datum``): a list's items and the values of an object's open keys at their list's or object's."""
 
     def __init__(self, names: dict) -> None:
         self.names, self.used = names, set()
@@ -79,22 +80,48 @@ def given_as_codes(ctx: OperationContext, op: Operation, arguments: str) -> str:
         return arguments
     schema = shared.input_schema(op)
     with translation.override(ctx.language):
-        given = shared.each_datum(data, schema, schema.get("$defs", {}), _Given(ctx, op).leaf)
+        given = _Given(ctx, op, schema.get("$defs", {})).take(data, schema, "", None)
     return arguments if given == data else json.dumps(given, ensure_ascii=False)
 
 
 class _Given:
-    """The model's data, each name of a code taken as the code."""
+    """The model's data walked with ``op``'s input schema, each name of a code taken as the code."""
 
-    def __init__(self, ctx: OperationContext, op: Operation) -> None:
-        self.ctx, self.op = ctx, op
+    def __init__(self, ctx: OperationContext, op: Operation, defs: dict) -> None:
+        self.ctx, self.op, self.defs = ctx, op, defs
 
-    def leaf(self, value: Any, prop: dict, at: shared.Datum) -> Any:
+    def take(self, value: Any, prop: dict, name: str, mark: str | None) -> Any:
+        value = self._of_its_kind(value, prop)
+        prop = shared.fitting(value, prop, self.defs)
+        mark = prop.get(shared.CHOICES_OF, mark)
+        if isinstance(value, dict):
+            props, others = prop.get("properties", {}), prop.get("additionalProperties")
+            others = others if isinstance(others, dict) else {}
+            return {key: self.take(inner, props.get(key, others), key, None) for key, inner in value.items()}
+        if isinstance(value, list):
+            items = prop.get("items")
+            return [self.take(item, items if isinstance(items, dict) else {}, name, mark) for item in value]
         if not isinstance(value, str) or not value.strip():
             return value
         if shared.REFERS in prop:
             return self._found(value, prop)
-        return self._coded(value, at.name, at.mark, closed_codes(self.op, at.name, at.mark, prop))
+        return self._coded(value, name, mark, closed_codes(self.op, name, mark, prop))
+
+    def _of_its_kind(self, value: Any, prop: dict) -> Any:
+        """``value`` with the name given for the kind that tells which of ``prop``'s objects it is (the union's
+        ``discriminator``, as an automation step's ``kind``) taken as its code: its schema is found by that code."""
+        told = prop.get("discriminator")
+        if not isinstance(value, dict) or not isinstance(told, dict):
+            return value
+        datum, kinds = told.get("propertyName"), told.get("mapping", {})
+        said = value.get(datum)
+        if not isinstance(said, str) or said in kinds:
+            return value
+        for code, ref in kinds.items():
+            its = self.defs.get(ref.rsplit("/", 1)[-1], {}).get("properties", {}).get(datum, {})
+            if self._coded(said, datum, its.get(shared.CHOICES_OF), (code,)) == code:
+                return {**value, datum: code}
+        return value
 
     def _coded(self, value: str, name: str, mark: str | None, codes: tuple | None) -> Any:
         if not codes or value in codes:

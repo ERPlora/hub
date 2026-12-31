@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import Hidden, operation
 
 from apps.service.schemas.fields import RecordRefIn
 from base.operations import call
@@ -66,7 +66,7 @@ RECORD_NAMES = {
     permission="service.view_package_balance",
     input=RecordRefIn,
     output=RecordNameOut,
-    ai=INTERNAL,
+    ai=Hidden(reason="system"),
 )
 def get_record(ctx: OperationContext, data: RecordRefIn) -> dict:
     field = next(name for name in RECORD_NAMES if getattr(data, name) is not None)

@@ -2,7 +2,7 @@
 // typed into the box of a text field, chosen among the options of a choice, ticked, picked in the calendar or the clock
 // of a date or time field, and searched and chosen in a list.
 import { Combo, type ComboOption, DateField, TimeField } from '@erplora/ui/components';
-import { IonCheckbox, IonInput, IonRadio, IonRadioGroup, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
+import { IonCheckbox, IonInput, IonPopover, IonRadio, IonRadioGroup, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Component, h, ref } from 'vue';
 
@@ -107,6 +107,37 @@ describe('fillField: a day or a time', () => {
     const { model, field } = await bound(TimeField, { label: 'Time', testid: 'time' });
     await fillField(field, '21:00');
     expect(model.value).toBe('21:00');
+  });
+
+  /** A time field whose clock does nothing with a value, or closes and shows it `lateMs` later. */
+  async function clock(lateMs?: number) {
+    const open = ref(false);
+    const shown = ref('');
+    const taken = (event: CustomEvent<{ value: string }>) => {
+      if (lateMs === undefined) return;
+      open.value = false;
+      setTimeout(() => (shown.value = event.detail.value), lateMs);
+    };
+    const { page } = await mountScreen(() =>
+      h('div', { class: 'ep-picker-field' }, [
+        h(IonInput, { label: 'Time', readonly: true, modelValue: shown.value, onClick: () => (open.value = true) }),
+        h(IonPopover, { isOpen: open.value, class: 'ep-picker-field__popover--time', onWillDismiss: () => (open.value = false) }, () =>
+          h('ion-datetime', { 'on:ionChange': taken }),
+        ),
+      ]),
+    );
+    return fieldsIn(page)[0] as Field;
+  }
+
+  it('says so when the clock does not take the time, and leaves nothing open', async () => {
+    await expect(fillField(await clock(), '16:00')).rejects.toThrow('It did not take 16:00.');
+    expect(document.querySelector('ion-datetime')).toBeNull();
+  });
+
+  it('waits for the field to show the time its clock took, a moment after it closes', async () => {
+    const field = await clock(200);
+    await fillField(field, '16:00');
+    expect(field.value).toBe('16:00');
   });
 
   it('says how to write a day or a time that is written otherwise', async () => {

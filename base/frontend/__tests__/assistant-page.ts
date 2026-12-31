@@ -6,5 +6,5 @@ import type { AssistantPage } from '../lib/assistant-browser';
 
 export function assistantPage(me: AssistantPage['me'] = () => undefined): AssistantPage {
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { template: '<div />' } }] });
-  return { me, router: () => router };
+  return { me, router: () => router, t: (key) => key };
 }
