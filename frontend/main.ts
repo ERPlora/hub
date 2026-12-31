@@ -42,6 +42,7 @@ import { beforeSignOut } from '../base/frontend/lib/sign-out';
 import { tableTools } from '../base/frontend/lib/table-tools';
 import { hubFileSources } from '../base/frontend/lib/file-sources';
 import { hubUserMenu } from '../base/frontend/lib/user-menu';
+import '../base/frontend/side-menu.css';
 import '../base/frontend/written-lines.css';
 import { OPERATION_ROUTES } from './generated/operation-routes';
 

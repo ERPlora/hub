@@ -143,15 +143,15 @@ descarta: se va solo cuando se resuelve.
 
 ### El menú lateral
 A la izquierda (en el móvil, desde el botón de la barra): la persona arriba y las entradas de la plataforma en dos
-grupos, «Inicio», «Empleados», «Archivos» · «Apps», «Sistema», «API», «Ajustes». Cada una sale solo a quien tiene el
-permiso con el que se abre su pantalla, como en Square o Toast: «Sistema», a quien administra el negocio; «API», además,
-mientras la documentación de la API está mostrada (BASE-F91), y aparece o se va al cambiar el interruptor, sin
-recargar. Un empleado ve «Inicio», «Empleados», «Archivos», «Apps» y «Ajustes». Una entrada que la persona no tiene,
-abierta por su dirección, dice «Sin acceso» (BASE-F118). Abajo, el código QR para abrirlo en el móvil (BASE-F132),
-«Mejorar plan» (solo el propietario) y «Gestionar en erplora.com». Las entradas van antes que el pie: si el menú no tiene
-alto para las dos cosas, el código se pliega a una fila que lo enseña al tocarla. En una pantalla ancha (un ordenador, una
-tableta en horizontal) el menú está fijo y nace recogido a sus iconos; el botón de la barra lo despliega y lo recoge, y el
-dispositivo recuerda cómo se dejó (BASE-F140).
+grupos, «Inicio», «Empleados», «Agente», «Archivos» · «Apps», «Sistema», «API», «Ajustes». Cada una sale solo a quien
+tiene el permiso con el que se abre su pantalla, como en Square o Toast: «Sistema» y «Agente», a quien administra el
+negocio; «API», además, mientras la documentación de la API está mostrada (BASE-F91), y aparece o se va al cambiar el
+interruptor, sin recargar. Un empleado ve «Inicio», «Empleados», «Archivos», «Apps» y «Ajustes». Una entrada que la
+persona no tiene, abierta por su dirección, dice «Sin acceso» (BASE-F118). Abajo, el código QR para abrirlo en el móvil
+(BASE-F132), «Mejorar plan» (solo el propietario) y «Gestionar en erplora.com». Las entradas van antes que el pie: si el
+menú no tiene alto para las dos cosas, el código se pliega a una fila que lo enseña al tocarla. En una pantalla ancha
+(un ordenador, una tableta en horizontal) el menú está fijo y nace recogido a sus iconos; el botón de la barra lo
+despliega y lo recoge, y el dispositivo recuerda cómo se dejó (BASE-F140).
 
 ### «Mejorar plan»
 Al pie del menú lateral, entre el código QR y «Gestionar en erplora.com». Abre la página del plan de este negocio en

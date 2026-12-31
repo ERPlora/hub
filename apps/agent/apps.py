@@ -1,7 +1,7 @@
 """The agent: it works for the business when nobody is there (WORKBOOK.md)."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, LiveAppConfig
+from live.meta import Category, Help, LiveAppConfig, Nav
 
 VIEW = "agent.view"
 MANAGE = "agent.manage"
@@ -13,7 +13,7 @@ class AgentConfig(LiveAppConfig):
     blueprint_stays = {"Assignment": "settings"}
     kind = "app"
     verbose_name = _("Agent")
-    icon = "ion:sparkles-outline"
+    icon = "lucide:bot"
     category = Category.ORGANIZATION
     premium = False
     summary = _("It works for your business when nobody is there: it answers, books and does what you automated.")
@@ -24,8 +24,9 @@ class AgentConfig(LiveAppConfig):
         "anything to the tax agency."
     )
     verticals = []
-    # Out of the store until it has its screen.
-    listed = False
+    listed = True
+    navigation = [Nav(id="agent", label=_("Agent"), icon="lucide:bot", path="/agent", permission="agent.view")]
+    help = Help()
     requires = []
     default_auto_field = "django.db.models.BigAutoField"
     # Why a business has no agent, as its screen says it.

@@ -25,11 +25,46 @@ does is recorded in its name.
 - The **manager** and the **employee** do not decide it.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:20547140c7fe -->
+<!-- from WORKBOOK.md sha256:c9928732e9fc -->
 
 1. You need a plan that includes the agent: the paid ones bring it with a number of replies a month; the free one does
    not.
-2. Have the app it is going to work in turned on.
+2. Have the Agent and the app it is going to work in turned on in Apps.
+
+## Screens
+<!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
+
+### Agent
+<!-- from WORKBOOK.md sha256:1e159c47932a -->
+Here you say which apps the agent works in, see how many replies a month your plan includes and read what it never does.
+
+#### Detail
+<!-- from WORKBOOK.md sha256:4eb31f714a3e -->
+From "Agent" in the side menu, under "Employees", or from its icon in "My apps". Three parts:
+
+- **Where it works**: a row for each app that gives it work, with its icon, its name, what it does there and a switch,
+  saved as you touch it. An app the business does not have turned on says "App not turned on" and its switch cannot be
+  touched.
+- **Replies a month**: the ones the plan includes. It does not say how many were used. ERPlora's own business has no plan
+  and does not see it.
+- **What it never does**: four groups with a padlock on each thing and its reason. It is to read: there is nothing to
+  touch.
+
+Without the agent in the plan, in place of the three parts: "Your plan does not include the agent", what it does and, for
+the owner in the browser, **See plans**, which opens the plans on erplora.com. In a demo: "Demos do not have the agent",
+without plans.
+
+## States of each screen
+<!-- from WORKBOOK.md sha256:78f4359b472d -->
+
+| Part | Loading | Empty | Error | No permission / app off |
+|---|---|---|---|---|
+| Agent | "Loading the agent…" | — | — | "No access" (BASE-F118) / "This app is not available in this business" (BASE-F26) |
+| Where it works | the shape of the rows | "No app gives the agent work yet." | "The apps could not be loaded." with **Retry**; if a change is not saved, "The change could not be saved." with its reason, and the switch goes back to how it was | whoever may see it and not assign it sees the switches without being able to touch them |
+| Replies a month | the screen's | it is not shown | the card's notice, with **Retry** | — |
+| What it never does | the shape of the list | "Nothing is on this list." | "This list could not be loaded." with **Retry** | — |
+
+Without a connection, "Reconnecting…" at the top, and what is already there stays.
 
 ## Flows
 <!-- from WORKBOOK.md sha256:f0bb487ed60b -->
@@ -43,13 +78,14 @@ does is recorded in its name.
 | AGENT-F05 | Act in the name of an app | partial |
 
 ### AGENT-F01 Assign the agent to an app
-<!-- from WORKBOOK.md sha256:4bf41189272a -->
+<!-- from WORKBOOK.md sha256:270b251abe01 -->
 Status: done
 Actor: owner, administrator
-Screen: none (it is done through the API)
+Screen: Agent · Where it works
 Steps:
-1. Look at the apps it can work in: each one says what the agent does in it and whether it is turned on.
-2. Assign it to one that is turned on: from then on it works there.
+1. Open "Agent" in the side menu.
+2. Look at the apps it can work in: each one says what the agent does in it and whether it is turned on.
+3. Turn on the switch of one that is turned on: from then on it works there.
 In: the apps turned on in the business that give the agent work.
 Out: the agent is assigned to that app. Repeating it changes nothing.
 If it fails: an app that is off says that it is turned off in this business; an app that gives it no work, "The agent has
@@ -57,25 +93,26 @@ no work in this app.".
 Involved: AGENT-F02, AGENT-F03
 
 ### AGENT-F02 Remove the agent from an app
-<!-- from WORKBOOK.md sha256:32fcb3feb638 -->
+<!-- from WORKBOOK.md sha256:e2093ac119de -->
 Status: done
 Actor: owner, administrator
-Screen: none (it is done through the API)
+Screen: Agent · Where it works
 Steps:
-1. Look at which apps it works in.
-2. Remove it from one, also if that app is off: from then on it does nothing there.
+1. Open "Agent" in the side menu and look at which apps it works in.
+2. Turn off the switch of one: from then on it does nothing there. In an app that is off it does not work either: its
+   switch cannot be touched until the app is turned on, and through the API it can still be removed.
 In: the app it is removed from.
 Out: the agent is no longer assigned. What it already did is kept. Repeating it changes nothing.
 If it fails: an app that gives it no work says "The agent has no work in this app.".
 Involved: AGENT-F01, AGENT-F03
 
 ### AGENT-F03 Know where it works and how many replies the plan includes
-<!-- from WORKBOOK.md sha256:f96cf3e6c905 -->
+<!-- from WORKBOOK.md sha256:4ccebf28dc6e -->
 Status: done
 Actor: owner, administrator
-Screen: none (it is read through the API)
+Screen: Agent
 Steps:
-1. Look at the apps it can work in and the ones it is assigned to.
+1. Open "Agent" in the side menu and look at the apps it can work in and the ones it is assigned to.
 2. Look at whether the plan includes the agent and how many replies it brings a month. If it does not include it, it says
    whether it is because of the plan or because the business is a demo.
 In: the apps of the business and its plan, as erplora.com sends it.
@@ -84,12 +121,12 @@ If it fails: whoever is neither the owner nor an administrator does not see it.
 Involved: AGENT-F01, AGENT-F02
 
 ### AGENT-F04 Know what it never does and why
-<!-- from WORKBOOK.md sha256:814192c7521d -->
+<!-- from WORKBOOK.md sha256:c5ac114cdb19 -->
 Status: done
 Actor: owner, administrator
-Screen: none (it is read through the API)
+Screen: Agent · What it never does
 Steps:
-1. Open the list of what the agent never does, in four groups: money, invoices and the tax agency, keys and permissions,
+1. Open "Agent" in the side menu and go down to what it never does, in four groups: money, invoices and the tax agency, keys and permissions,
    and protected data.
 2. Read the reason of each one.
 In: the platform's list, the same for every business.
