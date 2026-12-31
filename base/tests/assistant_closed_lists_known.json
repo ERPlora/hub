@@ -1,9 +1,5 @@
 {
   "unnamed": {
-    "flow.catalog.read": {"actions[].kind": ["command", "query"]},
-    "flow.flow.test": {"steps[].outcome": ["cannot_tell", "high_risk", "not_allowed", "not_reached", "refused", "skipped", "stops_here", "unavailable", "waits", "would_ask", "would_ask_assistant", "would_call", "would_run"], "steps[].pinned[].said.kind": ["bool", "empty", "list", "money", "object", "text"], "steps[].pinned[].state": ["empty", "filled", "unknown"]},
-    "flow.question.get": {"fields[].kind": ["bool", "empty", "list", "money", "object", "text"]},
-    "flow.question.list": {"rows[].fields[].kind": ["bool", "empty", "list", "money", "object", "text"]},
     "invoice.invoice.by_source": {"invoice.verifactu_status": ["pending", "sealed", "unavailable"]},
     "invoice.invoice.create": {"verifactu_status": ["pending", "sealed", "unavailable"]},
     "invoice.invoice.create_from_sale": {"verifactu_status": ["pending", "sealed", "unavailable"], "invoice.verifactu_status": ["pending", "sealed", "unavailable"]},

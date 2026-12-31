@@ -3805,3 +3805,27 @@ msgstr "«%(name)s» se queda fuera: hay varias fichas iguales y el archivo no d
 #, python-format
 msgid "the custom field “%(field)s” is not there"
 msgstr "el campo personalizado «%(field)s» no está"
+
+msgctxt "card datum"
+msgid "Text"
+msgstr "Texto"
+
+msgctxt "card datum"
+msgid "Amount"
+msgstr "Importe"
+
+msgctxt "card datum"
+msgid "Yes or no"
+msgstr "Sí o no"
+
+msgctxt "card datum"
+msgid "List"
+msgstr "Lista"
+
+msgctxt "card datum"
+msgid "Object"
+msgstr "Objeto"
+
+msgctxt "card datum"
+msgid "Empty"
+msgstr "Vacío"

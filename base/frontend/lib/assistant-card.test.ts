@@ -1,13 +1,15 @@
-import { cardLine } from '@erplora/ui/components';
+import { cardLine, fieldLines } from '@erplora/ui/components';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { writeCard } from './assistant-card';
+import type { CardWords } from './assistant-card-words';
 
+const WORDS: CardWords = { risk: 'normal', t: (key) => key, fields: {}, zone: 'Europe/Madrid', money: undefined, read: async () => undefined };
 const ASKED = { operation: 'reservation.create', app: 'reservation', app_name: 'Reservas' };
 
 /** What the card says below its action and its app, line by line. */
 async function said(input: Record<string, unknown>, summary = 'Mesa para Marta'): Promise<string[]> {
-  const card = await writeCard({ ...ASKED, input }, summary, { fields: {}, zone: 'Europe/Madrid', money: undefined, read: async () => undefined });
+  const card = await writeCard({ ...ASKED, input }, summary, WORDS);
   return cardLine(card, { locale: document.documentElement.lang, t: (key) => key }).split('\n');
 }
 
@@ -63,5 +65,23 @@ describe('the card of a write', () => {
 
   it('is the sentence alone when nothing is sent', async () => {
     expect(await said({})).toEqual(['Mesa para Marta']);
+  });
+});
+
+describe('the card of a dangerous write', () => {
+  const dangerous = (input: Record<string, unknown>) => writeCard({ ...ASKED, input }, 'Borrar la tarta', { ...WORDS, risk: 'high' });
+
+  it('asks to type the word, with its sentence and each datum in a line of its own', async () => {
+    const card = await dangerous({ id: 'p1', force: true });
+    expect(card).toMatchObject({ risk: 'high', confirm_word: 'base.assistant.card.confirmWord', count: null });
+    expect(fieldLines(card.fields, { locale: 'es', t: (key) => key })).toEqual(['base.assistant.card.summary: Borrar la tarta', 'Id: p1', 'Force: Sí']);
+  });
+
+  it('over records one by one asks to type how many', async () => {
+    expect(await dangerous({ ids: ['a', 'b', 'c'] })).toMatchObject({ risk: 'high', confirm_word: '3', count: 3 });
+  });
+
+  it('is only of a dangerous one: any other asks to type nothing, though it has records', async () => {
+    expect(await writeCard({ ...ASKED, input: { ids: ['a'] } }, 'Avisar', WORDS)).toMatchObject({ risk: 'normal', confirm_word: '', count: null });
   });
 });

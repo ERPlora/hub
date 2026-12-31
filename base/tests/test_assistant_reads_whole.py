@@ -82,7 +82,7 @@ def test_the_assistant_reads_every_permission_of_a_cashier_of_a_restaurant_sales
     declared = {permission for config in configs for permission in config.permissions}
     states = {line["permission"]: line["state"] for app in apps for line in app["permissions"]}
     with translation.override("es"):
-        on_said = shared.screen_name(get("base.role.detail"), "state", None, ON) or ON
+        on_said = shared.screen_name(get("base.role.detail"), "state", "permission_state", ON)
     allowed = {permission for permission, state in states.items() if state == on_said}
     assert apps == full["apps"]
     assert {app["app"] for app in apps} == {*(config.label for config in configs), "sensitive"}

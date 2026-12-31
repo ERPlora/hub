@@ -112,7 +112,7 @@ ABOUT_BUSINESS = _(
     "- What they ask about the business (when it opens, where it is, what it offers, what it costs): answer it only with "
     "what is there.\n"
     "- When they ask for the menu, the services or the prices, do not write the list: say in a sentence that here it is, "
-    "never where in the chat, and fill in `catalog`.\n"
+    "never where in the chat, and fill in “Catalog”.\n"
     "- What is not there you do not know: never guess it. Say so, and that someone from the team will answer them here "
-    "as soon as possible, never by when, and fill in `for_the_team`."
+    "as soon as possible, never by when, and fill in “What is left to the team”."
 )
