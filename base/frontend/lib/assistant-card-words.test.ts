@@ -23,12 +23,12 @@ const client = { api: { call }, stream: { subscribe } } as unknown as LiveClient
 /** The data of the card of a write whose operation has the words `fields`, line by line. */
 async function said(input: Record<string, unknown>, fields: Record<string, DatumWords>, answers: Record<string, unknown> = {}): Promise<string[]> {
   call.mockImplementation(async (operation: string) => {
-    if (operation === 'base.operation.words') return { fields };
+    if (operation === 'base.operation.words') return { fields, risk: 'normal' };
     if (operation in answers) return answers[operation];
     throw new ApiError(404, 'not_found', 'x');
   });
   const asked = { operation: 'inventory.product.create', app: 'inventory', app_name: 'Inventario', input };
-  const card = await writeCard(asked, 'Frase', await cardWords(client, asked.operation));
+  const card = await writeCard(asked, 'Frase', await cardWords(client, asked.operation, (key) => key));
   return cardLine(card, { locale: 'es', t: (key) => key }).replace(/\u00a0/g, ' ').split('\n').slice(2);
 }
 
@@ -122,9 +122,10 @@ describe('the currency of an amount', () => {
   });
 });
 
-it('with no words of its operation says each datum by its own name', async () => {
+it('with no words of its operation says each datum by its own name, and is taken as dangerous', async () => {
   call.mockRejectedValue(new ApiError(0, 'network_error', 'x'));
   const asked = { operation: 'inventory.product.create', app: 'inventory', app_name: 'Inventario', input: { sort_order: 2 } };
-  const card = await writeCard(asked, 'Frase', await cardWords(client, asked.operation));
-  expect(card.fields[0].value).toBe('Frase\n\nSort order: 2');
+  const card = await writeCard(asked, 'Frase', await cardWords(client, asked.operation, (key) => key));
+  expect(card).toMatchObject({ risk: 'high', confirm_word: 'base.assistant.card.confirmWord' });
+  expect(card.fields.at(-1)).toMatchObject({ label: 'Sort order', value: '2' });
 });

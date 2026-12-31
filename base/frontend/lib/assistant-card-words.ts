@@ -1,15 +1,19 @@
 // What the card of a write says its data with: the words of the operation, as the server takes them from its schema, and
 // the reads of the API, as the person, that name the records it touches.
-import type { Money } from '@erplora/ui/components';
+import type { AssistantCard, Money } from '@erplora/ui/components';
 import { isQueryRoute, type LiveClient } from '@erplora/ui/sdk';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import type { DatumWords } from '../operations/catalog';
+import type { Translate } from './translate';
 import { businessNow } from './zone';
 
 type Data = Record<string, unknown>;
 
 export interface CardWords {
+  /** `high`, a dangerous write: the person types to confirm it. */
+  risk: AssistantCard['risk'];
+  t: Translate;
   fields: Record<string, DatumWords>;
   /** The clock and the currency of the business; none while it is not known. */
   zone: string | undefined;
@@ -18,12 +22,13 @@ export interface CardWords {
   read: (operation: string, input: Data) => Promise<Data | undefined>;
 }
 
-/** The words of `operation` in the language of the person; with none at hand, its data go by their own names. */
-export async function cardWords(client: LiveClient, operation: string): Promise<CardWords> {
-  const { fields } = await client.api.call('base.operation.words', { operation }).catch(() => ({ fields: {} }));
+/** The words of `operation` in the language of the person; with none at hand, its data go by their own names
+ *  and it is taken as dangerous. */
+export async function cardWords(client: LiveClient, operation: string, t: Translate): Promise<CardWords> {
+  const { risk, fields } = await client.api.call('base.operation.words', { operation }).catch(() => ({ risk: 'high' as const, fields: {} }));
   const business = businessNow(client);
   const money = business && { currency: business.currency, decimals: business.currency_decimals };
-  return { fields, zone: business?.timezone, money, read: readOnce(client) };
+  return { risk, t, fields, zone: business?.timezone, money, read: readOnce(client) };
 }
 
 /** Each record is asked for once, however many data of the card name it. */

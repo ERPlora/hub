@@ -84,3 +84,11 @@ def test_the_words_of_an_operation_are_in_the_language_of_the_person():
         for language in ("es", "en")
     }
     assert (said["es"]["label"], said["en"]["label"], said["es"]["money"]) == ("Precio", "Price", True)
+
+
+@pytest.mark.parametrize(
+    ("operation", "risk"),
+    [("inventory.product.delete", "high"), ("customer.customer.delete", "high"), ("inventory.product.create", "normal")],
+)
+def test_the_words_of_an_operation_say_whether_it_is_dangerous_as_its_app_declares(operation, risk):
+    assert ask("base.operation.words", operation=operation)["risk"] == risk

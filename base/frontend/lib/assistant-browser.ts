@@ -24,12 +24,14 @@ import { operationIndex, operationNamed, operationsOf, screenIndex } from './ass
 import { instructions } from './assistant-instructions';
 import { cutResult } from './assistant-result-cut';
 import { screenTools } from './screen/tools';
+import type { Translate } from './translate';
 import { businessZoneNow } from './zone';
 
 /** The page the assistant works in: the session of the person and the router of the app, there once it has started. */
 export interface AssistantPage {
   me: () => SessionMe | undefined;
   router: () => Router;
+  t: Translate;
   /** Whether it learns the operations from the catalogue of the server, not from the types of the frontend. */
   catalog?: boolean;
 }
@@ -127,7 +129,7 @@ async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
 }
 
 /** The mode's part of `configureAssistant`; `ask` and `files` are a test's own. */
-export function assistantBrowser({ me, router, catalog }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
+export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
   /** Made once: they keep the numbers of the last reading of the screen from one round to the next. */
   let onScreen: AssistantPageTool[] | undefined;
   const attempts = attemptKeys();
@@ -154,7 +156,7 @@ export function assistantBrowser({ me, router, catalog }: AssistantPage, ask?: A
     }
     const keyed = attempts.keyed(asked);
     const shown = { ...asked, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
-    const { accepted } = await confirm(await writeCard(shown, summary, await cardWords(client, asked.operation)));
+    const { accepted } = await confirm(await writeCard(shown, summary, await cardWords(client, asked.operation, t)));
     if (!accepted) return cancelled(asked);
     const reply = await called(client, { ...asked, input: withAttachments(keyed, files, attachedContent) }, ask);
     attempts.ended(asked, reply);

@@ -59,11 +59,11 @@ export async function cancelInSpanish(page: Page): Promise<void> {
 }
 
 /** The word typed in the card that asks for it and the card confirmed: the assistant says it is done. */
-export async function confirmedWithTheWord(page: Page): Promise<void> {
+export async function confirmedWithTheWord(page: Page, done: string = DONE.en): Promise<void> {
   await card(page).locator('[data-testid="assistant-confirm-input"] input').fill('confirm');
   await expect(card(page).locator('[data-testid="assistant-confirm-submit"] button')).toBeEnabled();
   await decide(page, 'submit');
-  await expect(lastAnswer(page)).toContainText(DONE.en);
+  await expect(lastAnswer(page)).toContainText(done);
 }
 
 export async function home(page: Page): Promise<void> {

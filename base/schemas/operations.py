@@ -1,7 +1,7 @@
 """The catalogue of operations as the assistant of the browser reads it (``base.operation.index``,
 ``describe`` and ``words``)."""
 
-from typing import Any
+from typing import Any, Literal
 
 from ninja import Schema
 from pydantic import Field
@@ -78,4 +78,5 @@ class DatumWords(Schema):
 
 
 class OperationWordsOut(Schema):
+    risk: Literal["normal", "high"] = Field(description="High when its app declares it dangerous: the person types to confirm it.")
     fields: dict[str, DatumWords] = Field(description="Each datum the operation takes, by its name.")

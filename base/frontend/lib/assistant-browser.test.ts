@@ -63,7 +63,7 @@ beforeEach(() => {
   attached = [];
   ask = async () => null;
   call.mockReset();
-  words.mockReset().mockResolvedValue({ fields: {} });
+  words.mockReset().mockResolvedValue({ risk: 'normal', fields: {} });
   document.documentElement.lang = 'es';
 });
 afterEach(() => {
@@ -187,10 +187,17 @@ describe('hub_write', () => {
   });
 
   it('says its data in the words of its operation', async () => {
-    words.mockResolvedValue({ fields: { name: datumWords('Nombre') } });
+    words.mockResolvedValue({ risk: 'normal', fields: { name: datumWords('Nombre') } });
     await run('hub_write', { ...create, input: { name: 'Mesa 4' } }, false);
     expect(words).toHaveBeenCalledExactlyOnceWith('base.operation.words', { operation: 'demo.item.create' });
     expect(cards[0].fields[0].value).toBe('La mesa 4, por 12,50 €\n\nNombre: Mesa 4');
+  });
+
+  it('that its app declares dangerous asks to type the word before it runs', async () => {
+    words.mockResolvedValue({ risk: 'high', fields: { id: datumWords('Producto') } });
+    await run('hub_write', { operation: 'demo.item.delete', input: { id: 'p1' }, summary: 'Borrar la mesa 4' }, false);
+    expect(cards[0]).toMatchObject({ risk: 'high', confirm_word: 'base.assistant.card.confirmWord' });
+    expect(call).not.toHaveBeenCalled();
   });
 
   it('does nothing with the no, and the model hears it', async () => {

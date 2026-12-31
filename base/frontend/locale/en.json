@@ -1411,6 +1411,8 @@
         "step": "How do I set up “{title}”?"
       },
       "card": {
+        "confirmWord": "CONFIRM",
+        "summary": "What will be done",
         "actions": {
           "accept": "Accept",
           "activate": "Activate",
