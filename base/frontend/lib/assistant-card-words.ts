@@ -24,13 +24,14 @@ export interface CardWords {
   read: (operation: string, input: Data) => Promise<Data | undefined>;
 }
 
-/** The words of `operation` in the language of the person; with none at hand, its data go by their own names
- *  and it is taken as dangerous. */
+/** The words of `operation` in the language of the person, with the business's currency as the Hub says it: the tab
+ *  may not know the business yet when the first card comes. With none at hand, its data go by their own names, its
+ *  amounts in the currency the tab knows, and it is taken as dangerous. */
 export async function cardWords(client: LiveClient, operation: string, t: Translate): Promise<CardWords> {
-  const { risk, fields } = await client.api.call('base.operation.words', { operation }).catch(() => ({ risk: 'high' as const, fields: {} }));
+  const told = await client.api.call('base.operation.words', { operation }).catch(() => ({ risk: 'high' as const, fields: {}, money: undefined }));
   const business = businessNow(client);
-  const money = business && { currency: business.currency, decimals: business.currency_decimals };
-  return { operation, risk, t, fields, zone: business?.timezone, money, read: readOnce(client) };
+  const money = told.money ?? (business && { currency: business.currency, decimals: business.currency_decimals });
+  return { operation, risk: told.risk, t, fields: told.fields, zone: business?.timezone, money, read: readOnce(client) };
 }
 
 /** Each record is asked for once, however many data of the card name it. */

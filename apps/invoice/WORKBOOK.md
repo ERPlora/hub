@@ -585,8 +585,9 @@ Pasos:
    número» de su serie (la dicha o, si no se dice, la misma en que empieza la hoja; no queda reservado), la «Fecha de
    emisión» (hoy si no se ha dicho otra), la «Base imponible», el «Impuesto» y el «Total», calculados como al emitirla,
    y, si lleva retención, la «Retención de IRPF» y el «Total a pagar». Escribe «CONFIRMAR» y pulsa «Ejecutar»: se emite
-   esa misma factura. Si otra factura toma ese número antes, no se emite nada y la tarjeta vuelve a salir con el
-   siguiente.
+   esa misma factura. El número es una previsión: si otra factura lo toma antes, con el asistente del servidor no se
+   emite nada y la tarjeta vuelve a salir con el siguiente, y con el del navegador la factura sale con el siguiente de
+   su serie.
 Entra: lo que escribe la persona; el emisor configurado. Por la API o el asistente, el nombre, el NIF, la dirección y el
 país que no se dicen son los de la ficha del cliente; uno que llega vacío se queda vacío, y un país vacío es España. La fecha, el vencimiento y la retención se pueden decir
 también al asistente («hazle una factura a Carpintería Lema con fecha de ayer y vencimiento a 30 días», «hazle una

@@ -3819,7 +3819,13 @@ Pasos:
      Chat, un WhatsApp) sale una sola vez aunque repita el cambio tras un fallo de la red: como en las pantallas, el Hub
      pone la clave que evita el envío doble, y la tarjeta no la enseña. Una acción que su app marca como peligrosa
      (borrar un producto o la ficha de un cliente) no se confirma con un clic: como en BASE-F98, pide escribir
-     CONFIRMAR o, si nombra los registros uno a uno, cuántos son. Si no se puede saber si lo es, se pide igual.
+     CONFIRMAR o, si nombra los registros uno a uno, cuántos son. Si no se puede saber si lo es, se pide igual. Si su
+     app lo declara, antes dice, bajo «Lo que va a pasar», lo que va a hacer, como en BASE-F98: el Hub lo calcula para
+     esa persona con los datos que se van a mandar, sin hacer nada todavía; en una factura, el «Siguiente número» de su
+     serie, la «Fecha de emisión», la «Base imponible», el «Impuesto» y el «Total». Es una previsión: el número no
+     queda reservado, y la factura lleva el que le toca al emitirla. Si no se puede calcular (el registro ya no está, la
+     persona no puede verlo o la acción se rechazaría), no sale la tarjeta ni se hace nada, y el asistente cuenta por
+     qué.
   4. Si adjunta un fichero y pide guardarlo donde una pantalla lo admite (en Archivos, la factura de un cargo de
      Gastos), el cambio lo lleva entero, y la tarjeta dice su nombre y su tamaño.
   5. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
