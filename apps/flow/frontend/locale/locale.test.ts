@@ -86,6 +86,13 @@ describe('flow catalogues (en source + es)', () => {
     ]);
   });
 
+  it('say in plain English that someone who may do an action needing approval does it', () => {
+    // System › Logs names this event with this text, the owner voiding a sale among others.
+    expectWords(CATALOGUES, [
+      ['flow.events.base__approval__noted', 'someone who is allowed does an action that needs approval', 'alguien con permiso hace una acción que pide aprobación'],
+    ]);
+  });
+
   it('quote in English with English quotation marks, never the Spanish «»', () => {
     for (const [key, message] of EN) expect(message, key).not.toMatch(/[«»]/);
     expect(EN.get('flow.quoted')).toBe('“{text}”');
