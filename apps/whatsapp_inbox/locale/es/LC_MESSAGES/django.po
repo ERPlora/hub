@@ -1065,3 +1065,9 @@ msgstr "Ya se contestó o se pasó el plazo. No se ha hecho nada dos veces."
 
 msgid "Only someone who may do it themselves can say yes to “%(name)s”."
 msgstr "Solo puede decir que sí a «%(name)s» quien también puede hacerlo."
+
+msgid "Answer"
+msgstr "Respuesta"
+
+msgid "Cancellation"
+msgstr "Anulación"

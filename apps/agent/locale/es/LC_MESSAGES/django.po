@@ -101,6 +101,24 @@ msgstr "Poner un PIN"
 msgid "A PIN is personal: each person chooses their own."
 msgstr "El PIN es personal: cada uno elige el suyo."
 
+msgid "Give a person a badge"
+msgstr "Dar una placa a una persona"
+
+msgid "A badge lets whoever carries it in at the shared tills: a person hands it over."
+msgstr "Con una placa entra en las cajas compartidas quien la lleva: la entrega una persona."
+
+msgid "Open erplora.com with somebody's account"
+msgstr "Abrir erplora.com con la cuenta de alguien"
+
+msgid "That pass signs a person in without a password: only that person uses it."
+msgstr "Ese pase abre la sesión de una persona sin contraseña: solo lo usa ella."
+
+msgid "Read the settings sheet of a network printer"
+msgstr "Leer la hoja de configuración de una impresora de red"
+
+msgid "The sheet carries the key of your WiFi network, which never goes through the agent."
+msgstr "La hoja lleva la clave de tu red WiFi, que nunca pasa por el agente."
+
 msgid "Approve what needs somebody's yes"
 msgstr "Aprobar lo que espera el sí de alguien"
 

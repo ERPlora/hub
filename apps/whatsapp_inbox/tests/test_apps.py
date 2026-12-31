@@ -117,6 +117,7 @@ HIGH_RISK = {
     "whatsapp_inbox.channel.disconnect",
 }
 NOT_FOR_API_KEYS = {
+    "whatsapp_inbox.proposal.list",
     # Personal data of the team, an irreversible erasure, the business's own number and the system's doors.
     "whatsapp_inbox.agent.list",
     "whatsapp_inbox.channel.prepare",
@@ -152,7 +153,7 @@ NOT_FOR_API_KEYS = {
 }
 #: What names a note or a template on the card of a write (hub#571): only the card reads them, the model finds those
 #: records in their lists; no tool, no door of the API.
-CARD_ONLY = {"whatsapp_inbox.note.get", "whatsapp_inbox.template.get"}
+CARD_ONLY = {"whatsapp_inbox.note.get", "whatsapp_inbox.proposal.get", "whatsapp_inbox.template.get"}
 #: What only the Home's health row reads (BASE-F02): whatsapp_inbox.channel.get already tells the assistant and the API.
 HOME_ONLY = {"whatsapp_inbox.channel.health"}
 #: What a write reads to check, before its card, the conversation, the person or the customer card a person said by
@@ -173,10 +174,6 @@ REPLY_ONLY = {
     "whatsapp_inbox.message.auto_reply", "whatsapp_inbox.conversation.flag_unanswered", "whatsapp_inbox.public_info.get",
 }
 
-#: What waits for the yes of a person, which only the open conversation reads (WHATSAPP_INBOX-F22, F25).
-ANSWER_ONLY = {"whatsapp_inbox.proposal.list"}
-
-
 def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     # The assistant uses the app by voice and text with the user's own session: it sees every
     # operation; sending, closing and erasing are high risk (it asks before).
@@ -186,8 +183,8 @@ def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     # FLOW-F31 added message.notify, the narrow send an automation may be granted; WHATSAPP_INBOX-F09 the bell's count
     # and the device's notices; WHATSAPP_INBOX-F29 template_sample.upload, the file of a header; WHATSAPP_INBOX-F20 and
     # F21 message.get and conversation.flag, what the automatic answers read and mark; template_sample.detail, the read
-    # the assistant's card names a header's file by; note.get and template.get, what it names a note and a template by
-    # (hub#571); channel.health, the number's state in the Home's health row; delivery.next_resume, when the worker's
+    # the assistant's card names a header's file by; note.get, template.get and proposal.get, what it names a note, a
+    # template and a cancellation by (hub#571); channel.health, the number's state in the Home's health row; delivery.next_resume, when the worker's
     # resume has something to do; conversation.find, .assignee and .customer, what a write checks the words said with;
     # WHATSAPP_INBOX-F07 the bell's count and the device's notices of what somebody else assigned to a person;
     # WHATSAPP_INBOX-F30 template.detail, what the link of a template open in its window reads; WHATSAPP_INBOX-F40 the
@@ -195,9 +192,9 @@ def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     # .flag_unanswered, the automatic reply and its pause; WHATSAPP_INBOX-F43 public_info.get, what the automatic replies
     # read of the business; WHATSAPP_INBOX-F20 agent_turn.*, the agent's turn in a conversation, and WHATSAPP_INBOX-F22
     # proposal.*, what it leaves waiting for the yes of the team.
-    assert len(ops) == 74
+    assert len(ops) == 75
     for name, op in ops.items():
-        if name in CARD_ONLY | HOME_ONLY | CHECK_ONLY | NOTICE_ONLY | LINK_ONLY | REPLY_ONLY | ANSWER_ONLY:
+        if name in CARD_ONLY | HOME_ONLY | CHECK_ONLY | NOTICE_ONLY | LINK_ONLY | REPLY_ONLY:
             assert op.ai is INTERNAL and op.expose_api is False, name
             continue
         assert isinstance(op.ai, dict) and len(str(op.ai.get("description", ""))) > 20, name

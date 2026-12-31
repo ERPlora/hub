@@ -642,6 +642,7 @@ TITLED_IN_SPANISH = {
     "whatsapp_inbox.message.send:id": "Conversación",
     "whatsapp_inbox.note.add:id": "Conversación",
     "whatsapp_inbox.note.delete:id": "Nota",
+    "whatsapp_inbox.proposal.answer:id": "Anulación",
     **{f"whatsapp_inbox.template.{action}:id": "Plantilla" for action in ("delete", "retry", "update")},
 }
 

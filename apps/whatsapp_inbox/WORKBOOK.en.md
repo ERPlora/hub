@@ -1242,7 +1242,7 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 (FLOW-F12), so its notices and answers by WhatsApp keep reading the number.
 
 ### What it offers: reads (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:9480e64c3e34 -->
+<!-- from WORKBOOK.md sha256:76d7e2e832ff -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
@@ -1266,10 +1266,11 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 | `whatsapp_inbox.public_info.get` | What the business shows its customers, as text: who it is, where it is, when it opens and its menu or its services with prices. It is what the agent hears of the business; no tool of the assistant and no route in the API | F43, F44 |
 | `whatsapp_inbox.agent.list` | The business's people a conversation can be assigned to | F07 |
 | `whatsapp_inbox.settings.get` | Whether the messages go out signed with the name of whoever writes them and whether the agent answers by itself | F14, F17, F40 |
-| `whatsapp_inbox.proposal.list` | What the customer of a conversation asked to cancel and waits for the yes of the team: what it is, whose and for when, and whether whoever asks can say yes; no tool of the assistant | F22, F25 |
+| `whatsapp_inbox.proposal.list` | What the customer of a conversation asked to cancel and waits for the yes of the team: what it is, whose and for when, and whether whoever asks can say yes | F22, F25 |
+| `whatsapp_inbox.proposal.get` | A cancellation that waits, by its id, with whose it is and for when: what the assistant's card reads to name it (BASE-F97); no tool of the assistant and no route | F22, F25 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:1c3644e0f5b2 -->
+<!-- from WORKBOOK.md sha256:dee062dcccad -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -1279,7 +1280,7 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 | `whatsapp_inbox.message.auto_reply` | What the agent sends: the send of `message.notify`, text only and, after it, the menu by categories when asked for (`catalog`), in order, unless the conversation is paused because a person has it (then it sends nothing and says so), or it answers an **Approve**; no tool of the assistant and no route in the API | F19–F22, F24, F25, F41 |
 | `whatsapp_inbox.conversation.flag_unanswered` | Marks "Needs attention" the conversation of whoever waited for your yes and did not get it, unless the last thing the business wrote them is a person's; only the agent uses it: no tool of the assistant and no route in the API | F20–F22, F24, F25 |
 | `whatsapp_inbox.conversation.resume_auto_reply` | The agent answers again in a paused conversation | F41 |
-| `whatsapp_inbox.proposal.answer` | A person's yes or no to a cancellation that waits: with the yes it is made at once and the customer is told; the agent can never use it and it is no tool of the assistant | F22, F25 |
+| `whatsapp_inbox.proposal.answer` | A person's yes or no to a cancellation that waits: with the yes it is made at once and the customer is told; the agent can never use it | F22, F25 |
 | `whatsapp_inbox.conversation.mark_read` | Leaves **Unread** at zero | F05 |
 | `whatsapp_inbox.conversation.assign` | Assigns or unassigns; "Assign to me" does not override someone else | F07 |
 | `whatsapp_inbox.conversation.set_status` | Open, pending or closed | F35 |
@@ -1356,7 +1357,7 @@ They carry identifiers, never a number, a name or a text of the conversation.
 | Reservations | Whether reservations confirm by themselves | F16 | `reservation.settings.get`, `.update` |
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:7b5ba040fe8f -->
+<!-- from WORKBOOK.md sha256:e555bd6e3a8d -->
 
 - **Automations**: this app's recipe "Tell the customer by WhatsApp when their appointment is confirmed" (F23) reads
   the card, looks up the conversation with `conversation.by_phone` and notifies with `message.notify`; the business's
@@ -1364,8 +1365,8 @@ They carry identifiers, never a number, a name or a text of the conversation.
   `message.received` (F38).
 - The **Agent**: this app gives it work (`agent_work` in `apps.py`): answering the customers (F20).
 - The **assistant**: every operation, with human references ("answer Ana", "assign Ana's conversation to Luis", "send
-  the reminder template to the number I dictate", "create a reminder template"), except the two reads of its card
-  (`note.get`, `template.get`). Before changing anything it asks to confirm with its card (BASE-F97), which names each
+  the reminder template to the number I dictate", "create a reminder template"), except the three reads of its card
+  (`note.get`, `proposal.get`, `template.get`). Before changing anything it asks to confirm with its card (BASE-F97), which names each
   record as the screens name it, never by its id: the conversation as the inbox calls it ("Conversation: Ana López"),
   the card joined to it, the message retried and the note deleted by their text, and the template by its name and its
   language ("Template: recordatorio (es)"). What the person asking cannot see is left out. Each tool knows how a

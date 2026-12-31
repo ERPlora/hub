@@ -82,6 +82,11 @@ class WhatsappInboxConfig(LiveAppConfig):
             ("not_connected", _("WhatsApp is not connected: connect the number in Settings to send.")),
             ("unconfigured", _("This Hub cannot reach erplora.com, so nothing can be sent from it.")),
         ),
+        "proposal_status": (
+            ("done", pgettext_lazy("whatsapp proposal", "Accepted and done")),
+            ("failed", pgettext_lazy("whatsapp proposal", "Accepted, could not be done")),
+            ("refused", pgettext_lazy("whatsapp proposal", "Refused")),
+        ),
         "button_type": (
             ("QUICK_REPLY", pgettext_lazy("whatsapp button", "Quick reply")),
             ("URL", pgettext_lazy("whatsapp button", "Link")),

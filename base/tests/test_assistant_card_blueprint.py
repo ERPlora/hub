@@ -15,6 +15,7 @@ IMPORT = "base.blueprint.import"
 #: The apps the restaurant template loads, in its order, as each language names them.
 RESTAURANT_APPS = {
     "en": [
+        "Agent",
         "Time clock",
         "Cash register",
         "Menus and combos",
@@ -38,6 +39,7 @@ RESTAURANT_APPS = {
         "WhatsApp inbox",
     ],
     "es": [
+        "Agente",
         "Control horario",
         "Caja",
         "Menús y combos",

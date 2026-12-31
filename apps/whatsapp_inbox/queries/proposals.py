@@ -9,17 +9,18 @@ from django.db.models import Min, OuterRef, QuerySet
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import OperationError
+from live.errors import NotFound, OperationError
 from live.operations import INTERNAL, get, operation
 
 from apps.whatsapp_inbox.models.agent import Proposal
 from apps.whatsapp_inbox.queries.reads import RECEIVE
 from apps.whatsapp_inbox.schemas.agent_turns import DueIn
-from apps.whatsapp_inbox.schemas.proposals import ProposalListIn, ProposalsOut
+from apps.whatsapp_inbox.schemas.proposals import ProposalListIn, ProposalOut, ProposalRefIn, ProposalsOut
 from base.acting_alone import yes_permission
 from base.business import business_zone
 from base.schemas.scheduler import PendingOut
 
+NOT_FOUND = _("That change does not exist in this business.")
 #: How far back the agent hears of them, and how many at most.
 SINCE = dt.timedelta(hours=72)
 MOST = 5
@@ -95,18 +96,40 @@ def _about(ctx: OperationContext, proposal: Proposal) -> str:
         return ""
 
 
-# Not an assistant tool: the conversation's own notice, answered with a tap.
 @operation(
     "whatsapp_inbox.proposal.list",
     kind="query",
     permission="whatsapp_inbox.view",
     input=ProposalListIn,
     output=ProposalsOut,
-    ai=INTERNAL,
+    ai={
+        "asks": {
+            "en": ("which cancellations wait for approval in this WhatsApp conversation?", "is a cancellation waiting for my yes on WhatsApp?"),
+            "es": ("¿qué anulaciones esperan aprobación en esta conversación de WhatsApp?", "¿hay alguna anulación de WhatsApp esperando mi sí?"),
+        },
+        "description": "What the customer of a WhatsApp conversation asked to cancel and waits for the yes of the team: what "
+        "it is, whose and for when, and whether this person may say yes (`whatsapp_inbox.proposal.answer`).",
+    },
 )
 def list_proposals(ctx: OperationContext, data: ProposalListIn) -> dict:
     rows = waiting(data.conversation_id, Proposal.Asks.TEAM).order_by("created_at", "id")
     return {"rows": [proposal_out(ctx, row) for row in rows]}
+
+
+# Not an assistant tool: what names a cancellation on the card of ``whatsapp_inbox.proposal.answer`` (``A_PROPOSAL``).
+@operation(
+    "whatsapp_inbox.proposal.get",
+    kind="query",
+    permission="whatsapp_inbox.view",
+    input=ProposalRefIn,
+    output=ProposalOut,
+    ai=INTERNAL,
+)
+def get_proposal(ctx: OperationContext, data: ProposalRefIn) -> dict:
+    proposal = Proposal.objects.filter(pk=data.id, asks=Proposal.Asks.TEAM).first()
+    if proposal is None:
+        raise NotFound(str(NOT_FOUND), code="whatsapp_inbox.proposal_not_found")
+    return proposal_out(ctx, proposal)
 
 
 @operation(

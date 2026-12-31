@@ -995,6 +995,8 @@
       "whatsapp_inbox__message__sent": "se envía un mensaje de WhatsApp",
       "whatsapp_inbox__message__status_changed": "un mensaje de WhatsApp cambia de estado",
       "whatsapp_inbox__note__added": "se apunta una nota en una conversación de WhatsApp",
+      "whatsapp_inbox__proposal__asked": "un cliente pide anular algo por WhatsApp y espera el sí del equipo",
+      "whatsapp_inbox__proposal__closed": "se contesta una anulación pedida por WhatsApp o se le pasa el plazo",
       "whatsapp_inbox__note__deleted": "se borra una nota de una conversación de WhatsApp",
       "printing__device__registered": "se prepara un dispositivo para imprimir",
       "printing__device__updated": "cambia un dispositivo que imprime",

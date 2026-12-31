@@ -995,6 +995,8 @@
       "whatsapp_inbox__message__sent": "a WhatsApp message is sent",
       "whatsapp_inbox__message__status_changed": "a WhatsApp message changes status",
       "whatsapp_inbox__note__added": "a note is written on a WhatsApp conversation",
+      "whatsapp_inbox__proposal__asked": "the customer of a WhatsApp conversation asks to cancel something and it waits for the team",
+      "whatsapp_inbox__proposal__closed": "a cancellation asked for by WhatsApp is answered or runs out of time",
       "whatsapp_inbox__note__deleted": "a note of a WhatsApp conversation is deleted",
       "printing__device__registered": "a device is set up to print",
       "printing__device__updated": "a device that prints changes",

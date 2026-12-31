@@ -115,6 +115,21 @@ GROUPS = (
                 ("base.pin.set",),
             ),
             Prohibition(
+                _("Give a person a badge"),
+                _("A badge lets whoever carries it in at the shared tills: a person hands it over."),
+                ("base.person.badge_set",),
+            ),
+            Prohibition(
+                _("Open erplora.com with somebody's account"),
+                _("That pass signs a person in without a password: only that person uses it."),
+                ("base.saas_pass.create",),
+            ),
+            Prohibition(
+                _("Read the settings sheet of a network printer"),
+                _("The sheet carries the key of your WiFi network, which never goes through the agent."),
+                ("printing.printer.read_sheet",),
+            ),
+            Prohibition(
                 _("Approve what needs somebody's yes"),
                 _("A permission is asked so that a person decides: the agent cannot answer for them."),
                 ("base.approval.approve", "flow.question.answer", "whatsapp_inbox.proposal.answer"),

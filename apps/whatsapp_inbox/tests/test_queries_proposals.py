@@ -7,7 +7,7 @@ from uuid import uuid4
 import pytest
 from django.utils import timezone
 from live.context import OperationContext
-from live.errors import PermissionDenied
+from live.errors import NotFound, PermissionDenied
 
 from apps.reservation.tests.conftest import make_reservation
 from apps.whatsapp_inbox.models.agent import Proposal
@@ -82,3 +82,16 @@ def test_the_agent_hears_of_the_latest_ones_only(conversation):
     assert len(stands(conversation.id).splitlines()) == MOST
     Proposal.objects.update(created_at=timezone.now() - SINCE - dt.timedelta(minutes=1))
     assert stands(conversation.id) == ""
+
+
+def test_one_is_named_by_its_booking_for_the_card_that_answers_it(conversation):
+    booking = make_reservation(date=in_days(3), time="21:00", guest_name="Lucía Pérez", party_size=4)
+    waits = proposal(conversation, arguments={"id": str(booking.id)})
+    order = proposal(conversation, asks="customer", operation="sales_order.order.create")
+
+    def read(one: Proposal):
+        return run("whatsapp_inbox.proposal.get", {"id": str(one.id)}, reader("reservation.view_reservation"))
+
+    assert "Lucía" in read(waits).about
+    with pytest.raises(NotFound):
+        read(order)

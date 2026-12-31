@@ -1235,7 +1235,8 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.public_info.get` | Lo que el negocio enseña a sus clientes, en texto: quién es, dónde está, cuándo abre y su carta o sus servicios con precios. Es lo que el agente oye del negocio; no es herramienta del asistente ni tiene ruta en la API | F43, F44 |
 | `whatsapp_inbox.agent.list` | Las personas del negocio a las que se puede asignar una conversación | F07 |
 | `whatsapp_inbox.settings.get` | Si los mensajes salen firmados con el nombre de quien escribe y si el agente contesta solo | F14, F17, F40 |
-| `whatsapp_inbox.proposal.list` | Lo que el cliente de una conversación ha pedido anular y espera el sí del equipo: qué es, de quién y para cuándo, y si quien pregunta puede decir que sí; no es herramienta del asistente | F22, F25 |
+| `whatsapp_inbox.proposal.list` | Lo que el cliente de una conversación ha pedido anular y espera el sí del equipo: qué es, de quién y para cuándo, y si quien pregunta puede decir que sí | F22, F25 |
+| `whatsapp_inbox.proposal.get` | Una anulación que espera, por su id, con de quién es y para cuándo: lo que lee la tarjeta del asistente para nombrarla (BASE-F97); no es herramienta del asistente ni tiene ruta | F22, F25 |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -1247,7 +1248,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.message.auto_reply` | Lo que manda el agente: el envío de `message.notify`, solo texto y, detrás, la carta por categorías si se le pide (`catalog`), en orden, salvo que la conversación esté en pausa porque la lleva una persona (entonces no manda nada y lo dice), o que conteste a un **Aprobar**; no es herramienta del asistente ni tiene ruta en la API | F19–F22, F24, F25, F41 |
 | `whatsapp_inbox.conversation.flag_unanswered` | Marca «Necesita atención» la conversación de quien esperaba tu sí y no lo tuvo, salvo que lo último que le escribió el negocio sea de una persona; solo la usa el agente: no es herramienta del asistente ni tiene ruta en la API | F20–F22, F24, F25 |
 | `whatsapp_inbox.conversation.resume_auto_reply` | El agente vuelve a contestar en una conversación en pausa | F41 |
-| `whatsapp_inbox.proposal.answer` | El sí o el no de una persona a una anulación que espera: con el sí se hace en el acto y al cliente se le cuenta; el agente no puede usarla nunca y no es herramienta del asistente | F22, F25 |
+| `whatsapp_inbox.proposal.answer` | El sí o el no de una persona a una anulación que espera: con el sí se hace en el acto y al cliente se le cuenta; el agente no puede usarla nunca | F22, F25 |
 | `whatsapp_inbox.conversation.mark_read` | Deja **Sin leer** a cero | F05 |
 | `whatsapp_inbox.conversation.assign` | Asigna o desasigna; «Asignármela» no pisa a otro | F07 |
 | `whatsapp_inbox.conversation.set_status` | Abierta, pendiente o cerrada | F35 |
@@ -1330,7 +1331,7 @@ Llevan identificadores, nunca un número, un nombre ni un texto de la conversaci
 - El **Agente**: esta app le da trabajo (`agent_work` en `apps.py`): contestar a los clientes (F20).
 - El **asistente**: todas las operaciones, con referencias humanas («responde a Ana», «asigna la
   conversación de Ana a Luis», «envía la plantilla recordatorio al número que te dicto», «crea una
-  plantilla de recordatorio»), salvo las dos lecturas de su tarjeta (`note.get`, `template.get`). Antes de
+  plantilla de recordatorio»), salvo las tres lecturas de su tarjeta (`note.get`, `proposal.get`, `template.get`). Antes de
   cambiar nada pide confirmar con su tarjeta (BASE-F97), que nombra cada registro como lo nombran las
   pantallas, nunca por su id: la conversación como la llama la bandeja («Conversación: Ana López»), la ficha
   que se le une, el mensaje que se reintenta y la nota que se borra por su texto, y la plantilla por su

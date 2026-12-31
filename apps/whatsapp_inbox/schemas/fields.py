@@ -46,6 +46,7 @@ A_SAMPLE = names("whatsapp_inbox.template_sample.detail")
 A_CONVERSATION = names("whatsapp_inbox.conversation.detail", name=("display_name",))
 A_MESSAGE = names("whatsapp_inbox.message.get", name=("body", "media_caption", "media_filename", "template_name"))
 A_NOTE = names("whatsapp_inbox.note.get", name=("text",))
+A_PROPOSAL = names("whatsapp_inbox.proposal.get", name=("about",))
 A_TEMPLATE = names("whatsapp_inbox.template.get", name=("label",))
 A_CUSTOMER = names("customer.customer.detail")
 # What a write takes by the words a person said, read as that write finds it, with the read it checks them with

@@ -15,7 +15,7 @@ from apps.agent.task import Task
 from apps.whatsapp_inbox import customer_rules as rules
 from apps.whatsapp_inbox import events
 from apps.whatsapp_inbox.models.agent import AgentTurn, Proposal
-from apps.whatsapp_inbox.queries.proposals import ACTIONS
+from apps.whatsapp_inbox.queries.proposals import ACTIONS, NOT_FOUND
 from apps.whatsapp_inbox.queries.reads import RECEIVE
 from apps.whatsapp_inbox.schemas.agent_turns import DueIn, ResumedOut
 from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
@@ -27,7 +27,6 @@ from base.queries.people import acting_name
 from .agent_turns import APP, wake
 from .auto_reply import flag_unanswered
 
-NOT_FOUND = _("That change does not exist in this business.")
 ANSWERED = _("This was already answered or its time ran out. Nothing was done twice.")
 BEYOND_YOU = _("Only someone who may do it themselves can say yes to “%(name)s”.")
 
@@ -39,8 +38,13 @@ BEYOND_YOU = _("Only someone who may do it themselves can say yes to “%(name)s
     input=ProposalAnswerIn,
     output=ProposalAnsweredOut,
     ai={
-        "description": "Not an assistant tool: the yes or the no of a person to a cancellation a customer asked for by "
-        "WhatsApp, given where it is shown; with the yes it is made at once and the customer is told.",
+        "asks": {
+            "en": ("say yes to the cancellation Lucía asked for by WhatsApp", "refuse the cancellation asked for by WhatsApp"),
+            "es": ("aprueba la anulación que ha pedido Lucía por WhatsApp", "rechaza la anulación pedida por WhatsApp"),
+        },
+        "description": "Say yes or no to a cancellation a customer asked for by WhatsApp and that waits for the team (from "
+        "`whatsapp_inbox.proposal.list`): with the yes it is made at once and the customer is told; with the no nothing "
+        "changes. The yes or the no is the one the person said, never your own.",
         "risk": "high",
     },
 )
