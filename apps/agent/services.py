@@ -1,4 +1,4 @@
-"""Write operations of the agent: assign it to an app or remove it from one."""
+"""Write operations of the agent: remove it from an app or assign it again."""
 
 from typing import Any
 
@@ -12,7 +12,7 @@ from live.outbox import record_event
 from apps.agent.apps import MANAGE
 from apps.agent.events import ASSIGNED, UNASSIGNED
 from apps.agent.models import Assignment
-from apps.agent.queries import assignment
+from apps.agent.queries import assignment, is_assigned
 from apps.agent.schemas import AssignmentOut, AssignmentRefIn
 from apps.agent.work import apps_with_work
 from base.apps_on import active_apps
@@ -29,7 +29,7 @@ NO_WORK = _("The agent has no work in this app.")
     input=AssignmentRefIn,
     output=AssignmentOut,
     ai={
-        "description": "Assign the business's agent to WhatsApp or Automations, so it works there on its own. Read "
+        "description": "Assign the business's agent again to WhatsApp or Automations, so it works there on its own. Read "
         "agent.assignment.list first for its id; it must be turned on.",
         "risk": "normal",
         "asks": {
@@ -42,8 +42,8 @@ def assign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     config = _with_work(ctx, data.app)
     if config.label not in active_apps(ctx.scope):
         raise AppInactive(turned_off(config.label, ctx.language))
-    _row, created = Assignment.objects.get_or_create(app=config.label)
-    if created:
+    if not is_assigned(config.label):
+        _choose(config.label, assigned=True)
         record_event(ctx, ASSIGNED, {"app": config.label})
     return assignment(ctx, config)
 
@@ -67,10 +67,14 @@ def assign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
 )
 def unassign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     config = _with_work(ctx, data.app)
-    deleted, _rows = Assignment.objects.filter(app=config.label).delete()
-    if deleted:
+    if is_assigned(config.label):
+        _choose(config.label, assigned=False)
         record_event(ctx, UNASSIGNED, {"app": config.label})
     return assignment(ctx, config)
+
+
+def _choose(app: str, *, assigned: bool) -> None:
+    Assignment.objects.update_or_create(app=app, defaults={"assigned": assigned})
 
 
 def _with_work(ctx: OperationContext, app: str) -> Any:

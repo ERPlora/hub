@@ -53,7 +53,7 @@
       "language": "es",
       "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.text": { "exists": true, "neq": "" } } },
       "steps": [{ "id": "s1", "kind": "assistant", "prompt": "Una clienta escribió al salón por WhatsApp: {{input.body}}. Busca un hueco libre y contéstale en su idioma." }],
-      "said": "1. Pedírselo al asistente › Texto está presente: sí; 1. Pedírselo al asistente › Texto distinto de vacío"
+      "said": "1. Pedírselo al agente › Texto está presente: sí; 1. Pedírselo al agente › Texto distinto de vacío"
     },
     {
       "language": "en",
@@ -142,8 +142,8 @@
     },
     { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "Close {{steps.s9.id}}?" }, "said": "Ask: Close “Id”?" },
     { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "" }, "said": "Ask someone first" },
-    { "language": "en", "step": { "id": "s6", "kind": "assistant", "prompt": "input.customer_name" }, "said": "Ask the assistant: “Customer name”" },
-    { "language": "es", "step": { "id": "s6", "kind": "assistant", "prompt": "Resume {{input.customer.name}}" }, "said": "Pedírselo al asistente: Resume «Cliente › Nombre»" },
-    { "language": "en", "step": { "id": "s6", "kind": "assistant", "prompt": "" }, "said": "Ask the assistant" }
+    { "language": "en", "step": { "id": "s6", "kind": "assistant", "prompt": "input.customer_name" }, "said": "Ask the agent: “Customer name”" },
+    { "language": "es", "step": { "id": "s6", "kind": "assistant", "prompt": "Resume {{input.customer.name}}" }, "said": "Pedírselo al agente: Resume «Cliente › Nombre»" },
+    { "language": "en", "step": { "id": "s6", "kind": "assistant", "prompt": "" }, "said": "Ask the agent" }
   ]
 }

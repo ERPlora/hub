@@ -3,7 +3,6 @@
 import pytest
 from live.errors import OperationError, PermissionDenied
 
-from apps.agent.models import Assignment
 from apps.agent.prohibited import GROUPS
 from base.tests.agent_turns import QUOTA, USAGE
 from base.tests.fake_gateway import gateway
@@ -16,11 +15,10 @@ __all__ = ["gateway"]
 
 @HUB_DB
 def test_the_apps_it_can_be_assigned_to_with_their_state():
-    Assignment.objects.create(app="flow")
     turn_off("whatsapp_inbox")
     rows = {row.app: row for row in run("agent.assignment.list").rows}
     assert {app: (row.name, row.active, row.assigned) for app, row in rows.items()} == {
-        "whatsapp_inbox": ("WhatsApp inbox", False, False),
+        "whatsapp_inbox": ("WhatsApp inbox", False, True),
         "flow": ("Automations", True, True),
     }
     assert all(row.icon and row.work for row in rows.values())

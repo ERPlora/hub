@@ -7,7 +7,7 @@ from apps.agent.models import Assignment
 
 @admin.register(Assignment)
 class AssignmentAdmin(admin.ModelAdmin):
-    list_display = ("app", "created_at")
+    list_display = ("app", "assigned", "created_at")
 
     def has_add_permission(self, request, obj=None) -> bool:
         return False

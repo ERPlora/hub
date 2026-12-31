@@ -1,4 +1,4 @@
-// Cancelling an appointment with «Ask the assistant» and «Ask me first» (hub#634), end to end with its real dependencies:
+// Cancelling an appointment with «Ask the agent» and «Ask me first» (hub#634), end to end with its real dependencies:
 // the Hub of this stack, its SaaS's gateway and, behind it, the e2e's provider (assistant-provider.ts; the SaaS seeded
 // with it, README «El asistente»). A real appointment of a professional is booked; in the editor the step is given
 // «Cancel an appointment», which only «Ask me first» offers; saved, granted and run, the worker asks the assistant

@@ -26,8 +26,11 @@ msgstr "Asignar el agente a una app o quitarlo"
 msgid "app"
 msgstr "app"
 
-msgid "assigned on"
-msgstr "asignado el"
+msgid "assigned"
+msgstr "asignado"
+
+msgid "chosen on"
+msgstr "elegido el"
 
 msgid "app of the agent"
 msgstr "app del agente"

@@ -14,8 +14,9 @@ que hace queda apuntado a su nombre.
 
 - **No es el asistente.** El asistente ayuda a la persona que tiene la app abierta; el agente trabaja solo. Cada uno
   tiene su propio cupo en el plan y ninguno gasta el del otro.
-- **Hay un agente por negocio.** Se asigna a una app o se quita de ella, y nada más: donde está asignado puede hacerlo
-  todo menos lo que la plataforma le prohíbe.
+- **Hay un agente por negocio.** Con un plan que lo incluye, trabaja desde el primer día en todas las apps que le dan
+  trabajo: solo se quita de una o se vuelve a poner. Donde trabaja puede hacerlo todo menos lo que la plataforma le
+  prohíbe.
 - **Trabaja en las apps que le dan trabajo**, hoy la Bandeja de WhatsApp y Automatizaciones. Las citas y las mesas las
   reserva desde ellas: no hace falta asignarlo a Citas ni a Reservas.
 - **Hay cosas que no hace nunca**: cobrar, devolver, anular ventas o facturas, facturar, enviar nada a Hacienda, tocar
@@ -24,7 +25,7 @@ que hace queda apuntado a su nombre.
 
 ### Quién la usa y qué hace cada uno
 
-- El **propietario** y el **administrador** ven dónde trabaja el agente, lo asignan a una app y lo quitan.
+- El **propietario** y el **administrador** ven dónde trabaja el agente, lo quitan de una app y lo vuelven a poner.
 - El **responsable** y el **empleado** no lo deciden.
 
 ## Antes de empezar
@@ -65,22 +66,22 @@ Sin conexión, «Reconectando…» arriba, y lo que ya hay se sigue viendo.
 
 | ID | Flujo | Estado |
 |---|---|---|
-| AGENT-F01 | Asignar el agente a una app | hecho |
+| AGENT-F01 | Volver a poner el agente en una app | hecho |
 | AGENT-F02 | Quitar el agente de una app | hecho |
 | AGENT-F03 | Saber dónde trabaja y cuántas respuestas quedan | hecho |
 | AGENT-F04 | Saber qué no hace nunca y por qué | hecho |
 | AGENT-F05 | Actuar en nombre de una app | hecho |
 | AGENT-F06 | Hacer la tarea que le da una app | hecho |
 
-### AGENT-F01 Asignar el agente a una app
+### AGENT-F01 Volver a poner el agente en una app
 Estado: hecho
 Actor: propietario, administrador
 Pantalla: Agente · Dónde trabaja
 Pasos:
 1. Abre «Agente» en el menú lateral.
 2. Mira las apps en las que puede trabajar: cada una dice qué hace el agente en ella y si está encendida.
-3. Enciende el interruptor de una que esté encendida: desde ese momento trabaja ahí.
-Entra: las apps encendidas del negocio que dan trabajo al agente.
+3. Enciende el interruptor de una de la que se quitó: desde ese momento vuelve a trabajar ahí.
+Entra: las apps encendidas del negocio que dan trabajo al agente. De fábrica trabaja en todas.
 Sale: el agente queda asignado a esa app. Repetirlo no cambia nada.
 Si falla: una app apagada dice que está apagada en este negocio; una app que no le da trabajo, «El agente no tiene
 trabajo en esta app.».
@@ -92,7 +93,7 @@ Actor: propietario, administrador
 Pantalla: Agente · Dónde trabaja
 Pasos:
 1. Abre «Agente» en el menú lateral y mira en qué apps trabaja.
-2. Apaga el interruptor de una: desde ese momento no hace nada ahí. En una app apagada tampoco trabaja: su interruptor no
+2. Apaga el interruptor de una: desde ese momento ni trabaja ni gasta respuestas ahí. En una app apagada tampoco trabaja: su interruptor no
    se puede tocar hasta encenderla, y por la API sí se le puede quitar.
 Entra: la app de la que se quita.
 Sale: el agente deja de estar asignado. Lo que ya hizo se conserva. Repetirlo no cambia nada.
@@ -163,7 +164,7 @@ Implicados: AGENT-F01, AGENT-F05, FLOW-F38
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Las apps en las que puede trabajar, qué hace en cada una, si está encendida y si está asignado | ver | F01, F02, F03 | `agent.assignment.list` |
+| Las apps en las que puede trabajar, qué hace en cada una, si está encendida y si trabaja en ella | ver | F01, F02, F03 | `agent.assignment.list` |
 | Lo que no hace nunca, por grupos y con su motivo | ver | F04 | `agent.prohibition.list` |
 | Si el negocio tiene agente, cuántas respuestas al mes incluye su plan y, si no lo tiene, por qué | ver | F03 | `agent.plan.get` |
 | Las respuestas usadas este mes, las que hay y cuándo vuelven | ver | F03 | `agent.usage.get` |
@@ -172,14 +173,14 @@ Implicados: AGENT-F01, AGENT-F05, FLOW-F38
 
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Asigna el agente a una app encendida que le da trabajo | asignar | F01 | `agent.assignment.assign` |
+| Vuelve a poner el agente en una app encendida que le da trabajo | asignar | F01 | `agent.assignment.assign` |
 | Quita el agente de una app | asignar | F02 | `agent.assignment.unassign` |
 
 ### Lo que avisa
 
 | Aviso | Cuándo | Qué lleva | Servicio |
 |---|---|---|---|
-| Agente asignado | Asignarlo a una app en la que no estaba | La app (`app`) | `agent.assignment.assigned` |
+| Agente asignado | Volver a ponerlo en una app de la que se había quitado | La app (`app`) | `agent.assignment.assigned` |
 | Agente quitado | Quitarlo de una app en la que estaba | La app (`app`) | `agent.assignment.unassigned` |
 
 ### Quién puede qué
@@ -215,6 +216,8 @@ Implicados: AGENT-F01, AGENT-F05, FLOW-F38
 - **Lo prohibido se escribe a mano** en `prohibited.py`, por el nombre de la operación, sin mirar el riesgo que declara.
   Una prueba falla si un nombre deja de existir, y otras si aparece una operación nueva sobre datos de salud o que cambia
   facturas y no está en la lista. Al añadir una operación que cobra, factura o toca secretos, se añade ahí.
+- **La asignación es lo normal**: `Assignment` guarda lo que eligió el negocio para una app, y sin fila el agente está
+  asignado (`is_assigned`). Una app nueva con `agent_work` le da trabajo desde el despliegue.
 - **La firma** es `base.actors.AGENT`: ni una persona ni «la plataforma». Los historiales la dicen en el idioma de quien
   lee. En el outbox, el evento de una tarea con `cause` lleva el actor de la cadena que la empezó
   (`base/caused_by.py`): así Automatizaciones sigue sabiendo qué ejecución causó cada cosa y corta sus bucles.

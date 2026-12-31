@@ -6,12 +6,12 @@ tables and does the steps of the automations that need to think. The owner decid
 does is recorded in its name.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:968747c786c1 -->
+<!-- from WORKBOOK.md sha256:71d567163a71 -->
 
 - **It is not the assistant.** The assistant helps the person who has the app open; the agent works alone. Each has its
   own quota in the plan and neither spends the other's.
-- **There is one agent per business.** It is assigned to an app or removed from it, and nothing else: where it is
-  assigned it can do everything but what the platform forbids it.
+- **There is one agent per business.** With a plan that includes it, it works from the first day in every app that gives
+  it work: it is only removed from one or put back. Where it works it can do everything but what the platform forbids it.
 - **It works in the apps that give it work**, today WhatsApp inbox and Automations. It books appointments and tables from
   them: there is no need to assign it to Appointments or Reservations.
 - **There are things it never does**: charge, refund, void sales or invoices, issue invoices, send anything to the tax
@@ -19,9 +19,9 @@ does is recorded in its name.
   business and says the reason of each one.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:bffceea2f64d -->
+<!-- from WORKBOOK.md sha256:c00954b9e9fa -->
 
-- The **owner** and the **administrator** see where the agent works, assign it to an app and remove it.
+- The **owner** and the **administrator** see where the agent works, remove it from an app and put it back.
 - The **manager** and the **employee** do not decide it.
 
 ## Before you start
@@ -67,40 +67,40 @@ without plans.
 Without a connection, "Reconnecting…" at the top, and what is already there stays.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:710a293026b1 -->
+<!-- from WORKBOOK.md sha256:86de6a3a862b -->
 
 | ID | Flow | Status |
 |---|---|---|
-| AGENT-F01 | Assign the agent to an app | done |
+| AGENT-F01 | Put the agent back in an app | done |
 | AGENT-F02 | Remove the agent from an app | done |
 | AGENT-F03 | Know where it works and how many replies are left | done |
 | AGENT-F04 | Know what it never does and why | done |
 | AGENT-F05 | Act in the name of an app | done |
 | AGENT-F06 | Do the task an app gives it | done |
 
-### AGENT-F01 Assign the agent to an app
-<!-- from WORKBOOK.md sha256:270b251abe01 -->
+### AGENT-F01 Put the agent back in an app
+<!-- from WORKBOOK.md sha256:a344d99af5e4 -->
 Status: done
 Actor: owner, administrator
 Screen: Agent · Where it works
 Steps:
 1. Open "Agent" in the side menu.
 2. Look at the apps it can work in: each one says what the agent does in it and whether it is turned on.
-3. Turn on the switch of one that is turned on: from then on it works there.
-In: the apps turned on in the business that give the agent work.
+3. Turn on the switch of one it was removed from: from then on it works there again.
+In: the apps turned on in the business that give the agent work. By default it works in all of them.
 Out: the agent is assigned to that app. Repeating it changes nothing.
 If it fails: an app that is off says that it is turned off in this business; an app that gives it no work, "The agent has
 no work in this app.".
 Involved: AGENT-F02, AGENT-F03
 
 ### AGENT-F02 Remove the agent from an app
-<!-- from WORKBOOK.md sha256:e2093ac119de -->
+<!-- from WORKBOOK.md sha256:92c1e84c570c -->
 Status: done
 Actor: owner, administrator
 Screen: Agent · Where it works
 Steps:
 1. Open "Agent" in the side menu and look at which apps it works in.
-2. Turn off the switch of one: from then on it does nothing there. In an app that is off it does not work either: its
+2. Turn off the switch of one: from then on it neither works nor spends replies there. In an app that is off it does not work either: its
    switch cannot be touched until the app is turned on, and through the API it can still be removed.
 In: the app it is removed from.
 Out: the agent is no longer assigned. What it already did is kept. Repeating it changes nothing.
@@ -173,29 +173,29 @@ Involved: AGENT-F01, AGENT-F05, FLOW-F38
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:31f7929694f6 -->
+<!-- from WORKBOOK.md sha256:796d07b5580c -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
-| The apps it can work in, what it does in each, whether it is turned on and whether the agent is assigned | view | F01, F02, F03 | `agent.assignment.list` |
+| The apps it can work in, what it does in each, whether it is turned on and whether the agent works in it | view | F01, F02, F03 | `agent.assignment.list` |
 | What it never does, in groups and with its reason | view | F04 | `agent.prohibition.list` |
 | Whether the business has the agent, how many replies a month its plan includes and, if it has none, why | view | F03 | `agent.plan.get` |
 | The replies used this month, the ones there are and when they come back | view | F03 | `agent.usage.get` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:8ddef21bf403 -->
+<!-- from WORKBOOK.md sha256:5e9908e64296 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
-| Assigns the agent to an app that is turned on and gives it work | assign | F01 | `agent.assignment.assign` |
+| Puts the agent back in an app that is turned on and gives it work | assign | F01 | `agent.assignment.assign` |
 | Removes the agent from an app | assign | F02 | `agent.assignment.unassign` |
 
 ### What it notifies
-<!-- from WORKBOOK.md sha256:5bded05f3d18 -->
+<!-- from WORKBOOK.md sha256:41d5022182ab -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
-| Agent assigned | Assigning it to an app it was not in | The app (`app`) | `agent.assignment.assigned` |
+| Agent assigned | Putting it back in an app it had been removed from | The app (`app`) | `agent.assignment.assigned` |
 | Agent removed | Removing it from an app it was in | The app (`app`) | `agent.assignment.unassigned` |
 
 ### Who can do what

@@ -1,4 +1,4 @@
-"""The «Ask the assistant» steps (FLOW-F37 to F39): the worker gives a run's step to the agent (``apps.agent.turn``) as a
+"""The «Ask the agent» steps (FLOW-F37 to F39): the worker gives a run's step to the agent (``apps.agent.turn``) as a
 task of what it was offered (``agent_task``), runs what it asks for, and with «Ask me first» a change waits for a
 person's yes."""
 
@@ -78,7 +78,7 @@ def _step_of(ctx: OperationContext, run: FlowRun, flow: Flow) -> dict:
 
 
 def _assistant_run(ctx: OperationContext, run_id: uuid.UUID) -> tuple[FlowRun | None, dict]:
-    """The run whose «Ask the assistant» step is thinking, locked, and that step; ``None`` for any other."""
+    """The run whose «Ask the agent» step is thinking, locked, and that step; ``None`` for any other."""
     run = FlowRun.objects.select_for_update(of=("self",)).select_related("flow").filter(pk=run_id).first()
     if run is None or run.status != FlowRun.Status.CALLING:
         return None, {}
@@ -127,7 +127,7 @@ def _due_calling_run(data: RunRefIn, now: dt.datetime) -> FlowRun | None:
     input=RunRefIn,
     output=ClaimAssistantOut,
     ai={
-        "description": "System only: takes a run's «Ask the assistant» step to ask it (nobody else holds it), with "
+        "description": "System only: takes a run's «Ask the agent» step to ask it (nobody else holds it), with "
         "its task filled in, the tools it may use and its conversation so far, for CALL_LEASE_MINUTES.",
         "risk": "normal",
     },

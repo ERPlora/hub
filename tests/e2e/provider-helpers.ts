@@ -40,7 +40,7 @@ export function providerSpec(cleanUp: () => void): () => Provider {
   return () => provider;
 }
 
-/** `providerSpec` for a spec of an automation's «Ask the assistant» step, which the agent of `a` does. */
+/** `providerSpec` for a spec of an automation's «Ask the agent» step, which the agent of `a` does. */
 export function agentSpec(cleanUp: () => void): () => Provider {
   const provider = providerSpec(cleanUp);
   test.beforeAll(agentAtWork);
@@ -80,7 +80,7 @@ export async function relay(id: string): Promise<void> {
   });
 }
 
-/** The worker's part of an «Ask the assistant» step (FLOW-F38): the newest `flow.run.parked` of the automation `flowId`
+/** The worker's part of an «Ask the agent» step (FLOW-F38): the newest `flow.run.parked` of the automation `flowId`
  *  relayed, so the assistant is asked after that COMMIT. */
 export const workerAsks = (flowId: string): Promise<void> => relay(parkedEvent(flowId));
 

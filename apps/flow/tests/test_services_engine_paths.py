@@ -1,6 +1,6 @@
 """What the engine does the same way on two paths (WORKBOOK FLOW-F21, F23, F28, F36, F38).
 
-A run parks on a question alike when an «Ask someone first» step asks it and when an «Ask the assistant» step that asks
+A run parks on a question alike when an «Ask someone first» step asks it and when an «Ask the agent» step that asks
 first leaves a change waiting; it goes on alike when its wait is over and when someone says yes; and an event starts it
 alike whether its «Only when…» can be read or not. Each test pins down one path: what the run is left with and the
 events it records, with their data and in their order.

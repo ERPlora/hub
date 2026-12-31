@@ -271,7 +271,7 @@ def test_a_call_sent_again_by_the_tick_never_holds_the_relay(trusted, late_answe
 @pytest.mark.outbound_threads
 @HUB_DB_COMMITTED
 def test_a_slow_assistant_of_hub_a_never_holds_the_deliveries_of_hub_b(gateway, monkeypatch, worker_loop, hub_b):  # noqa: F811
-    # «Ask the assistant» (FLOW-F37): up to a minute a turn, a few turns a step.
+    # «Ask the agent» (FLOW-F37): up to a minute a turn, a few turns a step.
     monkeypatch.setattr(doors, "PAUSES", (0, 0))
     late = answering_late(monkeypatch, doors, "turn")
     gateway.reply("/internal/agent/turn", json=said("Call Ana back tomorrow"))

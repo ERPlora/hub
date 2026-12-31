@@ -1970,7 +1970,7 @@ confirmada por un camino que no es la conversación (`previous_status` vacío y 
 `by_customer` y origen distinto de `whatsapp`). Lo que reserva la respuesta automática y nace confirmado ya lo dice esa
 respuesta (F16), así que ninguno de los dos sale; por eso «WhatsApp → mesa reservada» fija `source: "whatsapp"` al
 reservar, como «WhatsApp → cita reservada». La respuesta que lee lo que escribe el cliente es «WhatsApp → mesa reservada»
-(`reservation_from_whatsapp`, F15, F24, F25), con el paso de Automatizaciones **Pedírselo al asistente** (FLOW-F37,
+(`reservation_from_whatsapp`, F15, F24, F25), con el paso de Automatizaciones **Pedírselo al agente** (FLOW-F37,
 F38; `kind: "assistant"`, `mode: "ask"`, `on_error: "continue"`). Empieza en `whatsapp_inbox.message.received` solo
 con `direction` = `inbound`, `source` = `live` y `auto_reply_paused` = falso (ni el eco del móvil, ni el historial que
 trae conectar, ni una conversación que lleva una persona, F41: al ser una condición del «Solo cuando…», vale también

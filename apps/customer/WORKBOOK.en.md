@@ -1053,7 +1053,7 @@ Involved: BASE-F114, CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F06, CUSTOMER-F07, CUS
 BASE-F145
 
 ### CUSTOMER-F34 Find who has a birthday on a day
-<!-- from WORKBOOK.md sha256:c5b4a954235f -->
+<!-- from WORKBOOK.md sha256:50317d14e7d7 -->
 Status: done
 Actor: everyone, through the assistant or the API; an automation, with the permission to view customers
 Screen: none
@@ -1062,7 +1062,7 @@ Steps:
    of customers is asked for through the API with the day of the birthday.
 2. The cards whose birthday falls on that day come out: the same month and the same day, whatever the year, a birthday
    kept without its year too. "Today" is the business's day, in its time zone.
-3. An automation that starts every day (FLOW-F10) with an "Ask the assistant" step that may use the list of customers
+3. An automation that starts every day (FLOW-F10) with an "Ask the agent" step that may use the list of customers
    (FLOW-F37) finds this way whom to congratulate.
 In: the day (`birthday_on`, a date whose year does not count) and, if needed, the search, the other filters, the sort
 and the pages of the list (CUSTOMER-F02). The CSV export through the API takes the same filter (CUSTOMER-F09).

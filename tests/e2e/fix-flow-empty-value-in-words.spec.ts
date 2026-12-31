@@ -1,9 +1,9 @@
 // flow: FLOW-F11 FLOW-F25
-// A condition against an empty text says «empty», never a gap, and what «Ask the assistant» answered is named by the
+// A condition against an empty text says «empty», never a gap, and what «Ask the agent» answered is named by the
 // step's number and kind, never by everything it is asked. «WhatsApp → appointment booked» (WhatsApp inbox) only
 // carries on with a message that has text, and only sends what the assistant answered when it said something: its
-// second step reads «… › Body not equal to empty» and its sending steps «Only if: <n>. Ask the assistant › Text not equal
-// to empty; <n>. Ask the assistant › Text present: yes» and «… › Text equal to empty», in English and in Spanish
+// second step reads «… › Body not equal to empty» and its sending steps «Only if: <n>. Ask the agent › Text not equal
+// to empty; <n>. Ask the agent › Text present: yes» and «… › Text equal to empty», in English and in Spanish
 // («vacío»), with <n> the place of the assistant's step among the steps the app gives it. The owner of hub `a` at 390,
 // 834 and 1440 px; each size leaves its captures. The automation is removed before each size and after the run.
 import { expect, type Page, test } from '@playwright/test';
@@ -23,12 +23,12 @@ const ASSISTANT = 's10';
 const SAID = {
   en: {
     guard: 'Body not equal to empty',
-    has: (n: number) => `Only if: ${n}. Ask the assistant › Text not equal to empty; ${n}. Ask the assistant › Text present: yes`,
+    has: (n: number) => `Only if: ${n}. Ask the agent › Text not equal to empty; ${n}. Ask the agent › Text present: yes`,
     lacks: 'Text equal to empty',
   },
   es: {
     guard: 'Texto distinto de vacío',
-    has: (n: number) => `Solo si: ${n}. Pedírselo al asistente › Texto distinto de vacío; ${n}. Pedírselo al asistente › Texto está presente: sí`,
+    has: (n: number) => `Solo si: ${n}. Pedírselo al agente › Texto distinto de vacío; ${n}. Pedírselo al agente › Texto está presente: sí`,
     lacks: 'Texto igual a vacío',
   },
 };

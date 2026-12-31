@@ -26,20 +26,18 @@ def operations_catalog(written_catalog, settings):
     return written_catalog
 
 
-def put_to_work(hub, *, app: str = "flow", replies: int = 1000) -> None:
-    """The plan of ``hub``, the business at work, includes the agent, which is assigned to ``app``."""
-    from apps.agent.models import Assignment
+def put_to_work(hub, *, replies: int = 1000) -> None:
+    """The plan of ``hub`` includes ``replies`` of the agent a month."""
     from control.models.hubs import Hub
 
     state = Hub.objects.values_list("state", flat=True).get(pk=hub.pk) or {}
     plan = {**(state.get("plan") or {}), "agent_replies_per_month": replies}
     Hub.objects.filter(pk=hub.pk).update(state={**state, "plan": plan})
-    Assignment.objects.get_or_create(app=app)
 
 
 @pytest.fixture(autouse=True)
 def agent_at_work(request, in_business_a, written_catalog, settings):
-    """Business A has the agent, assigned to Automations: imported by the tests of an app whose work it does."""
+    """Business A has the agent in its plan: imported by the tests of an app whose work it does."""
     settings.OPERATIONS_CATALOG_DIR = written_catalog
     if in_business_a is not None:
         put_to_work(in_business_a)

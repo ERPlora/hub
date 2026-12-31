@@ -2,7 +2,7 @@
 
 The worker relays the outbox of every hub and runs the scheduled tasks in one loop, one transaction each, and Django
 runs what a transaction leaves for after its COMMIT right there, in that loop: a reaction that calls another system (a
-«Call another system» step, up to 30 s; «Ask the assistant», minutes) would hold every other delivery, of every hub,
+«Call another system» step, up to 30 s; «Ask the agent», minutes) would hold every other delivery, of every hub,
 until it answered, and a call the tick sent again would hold the scheduled tasks. ``after_commit(fn, *args)`` is the one
 way an app makes such I/O: after the COMMIT of the running operation (never after a rollback), ``fn(*args)`` goes to a
 few threads of the process's own, in the database context of the operation that asked (its ``use_hub``, or

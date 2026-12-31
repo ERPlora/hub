@@ -29,8 +29,8 @@ Para qué: montar automatizaciones desde la galería, desde cero o pidiéndosela
 13. FLOW-F28 — antes de mandarlo, se pregunta al responsable.
 14. AGENT-F03 — antes de darle trabajo, dónde trabaja el agente y cuántas respuestas lleva este mes de las que tiene.
 15. AGENT-F04 — lo que no hará nunca.
-16. AGENT-F01 — el agente, asignado a Automatizaciones y a la Bandeja de WhatsApp.
-17. FLOW-F37 — un paso que se le pide al asistente.
+16. AGENT-F02, AGENT-F01 — el agente, que ya trabaja en Automatizaciones y en la Bandeja de WhatsApp, quitado de la segunda y vuelto a poner.
+17. FLOW-F37 — un paso que se le pide al agente.
 18. FLOW-F12 — sus permisos.
 19. FLOW-F13 — una prueba que no hace nada.
 20. FLOW-F14 — guardada y encendida.

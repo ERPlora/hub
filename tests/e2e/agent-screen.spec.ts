@@ -1,5 +1,5 @@
-// flow: AGENT-F01, AGENT-F02, AGENT-F03, AGENT-F04 — from the side menu, the owner opens «Agent», puts it to work in
-// Automations and takes it off, and sees its replies of the month and what it never does; an app that is off cannot be
+// flow: AGENT-F01, AGENT-F02, AGENT-F03, AGENT-F04 — from the side menu, the owner opens «Agent», which works in
+// Automations from the start, takes it off and puts it back, and sees its replies of the month and what it never does; an app that is off cannot be
 // switched. On a plan without the agent, the screen says what it does and offers the plans. Seen at three sizes in
 // Spanish, with nothing past the right edge.
 import { expect, test } from '@playwright/test';
@@ -56,15 +56,16 @@ test('AGENT-F01 to F04: the owner decides where the agent works, and sees its re
   await capture(page, 'agent-from-the-menu');
 
   const works = shown(page).getByRole('switch', { name: 'El agente trabaja en Automatizaciones' });
-  await works.click();
-  await expect.poll(assigned).toBe(true);
   await expect(works).toBeChecked();
+  await works.click();
+  await expect.poll(assigned).toBe(false);
+  await expect(works).not.toBeChecked();
   await capturedAtEachSize(page, 'agent-screen', 'agent-assignments');
 
   await works.focus();
   await page.keyboard.press('Space');
-  await expect.poll(assigned).toBe(false);
-  await expect(works).not.toBeChecked();
+  await expect.poll(assigned).toBe(true);
+  await expect(works).toBeChecked();
   await context.close();
 });
 

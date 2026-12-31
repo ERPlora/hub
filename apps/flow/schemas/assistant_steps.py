@@ -1,4 +1,4 @@
-"""Schemas of a run's «Ask the assistant» step (``flow.run.claim_assistant``,
+"""Schemas of a run's «Ask the agent» step (``flow.run.claim_assistant``,
 ``flow.run.assistant_round``, ``flow.run.record_assistant``): a round of the model's calls and how the step ended."""
 
 from typing import Any
@@ -16,14 +16,14 @@ class ToolCallIn(In):
 
 
 class AssistantRoundIn(In):
-    id: UUID = Field(description="The run whose «Ask the assistant» step is thinking.")
+    id: UUID = Field(description="The run whose «Ask the agent» step is thinking.")
     text: str = Field("", max_length=200_000, description="What the model said with its calls.")
     calls: list[ToolCallIn] = Field(min_length=1, max_length=64, description="The reads and actions it asked for.")
     continuation: str | None = Field(None, max_length=4096, description="What the gateway gave with the calls.")
 
 
 class RecordAssistantIn(In):
-    id: UUID = Field(description="The run whose «Ask the assistant» step ended.")
+    id: UUID = Field(description="The run whose «Ask the agent» step ended.")
     text: str = Field("", max_length=200_000, description="What the assistant answered.")
     also: dict[str, str] = Field(default_factory=dict, description="What its step asked for beside the answer, by name.")
     failure: str = Field("", max_length=96, description="Why it did not answer: the gateway's code; empty when it did.")

@@ -12,7 +12,7 @@ a savepoint: a step that fails leaves nothing of its own and stops the run with 
 before it stay. A step runs only if the automation was granted its operation, with the context
 ``flow_run:<id>`` (what it does carries that reference in the outbox) and the system's permissions,
 in the language of whoever saved the automation; an
-«Ask the assistant» step is the agent's work (``apps.agent``), which signs as itself and records its events with that
+«Ask the agent» step is the agent's work (``apps.agent``), which signs as itself and records its events with that
 reference. One run per automation and trigger key (the outbox
 event's id): the row lock and the unique constraint make a repeated delivery start nothing. A run
 started by an event that a run of the same automation caused, or by a chain of more than

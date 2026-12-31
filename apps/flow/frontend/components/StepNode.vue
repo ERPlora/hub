@@ -47,7 +47,7 @@ const props = defineProps<{
   pick: () => Promise<string | null>;
   /** The picker of a call's values, which also offers the secrets and the call's key (FLOW-F27). */
   pickCall?: () => Promise<string | null>;
-  /** What the app of the recipe it was built from fixes (FLOW-F36), for «Ask the assistant». */
+  /** What the app of the recipe it was built from fixes (FLOW-F36), for «Ask the agent». */
   fixedByApp?: FixedByAppOut | null;
 }>();
 const emit = defineEmits<{ 'update:step': [step: Step]; remove: []; toggle: [] }>();
@@ -174,7 +174,7 @@ const event = useTriggerEvent();
 /** What its lines are said with: the `input.*` of a condition are the data of the event the automation starts on. */
 const words = computed<FlowWords>(() => ({ steps: props.steps, catalog: props.catalog, p: phrasing.value, event: event.value }));
 const title = computed(() => (props.step.kind === 'delay' ? describeDelay(props.step.seconds, phrasing.value, chosenUnit.value) : describeStep(props.step, words.value)));
-/** What a closed «Ask the assistant» asks, beneath its kind (hub#2850): open, its form says it whole. */
+/** What a closed «Ask the agent» asks, beneath its kind (hub#2850): open, its form says it whole. */
 const prompt = computed(() => (props.step.kind === 'assistant' && !props.open ? inWords(props.step.prompt, (path) => pathLabel(path, words.value), phrasing.value) : ''));
 /** «Send a message» (FLOW-F31): the narrow send has its own form, not the list of actions. */
 const message = computed(() => props.step.kind === 'command' && props.step.operation === NOTIFY_OPERATION);

@@ -62,8 +62,8 @@ CANCELLED_ERASED = _("Cancelled: the customer's personal data were erased.")
 ANSWERED_NO = _("Cancelled: %(who)s answered no to “%(title)s”.")
 NOBODY_ANSWERED = _("Cancelled: nobody answered “%(title)s” in time.")
 ASSISTANT_ROUNDS = ngettext_lazy(
-    "The assistant took its %(n)s turn without finishing.",
-    "The assistant took its %(n)s turns without finishing.",
+    "The agent took its %(n)s turn without finishing.",
+    "The agent took its %(n)s turns without finishing.",
     "n",
 )
 #: Only in the History of the runs from before the agent did these steps, which spent the assistant's messages.
@@ -77,11 +77,11 @@ AGENT_NOT_IN_DEMOS = _("This step is the agent's, and a demo has no agent.")
 AGENT_NOT_ASSIGNED = _("The agent, who does this step, is not assigned to Automations. Assign it in “Agent”.")
 AGENT_OFF = _("The Agent app, which does this step, is off. Turn it on in “Apps”.")
 AGENT_QUOTA = _("The agent's replies of this month are spent. They come back on the 1st; for more, upgrade the plan.")
-ASSISTANT_UNAVAILABLE = _("The assistant could not answer now.")
-ASSISTANT_UNREACHABLE = _("It could not reach the assistant on erplora.com.")
-ASSISTANT_REFUSED = _("erplora.com's assistant did not take the task.")
-ASSISTANT_GONE = _("“%(name)s” is no longer allowed or available, so the assistant's change was not made.")
-ASSISTANT_GONE_UNNAMED = _("That action is no longer allowed or available, so the assistant's change was not made.")
+ASSISTANT_UNAVAILABLE = _("The agent could not answer now.")
+ASSISTANT_UNREACHABLE = _("It could not reach the agent on erplora.com.")
+ASSISTANT_REFUSED = _("erplora.com's agent did not take the task.")
+ASSISTANT_GONE = _("“%(name)s” is no longer allowed or available, so the agent's change was not made.")
+ASSISTANT_GONE_UNNAMED = _("That action is no longer allowed or available, so the agent's change was not made.")
 
 #: A change of the assistant no longer granted (code ``flow.not_allowed``), named for a person when it is read.
 ASSISTANT_GONE_KEY = "flow.assistant_gone"

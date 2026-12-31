@@ -1,4 +1,4 @@
-// «Ask the assistant», a step of Automations, end to end with its real dependencies: the
+// «Ask the agent», a step of Automations, end to end with its real dependencies: the
 // Hub of this stack, its SaaS's gateway (`/internal/assistant/chat`, the turn answered at once) and, behind it, the
 // e2e's provider (assistant-provider.ts, an OpenAI-compatible server on 127.0.0.1 that this spec starts): no mock
 // between the Hub and the provider. The SaaS must be seeded with that provider (README «El asistente»).
@@ -40,7 +40,7 @@ function cleanUp(): void {
 const provider = agentSpec(cleanUp);
 
 for (const viewport of VIEWPORTS) {
-  test(`FLOW-F37 «Ask the assistant» is added, saved and run, and the history tells what it did at ${viewport.label}`, async ({ browser }) => {
+  test(`FLOW-F37 «Ask the agent» is added, saved and run, and the history tells what it did at ${viewport.label}`, async ({ browser }) => {
     test.setTimeout(180_000);
     const name = `${TAG} ${viewport.label} ${Date.now().toString(36)}`;
     const { context, page } = await signedIn(browser, '/flow/automations/new', viewport);
@@ -64,7 +64,7 @@ for (const viewport of VIEWPORTS) {
       await page.waitForURL(/\/flow\/automations\/[0-9a-f-]+$/);
       const flowId = idFromUrl(page);
       const saved = shown(page).locator('[data-testid=flow-step-open-s1]');
-      await expect(saved.locator('.flow-card__title')).toHaveText('Ask the assistant');
+      await expect(saved.locator('.flow-card__title')).toHaveText('Ask the agent');
       await expect(saved.locator('[data-testid=flow-step-prompt]')).toHaveText('E2E-ASK task__task__list {}');
 
       await shown(page).locator('[data-testid=flow-editor-tab-permissions]').click();
@@ -73,23 +73,23 @@ for (const viewport of VIEWPORTS) {
       await shown(page).locator('[data-testid=flow-editor-save]').click();
       await expect(shown(page).locator('[data-testid=flow-editor-notice]')).toHaveText('Saved.');
       await shown(page).locator('[data-testid=flow-editor-test]').click();
-      await expect(shown(page).locator('[data-testid=flow-test-step-s1]')).toContainText('Would ask the assistant: E2E-ASK task__task__list {}');
+      await expect(shown(page).locator('[data-testid=flow-test-step-s1]')).toContainText('Would ask the agent: E2E-ASK task__task__list {}');
 
       const spent = (): number => Number(saasSql("select coalesce(sum(messages), 0) from assistant_assistantusage where mode = 'agent' and hub_id = (select id from hubs_hub where slug = 'a')"));
       const spentBefore = spent();
       await shown(page).locator('[data-testid=flow-editor-run]').click();
       await confirmDialog(page, 'Run it now?');
-      await expect(toastSaying(page, 'the assistant is on it')).toBeVisible();
+      await expect(toastSaying(page, 'the agent is on it')).toBeVisible();
       await shown(page).locator('[data-testid=flow-editor-tab-history]').click();
       // «Run now» answered without asking: the run waits for the worker, which asks the assistant.
-      const waiting = await openRun(page, 'Waiting for the assistant');
-      await expect(waiting).toContainText('Asked the assistant; it answers in a moment.');
+      const waiting = await openRun(page, 'Waiting for the agent');
+      await expect(waiting).toContainText('Asked the agent; it answers in a moment.');
       const before = chats(provider()).length;
       await workerAsks(flowId);
       // The same run, still open, now finished: what the assistant did, step by step.
       const done = shown(page).locator('[data-testid^=flow-run-]').filter({ hasText: 'Finished well' }).first();
-      await expect(done).toContainText('The assistant used “Look for tasks”.');
-      await expect(done).toContainText(`The assistant answered: ${DONE.en}`);
+      await expect(done).toContainText('The agent used “Look for tasks”.');
+      await expect(done).toContainText(`The agent answered: ${DONE.en}`);
       // Two turns of the model through the SaaS: the task, and the answer to its read; nobody was asked.
       const turns = chats(provider()).slice(before);
       expect(turns).toHaveLength(2);

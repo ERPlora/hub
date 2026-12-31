@@ -8,13 +8,12 @@ from live.errors import AppInactive, InvalidPayload, NotFound, OperationError, P
 from live.models import OutboxEvent
 
 from apps.agent import acting
-from apps.agent.models import Assignment
 from apps.agent.task import Task
 from base.actors import AGENT
 from base.sensitive import DATA_PERMISSIONS
 from control.models.hubs import Hub
 
-from .conftest import HUB_DB, A, turn_off, with_replies
+from .conftest import HUB_DB, A, run, turn_off, with_replies
 
 TASK = "task.task.create"
 
@@ -22,7 +21,6 @@ TASK = "task.task.create"
 @pytest.fixture
 def assigned(in_business_a):
     with_replies(1000)
-    Assignment.objects.create(app="flow")
 
 
 def refused(kind=OperationError, *, app="flow", name=TASK, language="en"):
@@ -67,7 +65,9 @@ def test_the_refusal_says_why_in_the_caller_s_language(assigned):
 
 
 @HUB_DB
-def test_it_does_nothing_for_an_app_it_is_not_assigned_to(assigned):
+def test_it_does_nothing_for_an_app_it_was_removed_from_nor_for_one_that_gives_it_no_work(assigned):
+    assert refused(PermissionDenied, app="task").code == "agent.not_assigned"
+    run("agent.assignment.unassign", {"app": "whatsapp_inbox"})
     error = refused(PermissionDenied, app="whatsapp_inbox")
     assert error.code == "agent.not_assigned"
     assert "WhatsApp inbox" in error.message

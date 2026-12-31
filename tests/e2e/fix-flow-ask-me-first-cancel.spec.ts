@@ -1,4 +1,4 @@
-// Cancelling a reservation with «Ask the assistant» and «Ask me first», end to end with its real dependencies: the Hub
+// Cancelling a reservation with «Ask the agent» and «Ask me first», end to end with its real dependencies: the Hub
 // of this stack, its SaaS's gateway and, behind it, the e2e's provider
 // (assistant-provider.ts; the SaaS seeded with it, README «El asistente»). A real reservation is booked; in the editor
 // the step is given «Cancel a reservation», which only «Ask me first» offers, and the card says who may say yes to it;
@@ -58,7 +58,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/flow/automations');
       const card = shown(page).locator('[data-testid=flow-inbox] article').filter({ hasText: name });
       await expect(card).toBeVisible();
-      await expect(card).toContainText('The assistant wants to change something in “Reservations”');
+      await expect(card).toContainText('The agent wants to change something in “Reservations”');
       // It says the action, not only that something changes.
       await expect(card.locator('[data-testid^=flow-question-action-]')).toHaveText('Cancel a reservation');
       await approve(page, card);

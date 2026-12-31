@@ -1,6 +1,6 @@
 // flow: FLOW-F36 FLOW-F37 FLOW-F10
 // What the app of a ready-made automation fixes is shown, chosen and refused in the words of the screen, never with
-// its internal names. «WhatsApp → appointment booked» (WhatsApp inbox) fixes data of its «Ask the assistant» step: its
+// its internal names. «WhatsApp → appointment booked» (WhatsApp inbox) fixes data of its «Ask the agent» step: its
 // «Origin» is chosen as «WhatsApp» and its «On behalf of customer» as «Yes», never «whatsapp» or «true»; emptying the
 // «Customer» it fixes and saving says «“WhatsApp inbox” fixes “Customer” of “Book an appointment”…», in English and
 // in Spanish. «Fill the gap when a customer cancels» (Appointments) puts «By customer · equal to · Yes» on its «Only
@@ -60,7 +60,7 @@ async function triggerOf(page: Page, id: string): Promise<void> {
   await expect(shown(page).locator('[data-testid="flow-trigger-filter-value-0"]')).toBeVisible();
 }
 
-/** Opens its «Ask the assistant» step, empties the «Customer» its app fixes on «Book an appointment» and saves. */
+/** Opens its «Ask the agent» step, empties the «Customer» its app fixes on «Book an appointment» and saves. */
 async function emptyTheCustomerAndSave(page: Page): Promise<void> {
   await shown(page).locator('[data-testid="flow-step-open-s10"]').click();
   for (let pill = 0; pill < 2; pill += 1) {

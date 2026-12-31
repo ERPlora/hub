@@ -4,7 +4,7 @@
 // provider (assistant-provider.ts, started by this spec; the SaaS seeded with it, README «El asistente») and Meta's
 // Graph (README «WhatsApp»).
 // The owner turned «Book a table» on before its app fixed whose card its assistant acts for (hub#447) and before it left
-// out the inbox's old messages: its «Ask the assistant» step (`s10`) has no fixed data, its «Only when…» has no
+// out the inbox's old messages: its «Ask the agent» step (`s10`) has no fixed data, its «Only when…» has no
 // `source` and it is «New version». Nothing waits for the owner: Automatizaciones shows no notice for it, its editor
 // shows the condition and the fixed data its app puts on it as set by its app (never to take off from there, and saved
 // untouched they are written), an old message of the inbox starts nothing, and when a

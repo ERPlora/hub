@@ -6,7 +6,6 @@ import pytest
 
 from apps.agent import tools
 from apps.agent.gateway import Call
-from apps.agent.models import Assignment
 from apps.agent.task import Task
 from apps.task.models import Task as Todo
 from base.operations_told import MAX_CHARS
@@ -23,7 +22,6 @@ LIST = "task.task.list"
 @pytest.fixture(autouse=True)
 def working(in_business_a, operations_catalog):
     with_replies(1000)
-    Assignment.objects.create(app="flow")
 
 
 def task(*names: str | None) -> Task:

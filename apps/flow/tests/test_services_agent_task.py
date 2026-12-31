@@ -1,10 +1,9 @@
-"""The «Ask the assistant» step is the agent's work (WORKBOOK FLOW-F38, F39): without the agent it does not run and the
+"""The «Ask the agent» step is the agent's work (WORKBOOK FLOW-F38, F39): without the agent it does not run and the
 history says why; what it does is signed by the agent and still belongs to the run, so an automation never starts itself."""
 
 import pytest
 from live.models import OutboxEvent
 
-from apps.agent.models import Assignment
 from apps.flow.apps import RUN_ACTOR
 from apps.flow.models import Flow, FlowRun, Question
 from apps.pricing.models import PriceList
@@ -42,7 +41,7 @@ def turn_off_the_agent() -> None:
 WITHOUT = {
     "plan": (lambda hub: put_to_work(hub, replies=0), "flow.agent_not_in_plan", "Sube de plan"),
     "demo": (lambda hub: Hub.objects.filter(pk=hub.pk).update(is_demo=True), "flow.agent_not_in_plan", "una demo no tiene agente"),
-    "not assigned": (lambda hub: Assignment.objects.all().delete(), "flow.agent_not_assigned", "no está asignado a Automatizaciones"),
+    "not assigned": (lambda hub: run("agent.assignment.unassign", {"app": "flow"}, ctx_for("hub_owner")), "flow.agent_not_assigned", "no está asignado a Automatizaciones"),
     "off": (lambda hub: turn_off_the_agent(), "flow.agent_off", "está apagada"),
 }
 

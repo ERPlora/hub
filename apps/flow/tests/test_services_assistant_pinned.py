@@ -1,4 +1,4 @@
-"""Fixed data of an «Ask the assistant» step (WORKBOOK FLOW-F37, FLOW-F38, FLOW-F29).
+"""Fixed data of an «Ask the agent» step (WORKBOOK FLOW-F37, FLOW-F38, FLOW-F29).
 
 A step's tool may get data the automation fixes (``pinned``: ``{tool: {input: value}}``), filled in when it runs with
 the same data as the prompt: the assistant never sees them and cannot change nor leave them out — what it sends for
@@ -256,7 +256,7 @@ def test_a_step_without_fixed_data_is_saved_as_before():
     [
         (
             {UPDATE: {"on_behalf_of": "input.customer"}},
-            "“Change a reservation” has fixed data but the assistant may not use it: add it to what it may "
+            "“Change a reservation” has fixed data but the agent may not use it: add it to what it may "
             "use or remove its fixed data.",
         ),
         (
@@ -292,7 +292,7 @@ def test_fixed_data_of_a_tool_it_may_not_use_is_not_saved_on_a_change_either():
     [
         ("steps.s2.id", "Step 1 reads “2. Find a customer by phone › Id”, which no earlier step leaves."),
         ("{{steps.s2.id}}", "Step 1 reads “2. Find a customer by phone › Id”, which no earlier step leaves."),
-        ("steps.s1.text", "Step 1 reads “1. Ask the assistant › Text”, which no earlier step leaves."),
+        ("steps.s1.text", "Step 1 reads “1. Ask the agent › Text”, which no earlier step leaves."),
         ("{{secret.KEY}}", "Step 1 reads “Secret “KEY””: a secret or the call's key only go in “Call another system”."),
     ],
 )

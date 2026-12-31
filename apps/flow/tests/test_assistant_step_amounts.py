@@ -1,4 +1,4 @@
-"""What the assistant of an «Ask the assistant» step reads of an amount: in the business's currency, as the screens
+"""What the assistant of an «Ask the agent» step reads of an amount: in the business's currency, as the screens
 write it, after a read and after the yes to a change alike; never the cents an app keeps it in."""
 
 import json

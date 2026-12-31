@@ -1,4 +1,4 @@
-"""What the «Ask the assistant» step leaves for the next steps is only what the assistant hands over with its ``answer``
+"""What the «Ask the agent» step leaves for the next steps is only what the assistant hands over with its ``answer``
 tool, never what it says to itself around it (FLOW-F38)."""
 
 import json

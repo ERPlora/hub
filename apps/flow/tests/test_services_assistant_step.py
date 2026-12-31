@@ -1,4 +1,4 @@
-"""The «Ask the assistant» step (WORKBOOK FLOW-F37, F38, F39).
+"""The «Ask the agent» step (WORKBOOK FLOW-F37, F38, F39).
 
 The gateway is erplora.com's door of the agent, who does the step (``POST /internal/agent/turn``), served on
 127.0.0.1 by ``base.tests.fake_gateway``: the Hub calls it with its real network code, signed. The request that reaches
@@ -347,7 +347,7 @@ def test_the_history_names_the_change_no_longer_granted_in_the_reader_s_language
     worker.request("flow.question.answer", {"id": str(question.id), "approve": True})
     assert "«Crear una tarea»" in FlowRun.objects.get(pk=ran.id).error_message
     [row] = run("flow.run.list", {"flow_id": str(flow.id)}, ctx_for(language="en")).rows
-    assert row.error_message == "“Create a task” is no longer allowed or available, so the assistant's change was not made."
+    assert row.error_message == "“Create a task” is no longer allowed or available, so the agent's change was not made."
 
 
 def test_a_yes_to_a_change_whose_action_no_longer_exists_says_so_with_no_technical_name(gateway, clock, worker):
@@ -363,7 +363,7 @@ def test_a_yes_to_a_change_whose_action_no_longer_exists_says_so_with_no_technic
     worker.request("flow.question.answer", {"id": str(question.id), "approve": True})
     failed = FlowRun.objects.get(pk=ran.id)
     assert failed.error_code == "flow.not_allowed"
-    assert failed.error_message == "Esa acción ya no está permitida o disponible, así que el cambio del asistente no se ha hecho."
+    assert failed.error_message == "Esa acción ya no está permitida o disponible, así que el cambio del agente no se ha hecho."
 
 
 @pytest.mark.parametrize(("language", "label"), [("en", "“Delete · Customers (tag)”"), ("es", "«Borrar · Clientes (tag)»")])

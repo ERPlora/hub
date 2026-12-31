@@ -287,7 +287,7 @@ async function run(): Promise<void> {
   try {
     const ran = await runNow.run({ id: props.flow.id }, props.flow.id);
     if (ran.status === 'failed') say(withAdvice(t('flow.editor.ranFailed', { message: ran.error_message }), ran.error_code, phrasing.value), ran.id);
-    // A run parked on «Ask the assistant» waits for the assistant, not for another system (FLOW-F38).
+    // A run parked on «Ask the agent» waits for the assistant, not for another system (FLOW-F38).
     else if (ran.status === 'calling' && doc.value.steps[ran.step_index]?.kind === 'assistant') toastSuccess(t('flow.editor.ranThinking'));
     else toastSuccess(t(RAN_NOTICE[ran.status] ?? 'flow.editor.ran'));
   } catch (failure) {

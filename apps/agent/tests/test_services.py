@@ -1,4 +1,4 @@
-"""The owner assigns the agent to an app or removes it."""
+"""The agent works in every app that gives it work, and the owner removes it from one or assigns it again."""
 
 import pytest
 from live.errors import AppInactive, InvalidPayload, PermissionDenied
@@ -7,13 +7,15 @@ from live.models import OutboxEvent
 from apps.agent.models import Assignment
 from base.tenancy.context import use_hub
 
-from .conftest import HUB_DB, ctx_for, run, turn_off
+from .conftest import HUB_DB, B, ctx_for, run, turn_off
 
+#: The apps that give the agent work today.
+EVERY = {"flow", "whatsapp_inbox"}
 ASSIGN, UNASSIGN = "agent.assignment.assign", "agent.assignment.unassign"
 
 
-def assigned() -> list[str]:
-    return list(Assignment.objects.values_list("app", flat=True))
+def assigned() -> set[str]:
+    return {row.app for row in run("agent.assignment.list").rows if row.assigned}
 
 
 def events() -> list[tuple[str, dict]]:
@@ -21,22 +23,23 @@ def events() -> list[tuple[str, dict]]:
 
 
 @HUB_DB
-def test_it_is_assigned_to_an_app_and_removed_with_their_events():
-    answer = run(ASSIGN, {"app": "flow"})
-    assert (answer.app, answer.active, answer.assigned) == ("flow", True, True)
-    assert assigned() == ["flow"]
-    assert run(UNASSIGN, {"app": "flow"}).assigned is False
-    assert assigned() == []
-    assert events() == [("agent.assignment.assigned", {"app": "flow"}), ("agent.assignment.unassigned", {"app": "flow"})]
+def test_it_works_in_every_app_that_gives_it_work_until_it_is_removed():
+    assert assigned() == EVERY
+    answer = run(UNASSIGN, {"app": "flow"})
+    assert (answer.app, answer.active, answer.assigned) == ("flow", True, False)
+    assert assigned() == EVERY - {"flow"}
+    assert run(ASSIGN, {"app": "flow"}).assigned is True
+    assert assigned() == EVERY
+    assert events() == [("agent.assignment.unassigned", {"app": "flow"}), ("agent.assignment.assigned", {"app": "flow"})]
 
 
 @HUB_DB
 def test_doing_it_again_changes_and_tells_nothing():
-    run(ASSIGN, {"app": "flow"})
     assert run(ASSIGN, {"app": "flow"}).assigned is True
+    assert events() == []
     run(UNASSIGN, {"app": "flow"})
     assert run(UNASSIGN, {"app": "flow"}).assigned is False
-    assert len(events()) == 2
+    assert len(events()) == 1
 
 
 @HUB_DB
@@ -47,19 +50,17 @@ def test_an_app_with_no_work_for_it_is_refused(operation, app):
         run(operation, {"app": app})
     assert caught.value.code == "agent.no_work"
     assert set(caught.value.fields) == {"app"}
-    assert assigned() == []
+    assert assigned() == EVERY
 
 
 @HUB_DB
-def test_an_app_that_is_off_is_not_assigned_but_can_be_removed():
-    run(ASSIGN, {"app": "flow"})
+def test_an_app_that_is_off_is_not_assigned_again_but_can_be_removed():
     turn_off("flow")
-    turn_off("whatsapp_inbox")
+    assert run(UNASSIGN, {"app": "flow"}).assigned is False
     with pytest.raises(AppInactive) as caught:
-        run(ASSIGN, {"app": "whatsapp_inbox"}, ctx_for(language="es"))
-    assert "WhatsApp" in caught.value.message
-    run(UNASSIGN, {"app": "flow"})
-    assert assigned() == []
+        run(ASSIGN, {"app": "flow"}, ctx_for(language="es"))
+    assert "Automatizaciones" in caught.value.message
+    assert assigned() == EVERY - {"flow"}
 
 
 @HUB_DB
@@ -71,6 +72,7 @@ def test_a_manager_does_not_decide_it(operation):
 
 @HUB_DB
 def test_one_business_s_choice_stays_in_it(hub_b):
-    run(ASSIGN, {"app": "flow"})
+    run(UNASSIGN, {"app": "flow"})
     with use_hub(hub_b):
-        assert assigned() == []
+        assert run("agent.assignment.list", ctx=ctx_for(scope=B)).rows
+        assert not Assignment.objects.exists()

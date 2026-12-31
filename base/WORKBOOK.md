@@ -6002,7 +6002,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   el nombre que le da `base/platform_screens.py`, y las del menú de cada app encendida;
   `base/tests/test_assistant_screen_links.py`), lo que sabe del negocio (`base/assistant/business_facts.py`: país,
   zona y hora de allí con los siete días siguientes por su nombre (`clock`, que llevan también las instrucciones del
-  paso «Pedírselo al asistente» de Automatizaciones, FLOW-F38), el idioma del negocio y el de «Mi perfil» de la
+  paso «Pedírselo al agente» de Automatizaciones, FLOW-F38), el idioma del negocio y el de «Mi perfil» de la
   persona (`base.profile.get`), sector, apps
   encendidas (`APPS_ON`: una línea por app con su nombre, su identificador y su `summary`), con `base.administer_hub` el plan de la foto con las apps que cuenta, `activation.chosen_on` contra
   `plan.max_apps`, y los ajustes de cada app encendida que los declara en `assistant_settings` de su `LiveAppConfig`

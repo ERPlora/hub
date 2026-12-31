@@ -1,7 +1,7 @@
 """A factory recipe's safety fix reaches the automations already built from it, without waiting for the owner
 (WORKBOOK FLOW-F36, FLOW-F37, FLOW-F38, FLOW-F29).
 
-The data an app fixes on the «Ask the assistant» step of its recipe (``pinned``) are fixed on that step of every
+The data an app fixes on the «Ask the agent» step of its recipe (``pinned``) are fixed on that step of every
 automation built from it, whenever it was built: when the assistant is asked, when a change it proposed gets its yes
 (also one proposed before the fix), when the automation is read (the editor shows them under «Fixed data») and when
 it is copied. What the owner fixed themselves on that step stays (the assistant does not choose it either), and what
@@ -50,7 +50,7 @@ THEIRS = {CANCEL: {"on_behalf_of": "input.customer"}, UPDATE: {"on_behalf_of": "
 
 
 def table(pinned: dict | None = None, prompt: str = "Help the guest {{input.name}}") -> dict:
-    """A recipe whose «Ask the assistant» step (``s9``, «Ask me first») may cancel or change a reservation."""
+    """A recipe whose «Ask the agent» step (``s9``, «Ask me first») may cancel or change a reservation."""
     step = {"id": "s9", "kind": "assistant", "prompt": prompt, "tools": [CANCEL, UPDATE]}
     if pinned is not None:
         step["pinned"] = pinned

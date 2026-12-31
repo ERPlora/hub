@@ -274,7 +274,7 @@
       "runSaveFirst": "Guárdala primero: «Ejecutar ahora» ejecuta lo guardado.",
       "ranCalling": "Se ejecutó y está llamando a otro sistema: mírala en Historial.",
       "ranAsking": "Se ejecutó y espera una respuesta en «Esperan tu respuesta».",
-      "ranThinking": "Se ha ejecutado y el asistente está en ello: míralo en Historial.",
+      "ranThinking": "Se ha ejecutado y el agente está en ello: míralo en Historial.",
       "notBrought": "La última vez que pasó {event} no trajo datos que lee esta automatización: revisa los marcados."
     },
     "trigger": {
@@ -338,7 +338,7 @@
         "message": "Enviar un mensaje",
         "http": "Llamar a otro sistema",
         "ask": "Preguntar antes a alguien",
-        "assistant": "Pedírselo al asistente"
+        "assistant": "Pedírselo al agente"
       },
       "remove": "Quitar este paso",
       "reorder": "Arrastra para ordenar",
@@ -411,8 +411,8 @@
         "noHttp": "Llamar a otro sistema",
         "ask": "Preguntar: {title}",
         "noAsk": "Preguntar antes a alguien",
-        "assistant": "Pedírselo al asistente: {prompt}",
-        "noAssistant": "Pedírselo al asistente"
+        "assistant": "Pedírselo al agente: {prompt}",
+        "noAssistant": "Pedírselo al agente"
       },
       "options": {
         "toggle": "Más opciones",
@@ -466,7 +466,7 @@
         "skipped": "Se saltaría: no se cumple su «Solo si…»",
         "would_call": "Llamaría a {host} con esto",
         "would_ask": "Preguntaría a {who} y esperaría hasta {n} hora | Preguntaría a {who} y esperaría hasta {n} horas",
-        "would_ask_assistant": "Se lo pediría al asistente: {prompt}"
+        "would_ask_assistant": "Se lo pediría al agente: {prompt}"
       },
       "empty": "Saldría vacío: {fields}",
       "unknown": "Sale de un paso anterior que no ha corrido: {fields}",
@@ -502,7 +502,7 @@
         "cancelled": "Cancelada",
         "calling": "Llamando a otro sistema",
         "asking": "Esperando una respuesta",
-        "thinking": "Esperando al asistente"
+        "thinking": "Esperando al agente"
       },
       "log": {
         "done": "Hizo: {action}",
@@ -522,12 +522,12 @@
         "answeredYes": "{who} contestó que sí",
         "answeredNo": "{who} contestó que no",
         "expired": "Nadie contestó a tiempo",
-        "thinking": "Se lo ha pedido al asistente; contesta en un momento.",
-        "assistantUsed": "El asistente ha usado «{action}».",
-        "assistantRefused": "El asistente ha intentado «{action}», que no lo ha aceptado.",
-        "assistantAnswered": "El asistente ha contestado:",
-        "assistantProposed": "El asistente quiere «{action}»: espera un sí hasta el {date}.",
-        "assistantPinnedEmpty": "El asistente ha intentado «{action}», pero {fields}, que fija este paso, estaba vacío: no se ha hecho."
+        "thinking": "Se lo ha pedido al agente; contesta en un momento.",
+        "assistantUsed": "El agente ha usado «{action}».",
+        "assistantRefused": "El agente ha intentado «{action}», que no lo ha aceptado.",
+        "assistantAnswered": "El agente ha contestado:",
+        "assistantProposed": "El agente quiere «{action}»: espera un sí hasta el {date}.",
+        "assistantPinnedEmpty": "El agente ha intentado «{action}», pero {fields}, que fija este paso, estaba vacío: no se ha hecho."
       },
       "advice": {
         "flow__not_allowed": "Abre Permisos y concédele lo que necesita.",
@@ -559,7 +559,7 @@
       "retriedStopped": "Reanudada: terminó, no se cumplía la condición.",
       "retriedCalling": "Reanudada: está llamando a otro sistema. Mira aquí cómo sigue.",
       "retriedAsking": "Reanudada: espera una respuesta en «Esperan tu respuesta».",
-      "retriedThinking": "Reanudada: el asistente está en ello. Mira aquí cómo sigue.",
+      "retriedThinking": "Reanudada: el agente está en ello. Mira aquí cómo sigue.",
       "retriedFailed": "Se reanudó y volvió a pararse por un error: {message}"
     },
     "events": {
@@ -4539,7 +4539,7 @@
     "assistant": {
       "prompt": "Qué le pides",
       "tools": "Qué puede usar",
-      "toolsHint": "Solo consultas y acciones que el asistente puede usar; cada una es un permiso que das en «Permisos».",
+      "toolsHint": "Solo consultas y acciones que el agente puede usar; cada una es un permiso que das en «Permisos».",
       "addTool": "Añadir una consulta o una acción",
       "chooseTool": "Elige una",
       "noTools": "Nada todavía: solo puede contestar con palabras.",
@@ -4557,11 +4557,11 @@
       "answerHint": "Los pasos de después pueden insertar «Texto», lo que ha contestado.",
       "askFirst": "Solo tras el sí de alguien que también puede hacerlo: {actions}.",
       "pinned": "Datos fijos",
-      "noPins": "Ninguno: el asistente rellena todos los datos.",
+      "noPins": "Ninguno: el agente rellena todos los datos.",
       "addPin": "Fijar un dato",
       "choosePin": "Elige un dato",
       "removePin": "Quitar «{datum}»",
-      "pinnedHint": "El asistente no los ve ni puede cambiarlos: se rellenan al pedírselo, y una herramienta con un dato fijo vacío no se usa.",
+      "pinnedHint": "El agente no los ve ni puede cambiarlos: se rellenan al pedírselo, y una herramienta con un dato fijo vacío no se usa.",
       "toolOff": "«{action}» es de {app}, que está apagada en este negocio: enciéndela en Apps o quítala."
     }
   }

@@ -7,7 +7,6 @@ from live.models import OutboxEvent
 
 from apps.agent import gateway as doors
 from apps.agent import turn
-from apps.agent.models import Assignment
 from apps.agent.task import Conversation, Task
 from apps.task.models import Task as Todo
 from base import outbound
@@ -18,7 +17,7 @@ from base.tests.agent_turns import (
 from base.tests.fake_gateway import gateway
 from control.models.hubs import Hub
 
-from .conftest import HUB_DB, A, in_business_a, turn_off, with_replies
+from .conftest import HUB_DB, A, in_business_a, run, turn_off, with_replies
 
 __all__ = ["gateway", "in_business_a", "no_agent_pauses", "operations_catalog", "written_catalog"]
 
@@ -31,7 +30,6 @@ WORK = Task(app="flow", language="en", instructions="Do what is asked.")
 @pytest.fixture(autouse=True)
 def working(in_business_a):
     with_replies(1000)
-    Assignment.objects.create(app="flow")
 
 
 def worked(task: Task = WORK, **more):
@@ -128,7 +126,7 @@ def test_a_spent_month_runs_nothing_and_says_so(gateway):
     [
         (lambda: with_replies(0), "agent.not_in_plan"),
         (lambda: Hub.objects.filter(slug=A.key).update(is_demo=True), "agent.not_in_plan"),
-        (lambda: Assignment.objects.all().delete(), "agent.not_assigned"),
+        (lambda: run("agent.assignment.unassign", {"app": "flow"}), "agent.not_assigned"),
         (lambda: turn_off("agent"), "app_inactive"),
     ],
     ids=["plan", "demo", "not assigned", "off"],

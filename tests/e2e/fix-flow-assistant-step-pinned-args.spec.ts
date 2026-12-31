@@ -1,4 +1,4 @@
-// Fixed data of «Ask the assistant», end to end with its real dependencies: the Hub of this stack, its SaaS's gateway
+// Fixed data of «Ask the agent», end to end with its real dependencies: the Hub of this stack, its SaaS's gateway
 // and, behind it, the e2e's provider
 // (assistant-provider.ts; the SaaS seeded with it, README «El asistente»). Lucía writes; Marta, another guest, has a
 // real reservation. In the editor the step may «Cancel a reservation» and fixes its «On behalf of the customer» to
@@ -54,14 +54,14 @@ for (const viewport of VIEWPORTS) {
       await expect(editor.locator('[data-testid=flow-assistant-pinned-s1]')).toHaveCount(0);
       await pick(page, 'flow-assistant-addtool-s1', 'Cancel a reservation', 'Cancel a reservation');
       // FLOW-F37: nothing fixed yet; then «On behalf of the customer», fixed to Lucía's card.
-      await expect(editor.locator('[data-testid=flow-assistant-nopins-s1]')).toHaveText('None: the assistant fills in every datum itself.');
+      await expect(editor.locator('[data-testid=flow-assistant-nopins-s1]')).toHaveText('None: the agent fills in every datum itself.');
       await pick(page, 'flow-assistant-addpin-s1', 'behalf', 'On behalf of the customer');
       const pin = `flow-assistant-pin-s1-${CANCEL}-on_behalf_of`;
       await expect(editor.locator(`[data-testid="${pin}"]`)).toContainText('Cancel a reservation › On behalf of the customer');
       await editor.locator(`[data-testid="${pin}-text-0"]`).fill(writer.card);
       await expect(editor.locator('[data-testid=flow-assistant-nopins-s1]')).toHaveCount(0);
       await expect(editor.locator('[data-testid=flow-assistant-pinnedhint-s1]')).toHaveText(
-        'The assistant never sees them nor can change them: they are filled in when it is asked, and a tool whose fixed datum is empty is not used.',
+        'The agent never sees them nor can change them: they are filled in when it is asked, and a tool whose fixed datum is empty is not used.',
       );
       await editor.locator('[data-testid=flow-assistant-pinnedhint-s1]').scrollIntoViewIfNeeded();
       await noHorizontalScroll(page, viewport.label);
@@ -76,7 +76,7 @@ for (const viewport of VIEWPORTS) {
       await editor.locator(`[data-testid="flow-assistant-pin-s1-${UPDATE}-on_behalf_of-text-0"]`).fill('{{input.customer}}');
       await editor.locator('[data-testid=flow-editor-tab-test]').click();
       const tried = editor.locator('[data-testid=flow-test-step-s1]');
-      await expect(tried).toContainText('Would ask the assistant');
+      await expect(tried).toContainText('Would ask the agent');
       const fixed = tried.locator(`[data-testid="flow-test-pinned-s1-${CANCEL}-on_behalf_of"]`);
       await expect(fixed.locator('span')).toHaveText(['Cancel a reservation › On behalf of the customer', lucia]);
       await expect(tried).not.toContainText(writer.card);

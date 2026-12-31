@@ -38,7 +38,7 @@ ASK_FIRST_ONLY = _("“%(name)s” needs a person's yes first: choose “Ask me 
 HIGH_RISK_CODE = "flow.high_risk"
 NO_SECRET = _("There is no secret called “%(name)s”.")
 BAD_HTTP_GRANT = _("“%(name)s” is no address this automation can be allowed to call.")
-NOT_FOR_THE_ASSISTANT = _("The assistant cannot use “%(name)s”.")
+NOT_FOR_THE_ASSISTANT = _("The agent cannot use “%(name)s”.")
 
 
 def _app_name(label: str) -> str:
@@ -99,7 +99,7 @@ def _tool_problem(scope: Scope, name: str, *, asking: bool) -> tuple[str, str] |
 
 
 def _assistant_problems(scope: Scope, step: Any) -> dict[str, tuple[str, str]]:
-    """``{field: (code, message)}`` of an «Ask the assistant» step: the first tool it may not use, its fixed data and
+    """``{field: (code, message)}`` of an «Ask the agent» step: the first tool it may not use, its fixed data and
     its notice to wait."""
     found = {}
     tools = (_tool_problem(scope, name, asking=step.mode == "ask") for name in step.tools)

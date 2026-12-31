@@ -461,7 +461,7 @@ charge it or void it there first.".
 Involved: ONLINE_BOOKING-F05
 
 ### APPOINTMENT-F06 The customer cancels or moves their own appointment
-<!-- from WORKBOOK.md sha256:e5957acaaaa0 -->
+<!-- from WORKBOOK.md sha256:304b4a018cb9 -->
 Status: done
 Actor: customer (through WhatsApp or online booking)
 Screen: none
@@ -477,7 +477,7 @@ Steps:
 6. Doing it on behalf of the customer does not give more permissions: whoever notes it down only changes
    the appointments they could already change (an employee, their own, and they do not hand them over to
    a colleague). A person of the team can cancel outside the policy; an automation, never.
-7. An automation only cancels if it asks first: an **Ask the assistant** step with "Ask me first" that is allowed to,
+7. An automation only cancels if it asks first: an **Ask the agent** step with "Ask me first" that is allowed to,
    after a yes from someone who can change any professional's appointments; then it works on anyone's appointment,
    under the same policy (FLOW-F28, FLOW-F38). Without that question, it cannot. The exception is the **Cancel**
    button of the reminder (APPOINTMENT-F30, WHATSAPP_INBOX-F39): it is not an automation interpreting what the

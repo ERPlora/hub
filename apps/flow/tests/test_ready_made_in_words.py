@@ -1,5 +1,5 @@
 """What the owner reads of a ready-made automation in the editor is in words, in every language of the Hub (FLOW-F36,
-FLOW-F38): the instruction of «Ask the assistant» names what it speaks of without the names the code keeps («fill in
+FLOW-F38): the instruction of «Ask the agent» names what it speaks of without the names the code keeps («fill in
 `for_the_team`»), and a value a condition compares a datum with is one of the list the editor names that datum's
 values by («Source not equal to WhatsApp», never «whatsapp»). Every installed app's recipes are read, on or off
 (hub#3019)."""

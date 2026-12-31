@@ -8,8 +8,7 @@ Para qué: que el cliente pida, cambie o anule su cita o su mesa escribiendo por
 
 ## Punto de partida
 
-- El número conectado (`whatsapp-inbox.md`) y Automatizaciones, con un plan que incluye el agente y el agente asignado a
-  Automatizaciones (AGENT-F01).
+- El número conectado (`whatsapp-inbox.md`) y Automatizaciones, con un plan que incluye el agente.
 - Para las citas, una peluquería con su agenda (`salon-setup.md`); para las mesas, un restaurante con Reservas
   (`restaurant-reservations.md`).
 

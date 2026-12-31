@@ -43,12 +43,12 @@ def test_openapi_matches_the_spa_route_map(client):
 
 
 @HUB_DB
-def test_the_owner_assigns_it_and_reads_it_back(owner):
-    assert post(owner, "/agent/assignments", {"app": "flow"}).json()["assigned"] is True
-    rows = get(owner, "/agent/assignments").json()["rows"]
-    assert {row["app"]: row["assigned"] for row in rows} == {"flow": True, "whatsapp_inbox": False}
-    assert get(owner, "/agent/prohibitions").json()["groups"]
+def test_the_owner_removes_it_reads_it_back_and_assigns_it_again(owner):
     assert post(owner, "/agent/assignments/unassign", {"app": "flow"}).json()["assigned"] is False
+    rows = get(owner, "/agent/assignments").json()["rows"]
+    assert {row["app"]: row["assigned"] for row in rows} == {"flow": False, "whatsapp_inbox": True}
+    assert get(owner, "/agent/prohibitions").json()["groups"]
+    assert post(owner, "/agent/assignments", {"app": "flow"}).json()["assigned"] is True
 
 
 @HUB_DB

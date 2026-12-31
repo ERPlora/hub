@@ -23,7 +23,7 @@ from apps.flow.words import yes_no_words
 from .event_data import brought
 from .reads import VIEW
 
-#: What needs a person in front that an automation may still be granted, only for an «Ask the assistant» step that
+#: What needs a person in front that an automation may still be granted, only for an «Ask the agent» step that
 #: asks first: cancelling a booking a customer asks to cancel, done once someone who may cancel it says yes (Zapier's
 #: Human in the Loop and n8n's human review gate the step that cannot be undone; Fresha's AI Concierge cancels within
 #: the business's policy). Never what is done in person, money, fiscal records nor erasing.
@@ -161,7 +161,7 @@ def catalog_operations(scope: Scope) -> dict[str, Operation]:
 
 
 def ask_first_catalog(scope: Scope) -> dict[str, Operation]:
-    """What an «Ask the assistant» step that asks first may be granted and offered: the catalog and ``ASK_FIRST``."""
+    """What an «Ask the agent» step that asks first may be granted and offered: the catalog and ``ASK_FIRST``."""
     return {
         name: op
         for name, op in grantable_operations(scope).items()
@@ -170,7 +170,7 @@ def ask_first_catalog(scope: Scope) -> dict[str, Operation]:
 
 
 def asked_first(steps: list[dict]) -> set[str]:
-    """The tools of the steps that ask first («Ask me first», the default of «Ask the assistant»)."""
+    """The tools of the steps that ask first («Ask me first», the default of «Ask the agent»)."""
     return {
         str(name)
         for step in steps

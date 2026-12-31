@@ -29,12 +29,18 @@ USAGE_UNREAD = _("The agent's replies of this month could not be read now.")
 
 
 def is_assigned(app: str) -> bool:
-    return Assignment.objects.filter(app=app).exists()
+    return app in _assigned()
+
+
+def _assigned() -> set[str]:
+    """The apps that give the agent work, on or off, but those the business removed it from."""
+    removed = Assignment.objects.filter(assigned=False).values_list("app", flat=True)
+    return {config.label for config in apps_with_work()} - set(removed)
 
 
 def assignment(ctx: OperationContext, config: Any) -> dict:
     """The app ``config`` as the agent's screen shows it, in the language of ``ctx``."""
-    return _shown(ctx, config, active=active_apps(ctx.scope), assigned={config.label} if is_assigned(config.label) else set())
+    return _shown(ctx, config, active=active_apps(ctx.scope), assigned=_assigned())
 
 
 def _shown(ctx: OperationContext, config: Any, *, active: frozenset[str], assigned: set[str]) -> dict:
@@ -68,7 +74,7 @@ def _shown(ctx: OperationContext, config: Any, *, active: frozenset[str], assign
     ),
 )
 def list_assignments(ctx: OperationContext, data: AssignmentListIn) -> dict:
-    assigned = set(Assignment.objects.values_list("app", flat=True))
+    assigned = _assigned()
     active = active_apps(ctx.scope)
     return {"rows": [_shown(ctx, config, active=active, assigned=assigned) for config in apps_with_work()]}
 

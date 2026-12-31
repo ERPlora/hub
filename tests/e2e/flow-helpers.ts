@@ -316,7 +316,7 @@ export async function saveGrantAndSwitchOn(page: Page): Promise<string> {
 export async function runNowAsksTheAssistant(page: Page): Promise<void> {
   await shown(page).locator('[data-testid=flow-editor-run]').click();
   await confirmDialog(page, 'Run it now?');
-  await expect(toastSaying(page, 'the assistant is on it')).toBeVisible();
+  await expect(toastSaying(page, 'the agent is on it')).toBeVisible();
 }
 
 /** The run of the history that says `status`, opened. */

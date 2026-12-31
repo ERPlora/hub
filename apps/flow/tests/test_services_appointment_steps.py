@@ -135,7 +135,7 @@ def test_a_step_granted_confirming_or_editing_changes_any_professionals_appointm
     assert (beas.status, beas.notes) == ("confirmed", "Bring the photo")
 
 
-# ── «Ask the assistant» (FLOW-F28, FLOW-F38) ─────────────────────────────────────────────────────────
+# ── «Ask the agent» (FLOW-F28, FLOW-F38) ─────────────────────────────────────────────────────────
 
 
 def test_the_assistant_on_its_own_books_with_any_professional(gateway, worker, salon):

@@ -1,4 +1,4 @@
-"""The task an «Ask the assistant» step gives the agent (``apps.agent.turn``; FLOW-F38): what it may use and what it is
+"""The task an «Ask the agent» step gives the agent (``apps.agent.turn``; FLOW-F38): what it may use and what it is
 told. The agent works on it for Automations, in the chain of the run that asks it."""
 
 from live.context import OperationContext

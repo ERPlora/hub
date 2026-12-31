@@ -1,7 +1,7 @@
 """A run parked on something outside the Hub goes out as its own business, whichever way the worker reaches it
 (FLOW-F27, F37, F38).
 
-«Ask the assistant» and «Call another system» park their run with its wait already over (``resume_at`` = now): nobody
+«Ask the agent» and «Call another system» park their run with its wait already over (``resume_at`` = now): nobody
 holds it yet. Two ways reach it: the outbox relay (``flow.run.parked`` → ``flow.run.call``) and the sweep
 (``flow.run.resume_due``, in the first minute after the worker learns that a run waits), which is also what sends again
 a step whose process died. Here they go as production does:
@@ -69,8 +69,7 @@ def tick(hub_a, hub_b, worker_visits):
     is never sooner than the next minute. The second, past that minute, runs it if a run waits. The first pass, here,
     writes each hub's schedule (each task due at its next time), as a process that just started."""
     start = timezone.now()
-    with use_hub(hub_b):
-        put_to_work(hub_b)
+    put_to_work(hub_b)
     with use_control():
         for hub in (hub_a, hub_b):
             seen(hub, start)

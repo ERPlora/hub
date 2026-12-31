@@ -1,7 +1,7 @@
 """Cancelling a booking only with a person's yes first (WORKBOOK FLOW-F12, FLOW-F28, FLOW-F37, FLOW-F38).
 
 What needs a person in front (``ai.risk == "high"``) is never an automation's, with one exception the market makes:
-cancelling a reservation may be granted to an «Ask the assistant» step that asks first («Ask me first»), so a guest
+cancelling a reservation may be granted to an «Ask the agent» step that asks first («Ask me first»), so a guest
 who writes «cancel my table» gets it done once a person says yes (Zapier's Human in the Loop
 and n8n's human review gate the irreversible step; Odoo's approval rules gate a button behind an allowed group;
 Fresha's AI Concierge cancels within the business's cancellation policy). Never on its own, never as a plain step,

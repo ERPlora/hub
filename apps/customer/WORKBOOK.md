@@ -1016,7 +1016,7 @@ Pasos:
    lista de clientes por la API con el día del cumpleaños.
 2. Salen las fichas cuyo cumpleaños cae ese día: el mismo mes y el mismo día, sea cual sea el año, también un cumpleaños
    guardado sin año. «Hoy» es el día del negocio, en su huso horario.
-3. Una automatización que arranca cada día (FLOW-F10) con un paso «Pedírselo al asistente» que puede usar la lista de
+3. Una automatización que arranca cada día (FLOW-F10) con un paso «Pedírselo al agente» que puede usar la lista de
    clientes (FLOW-F37) encuentra así a quién felicitar.
 Entra: el día (`birthday_on`, una fecha cuyo año no cuenta) y, si hace falta, la búsqueda, los demás filtros, el orden y
 las páginas de la lista (CUSTOMER-F02). La exportación a CSV por la API admite el mismo filtro (CUSTOMER-F09).

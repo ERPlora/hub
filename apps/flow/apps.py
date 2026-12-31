@@ -45,7 +45,7 @@ class FlowConfig(LiveAppConfig):
     )
     # A salon and a restaurant both automate their follow-ups and their opening and closing chores.
     verticals = ["hair_salon", "restaurant"]
-    # The agent does the «Ask the assistant» steps. Other apps' actions and reads are called by their operation's name,
+    # The agent does the «Ask the agent» steps. Other apps' actions and reads are called by their operation's name,
     # never by their models: an automation that names an app that is off fails with its reason, visible in its history.
     requires = ["agent"]
     # What another app's reaction records in answer to a run's work keeps the run's actor (base.relay passes it on), so

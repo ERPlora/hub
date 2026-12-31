@@ -1,5 +1,5 @@
 """What Automations answers reaches the assistant's model by the words its screens say, never by the code: what an action
-of the catalogue adds as a step, each step of «Try it» and what it would do there, the data an «Ask the assistant» step
+of the catalogue adds as a step, each step of «Try it» and what it would do there, the data an «Ask the agent» step
 fixes, the data of the change a question asks about, and who a question is asked of and what a no or a silence does."""
 
 import json
@@ -18,7 +18,7 @@ STEP_KINDS = {
     "delay": "Esperar",
     "http": "Llamar a otro sistema",
     "ask": "Preguntar antes a alguien",
-    "assistant": "Pedírselo al asistente",
+    "assistant": "Pedírselo al agente",
 }
 OUTCOMES = {
     "high_risk": "Necesita a una persona delante: una automatización no puede hacerlo",
@@ -33,7 +33,7 @@ OUTCOMES = {
     "skipped": "Se saltaría: no se cumple su «Solo si…»",
     "would_call": "Llamaría a otro sistema con esto",
     "would_ask": "Preguntaría y esperaría la respuesta",
-    "would_ask_assistant": "Se lo pediría al asistente",
+    "would_ask_assistant": "Se lo pediría al agente",
 }
 FIELD_KINDS = {
     "text": "Texto",
