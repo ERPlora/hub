@@ -96,6 +96,7 @@ class _Given:
         self.ctx, self.op, self.defs = ctx, op, defs
 
     def take(self, value: Any, prop: dict, name: str, mark: str | None) -> Any:
+        value = self._of_its_kind(value, prop)
         prop = shared.fitting(value, prop, self.defs)
         mark = prop.get(shared.CHOICES_OF, mark)
         if isinstance(value, dict):
@@ -110,6 +111,22 @@ class _Given:
         if shared.REFERS in prop:
             return self._found(value, prop)
         return self._coded(value, name, mark, closed_codes(self.op, name, mark, prop))
+
+    def _of_its_kind(self, value: Any, prop: dict) -> Any:
+        """``value`` with the name given for the kind that tells which of ``prop``'s objects it is (the union's
+        ``discriminator``, as an automation step's ``kind``) taken as its code: its schema is found by that code."""
+        told = prop.get("discriminator")
+        if not isinstance(value, dict) or not isinstance(told, dict):
+            return value
+        datum, kinds = told.get("propertyName"), told.get("mapping", {})
+        said = value.get(datum)
+        if not isinstance(said, str) or said in kinds:
+            return value
+        for code, ref in kinds.items():
+            its = self.defs.get(ref.rsplit("/", 1)[-1], {}).get("properties", {}).get(datum, {})
+            if self._coded(said, datum, its.get(shared.CHOICES_OF), (code,)) == code:
+                return {**value, datum: code}
+        return value
 
     def _coded(self, value: str, name: str, mark: str | None, codes: tuple | None) -> Any:
         if not codes or value in codes:
