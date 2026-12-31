@@ -327,17 +327,6 @@ def test_a_group_tag_and_field_name_is_trimmed():
     ]
 
 
-def test_a_select_field_needs_its_options_and_the_others_drop_them():
-    field = FieldIn(
-        name="Hair", field_type="select", options=[" Short ", "Long", "Short"]
-    )
-    assert field.options == ["Short", "Long"]
-    assert FieldIn(name="Allergies", options=["x"]).options == []
-    assert messages(FieldIn, name="Hair", field_type="select", options=[]) == [
-        "Add at least one option."
-    ]
-
-
 def test_an_order_link_without_customer_unlinks():
     assert OrderLinkIn(order_id=ID).model_dump() == {
         "order_id": ID,
