@@ -9,7 +9,8 @@
 // - `E2E-FORMAT`: an answer with a heading, bold, a list, a table and a screen of the hub;
 // - `E2E-CREATE <name>`: asks for the write `demo.item.create` with that name, then says it is done;
 // - `E2E-DELETE <id>`: asks for the dangerous write `demo.item.delete` of that item, then says it is done;
-// - `E2E-ASK <tool> <JSON>`: asks for any write by its tool's name with those data as written, then says how it went
+// - `E2E-ASK <tool> <JSON>`: asks for any write by its tool's name with those data as written (to the agent, whose tools
+//   are `read` and `write`, through the one that runs it: `throughTheAgent`), then says how it went
 //   (the card of a datum outside the screen's own list);
 // - `E2E-CHAIN <name>`: reads the items (`demo.item.list`), then asks to create one with that name, then says so;
 // - `E2E-STEPS <name>`: the same chain, speaking in every round (`STEPS_SAID` before the read, then before the write):
@@ -34,7 +35,7 @@
 // - anything else: a short greeting. A call of the model without its result is refused, as real providers do.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
-import { type ProviderAnswer as Answer, call, calls, handedOver, text, type Asked } from './provider-answer';
+import { type ProviderAnswer as Answer, call, calls, handedOver, text, throughTheAgent, type Asked } from './provider-answer';
 import { withoutManual } from './provider-manual';
 import { noteAnswer } from './provider-note';
 import { refusal } from './provider-refusals';
@@ -469,7 +470,8 @@ export async function startProvider(port: number): Promise<Provider> {
       });
     }
     if (path === '/v1/chat/completions') {
-      const answer = handedOver(answerTo(withoutManual((body?.messages as Message[] | undefined) ?? [])), body?.tools);
+      const messages = withoutManual((body?.messages as Message[] | undefined) ?? []);
+      const answer = throughTheAgent(handedOver(answerTo(messages), body?.tools), messages, body?.tools);
       if (answer.status !== 200) return json(answer.status, { error: { message: 'e2e: the provider is down' } });
       response.writeHead(200, { 'Content-Type': 'text/event-stream' });
       for (const frame of answer.frames) {

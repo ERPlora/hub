@@ -17,7 +17,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { emptyMonth } from './assistant-real';
 import { expectInWords, manualFlow, signedIn } from './flow-helpers';
-import { providerSpec, workerAsks } from './provider-helpers';
+import { agentSpec, workerAsks } from './provider-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { toastSaying } from './toast-helpers';
 
@@ -43,7 +43,7 @@ function cleanUp(): void {
   emptyMonth();
 }
 
-providerSpec(cleanUp);
+agentSpec(cleanUp);
 
 for (const viewport of VIEWPORTS) {
   test(`FLOW-F29 the assistant's change says each datum in words in «Waiting for your answer», at ${viewport.label}`, async ({ browser }) => {

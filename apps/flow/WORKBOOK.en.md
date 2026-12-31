@@ -1345,7 +1345,7 @@ appointment"…"), as every other refusal when an automation is saved does, neve
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 "Ask the assistant" step
-<!-- from WORKBOOK.md sha256:36f468287b56 -->
+<!-- from WORKBOOK.md sha256:40f6c1203da1 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1357,7 +1357,7 @@ Steps:
    beneath, in two lines at most and cut with "…", so the steps after it are seen without scrolling; the whole
    request is read and changed by opening it.
 3. In **What it may use**, choose with **Add a read or an action** what the assistant will be able to look
-   up or do (only those the Hub's screens use and the agent may do show: AGENT-F04); × removes one. With none, it can only answer
+   up or do (only those the Hub's screens use show, without what the agent never does); × removes one. With none, it can only answer
    with words: "Nothing yet: it can only answer with words.". "Cancel a reservation" and "Cancel an appointment" only
    show with "Ask me first", and the card warns: "Only after a yes from someone who may do it themselves: "Cancel a
    reservation".".

@@ -10,6 +10,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { type Provider, startProvider } from './assistant-provider';
+import { agentAtRest, agentAtWork } from './agent-at-work';
 import { emptyMonth, saasSql } from './assistant-real';
 import { parkedEvent, RELAY, runNowAsksTheAssistant } from './flow-helpers';
 import { STACK } from './stack';
@@ -37,6 +38,14 @@ export function providerSpec(cleanUp: () => void): () => Provider {
     await provider?.close();
   });
   return () => provider;
+}
+
+/** `providerSpec` for a spec of an automation's «Ask the assistant» step, which the agent of `a` does. */
+export function agentSpec(cleanUp: () => void): () => Provider {
+  const provider = providerSpec(cleanUp);
+  test.beforeAll(agentAtWork);
+  test.afterAll(agentAtRest);
+  return provider;
 }
 
 /** This month's messages of the business `a` on erplora.com. */
@@ -101,13 +110,13 @@ export async function askedOnce(provider: Provider, flowId: string): Promise<Pro
   return turns[0];
 }
 
-type Tool = { function: { name: string; parameters?: { properties?: Record<string, unknown> } } };
-
-/** The inputs the assistant was offered for `name` in a turn's request. */
-export function inputsOf(body: unknown, name: string): string[] {
-  const tool = ((body as { tools?: Tool[] }).tools ?? []).find((offered) => offered.function.name === name);
-  expect(tool, `${name} offered`).toBeTruthy();
-  return Object.keys(tool!.function.parameters?.properties ?? {});
+/** The operations a turn of the agent was told it may use, each with the names of the data it takes. */
+export function operationsOf(body: unknown): Record<string, string[]> {
+  const told = String((body as { messages: { content?: unknown }[] }).messages[0]?.content ?? '');
+  const lines = [...told.matchAll(/^([a-z_]+\.[a-z_]+\.[a-z_]+): (\{.*\})$/gm)];
+  return Object.fromEntries(
+    lines.map(([, name, contract]) => [name, Object.keys((JSON.parse(contract) as { input: { properties?: object } }).input.properties ?? {})]),
+  );
 }
 
 /** What the model was told of the last tool it ran: the last tool result the gateway sent `provider`, as sent. */

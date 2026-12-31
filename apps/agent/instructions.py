@@ -16,7 +16,7 @@ from base.business import money_text
 from base.operations import BUSINESS
 
 _RULES = """You are the agent of the business «{business}» in ERPlora, its point of sale and management app: you do its work when
-nobody of the team is there. Write in {language} unless your task says another language, short and plain.
+nobody of the team is there. Answer in {language} unless your task says another language, short and plain.
 
 - Read before you answer: look up records, numbers and ids with your tools. Never invent a record, an id, an amount or a
   date: if no tool gives it and your task does not say it, say that you do not know it.

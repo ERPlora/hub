@@ -11,7 +11,7 @@ import { capture } from './captures';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { approve, ownerOnAutomations, saveGrantAndSwitchOn } from './flow-helpers';
-import { providerSpec, runAndAsk, runFinishes } from './provider-helpers';
+import { agentSpec, runAndAsk, runFinishes } from './provider-helpers';
 import { bookingOn, cleanUpTagged, madridDay, reservationStatus } from './reservation-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { pick } from './task-helpers';
@@ -23,7 +23,7 @@ const STAGE = { day: madridDay(3), sentinel: 79, reason: `${TAG} open` };
 
 const booked = bookingOn(STAGE);
 
-providerSpec(() => cleanUpTagged(TAG, STAGE.sentinel));
+agentSpec(() => cleanUpTagged(TAG, STAGE.sentinel));
 
 for (const viewport of VIEWPORTS) {
   test(`FLOW-F28 a reservation is cancelled only after the owner's yes, with «Ask me first», at ${viewport.label}`, async ({ browser }) => {

@@ -16,7 +16,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { manualFlow, ownerOnAutomations } from './flow-helpers';
-import { providerSpec, workerAsks } from './provider-helpers';
+import { agentSpec, workerAsks } from './provider-helpers';
 import { bookingOn, cleanUpTagged, madridDay, reservationStatus } from './reservation-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { toastSaying } from './toast-helpers';
@@ -29,7 +29,7 @@ const STAGE = { day: madridDay(3), sentinel: 75, reason: `${TAG} open` };
 
 const booked = bookingOn(STAGE);
 
-providerSpec(() => cleanUpTagged(TAG, STAGE.sentinel));
+agentSpec(() => cleanUpTagged(TAG, STAGE.sentinel));
 
 for (const viewport of VIEWPORTS) {
   test(`FLOW-F29 the assistant's change says its action in «Waiting for your answer», in the reader's language, at ${viewport.label}`, async ({ browser }) => {

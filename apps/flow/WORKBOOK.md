@@ -1322,7 +1322,7 @@ Pasos:
    en dos líneas como mucho y cortado con «…», para que los pasos de después se vean sin desplazarse; el encargo
    entero se lee y se cambia al abrirlo.
 3. En **Qué puede usar**, elige con **Añadir una consulta o una acción** lo que el asistente podrá consultar o
-   hacer (solo salen las que usan las pantallas del Hub y el agente puede hacer: AGENT-F04); × quita una. Sin ninguna, solo puede contestar con
+   hacer (solo salen las que usan las pantallas del Hub, menos lo que el agente no hace nunca); × quita una. Sin ninguna, solo puede contestar con
    palabras: «Nada todavía: solo puede contestar con palabras.». «Anular una reserva» y «Anular una cita» solo salen
    con «Que me lo pregunte», y la tarjeta avisa: «Solo tras el sí de alguien que también puede hacerlo: «Anular una
    reserva».».
@@ -1952,7 +1952,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   (`flow.run.assistant_round`), para guardar la conversación y dejar un cambio esperando un sí. Lo que consulta o cambia va
   por `apps.agent.acting.run`. En el outbox su evento lleva `flow_run:<id>`, como el de cualquier paso, y de ahí leen el
   freno de bucles y la cadena (`_parent_chain`); en los registros firma el agente. Lo prueba
-  `tests/test_services_agent_step.py`.
+  `tests/test_services_agent_task.py`.
 - **La respuesta se entrega con su propia herramienta** (`apps/agent/answer.py`, FLOW-F38): el `text` de `answer` es lo único que
   leen los pasos siguientes. Si contesta con texto suelto, se le pide otra vez con esa sola herramienta (cuesta una
   respuesta del mes); ese texto no sale nunca: si tampoco la entrega, falla el paso.

@@ -16,7 +16,7 @@ import { capture } from './captures';
 import { psql } from './psql';
 import { NOT_DONE } from './assistant-provider';
 import { approve, signedIn } from './flow-helpers';
-import { askedOnce, chats, inputsOf, workerAsks } from './provider-helpers';
+import { askedOnce, chats, operationsOf, workerAsks } from './provider-helpers';
 import { dayAsSaid, madridDay, reservationStatus } from './reservation-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { answerSpec, askedOnBehalfOfTheWriter, bookingCleanUp, customerWrites, guestWithATable, reservationsQuestion, tablesAnswered } from './whatsapp-answer-helpers';
@@ -60,9 +60,9 @@ for (const viewport of VIEWPORTS) {
       // wanted it, and nothing is cancelled yet.
       const turn = await askedOnce(provider(), flowId);
       expect(JSON.stringify(turn.body)).toContain(`id ${reservation})`);
-      const tools = ((turn.body as { tools?: { function: { name: string } }[] }).tools ?? []).map((tool) => tool.function.name);
-      expect(tools).toContain('reservation__reservation__cancel');
-      expect(inputsOf(turn.body, 'reservation__reservation__cancel')).not.toContain('on_behalf_of');
+      const told = operationsOf(turn.body);
+      expect(told).toHaveProperty(['reservation.reservation.cancel']);
+      expect(told['reservation.reservation.cancel']).not.toContain('on_behalf_of');
       expect(psql(`select status from flow_flowrun where flow_id = '${flowId}'`)).toBe('asking');
       expect(await reservationStatus(context, reservation)).toBe(before);
       expect(

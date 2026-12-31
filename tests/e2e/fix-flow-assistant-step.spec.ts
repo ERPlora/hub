@@ -15,7 +15,7 @@ import { box, card, decide, lastAnswer, panel } from './assistant-panel';
 import { DONE } from './assistant-provider';
 import { emptyMonth, saasSql } from './assistant-real';
 import { confirmDialog, idFromUrl, openRun, signedIn } from './flow-helpers';
-import { chats, providerSpec, workerAsks } from './provider-helpers';
+import { agentSpec, chats, operationsOf, workerAsks } from './provider-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { pick } from './task-helpers';
 import { toastSaying } from './toast-helpers';
@@ -37,7 +37,7 @@ function cleanUp(): void {
   emptyMonth();
 }
 
-const provider = providerSpec(cleanUp);
+const provider = agentSpec(cleanUp);
 
 for (const viewport of VIEWPORTS) {
   test(`FLOW-F37 «Ask the assistant» is added, saved and run, and the history tells what it did at ${viewport.label}`, async ({ browser }) => {
@@ -75,7 +75,7 @@ for (const viewport of VIEWPORTS) {
       await shown(page).locator('[data-testid=flow-editor-test]').click();
       await expect(shown(page).locator('[data-testid=flow-test-step-s1]')).toContainText('Would ask the assistant: E2E-ASK task__task__list {}');
 
-      const spent = (): number => Number(saasSql("select coalesce(sum(messages), 0) from assistant_assistantusage where hub_id = (select id from hubs_hub where slug = 'a')"));
+      const spent = (): number => Number(saasSql("select coalesce(sum(messages), 0) from assistant_assistantusage where mode = 'agent' and hub_id = (select id from hubs_hub where slug = 'a')"));
       const spentBefore = spent();
       await shown(page).locator('[data-testid=flow-editor-run]').click();
       await confirmDialog(page, 'Run it now?');
@@ -93,9 +93,9 @@ for (const viewport of VIEWPORTS) {
       // Two turns of the model through the SaaS: the task, and the answer to its read; nobody was asked.
       const turns = chats(provider()).slice(before);
       expect(turns).toHaveLength(2);
-      expect(JSON.stringify(turns[0].body)).toContain('task__task__list');
+      expect(operationsOf(turns[0].body)).toHaveProperty(['task.task.list']);
       expect(psql(`select count(*) from flow_question where flow_id = '${flowId}'`)).toBe('0');
-      // FLOW-F39: one message of the month for the step, none for the answer to its read.
+      // FLOW-F39: one reply of the agent's month for the step, none for the answer to its read.
       expect(spent() - spentBefore).toBe(1);
       await noHorizontalScroll(page, viewport.label);
       await settled(page);

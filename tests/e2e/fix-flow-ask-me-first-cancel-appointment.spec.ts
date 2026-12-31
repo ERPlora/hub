@@ -15,7 +15,7 @@ import { A } from './stack';
 import { aMonday, salonCleanUp } from './appointment-helpers';
 import { emptyMonth } from './assistant-real';
 import { approve, saveGrantAndSwitchOn, signedIn } from './flow-helpers';
-import { providerSpec, runAndAsk, runFinishes } from './provider-helpers';
+import { agentSpec, runAndAsk, runFinishes } from './provider-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { post } from './service-helpers';
 import { pick } from './task-helpers';
@@ -41,7 +41,7 @@ function cleanUp(): void {
   emptyMonth();
 }
 
-providerSpec(cleanUp);
+agentSpec(cleanUp);
 
 /** A real appointment of a professional at 10:00 on `DAY`, through each app's own API: `DAY` open from 09:00 to 18:00. */
 async function booked(context: BrowserContext, stamp: string): Promise<{ id: string; customer: string }> {

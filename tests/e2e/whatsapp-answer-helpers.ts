@@ -9,10 +9,11 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { type Provider } from './assistant-provider';
+import { agentAtRest, agentAtWork } from './agent-at-work';
 import { emptyMonth } from './assistant-real';
 import { cardDeletes } from './customer-helpers';
 import { confirmDialog } from './flow-helpers';
-import { askedOnce, inputsOf, relay, seededProvider } from './provider-helpers';
+import { askedOnce, operationsOf, relay, seededProvider } from './provider-helpers';
 import { type BookingDay, type OpenBook, openTheBook } from './reservation-helpers';
 import { cleanUp as inboxCleanUp, pushChannel, receive } from './whatsapp-helpers';
 
@@ -25,9 +26,11 @@ export function answerSpec(cleanUp: () => void): () => Provider {
   test.beforeEach(() => {
     cleanUp();
     pushChannel({ status: 'connected' });
+    agentAtWork();
   });
   test.afterAll(async () => {
     cleanUp();
+    agentAtRest();
     await provider?.close();
   });
   return () => provider;
@@ -110,8 +113,11 @@ export async function reservationsQuestion(page: Page): Promise<Locator> {
  *  step fixes it to the card of the number that writes), and its run waits for the owner. */
 export async function askedOnBehalfOfTheWriter(provider: Provider, flowId: string): Promise<void> {
   const turn = await askedOnce(provider, flowId);
-  expect(inputsOf(turn.body, 'reservation__reservation__cancel')).not.toContain('on_behalf_of');
-  expect(inputsOf(turn.body, 'reservation__reservation__update')).not.toContain('on_behalf_of');
+  const told = operationsOf(turn.body);
+  for (const name of ['reservation.reservation.cancel', 'reservation.reservation.update']) {
+    expect(told).toHaveProperty([name]);
+    expect(told[name]).not.toContain('on_behalf_of');
+  }
   expect(psql(`select status from flow_flowrun where flow_id = '${flowId}'`)).toBe('asking');
 }
 

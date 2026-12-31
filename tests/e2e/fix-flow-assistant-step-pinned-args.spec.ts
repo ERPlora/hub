@@ -13,7 +13,7 @@ import { capture } from './captures';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { approve, grantAllAndSwitchOn, idFromUrl, ownerOnAutomations } from './flow-helpers';
-import { providerSpec, runAndAsk, runFinishes } from './provider-helpers';
+import { agentSpec, runAndAsk, runFinishes } from './provider-helpers';
 import { bookingOn, cleanUpTagged, madridDay, reservationStatus } from './reservation-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { post } from './service-helpers';
@@ -28,7 +28,7 @@ const STAGE = { day: madridDay(3), sentinel: 78, reason: `${TAG} open` };
 
 const booked = bookingOn(STAGE);
 
-providerSpec(() => cleanUpTagged(TAG, STAGE.sentinel));
+agentSpec(() => cleanUpTagged(TAG, STAGE.sentinel));
 
 /** A customer card, and a real reservation on it at 21:00 on the stage's day, the book open that day. */
 async function guest(context: BrowserContext, name: string, book: boolean): Promise<{ card: string; reservation: string }> {

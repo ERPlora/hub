@@ -29,7 +29,7 @@ def told(**more) -> str:
 def test_it_says_for_whom_it_works_in_which_language_and_how_it_answers():
     text = told()
     assert "agent of the business «Bar A»" in text
-    assert "Write in Spanish" in text
+    assert "Answer in Spanish" in text
     assert "`answer`" in text
 
 

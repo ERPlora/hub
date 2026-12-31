@@ -1,6 +1,6 @@
 // «Book a table» (apps/whatsapp_inbox/WORKBOOK.md WHATSAPP_INBOX-F15), turned on from WhatsApp's settings, and the
 // WhatsApp of a guest who asks for a table answered by the assistant «Ask me first» (F24), end to end with its real
-// dependencies: the Hub of this stack, its SaaS's gateway (`/internal/assistant/chat`) and, behind it, the e2e's
+// dependencies: the Hub of this stack, its SaaS's gateway (`/internal/agent/turn`) and, behind it, the e2e's
 // provider (assistant-provider.ts, an OpenAI-compatible server on 127.0.0.1 that this spec starts): no mock between the
 // Hub and the provider. The SaaS must be seeded with that provider (README «El asistente»).
 // The owner turns «Book a table» on (its answer and its notice, in Automations'
@@ -19,7 +19,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { confirmDialog, parkedEvent, signedIn } from './flow-helpers';
-import { chats, relay } from './provider-helpers';
+import { chats, operationsOf, relay } from './provider-helpers';
 import { madridDay, openTheBook } from './reservation-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { toastSaying } from './toast-helpers';
@@ -105,23 +105,20 @@ for (const viewport of VIEWPORTS) {
       await relay(parkedEvent(flowId));
 
       // The assistant was never told their card nor offered to say it (the step fixes it), was offered only what the
-      // answer grants of the Hub's operations (`<app>__<entity>__<action>`; the SaaS adds its own clock), and wanted to
+      // answer grants of the Hub's operations, and wanted to
       // book: nothing is booked yet.
       const turns = chats(provider()).slice(before);
       expect(turns).toHaveLength(1);
       expect(JSON.stringify(turns[0].body)).not.toContain(guest.data.id);
-      type Tool = { function: { name: string; parameters?: { properties?: Record<string, unknown> } } };
-      const offered = (turns[0].body as { tools?: Tool[] }).tools ?? [];
-      const create = offered.find((tool) => tool.function.name === 'reservation__reservation__create');
-      expect(Object.keys(create?.function.parameters?.properties ?? {})).not.toContain('customer_id');
-      const tools = offered.map((tool) => tool.function.name).filter((name) => name.includes('__'));
-      expect(tools).toEqual([
-        'reservation__availability__day',
-        'reservation__availability__tables',
-        'reservation__reservation__create',
-        'reservation__reservation__update',
-        'reservation__reservation__cancel',
-        'reservation__waitlist__create',
+      const told = operationsOf(turns[0].body);
+      expect(told['reservation.reservation.create']).not.toContain('customer_id');
+      expect(Object.keys(told)).toEqual([
+        'reservation.availability.day',
+        'reservation.availability.tables',
+        'reservation.reservation.create',
+        'reservation.reservation.update',
+        'reservation.reservation.cancel',
+        'reservation.waitlist.create',
       ]);
       expect(psql(`select status from flow_flowrun where flow_id = '${flowId}'`)).toBe('asking');
       expect(psql(`select count(*) from reservation_reservation where guest_phone = '${phone}'`)).toBe('0');

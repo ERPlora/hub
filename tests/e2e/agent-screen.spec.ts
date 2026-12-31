@@ -1,9 +1,10 @@
 // flow: AGENT-F01, AGENT-F02, AGENT-F03, AGENT-F04 — from the side menu, the owner opens «Agent», puts it to work in
-// Automations and takes it off, and sees its replies a month and what it never does; an app that is off cannot be
+// Automations and takes it off, and sees its replies of the month and what it never does; an app that is off cannot be
 // switched. On a plan without the agent, the screen says what it does and offers the plans. Seen at three sizes in
 // Spanish, with nothing past the right edge.
 import { expect, test } from '@playwright/test';
 
+import { agentAtRest, agentInThePlan, REPLIES } from './agent-at-work';
 import { turnOffTurnedOn, turnOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
 import { api } from './hub-api';
@@ -32,6 +33,7 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(async ({ browser }) => {
   psql('delete from agent_assignment');
+  agentAtRest();
   const { context } = await localOwner(browser, DESK);
   await turnOffTurnedOn(context, A, turnedOn);
   await context.close();
@@ -39,7 +41,8 @@ test.afterAll(async ({ browser }) => {
 });
 
 test('AGENT-F01 to F04: the owner decides where the agent works, and sees its replies and what it never does', async ({ browser }) => {
-  await photo.send({ plan: { slug: 'starter', agent_replies_per_month: 1500 } });
+  await photo.send({ plan: { slug: 'starter' } });
+  agentInThePlan();
   const { context, page } = await localOwner(browser, DESK, { language: 'es' });
   const assigned = async () =>
     (await api<Assignments>(context, A, 'GET', '/agent/assignments')).data.rows.find((row) => row.app === 'flow')?.assigned;
@@ -48,7 +51,7 @@ test('AGENT-F01 to F04: the owner decides where the agent works, and sees its re
   await page.getByTestId('nav-agent').click();
   await expect(page).toHaveURL(`${A}/agent`);
   await expect(testid(page, 'agent-app-flow')).toBeVisible();
-  await expect(testid(page, 'agent-quota')).toContainText('1500');
+  await expect(testid(page, 'agent-quota')).toContainText(`0 / ${REPLIES}`);
   await expect(testid(page, 'agent-never').locator('h3')).toHaveCount(4);
   await capture(page, 'agent-from-the-menu');
 
