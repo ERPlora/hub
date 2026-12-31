@@ -37,9 +37,9 @@ const params = computed<SlotsIn>(() => ({
   staff_id: props.staffId,
   ...(props.excludeId ? { exclude_id: props.excludeId } : {}),
 }));
-const { data, status, refresh } = useLive('appointment.availability.slots', params);
+const { data, status, pending, refresh } = useLive('appointment.availability.slots', params);
 
-const loading = computed(() => status.value === 'loading');
+const loading = computed(() => pending.value);
 const groups = computed(() => groupByWindow(data.value?.windows ?? [], data.value?.slots ?? []));
 /** The professional does not work that day: the server would refuse any time of it. */
 const off = computed(() => !loading.value && status.value !== 'error' && !!data.value && groups.value.length === 0);

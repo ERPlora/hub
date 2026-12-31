@@ -24,7 +24,7 @@ const canManage = computed(() => session.can('invoice.manage_series'));
 const t = useT();
 
 const table = useServerTable({ sort: '-year', sortForm: 'split', maxSearch: 120 });
-const { data: result, status, error, refresh } = useLiveList('invoice.series.list', () => table.query.value as SeriesListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('invoice.series.list', () => table.query.value as SeriesListIn, () => table.windows.value);
 const numbering = useLive('invoice.numbering.status', () => ({}));
 
 const blocked = computed(() => blockingError(error.value));
@@ -104,7 +104,7 @@ function onAction({ actionId, row }: { actionId: string; row: SeriesOut }): void
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('invoice.series.entity.one'), many: $t('invoice.series.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :addable="canManage"
       :actions="actions"

@@ -84,7 +84,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('whatsapp_inbox.conversation.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('whatsapp_inbox.conversation.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const { data: channel } = useLive('whatsapp_inbox.channel.get', {});
@@ -241,7 +241,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('whatsapp_inbox.inbox.entity.one'), many: $t('whatsapp_inbox.inbox.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' ? $t('whatsapp_inbox.inbox.loadError') : undefined"
       :search-placeholder="$t(seesContact ? 'whatsapp_inbox.inbox.search' : 'whatsapp_inbox.inbox.searchWithoutContact')"
       :labels="{ loadError: $t('whatsapp_inbox.inbox.loadError'), retry: $t('whatsapp_inbox.live.retry') }"

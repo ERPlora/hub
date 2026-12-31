@@ -31,7 +31,7 @@ const locale = useLocale();
 const zone = useBusinessZone();
 const { confirm } = useConfirm();
 
-const { data: record, status, error } = useLive('verifactu.record.get', () => ({ record_id: props.id }));
+const { data: record, status, pending: reading, error } = useLive('verifactu.record.get', () => ({ record_id: props.id }));
 const transmit = useCommand('verifactu.record.transmit');
 const reconcile = useCommand('verifactu.record.reconcile');
 const correct = useCommand('verifactu.record.correct');
@@ -163,7 +163,7 @@ async function correctIt(): Promise<void> {
       :error="notFound ? null : error"
     />
     <div
-      v-if="!record && status === 'loading'"
+      v-if="!record && reading"
       class="ion-text-center ion-padding"
     >
       <ion-spinner data-testid="verifactu-record-loading" />

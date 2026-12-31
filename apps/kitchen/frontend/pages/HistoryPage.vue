@@ -52,7 +52,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('kitchen.log.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('kitchen.log.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<LogOut>[]>(() => [
@@ -117,7 +117,7 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
       :total="result?.total ?? 0"
       v-bind="paging"
       :entity-label="{ one: $t('kitchen.history.entity.one'), many: $t('kitchen.history.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('kitchen.history.loadError') : undefined"
       :search-placeholder="$t('kitchen.history.search')"
       :labels="{ loadError: $t('kitchen.history.loadError'), retry: $t('kitchen.live.retry') }"

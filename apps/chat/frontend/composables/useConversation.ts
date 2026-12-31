@@ -11,6 +11,7 @@
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { onScopeDispose, shallowRef, watch } from 'vue';
 
+import { keyFor, type MessageKey, startAnother } from '../lib/message-key';
 import {
   type SupportChatDraft,
   type SupportChatMessage,
@@ -174,7 +175,7 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
   const read = useThread(api, keys, options.keptKeyLost);
   const { thread, loading, failed, lost, emails, chose, blocked, forget, newest, earlier, reading } = read;
   const link = useEmailedLink(read);
-  let clientKey = newKey();
+  const writing: MessageKey = { key: newKey() };
   /** What «Try again» does again: the last that was asked for. */
   let again = loadNewest;
 
@@ -194,14 +195,14 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
     let sent;
     try {
       await keys.confirm(api);
-      sent = await api.call('chat.public.send', { key, ...contact, ...draft, client_key: clientKey });
+      sent = await api.call('chat.public.send', { key, ...contact, ...draft, client_key: keyFor(writing, draft, newKey) });
     } catch (error) {
       if (isLost(error)) forget(error);
       // A first message refused for its email says so under the email: another one may still start a conversation.
       if (key && error instanceof ApiError && error.code === BLOCKED) blocked.value = true;
       throw error;
     }
-    clientKey = newKey();
+    startAnother(writing, newKey);
     if (!sent.message) {
       link.sent(contact.email ?? '');
       return;
