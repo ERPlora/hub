@@ -695,8 +695,8 @@ Pasos:
    aunque varios lleven la misma hora.
 3. Una sesión gastada diciendo quién la hizo la nombra en Profesional, «Ana López»; si cambia su nombre en
    Personal, la fila lo dice al momento.
-4. Una sesión gastada fuera del cobro (SERVICE-F21) dice en Quién y por qué quién la gastó y, si se escribió, la
-   Nota: «Gastada por Bea Ruiz — hecha en el lavacabezas»; una del TPV lo deja en blanco, porque su venta ya dice
+4. Una sesión gastada fuera del cobro dice en Quién y por qué quién la gastó y, si se escribió, la Nota:
+   «Gastada por Bea Ruiz — hecha en el lavacabezas»; una del TPV lo deja en blanco, porque su venta ya dice
    por qué.
 5. Una sesión cobrada en el TPV dice en Venta su venta por el número con que la nombra Ventas,
    «20261123-0003», también la devuelta, y la profesional de su línea (o la de la cuenta, si la línea no
