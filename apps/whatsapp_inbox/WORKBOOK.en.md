@@ -999,7 +999,7 @@ back, even if it keeps listing it until deleting it; a new one with the same nam
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F32 Answer from the inbox
-<!-- from WORKBOOK.md sha256:42c27b0f433a -->
+<!-- from WORKBOOK.md sha256:237eda931fa6 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -1015,7 +1015,7 @@ Steps:
    something half written, in whichever conversation, asks "Discard changes?", with **Keep editing** and **Discard
    changes**; on reloading or closing the tab the browser asks. The Hub keeps no drafts.
 In: the text (up to 4096 characters) and a message key (the screen and the assistant generate it; the same one when
-retrying).
+retrying the same message, another one for another).
 Out: the message saved in the queue and, after saving, handed to erplora.com; notices `whatsapp_inbox.message.sent`
 and, when erplora.com answers, `whatsapp_inbox.message.status_changed`.
 A text with Markdown's marks goes out with WhatsApp's, also the one the assistant or an automatic answer writes (F21,
@@ -1026,7 +1026,12 @@ If it fails: if it cannot even be saved, the composer keeps the text with "Could
 here.", the reason and **Retry**, which sends it with the same key: more than 24 hours have passed since the
 customer's last message ("More than 24 hours have passed…"), the customer has not written yet ("This customer hasn't
 written to you yet…"), or the number is not connected or
-the Hub does not reach erplora.com (the composer says so before you write). If erplora.com refuses it (number
+the Hub does not reach erplora.com (the composer says so before you write). If the connection drops right after
+**Send**, the message may have been saved: the same text sent again carries the same key and does not go out twice,
+and another text written over it is another message, with a key of its own, and goes out too. The same key with
+another text, another template or other values is refused ("Another message was already sent with this message's key.
+Send this one with a key of its own.", `whatsapp_inbox.attempt_key_reused`), never answering the earlier message as if
+it were the new one. If erplora.com refuses it (number
 blocked…), the bubble says "Not delivered" and its reason; if erplora.com does not have the business's number
 connected, the Hub says so in its own words ("WhatsApp is not connected: connect the number in Settings to send."),
 never as Meta's reason. If erplora.com does not answer, does not confirm or asks to go slower, the bubble says "Not
@@ -1035,7 +1040,7 @@ through the business's number, whoever retries it.
 Involved: erplora.com, Meta, WHATSAPP_INBOX-F40, WHATSAPP_INBOX-F41
 
 ### WHATSAPP_INBOX-F33 Send a template
-<!-- from WORKBOOK.md sha256:f56a514d3eae -->
+<!-- from WORKBOOK.md sha256:bca6f2c6f018 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -1070,7 +1075,8 @@ underneath ("Choose a JPEG or PNG photo.") and not saved, just like one that doe
 If, when it is handed over, the file is no longer in the business's files, the message says "The header's file is no
 longer in the business's files: send the template again choosing its file."; if Meta does not take the file or does
 not answer, "Meta did not answer. Try again in a few minutes." and it is handed over again with the same key (it
-never blames ERPlora); the rest, as when answering from the inbox.
+never blames ERPlora). Sent again after a drop, the same template with the same values and the same file carries the
+same key; another template, other values or another file, another one. The rest, as when answering from the inbox.
 Involved: Customers (the marketing consent), erplora.com, Meta, FLOW-F32, WHATSAPP_INBOX-F39
 
 ### WHATSAPP_INBOX-F34 Know whether a message got there and was read

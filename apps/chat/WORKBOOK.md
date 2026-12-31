@@ -1036,9 +1036,9 @@ Todas las claves son UUIDv7.
   pasan si Google no contesta (`fail_open_on_unavailable`); siguen protegiendo el campo trampa y los límites. Las
   lecturas y `chat.public.set_emails` no lo llevan: no envían nada a nadie.
 - **Un mensaje, una vez.** Cada mensaje lleva una clave que pone la página o la ventana del equipo (la misma al
-  reintentar): `Message.client_key` es única. La clave va con lo escrito (`frontend/lib/message-key.ts`): el mismo
-  mensaje otra vez lleva la misma, y otro texto u otros archivos escritos tras un envío que no se sabe si salió llevan
-  una nueva. La misma clave con otro texto u otros archivos (por nombre, tipo y tamaño) la rechaza el servidor con 409
+  reintentar): `Message.client_key` es única. La clave va con lo escrito (`base/frontend/lib/message-key.ts`, la
+  misma pieza que la Bandeja de WhatsApp): el mismo mensaje otra vez lleva la misma, y otro texto u otros archivos
+  escritos tras un envío que no se sabe si salió llevan una nueva. La misma clave con otro texto u otros archivos (por nombre, tipo y tamaño) la rechaza el servidor con 409
   `chat.attempt_key_reused` (`services/attempts.py`), en vez de devolver el mensaje anterior como si fuera el nuevo.
 - **Un correo, una conversación.** Sin llave, `chat.public.send` busca la conversación del correo con la misma
   expresión que la restricción (`of_email` de `queries/public.py`) y la bloquea; sin ninguna, la empieza. Dos primeros
