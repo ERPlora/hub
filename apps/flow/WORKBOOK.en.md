@@ -72,7 +72,7 @@ automations; **starting from a template** of the gallery; and what the assistant
 **draft**.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:e2fa9a3bb499 -->
+<!-- from WORKBOOK.md sha256:1d81cd6829f2 -->
 
 1. Only the **owner** or an **administrator** open Automations (menu **Automations**).
 2. Automations use **notices and actions of other apps**: the gallery and the drop-downs only offer those of
@@ -80,7 +80,7 @@ automations; **starting from a template** of the gallery; and what the assistant
    the **Tasks** app; without it the gallery hides them and says what is missing.
 3. Schedules are read in the business's time, in its time zone.
 4. The **agent** does the **Ask the assistant** step: it needs a plan that includes it and to be assigned to Automations on
-   the **Agent** screen (AGENT-F01).
+   the **Agent** screen (AGENT-F01). The Agent app turns on by itself with Automations.
 
 Initial setup, step by step:
 

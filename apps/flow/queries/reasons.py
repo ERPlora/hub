@@ -66,6 +66,7 @@ ASSISTANT_ROUNDS = ngettext_lazy(
     "The assistant took its %(n)s turns without finishing.",
     "n",
 )
+#: Only in the History of the runs from before the agent did these steps, which spent the assistant's messages.
 ASSISTANT_QUOTA = _(
     "The assistant's messages of this month are spent. They come back on the 1st; for more, upgrade the plan."
 )

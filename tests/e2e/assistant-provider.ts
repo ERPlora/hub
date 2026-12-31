@@ -439,6 +439,12 @@ function read(request: IncomingMessage): Promise<Record<string, unknown> | null>
   });
 }
 
+/** The answer to a request, asked with the tools it offers. */
+function answered(body: Record<string, unknown> | null): Answer {
+  const messages = withoutManual((body?.messages as Message[] | undefined) ?? []);
+  return throughTheAgent(handedOver(answerTo(messages), body?.tools), messages, body?.tools);
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export interface Provider {
@@ -470,8 +476,7 @@ export async function startProvider(port: number): Promise<Provider> {
       });
     }
     if (path === '/v1/chat/completions') {
-      const messages = withoutManual((body?.messages as Message[] | undefined) ?? []);
-      const answer = throughTheAgent(handedOver(answerTo(messages), body?.tools), messages, body?.tools);
+      const answer = answered(body);
       if (answer.status !== 200) return json(answer.status, { error: { message: 'e2e: the provider is down' } });
       response.writeHead(200, { 'Content-Type': 'text/event-stream' });
       for (const frame of answer.frames) {

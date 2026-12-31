@@ -84,7 +84,7 @@ que escribe el asistente nace **borrador**.
    **tarea**, así que necesitan la app **Tareas**; sin ella la galería las esconde y dice qué falta.
 3. Los horarios se leen en la hora del negocio, en su zona horaria.
 4. El paso **Pedírselo al asistente** lo hace el **agente**: hace falta un plan que lo incluya y tenerlo asignado a
-   Automatizaciones en la pantalla **Agente** (AGENT-F01).
+   Automatizaciones en la pantalla **Agente** (AGENT-F01). La app Agente se enciende sola con Automatizaciones.
 
 Configuración inicial, paso a paso:
 

@@ -71,19 +71,6 @@ def _plain(text: str) -> str:
     return text
 
 
-def _pinned(run: FlowRun, step: dict, op: Operation) -> tuple[dict, list[str]]:
-    """``(values, empty)``: the data the step fixes for ``op``, filled in with the run's data as its prompt is, and
-    the names of those empty now (a path not found, a text with nothing in it)."""
-    return pinned_values(run, step, op.name)
-
-
-def _with_pinned(op: Operation, arguments: str, values: dict) -> str:
-    """The model's ``arguments`` (a JSON object) as ``op`` takes them (a list it wrote as text, as that list), with the
-    step's fixed data put in over whatever it sent for them."""
-    arguments = hub_assistant.arguments.taken(op, arguments)
-    return json.dumps({**json.loads(arguments), **values}, ensure_ascii=False) if values else arguments
-
-
 def _step_of(ctx: OperationContext, run: FlowRun, flow: Flow) -> dict:
     """The step ``run`` is on, as its automation was when it started, with the data its app fixes today (FLOW-F36):
     also a run started before its app fixed them."""
@@ -255,11 +242,11 @@ def _heard(at: _Asking, call: Call) -> str | _Change:
 
 
 def _ready(at: _Asking, op: Operation, arguments: str) -> tuple[str | None, str]:
-    """``(arguments with what the step fixes for op, "")``, or ``(None, what the assistant hears)`` when one of those data
-    is empty in this run: then ``op`` is not used."""
-    fixed, empty = _pinned(at.run, at.step, op)
+    """``(arguments, "")``, with what the step fixes for ``op`` put in over whatever the model sent for it, or ``(None, what
+    the assistant hears)`` when one of those data is empty in this run: then ``op`` is not used."""
+    fixed, empty = pinned_values(at.run, at.step, op.name)
     if not empty:
-        return _with_pinned(op, arguments, fixed), ""
+        return json.dumps({**json.loads(arguments), **fixed}, ensure_ascii=False), ""
     _log(at.run, at.step, "assistant_pinned_empty", at.now, operation=op.name, fields=empty)
     told = PINNED_EMPTY_TOLD % {"fields": ", ".join(f"«{name}»" for name in empty)}
     return None, shared.error_content(PINNED_EMPTY_CODE, told)
