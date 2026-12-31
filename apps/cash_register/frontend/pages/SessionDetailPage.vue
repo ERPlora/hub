@@ -8,7 +8,7 @@
 // why). A blind count hides «Print» on an open session from whoever may not see the expected cash. Read-only;
 // everything re-runs by itself (a sale, a movement, a count, the close). The session is at its own address, which
 // «Copy link» copies.
-import { CopyLinkButton, InlineFeedback } from '@erplora/ui/components';
+import { CopyLinkButton, InlineFeedback, TextWithCodes } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -136,7 +136,7 @@ async function printReport(): Promise<void> {
     >
       <header class="cash-detail__header">
         <h2 data-testid="cash-register-detail-title">
-          {{ $t('cash_register.detail.title', { number: session.number }) }}
+          <TextWithCodes :text="$t('cash_register.detail.title', { number: session.number })" />
         </h2>
         <ion-button
           v-if="printable"
