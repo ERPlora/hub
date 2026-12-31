@@ -1071,3 +1071,6 @@ msgstr "Respuesta"
 
 msgid "Cancellation"
 msgstr "Anulación"
+
+msgid "waiting since"
+msgstr "esperando desde"

@@ -75,6 +75,8 @@ class AgentTurn(UUIDModel):
     )
     lease = models.UUIDField(_("lease"), null=True, blank=True)
     lease_until = models.DateTimeField(_("leased until"), null=True, blank=True)
+    # Since when it waits for a worker to begin it; none once one took it.
+    waiting_since = models.DateTimeField(_("waiting since"), null=True, blank=True)
     attempts = models.PositiveSmallIntegerField(_("attempts"), default=0)
     messages = models.JSONField(_("what it asked for and got"), default=list, blank=True)
     continuation = models.TextField(_("continuation"), blank=True)

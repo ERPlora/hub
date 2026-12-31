@@ -190,3 +190,12 @@ msgstr "Una demo no tiene agente"
 
 msgid "The agent's replies of this month could not be read now."
 msgstr "No se han podido leer ahora las respuestas del agente de este mes."
+
+msgid "Email"
+msgstr "Correo"
+
+msgid "Send an email"
+msgstr "Enviar un correo"
+
+msgid "What is sent cannot be called back, and the agent does not answer by email yet: a person sends it."
+msgstr "Lo enviado no se puede recuperar y el agente todavía no contesta por correo: lo envía una persona."

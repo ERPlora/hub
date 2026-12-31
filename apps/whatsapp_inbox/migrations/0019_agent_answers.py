@@ -51,6 +51,7 @@ class Migration(migrations.Migration):
                 ('done', models.UUIDField(blank=True, null=True, verbose_name='last message done')),
                 ('lease', models.UUIDField(blank=True, null=True, verbose_name='lease')),
                 ('lease_until', models.DateTimeField(blank=True, null=True, verbose_name='leased until')),
+                ('waiting_since', models.DateTimeField(blank=True, null=True, verbose_name='waiting since')),
                 ('attempts', models.PositiveSmallIntegerField(default=0, verbose_name='attempts')),
                 ('messages', models.JSONField(blank=True, default=list, verbose_name='what it asked for and got')),
                 ('continuation', models.TextField(blank=True, verbose_name='continuation')),

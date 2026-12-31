@@ -5430,7 +5430,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   creando sus tablas, y lo guarda en la caché (Valkey en AWS) con una clave por negocio,
   `…base.visits:{due}:reading:<id>`, en la misma ranura que la lista de visitas y con caducidad de 2 horas (un negocio
   sin uso se visita cada hora). El pase de métricas, una vez por minuto, lee en control la lista de negocios servidos y
-  sus lecturas de una vez (`get_many`), y publica `OldestPendingAgeSeconds` y `AppsActivationStuck` con las edades
+  sus lecturas de una vez (`get_many`), y publica `OldestPendingAgeSeconds`, `AppsActivationStuck` y
+  `AgentOldestPendingAgeSeconds` (desde cuándo espera el turno más antiguo del agente que nadie ha empezado; no cuentan
+  el que está en marcha ni lo que espera el sí de una persona; mientras espera uno, su negocio se visita cada 5 s y la
+  visita lo reparte al worker que tenga un hilo libre, `base/agent_waits.py`) con las edades
   contadas en el momento de publicar; nunca abre conexión con la base de un negocio. Un negocio con algo fiscal
   pendiente se visita cada minuto (la cola de VeriFactu); uno sin nada pendiente sigue diciendo «nada pendiente» hasta
   que algo cambia allí, y lo que cambia trae su visita. Un negocio sin lectura (aún no visitado, su última visita falló,

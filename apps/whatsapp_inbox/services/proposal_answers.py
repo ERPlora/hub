@@ -24,7 +24,7 @@ from base.acting_alone import yes_permission
 from base.queries.catalog_images import business_language
 from base.queries.people import acting_name
 
-from .agent_turns import APP, wake
+from .agent_turns import APP, wait
 from .auto_reply import flag_unanswered
 
 ANSWERED = _("This was already answered or its time ran out. Nothing was done twice.")
@@ -49,7 +49,8 @@ BEYOND_YOU = _("Only someone who may do it themselves can say yes to “%(name)s
     },
 )
 def answer_proposal(ctx: OperationContext, data: ProposalAnswerIn) -> dict:
-    """A yes makes the change now, as the agent, and the customer is told how it ended; a no changes nothing and leaves the
+    """A yes makes the change now, as the agent, which then tells the customer in the worker, never in the request of
+    whoever answers (the reaction to ``whatsapp_inbox.proposal.closed``); a no changes nothing and leaves the
     conversation to the team."""
     with translation.override(ctx.language):
         proposal = _open(data.id)
@@ -58,7 +59,7 @@ def answer_proposal(ctx: OperationContext, data: ProposalAnswerIn) -> dict:
             raise PermissionDenied(message, code="whatsapp_inbox.approval_beyond_you")
     if data.approve:
         proposal.status, proposal.result = _made(ctx, proposal)
-        wake(ctx, proposal.conversation_id)
+        wait(proposal.conversation_id)
     else:
         proposal.status = Proposal.Status.REFUSED
     _close(ctx, proposal, acting_name(ctx))

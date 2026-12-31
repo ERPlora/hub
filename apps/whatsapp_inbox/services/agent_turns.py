@@ -89,8 +89,16 @@ def _answer(system: OperationContext, claimed: ClaimedOut, conversation_id: UUID
         finish(system, FinishIn(**turn, text=answer.text, also=answer.also))
 
 
+def wait(conversation_id: UUID) -> None:
+    """The conversation waits for a worker to begin its turn, unless one is at it: that one goes on with it."""
+    now = timezone.now()
+    idle = AgentTurn.objects.filter(conversation_id=conversation_id, waiting_since=None).exclude(lease_until__gt=now)
+    idle.update(waiting_since=now)
+
+
 def wake(ctx: OperationContext, conversation_id: UUID) -> None:
     """Hand the conversation to the agent once the running operation is committed."""
+    wait(conversation_id)
     agent.after_commit(attend, ctx.scope, conversation_id)
 
 
@@ -153,8 +161,10 @@ def claim(ctx: OperationContext, data: TurnRefIn) -> dict:
     turn = AgentTurn.objects.select_for_update().filter(conversation_id=data.conversation_id).first()
     if turn is None or _taken(turn):
         return {"claimed": False}
+    turn.waiting_since = None
     turn.telling = to_tell(turn.conversation_id).first()
     if turn.telling is None and turn.heard == turn.done:
+        turn.save(update_fields=["waiting_since", "updated_at"])
         return {"claimed": False}
     message = _written().filter(conversation_id=turn.conversation_id).order_by("-created_at", "-id").first()
     turn.heard = turn.answering = message.id if message else turn.heard

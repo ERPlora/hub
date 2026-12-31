@@ -30,6 +30,7 @@ def conversation() -> Conversation:
 def test_the_reactions_are_declared_by_name():
     assert events.REACTIONS == {
         "whatsapp_inbox.message.received": "whatsapp_inbox.agent_turn.hear",
+        events.PROPOSAL_CLOSED: "whatsapp_inbox.agent_turn.resume",
         "customer.customer.created": "whatsapp_inbox.conversation.claim_for_customer",
         "customer.customer.updated": "whatsapp_inbox.conversation.claim_for_customer",
         "customer.customer.restored": "whatsapp_inbox.conversation.claim_for_customer",

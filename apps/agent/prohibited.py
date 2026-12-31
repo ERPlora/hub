@@ -160,6 +160,24 @@ GROUPS = (
         ),
     ),
     ProhibitionGroup(
+        "email",
+        _("Email"),
+        (
+            Prohibition(
+                _("Send an email"),
+                _("What is sent cannot be called back, and the agent does not answer by email yet: a person sends it."),
+                (
+                    "email_inbox.message.send",
+                    "email_inbox.message.retry",
+                    "email_inbox.draft.send",
+                    "email_inbox.draft.send_now",
+                    "email_inbox.draft.schedule",
+                    "sale.email.send",
+                ),
+            ),
+        ),
+    ),
+    ProhibitionGroup(
         "data",
         _("Protected data"),
         (

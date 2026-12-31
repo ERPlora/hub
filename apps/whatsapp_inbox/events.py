@@ -106,9 +106,10 @@ CUSTOMER_ERASED = "customer.customer.erased"
 #: A deleted card back, the same one, from the separate copy (CUSTOMER-F33): its number claims again what deleting let go.
 CUSTOMER_RESTORED = "customer.customer.restored"
 
-#: Event → the operation of this app that reacts to it: another app's, or the message the agent answers (F20).
+#: Event → the operation of this app that reacts to it: another app's, or what the agent answers or tells the customer (F20, F22).
 REACTIONS = {
     MESSAGE_RECEIVED: "whatsapp_inbox.agent_turn.hear",
+    PROPOSAL_CLOSED: "whatsapp_inbox.agent_turn.resume",
     CUSTOMER_CREATED: "whatsapp_inbox.conversation.claim_for_customer",
     CUSTOMER_UPDATED: "whatsapp_inbox.conversation.claim_for_customer",
     CUSTOMER_RESTORED: "whatsapp_inbox.conversation.claim_for_customer",

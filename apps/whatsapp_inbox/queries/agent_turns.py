@@ -21,9 +21,15 @@ def left_to_do() -> QuerySet[AgentTurn]:
     """The conversations with something for the agent, each with when it is due (``due_at``)."""
     waits = ExpressionWrapper(F("updated_at") + STUCK_AFTER, output_field=DateTimeField())
     return AgentTurn.objects.filter(
-        Exists(to_tell(OuterRef("conversation_id")))
+        Q(waiting_since__isnull=False)
+        | Exists(to_tell(OuterRef("conversation_id")))
         | Q(heard__isnull=False) & (Q(done__isnull=True) | ~Q(heard=F("done")))
-    ).annotate(due_at=Coalesce("lease_until", waits))
+    ).annotate(due_at=Coalesce("lease_until", "waiting_since", waits))
+
+
+def waiting_since() -> dt.datetime | None:
+    """Since when the oldest turn nobody has begun waits; ``None`` when none does."""
+    return AgentTurn.objects.aggregate(at=Min("waiting_since"))["at"]
 
 
 @operation(

@@ -229,3 +229,11 @@ class WhatsappInboxConfig(LiveAppConfig):
             "WHATSAPP_INBOX-F17": {"es": ["9xHCJhfuBSQ"], "en": ["HKld-uf0njI"]},
         },
     )
+
+    agent_waiting_resume = "whatsapp_inbox.agent_turn.resume"
+
+    def agent_waiting_since(self):
+        """Since when the oldest turn of the agent nobody has begun waits (``base.agent_waits``)."""
+        from apps.whatsapp_inbox import queries  # the models are not loaded yet when this module is
+
+        return queries.agent_turns.waiting_since()

@@ -229,3 +229,11 @@ class FlowConfig(LiveAppConfig):
         from apps.flow import blueprint  # base.blueprint loads the apps' models, not loaded yet when this module is
 
         return blueprint.DATASETS
+
+    agent_waiting_resume = "flow.run.resume_due"
+
+    def agent_waiting_since(self):
+        """Since when the oldest turn of the agent nobody has begun waits (``base.agent_waits``)."""
+        from apps.flow import queries  # the models are not loaded yet when this module is
+
+        return queries.scheduled_pending.agent_waiting_since()

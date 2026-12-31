@@ -77,6 +77,8 @@ def test_with_the_yes_it_is_cancelled_and_they_are_told(gateway, tick, table):
     gateway.reply(CHAT, json=said("Hecho: tu mesa queda anulada."))
 
     assert answers(True).status == "done"
+    assert outbound()[-1] == CHECKING  # the worker tells them, never the request of whoever answers
+    tick()
 
     table.refresh_from_db()
     assert (table.status, table.cancellation_reason) == ("cancelled", "She asked")
@@ -93,6 +95,7 @@ def test_the_yes_is_answered_also_while_a_person_has_the_conversation(gateway, t
     gateway.reply(CHAT, json=said("Anulada."))
 
     answers(True, luis)
+    tick()
 
     assert outbound()[-1] == "Anulada."
 
@@ -167,6 +170,7 @@ def test_an_appointment_takes_the_yes_of_whoever_may_cancel_anybody_s(gateway, t
     gateway.reply(CHAT, json=said("Tu cita queda anulada."))
 
     answers(True)
+    tick()
 
     hers.refresh_from_db()
     assert (hers.status, hers.cancelled_by_customer) == ("cancelled", True)
@@ -183,6 +187,7 @@ def test_out_of_the_salon_s_time_the_appointment_stays_and_she_is_told(gateway, 
     gateway.reply(CHAT, json=said("Ya no se puede anular por aquí."))
 
     assert answers(True).status == "failed"
+    tick()
 
     hers.refresh_from_db()
     assert hers.status == "confirmed"

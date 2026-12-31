@@ -1909,7 +1909,8 @@ reserva el agente.
   (`lease_until`). Con el turno reservado, otro proceso no entra: el mensaje nuevo queda en `heard` y lo atiende el mismo
   bucle al acabar, así que se contestan en orden. Nada queda bloqueado mientras piensa el modelo. Cada vuelta guarda lo pedido y lo
   obtenido (`agent_turn.round`): un turno cortado sigue donde estaba, sin reservar dos veces, cuando vence la reserva
-  (`agent_turn.resume`, cada minuto solo si hay algo pendiente); al cuarto intento, la disculpa.
+  (`agent_turn.resume`: cada 5 s mientras un turno espera a que alguien lo empiece, `base/agent_waits.py`, y cada minuto
+  si se cortó); al cuarto intento, la disculpa.
 - **La conversación** son los mensajes de la bandeja: `queries/turns.py::earlier_turns` cuenta los últimos 20 turnos de las
   24 horas anteriores (los mensajes seguidos del negocio son uno y se reparten 1.800 caracteres; 8.000 en total), del más
   antiguo al más nuevo, a la hora del negocio y con las demás líneas sangradas: un cliente no puede imitar un turno del
