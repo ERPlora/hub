@@ -44,7 +44,7 @@ watch(
   { immediate: true },
 );
 // After the opening fill above, so the window's first values are what «not changed» means.
-const mayClose = useUnsavedFormOnOpen('expense-supplier-form', () => [name.value, taxId.value, own.changed.value], open);
+const mayClose = useUnsavedFormOnOpen('expense-supplier-form', () => [name.value, taxId.value, own.changed.value && own.values.value], open);
 
 async function submit(): Promise<void> {
   if (!props.supplier || !(ownFields.value?.readable() ?? true)) return;
