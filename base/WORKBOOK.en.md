@@ -3974,7 +3974,7 @@ the assistant asks to attach it again.
 Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106, BASE-F112
 
 ### BASE-F107 Pass the master QA of the Hub
-<!-- from WORKBOOK.md sha256:94bcd34257d5 -->
+<!-- from WORKBOOK.md sha256:6a627373fefa -->
 Status: done
 Actor: ERPlora's QA team
 Screen: every screen of the hub's platform
@@ -3986,7 +3986,7 @@ Steps:
   2. It goes through the platform as its owner, on the phone, the tablet and the computer, in Spanish and in English:
      the Home with "Summary" and "Activity", "My apps" and the bell; "Add apps" and the tabs of Apps ("Paid" does
      not show while no app is sold apart); the tabs of Settings and the sections of "Data and backups"; Employees, a person's page, the roles, the keys and the
-     approvals; the five tabs of System; Files; "My profile"; an address that does not exist; and the assistant,
+     approvals; the four tabs of System; Files; "My profile"; an address that does not exist; and the assistant,
      which opens and answers.
   3. On each screen it checks that it loads with no error, that nothing runs off a side and that no text is left in
      the other language or untranslated.
