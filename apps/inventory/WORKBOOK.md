@@ -602,7 +602,8 @@ Pasos:
 2. En «Revisa la importación», cada columna trae su campo adivinado por la cabecera, en español o
    inglés y con o sin tildes («Nombre», «Código», «Precio», «IVA»…). Cámbialo o pon «No importar».
    Se pueden importar Nombre, SKU, Precio, Coste, Stock, Umbral, EAN-13, Descripción, Alérgenos,
-   Unidad y Categoría fiscal; Nombre y SKU son obligatorias.
+   Unidad y Categoría fiscal, y los campos propios del negocio, cada uno por su nombre; Nombre y SKU
+   son obligatorias.
 3. Mira las primeras filas («Primeras 5 filas de 120») y el ensayo de todo el fichero: «118 filas
    listas · 2 con problemas» («1 fila lista» con una), con la línea y el motivo de las diez primeras.
    Los precios, los costes y el stock de esas filas salen como se escriben en el idioma del Hub («6,5» en español),
@@ -629,19 +630,21 @@ vende sin stock), tal como viene. En Impuestos, los textos aprendidos y las cate
 desde la ventana fiscal. Una fila con un SKU que ya tiene un producto vivo se cuenta como omitida y
 ese producto no se toca, digan lo que digan sus otras celdas (así el propio export se vuelve a importar
 sin fallos, también con un stock negativo); un SKU de un producto eliminado crea uno nuevo.
+Un campo propio de número, de fecha o de sí o no se lee como se escribe en el idioma del Hub («1,5», «2/1/2027», «Sí»);
+ninguno obligatorio se pide.
 Si falla: motivos de fila: «Faltan nombre o SKU», «Precio no numérico» (también para el coste),
 «Precio o coste demasiado alto», «SKU duplicado en el fichero», «Cantidad no numérica», una cantidad que se puede leer de dos
 maneras (con sus dos lecturas), «Cantidad demasiado grande», «La cantidad no respeta el incremento permitido para esta unidad», «Unidad de
 medida no reconocida», «Un texto es más largo de lo que admite su columna», «Ese EAN-13 ya lo tiene
-otro producto del catálogo» y «Falta la categoría fiscal» o «Categoría fiscal no reconocida»; por el asistente o la
-API, también «Tipo de producto no reconocido», «Un servicio no lleva stock.» y «El precio tiene que referirse a una
+otro producto del catálogo» y «Falta la categoría fiscal» o «Categoría fiscal no reconocida»; y, con el
+nombre de un campo propio delante, por qué no vale su celda («Peso: Introduce un número.»); por el asistente o la API, también «Tipo de producto no reconocido», «Un servicio no lleva stock.» y «El precio tiene que referirse a una
 unidad del mismo tipo que la del producto.». Si Impuestos no puede guardar un texto aprendido o una categoría
 creada, se dice en el informe y sus filas quedan como fallidas con ese motivo. «Cancelar» en la
 ventana fiscal no importa nada. «Parar» deja lo ya creado y el informe dice «La importación se
 paró a medias. Lo que ya se había creado está contado abajo; el resto del fichero se quedó como
 estaba.». Los costes solo los importa quien ve los costes: un fichero con costes de quien no los ve se rechaza
 entero como una operación sin permiso y no se crea nada.
-Implicados: TAX-F02, TAX-F14, TAX-F15, BASE-F119, INVENTORY-F26
+Implicados: TAX-F02, TAX-F14, TAX-F15, BASE-F119, INVENTORY-F26, INVENTORY-F40
 
 ### INVENTORY-F10 Importar categorías desde un CSV o un Excel
 Estado: hecho
@@ -680,7 +683,7 @@ Pasos:
    chat.
 Entra: los productos o las categorías que cumplen la búsqueda y los filtros.
 Sale: el fichero, con las mismas cabeceras que reconoce la importación (Nombre, SKU, Precio, Coste,
-Stock, Umbral, EAN-13, Descripción, Alérgenos, Unidad, Categoría fiscal, Activo) y las cifras como se leen en
+Stock, Umbral, EAN-13, Descripción, Alérgenos, Unidad, Categoría fiscal, Activo), una columna por campo propio del negocio y las cifras como se leen en
 pantalla (2,20 €, 3 unidades), de modo que se puede volver a importar sin cambiar nada. La columna «Coste» solo
 la lleva el fichero de quien ve los costes; el de quien no los ve sale sin ella. No guarda ni avisa nada.
 Si falla: sin productos, el fichero lleva solo la cabecera. Sin permiso de exportar, el CSV de **Descargar** es el de
@@ -1466,7 +1469,7 @@ Pasos:
 3. La ficha del producto los enseña con su valor, o «—» sin él.
 4. El buscador de la tabla encuentra también lo que dicen los de texto. Los de selección y los de sí o no son filtros;
    «No» incluye los productos que no lo tienen dicho.
-5. **Descargar** los lleva en Excel y en PDF, cada uno en su columna; en la tabla no son columna.
+5. **Descargar** los lleva, cada uno en su columna; en la tabla no son columna. El CSV se vuelve a importar con ellos.
 Entra: los campos del negocio, de la plataforma.
 Sale: el producto con sus valores; Inventario avisa del cambio como en cualquier edición. Son datos internos: no salen en
 el TPV, en la etiqueta, en un tique ni en la página web. En una copia de seguridad o una plantilla viajan los campos y
