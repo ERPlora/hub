@@ -143,15 +143,15 @@ descarta: se va solo cuando se resuelve.
 
 ### El menú lateral
 A la izquierda (en el móvil, desde el botón de la barra): la persona arriba y las entradas de la plataforma en dos
-grupos, «Inicio», «Empleados», «Archivos» · «Apps», «Sistema», «API», «Ajustes». Cada una sale solo a quien tiene el
-permiso con el que se abre su pantalla, como en Square o Toast: «Sistema», a quien administra el negocio; «API», además,
-mientras la documentación de la API está mostrada (BASE-F91), y aparece o se va al cambiar el interruptor, sin
-recargar. Un empleado ve «Inicio», «Empleados», «Archivos», «Apps» y «Ajustes». Una entrada que la persona no tiene,
-abierta por su dirección, dice «Sin acceso» (BASE-F118). Abajo, el código QR para abrirlo en el móvil (BASE-F132),
-«Mejorar plan» (solo el propietario) y «Gestionar en erplora.com». Las entradas van antes que el pie: si el menú no tiene
-alto para las dos cosas, el código se pliega a una fila que lo enseña al tocarla. En una pantalla ancha (un ordenador, una
-tableta en horizontal) el menú está fijo y nace recogido a sus iconos; el botón de la barra lo despliega y lo recoge, y el
-dispositivo recuerda cómo se dejó (BASE-F140).
+grupos, «Inicio», «Empleados», «Agente», «Archivos» · «Apps», «Sistema», «API», «Ajustes». Cada una sale solo a quien
+tiene el permiso con el que se abre su pantalla, como en Square o Toast: «Sistema» y «Agente», a quien administra el
+negocio; «API», además, mientras la documentación de la API está mostrada (BASE-F91), y aparece o se va al cambiar el
+interruptor, sin recargar. Un empleado ve «Inicio», «Empleados», «Archivos», «Apps» y «Ajustes». Una entrada que la
+persona no tiene, abierta por su dirección, dice «Sin acceso» (BASE-F118). Abajo, el código QR para abrirlo en el móvil
+(BASE-F132), «Mejorar plan» (solo el propietario) y «Gestionar en erplora.com». Las entradas van antes que el pie: si el
+menú no tiene alto para las dos cosas, el código se pliega a una fila que lo enseña al tocarla. En una pantalla ancha
+(un ordenador, una tableta en horizontal) el menú está fijo y nace recogido a sus iconos; el botón de la barra lo
+despliega y lo recoge, y el dispositivo recuerda cómo se dejó (BASE-F140).
 
 ### «Mejorar plan»
 Al pie del menú lateral, entre el código QR y «Gestionar en erplora.com». Abre la página del plan de este negocio en
@@ -3849,13 +3849,18 @@ Pasos:
      y una contraseña, tapada. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
      tiene que aprobar un responsable, se le pide aquí mismo (BASE-F100). Un mensaje que manda el asistente (una respuesta del
      Chat, un WhatsApp) sale una sola vez aunque repita el cambio tras un fallo de la red: como en las pantallas, el Hub
-     pone la clave que evita el envío doble, y la tarjeta no la enseña.
+     pone la clave que evita el envío doble, y la tarjeta no la enseña. Una acción que su app marca como peligrosa
+     (borrar un producto o la ficha de un cliente) no se confirma con un clic: como en BASE-F98, pide escribir
+     CONFIRMAR o, si nombra los registros uno a uno, cuántos son. Si no se puede saber si lo es, se pide igual.
   4. Si adjunta un fichero y pide guardarlo donde una pantalla lo admite (en Archivos, la factura de un cargo de
      Gastos), el cambio lo lleva entero, y la tarjeta dice su nombre y su tamaño.
   5. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
      el asistente va a la pantalla, rellena sus campos sin abrir el teclado de una tableta y lo deja ahí, sin el cursor
-     en ninguno, para que el teclado no tape lo rellenado: nunca pulsa «Guardar», «Enviar», «Cobrar» ni «Borrar», que
-     son de la persona.
+     en ninguno ni nada abierto encima, para que el teclado no tape lo rellenado. Pulsa lo que solo abre (una fila, una
+     pestaña, «Añadir» o un botón que abre una ventana, como «Asignar cliente») y elige en la ventana que abrió desde un
+     formulario, como la clienta de una cita; nunca pulsa «Guardar», «Enviar», «Cobrar» ni «Borrar», que son de la
+     persona. Si un campo no queda puesto, lo dice. Si después la persona le pide que mande él el texto que dejó en un
+     cuadro, lo manda con su tarjeta y el cuadro queda vacío, como al pulsar «Enviar».
   6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
      dice.
   7. Volver a pulsar el botón cierra el panel. Con los dos asistentes, el dispositivo recuerda cuál usó la última vez.
@@ -3865,7 +3870,7 @@ Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje
 Si falla: igual que con el otro asistente (BASE-F106). Si un cambio se rechaza, el recibo dice por qué y no se guarda
 nada. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el asistente pide adjuntarlo
 otra vez.
-Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F99, BASE-F100, BASE-F104, BASE-F106
+Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106
 
 ### BASE-F107 Pasar la QA maestra del Hub
 Estado: hecho
@@ -5937,7 +5942,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase
   del modelo (`summary`) y, debajo, los datos que se mandan de verdad, con las palabras de su operación
   (`base.operation.words`, `base/operation_words.py`: etiqueta, importe, opciones, secreto y la lectura que nombra un
-  registro, sacadas de su esquema y de los modelos de su app, sin nada escrito por app) y con los nombres que leen esas
+  registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app) y con los nombres que leen esas
   lecturas por la API, como la persona (`assistant-card-words.ts`); una lectura sin ruta deja el identificador.
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la

@@ -1,0 +1,31 @@
+{
+  "agent": {
+    "title": "Agent",
+    "loading": "Loading the agent…",
+    "reconnecting": "Reconnecting…",
+    "retry": "Retry",
+    "where": {
+      "title": "Where it works",
+      "switch": "The agent works in {app}",
+      "off": "App not turned on",
+      "empty": "No app gives the agent work yet.",
+      "loadError": "The apps could not be loaded.",
+      "refused": "The change could not be saved."
+    },
+    "quota": {
+      "label": "Replies a month",
+      "note": "Included in your plan"
+    },
+    "never": {
+      "title": "What it never does",
+      "empty": "Nothing is on this list.",
+      "loadError": "This list could not be loaded."
+    },
+    "missing": {
+      "plan": "Your plan does not include the agent",
+      "demo": "Demos do not have the agent",
+      "does": "The agent works for your business when nobody is there: it answers your customers on WhatsApp and books their appointments and tables. It also does the steps of your automations that need to think.",
+      "seePlans": "See plans"
+    }
+  }
+}

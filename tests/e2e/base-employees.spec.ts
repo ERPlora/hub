@@ -77,7 +77,7 @@ async function snapMenu(page: Page, key: string, width: number): Promise<void> {
 }
 
 /** The owner's menu with the API documentation hidden: every platform entry with a screen, «API» not. */
-const OWNER_MENU = ['nav-home', 'nav-employees', 'nav-files', 'nav-apps', 'nav-system', 'nav-settings'];
+const OWNER_MENU = ['nav-home', 'nav-employees', 'nav-agent', 'nav-files', 'nav-apps', 'nav-system', 'nav-settings'];
 
 /** Opens a tab of the footer tabbar (`tab-<id>`). */
 async function tab(page: Page, id: string): Promise<void> {

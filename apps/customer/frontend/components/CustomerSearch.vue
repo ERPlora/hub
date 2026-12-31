@@ -210,6 +210,7 @@ async function useMatch(match: { id: string; name: string }): Promise<void> {
     fill="outline"
     data-testid="customer-search-trigger"
     :aria-label="triggerLabel"
+    aria-haspopup="dialog"
     @click="open = true"
   >
     <HubIcon

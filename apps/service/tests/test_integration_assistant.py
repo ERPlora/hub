@@ -23,7 +23,7 @@ from live import assistant as shared
 from live.context import OperationContext, Scope
 from live.errors import AppInactive, Conflict, PermissionDenied
 from live.meta import all_live_app_configs, permissions_for_role
-from live.operations import INTERNAL, get, registry
+from live.operations import Hidden, get, registry
 from pydantic import ValidationError
 
 from apps.appointment.tests.conftest import TESTER
@@ -579,7 +579,7 @@ def test_a_sale_or_an_appointment_of_hub_b_is_never_named_on_a_card_of_hub_a(hub
 
 def test_the_read_that_names_them_is_no_tool_and_takes_one_record():
     read = get("service.record.get")
-    assert (read.kind, read.ai, read.expose_api) == ("query", INTERNAL, False)
+    assert (read.kind, read.ai, read.expose_api) == ("query", Hidden(reason="system"), False)
     for data in ({}, {"sale_id": str(uuid.uuid7()), "appointment_id": str(uuid.uuid7())}, {"nothing": "x"}):
         with pytest.raises(ValidationError):
             read.input.model_validate(data)

@@ -1,6 +1,7 @@
-// The Hub's side menu: the platform's entries in two groups — Home (the shell's, first), Employees, Files · Apps, System,
-// API, Settings — and never a module (modules open from «My apps» and Home). The shell paints an entry only once its
-// screen exists in the router, and only for whoever holds the permission that screen asks, as in Square or Toast.
+// The Hub's side menu: the platform's entries in two groups — Home (the shell's, first), Employees, Agent, Files · Apps,
+// System, API, Settings. The Agent is the only module with an entry: it works across the others, which open from «My
+// apps» and Home. The shell paints an entry only once its screen exists in the router, and only for whoever holds the
+// permission that screen asks, as in Square or Toast.
 import { type ShellSidebar, type ShellSidebarItem, useSession } from '@erplora/ui/shell';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { computed, shallowRef, watch } from 'vue';
@@ -23,6 +24,7 @@ export const SIDEBAR: HubSidebar = {
   groups: [
     [
       { id: 'employees', labelKey: 'sidebar.employees', icon: 'ion:people-outline', to: '/employees', permission: 'base.view_home' },
+      { id: 'agent', labelKey: 'base.sidebar.agent', icon: 'lucide:bot', to: '/agent', permission: 'agent.view' },
       { id: 'files', labelKey: 'sidebar.files', icon: 'ion:folder-outline', to: '/files', permission: 'base.view_files' },
     ],
     [

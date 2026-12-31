@@ -17,12 +17,22 @@ MAX_DEPTH = 4
 NO_READ = {"read": "", "param": "", "code": ""}
 
 
-def words_of(name: str) -> dict[str, dict]:
-    """The words of each datum the operation ``name`` takes, in the active language."""
+def _named(name: str) -> Operation:
     op = registry.get(name)
     if op is None:
         raise NotFound(f'There is no operation "{name}".', code="base.operation_missing")
+    return op
+
+
+def words_of(name: str) -> dict[str, dict]:
+    """The words of each datum the operation ``name`` takes, in the active language."""
+    op = _named(name)
     return datum_words(op, shared.input_schema(op))
+
+
+def risk_of(name: str) -> str:
+    """``high`` when the app of the operation ``name`` declares it dangerous, ``normal`` otherwise."""
+    return shared.risk(_named(name))
 
 
 def datum_words(op: Operation, schema: dict) -> dict[str, dict]:

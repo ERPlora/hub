@@ -34,6 +34,6 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.operation.index': { input: Record<string, never>; output: { index: string } };
     'base.operation.describe': { input: { app: string; operations?: string[] }; output: OperationsDescribed };
-    'base.operation.words': { input: { operation: string }; output: { fields: Record<string, DatumWords> } };
+    'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords> } };
   }
 }
