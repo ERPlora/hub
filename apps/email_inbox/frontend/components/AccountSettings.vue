@@ -40,7 +40,7 @@ const statusKey = (row: AccountOut) => (isMicrosoft(row) && row.status === 'pass
 const t = useT();
 const locale = useLocale();
 const zone = useBusinessZone();
-const { data, status, pending, error, refresh } = useLive('email_inbox.account.list', { settings: true });
+const { data, pending, error, refresh } = useLive('email_inbox.account.list', { settings: true });
 const disconnect = useCommand('email_inbox.account.disconnect');
 
 const connecting = ref(false);

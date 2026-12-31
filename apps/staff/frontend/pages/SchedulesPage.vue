@@ -28,7 +28,7 @@ const router = useRouter();
 const client = useLiveClient();
 
 /** The first member by name: whether there is anyone, and whom to show when the address names nobody. */
-const { data: first, status, pending } = useLive('staff.member.list', { sort: 'name', limit: 1 });
+const { data: first, pending } = useLive('staff.member.list', { sort: 'name', limit: 1 });
 const findMembers = asCombo(memberSearch(client));
 
 /** The member the address names, if any. */

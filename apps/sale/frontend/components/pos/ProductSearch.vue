@@ -30,7 +30,7 @@ const locale = useLocale();
 const business = useBusinessMoney();
 const taxName = useTaxName();
 const term = shallowRef('');
-const { data, status, pending, error } = useLive('inventory.product.list', () => ({
+const { data, pending, error } = useLive('inventory.product.list', () => ({
   search: term.value,
   is_active: true,
   include_sold_out: true,

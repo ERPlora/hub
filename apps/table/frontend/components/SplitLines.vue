@@ -17,7 +17,7 @@ const emit = defineEmits<{ toggle: [lineId: string]; confirm: []; back: [] }>();
 
 const locale = useLocale();
 const money = useBusinessMoney();
-const { data, status, pending, error } = useLive('sale.order.get', () => ({ order_id: props.orderId }));
+const { data, pending, error } = useLive('sale.order.get', () => ({ order_id: props.orderId }));
 const lines = computed(() => data.value?.lines ?? []);
 </script>
 

@@ -44,7 +44,7 @@ const session = useSession();
 const zone = useBusinessZone();
 useInboxAssistant(t);
 
-const { data: accountList, status: accountsStatus, pending: accountsPending, error: accountsError } = useLive('email_inbox.account.list', {});
+const { data: accountList, pending: accountsPending, error: accountsError } = useLive('email_inbox.account.list', {});
 const accounts = computed(() => accountList.value?.rows);
 const { accountId, view, search, order, filters, windows, filtered, unread, query, data, status, pending, error, refresh: retry } = useInboxList(() => accounts.value);
 const filtering = useInboxFilters(() => accountId.value, () => accounts.value ?? []);

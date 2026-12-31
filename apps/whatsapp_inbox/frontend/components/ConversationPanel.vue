@@ -71,7 +71,7 @@ watch(
   () => (pages.value = 1),
 );
 const windows = computed(() => Array.from({ length: pages.value }, (_, i) => ({ limit: PAGE, offset: i * PAGE })));
-const { data: messages, status: messagesStatus, pending: messagesPending, error: messagesError } = useLiveList(
+const { data: messages, pending: messagesPending, error: messagesError } = useLiveList(
   'whatsapp_inbox.message.list',
   () => ({ id: props.conversationId }),
   () => windows.value,
