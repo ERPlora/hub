@@ -11,7 +11,7 @@ from apps.printing.schemas.jobs import JobSummaryOut, UnknownCountOut
 from .device_reads import this_device_key
 from .job_printer import active_printers, prints_on
 from .settings import DEFAULT_FIELDS, USAGES, current_settings
-from .waiting import UNKNOWN, coverage, queue_counts, signed_out_usages, stalled
+from .waiting import UNKNOWN, coverage, queue_counts, signed_out_usages, silent_printer_errors, stalled_by_cause
 
 
 @operation(
@@ -37,7 +37,8 @@ from .waiting import UNKNOWN, coverage, queue_counts, signed_out_usages, stalled
         "description": "How printing is going, by function (receipts, kitchen, bar, labels): its active printers, the "
         "one chosen in the settings, how many jobs wait and since when, how many a device has, how many failed, how "
         "many are unknown (nobody knows whether they printed: a person prints them again or cancels them), how "
-        "many have waited a minute with no device on to print them, and whether the device set up for it lost its "
+        "many have waited a minute with no device on to print them, how many have waited a minute on a printer that "
+        "does not answer and why, and whether the device set up for it lost its "
         "session because someone entered on another device and the plan covers no more devices at a time."
     },
 )
@@ -48,7 +49,8 @@ def job_summary(ctx: OperationContext, data: EmptyIn) -> dict:
     }
     # The receipt goes to the printer of the till that looks, when it has one of its own (PRINTING-F22).
     active, settings, device = active_printers(), current_settings(), this_device_key(ctx)
-    reach, stuck, signed_out = coverage(USAGES), stalled(USAGES), signed_out_usages(USAGES)
+    reach, stuck, signed_out = coverage(USAGES), stalled_by_cause(USAGES), signed_out_usages(USAGES)
+    errors = silent_printer_errors(USAGES)
     usages = []
     for usage in USAGES:
         row = counts.get(usage, {})
@@ -67,7 +69,9 @@ def job_summary(ctx: OperationContext, data: EmptyIn) -> dict:
                 "failed": row.get("failed", 0),
                 "unknown": row.get("unknown", 0),
                 "unattended": reach[usage][1],
-                "stalled": stuck[usage],
+                "stalled": stuck[usage].device_off,
+                "printer_silent": stuck[usage].printer_silent,
+                "printer_error": errors.get(usage) if stuck[usage].printer_silent else None,
                 "signed_out": usage in signed_out,
             }
         )

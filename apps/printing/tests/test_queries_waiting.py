@@ -7,9 +7,11 @@ from django.db.models import F
 from django.utils import timezone
 from live.errors import PermissionDenied
 
-from apps.printing.models import PrintJob
+from apps.printing.models import Printer, PrintJob
 from apps.printing.queries.waiting import PENDING
-from apps.printing.tests.conftest import HUB_DB, ctx_for, enqueue, printer, queued_ago, reaches, run
+from apps.printing.tests.conftest import B, HUB_DB, ctx_for, enqueue, printer, queued_ago, reaches, run
+from apps.printing.tests.test_services import answer, register, take
+from base.tenancy.context import use_hub
 
 pytestmark = HUB_DB
 
@@ -182,3 +184,81 @@ def test_another_devices_news_does_not_print_a_printer_it_does_not_reach():
     reaches(spare, name="Spare device")
     queued_ago(65, printer=str(till.id))
     assert coverage(waited=None) == (True, 1)
+
+
+# ── The bell with the printer silent ──
+# The device is on and takes the kitchen order, but the printer does not answer (switched off, off the network): the
+# device says so (``printer_unreachable``) and the job goes back to the queue. Nothing comes out, as with the device
+# off, so it rings the same bell once it has waited a minute, until the printer prints again or the queue empties.
+
+ORDER = {"order_number": "12", "table": "4", "items": [ITEM]}
+
+
+def kitchen_printer_silent():
+    """A kitchen printer set up on a device that is on, whose first order failed with the printer not answering, and a
+    second order queued behind it."""
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    register(kitchen)
+    first = enqueue("kitchen_order", ORDER, job_key="kitchen:1").job
+    assert take(kitchen).id == first.id
+    answer("printing.job.fail", first.id, error="printer_unreachable")
+    enqueue("kitchen_order", ORDER, job_key="kitchen:2")
+    return kitchen, first
+
+
+def test_kitchen_orders_waiting_a_minute_on_a_printer_that_does_not_answer_ring_the_bell():
+    kitchen_printer_silent()
+    assert coverage("kitchen") == (True, 2)
+    assert coverage("receipt") == (False, 0), "only the function whose printer does not answer"
+
+
+def test_orders_on_a_silent_printer_queued_less_than_a_minute_ago_do_not_ring_it_yet():
+    kitchen_printer_silent()
+    assert coverage("kitchen", waited=None) == (True, 0)
+
+
+def test_an_order_the_device_is_trying_again_on_the_silent_printer_still_counts():
+    # The device takes it again while the printer is still off: no badge that comes and goes with each attempt.
+    kitchen, first = kitchen_printer_silent()
+    PrintJob.objects.update(created_at=F("created_at") - dt.timedelta(minutes=2))
+    assert take(kitchen).id == first.id
+    assert coverage("kitchen", waited=None) == (True, 2)
+
+
+def test_the_bell_goes_by_itself_once_the_printer_prints_again():
+    kitchen, first = kitchen_printer_silent()
+    assert coverage("kitchen") == (True, 2)
+    assert take(kitchen).id == first.id
+    answer("printing.job.complete", first.id, attempt=2)
+    assert coverage("kitchen") == (True, 0), "the order behind it prints on the printer that answers again"
+
+
+def test_the_bell_goes_by_itself_once_the_queue_of_the_silent_printer_empties():
+    kitchen_printer_silent()
+    assert coverage("kitchen") == (True, 2)
+    for job in PrintJob.objects.filter(PENDING):
+        run("printing.job.cancel", {"job_id": str(job.id), "reason": "Printed by hand"})
+    assert coverage("kitchen") == (True, 0)
+
+
+def test_a_printer_that_failed_but_printed_since_is_not_silent():
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    register(kitchen)
+    first = enqueue("kitchen_order", ORDER, job_key="kitchen:1").job
+    take(kitchen)
+    answer("printing.job.fail", first.id, error="printer_unreachable")
+    take(kitchen)
+    answer("printing.job.complete", first.id, attempt=2)
+    enqueue("kitchen_order", ORDER, job_key="kitchen:2")
+    assert coverage("kitchen") == (True, 0)
+
+
+def test_a_silent_printer_of_another_business_rings_that_business_only(hub_b):
+    with use_hub(hub_b):
+        b = ctx_for(scope=B)
+        kitchen = run("printing.printer.create", {"name": "Kitchen", "kind": "network", "address": "10.0.0.2", "usage": "kitchen"}, b)
+        reaches(kitchen)
+        run("printing.job.create", {"document_type": "kitchen_order", "document": ORDER}, b)
+        Printer.objects.update(last_failed_at=timezone.now(), last_error="printer_unreachable")
+        assert coverage("kitchen", ctx=b) == (True, 1)
+    assert coverage("kitchen") == (False, 0)

@@ -127,12 +127,13 @@ def get_device(ctx: OperationContext, params: DeviceGetIn) -> dict:
             ),
         },
         "description": "Whether a function (receipt, kitchen, bar, label) has a device set up to print it, on or not, and "
-        "how many of its jobs have waited a minute or more with no device on to print them (none set up for them, or "
-        "the one set up gave no news in the last 90 s). «Is anybody printing the kitchen orders?»"
+        "how many of its jobs have waited a minute or more that nothing prints (no device set up for them, the one set "
+        "up gave no news in the last 90 s, or its printer does not answer). «Is anybody printing the kitchen orders?»"
     },
 )
 def device_coverage(ctx: OperationContext, params: CoverageIn) -> dict:
-    """The Home's «Set up your printer» (``configured`` of the receipts) and the bell's «Nothing is printing» (``count``)."""
+    """The Home's «Set up your printer» (``configured`` of the receipts) and the bell's «Nothing is printing» (``count``):
+    a device off and a printer that does not answer leave the same paper unprinted, and ring the same row."""
     configured, _unattended = coverage([params.usage])[params.usage]
     return {"usage": params.usage, "configured": configured, "count": stalled([params.usage])[params.usage]}
 

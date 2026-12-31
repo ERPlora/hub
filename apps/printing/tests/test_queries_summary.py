@@ -8,6 +8,8 @@ from apps.printing.models import PrintJob
 from apps.printing.queries.summary import job_summary
 from apps.printing.schemas.fields import EmptyIn
 from apps.printing.tests.conftest import HUB_DB, age, ctx_for, enqueue, printer, queued_ago, reaches, run
+from apps.printing.tests.test_queries_waiting import kitchen_printer_silent
+from apps.printing.tests.test_services import answer, take
 
 pytestmark = HUB_DB
 
@@ -112,3 +114,31 @@ def test_a_job_waiting_without_a_printer_is_only_taken_by_a_device_of_its_own_fu
     assert PrintJob.objects.get().printer_id is None
     summary = {row.usage: row.unattended for row in run("printing.job.summary").usages}
     assert (summary["receipt"], summary["kitchen"]) == (0, 1)
+
+
+SILENT = "The printer does not answer. Check that it is on and connected."
+
+
+def test_the_summary_says_what_waited_a_minute_on_a_printer_that_does_not_answer_and_why():
+    # Where the bell's «Nothing is printing “Kitchen”» leads with the kitchen printer off, its card says why: never
+    # «Ready», and never «Device off» (the device is on: it is the printer that does not answer).
+    kitchen, first = kitchen_printer_silent()
+    PrintJob.objects.update(created_at=timezone.now() - dt.timedelta(minutes=2))
+
+    def by_usage() -> dict:
+        return {row.usage: (row.printer_silent, row.stalled, row.printer_error) for row in run("printing.job.summary").usages}
+
+    assert by_usage() == {"receipt": (0, 0, None), "kitchen": (2, 0, SILENT), "bar": (0, 0, None), "label": (0, 0, None)}
+    assert take(kitchen).id == first.id
+    answer("printing.job.complete", first.id, attempt=2)
+    assert by_usage()["kitchen"] == (0, 0, None)
+
+
+def test_a_printer_that_does_not_answer_says_why_only_while_something_waits_on_it():
+    kitchen, _first = kitchen_printer_silent()
+    assert run("printing.job.summary").usages[1].printer_error is None, "nothing has waited a minute yet"
+    for job in PrintJob.objects.filter(status="pending"):
+        run("printing.job.cancel", {"job_id": str(job.id), "reason": "Printed by hand"})
+    PrintJob.objects.update(created_at=timezone.now() - dt.timedelta(minutes=2))
+    row = run("printing.job.summary").usages[1]
+    assert (row.usage, row.printer_silent, row.printer_error) == ("kitchen", 0, None)

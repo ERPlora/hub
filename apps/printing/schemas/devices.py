@@ -91,9 +91,9 @@ class CoverageOut(Schema):
         "its papers come out, whether that device is on right now or not."
     )
     count: int = Field(
-        description="Its jobs that have waited a minute or more with no device on to print them: their printer is "
-        "reached by no device seen in the last 90 s, or they wait for a printer of their function and paper that none "
-        "reaches."
+        description="Its jobs that have waited a minute or more that nothing prints: their printer is reached by no "
+        "device seen in the last 90 s, they wait for a printer of their function and paper that none reaches, or the "
+        "device is on but their printer does not answer (switched off, off the network)."
     )
 
 
