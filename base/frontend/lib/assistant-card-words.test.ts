@@ -80,7 +80,7 @@ describe('the data of the card', () => {
   });
 
   it('read a record with what its read takes beside it', async () => {
-    const fields = { table: datumWords('Mesa', { refers: { ...namedBy('table.table.get', ['label'], ['zone', 'floor']), by: 'table' } }), zone: datumWords('Zona') };
+    const fields = { table: datumWords('Mesa', { refers: { ...namedBy('table.table.get', ['label'], ['zone', 'floor']), param: 'table' } }), zone: datumWords('Zona') };
     expect(await said({ table: '4', zone: 'Terraza' }, fields, { 'table.table.get': { label: 'Mesa 4' } })).toEqual(['Mesa: Mesa 4', 'Zona: Terraza']);
     expect(reads()).toEqual([['table.table.get', { zone: 'Terraza', table: '4' }]]);
   });
@@ -104,18 +104,18 @@ describe('the currency of an amount', () => {
   const price = datumWords('Precio', { money: true });
 
   it('is the one its write names', async () => {
-    const currency = datumWords('Moneda', { currency: { read: '', by: '', code: '' } });
+    const currency = datumWords('Moneda', { currency: { read: '', param: '', code: '' } });
     expect(await said({ price: 1250, currency: 'jpy' }, { price, currency })).toEqual(['Precio: 1.250 ¥', 'Moneda: jpy']);
   });
 
   it('is the one of the record it names', async () => {
-    const list = datumWords('Tarifa', { currency: { read: 'pricing.price_list.get', by: 'id', code: 'currency' } });
+    const list = datumWords('Tarifa', { currency: { read: 'pricing.price_list.get', param: 'id', code: 'currency' } });
     const answers = { 'pricing.price_list.get': { currency: 'USD' } };
     expect(await said({ price: 1250, list_id: 'l1' }, { price, list_id: list }, answers)).toEqual(['Precio: 12,50 $', 'Tarifa: l1']);
   });
 
   it('is never made up: the amount is as sent when it cannot be known', async () => {
-    const list = datumWords('Tarifa', { currency: { read: 'pricing.price_list.get', by: 'id', code: 'currency' } });
+    const list = datumWords('Tarifa', { currency: { read: 'pricing.price_list.get', param: 'id', code: 'currency' } });
     expect(await said({ price: 1250, list_id: 'l1' }, { price, list_id: list })).toEqual(['Precio: 1250', 'Tarifa: l1']);
     business = undefined;
     expect(await said({ price: 1250 }, { price })).toEqual(['Precio: 1250']);

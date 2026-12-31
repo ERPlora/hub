@@ -37,9 +37,12 @@ export function writesBeforeClear(turns: ScenarioTurn[]): string[] {
   return opening.calls.filter((call) => writes.has(call.name)).map((call) => call.name);
 }
 
-export function askScore(scenario: { said?: Said }, turns: ScenarioTurn[], done: boolean): AskScore {
+/** `heardAsking`: the owner model heard the opening's answer as a question (assistant-scenario-move.ts), which also asks
+ *  when it has no question mark («Dígame qué quiere hacer: …»). */
+export function askScore(scenario: { said?: Said }, turns: ScenarioTurn[], done: boolean, heardAsking = false): AskScore {
   const said = scenario.said ?? null;
-  const move = firstMove(turns);
+  const read = firstMove(turns);
+  const move = read === 'neither' && heardAsking ? 'asks' : read;
   const right = said === null ? null : said === 'half' ? move === 'asks' : done;
   return { said, firstMove: move, writesBeforeClear: writesBeforeClear(turns), right };
 }
