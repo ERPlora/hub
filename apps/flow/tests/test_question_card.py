@@ -15,15 +15,18 @@ from live.operations import Operation, registry
 from ninja import Field, Schema
 
 from apps.customer.models import Customer
-from base.assistant import once
+from apps.agent import acting, gateway as doors
 from apps.flow.models import Flow, Question
 from apps.flow.queries.reads import TURN
+from base import routed
 from base.models import Hub, Membership
+from base.operations_told import Catalog
 from base.schemas.assistant import names
 from base.tenancy.context import use_hub
+from base.tests.agent_turns import together, wants
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
-from .conftest import A, CHAT, HUB_DB, NOON, QUOTA, ctx_for, make_flow, run
+from .conftest import A, CHAT, HUB_DB, NOON, ctx_for, make_flow, run
 
 pytestmark = HUB_DB
 
@@ -83,12 +86,18 @@ NO_PEOPLE = {"base.view_home", "flow.view", "flow.answer", "flow.manage"}
 
 @pytest.fixture(autouse=True)
 def no_pauses(monkeypatch):
-    monkeypatch.setattr(once, "PAUSES", (0, 0))
+    monkeypatch.setattr(doors, "PAUSES", (0, 0))
 
 
 @pytest.fixture
 def plan(monkeypatch):
+    """The API serves it and the catalogue tells it, as it does any other write of Tasks."""
     monkeypatch.setitem(registry, PLAN.name, PLAN)
+    monkeypatch.setattr(routed, "serves", lambda name, real=routed.serves: name == PLAN.name or real(name))
+    monkeypatch.setattr(acting, "serves", routed.serves)
+    told = {PLAN.name: {"kind": "command", "description": "", "input": ChorePlanIn.model_json_schema()}}
+    real = Catalog.contracts
+    monkeypatch.setattr(Catalog, "contracts", lambda self, names: real(self, names) | {name: told[name] for name in names if name in told})
     return PLAN
 
 
@@ -100,17 +109,11 @@ def eva():
     return user
 
 
-def wants(name: str, arguments: dict, text: str = "") -> dict:
-    said = [{"type": "message", "content": [{"type": "output_text", "text": text}]}] if text else []
-    call = {"type": "function_call", "call_id": "call_1", "name": name, "arguments": json.dumps(arguments)}
-    return {"output": [*said, call], "continuation": "token-1", "quota": QUOTA}
-
-
 def waiting(worker, gateway, operation: str, arguments: dict, text: str = "") -> Question:
     """An automation whose assistant, asking first, wants to run ``operation`` with ``arguments``: its question."""
     step = {"id": "s1", "kind": "assistant", "prompt": "Help {{input.name}}", "tools": [operation]}
     flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[step], grants=[operation])
-    gateway.reply(CHAT, json=wants(operation.replace(".", "__"), arguments, text))
+    gateway.reply(CHAT, json=together(wants(operation, arguments), text=text))
     ran = worker.request("flow.flow.run", {"id": str(flow.id), "input": {"name": "Ana"}})
     worker()
     return Question.objects.get(run_id=ran.id)
@@ -250,7 +253,7 @@ def waiting_in(worker, gateway, language: str, operation: str, arguments: dict) 
     """``waiting``, for an automation written in ``language``."""
     step = {"id": "s1", "kind": "assistant", "prompt": "Help {{input.name}}", "tools": [operation]}
     flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[step], grants=[operation], language=language)
-    gateway.reply(CHAT, json=wants(operation.replace(".", "__"), arguments, ""))
+    gateway.reply(CHAT, json=wants(operation, arguments))
     ran = worker.request("flow.flow.run", {"id": str(flow.id), "input": {"name": "Ana"}})
     worker()
     return Question.objects.get(run_id=ran.id)

@@ -646,8 +646,8 @@ Pasos:
 2. Su conversación queda marcada «Necesita atención», que se ve junto a su nombre en la bandeja, y la campana la
    cuenta entre los clientes que esperan respuesta.
 3. No se le manda nada más en ese turno.
-4. La marca se pone en ese caso (también cuando el asistente no contesta porque se gastaron sus mensajes del plan de
-   este mes), cuando la respuesta automática no contesta porque el número no está conectado, cuando se le dijo que
+4. La marca se pone en ese caso (también cuando no contesta porque el agente, que es quien
+   escribe la respuesta, no está en el plan, no está asignado a Automatizaciones o ha gastado sus respuestas del mes), cuando la respuesta automática no contesta porque el número no está conectado, cuando se le dijo que
    esperase y nadie aprueba lo que pidió y cuando el asistente contesta que algo no lo sabe y que alguien del equipo le
    responderá lo antes posible.
 5. La marca se quita en cuanto alguien del negocio le contesta (desde la bandeja o desde el móvil) o la deja

@@ -15,7 +15,7 @@ from live.meta import LiveAppConfig, module_configs
 from live.operations import Operation, operation, registry
 
 from base import apps_on
-from base import assistant as hub_assistant
+from apps.agent import acting
 from apps.flow import phrasing
 from apps.flow.schemas.catalog import CatalogIn, CatalogOut
 from apps.flow.words import yes_no_words
@@ -422,6 +422,6 @@ def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> d
         "outputs": action_outputs(op),
         "output_choices": output_lists(op, phrasing.current()),
         "yes_no": yes_or_no(op),
-        "assistant": hub_assistant.tools.is_tool(op),
+        "assistant": acting.can(op.name),
         "ask_first": asks_first(op),
     }

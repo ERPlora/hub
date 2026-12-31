@@ -37,7 +37,7 @@ Con el asistente del Hub se usa por voz o por texto, con la sesión de quien hab
 completar una venta de más de 100 € me cree una tarea» (lo deja como **borrador**, apagado, para que lo revises,
 FLOW-F17), «activa la automatización de bienvenida», «pausa la de la caja», «¿qué automatizaciones tengo?»,
 «ejecuta ahora la revisión semanal», «¿por qué falló la de bienvenida?». Y una automatización también le puede
-encargar un paso al asistente, sin nadie delante: **Pedírselo al asistente** (FLOW-F37 a F39).
+encargar un paso, sin nadie delante: **Pedírselo al asistente**, que lo hace el agente del negocio (FLOW-F37 a F39).
 
 ## Referencia adoptada
 
@@ -83,6 +83,8 @@ que escribe el asistente nace **borrador**.
    ofrecen los de las apps activas en el negocio. Nueve de las diez tarjetas de la galería crean una
    **tarea**, así que necesitan la app **Tareas**; sin ella la galería las esconde y dice qué falta.
 3. Los horarios se leen en la hora del negocio, en su zona horaria.
+4. El paso **Pedírselo al asistente** lo hace el **agente**: hace falta un plan que lo incluya y tenerlo asignado a
+   Automatizaciones en la pantalla **Agente** (AGENT-F01).
 
 Configuración inicial, paso a paso:
 
@@ -1320,7 +1322,7 @@ Pasos:
    en dos líneas como mucho y cortado con «…», para que los pasos de después se vean sin desplazarse; el encargo
    entero se lee y se cambia al abrirlo.
 3. En **Qué puede usar**, elige con **Añadir una consulta o una acción** lo que el asistente podrá consultar o
-   hacer (solo salen las que el asistente sabe usar); × quita una. Sin ninguna, solo puede contestar con
+   hacer (solo salen las que usan las pantallas del Hub y el agente puede hacer: AGENT-F04); × quita una. Sin ninguna, solo puede contestar con
    palabras: «Nada todavía: solo puede contestar con palabras.». «Anular una reserva» y «Anular una cita» solo salen
    con «Que me lo pregunte», y la tarjeta avisa: «Solo tras el sí de alguien que también puede hacerlo: «Anular una
    reserva».».
@@ -1368,16 +1370,15 @@ Pasos:
 1. Una ejecución llega a un paso **Pedírselo al asistente**. **Ejecutar ahora** responde al momento: «Se ha
    ejecutado y el asistente está en ello: míralo en Historial.»; el historial dice «Se lo ha pedido al
    asistente; contesta en un momento.».
-2. El Hub se lo pide al asistente por detrás, sin nadie delante, con el encargo ya rellenado y solo lo que el paso
-   nombra **y** la automatización tiene concedido; nunca con los permisos de una persona. Los datos fijos del paso
+2. El Hub se lo da por detrás al agente del negocio, sin nadie delante (AGENT-F06), con el encargo ya rellenado y solo lo que
+   el paso nombra **y** la automatización tiene concedido; nunca con los permisos de una persona. Quien trabaja en el paso,
+   al que esta pantalla llama «el asistente», es el agente: lo que cambia queda apuntado como «Agente de ERPlora». Los datos fijos del paso
    (FLOW-F37) no se le enseñan: se rellenan con los datos de la ejecución, como el encargo, y van en cada consulta o
    acción que los lleva, por encima de lo que el asistente mande para ellos o aunque no los mande. Así, la
    respuesta por WhatsApp solo anula o cambia la reserva de quien escribe, aunque le pidan la de otra persona. En
    una automatización que trae otra app, también los que su app fijó después de montarla (FLOW-F36).
-   Aquí el asistente no busca en la web, aunque en el chat pueda: lo que contesta se guarda en la ejecución y en
-   el historial, y los términos del buscador no dejan guardar sus resultados, ni en parte (FLOW-F39). Sí tiene la
-   fecha y la hora del negocio con los siete días siguientes por su nombre (BASE-F93) y el tipo de cambio entre
-   monedas, como en el chat.
+   Aquí no busca en la web ni conoce el tipo de cambio entre monedas, aunque en el chat el asistente pueda. Sí tiene la
+   fecha y la hora del negocio con los siete días siguientes por su nombre (BASE-F93).
 3. Lo que el asistente consulta se hace en el acto y no se le pregunta a nadie; el historial dice «El asistente
    ha usado «…».». Lo que consulta o cambia le llega como en el chat: las horas en la del negocio y los importes en
    su moneda, como los enseñan las pantallas (BASE-F93).
@@ -1389,7 +1390,7 @@ Pasos:
      Un sí lo hace en ese momento, como la automatización, y el paso vuelve al asistente con lo que ha pasado (el
      cambio hecho, o lo que la acción no aceptó, y que los demás no se han hecho), para que lo cuente o pida el
      siguiente, que vuelve a esperar su sí; la ejecución no sigue hasta que contesta sin pedir nada. Esa vuelta no
-     gasta otro mensaje si el sí llega en 15 minutos; más tarde cuenta como una primera vuelta (un mensaje del mes,
+     gasta otra respuesta si el sí llega en 15 minutos; más tarde cuenta como una primera vuelta (una respuesta del mes,
      FLOW-F39). Un no, o nadie contesta en 72 horas, cancela la ejecución sin hacer nada, y el historial dice la
      acción que no se hizo («Cancelada: Marta contestó que no a «Anular una reserva».», FLOW-F29, F30).
      «Anular una reserva» solo la aprueba quien también puede anular reservas, y «Anular una cita», quien puede cambiar
@@ -1418,48 +1419,44 @@ Pasos:
 Entra: el encargo, lo que el paso nombra y la automatización tiene concedido, y los datos de la ejecución.
 Sale: lo que contestó al final, después de los cambios, para los pasos de después y en el historial; con «Que me
 lo pregunte», además, la última respuesta de la persona. Lo que consulta o cambia avisa como si lo hiciera la
-automatización.
-Si falla: lo que no le has concedido no se le ofrece y, si lo pide, no se hace; lo que la acción rechaza
-(«El asistente ha intentado «…», que no lo ha aceptado.») se lo dice al asistente para que lo cuente. Si pide
-buscar en la web, no se busca: se le dice que en una automatización no puede, para que lo diga y conteste sin
-ello (FLOW-F39). Si un dato
+automatización: la que arranca con lo que hizo su propio paso no vuelve a empezar (FLOW-F21).
+Si falla: sin agente, el paso no corre y el historial dice por qué: «Este negocio no tiene agente, que es quien hace este
+paso: su plan no lo incluye. Sube de plan para tenerlo.», «El agente, que es quien hace este paso, no está asignado a
+Automatizaciones. Asígnalo en «Agente».», la app Agente apagada, o una demo, que no tiene agente. Lo que no le has concedido no se le ofrece y, si lo pide, no se hace; lo que la acción rechaza
+(«El asistente ha intentado «…», que no lo ha aceptado.») se lo dice al asistente para que lo cuente. Lo que el
+agente no hace nunca (AGENT-F04) no se le ofrece aunque lo tengas concedido. Si un dato
 fijo queda vacío en esa ejecución (no se encontró la ficha), esa consulta o acción no se hace ni espera un sí: el
 asistente lo sabe, para contarlo, y el historial dice «El asistente ha intentado «…», pero «…», que fija este paso,
 estaba vacío: no se ha hecho.». Si llega
 al tope de vueltas sin terminar, se para: «El asistente ha usado sus … vueltas sin terminar.».
 Si erplora.com no contesta o falla, lo intenta tres veces en total (al segundo y a los tres segundos) sin
 repetir nada del negocio y, si sigue igual, se para con el motivo («El asistente no ha podido contestar ahora.»,
-«No ha podido llegar al asistente de erplora.com.») y, debajo, «Reanúdala dentro de un rato.»; los mensajes del mes acabados, o un negocio que no
-funciona, no se reintentan («Los mensajes del asistente de este mes se han acabado…»). Todas se pueden reanudar
+«No ha podido llegar al asistente de erplora.com.») y, debajo, «Reanúdala dentro de un rato.»; las respuestas del mes acabadas, o un negocio que no
+funciona, no se reintentan («Las respuestas del agente de este mes se han acabado…»). Todas se pueden reanudar
 (FLOW-F24) o seguir con «Si falla, sigue» (FLOW-F25). Si el proceso se cae mientras piensa, se lo vuelve a pedir a
 los 5 minutos, desde lo que ya había hecho. Si alguien dice que sí cuando la acción ya no está concedida, no se
 hace, y el aviso la nombra como el historial: ««…» ya no está permitida o disponible, así que el cambio del
 asistente no se ha hecho.»; si la acción ya no existe, «Esa acción ya no está permitida o disponible, así que el
 cambio del asistente no se ha hecho.».
-Implicados: APPOINTMENT-F06, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F39, FLOW-F40
+Implicados: AGENT-F01, AGENT-F06, APPOINTMENT-F06, FLOW-F16, FLOW-F21, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37,
+FLOW-F39, FLOW-F40
 
 ### FLOW-F39 El SaaS atiende el paso de IA de una automatización
 Estado: hecho
 Actor: la plataforma
 Pantalla: ninguna
 Pasos:
-1. Cada vez que el paso necesita al asistente, el Hub llama a erplora.com con la llave del negocio, sin persona
-   delante, igual que un turno del chat que no se pinta (en erplora.com, ASSISTANT-F13): no hay una puerta aparte.
-   Solo se distingue del chat en que no busca en la web: el Hub guarda lo que contesta (en la ejecución y en el
-   historial, FLOW-F38) y los términos del buscador no dejan guardar sus resultados, ni en parte, así que
-   erplora.com no se lo ofrece al asistente ni le habla de ello.
-2. erplora.com gasta los mismos mensajes del mes que el chat: la primera vuelta de cada paso, uno; las vueltas que
-   le devuelven lo que consultó o hizo en los 15 minutos siguientes, ninguno (pasado ese tiempo, por ejemplo tras
-   esperar el sí de una persona, la vuelta cuenta uno).
-3. Contesta lo que dice el asistente y lo que quiere consultar o hacer, y no guarda nada de la conversación.
+1. Cada vez que el paso necesita al modelo, el Hub llama con la llave del negocio, sin persona delante, a la puerta del
+   agente de erplora.com, que tiene su propio modelo y su propio cupo, aparte del asistente. No busca en la web.
+2. erplora.com gasta las respuestas del mes del agente, nunca los mensajes del asistente: la primera vuelta de cada paso,
+   una; las vueltas que le devuelven lo que consultó o hizo en los 15 minutos siguientes, ninguna (pasado ese tiempo, por
+   ejemplo tras esperar el sí de una persona, la vuelta cuenta una).
+3. Contesta lo que dice el agente y lo que quiere consultar o hacer, y no guarda nada de la conversación.
 Entra: el encargo, lo que el paso puede usar y, en las vueltas siguientes, lo ya hablado.
-Sale: la respuesta para el Hub y el gasto del mes del negocio (`assistant.message.claimed`, del lado de
-erplora.com).
-Si falla: dice si vale la pena repetir: el proveedor caído o un fallo interno, sí; los mensajes del mes acabados,
-un negocio que no funciona o una petición que no cuadra, no. Las automatizaciones y el chat comparten el mismo
-cupo del mes. Si el asistente pide buscar en la web aunque no se le ofrezca, no se busca: recibe el motivo, para
-decirlo, sin que el Hub vea nada ni se gaste nada de las búsquedas del negocio.
-Implicados: FLOW-F37, FLOW-F38
+Sale: la respuesta para el Hub y el gasto del mes, que se ve en la pantalla Agente (AGENT-F03).
+Si falla: dice si vale la pena repetir: el proveedor caído o un fallo interno, sí; las respuestas del mes acabadas, un
+negocio sin agente o que no funciona o una petición que no cuadra, no.
+Implicados: AGENT-F03, FLOW-F37, FLOW-F38
 
 ### FLOW-F40 Enterarse de que una automatización espera tu respuesta
 Estado: hecho
@@ -1949,10 +1946,16 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   ámbito del negocio, y `claim_assistant` y `claim_call` dejan que solo uno lo haga: ni dos turnos ni dos llamadas, caiga
   el tick en el minuto que caiga. Lo prueba `tests/test_worker_parked_runs.py` por el camino real del worker, con dos
   negocios con BD propia.
-- **La respuesta del asistente se entrega con su propia herramienta** (`assistant_answer.py`, FLOW-F38): todo turno ofrece,
-  además de las del paso, `answer`, y su `text` es lo único que leen los pasos siguientes. Si contesta con texto suelto,
-  se le pide otra vez obligándole a usarla (`once.fill`; cuesta un mensaje del mes). Su texto suelto no sale nunca: si esa
-  petición falla, falla el paso, y si vuelve sin nada que leer, la respuesta queda vacía. Las automatizaciones ya encendidas lo tienen sin actualizarse: lo hace el motor.
+- **El paso «Pedírselo al asistente» es una tarea del agente** (`requires = ["agent"]`): `services/agent_task.py` dice qué puede
+  usar y qué se le cuenta (los contratos del catálogo, sin los datos fijos y con el aviso de espera), y
+  `services/assistant_steps.py` la da a `apps.agent.turn.run` haciendo él las llamadas de cada vuelta
+  (`flow.run.assistant_round`), para guardar la conversación y dejar un cambio esperando un sí. Lo que consulta o cambia va
+  por `apps.agent.acting.run`. En el outbox su evento lleva `flow_run:<id>`, como el de cualquier paso, y de ahí leen el
+  freno de bucles y la cadena (`_parent_chain`); en los registros firma el agente. Lo prueba
+  `tests/test_services_agent_step.py`.
+- **La respuesta se entrega con su propia herramienta** (`apps/agent/answer.py`, FLOW-F38): el `text` de `answer` es lo único que
+  leen los pasos siguientes. Si contesta con texto suelto, se le pide otra vez con esa sola herramienta (cuesta una
+  respuesta del mes); ese texto no sale nunca: si tampoco la entrega, falla el paso.
 - **Lo que ya no se puede leer** (hub#1766): un «Solo cuando…» o un «Solo sigue si…» guardado con una
   forma que el motor no entiende (escrito en crudo desde el admin o por una versión anterior) nunca se
   evalúa como «no se cumple»: la ejecución se para con `flow.filter_unreadable` o
@@ -2069,8 +2072,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   de un cliente, enviar o anular registros en Hacienda… no salen en la lista de acciones. Las únicas excepciones son
   anular una reserva y anular una cita con «Que me lo pregunte», tras el sí de quien puede anularla (FLOW-F37, F38).
 - **El paso del asistente no busca en la web**, aunque el chat pueda: lo que contesta se guarda en la ejecución
-  y en el historial, y los términos del buscador no dejan guardar sus resultados (FLOW-F38, F39; en erplora.com,
-  ASSISTANT-F13).
+  y en el historial, y los términos del buscador no dejan guardar sus resultados (FLOW-F38, F39).
 - **No ejecuta en pausa**: para eso está Probar.
 - **No reintenta sola** una ejecución que falló: se reanuda a mano desde el paso que falló (FLOW-F24).
 

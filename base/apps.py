@@ -133,8 +133,8 @@ class BaseConfig(LiveAppConfig):
         # one of the print hosts' presence (base.E006), the Home the one of the bell's clock (base.E007), its health row
         # the one of the apps' health (base.E021), the file server the one of the folders the apps declare (base.E010),
         # the relay the one of the actors they declare passed on (base.E017) and the public doors the ones of the pages
-        # and the notices they declare (base.E020, base.E023).
-        from base import home, home_health, media, public_notices, relay, scheduler, ws_print  # noqa: F401
+        # and the notices they declare (base.E020, base.E023). ``caused_by`` signs the agent's events with their cause.
+        from base import caused_by, home, home_health, media, public_notices, relay, scheduler, ws_print  # noqa: F401
         from base.tenancy import deletion
 
         deletion.install()

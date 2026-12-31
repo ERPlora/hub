@@ -31,7 +31,7 @@ from apps.appointment.tests.conftest import (  # noqa: F401 - anytime is a fixtu
     wall,
 )
 from apps.flow.models import Flow, FlowRun, Question
-from base.tests.assistant_turns import error_told, offered, said, wants
+from base.tests.agent_turns import error_told, offered, said, wants
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
 from .conftest import CHAT, HUB_DB, ctx_for, make_flow, run
@@ -89,7 +89,7 @@ def assistant_books(worker, gateway, salon, mode: str, grants: list[str]) -> Flo
     """An automation whose assistant (``mode``) wants to book Lucía with Bea on Monday at ten."""
     tool = {"id": "s1", "kind": "assistant", "prompt": "Book {{input.name}}", "tools": [CREATE], "mode": mode}
     flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[tool], grants=grants)
-    gateway.reply(CHAT, json=wants("appointment__appointment__create", booking(salon)))
+    gateway.reply(CHAT, json=wants("appointment.appointment.create", booking(salon)))
     gateway.reply(CHAT, json=said("Booked"))
     ran = worker.request("flow.flow.run", {"id": str(flow.id), "input": {"name": "Lucía"}})
     worker()
@@ -181,7 +181,7 @@ def a_document(step: dict) -> dict:
 def assistant_cancels(worker, gateway, beas, mode: str = "ask", grants: tuple[str, ...] = (CANCEL,)) -> FlowRun:
     """An automation whose assistant (``mode``) wants to cancel Bea's appointment and then says so."""
     flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[asking(mode)], grants=list(grants))
-    gateway.reply(CHAT, json=wants("appointment__appointment__cancel", {"id": str(beas.id), "reason": "She wrote to cancel"}))
+    gateway.reply(CHAT, json=wants("appointment.appointment.cancel", {"id": str(beas.id), "reason": "She wrote to cancel"}))
     gateway.reply(CHAT, json=said("Cancelled"))
     ran = worker.request("flow.flow.run", {"id": str(flow.id), "input": {"name": "Lucía"}})
     worker()
@@ -240,7 +240,7 @@ def test_before_the_yes_nothing_is_cancelled_and_the_assistant_was_offered_it(ga
     assert ran.status == FlowRun.Status.ASKING
     assert status_of(beas) == "confirmed"
     [first] = gateway.sent(CHAT)
-    assert offered(first) == ["appointment__appointment__cancel", "answer"]
+    assert offered(first) == ["appointment.appointment.cancel"]
 
 
 def test_the_yes_of_who_may_cancel_cancels_any_professionals_appointment(gateway, worker, beas):
@@ -307,7 +307,7 @@ def test_not_granted_it_is_neither_offered_nor_made(gateway, worker, beas):
     assert status_of(beas) == "confirmed"
     assert not Question.objects.filter(run_id=ran.id).exists()
     first, second = gateway.sent(CHAT)
-    assert offered(first) == ["answer"]
+    assert offered(first) == []
     assert error_told(second) == "not_available"
 
 
@@ -323,7 +323,7 @@ def test_on_its_own_a_cancellation_that_slipped_in_is_never_offered_nor_made(gat
     # Written straight in the table, as an old row or a raw admin edit could leave it.
     ran = assistant_cancels(worker, gateway, beas, mode="auto")
     first, second = gateway.sent(CHAT)
-    assert offered(first) == ["answer"]
+    assert offered(first) == []
     assert error_told(second) == "not_available"
     assert status_of(beas) == "confirmed"
     assert not Question.objects.filter(run_id=ran.id).exists()

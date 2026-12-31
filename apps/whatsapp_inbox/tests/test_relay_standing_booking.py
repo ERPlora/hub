@@ -25,7 +25,7 @@ from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
     restaurant,
     salon,
 )
-from base.tests.assistant_turns import said, wants
+from base.tests.agent_turns import said, wants
 
 pytestmark = HUB_DB_COMMITTED
 

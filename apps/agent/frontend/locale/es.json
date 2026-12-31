@@ -13,8 +13,10 @@
       "refused": "No se ha podido guardar el cambio."
     },
     "quota": {
-      "label": "Respuestas al mes",
-      "note": "Incluidas en tu plan"
+      "label": "Respuestas este mes",
+      "note": "Usadas de las que tienes al mes",
+      "figure": "{used} / {limit}",
+      "spent": "Agotadas"
     },
     "never": {
       "title": "Lo que no hace nunca",

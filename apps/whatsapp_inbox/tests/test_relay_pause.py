@@ -25,7 +25,7 @@ from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
     salon,
 )
 from base.tenancy.context import current_alias
-from base.tests.assistant_turns import said, wants
+from base.tests.agent_turns import said, wants
 
 pytestmark = HUB_DB_COMMITTED
 
@@ -50,7 +50,7 @@ def used() -> list[tuple[str, bool]]:
 
 
 def fails(gateway) -> None:
-    quota = {"code": "assistant.quota_exceeded", "message": "x", "retriable": False}
+    quota = {"code": "agent.quota_exceeded", "message": "x", "retriable": False}
     gateway.reply(CHAT, status=429, json={"error": quota})
 
 
@@ -103,18 +103,18 @@ def test_resumed_it_answers_the_next_message_with_what_the_person_said(gateway, 
 
 
 def test_a_person_who_steps_in_while_the_assistant_thinks_is_the_only_voice(gateway, tick, monkeypatch):
-    from base.assistant import once
+    from apps.agent import gateway as doors
 
     restaurant()
     door_takes(gateway, 1)
     gateway.reply(CHAT, json=said("¿Para qué día?"))
-    turn = once.turn
+    turn = doors.turn
 
     def answered_meanwhile(*args, **kwargs):
         echo()
         return turn(*args, **kwargs)
 
-    monkeypatch.setattr(once, "turn", answered_meanwhile)
+    monkeypatch.setattr(doors, "turn", answered_meanwhile)
     writes("Quiero una mesa", 1)
 
     tick()
@@ -124,24 +124,24 @@ def test_a_person_who_steps_in_while_the_assistant_thinks_is_the_only_voice(gate
 
 
 def test_the_away_message_of_the_phone_while_the_assistant_thinks_does_not_lose_its_answer(gateway, tick, monkeypatch):
-    from base.assistant import once
+    from apps.agent import gateway as doors
 
     restaurant()
     door_takes(gateway, 3)
     gateway.reply(CHAT, json=said("Sí, hoy abrimos a las 20:00."))
-    turn = once.turn
+    turn = doors.turn
 
     def away_meanwhile(*args, **kwargs):
         echo("No estamos disponibles", dt.timedelta(seconds=3))
         return turn(*args, **kwargs)
 
-    monkeypatch.setattr(once, "turn", away_meanwhile)
+    monkeypatch.setattr(doors, "turn", away_meanwhile)
     writes("Hola, ¿abrís hoy?", 1)
     tick()
     assert outbound()[-1] == "Sí, hoy abrimos a las 20:00."
 
     gateway.reply(CHAT, json=said("¿Cuántos sois?"))
-    monkeypatch.setattr(once, "turn", turn)
+    monkeypatch.setattr(doors, "turn", turn)
     writes("Quiero mesa", 2)
     tick()
     assert outbound()[-1] == "¿Cuántos sois?"
@@ -186,18 +186,18 @@ def test_she_waits_for_the_salon_with_its_own_words_when_the_assistant_gives_non
 
 
 def test_a_person_who_has_the_conversation_is_not_talked_over_by_the_notice_to_wait(gateway, tick, monkeypatch):
-    from base.assistant import once
+    from apps.agent import gateway as doors
 
     restaurant()
     door_takes(gateway, 1)
     gateway.reply(CHAT, json=table(meanwhile=WAIT))
-    turn = once.turn
+    turn = doors.turn
 
     def answered_meanwhile(*args, **kwargs):
         echo()
         return turn(*args, **kwargs)
 
-    monkeypatch.setattr(once, "turn", answered_meanwhile)
+    monkeypatch.setattr(doors, "turn", answered_meanwhile)
     writes("Mesa para 4 el sábado a las 21", 1)
 
     tick()

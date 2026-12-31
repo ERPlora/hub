@@ -23,7 +23,7 @@ from live.context import system_context
 from live.models import OutboxEvent
 from live.outbox import channel_for
 
-from base.assistant import once
+from apps.agent import gateway as doors
 from apps.flow import http
 from apps.flow.models import Flow, FlowRun
 from apps.task.models import Task
@@ -31,7 +31,7 @@ from base import catalog, hub_visits, relay, scheduler, worker
 from base.catalog.register_apps import RegisterResult
 from base.models.relay import EventDelivery
 from base.tenancy.context import use_hub
-from base.tests.assistant_turns import said
+from base.tests.agent_turns import said
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
 from .conftest import A, B, HUB_DB_COMMITTED, ctx_for, make_flow, run
@@ -272,9 +272,9 @@ def test_a_call_sent_again_by_the_tick_never_holds_the_relay(trusted, late_answe
 @HUB_DB_COMMITTED
 def test_a_slow_assistant_of_hub_a_never_holds_the_deliveries_of_hub_b(gateway, monkeypatch, worker_loop, hub_b):  # noqa: F811
     # «Ask the assistant» (FLOW-F37): up to a minute a turn, a few turns a step.
-    monkeypatch.setattr(once, "PAUSES", (0, 0))
-    late = answering_late(monkeypatch, once, "turn")
-    gateway.reply("/internal/assistant/chat", json=said("Call Ana back tomorrow"))
+    monkeypatch.setattr(doors, "PAUSES", (0, 0))
+    late = answering_late(monkeypatch, doors, "turn")
+    gateway.reply("/internal/agent/turn", json=said("Call Ana back tomorrow"))
     flow = make_flow(
         trigger_kind=Flow.Trigger.MANUAL,
         steps=[{"id": "s1", "kind": "assistant", "prompt": "Help", "tools": ["task.task.list"]}],

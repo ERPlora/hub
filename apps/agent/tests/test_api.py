@@ -19,6 +19,7 @@ ROUTES = {
     ("POST", "/agent/assignments/unassign", "agent.assignment.unassign"),
     ("GET", "/agent/prohibitions", "agent.prohibition.list"),
     ("GET", "/agent/plan", "agent.plan.get"),
+    ("GET", "/agent/usage", "agent.usage.get"),
 }
 
 

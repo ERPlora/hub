@@ -1,23 +1,19 @@
 <script setup lang="ts">
-// The agent of the business: where it works, how many replies its plan includes and what it never does. How many were
-// used is erplora.com's to count and is not here.
-import { InlineFeedback, StatCard } from '@erplora/ui/components';
+// The agent of the business: where it works, how many of its replies were used this month and what it never does.
+import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { IonSpinner } from '@ionic/vue';
 import { computed } from 'vue';
 
-import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import AgentAssignments from '../components/AgentAssignments.vue';
 import AgentMissing from '../components/AgentMissing.vue';
 import AgentProhibitions from '../components/AgentProhibitions.vue';
+import AgentQuota from '../components/AgentQuota.vue';
 
-const { locale } = useBaseI18n();
 const { data: plan, status, refresh } = useLive('agent.plan.get', {});
 
 const failed = computed(() => status.value === 'error' && !plan.value);
-const replies = computed(() => plan.value?.replies_per_month ?? null);
-const figure = computed(() => (replies.value === null ? null : new Intl.NumberFormat(locale.value).format(replies.value)));
 </script>
 
 <template>
@@ -52,14 +48,8 @@ const figure = computed(() => (replies.value === null ? null : new Intl.NumberFo
       class="agent-page"
     >
       <AgentAssignments class="agent-page__where" />
-      <StatCard
-        v-if="failed || figure !== null"
-        icon="ion:chatbubbles-outline"
-        testid="agent-quota"
-        :label="$t('agent.quota.label')"
-        :note="$t('agent.quota.note')"
-        :value="figure"
-        :error="failed"
+      <AgentQuota
+        :unread="failed"
         @retry="refresh()"
       />
       <AgentProhibitions class="agent-page__never" />

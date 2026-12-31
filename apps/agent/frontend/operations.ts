@@ -34,6 +34,12 @@ export interface AgentPlan {
   missing: 'plan' | 'demo' | null;
 }
 
+export interface AgentUsage {
+  used: number;
+  limit: number;
+  resets_at: string | null;
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'agent.assignment.list': { input: Record<string, never>; output: { rows: Assignment[] } };
@@ -41,5 +47,6 @@ declare module '@erplora/ui/sdk' {
     'agent.assignment.unassign': { input: AssignmentRefIn; output: Assignment };
     'agent.prohibition.list': { input: Record<string, never>; output: { groups: ProhibitionGroup[] } };
     'agent.plan.get': { input: Record<string, never>; output: AgentPlan };
+    'agent.usage.get': { input: Record<string, never>; output: AgentUsage };
   }
 }

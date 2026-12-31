@@ -25,6 +25,8 @@ from apps.flow import queries
 from apps.flow.models import Flow, FlowRun, Question
 from apps.flow.queries.reads import TURN
 
+from base.tests.agent_turns import told_operations
+
 from .conftest import A, CHAT, HUB_DB, ctx_for, run
 from .test_recipes import declaration, declared  # noqa: F401 - the fixture
 from .test_services_assistant_pinned import (  # noqa: F401 - the fixtures
@@ -122,10 +124,10 @@ def test_one_turned_on_before_the_fix_offers_the_assistant_its_tools_without_the
 ):
     flow_id = turned_on_before_the_fix(declared)
     asked(worker, gateway, flow_id, {"id": str(guests["hers"].id)}, lucia_writes(guests))
-    offered = {tool["name"]: tool["parameters"] for tool in gateway.sent(CHAT)[0].body["tools"]}
-    for name in ("reservation__reservation__cancel", "reservation__reservation__update"):
-        assert "on_behalf_of" not in offered[name]["properties"]
-        assert "id" in offered[name]["properties"]
+    told = told_operations(gateway.sent(CHAT)[0])
+    for name in ("reservation.reservation.cancel", "reservation.reservation.update"):
+        assert "on_behalf_of" not in told[name]["input"]["properties"]
+        assert "id" in told[name]["input"]["properties"]
 
 
 def test_their_own_table_is_still_cancelled_on_their_behalf(declared, gateway, worker, guests):  # noqa: F811

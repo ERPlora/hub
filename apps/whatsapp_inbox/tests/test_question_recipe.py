@@ -13,7 +13,7 @@ from apps.website.tests.conftest import full_content
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, A, connect, ctx_for, receive, run
 from apps.whatsapp_inbox.tests.test_relay_auto_replies import CHAT, SORRY, THANKS, door_takes, outbound, restaurant
-from base.tests.assistant_turns import offered, said
+from base.tests.agent_turns import said
 
 pytestmark = HUB_DB_COMMITTED
 
@@ -48,7 +48,7 @@ def test_a_question_is_answered_with_what_the_business_shows_and_no_tool(bar, ga
 
     [asked] = gateway.sent(CHAT)
     prompt = asked.body["messages"][0]["content"]
-    assert offered(asked) == ["answer"]
+    assert [tool["name"] for tool in asked.body["tools"]] == ["answer"]
     assert "] Customer: ¿Dónde estáis?\n———\n" in prompt
     assert "Address: Gran Vía 1, 28013 Madrid" in prompt and "[Tapas]\n- Croquetas — €8.50" in prompt
     assert outbound() == [THANKS, "Estamos en Gran Vía 1, Madrid."]
@@ -89,7 +89,7 @@ def test_what_it_does_not_know_is_left_to_the_team(bar, gateway, tick):
 
 def test_when_the_assistant_fails_they_get_the_apology(bar, gateway, tick):
     door_takes(gateway, 2)
-    gateway.reply(CHAT, status=429, json={"error": {"code": "assistant.quota_exceeded", "message": "x", "retriable": False}})
+    gateway.reply(CHAT, status=429, json={"error": {"code": "agent.quota_exceeded", "message": "x", "retriable": False}})
     writes("¿Abrís hoy?")
 
     tick()

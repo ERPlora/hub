@@ -13,8 +13,10 @@
       "refused": "The change could not be saved."
     },
     "quota": {
-      "label": "Replies a month",
-      "note": "Included in your plan"
+      "label": "Replies this month",
+      "note": "Used, of the ones you have a month",
+      "figure": "{used} / {limit}",
+      "spent": "All used"
     },
     "never": {
       "title": "What it never does",

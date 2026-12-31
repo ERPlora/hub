@@ -11,7 +11,7 @@ from apps.flow.schemas.fields import In
 
 class ToolCallIn(In):
     call_id: str = Field(max_length=200, description="The call's id, as the model gave it.")
-    name: str = Field(max_length=200, description="The tool's name, as the gateway names it (`task__task__create`).")
+    name: str = Field(max_length=200, description="The tool's name, as the agent offers it (`read`, `write`, `describe`).")
     arguments: str = Field("{}", max_length=200_000, description="Its data, as JSON text.")
 
 
@@ -32,8 +32,7 @@ class RecordAssistantIn(In):
 class ClaimAssistantOut(Schema):
     claimed: bool
     messages: list[dict[str, Any]] = []
-    tools: list[dict[str, Any]] = []
-    instructions: str = ""
+    task: dict[str, Any] = Field(default_factory=dict, description="What the agent works on (``apps.agent.task.Task``).")
     continuation: str | None = None
 
 

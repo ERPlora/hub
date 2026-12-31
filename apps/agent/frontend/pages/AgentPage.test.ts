@@ -10,7 +10,10 @@ const PLAN_URL = 'http://localhost:8001/store/plans?business=1';
 
 async function setup(plan?: AgentPlan, options: Parameters<typeof mountAgent>[1] = {}) {
   document.head.innerHTML = `<script id="hub-home" type="application/json">${JSON.stringify({ name: 'Bar', plan_url: PLAN_URL })}</script>`;
-  const m = await mountAgent(AgentPage, { answers: { '/api/agent/prohibitions': [200, { groups: NEVER }] }, ...options });
+  const m = await mountAgent(AgentPage, {
+    answers: { '/api/agent/prohibitions': [200, { groups: NEVER }], '/api/agent/usage': [200, { used: 340, limit: 1500, resets_at: null }] },
+    ...options,
+  });
   const call = await m.live();
   if (plan) await m.result(PLAN, plan);
   return { ...m, call };
@@ -35,16 +38,15 @@ describe('AgentPage', () => {
     await m.result('agent.assignment.list', { rows: [WHATSAPP] });
     expect(m.find('agent-loading').exists()).toBe(false);
     expect(m.find('agent-app-whatsapp_inbox').exists()).toBe(true);
-    expect(m.find('agent-quota').text()).toContain('Respuestas al mes');
-    expect(m.find('agent-quota').text()).toContain('1500');
+    expect(m.find('agent-quota').text()).toContain('Respuestas este mes');
+    expect(m.find('agent-quota').text()).toContain('340 / 1500');
     expect(m.find('agent-never-money').exists()).toBe(true);
     expect(m.find('agent-missing').exists()).toBe(false);
   });
 
-  it('without a figure it paints none', async () => {
+  it('the business of ERPlora, whose plan carries no figure, sees its month too', async () => {
     const m = await setup({ ...PAID, replies_per_month: null });
-    expect(m.find('agent-quota').exists()).toBe(false);
-    expect(m.find('agent-assignments').exists()).toBe(true);
+    expect(m.find('agent-quota').text()).toContain('340 / 1,500');
   });
 
   it('a plan that could not be read says so in its place, and the rest is there', async () => {

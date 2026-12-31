@@ -166,3 +166,6 @@ msgstr "Tu plan no incluye el agente"
 
 msgid "A demo has no agent"
 msgstr "Una demo no tiene agente"
+
+msgid "The agent's replies of this month could not be read now."
+msgstr "No se han podido leer ahora las respuestas del agente de este mes."

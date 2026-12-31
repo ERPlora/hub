@@ -765,3 +765,18 @@ msgstr "Una automatización espera tu respuesta"
 #: apps.py
 msgid "Does the steps of your automations that need to think: it reads, decides and carries on."
 msgstr "Hace los pasos de tus automatizaciones en los que hay que pensar: lee, decide y sigue."
+
+msgid "This business has no agent, who does this step: its plan does not include it. Upgrade the plan to have it."
+msgstr "Este negocio no tiene agente, que es quien hace este paso: su plan no lo incluye. Sube de plan para tenerlo."
+
+msgid "This step is the agent's, and a demo has no agent."
+msgstr "Este paso es del agente, y una demo no tiene agente."
+
+msgid "The agent, who does this step, is not assigned to Automations. Assign it in “Agent”."
+msgstr "El agente, que es quien hace este paso, no está asignado a Automatizaciones. Asígnalo en «Agente»."
+
+msgid "The Agent app, which does this step, is off. Turn it on in “Apps”."
+msgstr "La app Agente, que hace este paso, está apagada. Enciéndela en «Apps»."
+
+msgid "The agent's replies of this month are spent. They come back on the 1st; for more, upgrade the plan."
+msgstr "Las respuestas del agente de este mes se han acabado. Vuelven el día 1; para tener más, sube de plan."

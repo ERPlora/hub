@@ -1,6 +1,6 @@
 """The «Ask the assistant» step (WORKBOOK FLOW-F37, F38, F39).
 
-The gateway is erplora.com's assistant door that answers a turn at once (``POST /internal/assistant/chat``), served on
+The gateway is erplora.com's door of the agent, who does the step (``POST /internal/agent/turn``), served on
 127.0.0.1 by ``base.tests.fake_gateway``: the Hub calls it with its real network code, signed. The request that reaches
 the step parks the run and answers at once; the worker asks the assistant after that COMMIT, outside any transaction,
 with nobody in front: only the reads and actions the step names AND the automation was granted are offered; a read runs
@@ -15,13 +15,13 @@ import pytest
 from django.utils import translation
 from live.context import system_context
 
-from base.assistant import once
+from apps.agent import gateway as doors
 from apps.flow import queries
 from apps.flow.apps import RUN_ACTOR
 from apps.flow.models import Flow, FlowRun, Question
 from apps.task.models import Task
 from base.models import Hub
-from base.tests.assistant_turns import offered, said, wants
+from base.tests.agent_turns import offered, said, wants
 from base.tests.fake_gateway import gateway, signed  # noqa: F401 - the fixture
 
 from .conftest import A, CHAT, HUB_DB, NOON, QUOTA, ctx_for, make_flow, run
@@ -32,7 +32,7 @@ pytestmark = HUB_DB
 @pytest.fixture(autouse=True)
 def no_pauses(monkeypatch):
     """A retried call waits 1 s and 3 s in production; here, nothing."""
-    monkeypatch.setattr(once, "PAUSES", (0, 0))
+    monkeypatch.setattr(doors, "PAUSES", (0, 0))
 
 
 def step(**more) -> dict:
@@ -92,7 +92,7 @@ def test_only_the_tools_the_step_names_and_the_automation_was_granted_are_offere
     start(worker, flow)
     worker()
     [seen] = gateway.sent(CHAT)
-    assert offered(seen) == ["task__task__list", "answer"]
+    assert offered(seen) == ["task.task.list"]
 
 
 def test_the_step_is_never_sent_to_a_search_of_tools_it_is_not_offered(gateway, clock, worker):
@@ -104,17 +104,14 @@ def test_the_step_is_never_sent_to_a_search_of_tools_it_is_not_offered(gateway, 
     start(worker, flow)
     worker()
     [seen] = gateway.sent(CHAT)
-    assert "base__assistant__find_tools" not in offered(seen)
-    assert "base__assistant__find_tools" not in seen.body["instructions"]
-    assert "If something cannot be done from here (you have no tool for it), say on which screen it is done." in (
-        seen.body["instructions"]
-    )
+    assert "find_tools" not in str(seen.body)
+    assert "If something cannot be done with your operations, say so." in seen.body["instructions"]
 
 
 def test_a_tool_it_was_not_offered_never_runs(gateway, clock, worker):
     clock(NOON)
     flow = manual([step(mode="auto")], grants=["task.task.list"])
-    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Sneaky"}))
+    gateway.reply(CHAT, json=wants("task.task.create", {"title": "Sneaky"}))
     gateway.reply(CHAT, json=said("I could not"))
     ran = start(worker, flow)
     worker()
@@ -130,7 +127,7 @@ def test_a_read_runs_at_once_and_asks_nobody(gateway, clock, worker):
     clock(NOON)
     Task.objects.create(title="Water the plants")
     flow = manual([step()])
-    gateway.reply(CHAT, json=wants("task__task__list", {}))
+    gateway.reply(CHAT, json=wants("task.task.list", {}))
     gateway.reply(CHAT, json=said("You have one task"))
     ran = start(worker, flow)
     worker()
@@ -146,8 +143,8 @@ def test_a_read_runs_at_once_and_asks_nobody(gateway, clock, worker):
 def two_changes(token: str = "token-1") -> dict:
     """One answer that asks for two changes at once."""
     calls = [
-        *wants("task__task__create", {"title": "Call Ana"})["output"],
-        *wants("task__task__create", {"title": "Email Ana"}, call_id="call_2")["output"],
+        *wants("task.task.create", {"title": "Call Ana"})["output"],
+        *wants("task.task.create", {"title": "Email Ana"}, call_id="call_2")["output"],
     ]
     return {"output": calls, "continuation": token, "quota": QUOTA}
 
@@ -178,9 +175,9 @@ def test_ask_me_first_leaves_a_change_waiting_for_an_answer_and_a_yes_does_it(ga
     # with what it answers then (OpenAI Agents SDK approvals, LangGraph's interrupt), never with the text before it.
     clock(NOON)
     flow = manual([step(), {"id": "s2", "kind": "command", "operation": "task.task.create", "params": {"title": "After"}}])
-    gateway.reply(CHAT, json={**wants("task__task__create", {"title": "Call Ana"}), "output": [
+    gateway.reply(CHAT, json={**wants("task.task.create", {"title": "Call Ana"}), "output": [
         {"type": "message", "content": [{"type": "output_text", "text": "I will leave a task."}]},
-        *wants("task__task__create", {"title": "Call Ana"})["output"],
+        *wants("task.task.create", {"title": "Call Ana"})["output"],
     ]})
     gateway.reply(CHAT, json=said("Done: I left the task"))
     ran = start(worker, flow)
@@ -253,7 +250,7 @@ def test_ask_me_first_the_next_change_it_asks_for_waits_for_its_own_yes(gateway,
     clock(NOON)
     flow = manual([step()])
     gateway.reply(CHAT, json=two_changes())
-    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Email Ana"}, call_id="call_3", token="token-2"))
+    gateway.reply(CHAT, json=wants("task.task.create", {"title": "Email Ana"}, call_id="call_3", token="token-2"))
     gateway.reply(CHAT, json=said("Both left"))
     ran = start(worker, flow)
     worker()
@@ -274,7 +271,7 @@ def test_ask_me_first_the_next_change_it_asks_for_waits_for_its_own_yes(gateway,
 def test_ask_me_first_nobody_answers_the_change_in_time_and_the_run_is_cancelled(gateway, clock, worker):
     clock(NOON)
     flow = manual([step()])
-    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Call Ana"}))
+    gateway.reply(CHAT, json=wants("task.task.create", {"title": "Call Ana"}))
     ran = start(worker, flow)
     worker()
     clock(NOON + dt.timedelta(hours=73))
@@ -287,7 +284,7 @@ def test_ask_me_first_nobody_answers_the_change_in_time_and_the_run_is_cancelled
 def test_ask_me_first_a_yes_that_spends_the_last_round_stops_the_step_and_says_so(gateway, clock, worker):
     clock(NOON)
     flow = manual([step(max_rounds=1)])
-    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Call Ana"}))
+    gateway.reply(CHAT, json=wants("task.task.create", {"title": "Call Ana"}))
     ran = start(worker, flow)
     worker()
     question = Question.objects.get(run_id=ran.id)
@@ -303,7 +300,7 @@ def test_ask_me_first_a_change_its_operation_refuses_after_the_yes_goes_back_to_
     # The refusal is what it would get on its own: it can say it or try again; the step does not stop on it.
     clock(NOON)
     flow = manual([step()])
-    gateway.reply(CHAT, json=wants("task__task__create", {"title": ""}))
+    gateway.reply(CHAT, json=wants("task.task.create", {"title": ""}))
     gateway.reply(CHAT, json=said("The task needs a title"))
     ran = start(worker, flow)
     worker()
@@ -316,7 +313,7 @@ def test_ask_me_first_a_change_its_operation_refuses_after_the_yes_goes_back_to_
     assert FlowRun.objects.get(pk=ran.id).status == FlowRun.Status.SUCCEEDED
 
 
-def waiting_change(worker, flow, name="task__task__create"):
+def waiting_change(worker, flow, name="task.task.create"):
     """A run whose assistant asked for a change that now waits for a yes: its question."""
     worker.gateway.reply(CHAT, json=wants(name, {"title": "Call Ana"}))
     ran = start(worker, flow)
@@ -393,7 +390,7 @@ def test_on_its_own_two_changes_at_once_are_both_made_and_both_told(gateway, clo
 def test_a_no_to_the_assistants_change_does_nothing_and_cancels_the_run(gateway, clock, worker):
     clock(NOON)
     flow = manual([step()])
-    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Call Ana"}))
+    gateway.reply(CHAT, json=wants("task.task.create", {"title": "Call Ana"}))
     ran = start(worker, flow)
     worker()
     question = Question.objects.get(run_id=ran.id)
@@ -405,7 +402,7 @@ def test_a_no_to_the_assistants_change_does_nothing_and_cancels_the_run(gateway,
 def test_a_list_the_model_writes_as_text_is_the_list_the_question_shows_and_the_change_saves(gateway, clock, worker):
     clock(NOON)
     flow = manual([step()])
-    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Call Ana", "tags": '["urgent"]'}))
+    gateway.reply(CHAT, json=wants("task.task.create", {"title": "Call Ana", "tags": '["urgent"]'}))
     gateway.reply(CHAT, json=said("Done"))
     ran = start(worker, flow)
     worker()
@@ -419,7 +416,7 @@ def test_a_list_the_model_writes_as_text_is_the_list_the_question_shows_and_the_
 def test_on_its_own_a_list_the_model_writes_as_text_is_saved_as_the_list(gateway, clock, worker):
     clock(NOON)
     flow = manual([step(mode="auto")])
-    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Call Ana", "tags": '["urgent"]'}))
+    gateway.reply(CHAT, json=wants("task.task.create", {"title": "Call Ana", "tags": '["urgent"]'}))
     gateway.reply(CHAT, json=said("Done"))
     start(worker, flow)
     worker()
@@ -429,7 +426,7 @@ def test_on_its_own_a_list_the_model_writes_as_text_is_saved_as_the_list(gateway
 def test_on_its_own_it_does_the_change_as_the_automation_and_goes_on(gateway, clock, worker):
     clock(NOON)
     flow = manual([step(mode="auto")])
-    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Call Ana"}))
+    gateway.reply(CHAT, json=wants("task.task.create", {"title": "Call Ana"}))
     gateway.reply(CHAT, json=said("Done: I left the task"))
     ran = start(worker, flow)
     worker()
@@ -437,7 +434,7 @@ def test_on_its_own_it_does_the_change_as_the_automation_and_goes_on(gateway, cl
     assert Task.objects.get().title == "Call Ana"
     second = gateway.sent(CHAT)[1].body
     assert second["continuation"] == "token-1"
-    assert second["messages"][-2]["tool_calls"][0]["function"]["name"] == "task__task__create"
+    assert second["messages"][-2]["tool_calls"][0]["function"]["name"] == "write"
     done = FlowRun.objects.get(pk=ran.id)
     assert done.status == FlowRun.Status.SUCCEEDED
     assert done.log[1] | {"at": ""} == {
@@ -449,7 +446,7 @@ def test_a_change_the_automation_was_not_granted_is_refused_to_the_model(gateway
     # The same refusal as the screen's: the automation's own permissions, never a person's.
     clock(NOON)
     flow = manual([step(mode="auto", tools=["task.task.create"])], grants=["task.task.create"])
-    gateway.reply(CHAT, json=wants("task__task__create", {"title": ""}))
+    gateway.reply(CHAT, json=wants("task.task.create", {"title": ""}))
     gateway.reply(CHAT, json=said("It did not take it"))
     start(worker, flow)
     worker()
@@ -462,7 +459,7 @@ def test_the_rounds_cap_stops_the_step_and_says_so(gateway, clock, worker):
     clock(NOON)
     flow = manual([step(max_rounds=2)])
     for n in range(3):
-        gateway.reply(CHAT, json=wants("task__task__list", {}, call_id=f"call_{n}", token=f"t{n}"))
+        gateway.reply(CHAT, json=wants("task.task.list", {}, call_id=f"call_{n}", token=f"t{n}"))
     ran = start(worker, flow)
     worker()
     assert len(gateway.sent(CHAT)) == 2
@@ -474,7 +471,7 @@ def test_the_rounds_cap_stops_the_step_and_says_so(gateway, clock, worker):
 def test_a_failure_the_saas_says_can_be_retried_is_retried(gateway, clock, worker):
     clock(NOON)
     flow = manual([step()])
-    gateway.reply(CHAT, status=502, json={"error": {"code": "assistant.provider_unavailable", "message": "x", "retriable": True}})
+    gateway.reply(CHAT, status=502, json={"error": {"code": "agent.provider_unavailable", "message": "x", "retriable": True}})
     gateway.reply(CHAT, json=said("Here I am"))
     ran = start(worker, flow)
     worker()
@@ -485,13 +482,13 @@ def test_a_failure_the_saas_says_can_be_retried_is_retried(gateway, clock, worke
 def test_a_spent_month_stops_the_run_with_its_reason_and_is_not_retried(gateway, clock, worker):
     clock(NOON)
     flow = manual([step()])
-    refusal = {"code": "assistant.quota_exceeded", "message": "x", "retriable": False, "used": 30, "limit": 30}
+    refusal = {"code": "agent.quota_exceeded", "message": "x", "retriable": False, "used": 30, "limit": 30}
     gateway.reply(CHAT, status=429, json={"error": refusal})
     ran = start(worker, flow)
     worker()
     assert len(gateway.sent(CHAT)) == 1
     failed = FlowRun.objects.get(pk=ran.id)
-    assert (failed.status, failed.error_code) == (FlowRun.Status.FAILED, "flow.assistant_quota_exceeded")
+    assert (failed.status, failed.error_code) == (FlowRun.Status.FAILED, "flow.agent_quota_exceeded")
     assert failed.log[-1]["outcome"] == "failed"
 
 
@@ -499,7 +496,7 @@ def test_a_gateway_that_never_answers_is_tried_three_times_then_stops_the_run(ga
     clock(NOON)
     flow = manual([step()])
     for _ in range(3):
-        gateway.reply(CHAT, status=502, json={"error": {"code": "assistant.provider_unavailable", "message": "x", "retriable": True}})
+        gateway.reply(CHAT, status=502, json={"error": {"code": "agent.provider_unavailable", "message": "x", "retriable": True}})
     ran = start(worker, flow)
     worker()
     assert len(gateway.sent(CHAT)) == 3
@@ -509,7 +506,7 @@ def test_a_gateway_that_never_answers_is_tried_three_times_then_stops_the_run(ga
 def test_if_it_fails_carry_on_goes_on_without_the_answer(gateway, clock, worker):
     clock(NOON)
     flow = manual([step(on_error="continue"), {"id": "s2", "kind": "command", "operation": "task.task.create", "params": {"title": "Anyway"}}])
-    gateway.reply(CHAT, status=429, json={"error": {"code": "assistant.quota_exceeded", "message": "x", "retriable": False}})
+    gateway.reply(CHAT, status=429, json={"error": {"code": "agent.quota_exceeded", "message": "x", "retriable": False}})
     ran = start(worker, flow)
     worker()
     assert FlowRun.objects.get(pk=ran.id).status == FlowRun.Status.SUCCEEDED
@@ -575,7 +572,7 @@ def test_a_yes_makes_the_change_as_the_automation_never_as_who_answered(gateway,
     # own permission, as it would on its own; never as the person who answered.
     clock(NOON)
     flow = manual([step()])
-    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Call Ana"}))
+    gateway.reply(CHAT, json=wants("task.task.create", {"title": "Call Ana"}))
     gateway.reply(CHAT, json=said("Done"))
     ran = start(worker, flow)
     worker()
@@ -589,7 +586,7 @@ def test_a_yes_makes_the_change_as_the_automation_never_as_who_answered(gateway,
 def test_on_its_own_the_change_runs_as_the_automation_never_as_the_platform(gateway, clock, worker):
     clock(NOON)
     flow = manual([step(mode="auto")])
-    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Call Ana"}))
+    gateway.reply(CHAT, json=wants("task.task.create", {"title": "Call Ana"}))
     gateway.reply(CHAT, json=said("Done"))
     ran = start(worker, flow)
     worker()
@@ -638,7 +635,7 @@ def test_on_its_own_the_assistant_books_by_the_guests_phone_alone(gateway, clock
     # before, the guest's card was looked up with the step's rights in Customers, none, and it was refused.
     clock(NOON)
     flow = manual([book_step(mode="auto")], grants=["reservation.reservation.create"])
-    gateway.reply(CHAT, json=wants("reservation__reservation__create", BOOKING))
+    gateway.reply(CHAT, json=wants("reservation.reservation.create", BOOKING))
     gateway.reply(CHAT, json=said("Booked"))
     ran = start(worker, flow)
     worker()
@@ -651,7 +648,7 @@ def test_a_yes_to_the_assistant_books_by_the_guests_phone_alone(gateway, clock, 
     # FLOW-F38: «Ask me first» runs the change, after the yes, with the same rights as on its own.
     clock(NOON)
     flow = manual([book_step()], grants=["reservation.reservation.create"])
-    gateway.reply(CHAT, json=wants("reservation__reservation__create", BOOKING))
+    gateway.reply(CHAT, json=wants("reservation.reservation.create", BOOKING))
     gateway.reply(CHAT, json=said("Booked"))
     ran = start(worker, flow)
     worker()
@@ -693,9 +690,9 @@ def test_what_it_answers_is_left_for_the_next_steps_without_markdown(gateway, cl
 def test_ask_me_first_what_it_says_beside_the_change_waits_without_markdown(gateway, clock, worker):
     clock(NOON)
     flow = manual([step()])
-    gateway.reply(CHAT, json={**wants("task__task__create", {"title": "Call Ana"}), "output": [
+    gateway.reply(CHAT, json={**wants("task.task.create", {"title": "Call Ana"}), "output": [
         {"type": "message", "content": [{"type": "output_text", "text": "Dejo la tarea **Llamar a Ana** para *mañana*."}]},
-        *wants("task__task__create", {"title": "Call Ana"})["output"],
+        *wants("task.task.create", {"title": "Call Ana"})["output"],
     ]})
     start(worker, flow)
     worker()

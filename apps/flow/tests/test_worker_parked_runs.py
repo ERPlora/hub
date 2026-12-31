@@ -23,7 +23,7 @@ from django.utils import timezone
 from live.context import Scope, system_context
 from live.models import OutboxEvent
 
-from base.assistant import once
+from apps.agent import gateway as doors
 from apps.flow import http, services
 from apps.flow.models import Flow, FlowRun
 from apps.task.models import Task
@@ -32,7 +32,7 @@ from apps.whatsapp_inbox.tests.conftest import inbound, system
 from base import hub_visits, outbound
 from base.tenancy.context import use_control, use_hub
 from base.tenancy.tests import hubs
-from base.tests.assistant_turns import said
+from base.tests.agent_turns import put_to_work, said
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 from base.tests.test_hub_visits_rest import seen
 
@@ -43,7 +43,7 @@ pytestmark = [
     pytest.mark.django_db(transaction=True, databases=hubs.HUB_DATABASES),
 ]
 
-CHAT = "/internal/assistant/chat"
+CHAT = "/internal/agent/turn"
 SEND = "/internal/whatsapp/send"
 NOTIFY = "whatsapp_inbox.message.notify"
 THEN_A_TASK = TASK_STEP | {"id": "s2"}
@@ -57,7 +57,7 @@ THREAD_WAIT_SECONDS = 10
 def every_hub_in_one_pass(monkeypatch):
     """A pass that serves every hub however slow the machine, no retry pauses."""
     monkeypatch.setattr(hub_visits, "HUB_PASS_SECONDS", 3600)
-    monkeypatch.setattr(once, "PAUSES", (0, 0))
+    monkeypatch.setattr(doors, "PAUSES", (0, 0))
 
 
 @pytest.fixture
@@ -69,6 +69,8 @@ def tick(hub_a, hub_b, worker_visits):
     is never sooner than the next minute. The second, past that minute, runs it if a run waits. The first pass, here,
     writes each hub's schedule (each task due at its next time), as a process that just started."""
     start = timezone.now()
+    with use_hub(hub_b):
+        put_to_work(hub_b)
     with use_control():
         for hub in (hub_a, hub_b):
             seen(hub, start)
@@ -253,7 +255,7 @@ def test_the_relay_and_the_sweep_in_one_tick_give_one_turn(gateway, held, hub_a,
 
     both_ways_in_one_tick(held, hub_b)
     assert held.jobs[0].fn is services.assistant_steps.dispatch_assistant
-    second_goes_while_the_first_waits(held, monkeypatch, once, "turn")
+    second_goes_while_the_first_waits(held, monkeypatch, doors, "turn")
     assert turns(gateway) == [hub_b.slug]
     went_on_in_its_business_alone(run_id, hub_b, hub_a, told)
 

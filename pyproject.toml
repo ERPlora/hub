@@ -392,7 +392,6 @@ name = "apps.flow imports only itself, base, live and the apps it requires"
 type = "forbidden"
 source_modules = ["apps.flow"]
 forbidden_modules = [
-    "apps.agent",
     "apps.appointment", "apps.attendance", "apps.cash_register", "apps.chat", "apps.combo",
     "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.inventory", "apps.invoice", "apps.kitchen",
     "apps.modifier", "apps.online_booking", "apps.online_order", "apps.pricing", "apps.printing",

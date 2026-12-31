@@ -6,7 +6,7 @@ import json
 from apps.customer.models import Customer
 from apps.flow.models import Flow, Question
 from base.models import Hub
-from base.tests.assistant_turns import said, wants
+from base.tests.agent_turns import said, wants
 from base.tests.fake_gateway import gateway
 
 from .conftest import CHAT, HUB_DB, NOON, A, make_flow
@@ -42,14 +42,14 @@ def lucia() -> Customer:
 def test_a_read_tells_the_step_its_amounts_in_the_business_currency(gateway, clock, worker):
     clock(NOON)
     lucia()
-    asking(worker, gateway, wants("customer__customer__stats", {}), said("3.60 €"))
+    asking(worker, gateway, wants("customer.customer.stats", {}), said("3.60 €"))
     assert told(gateway.sent(CHAT)[1])["total_revenue"] == "€3.60"
 
 
 def test_after_the_yes_a_change_tells_the_step_its_amounts_in_the_business_currency(gateway, clock, worker):
     clock(NOON)
     card = lucia()
-    ran = asking(worker, gateway, wants("customer__customer__update", {"id": str(card.id), "company_name": "QA"}), said("Done"))
+    ran = asking(worker, gateway, wants("customer.customer.update", {"id": str(card.id), "company_name": "QA"}), said("Done"))
     question = Question.objects.get(run_id=ran.id)
     assert question.status == Question.Status.PENDING
     worker.request("flow.question.answer", {"id": str(question.id), "approve": True})

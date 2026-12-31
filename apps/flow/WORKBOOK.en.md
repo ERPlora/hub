@@ -25,7 +25,7 @@ what an automation asks them, in **Waiting for your answer** (FLOW-F29): it is a
 The bell and the installed app tell them when there is something to answer (FLOW-F40).
 
 ### With the assistant
-<!-- from WORKBOOK.md sha256:51161bf8c617 -->
+<!-- from WORKBOOK.md sha256:e9a767036911 -->
 
 With the Hub's assistant it is used by voice or by text, with the session of whoever speaks: "create a flow
 that creates a task for me when a sale over €100 is completed" (it leaves it as a **draft**, off, for you to
@@ -72,13 +72,15 @@ automations; **starting from a template** of the gallery; and what the assistant
 **draft**.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:815cb2ddb507 -->
+<!-- from WORKBOOK.md sha256:e2fa9a3bb499 -->
 
 1. Only the **owner** or an **administrator** open Automations (menu **Automations**).
 2. Automations use **notices and actions of other apps**: the gallery and the drop-downs only offer those of
    the apps that are on in the business. Nine of the ten cards in the gallery create a **task**, so they need
    the **Tasks** app; without it the gallery hides them and says what is missing.
 3. Schedules are read in the business's time, in its time zone.
+4. The **agent** does the **Ask the assistant** step: it needs a plan that includes it and to be assigned to Automations on
+   the **Agent** screen (AGENT-F01).
 
 Initial setup, step by step:
 
@@ -1343,7 +1345,7 @@ appointment"…"), as every other refusal when an automation is saved does, neve
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 "Ask the assistant" step
-<!-- from WORKBOOK.md sha256:525556c3396c -->
+<!-- from WORKBOOK.md sha256:36f468287b56 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1355,7 +1357,7 @@ Steps:
    beneath, in two lines at most and cut with "…", so the steps after it are seen without scrolling; the whole
    request is read and changed by opening it.
 3. In **What it may use**, choose with **Add a read or an action** what the assistant will be able to look
-   up or do (only those the assistant knows how to use show); × removes one. With none, it can only answer
+   up or do (only those the Hub's screens use and the agent may do show: AGENT-F04); × removes one. With none, it can only answer
    with words: "Nothing yet: it can only answer with words.". "Cancel a reservation" and "Cancel an appointment" only
    show with "Ask me first", and the card warns: "Only after a yes from someone who may do it themselves: "Cancel a
    reservation".".
@@ -1398,24 +1400,22 @@ request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:e5ce6af24392 -->
+<!-- from WORKBOOK.md sha256:cabcd6a7f7d0 -->
 Status: done
 Actor: the platform, assistant
 Screen: none (it is seen in History)
 Steps:
 1. A run reaches an **Ask the assistant** step. **Run now** answers at once: "It ran and the assistant is on
    it: see it in History."; the history says "Asked the assistant; it answers in a moment.".
-2. The Hub asks the assistant in the background, with nobody in front, with the request already filled in and
-   only what the step names **and** the automation has been granted; never with a person's permissions. The
+2. The Hub gives it in the background to the agent of the business, with nobody in front (AGENT-F06), with the request already
+   filled in and only what the step names **and** the automation has been granted; never with a person's permissions. Who
+   works on the step, which this screen calls "the assistant", is the agent: what it changes is recorded as "ERPlora Agent". The
    step's fixed data (FLOW-F37) are not shown to it: they are filled in with the run's data, like the request,
    and go into each query or action that carries them, over whatever the assistant sends for them or even if
    it sends nothing. That way, the WhatsApp reply only cancels or changes the reservation of whoever writes,
    even if it is asked for another person's. In an automation another app brings, also those its app fixed
-   after it was set up (FLOW-F36). Here the assistant does not search the web, even though it can in the chat:
-   what it answers is kept in the run and in the history, and the search engine's terms do not allow keeping
-   its results, not even in part (FLOW-F39). It does have the business's date and time with the next seven
-   days by their names (BASE-F93) and the exchange rate between
-   currencies, as in the chat.
+   after it was set up (FLOW-F36). Here it neither searches the web nor knows the exchange rate between currencies, even though the
+   assistant can in the chat. It does have the business's date and time with the next seven days by their names (BASE-F93).
 3. What the assistant looks up is done on the spot and nobody is asked; the history says "The assistant used
    "…".". What it looks up or changes reaches it as in the chat: times in the business's time and amounts in their
    currency, as the screens show them (BASE-F93).
@@ -1429,8 +1429,8 @@ Steps:
      yes does it at that moment, as the automation, and the step goes back to the assistant with what
      happened (the change done, or what the action did not accept, and that the others were not done), so
      that it tells it or asks for the next one, which again waits for its yes; the run does not carry on
-     until it answers without asking for anything. That return does not spend another message if the yes
-     comes within 15 minutes; later it counts as a first turn (a message of the month, FLOW-F39). A no, or
+     until it answers without asking for anything. That return does not spend another reply if the yes
+     comes within 15 minutes; later it counts as a first turn (a reply of the month, FLOW-F39). A no, or
      nobody answering in 72 hours, cancels the run without doing anything, and the history says the action
      that was not done ("Cancelled: Marta answered no to "Cancel a reservation".", FLOW-F29, F30). "Cancel a
      reservation" is only approved by someone who can also cancel reservations, and "Cancel an appointment" by someone
@@ -1459,51 +1459,46 @@ Steps:
    it read (WHATSAPP_INBOX-F43, F44).
 In: the request, what the step names and the automation has been granted, and the run's data.
 Out: what it answered in the end, after the changes, for the steps after it and in the history; with "Ask me
-first", also the person's last answer. What it looks up or changes notifies as if the automation did it.
-If it fails: what you have not granted it is not offered to it and, if it asks for it, it is not done; what
+first", also the person's last answer. What it looks up or changes notifies as if the automation did it: one that
+starts with what its own step did does not start again (FLOW-F21).
+If it fails: without the agent, the step does not run and the history says why: "This business has no agent, who does this
+step: its plan does not include it. Upgrade the plan to have it.", "The agent, who does this step, is not assigned to
+Automations. Assign it in "Agent".", the Agent app off, or a demo, which has no agent. What you have not granted it is not offered to it and, if it asks for it, it is not done; what
 the action refuses ("The assistant tried "…", which did not take it.") is told to the assistant so that it
-tells it. If it asks to search the web, nothing is searched: it is told that it cannot in an automation, so
-that it says so and answers without it (FLOW-F39). If a fixed piece of data is left empty in that run (the
+tells it. What the agent never does (AGENT-F04) is not offered to it even if you granted it. If a fixed piece of data is left empty in that run (the
 card was not found), that query or action is not done nor waits for a yes: the assistant knows, to tell it,
 and the history says "The assistant tried
 "…", but "…", fixed by this step, was empty: it was not done.". If it reaches the limit of turns without
 finishing, it stops: "The assistant took its … turns without finishing.". If erplora.com does
 not answer or fails, it tries three times in total (after one second and after three seconds) without
 repeating anything of the business and, if it stays the same, it stops with the reason ("The assistant could
-not answer now.", "It could not reach the assistant on erplora.com.") and, under it, "Resume it in a while."; the month's messages used up, or a
-business that does not work, are not retried ("The assistant's messages of this month are spent…"). All of
+not answer now.", "It could not reach the assistant on erplora.com.") and, under it, "Resume it in a while."; the month's replies used up, or a
+business that does not work, are not retried ("The agent's replies of this month are spent…"). All of
 them can be resumed (FLOW-F24) or carry on with "If it fails, it carries on" (FLOW-F25). If the process falls
 over while it thinks, it asks again after 5 minutes, from what it had already done. If someone says yes when
 the action is no longer granted, it is not done, and the notice names it as the history does: ""…" is no
 longer allowed or available, so the assistant's change was not made."; if the action no longer exists, "That
 action is no longer allowed or available, so the assistant's change was not made.".
-Involved: APPOINTMENT-F06, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F39, FLOW-F40
+Involved: AGENT-F01, AGENT-F06, APPOINTMENT-F06, FLOW-F16, FLOW-F21, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37,
+FLOW-F39, FLOW-F40
 
 ### FLOW-F39 The SaaS serves an automation's AI step
-<!-- from WORKBOOK.md sha256:657c1d83a4d1 -->
+<!-- from WORKBOOK.md sha256:569cc82c4411 -->
 Status: done
 Actor: the platform
 Screen: none
 Steps:
-1. Each time the step needs the assistant, the Hub calls erplora.com with the business's key, with no person
-   in front, just like a chat turn that is not painted (on erplora.com, ASSISTANT-F13): there is no separate
-   door. It only differs from the chat in that it does not search the web: the Hub keeps what it answers (in
-   the run and in the history, FLOW-F38) and the search engine's terms do not allow keeping its results, not
-   even in part, so erplora.com neither offers it to the assistant nor tells it about it.
-2. erplora.com spends the same messages of the month as the chat: the first turn of each step, one; the turns
-   that bring back what it looked up or did within the next 15 minutes, none (after that time, for example
-   after waiting for a person's yes, the turn counts one).
-3. It answers what the assistant says and what it wants to look up or do, and keeps nothing of the
-   conversation.
+1. Each time the step needs the model, the Hub calls with the business's key, with no person in front, the agent's door of
+   erplora.com, which has its own model and its own quota, apart from the assistant. It does not search the web.
+2. erplora.com spends the agent's replies of the month, never the assistant's messages: the first turn of each step, one;
+   the turns that bring back what it looked up or did within the next 15 minutes, none (after that time, for example after
+   waiting for a person's yes, the turn counts one).
+3. It answers what the agent says and what it wants to look up or do, and keeps nothing of the conversation.
 In: the request, what the step may use and, in the following turns, what has already been said.
-Out: the answer for the Hub and the business's spending of the month (`assistant.message.claimed`, on
-erplora.com's side).
-If it fails: it says whether it is worth repeating: the provider down or an internal failure, yes; the
-month's messages used up, a business that does not work or a request that does not fit, no. Automations and
-the chat share the same allowance of the month. If the assistant asks to search the web even though it is not
-offered, nothing is searched: it gets the reason back, to say it, without the Hub seeing anything and without
-spending anything of the business's searches.
-Involved: FLOW-F37, FLOW-F38
+Out: the answer for the Hub and the spending of the month, seen on the Agent screen (AGENT-F03).
+If it fails: it says whether it is worth repeating: the provider down or an internal failure, yes; the month's replies used
+up, a business without the agent or that does not work or a request that does not fit, no.
+Involved: AGENT-F03, FLOW-F37, FLOW-F38
 
 ### FLOW-F40 Learn that an automation is waiting for your answer
 <!-- from WORKBOOK.md sha256:5717569988e2 -->

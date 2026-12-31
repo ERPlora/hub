@@ -1,17 +1,21 @@
-"""Read operations of the agent: where it may work, what it never does and whether the plan includes it."""
+"""Read operations of the agent: where it may work, what it never does, whether the plan includes it and what it used."""
 
 from typing import Any
 
 from django.utils import translation
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
+from live.errors import OperationError
 from live.operations import AI, operation
 
-from apps.agent import prohibited
+from apps.agent import gateway, prohibited
 from apps.agent.apps import VIEW
 from apps.agent.models import Assignment
 from apps.agent.schemas import (
     AgentPlanIn,
     AgentPlanOut,
+    AgentUsageIn,
+    AgentUsageOut,
     AssignmentListIn,
     AssignmentListOut,
     ProhibitionListIn,
@@ -20,6 +24,8 @@ from apps.agent.schemas import (
 from apps.agent.work import AGENT_WORK, apps_with_work
 from base.agent_plan import agent_plan
 from base.apps_on import active_apps
+
+USAGE_UNREAD = _("The agent's replies of this month could not be read now.")
 
 
 def is_assigned(app: str) -> bool:
@@ -108,7 +114,7 @@ def list_prohibitions(ctx: OperationContext, data: ProhibitionListIn) -> dict:
         description=(
             "Says whether this business has the agent and how many of its replies the plan includes. Without it, "
             "missing says why: the plan does not include it (a paid plan does), or the business is a demo. They are not "
-            "the assistant's messages. How many were already used is not here: say so, never make it up."
+            "the assistant's messages. How many were already used: agent.usage.get."
         ),
         asks={
             "en": ("does my plan include the agent?", "how many replies of the agent are included?"),
@@ -119,3 +125,33 @@ def list_prohibitions(ctx: OperationContext, data: ProhibitionListIn) -> dict:
 def get_plan(ctx: OperationContext, data: AgentPlanIn) -> dict:
     plan = agent_plan(ctx.scope)
     return {"included": plan.included, "replies_per_month": plan.replies_per_month, "missing": plan.missing}
+
+
+@operation(
+    "agent.usage.get",
+    kind="query",
+    permission=VIEW,
+    input=AgentUsageIn,
+    output=AgentUsageOut,
+    ai=AI(
+        description=(
+            "Reads how many of the agent's replies this business used this month, how many it has and when they come "
+            "back, as erplora.com counts them. They are not the assistant's messages (base.assistant.usage)."
+        ),
+        asks={
+            "en": ("how many replies does the agent have left?", "how much of the agent have we used this month?"),
+            "es": ("¿cuántas respuestas le quedan al agente?", "¿cuánto hemos gastado del agente este mes?"),
+        },
+    ),
+    database=False,  # It waits on erplora.com: no transaction holds the business's connection meanwhile.
+)
+def get_usage(ctx: OperationContext, data: AgentUsageIn) -> dict:
+    """The agent's replies of this month: used, of how many, and when they come back. What cannot be read is an error,
+    never a number made up."""
+    try:
+        month = gateway.usage(ctx.scope.key)
+        return {"used": int(month["used"]), "limit": int(month["limit"]), "resets_at": month.get("resets_at")}
+    except (gateway.Failed, KeyError, TypeError, ValueError):
+        with translation.override(ctx.language):
+            message = str(USAGE_UNREAD)
+        raise OperationError(message, code="agent.usage_unavailable", status=503) from None

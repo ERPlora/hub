@@ -32,3 +32,8 @@ async def prohibition_list(request):
 @bind(router, "agent.plan.get", "/agent/plan")
 async def plan_get(request):
     return await run_operation(request, queries.get_plan)
+
+
+@bind(router, "agent.usage.get", "/agent/usage")
+async def usage_get(request):
+    return await run_operation(request, queries.get_usage)

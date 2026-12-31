@@ -1,7 +1,7 @@
 """«The guest asks for a table by WhatsApp» (WHATSAPP_INBOX-F20, F24, F25) and «… for an appointment» (F21, F22), end to
 end through the worker's real outbox relay, Automatizaciones' engine and erplora.com's doors.
 
-erplora.com is ``base.tests.fake_gateway`` on 127.0.0.1: its assistant door (``/internal/assistant/chat``) answers
+erplora.com is ``base.tests.fake_gateway`` on 127.0.0.1: its assistant door (``/internal/agent/turn``) answers
 each turn as scripted and its WhatsApp door (``/internal/whatsapp/send``) takes each message, both called by the Hub's
 real network code. The inbox's automatic answer is turned on as the owner does it; the guest's message comes in
 through the inbox's own door; one tick of the worker hands its event to Automatizaciones, whose run reads the message,
@@ -39,13 +39,13 @@ from apps.reservation.tests.conftest import make_reservation, open_week, set_rul
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, A, connect, ctx_for, receive, run
 from base.models.scheduler import TaskSchedule
-from base.tests.assistant_turns import offered, said, wants
+from base.tests.agent_turns import offered, said, told_operations, wants
 from base.tests.fake_gateway import gateway, signed  # noqa: F401 - the fixture
 from base.tenancy.context import current_alias
 
 pytestmark = HUB_DB_COMMITTED
 
-CHAT = "/internal/assistant/chat"
+CHAT = "/internal/agent/turn"
 SEND = "/internal/whatsapp/send"
 TABLE_REF = "whatsapp_inbox/reservation_from_whatsapp"
 BOOKING_REF = "whatsapp_inbox/appointment_from_whatsapp"
@@ -129,7 +129,7 @@ def test_a_guest_with_a_card_is_booked_on_it_and_no_other_card_is_made(gateway, 
 def test_when_the_assistant_fails_they_get_the_apology_and_their_conversation_needs_attention(gateway, tick):  # noqa: F811
     restaurant()
     door_takes(gateway, 2)
-    gateway.reply(CHAT, status=429, json={"error": {"code": "assistant.quota_exceeded", "message": "x", "retriable": False}})
+    gateway.reply(CHAT, status=429, json={"error": {"code": "agent.quota_exceeded", "message": "x", "retriable": False}})
     lucia_writes()
 
     tick()
@@ -202,13 +202,12 @@ def test_a_guest_asks_for_a_table_and_after_the_owner_s_yes_it_is_booked_with_th
     assert outbound() == [THANKS, WAIT]
     [asked] = gateway.sent(CHAT)
     assert offered(asked) == [
-        "reservation__availability__day",
-        "reservation__availability__tables",
-        "reservation__reservation__create",
-        "reservation__reservation__update",
-        "reservation__reservation__cancel",
-        "reservation__waitlist__create",
-        "answer",
+        "reservation.availability.day",
+        "reservation.availability.tables",
+        "reservation.reservation.create",
+        "reservation.reservation.update",
+        "reservation.reservation.cancel",
+        "reservation.waitlist.create",
     ]
     assert Reservation.objects.count() == 0
 
@@ -379,7 +378,7 @@ def test_a_guest_cancels_their_table_and_after_the_owner_s_yes_it_is_cancelled(
     tick()
 
     [asked] = gateway.sent(CHAT)
-    assert "reservation__reservation__cancel" in offered(asked)
+    assert "reservation.reservation.cancel" in offered(asked)
     assert str(booked.id) in asked.body["messages"][0]["content"]  # her latest, read before
     booked.refresh_from_db()
     assert booked.status != Reservation.Status.CANCELLED  # it waits for the yes
@@ -454,8 +453,7 @@ def test_a_tick_past_the_minute_runs_the_minute_s_tasks(tick):
 
 
 def tool_inputs(seen, name: str) -> set[str]:
-    [tool] = [tool for tool in seen.body["tools"] if tool["name"] == name.replace(".", "__")]
-    return set(tool["parameters"].get("properties", {}))
+    return set(told_operations(seen)[name]["input"]["properties"])
 
 
 @pytest.mark.parametrize("naming", ["by_id", "by_id_on_marta_s_behalf", "by_her_name_and_day"])
@@ -653,11 +651,10 @@ def test_she_has_no_card_asks_for_an_appointment_and_after_the_owner_s_yes_it_is
     assert "] Customer: ¿Tenéis hueco el lunes a las 10 para un corte?\n———\n" in prompt  # her words alone on their lines
     assert LUCIA in prompt and str(card.id) not in prompt  # her card is fixed on a booking, never told
     assert offered(asked) == [
-        "appointment__availability__slots",
-        "appointment__appointment__create",
-        "appointment__appointment__reschedule",
-        "appointment__appointment__cancel",
-        "answer",
+        "appointment.availability.slots",
+        "appointment.appointment.create",
+        "appointment.appointment.reschedule",
+        "appointment.appointment.cancel",
     ]
     assert not {"customer_id", "source"} & tool_inputs(asked, CREATE_APPOINTMENT)  # never the assistant's to say
     assert "for_customer" not in tool_inputs(asked, SLOTS)
@@ -812,7 +809,7 @@ def test_when_the_assistant_fails_she_gets_the_diary_s_apology_and_her_conversat
 ):
     salon()
     door_takes(gateway, 2)
-    gateway.reply(CHAT, status=429, json={"error": {"code": "assistant.quota_exceeded", "message": "x", "retriable": False}})
+    gateway.reply(CHAT, status=429, json={"error": {"code": "agent.quota_exceeded", "message": "x", "retriable": False}})
     lucia_writes("Quiero cita")
 
     tick()

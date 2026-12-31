@@ -84,7 +84,7 @@ class Catalog:
         too long to tell at once, or no name is one, the operations of the app to choose from."""
         if app not in self._apps:
             raise NotFound(f'There is no app "{app}" in the index.', code="base.operations_app_missing")
-        contracts = self._contracts(app)
+        contracts = self._texts(app)
         names, notes = _meant(app, said, list(contracts))
         if len(names) > 1 and sum(len(contracts[name]) for name in names) > MAX_CHARS:
             names, notes = [], [*notes, TOO_LONG]
@@ -94,7 +94,16 @@ class Catalog:
             "choose_from": [] if names else self._marked(app),
         }
 
-    def _contracts(self, app: str) -> dict[str, str]:
+    def contracts(self, names: Iterable[str]) -> dict[str, dict]:
+        """The contract of each of ``names``, of whatever app; one that is no operation with a route is left out."""
+        apps = {name: name.split(".")[0] for name in names}
+        return {
+            name: json.loads(texts[name])
+            for name, app in apps.items()
+            if app in self._apps and name in (texts := self._texts(app))
+        }
+
+    def _texts(self, app: str) -> dict[str, str]:
         if app not in self._read:
             written = self._file(f"{app}.json")
             self._read[app] = {

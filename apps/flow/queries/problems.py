@@ -6,8 +6,8 @@ from typing import Any
 from django.utils.translation import gettext_lazy as _
 from live.context import Scope
 
+from apps.agent import acting
 from apps.flow import document, phrasing
-from base import assistant as hub_assistant
 from apps.flow.models import Secret
 
 from .catalog import (
@@ -93,7 +93,7 @@ def _secret_problems(step: Any, kept: set[str]) -> dict[str, str]:
 
 def _tool_problem(scope: Scope, name: str, *, asking: bool) -> tuple[str, str] | None:
     problem = operation_problem(scope, name, asking=asking)
-    if problem is None and not hub_assistant.tools.is_tool(grantable_operations(scope)[name]):
+    if problem is None and not acting.can(name):
         return "invalid_payload", str(NOT_FOR_THE_ASSISTANT) % {"name": _action(name)}
     return problem
 

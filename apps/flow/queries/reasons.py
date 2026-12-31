@@ -69,6 +69,13 @@ ASSISTANT_ROUNDS = ngettext_lazy(
 ASSISTANT_QUOTA = _(
     "The assistant's messages of this month are spent. They come back on the 1st; for more, upgrade the plan."
 )
+AGENT_NOT_IN_PLAN = _(
+    "This business has no agent, who does this step: its plan does not include it. Upgrade the plan to have it."
+)
+AGENT_NOT_IN_DEMOS = _("This step is the agent's, and a demo has no agent.")
+AGENT_NOT_ASSIGNED = _("The agent, who does this step, is not assigned to Automations. Assign it in “Agent”.")
+AGENT_OFF = _("The Agent app, which does this step, is off. Turn it on in “Apps”.")
+AGENT_QUOTA = _("The agent's replies of this month are spent. They come back on the 1st; for more, upgrade the plan.")
 ASSISTANT_UNAVAILABLE = _("The assistant could not answer now.")
 ASSISTANT_UNREACHABLE = _("It could not reach the assistant on erplora.com.")
 ASSISTANT_REFUSED = _("erplora.com's assistant did not take the task.")
@@ -122,6 +129,11 @@ REASONS = {
     "flow.question_expired": NOBODY_ANSWERED,
     "flow.assistant_too_many_rounds": ASSISTANT_ROUNDS,
     "flow.assistant_quota_exceeded": ASSISTANT_QUOTA,
+    "flow.agent_not_in_plan": AGENT_NOT_IN_PLAN,
+    "flow.agent_not_in_demos": AGENT_NOT_IN_DEMOS,
+    "flow.agent_not_assigned": AGENT_NOT_ASSIGNED,
+    "flow.agent_off": AGENT_OFF,
+    "flow.agent_quota_exceeded": AGENT_QUOTA,
     "flow.assistant_unavailable": ASSISTANT_UNAVAILABLE,
     "flow.assistant_unreachable": ASSISTANT_UNREACHABLE,
     "flow.assistant_refused": ASSISTANT_REFUSED,

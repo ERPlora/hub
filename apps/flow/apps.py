@@ -1,7 +1,7 @@
 """The flow app: automations — «when this happens, do that» — and the engine that runs them (WORKBOOK.md).
 
 An automation starts on an event of another app, on a schedule, on a date or by hand, and runs its steps
-in one column: other apps' actions and reads, by their operation's name (so it requires no app), a
+in one column: other apps' actions and reads, by their operation's name (so it requires none of them), a
 condition that ends it quietly when not met, and waits.
 """
 
@@ -44,9 +44,9 @@ class FlowConfig(LiveAppConfig):
     )
     # A salon and a restaurant both automate their follow-ups and their opening and closing chores.
     verticals = ["hair_salon", "restaurant"]
-    # Other apps' actions and reads are called by their operation's name, never by their models: an
-    # automation that names an app that is off fails with its reason, visible in its history.
-    requires = []
+    # The agent does the «Ask the assistant» steps. Other apps' actions and reads are called by their operation's name,
+    # never by their models: an automation that names an app that is off fails with its reason, visible in its history.
+    requires = ["agent"]
     # What another app's reaction records in answer to a run's work keeps the run's actor (base.relay passes it on), so
     # the loop guard follows a chain through that app too (FLOW-F21).
     carried_actors = [RUN_ACTOR]

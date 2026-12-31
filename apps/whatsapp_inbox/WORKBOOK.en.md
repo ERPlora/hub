@@ -656,7 +656,7 @@ offered to them again.
 Involved: APPOINTMENT-F02, RESERVATION-F05, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F38
 
 ### WHATSAPP_INBOX-F20 When the assistant cannot answer
-<!-- from WORKBOOK.md sha256:7eeb7da6fe36 -->
+<!-- from WORKBOOK.md sha256:7333439adf30 -->
 Status: done
 Actor: system
 Screen: WhatsApp: the customer's chat; Inbox
@@ -667,8 +667,8 @@ Steps:
 2. Their conversation is marked "Needs attention", which shows next to their name in the inbox, and the bell counts
    it among the customers waiting for an answer.
 3. Nothing else is sent to them in that turn.
-4. The mark is set in that case (also when the assistant does not answer because its messages of the plan for this month
-   are spent), when the automatic answer does not answer because the number is not connected, when they were told to wait
+4. The mark is set in that case (also when it does not answer because the agent, who writes the answer, is not in the
+   plan, is not assigned to Automations or has spent its replies of the month), when the automatic answer does not answer because the number is not connected, when they were told to wait
    and nobody approves what they asked for and when the assistant answers that it does not know something and that
    someone from the team will reply as soon as possible.
 5. The mark is removed as soon as someone from the business answers them (from the inbox or from the phone) or

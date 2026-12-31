@@ -1,5 +1,6 @@
 """Schemas of the agent's operations."""
 
+from datetime import datetime
 from typing import Literal
 
 from ninja import Schema
@@ -66,3 +67,13 @@ class AgentPlanOut(Schema):
     missing: Literal["plan", "demo"] | None = Field(
         description="Why there is no agent: the plan does not include it, or the business is a demo."
     )
+
+
+class AgentUsageIn(Schema):
+    """No input: the month of the business of the request."""
+
+
+class AgentUsageOut(Schema):
+    used: int = Field(description="The agent's replies used this month, as erplora.com counts them; a deep one counts two.")
+    limit: int = Field(description="The agent's replies the business has a month.")
+    resets_at: datetime | None = Field(description="When they come back.")

@@ -32,7 +32,7 @@ from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
     said_before,
     salon,
 )
-from base.tests.assistant_turns import said, wants
+from base.tests.agent_turns import said, wants
 
 pytestmark = HUB_DB_COMMITTED
 
@@ -138,7 +138,7 @@ def test_an_answer_that_could_not_be_handed_over_is_an_apology_and_never_the_ass
     gateway.reply(CHAT, json=wants("reservation.reservation.create", table))
     thought = "I booked it, but I should not have."
     gateway.reply(CHAT, json={"output": [{"type": "message", "content": [{"type": "output_text", "text": thought}]}]})
-    quota = {"code": "assistant.quota_exceeded", "message": "x", "retriable": False}
+    quota = {"code": "agent.quota_exceeded", "message": "x", "retriable": False}
     gateway.reply(CHAT, status=429, json={"error": quota})
 
     writes("Mesa para 4 el sábado a las 21", 1, tick)

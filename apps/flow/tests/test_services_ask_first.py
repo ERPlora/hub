@@ -19,7 +19,7 @@ from live.errors import InvalidPayload, PermissionDenied
 
 from apps.flow import queries, recipes
 from apps.flow.models import Flow, FlowRun, Question
-from base.tests.assistant_turns import error_told, offered, said, wants
+from base.tests.agent_turns import error_told, offered, said, wants
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
 from .conftest import A, CHAT, HUB_DB, ctx_for, make_flow, run
@@ -65,7 +65,7 @@ def status_of(reservation) -> str:
 def waiting_cancellation(worker, gateway, booked, **step) -> tuple[FlowRun, Question]:
     """An automation that asks first whose assistant wants to cancel Ana's table: it waits for a yes."""
     flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[assistant(**step)], grants=[CANCEL])
-    gateway.reply(CHAT, json=wants("reservation__reservation__cancel", {"id": str(booked.id), "reason": "She wrote to cancel"}))
+    gateway.reply(CHAT, json=wants("reservation.reservation.cancel", {"id": str(booked.id), "reason": "She wrote to cancel"}))
     gateway.reply(CHAT, json=said("Cancelled"))
     ran = worker.request("flow.flow.run", {"id": str(flow.id), "input": {"name": "Ana"}})
     worker()
@@ -216,12 +216,12 @@ def test_a_yes_from_someone_who_may_not_cancel_is_refused_and_the_question_waits
 def test_on_its_own_a_cancellation_that_slipped_in_is_never_offered_nor_made(gateway, worker, booked):
     # Written straight in the table, as an old row or a raw admin edit could leave it.
     flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[assistant(mode="auto")], grants=[CANCEL])
-    gateway.reply(CHAT, json=wants("reservation__reservation__cancel", {"id": str(booked.id)}))
+    gateway.reply(CHAT, json=wants("reservation.reservation.cancel", {"id": str(booked.id)}))
     gateway.reply(CHAT, json=said("I could not"))
     worker.request("flow.flow.run", {"id": str(flow.id), "input": {"name": "Ana"}})
     worker()
     first, second = gateway.sent(CHAT)
-    assert offered(first) == ["answer"]
+    assert offered(first) == []
     assert error_told(second) == "not_available"
     assert status_of(booked) == "pending"
 
@@ -229,7 +229,7 @@ def test_on_its_own_a_cancellation_that_slipped_in_is_never_offered_nor_made(gat
 def test_asking_first_the_cancellation_is_offered_to_the_assistant(gateway, worker, booked):
     waiting_cancellation(worker, gateway, booked)
     [first] = gateway.sent(CHAT)
-    assert offered(first) == ["reservation__reservation__cancel", "answer"]
+    assert offered(first) == ["reservation.reservation.cancel"]
 
 
 def test_a_plain_cancel_step_that_slipped_in_cancels_nothing(booked):

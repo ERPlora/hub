@@ -11,7 +11,9 @@ wait). Its steps run in order, in the same transaction, each one an operation of
 a savepoint: a step that fails leaves nothing of its own and stops the run with its reason; the steps
 before it stay. A step runs only if the automation was granted its operation, with the context
 ``flow_run:<id>`` (what it does carries that reference in the outbox) and the system's permissions,
-in the language of whoever saved the automation. One run per automation and trigger key (the outbox
+in the language of whoever saved the automation; an
+«Ask the assistant» step is the agent's work (``apps.agent``), which signs as itself and records its events with that
+reference. One run per automation and trigger key (the outbox
 event's id): the row lock and the unique constraint make a repeated delivery start nothing. A run
 started by an event that a run of the same automation caused, or by a chain of more than
 ``document.MAX_CHAIN`` automations, stops before doing anything (``flow.loop_stopped``). An event that a recovery
@@ -20,6 +22,7 @@ the business (BASE-F114, hub#1307).
 """
 
 from . import (
+    agent_task as agent_task,
     assistant_steps as assistant_steps,
     assistant_waiting as assistant_waiting,
     attempts as attempts,

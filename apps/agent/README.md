@@ -1,10 +1,9 @@
 # Agente (`agent`)
 
-El agente trabaja para el negocio cuando no hay nadie. Hoy existe su base: a qué apps está asignado, con qué identidad
-llama a las operaciones, lo que el servidor no le deja hacer nunca y la pantalla donde se decide y se ve. No tiene
-todavía motor.
+El agente trabaja para el negocio cuando no hay nadie. Tiene su pantalla (a qué apps está asignado, cuántas respuestas lleva
+este mes y lo que no hace nunca), su identidad y su motor: hace los pasos «Pedírselo al asistente» de Automatizaciones.
 
-- **Estado**: en construcción (`AGENT-F01` a `F04`, hechos; `F05`, parcial).
+- **Estado**: en construcción (`AGENT-F01` a `F06`, hechos; las respuestas de WhatsApp todavía pasan por Automatizaciones).
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta «Para quien lo
   mantiene»). Lo que se cambie de la app se cambia antes allí.
 
@@ -18,7 +17,8 @@ todavía motor.
 | Permisos | `agent.view` y `agent.manage`, del propietario y el administrador |
 | Modelos | `Assignment`: una fila por app asignada |
 | Pantallas | una, `/agent` (`AgentPage.vue`), con entrada en el menú lateral |
-| Operaciones | 3 consultas y 2 acciones; 5 rutas en `/api/agent/…` |
+| Operaciones | 4 consultas y 2 acciones; 6 rutas en `/api/agent/…` |
+| Motor | `turn.py` (la tarea), `tools.py` (sus herramientas), `acting.py` (la puerta de las operaciones), `answer.py`, `instructions.py` y `gateway.py` (erplora.com); como mucho `AGENT_THREADS` hilos del worker |
 | Eventos | 2 (`events.py`): `agent.assignment.assigned` y `agent.assignment.unassigned` |
 | Tareas programadas | ninguna |
 | Migraciones | `0001_initial` |

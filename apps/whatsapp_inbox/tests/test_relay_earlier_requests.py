@@ -28,7 +28,7 @@ from apps.whatsapp_inbox.tests.test_relay_auto_replies import (
 )
 from base.business import business_zone
 from base.tenancy.context import current_alias
-from base.tests.assistant_turns import error_told, said, wants
+from base.tests.agent_turns import error_told, said, wants
 
 pytestmark = HUB_DB_COMMITTED
 
