@@ -115,6 +115,11 @@ def _whom_by_phone(ctx: OperationContext, arguments: dict) -> dict | None:
     },
 )
 def create_reservation(ctx: OperationContext, data: ReservationIn) -> dict:
+    """Take a reservation: the guest (a customer card, or a name and phone), the day, the time and how many come;
+    optionally the table, how long it is kept, the source and notes. Every reservation needs the guest's phone unless
+    the restaurant turned that off (require_phone of reservation.settings.get), and an email only when it turned that
+    on (require_email); those of the chosen customer card count. When neither the request nor the card gives one that
+    is needed, ask the guest's before offering the booking: without it the booking is refused."""
     typed = typed_phone(ctx, data.guest_phone)
     settings = lock_book()
     if (already := reservation_before(data)) is not None:
