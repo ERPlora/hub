@@ -137,7 +137,7 @@ describe('the probe files', () => {
     expect(undescribed(cited)).toEqual([]);
   });
 
-  it.each(['chat', 'email_inbox', 'expense', 'online_order', 'redsys', 'reports', 'sales_order', 'tip'])(
+  it.each(['agent', 'chat', 'email_inbox', 'expense', 'online_order', 'redsys', 'reports', 'sales_order', 'tip'])(
     'ask about %s in Spanish first and partly in English, each phrase from a flow of its WORKBOOK',
     (app) => {
       const probes = corpus().filter((p) => p.app === app);

@@ -44,8 +44,8 @@ msgstr "Cobrar"
 msgid "Taking money needs a person who sees who pays and how."
 msgstr "Cobrar dinero necesita una persona que vea quién paga y cómo."
 
-msgid "Refund"
-msgstr "Devolver"
+msgid "Give money back"
+msgstr "Devolver dinero"
 
 msgid "Giving money back cannot be undone: a person of the team decides it."
 msgstr "Una devolución no se puede deshacer: la decide una persona del equipo."

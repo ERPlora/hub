@@ -41,7 +41,7 @@ GROUPS = (
                 ),
             ),
             Prohibition(
-                _("Refund"),
+                _("Give money back"),
                 _("Giving money back cannot be undone: a person of the team decides it."),
                 ("sale.sale.refund", "redsys.refund.retry", "redsys.refund.mark_done"),
             ),

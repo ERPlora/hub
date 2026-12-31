@@ -1066,6 +1066,11 @@
       "expense__settings__updated": "the expenses settings change"
     },
     "actions": {
+      "agent__assignment__assign": "Assign the agent to an app",
+      "agent__assignment__list": "Read the apps the agent works in",
+      "agent__assignment__remove": "Remove the agent from an app",
+      "agent__plan__get": "Read whether the plan includes the agent",
+      "agent__prohibition__list": "Read what the agent never does",
       "combo__option__get": "Read a choice of a set menu",
       "expense__statement__upload": "Upload a bank statement in PDF or a photo",
       "sale__record__get": "Read the name of a sales record",
@@ -1972,6 +1977,9 @@
       "send": "Send"
     },
     "fields": {
+      "included": "Included in the plan",
+      "replies_per_month": "Replies a month",
+      "work": "What the agent does",
       "added": "Added",
       "bank_charge": "Bank charge",
       "by_payment_method": "By payment method",
