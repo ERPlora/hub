@@ -3068,7 +3068,8 @@ Pasos:
   1. En la fila de la llave, «Rotar».
   2. «Rotar la API key» con ««Tienda online» recibe un token nuevo. El actual deja de funcionar de inmediato.»; confirma
      con «Rotar».
-  3. Sale el token nuevo, una sola vez, con «Copiar».
+  3. Sale «API key rotada» con el token nuevo, una sola vez, «Copia el token ahora» y «Copiar»: es la misma llave, con
+     su nombre y lo que puede hacer, y solo cambia su token.
 Entra: la llave.
 Sale: la llave con un token nuevo; el anterior deja de abrir nada al momento. Evento `base.api_key.rotated`.
 Si falla: «No se pudo rotar la API key.», «Esa key está revocada: no vuelve a funcionar.» o «Esa key ya no existe.
