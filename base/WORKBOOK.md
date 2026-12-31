@@ -5321,7 +5321,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`<label>:` o `<label>_<nombre>:`; hoy Automatizaciones, para que su guarda de bucles siga una cadena a través de
   otra app). Una declaración que no es de la propia app (vacía, `system`, la de otra) la rechaza `base.E017` al
   arrancar y no se usa. Tests: `base/tests/test_relay_carried.py`.
-- **Cuándo entra el worker en cada negocio** (`base/hub_visits.py`, `base/visit_index.py`): en cada vuelta (5 s) el
+- **Cuándo entra el worker en cada negocio** (`base/hub_visits.py`, `base/visit_index.py`): en cada vuelta (cada
+  5 s, o en cuanto llega un aviso: la espera mira cada `WAKE_SECONDS`, 0,25 s, si hay alguno, y ese es también el
+  mínimo entre dos vueltas, así que una ráfaga se atiende junta; `worker.rest`) el
   worker toma de una lista ordenada «negocio → hora de su próxima visita» los negocios cuya hora llegó, uno a uno y
   durante `HUB_PASS_SECONDS` (3 s) como mucho; la vuelta siguiente sigue con los que quedan, primero el que más esperó.
   Al salir de cada uno apunta su próxima hora: la primera entre su próxima tarea, su próxima entrega pendiente y su
@@ -5346,8 +5348,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   worker muere con un negocio tomado, la pasada siguiente de cualquiera lo devuelve con la hora de ahora. Si Valkey no
   contesta, el worker lo registra (`base.worker.visit_index_lost`, ERROR), sigue con una lista en su memoria con todos
   los negocios vencidos, los escucha todos y vuelve a probar Valkey en cada pasada por control; cuando contesta,
-  rehace allí la lista con todos vencidos (`base.worker.visit_index_back`). Una visita doble ocasional no hace daño:
-  cada toma dentro del negocio es `SKIP LOCKED`. Tests: `base/tests/test_visit_index.py`,
+  rehace allí la lista con todos vencidos (`base.worker.visit_index_back`). Un negocio cuya visita falla vuelve
+  a los 5 s (`hub_visits.RETRY`) o con su propio aviso, no en cada vuelta que traen los avisos de los demás. Una visita
+  doble ocasional no hace daño:
+  cada toma dentro del negocio es `SKIP LOCKED`. Tests: `base/tests/test_worker_wakes.py`, `base/tests/test_visit_index.py`,
   `base/tests/test_hub_visits_rest.py` y `base/tests/test_hub_visits.py`.
 - **Las métricas del worker en CloudWatch no entran en ningún negocio** (`base/metrics.py`,
   `base/visit_readings.py`): al final de cada visita, en la misma transacción que lee lo próximo, el worker lee en el
