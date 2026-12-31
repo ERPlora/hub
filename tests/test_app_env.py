@@ -34,6 +34,7 @@ SETTINGS_NAMES = (
     "VERIFACTU_ERPLORA_ROUTE_ENABLED",
     "RECAPTCHA_ENABLED",
     "ASSISTANT_BROWSER_HUBS",
+    "ASSISTANT_CATALOG_HUBS",
     "ASSISTANT_SERVER_CHAT_ENABLED",
 )
 
@@ -166,6 +167,7 @@ def test_a_value_that_is_not_text_is_refused(value):
         ("ASSISTANT_BROWSER_HUBS", "bar-ana, Salon"),
         ("ASSISTANT_BROWSER_HUBS", ""),
         ("ASSISTANT_BROWSER_HUBS", "*,bar-ana"),
+        ("ASSISTANT_CATALOG_HUBS", "bar-ana, salon"),
         ("ASSISTANT_SERVER_CHAT_ENABLED", "True"),
     ],
 )

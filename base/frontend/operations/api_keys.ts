@@ -46,6 +46,7 @@ export interface ApiKeyInput {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.api_key.list': { input: NoInput; output: ApiKeyList };
+    'base.api_key.detail': { input: { id: string }; output: ApiKeyRow };
     'base.api_key.create': { input: ApiKeyInput; output: { key: ApiKeyRow; token: string } };
     'base.api_key.rotate': { input: { id: string }; output: { key: ApiKeyRow; token: string } };
     'base.api_key.revoke': { input: { id: string }; output: { key: ApiKeyRow } };
