@@ -22,7 +22,10 @@ PeriodKey = Literal[
     "", "today", "yesterday", "last_7_days", "last_30_days", "this_week", "last_week", "this_month", "last_month",
     "this_year", "last_year", "custom",
 ]
-ChartKind = Literal["line", "bar", "list"]
+#: The kinds a block's chart is drawn as, named as its chart switch names them (the block's ``chart``).
+ChartKind = Annotated[Literal["line", "bar", "list"], Field(json_schema_extra={"choices_of": "chart"})]
+#: What a figure, a chart or a column of a table holds (``ReportsConfig.choices``).
+ValueFormat = Annotated[Literal["currency", "number", "percent"], Field(json_schema_extra={"choices_of": "value_format"})]
 #: How a block's chart is shown: one of the kinds the function draws, or as a table.
 ChartView = Literal["", "line", "bar", "list", "table"]
 ReportSort = Literal["updated_at", "-updated_at", "title", "-title"]
@@ -189,7 +192,7 @@ class FigureOut(Schema):
     type: Literal["figure"]
     label: str
     value: float | None
-    format: Literal["currency", "number", "percent"]
+    format: ValueFormat
 
 
 class TableOut(Schema):
@@ -197,7 +200,7 @@ class TableOut(Schema):
     columns: list[str]
     rows: list[list[Any]]
     #: The columns that hold amounts or percentages, by name, with the formats of a figure.
-    formats: dict[str, Literal["currency", "number", "percent"]] = Field(default_factory=dict)
+    formats: dict[str, ValueFormat] = Field(default_factory=dict)
 
 
 class ChartOut(Schema):
@@ -207,7 +210,7 @@ class ChartOut(Schema):
     labels: list[str]
     values: list[float | None]
     #: What its values are, with the formats of a figure.
-    format: Literal["currency", "number", "percent"] = "number"
+    format: ValueFormat = "number"
 
 
 class ImageOut(Schema):

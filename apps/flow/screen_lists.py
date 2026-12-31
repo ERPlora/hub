@@ -1,6 +1,7 @@
 """The closed lists of Automations that no field of its models holds, by the words its screens say: the steps the editor
 adds (an action of the catalogue and each step of «Try it»), what «Try it» says each step would do, how a datum an «Ask
-the assistant» step fixes would be in the trial, and who a question is asked of and what a no or a silence does there.
+the assistant» step fixes would be in the trial, who a question is asked of and what a no or a silence does there, and
+the kind of each datum an event brings.
 The app declares them (``FlowConfig.choices``) so the assistant reads each value by that word, never by its code."""
 
 from django.utils.translation import pgettext_lazy
@@ -44,6 +45,19 @@ SCREEN_LISTS = {
     "asked_of": (
         ("manager", pgettext_lazy("automation question", "The managers")),
         ("employee", pgettext_lazy("automation question", "The employees")),
+    ),
+    # The editor picks the input that fits each datum an event brings and never says its kind: a plain name.
+    "datum_kind": (
+        ("amount", pgettext_lazy("automation datum", "Amount")),
+        ("choice", pgettext_lazy("automation datum", "One of a list")),
+        ("yes_no", pgettext_lazy("automation datum", "Yes or no")),
+        ("date", pgettext_lazy("automation datum", "Date")),
+        ("time", pgettext_lazy("automation datum", "Time")),
+        ("date_time", pgettext_lazy("automation datum", "Date and time")),
+        ("number", pgettext_lazy("automation datum", "Number")),
+        ("id", pgettext_lazy("automation datum", "Record")),
+        ("text", pgettext_lazy("automation datum", "Text")),
+        ("empty", pgettext_lazy("automation datum", "Empty")),
     ),
     "ask_then": (
         ("no", pgettext_lazy("automation question", "Count it as a no")),
