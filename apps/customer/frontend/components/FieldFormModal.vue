@@ -1,26 +1,31 @@
 <script setup lang="ts">
-// «New custom field» and «Edit · {name}» (BASE-F145): Name, Type, the Options of a select (comma-separated), Order and
-// Required; editing adds «Active» (an inactive field leaves the records and is not required; its values stay).
+// «New custom field» and «Edit · {name}» (CUSTOMER-F29), the product's panel of the Fields table as
+// the shared FormModal: Name, Type, the Options of a select (comma-separated), Order and Required;
+// editing adds «Active» (an inactive field leaves the cards and is not required; its values stay).
 // The server's refusals go under their field until that field is corrected: a name taken, a select without options,
-// a type that cannot change once records have values.
+// a type that cannot change once cards have values.
 import { DecimalInput, FormModal, missingOf, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
-import { useUnsavedFormOnOpen } from '../../lib/unsaved-changes';
-import { withApproval } from '../../lib/approval';
-import { useBaseI18n } from '../../lib/i18n';
-import { CUSTOM_FIELD_TYPES, type CustomFieldRow, type CustomFieldType } from '../../operations/custom_fields';
+import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+
+import { withApproval } from '../../../../base/frontend/lib/approval';
+import { useCustomerI18n } from '../lib/useCustomerI18n';
+import type { FieldRow } from '../operations/custom_fields';
+import type { CustomFieldType } from '../operations/fields';
 
 const open = defineModel<boolean>('open', { default: false });
 
-const props = defineProps<{ field: CustomFieldRow | null; /** The records a new field is of. */ entity: string }>();
+const props = defineProps<{ field: FieldRow | null }>();
 
-const { t } = useBaseI18n();
-const create = useCommand('base.record_field.create');
-const update = useCommand('base.record_field.update');
+const TYPES: CustomFieldType[] = ['text', 'number', 'date', 'boolean', 'select', 'textarea'];
+
+const { t } = useCustomerI18n();
+const create = useCommand('customer.field.create');
+const update = useCommand('customer.field.update');
 const pending = computed(() => create.pending.value || update.pending.value);
 const error = computed(() => create.error.value ?? update.error.value);
 
@@ -47,7 +52,7 @@ watch(
   { immediate: true },
 );
 
-const title = computed(() => (props.field ? t('base.customFields.editTitle', { name: props.field.name }) : t('base.customFields.new')));
+const title = computed(() => (props.field ? t('customer.fields.editTitle', { name: props.field.name }) : t('customer.fields.new')));
 const invalid = (reason: string | undefined) => ({ 'ion-invalid': !!reason, 'ion-touched': !!reason });
 
 async function save(): Promise<void> {
@@ -65,25 +70,25 @@ async function save(): Promise<void> {
     sort_order: (serverWhole(order.value) ?? 0) as number,
   };
   try {
-    // A manager's PIN lets an employee create or change it (BASE-F84).
+    // A manager's PIN lets an employee create or change it (BASE-F84, `apps.py` `approvals`).
     const editing = props.field;
     if (editing) await withApproval(() => update.run({ id: editing.id, ...fields, is_active: active.value }));
-    else await withApproval(() => create.run({ entity: props.entity, ...fields }));
+    else await withApproval(() => create.run(fields));
   } catch {
     return; // the form paints the refusal.
   }
   open.value = false;
-  toastSuccess(t(props.field ? 'base.customFields.updated' : 'base.customFields.created'));
+  toastSuccess(t(props.field ? 'customer.fields.updated' : 'customer.fields.created'));
 }
 
-const canDismiss = useUnsavedFormOnOpen('custom-field-form', () => ({ name: name.value, fieldType: fieldType.value, options: options.value, order: order.value, required: required.value, active: active.value }), open);
+const canDismiss = useUnsavedFormOnOpen('customer-field-form', () => ({ name: name.value, fieldType: fieldType.value, options: options.value, order: order.value, required: required.value, active: active.value }), open);
 </script>
 
 <template>
   <FormModal
     v-model:open="open"
     :can-dismiss="canDismiss"
-    testid="custom-field-form"
+    testid="customer-field-form"
     :copy-link="!!field"
     :phone-layout="field ? 'fullscreen' : 'sheet'"
     :title="title"
@@ -93,11 +98,11 @@ const canDismiss = useUnsavedFormOnOpen('custom-field-form', () => ({ name: name
     @submit="save"
   >
     <template #default="{ fieldErrors }">
-      <div class="custom-field-form">
+      <div class="customer-config-form">
         <ion-input
           v-model="name"
-          data-testid="custom-field-form-name"
-          :label="t('base.customFields.name')"
+          data-testid="customer-field-form-name"
+          :label="$t('customer.fields.name')"
           label-placement="floating"
           fill="outline"
           mode="md"
@@ -108,8 +113,8 @@ const canDismiss = useUnsavedFormOnOpen('custom-field-form', () => ({ name: name
         />
         <ion-select
           v-model="fieldType"
-          data-testid="custom-field-form-type"
-          :label="t('base.customFields.type')"
+          data-testid="customer-field-form-type"
+          :label="$t('customer.fields.type')"
           label-placement="floating"
           fill="outline"
           mode="md"
@@ -119,18 +124,18 @@ const canDismiss = useUnsavedFormOnOpen('custom-field-form', () => ({ name: name
           :class="invalid(fieldErrors.field_type)"
         >
           <ion-select-option
-            v-for="type in CUSTOM_FIELD_TYPES"
+            v-for="type in TYPES"
             :key="type"
             :value="type"
           >
-            {{ t(`base.customFields.types.${type}`) }}
+            {{ $t(`customer.fieldType.${type}`) }}
           </ion-select-option>
         </ion-select>
         <ion-input
           v-if="fieldType === 'select'"
           v-model="options"
-          data-testid="custom-field-form-options"
-          :label="t('base.customFields.options')"
+          data-testid="customer-field-form-options"
+          :label="$t('customer.fields.options')"
           label-placement="floating"
           fill="outline"
           mode="md"
@@ -141,29 +146,29 @@ const canDismiss = useUnsavedFormOnOpen('custom-field-form', () => ({ name: name
         <DecimalInput
           v-model="order"
           whole
-          testid="custom-field-form-order"
-          :label="t('base.customFields.order')"
+          testid="customer-field-form-order"
+          :label="$t('customer.fields.order')"
           name="sort_order"
           :error-text="fieldErrors.sort_order"
         />
         <ion-checkbox
-          data-testid="custom-field-form-required"
+          data-testid="customer-field-form-required"
           label-placement="end"
           justify="start"
           :checked="required"
           @ion-change="required = $event.detail.checked"
         >
-          {{ t('base.customFields.required') }}
+          {{ $t('customer.fields.required') }}
         </ion-checkbox>
         <ion-checkbox
           v-if="field"
-          data-testid="custom-field-form-active"
+          data-testid="customer-field-form-active"
           label-placement="end"
           justify="start"
           :checked="active"
           @ion-change="active = $event.detail.checked"
         >
-          {{ t('base.customFields.active') }}
+          {{ $t('customer.fields.active') }}
         </ion-checkbox>
       </div>
     </template>
@@ -171,7 +176,7 @@ const canDismiss = useUnsavedFormOnOpen('custom-field-form', () => ({ name: name
 </template>
 
 <style scoped>
-.custom-field-form {
+.customer-config-form {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;

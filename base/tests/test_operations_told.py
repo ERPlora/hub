@@ -8,7 +8,7 @@ from live.errors import NotFound, OperationError
 
 from base import operations_told
 from base.operations_catalog import write_catalog
-from base.operations_told import MAX_CHARS, Catalog
+from base.operations_told import MAX_CHARS, MAX_PURPOSE, Catalog
 from base.weekdays import numbering
 
 ROUTE = {"method": "get", "path": "/api/x"}
@@ -87,6 +87,13 @@ def test_without_an_app_with_help_the_index_does_not_speak_of_it(catalog):
 
 def names(told: dict) -> list[str]:
     return list(told["operations"])
+
+
+#: The operations of the app ``reservation`` of ``catalog`` as the index names them, with no description.
+RESERVATION = [
+    "reservation.availability.day", "reservation.reservation.cancel!", "reservation.reservation.create!",
+    "reservation.reservation.list", "reservation.waitlist.list",
+]
 
 
 def test_an_app_is_told_whole_without_what_has_no_route(catalog):
@@ -229,7 +236,8 @@ def test_a_datum_called_title_and_an_example_with_one_are_kept(tmp_path):
 )
 def test_an_operation_is_named_as_the_index_groups_it_or_by_what_only_one_has(catalog, said, meant):
     told = catalog.describe("reservation", [said])
-    assert (names(told), told["notes"], told["choose_from"]) == (meant, [], [])
+    assert (names(told), told["notes"]) == (meant, [])
+    assert told["choose_from"] == [one for one in RESERVATION if one.removesuffix("!") not in meant]
 
 
 def test_a_name_of_several_or_of_none_is_told_and_the_others_are_read_all_the_same(catalog):
@@ -240,16 +248,13 @@ def test_a_name_of_several_or_of_none_is_told_and_the_others_are_read_all_the_sa
         "Not an operation of this app: nothing.get",
         "Not an operation of this app: reservation.hidden.sweep",
     ]
-    assert told["choose_from"] == []
+    assert told["choose_from"] == [one for one in RESERVATION if one != "reservation.availability.day"]
 
 
 def test_when_none_is_one_the_operations_of_the_app_come_to_choose_from(catalog):
     told = catalog.describe("reservation", ["nothing"])
     assert (told["operations"], told["notes"]) == ({}, ["Not an operation of this app: nothing"])
-    assert told["choose_from"] == [
-        "reservation.availability.day", "reservation.reservation.cancel!", "reservation.reservation.create!",
-        "reservation.reservation.list", "reservation.waitlist.list",
-    ]
+    assert told["choose_from"] == RESERVATION
 
 
 @pytest.mark.parametrize("said", [[], ["shop.item.list", "shop.item.read"]])
@@ -260,7 +265,8 @@ def test_too_long_to_tell_at_once_is_the_list_to_choose_fewer_from(tmp_path, sai
         *(contract(name, description=half) for name in ("shop.item.list", "shop.item.read")),
     )
     told = shop.describe("shop", said)
-    assert (told["operations"], told["choose_from"]) == ({}, ["shop.item.list", "shop.item.read"])
+    cut = "x" * (MAX_PURPOSE - 1) + "…"
+    assert (told["operations"], told["choose_from"]) == ({}, [f"shop.item.list — {cut}", f"shop.item.read — {cut}"])
     assert told["notes"] == [operations_told.TOO_LONG]
     assert names(shop.describe("shop", ["read"])) == ["shop.item.read"]
 
@@ -268,6 +274,45 @@ def test_too_long_to_tell_at_once_is_the_list_to_choose_fewer_from(tmp_path, sai
 def test_one_operation_alone_is_always_told(tmp_path):
     shop = catalog_of(tmp_path / "operations", contract("shop.item.list", description="x" * MAX_CHARS))
     assert names(shop.describe("shop", ["shop.item.list"])) == ["shop.item.list"]
+
+
+# ── What the app's other operations are for ─────────────────────────────────────────────────────────────────────
+
+
+def test_beside_the_contracts_named_come_the_other_operations_of_the_app_with_what_each_is_for(tmp_path):
+    shop = catalog_of(
+        tmp_path / "operations",
+        contract("shop.item.list", description="The items on sale.\n\nPaged, newest first."),
+        contract("shop.item.read"),
+        contract(
+            "shop.item.renew", kind="command",
+            description="Change the items of a shelf to those of a photo,\nin one write. The others go.",
+        ),
+    )
+    told = shop.describe("shop", ["shop.item.list"])
+    assert names(told) == ["shop.item.list"]
+    assert told["choose_from"] == [
+        "shop.item.read", "shop.item.renew! — Change the items of a shelf to those of a photo, in one write.",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("description", "purpose"),
+    [
+        ("Cancel a reservation. Its table is freed.", "Cancel a reservation."),
+        ("Cancel a reservation\nof a table.", "Cancel a reservation of a table."),
+        ("Cancel a reservation\n\nIts table is freed.", "Cancel a reservation"),
+        ("A version 1.5 of it.", "A version 1.5 of it."),
+        ("word " * MAX_PURPOSE, ("word " * MAX_PURPOSE)[: MAX_PURPOSE - 1].rstrip() + "…"),
+    ],
+)
+def test_what_an_operation_is_for_is_the_first_sentence_of_its_description_on_one_short_line(
+    tmp_path, description, purpose
+):
+    shop = catalog_of(
+        tmp_path / "operations", contract("shop.item.list"), contract("shop.item.cancel", description=description)
+    )
+    assert shop.describe("shop", ["list"])["choose_from"] == [f"shop.item.cancel — {purpose}"]
 
 
 @pytest.mark.parametrize("app", ["nothing", "index", "../operations/base"])

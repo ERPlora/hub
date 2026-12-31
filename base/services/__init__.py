@@ -14,8 +14,6 @@ from . import (
     blueprints as blueprints,
     business_logo as business_logo,
     close_requires as close_requires,
-    custom_fields as custom_fields,
-    custom_values as custom_values,
     demos as demos,
     devices as devices,
     dumps as dumps,

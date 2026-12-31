@@ -7,7 +7,8 @@ export interface OperationsDescribed {
   operations: Record<string, Record<string, unknown>>;
   /** What was not told, and why. */
   notes: string[];
-  /** The operations of the app, to name the ones needed; only when no contract is told. */
+  /** The other operations of the app, to name the ones needed, as the index marks them and followed by what each is
+   *  for when its description says it: `combo.combo.renew! — Change the dishes of a menu…`. */
   choose_from: string[];
 }
 

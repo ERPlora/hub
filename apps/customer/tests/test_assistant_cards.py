@@ -1,24 +1,23 @@
-"""The card of a write that sets custom fields says what the person wrote (``base.custom_field_words``), never «2 items»:
-the options of a select field one by one («Options: Terrace, Inside») and each field a record is given by its name and
-its value as the record shows it — a yes or no in the person's language, a day as the card writes one, a field left empty
-by a dash (BASE-F145)."""
+"""hub#2288: the card of a write of Customers says what the person wrote, never «2 items»: the options of a select field
+one by one («Options: Terrace, Inside») and each custom field a card is given by its name and its value, as that field's
+card shows it — a yes or no in the person's language, a day as the card writes one, a field left empty by a dash
+(CUSTOMER-F29, CUSTOMER-F04).
+"""
 
 import pytest
 from live.assistant import NAMED
 
-from apps.customer.models import Customer
+from apps.customer.models import Customer, CustomField
 
-from apps.customer.tests.conftest import HUB_DB, ctx_for, custom_field, in_business_a
-from apps.customer.tests.test_assistant_card_records import fields_of
-
-__all__ = ["in_business_a"]
+from .conftest import HUB_DB, ctx_for
+from .test_assistant_card_records import fields_of
 
 UPDATE = "customer.customer.update"
 
 
 def values_of(field_type: str, *values: str, language: str = "en", ctx=None, **more) -> dict:
     """The card of setting ``values`` on a card's custom field of ``field_type``, one line each."""
-    field = custom_field(name="VIP", field_type=field_type, **more)
+    field = CustomField.objects.create(name="VIP", field_type=field_type, **more)
     card = Customer.objects.create(name="Lucía QA")
     lines = [{"field_id": str(field.id), "value": value} for value in values]
     return fields_of(UPDATE, {"id": str(card.id), "field_values": lines}, language, ctx)["field_values"]
@@ -32,15 +31,15 @@ def values_of(field_type: str, *values: str, language: str = "en", ctx=None, **m
 def test_the_options_of_a_new_select_field_are_said_one_by_one(language):
     """The issue's card said «Preferencia de mesa · Selección · 2 elementos»."""
     arguments = {"name": "Preferencia de mesa", "field_type": "select", "options": ["Terraza", "Dentro"]}
-    options = fields_of("base.record_field.create", arguments, language)["options"]
+    options = fields_of("customer.field.create", arguments, language)["options"]
     assert (options["value"], options.get(NAMED)) == (["Terraza", "Dentro"], True)
 
 
 @HUB_DB
 def test_the_new_options_of_a_field_are_said_one_by_one_too():
-    field = custom_field(name="Preferencia de mesa", field_type="select", options=["Terraza"])
+    field = CustomField.objects.create(name="Preferencia de mesa", field_type="select", options=["Terraza"])
     arguments = {"id": str(field.id), "options": ["Terraza", "Dentro", "Barra"]}
-    options = fields_of("base.record_field.update", arguments)["options"]
+    options = fields_of("customer.field.update", arguments)["options"]
     assert (options["value"], options.get(NAMED)) == (["Terraza", "Dentro", "Barra"], True)
 
 
@@ -99,9 +98,10 @@ def test_a_value_the_write_refuses_or_keeps_as_text_is_said_as_written(field_typ
 
 @HUB_DB
 def test_a_field_the_person_may_not_read_leaves_the_list_said_by_how_many():
-    """Without the field's name the value alone would read as anything: the card counts the line, as it did."""
+    """Without the field's name the value alone would read as anything: the card counts the line, as it did. Whoever
+    may change the card reads its fields: here they may neither see the customers nor change them."""
     allowed = ctx_for()
-    blind = ctx_for(permissions=set(allowed.permissions) - {"base.view_home"})
+    blind = ctx_for(permissions=set(allowed.permissions) - {"customer.view", "customer.manage"})
     said = values_of("boolean", "true", ctx=blind)
     assert said.get(NAMED) is None
     assert said["value"] == [{"value": "true"}]
@@ -111,7 +111,7 @@ def test_a_field_the_person_may_not_read_leaves_the_list_said_by_how_many():
 def test_a_datum_the_write_does_not_take_is_not_on_the_card():
     """A datum the write does not know («colour») is not saved, so the card does not show it: the line is said as the
     write takes it, by its field's name and its value in words."""
-    field = custom_field(name="VIP", field_type="boolean")
+    field = CustomField.objects.create(name="VIP", field_type="boolean")
     card = Customer.objects.create(name="Lucía QA")
     lines = [{"field_id": str(field.id), "value": "true", "colour": "green"}]
     said = fields_of(UPDATE, {"id": str(card.id), "field_values": lines})["field_values"]

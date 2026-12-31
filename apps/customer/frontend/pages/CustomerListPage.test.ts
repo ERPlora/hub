@@ -39,6 +39,7 @@ describe('CustomerListPage: the screen', () => {
       ['customers', '/customer/customers'],
       ['groups', '/customer/groups'],
       ['tags', '/customer/tags'],
+      ['fields', '/customer/fields'],
     ]);
     expect(page.props('tabsLabel')).toBe('Customer sections');
   });

@@ -1,8 +1,10 @@
-"""What of Customers travels in an export of the business (BASE-F35) besides the customers themselves and their custom
-fields, which the platform carries (``base.blueprint.custom_fields``): its active groups and tags, by their name, read
-with Customers' own lists and written with its own creates; and, in a backup only, which of them each card is in, by the
-card (its name, phone, email and tax ID) and their name, written with the card's own changes. One whose card, group or
-tag the business does not have is told and left out."""
+"""What of Customers travels in an export of the business (BASE-F35) besides the customers themselves: its active
+groups, tags and custom fields, by their name, read with Customers' own lists and written with its own creates; and, in
+a backup only, which of those groups and tags each card is in and what it keeps in those fields, by the card (its name,
+phone, email and tax ID) and their name, written with the card's own changes. One whose card, group, tag or field the
+business does not have is told and left out."""
+
+from collections.abc import Callable
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -10,15 +12,21 @@ from live.errors import OperationError
 from pydantic import ValidationError
 
 from apps.customer.same_card import same_card
-from base.blueprint.custom_fields import Finder, Told, grouped
 from base.blueprint.calls import Dataset, Loaded, by_name, call, count_of, ids_of, natural_key, pages, reason, remover
 from base.blueprint.calls import rows_of, text_of
 
 GROUP_FIELDS = ("name", "description", "color", "sort_order")
 TAG_FIELDS = ("name", "color")
+FIELD_FIELDS = ("name", "field_type", "options", "is_required", "sort_order")
 ACTIVE = {"is_active": True}
+VALUES = "customer.field_value.list"
+VALUE_FIELDS = ("customer", "phone", "email", "tax_id", "field", "value")
 MEMBERS = "customer.membership.list"
 CARD_MISSING = _("its card is not there")
+CARD_UNTOLD = _(
+    "“%(name)s” is left out: several cards share this name, phone and email, and the file does not say whose it is"
+)
+FIELD_MISSING = _("the custom field “%(field)s” is not there")
 #: What a card can be in: the list of them, the change that sets the card's whole selection, the ids of those it holds
 #: on its detail, and what is told of one the business does not have.
 JOINS = {
@@ -45,7 +53,7 @@ def _alike(name: str, phone: str, email: str) -> tuple[str, str, str]:
     return natural_key(name), phone.strip(), natural_key(email)
 
 
-def _card_finder(ctx: OperationContext) -> Finder:
+def _card_finder(ctx: OperationContext) -> Callable[[dict], list[str]]:
     """The ids of the business's live cards a row may speak of, by its name, phone, email and tax ID: none, one or, for
     a row of a backup made before the tax ID travelled, every card alike."""
     cards: dict[tuple[str, str, str], list[tuple[str, str]]] = {}
@@ -62,10 +70,57 @@ def _card_finder(ctx: OperationContext) -> Finder:
     return find
 
 
-def finder_of_values(ctx: OperationContext) -> Finder:
-    """The cards a row of the custom fields' values may speak of (``CustomFieldEntity.finder``)."""
-    find = _card_finder(ctx)
-    return lambda row: find({**row, "customer": text_of(row, "name")})
+def _pending(rows: list[dict], held: list[dict], cards_of: Callable, part: Callable, loaded: Loaded) -> list[tuple]:
+    """Each card with its ``rows`` the business does not hold yet (``held``: the ones it does), those of a card it does
+    not have by the card's name; ``part`` is what of its card a row speaks of. A row that may be of several cards is
+    given to none: it is there already if one of them holds just that, and told if not."""
+    existing = {(card, part(row)): text_of(row, "value") for row in held for card in cards_of(row)}
+    by_card: dict[tuple, list[dict]] = {}
+    for row in rows:
+        cards = cards_of(row)
+        holding = [existing[card, part(row)] for card in cards if (card, part(row)) in existing]
+        if len(cards) > 1 and text_of(row, "value") not in holding:
+            name = next((text_of(row, kind) for kind in ("group", "tag", "field") if kind in row), "")
+            loaded.refuse(text_of(row, "customer"), str(CARD_UNTOLD) % {"name": name})
+        elif holding:
+            loaded.already += 1
+        else:
+            card = next(iter(cards), None)
+            by_card.setdefault((card, "" if card else natural_key(text_of(row, "customer"))), []).append(row)
+    return [(card, theirs) for (card, _name), theirs in by_card.items()]
+
+
+def _value_part(row: dict) -> str:
+    return natural_key(text_of(row, "field"))
+
+
+def _set_values(ctx: OperationContext, loaded: Loaded, card, fields: dict, values: list[dict]) -> None:
+    """The values of one card, in one change of it: one it refuses leaves all of them out, and is told once."""
+    label = text_of(values[0], "customer")
+    sent = []
+    for row in values:
+        field = fields.get(natural_key(text_of(row, "field")))
+        if card is None or field is None:
+            missing = CARD_MISSING if card is None else FIELD_MISSING
+            loaded.refuse(label, str(missing) % {"field": text_of(row, "field")})
+        else:
+            sent.append({"field_id": field, "value": text_of(row, "value")})
+    if not sent:
+        return
+    try:
+        call(ctx, "customer.customer.update", id=card, field_values=sent)
+    except (OperationError, ValidationError) as exc:
+        loaded.failed += len(sent) - 1
+        loaded.refuse(label, reason(exc))
+        return
+    loaded.created += [f"{card}:{value['field_id']}" for value in sent]
+
+
+def _value_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
+    fields = {natural_key(row.name): row.id for row in pages(ctx, "customer.field.list", **ACTIVE)}
+    held = rows_of(VALUES, VALUE_FIELDS)(ctx)
+    for card, values in _pending(rows, held, _card_finder(ctx), _value_part, loaded):
+        _set_values(ctx, loaded, card, fields, values)
 
 
 def _member_rows(ctx: OperationContext) -> list[dict]:
@@ -82,10 +137,8 @@ def _kind(row: dict) -> str:
     return "group" if text_of(row, "group") else "tag"
 
 
-def _told(row: dict) -> Told:
-    kind = _kind(row)
-    name = text_of(row, kind)
-    return Told(text_of(row, "customer"), (kind, natural_key(name)), name)
+def _member_part(row: dict) -> tuple[str, str]:
+    return _kind(row), natural_key(text_of(row, _kind(row)))
 
 
 def _wanted(loaded: Loaded, card, catalogue: dict, members: list[dict]) -> dict[str, set]:
@@ -123,7 +176,7 @@ def _join(ctx: OperationContext, loaded: Loaded, card, wanted: dict[str, set], l
 
 def _member_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
     catalogue = {kind: {natural_key(row.name): row.id for row in pages(ctx, join[0])} for kind, join in JOINS.items()}
-    for card, members in grouped(rows, _member_rows(ctx), _card_finder(ctx), _told, loaded):
+    for card, members in _pending(rows, _member_rows(ctx), _card_finder(ctx), _member_part, loaded):
         wanted = _wanted(loaded, card, catalogue, members)
         if any(wanted.values()):
             _join(ctx, loaded, card, wanted, text_of(members[0], "customer"))
@@ -140,5 +193,15 @@ DATASETS = [
         load=_member_load,
         personal=True,
         models=("Customer",),
+    ),
+    _catalogue("field", _("Custom fields"), FIELD_FIELDS, "CustomField"),
+    Dataset(
+        key="customer.field_value",
+        label=_("Custom field values"),
+        rows=rows_of(VALUES, VALUE_FIELDS),
+        count=count_of(VALUES),
+        load=_value_load,
+        personal=True,
+        models=("CustomFieldValue",),
     ),
 ]

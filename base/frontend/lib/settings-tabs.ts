@@ -1,7 +1,7 @@
 // The tabs of Settings: which there are, who has each one and the one an address opens. A tab is only for whoever can use
 // what it holds, as its screen's operations ask; a link to one the person does not have opens their first.
 
-export type SettingsTab = 'general' | 'business' | 'tickets' | 'fields' | 'data';
+export type SettingsTab = 'general' | 'business' | 'tickets' | 'data';
 
 export interface SettingsTabEntry {
   id: SettingsTab;
@@ -16,7 +16,6 @@ export const SETTINGS_TABS: readonly SettingsTabEntry[] = [
   { id: 'business', labelKey: 'base.settings.tabs.business', icon: 'ion:wallet-outline', permission: 'base.view_home' },
   // It only leads to the Printing app's printers (or to Apps, to install it).
   { id: 'tickets', labelKey: 'base.settings.tabs.tickets', icon: 'lucide:receipt', permission: 'printing.manage_settings' },
-  { id: 'fields', labelKey: 'base.settings.tabs.fields', icon: 'ion:layers-outline', permission: 'base.configure_custom_fields' },
   { id: 'data', labelKey: 'base.settings.tabs.data', icon: 'ion:swap-vertical-outline', permission: 'base.administer_hub' },
 ];
 

@@ -19,6 +19,7 @@ from apps.customer import schemas
 from apps.customer.schemas.activity import ActivityIn, NoteIn
 from apps.customer.schemas.cards import CustomerIn, CustomerListIn, CustomerPatchIn
 from apps.customer.schemas.consent import ConsentGrantIn, ConsentWithdrawIn
+from apps.customer.schemas.custom_fields import FieldIn, FieldPatchIn
 from apps.customer.schemas.fields import CustomerRefIn, PageIn
 from apps.customer.schemas.groups import GroupIn, GroupPatchIn
 from apps.customer.schemas.importing import ImportIn
@@ -301,9 +302,9 @@ def test_the_address_and_the_words_of_a_consent_are_never_the_callers():
     assert set(taken).isdisjoint(sent.model_dump())
 
 
-@pytest.mark.parametrize("schema", [GroupIn, GroupPatchIn])
+@pytest.mark.parametrize("schema", [GroupIn, GroupPatchIn, FieldIn, FieldPatchIn])
 def test_an_order_beyond_the_columns_range_is_422_not_a_crash(schema):
-    reference = {} if schema is GroupIn else {"id": ID}
+    reference = {} if schema in (GroupIn, FieldIn) else {"id": ID}
     assert invalid_fields(schema, name="x", sort_order=2_147_483_648, **reference) == {"sort_order"}
     assert schema(name="x", sort_order=2_147_483_647, **reference).sort_order == 2_147_483_647
 

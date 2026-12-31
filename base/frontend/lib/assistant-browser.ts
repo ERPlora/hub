@@ -3,6 +3,7 @@
 import {
   type AssistantBrowser,
   type AssistantPageTool,
+  type HandedFile,
   type PageCall,
   pageReply,
   type RanOperation,
@@ -25,6 +26,7 @@ import { withoutDays } from './assistant-days';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
+import { readFile } from './assistant-read-file';
 import { cutResult } from './assistant-result-cut';
 import { Drafts } from './screen/drafts';
 import { screenTools } from './screen/tools';
@@ -108,9 +110,12 @@ const WRITE = {
   },
 };
 
+/** How a call ended, and the file it answered with, which goes under the answer. */
+type Ended = Pick<RanOperation, 'outcome' | 'reason'> & { handed?: HandedFile };
+
 /** The reply that tells the model `answer` and leaves the receipt of `asked` as it `ended`. */
-function replied({ operation, kind, app, app_name }: Asked, answer: unknown, ended: Pick<RanOperation, 'outcome' | 'reason'>) {
-  return pageReply({ answer, ran: { operation, kind, app, app_name, ...ended } });
+function replied({ operation, kind, app, app_name }: Asked, answer: unknown, { handed, ...ended }: Ended) {
+  return pageReply({ answer, ran: { operation, kind, app, app_name, ...ended }, ...(handed ? { handed } : {}) });
 }
 
 const cancelled = (asked: Asked) => replied(asked, { error: NOT_CONFIRMED }, { outcome: 'cancelled' });
@@ -128,14 +133,16 @@ function failed(asked: Asked, error: unknown) {
   return replied(asked, answer, { outcome: 'error', reason: { [document.documentElement.lang.split('-')[0]]: message } });
 }
 
-/** Calls the operation; a refusal a manager can lift asks for the approval first. */
+/** Calls the operation; a refusal a manager can lift asks for the approval first. A file it answers with goes to the
+ *  person, under the answer, and the model hears the rest. */
 async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
   const { operation, input } = asked;
   const api = client.api as unknown as AnyOperation;
   try {
     const result = await withApproval(() => api.call(operation, input), ask ? { ask } : {});
-    const told = answerTold(result, await asked.marks, businessWords(client));
-    return replied(asked, { operation, ...told, result: cutResult(told.result, input) }, { outcome: 'ok' });
+    const file = readFile(result);
+    const told = answerTold(file?.told ?? result, await asked.marks, businessWords(client));
+    return replied(asked, { operation, ...told, result: cutResult(told.result, input) }, { outcome: 'ok', handed: file?.handed });
   } catch (error) {
     return questionOf(error) ? cancelled(asked) : failed(asked, error);
   }
