@@ -99,7 +99,14 @@ def list_fields(ctx: OperationContext, params: CustomFieldListIn) -> dict:
     permission=VIEW_HOME,
     input=CustomFieldRefIn,
     output=CustomFieldRow,
-    ai=INTERNAL,
+    ai=AI(
+        "Reads one extra field of the business's own, by its id or name: its type, its options and whether it is "
+        "required.",
+        asks={
+            "en": ("what options does the size field have?", "is the size field required?"),
+            "es": ("¿qué opciones tiene el campo talla?", "¿es obligatorio el campo talla?"),
+        },
+    ),
 )
 def field_detail(ctx: OperationContext, data: CustomFieldRefIn) -> CustomField:
     return find_field(ctx, data)

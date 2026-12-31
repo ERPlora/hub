@@ -1965,7 +1965,7 @@ If it fails: it does not fail: it is navigation. Each tab says in itself when it
 Involved: PRINTING-F06, BASE-F29, BASE-F49, BASE-F62
 
 ### BASE-F145 Add the business's own fields to its records
-<!-- from WORKBOOK.md sha256:48e007c41f9f -->
+<!-- from WORKBOOK.md sha256:5a7f316cb482 -->
 Status: done
 Actor: owner, administrator, manager; an employee, asking the assistant for it and with a manager's PIN
 Screen: Settings · Fields
@@ -1976,7 +1976,7 @@ Steps:
   2. They tap "Add" ("New custom field"): "Name", "Type" ("Text", "Number", "Date", "Yes/No", "Select" or "Long text"),
      the "Options" if it is a select, "Order" and, if needed, "Required".
   3. They tap "Save": "Field created" shows, and the field appears on all those records, when viewing and editing them,
-     with its shape (CUSTOMER-F04).
+     with its shape.
   4. When editing ("Edit · Size") "Active" appears: an inactive field does not show on the records and is not demanded,
      and its values stay. Everything can be changed except the type, if there are already records with a value. Taking an
      option out does not touch the records that had it: they keep it and can still be edited. That window has its own

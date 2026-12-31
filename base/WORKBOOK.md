@@ -1898,7 +1898,7 @@ Pasos:
   2. Pulsa «Añadir» («Nuevo campo personalizado»): «Nombre», «Tipo» («Texto», «Número», «Fecha», «Sí/No», «Selección»
      o «Texto largo»), las «Opciones» si es de selección, «Orden» y, si hace falta, «Obligatorio».
   3. Pulsa «Guardar»: sale «Campo creado», y el campo aparece en todas esas fichas, al verlas y al editarlas, con su
-     forma (CUSTOMER-F04).
+     forma.
   4. Al editar («Editar · Talla») aparece «Activo»: un campo inactivo no sale en las fichas ni se exige, y sus valores
      se quedan. Se cambia todo menos el tipo, si ya hay fichas con un valor. Quitar una opción no toca las fichas que la
      tenían: la conservan y se siguen pudiendo editar. Esa ventana tiene su propia dirección y «Copiar enlace».

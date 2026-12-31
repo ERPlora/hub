@@ -1,16 +1,17 @@
-"""hub#2288: the card of a write of Customers says what the person wrote, never «2 items»: the options of a select field
-one by one («Options: Terrace, Inside») and each custom field a card is given by its name and its value, as that field's
-card shows it — a yes or no in the person's language, a day as the card writes one, a field left empty by a dash
-(BASE-F145, CUSTOMER-F04).
-"""
+"""The card of a write that sets custom fields says what the person wrote (``base.custom_field_words``), never «2 items»:
+the options of a select field one by one («Options: Terrace, Inside») and each field a record is given by its name and
+its value as the record shows it — a yes or no in the person's language, a day as the card writes one, a field left empty
+by a dash (BASE-F145)."""
 
 import pytest
 from live.assistant import NAMED
 
 from apps.customer.models import Customer
 
-from .conftest import HUB_DB, ctx_for, custom_field
-from .test_assistant_card_records import fields_of
+from apps.customer.tests.conftest import HUB_DB, ctx_for, custom_field, in_business_a
+from apps.customer.tests.test_assistant_card_records import fields_of
+
+__all__ = ["in_business_a"]
 
 UPDATE = "customer.customer.update"
 
