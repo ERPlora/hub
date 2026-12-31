@@ -105,7 +105,7 @@ El botón **+** abre **Nuevo**; una fila abre **Editar · {nombre}**. Formulario
 Email, Teléfono, Nº de empleado, Rol** («Sin rol»), **Usuario del Hub** («Sin acceso al Hub»),
 **Estado** (solo al editar: Activo, Inactivo, De baja), **Reservable**,
 **Fecha de alta**, **Color**, **Especialidades**, **Bio** y, para quien puede ver la compensación,
-**Tarifa por hora** y **Comisión (%)**. Acciones de fila para el propietario y el administrador:
+**Tarifa por hora** y **Comisión (%)**; al final, los campos propios del negocio (STAFF-F25). Acciones de fila para el propietario y el administrador:
 **Desactivar** y **Dar de baja**, las dos con confirmación. La tarifa (en la columna, en el formulario y en
 «Mi ficha») va en la moneda del negocio, la de su país en Ajustes → Negocio (euros en España, złoty en
 Polonia), con sus decimales (el yen no tiene) y su símbolo al final del campo; mientras el negocio no
@@ -241,6 +241,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | STAFF-F22 | Cambiar los ajustes de Personal | hecho (servidor y pantalla) |
 | STAFF-F23 | Ver las cifras de la plantilla y por rol | hecho (servidor y pantalla) |
 | STAFF-F24 | Pedir mi propia ausencia | hecho (servidor y pantalla) |
+| STAFF-F25 | Rellenar los campos propios del negocio en una ficha y buscar por ellos | hecho (servidor y pantalla) |
 
 Los servicios que hace cada profesional están en la app Servicios (SERVICE-F31, F32 y F33).
 
@@ -715,6 +716,26 @@ Si falla: los mismos rechazos que al registrar una ausencia; sin ficha vinculada
 ningún miembro del personal: pide a un responsable que lo vincule.».
 Implicados: ninguno
 
+### STAFF-F25 Rellenar los campos propios del negocio en una ficha y buscar por ellos
+Estado: hecho (servidor y pantalla)
+Actor: propietario, administrador, responsable
+Pantalla: Personal
+Pasos:
+1. El negocio crea sus campos en Ajustes · Campos, en «Campos de» «Personal»: la taquilla, la talla del uniforme…
+2. **Nuevo** y **Editar · {nombre}** los enseñan al final, en «Campos personalizados», cada uno con su forma. Se rellenan
+   y se guardan con el resto de la ficha.
+3. El buscador de la tabla encuentra también lo que dicen los de texto. Los de selección y los de sí o no son filtros;
+   «No» incluye las fichas que no lo tienen dicho.
+4. **Descargar** los lleva, cada uno en su columna; en la tabla no son columna.
+Entra: los campos del negocio, de la plataforma.
+Sale: la ficha con sus valores (`staff.member.created`, `staff.member.updated`). Son datos de una persona: solo los ve quien edita las
+fichas. Un empleado no los ve en la ficha, ni en la lista, ni los encuentra buscando, y tampoco salen en «Mi ficha». Como
+las personas, sus valores no viajan en una copia de seguridad ni en una plantilla; los campos, sí.
+Si falla: el motivo sale debajo de su campo y no se guarda nada de la ficha: «Este campo es obligatorio.», «Introduce un
+número.», «Introduce una fecha válida.». Un campo obligatorio se pide al guardar el formulario; no lo piden **Desactivar**
+ni **Dar de baja**, ni un alta del asistente o de la API que no diga ninguno.
+Implicados: BASE-F145, STAFF-F01, STAFF-F02
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de quien
@@ -740,7 +761,7 @@ nombre manda sobre el que llega por su id, y la tarjeta enseña ese.
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | El directorio, con búsqueda, filtros y orden por cualquier columna salvo el email y el teléfono, en páginas (hasta 100); el email y el teléfono, vacíos para quien no ve el contacto del equipo, que tampoco busca ni filtra por ellos; la tarifa por hora, vacía para quien no ve la compensación (la columna Tarifa/h y su descarga) | ver | F01, F02, F09 | `staff.member.list` |
-| La ficha de una persona (sin compensación; el email y el teléfono, vacíos para quien no ve el contacto del equipo) | ver | F02 | `staff.member.detail` |
+| La ficha de una persona (sin compensación; el email y el teléfono, vacíos para quien no ve el contacto del equipo) | ver | F02, F25 | `staff.member.detail` |
 | Mi ficha, con mi tarifa, mi comisión, mi email y mi teléfono | ver | F08 | `staff.member.mine` |
 | La ficha de quien tiene la sesión, solo su id y su nombre: a ella atribuye Ventas «Yo» | cualquiera con sesión | SALE-F16 | `staff.member.current` |
 | Tarifa, comisión y notas de RRHH, con los filtros, el orden y las páginas del directorio | ver la compensación | F21 | `staff.member.compensation` |
@@ -771,9 +792,9 @@ nombre manda sobre el que llega por su id, y la tarjeta enseña ese.
 
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Da de alta una ficha | dar de alta | F01, F03 | `staff.member.create` |
+| Da de alta una ficha | dar de alta | F01, F03, F25 | `staff.member.create` |
 | Da de alta hasta 100 fichas de golpe | dar de alta | F07 | `staff.member.bulk_create` |
-| Cambia una ficha (solo lo enviado) | editar | F02, F03 | `staff.member.update` |
+| Cambia una ficha (solo lo enviado) | editar | F02, F03, F25 | `staff.member.update` |
 | Desactiva una ficha | desactivar y dar de baja | F05 | `staff.member.deactivate` |
 | Da de baja una ficha, con fecha y motivo | desactivar y dar de baja | F06 | `staff.member.terminate` |
 | Crea un rol | ajustes | F04 | `staff.role.create` |

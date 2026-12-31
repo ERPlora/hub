@@ -36,6 +36,7 @@ import { formatMoney, useBusinessMoney } from '../lib/format';
 import { accountName, accountSearch, roleSearch } from '../lib/pickers';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import type { MemberListIn, MemberOut, MemberRowOut } from '../operations/members';
+import { useCustomFieldList, withoutCustomFields } from '../../../../base/frontend/lib/custom-field-list';
 import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -57,6 +58,8 @@ const canContact = computed(() => session.can('base.view_team_contact'));
 const canLink = computed(() => canAdd.value || canChange.value);
 
 // ── The list ───────────────────────────────────────────────────────────────────────────────────
+/** The business's own fields: searched and filtered with the rest, and written in the download. */
+const own = useCustomFieldList<MemberRowOut>('staff.member');
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 const table = useServerTable({ operation: 'staff.member.list', sort: 'name', filters: () => filterParams(filters.value) });
@@ -64,11 +67,12 @@ watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 })
 
 /** The filters as the query takes them: Bookable is a yes/no and the Hub user its id. */
 function filterParams(values: DataTableFilters): Partial<MemberListIn> {
-  const { is_bookable: bookable, user_id: user, ...rest } = values;
+  const { is_bookable: bookable, user_id: user, ...rest } = withoutCustomFields(values);
   return {
     ...rest,
     ...(bookable ? { is_bookable: bookable === 'true' } : {}),
     ...(user ? { user_id: String(user) } : {}),
+    ...own.params(values),
   } as Partial<MemberListIn>;
 }
 
@@ -109,6 +113,7 @@ const filterFields = computed<DataTableFilterField[]>(() => [
   ...(canLink.value
     ? [{ ...byAccount.value, type: 'lookup' as const, key: 'user_id', label: t('staff.members.filters.user') }]
     : []),
+  ...own.filterFields.value,
 ]);
 
 const dash = (value: unknown): string => (value === null || value === undefined || value === '' ? '—' : String(value));
@@ -143,6 +148,7 @@ const columns = computed<DataTableColumn<MemberRowOut>[]>(() => [
         },
       ]
     : []),
+  ...own.columns.value,
 ]);
 
 // ── Row actions ────────────────────────────────────────────────────────────────────────────────
@@ -292,6 +298,7 @@ async function deactivate(): Promise<void> {
       v-model:open="formOpen"
       :member="editing"
       :copy-link="!!editing"
+      :custom-fields="own.of(editing)"
     />
     <template v-if="canDelete">
       <TerminateDialog
