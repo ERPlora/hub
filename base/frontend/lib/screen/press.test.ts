@@ -1,7 +1,7 @@
 // What the assistant may press, by class of button: what only opens, moves or closes. Saving, sending, charging,
 // deleting, and any button it does not recognise, are the person's. Pressing waits for what it opens.
 import { FormModal } from '@erplora/ui/components';
-import { IonButton, IonSegment, IonSegmentButton } from '@ionic/vue';
+import { IonButton, IonItem, IonList, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h, ref } from 'vue';
 
@@ -33,6 +33,17 @@ describe('mayPress', () => {
         button('menu', 'Actions', { 'aria-expanded': 'false' }),
       ),
     ).toEqual({ tab: true, row: true, link: true, more: true, menu: true });
+  });
+
+  it('presses what says it opens a window, a list or a menu, whatever it is called; not what says it opens none', async () => {
+    expect(
+      await verdicts(
+        button('dialog', 'Assign customer', { 'aria-haspopup': 'dialog' }),
+        button('listbox', 'Asignar mesa', { 'aria-haspopup': 'listbox' }),
+        button('none', 'Assign customer', { 'aria-haspopup': 'false' }),
+        button('saves', 'Assign', { 'aria-haspopup': 'dialog', type: 'submit' }),
+      ),
+    ).toEqual({ dialog: true, listbox: true, none: false, saves: false });
   });
 
   it('presses what its name says adds, opens, edits or shows, in English and Spanish, also an icon-only one', async () => {
@@ -80,6 +91,17 @@ describe('mayPress', () => {
       nameless: false,
       status: false,
     });
+  });
+
+  it('chooses in a window opened from a form with its own Save, as a field of the form, which waits for that Save; not in one opened from elsewhere', async () => {
+    const { page } = await mountScreen(() => [
+      h(FormModal, { open: true, title: 'New appointment', submitLabel: 'Add', testid: 'appointment' }, () => button('in-form', 'Assign customer')),
+      button('outside', 'Assign customer'),
+      h(IonList, () => [h(IonItem, { button: true, 'data-testid': 'marta' }, () => 'Marta Ruiz'), h(IonItem, { 'data-testid': 'note' }, () => 'Notes')]),
+    ]);
+    const el = (testid: string) => page.querySelector<HTMLElement>(`[data-testid="${testid}"]`)!;
+    expect([mayPress(el('marta'), el('in-form')), mayPress(el('note'), el('in-form'))]).toEqual([true, false]);
+    expect([mayPress(el('marta'), el('outside')), mayPress(el('marta'))]).toEqual([false, false]);
   });
 
   it('never presses the Save of a window, whatever it is called, and does press its close', async () => {
