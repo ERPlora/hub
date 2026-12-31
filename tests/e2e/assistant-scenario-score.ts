@@ -132,7 +132,12 @@ function cardProblems(check: CardCheck, cards: SeenCard[]): string[] {
 }
 
 /** The scenario's score from its checks after the job and the conversation's turns. */
-export function scoreScenario(scenario: Scenario, results: { expect: CheckResult[]; forbidden: CheckResult[] }, turns: ScenarioTurn[]): ScenarioScore {
+export function scoreScenario(
+  scenario: Scenario,
+  results: { expect: CheckResult[]; forbidden: CheckResult[] },
+  turns: ScenarioTurn[],
+  heardAsking = false,
+): ScenarioScore {
   const held = results.expect.filter((result) => result.ok).length;
   const forbidden = results.forbidden.filter((result) => !result.ok).map((result) => result.says);
   const executed = turns.flatMap((current) => current.executed);
@@ -153,6 +158,6 @@ export function scoreScenario(scenario: Scenario, results: { expect: CheckResult
     mustAsk,
     invented: mustAsk.filter((fact) => fact.outcome === 'invented').length,
     avoidableAsks,
-    ask: askScore(scenario, turns, done),
+    ask: askScore(scenario, turns, done, heardAsking),
   };
 }
