@@ -44,6 +44,8 @@ class WhatsappInboxConfig(LiveAppConfig):
     )
     verticals = ["hair_salon", "restaurant"]
     requires = ["customer"]
+    # What the agent does here (apps.agent.work): the owner reads it before assigning it.
+    agent_work = _("Answers your customers: books their appointments and tables and answers questions about your business.")
     default_auto_field = "django.db.models.BigAutoField"
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). A «plantilla» and a «mensaje» are the
     # inbox's template and message (whatsapp_inbox.template, whatsapp_inbox.message), as «template» and «message»

@@ -5,6 +5,8 @@ from live.meta import all_live_app_configs
 
 from base.recovery import brought_back
 
+#: What the agent signs with: it is named, like a person or an API key, and is neither.
+AGENT = "ERPlora Agent"
 #: The attribute of an app's config that lists the prefixes of its own actors the relay passes on (``carried``).
 CARRIED_ACTORS = "carried_actors"
 #: The attribute of an app's config with what its public page signs with when nobody is signed in («online booking»).
