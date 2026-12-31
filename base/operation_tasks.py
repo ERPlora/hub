@@ -34,7 +34,7 @@ class Task:
 
 def tasks_by_app() -> dict[str, tuple[Task, ...]]:
     """The tasks of each app with a WORKBOOK, in the order it writes them."""
-    cited = workbook_operations.cited_operations(Path(settings.BASE_DIR))
+    cited = _operations_cited(Path(settings.BASE_DIR))
     unknown = [f"{flow_id} cites {name}" for flow_id, names in cited.items() for name in names if name not in registry]
     if unknown:
         raise UnknownOperationError(f"No such operation: {'; '.join(unknown)}.")
@@ -45,6 +45,12 @@ def tasks_by_app() -> dict[str, tuple[Task, ...]]:
     }
 
 
+def _operations_cited(root: Path) -> dict[str, tuple[str, ...]]:
+    """What each flow cites, without the models a table names beside the operations (`tax.TaxCategory`)."""
+    cited = workbook_operations.cited_operations(root)
+    return {flow_id: tuple(name for name in names if name.islower()) for flow_id, names in cited.items()}
+
+
 def _tasks_of(config: LiveAppConfig, cited: dict[str, tuple[str, ...]]) -> tuple[Task, ...]:
     language, markdown = workbook_help.workbook(Path(config.path), LANGUAGE)
     with translation.override(language):
@@ -53,5 +59,5 @@ def _tasks_of(config: LiveAppConfig, cited: dict[str, tuple[str, ...]]) -> tuple
     return tuple(
         Task(flow_id, title, cited[flow_id], flow_id in explained)
         for flow_id, title, fields in workbook_help.flow_fields(markdown, vocabulary)
-        if flow_id in cited and workbook_help.is_done(" ".join(" ".join(fields.get("status", [])).split()), vocabulary)
+        if cited.get(flow_id) and workbook_help.is_done(" ".join(" ".join(fields.get("status", [])).split()), vocabulary)
     )

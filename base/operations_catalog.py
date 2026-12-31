@@ -19,9 +19,8 @@ from live.operations import Operation, registry
 from pydantic.errors import PydanticUserError
 
 from base import operation_tasks
+from base.operations_told import INDEX, TASKS
 
-INDEX = "index.json"
-TASKS = "tasks.json"
 #: The files that are no app's contracts.
 OF_ALL = (INDEX, TASKS)
 

@@ -61,14 +61,12 @@ def _service_rows(lines: Sequence[str]) -> Iterator[tuple[str, str]]:
 
 
 def _operation_names(services: str) -> Iterator[str]:
-    """The names in backticks of a services cell; one written short, «`.update`», is of the entity of the one before, and
-    one with capitals is a model (`tax.TaxCategory`), not an operation."""
+    """The names in backticks of a services cell; one written short, «`.update`», is of the entity of the one before."""
     entity = ""
     for written in _NAME.findall(services):
         name = entity + written if written.startswith(".") else written
         entity = name.rpartition(".")[0]
-        if name.islower():
-            yield name
+        yield name
 
 
 def _flow_ids(flows: str, prefix: str) -> Iterator[str]:

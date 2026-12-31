@@ -15,8 +15,10 @@ from live.assistant import is_money
 from live.errors import NotFound, OperationError
 
 from base.assistant.tools import NOT_FROM_CHAT
-from base.operations_catalog import INDEX, TASKS
 
+#: The files of the catalogue that are no app's contracts.
+INDEX = "index.json"
+TASKS = "tasks.json"
 #: The most characters of contracts told at once.
 MAX_CHARS = 32_000
 #: The most characters of what an operation is for, as the app's other operations are listed.
