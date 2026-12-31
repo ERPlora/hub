@@ -7,8 +7,8 @@ import { AMOUNTS_IN_CENTS, answerTold } from './assistant-answer';
 
 const EUR = { currency: 'EUR', decimals: 2 };
 /** The answer as told, with plain spaces. */
-const told = (result: unknown, marks: AnswerMarks | undefined, money: typeof EUR | undefined = EUR) =>
-  JSON.parse(JSON.stringify(answerTold(result, marks, { zone: 'Europe/Madrid', money })).replaceAll('\u00a0', ' ')) as unknown;
+const told = (result: unknown, answer: AnswerMarks | undefined) =>
+  JSON.parse(JSON.stringify(answerTold(result, answer && { answer, money: EUR }, { timezone: 'Europe/Madrid' })).replaceAll('\u00a0', ' ')) as unknown;
 
 beforeEach(() => void (document.documentElement.lang = 'es'));
 afterEach(() => void (document.documentElement.lang = ''));
@@ -53,9 +53,7 @@ describe('answerTold', () => {
     expect(told({ start: '2026-12-31T23:30:00Z' }, {})).toEqual({ result: { start: '2027-01-01T00:30:00+01:00 (Fri)' } });
   });
 
-  it('warns that the amounts are in cents when it does not know which data are amounts or their currency', () => {
+  it('warns that the amounts are in cents when it does not know which data are amounts', () => {
     expect(told({ price: 2500, day: '2027-01-01' }, undefined)).toEqual({ result: { price: 2500, day: '2027-01-01 (Fri)' }, note: AMOUNTS_IN_CENTS });
-    expect(answerTold({ price: 2500 }, { price: 'money' }, { zone: undefined, money: undefined })).toEqual({ result: { price: 2500 }, note: AMOUNTS_IN_CENTS });
-    expect(answerTold({ total: 2500 }, {}, { zone: undefined, money: undefined })).toEqual({ result: { total: 2500 } });
   });
 });

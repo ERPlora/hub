@@ -86,6 +86,13 @@ describe('flow catalogues (en source + es)', () => {
     ]);
   });
 
+  it('say in plain English that someone who may do an action needing approval does it', () => {
+    // System › Logs names this event with this text, the owner voiding a sale among others.
+    expectWords(CATALOGUES, [
+      ['flow.events.base__approval__noted', 'someone who is allowed does an action that needs approval', 'alguien con permiso hace una acción que pide aprobación'],
+    ]);
+  });
+
   it('name a datum taken by its id apart from the one without it whenever Spanish does, never by dropping «_id» (hub#5444)', () => {
     const fields = (catalogue: object) => (catalogue as { flow: { fields: Record<string, string> } }).flow.fields;
     const [english, spanish] = [fields(en), fields(es)];

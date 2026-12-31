@@ -74,7 +74,7 @@ table.restart({ narrowed: filtersInUse(filters.value, locale.value, business.val
 watch(filters, (now) => table.restart({ narrowed: filtersInUse(now, locale.value, business.value) > 0 }));
 
 /** The search, filters and sort of every window of the list; its export and «Analyze» take them too. */
-const { data: result, status: listStatus, error, refresh } = useLiveList('inventory.product.list', () => table.query.value, () => table.windows.value);
+const { data: result, status: listStatus, pending: listPending, error, refresh } = useLiveList('inventory.product.list', () => table.query.value, () => table.windows.value);
 const rows = computed(() => result.value?.rows ?? []);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
@@ -334,7 +334,7 @@ async function importFile(file: File): Promise<void> {
       :columns="columns"
       :actions="actions"
       :addable="canAdd"
-      :loading="listStatus === 'loading'"
+      :loading="listPending"
       :error="tableError"
       :search-placeholder="$t('inventory.products.search')"
       :labels="{ add: $t('inventory.products.new'), loadError: $t('inventory.products.loadError'), retry: $t('inventory.live.retry') }"

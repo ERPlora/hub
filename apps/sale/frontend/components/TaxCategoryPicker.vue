@@ -73,7 +73,7 @@ const typed = ref('');
 const picked = ref<string>();
 
 const search = computed(() => typed.value.trim().slice(0, MAX_SEARCH));
-const { data, status, error, refresh } = useLive('tax.category.list', () => ({
+const { data, status, pending, error, refresh } = useLive('tax.category.list', () => ({
   ...(search.value ? { search: search.value } : {}),
   sort: 'display_name' as const,
   dir: 'asc' as const,
@@ -217,7 +217,7 @@ const invalid = computed(() => ({ 'ion-invalid': !!props.errorText, 'ion-touched
       </ion-header>
       <ion-content>
         <div
-          v-if="status === 'loading' && !options.length"
+          v-if="pending && !options.length"
           class="ion-text-center ion-padding"
         >
           <ion-spinner :data-testid="`${testid}-loading`" />

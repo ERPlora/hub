@@ -36,7 +36,7 @@ const { confirm } = useConfirm();
 const canManage = computed(() => session.can('reports.manage'));
 const list = useServerTable<ReportSort>({ operation: 'reports.report.list', sort: '-updated_at' });
 const paging = tablePaging(list);
-const { data, status, error, refresh } = useLiveList('reports.report.list', () => list.query.value, () => list.windows.value);
+const { data, status, pending: listPending, error, refresh } = useLiveList('reports.report.list', () => list.query.value, () => list.windows.value);
 const renaming = shallowRef<ReportRowOut | null>(null);
 const renameOpen = shallowRef(false);
 const renameTitle = shallowRef('');
@@ -166,7 +166,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
       v-bind="paging"
       :search-placeholder="$t('reports.search')"
       :entity-label="{ one: $t('reports.list.entity.one'), many: $t('reports.list.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="listPending"
       :error="status === 'error' ? error?.message || $t('reports.loadError') : undefined"
       :addable="canManage"
       :actions="actions"

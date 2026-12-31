@@ -47,8 +47,9 @@ const words = vi.fn();
 const index = vi.fn();
 /** What the role of the person reaches. */
 const reach = vi.fn();
-const APART: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.index': index, 'base.operation.reach': reach };
-const api = { call: (operation: string, input: unknown) => (APART[operation] ?? call)(operation, input) };
+const preview = vi.fn();
+const apart: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.reach': reach, 'base.operation.preview': preview };
+const api = { call: (operation: string, input: unknown) => (apart[operation] ?? call)(operation, input) };
 const client = { api, stream: { subscribe } } as unknown as LiveClient;
 let ask: AskApproval;
 let cards: AssistantCard[];
@@ -78,6 +79,7 @@ beforeEach(() => {
   index.mockReset().mockResolvedValue({ index: OPERATIONS_INDEX });
   words.mockReset().mockResolvedValue({ risk: 'normal', fields: {}, answer: {} });
   reach.mockReset().mockResolvedValue({ told: '', denied: [] });
+  preview.mockReset().mockResolvedValue({ preview: null });
   document.documentElement.lang = 'es';
 });
 afterEach(() => {
@@ -254,6 +256,18 @@ describe('hub_write', () => {
     await run('hub_write', { operation: 'demo.item.delete', input: { id: 'p1' }, summary: 'Borrar la mesa 4' }, false);
     expect(cards[0]).toMatchObject({ risk: 'high', confirm_word: 'base.assistant.card.confirmWord' });
     expect(call).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [new ApiError(409, 'invoice.issue_date_in_future', 'La fecha de emisión no puede ser futura.'), 'error'],
+    [new ApiError(403, 'permission_denied', 'No tienes permiso.'), 'refused'],
+  ])('that is dangerous shows no card and runs nothing when what it will do cannot be read: the model hears why (%s)', async (error, outcome) => {
+    words.mockResolvedValue({ risk: 'high', fields: {} });
+    preview.mockRejectedValue(error);
+    const { answer, ran } = await run('hub_write', { operation: 'demo.item.delete', input: { id: 'p1' }, summary: 'Borrar la mesa 4' });
+    expect([cards, call.mock.calls]).toEqual([[], []]);
+    expect(answer).toMatchObject({ error: { code: error.code, message: error.message } });
+    expect(ran?.outcome).toBe(outcome);
   });
 
   it('does nothing with the no, and the model hears it', async () => {

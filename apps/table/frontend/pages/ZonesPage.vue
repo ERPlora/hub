@@ -55,7 +55,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('table.zone.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('table.zone.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<ZoneOut>[]>(() => [
@@ -144,7 +144,7 @@ function onAction({ actionId, row }: { actionId: string; row: ZoneOut }): void {
       :total="result?.total ?? 0"
       v-bind="paging"
       :entity-label="{ one: $t('table.zones.entity.one'), many: $t('table.zones.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('table.zones.loadError') : undefined"
       :addable="canAdd"
       :row-clickable="canChange"

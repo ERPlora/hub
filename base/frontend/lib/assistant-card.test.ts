@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { writeCard } from './assistant-card';
 import type { CardWords } from './assistant-card-words';
 
-const WORDS: CardWords = { operation: 'reservation.create', risk: 'normal', t: (key) => key, fields: {}, answer: {}, zone: 'Europe/Madrid', money: undefined, read: async () => undefined };
+const WORDS: CardWords = { operation: 'reservation.create', risk: 'normal', t: (key) => key, fields: {}, zone: 'Europe/Madrid', money: undefined, read: async () => undefined };
 const ASKED = { operation: 'reservation.create', app: 'reservation', app_name: 'Reservas' };
 
 /** What the card says below its action and its app, line by line. */

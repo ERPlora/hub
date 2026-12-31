@@ -1,5 +1,5 @@
 """The catalogue of operations as the assistant of the browser reads it (``base.operation.index``,
-``describe``, ``words``, ``name`` and ``reach``)."""
+``describe``, ``words``, ``name``, ``reach`` and ``preview``)."""
 
 from typing import Any, Literal
 
@@ -103,6 +103,11 @@ class OperationNameOut(Schema):
     name: str | None = Field(description="The record's name, as the person reads it; none when it cannot be read.")
 
 
+class BusinessMoney(Schema):
+    currency: str = Field(description="The ISO 4217 code of the business's currency.")
+    decimals: int = Field(description="How many decimals its amounts carry.")
+
+
 class OperationWordsOut(Schema):
     risk: Literal["normal", "high"] = Field(description="High when its app declares it dangerous: the person types to confirm it.")
     fields: dict[str, DatumWords] = Field(description="Each datum the operation takes, by its name.")
@@ -112,6 +117,7 @@ class OperationWordsOut(Schema):
             "(`rows.price`): an amount in the minor unit of its currency, or a day of the week (from Monday, 0 or 1)."
         )
     )
+    money: BusinessMoney = Field(description="The business's currency, which its amounts are said in unless a datum names another.")
 
 
 class OperationReachIn(Schema):
@@ -126,3 +132,19 @@ class OperationReachOut(Schema):
         )
     )
     denied: list[str] = Field(description="Those writes, by name: the page shows no card for one.")
+
+
+class OperationPreviewIn(Schema):
+    """A write and the data it would be sent with."""
+
+    operation: str = Field(max_length=100, description="The operation's name, as the index says it.")
+    input: Json[dict[str, Any]] = Field(description="The data the write would be sent with, as JSON.")
+
+
+class OperationPreviewOut(Schema):
+    preview: list[dict[str, Any]] | None = Field(
+        description=(
+            "What the write will do, datum by datum as its card says it (name, label, kind and value), read for the "
+            "person by the read its app declares; none when its app declares no preview."
+        )
+    )

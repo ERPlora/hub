@@ -49,7 +49,7 @@ function onFilters(now: DataTableFilters): void {
 }
 
 const listParams = () => ({ ...query.value, ...table.query.value }) as ComboListIn;
-const { data: result, status, error, refresh } = useLiveList('combo.combo.list', listParams, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('combo.combo.list', listParams, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const yesNo = computed(() => [
@@ -173,7 +173,7 @@ function onRowClick(row: ComboOut): void {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('combo.menus.entity.one'), many: $t('combo.menus.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('combo.menus.loadError') : undefined"
       :addable="canManage"
       :actions="actions"

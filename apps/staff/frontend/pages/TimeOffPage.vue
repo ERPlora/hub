@@ -80,6 +80,7 @@ const mineList = useLiveList('staff.time_off.mine', () => ({}), () => table.wind
 const current = computed(() => (view.value === 'mine' ? mineList : all));
 const result = computed(() => current.value.data.value as { rows: TimeOffOut[]; total: number; offset: number } | undefined);
 const status = computed(() => current.value.status.value);
+const pending = computed(() => current.value.pending.value);
 const error = computed(() => current.value.error.value);
 const blocked = computed(() => blockingError(error.value));
 const ownId = computed(() => mine.value?.member?.id ?? null);
@@ -306,7 +307,7 @@ function add(): void {
       :sort="sortable ? table.sort.value : undefined"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('staff.timeOff.entity.one'), many: $t('staff.timeOff.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? error?.message : undefined"
       :addable="canManage || canRequest"
       :actions="actions"

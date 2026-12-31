@@ -44,9 +44,9 @@ const session = useSession();
 const zone = useBusinessZone();
 useInboxAssistant(t);
 
-const { data: accountList, status: accountsStatus, error: accountsError } = useLive('email_inbox.account.list', {});
+const { data: accountList, pending: accountsPending, error: accountsError } = useLive('email_inbox.account.list', {});
 const accounts = computed(() => accountList.value?.rows);
-const { accountId, view, search, order, filters, windows, filtered, unread, query, data, status, error, refresh: retry } = useInboxList(() => accounts.value);
+const { accountId, view, search, order, filters, windows, filtered, unread, query, data, status, pending, error, refresh: retry } = useInboxList(() => accounts.value);
 const filtering = useInboxFilters(() => accountId.value, () => accounts.value ?? []);
 watch(filtering.query, (now) => (filters.value = now), { immediate: true });
 const { chips, fields: filterFields, screenFilters } = filtering;
@@ -190,7 +190,7 @@ function kept(draft: DraftOut): void {
           :folder="folder.open.value"
           :counts="folder.counts.value"
           :accounts="accounts"
-          :loading="accountsStatus === 'loading'"
+          :loading="accountsPending"
           @update:folder="folder.show"
           @connect="connecting = true"
         />
@@ -219,7 +219,7 @@ function kept(draft: DraftOut): void {
           :query="query"
           :rows="data?.rows ?? []"
           :total="data?.total ?? 0"
-          :loading="status === 'loading'"
+          :loading="pending"
           :error="listError"
           :page="windows.page.value"
           :page-size="windows.pageSize.value"

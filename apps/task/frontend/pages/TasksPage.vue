@@ -252,7 +252,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       :total="all.data.value?.total ?? 0"
       v-bind="paging"
       :entity-label="{ one: $t('task.tasks.entity.one'), many: $t('task.tasks.entity.many') }"
-      :loading="all.status.value === 'loading'"
+      :loading="all.pending.value"
       :error="all.status.value === 'error' && !blocked ? $t('task.tasks.loadError') : undefined"
       :addable="canAdd"
       row-clickable
@@ -312,7 +312,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       :page="mineTable.page.value"
       :page-size="mineTable.pageSize.value"
       :entity-label="{ one: $t('task.tasks.entity.one'), many: $t('task.tasks.entity.many') }"
-      :loading="mine.status.value === 'loading'"
+      :loading="mine.pending.value"
       :error="mine.status.value === 'error' && !blocked ? $t('task.tasks.loadError') : undefined"
       row-clickable
       :actions="actions"

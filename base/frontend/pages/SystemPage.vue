@@ -67,10 +67,7 @@ watchEffect(() => {
       class="system-tab system-updates"
       data-testid="system-updates"
     >
-      <header class="system-updates-head">
-        <h2>{{ t('base.system.updates.heading') }}</h2>
-        <SystemRelease />
-      </header>
+      <SystemRelease />
       <SystemReleaseNotes />
     </section>
     <div
@@ -94,19 +91,5 @@ watchEffect(() => {
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-}
-
-.system-updates-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.system-updates-head h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
 }
 </style>

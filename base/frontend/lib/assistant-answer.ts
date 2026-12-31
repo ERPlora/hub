@@ -8,8 +8,15 @@ import { currencyOf } from './assistant-card-words';
 import { weekdayTold, withDay } from './assistant-days';
 import { momentOf } from './assistant-moments';
 
-/** The clock and the currency of the business; none while it is not known. */
-interface Business {
+/** What an answer is told with: which of its numbers are amounts or days, and the currency of the business. */
+export interface AnswerWords {
+  answer: AnswerMarks;
+  money: Money;
+}
+
+/** Where a value is told: the marks of the answer, and the clock and the currency it is in. */
+interface Place {
+  marks: AnswerMarks;
   zone: string | undefined;
   money: Money | undefined;
 }
@@ -30,7 +37,7 @@ function numberTold(value: number, mark: AnswerMarks[string] | undefined, money:
 }
 
 /** `value`, found at `path` of the answer: a list is at the path of its items. */
-function told(value: unknown, path: string, at: Business & { marks: AnswerMarks }): unknown {
+function told(value: unknown, path: string, at: Place): unknown {
   const { marks, zone, money } = at;
   if (typeof value === 'string') return withDay(momentOf(value, zone));
   if (typeof value === 'number') return numberTold(value, Object.hasOwn(marks, path) ? marks[path] : undefined, money);
@@ -41,20 +48,18 @@ function told(value: unknown, path: string, at: Business & { marks: AnswerMarks 
   return Object.fromEntries(Object.entries(object).map(([key, item]) => [key, told(item, path ? `${path}.${key}` : key, inner)]));
 }
 
-/** `result` as the model is told it; `marks` say which of its numbers are amounts or days. With an amount it cannot tell
- *  in its currency, a note says the unit. */
-export function answerTold(result: unknown, marks: AnswerMarks | undefined, business: Business): { result: unknown; note?: string } {
-  const unknown = !marks || (!business.money && Object.values(marks).includes('money'));
-  return { result: told(result, '', { ...business, marks: marks ?? {} }), ...(unknown ? { note: AMOUNTS_IN_CENTS } : {}) };
+/** `result` as the model is told it, on the clock of the business; without `words`, a note says its amounts are in cents. */
+export function answerTold(result: unknown, words: AnswerWords | undefined, business: { timezone: string } | undefined): { result: unknown; note?: string } {
+  const at = { marks: words?.answer ?? {}, zone: business?.timezone, money: words?.money };
+  return { result: told(result, '', at), ...(words ? {} : { note: AMOUNTS_IN_CENTS }) };
 }
 
-/** Where the amounts and the days of the answer of an operation are, asked once for each; nothing while the server does
- *  not say it. */
-export function answerMarks(): (client: LiveClient, operation: string) => Promise<AnswerMarks | undefined> {
-  const known = new Map<string, AnswerMarks>();
+/** The words of the answer of an operation, asked once for each; nothing while the server does not say them. */
+export function answerWords(): (client: LiveClient, operation: string) => Promise<AnswerWords | undefined> {
+  const known = new Map<string, AnswerWords>();
   return async (client, operation) => {
-    const marks = known.get(operation) ?? (await client.api.call('base.operation.words', { operation }).catch(() => undefined))?.answer;
-    if (marks) known.set(operation, marks);
-    return marks;
+    const words = known.get(operation) ?? (await client.api.call('base.operation.words', { operation }).catch(() => undefined));
+    if (words) known.set(operation, words);
+    return words;
   };
 }
