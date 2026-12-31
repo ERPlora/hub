@@ -42,7 +42,9 @@ def refused(error) -> tuple:
 
 
 def test_the_records_of_the_apps_that_declare_them_are_offered_by_what_their_screen_calls_them():
-    assert [(row.entity, row.label) for row in run("entities").entities] == [(ENTITY, "Customers")]
+    offered = [(row.entity, row.label) for row in run("entities").entities]
+    assert offered == [(name, str(entity.label)) for name, entity in custom_fields.declared().items()]
+    assert (ENTITY, "Customers") in offered
 
 
 def test_every_declared_record_is_a_model_with_custom_data_and_an_operation_that_takes_its_values():
@@ -68,7 +70,8 @@ def test_the_fields_of_records_that_ask_for_a_permission_are_hidden_from_whoever
     pet = custom_field("Pet")
     without = frozenset({"customer.merge"})
     assert [row.name for row in run("list").rows] == ["Pet"]
-    assert (run("list", without=without).rows, run("entities", without=without).entities) == ([], [])
+    assert run("list", without=without).rows == []
+    assert ENTITY not in [row.entity for row in run("entities", without=without).entities]
     with pytest.raises(NotFound):
         run("detail", without=without, id=pet.id)
     with pytest.raises(InvalidPayload) as error:
