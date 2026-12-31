@@ -9,7 +9,7 @@ from apps.flow.assistant_answer import ANSWER, given, tool
 from apps.flow.models import FlowRun
 from apps.task.models import Task
 
-from base.assistant import once
+from base.ai import once
 from base.tests.assistant_turns import said, wants
 
 from .conftest import CHAT, HUB_DB, NOON, QUOTA, ctx_for, run

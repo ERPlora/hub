@@ -14,7 +14,7 @@ from live.operations import get
 
 from apps.customer import consent_notice
 from apps.customer.services.field_values import BOOLEANS, _field_problem
-from base.assistant.cards import moment
+from base.cards import moment
 from base.business import babel_locale
 
 #: The read that names a custom field on the card (``A_FIELD``), which also says its type.

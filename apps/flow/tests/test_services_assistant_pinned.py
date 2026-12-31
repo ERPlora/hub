@@ -20,7 +20,7 @@ import pytest
 from live.context import system_context
 from live.errors import InvalidPayload
 
-from base.assistant import once
+from base.ai import once
 from apps.flow.models import Flow, FlowRun, Question
 from apps.flow.queries.reads import TURN
 from base.tests.assistant_turns import said, wants

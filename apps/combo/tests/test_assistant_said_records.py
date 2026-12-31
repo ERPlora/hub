@@ -13,7 +13,7 @@ from live.operations import get
 
 from apps.combo.models import ChoiceOption
 from apps.combo.tests.conftest import HUB_DB, ctx_for, make_combo, make_group, make_option, make_product
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as
 from base.tests.test_services_assistant import call
 
@@ -56,7 +56,7 @@ FOUND_NAMES = ("Menú vegano", "Postres caseros", "Flan de la casa", "Natillas c
 
 
 def card_of(write: str, arguments: dict, person: OperationContext) -> dict:
-    card = assistant.cards.card(get(write), arguments, person.language, person)
+    card = cards.card(get(write), arguments, person.language, person)
     return {field["name"]: field["value"] for field in card["fields"]}
 
 

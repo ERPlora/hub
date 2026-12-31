@@ -16,6 +16,7 @@ from pydantic import ValidationError
 from apps.customer.models import Activity, Customer, CustomerGroup, CustomerTag, CustomField
 from apps.customer.schemas.merging import A_DUPLICATE, A_MERGE_TARGET
 from base import assistant
+from base import cards
 from base.schemas.assistant import names
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID
@@ -30,7 +31,7 @@ SALES_NAMES = "sale.record.get"
 
 
 def fields_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx or ctx_for(language=language))
+    card = cards.card(get(write), arguments, language, ctx or ctx_for(language=language))
     return {field["name"]: field for field in card["fields"]}
 
 
@@ -485,7 +486,7 @@ def test_nobody_behind_the_request_reads_no_record():
     """An automation's card (no person at hand) names no record: nothing is read for anybody."""
     card, vip = a_card(), CustomerGroup.objects.create(name="VIP")
     write = get("customer.customer.set_groups")
-    said = {field["name"]: field["value"] for field in assistant.cards.card(write, {"id": str(card.id), "group_ids": [str(vip.id)]}, "en")["fields"]}
+    said = {field["name"]: field["value"] for field in cards.card(write, {"id": str(card.id), "group_ids": [str(vip.id)]}, "en")["fields"]}
     assert said == {"group_ids": [None]}
 
 

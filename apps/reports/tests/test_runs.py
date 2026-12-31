@@ -27,7 +27,7 @@ from apps.reports import events, runner
 from apps.reports.models import Block, Report
 from apps.reports.schemas import RunnerAnswer
 from apps.sale.models.sales import Sale
-from base.assistant import once
+from base.ai import once
 from base.models import Hub
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs

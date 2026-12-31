@@ -21,7 +21,10 @@ from base.operations import business_currency
 from base.only_theirs import hearing, told
 from base.permissions import refused_outright
 
-from . import cards, on_behalf, read_pages, screen_words
+from base import cards
+from base.ai import on_behalf
+
+from . import read_pages, screen_words
 from .relevance import FIND_TOOLS
 
 #: Never from the chat (the old hub's «destructive actions of the hub itself»): emptying the business; a file.

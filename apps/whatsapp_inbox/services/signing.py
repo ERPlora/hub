@@ -7,7 +7,7 @@ from live.errors import InvalidPayload
 
 from apps.whatsapp_inbox.queries.settings import signs_messages
 from apps.whatsapp_inbox.schemas.sending import MAX_TEXT
-from base.assistant import on_behalf
+from base.ai import on_behalf
 from base.permissions import is_a_person
 from base.queries.people import team_name
 from base.services.sessions import acting_hub_user

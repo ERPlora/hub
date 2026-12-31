@@ -22,7 +22,7 @@ from apps.reservation.services.gate import judge, lock_book
 from apps.reservation.services.guests import _guest_contact, booking_card, typed_phone
 from apps.reservation.services.other_apps import drop_hold, status_changed, sync_hold
 from apps.reservation.services.writes import S, _stamp
-from base.assistant import card_order
+from base.cards import card_order
 from base.attempts import attempt_of
 
 #: What a reservation may still change once seated, completed, cancelled or not shown.

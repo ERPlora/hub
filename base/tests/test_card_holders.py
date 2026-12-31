@@ -11,7 +11,7 @@ from django.utils.translation import gettext_noop
 from live.operations import Operation, registry
 from ninja import Field, Schema
 
-from base import assistant
+from base import cards
 from base.schemas.assistant import held_in, names, unless_given
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.card_values import ADMIN, ctx
@@ -85,7 +85,7 @@ def _registered(monkeypatch):
 
 
 def said(arguments: dict, person=None, language: str = "es") -> list[tuple]:
-    card = assistant.cards.card(STOCK, arguments, language, person or ctx({*ADMIN, "demo.view", "demo.manage"}))
+    card = cards.card(STOCK, arguments, language, person or ctx({*ADMIN, "demo.view", "demo.manage"}))
     return [(field["name"], field["label"], field["value"]) for field in card["fields"]]
 
 
@@ -109,7 +109,7 @@ def test_each_record_says_its_own_holder():
 
 @HUB_DB
 def test_the_holder_is_said_as_titled_text():
-    card = assistant.cards.card(STOCK, {"shelf_id": SHELF}, "es", ctx({*ADMIN, "demo.view", "demo.manage"}))
+    card = cards.card(STOCK, {"shelf_id": SHELF}, "es", ctx({*ADMIN, "demo.view", "demo.manage"}))
     holder = card["fields"][1]
     assert (holder["kind"], holder.get("titled")) == ("text", True)
 
@@ -122,7 +122,7 @@ def test_whoever_may_not_read_the_record_is_told_neither_it_nor_what_holds_it():
 @HUB_DB
 def test_nobody_behind_the_request_reads_no_holder():
     """An automation's card (no person at hand) reads nothing."""
-    card = assistant.cards.card(STOCK, {"shelf_id": SHELF, "quantity": 2}, "es")
+    card = cards.card(STOCK, {"shelf_id": SHELF, "quantity": 2}, "es")
     assert [field["name"] for field in card["fields"]] == ["quantity"]
 
 
