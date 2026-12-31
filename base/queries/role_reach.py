@@ -13,16 +13,18 @@ from pathlib import Path
 
 from live.context import OperationContext
 from live.meta import all_live_app_configs
-from live.operations import Operation, registry
+from live.operations import Hidden, Operation, operation, registry
 
 from base import approvals
 from base.apps_on import active_apps
 from base.assistant.tools import is_tool
 from base.assistant.who_can import role_name, who_can
 from base.models import Membership
-from base.permissions import permissions_of_role, refused_outright, role_held
-from base.queries.ownership import Owned
+from base.permissions import VIEW_HOME, permissions_of_role, refused_outright, role_held
+from base.schemas.operations import OperationReachIn, OperationReachOut
 from base.sensitive import VIEW_BUSINESS_TOTALS
+
+from .ownership import Owned
 
 DENIED = (
     "Their role does not let them run these writes, and no approval lifts it: when they ask for one, write nothing and "
@@ -35,6 +37,19 @@ FIGURES = (
     "What their reads add up is theirs alone: asked for the business's figures (what it sold, invoiced or took in), say "
     "their role does not let them see the business's figures, never give theirs as the business's."
 )
+
+
+@operation(
+    "base.operation.reach",
+    kind="query",
+    permission=VIEW_HOME,
+    input=OperationReachIn,
+    output=OperationReachOut,
+    ai=Hidden(reason="system"),
+)
+def operation_reach(ctx: OperationContext, data: OperationReachIn) -> dict:
+    """Whom the assistant serves and the writes of the apps on that their role does not let them run, by who can."""
+    return reach(ctx)
 
 
 def reach(ctx: OperationContext) -> dict:

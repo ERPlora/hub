@@ -16,10 +16,11 @@ import pytest
 from live.context import OperationContext
 from live.operations import get
 
-from base import activation, role_reach
+from base import activation
 from base.assistant import tools as shared
 from base.models import Membership
 from base.permissions import access_for
+from base.queries import role_reach
 from base.roles import APPROVAL, OFF, ON
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.roles import a_role, held_by

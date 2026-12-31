@@ -4,7 +4,7 @@ from django.utils import translation
 from live.context import OperationContext
 from live.operations import Hidden, operation
 
-from base import operation_words, operations_told, role_reach
+from base import operation_words, operations_told
 from base.apps_on import active_apps
 from base.permissions import VIEW_HOME
 from base.schemas.operations import (
@@ -12,8 +12,6 @@ from base.schemas.operations import (
     OperationDescribeOut,
     OperationIndexIn,
     OperationIndexOut,
-    OperationReachIn,
-    OperationReachOut,
     OperationWordsIn,
     OperationWordsOut,
 )
@@ -60,16 +58,3 @@ def operation_words_get(ctx: OperationContext, data: OperationWordsIn) -> dict:
     """How the screens say each datum an operation takes, in the person's language, and whether it is dangerous."""
     with translation.override(ctx.language):
         return {"risk": operation_words.risk_of(data.operation), "fields": operation_words.words_of(data.operation)}
-
-
-@operation(
-    "base.operation.reach",
-    kind="query",
-    permission=VIEW_HOME,
-    input=OperationReachIn,
-    output=OperationReachOut,
-    ai=Hidden(reason="system"),
-)
-def operation_reach(ctx: OperationContext, data: OperationReachIn) -> dict:
-    """Whom the assistant serves and the writes of the apps on that their role does not let them run, by who can."""
-    return role_reach.reach(ctx)

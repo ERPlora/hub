@@ -3,7 +3,7 @@
 from live.ninja import bind, run_operation
 from ninja import Query, Router
 
-from base.queries import operations
+from base.queries import operations, role_reach
 from base.schemas.operations import OperationDescribeIn, OperationWordsIn
 
 router = Router(tags=["base"])
@@ -26,4 +26,4 @@ async def operation_words(request, params: Query[OperationWordsIn]):
 
 @bind(router, "base.operation.reach", "/operations/reach")
 async def operation_reach(request):
-    return await run_operation(request, operations.operation_reach)
+    return await run_operation(request, role_reach.operation_reach)
