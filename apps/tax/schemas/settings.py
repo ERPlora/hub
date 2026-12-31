@@ -6,7 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
 from pydantic import ConfigDict
 
-from apps.tax.schemas.jurisdiction import REGION, OptionalRegion, TerritoryTaxKind
+from apps.tax.schemas.jurisdiction import COUNTRY_LIST, REGION, OptionalRegion, TerritoryTaxKind
 
 REGION_NOT_AVAILABLE = _(
     "This region has no taxes of its own in your business's country: choose one of its tax territories, or none."
@@ -31,7 +31,7 @@ class TaxSettingsIn(Schema):
 
 
 class TaxSettingsOut(Schema):
-    country_code: str = Field(description="The business's country, ISO 3166-1 alpha-2.")
+    country_code: str = Field(description="The business's country, ISO 3166-1 alpha-2.", json_schema_extra=COUNTRY_LIST)
     region_code: str | None = Field(
         description="The business's region (ES-CN, ES-CE, ES-ML); empty = the whole country."
     )

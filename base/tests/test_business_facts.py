@@ -9,10 +9,12 @@ phone the business requires, and offered to put in Spanish a profile already in 
 """
 
 import datetime as dt
+import itertools
 import json
 from zoneinfo import ZoneInfo
 
-from django.utils import timezone
+from django.apps import apps
+from django.utils import timezone, translation
 from live.context import OperationContext, Scope
 from live.meta import all_live_app_configs
 from live.operations import get
@@ -65,6 +67,16 @@ def facts(hub, permissions=RUNS_IT, *, language="en", now=WINTER, actor="ana") -
         return assistant.business_facts.block(ctx, business, assistant.tools.active_apps(ctx.scope), now=now)
 
 
+def lines_on(text: str) -> list[str]:
+    """The lines that tell the apps on, one for each."""
+    _, _, after = text.partition(f"{assistant.business_facts.APPS_ON}\n")
+    return list(itertools.takewhile(lambda line: line.startswith("  - "), after.splitlines()))
+
+
+def names_on(text: str) -> list[str]:
+    return [line.removeprefix("  - ").partition(" (")[0] for line in lines_on(text)]
+
+
 # ── What the model is told of the business ───────────────────────────────────────────────────────────────────────
 
 
@@ -75,7 +87,7 @@ def test_every_turn_tells_the_model_the_business_where_it_is_its_clock_sector_ap
     assert "- Country: Spain (ES)." in text
     assert "- Time zone: Europe/Madrid." in text
     assert "- Sector: restaurant." in text
-    assert "- Apps on: Customers, Demo." in text
+    assert names_on(text) == ["Customers", "Demo"]
     assert "- Plan: starter." in text
 
 
@@ -178,7 +190,30 @@ def test_the_country_and_the_apps_are_named_in_the_language_of_the_chat(in_busin
     chose_only(in_business_a, "customer")
     text = turn_of(in_business_a, language="es")["instructions"]
     assert "- Country: España (ES)." in text
-    assert "- Apps on: Clientes." in text
+    assert names_on(text) == ["Clientes"]
+
+
+def test_each_app_on_is_told_with_its_id_and_what_it_is_for_so_two_alike_are_told_apart(in_business_a):
+    registered(in_business_a)
+    chose_only(in_business_a, "reservation", "appointment")
+    assert lines_on(facts(in_business_a)) == [
+        f"  - Appointments (`appointment`): {summary('appointment', 'en')}",
+        f"  - Reservations (`reservation`): {summary('reservation', 'en')}",
+    ]
+    assert lines_on(facts(in_business_a, language="es")) == [
+        f"  - Citas (`appointment`): {summary('appointment', 'es')}",
+        f"  - Reservas (`reservation`): {summary('reservation', 'es')}",
+    ]
+
+
+def summary(label: str, language: str) -> str:
+    """What the store says app ``label`` is for."""
+    with translation.override(language):
+        return str(apps.get_app_config(label).summary)
+
+
+def test_what_an_app_is_for_is_written_in_the_language_of_the_chat():
+    assert summary("reservation", "es") != summary("reservation", "en")
 
 
 def test_an_app_turned_off_is_not_told_as_on(in_business_a):
@@ -206,7 +241,7 @@ def test_the_plan_says_how_many_apps_it_counts_and_which_ones(in_business_a):
     chose_only(in_business_a, "demo", "customer")
     came_with_another(in_business_a, "inventory")
     text = facts(in_business_a)
-    assert "- Apps on: Customers, Demo, Inventory." in text
+    assert names_on(text) == ["Customers", "Demo", "Inventory"]
     assert (
         "- Plan: starter. Apps it counts: 2 of 20 (only those the business chose, not one that came with another app "
         "or was on from the start)."

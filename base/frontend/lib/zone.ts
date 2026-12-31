@@ -1,12 +1,28 @@
 // The business's clock on a screen (hub#687): its time zone, as `base.business.get` says it — the hub's, the one every
 // hour of the server is told in. Followed live, one subscription for the whole tab however many pieces ask (the SDK
 // shares it), and unknown until the business answers: `Intl` then uses the device's, never a zone written by hand.
-import { useLive } from '@erplora/ui/sdk';
+import { type LiveClient, useLive } from '@erplora/ui/sdk';
 import { computed, type ComputedRef, onScopeDispose, type ShallowRef, shallowRef } from 'vue';
+
+import type { Business } from '../operations/business';
 
 export function useBusinessZone(): ComputedRef<string | undefined> {
   return useBusinessClock().zone;
 }
+
+/** The business the tab already follows, asked once outside a component; `undefined` until it answers. */
+export function businessNow({ stream }: Pick<LiveClient, 'stream'>): Business | undefined {
+  let business: Business | undefined;
+  // The stream hands a new listener its last answer before `subscribe` returns.
+  const leave = stream.subscribe('base.business.get', {}, (event) => {
+    if (event.type === 'result') business = event.data as Business;
+  });
+  leave();
+  return business;
+}
+
+/** Its zone. */
+export const businessZoneNow = (client: Pick<LiveClient, 'stream'>): string | undefined => businessNow(client)?.timezone;
 
 /** The day it is now in `zone` (`2026-11-24`), or the one the moment `now` fell on: the device's while the zone is not known, or when the browser knows none
  *  by that name. */

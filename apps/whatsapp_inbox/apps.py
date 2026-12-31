@@ -11,6 +11,9 @@ from live.meta import BellCounter, Category, DeviceNotice, Help, LiveAppConfig, 
 from apps.whatsapp_inbox.events import ASSIGNED, ASSIGNED_AWAITING_EVENTS, AWAITING_REPLY_EVENTS, NOTICE_EVENTS
 
 
+NOT_YET = pgettext_lazy("whatsapp connect", "Connecting the number from here is not available yet.")
+
+
 class WhatsappInboxConfig(LiveAppConfig):
     name = "apps.whatsapp_inbox"
     label = "whatsapp_inbox"
@@ -41,6 +44,8 @@ class WhatsappInboxConfig(LiveAppConfig):
     )
     verticals = ["hair_salon", "restaurant"]
     requires = ["customer"]
+    # What the agent does here (apps.agent.work): the owner reads it before assigning it.
+    agent_work = _("Answers your customers: books their appointments and tables and answers questions about your business.")
     default_auto_field = "django.db.models.BigAutoField"
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). A «plantilla» and a «mensaje» are the
     # inbox's template and message (whatsapp_inbox.template, whatsapp_inbox.message), as «template» and «message»
@@ -60,8 +65,18 @@ class WhatsappInboxConfig(LiveAppConfig):
         "whatsapp_inbox.erase": _("Erase a number's data"),
     }
     # The kinds of a button a template made here takes, by the names its sheet gives them: the assistant's card says each
-    # button so. Meta's own kinds, made in WhatsApp Manager, are no closed list.
+    # button so. Meta's own kinds, made in WhatsApp Manager, are no closed list. Why the number cannot be connected from
+    # here, as the settings say it, and why nothing can be sent, as the composer says it.
     choices = {
+        "connect_unavailable": (
+            ("not_configured", pgettext_lazy("whatsapp connect", "WhatsApp is not available in ERPlora yet.")),
+            ("window_unavailable", NOT_YET),
+            ("popups_blocked", NOT_YET),
+        ),
+        "send_blocked": (
+            ("not_connected", _("WhatsApp is not connected: connect the number in Settings to send.")),
+            ("unconfigured", _("This Hub cannot reach erplora.com, so nothing can be sent from it.")),
+        ),
         "button_type": (
             ("QUICK_REPLY", pgettext_lazy("whatsapp button", "Quick reply")),
             ("URL", pgettext_lazy("whatsapp button", "Link")),

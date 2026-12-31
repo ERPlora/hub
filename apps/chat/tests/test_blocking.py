@@ -9,13 +9,14 @@ import pytest
 from django.core.files.storage import storages
 from live.assistant import risk
 from live.errors import NotFound, OperationError
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat import events
 from apps.chat.models import Attachment, BlockedEmail, Conversation, Message
-from apps.chat.schemas import ConversationRef
+from apps.chat.schemas import ConversationRefIn
 from apps.chat.schemas.conversations import ConversationOut
 from apps.chat.services import sending
+from base.assistant.tools import is_tool
 
 from .conftest import HUB_DB, Browser, conversation, run, team
 from .conftest import events as recorded
@@ -45,10 +46,10 @@ def started(browser: Browser, email: str = CARMEN) -> tuple[str, Conversation]:
 def test_declarations(name):
     op = get(name)
     assert (op.kind, op.permission, op.input, op.output, op.repeatable) == (
-        "command", "chat.reply", ConversationRef, ConversationOut, True,
+        "command", "chat.reply", ConversationRefIn, ConversationOut, True,
     )  # fmt: skip
-    # A person of the team blocks a visitor, never the assistant or an automation alone.
-    assert (op.ai_spec(), risk(op)) == (INTERNAL, "high")
+    # The assistant asks to type a word before it, and no automation does it alone.
+    assert (is_tool(op), risk(op)) == (True, "high")
 
 
 # The team's side

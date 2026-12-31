@@ -2575,6 +2575,10 @@ msgstr "Ajustes"
 msgid "This app has no help yet."
 msgstr "Esta app aún no tiene ayuda."
 
+#: queries/app_help.py
+msgid "This help has no task with that id."
+msgstr "Esta ayuda no tiene ninguna tarea con ese identificador."
+
 #: allergens.py
 msgctxt "allergen"
 msgid "Gluten"
@@ -3403,8 +3407,286 @@ msgctxt "who acted"
 msgid "Done by the platform"
 msgstr "Lo hizo la plataforma"
 
+#: who_acted.py
+msgctxt "who acted"
+msgid "ERPlora Agent"
+msgstr "Agente de ERPlora"
+
 msgid "Your note was already added, as it was before your latest changes: it is in the conversation. Adding a note again adds another one."
 msgstr "Tu nota ya está puesta, tal como estaba antes de tus últimos cambios: está en la conversación. Si vuelves a añadir una nota, saldrá otra."
 
 msgid "Write the colour as #RRGGBB (for example #6366f1)."
 msgstr "Escribe el color como #RRGGBB (por ejemplo #6366f1)."
+
+#: base/assistant/browser_mode.py
+msgid "The assistant of the browser is not turned on in this business."
+msgstr "El asistente del navegador no está activado en este negocio."
+
+#: base/assistant/server_chat.py
+msgid "The assistant's chat does not run on the server here: use the assistant that works from the browser."
+msgstr "Aquí el chat del asistente no funciona en el servidor: usa el asistente que trabaja desde el navegador."
+
+msgid "automatic reply paused until"
+msgstr "respuesta automática en pausa hasta"
+
+#: public_catalog.py
+msgctxt "website price"
+msgid "Free"
+msgstr "Gratis"
+
+msgid "From %(price)s"
+msgstr "Desde %(price)s"
+
+msgid "%(price)s / hour"
+msgstr "%(price)s / hora"
+
+msgctxt "pin length"
+msgid "4 digits"
+msgstr "4 dígitos"
+
+msgctxt "pin length"
+msgid "6 digits"
+msgstr "6 dígitos"
+
+msgctxt "api key action"
+msgid "Read"
+msgstr "Leer"
+
+msgctxt "api key action"
+msgid "Create"
+msgstr "Crear"
+
+msgctxt "api key action"
+msgid "Update"
+msgstr "Modificar"
+
+msgctxt "api key action"
+msgid "Delete"
+msgstr "Borrar"
+
+msgctxt "app state"
+msgid "Active"
+msgstr "Activa"
+
+msgctxt "app state"
+msgid "Needs a subscription"
+msgstr "Necesita suscripción"
+
+msgctxt "app state"
+msgid "Turning on…"
+msgstr "Activándose…"
+
+msgid "This import came from a file uploaded by hand, so it cannot be retried by itself. Upload the file again and choose only what failed."
+msgstr "Esta importación vino de un archivo subido a mano, así que no se puede reintentar sola. Vuelve a subir el archivo y elige solo lo que falló."
+
+msgid "The version of the template this import used is no longer in the catalogue, so it was not retried: another version could load different data."
+msgstr "La versión de la plantilla que usó esta importación ya no está en el catálogo, así que no se ha reintentado: otra versión podría cargar datos distintos."
+
+msgid "Everything of this import went in: there is nothing to retry."
+msgstr "Todo lo de esta importación entró: no hay nada que reintentar."
+
+msgid "This import was undone, so there is nothing to retry."
+msgstr "Esta importación se deshizo, así que no hay nada que reintentar."
+
+msgctxt "import report"
+msgid "Applied"
+msgstr "Aplicado"
+
+msgctxt "import report"
+msgid "Applied in part"
+msgstr "Aplicado en parte"
+
+msgctxt "import report"
+msgid "You had it already"
+msgstr "Ya lo tenías"
+
+msgctxt "import report"
+msgid "Failed"
+msgstr "Falló"
+
+msgctxt "import report"
+msgid "Nothing to copy"
+msgstr "Nada que copiar"
+
+msgctxt "import report"
+msgid "Left out"
+msgstr "Descartado"
+
+msgctxt "import report"
+msgid "App off"
+msgstr "App desactivada"
+
+msgctxt "import report"
+msgid "Not in this business"
+msgstr "No está en este negocio"
+
+msgctxt "import report"
+msgid "Not chosen"
+msgstr "No elegida"
+
+msgctxt "import report"
+msgid "Being set up"
+msgstr "Preparándose"
+
+msgctxt "import report"
+msgid "Could not be set up"
+msgstr "No se ha podido preparar"
+
+msgid "It is off in your business: loading it turns it on."
+msgstr "Está desactivada en tu negocio: se activará al cargarla."
+
+msgid "This app is off in your business: nothing of it will load."
+msgstr "Esta app está desactivada en tu negocio: no se cargará nada suyo."
+
+msgid "This business does not have this app: nothing of it will load."
+msgstr "Este negocio no tiene esta app: no se cargará nada suyo."
+
+msgctxt "blueprint purpose"
+msgid "Backup"
+msgstr "Copia de seguridad"
+
+msgctxt "blueprint purpose"
+msgid "Template"
+msgstr "Plantilla"
+
+msgctxt "event level"
+msgid "Info"
+msgstr "Información"
+
+msgctxt "event level"
+msgid "Warning"
+msgstr "Aviso"
+
+msgctxt "event level"
+msgid "Error"
+msgstr "Error"
+
+msgctxt "setup level"
+msgid "Needed to invoice"
+msgstr "Necesario para facturar"
+
+msgctxt "setup level"
+msgid "Important"
+msgstr "Importante"
+
+msgctxt "setup level"
+msgid "Recommended"
+msgstr "Recomendado"
+
+msgctxt "file preview"
+msgid "Image"
+msgstr "Imagen"
+
+msgctxt "file preview"
+msgid "Text"
+msgstr "Texto"
+
+msgctxt "file preview"
+msgid "Spreadsheet"
+msgstr "Hoja de cálculo"
+
+msgctxt "file preview"
+msgid "Audio"
+msgstr "Audio"
+
+msgctxt "file preview"
+msgid "Video"
+msgstr "Vídeo"
+
+msgid "Copying the business's data before emptying…"
+msgstr "Copiando los datos del negocio antes de vaciar…"
+
+msgid "Emptying the sections…"
+msgstr "Vaciando las secciones…"
+
+msgid "Business reset"
+msgstr "Negocio restablecido"
+
+msgid "Nothing was emptied"
+msgstr "No se ha vaciado nada"
+
+msgid "Before a reset"
+msgstr "Antes de restablecer"
+
+msgid "When the business was deleted"
+msgstr "Al eliminar el negocio"
+
+msgctxt "files space"
+msgid "Within the limit"
+msgstr "Dentro del límite"
+
+msgctxt "files space"
+msgid "Close"
+msgstr "Cerca"
+
+msgctxt "files space"
+msgid "Full"
+msgstr "Completo"
+
+msgctxt "release note"
+msgid "New"
+msgstr "Nuevo"
+
+msgctxt "release note"
+msgid "Improved"
+msgstr "Mejora"
+
+msgctxt "release note"
+msgid "Fixed"
+msgstr "Arreglo"
+
+msgctxt "role origin"
+msgid "Basic"
+msgstr "Básico"
+
+msgctxt "role origin"
+msgid "Custom"
+msgstr "Propio"
+
+msgctxt "role permission"
+msgid "Allowed"
+msgstr "Permitido"
+
+msgctxt "role permission"
+msgid "With approval"
+msgstr "Con aprobación"
+
+msgctxt "role permission"
+msgid "No"
+msgstr "No"
+
+msgctxt "setup step"
+msgid "Done"
+msgstr "Hecho"
+
+msgctxt "setup step"
+msgid "Pending"
+msgstr "Pendiente"
+
+msgctxt "setup step"
+msgid "Not available yet"
+msgstr "Todavía no disponible"
+
+msgctxt "card datum"
+msgid "Text"
+msgstr "Texto"
+
+msgctxt "card datum"
+msgid "Amount"
+msgstr "Importe"
+
+msgctxt "card datum"
+msgid "Yes or no"
+msgstr "Sí o no"
+
+msgctxt "card datum"
+msgid "List"
+msgstr "Lista"
+
+msgctxt "card datum"
+msgid "Object"
+msgstr "Objeto"
+
+msgctxt "card datum"
+msgid "Empty"
+msgstr "Vacío"

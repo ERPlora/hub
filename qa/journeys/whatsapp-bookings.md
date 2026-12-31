@@ -26,5 +26,9 @@ Para qué: que el cliente pida, cambie o anule su cita o su mesa escribiendo por
 10. WHATSAPP_INBOX-F24, RESERVATION-F17 — un cliente pide mesa para cuatro el viernes en tres mensajes (la mesa, el día y la hora, cuántos son).
 11. RESERVATION-F19, WHATSAPP_INBOX-F26 — el restaurante confirma y al cliente le llega el aviso.
 12. WHATSAPP_INBOX-F25, RESERVATION-F18 — el cliente pasa a seis personas.
-13. WHATSAPP_INBOX-F17 — una respuesta automática, desactivada.
-14. WHATSAPP_INBOX-F18 — otra, actualizada a su versión mejorada.
+13. WHATSAPP_INBOX-F41 — el cliente sigue escribiendo y le contesta una persona, una vez desde la bandeja y otra desde el móvil: la respuesta automática se calla y la conversación lo dice; al reanudarla, contesta al siguiente mensaje. Con el mensaje de ausencia de la app del móvil encendido, el cliente recibe también la respuesta automática.
+14. WHATSAPP_INBOX-F43 — el cliente pregunta si abren el domingo y si hay terraza: lo primero se lo contesta; lo segundo dice que no lo sabe y la conversación queda «Necesita atención».
+15. WHATSAPP_INBOX-F44 — pide la carta y le llega por categorías; después pide solo los postres.
+16. WHATSAPP_INBOX-F42 — «Contestar preguntas» activado en lugar de las reservas.
+17. WHATSAPP_INBOX-F17 — una respuesta automática, desactivada.
+18. WHATSAPP_INBOX-F18 — otra, actualizada a su versión mejorada.

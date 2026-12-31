@@ -47,6 +47,7 @@ from apps.invoice.schemas.quotes import (
     QuoteUpdateIn,
 )
 from apps.invoice.schemas.rectifying import FromRefundIn, FromVoidIn, RectificationPreviewIn, RectifyIn
+from apps.invoice.schemas.records import RecordRefIn
 from apps.invoice.schemas.refunds import RefundGetIn
 from apps.invoice.schemas.series import SeriesCreateIn, SeriesListIn, SeriesPeekIn, SeriesUpdateIn
 from base.framed_page import PAGE_RESPONSE, framed_page
@@ -418,3 +419,8 @@ async def template_logo_set(request, data: TemplateLogoIn):
 @bind(router, "invoice.template.logo_remove", "/invoice/templates/logo/remove")
 async def template_logo_remove(request, data: TemplateRefIn):
     return await run_operation(request, services.document_template_logo.logo_remove, data)
+
+
+@bind(router, "invoice.record.get", "/invoice/records/name")
+async def record_name(request, params: Query[RecordRefIn]):
+    return await run_operation(request, queries.records.get_record, params)

@@ -71,3 +71,12 @@ export function sampleProbes(probes: Probe[], choice: SampleChoice): Probe[] {
   }
   return probes.filter((probe) => chosen.has(probe.id));
 }
+
+/** The probes an earlier run asked (the turns of its bench report), to ask them again after the corpus has changed. */
+export function sameProbes(probes: Probe[], asked: { probe: string }[]): Probe[] {
+  const wanted = new Set(asked.map((turn) => turn.probe));
+  const found = probes.filter((probe) => wanted.has(probe.id));
+  const gone = [...wanted].filter((id) => !found.some((probe) => probe.id === id));
+  if (gone.length) throw new Error(`the corpus no longer has ${gone.join(', ')}: the run cannot be asked again`);
+  return found;
+}

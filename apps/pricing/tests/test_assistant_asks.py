@@ -18,7 +18,7 @@ from live.operations import AI, registry
 from apps.invoice.tests.conftest import in_hubs
 from base import assistant
 from base.models import Membership
-from base.tests.test_assistant_asks import assert_offered_with_room, comparable, english_coverage_test, english_words_test
+from base.tests.test_assistant_asks import assert_offered_or_found, comparable, english_coverage_test, english_words_test
 from base.tests.test_assistant_asks import offered_to, own_words_test, probe_phrases
 
 from .conftest import HUB_DB
@@ -59,7 +59,7 @@ READS = {
 #: answered it could not change prices, looked for an app or a product, or took the rule for a voucher or a payment
 #: method.
 REPORTED = [
-    ("pricing.price_item.add", "pone en Mayorista QA el Café a 1,50 € desde una unidad"),
+    ("pricing.price_item.add", "pon en Mayorista QA el Cruasán a 1,20 € desde una unidad"),
     ("pricing.price_list.activate", "vuelve a activar Mayorista QA para las próximas ventas"),
     ("pricing.rule.deactivate", "desactiva Descuento QA sin perder su configuración"),
     ("pricing.rule.activate", "vuelve a activar Descuento QA para las nuevas ventas"),
@@ -142,10 +142,15 @@ def test_the_reported_requests_are_the_probes_of_layer_2():
     ]
 
 
+#: The task the model searches for when a request names a price list only by its name («Mayorista QA») and brings its
+#: tool past the places of a turn.
+SEARCHED = {"pricing.price_item.add": "añadir un precio a una tarifa"}
+
+
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)
 @pytest.mark.parametrize(("name", "phrase"), REPORTED)
 def test_the_reported_pricing_request_offers_its_existing_operation(catalog_of, name, phrase):
-    assert_offered_with_room(catalog_of(Membership.Role.OWNER, "es"), name, phrase)
+    assert_offered_or_found(catalog_of(Membership.Role.OWNER, "es"), name, phrase, SEARCHED.get(name))
 
 
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)
@@ -163,9 +168,11 @@ def test_the_reported_request_to_bring_back_offers_its_tool_before_the_one_the_m
 @pytest.mark.parametrize("probe", PROBES, ids=[probe["id"] for probe in PROBES])
 def test_every_probe_of_price_lists_offers_its_tool_without_being_one_of_its_asks(catalog_of, probe):
     """The owner's twenty phrases of layer 2, the ones the model answered right too: a tool of Price lists that a new
-    ask elsewhere pushes out of the first half of the ones a turn offers fails here before the real-model QA sees it."""
+    ask elsewhere pushes out of the ones a turn offers, or past them out of what the search of its task finds
+    (``SEARCHED``), fails here before the real-model QA sees it."""
     assert (probe["app"], probe["role"], probe["language"]) == ("pricing", "owner", "es")
-    assert_offered_with_room(catalog_of(Membership.Role.OWNER, probe["language"]), probe["tool"], probe["phrase"])
+    tools = catalog_of(Membership.Role.OWNER, probe["language"])
+    assert_offered_or_found(tools, probe["tool"], probe["phrase"], SEARCHED.get(probe["tool"]))
 
 
 test_a_request_in_the_persons_own_words_reaches_its_tool_by_its_asks = in_hubs(own_words_test(OWN_WORDS, "es"))

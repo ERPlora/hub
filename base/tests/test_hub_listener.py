@@ -114,6 +114,36 @@ def test_a_connection_it_cannot_make_is_logged_and_tried_again_after_a_pause_tha
     ear.close()
 
 
+def waiting_soon(ear, *, seconds: float = 3.0) -> bool:
+    deadline = time.monotonic() + seconds
+    while not (waiting := ear.waiting()) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    return waiting
+
+
+def test_a_notice_waits_until_it_is_heard(ear):
+    assert not ear.waiting()  # it has no connection yet
+    ear.heard({A})
+    assert not ear.waiting()
+
+    notify(A)
+
+    assert waiting_soon(ear)
+    assert ear.waiting()  # looking takes nothing
+    assert ear.heard({A}) == {A}
+    assert not ear.waiting()
+
+
+def test_a_notice_that_arrives_while_it_sends_a_listen_waits_too(ear):
+    ear.heard({A})
+    notify(A)
+    waiting_soon(ear)
+    ear._follow({A, B})
+
+    assert ear.waiting()
+    assert ear.heard({A, B}) == {A}
+
+
 def closed_a_moment_later() -> psycopg.Connection:
     """A real connection whose server process ends a moment after ``close()`` returns, as it may on a busy machine."""
     conn = hub_listener.connect()

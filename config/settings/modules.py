@@ -9,6 +9,8 @@ from config.settings.web import SPA_DIST
 # demands in production and which decide that an older release never overwrites a newer one.
 APP_VERSION = config("APP_VERSION", default="")
 APP_RELEASED_AT = config("APP_RELEASED_AT", default="")
+# What collect_operations writes when the image is built: the catalogue of every operation, as JSON.
+OPERATIONS_CATALOG_DIR = BASE_DIR / "operations"
 # translate_workbooks (development only: the anthropic client is a dev dependency; ANTHROPIC_API_KEY
 # in the local .env) writes each module's WORKBOOK.<language>.md with this model.
 WORKBOOK_TRANSLATION_MODEL = config(
@@ -111,15 +113,17 @@ LIVE = {
     },
 }
 
-# The apps whose assistant tools all say what a person types to ask for them (AI.asks, live.E020): an app joins in the
-# pull request that completes its asks, and layer 1 of the assistant's QA (base/tests/test_assistant_asks.py) checks
-# each ask reaches its tool, role by role, and that every app whose tools say asks is here. The list is written only
-# here, one app per line (hub#1144).
+# The apps whose assistant tools all say what a person types to ask for them (AI.asks, live.E020), but the ones a screen
+# opens by default, which may say none: an app joins in the pull request that completes its asks, and layer 1 of the
+# assistant's QA (base/tests/test_assistant_asks.py) checks each ask reaches its tool, role by role, and that every app
+# whose tools say asks is here. The list is written only here, one app per line (hub#1144).
 LIVE_ASSISTANT_ASKS_REQUIRED = (
+    "agent",
     "appointment",
     "attendance",
     "base",
     "cash_register",
+    "chat",
     "combo",
     "customer",
     "demo",

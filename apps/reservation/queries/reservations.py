@@ -4,7 +4,7 @@ confirmed."""
 import datetime as dt
 from uuid import UUID
 
-from django.db.models import CharField, F, Func, QuerySet, Value
+from django.db.models import CharField, F, Func, Q, QuerySet, Value
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -12,7 +12,7 @@ from live.errors import Conflict, NotFound
 from live.operations import operation
 
 from apps.reservation.models import Reservation, WaitlistEntry
-from apps.reservation.queries.business import business_now, wall_clock, window_of
+from apps.reservation.queries.business import business_now, current_settings, wall_clock, window_of
 from apps.reservation.queries.gate import HOLDING
 from apps.reservation.queries.naming import _named, _said_day, _said_time, _who
 from apps.reservation.queries.reads import MAX_CANDIDATES, _guest_matches, _page, _phone_matches, _when
@@ -44,6 +44,13 @@ def unconfirmed() -> QuerySet[Reservation]:
     of the unconfirmed ones takes once their window ends."""
     pending = Reservation.objects.filter(is_deleted=False, status=Reservation.Status.PENDING)
     return pending.order_by("date", "time", "id")
+
+
+def _upcoming() -> Q:
+    """Still to come: pending or confirmed, and not past their time by more than the book's no-show window."""
+    since = business_now() - dt.timedelta(minutes=current_settings().no_show_window_minutes)
+    to_come = Q(date__gt=since.date()) | Q(date=since.date(), time__gte=since.time())
+    return Q(status__in=(Reservation.Status.PENDING, Reservation.Status.CONFIRMED)) & to_come
 
 
 def reservations() -> QuerySet[Reservation]:
@@ -191,13 +198,15 @@ RESERVATION_SORTS = {
             ),
         },
         "description": "Lists reservations: of some days (date_from, date_to) or, with `search` (a guest's name, phone "
-        "or email), of the whole book; filters by status, table, customer, party size and time; in calendar order by "
-        "default; pages of up to 100."
+        "or email), of the whole book; filters by status, table, customer, party size and time, or "
+        "only the ones still to come (`upcoming`); in calendar order by default; pages of up to 100."
     },
 )
 def list_reservations(ctx: OperationContext, params: ReservationListIn) -> dict:
     asked = {lookup: getattr(params, field) for field, lookup in RESERVATION_FILTERS.items() if getattr(params, field)}
     rows = reservations().filter(**asked)
+    if params.upcoming:
+        rows = rows.filter(_upcoming())
     if params.guest_name:
         rows = rows.filter(contains_text(params.guest_name, "guest_name"))
     if params.search:

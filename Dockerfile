@@ -14,6 +14,10 @@ FROM ghcr.io/astral-sh/uv:0.11 AS uv
 FROM --platform=$BUILDPLATFORM node:24-slim AS web
 ARG PNPM_VERSION=10.34.7
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+# Python writes the types of the operations in `pnpm build`; it needs no package besides.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 \
+ && rm -rf /var/lib/apt/lists/*
 RUN corepack enable && corepack prepare "pnpm@${PNPM_VERSION}" --activate
 WORKDIR /app
 # @erplora/ui is the packages/ui submodule, a member of this repo's pnpm workspace.
@@ -33,6 +37,7 @@ COPY tsconfig*.json vite.config.ts vitest.load.ts ./
 COPY frontend frontend
 COPY base/frontend base/frontend
 COPY apps apps
+COPY scripts/operation_definitions.py scripts/operation_definitions.py
 RUN pnpm build
 
 # 2) The virtualenv, the compiled catalogues and the collected static files; no database, no secrets.
@@ -56,10 +61,11 @@ RUN find packages/live/live -name '*.po' -exec sh -c 'msgfmt --check-format -o "
 COPY . .
 COPY --from=web /app/frontend/dist frontend/dist
 # register_apps --check: no image with invalid module metadata, icons or
-# documentation; it reads only files (no database, no network).
+# documentation; it reads only files (no database, no network). collect_operations writes operations/ the same way.
 RUN DEBUG=1 python manage.py compilemessages --ignore=packages \
  && DEBUG=1 python manage.py collectstatic --noinput \
  && DEBUG=1 python manage.py register_apps --check \
+ && DEBUG=1 python manage.py collect_operations \
  && rm -rf packages
 
 # 3) Runtime: read-only filesystem except /tmp (the sidecar writes its config there).

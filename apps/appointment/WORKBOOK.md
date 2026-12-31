@@ -1036,7 +1036,7 @@ permiso que la acción, nunca el de ver la agenda.
 | Las citas de un rango de días, por profesional, estado, clienta o búsqueda, en páginas (hasta 100) | ver citas (todas o las suyas) | F01–F11, F27 | `appointment.appointment.list` |
 | Una cita completa (el teléfono y el email de la clienta, solo a quien ve el contacto de los clientes) | ver citas | F04, F10, F22 | `appointment.appointment.get` |
 | El historial de una cita | ver citas | F10 | `appointment.appointment.history` |
-| Las últimas citas de una clienta, con notas | ver citas | F20 | `appointment.appointment.list_for_customer` |
+| Las últimas citas de una clienta, con notas, o solo las que siguen en pie | ver citas | F20 | `appointment.appointment.list_for_customer` |
 | Cuántas citas próximas usan un servicio | ver citas | F26 | `appointment.appointment.count_active_for_service` |
 | Cuántas reservas de clientas esperan confirmación | ver citas | F03, F18 | `appointment.appointment.count_to_confirm` |
 | Lo que la clienta reservó o canceló ella misma en las últimas 24 horas, lo más nuevo primero | ver citas (todas o las suyas) | F28 | `appointment.appointment.notices` |
@@ -1084,7 +1084,7 @@ confirmación antes de hacerlas.
 | Aviso | Cuándo | Qué lleva |
 |---|---|---|
 | `appointment.appointment.created` | Reserva (una por cita del lote y de la serie) | La cita, su número, la clienta (con su nombre, que se vacía al borrar sus datos), el profesional y su hora |
-| `appointment.appointment.confirmed`, `.started`, `.completed`, `.marked_no_show`, `.cancelled`, `.deleted` | Cada cambio de estado | La cita |
+| `appointment.appointment.confirmed`, `.started`, `.completed`, `.marked_no_show`, `.cancelled`, `.deleted` | Cada cambio de estado | La cita; `confirmed`, además `by_customer` cuando nace confirmada porque la reservó la clienta |
 | `appointment.appointment.restored` | Una cita borrada vuelve a la agenda (recuperar desde una copia aparte) | La cita |
 | `appointment.appointment.rescheduled` | Mover (hora, profesional o servicios) | La cita, la hora y el profesional nuevos |
 | `appointment.appointment.updated` | Cambiar notas o contacto | La cita |

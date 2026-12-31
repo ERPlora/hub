@@ -354,6 +354,9 @@ Pasos:
    nombre («Crear en Reservas: Lucía Gómez · Fecha: 15 oct 2026 · Hora: 14:00»). Si ninguna ficha tiene ese
    número, el asistente pregunta el nombre antes de sacar ninguna tarjeta, y no se crea ninguna ficha. Quien
    no ve el contacto de los clientes no nombra a nadie solo por su teléfono.
+6. Por voz, sin teléfono («apúntame una mesa para seis mañana a las nueve a nombre de Carmen Ruiz»): si el
+   negocio pide un teléfono en cada reserva (de fábrica, sí) y ni la frase ni la ficha elegida lo traen, el
+   asistente lo pregunta antes de sacar la tarjeta; lo mismo con el correo cuando el negocio lo pide.
 Entra: cliente (o nombre y teléfono), fecha, hora, comensales, mesa, duración, origen, notas. El
 teléfono se guarda en formato internacional, como en Clientes (`+34` y las cifras seguidas, sin
 espacios), también el que se teclea con la ficha ya elegida; uno escrito con el prefijo de otro país
@@ -626,7 +629,7 @@ Pantalla: Reservas; se aprueba en Automatizaciones
 Pasos:
 1. Con **Reservar mesa** activa en la Bandeja de WhatsApp, el cliente escribe «no vamos a poder ir» o
    «¿podemos ir a las nueve?».
-2. Se busca su última reserva por el número desde el que escribe. El cambio o la anulación de esa misma
+2. Se busca por el número desde el que escribe su próxima reserva que sigue en pie (una cancelada no cuenta). El cambio o la anulación de esa misma
    reserva espera en **Automatizaciones**, en «Esperan tu respuesta», nombrada por su cliente, su día y
    su hora; una anulación solo la aprueba quien puede cancelar reservas.
 3. Con «Aprobar», se comprueba que la reserva es de quien escribe (su ficha); si no, se rechaza sin
@@ -651,7 +654,8 @@ Pantalla: Reservas
 Pasos:
 1. Con la automatización «Avisar por WhatsApp al cliente cuando se confirma su reserva» encendida en
    Automatizaciones, el personal pulsa «Confirmar» en una reserva Pendiente, o la reserva
-   nace ya confirmada porque «Confirmar solas las reservas nuevas» está encendido.
+   nace ya confirmada porque «Confirmar solas las reservas nuevas» está encendido. La que se reserva en la
+   conversación de WhatsApp y nace confirmada no avisa: ya se lo dice la respuesta automática.
 2. La reserva da su día y su hora listos para decírselos al cliente («martes, 5 de marzo de 2030»,
    «21:30»), en su idioma y en el reloj del negocio, y sus comensales.
 3. Si el teléfono de la reserva (el de su conversación, si llegó por WhatsApp) tiene
@@ -768,7 +772,7 @@ la tarjeta nueva. En nombre del propio cliente (F18), la reserva dicha se busca 
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Las reservas de unos días (o de todo el libro buscando), con filtros, orden y páginas (hasta 100) | ver reservas | F05–F12, F17, F18 | `reservation.reservation.list` |
+| Las reservas de unos días (o de todo el libro buscando, o solo las que siguen en pie), con filtros, orden y páginas (hasta 100) | ver reservas | F05–F12, F17, F18 | `reservation.reservation.list` |
 | Una reserva, con las palabras con que se nombra | ver reservas | F08, F19 | `reservation.reservation.get` |
 | Un día: cubiertos, reservas, bloqueos, horario del negocio y ocupación de cada franja | ver reservas | F05, F17 | `reservation.availability.day` |
 | Las mesas libres para una fecha, hora, duración y grupo | ver reservas | F17, F23 | `reservation.availability.tables` |
@@ -1042,8 +1046,8 @@ la que solo se le autorizó reservar.
   cuyas herramientas son `reservation.availability.day`, `.availability.tables`, `.reservation.create`,
   `.reservation.update`, `.reservation.cancel` y `.waitlist.create`. La receta fija (`pinned`) la ficha y el
   teléfono de quien escribe en el alta y la espera (`customer_id`, `guest_phone`) y la ficha en el cambio y la
-  anulación (`on_behalf_of`), y el asistente no los ve; la última reserva la lee `reservation.reservation.list`
-  por `guest_phone`. Reservas toma la ficha antes que cualquier nombre y aplica la puerta del cliente
+  anulación (`on_behalf_of`), y el asistente no los ve; la próxima reserva en pie la lee `reservation.reservation.list`
+  por `guest_phone` y `upcoming`. Reservas toma la ficha antes que cualquier nombre y aplica la puerta del cliente
   (`engine.GUEST_SOURCES`) a `source="whatsapp"` y a todo `on_behalf_of`. La e2e
   `tests/e2e/reservation-whatsapp.spec.ts` la sigue hasta la pantalla de Reservas.
 - **Relay del outbox** (`base/relay.py`, en el worker): entrega `customer.customer.merged`

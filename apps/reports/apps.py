@@ -1,7 +1,8 @@
 """Reports: a notebook of blocks the assistant fills with Python, run in an isolated environment outside the Hub."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, LiveAppConfig, Nav, Widget
+from django.utils.translation import pgettext_lazy
+from live.meta import Category, Help, LiveAppConfig, Nav, Widget
 
 from apps.reports import events
 from base.table_tools import TableTool
@@ -27,11 +28,21 @@ class ReportsConfig(LiveAppConfig):
     navigation = [
         Nav(id="reports", label=_("Reports"), icon="ion:trending-up-outline", path="/reports/reports", permission="reports.view")
     ]
+    help = Help()
     default_auto_field = "django.db.models.BigAutoField"
     # Nothing of it travels in an export of the business: a block is its last calculation on this business's data, and
     # a report is its blocks.
     blueprint_stays = {"Report": "history", "Block": "history"}
     requires = []
+    # What a block's figure, chart or column holds, which it shows as money, a percentage or a plain number and never
+    # names: a plain name, for the assistant, which reads it in place of the code.
+    choices = {
+        "value_format": (
+            ("currency", pgettext_lazy("reports value", "Amount")),
+            ("number", pgettext_lazy("reports value", "Number")),
+            ("percent", pgettext_lazy("reports value", "Percentage")),
+        )
+    }
     permissions = {
         "reports.view": _("View and recalculate reports"),
         "reports.manage": _("Ask for blocks and manage reports"),

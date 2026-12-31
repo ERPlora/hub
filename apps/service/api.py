@@ -13,7 +13,7 @@ from apps.service import queries, services
 from apps.service.schemas.assignments import AssignIn, AssignmentListIn, AssignmentPatchIn, AssignmentRefIn, EligibleIn
 from apps.service.schemas.catalog import ServiceBulkIn, ServiceCreateIn, ServiceForSaleIn, ServiceListIn, ServicePatchIn
 from apps.service.schemas.categories import CategoryIn, CategoryListIn, CategoryPatchIn
-from apps.service.schemas.fields import ArchivedServiceRefIn, ByIdIn, CategoryRefIn, PackageRefIn, PageIn, ServiceRefIn
+from apps.service.schemas.fields import ArchivedServiceRefIn, ByIdIn, CategoryRefIn, PackageRefIn, PageIn, RecordRefIn, ServiceRefIn
 from apps.service.schemas.grant_checks import RedeemCheckIn
 from apps.service.schemas.grants import AdjustIn, GrantIn, GrantListIn, RedeemIn, VoidIn
 from apps.service.schemas.movements import MovementListIn
@@ -297,3 +297,8 @@ async def service_image_upload(request, data: ServiceImageUploadIn):
 )
 async def service_image_suggest(request, params: Query[ServiceImageSuggestIn]):
     return await run_operation(request, queries.catalog.suggest_image, params)
+
+
+@bind(router, "service.record.get", "/service/records/name")
+async def record_name(request, params: Query[RecordRefIn]):
+    return await run_operation(request, queries.records.get_record, params)

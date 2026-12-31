@@ -32,7 +32,7 @@ import { cleanUp as inboxCleanUp, e2ePhone, keepPhoto, restorePhoto } from './wh
 const TASK = 'FIX-HUB-WHATSAPP-INBOX-OFFER-BOOK-APPOINTMENTS';
 const ANSWER = 'whatsapp_inbox/appointment_from_whatsapp';
 const NOTICE = 'whatsapp_inbox/appointment_confirmed';
-const THANKS = 'Thanks for writing! Let me check the diary and I will come straight back to you.';
+const THANKS = 'Thanks for writing! Let me look and I will come straight back to you.';
 const TAG = 'E2E WaAppt';
 const CUSTOMER = `${TAG} Marta`;
 const DAY = aMonday();

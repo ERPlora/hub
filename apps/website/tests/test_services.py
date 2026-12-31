@@ -286,9 +286,10 @@ def test_publish_snapshots_only_the_chosen_categories(services_catalog):
 def test_publish_with_the_catalogs_app_off_leaves_an_empty_catalog_not_an_error(monkeypatch, services_catalog):
     # flow: WEBSITE-F05 — Services has offered services, but it is off in the hub: none of them is copied.
     from apps.website import queries
+    from base import public_catalog
 
-    real = queries.catalog.active_apps
-    monkeypatch.setattr(queries.catalog, "active_apps", lambda scope: real(scope) - {"service"})
+    real = public_catalog.active_apps
+    monkeypatch.setattr(public_catalog, "active_apps", lambda scope: real(scope) - {"service"})
     monkeypatch.setattr(queries.public, "active_apps", lambda scope: real(scope) - {"service"})
     save()
     run("website.site.publish")

@@ -1,9 +1,10 @@
 """Where the exception lists of the size and function limits are compared with origin/main."""
 
+import json
 from pathlib import Path
 
 import pytest
-from allow_list_base import comparison_point, file_at_base, grep_at_base
+from allow_list_base import added_to_lists, comparison_point, file_at_base, file_at_main, grep_at_base
 from scratch_git import run_git
 
 ALLOW_FILE = ".file-size-allow"
@@ -102,3 +103,31 @@ def test_the_first_commit_of_a_full_history_is_compared_with_itself(scratch_repo
     root = commit(scratch_repo, "1200 base/x.py hub#1\n")
     run_git(scratch_repo, "update-ref", "refs/remotes/origin/main", root)
     assert comparison_point(scratch_repo) == root
+
+
+def test_an_entry_or_a_key_added_to_a_file_of_lists_is_found_and_one_taken_off_is_not():
+    before = {"demo.item.update": ["item", "lines[].product"], "demo.item.delete": ["item"]}
+    now = {"demo.item.update": ["item", "zone"], "demo.thing.create": ["owner"]}
+    assert added_to_lists(json.dumps(now), json.dumps(before)) == ["demo.item.update: zone", "demo.thing.create: owner"]
+    assert added_to_lists(json.dumps(before), json.dumps(before)) == []
+    assert added_to_lists(json.dumps(now), None) == []
+
+
+def test_a_revert_that_puts_back_an_entry_develop_dropped_and_main_still_has_adds_nothing(scratch_repo, monkeypatch):
+    monkeypatch.delenv("COMPARE_WITH", raising=False)
+    on_main = json.dumps({"customer": ["customer.field.detail", "customer.tag.detail"]})
+    run_git(scratch_repo, "update-ref", "refs/remotes/origin/main", commit(scratch_repo, on_main))
+    dropped = commit(scratch_repo, json.dumps({"customer": ["customer.tag.detail"]}))
+    run_git(scratch_repo, "update-ref", "refs/remotes/origin/develop", dropped)
+    commit(scratch_repo, on_main)
+    base, main = file_at_base(ALLOW_FILE, scratch_repo), file_at_main(ALLOW_FILE, scratch_repo)
+    assert added_to_lists(on_main, base, main) == []
+    grown = json.dumps({"customer": ["customer.field.detail", "customer.group.detail", "customer.tag.detail"]})
+    assert added_to_lists(grown, base, main) == ["customer: customer.group.detail"]
+
+
+def test_on_main_itself_or_without_it_nothing_is_kept_by_main(scratch_repo):
+    assert file_at_main(ALLOW_FILE, scratch_repo) is None
+    head = commit(scratch_repo, json.dumps({"customer": ["customer.field.detail"]}))
+    run_git(scratch_repo, "update-ref", "refs/remotes/origin/main", head)
+    assert file_at_main(ALLOW_FILE, scratch_repo) is None

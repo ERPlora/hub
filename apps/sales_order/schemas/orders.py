@@ -41,6 +41,11 @@ A_PRODUCT = names("inventory.product.get")
 # Taxes names a tax category by its key; the order keeps the key its line was priced with.
 ITS_TAX_CATEGORY = names("tax.category.get", by="key", name=("display_name",))
 BY_ITS_NUMBER = {"name_of": "id", **names("sales_order.order.get", by="number", name=("number",), unless=("id",))}
+# A delivery checks the order it names with sales_order.order.find, which also takes a new order (none named).
+DELIVERED_BY_ITS_NUMBER = {
+    "name_of": "id",
+    **names("sales_order.order.find", by="number", name=("number",), unless=("id",)),
+}
 LINES = (
     "The lines, 1 to 100, each a product (its id in Inventory: inventory.product.list finds it) and its boxes; a "
     "product goes on one line."
@@ -114,6 +119,18 @@ class OrderRefIn(Schema):
         return value
 
 
+class OrderSaidIn(Schema):
+    """A pending order by its id or its number, or none (a new order)."""
+
+    id: UUID | None = None
+    number: Number | None = None
+
+
+class OrderFoundOut(Schema):
+    id: UUID | None = Field(description="Its id; none when no order was said.")
+    number: str = Field(description="Its number (P-2026-0142); empty when no order was said.")
+
+
 class OrderPatchIn(OrderRefIn):
     """Only what is sent changes; the lines sent replace all of them."""
 
@@ -143,7 +160,7 @@ class DeliverIn(AttemptIn):
         validate_default=True,
         title=T_ORDER,
         description="A pending order's number (P-2026-0142).",
-        json_schema_extra=BY_ITS_NUMBER,
+        json_schema_extra=DELIVERED_BY_ITS_NUMBER,
     )
     lines: Lines | None = Field(None, validate_default=True)
     delivery_date: dt.date | None = Field(None, description=DELIVERY)

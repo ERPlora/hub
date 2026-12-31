@@ -23,7 +23,7 @@ def test_a_module_without_a_video_answers_none_and_every_other_field_is_required
 
 def test_each_flow_names_the_tabs_it_happens_on_and_its_short_videos():
     flow = {"id": "TABLE-F01", "title": "Crear una zona", "screens": ["zones"], "steps": "1. Pulsa «+».", "failure": "",
-            "videos": ["L4LipaZOq40"]}
+            "videos": ["L4LipaZOq40"], "tools": []}
     screen = {"id": "zones", "title": "Zonas", "path": "/table/zones", "text": "Una tabla."}
     answer = AppHelpOut.model_validate(
         {"app": "table", "name": "Mesas", "language": "es", "video": "dQw4w9WgXcQ", "purpose": "", "screens": [screen],

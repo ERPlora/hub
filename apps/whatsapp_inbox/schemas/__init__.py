@@ -18,6 +18,7 @@ from . import (
     messages as messages,
     notes as notes,
     notices as notices,
+    public_info as public_info,
     received as received,
     sending as sending,
     settings as settings,

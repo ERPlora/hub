@@ -59,6 +59,8 @@ check "pgbouncer-healthcheck is an executable on the PATH" \
    in_image test -x /usr/local/bin/pgbouncer-healthcheck'
 check "the Vite manifest lists the SPA entry" \
   'in_image python -c "import json; m = json.load(open(\"frontend/dist/.vite/manifest.json\")); assert m[\"frontend/main.ts\"][\"isEntry\"]"'
+check "the types of the operations are in the SPA, a chunk per app the browser loads when it needs it" \
+  'in_image sh -c "grep -q reservation.reservation. frontend/dist/assets/reservation.d-*.js"'
 # With PROD_ENV: without DEBUG nor SECRET_KEY the settings refuse to load (DEBUG is off by default).
 check "collectstatic ran: the SPA entry and the admin are in STATIC_ROOT" '
   docker run --rm --read-only --tmpfs /tmp "${PROD_ENV[@]}" "$image" python -c "
@@ -73,6 +75,8 @@ assert os.path.isfile(root / \"admin\" / \"css\" / \"base.css\")
 "'
 check "the modules' documentation images are collected under catalog/<id>/img/" \
   'in_image sh -c "test -f staticfiles/catalog/demo/img/items-list.png && ! test -e staticfiles/catalog/demo/WORKBOOK.md"'
+check "collect_operations ran: the catalogue of the operations is in operations/, base's and the apps'" \
+  'in_image python -c "import json; index = json.load(open(\"operations/index.json\")); assert {\"base\", \"sale\"} <= set(index); assert all(json.load(open(f\"operations/{app}.json\")) for app in index)"'
 # The build already ran it; the image carries what it needs (icons, WORKBOOKs, catalogues).
 check "register_apps --check passes without any database" \
   'docker run --rm --read-only --tmpfs /tmp "${PROD_ENV[@]}" "$image" python manage.py register_apps --check > /dev/null'

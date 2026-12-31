@@ -31,7 +31,8 @@ class MovementOut(Schema):
     id: UUID
     kind: MovementKind = Field(
         description="held (a session reserved at the till), consumed (a session spent), released, expired, "
-        "returned (given back by a refund or a void), adjusted (a courtesy) or corrected (sessions taken)."
+        "returned (given back by a refund or a void), adjusted (a courtesy) or corrected (sessions taken).",
+        json_schema_extra={"choices_of": "movement_kind"},
     )
     at: datetime
     grant_id: UUID

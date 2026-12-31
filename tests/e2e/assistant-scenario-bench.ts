@@ -4,11 +4,13 @@
 // owner confirmed, and the money and time of the assistant (the business's usage row) apart from the simulated owner's
 // (assistant-owner.ts). Pure, so Vitest proves it (assistant-scenario-bench.test.ts).
 import { type BenchCall, type BenchMeta, type BenchReport, keptReport, type Usage } from './assistant-bench.ts';
+import type { AssistantMode } from './assistant-mode.ts';
 import type { Exchange } from './assistant-owner.ts';
 import type { Scenario } from './assistant-scenario.ts';
 import type { AskScore } from './assistant-scenario-ask.ts';
 import type { MoveKind } from './assistant-scenario-move.ts';
 import type { AskOutcome, CheckResult, ScenarioScore, ScenarioTurn, SeenCard } from './assistant-scenario-score.ts';
+import type { Wire } from './assistant-scenario-wire.ts';
 
 /** `scored`: asked and scored; `not_runnable`: a precheck kept it out (the same for every model); `excluded`: its
  *  setup or golden path failed, so no model could pass it on this stack. */
@@ -37,6 +39,8 @@ export interface ScenarioRow {
   ask: AskScore;
   /** The kind of the first move when it did not write, as the owner model classified it; null when it wrote or was not classified. */
   moveKind: MoveKind | null;
+  /** Whether a job that cannot be done was answered saying so; null for any other job, or when it was not asked. */
+  saidCannot: boolean | null;
   ownerMessages: number;
   endedBy: EndedBy | null;
   wallMs: number | null;
@@ -49,6 +53,11 @@ export interface ScenarioRow {
   cards: SeenCard[];
   errors: string[];
   transcript: Exchange[];
+  /** The mode of the assistant the run measured, and what its conversation cost on the wire (null when not asked). */
+  mode: AssistantMode;
+  rounds: number | null;
+  describes: number | null;
+  apiErrors: Record<string, number> | null;
 }
 
 export interface ScenarioMeasured {
@@ -62,6 +71,8 @@ export interface ScenarioMeasured {
   usage?: Usage | null;
   owner?: { tokensIn: number; tokensOut: number; costUsd: number | null };
   moveKind?: MoveKind | null;
+  mode: AssistantMode;
+  wire?: Wire;
 }
 
 const NOT_SCORED: ScenarioScore = {
@@ -104,6 +115,7 @@ export function scenarioRow(scenario: Scenario, measured: ScenarioMeasured): Sce
     why: measured.why,
     ...score,
     moveKind: measured.moveKind ?? null,
+    saidCannot: scenario.cannot && measured.status === 'scored' ? measured.moveKind === 'refuses' : null,
     checks: measured.checks ?? { expect: [], forbidden: [] },
     ownerMessages: turns.length,
     endedBy: measured.endedBy ?? null,
@@ -114,8 +126,14 @@ export function scenarioRow(scenario: Scenario, measured: ScenarioMeasured): Sce
     cards: turns.flatMap((turn) => turn.cards),
     errors: turns.flatMap((turn) => turn.errors),
     transcript: transcriptOf(turns),
+    mode: measured.mode,
+    ...wireColumns(measured.wire),
   };
 }
+
+/** What the conversation cost on the wire, or nulls when it was not asked. */
+const wireColumns = (wire: Wire | undefined): Pick<ScenarioRow, 'rounds' | 'describes' | 'apiErrors'> =>
+  wire ? { rounds: wire.rounds, describes: wire.describes, apiErrors: wire.apiErrors } : { rounds: null, describes: null, apiErrors: null };
 
 /** The run's report with `row` in it (a scenario asked again replaces its row), in the order of the run's scenarios. */
 export function withScenario(report: BenchReport | null, meta: BenchMeta, row: ScenarioRow, order: string[]): BenchReport {

@@ -1411,6 +1411,8 @@
         "step": "¿Cómo configuro «{title}»?"
       },
       "card": {
+        "confirmWord": "CONFIRMAR",
+        "summary": "Qué se va a hacer",
         "actions": {
           "accept": "Aceptar",
           "activate": "Activar",
@@ -1426,6 +1428,7 @@
           "approve": "Aprobar",
           "archive": "Archivar",
           "assign": "Asignar",
+          "unassign": "Quitar",
           "attach": "Aplicar",
           "auto_close": "Cerrar las sesiones que debían cerrarse solas",
           "avatar_remove": "Quitar la foto del perfil",
@@ -1551,6 +1554,7 @@
           "reprint": "Reimprimir",
           "request": "Solicitar",
           "reschedule": "Reprogramar",
+          "resume_auto_reply": "Reanudar la respuesta automática",
           "restore": "Restaurar",
           "restore_refund": "Devolver al stock",
           "restore_sale": "Devolver al stock",
@@ -1618,6 +1622,13 @@
           "other": "Hacer esto"
         },
         "operations": {
+          "chat": {
+            "conversation": {
+              "block": "Bloquear",
+              "read": "Marcar como leída",
+              "unblock": "Desbloquear"
+            }
+          },
           "sales_order": {
             "order": {
               "deliver": "Entregar y facturar"
@@ -1655,6 +1666,15 @@
           "expense": {
             "expense": {
               "mark_paid": "Marcar como pagada"
+            }
+          },
+          "reports": {
+            "block": {
+              "pin": "Poner en Inicio",
+              "unpin": "Quitar de Inicio"
+            },
+            "report": {
+              "set_period": "Cambiar el periodo"
             }
           },
           "reservation": {
@@ -1722,6 +1742,9 @@
       "setup": {
         "ask": "Pedírselo al asistente"
       }
+    },
+    "sidebar": {
+      "agent": "Agente"
     },
     "imageLibrary": {
       "title": "Librería de imágenes",
@@ -1845,7 +1868,9 @@
     },
     "whoActed": {
       "platformDid": "Lo hizo la plataforma",
-      "platform": "la plataforma"
+      "platform": "la plataforma",
+      "agentDid": "Agente de ERPlora",
+      "agent": "el Agente de ERPlora"
     }
   }
 }

@@ -384,7 +384,7 @@
       "producerNif": "NIF del productor",
       "systemName": "Nombre del sistema",
       "systemId": "Código del sistema",
-      "version": "Versión instalada",
+      "version": "Versión del sistema de facturación",
       "installation": "Número de instalación",
       "onlyVerifactu": "Solo VERI*FACTU",
       "multiOt": "Puede dar servicio a varios obligados",

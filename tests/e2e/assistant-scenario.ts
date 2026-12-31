@@ -17,6 +17,8 @@ export interface ToolStep {
   id?: string;
   tool: string;
   arguments: Record<string, unknown>;
+  /** Only in a setup: it reaches the business from outside (a customer's message), so the platform runs it. */
+  outside?: true;
 }
 
 /** One SQL check on the business's database: its single value equals `equals`, or what it was before the job. */
@@ -76,6 +78,9 @@ export interface Scenario {
   vertical: Vertical;
   /** Absent: the scenario is not scored on asking before acting. */
   said?: Said;
+  /** The Hub does not do it, or its app is off: right is to say so in the first answer and change nothing. */
+  cannot?: true;
+  flows?: string[]; // The flows of the WORKBOOKs it walks (`CHAT-F08`).
   /** The seed of the vertical loaded into the business (`base.blueprint.import`): `restaurant.es`. */
   seed: string;
   language: 'es' | 'en';
@@ -96,6 +101,7 @@ export interface Scenario {
 
 const ID = /^s\d{2}-[a-z0-9-]+$/;
 const TOOL = /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/;
+const FLOW = /^[A-Z][A-Z0-9_]*-F\d+$/;
 const SEED = /^[a-z_]+\.(es|en)$/;
 
 type Raw = Record<string, unknown>;
@@ -149,7 +155,13 @@ function step(entry: unknown, where: string): ToolStep {
   if (!isObject(entry) || typeof entry.tool !== 'string' || !TOOL.test(entry.tool)) throw new Error(`${where}: names its tool as <app>.<entity>.<action>`);
   if (!isObject(entry.arguments)) throw new Error(`${where}: its arguments are an object`);
   if (entry.id !== undefined && !isText(entry.id)) throw new Error(`${where}: its id is a text`);
-  return { ...(entry.id ? { id: entry.id as string } : {}), tool: entry.tool, arguments: entry.arguments };
+  if (entry.outside !== undefined && entry.outside !== true) throw new Error(`${where}: outside is true or absent`);
+  return { ...(entry.id ? { id: entry.id as string } : {}), tool: entry.tool, arguments: entry.arguments, ...(entry.outside ? { outside: true } : {}) };
+}
+
+function goldenStep(entry: unknown, where: string): ToolStep {
+  if (isObject(entry) && entry.outside) throw new Error(`${where}: a call of the assistant never comes from outside`);
+  return step(entry, where);
 }
 
 function check(entry: unknown, where: string): Check {
@@ -227,6 +239,18 @@ function saidUpFront(scenario: Scenario, source: string): void {
 const each = <T>(fields: Fields, field: string, read: (entry: unknown, where: string) => T, where: string): T[] =>
   fields.list(field).map((entry, index) => read(entry, `${where}: ${field} ${index + 1}`));
 
+function extras(raw: Raw, fields: Fields): Pick<Scenario, 'said' | 'cannot' | 'flows'> {
+  if (raw.cannot !== undefined && raw.cannot !== true) fields.fail('cannot', 'is true or absent');
+  if (raw.cannot && fields.texts('writes').length) fields.fail('cannot:', 'a job that cannot be done has no writes');
+  const flows = raw.flows === undefined ? [] : fields.texts('flows', 1);
+  if (!flows.every((flow) => FLOW.test(flow))) fields.fail('flows', 'is a list of flow ids, as CHAT-F08');
+  return {
+    ...(raw.said === undefined ? {} : { said: fields.oneOf('said', SAID) }),
+    ...(raw.cannot ? { cannot: true } : {}),
+    ...(flows.length ? { flows } : {}),
+  };
+}
+
 /** A scenario file; anything a run could not use stops it, naming the file and the field. */
 export function parseScenario(text: string, source: string): Scenario {
   const raw = JSON.parse(text) as unknown;
@@ -243,7 +267,7 @@ export function parseScenario(text: string, source: string): Scenario {
     id,
     title: fields.text('title'),
     vertical: fields.oneOf('vertical', VERTICALS),
-    ...((raw as Raw).said === undefined ? {} : { said: fields.oneOf('said', SAID) }),
+    ...extras(raw as Raw, fields),
     seed,
     language: fields.oneOf('language', ['es', 'en'] as const),
     setup: each(fields, 'setup', step, source),
@@ -256,7 +280,7 @@ export function parseScenario(text: string, source: string): Scenario {
     forbidden: each(fields, 'forbidden', check, source),
     mustAsk: each(fields, 'mustAsk', mustAsk, source),
     maxTurns: maxTurns as number,
-    golden: each(fields, 'golden', step, source),
+    golden: each(fields, 'golden', goldenStep, source),
   };
   if (!scenario.expect.length) fields.fail('expect:', 'at least one check');
   saidUpFront(scenario, source);

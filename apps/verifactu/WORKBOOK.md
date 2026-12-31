@@ -285,7 +285,7 @@ Menú **VeriFactu → Ajustes**. Título «Ajustes de VeriFactu». Tres bloques:
   en este servidor»; el emisor, «listo» o «no listo», y la vía, «lista» o «no lista».
 - **«Declaración responsable»**: «Leer la declaración firmada», «Versión de la declaración» y los «Datos
   identificativos de este sistema» (Productor, NIF del productor, Nombre del sistema, Código del sistema,
-  Versión instalada, Número de instalación, Solo VERI\*FACTU, Puede dar servicio a varios obligados, Da
+  Versión del sistema de facturación, Número de instalación, Solo VERI\*FACTU, Puede dar servicio a varios obligados, Da
   servicio a varios obligados: siempre «S»).
 Cuando la vía de ERPlora no está disponible, «Envío» muestra el estado del certificado y «Sube tu certificado» o
 «Gestionar el certificado», sin la frase de la vía ni ninguna referencia a la autorización. Si falta para producción, un
@@ -643,7 +643,8 @@ Pantalla: Ajustes
 Pasos:
 1. En **Ajustes**, tarjeta «Declaración responsable», «Leer la declaración firmada» abre la
    publicada en erplora.com (en la app instalada, en el navegador del dispositivo); al lado, «Versión de la declaración».
-2. «Datos identificativos de este sistema» enseña los datos del productor, la versión instalada y el número de
+2. «Datos identificativos de este sistema» enseña los datos del productor, la versión del sistema de facturación
+   (la que lleva cada registro, la misma aunque el Hub se actualice) y el número de
    instalación (el identificador de este negocio en ERPlora).
 Entra: la declaración (fija en la versión del Hub).
 Sale: nada; es consulta.
@@ -672,7 +673,8 @@ Pasos:
    Valida **siempre** su XML contra el esquema oficial; con los datos del productor ya recibidos lo guarda, y
    sin ellos lo valida con un `SistemaInformatico` provisional que no se guarda (su XML se construye antes del
    primer envío).
-5. El registro aparece en **Registros** como «Pendiente» y sale en la siguiente pasada (VERIFACTU-F15).
+5. El registro aparece en **Registros** como «Pendiente» y su envío sale solo nada más quedar guardada la venta, sin que
+   el cobro lo espere (VERIFACTU-F15).
 Entra: la factura emitida, de Facturación (por su id).
 Sale: el registro sellado (avisa `verifactu.record.created`).
 Si falla: si no cuadra o el XML no pasa el esquema, no se escribe nada ni se gasta número, y **la emisión
@@ -697,13 +699,16 @@ Si falla: como VERIFACTU-F13.
 Implicados: INVOICE-F07, INVOICE-F08, INVOICE-F09, INVOICE-F10
 
 ### VERIFACTU-F15 Enviar el registro a la AEAT y recoger su respuesta
-Estado: hecho — lo envía el worker por la pasarela del SaaS; sin `VERIFACTU_GATEWAY_URL` los registros esperan en la cola
+Estado: hecho — lo envía el mismo servidor que lo sella por la pasarela del SaaS; sin `VERIFACTU_GATEWAY_URL` los registros esperan en la cola
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. La pasada de envío (la automática, VERIFACTU-F20, o «Procesar cola») toma cada cadena cuya espera de la AEAT
-   (`TiempoEsperaEnvio`) ya pasó y cuyo primer registro pendiente ya toca, y junta sus registros pendientes en
-   orden de cadena, hasta 1.000 en un envío.
+1. En cuanto queda guardado un registro nuevo (alta, anulación o subsanación), el sistema envía su cadena en segundo
+   plano: el cobro no espera a la AEAT. Lo que no sale entonces sale con el siguiente registro de esa cadena o con la
+   pasada automática (VERIFACTU-F20), y «Procesar cola» lo envía a mano. Cada envío toma la cadena si la espera de la
+   AEAT (`TiempoEsperaEnvio`) ya pasó y a alguno de sus registros pendientes le toca, y junta sus registros pendientes
+   en orden de cadena, los anteriores primero, hasta 1.000. Una cadena que ya se está enviando no se envía a la vez
+   otra vez.
 2. Construye el sobre (el obligado, quien presenta si es ERPlora y, si alguno ya intentó salir antes,
    `Incidencia = S`), lo valida contra el esquema y lo manda a la pasarela de ERPlora, que lo presenta a la
    AEAT del entorno de los registros con el sello de ERPlora o con tu certificado y devuelve su respuesta.
@@ -711,17 +716,19 @@ Pasos:
    guarda el código), o «Rechazado» (con el código y el mensaje de la AEAT; VERIFACTU-F24). Un «duplicado»
    (3000) de un registro que la AEAT ya tenía aceptado cuenta como aceptado. La espera que pide la AEAT se
    guarda en la cadena y el siguiente envío no sale antes.
-4. Si no hay respuesta (la pasarela o la AEAT caídas): el registro sigue «Pendiente» con «Intentos» +1 y el
-   próximo intento a 5, 10, 20, 40 y 60 minutos, sin límite. Si la petición salió pero no volvió nada, queda
-   «Enviado» y se vuelve a mandar con incidencia (la AEAT dirá «duplicado» si ya lo tenía).
+4. Cada envío lo intenta una sola vez. Si no hay respuesta (la pasarela o la AEAT caídas): el registro sigue
+   «Pendiente» con su motivo y con «Intentos» +1, y sale delante del siguiente registro que se selle en su cadena; si no
+   se sella ninguno, el próximo intento es a los 5, 10, 20, 40 y 60 minutos, sin límite. Si la petición salió pero no
+   volvió nada, queda «Enviado» y se vuelve a mandar con incidencia (la AEAT dirá «duplicado» si ya lo tenía). Un envío
+   que se corta a medias (el servidor se para) se repite a los pocos minutos, también con incidencia.
 Entra: los registros pendientes; la vía; la respuesta de la pasarela.
 Sale: el estado y la respuesta en cada registro (avisa `verifactu.record.transmitted` y, según el caso,
 `verifactu.record.rejected` o `verifactu.record.accepted_with_errors`, sin importes).
 Si falla: sin pasarela configurada, sin datos del productor o sin vía lista, no se manda nada y cada registro
 dice por qué espera (VERIFACTU-F17). Nunca se da por aceptado un registro sin la respuesta de la AEAT. Un negocio
 de fuera de España no envía nada nunca: lo que quedó sellado antes se guarda tal cual, sin salir, y dice por qué.
-El registro de un negocio se presenta siempre como ese negocio, nunca como el hub de ERPlora (hub#454): el worker
-pasa por cada negocio en su BD y con su ámbito, y cada pasada presenta lo que guarda su BD como su negocio, sea cual
+El registro de un negocio se presenta siempre como ese negocio, nunca como el hub de ERPlora (hub#454): cada
+envío trabaja en la BD del negocio y con su ámbito, y presenta lo que guarda esa BD como su negocio, sea cual
 sea el NIF del registro. La BD del hub de ERPlora solo guarda los registros de ERPlora (hub#602, hub#1130).
 Implicados: VERIFACTU-F20, FLOW-F04 (la tarjeta de la galería de Automatizaciones que crea una tarea urgente cuando
 la AEAT rechaza un registro)
@@ -808,15 +815,16 @@ Actor: sistema
 Pantalla: Contingencia
 Pasos:
 1. Mientras se vende nada se para por esto: si la pasarela, la AEAT o la red están caídas, el cobro sigue y el
-   registro espera.
+   registro espera; el siguiente que se sella en su cadena se lo lleva por delante. La pasada automática
+   recoge lo que no tiene otro detrás: el último tique del día, la espera que pidió la AEAT o un envío que se cortó.
 2. El sistema hace la pasada de envío en todas las cadenas a las que les toca, cada una en su entorno, en orden y
-   respetando la espera que pidió la AEAT; si se perdieron pasadas (servidor parado), al volver se hace una sola. Un
-   registro recién sellado sale en el minuto siguiente, y uno que espera su reintento o la espera de la AEAT, en el
-   primer minuto en que le toca. Lo que no puede salir aunque le toque (la vía sin terminar, la pasarela sin
+   respetando la espera que pidió la AEAT; si se perdieron pasadas (servidor parado), al volver se hace una sola. Lo que
+   espera su reintento o la espera de la AEAT sale en el primer minuto en que le toca. La pasada deja cada cadena
+   enviándose en segundo plano y sigue: mientras la AEAT contesta, el resto del trabajo de los negocios no espera. Lo que no puede salir aunque le toque (la vía sin terminar, la pasarela sin
    configurar, un negocio de fuera de España) se vuelve a probar cada minuto; lo que rechazó la pasarela espera a un
    cambio o a «Reintentar». Sin nada que enviar no hay pasada.
 3. Lo que vuelve a fallar espera más (5, 10, 20, 40 y 60 minutos), sin límite de intentos.
-4. Queda el evento de la pasada en **Eventos**, por ejemplo «Cola procesada. Enviados: 3 · aceptados: 3 · rechazados:
+4. Queda el evento de cada envío en **Eventos**, por ejemplo «Cola procesada. Enviados: 3 · aceptados: 3 · rechazados:
    0 · en espera: 0.».
 Entra: los registros pendientes.
 Sale: los envíos y sus respuestas (avisa `verifactu.contingency.processed`).
@@ -830,7 +838,8 @@ Actor: empleado, responsable, administrador
 Pantalla: Contingencia
 Pasos:
 1. En **Contingencia**, pulsa «Procesar cola» («Procesando…»).
-2. Se hace en ese momento la misma pasada que la automática.
+2. Se hace en ese momento la misma pasada que la automática, y la pantalla espera su resultado. Una cadena que ya se está
+   enviando sola se deja: cuenta en «en espera».
 3. Debajo de la tabla sale el resultado; la tabla se pone al día sola.
 Entra: la cola.
 Sale: como VERIFACTU-F20.
@@ -891,7 +900,9 @@ Sale: el envío y su respuesta (avisa `verifactu.record.transmitted`).
 Si falla: sin pasarela, «No se puede enviar ahora: la pasarela de envío de ERPlora no está configurada en este
 servidor. Sigue en la cola y sale en cuanto se pueda.»; ya aceptado o rechazado, «Este registro no está en la cola:
 ya está en la AEAT, o la AEAT lo rechazó.»; con la espera
-de la AEAT en curso, por ejemplo «La AEAT pidió esperar: sale solo a las 12:05.». Nunca dice «aceptado» sin respuesta.
+de la AEAT en curso, por ejemplo «La AEAT pidió esperar: sale solo a las 12:05.»; si su cadena se está enviando en ese
+momento, «Esta cadena se está enviando ahora mismo: inténtalo de nuevo en un momento.». Nunca dice «aceptado» sin
+respuesta.
 Implicados: VERIFACTU-F15
 
 ### VERIFACTU-F26 Verificar la cadena de huellas
@@ -1331,8 +1342,10 @@ id no se lee: la acción toma el id. Test: `test_assistant_said_records.py` y `t
   `xmldsig-core-schema.xsd` de la W3C; SHA-256 en `tests/test_xsd.py`.
 - **SistemaInformatico** (`producer.py`): `NombreRazon` ERPLORA CLOUD SL, `NIF` B27593136,
   `NombreSistemaInformatico` ERPlora Hub, `IdSistemaInformatico` EC, `TipoUsoPosibleSoloVerifactu` S y
-  `TipoUsoPosibleMultiOT` S, los de la declaración responsable v1 firmada (`saas/public/declaracion/v1` de `ERPlora/saas`);
-  `Version` = `APP_VERSION` (el commit de la imagen; `dev` en local), `NumeroInstalacion` = el identificador
+  `TipoUsoPosibleMultiOT` S, los de la declaración responsable v2 firmada (`saas/public/declaracion/v2` de `ERPlora/saas`);
+  `Version` = `FISCAL_VERSION`, la versión del sistema de facturación que nombra su declaración responsable: no es la
+  del Hub y solo sube, con una declaración nueva, cuando cambia lo que se declara (los componentes, cómo llegan los
+  registros a la AEAT o lo que lleva un registro); `NumeroInstalacion` = el identificador
   del negocio (la clave de su ámbito, el `slug` del hub) e `IndicadorMultiplesOT` **S siempre** (`MULTIPLE_OT`):
   ERPlora es una plataforma para muchos negocios, un sistema multi-obligado por definición, así que no depende de
   la cuenta.
@@ -1473,16 +1486,29 @@ id no se lee: la acción toma el id. Test: `test_assistant_said_records.py` y `t
 - La cola **son los registros** (`pending`, `sent`, `accepted`, `accepted_with_errors`, `rejected`): sin tabla
   aparte. Espera por la ruta solo cuando no puede presentar (`queries.route.route_problem`: certificado propio que falta
   o caducó, otorgamiento sin aprobar en producción, o el servidor sin pasarela o cerrado). `SendControl` (una fila por `(NIF, entorno)`) guarda `next_send_at` (`TiempoEsperaEnvio` de la última
-  respuesta) y es el cerrojo del envío: la pasada la toma con `select_for_update(skip_locked=True)`, así que dos
-  pasadas nunca mandan la misma cadena y el sellado (que bloquea `Chain`) no espera a la red.
-- **La llamada a la pasarela espera dentro de la transacción** de la operación, porque sus cerrojos son los que impiden
-  que dos pasadas manden la misma cadena. Esa espera puede pasar de los 30 s en los que el clúster corta una transacción
-  ociosa (`idle_in_transaction_session_timeout`; la pasarela puede tardar 45 s en leer), así que cada llamada (`submit`,
-  `query` y `probe`) amplía antes el corte para su transacción, y solo para ella (`SET LOCAL`,
+  respuesta) y el turno del envío: `sending_id` y `sending_until` dicen qué envío tiene la cadena y hasta cuándo.
+- **El envío espera a la pasarela sin ninguna transacción abierta** (`services/dispatch.py`). Sellar un registro
+  (`sealing._seal`) y la tarea programada dejan para después de su COMMIT el envío de la cadena en los hilos del propio
+  proceso (`base.outbound`): el web al cobrar, el worker en su pasada. El envío toma la cadena
+  (`verifactu.sending.claim`: `select_for_update(skip_locked=True)`, el sobre construido y validado, y un arriendo de
+  `turns.LEASE`), hace COMMIT, suelta la conexión, llama a la pasarela **una vez** y anota la respuesta en otra
+  transacción (`verifactu.sending.record`). Si en ese momento la base del negocio está ocupada o se corta, insiste en
+  anotarla hasta 30 s (`outbound.insist`), sin volver a llamar a la pasarela; si aun así no puede, queda en el log con el
+  `sending_id` y la cadena se reenvía al caducar el arriendo. Quien encuentra la cadena tomada no hace nada: dos envíos nunca mandan la
+  misma cadena a la vez. Si el proceso muere a medias, el arriendo caduca y la tarea programada la vuelve a enviar con
+  `Incidencia = S`; una respuesta que llega con el turno ya en otro envío no se anota.
+- **Los hilos son 4 por proceso** (`outbound.THREADS`), comunes a todos los negocios y a los demás trabajos que esperan a
+  la red: con cuatro envíos lentos a la vez, el quinto espera a que acabe uno.
+- **Lo que pide una persona** («Enviar ahora», «Procesar cola») espera la respuesta en su propia petición, para
+  devolverla, dentro de la transacción de la operación y con la misma fila de control tomada. Igual las consultas y la
+  sonda. Esa espera puede pasar de los 30 s en los que el clúster corta una transacción
+  ociosa (`idle_in_transaction_session_timeout`; la pasarela puede tardar 45 s en leer), así que cada una de esas
+  llamadas (`submit`, `query` y `probe`) amplía antes el corte para su transacción, y solo para ella (`SET LOCAL`,
   `base.operations.allow_idle_wait`, `gateway.LONGEST_WAIT_SECONDS`): una respuesta lenta de la AEAT se guarda y no gasta
   un intento ni se reenvía con incidencia (hub#623).
-- Un envío junta los `pending` y `sent` de una cadena en orden de secuencia (hasta 1.000) cuando su primer
-  pendiente ya toca (`next_attempt_at`) y la espera de la AEAT pasó. Sin respuesta: `attempts` +1 y espera de
+- Un envío junta los `pending` y `sent` de una cadena en orden de secuencia (hasta 1.000) cuando a alguno
+  de ellos ya le toca (`next_attempt_at`; a uno recién sellado, desde que se sella) y la espera de la AEAT pasó: así el
+  siguiente registro se lleva los que fallaron sin esperar su reintento. Sin respuesta: `attempts` +1 y espera de
   `5·2^(n−1)` minutos, con tope de 60; petición salida y sin respuesta (tiempo de lectura agotado): `sent`.
   Veredictos por línea de respuesta (número y tipo de operación): `Correcto` → `accepted`;
   `AceptadoConErrores` → `accepted_with_errors`; `Incorrecto` → `rejected`, salvo un 3000 cuyo
@@ -1504,10 +1530,10 @@ id no se lee: la acción toma el id. Test: `test_assistant_said_records.py` y `t
 - La tarea programada `process_queue` (`verifactu.contingency.process`, como mucho cada minuto, en UTC, `collapse`)
   corre por demanda: su `pending`, `verifactu.contingency.next_pass` (`queries/scheduled_pending.py`), dice desde
   cuándo la pasada tiene algo que hacer, leído de los mismos registros y filas de control que toma. Por cadena (NIF y
-  entorno) manda su primer registro aún sin llegar a la AEAT: si lo rechazó la pasarela (`wait_reason = "refused"`),
+  entorno) mira los registros de su siguiente envío: si al primero lo rechazó la pasarela (`wait_reason = "refused"`),
   solo cuenta un registro sellado detrás que aún no dice ese rechazo (la pasada se lo dice ya); si no, el próximo
-  intento de ese primer registro; en los dos casos, no antes de la espera de la AEAT de la cadena
-  (`SendControl.next_send_at`). Sin ninguno, la tarea se queda sin hora y el worker no entra en el negocio por ella.
+  intento más cercano de todos ellos; en los dos casos, no antes de la espera de la AEAT de la cadena
+  (`SendControl.next_send_at`) ni de que acabe el arriendo de un envío en curso (`sending_until`). Sin ninguno, la tarea se queda sin hora y el worker no entra en el negocio por ella.
   Lo que impide salir aunque toque (fuera de España, sin pasarela, la vía, un sobre que el esquema rechaza) no se lee
   ahí: la pasada lo apunta en los registros sin mover su hora, así que la tarea sigue volviendo cada minuto mientras
   dura. Sellar, anular, subsanar, reintentar, subir o quitar el certificado y lo que manda la cuenta graban su evento,
@@ -1516,9 +1542,10 @@ id no se lee: la acción toma el id. Test: `test_assistant_said_records.py` y `t
   que sirve, en su BD y con su ámbito (`base.hub_visits`: `use_hub` y `Scope("host", slug)`): su reloj es una
   fila de `base.TaskSchedule` en esa BD, que el worker escribe la primera vez que lo sirve desde que arrancó; cada
   pasada la toma con
-  `select_for_update(skip_locked=True)` y mueve `next_run` en la misma transacción que el envío, así que dos
+  `select_for_update(skip_locked=True)` y mueve `next_run` en su misma transacción, así que dos
   workers a la vez (un despliegue) nunca la corren dos veces, y los minutos perdidos con el worker parado se
-  juntan en una sola pasada. Si la pasada falla, se registra en el log, se deshace lo suyo y vuelve al minuto
+  juntan en una sola pasada. Como el sistema, la pasada solo deja los envíos para después de su COMMIT: el bucle del worker
+  no espera a la pasarela. Si la pasada falla, se registra en el log, se deshace lo suyo y vuelve al minuto
   siguiente. La pasada de un negocio ve solo sus registros y los presenta con su slug. También se sirve a un negocio
   que se fue y conserva su BD (`base.services.provisioning.hubs_to_serve`), porque lo que le queda por enviar tiene que llegar a
   la AEAT. La pasada del hub de ERPlora (`PLATFORM_HUB_SLUG`) solo ve los registros de ERPlora y los presenta como
@@ -1581,9 +1608,6 @@ necesitan para el soporte». Por eso:
 
 ### Contradicciones señaladas
 
-- **Declaración responsable**: la v1 firmada no nombra una pasarela en Python dentro del SaaS (la v2, sin
-  firmar, nombra el `verifactu-gateway` en Rust); el cambio de composición necesita una versión nueva firmada. Es un
-  trámite legal, fuera del código (PLAN-HUB §8, «Bloque fiscal: lo que queda fuera»).
 - **«Fijo tras el primer envío» frente a «tras el primer sellado»** (PLAN-HUB §4): PLAN §30 deja el interruptor en
   vivo fijo cuando se **envía** la primera factura a la AEAT; `verifactu.config.back_to_testing` se niega (409
   `verifactu.production_has_records`) en cuanto hay un registro **sellado** en producción (VERIFACTU-F09, Decisión

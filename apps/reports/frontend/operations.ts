@@ -228,11 +228,18 @@ export interface ToolListOut {
   tools: ToolOut[];
 }
 
-/** A report or a block exported to a file: a PDF, an Excel or a CSV. */
+/** A report exported to a file: a PDF or an Excel. */
 export interface ExportFileOut {
   filename: string;
   content_type: string;
   content_base64: string;
+}
+
+/** The table of a block as a CSV. */
+export interface BlockCsvOut {
+  filename: string;
+  content_type: string;
+  csv: string;
 }
 
 declare module '@erplora/ui/sdk' {
@@ -258,6 +265,6 @@ declare module '@erplora/ui/sdk' {
     'reports.block.pinned': { input: NoIn; output: PinnedBlocksOut };
     'reports.report.pdf': { input: ReportRefIn; output: ExportFileOut };
     'reports.report.excel': { input: ReportRefIn; output: ExportFileOut };
-    'reports.block.csv': { input: BlockRefIn; output: ExportFileOut };
+    'reports.block.csv': { input: BlockRefIn; output: BlockCsvOut };
   }
 }

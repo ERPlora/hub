@@ -31,9 +31,9 @@ from base.services.single_row import locked_single_row
                 "que salga en cada WhatsApp el nombre de quien escribe",
             ),
         },
-        "description": "Changes the settings of the WhatsApp inbox: sign, or stop signing, each text a person writes in "
-        "it with their name on the first line, so that the customer knows who answers. Automatic answers and templates "
-        "are never signed.",
+        "description": "Signs, or stops signing, each WhatsApp message a person writes with the name of whoever writes "
+        "it on the first line, so that the customer knows who answers. Automatic answers and templates are never "
+        "signed.",
         "risk": "normal",
         "check": "whatsapp_inbox.settings.get",
     },

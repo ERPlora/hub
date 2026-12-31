@@ -15,6 +15,7 @@ import base64
 import datetime as dt
 import re
 import socket
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -26,7 +27,7 @@ from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 from django.contrib.auth import get_user_model
 from django.contrib.messages.storage.fallback import FallbackStorage
 from django.contrib.sessions.backends.db import SessionStore
-from django.test import RequestFactory
+from django.test import RequestFactory, TestCase
 from django.utils import translation
 from live.context import OperationContext, Scope, system_context
 from live.meta import all_live_app_configs, permissions_for_role
@@ -34,9 +35,9 @@ from live.operations import get
 
 from apps.verifactu import certificates, gateway
 from apps.verifactu.models.config import OwnCertificate
-from base import scheduler
+from base import outbound, scheduler
 from base.admin import ADMIN_HUB_SESSION_KEY
-from base.tenancy.context import use_hub
+from base.tenancy.context import current_alias, use_hub
 from base.tenancy.tests.business import (
     HOST,
     HUB_DB,
@@ -92,6 +93,20 @@ def run(name: str, data: dict | None = None, ctx: OperationContext | None = None
     """Runs the operation ``name`` with ``data`` as its input (validated as a route would)."""
     op = get(name)
     return op(ctx or ctx_for(), op.input.model_validate(data or {}))
+
+
+def after_commit():
+    """``with after_commit():`` runs, when the block ends, what its operations of the business at work left for after
+    their COMMIT (``base.outbound``): inside a test's transaction that COMMIT never comes."""
+    return TestCase.captureOnCommitCallbacks(using=current_alias(), execute=True)
+
+
+@contextmanager
+def sendings_lost(monkeypatch):
+    """What is sealed meanwhile never sends itself: its process died right after the COMMIT."""
+    with monkeypatch.context() as dead:
+        dead.setattr(outbound, "after_commit", lambda *args: None)
+        yield
 
 
 def deliver(name: str, scope: Scope = A, index: int = 0):

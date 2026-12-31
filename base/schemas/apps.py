@@ -1,11 +1,14 @@
 """Schemas of the business's apps (``base.app.*``)."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from ninja import Schema
 from pydantic import Field
 
 from base.schemas.assistant import names
+
+#: An app's state, as the Apps screen says it.
+AppState = Annotated[Literal["on", "off", "blocked", "creating", "failed"], Field(json_schema_extra={"choices_of": "app_state"})]
 
 
 # ── Apps ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -32,7 +35,7 @@ class AppOut(Schema):
     #: ``on``, ``off`` (the business turned it off, or never on), ``blocked`` while the business has no right to it;
     #: in a hub with its own database, ``creating`` while its tables are made and ``failed`` when making them failed
     #: (tried again later, or by hand: ``base.app.retry``).
-    state: Literal["on", "off", "blocked", "creating", "failed"]
+    state: AppState
     #: The business turned it on itself (what the plan's limit counts, also while it is being set up); what came along
     #: with another app is not.
     chosen: bool
@@ -92,7 +95,7 @@ class AppRefOut(Schema):
     name: str
     #: What it is for, as the Apps screen says it (``AppOut.summary``).
     summary: str
-    state: Literal["on", "off", "blocked", "creating", "failed"]
+    state: AppState
     mandatory: bool
 
 

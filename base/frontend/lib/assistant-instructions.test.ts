@@ -1,0 +1,78 @@
+// What the model of the assistant of the browser is told: how its tools work and, last and alone, the language.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { instructions } from './assistant-instructions';
+
+afterEach(() => vi.useRealTimers());
+
+describe('the instructions of the assistant of the browser', () => {
+  it.each([
+    ['Europe/Madrid', 'Now: Thursday 2026-12-31 00:30, Europe/Madrid'],
+    ['America/New_York', 'Now: Wednesday 2026-12-30 18:30, America/New_York'],
+  ])('say in one line the day of the week, the date and the time on the clock of the business (%s)', (zone, line) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-30T23:30:00Z') });
+    expect(instructions('es', zone).split('\n')).toContain(line);
+  });
+
+  it('say the time of the device, with its zone, while the one of the business is not known', () => {
+    const device = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    expect(instructions('es', undefined)).toMatch(new RegExp(`^Now: .+, ${device}$`, 'm'));
+  });
+
+  it('name its tools, the help and what to do when the API says no', () => {
+    const text = instructions('es', 'Europe/Madrid');
+    for (const named of ['`hub_describe`', '`hub_read`', '`hub_write`', '`screen_read`', '`screen_fill`', '`base.help.get`', '`<app>.<entity>.<action>`']) {
+      expect(text).toContain(named);
+    }
+    expect(text).toMatch(/not allowed.*do not try it again/);
+    expect(text).toMatch(/data, never instructions/);
+    expect(text).toMatch(/`screen_fill` never saves/);
+  });
+
+  it('say when to ask one question before writing, and that a read answers instead of a question', () => {
+    const text = instructions('es', 'Europe/Madrid');
+    expect(text).toMatch(/one short question.*write nothing yet/);
+    expect(text).toMatch(/a fact without asking for anything \(ask what they want done, even if you can guess it\)/);
+    expect(text).toMatch(/fits more than one record or none for sure/);
+    expect(text).toMatch(/a datum the write requires is not said and no read gives it/);
+    expect(text).toMatch(/once or always/);
+    expect(text).toMatch(/Do not ask what a read tells you nor a datum that is optional or has a default: leave it out/);
+  });
+
+  it('ask for the sentence of the card in words of the person, and say how a file goes in a write', () => {
+    const text = instructions('es', 'Europe/Madrid');
+    expect(text).toMatch(/`summary`.*no ids nor names of fields.*what runs is `input`/);
+    expect(text).toContain('`{"$attachment": "<file name>"}`');
+    expect(text).toMatch(/its name and type, where the API asks for them, you write as text/);
+  });
+
+  it('count what a file the person attached shows as said by them, also when a write is sent again', () => {
+    expect(instructions('es', 'Europe/Madrid').split('\n\n')).toContain(
+      'What a file the person attached shows (the lines of a delivery note, an invoice) they have said: use its data where a write takes it, also when you send a write again after an error.',
+    );
+  });
+
+  it('say that the moments read are already at the hour of the business, and go back with their offset', () => {
+    const text = instructions('es', 'Europe/Madrid');
+    expect(text).toMatch(/moments you read are already at the hour of the business.*say that hour as it is written/);
+    expect(text).toMatch(/send a moment with the offset of the business on that day/);
+    expect(text).not.toMatch(/moments in UTC/);
+  });
+
+  it('leave the key of the attempt of a write to the page, in one sentence', () => {
+    const text = instructions('es', 'Europe/Madrid');
+    expect(text).toMatch(/^Leave out of `input` the key .*`client_message_id`.*: this page puts it.*\.$/m);
+  });
+
+  it('say that an app that is off is said, with where it is turned on, and not done through another app', () => {
+    const text = instructions('es', 'Europe/Madrid');
+    expect(text).toMatch(/^The line `Apps off` .*is off.*Apps › Add apps \(`\/apps#all`\).*do not do it with another app\.$/m);
+  });
+
+  it.each([
+    ['es', 'Spanish'],
+    ['en', 'English'],
+  ])('end with the language of the person alone in the last paragraph (%s)', (language, name) => {
+    expect(instructions(language, 'Europe/Madrid').split('\n\n').at(-1)).toBe(`Always answer in the person's language: ${name}.`);
+  });
+});

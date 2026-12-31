@@ -35,6 +35,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
 import { type ProviderAnswer as Answer, call, calls, handedOver, text, type Asked } from './provider-answer';
+import { withoutManual } from './provider-manual';
 import { noteAnswer } from './provider-note';
 import { refusal } from './provider-refusals';
 
@@ -376,8 +377,8 @@ function offerAnswer({ question }: Conversation): Answer | undefined {
   const offer = /E2E-OFFER (.+)$/m.exec(question);
   if (!offer) return undefined;
   const lines = offer[1].split(' | ');
-  // A question that hears the list already given is an answer to it.
-  return question.includes(lines.slice(0, 2).join('\n  ')) ? undefined : text(lines.join('\n'));
+  // A question that hears the list already given, outside its own marker, is an answer to it.
+  return question.replace(offer[0], '').includes(lines.slice(0, 2).join('\n  ')) ? undefined : text(lines.join('\n'));
 }
 
 /** The markers that ask for one write by what the question says. */
@@ -468,7 +469,7 @@ export async function startProvider(port: number): Promise<Provider> {
       });
     }
     if (path === '/v1/chat/completions') {
-      const answer = handedOver(answerTo((body?.messages as Message[] | undefined) ?? []), body?.tools);
+      const answer = handedOver(answerTo(withoutManual((body?.messages as Message[] | undefined) ?? [])), body?.tools);
       if (answer.status !== 200) return json(answer.status, { error: { message: 'e2e: the provider is down' } });
       response.writeHead(200, { 'Content-Type': 'text/event-stream' });
       for (const frame of answer.frames) {

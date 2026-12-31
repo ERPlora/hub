@@ -49,7 +49,8 @@ GUEST_BOOKS = frozenset({"online", "whatsapp"})
 D_BOOKING_PHONE = (
     "The guest's phone as typed; with no customer chosen, the live card with this number is used, or one is created "
     "with the guest's name. Alone, it names the guest by that card; with none, ask the guest's name (a guest booking "
-    "herself online or by WhatsApp is booked under her phone)."
+    "herself online or by WhatsApp is booked under her phone). Needed unless the restaurant turned it off, when no "
+    "customer card with a phone is chosen: ask for it."
 )
 D_ON_BEHALF_OF = (
     "Only for a channel acting for the guest herself (WhatsApp): her customer card. The reservation must be hers; "
@@ -108,6 +109,11 @@ class ReservationListIn(PageIn):
     )
     status: Status | None = Field(
         None, description="Only the reservations in this status."
+    )
+    upcoming: bool = Field(
+        False,
+        description="True: only the ones still to come that can be changed or cancelled: pending or confirmed, and not "
+        "past their time by more than the book's no-show window.",
     )
     table_id: UUID | None = Field(
         None, description="Only the reservations of this table."

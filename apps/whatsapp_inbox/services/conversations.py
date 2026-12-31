@@ -12,6 +12,7 @@ from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.queries.conversations import conversation_out, find_conversation, profile_name
 from apps.whatsapp_inbox.schemas.conversations import AssignIn, ConversationOut, FlaggedOut, LinkCustomerIn, SetStatusIn
 from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
+from base.services import auto_reply
 from base.services.assignees import assignee, check_assignment, give
 
 from .writes import _save
@@ -92,7 +93,9 @@ def assign(ctx: OperationContext, data: AssignIn) -> dict:
         only_if_unassigned=data.only_if_unassigned,
     )
     if conversation.assigned_to_id != target:
-        _save(conversation, *give(ctx, conversation, person, at=clock.now()))
+        now = clock.now()
+        paused = auto_reply.pause_for_person(ctx, conversation, at=now) if person is not None else ()
+        _save(conversation, *give(ctx, conversation, person, at=now), *paused)
         record_event(
             ctx,
             events.ASSIGNED,
@@ -133,7 +136,8 @@ def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
     if conversation.status != data.status:
         conversation.status = data.status
         conversation.needs_attention = False
-        _save(conversation, "status", "needs_attention")
+        resumed = auto_reply.resume(conversation) if data.status == Conversation.Status.CLOSED else ()
+        _save(conversation, "status", "needs_attention", *resumed)
         record_event(
             ctx,
             events.STATUS_CHANGED,

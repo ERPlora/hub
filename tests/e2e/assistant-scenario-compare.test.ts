@@ -26,6 +26,7 @@ const row = (scenario: string, changes: Partial<ScenarioRow> = {}): ScenarioRow 
   invented: 0,
   avoidableAsks: 0,
   moveKind: null,
+  saidCannot: null,
   ask: { said: null, firstMove: 'writes', writesBeforeClear: [], right: null },
   ownerMessages: 3,
   endedBy: 'done',
@@ -39,6 +40,10 @@ const row = (scenario: string, changes: Partial<ScenarioRow> = {}): ScenarioRow 
   cards: [],
   errors: [],
   transcript: [],
+  mode: 'server',
+  rounds: 3,
+  describes: 0,
+  apiErrors: {},
   ...changes,
 });
 
@@ -195,6 +200,37 @@ describe('renderScenarios', () => {
 
   it('is empty without scenario reports', () => {
     expect(renderScenarios([])).toBe('');
+  });
+});
+
+describe('the two modes of the assistant', () => {
+  const inMode = (mode: 'server' | 'browser', rows: ScenarioRow[]): BenchReport => {
+    const kept = report('m1', rows);
+    return { ...kept, meta: { ...kept.meta, run: `r-${mode}`, mode } };
+  };
+  const server = inMode('server', [row('s01'), row('s02', { done: false, fraction: 0.5, rounds: 5 })]);
+  const browser = inMode('browser', [
+    row('s01', { mode: 'browser', rounds: 6, describes: 2, apiErrors: { invalid_payload: 2 } }),
+    row('s02', { mode: 'browser', rounds: 4, describes: 1, apiErrors: { invalid_payload: 1, permission_denied: 1 } }),
+    row('s03', { mode: 'browser', status: 'not_runnable', why: 'x', rounds: null, describes: null, apiErrors: null }),
+  ]);
+
+  it('puts the same model in each mode side by side, with its rounds, definitions and API errors', () => {
+    const [onServer, onBrowser] = summarizeScenarios([server, browser]);
+    expect(onServer).toMatchObject({ label: 'm1 · server', meanRounds: 4, describes: 0, apiErrors: {} });
+    expect(onBrowser).toMatchObject({ label: 'm1 · browser', meanRounds: 5, describes: 3, apiErrors: { invalid_payload: 3, permission_denied: 1 } });
+    const text = renderScenarios([server, browser]);
+    expect(text).toContain('## m1 · browser');
+    expect(text).toContain('- Wire: 5.0 rounds per job · 3 definitions asked for · 4 API errors (invalid_payload 3, permission_denied 1)');
+    expect(text).toContain('| Scenario | m1 · server | m1 · browser |');
+    expect(text).toContain('| s02 | 50 % | done |');
+  });
+
+  it('reads a report kept from before the modes as the server\'s, with no wire line', () => {
+    const old = report('m0', [row('s01', { rounds: undefined, describes: undefined, apiErrors: undefined } as unknown as Partial<ScenarioRow>)]);
+    const [summary] = summarizeScenarios([old]);
+    expect(summary).toMatchObject({ label: 'm0', meanRounds: null, describes: 0, apiErrors: {} });
+    expect(renderScenarios([old])).not.toContain('- Wire:');
   });
 });
 

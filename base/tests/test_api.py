@@ -93,6 +93,7 @@ def test_the_spas_route_map_names_every_base_route():
     from base.tests.test_api_docs import API_DOC_ROUTES as API_DOCS
     from base.tests.test_api_health import HEALTH_ROUTES as HEALTH
     from base.tests.test_api_help import HELP_ROUTES as HELP
+    from base.tests.test_api_operations import OPERATION_ROUTES as OPERATIONS
     from base.tests.test_api_release_notes import RELEASE_NOTE_ROUTES as RELEASE_NOTES
     from base.tests.test_approvals import APPROVAL_ROUTES as APPROVALS
     from base.tests.test_files_api import ROUTES as FILES
@@ -131,6 +132,7 @@ def test_the_spas_route_map_names_every_base_route():
         ("GET", "/api/system/status", "base.system.status"),
         ("GET", "/api/system/events", "base.event.list"),
         ("GET", "/api/system/failed-events", "base.failed_event.list"),
+        ("GET", "/api/system/failed-events/detail", "base.failed_event.detail"),
         ("POST", "/api/system/failed-events/retry", "base.failed_event.retry"),
         ("POST", "/api/system/failed-events/retry_all", "base.failed_event.retry_all"),
         ("POST", "/api/system/failed-events/discard", "base.failed_event.discard"),
@@ -139,6 +141,7 @@ def test_the_spas_route_map_names_every_base_route():
         ("POST", "/api/assistant/turn", "base.assistant.turn"),
         ("GET", "/api/assistant/usage", "base.assistant.usage"),
         ("POST", "/api/assistant/report", "base.assistant.report"),
+        ("POST", "/api/assistant/browser/turn", "base.assistant.browser_turn"),
         ("POST", "/api/saas-pass", "base.saas_pass.create"),
         # «Download» of every list (BASE-F138).
         ("GET", "/api/lists/export", "base.list.export"),
@@ -146,7 +149,7 @@ def test_the_spas_route_map_names_every_base_route():
         (method, f"/api{path}", op)
         for method, path, op in (
             WAY_IN | PEOPLE | KEYS | APPROVALS | API_DOCS | LOCATIONS | CATALOG_IMAGES | HELP | HEALTH | RELEASE_NOTES
-            | SUPPORT_CHAT | QR_CARDS
+            | SUPPORT_CHAT | QR_CARDS | OPERATIONS
         )
     }
 
@@ -159,6 +162,7 @@ DATA_ROUTES = {
     ("POST", "/api/settings/data/blueprints/import", "base.blueprint.import"),
     ("GET", "/api/settings/data/export", "base.blueprint.export"),
     ("GET", "/api/settings/data/imports", "base.import.list"),
+    ("GET", "/api/settings/data/imports/detail", "base.import.detail"),
     ("POST", "/api/settings/data/imports/undo", "base.import.undo"),
     ("GET", "/api/settings/data/datasets", "base.dataset.list"),
     ("POST", "/api/settings/data/reset", "base.hub.reset"),

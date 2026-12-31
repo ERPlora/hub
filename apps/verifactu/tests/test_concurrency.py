@@ -12,7 +12,7 @@ from django.db import connections
 
 from apps.verifactu import gateway
 from apps.verifactu.models.records import Record
-from apps.verifactu.tests.conftest import HUB_DB_COMMITTED, answering, manual, run
+from apps.verifactu.tests.conftest import HUB_DB_COMMITTED, answering, manual, run, sendings_lost
 from base.tenancy.context import current_alias
 from base.tenancy.tests.concurrency import at_once
 
@@ -136,7 +136,8 @@ def test_a_chain_held_too_long_leaves_the_document_pending_and_its_reaction_seal
 
 def test_two_passes_at_once_never_send_the_same_chain_twice(settings, monkeypatch):
     settings.VERIFACTU_GATEWAY_URL = "http://saas.internal:8001"
-    tickets(3)  # each emission seals its record
+    with sendings_lost(monkeypatch):
+        tickets(3)  # each emission seals its record
     calls = []
     accept = answering()
 

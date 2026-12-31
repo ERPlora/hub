@@ -1094,14 +1094,14 @@ holds only for what the card showed: if before confirming another one matches wh
 and the new card comes up. That lookup asks for the same permission as the action, never the one to see the agenda.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:a21ed77e4fc1 -->
+<!-- from WORKBOOK.md sha256:e1e42ca339ef -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The appointments of a range of days, by professional, state, customer or search, in pages (up to 100) | see appointments (all or their own) | F01–F11, F27 | `appointment.appointment.list` |
 | A whole appointment (the customer's phone and email, only to whoever sees the customers' contact details) | see appointments | F04, F10, F22 | `appointment.appointment.get` |
 | The history of an appointment | see appointments | F10 | `appointment.appointment.history` |
-| A customer's last appointments, with notes | see appointments | F20 | `appointment.appointment.list_for_customer` |
+| A customer's last appointments, with notes, or only the ones still standing | see appointments | F20 | `appointment.appointment.list_for_customer` |
 | How many upcoming appointments use a service | see appointments | F26 | `appointment.appointment.count_active_for_service` |
 | How many customers' bookings are waiting for confirmation | see appointments | F03, F18 | `appointment.appointment.count_to_confirm` |
 | What the customer booked or cancelled by themselves in the last 24 hours, the newest first | see appointments (all or their own) | F28 | `appointment.appointment.notices` |
@@ -1146,12 +1146,12 @@ Cancelling, marking as no-show, charging and deleting are **high risk** for the 
 confirmation before doing them.
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:e39dcab4db83 -->
+<!-- from WORKBOOK.md sha256:1313227f6a8e -->
 
 | Event | When | What it carries |
 |---|---|---|
 | `appointment.appointment.created` | Booking (one per appointment of the batch and of the series) | The appointment, its number, the customer (with their name, emptied when their data are erased), the professional and its time |
-| `appointment.appointment.confirmed`, `.started`, `.completed`, `.marked_no_show`, `.cancelled`, `.deleted` | Each change of state | The appointment |
+| `appointment.appointment.confirmed`, `.started`, `.completed`, `.marked_no_show`, `.cancelled`, `.deleted` | Each change of state | The appointment; `confirmed`, also `by_customer` when it is born confirmed because the customer booked it |
 | `appointment.appointment.restored` | A deleted appointment comes back to the agenda (recovering from a separate copy) | The appointment |
 | `appointment.appointment.rescheduled` | Moving (time, professional or services) | The appointment, the new time and the new professional |
 | `appointment.appointment.updated` | Changing notes or contact details | The appointment |

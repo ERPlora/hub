@@ -22,6 +22,7 @@ const BOOKING = 'whatsapp_inbox/appointment_from_whatsapp';
 const BOOKING_NOTICE = 'whatsapp_inbox/appointment_confirmed';
 const TABLE = 'whatsapp_inbox/reservation_from_whatsapp';
 const TABLE_NOTICE = 'whatsapp_inbox/reservation_confirmed';
+const QUESTIONS = 'whatsapp_inbox/questions_from_whatsapp';
 
 const OWNER: SessionMe = {
   ...ADMIN,
@@ -61,7 +62,7 @@ function recipe(ref: string, installed: Installed = null) {
 }
 
 function shelf(installed: Record<string, Installed> = {}, setAside: { ref: string; apps: string[] }[] = []) {
-  const refs = [BOOKING, BOOKING_NOTICE, TABLE, TABLE_NOTICE].filter((ref) => !setAside.some((item) => item.ref === ref));
+  const refs = [BOOKING, BOOKING_NOTICE, TABLE, TABLE_NOTICE, QUESTIONS].filter((ref) => !setAside.some((item) => item.ref === ref));
   return {
     recipes: refs.map((ref) => recipe(ref, installed[ref] ?? null)),
     set_aside: setAside.map(({ ref, apps }) => ({
@@ -108,7 +109,7 @@ function commands(page: Awaited<ReturnType<typeof mount>>): string[] {
     });
 }
 
-const card = (page: Awaited<ReturnType<typeof mount>>, which: 'appointments' | 'tables') =>
+const card = (page: Awaited<ReturnType<typeof mount>>, which: 'appointments' | 'tables' | 'questions') =>
   page.find(`whatsapp-inbox-autoreply-${which}`);
 
 describe('the cards', () => {
@@ -203,7 +204,7 @@ describe('turning one on (F14, F15)', () => {
     expect(mocks.confirm).toHaveBeenCalledWith(
       expect.objectContaining({
         message:
-          'WhatsApp will answer by itself: it checks the free times, books, moves or cancels the appointment of the customer who writes once you say yes, and answers her. Turn it on?',
+          'WhatsApp will answer by itself: it checks the free times, books, moves or cancels the appointment of the customer who writes once you say yes, and answers her. It also answers her questions about your business. Turn it on?',
         confirmLabel: 'Turn on',
         cancelLabel: 'Not now',
       }),
@@ -268,6 +269,39 @@ describe('turning one on (F14, F15)', () => {
     const page = await mount({ recipes: shelf(), api: denied });
     await click(page.find('whatsapp-inbox-autoreply-appointments-on').element);
     expect(page.find('whatsapp-inbox-autoreply-appointments-error').text()).toBe('Only an owner or an admin can turn it on.');
+  });
+});
+
+describe('answering questions only (F42)', () => {
+  it('shows without Citas nor Reservas, and turns on its answer alone, with no choice of how bookings confirm', async () => {
+    mocks.confirm.mockResolvedValue(true);
+    const session = { ...OWNER, apps: OWNER.apps.filter((app) => app.label === 'flow') };
+    const page = await mount({ session, recipes: shelf(), api: api() });
+    expect(card(page, 'questions').text()).toContain('Answer questions');
+    await click(page.find('whatsapp-inbox-autoreply-questions-on').element);
+    expect(commands(page)).toEqual([`enable ${QUESTIONS}`]);
+    await page.result(RECIPES, shelf({ [QUESTIONS]: { enabled: true } }), {}, 2);
+    expect(page.find('whatsapp-inbox-autoreply-questions-done').text()).toBe(
+      'Done. Write to yourself from another phone: “what time do you open?”.',
+    );
+    expect(page.find('whatsapp-inbox-autoreply-questions-confirm').exists()).toBe(false);
+  });
+
+  it('turns off whichever answer was on, with its notice, and says which', async () => {
+    mocks.confirm.mockResolvedValue(true);
+    const page = await mount({ recipes: shelf({ [TABLE]: { enabled: true }, [TABLE_NOTICE]: { enabled: true } }), api: api() });
+    await click(page.find('whatsapp-inbox-autoreply-questions-on').element);
+    expect(mocks.confirm.mock.calls[0][0].consequences).toEqual([
+      'Only one automatic answer can answer on your number: turning this one on turns “Book a table” off.',
+    ]);
+    expect(commands(page)).toEqual([`disable ${TABLE_NOTICE}`, `disable ${TABLE}`, `enable ${QUESTIONS}`]);
+  });
+
+  it('goes off when a booking answer is turned on', async () => {
+    mocks.confirm.mockResolvedValue(true);
+    const page = await mount({ recipes: shelf({ [QUESTIONS]: { enabled: true } }), api: api() });
+    await click(page.find('whatsapp-inbox-autoreply-appointments-on').element);
+    expect(commands(page)).toEqual([`disable ${QUESTIONS}`, `enable ${BOOKING}`, `enable ${BOOKING_NOTICE}`]);
   });
 });
 

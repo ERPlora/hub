@@ -384,7 +384,7 @@
       "producerNif": "Producer tax ID",
       "systemName": "System name",
       "systemId": "System code",
-      "version": "Installed version",
+      "version": "Invoicing system version",
       "installation": "Installation number",
       "onlyVerifactu": "VERI*FACTU only",
       "multiOt": "Can serve several taxpayers",

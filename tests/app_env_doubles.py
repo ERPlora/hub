@@ -31,6 +31,8 @@ PROD = {
         "VERIFACTU_PRODUCTION_ENABLED": "true",
         "VERIFACTU_ERPLORA_ROUTE_ENABLED": "false",
         "RECAPTCHA_ENABLED": "true",
+        "ASSISTANT_BROWSER_HUBS": "*",
+        "ASSISTANT_SERVER_CHAT_ENABLED": "false",
     },
     "worker": {
         "PLATFORM_HUB_SLUG": "erp",
@@ -44,6 +46,9 @@ PRE = {
         "VERIFACTU_PRODUCTION_ENABLED": "false",
         "VERIFACTU_ERPLORA_ROUTE_ENABLED": "false",
         "RECAPTCHA_ENABLED": "false",
+        "ASSISTANT_BROWSER_HUBS": "*",
+        "ASSISTANT_CATALOG_HUBS": "*",
+        "ASSISTANT_SERVER_CHAT_ENABLED": "false",
     },
     "worker": {
         "PLATFORM_HUB_SLUG": "erp",

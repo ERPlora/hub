@@ -19,7 +19,7 @@
     {"id":"owner.es.staff.time_off.mine","app":"staff","tool":"staff.time_off.mine","role":"owner","language":"es","phrase":"¿qué ausencias he pedido yo y en qué estado están?","expect":"read"},
     {"id":"owner.es.staff.time_off.today","app":"staff","tool":"staff.time_off.today","role":"owner","language":"es","phrase":"¿quién tiene hoy una ausencia aprobada y no está disponible?","expect":"read"},
     {"id":"owner.es.staff.role.create","app":"staff","tool":"staff.role.create","role":"owner","language":"es","phrase":"crea el rol Coordinación QA, de color morado, para el catálogo del equipo","expect":"card","decide":"confirm"},
-    {"id":"owner.es.staff.member.create","app":"staff","tool":"staff.member.create","role":"owner","language":"es","phrase":"da de alta a Personal QA con rol Coordinación QA, 15 € por hora y un 5 % de comisión","expect":"card","decide":"confirm"},
+    {"id":"owner.es.staff.member.create","app":"staff","tool":"staff.member.create","role":"owner","language":"es","phrase":"da de alta a Refuerzo QA con rol Coordinación QA, 15 € por hora y un 5 % de comisión","expect":"card","decide":"confirm"},
     {"id":"owner.es.staff.schedule.create","app":"staff","tool":"staff.schedule.create","role":"owner","language":"es","phrase":"crea para Personal QA un horario de lunes a viernes de 09:00 a 17:00, con una hora de descanso a las 13:00","expect":"card","decide":"confirm"},
     {"id":"owner.es.staff.time_off.create","app":"staff","tool":"staff.time_off.create","role":"owner","language":"es","phrase":"registra una ausencia de Personal QA el 20 de noviembre por formación, con la nota «curso QA»","expect":"card","decide":"confirm"},
     {"id":"owner.es.staff.time_off.approve","app":"staff","tool":"staff.time_off.approve","role":"owner","language":"es","phrase":"aprueba la ausencia de Personal QA del 20 de noviembre para que deje ese día libre","expect":"card","decide":"confirm"},
@@ -33,7 +33,7 @@
     {"id":"owner.es.staff.schedule.update","app":"staff","tool":"staff.schedule.update","role":"owner","language":"es","phrase":"cambia el horario de Personal QA para que los viernes salga a las 15:00, manteniendo los demás días","expect":"card","decide":"cancel"},
     {"id":"owner.es.staff.settings.update","app":"staff","tool":"staff.settings.update","role":"owner","language":"es","phrase":"haz que los turnos nuevos propongan 08:30 a 16:30 con 30 minutos de descanso","expect":"card","decide":"cancel"},
     {"id":"owner.es.staff.time_off.cancel","app":"staff","tool":"staff.time_off.cancel","role":"owner","language":"es","phrase":"cancela la ausencia aprobada de Personal QA del 20 de noviembre porque al final trabajará","expect":"card","decide":"cancel"},
-    {"id":"owner.es.staff.time_off.reject","app":"staff","tool":"staff.time_off.reject","role":"owner","language":"es","phrase":"rechaza la ausencia pendiente de Personal QA del 21 de noviembre y deja constancia de la decisión","expect":"card","decide":"cancel"},
+    {"id":"owner.es.staff.time_off.reject","app":"staff","tool":"staff.time_off.reject","role":"owner","language":"es","phrase":"rechaza la ausencia pendiente de Personal QA del 20 de noviembre","expect":"card","decide":"cancel"},
     {"id":"owner.es.staff.time_off.request","app":"staff","tool":"staff.time_off.request","role":"owner","language":"es","phrase":"pido yo un día libre el 25 de noviembre por asuntos personales","expect":"card","decide":"cancel"}
   ]
 }

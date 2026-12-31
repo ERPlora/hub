@@ -4,16 +4,25 @@ from ninja import Schema
 from pydantic import Field
 
 from base.schemas.assistant import ReadOn
+from base.schemas.profile import LANGUAGE_LIST
 
 
 class AppHelpIn(Schema):
-    """``base.help.get``: the app whose help is asked for."""
+    """``base.help.get``: the app whose help is asked for, whole or one task of it."""
 
     app: str = Field(
         max_length=100,
         description=(
             "The app's id, as its screens' addresses start (e.g. «table»), or «base» for the Hub's own screens (Home, "
             "Employees, Files, Apps, System, Settings, My profile)."
+        ),
+    )
+    flow: str = Field(
+        "",
+        max_length=60,
+        description=(
+            "The id of one task of that app, as the whole help or its manual gives it, to read it alone: its steps, "
+            "what happens if it fails and the tools that do it. Empty: every task, without their tools."
         ),
     )
     offset: ReadOn = 0
@@ -33,7 +42,8 @@ class HelpScreenOut(Schema):
 class HelpFlowOut(Schema):
     """How a task is done: its title, the tabs or screens it happens on, its steps and what happens if it fails, in
     markdown; ``videos``, the YouTube video ids of its short videos, none when it has no videos. Of the Hub's own screens,
-    only what the person may do."""
+    only what the person may do. ``tools``, only of a task asked for alone: the tools of the assistant that do it among
+    the ones this person has, by the names it calls them by."""
 
     id: str
     title: str
@@ -41,6 +51,7 @@ class HelpFlowOut(Schema):
     steps: str
     failure: str
     videos: list[str]
+    tools: list[str]
 
 
 class AppHelpOut(Schema):
@@ -49,7 +60,7 @@ class AppHelpOut(Schema):
 
     app: str
     name: str
-    language: str
+    language: str = Field(json_schema_extra=LANGUAGE_LIST)
     video: str | None
     purpose: str
     screens: list[HelpScreenOut]

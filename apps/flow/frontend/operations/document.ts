@@ -1,5 +1,6 @@
 // Types of apps/flow/schemas/triggers.py and steps.py for the SDK: an automation's document, when it starts and
 // what it does, with the comparisons both make; what they follow, in ./fields.ts.
+import type { Weekday } from '../../../../frontend/sdk-types';
 import type { QuestionRole } from './fields';
 
 export type Operator = 'eq' | 'neq' | 'in' | 'exists' | 'contains' | 'gt' | 'gte' | 'lt' | 'lte';
@@ -15,8 +16,7 @@ export interface ScheduleTrigger {
   kind: 'schedule';
   every: 'day' | 'week' | 'month';
   time: string;
-  /** 0 = Monday … 6 = Sunday. */
-  weekday?: number | null;
+  weekday?: Weekday | null;
   day?: number | null;
 }
 export interface AtTrigger {
@@ -93,6 +93,10 @@ export interface AssistantStep extends StepOptions {
   /** Data a tool always gets, `{tool: {input: value}}`, filled in when it runs: the assistant never sees them nor
    *  changes them. Absent: none. */
   pinned?: Record<string, Record<string, unknown>>;
+  /** With `ask`: what tells whoever asked for a change that it waits for a yes, brought by an app's own automation. */
+  waiting?: { operation: string; params: Record<string, unknown>; said: string; unanswered?: { operation: string; params: Record<string, unknown> } };
+  /** More data it hands over beside its answer, `{name: what to write in it}`, brought by an app's own automation. */
+  also?: Record<string, string>;
   /** `ask`: a change waits for a yes in «Waiting for your answer»; `auto`: it makes it on its own. */
   mode: 'ask' | 'auto';
   /** Most turns: 1 to 10. */

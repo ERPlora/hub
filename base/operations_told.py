@@ -1,0 +1,200 @@
+"""What a model is told of the catalogue of operations: its index and the contracts of an app's.
+
+Only the operations with a route of the API exist here. The files are the ones ``manage.py collect_operations`` writes
+when the image is built (``base.operations_catalog``), so each one is read once per process.
+"""
+
+import json
+import re
+from collections.abc import Collection, Iterable
+from functools import cache, cached_property
+from pathlib import Path
+
+from django.conf import settings
+from live.errors import NotFound, OperationError
+
+from base.operations_catalog import INDEX
+
+#: The most characters of contracts told at once.
+MAX_CHARS = 32_000
+#: The most characters of what an operation is for, as the app's other operations are listed.
+MAX_PURPOSE = 160
+TOO_LONG = "Too long to tell at once: name fewer operations to read their contracts."
+HELP_NOTE = "[help]: the app has a help, which `base.help.get` reads with the app's id."
+#: Each says data or a value, never a schema.
+_VALUES = frozenset(
+    "$ref type format description enum const default examples required minimum maximum exclusiveMinimum exclusiveMaximum"
+    " multipleOf minLength maxLength pattern minItems maxItems uniqueItems minProperties maxProperties readOnly writeOnly"
+    " deprecated contentEncoding contentMediaType".split()
+)
+#: Each holds a schema or a list of them.
+_SCHEMAS = frozenset(
+    "items prefixItems contains additionalProperties propertyNames anyOf oneOf allOf not if then else".split()
+)
+#: Each holds schemas by the name of what they say.
+_BY_NAME = frozenset({"properties", "patternProperties", "$defs"})
+_GROUPED = re.compile(r"([\w.]+)\((.*)\)")
+_SENTENCE_END = re.compile(r"\.(?=\s|$)")
+
+
+@cache
+def _catalog(directory: Path) -> Catalog:
+    return Catalog(directory)
+
+
+def current() -> Catalog:
+    """The catalogue of this image, the same one while the process lives."""
+    return _catalog(settings.OPERATIONS_CATALOG_DIR)
+
+
+class Catalog:
+    def __init__(self, directory: Path) -> None:
+        self.directory = directory
+        #: The contracts read so far, as text, which takes far less memory than what it says.
+        self._read: dict[str, dict[str, str]] = {}
+
+    @cached_property
+    def _apps(self) -> dict[str, dict[str, bool]]:
+        """The operations with a route of each app, sorted, and whether each one writes."""
+        return {
+            app: {
+                f"{app}.{entity}.{action}": action in actions["writes"]
+                for entity, actions in entities.items()
+                for action in sorted({*actions["reads"], *actions["writes"]} - {*actions["without_route"]})
+            }
+            for app, entities in self._file(INDEX).items()
+        }
+
+    def index(self, apps: Collection[str], *, helped: Collection[str]) -> str:
+        """A line per app of ``apps``, ``customer: customer(list, create!); group(list)``: its operations by entity, with
+        ``!`` on a write and ``[help]`` on the apps of ``helped``."""
+        told = [app for app, operations in self._apps.items() if app in apps and operations]
+        lines = [self._line(app) + (" [help]" if app in helped else "") for app in told]
+        return "\n".join([HELP_NOTE, *lines] if any(app in helped for app in told) else lines)
+
+    def _line(self, app: str) -> str:
+        entities: dict[str, list[str]] = {}
+        for name in self._marked(app):
+            _, entity, action = name.split(".")
+            entities.setdefault(entity, []).append(action)
+        return f"{app}: " + "; ".join(f"{entity}({', '.join(actions)})" for entity, actions in entities.items())
+
+    def _marked(self, app: str) -> list[str]:
+        return [f"{name}!" if writes else name for name, writes in self._apps[app].items()]
+
+    def describe(self, app: str, said: Iterable[str]) -> dict:
+        """The contracts of the operations of ``app`` that ``said`` names, all of them when it names none, and its other
+        operations to choose from, each with what it is for: the model reads it before doing in several writes what one
+        of them does at once. When the contracts are too long to tell at once, or no name is one, only the others."""
+        if app not in self._apps:
+            raise NotFound(f'There is no app "{app}" in the index.', code="base.operations_app_missing")
+        contracts = self._contracts(app)
+        names, notes = _meant(app, said, list(contracts))
+        if len(names) > 1 and sum(len(contracts[name]) for name in names) > MAX_CHARS:
+            names, notes = [], [*notes, TOO_LONG]
+        told = {name: json.loads(contracts[name]) for name in names}
+        others = [name for name in self._apps[app] if name not in told]
+        return {"operations": told, "notes": notes, "choose_from": [self._offered(app, name) for name in others]}
+
+    def _offered(self, app: str, name: str) -> str:
+        """``name`` as the index marks it, followed by what it is for when its description says it."""
+        marked = f"{name}!" if self._apps[app][name] else name
+        purpose = _purpose(json.loads(self._contracts(app)[name])["description"])
+        return f"{marked} — {purpose}" if purpose else marked
+
+    def _contracts(self, app: str) -> dict[str, str]:
+        if app not in self._read:
+            written = self._file(f"{app}.json")
+            self._read[app] = {
+                name: json.dumps(_told(written[name]), ensure_ascii=False, separators=(",", ":"))
+                for name in self._apps[app]
+            }
+        return self._read[app]
+
+    def _file(self, name: str) -> dict:
+        try:
+            return json.loads((self.directory / name).read_bytes())
+        except FileNotFoundError as error:
+            raise OperationError(
+                "The catalogue of the operations is not written here: run `manage.py collect_operations`.",
+                code="base.operations_catalog_missing",
+                status=503,
+            ) from error
+
+
+def _purpose(description: str) -> str:
+    """The first sentence of the first paragraph of ``description``, on one line of at most ``MAX_PURPOSE``
+    characters."""
+    paragraph = " ".join(description.split("\n\n", 1)[0].split())
+    end = _SENTENCE_END.search(paragraph)
+    sentence = paragraph[: end.end()] if end else paragraph
+    return sentence if len(sentence) <= MAX_PURPOSE else sentence[: MAX_PURPOSE - 1].rstrip() + "…"
+
+
+def _told(contract: dict) -> dict:
+    """The contract without its name, which is its key, nor its permission, which the API decides."""
+    kept = {key: value for key, value in contract.items() if key not in ("name", "permission")}
+    return kept | {side: _plain(contract[side]) for side in ("input", "output")}
+
+
+def _plain(schema: object, named: str | None = None) -> object:
+    """``schema``, of the datum ``named`` when it is one's, with only the keywords of JSON Schema: the schemas also carry
+    marks for the Hub's own code. Of the titles, only those that say more than a name of the code."""
+    if isinstance(schema, list):
+        return [_plain(one) for one in schema]
+    if not isinstance(schema, dict):
+        return schema
+    kept = {}
+    for key, value in schema.items():
+        if key in _VALUES or (key == "title" and named is not None and value != _automatic_title(named)):
+            kept[key] = value
+        elif key in _SCHEMAS:
+            kept[key] = _plain(value)
+        elif key in _BY_NAME:
+            kept[key] = {name: _plain(one, name if key == "properties" else None) for name, one in value.items()}
+    return kept
+
+
+def _automatic_title(name: str) -> str:
+    """The title pydantic gives a datum that declares none."""
+    return name.title().replace("_", " ").strip()
+
+
+def _meant(app: str, said: Iterable[str], names: list[str]) -> tuple[list[str], list[str]]:
+    """The operations of ``names`` that ``said`` means, and a note on each name that is none or may be several."""
+    asked = [name.removesuffix("!") for one in said for name in _spelled_out(one)]
+    if not asked:
+        return names, []
+    found: dict[str, None] = {}
+    notes = []
+    for name in asked:
+        meant, ambiguous = _operations_said(app, name, names)
+        if ambiguous:
+            notes.append(f'"{name}" may be {", ".join(meant)}: name one of them.')
+        elif meant:
+            found |= dict.fromkeys(meant)
+        else:
+            notes.append(f"Not an operation of this app: {name}")
+    return list(found), notes
+
+
+def _spelled_out(said: str) -> list[str]:
+    """Names as the index groups the actions of an entity, ``order(list, create!)``, are one name per action."""
+    grouped = _GROUPED.fullmatch(said.strip())
+    if grouped is None:
+        return [said.strip()]
+    entity, actions = grouped.groups()
+    return [f"{entity}.{action.strip()}" for action in actions.split(",")]
+
+
+def _operations_said(app: str, name: str, names: list[str]) -> tuple[list[str], bool]:
+    """The operations ``name`` means and whether it may be only one of them: a name of the index with or without its
+    app, an entity alone, which is all its operations, or an action that only one of its entities has."""
+    for full in (name, f"{app}.{name}"):
+        if full in names:
+            return [full], False
+    word = name.removeprefix(f"{app}.")
+    if of_entity := [one for one in names if one.split(".")[1] == word]:
+        return of_entity, False
+    with_action = [one for one in names if one.split(".")[2] == word]
+    return with_action, len(with_action) > 1

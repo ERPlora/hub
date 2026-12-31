@@ -61,6 +61,10 @@ TICKET_RECTIFIED = _(
     },
 )
 def substitute(ctx: OperationContext, data: SubstituteIn) -> dict:
+    """Give a customer the full invoice of their ticket (by its id or number): a full invoice (F3) that replaces it,
+    with the ticket's very figures. The ticket is not touched. It needs the customer's name, tax ID and
+    address: what is left out comes from their customer card, and one that neither gives refuses it, so ask the
+    customer for it before. A ticket has one full invoice: asking again answers it without issuing another."""
     card = _chosen_card(ctx, data)
     ticket = find_invoice(ctx, data.invoice_id, data.number, lock=True)
     refuse_platform_invoice(ticket)
