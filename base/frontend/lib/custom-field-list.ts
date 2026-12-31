@@ -25,6 +25,10 @@ export interface CustomFieldList<Row> {
   of: (record: CustomFieldsOfRecord | null) => CustomFieldValueOut[];
 }
 
+/** The table's own filters, without those by a custom field (`params` gives them as the server takes them). */
+export const withoutCustomFields = (filters: DataTableFilters): DataTableFilters =>
+  Object.fromEntries(Object.entries(filters).filter(([key]) => !key.startsWith(PREFIX)));
+
 export function useCustomFieldList<Row>(entity: string): CustomFieldList<Row> {
   const { t } = useBaseI18n();
   const { data } = useLive('base.record_field.list', { entity, is_active: true, sort: 'sort_order', limit: 100 });

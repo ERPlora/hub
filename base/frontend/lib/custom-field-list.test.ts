@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { flush, mountBase } from '../__tests__/mount-base';
-import { type CustomFieldList, useCustomFieldList } from './custom-field-list';
+import { type CustomFieldList, useCustomFieldList, withoutCustomFields } from './custom-field-list';
 
 const field = (id: string, field_type: string, options: string[] = []) => ({
   id, entity: 'customer.customer', name: id, field_type, options, is_required: false, sort_order: 0, is_active: true,
@@ -57,6 +57,10 @@ describe('useCustomFieldList', () => {
     const chosen: DataTableFilters = { 'field:size': 'M', 'field:vip': 'false', source: 'phone' };
     expect(s.list.params(chosen)).toEqual({ field_filters: ['size:M', 'vip:false'] });
     expect(s.list.params({ source: 'phone' })).toEqual({});
+  });
+
+  it('a list that passes its own filters as they are leaves these out', () => {
+    expect(withoutCustomFields({ 'field:size': 'M', source: 'phone' })).toEqual({ source: 'phone' });
   });
 
   it('gives a record its fields with what the list says it keeps, and a new one all of them empty', async () => {
