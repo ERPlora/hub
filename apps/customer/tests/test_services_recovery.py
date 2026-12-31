@@ -6,11 +6,11 @@ import pytest
 from django.utils import translation
 from live.errors import NotFound, PermissionDenied
 
+from base.events import CUSTOM_FIELD_CREATED
+from base.models.custom_fields import CustomField
 from apps.customer import events
 from apps.customer.models import (
     Activity,
-    CustomField,
-    CustomFieldValue,
     Customer,
     CustomerGroup,
     CustomerTag,
@@ -23,7 +23,7 @@ from apps.customer.schemas.fields import CustomerRefIn as RefIn
 from apps.customer.schemas.recovery import CustomerRecoverIn, CustomerRestoreIn
 from apps.customer.services.recovery import FIELD_INACTIVE_LEFT, FIELD_OPTION_LEFT, FIELD_TYPE_LEFT
 
-from .conftest import HUB_DB, NOW, card, clear_outbox, outbox, run, system
+from .conftest import HUB_DB, NOW, card, clear_outbox, custom_field, keep, outbox, run, system, values
 
 pytestmark = HUB_DB
 
@@ -109,7 +109,7 @@ def test_restore_gives_back_what_the_business_deleted_since_and_leaves_what_it_h
     # deleting her.
     kept = CustomerGroup.objects.create(name="Kept")
     known = CustomerTag.objects.create(name="Known")
-    size = CustomField.objects.create(name="Size", field_type="select", options=["S", "M"])
+    size = custom_field(name="Size", field_type="select", options=["S", "M"])
     ana = card("Ana", deleted_at=NOW, is_active=False)
     ana.groups.add(regulars)
     clear_outbox()
@@ -138,7 +138,7 @@ def test_restore_gives_back_what_the_business_deleted_since_and_leaves_what_it_h
     ]
     assert list(ana.tags.values_list("name", "color", "is_active")) == [("Regular", "success", True)]
     pet = CustomField.objects.get(name="Pet")
-    assert (pet.sort_order, list(ana.field_values.values_list("field_id", "value"))) == (2, [(pet.id, "Luna")])
+    assert (pet.sort_order, values(ana)) == (2, {"Pet": "Luna"})
     assert (CustomerGroup.objects.count(), CustomerTag.objects.count(), CustomField.objects.count()) == (4, 2, 2)
     names = [name for name, _ in outbox()]
     assert names[0] == events.CUSTOMER_RESTORED
@@ -150,7 +150,7 @@ def test_restore_gives_back_what_the_business_deleted_since_and_leaves_what_it_h
             events.CUSTOMER_GROUPS_CHANGED,
             events.TAG_CREATED,
             events.CUSTOMER_TAGS_CHANGED,
-            events.FIELD_CREATED,
+            CUSTOM_FIELD_CREATED,
         ]
     )
 
@@ -161,10 +161,10 @@ def test_restore_puts_the_card_in_what_the_business_made_again_by_name_and_keeps
     card comes back without it, and says so. Its own value kept is nothing left out."""
     vip = CustomerGroup.objects.create(name="vip")
     regular = CustomerTag.objects.create(name="REGULAR")
-    pet = CustomField.objects.create(name="Pet")
-    CustomField.objects.create(name="Size", is_active=False)
+    pet = custom_field(name="Pet")
+    custom_field(name="Size", is_active=False)
     ana = card("Ana", deleted_at=NOW, is_active=False)
-    CustomFieldValue.objects.create(customer=ana, field=pet, value="Max")
+    keep(ana, pet, "Max")
 
     back = restored_with(
         ana,
@@ -175,16 +175,16 @@ def test_restore_puts_the_card_in_what_the_business_made_again_by_name_and_keeps
 
     ana.refresh_from_db()
     assert (list(ana.groups.all()), list(ana.tags.all())) == ([vip], [regular])
-    assert list(ana.field_values.values_list("field_id", "value")) == [(pet.id, "Max")]
+    assert values(ana) == {"Pet": "Max"}
     assert (CustomerGroup.objects.count(), CustomerTag.objects.count(), CustomField.objects.count()) == (1, 1, 2)
-    assert [one.code for one in back.left_out] == ["customer.field_inactive"]
+    assert [one.code for one in back.left_out] == ["base.custom_field_inactive"]
     assert '"Size"' in back.left_out[0].message
 
 
 def test_restore_brings_the_card_back_without_a_value_its_field_no_longer_takes_and_says_why():
     """A field the business made again by hand with other options does not keep the card deleted: it comes back with
     all else that hung from it, without that value, and the output says which field and why."""
-    CustomField.objects.create(name="Size", field_type="select", options=["S", "L"])
+    custom_field(name="Size", field_type="select", options=["S", "L"])
     ana = card("Ana", deleted_at=NOW, is_active=False)
 
     back = restored_with(
@@ -199,9 +199,9 @@ def test_restore_brings_the_card_back_without_a_value_its_field_no_longer_takes_
     ana.refresh_from_db()
     assert (ana.deleted_at, ana.is_active) == (None, True)
     assert list(ana.tags.values_list("name", flat=True)) == ["Regular"]
-    assert list(ana.field_values.values_list("field__name", "value")) == [("Pet", "Luna")]
+    assert values(ana) == {"Pet": "Luna"}
     assert list(CustomField.objects.filter(name="Size").values_list("options", flat=True)) == [["S", "L"]]
-    assert [one.code for one in back.left_out] == ["customer.field_invalid_option"]
+    assert [one.code for one in back.left_out] == ["base.custom_field_invalid_option"]
     assert '"Size"' in back.left_out[0].message
 
 
@@ -216,7 +216,7 @@ def a_card_of_the_copy(**fields) -> CustomerRecoverIn:
 def test_recover_makes_the_card_with_its_groups_tags_and_values_by_the_screens_own_operations():
     vip = CustomerGroup.objects.create(name="VIP")
     vegan = CustomerTag.objects.create(name="Vegan")
-    size = CustomField.objects.create(name="Size", field_type="select", options=["S", "M"])
+    size = custom_field(name="Size", field_type="select", options=["S", "M"])
     clear_outbox()
 
     made = system(
@@ -245,7 +245,7 @@ def test_recover_makes_the_card_with_its_groups_tags_and_values_by_the_screens_o
     assert vegan in luis.tags.all()
     pet = CustomField.objects.get(name="Pet")
     assert (pet.field_type, pet.sort_order, pet.is_active) == ("text", 2, True)
-    assert sorted(luis.field_values.values_list("field_id", "value")) == sorted([(size.id, "M"), (pet.id, "Luna")])
+    assert luis.custom_data == {str(size.id): "M", str(pet.id): "Luna"}
     assert (CustomerGroup.objects.count(), CustomerTag.objects.count(), CustomField.objects.count()) == (2, 3, 2)
     # Each by its own operation, with its own event: the card's create, the group, tag and field it made again, and
     # the card's groups and tags set as its screen sets them.
@@ -260,7 +260,7 @@ def test_recover_makes_the_card_with_its_groups_tags_and_values_by_the_screens_o
             events.TAG_CREATED,
             events.TAG_UPDATED,
             events.CUSTOMER_TAGS_CHANGED,
-            events.FIELD_CREATED,
+            CUSTOM_FIELD_CREATED,
         ]
     )
 
@@ -296,7 +296,7 @@ def test_recover_without_anything_hanging_makes_the_card_as_its_create_does():
     made = system("customer.customer.recover", a_card_of_the_copy())
 
     luis = Customer.objects.get(pk=made.id)
-    assert (luis.groups.count(), luis.tags.count(), luis.field_values.count()) == (0, 0, 0)
+    assert (luis.groups.count(), luis.tags.count(), len(luis.custom_data)) == (0, 0, 0)
     assert outbox() == [(events.CUSTOMER_CREATED, {"id": str(luis.id)})]
     assert made.left_out == []
 
@@ -304,8 +304,8 @@ def test_recover_without_anything_hanging_makes_the_card_as_its_create_does():
 def test_recover_makes_the_card_without_a_value_its_field_no_longer_takes_and_says_why():
     """A value no longer one of its field's options, or no longer of its field's type, does not keep the card out: it
     is made with all else, without those values, and the output says each field and why, in the copy's order."""
-    CustomField.objects.create(name="Size", field_type="select", options=["S", "L"])
-    CustomField.objects.create(name="Shoe", field_type="number")
+    custom_field(name="Size", field_type="select", options=["S", "L"])
+    custom_field(name="Shoe", field_type="number")
     clear_outbox()
 
     made = system(
@@ -322,8 +322,8 @@ def test_recover_makes_the_card_without_a_value_its_field_no_longer_takes_and_sa
 
     luis = Customer.objects.get(pk=made.id)
     assert list(luis.tags.values_list("name", flat=True)) == ["Regular"]
-    assert list(luis.field_values.values_list("field__name", "value")) == [("Pet", "Luna")]
-    assert [one.code for one in made.left_out] == ["customer.field_invalid_option", "customer.field_invalid_number"]
+    assert values(luis) == {"Pet": "Luna"}
+    assert [one.code for one in made.left_out] == ["base.custom_field_invalid_option", "base.custom_field_invalid_number"]
     assert [one.message for one in made.left_out] == [
         FIELD_OPTION_LEFT % {"field": "Size"},
         FIELD_TYPE_LEFT % {"field": "Shoe"},
@@ -331,9 +331,9 @@ def test_recover_makes_the_card_without_a_value_its_field_no_longer_takes_and_sa
 
 
 def test_recover_leaves_out_a_value_of_a_field_deactivated_says_why_and_never_asks_a_required_one():
-    CustomField.objects.create(name="Pet", is_active=False)
-    nickname = CustomField.objects.create(name="Nickname")
-    allergies = CustomField.objects.create(name="Allergies", is_required=True)
+    custom_field(name="Pet", is_active=False)
+    nickname = custom_field(name="Nickname")
+    allergies = custom_field(name="Allergies", is_required=True)
 
     made = system(
         "customer.customer.recover",
@@ -341,16 +341,16 @@ def test_recover_leaves_out_a_value_of_a_field_deactivated_says_why_and_never_as
     )
 
     luis = Customer.objects.get(pk=made.id)
-    assert list(luis.field_values.values_list("field_id", "value")) == [(nickname.id, "Lu")]
+    assert luis.custom_data == {str(nickname.id): "Lu"}
     assert CustomField.objects.filter(name="Pet").count() == 1
-    assert not CustomFieldValue.objects.filter(field=allergies).exists()
+    assert str(allergies.id) not in luis.custom_data
     # The required field it has no value of is nothing it came back without: the till makes a card so too.
-    assert [one.code for one in made.left_out] == ["customer.field_inactive"]
+    assert [one.code for one in made.left_out] == ["base.custom_field_inactive"]
     assert '"Pet"' in made.left_out[0].message
 
 
 def test_what_a_card_came_back_without_is_said_in_the_language_it_is_made_in():
-    CustomField.objects.create(name="Pet", is_active=False)
+    custom_field(name="Pet", is_active=False)
 
     with translation.override("es"):
         made = system("customer.customer.recover", a_card_of_the_copy(field_values=[{"name": "Pet", "value": "Luna"}]))

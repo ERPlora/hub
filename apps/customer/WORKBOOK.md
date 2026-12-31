@@ -80,7 +80,7 @@ ERPlora no inventa flujos: adopta los que el mercado ya probó.
 2. Un teléfono escrito sin prefijo es del país del negocio (el de Ajustes → Negocio; España si no
    tiene ninguno): el teléfono de otro país se escribe con su prefijo (`+48…`) (CUSTOMER-F11).
 3. Si hace falta segmentar, crear los grupos, las etiquetas (CUSTOMER-F27, F28) y los campos propios
-   del negocio (CUSTOMER-F29). Marcar como obligatorios solo los imprescindibles: se exigen cada vez
+   del negocio (BASE-F145). Marcar como obligatorios solo los imprescindibles: se exigen cada vez
    que se guarda la ficha completa (no al darla de alta).
 4. Traer los clientes que ya se tienen con **Importar**, de un CSV o un Excel (CUSTOMER-F08), o darlos de alta
    (CUSTOMER-F01).
@@ -92,9 +92,9 @@ tiene su propia base de datos: sus fichas solo las ve ese negocio.
 
 ## Pantallas
 
-Clientes se abre desde el menú **Clientes** y tiene cuatro pestañas: **Clientes**, **Grupos**,
-**Etiquetas** y **Campos**; las tres últimas, solo para quien puede configurar Clientes. No tiene pestaña de
-ajustes. El buscador de cliente del TPV no es una pestaña de
+Clientes se abre desde el menú **Clientes** y tiene tres pestañas: **Clientes**, **Grupos** y
+**Etiquetas**; las dos últimas, solo para quien puede configurar Clientes. No tiene pestaña de
+ajustes: los campos propios del negocio se crean en **Ajustes → Campos** (BASE-F145). El buscador de cliente del TPV no es una pestaña de
 Clientes: vive en **Ventas → Vender**, con el botón «Asignar cliente».
 
 ### Clientes
@@ -160,23 +160,12 @@ Tabla «Nombre», «Color», «Clientes» y «Activa»; buscador «Buscar etique
 mismas acciones que Grupos. Una etiqueta se abre, como un grupo, en su ventana con su propia dirección y **Copiar
 enlace**.
 
-### Campos
-Los campos propios son los datos que tu negocio quiere guardar de cada cliente y que la ficha no trae, como la talla
-o el tipo de cabello. Aquí los creas con su tipo (texto, número, fecha, sí o no, una lista de opciones o un texto
-largo) y decides si son obligatorios; salen en la ficha de todos tus clientes.
-
-#### Detalle
-Tabla «Nombre», «Tipo», «Obligatorio» (Sí/No), «Orden» y «Activo»; buscador «Buscar campo…»; filtros
-por tipo, obligatorio y activo; **Añadir**, **Editar** y **Eliminar** a quien puede configurar y al
-empleado (con el PIN de un responsable). Un campo se abre, como un grupo, en su ventana con su propia dirección y
-**Copiar enlace**.
-
 ## Estados de cada pantalla
 
 | Estado | Qué ve la persona |
 |---|---|
 | Cargando | «Cargando…» mientras llega el primer resultado. |
-| Vacío | «Sin clientes.» (o «Sin resultados» si hay búsqueda o filtro); «Sin grupos.», «Sin etiquetas.», «Sin campos personalizados.», «Sin actividad registrada.» |
+| Vacío | «Sin clientes.» (o «Sin resultados» si hay búsqueda o filtro); «Sin grupos.», «Sin etiquetas.», «Sin actividad registrada.» |
 | Error | El motivo con «Reintentar»; lo tecleado se conserva. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
 | App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
@@ -221,7 +210,6 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | CUSTOMER-F26 | Crear la ficha de quien pide cita por WhatsApp | hecho | peluquería |
 | CUSTOMER-F27 | Crear, cambiar y eliminar grupos de clientes | hecho | común |
 | CUSTOMER-F28 | Crear, cambiar y eliminar etiquetas de clientes | hecho | común |
-| CUSTOMER-F29 | Definir los campos personalizados de la ficha | hecho | común |
 | CUSTOMER-F30 | Dar la ficha de un cliente a otras apps | hecho | común |
 | CUSTOMER-F31 | Ver las cifras de los clientes | hecho | común |
 | CUSTOMER-F32 | Apuntar alergias o la prueba de sensibilidad con su permiso | hecho | peluquería |
@@ -895,35 +883,6 @@ El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el si
 El enlace de una etiqueta que ya no existe dice «Esa etiqueta ya no existe.» y deja la lista.
 Implicados: BASE-F84
 
-### CUSTOMER-F29 Definir los campos personalizados de la ficha
-Estado: hecho
-Actor: propietario, administrador, responsable; un empleado no abre Campos: por su dirección, «Sin acceso» (BASE-F118)
-Pantalla: Campos
-Pasos:
-1. En **Campos** pulsa **Añadir** («Nuevo campo personalizado»): «Nombre», «Tipo» («Texto»,
-   «Número», «Fecha», «Sí/No», «Selección» o «Texto largo»), las «Opciones» si es de selección,
-   «Orden» y, si hace falta, «Obligatorio».
-2. **Guardar** → «Campo creado». El campo aparece en la ficha de TODOS los clientes, al verla y al
-   editarla, con su forma.
-3. Al editar («Editar · Talla») aparece «Activo»: un campo inactivo no sale en las fichas ni se
-   exige, y sus valores se quedan. Se cambia todo menos el tipo, si ya hay fichas con un valor. Quitar una opción no
-   toca las fichas que la tenían: la conservan y se siguen pudiendo editar. Como la de un
-   grupo, esa ventana tiene su propia dirección y **Copiar enlace**.
-   **Eliminar** → «¿Eliminar Talla? Se borran también los valores guardados en las fichas.» →
-   «Campo Talla eliminado».
-4. Como en los grupos, un empleado no abre Campos: por su dirección, «Sin acceso».
-Entra: la definición del campo.
-Sale: el campo y su aviso (`customer.field.created`, `.updated`, `.deleted`). «Obligatorio» solo se
-exige al guardar la ficha completa (CUSTOMER-F04), nunca al darla de alta (Clientes, TPV,
-importación ni WhatsApp).
-Si falla: «Ya hay un campo con ese nombre. Elige otro nombre.» debajo de «Nombre»; un campo de
-selección sin opciones: «Añade al menos una opción.»; cambiar el tipo de un campo con valores: «Este
-campo ya tiene valores en algunas fichas: su tipo no se puede cambiar.»; «Cancelar» en «Hace falta una
-aprobación»: «Esto necesita la aprobación de un encargado.» y no cambia nada.
-El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
-El enlace de un campo que ya no existe dice «Ese campo ya no existe.» y deja la lista.
-Implicados: BASE-F84
-
 ### CUSTOMER-F30 Dar la ficha de un cliente a otras apps
 Estado: hecho
 Actor: sistema
@@ -1021,12 +980,12 @@ Pasos:
 4. Si después de eliminarla el negocio borró uno de sus grupos, etiquetas o campos propios, la ficha vuelve también
    con él, como vuelve una ficha que el negocio ya no tiene: el del mismo nombre si el negocio lo volvió a crear y, si
    no, uno hecho otra vez como estaba en la copia, con las operaciones de las pantallas de Grupos, Etiquetas y Campos
-   (CUSTOMER-F06, CUSTOMER-F04, CUSTOMER-F29).
+   (CUSTOMER-F06, CUSTOMER-F04, BASE-F145).
 Entra: la ficha eliminada, por su identificador, y sus grupos, etiquetas y valores de campos propios en la copia, cada
 uno con su identificador allí.
 Sale: la ficha viva otra vez, sin cambiar ninguno de sus datos, y el aviso de ficha recuperada
 (`customer.customer.restored`); y, si le faltaba algo de lo que colgaba de ella, cada grupo, etiqueta o campo hecho otra
-vez con su aviso (`customer.group.created`, `customer.tag.created`, `customer.field.created`, y `customer.group.updated`
+vez con su aviso (`customer.group.created`, `customer.tag.created`, `base.custom_field.created`, y `customer.group.updated`
 o `customer.tag.updated` si estaba desactivado) y los de sus grupos y etiquetas puestos
 (`customer.customer.groups_changed`, `customer.customer.tags_changed`).
 Si falla: una ficha unida a otra (CUSTOMER-F13) o con los datos personales borrados (CUSTOMER-F16) no vuelve nunca:
@@ -1034,11 +993,11 @@ su historia sigue en la otra ficha, o sus datos ya no existen («Este cliente ya
 si el negocio ya creó otra vez a la misma persona (el mismo nombre, teléfono y email, y sin otro NIF, CUSTOMER-F12): se
 queda la que hizo. Una ficha que el negocio ya no tiene en absoluto se crea de nuevo (CUSTOMER-F01), con sus grupos, etiquetas y
 campos propios de la copia: el grupo, la etiqueta o el campo que el negocio tiene con ese nombre es ese, sin hacer
-otro, y el que ya no tiene se vuelve a crear como estaba (CUSTOMER-F06, CUSTOMER-F04, CUSTOMER-F29). Un valor de un
+otro, y el que ya no tiene se vuelve a crear como estaba (CUSTOMER-F06, CUSTOMER-F04, BASE-F145). Un valor de un
 campo que el negocio desactivó, o que su campo ya no admite (ya no es una de sus opciones o ya no es de su tipo), no
 vuelve, pero no deja fuera la ficha: vuelve sin él, y Recuperaciones lo cuenta («Clientes: se crearon 2, 1 con notas»)
-y dice en «notas» de qué campo y por qué, sin el valor, que es del cliente («customer.field_inactive: volvió sin su
-valor del campo «Talla»: desactivado en Clientes», «customer.field_invalid_option: … ya no es una de sus opciones»)
+y dice en «notas» de qué campo y por qué, sin el valor, que es del cliente («base.custom_field_inactive: volvió sin su
+valor del campo «Talla»: desactivado en Ajustes», «base.custom_field_invalid_option: … ya no es una de sus opciones»)
 (hub#1438). A una ficha eliminada que vuelve, lo que el negocio aún tiene se le queda como está, aunque la sacara de un
 grupo o le quitara un valor antes de eliminarla; un valor que ya tiene en un campo que el negocio volvió a crear se
 queda, y uno de un campo que el negocio desactivó o que su campo ya no admite no vuelve: la ficha vuelve igual, sin él y
@@ -1046,7 +1005,7 @@ con su nota (hub#1356, hub#1438).
 Sobre una ficha viva no falla: responde bien y vuelve a avisar. Lo que se cobró a su nombre mientras estuvo eliminada no se suma
 (CUSTOMER-F20).
 Implicados: BASE-F114, CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F06, CUSTOMER-F07, CUSTOMER-F12, CUSTOMER-F13, CUSTOMER-F16,
-CUSTOMER-F29
+BASE-F145
 
 ### CUSTOMER-F34 Encontrar a quién cumple años un día
 Estado: hecho
@@ -1081,7 +1040,7 @@ Tocar una pieza de esta tabla afecta a la peluquería, al restaurante **y** al n
 | El borrado de datos y su aviso, la eliminación y la recuperación de una ficha eliminada | F07, F16, F33 |
 | El buscador del TPV, la copia fiscal y el historial de compras | F17, F18, F19, F20, F21, F23 |
 | El consentimiento por canal | F14, F15 |
-| Grupos, etiquetas y campos personalizados | F06, F27, F28, F29 |
+| Grupos y etiquetas | F06, F27, F28 |
 
 Lo que **no** se comparte: el historial de visitas en la ficha (solo Citas, F24) y el alta desde la
 agenda (F25).
@@ -1125,7 +1084,6 @@ no se toca nada y sale la tarjeta nueva.
 | El CSV de todas las fichas que cumplen la búsqueda | exportar | F09 | no | `customer.customer.export` |
 | Los grupos, con cuántas fichas tiene cada uno | ver | F06, F27 | sí | `customer.group.list` |
 | Las etiquetas, con cuántas fichas tiene cada una | ver | F06, F28 | sí | `customer.tag.list` |
-| Los campos personalizados | ver | F04, F29 | sí | `customer.field.list` |
 | La actividad de una ficha, más reciente primero | ver | F03, F05 | sí | `customer.activity.list` |
 | Las compras de una ficha | ver | F23 | sí | `customer.purchase.list` |
 | Las fichas cuyas cifras no cuadran con sus compras (auditoría) | ver | F20, F21 | sí | `customer.purchase.divergences` |
@@ -1136,7 +1094,6 @@ no se toca nada y sale la tarjeta nueva.
 | Los datos de salud de una ficha y su permiso (solo en pantalla) | ver | F32 | sí | `customer.health.detail` |
 | Un grupo por su id o por su nombre, también uno no activo: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97) | ver | F06, F27 | no | `customer.group.detail` |
 | Una etiqueta por su id o por su nombre, también una no activa: lo que lee la tarjeta del asistente (BASE-F97) | ver | F06, F28 | no | `customer.tag.detail` |
-| Un campo personalizado por su id o por su nombre: lo que lee la tarjeta del asistente (BASE-F97) | ver | F04, F29 | no | `customer.field.detail` |
 | El nombre de un pedido abierto, como lo nombra Venta: lo que lee la tarjeta del asistente (BASE-F97) | ver (y ver las ventas, en Venta) | F19 | no | `customer.order.get` |
 | La ficha que una acción toma por su id o por lo dicho de ella (cambiarla, eliminarla, borrar sus datos, ponerle grupos o etiquetas); por su id, también una ya eliminada: lo que lee la tarjeta del asistente para nombrarla y lo que la acción comprueba antes de sacarla (BASE-F97). No es herramienta del asistente, no tiene ruta en la API ni sale en Automatizaciones | gestionar, eliminar o borrar datos | F04, F06, F07, F16 | no | `customer.customer.find` |
 | La ficha que se queda en una unión, igual | unir, o ver (quien pide la aprobación) | F13 | no | `customer.customer.merge_target` |
@@ -1144,7 +1101,6 @@ no se toca nada y sale la tarjeta nueva.
 | La ficha de la que cuelga una nota, una actividad o un consentimiento, o la que se pone en un pedido (sin decir ninguna, ninguna), igual | gestionar o anotar actividad | F05, F14, F15, F19, F24 | no | `customer.customer.said` |
 | El grupo que se cambia o se elimina, por su id o por su nombre, igual | configurar, eliminar, o ver (quien pide la aprobación de un cambio) | F27 | no | `customer.group.find` |
 | La etiqueta que se cambia o se elimina, igual | configurar, eliminar, o ver (quien pide la aprobación de un cambio) | F28 | no | `customer.tag.find` |
-| El campo personalizado que se cambia o se elimina, igual | configurar, o ver (quien pide la aprobación) | F29 | no | `customer.field.find` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -1170,7 +1126,6 @@ no se toca nada y sale la tarjeta nueva.
 | Guarda las alergias y la prueba de sensibilidad (con el permiso en vigor) | gestionar | F32 | `customer.health.update` |
 | Crea y cambia grupos; los elimina | configurar; eliminar | F27 | `customer.group.create`, `.update`; `.delete` |
 | Crea y cambia etiquetas; las elimina | configurar; eliminar | F28 | `customer.tag.create`, `.update`; `.delete` |
-| Crea, cambia y elimina campos personalizados | configurar | F29 | `customer.field.create`, `.update`, `.delete` |
 | Apunta la compra de una venta cobrada (solo el sistema) | sistema | F20 | `customer.purchase.record` |
 | Resta la compra de una venta anulada (solo el sistema) | sistema | F21 | `customer.purchase.void` |
 | Apunta una devolución y la resta del gastado (solo el sistema) | sistema | F22 | `customer.purchase.refund` |
@@ -1196,7 +1151,7 @@ Los avisos llevan solo identificadores, nunca datos personales: quien necesite l
 | Pedido enlazado / desenlazado | Enlazar con otro cliente / soltarlo | `order_id` y `customer_id` | `customer.order.linked`, `customer.order.unlinked` |
 | Compra apuntada / anulada | Venta cobrada / anulada | `customer_id` y `sale_id` | `customer.purchase.recorded`, `customer.purchase.voided` |
 | Devolución apuntada | Venta devuelta (toda o parte) | `customer_id`, `sale_id` y `refund_id` | `customer.purchase.refunded` |
-| Grupo, etiqueta o campo creado, cambiado o eliminado | Configurar | `id` | `customer.group.*`, `customer.tag.*`, `customer.field.*` |
+| Grupo o etiqueta creado, cambiado o eliminado | Configurar | `id` | `customer.group.*`, `customer.tag.*` |
 | Permiso de datos de salud dado / retirado | Registrar / retirar | `id` (el hecho) y `customer_id` | `customer.health.consent_granted`, `customer.health.consent_withdrawn` |
 | Datos de salud guardados | Guardar con algún cambio | `id` y `customer_id` | `customer.health.updated` |
 
@@ -1227,7 +1182,7 @@ ellas las que usan los servicios de Clientes.
 |---|---|---|---|---|---|
 | Ver fichas, grupos, etiquetas, campos, actividad, compras y consentimientos | sí | sí | sí | sí | `customer.view` |
 | Dar de alta, editar, importar, añadir notas, asignar grupos y etiquetas, registrar el consentimiento y enlazar pedidos | sí | sí | sí | sí | `customer.manage` |
-| Crear y cambiar grupos, etiquetas y campos personalizados; eliminar campos | sí | sí | sí | no («Sin acceso») | `customer.configure` |
+| Crear y cambiar grupos y etiquetas | sí | sí | sí | no («Sin acceso») | `customer.configure` |
 | Unir fichas duplicadas | sí | sí | sí | con PIN | `customer.merge` |
 | Exportar a CSV | sí | sí | sí | no | `customer.export` |
 | Anotar en la actividad lo que traen otras apps | sí | sí | sí | no | `customer.record_activity` |
@@ -1281,12 +1236,12 @@ asistente.
   hechas otra vez, con `live_twin`, la misma regla que la importación; CUSTOMER-F33), y las que ya no tiene se
   vuelven a crear por `customer.customer.recover` (`queries.recovery.cards_not_in_business`), todo o nada por ficha: encadena
   `customer.customer.create`, `customer.group.create`/`update`, `customer.tag.create`/`update`,
-  `customer.field.create`, `set_groups` y `set_tags`, con lo del negocio del mismo nombre (`queries.reads.named`, la misma
+  `base.custom_field.create`, `set_groups` y `set_tags`, con lo del negocio del mismo nombre (`queries.reads.named`, la misma
   regla que `set_groups` por nombre: el activo primero), y los valores con la comprobación de la ficha
-  (`_validated_field_values`) sin pedir los obligatorios, como el alta del TPV; un valor de un campo desactivado o que
-  su campo ya no admite (`_why_left_out`, con `_field_problem`) no deja fuera la ficha: la salida de `recover` y de
+  (`base.services.custom_values.set_values`) sin pedir los obligatorios, como el alta del TPV; un valor de un campo desactivado o que
+  su campo ya no admite (`_why_left_out`, con `problem_of`) no deja fuera la ficha: la salida de `recover` y de
   `restore` (`CustomerRecoveredOut`, que mezcla `base.recovery.RecoveredOut`) lo dice en `left_out`
-  (`customer.field_inactive`, `customer.field_invalid_<forma>`, con el nombre del campo y nunca el valor) y la
+  (`base.custom_field_inactive`, `base.custom_field_invalid_<forma>`, con el nombre del campo y nunca el valor) y la
   plataforma lo anota en «notas» de Recuperaciones (hub#1438). Es UNA operación por ficha y no pasos
   del gancho detrás de la ficha porque la plataforma suma en «se crearon N» cada operación que acaba bien y porque,
   hecha la ficha, una creada por la recuperación no se distingue de una que el negocio rehízo a mano, que se queda
@@ -1335,9 +1290,9 @@ asistente.
   modelo («assign customer to an open check of a table»); abrir una cuenta nueva a nombre de alguien sigue ofreciendo
   antes `sale.order.open`. Lo fija `tests/test_assistant_asks.py`.
 - La tarjeta de confirmación del asistente (BASE-F97) nombra cada registro que una escritura señala por su id con las
-  marcas `refers` de `schemas/fields.py` (`A_CUSTOMER`, `A_GROUP`, `A_TAG`, `A_FIELD`, `A_ORDER`), leídas como quien
-  pregunta: la ficha con `customer.customer.detail` (solo las vivas, como sus pantallas) y el grupo, la etiqueta y el
-  campo con `customer.group.detail`, `customer.tag.detail` y `customer.field.detail`, lecturas internas
+  marcas `refers` de `schemas/fields.py` (`A_CUSTOMER`, `A_GROUP`, `A_TAG`, `A_ORDER`), leídas como quien
+  pregunta: la ficha con `customer.customer.detail` (solo las vivas, como sus pantallas) y el grupo y la
+  etiqueta con `customer.group.detail` y `customer.tag.detail`, lecturas internas
   (`ai=INTERNAL`, sin API) porque el modelo los encuentra en sus listas. El pedido es de Venta, que no es requisito:
   `customer.order.get` pide su nombre a `sale.record.get` por la puerta de la plataforma (`base.operations.call`,
   BASE-F84), con el permiso de esa lectura; con Venta apagada o ausente responde 409 `customer.sales_unavailable` y la
@@ -1359,14 +1314,14 @@ asistente.
   para `absorbed`), que `find_customer` usa sin mirar el nombre, la tarjeta deja ese nombre sin leer
   (`base.schemas.assistant.unless_given`, hub#1272; `UNLESS` de `tests/test_assistant_card_records.py`); junto al id de la otra
   ficha, lo lee.
-- En las demás escrituras, la ficha, el grupo, la etiqueta o el campo dichos con palabras llevan una marca que los lee
+- En las demás escrituras, la ficha, el grupo o la etiqueta dichos con palabras llevan una marca que los lee
   como los buscará la escritura: `customer` de `CustomerRefIn` (cambiar, eliminar y borrar los datos de una ficha, y
   ponerle grupos o etiquetas) lleva `A_CARD_SAID`, que lee con `customer.customer.find`; `customer` de
   `CustomerOfIn` y `OrderLinkIn` (nota, actividad, consentimiento y pedido), `A_CUSTOMER_OF_SAID`, con
   `customer.customer.said`, que usa `said_customer` (sin decir ninguna, ninguna: quitar el cliente de un pedido); y
-  `group`, `tag` y `field`, `A_GROUP_SAID`, `A_TAG_SAID` y `A_FIELD_SAID`, con `customer.group.find`,
-  `customer.tag.find` y `customer.field.find` (las `*.detail` siguen nombrando por su id). Todas buscan con el mismo `find_customer`, `find_group`,
-  `find_tag` y `find_field` que la escritura (`customer.customer.find`, por su id, también una ficha ya eliminada,
+  `group` y `tag`, `A_GROUP_SAID` y `A_TAG_SAID`, con `customer.group.find` y
+  `customer.tag.find` (las `*.detail` siguen nombrando por su id). Todas buscan con el mismo `find_customer`, `find_group` y
+  `find_tag` que la escritura (`customer.customer.find`, por su id, también una ficha ya eliminada,
   como eliminarla o borrar sus datos otra vez; el grupo, la etiqueta o el campo activo antes que uno que ya no lo
   está). Cada escritura comprueba esos datos con la misma lectura antes de su tarjeta (`check`, que pide declarar `ai`
   como diccionario): si las palabras no encajan con uno solo, no sale tarjeta y el asistente oye el aviso de la
@@ -1445,8 +1400,8 @@ en la ayuda de esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 - Las columnas exactas que entiende la importación están en el «Entra» de CUSTOMER-F08.
 - CUSTOMER-F12 se apoya en la búsqueda de CUSTOMER-F02, la lectura por teléfono de CUSTOMER-F10, el alta rápida
   del TPV de CUSTOMER-F18 y la fusión de CUSTOMER-F13.
-- El empleado que fusiona fichas lo hace con la aprobación de un responsable de BASE-F84 (CUSTOMER-F13); Grupos,
-  Etiquetas y Campos son entradas de `customer.configure` y le dicen «Sin acceso» (BASE-F118).
+- El empleado que fusiona fichas lo hace con la aprobación de un responsable de BASE-F84 (CUSTOMER-F13); Grupos
+  y Etiquetas son entradas de `customer.configure` y le dicen «Sin acceso» (BASE-F118).
 - El aviso bajo un campo de «Salud y alergias» se quita al corregir ese campo y lo que no es de un campo se queda en
   el bloque hasta el primer cambio (hub#854, CUSTOMER-F32).
 - El buscador de cliente del TPV (CUSTOMER-F17 y F18) no es una pestaña de Clientes: sus flujos no salen en esta
@@ -1484,7 +1439,7 @@ El componente `CustomerSearch` de Clientes (Venta lo importa por su ruta, de los
 |---|---|---|
 | Nombre, email, teléfono, NIF, empresa, dirección, ciudad, código postal, país, notas internas, cumpleaños, aniversario y canal preferido | la ficha (`Customer`) | F16: vaciados; nombre `Deleted customer`. F07 no borra nada |
 | Origen, etapa, compras, gastado, última compra y fecha de alta | la ficha | se conservan (no identifican por sí solos) |
-| Valores de campos propios | `CustomFieldValue` | F16: borrados |
+| Valores de campos propios | la ficha (`Customer.custom_data`) | F16: borrados |
 | Alergias y prueba de sensibilidad (datos de salud, RGPD art. 9) | `HealthRecord` | F32: borrados al retirar el permiso; F16: borrados |
 | Notas y actividad (textos, frase del consentimiento, motivos, importes) | `Activity` | F16: borradas; queda solo la auditoría del borrado |
 | Pertenencia a grupos y etiquetas | grupos y etiquetas de la ficha | F16: quitada |

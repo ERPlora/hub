@@ -74,6 +74,7 @@ class BaseConfig(LiveAppConfig):
         "base.delete_files": _("Delete files"),
         "base.open_management": _("Open this business on erplora.com"),
         "base.manage_roles": _("Manage roles"),
+        "base.configure_custom_fields": _("Create, change and delete custom fields"),
         "base.view_costs": _("View costs"),
         "base.view_customer_contact": _("View customer contact details"),
         "base.view_team_contact": _("View team contact details"),
@@ -87,6 +88,7 @@ class BaseConfig(LiveAppConfig):
             "base.view_home",
             "base.view_files",
             "base.open_management",
+            "base.configure_custom_fields",
             "base.view_costs",
             "base.view_customer_contact",
             "base.view_team_contact",
@@ -94,6 +96,12 @@ class BaseConfig(LiveAppConfig):
         ],
         "hub_employee": ["base.view_home", "base.view_files", "base.view_customer_contact"],
         "hub_accountant": ["base.view_home", "base.view_business_totals"],
+    }
+    # What a manager approves on the spot with their PIN on the employee's own device (BASE-F84).
+    approvals = {
+        "base.custom_field.create": _("Create a custom field"),
+        "base.custom_field.update": _("Change a custom field"),
+        "base.custom_field.delete": _("Delete a custom field"),
     }
     # The help of the Hub's own screens (base.platform_screens).
     help = Help()

@@ -80,14 +80,14 @@ class TestWhatARecoveryBringsBack:
         waited = (
             "customer.group.created",
             "customer.tag.created",
-            "customer.field.created",
+            "base.custom_field.created",
             "customer.customer.groups_changed",
             "customer.customer.tags_changed",
         )
         hub, (_ana, luis) = recoveries.business(every_app_on, ANA, LUIS)
         vip = run_in(hub, "customer.group.create", name="VIP").id
         regular = run_in(hub, "customer.tag.create", name="Regular").id
-        pet = run_in(hub, "customer.field.create", name="Pet").id
+        pet = run_in(hub, "base.custom_field.create", entity="customer.customer", name="Pet").id
         run_in(hub, "customer.customer.set_groups", id=luis, group_ids=[vip])
         run_in(hub, "customer.customer.set_tags", id=luis, tag_ids=[regular])
         run_in(hub, "customer.customer.update", id=luis, field_values=[{"field_id": pet, "value": "Luna"}])
@@ -100,7 +100,7 @@ class TestWhatARecoveryBringsBack:
         for operation, deleted in (
             ("customer.group.delete", vip),
             ("customer.tag.delete", regular),
-            ("customer.field.delete", pet),
+            ("base.custom_field.delete", pet),
         ):
             run_in(hub, operation, id=deleted)
         relayed(hub)

@@ -14,7 +14,6 @@ from apps.customer.models import (
     Customer,
     CustomerGroup,
     CustomerTag,
-    CustomFieldValue,
     HealthRecord,
     OrderLink,
     Purchase,
@@ -25,6 +24,7 @@ from apps.customer.queries.reads import CUSTOMER_UNAVAILABLE, CUSTOMER_UNAVAILAB
 from apps.customer.schemas.cards import CustomerDetailOut
 from apps.customer.schemas.merging import MergeIn
 from apps.customer.services.writes import _actor, lock_rows
+from base.services.custom_values import hold_fields, move_values
 
 SAME_CUSTOMER = _("Pick another card: a card cannot be merged into itself.")
 #: The text fields of a card a merge fills from the duplicate when the survivor's is empty.
@@ -81,6 +81,7 @@ def merge_customers(ctx: OperationContext, data: MergeIn) -> dict:
             code="customer.same_customer",
             fields={"absorbed_id": SAME_CUSTOMER},
         )
+    hold_fields(Customer)
     # Both rows locked in one order, so two merges of the same pair never wait for each other.
     cards = (
         Customer.objects.live()
@@ -111,18 +112,13 @@ def merge_customers(ctx: OperationContext, data: MergeIn) -> dict:
         ),
         default=None,
     )
+    move_values(absorbed, survivor)
     survivor.save()
 
     Activity.objects.filter(customer=absorbed).update(customer=survivor)
     Purchase.objects.filter(customer=absorbed).update(customer=survivor)
     Consent.objects.filter(customer=absorbed).update(customer=survivor)
     OrderLink.objects.filter(customer=absorbed).update(customer=survivor)
-    survivor_fields = CustomFieldValue.objects.filter(customer=survivor).values_list(
-        "field_id", flat=True
-    )
-    CustomFieldValue.objects.filter(customer=absorbed).exclude(
-        field_id__in=list(survivor_fields)
-    ).update(customer=survivor)
     # The duplicate's groups and tags are held before the survivor points at them (as setting them does).
     survivor.groups.add(*lock_rows(CustomerGroup, absorbed.groups.values("id")))
     survivor.tags.add(*lock_rows(CustomerTag, absorbed.tags.values("id")))
@@ -151,7 +147,7 @@ def merge_customers(ctx: OperationContext, data: MergeIn) -> dict:
         events.CUSTOMER_MERGED,
         {"id": str(survivor.id), "absorbed_id": str(absorbed.id)},
     )
-    return load_detail(survivor)
+    return load_detail(ctx, survivor)
 
 
 def _merge_health(survivor: Customer, absorbed: Customer) -> None:

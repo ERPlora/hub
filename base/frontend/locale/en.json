@@ -287,7 +287,8 @@
         "data": "Data and backups",
         "business": "Business",
         "tickets": "Printing",
-        "general": "General"
+        "general": "General",
+        "fields": "Fields"
       }
     },
     "data": {
@@ -1800,7 +1801,9 @@
         "outdated": "this version of the ERPlora app cannot print; update it"
       }
     },
-    "rows": { "changed": "{name}: {now}." },
+    "rows": {
+      "changed": "{name}: {now}."
+    },
     "pageFrame": {
       "loadError": "The document could not be loaded",
       "retry": "Retry"
@@ -1863,6 +1866,48 @@
     "whoActed": {
       "platformDid": "Done by the platform",
       "platform": "the platform"
+    },
+    "customFields": {
+      "title": "Custom fields",
+      "entity": "Fields of",
+      "search": "Search field…",
+      "empty": "No custom fields.",
+      "noResults": "No results",
+      "noResultsMessage": "No field matches the search or the filters.",
+      "noEntities": "None of your apps takes custom fields",
+      "noEntitiesMessage": "Turn on Customers in Apps to add fields to its cards.",
+      "loadError": "Could not load the custom fields",
+      "retry": "Retry",
+      "reconnecting": "Reconnecting…",
+      "add": "Add",
+      "edit": "Edit",
+      "delete": "Delete",
+      "yes": "Yes",
+      "no": "No",
+      "new": "New custom field",
+      "editTitle": "Edit · {name}",
+      "name": "Name",
+      "type": "Type",
+      "options": "Options (comma-separated)",
+      "required": "Required",
+      "order": "Order",
+      "active": "Active",
+      "created": "Field created",
+      "updated": "Field updated",
+      "deleteTitle": "Delete field",
+      "deleteMessage": "Delete {name}? The values saved in it are deleted too.",
+      "deleted": "Field {name} deleted",
+      "one": "field",
+      "many": "fields",
+      "invalidNumber": "Enter a number.",
+      "types": {
+        "text": "Text",
+        "number": "Number",
+        "date": "Date",
+        "boolean": "Yes/No",
+        "select": "Select",
+        "textarea": "Long text"
+      }
     }
   }
 }

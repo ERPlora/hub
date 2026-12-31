@@ -11,10 +11,10 @@ import pytest
 from live.ninja import ensure_api_parity
 
 from apps.customer.api import router
-from apps.customer.models import CustomField
 from apps.flow.tests.test_api import get, post
 from config.api import api
 
+from base.models.custom_fields import CustomField
 from .conftest import HOST, HUB_DB, B
 
 ROUTES = {
@@ -41,11 +41,6 @@ ROUTES = {
     ("POST", "/customer/tags", "customer.tag.create"),
     ("POST", "/customer/tags/update", "customer.tag.update"),
     ("POST", "/customer/tags/delete", "customer.tag.delete"),
-    ("GET", "/customer/fields", "customer.field.list"),
-    ("GET", "/customer/fields/detail", "customer.field.detail"),
-    ("POST", "/customer/fields", "customer.field.create"),
-    ("POST", "/customer/fields/update", "customer.field.update"),
-    ("POST", "/customer/fields/delete", "customer.field.delete"),
     ("GET", "/customer/activity", "customer.activity.list"),
     ("POST", "/customer/activity", "customer.activity.add"),
     ("POST", "/customer/notes", "customer.note.add"),
@@ -175,7 +170,6 @@ def test_a_role_on_a_is_no_role_on_b(admin_client, hub_b):
 CONFIGURED = (
     ("/customer/groups", {"name": "VIP"}, "customer.group_unavailable"),
     ("/customer/tags", {"name": "Allergic"}, "customer.tag_unavailable"),
-    ("/customer/fields", {"name": "Shoe size"}, "customer.field_unavailable"),
 )
 
 
@@ -317,12 +311,12 @@ def test_the_card_round_trip(admin_client):  # noqa: PLR0915
     }
 
     field = post(
-        admin_client, "/customer/fields", {"name": "Allergies", "is_required": True}
+        admin_client, "/custom-fields", {"entity": "customer.customer", "name": "Allergies", "is_required": True}
     ).json()
     assert (
         post(
             admin_client,
-            "/customer/fields/update",
+            "/custom-fields/update",
             {"field": "allergies", "sort_order": 3},
         ).json()["sort_order"]
         == 3
@@ -334,7 +328,7 @@ def test_the_card_round_trip(admin_client):  # noqa: PLR0915
     )
     assert (rejected.status_code, rejected.json()["error"]["code"]) == (
         422,
-        "customer.field_required",
+        "base.custom_field_required",
     )
     updated = post(
         admin_client,
@@ -472,7 +466,7 @@ def test_the_card_round_trip(admin_client):  # noqa: PLR0915
     assert merged["tax_id"] == "12345678Z"
 
     assert post(
-        admin_client, "/customer/fields/delete", {"id": field["id"]}
+        admin_client, "/custom-fields/delete", {"id": field["id"]}
     ).json() == {"id": field["id"]}
     assert not CustomField.objects.exists()
     assert post(admin_client, "/customer/tags/delete", {"tag": "Moroso"}).json() == {
