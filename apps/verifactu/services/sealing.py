@@ -18,6 +18,7 @@ from apps.verifactu.models.records import Record, wait_reason_text
 from apps.verifactu.queries.route import route_problem, system_for
 from base.business import business_zone
 
+from .dispatch import send_after_commit
 from .writes import _actor, _event, _lock_chain
 
 IMPOSSIBLE_RECORD = _(
@@ -316,6 +317,7 @@ def _seal(ctx: OperationContext, config: Config, record: Record) -> Record:
             "environment": record.environment,
         },
     )
+    send_after_commit(ctx, record.issuer_nif, record.environment)
     return record
 
 

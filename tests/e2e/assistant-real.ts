@@ -5,13 +5,14 @@
 // What can be proved without a browser lives in assistant-battery.ts and assistant-probes*.ts, with their Vitest tests.
 import { execFileSync } from 'node:child_process';
 
-import { expect, type Page, type Response } from '@playwright/test';
+import { expect, type Locator, type Page, type Response } from '@playwright/test';
 
 import { HUB_DIR, REPO_DIR } from './paths';
 import { cleanupCommand, type Meta, observe, redact, type Seeded } from './assistant-battery';
+import { turnMode } from './assistant-mode';
 import { answers, box, card, panel, send } from './assistant-panel';
 import { seedCommand, seedSecrets } from './assistant-seed';
-import { followTurn } from './assistant-turn-end';
+import { cardsSoFar, followTurn } from './assistant-turn-end';
 import { STACK } from './stack';
 
 /** The checkout of the stack's SaaS (`E2E_SAAS_DIR`). */
@@ -21,6 +22,8 @@ export const SAAS_DIR = process.env.E2E_SAAS_DIR ?? '';
 export const SECRETS = seedSecrets(process.env);
 /** A real model may think for a while: one turn, card included. */
 export const TURN_MS = 240_000;
+/** More rounds than this after one message is a model calling tools in a loop: the turn is stopped and fails. */
+export const MAX_ROUNDS = 20;
 
 /** A command of the stack's Hub or SaaS; its output without any key. */
 export function run(file: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): string {
@@ -40,9 +43,9 @@ export function saasSql(sql: string): string {
   }).trim();
 }
 
-/** This month's messages of `a` emptied: a run never stops on the plan's allowance. */
-export function emptyMonth(): void {
-  saasSql("delete from assistant_assistantusage where hub_id = (select id from hubs_hub where slug = 'a')");
+/** This month's messages of the business `hub` emptied: a run never stops on the plan's allowance. */
+export function emptyMonth(hub = 'a'): void {
+  saasSql(`delete from assistant_assistantusage where hub_id = (select id from hubs_hub where slug = '${hub}')`);
 }
 
 /**
@@ -80,11 +83,37 @@ export function cleanUpRealProviders(emails: string[]): void {
   run(command.file, command.args, SAAS_DIR, command.env);
 }
 
+/** The turn stopped from the panel, as a person stops it, and failed: it went past `MAX_ROUNDS` rounds. */
+async function cutLoop(page: Page, label: string): Promise<never> {
+  await panel(page).locator('[data-testid="assistant-stop"]').click({ timeout: 5_000 }).catch(() => undefined);
+  throw new Error(`${label}: more than ${MAX_ROUNDS} rounds after one message, stopped as a loop`);
+}
+
+/** The word a card asks to type, as a person reads it on the card: the browser's assistant makes its cards in the
+ *  page, so no answer it streams carries the word. */
+async function wordOf(open: Locator, bodies: string[]): Promise<string> {
+  const shown = await open.locator('.ep-confirm-dialog__prompt strong').textContent();
+  return shown?.trim() || (observe(bodies).cards.at(-1)?.confirmWord ?? '');
+}
+
+/** Confirms the card on view (typing its word when it asks one) or cancels it, and waits until that card has gone. */
+async function decideCard(page: Page, shown: Locator, decide: 'confirm' | 'cancel', bodies: string[]): Promise<'confirmed' | 'cancelled'> {
+  const button = decide === 'confirm' ? 'submit' : 'cancel';
+  const id = await shown.getAttribute('id');
+  const open = id ? page.locator(`[id="${id}"]`) : shown;
+  const typing = open.locator('[data-testid="assistant-confirm-input"] input');
+  if (button === 'submit' && (await typing.isVisible())) await typing.fill(await wordOf(open, bodies));
+  await open.locator(`[data-testid="assistant-confirm-${button}"]`).click();
+  await expect(open).toBeHidden();
+  return button === 'submit' ? 'confirmed' : 'cancelled';
+}
+
 /**
  * Asks `question` and follows the turn to its end: a card is confirmed (typing its word when it asks one) or cancelled
- * as `decide` says; returns every streamed answer of `/api/assistant/turn` (also kept in `bodies`, so a turn that
- * never ends still shows what it streamed), what was decided and when the last answer had come. `label` names the
- * question in a timeout.
+ * as `decide` says; returns every streamed answer of the turn, in either mode of the assistant (also kept in `bodies`,
+ * so a turn that never ends still shows what it streamed), what was decided and when the last answer had come. In the
+ * browser's mode the page sends what its tools answered with the next round: each round's request goes to `sent`.
+ * `label` names the question in a timeout; a turn of more than `MAX_ROUNDS` rounds is stopped and fails.
  */
 export async function converse(
   page: Page,
@@ -92,11 +121,19 @@ export async function converse(
   decide: 'confirm' | 'cancel',
   label: string,
   bodies: string[] = [],
+  sent: string[] = [],
 ): Promise<{ bodies: string[]; decided: 'confirmed' | 'cancelled' | 'none'; endedAt: number }> {
   const reading: Promise<void>[] = [];
   let endedAt = Date.now();
+  let rounds = 0;
+  let browser = false;
+  let answered = 0;
   const heard = (response: Response) => {
-    if (!response.url().endsWith('/api/assistant/turn')) return;
+    const mode = turnMode(response.url());
+    if (!mode) return;
+    rounds += 1;
+    browser ||= mode === 'browser';
+    if (mode === 'browser') sent.push(response.request().postData() ?? '');
     reading.push(
       response.text().then(
         (text) => {
@@ -111,24 +148,25 @@ export async function converse(
   let decided: 'confirmed' | 'cancelled' | 'none' = 'none';
   const cardsHeard = async () => {
     await Promise.all(reading);
-    return observe(bodies).cards.length;
-  };
-  const answer = async () => {
-    const button = decide === 'confirm' ? 'submit' : 'cancel';
-    const typing = card(page).locator('[data-testid="assistant-confirm-input"] input');
-    if (button === 'submit' && (await typing.isVisible())) await typing.fill(observe(bodies).cards.at(-1)?.confirmWord ?? '');
-    await card(page).locator(`[data-testid="assistant-confirm-${button}"]`).click();
-    decided = button === 'submit' ? 'confirmed' : 'cancelled';
+    return cardsSoFar({ browser, announced: observe(bodies).cards.length, decided: answered });
   };
   try {
     const before = await answers(page).count();
     await box(page).fill(question);
     await box(page).press('Enter');
     await expect(answers(page)).toHaveCount(before + 1, { timeout: TURN_MS });
+    // A card already decided may stay in the page, hidden, while the next one opens: only the one on view is decided.
+    const shown = card(page).filter({ visible: true }).first();
     const screen = {
-      cardShown: () => card(page).isVisible(),
+      cardShown: async () => {
+        if (rounds > MAX_ROUNDS) await cutLoop(page, label);
+        return shown.isVisible();
+      },
       cardsHeard,
-      answer,
+      answer: async () => {
+        decided = await decideCard(page, shown, decide, bodies);
+        answered += 1;
+      },
       idle: () => send(page).isVisible(),
       pause: () => page.waitForTimeout(250),
       now: Date.now,

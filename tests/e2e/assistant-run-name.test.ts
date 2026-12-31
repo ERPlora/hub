@@ -33,6 +33,10 @@ describe('renameSql', () => {
     expect(renameSql("O'Brien · r1")).toBe("update base_hub set name = 'O''Brien · r1' where slug = 'a'");
   });
 
+  it('renames the business the run uses', () => {
+    expect(renameSql('Bar · r1', 'b')).toBe("update base_hub set name = 'Bar · r1' where slug = 'b'");
+  });
+
   it('refuses a name the shell would change on its way to psql', () => {
     expect(() => renameSql('Bar "El" · r1')).toThrow(/double quotes, dollars or backticks/);
     expect(() => renameSql('Bar $HOME')).toThrow(/double quotes, dollars or backticks/);

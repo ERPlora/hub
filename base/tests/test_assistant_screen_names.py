@@ -7,7 +7,7 @@ names each value once, under the path of its datum (``screen_names``).
 """
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Literal
 
@@ -47,29 +47,22 @@ class ClosedList:
     declared: bool
 
 
-def closed_lists(op: Operation) -> list[ClosedList]:
-    """The data of ``op``'s answer that are a closed list, at any depth: those its schema declares one (``enum``) and
-    those whose field has choices in its app's models, as the result names them (``live.assistant.screen_name``)."""
-    schema = shared.output_schema(op)
-    defs = schema.get("$defs", {})
-    found: list[ClosedList] = []
-
-    def walk(name: str, prop: dict, path: str, mark: str | None, depth: int) -> None:
-        prop = shared.resolved(prop, defs)
-        mark = prop.get(shared.CHOICES_OF, mark)
-        if depth > 8:
-            return
-        values = closed_codes(op, name, mark, prop)
-        if values is not None:
-            found.append(ClosedList(path, name, mark, values, "enum" in prop))
-        if isinstance(prop.get("items"), dict):
-            walk(name, prop["items"], f"{path}[]", mark, depth + 1)
-        for inner, inner_prop in prop.get("properties", {}).items():
-            walk(inner, inner_prop, f"{path}.{inner}", None, depth + 1)
-
-    for name, prop in schema.get("properties", {}).items():
-        walk(name, prop, name, None, 0)
-    return found
+def closed_lists(op: Operation, schema: dict | None = None) -> list[ClosedList]:
+    """The data of ``op``'s answer (or of the ``schema`` given, its input's) that are a closed list, at any depth: those
+    its schema declares one (``enum``) and those whose field has choices in its app's models, as the result names them
+    (``live.assistant.screen_name``). The branches of a union at the same path are one datum, with the values of all
+    and declared if one declares it: a closed list or a free text (another app's key) declares its list."""
+    schema = shared.output_schema(op) if schema is None else schema
+    found: dict[str, ClosedList] = {}
+    for at, prop in shared.schema_data(schema):
+        values = closed_codes(op, at.name, at.mark, prop)
+        if values is None:
+            continue
+        closed = ClosedList(at.path, at.name, at.mark, values, "enum" in prop)
+        if (seen := found.get(at.path)) is not None:
+            closed = replace(seen, values=tuple(dict.fromkeys((*seen.values, *values))), declared=seen.declared or closed.declared)
+        found[at.path] = closed
+    return list(found.values())
 
 
 def unnamed(operations) -> dict[str, dict[str, list[str]]]:
@@ -196,6 +189,40 @@ def test_a_long_answer_told_by_its_names_still_fits_what_the_model_is_told_at_on
 def test_the_class_finds_the_closed_lists_nobody_names_and_the_undeclared_ones_and_nothing_else():
     assert unnamed([figures(ANSWER)]) == {"demo.item.figures": {"unnamed": ["one", "two"]}}
     assert undeclared([figures(ANSWER)]) == {"demo.item.figures": ["state"]}
+
+
+class KindOut(Schema):
+    kind: Literal["big", "small"]
+
+
+class NewStatusOut(Schema):
+    status: Literal["zzz_new", "yyy_new"]
+
+
+class ShapesOut(Schema):
+    kinds: dict[str, Literal["one", "two"]]
+    granted: dict[str, list[Status]] = Field(json_schema_extra={shared.CHOICES_OF: "status"})
+    shape: ItemOut | KindOut
+    either: ItemOut | NewStatusOut
+
+
+def test_the_class_finds_the_closed_lists_under_an_object_s_open_keys_and_in_every_branch_of_a_union():
+    """An object's open keys are data (an app, a datum's name): their values are a closed list all the same, named by
+    the object's mark, its items' or its name. A union may take any of its shapes."""
+    shapes = Operation(
+        name="demo.item.shapes",
+        kind="query",
+        permission="demo.view",
+        input=Schema,
+        output=ShapesOut,
+        expose_api=False,
+        ai={"description": "A read with closed lists under open keys and in a union."},
+        fn=lambda ctx, data: {},
+    )
+    assert unnamed([shapes]) == {
+        "demo.item.shapes": {"kinds{}": ["one", "two"], "shape.kind": ["big", "small"], "either.status": ["yyy_new", "zzz_new"]}
+    }
+    assert undeclared([shapes]) == {}
 
 
 class ThingOut(Schema):

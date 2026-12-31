@@ -1,6 +1,5 @@
 // The thread of a conversation (WHATSAPP_INBOX-F05, F36): its messages and its internal notes in one
-// timeline, oldest first, the way a thread is read downwards (the server pages both newest first); and a
-// template's text with its variables in place, as the server renders it when it sends one.
+// timeline, oldest first, the way a thread is read downwards (the server pages both newest first).
 import type { MessageOut } from '../operations/messages';
 import type { NoteOut } from '../operations/notes';
 
@@ -19,14 +18,6 @@ export function timeline(messages: readonly MessageOut[] | undefined, notes: rea
   return items.sort((a, b) => {
     const delta = new Date(a.at).getTime() - new Date(b.at).getTime();
     return delta !== 0 ? delta : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-  });
-}
-
-/** `body` with each `{{n}}` replaced by `variables[n - 1]`; a variable not given stays visible. */
-export function renderTemplate(body: string, variables: readonly string[]): string {
-  return body.replace(/\{\{\s*(\d+)\s*\}\}/g, (whole, index: string) => {
-    const value = variables[Number(index) - 1];
-    return value ? value : whole;
   });
 }
 

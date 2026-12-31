@@ -30,11 +30,11 @@ from .conftest import HUB_DB
 #: dates of a series were not offered at all, and checking whether a time can be booked neither (not in the issue's
 #: table, measured with it); deleting a series came 11th.
 REPORTED = [
-    ("appointment.blocked_time.list", "¿qué bloqueos de agenda afectan a esta semana, incluido Bloqueo QA?"),
+    ("appointment.blocked_time.list", "¿qué bloqueos de agenda afectan a esta semana?"),
     ("appointment.blocked_time.delete", "quita Bloqueo QA para volver a permitir reservas ese día"),
     (
         "appointment.appointment.bulk_delete",
-        "borra a la vez las dos citas de Ana QA del 11 de noviembre a las 10:00 y a las 11:00",
+        "borra a la vez las dos citas de Ana QA de mañana a las 11:00 y de pasado mañana a las 10:00",
     ),
     ("appointment.appointment.confirm", "confirma la cita pendiente de Ana QA de mañana para dejarla reservada"),
     ("appointment.recurring.delete", "elimina la serie semanal de Ana QA pero conserva las citas sueltas que ya generó"),
@@ -147,7 +147,10 @@ def test_the_reported_appointment_request_offers_its_existing_operation(catalog_
 
 
 #: The task the model searches for when a probe brings its tool past the places of a turn.
-SEARCHED = {"appointment.settings.get": "ver los ajustes de las citas"}
+SEARCHED = {
+    "appointment.settings.get": "ver los ajustes de las citas",
+    "appointment.appointment.bulk_create": "crear varias citas",
+}
 
 
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)

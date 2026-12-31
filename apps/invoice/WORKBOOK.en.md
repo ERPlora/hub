@@ -704,9 +704,9 @@ number, even if other details are typed.
 Involved: SALE-F29, INVOICE-F05, INVOICE-F18, INVOICE-F39
 
 ### INVOICE-F05 Turn a receipt into a full invoice at the counter
-<!-- from WORKBOOK.md sha256:06057430e332 -->
+<!-- from WORKBOOK.md sha256:000cf3b6de5c -->
 Status: done
-Actor: employee, manager, administrator
+Actor: employee, manager, administrator, assistant
 Screen: Invoice detail, Full invoice
 Steps:
 1. The customer comes back with their receipt and asks for the invoice in their name.
@@ -715,6 +715,9 @@ Steps:
    and tap "Issue full invoice".
 4. The new F3 opens: "Invoice", "Source" "Replaces a simplified invoice" and "Replaces" with the receipt's
    number; the receipt says "Replaced by" with the F3's.
+5. The assistant is asked for the invoice of a sale already charged ("the customer of the white coffee asks me for
+   an invoice"): it goes this way at once, on that sale's receipt, and before showing the card it asks for the name,
+   tax ID or address that neither the request nor the customer's card brings.
 In: the receipt (F2) being replaced and the customer's tax details, as the window leaves them: the card only fills in
 what is not said, as in INVOICE-F03.
 Out: the F3 in the year's "FACT" series, with the receipt's lines and amounts copied to the cent (same

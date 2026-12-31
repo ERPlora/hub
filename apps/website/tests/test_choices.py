@@ -6,6 +6,7 @@ and in Spanish, never the code it sends.
 
 import json
 from pathlib import Path
+from typing import get_args
 
 import pytest
 from django.apps import apps
@@ -14,8 +15,8 @@ from django.utils import translation
 
 from pydantic import BaseModel
 
-from apps.website.choices import CHOICES, DAY_LABELS, FIELD_LABELS, SECTION_LABELS
-from apps.website.schemas import CATALOG_SOURCES, DAYS, MODES, PALETTE_IDS, Content, LocationSection
+from apps.website.choices import CHOICES, DAY_LABELS, FIELD_LABELS, REVIEWS_STATES, SECTION_LABELS
+from apps.website.schemas import CATALOG_SOURCES, DAYS, MODES, PALETTE_IDS, Content, LocationSection, ReviewsState
 
 #: The editor's own words, by language.
 EDITOR = {
@@ -44,6 +45,7 @@ def test_each_closed_list_of_the_site_is_declared_with_every_value_its_schema_ta
         "mode": list(MODES),
         "source": list(CATALOG_SOURCES),
         "day": list(DAYS),
+        "state": list(get_args(ReviewsState)),
     }
 
 
@@ -53,8 +55,10 @@ def test_the_app_declares_them_for_the_assistant():
 
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_each_value_is_said_with_the_word_the_editor_shows(language):
+    """But the state of the Google reviews, which the editor tells in a whole sentence with the rating in it: the
+    assistant reads it in a few words of its own (test_assistant_screen_names)."""
     with translation.override(language):
-        said = {name: {value: str(label) for value, label in labels} for name, labels in CHOICES.items()}
+        said = {name: {value: str(label) for value, label in labels} for name, labels in CHOICES.items() if labels is not REVIEWS_STATES}
     assert said == editor_words(language)
 
 

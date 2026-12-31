@@ -142,10 +142,10 @@ def test_every_operation_is_described_for_the_assistant():
     # checks at once (another app's page of checks; the model names a check from its own reads), what a write takes
     # by the words a person said, found as the write finds it for its card and its check (hub#3364), what the card of
     # the receipt's email says and refuses, with the delivery and the sweep the system runs, and a write says how risky it is (high: money moves or a sale is corrected); a read never asks to confirm.
-    from live.operations import AI, INTERNAL, registry
+    from live.operations import AI, INTERNAL, Hidden, registry
 
     ops = {name: op for name, op in registry.items() if name.startswith("sale.")}
-    assert ops
+    assert ops.pop("sale.record.get").ai == Hidden(reason="system")
     internal = {name for name, op in ops.items() if op.ai_spec() is INTERNAL}
     assert internal == {
         "sale.customer.reassign",
@@ -169,7 +169,6 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.payment_method.find",
         "sale.quick_note.find",
         "sale.receipt_code.resolve",
-        "sale.record.get",
         "sale.refund.get",
         "sale.refund.invoice_source",
         "sale.sale.customer",

@@ -1411,6 +1411,8 @@
         "step": "How do I set up “{title}”?"
       },
       "card": {
+        "confirmWord": "CONFIRM",
+        "summary": "What will be done",
         "actions": {
           "accept": "Accept",
           "activate": "Activate",
@@ -1426,6 +1428,7 @@
           "approve": "Approve",
           "archive": "Archive",
           "assign": "Assign",
+          "unassign": "Unassign",
           "attach": "Apply",
           "auto_close": "Close the sessions due to close by themselves",
           "avatar_remove": "Remove the profile photo",
@@ -1742,6 +1745,9 @@
         "ask": "Ask the assistant"
       }
     },
+    "sidebar": {
+      "agent": "Agent"
+    },
     "imageLibrary": {
       "title": "Image library",
       "search": "Search image…",
@@ -1864,7 +1870,9 @@
     },
     "whoActed": {
       "platformDid": "Done by the platform",
-      "platform": "the platform"
+      "platform": "the platform",
+      "agentDid": "ERPlora Agent",
+      "agent": "the ERPlora Agent"
     }
   }
 }

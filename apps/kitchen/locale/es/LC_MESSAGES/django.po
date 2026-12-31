@@ -796,3 +796,11 @@ msgstr "contenido del intento"
 #, python-format
 msgid "Ticket %(number)s was already created, as it was before your latest changes. Find it in Tickets: creating it again sends another one to the kitchen."
 msgstr "La comanda %(number)s ya se creó, tal como estaba antes de tus últimos cambios. Búscala en Comandas: si vuelves a crearla, irá otra a cocina."
+
+msgctxt "kitchen route of"
+msgid "Product"
+msgstr "Producto"
+
+msgctxt "kitchen route of"
+msgid "Category"
+msgstr "Categoría"

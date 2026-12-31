@@ -32,6 +32,16 @@ def test_the_catalog_gives_the_values_of_what_a_step_leaves_with_their_words(lan
     assert "title" not in lists
 
 
+@pytest.mark.parametrize("language", ["en", "es"])
+@pytest.mark.parametrize(
+    ("action", "origin"),
+    [("reservation.reservation.get", "waitlist"), ("invoice.catalog_item.search", "product"), ("service.grant.get", "sale")],
+)
+def test_every_origin_a_step_leaves_is_offered_by_its_words(action, origin, language):
+    """hub#3019: one origin without words left the whole list as the app keeps it («Source not equal to whatsapp»)."""
+    assert left_by(action, language)["source"].get(origin)
+
+
 def test_a_list_with_a_value_nobody_gave_words_to_is_not_offered():
     """A printer job's `status` has its words as a job's, not as a printer's: half a list would hide values."""
     assert "status" not in output_lists(registry["printing.printer.test"], phrasing.current())

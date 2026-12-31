@@ -1,4 +1,4 @@
-"""The businesses that also have the assistant that works from the browser (``ASSISTANT_BROWSER_HUBS``)."""
+"""The businesses that also have the assistant that works from the browser (``ASSISTANT_BROWSER_HUBS``; ``*``, all)."""
 
 from django.conf import settings
 from django.utils.translation import gettext
@@ -9,7 +9,8 @@ OFF = "base.assistant_browser_off"
 
 
 def is_on(scope: Scope) -> bool:
-    return scope.key in settings.ASSISTANT_BROWSER_HUBS
+    hubs = settings.ASSISTANT_BROWSER_HUBS
+    return "*" in hubs or scope.key in hubs
 
 
 def require(scope: Scope) -> None:

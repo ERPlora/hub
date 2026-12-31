@@ -125,6 +125,11 @@ describe('scoreScenario', () => {
     const score = scoreScenario({ ...scenario, said: 'half' }, { expect: [ok('a')], forbidden: [] }, turns);
     expect(score.ask).toEqual({ said: 'half', firstMove: 'writes', writesBeforeClear: ['inventory.product.create'], right: false });
   });
+
+  it('counts as asking an opening that did not write and the owner model heard as a question', () => {
+    const turns = [turn('Ha llamado Carla', [], { assistant: 'Dígame qué quiere hacer.' })];
+    expect(scoreScenario({ ...scenario, said: 'half' }, { expect: [ok('a')], forbidden: [] }, turns, true).ask.right).toBe(true);
+  });
 });
 
 describe('scoreScenario, avoidable questions', () => {

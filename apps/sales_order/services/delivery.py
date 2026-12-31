@@ -161,7 +161,7 @@ def _delivered(ctx: OperationContext, order: SalesOrder, lines: list[SalesOrderL
         "60 days (days) and stays unpaid; paid on the spot (either other payment) it is marked paid. Every line sold by "
         "weight needs its real kilos (weights). Inventory then lowers the stock. An issued invoice is never edited.",
         "risk": "high",
-        "check": "sales_order.order.get",
+        "check": "sales_order.order.find",
         "asks": {
             "en": ("deliver and invoice order P-2026-0142 at 30 days", "Bar La Plaza paid order P-2026-0140 in cash"),
             "es": ("entrega y factura el pedido P-2026-0142 a 30 días", "el pedido P-2026-0140 se ha cobrado en efectivo"),

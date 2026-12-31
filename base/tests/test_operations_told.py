@@ -1,0 +1,278 @@
+"""What a model is told of the catalogue of operations (``base.operations_told``): the index and an app's contracts."""
+
+import json
+from pathlib import Path
+
+import pytest
+from live.errors import NotFound, OperationError
+
+from base import operations_told
+from base.operations_catalog import write_catalog
+from base.operations_told import MAX_CHARS, MAX_PURPOSE, Catalog
+
+ROUTE = {"method": "get", "path": "/api/x"}
+
+
+def contract(name: str, *, kind: str = "query", route: dict | None = ROUTE, description: str = "") -> dict:
+    empty = {"properties": {}, "title": "NoInput", "type": "object"}
+    return {
+        "name": name, "kind": kind, "permission": "reservation.view", "route": route, "description": description,
+        "input": empty, "output": empty,
+    }
+
+
+def catalog_of(folder: Path, *contracts: dict) -> Catalog:
+    apps: dict[str, dict] = {}
+    for one in contracts:
+        apps.setdefault(one["name"].split(".")[0], {})[one["name"]] = one
+    folder.mkdir()
+    for app, operations in apps.items():
+        (folder / f"{app}.json").write_text(json.dumps(operations))
+    entities: dict[str, dict] = {}
+    for one in contracts:
+        app, entity, action = one["name"].split(".")
+        actions = entities.setdefault(app, {}).setdefault(entity, {"reads": [], "writes": [], "without_route": []})
+        actions["reads" if one["kind"] == "query" else "writes"].append(action)
+        if one["route"] is None:
+            actions["without_route"].append(action)
+    (folder / "index.json").write_text(json.dumps(entities))
+    return Catalog(folder)
+
+
+@pytest.fixture
+def catalog(tmp_path) -> Catalog:
+    return catalog_of(
+        tmp_path / "operations",
+        contract("base.file.delete", kind="command"),
+        contract("reservation.availability.day"),
+        contract("reservation.reservation.cancel", kind="command"),
+        contract("reservation.reservation.create", kind="command"),
+        contract("reservation.reservation.list"),
+        contract("reservation.reservation.find", route=None),
+        contract("reservation.waitlist.list"),
+        contract("reservation.hidden.sweep", kind="command", route=None),
+        contract("sale.sale.create", kind="command"),
+    )
+
+
+@pytest.fixture(scope="module")
+def ours(tmp_path_factory) -> Catalog:
+    folder = tmp_path_factory.mktemp("catalogue") / "operations"
+    write_catalog(folder)
+    return Catalog(folder)
+
+
+# ── The index ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def test_the_index_has_a_line_per_app_on_with_a_mark_on_what_writes_and_on_the_apps_with_help(catalog):
+    assert catalog.index({"base", "reservation", "not_there"}, helped={"reservation", "sale"}).split("\n") == [
+        operations_told.HELP_NOTE,
+        "base: file(delete!)",
+        "reservation: availability(day); reservation(cancel!, create!, list); waitlist(list) [help]",
+    ]
+
+
+def test_the_note_on_the_mark_says_how_the_help_is_read():
+    assert "`base.help.get`" in operations_told.HELP_NOTE and "[help]" in operations_told.HELP_NOTE
+
+
+def test_without_an_app_with_help_the_index_does_not_speak_of_it(catalog):
+    assert catalog.index({"base"}, helped={"sale"}) == "base: file(delete!)"
+
+
+# ── An app's contracts ───────────────────────────────────────────────────────────────────────────────────────────
+
+
+def names(told: dict) -> list[str]:
+    return list(told["operations"])
+
+
+#: The operations of the app ``reservation`` of ``catalog`` as the index names them, with no description.
+RESERVATION = [
+    "reservation.availability.day", "reservation.reservation.cancel!", "reservation.reservation.create!",
+    "reservation.reservation.list", "reservation.waitlist.list",
+]
+
+
+def test_an_app_is_told_whole_without_what_has_no_route(catalog):
+    told = catalog.describe("reservation", [])
+    assert names(told) == [
+        "reservation.availability.day", "reservation.reservation.cancel", "reservation.reservation.create",
+        "reservation.reservation.list", "reservation.waitlist.list",
+    ]
+    assert (told["notes"], told["choose_from"]) == ([], [])
+
+
+def test_a_contract_goes_without_its_name_permission_nor_automatic_titles(ours):
+    told = ours.describe("appointment", ["appointment.appointment.create"])["operations"]["appointment.appointment.create"]
+    assert set(told) == {"kind", "route", "description", "input", "output"}
+    assert told["input"]["required"] == ["services", "start"]
+    assert "title" not in told["input"] and "title" not in told["input"]["$defs"]["ServiceRefIn"]
+    assert "title" not in told["input"]["properties"]["notes"]
+    assert told["input"]["properties"]["notes"]["maxLength"] == 2000
+    # What the app calls it is no automatic title.
+    assert told["input"]["properties"]["confirm_overlap"]["title"] == "Book even if it overlaps"
+
+
+def test_a_contract_has_only_what_json_schema_says(tmp_path):
+    one = contract("task.task.create")
+    one["input"] = {
+        "type": "object", "a_new_mark": True, "required": ["money"], "additionalProperties": False,
+        "properties": {
+            "money": {"type": "integer", "money": True, "minimum": 0, "description": "In cents."},
+            "refers": {"refers": {"read": "task.person.find"}, "anyOf": [{"format": "uuid", "own_words": True}]},
+            "extra": {"type": "object", "default": {"money": 1}, "patternProperties": {"^refers$": {"colour": 1}}},
+        },
+    }
+    [told] = catalog_of(tmp_path / "operations", one).describe("task", [])["operations"].values()
+    assert told["input"] == {
+        "type": "object", "required": ["money"], "additionalProperties": False,
+        "properties": {
+            "money": {"type": "integer", "minimum": 0, "description": "In cents."},
+            "refers": {"anyOf": [{"format": "uuid"}]},
+            "extra": {"type": "object", "default": {"money": 1}, "patternProperties": {"^refers$": {}}},
+        },
+    }
+
+
+def test_no_contract_of_the_hub_carries_a_mark_of_the_assistant_of_the_server(ours):
+    told = json.dumps(ours.describe("appointment", ["appointment.appointment.create"]))
+    assert all(f'"{mark}":' not in told for mark in ("refers", "name_of", "as_said", "unless", "money"))
+    assert '"description": "The professional\'s name (e.g. Ana)."' in told
+
+
+def test_a_datum_called_title_and_an_example_with_one_are_kept(tmp_path):
+    one = contract("task.task.create")
+    one["input"] = {
+        "title": "TaskIn", "type": "object",
+        "properties": {"title": {"title": "Title", "type": "string"}, "extra": {"title": "Extra", "default": {"title": "x"}}},
+    }
+    [told] = catalog_of(tmp_path / "operations", one).describe("task", [])["operations"].values()
+    assert told["input"] == {
+        "type": "object", "properties": {"title": {"type": "string"}, "extra": {"default": {"title": "x"}}},
+    }
+
+
+@pytest.mark.parametrize(
+    ("said", "meant"),
+    [
+        ("reservation.reservation.create", ["reservation.reservation.create"]),
+        ("reservation.reservation.create!", ["reservation.reservation.create"]),
+        ("reservation.create", ["reservation.reservation.create"]),
+        ("reservation(create!, list)", ["reservation.reservation.create", "reservation.reservation.list"]),
+        ("reservation.waitlist", ["reservation.waitlist.list"]),
+        ("waitlist", ["reservation.waitlist.list"]),
+        ("reservation", ["reservation.reservation.cancel", "reservation.reservation.create", "reservation.reservation.list"]),
+        ("cancel!", ["reservation.reservation.cancel"]),
+        ("reservation.day", ["reservation.availability.day"]),
+    ],
+)
+def test_an_operation_is_named_as_the_index_groups_it_or_by_what_only_one_has(catalog, said, meant):
+    told = catalog.describe("reservation", [said])
+    assert (names(told), told["notes"]) == (meant, [])
+    assert told["choose_from"] == [one for one in RESERVATION if one.removesuffix("!") not in meant]
+
+
+def test_a_name_of_several_or_of_none_is_told_and_the_others_are_read_all_the_same(catalog):
+    told = catalog.describe("reservation", ["list", "availability", "nothing.get", "reservation.hidden.sweep"])
+    assert names(told) == ["reservation.availability.day"]
+    assert told["notes"] == [
+        '"list" may be reservation.reservation.list, reservation.waitlist.list: name one of them.',
+        "Not an operation of this app: nothing.get",
+        "Not an operation of this app: reservation.hidden.sweep",
+    ]
+    assert told["choose_from"] == [one for one in RESERVATION if one != "reservation.availability.day"]
+
+
+def test_when_none_is_one_the_operations_of_the_app_come_to_choose_from(catalog):
+    told = catalog.describe("reservation", ["nothing"])
+    assert (told["operations"], told["notes"]) == ({}, ["Not an operation of this app: nothing"])
+    assert told["choose_from"] == RESERVATION
+
+
+@pytest.mark.parametrize("said", [[], ["shop.item.list", "shop.item.read"]])
+def test_too_long_to_tell_at_once_is_the_list_to_choose_fewer_from(tmp_path, said):
+    half = "x" * (MAX_CHARS // 2)
+    shop = catalog_of(
+        tmp_path / "operations",
+        *(contract(name, description=half) for name in ("shop.item.list", "shop.item.read")),
+    )
+    told = shop.describe("shop", said)
+    cut = "x" * (MAX_PURPOSE - 1) + "…"
+    assert (told["operations"], told["choose_from"]) == ({}, [f"shop.item.list — {cut}", f"shop.item.read — {cut}"])
+    assert told["notes"] == [operations_told.TOO_LONG]
+    assert names(shop.describe("shop", ["read"])) == ["shop.item.read"]
+
+
+def test_one_operation_alone_is_always_told(tmp_path):
+    shop = catalog_of(tmp_path / "operations", contract("shop.item.list", description="x" * MAX_CHARS))
+    assert names(shop.describe("shop", ["shop.item.list"])) == ["shop.item.list"]
+
+
+# ── What the app's other operations are for ─────────────────────────────────────────────────────────────────────
+
+
+def test_beside_the_contracts_named_come_the_other_operations_of_the_app_with_what_each_is_for(tmp_path):
+    shop = catalog_of(
+        tmp_path / "operations",
+        contract("shop.item.list", description="The items on sale.\n\nPaged, newest first."),
+        contract("shop.item.read"),
+        contract(
+            "shop.item.renew", kind="command",
+            description="Change the items of a shelf to those of a photo,\nin one write. The others go.",
+        ),
+    )
+    told = shop.describe("shop", ["shop.item.list"])
+    assert names(told) == ["shop.item.list"]
+    assert told["choose_from"] == [
+        "shop.item.read", "shop.item.renew! — Change the items of a shelf to those of a photo, in one write.",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("description", "purpose"),
+    [
+        ("Cancel a reservation. Its table is freed.", "Cancel a reservation."),
+        ("Cancel a reservation\nof a table.", "Cancel a reservation of a table."),
+        ("Cancel a reservation\n\nIts table is freed.", "Cancel a reservation"),
+        ("A version 1.5 of it.", "A version 1.5 of it."),
+        ("word " * MAX_PURPOSE, ("word " * MAX_PURPOSE)[: MAX_PURPOSE - 1].rstrip() + "…"),
+    ],
+)
+def test_what_an_operation_is_for_is_the_first_sentence_of_its_description_on_one_short_line(
+    tmp_path, description, purpose
+):
+    shop = catalog_of(
+        tmp_path / "operations", contract("shop.item.list"), contract("shop.item.cancel", description=description)
+    )
+    assert shop.describe("shop", ["list"])["choose_from"] == [f"shop.item.cancel — {purpose}"]
+
+
+@pytest.mark.parametrize("app", ["nothing", "index", "../operations/base"])
+def test_an_app_that_is_not_in_the_catalogue_is_not_found(catalog, app):
+    with pytest.raises(NotFound) as caught:
+        catalog.describe(app, [])
+    assert caught.value.code == "base.operations_app_missing"
+
+
+# ── The files ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def test_without_the_catalogue_both_say_which_command_writes_it(tmp_path):
+    missing = Catalog(tmp_path / "nowhere")
+    for ask in (lambda: missing.index({"base"}, helped=set()), lambda: missing.describe("base", [])):
+        with pytest.raises(OperationError, match="manage.py collect_operations") as caught:
+            ask()
+        assert (caught.value.code, caught.value.status) == ("base.operations_catalog_missing", 503)
+
+
+def test_the_files_are_read_once_per_process(catalog, settings):
+    settings.OPERATIONS_CATALOG_DIR = catalog.directory
+    first = operations_told.current()
+    told = first.describe("sale", [])
+    index = first.index({"sale"}, helped=set())
+    for file in catalog.directory.iterdir():
+        file.unlink()
+    assert operations_told.current() is first
+    assert (first.describe("sale", []), first.index({"sale"}, helped=set())) == (told, index)

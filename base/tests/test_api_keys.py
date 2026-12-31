@@ -435,6 +435,7 @@ class TestNeverMoreThanItsMaker:
 
 KEY_ROUTES = {
     ("GET", "/keys", "base.api_key.list"),
+    ("GET", "/keys/detail", "base.api_key.detail"),
     ("POST", "/keys", "base.api_key.create"),
     ("POST", "/keys/rotate", "base.api_key.rotate"),
     ("POST", "/keys/revoke", "base.api_key.revoke"),

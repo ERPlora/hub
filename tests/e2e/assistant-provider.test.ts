@@ -160,6 +160,11 @@ describe('answerTo', () => {
     expect(toolOf(picked.frames)).toEqual({ name: 'reservation__reservation__create', arguments: '{"time":"21:30"}' });
   });
 
+  it('a one-line answer (E2E-OFFER) is said: the question that carries it has not heard it yet', () => {
+    const said = 'En esta conversación solo he creado una cosa: Mesa 7.';
+    expect(textOf(answerTo([user(`¿Qué has creado? E2E-OFFER ${said}`)]).frames)).toBe(said);
+  });
+
   it('the outcome by the shape of the result: the Hub’s error envelope is a refusal, a word inside a result that ran is not', () => {
     const outcome = (content: string) => textOf(answerTo([user('x'), { role: 'tool', content }]).frames);
     // What the Hub sends when a tool did not run (`error_content`): cancelled, refused, failed with its fields.

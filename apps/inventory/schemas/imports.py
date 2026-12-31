@@ -90,7 +90,8 @@ class ImportRowOut(Schema):
     line: int = Field(description="Line of the file.")
     key: str = Field(description="The row's SKU (products) or name (categories).")
     status: ImportStatus = Field(
-        description="ready (rehearsal), created, skipped (already existed) or failed."
+        description="ready (rehearsal), created, skipped (already existed) or failed.",
+        json_schema_extra={"choices_of": "import_row_status"},
     )
     id: UUID | None = Field(None, description="What it created.")
     reason: str = Field("", description="Why it failed.")

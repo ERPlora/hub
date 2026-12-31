@@ -9,6 +9,7 @@ from ninja import Field, Schema
 
 from apps.flow import document
 from apps.flow.models import EVENT_MAX_LENGTH
+from apps.flow.schemas.catalog import DatumKind
 from apps.flow.schemas.fields import D_STEPS, D_TRIGGER, D_TRIGGER_IN_WORDS, ActionName, In
 from apps.flow.schemas.steps import Step
 from apps.flow.schemas.triggers import Trigger
@@ -26,6 +27,7 @@ class TestIn(In):
         max_length=200_000,
         description="The automation to try, saved or not, as JSON text: `{\"trigger\": …, \"steps\": […]}`. "
         + D_TRIGGER_IN_WORDS,
+        json_schema_extra={"json_of": "flow.flow.create"},
     )
 
 
@@ -42,6 +44,10 @@ class SampleOut(Schema):
     payload: dict[str, Any]
     amounts: dict[str, str] = Field(
         description="The amounts it brought, by path (input.total), in its currency, as a person reads them."
+    )
+    kinds: dict[str, DatumKind] = Field(
+        description="What each datum it brought is, by path: an amount is in cents in `payload` and to compare, and a "
+        "text of a step writes it as money."
     )
 
 
@@ -61,13 +67,16 @@ class PinnedOut(Schema):
         "(the card leaves it out).",
     )
     state: Literal["filled", "empty", "unknown"] = Field(
-        description="`filled`; `empty`: its tool would not be used; `unknown`: it reads a step that does not run here."
+        description="`filled`; `empty`: its tool would not be used; `unknown`: it reads a step that does not run here.",
+        json_schema_extra={"choices_of": "pinned_state"},
     )
 
 
 class TestStepOut(Schema):
     id: str
-    kind: str
+    kind: Literal["command", "query", "condition", "delay", "http", "ask", "assistant"] = Field(
+        json_schema_extra={"choices_of": "step_kind"}
+    )
     outcome: Literal[
         "high_risk",
         "would_run",
@@ -82,7 +91,7 @@ class TestStepOut(Schema):
         "would_call",
         "would_ask",
         "would_ask_assistant",
-    ]
+    ] = Field(json_schema_extra={"choices_of": "test_outcome"})
     operation: ActionName = ""
     params: dict[str, Any] = {}
     empty: list[str] = []

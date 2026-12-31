@@ -9,6 +9,7 @@ from pydantic import AfterValidator, StringConstraints, ValidationError, Validat
 
 from apps.flow import document, phrasing
 from apps.flow.schemas.fields import (
+    ASK_THEN,
     BAD_ACTION,
     BAD_HEADER,
     BAD_URL,
@@ -31,6 +32,8 @@ from base.schemas.shapes import says_shape
 # What a step's «Only if…» and its failure do is said once, in the description of the steps that hold them.
 D_RUN_IF = "«Only if…»: comparisons as in a condition's `when`."
 D_ON_ERROR = "What a failure of this step does: `stop` (none) or `continue`."
+# A step's kind, as the editor's buttons say it.
+STEP_KIND = {"choices_of": "step_kind"}
 
 
 class _OperationStep(In):
@@ -60,13 +63,15 @@ class _OperationStep(In):
 
 class CommandStep(_OperationStep):
     kind: Literal["command"] = Field(
-        description="Do something: run an action of another app."
+        description="Do something: run an action of another app.",
+        json_schema_extra=STEP_KIND,
     )
 
 
 class QueryStep(_OperationStep):
     kind: Literal["query"] = Field(
-        description="Look something up: run a read of another app."
+        description="Look something up: run a read of another app.",
+        json_schema_extra=STEP_KIND,
     )
     result: Literal["first", "count"] = Field(
         "first",
@@ -77,7 +82,8 @@ class QueryStep(_OperationStep):
 class ConditionStep(In):
     id: StepId = Field(description="The step's id.")
     kind: Literal["condition"] = Field(
-        description="Only continue if: otherwise the run ends here, without error."
+        description="Only continue if: otherwise the run ends here, without error.",
+        json_schema_extra=STEP_KIND,
     )
     when: StepCondition = Field(description=D_CONDITION)
 
@@ -85,7 +91,7 @@ class ConditionStep(In):
 class DelayStep(In):
     id: StepId = Field(description="The step's id.")
     run_if: StepCondition | None = Field(None, description=D_RUN_IF)
-    kind: Literal["delay"] = Field(description="Wait, counted from the previous step.")
+    kind: Literal["delay"] = Field(description="Wait, counted from the previous step.", json_schema_extra=STEP_KIND)
     seconds: int = Field(
         ge=document.MIN_DELAY_SECONDS,
         le=document.MAX_DELAY_SECONDS,
@@ -115,7 +121,7 @@ OWN_HEADERS = frozenset({"host", "content-length", "transfer-encoding", "connect
 
 class HttpStep(In):
     id: StepId = Field(description="The step's id; later steps read `steps.<id>.status` and `steps.<id>.body`.")
-    kind: Literal["http"] = Field(description="Call another system: an https request, after the step's permission.")
+    kind: Literal["http"] = Field(description="Call another system: an https request, after the step's permission.", json_schema_extra=STEP_KIND)
     method: Literal["GET", "POST", "PUT", "PATCH", "DELETE"] = Field("POST", description="The HTTP method.")
     url: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)] = Field(
         description="The address: https:// and its host written by hand; `{{…}}` data only in the path or the "
@@ -156,16 +162,22 @@ class AskStep(In):
     id: StepId = Field(
         description="The step's id; later steps read `steps.<id>.approved`, `.expired`, `.note` and `.answered_by`."
     )
-    kind: Literal["ask"] = Field(description="Ask someone first: the run waits for a person's yes or no.")
+    kind: Literal["ask"] = Field(description="Ask someone first: the run waits for a person's yes or no.", json_schema_extra=STEP_KIND)
     title: _text(300, 1) = Field(description="The question, with `{{…}}` data filled in when it is asked.")
     details: _text(2000) = Field("", description="More words under the question, with `{{…}}` data.")
     role: QuestionRole = Field(
-        "", description="Who answers: '' whoever runs the business, `manager` or `employee` (they always can too)."
+        "",
+        description="Who answers: '' whoever runs the business, `manager` or `employee` (they always can too).",
+        json_schema_extra={"choices_of": "asked_of"},
     )
     hours: int = Field(72, ge=1, le=720, description="How long to wait for the answer: 1 hour to 30 days.")
-    on_no: Literal["stop", "continue"] = Field("stop", description="A no: `stop` the run here or `continue`.")
+    on_no: Literal["stop", "continue"] = Field(
+        "stop", description="A no: `stop` the run here or `continue`.", json_schema_extra=ASK_THEN
+    )
     on_timeout: Literal["no", "stop", "continue"] = Field(
-        "no", description="Nobody answered in time: `no` (what a no does), `stop` or `continue`."
+        "no",
+        description="Nobody answered in time: `no` (what a no does), `stop` or `continue`.",
+        json_schema_extra=ASK_THEN,
     )
     run_if: StepCondition | None = Field(None, description=D_RUN_IF)
 
@@ -206,7 +218,8 @@ class AssistantStep(In):
     )
     kind: Literal["assistant"] = Field(
         description="Ask the assistant: with nobody in front, it does the task with the reads and actions the step "
-        "names and the automation was granted."
+        "names and the automation was granted.",
+        json_schema_extra=STEP_KIND,
     )
     prompt: _text(4000, 1) = Field(description="What it is asked to do, with `{{…}}` data filled in when it runs.")
     tools: list[OperationName] = Field(

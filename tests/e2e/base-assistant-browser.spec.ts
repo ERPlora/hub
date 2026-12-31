@@ -5,53 +5,17 @@ import { copyFileSync } from 'node:fs';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { askForACard, card, decide, freshPage, lastAnswer, panel, receipts, shots } from './assistant-panel';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { scripted, type Turn } from './assistant-browser-script';
+import { askForACard, assistantsSaid, card, confirmationReady, confirmedWithTheWord, decide, freshPage, lastAnswer, panel, receipts, shots } from './assistant-panel';
 import { shot } from './captures';
+import { CHAT_APPS, conversationOf, forgetChatLimits, visitorWrites } from './chat-helpers';
 import { api } from './hub-api';
 import { login } from './login';
 import { THREE_SIZES } from './page-on-view';
+import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
-
-interface Message {
-  role: string;
-  content: unknown;
-}
-interface Turn {
-  messages: Message[];
-  index: string;
-  instructions: string;
-  page_tools: { name: string }[];
-}
-type Call = [tool: string, args: Record<string, unknown>];
-
-/** One round of the model, as the Hub streams it: the tools it asks for or, with none, its answer. */
-function roundOf(calls: Call[], text: string, id: string): string {
-  const pending = calls.map(([name, args], at) => ({ call_id: `${id}-${at}`, name, arguments: JSON.stringify(args) }));
-  const tool_calls = pending.map(({ call_id, ...called }) => ({ id: call_id, type: 'function', function: called }));
-  const message = { role: 'assistant', content: text, ...(pending.length ? { tool_calls } : {}) };
-  const done = { type: 'done', append: [message], pending, continuation: pending.length ? 'pass' : null, web: false, sources: [] };
-  return [...(text ? [{ type: 'text', text }] : []), done].map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join('');
-}
-
-/** Turns the assistant of the browser on in `page`, whose model asks for `rounds` one after another and then answers
- *  «Listo.»; what each round received is in the list it returns. */
-async function scripted(page: Page, rounds: Call[][]): Promise<Turn[]> {
-  const seen: Turn[] = [];
-  // What the Hub says where it is on, before the app reads it.
-  await page.addInitScript(() => {
-    document.addEventListener('readystatechange', () => {
-      const home = document.getElementById('hub-home');
-      if (document.readyState === 'interactive' && home) home.textContent = JSON.stringify({ ...JSON.parse(home.textContent!), assistant_browser: true });
-    });
-  });
-  await page.route('**/api/assistant/browser/turn', async (route) => {
-    seen.push(route.request().postDataJSON() as Turn);
-    const calls = rounds[seen.length - 1] ?? [];
-    await route.fulfill({ contentType: 'text/event-stream', body: roundOf(calls, calls.length ? '' : 'Listo.', `r${seen.length}`) });
-  });
-  return seen;
-}
 
 async function openTheBrowsers(page: Page): Promise<void> {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -80,14 +44,14 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
       ['hub_describe', { app: 'demo', operations: ['demo.item.create'] }],
       ['hub_read', { operation: 'demo.item.list', input: { search: name } }],
     ],
-    [['hub_write', { operation: 'demo.item.create', input: { name } }]],
+    [['hub_write', { operation: 'demo.item.create', input: { name, note: '2026-12-31' }, summary: 'The item for the garden table' }]],
     [],
-    [['hub_write', { operation: 'demo.item.create', input: { name: `${name} no` } }]],
+    [['hub_write', { operation: 'demo.item.create', input: { name: `${name} no` }, summary: 'An item the person does not want' }]],
   ]);
   await openTheBrowsers(page);
 
   await askForACard(page, `Crea ${name}`);
-  await expect(card(page)).toContainText(`Create in Demo: ${name}`);
+  await expect(card(page)).toContainText(`Create in Demo: The item for the garden table Name: ${name} Note: Dec 31, 2026`);
   expect(await named(context, name)).toBe(0);
   await shotsKept(page, 'BASE-F144-CARD', () => expect(card(page)).toBeVisible());
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -97,6 +61,10 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
   expect(await named(context, name)).toBe(1);
   expect(seen[0].page_tools.map((tool) => tool.name).slice(0, 5)).toEqual(['hub_describe', 'hub_read', 'hub_write', 'screen_read', 'screen_fill']);
   expect(seen[0].index).toMatch(/^demo: item\(/m);
+  // Each app on goes by its id, its name and what it is for, as the Apps screen says them.
+  expect(seen[0].index).toMatch(
+    /\n\nApps on, by id — the name the person calls each one: what it is for\n(?:.+\n)*demo — Demo: Items with lines that show up on every tablet at once: the platform's reference app\.$/m,
+  );
   const [described, read, written] = heard(seen);
   // Without `pnpm build:definitions` the model hears how to build them.
   expect(described).toMatch(/'demo\.item\.create'|build:definitions/);
@@ -111,9 +79,78 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
   await shotsKept(page, 'BASE-F144-PANEL');
 });
 
+test('BASE-F144 — a dangerous write runs only once the person types the word', async ({ page, context }) => {
+  const name = `Mesa borrada ${Date.now().toString(36)}`;
+  await login(page, A, '/');
+  const { data: item } = await api<{ id: string }>(context, A, 'POST', '/demo/items', { name });
+  await scripted(page, [[['hub_write', { operation: 'demo.item.delete', input: { id: item.id }, summary: `Delete ${name}` }]]]);
+  await openTheBrowsers(page);
+
+  await askForACard(page, `Borra ${name}`);
+  await expect(card(page)).toContainText(`What will be done: Delete ${name}`);
+  await expect(card(page).locator('[data-testid="assistant-confirm-submit"] button')).toBeDisabled();
+  await shotsKept(page, 'BASE-F144-DANGER', () => confirmationReady(page));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect(await named(context, name)).toBe(1);
+  await confirmedWithTheWord(page, 'Listo.');
+  await expect(receipts(page).last()).toContainText('Done: Delete in Demo');
+  expect(await named(context, name)).toBe(0);
+});
+
+test('BASE-F144 — a file the person attached is kept in Files by a write that names it', async ({ page, context }) => {
+  const name = `albaran-${Date.now().toString(36)}.txt`;
+  const text = 'Albarán 27: 4 cajas de tomate\n';
+  await login(page, A, '/');
+  const upload = { operation: 'base.file.upload', input: { name, content_base64: { $attachment: name } }, summary: `Keep ${name} in Files` };
+  const seen = await scripted(page, [[['hub_write', upload]]]);
+  await openTheBrowsers(page);
+  await panel(page).locator('[data-testid="assistant-attach-input"]').setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from(text) });
+  await expect(panel(page)).toContainText(name);
+
+  await askForACard(page, 'Guarda este albarán');
+  await expect(card(page)).toContainText(`File: ${name} (31 B)`);
+  await shotsKept(page, 'BASE-F144-FILE', () => expect(card(page)).toBeVisible());
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await decide(page, 'submit');
+  await expect(lastAnswer(page)).toContainText('Listo.');
+  expect(JSON.parse(heard(seen)[0])).toMatchObject({ operation: 'base.file.upload', result: { name } });
+
+  const kept = await context.request.get(`${A}/api/files/raw?path=${encodeURIComponent(name)}`);
+  expect(await kept.text()).toBe(text);
+  await api(context, A, 'POST', '/files/delete', { path: name });
+});
+
+test('BASE-F144 — a Chat answer whose key the model does not write goes once, with the key the page puts', async ({ page, context, browser }) => {
+  test.setTimeout(180_000);
+  const turnedOn: string[] = [];
+  await login(page, A, '/');
+  await turnOnMissing(context, A, CHAT_APPS, turnedOn);
+  try {
+    forgetChatLimits();
+    const email = `navegador.${Date.now()}@cliente.example`;
+    await visitorWrites(browser, email, '¿Abrís esta noche?');
+    const conversation = await conversationOf(context, email);
+    const text = `Abrimos a las nueve ${Date.now().toString(36)}`;
+    const answer = { operation: 'chat.message.send', input: { conversation_id: conversation!.id, text }, summary: `Contestar: ${text}` };
+    await assistantsSaid(page, { attempt_keys: { 'chat.message.send': ['client_key'] } });
+    const seen = await scripted(page, [[['hub_write', answer]]]);
+    await openTheBrowsers(page);
+
+    await askForACard(page, 'Contéstale que abrimos a las nueve');
+    await expect(card(page)).toContainText(`Text: ${text}`);
+    await expect(card(page)).not.toContainText('Client key');
+    // Sending a Chat answer is a high-risk write: its card asks for the word, as a person types it.
+    await confirmedWithTheWord(page, 'Listo.');
+    expect(JSON.parse(heard(seen)[0])).toMatchObject({ operation: 'chat.message.send', result: { text } });
+    expect(psql(`select count(*) from chat_message where text = '${text}'`)).toBe('1');
+  } finally {
+    await turnOffTurnedOn(context, A, turnedOn);
+  }
+});
+
 test('BASE-F144 — what the person may not do, the API refuses and the model hears it', async ({ browser }) => {
   const page = await freshPage(browser, EMPLOYEE);
-  const seen = await scripted(page, [[['hub_write', { operation: 'base.role.create', input: { name: 'Nuevo', based_on: 'employee' } }]]]);
+  const seen = await scripted(page, [[['hub_write', { operation: 'base.role.create', input: { name: 'Nuevo', based_on: 'employee' }, summary: 'A new role like the employee' }]]]);
   await openTheBrowsers(page);
   await askForACard(page, 'Crea un rol');
   await decide(page, 'submit');
@@ -125,6 +162,8 @@ test('BASE-F144 — what the person may not do, the API refuses and the model he
 
 test('BASE-F144 — where it is off, the bar has the assistant of the server alone', async ({ page }) => {
   await login(page, A, '/');
+  await assistantsSaid(page, { assistant_browser: false, assistant_server: true });
+  await page.reload();
   await expect(page.getByTestId('assistant-button')).toBeVisible();
   await expect(page.getByTestId('assistant-button-browser')).toHaveCount(0);
 });

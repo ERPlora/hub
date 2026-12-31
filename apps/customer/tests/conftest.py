@@ -27,6 +27,7 @@ from apps.sale.tests.conftest import db_dsn, make_user, night_elsewhere
 from base.permissions import permissions_of_role
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from base.tenancy.tests.concurrency import hub_staff, in_a_thread, plan_with_room
+from base.tests.assistant_context import told_in
 
 #: The marks, scopes and fixtures of the businesses' own databases, the assistant's catalogue of a person of business A,
 #: and what Sales' tests already make of it (its users with a role, the raw DSN of control, a night in another zone),
@@ -91,7 +92,7 @@ def told_in_a_turn(operation: str, arguments: dict, *, ask: str, role: str = "hu
     if yes:
         plan = answer(plan["pending"], {"call_id": "c1", "accepted": True})
     [result] = plan["append"]
-    return json.loads(result["content"])
+    return told_in(result)
 
 
 #: The moment the facts of the read tests happen at.

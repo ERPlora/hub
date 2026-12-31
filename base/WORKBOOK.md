@@ -143,15 +143,15 @@ descarta: se va solo cuando se resuelve.
 
 ### El menú lateral
 A la izquierda (en el móvil, desde el botón de la barra): la persona arriba y las entradas de la plataforma en dos
-grupos, «Inicio», «Empleados», «Archivos» · «Apps», «Sistema», «API», «Ajustes». Cada una sale solo a quien tiene el
-permiso con el que se abre su pantalla, como en Square o Toast: «Sistema», a quien administra el negocio; «API», además,
-mientras la documentación de la API está mostrada (BASE-F91), y aparece o se va al cambiar el interruptor, sin
-recargar. Un empleado ve «Inicio», «Empleados», «Archivos», «Apps» y «Ajustes». Una entrada que la persona no tiene,
-abierta por su dirección, dice «Sin acceso» (BASE-F118). Abajo, el código QR para abrirlo en el móvil (BASE-F132),
-«Mejorar plan» (solo el propietario) y «Gestionar en erplora.com». Las entradas van antes que el pie: si el menú no tiene
-alto para las dos cosas, el código se pliega a una fila que lo enseña al tocarla. En una pantalla ancha (un ordenador, una
-tableta en horizontal) el menú está fijo y nace recogido a sus iconos; el botón de la barra lo despliega y lo recoge, y el
-dispositivo recuerda cómo se dejó (BASE-F140).
+grupos, «Inicio», «Empleados», «Agente», «Archivos» · «Apps», «Sistema», «API», «Ajustes». Cada una sale solo a quien
+tiene el permiso con el que se abre su pantalla, como en Square o Toast: «Sistema» y «Agente», a quien administra el
+negocio; «API», además, mientras la documentación de la API está mostrada (BASE-F91), y aparece o se va al cambiar el
+interruptor, sin recargar. Un empleado ve «Inicio», «Empleados», «Archivos», «Apps» y «Ajustes». Una entrada que la
+persona no tiene, abierta por su dirección, dice «Sin acceso» (BASE-F118). Abajo, el código QR para abrirlo en el móvil
+(BASE-F132), «Mejorar plan» (solo el propietario) y «Gestionar en erplora.com». Las entradas van antes que el pie: si el
+menú no tiene alto para las dos cosas, el código se pliega a una fila que lo enseña al tocarla. En una pantalla ancha
+(un ordenador, una tableta en horizontal) el menú está fijo y nace recogido a sus iconos; el botón de la barra lo
+despliega y lo recoge, y el dispositivo recuerda cómo se dejó (BASE-F140).
 
 ### «Mejorar plan»
 Al pie del menú lateral, entre el código QR y «Gestionar en erplora.com». Abre la página del plan de este negocio en
@@ -3160,7 +3160,10 @@ Pasos:
      menú termina de cerrarse, así que lo que se escribe enseguida va a la caja del chat y el Intro lo envía.
   2. El panel entra por la derecha. En una tableta o un ordenador ocupa una columna al lado de la pantalla y la
      empuja: se puede seguir trabajando con el panel abierto, y la pantalla se coloca por el ancho que le queda (en la
-     tableta, unos 460 px, como en el móvil) y se lee entera. En un móvil tapa la pantalla, sobre un velo oscuro.
+     tableta, unos 460 px, como en el móvil) y se lee entera. Una ventana que se abre con el panel al lado (un
+     formulario) se coloca también en lo que queda y deja tocar y escribir en el panel: se le puede pedir un cambio
+     sin cerrarla, y sigue abierta con lo que tenga. En un móvil tapa la pantalla, sobre un velo oscuro, y una ventana
+     que se abre lo tapa a él.
   3. Se cierra con la × «Cerrar», con la tecla Esc (esté donde esté el cursor), tocando el velo en el móvil, volviendo
      a pulsar los destellos o con «Ir a …» en una respuesta (BASE-F96). Esc cierra primero lo que está encima del
      panel: con un menú (como «⋮») o una ventana abiertos, aunque el menú aún se esté abriendo, cierra solo eso y el
@@ -3785,24 +3788,57 @@ Pantalla: Asistente
 Pasos:
   1. En un negocio en el que ERPlora lo ha activado, pulsa el robot «Asistente (API)» de la barra de arriba, al lado de
      los destellos. En una pantalla estrecha, los dos van en «⋮». Se abre el mismo panel; si había una conversación
-     con el otro asistente, empieza una nueva.
-  2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los datos
-     y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas.
-  3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?», con todo lo que se va a mandar. Con «Ejecutar» se
-     hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo tiene que aprobar un responsable, se le pide
-     aquí mismo (BASE-F100).
-  4. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
-     el asistente va a la pantalla, rellena sus campos y lo deja ahí: nunca pulsa «Guardar», «Enviar», «Cobrar» ni
-     «Borrar», que son de la persona.
-  5. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
+     con el otro asistente, empieza una nueva. Donde ERPlora ha dejado solo este asistente, la barra tiene un único
+     botón, los destellos «Asistente», y todo lo que abre el asistente (la ayuda «?», la puesta en marcha, el redactor
+     de un correo, las hojas de factura y presupuesto y el cuaderno de un informe) abre este; una conversación del otro
+     que siguiera abierta no continúa: empieza una nueva.
+  2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los
+     datos y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Sabe el nombre de cada
+     app activa y para qué sirve, así que entiende de qué app le habla la persona: «el agente» es la app Agente, no el
+     propio asistente. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
+     enciende en Apps › «Añadir apps», sin hacerlo con otra app. La hora a la que pasó algo la dice en la hora del
+     negocio, como las pantallas. Antes de proponer un
+     cambio hace una pregunta corta, y no propone nada, si la persona cuenta algo sin pedir nada («se han roto 3
+     botellas»), si lo que nombra encaja con más de un registro o con ninguno seguro, si falta un dato obligatorio que
+     ninguna consulta da o si puede ser una vez o siempre («cerramos el viernes»). Lo que se sabe consultando lo
+     consulta, y lo opcional o lo que tiene un valor por defecto no lo pregunta. Lo que dice un fichero que adjunta
+     (las líneas de un albarán, una factura) cuenta como dicho por ella.
+  3. Antes de cada cambio sale la tarjeta «¿Ejecutar esta acción?»: una frase que dice lo que se va a hacer y, debajo,
+     cada dato que se va a mandar en su línea, como lo dice la pantalla que lo guarda: con su etiqueta en el idioma de
+     la persona, los importes con su moneda («Precio: 5,90 €»), las fechas y las horas en su idioma, cada opción por su
+     nombre («Origen: Teléfono», «Día de la semana: Lunes») y lo que se toca (el producto, la categoría, la reserva) por
+     el suyo, para comprobar que coinciden. Un registro cuyo nombre la persona no puede leer sale con su identificador,
+     y una contraseña, tapada. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
+     tiene que aprobar un responsable, se le pide aquí mismo (BASE-F100). Un mensaje que manda el asistente (una respuesta del
+     Chat, un WhatsApp) sale una sola vez aunque repita el cambio tras un fallo de la red: como en las pantallas, el Hub
+     pone la clave que evita el envío doble, y la tarjeta no la enseña. Una acción que su app marca como peligrosa
+     (borrar un producto o la ficha de un cliente) no se confirma con un clic: como en BASE-F98, pide escribir
+     CONFIRMAR o, si nombra los registros uno a uno, cuántos son. Si no se puede saber si lo es, se pide igual.
+  4. Si adjunta un fichero y pide guardarlo donde una pantalla lo admite (en Archivos, la factura de un cargo de
+     Gastos), el cambio lo lleva entero, y la tarjeta dice su nombre y su tamaño.
+  5. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
+     el asistente va a la pantalla, rellena sus campos sin abrir el teclado de una tableta y lo deja ahí, sin el cursor
+     en ninguno ni nada abierto encima, para que el teclado no tape lo rellenado. Pulsa lo que solo abre (una fila, una
+     pestaña, «Añadir» o un botón que abre una ventana, como «Asignar cliente») y elige en la ventana que abrió desde un
+     formulario, como la clienta de una cita; nunca pulsa «Guardar», «Enviar», «Cobrar» ni «Borrar», que son de la
+     persona. Si un campo no queda puesto, lo dice. Si después la persona le pide que mande él el texto que dejó en un
+     cuadro, lo manda con su tarjeta y el cuadro queda vacío, como al pulsar «Enviar».
+     Lo que hizo en la pantalla cuenta como hecho: debajo de esa respuesta no sale «En esta respuesta no se ha completado
+     ninguna acción…» (BASE-F99).
+  6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
      dice.
-  6. Volver a pulsar el robot cierra el panel. El dispositivo recuerda cuál de los dos usó la última vez.
-Entra: la sesión y el mensaje.
+  7. Si pide un fichero («Sácame la carta entera en un CSV», el PDF de una factura, una lista en Excel), bajo la
+     respuesta sale «Descargar» con el nombre del fichero: el mismo que da el botón de su pantalla, que baja como
+     cualquier descarga (BASE-F112). El asistente dice que lo tiene ahí, sin pegar su contenido en el chat.
+  8. Volver a pulsar el botón cierra el panel. Con los dos asistentes, el dispositivo recuerda cuál usó la última vez.
+Entra: la sesión, el mensaje y los ficheros que adjunte.
 Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje cuenta para el límite del mes
 (BASE-F104).
 Si falla: igual que con el otro asistente (BASE-F106). Si un cambio se rechaza, el recibo dice por qué y no se guarda
-nada.
-Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F99, BASE-F100, BASE-F104, BASE-F106
+nada; si el asistente lo vuelve a proponer, cambia solo lo que dice el rechazo y conserva los demás datos, también los
+que tomó de un fichero adjunto. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el
+asistente pide adjuntarlo otra vez.
+Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106, BASE-F112
 
 ### BASE-F107 Pasar la QA maestra del Hub
 Estado: hecho
@@ -5310,7 +5346,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`<label>:` o `<label>_<nombre>:`; hoy Automatizaciones, para que su guarda de bucles siga una cadena a través de
   otra app). Una declaración que no es de la propia app (vacía, `system`, la de otra) la rechaza `base.E017` al
   arrancar y no se usa. Tests: `base/tests/test_relay_carried.py`.
-- **Cuándo entra el worker en cada negocio** (`base/hub_visits.py`, `base/visit_index.py`): en cada vuelta (5 s) el
+- **Cuándo entra el worker en cada negocio** (`base/hub_visits.py`, `base/visit_index.py`): en cada vuelta (cada
+  5 s, o en cuanto llega un aviso: la espera mira cada `WAKE_SECONDS`, 0,25 s, si hay alguno, y ese es también el
+  mínimo entre dos vueltas, así que una ráfaga se atiende junta; `worker.rest`) el
   worker toma de una lista ordenada «negocio → hora de su próxima visita» los negocios cuya hora llegó, uno a uno y
   durante `HUB_PASS_SECONDS` (3 s) como mucho; la vuelta siguiente sigue con los que quedan, primero el que más esperó.
   Al salir de cada uno apunta su próxima hora: la primera entre su próxima tarea, su próxima entrega pendiente y su
@@ -5335,8 +5373,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   worker muere con un negocio tomado, la pasada siguiente de cualquiera lo devuelve con la hora de ahora. Si Valkey no
   contesta, el worker lo registra (`base.worker.visit_index_lost`, ERROR), sigue con una lista en su memoria con todos
   los negocios vencidos, los escucha todos y vuelve a probar Valkey en cada pasada por control; cuando contesta,
-  rehace allí la lista con todos vencidos (`base.worker.visit_index_back`). Una visita doble ocasional no hace daño:
-  cada toma dentro del negocio es `SKIP LOCKED`. Tests: `base/tests/test_visit_index.py`,
+  rehace allí la lista con todos vencidos (`base.worker.visit_index_back`). Un negocio cuya visita falla vuelve
+  a los 5 s (`hub_visits.RETRY`) o con su propio aviso, no en cada vuelta que traen los avisos de los demás. Una visita
+  doble ocasional no hace daño:
+  cada toma dentro del negocio es `SKIP LOCKED`. Tests: `base/tests/test_worker_wakes.py`, `base/tests/test_visit_index.py`,
   `base/tests/test_hub_visits_rest.py` y `base/tests/test_hub_visits.py`.
 - **Las métricas del worker en CloudWatch no entran en ningún negocio** (`base/metrics.py`,
   `base/visit_readings.py`): al final de cada visita, en la misma transacción que lee lo próximo, el worker lee en el
@@ -5850,10 +5890,38 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `ASSISTANT_BROWSER_HUBS` (`base/assistant/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
   cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
   `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas (de
-  `operations.json`), las instrucciones, los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
+  `operations.json`), cada app activa por su id, su nombre y para qué sirve, y las apagadas por su nombre
+  (`assistant-apps.ts`, con el `name` y el `summary` de `base.app.list`, leídos una vez por idioma), las instrucciones,
+  los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
   y cinco herramientas: `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, y
   `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla sin guardar. Los
-  permisos los decide la API; toda escritura por la API pide antes el sí.
+  permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase
+  del modelo (`summary`) y, debajo, los datos que se mandan de verdad, con las palabras de su operación
+  (`base.operation.words`, `base/operation_words.py`: etiqueta, importe, opciones, secreto y la lectura que nombra un
+  registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app) y con los nombres que leen esas
+  lecturas por la API, como la persona (`assistant-card-words.ts`); una lectura sin ruta deja el identificador.
+  Un fichero adjunto va en los datos como
+  `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
+  librería da en `PageCall.files`, y solo va a la API. Una respuesta que trae un fichero entero (`filename`,
+  `content_type` y su contenido en `content_base64`, `content` o `csv`, la forma de toda exportación y de todo PDF del
+  Hub) no la oye el modelo con el fichero: `assistant-read-file.ts` lo saca, el modelo oye el resto y que está bajo la
+  respuesta, y la librería lo deja allí para descargar (`pageReply` con `handed`), con la marca de Excel si es un CSV
+  escrito, como el asistente del servidor (`base/assistant/handed_files.py`). `ASSISTANT_BROWSER_HUBS=*` lo pone en
+  todos los negocios. Con
+  `ASSISTANT_SERVER_CHAT_ENABLED=false` (`base/assistant/server_chat.py`; `hub-home.assistant_server`) el chat no corre
+  en el servidor: `base.assistant.turn` responde 403 `base.assistant_server_off` y la librería recibe
+  `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,
+  por el reenvío; las herramientas que una app ofrece solas (`assistant_page_tools_alone`) van solas también aquí. Lo
+  que no es el chat (`base/assistant/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
+  asistente que conteste. En los negocios de `ASSISTANT_CATALOG_HUBS` (`base/assistant_catalog_mode.py`;
+  `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
+  el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
+  `base.operation.index` y `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es
+  JSON Schema). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
+  cada una con la primera frase de su descripción (su docstring, hasta 160 caracteres), para que el modelo vea la que
+  hace de una vez lo que le costaría varias escrituras: sin eso, al cambiar el menú del día con una foto iba elección
+  por elección y no usaba `combo.combo.renew` (hub#5370). Por entorno, `deploy/app-env.json`: en `pre` y en producción,
+  este asistente en todos los negocios y el chat por servidor apagado.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
   modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la
@@ -5916,12 +5984,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `base/tests/test_assistant_result_amounts.py`; cada valor de una lista cerrada que nombran las pantallas va
   escrito con ese nombre en el idioma de la persona, en lugar de su código (`base.assistant.screen_words`, con
   la etiqueta de las opciones del modelo que usa la tarjeta, `choice_label` de `live.assistant`; un sí o no conserva su
-  valor, con su nombre bajo `screen_names`), y el nombre que el modelo devuelve donde una herramienta toma ese valor se
+  valor, con su nombre bajo `screen_names`; los valores de un diccionario de claves abiertas, como las acciones de una
+  clave API en cada app, se nombran como su diccionario, por el mismo recorrido, `each_datum` de `live.assistant`), y el nombre que el modelo devuelve donde una herramienta toma ese valor se
   toma como su código, en el chat antes de comprobar los datos y dibujar la tarjeta y en el paso del asistente de una
-  automatización (`base/tests/test_screen_words.py`): lo comprueban
-  `base/tests/test_assistant_screen_names.py` (toda lista cerrada que devuelve una herramienta, la que declara su
-  esquema y la que solo tiene opciones en el modelo, como los días de la semana; las que aún no nombra ninguna app o
-  que el esquema no declara van por herramienta en `assistant_closed_lists_known.json`, que solo encoge),
+  automatización (`base/tests/test_screen_words.py`), también dentro de un texto JSON que una herramienta toma con los
+  datos de otra operación (marca `json_of`, como la automatización que prueba «Probar»): lo comprueban
+  `base/tests/test_assistant_screen_names.py` (toda lista cerrada que devuelve una herramienta, también bajo claves
+  abiertas y en cada rama de una unión, con `schema_data` de `live.assistant`, la que declara su esquema y la que solo tiene opciones en el modelo, como los días de la semana; las que aún no nombra ninguna app o
+  que el esquema no declara van por herramienta en `assistant_closed_lists_known.json`, que solo encoge; un dato que ya
+  es un nombre y se llama como una lista de los modelos lleva su propia marca `choices_of`, como el rol de «Mi perfil»,
+  `role_name`, que el de un miembro no convierte en lista de códigos),
   `apps/customer/tests/test_assistant_screen_names.py` y `apps/staff/tests/test_assistant_schedule_days.py`; los
   catorce alérgenos los nombra la plataforma (`base.allergens.NAMED`); el paso del asistente de Automatizaciones lo
   lee igual); y cada registro que una respuesta nombra por su clave (la categoría fiscal de un producto, de una línea
@@ -6026,7 +6098,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   es 503 `base.assistant_unavailable`, «Ahora no se puede buscar en la documentación de ERPlora.», que el modelo
   cuenta: nunca fragmentos inventados. Cada extracto vuelve con su `cite`, la línea con la que la respuesta lo cita,
   escrita por el Hub en el idioma de la persona: «Fuente: <heading>» (`pgettext("assistant answer", "Source")`), o su
-  `path` si no trae títulos (hub#1079: la respuesta daba los pasos sin nombrar ningún extracto). Las instrucciones
+  `path` si no trae títulos (hub#1079: la respuesta daba los pasos sin nombrar ningún extracto), y sin decir de cuál de
+  las fuentes de erplora.com sale (`source`: `help`, `app_doc`, `workbook` o `plans`, códigos que no nombra ninguna
+  pantalla), como el asistente del panel con la misma búsqueda (hub#2675). Las instrucciones
   mandan contestar el «cómo se hace» solo con lo que devuelve y terminar la respuesta con el `cite` de cada extracto
   usado, al menos uno, tal cual y en su propia línea, y decir que la documentación no lo cubre si no devuelve nada; la
   regla de no inventar un registro sigue. Su pantalla de recibo es `help` («Ayuda»; el chat solo pinta recibos de escrituras). Necesita la

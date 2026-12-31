@@ -107,7 +107,7 @@ def hubs_pass(monkeypatch) -> list[dt.datetime]:
     passes: list[dt.datetime] = []
     monkeypatch.setattr(worker.hub_visits, "HubVisits", lambda ear: SimpleNamespace(serve=lambda now, look: passes.append(now), close=lambda: None, publishes_metrics=lambda: True))
     every = SimpleNamespace(due=lambda now: True, moves_due=lambda now: True, ran=lambda now, worked: None, moved=lambda now, started: None, telling=lambda piece: piece)
-    monkeypatch.setattr(worker.control_pace, "Ear", lambda: None)
+    monkeypatch.setattr(worker.control_pace, "Ear", lambda: SimpleNamespace(waiting=lambda: False))
     monkeypatch.setattr(worker.control_pace, "ControlPace", lambda ear: every)
     return passes
 

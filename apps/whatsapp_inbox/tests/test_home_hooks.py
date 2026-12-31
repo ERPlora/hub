@@ -9,6 +9,7 @@ base, Customers and the inbox run for real: the counter and the notice come from
 own queries, never a stand-in module.
 """
 
+import datetime as dt
 import json
 
 import psycopg
@@ -106,7 +107,9 @@ def answer_from_the_hub():
 
 
 def answer_from_the_phone():
-    receive("wamid.echo", direction="outbound", text="Te llamo", contact_name="")
+    """A minute later: what leaves the phone within seconds is taken for its away message."""
+    later = (NOW + dt.timedelta(minutes=1)).isoformat()
+    receive("wamid.echo", direction="outbound", text="Te llamo", contact_name="", sent_at=later)
 
 
 def close():

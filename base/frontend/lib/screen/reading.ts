@@ -3,7 +3,7 @@
 // names another control.
 import { captionOf, describeField, type FieldReading, type FieldValue, FIELDS, fieldsIn, TAB_BARS } from './fields';
 import { clean, isSeen } from './layer';
-import { mayPress, nameOf, opensByName, type Pressable } from './press';
+import { isItemButton, mayPress, nameOf, opensByName, type Pressable } from './press';
 import { fitted } from './size';
 
 export interface NumberedField extends FieldReading {
@@ -75,8 +75,9 @@ const isBarNoise = (el: Pressable, layer: Element): boolean =>
 const inField = (el: Element, layer: Element): boolean => inside(el, FIELDS, layer) && !inside(el, TAB_BARS, layer);
 
 function buttonsIn(layer: HTMLElement): Pressable[] {
-  return [...layer.querySelectorAll<Pressable>(BUTTONS)].filter(
+  return [...layer.querySelectorAll<Pressable>(`${BUTTONS}, ion-item`)].filter(
     (el) =>
+      (el.matches(BUTTONS) || isItemButton(el)) &&
       isSeen(el) &&
       el.disabled !== true &&
       nameOf(el) !== '' &&
@@ -139,10 +140,10 @@ function placedFields(layer: HTMLElement, numbering: Numbering): Placed<Numbered
   });
 }
 
-function placedButtons(layer: HTMLElement, numbering: Numbering): Placed<ButtonReading>[] {
+function placedButtons(layer: HTMLElement, numbering: Numbering, openedBy?: Element): Placed<ButtonReading>[] {
   return buttonsIn(layer).map((el) => ({
     form: el.closest('form'),
-    reading: { n: numbering.add(el), label: nameOf(el), ...(mayPress(el) ? {} : { person: true as const }) },
+    reading: { n: numbering.add(el), label: nameOf(el), ...(mayPress(el, openedBy) ? {} : { person: true as const }) },
   }));
 }
 
@@ -164,10 +165,11 @@ function rowsOf(layer: HTMLElement, numbering: Numbering): Pick<ScreenReading, '
   return { rows: read, ...(rows.length > read.length ? { rows_total: rows.length } : {}) };
 }
 
-/** Reads `layer`, the window on top or the page shown at `route`, numbering its controls from `from` on. */
-export function readScreen(layer: HTMLElement, { route, from }: { route: string; from: number }): Reading {
+/** Reads `layer`, the window on top or the page shown at `route`, numbering its controls from `from` on; `openedBy` is
+ *  the control the assistant pressed to open that window. */
+export function readScreen(layer: HTMLElement, { route, from, openedBy }: { route: string; from: number; openedBy?: Element }): Reading {
   const numbering = new Numbering(from);
-  const controls = grouped(placedFields(layer, numbering), placedButtons(layer, numbering));
+  const controls = grouped(placedFields(layer, numbering), placedButtons(layer, numbering, openedBy));
   const notices = [...new Set([...layer.querySelectorAll<HTMLElement>(NOTICES)].filter(isSeen).map((el) => clean(el.innerText)))].filter(Boolean);
   const text = textOf(layer);
   const screen: ScreenReading = {

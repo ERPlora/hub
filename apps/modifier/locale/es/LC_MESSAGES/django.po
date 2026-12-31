@@ -245,3 +245,11 @@ msgstr "máx. %(max)s"
 msgctxt "modifier rule"
 msgid "repeats"
 msgstr "se repite"
+
+msgctxt "modifier group linked to"
+msgid "Product"
+msgstr "Producto"
+
+msgctxt "modifier group linked to"
+msgid "Category"
+msgstr "Categoría"

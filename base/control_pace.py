@@ -72,6 +72,10 @@ class Ear:
         rung, self._rung = self._rung, False
         return rung
 
+    def waiting(self) -> bool:
+        """Whether the next pass has a notice to take. Looking takes nothing and sends nothing."""
+        return self._rung or self._listener.waiting()
+
     def close(self) -> None:
         self._listener.close()
 

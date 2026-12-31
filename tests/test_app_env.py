@@ -34,6 +34,8 @@ SETTINGS_NAMES = (
     "VERIFACTU_ERPLORA_ROUTE_ENABLED",
     "RECAPTCHA_ENABLED",
     "ASSISTANT_BROWSER_HUBS",
+    "ASSISTANT_CATALOG_HUBS",
+    "ASSISTANT_SERVER_CHAT_ENABLED",
 )
 
 
@@ -69,11 +71,13 @@ def test_recaptcha_checks_the_public_sends_in_production_and_not_in_pre():
     assert data["pre"]["hub"]["RECAPTCHA_ENABLED"] == "false"
 
 
-def test_the_assistant_of_the_browser_is_on_in_businesses_of_pre_and_off_in_production():
+@pytest.mark.parametrize("environment", ["pre", "prod"])
+def test_every_environment_has_only_the_assistant_of_the_browser_in_every_business(environment):
     data = json.loads(SETTINGS_FILE.read_text())
 
-    assert data["pre"]["hub"]["ASSISTANT_BROWSER_HUBS"]
-    assert "ASSISTANT_BROWSER_HUBS" not in data["prod"]["hub"]
+    assert data[environment]["hub"]["ASSISTANT_BROWSER_HUBS"] == "*"
+    assert data[environment]["hub"]["ASSISTANT_SERVER_CHAT_ENABLED"] == "false"
+    assert app_env.SETTINGS["ASSISTANT_SERVER_CHAT_ENABLED"].default == "true"
 
 
 def test_a_task_without_its_name_names_the_platform_hub_as_every_environment_does():
@@ -162,6 +166,9 @@ def test_a_value_that_is_not_text_is_refused(value):
         ("PLATFORM_HUB_SLUG", "-erplora"),
         ("ASSISTANT_BROWSER_HUBS", "bar-ana, Salon"),
         ("ASSISTANT_BROWSER_HUBS", ""),
+        ("ASSISTANT_BROWSER_HUBS", "*,bar-ana"),
+        ("ASSISTANT_CATALOG_HUBS", "bar-ana, salon"),
+        ("ASSISTANT_SERVER_CHAT_ENABLED", "True"),
     ],
 )
 def test_a_value_the_hub_does_not_read_that_way_is_refused(name, value):
@@ -185,6 +192,15 @@ def test_the_businesses_with_the_assistant_of_the_browser_are_a_list_only_the_we
     assert app_env.file_problems(data) == []
     data["pre"]["worker"]["ASSISTANT_BROWSER_HUBS"] = "bar-ana"
     assert ("pre.worker.ASSISTANT_BROWSER_HUBS", "wrong_family") in kinds(app_env.file_problems(data))
+
+
+def test_every_business_is_an_asterisk_and_the_servers_chat_a_switch_only_the_web_service_takes():
+    data = settings()
+    data["prod"]["hub"]["ASSISTANT_BROWSER_HUBS"] = "*"
+    data["prod"]["hub"]["ASSISTANT_SERVER_CHAT_ENABLED"] = "true"
+    assert app_env.file_problems(data) == []
+    data["pre"]["worker"]["ASSISTANT_SERVER_CHAT_ENABLED"] = "false"
+    assert ("pre.worker.ASSISTANT_SERVER_CHAT_ENABLED", "wrong_family") in kinds(app_env.file_problems(data))
 
 
 def test_recaptcha_is_the_web_service_s_alone_and_off_unless_said():

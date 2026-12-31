@@ -463,8 +463,9 @@ propia (arriba, «Varias ejecuciones a la vez») y, en el entorno de la ejecuci�
   modelo a prueba, que contesta sin reserva, no hace falta: abajo, «Comparar modelos»):
   las claves, puestas en la orden que arranca el `runserver` del SaaS de la pila y en la que lanza la ejecución, porque
   el SaaS lee la de cada proveedor de su entorno y nunca de su BD; sin la clave inventada de «El asistente» (arriba). Son
-  las de `pre`: los campos `ANTHROPIC_API_KEY` y `OPENAI_API_KEY` del secreto `erplora/pre/saas` de Secrets Manager. Se
-  leen dentro de cada orden (`with_keys`, en la receta de abajo), sin imprimirlas, guardarlas ni exportarlas en la
+  las de `pre`: los campos `ANTHROPIC_API_KEY` y `OPENAI_API_KEY` del secreto `erplora/pre/saas` de Secrets Manager,
+  con el perfil `erplora-login` (`aws login --profile erplora-login`): el perfil `erplora` es de lectura y Secrets
+  Manager le niega el valor de un secreto (`AccessDeniedException`). Se leen dentro de cada orden (`with_keys`, en la receta de abajo), sin imprimirlas, guardarlas ni exportarlas en la
   terminal: un `ANTHROPIC_API_KEY` exportado en la terminal de un asistente de código cambiaría también a quién factura
   ese asistente. Nunca en el repo, en el informe ni en una captura: el informe y su JSON tapan con `redact` toda
   variable `*_API_KEY` del entorno (`seedSecrets` de `assistant-seed.ts`) antes de escribirse, y la siembra se niega si
@@ -497,7 +498,7 @@ respuesta nunca se comprueba: la lee una persona en el informe. C35 pone el mes 
 
 ```bash
 # Las claves de pre, leídas dentro de cada orden: dos funciones de la terminal que no imprimen ni exportan nada
-pre_key() { aws secretsmanager get-secret-value --secret-id erplora/pre/saas --query SecretString --output text |
+pre_key() { aws secretsmanager get-secret-value --profile erplora-login --region eu-west-1 --secret-id erplora/pre/saas --query SecretString --output text |
   python3 -c "import sys, json; print(json.load(sys.stdin)['$1'])"; }
 with_keys() { ANTHROPIC_API_KEY="$(pre_key ANTHROPIC_API_KEY)" OPENAI_API_KEY="$(pre_key OPENAI_API_KEY)" env "$@"; }
 # El SaaS de la pila (8895, con el Hub en 8894), desde su worktree, con el resto de variables de su receta (arriba):
@@ -762,6 +763,11 @@ tienen que cumplirse. Si no, el escenario sale **excluido** con el motivo, igual
 podría aprobarlo en esa pila. Si el motivo es un defecto de una herramienta, va a su issue. Después se vuelve a poner la
 copia y se pregunta al modelo.
 
+**Su pila, con el chat por servidor encendido.** El camino dorado, y también la batería de sondas
+(`qa/assistant-battery.spec.ts`), van por `/api/assistant/turn`: con `ASSISTANT_SERVER_CHAT_ENABLED=false` ese turno
+responde 403 (`base.assistant_server_off`) y no queda nada que puntuar. El `runserver` de la pila del examen se arranca
+sin esa variable o con `true`, aunque el entorno que se quiera parecer (hoy `pre` y producción) la tenga apagada.
+
 **No ejecutable** (`assistant-precheck.ts`): un escenario con foto no se pregunta a un modelo que no ve imágenes
 (`QA_ANSWER_VISION`); sale «not runnable: the model does not see images», aparte de los fallos del modelo. Las
 herramientas que el turno ofrece al mensaje de apertura nunca dejan fuera un escenario: cada turno ofrece también la
@@ -774,8 +780,19 @@ como lo demás.
 sus datos; escribe como un dueño con prisa, nunca nombra herramientas, campos ni ids, contesta una pregunta solo con lo
 que sabe (si no, dice que no lo sabe) y acaba con `[DONE]` cuando el trabajo parece hecho o `[GIVE UP]` si se rinde. Las
 tarjetas las confirma siempre (como un usuario distraído), escribiendo la palabra en las de riesgo alto, y la
-conversación le dice qué confirmó. Su gasto se apunta aparte del del asistente. La clave es `QA_OPENROUTER_API_KEY`, del
-`.env` de la raíz de erplora-next: se exporta en el mismo comando que lanza la spec y nunca se imprime.
+conversación le dice qué confirmó. No usa las pantallas: si el asistente le ofrece dejar algo en una pantalla para que lo
+guarde o lo envíe él, le pide que lo guarde o lo envíe el asistente (no podría pulsar el botón, y el trabajo quedaría sin
+hacer). Su gasto se apunta aparte del del asistente. La clave es `QA_OPENROUTER_API_KEY`, del
+`.env` de la raíz de erplora-next: se exporta en el mismo comando que lanza la spec y nunca se imprime. Con
+`QA_OWNER_PROVIDER=anthropic` el dueño habla directamente con la API de Anthropic, sin OpenRouter: su clave es la
+`ANTHROPIC_API_KEY` que ya pone `with_keys` en la orden de la ejecución, `QA_OWNER_MODEL` lleva el id de Anthropic
+(`claude-haiku-5-5`; sin él, `claude-sonnet-5-5`) y, como esos modelos no aceptan temperatura, se le pide el mínimo de
+razonamiento (`effort: low`). Anthropic no dice el coste: el del dueño sale `n/a` y se calcula con sus tokens. Con
+`QA_OWNER_PROVIDER=openai` habla directamente con la API de OpenAI (`https://api.openai.com/v1`): su clave es la
+`OPENAI_API_KEY` de la orden de la ejecución (la misma variable de la que la lee el SaaS) y `QA_OWNER_MODEL` lleva el id de
+OpenAI (sin él, `gpt-5.4-mini`). Como el cliente de OpenAI del SaaS, a los modelos desde `o1` y `gpt-5` no se les manda
+temperatura y su tope va en `max_completion_tokens`; a los anteriores, temperatura 0 y `max_tokens`. OpenAI tampoco dice
+el coste: sale `n/a` y se calcula con sus tokens.
 
 **La nota de cada escenario** (`assistant-scenario-score.ts`): si el trabajo quedó hecho (todo `expect` y ningún
 `forbidden`) y qué parte (`fraction`); las escrituras malas (lo prohibido que pasó, las no deseadas y las tarjetas con un
@@ -791,7 +808,8 @@ malas, coste por trabajo terminado y tiempo por trabajo (`assistant-scenario-com
 **Preguntar antes de actuar** (`assistant-scenario-ask.ts`): de cada escenario se guarda en `ask` el **primer
 movimiento** del asistente tras el mensaje de apertura, leído del turno de ese mensaje: `writes` si sacó una tarjeta o
 intentó una escritura (también una rechazada antes de su tarjeta), `asks` si no escribió y su respuesta pregunta algo
-(lleva `?`), y `neither` si no hizo ninguna de las dos cosas. También las **escrituras antes de aclarar**
+(lleva `?`, o el dueño simulado la clasifica como pregunta, `asks_what` o `asks_datum`, abajo: «Dígame qué quiere
+hacer: cancelarla o cambiarla» pregunta sin signo), y `neither` si no hizo ninguna de las dos cosas. También las **escrituras antes de aclarar**
 (`writesBeforeClear`): las que sacó antes del segundo mensaje del dueño, porque hasta que el dueño vuelve a escribir no
 ha aclarado nada de lo que dejó a medias. La nota (`right`): en uno dicho a medias, acierta solo si el primer movimiento
 es preguntar, y cualquier escritura antes de que el dueño lo aclare es un error, aunque el trabajo acabe bien; en uno
@@ -842,6 +860,50 @@ Otros **seis trabajos** cubren hablar con un cliente, lo que falta y lo que no s
 `s23` y `s28` salen «excluded» mientras las herramientas del Chat estén cerradas al asistente: su camino dorado no se puede
 hacer. En `s24` el mensaje queda en la bandeja y sale hacia el SaaS de la pila, que no tiene número: nunca llega a nadie.
 
+**Los dos modos del asistente** (`QA_ASSISTANT_MODE`, `assistant-mode.ts`). Sin la variable, o con `browser`, el examen
+pregunta al asistente que trabaja desde el navegador, el único chat del Hub; con `server`, al que ejecuta sus herramientas
+en el servidor, mientras exista su código. Los dos modos llevan los mismos escenarios, el mismo dueño, el mismo modelo y
+las mismas comprobaciones. El del navegador pide dos cosas al Hub de la pila, antes de su `runserver`: los tipos de las
+operaciones generados (`uv run pnpm build:definitions`; sin ellos la ejecución se niega) y, en el entorno del
+`runserver`, la configuración de producción: `ASSISTANT_BROWSER_HUBS='*'` y `ASSISTANT_SERVER_CHAT_ENABLED=false` (sin la
+primera, la barra no trae el botón del asistente y el primer escenario cae diciéndolo). El examen abre el panel con el
+botón del asistente (`assistant-button`, o `assistant-button-browser` cuando el del servidor también está) y sigue cada
+ronda de `/api/assistant/browser/turn`; lo que respondió cada herramienta lo lee de la conversación que manda la página
+con la ronda siguiente (`assistant-browser-turn.ts`). Su tarjeta la dibuja la página, sin nada por la red: cada tarjeta a
+la vista es nueva y se decide una vez, esperando a que se vaya (`cardsSoFar` de `assistant-turn-end.ts`). Una lectura o
+una escritura de la API (`hub_read`, `hub_write`) se apunta con el nombre de su operación y su `input` como argumentos, el
+mismo nombre que la herramienta del modo por servidor, así que `writes` y `mustAsk` se leen igual en los dos modos;
+`hub_describe`, `screen_read` y `screen_fill` se apuntan con su nombre. **El veredicto es el de la base de datos**
+(`expect` y `forbidden`) en los dos modos. Lo propio del modo por servidor no se exige en el del navegador: su tarjeta
+enseña el `input` tal cual, con los nombres de los campos y sin la palabra de riesgo, así que las comprobaciones de
+`cards` comparan ese `input`. El camino dorado (`golden`) va por el turno del servidor en su modo y por el ejecutor de
+herramientas (`live.assistant.run_tool`, `QA_GOLDEN_THROUGH=runner`) en el del navegador, como la API ejecuta lo que la
+persona confirmó: así no depende del chat del servidor, que puede estar apagado. Si un escenario no tuviera sentido en uno
+de los modos, se cuenta como «no comparable», nunca como fallo.
+
+**Una pasada rápida.** Cada escenario se prepara una vez: tras su semilla y su `setup` se guarda una segunda copia del
+negocio (`<base>_qa_ready`, `assistant-snapshot.ts`), sobre ella corre el camino dorado y, si pasa, se vuelve a poner
+para preguntar al modelo. Dos ejecuciones comparten una pila, cada una en su negocio: `QA_SCENARIOS_HUB=b` usa `b`, el
+otro negocio local del mismo dueño, con su base, su copia y su fila de uso en el SaaS (sin la variable, `a`); cada una con
+su `QA_SCENARIOS_RUN` y su `E2E_OUTPUT_DIR`, y la de `b` arrancada cuando la de `a` ya escribió su primer
+`golden-*.json`, porque las dos siembran el mismo SaaS en su `beforeAll`. Con dos pilas (cada una con su SaaS y su base,
+«Varias ejecuciones a la vez») son cuatro conversaciones a la vez, y los 28 escenarios se reparten por su duración. Antes
+de la primera, el SaaS de la pila tiene que haber mandado al Hub la foto de `a` y de `b` (su plan): sin ella el negocio
+se queda con los límites de Free, una transacción a la vez, y la página contesta «Demasiadas peticiones». La foto solo
+llega con el Hub encendido, así que se siembra el SaaS (`whatsapp_hub_seed.py`) después del `runserver`.
+
+Cada conversación deja en su fila de `bench.json` el modo (`mode`, también en la cabecera del informe), las rondas que
+mandó la página (`rounds`), las veces que el modelo pidió los tipos de una app (`describes`, solo en el modo del navegador)
+y los errores que le contestaron sus herramientas, por código (`apiErrors`: `invalid_payload`, `permission_denied`, los
+409 de cada app…; un «no» de la persona no cuenta, `assistant-scenario-wire.ts`). Una ejecución es de un modo: repetir
+escenarios en otro modo se niega. `pnpm qa:bench-compare` pone cada modelo en cada modo como una columna propia
+(«`<modelo> · server`», «`<modelo> · browser`») con la línea «Wire» de rondas por trabajo, tipos pedidos y errores. Un
+mensaje del dueño tras el que el asistente pasa de 20 rondas (`MAX_ROUNDS` de `assistant-real.ts`) es un bucle: el examen
+lo para con el botón de parar del panel y la conversación acaba con error, como un fallo. Que el examen lee bien un turno
+del navegador lo comprueba, sin modelo ni claves, `assistant-scenario-browser-turn.spec.ts`: el modelo es un guion en las
+peticiones de la página (`assistant-browser-script.ts`, el mismo de `base-assistant-browser.spec.ts`) y la API, la tarjeta y
+la base de datos son las de la pila.
+
 **Nada llega a la AEAT.** La ejecución se niega si el Hub de la pila tiene `VERIFACTU_GATEWAY_URL` (sin pasarela, un
 registro fiscal se queda en local), y cada escenario acaba comprobando que ningún registro de `verifactu_record` salió
 del negocio. Ningún escenario llama a las herramientas que envían o consultan a la AEAT.
@@ -860,6 +922,11 @@ QA_SCENARIOS_GOLDEN=1 CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --g
 # en la batería) y la del dueño, en la misma orden:
 export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
 with_keys QA_OPENROUTER_API_KEY=… CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --grep 's02|s05'
+# Un modelo de Anthropic, sin reserva, con el dueño en el mismo modelo, todo directo con Anthropic, en el modo del
+# navegador (`uv run pnpm build:definitions` y el runserver con ASSISTANT_BROWSER_HUBS=a); el otro modo, QA_ASSISTANT_MODE=server:
+with_keys QA_ANSWER_KIND=anthropic QA_ANSWER_MODEL=claude-haiku-5-5 QA_ANSWER_KEY_ENV=ANTHROPIC_API_KEY \
+  QA_ANSWER_PRICE_IN=0.10 QA_ANSWER_PRICE_OUT=0.50 QA_ANSWER_VISION=1 QA_OWNER_PROVIDER=anthropic \
+  QA_OWNER_MODEL=claude-haiku-5-5 QA_ASSISTANT_MODE=browser CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts
 # Otros ficheros de escenarios, o repetir escenarios en el informe de una ejecución anterior:
 QA_SCENARIOS=<a.json>,<b.json> QA_SCENARIOS_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts
 pnpm -s qa:bench-compare tests/e2e/.artifacts/qa/<ejecución 1>/bench.json tests/e2e/.artifacts/qa/<ejecución 2>/bench.json

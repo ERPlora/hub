@@ -478,7 +478,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:e1998f519169 -->
+<!-- from WORKBOOK.md sha256:d7ab86f5ed2a -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -571,8 +571,9 @@ Steps:
    the figures of a till session, movement or count, the price and the cost of a product,
    what an option of a modifier adds or takes off and a price put in a price list (in its list's). Any other number the notice brings (a ticket's number, how many
    items it has) comes out as it is and, if it has decimals, with the mark of the language ("9.75"), also in the example
-   of "Which data?". What goes to another action, to another system or to an "Only continue if…"
-   carries each piece of data as it is.
+   of "Which data?". In the text of another action (the title or the details of a task, a note), an amount comes out the
+   same way, as money ("Difference of €5.00"), never in cents; the other data of that text, and what goes to another piece
+   of data of the action, to another system or to an "Only continue if…", go as they are.
 In: the actions and queries of the active apps, the last real notice of that kind and what the previous
 steps leave. Data are named in the screen's language ("Sale number", "Customer phone") and with the word of the
 app they belong to ("Section", as in Sales & POS; "Override", as in Schedule), never with their internal name;
@@ -644,7 +645,7 @@ Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APP
 TASK-F06, TASK-F07, TASK-F08, TASK-F10
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:a4b5b9efd4b5 -->
+<!-- from WORKBOOK.md sha256:d2a2dcc7e78c -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -656,8 +657,10 @@ Steps:
 3. Step by step it says what it would do and with which values (one of a closed list by its name: "Priority:
    High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"; a day or a time as its
    language writes them; several values, one after another ("Tags: urgent, fiscal"); a number with decimals with
-   the mark of the language, except in what goes to another system; the reference of a record, which is only its
-   identifier, is not shown), and points out: if
+   the mark of the language, except in what goes to another system; a piece of data with several parts, each with its
+   name and its value ("Start time: 09:00 · End time: 14:00"); a WhatsApp template, with the text the customer would
+   read and its data in place, never as the action keeps it; the reference of a record,
+   which is only its identifier, is not shown), and points out: if
    it would not even start because of its "Only when…", what would come out empty, what the action would
    refuse ("They would refuse it: …"), a condition that would stop it ("It would stop here, and that is the
    automation working"), what cannot be known because it comes from a step that has not run (by the field of the
@@ -766,7 +769,7 @@ run yet.".
 Involved: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
 
 ### FLOW-F17 Ask the assistant for an automation
-<!-- from WORKBOOK.md sha256:35940e439dc4 -->
+<!-- from WORKBOOK.md sha256:9e8d36148498 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: assistant
@@ -782,7 +785,7 @@ Steps:
    the notices and actions of the apps involved, and then reads whole, with the data each action asks for, only
    the ones it will use: in a business with many apps too, it reaches any action and uses the real names and
    data, without warning you that it could not check them. It knows the data a notice brings from the last time it
-   happened in your business; those of one that has not happened yet, or one that did not come that time, it guesses,
+   happened in your business, each with what it is (an amount, a date, a yes or a no, a value of a list); those of one that has not happened yet, or one that did not come that time, it guesses,
    and it tells you that doubt by the name the datum has on the screens ("Difference"), never by its internal one.
    Before leaving it, it shows you its card and waits
    for your yes, like any change it asks you for. The card says the name, when it starts and each step with the
@@ -1395,7 +1398,7 @@ request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:51aef83b0198 -->
+<!-- from WORKBOOK.md sha256:e5ce6af24392 -->
 Status: done
 Actor: the platform, assistant
 Screen: none (it is seen in History)
@@ -1440,7 +1443,11 @@ Steps:
      none, in the ones the app brings). It is one more of its permissions, the history says so ("The assistant used
      "…".") and, when it cannot be sent, the change waits all the same (WHATSAPP_INBOX-F24). With a no, or
      nobody answering in time, the automation may also do another action of its own so that whoever was told is not
-     forgotten, such as marking their conversation;
+     forgotten, such as marking their conversation.
+     When each message of a conversation starts a run (WHATSAPP_INBOX-F24), the assistant also hears which changes it already
+     asked for in it in the last 72 hours and how each one stands: waiting for a yes, somebody said no, nobody answered in
+     time, done or it could not be done. One that would do the same as another that still waits, even
+     with another reason or other notes written beside it, is not proposed twice: the assistant hears that it already waits and the history says that it tried and was not accepted;
    - with "On its own", it is done on the spot, as the automation, with the same checks as its button on the
      screen; if it asks for several at once, they are all done and it gets back what happened with each one.
      Cancelling a reservation or an appointment is never offered to it this way.

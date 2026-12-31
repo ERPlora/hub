@@ -16,8 +16,10 @@ from apps.verifactu.schemas.contingency import ContingencyRetryIn, TransmitOut
 from apps.verifactu.schemas.fields import NoInput
 from apps.verifactu.schemas.records import RecordSummaryOut
 
+from .answers import _Tally
+from .dispatch import send_after_commit
 from .records import NOT_IN_QUEUE
-from .sending import _back_in_the_queue, _send, _unsent
+from .sending import _back_in_the_queue, _send, _unsent, chains_waiting, tell_pass
 from .writes import TRANSMIT, _event
 
 
@@ -45,19 +47,15 @@ from .writes import TRANSMIT, _event
     },
 )
 def process_queue(ctx: OperationContext, data: NoInput) -> TransmitOut:
-    tally = _send(ctx)
-    by_a_person = ctx.actor != "system"
-    if tally.sent or tally.changed or by_a_person:
-        counts = {
-            "sent": tally.sent,
-            "accepted": tally.accepted + tally.accepted_with_errors,
-            "rejected": tally.rejected,
-            "waiting": tally.waiting,
-        }
-        # The scheduled pass leaves a line only when it sent something.
-        if tally.sent or by_a_person:
-            _event(ctx, Event.Kind.QUEUE_PROCESSED, "queue_processed", counts)
-        record_event(ctx, events.CONTINGENCY_PROCESSED, counts)
+    if ctx.actor == "system":
+        # The scheduled task: each chain is sent after this COMMIT, off the worker's loop, which waits for no gateway.
+        for issuer_nif, environment in chains_waiting():
+            send_after_commit(ctx, issuer_nif, environment)
+        tally = _Tally()
+        tally.waiting = _unsent().count()
+    else:
+        tally = _send(ctx)
+        tell_pass(ctx, tally, asked=True)
     return tally.out()
 
 

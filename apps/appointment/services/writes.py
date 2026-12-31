@@ -294,7 +294,7 @@ def _create(  # noqa: PLR0913
     _event(ctx, events.APPOINTMENT_CREATED, appointment, customer_name=customer.name)
     if by_customer and not pending:
         _history(ctx, appointment, A.CONFIRMED, by_customer=True)
-        _event(ctx, events.APPOINTMENT_CONFIRMED, appointment)
+        _event(ctx, events.APPOINTMENT_CONFIRMED, appointment, by_customer=True)
     return appointment
 
 

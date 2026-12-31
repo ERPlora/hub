@@ -287,7 +287,7 @@ changes. Find it in Orders: saving it again makes another one.".
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order
-<!-- from WORKBOOK.md sha256:b953f53d9352 -->
+<!-- from WORKBOOK.md sha256:3fec8fef9e8a -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -320,6 +320,9 @@ confirm whether the invoice was issued. Tapping Issue invoice again won’t issu
 gives the same order with its invoice, without another order or another invoice. If something of the order is changed
 first, it says which invoice it is: "This order was already delivered with invoice FACT-2026-000871, as it was before your
 latest changes. Open it in Orders: invoicing again makes another order.".
+Through the assistant, a pending order by its number or a new one by its customer and its lines: "deliver and invoice
+order P-2026-0142 at 30 days", "put down 2 boxes of beer for Bar La Plaza and invoice them now, in cash". Its card
+comes before anything is saved or invoiced; a number that is no order's draws no card: "This order no longer exists".
 Involved: INVOICE-F03, INVENTORY-F39, TAX-F21
 
 ### SALES_ORDER-F07 Weigh the products sold by weight before invoicing
@@ -471,7 +474,7 @@ Involved: CUSTOMER-F16
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:25057fb62399 -->
+<!-- from WORKBOOK.md sha256:f2294997b995 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -482,6 +485,7 @@ Involved: CUSTOMER-F16
 | A customer's usual (what they have ordered, with the quantity of the last time) and their last order, with today's prices | view | F02, F03 | `sales_order.order.usual` |
 | The catalog for a customer: products by category or search, with their price without VAT, their VAT and their stock | view | F02 | `sales_order.order.catalog` |
 | Some products at a customer's price for their boxes and with the discount of their Price lists rule, as the catalog has them, for the lines already put down on changing the customer or the boxes | view | F02 | `sales_order.order.prices` |
+| The order a delivery names, by its id or its number, or none when it is new: what the assistant checks before the card to deliver and invoice; not an assistant tool, with no route in the API | view | F06 | `sales_order.order.find` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:bd4bdda0d75a -->

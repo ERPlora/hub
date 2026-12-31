@@ -99,9 +99,9 @@ export function hubApproval(ask?: AskApproval): AssistantApproval {
   };
 }
 
-/** The file a read handed, as a screen saves it: a text as it comes, any other type from its base64. */
+/** The file a read handed, as a screen saves it: every type comes in base64, a text too (base/assistant/handed_files.py). */
 async function handedBytes(file: Blob): Promise<Blob> {
-  return file.type.startsWith('text/') ? file : base64ToBlob(await file.text(), file.type);
+  return base64ToBlob(await file.text(), file.type);
 }
 
 /** base's modules are read when each piece runs, never when this is built: a test that mocks one of them (an app's
@@ -125,23 +125,24 @@ export const HUB_ASSISTANT: AssistantConfig = {
   screenKey: platformScreenKey,
 };
 
-/** The assistant of the browser beside the server's; a report says which one gave the answer. */
-function withBrowser(config: AssistantConfig, page: AssistantPage): AssistantConfig {
+/** The assistant of the browser, beside the server's or as the `only` one; a report says which one gave the answer. */
+function withBrowser(config: AssistantConfig, page: AssistantPage, only: boolean): AssistantConfig {
   return {
     ...config,
-    browser: assistantBrowser(page),
+    browser: { ...assistantBrowser(page), only },
     report: (client, report) => client.api.call('base.assistant.report', { ...report, mode: useAssistant().state.thread.mode }),
   };
 }
 
 /** The Hub's configuration for the page `doc`, with its session and its router (`page`): `HUB_ASSISTANT`; in ERPlora's own
  *  business (`hub-home.platform`), which has no plan, nobody may upgrade one and a spent month says it has no plan, to the
- *  owner too; and where it is on (`hub-home.assistant_browser`), with the assistant of the browser. */
+ *  owner too; and where it is on (`hub-home.assistant_browser`), with the assistant of the browser, the only one where the
+ *  chat does not run on the server (`hub-home.assistant_server`). */
 export function hubAssistant(doc: Document, page: AssistantPage): AssistantConfig {
   const home = readJsonBlock<HubHome>('hub-home', doc);
   const config: AssistantConfig =
     home?.platform === true
       ? { ...HUB_ASSISTANT, canUpgrade: () => false, spentNoteKey: 'base.system.usage.platform' }
       : HUB_ASSISTANT;
-  return home?.assistant_browser === true ? withBrowser(config, page) : config;
+  return home?.assistant_browser === true ? withBrowser(config, { ...page, catalog: home.assistant_catalog === true }, home.assistant_server === false) : config;
 }

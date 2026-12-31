@@ -105,6 +105,14 @@ export interface RedeemIn extends ByIdIn {
   attempt_key?: string;
 }
 
+export interface GrantSaleIn {
+  id: string;
+  /** The sale that charged it. */
+  sale_id?: string | null;
+  /** The line of that sale that charged it; only needed when the sale charged several. */
+  sale_line_id?: string | null;
+}
+
 export interface RedemptionOut {
   id: string;
   grant_id: string;
@@ -124,6 +132,7 @@ declare module '@erplora/ui/sdk' {
     'service.grant.create': { input: GrantIn; output: GrantOut };
     'service.grant.void': { input: VoidIn; output: GrantOut };
     'service.grant.adjust': { input: AdjustIn; output: GrantOut };
+    'service.grant.link': { input: GrantSaleIn; output: GrantOut };
     'service.grant.redeem': { input: RedeemIn; output: RedemptionOut };
   }
 }

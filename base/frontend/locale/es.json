@@ -1411,6 +1411,8 @@
         "step": "¿Cómo configuro «{title}»?"
       },
       "card": {
+        "confirmWord": "CONFIRMAR",
+        "summary": "Qué se va a hacer",
         "actions": {
           "accept": "Aceptar",
           "activate": "Activar",
@@ -1426,6 +1428,7 @@
           "approve": "Aprobar",
           "archive": "Archivar",
           "assign": "Asignar",
+          "unassign": "Quitar",
           "attach": "Aplicar",
           "auto_close": "Cerrar las sesiones que debían cerrarse solas",
           "avatar_remove": "Quitar la foto del perfil",
@@ -1742,6 +1745,9 @@
         "ask": "Pedírselo al asistente"
       }
     },
+    "sidebar": {
+      "agent": "Agente"
+    },
     "imageLibrary": {
       "title": "Librería de imágenes",
       "search": "Buscar imagen…",
@@ -1864,7 +1870,9 @@
     },
     "whoActed": {
       "platformDid": "Lo hizo la plataforma",
-      "platform": "la plataforma"
+      "platform": "la plataforma",
+      "agentDid": "Agente de ERPlora",
+      "agent": "el Agente de ERPlora"
     }
   }
 }
