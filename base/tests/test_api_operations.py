@@ -70,4 +70,4 @@ def test_what_a_write_would_refuse_is_asked_over_http_and_bad_data_are_an_answer
     client.force_login(make_user("ana", host=A.key, role="hub_owner"))
     asked = {"operation": "customer.tag.delete", "input": {"id": "0192f5a0-0000-7000-8000-000000000001"}}
     response = client.post("/api/operations/check", asked, content_type="application/json", HTTP_HOST=HOST)
-    assert (response.status_code, response.json()["refused"]["code"]) == (200, "customer.tag_not_found")
+    assert (response.status_code, response.json()["refused"]["code"]) == (200, "customer.tag_unavailable")

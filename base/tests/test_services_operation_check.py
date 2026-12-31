@@ -3,12 +3,13 @@
 import pytest
 from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
+from live.meta import all_live_app_configs
 from live.operations import Hidden, get, registry
 
 from base import approvals
 from base.assistant import card_reads
 from base.assistant.cards import check_of
-from base.permissions import permissions_for_role
+from base.permissions import VIEW_HOME
 from base.services.operation_check import approved_as
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 
@@ -20,17 +21,31 @@ CHECK = "base.operation.check"
 UNKNOWN = "0192f5a0-0000-7000-8000-000000000001"
 
 
-def check(operation: str, input: dict, role: str = "hub_owner") -> dict | None:
+#: Whoever sees the Home and does nothing else by themselves.
+STAFF = frozenset({VIEW_HOME})
+
+
+def asking(permissions: frozenset[str] | None = None) -> OperationContext:
+    """Whoever holds ``permissions``; the owner, with every one, when none are given."""
+    everything = frozenset(permission for config in all_live_app_configs() for permission in config.permissions)
+    return OperationContext(scope=A, actor="ana", permissions=everything if permissions is None else permissions)
+
+
+def check(operation: str, input: dict, permissions: frozenset[str] | None = None) -> dict | None:
     op = get(CHECK)
-    ctx = OperationContext(scope=A, actor="ana", permissions=permissions_for_role(role))
-    return op(ctx, op.input(operation=operation, input=input)).model_dump(mode="json")["refused"]
+    return op(asking(permissions), op.input(operation=operation, input=input)).model_dump(mode="json")["refused"]
+
+
+def made_tag() -> str:
+    tag = get("customer.tag.create")
+    return str(tag(asking(), tag.input(name="VIP")).id)
 
 
 def test_whoever_sees_the_home_asks_it_and_the_assistant_of_the_server_does_not():
     op = get(CHECK)
     assert (op.permission, op.ai) == (get("base.operation.words").permission, Hidden(reason="system"))
     with pytest.raises(PermissionDenied):
-        op(OperationContext(scope=A, actor="ana", permissions=frozenset({"sale.view"})), op.input(operation="x", input={}))
+        op(asking(frozenset({"sale.view"})), op.input(operation="x", input={}))
 
 
 def test_only_a_write_is_checked():
@@ -40,33 +55,28 @@ def test_only_a_write_is_checked():
 
 
 def test_data_the_write_does_not_take_are_refused_field_by_field():
-    refused = check("inventory.product.set_sold_out", {"id": "x"})
-    assert (refused["outcome"], refused["code"]) == ("error", "invalid_payload")
-    assert "id" in refused["fields"]
+    assert check_of(get("demo.item.create")) is None
+    refused = check("demo.item.create", {})
+    assert (refused["outcome"], refused["code"], list(refused["fields"])) == ("error", "invalid_payload", ["name"])
 
 
 def test_a_record_that_is_not_there_is_refused_by_the_check_the_write_declares():
     refused = check("customer.tag.delete", {"id": UNKNOWN})
-    assert (refused["outcome"], refused["code"]) == ("error", "customer.tag_not_found")
+    assert (refused["outcome"], refused["code"]) == ("error", "customer.tag_unavailable")
     assert refused["message"]
 
 
 def test_what_the_write_would_take_is_not_refused_and_nothing_is_written():
-    tag = get("customer.tag.create")
-    owner = OperationContext(scope=A, actor="ana", permissions=permissions_for_role("hub_owner"))
-    made = tag(owner, tag.input(name="VIP"))
-    assert check("customer.tag.delete", {"id": str(made.id)}) is None
-    assert check("customer.tag.delete", {"id": str(made.id)}) is None
+    made = made_tag()
+    assert check("customer.tag.delete", {"id": made}) is None
+    assert check("customer.tag.delete", {"id": made}) is None
 
 
 def test_whoever_a_manager_approves_the_write_for_gets_its_card():
     """The check asks for the permission of its write, which the approval gives: the card comes first, then the PIN."""
-    assert "customer.configure" not in permissions_for_role("hub_employee")
-    tag = get("customer.tag.create")
-    owner = OperationContext(scope=A, actor="ana", permissions=permissions_for_role("hub_owner"))
-    made = tag(owner, tag.input(name="VIP"))
+    made = made_tag()
     assert approvals.label_of(get("customer.tag.update"))
-    assert check("customer.tag.update", {"id": str(made.id), "name": "Oro"}, "hub_employee") is None
+    assert check("customer.tag.update", {"id": made, "name": "Oro"}, STAFF) is None
 
 
 def test_the_managers_door_a_write_declares_does_the_same_and_a_manager_may_approve_it():
