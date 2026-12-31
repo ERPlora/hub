@@ -22,6 +22,7 @@ import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-ca
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
+import { inBusinessTime } from './assistant-moments';
 import { cutResult } from './assistant-result-cut';
 import { Drafts } from './screen/drafts';
 import { screenTools } from './screen/tools';
@@ -129,7 +130,8 @@ async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
   const api = client.api as unknown as AnyOperation;
   try {
     const result = await withApproval(() => api.call(operation, input), ask ? { ask } : {});
-    return replied(asked, { operation, result: cutResult(result, input) }, { outcome: 'ok' });
+    const told = inBusinessTime(result, businessZoneNow(client));
+    return replied(asked, { operation, result: cutResult(told, input) }, { outcome: 'ok' });
   } catch (error) {
     return questionOf(error) ? cancelled(asked) : failed(asked, error);
   }

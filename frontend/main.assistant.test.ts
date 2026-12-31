@@ -18,7 +18,7 @@ const ME = { user: { id: 'u1', label: 'Ana' }, permissions: [], menu: [], apps: 
 
 // Imported with the file, out of any test's or hook's clock (main.chrome.test.ts says why).
 const { app, router: fake } = shellFakes();
-const router = { ...fake, resolve: () => ({ matched: [] }) };
+const router = { ...fake, currentRoute: { value: { path: '/', fullPath: '/', meta: {} } }, resolve: (path: string) => ({ path, fullPath: path, matched: [] }) };
 document.body.innerHTML = `
   <script id="spa-config" type="application/json">{"csrfCookieName": "csrftoken", "lang": "es", "loginUrl": "/auth/login"}</script>
   <script id="session-me" type="application/json">${JSON.stringify(ME)}</script>

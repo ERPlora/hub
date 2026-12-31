@@ -3953,7 +3953,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:87fe0dc2eb37 -->
+<!-- from WORKBOOK.md sha256:593c7eb76118 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3966,11 +3966,12 @@ Steps:
      open does not go on: a new one starts.
   2. They ask for what they need in their own words. The assistant looks at what can be done in each app that is on,
      reads the data and the app's help and answers, just as if the person opened the screens themselves. If what they
-     ask belongs to an app the business has turned off, it tells them so and that it is turned on in Apps › "Add apps",
-     without doing it with another app. Before proposing a change it asks one short question, and proposes nothing, if
-     the person tells something without asking for anything ("3 bottles got broken"), if what they name fits more than
-     one record or none for sure, if a required datum is missing that no read gives, or if it can be once or always
-     ("we're closed on Friday"). What a read tells, it reads, and it does not ask for what is optional or has a default.
+     ask belongs to an app the business has turned off, it tells them so and that it is turned on in Apps › "Add
+     apps", without doing it with another app. It tells when something happened in the time of the business, as the
+     screens do. Before proposing a change it asks one short question, and proposes nothing, if the person tells
+     something without asking for anything ("3 bottles got broken"), if what they name fits more than one record or
+     none for sure, if a required datum is missing that no read gives, or if it can be once or always ("we're closed
+     on Friday"). What a read tells, it reads, and it does not ask for what is optional or has a default.
      What a file they attach says (the lines of a delivery note, an invoice) counts as said by them.
   3. Before each change the "Run this action?" card shows: a sentence that says what will be done and, below, each datum
      that will be sent on its own line, as the screen that keeps it says it: with its label in the person's language,
@@ -3992,6 +3993,8 @@ Steps:
      window it opened from a form, such as the customer of an appointment; it never presses "Save", "Send", "Charge" or
      "Delete", which are the person's. If a field is not left set, it says so. If the person then asks it to send the
      text it left in a box itself, it sends it with its card and the box is left empty, as with "Send".
+     What it did on the screen counts as done: "No action was completed in this answer…" (BASE-F99) does not show under
+     that answer.
   6. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
      tells them so.
   7. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.

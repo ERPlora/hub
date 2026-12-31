@@ -1,21 +1,18 @@
 // The two tools with which the assistant works on the screen as a person does: `screen_read` reads it (after going to a
 // route, or pressing what only opens), and `screen_fill` fills its fields by their numbers. Saving is the person's.
 import { Combo, DateField, FormModal, TimeField } from '@erplora/ui/components';
-import type { PageCall } from '@erplora/ui/components';
 import { IonButton, IonInput, IonItem, IonModal, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
-import { mountScreen, settle } from './__tests__/screen';
+import { heardFrom, mountScreen, settle } from './__tests__/screen';
 import { Drafts } from './drafts';
 import { wait } from './layer';
 import type { ScreenReading } from './reading';
 import { screenTools } from './tools';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('./__tests__/overlay-elements')).ionicWithOverlayElements(importOriginal));
-
-const CALL: PageCall = { call_id: 'c1', continuation: null, confirm: vi.fn(), read: [], attached: false, files: [] };
 
 /** The app's router, at the reservations, with the pages as Ionic's outlet shows them: a screen it goes to for the
  *  first time comes in `showAfter` ms later, titled with its path; one it goes back to shows at once, below the page
@@ -61,7 +58,7 @@ async function bookings(showAfter = 0, drafts = new Drafts()) {
     ]),
   ]);
   const [read, fill] = screenTools(router, drafts);
-  const run = <T>(tool: typeof read, args: Record<string, unknown> = {}) => tool.run(args, new AbortController().signal, CALL) as Promise<T>;
+  const run = <T>(tool: typeof read, args: Record<string, unknown> = {}) => heardFrom<T>(tool, args);
   return { router, page, model, read: (args?: Record<string, unknown>) => run<ScreenReading>(read, args), fill: (fields: unknown[]) => run<{ fields: unknown[] }>(fill, { fields }) };
 }
 
@@ -215,7 +212,7 @@ describe('screen_read in a window opened from a form', () => {
       h(IonModal, { isOpen: model.search.value }, () => [h('ion-title', 'Choose customer'), h(IonItem, { button: true, onClick: chosen }, () => 'Marta Ruiz')]),
     ]);
     const [read] = screenTools(router);
-    return { model, read: (args: Record<string, unknown> = {}) => read.run(args, new AbortController().signal, CALL) as Promise<ScreenReading> };
+    return { model, read: (args: Record<string, unknown> = {}) => heardFrom<ScreenReading>(read, args) };
   }
 
   it('presses what opens a window from the form and chooses in it, which leaves the choice in the form for its Save', async () => {
@@ -342,7 +339,7 @@ describe('screen_fill and the on-screen keyboard', () => {
       ]),
     ]);
     const [read, fill] = screenTools(router);
-    const run = <T>(tool: typeof read, args: Record<string, unknown> = {}) => tool.run(args, new AbortController().signal, CALL) as Promise<T>;
+    const run = <T>(tool: typeof read, args: Record<string, unknown> = {}) => heardFrom<T>(tool, args);
     const window = await run<ScreenReading>(read, { press: numberOf(await run<ScreenReading>(read), 'New booking') });
     return { values, window, fill: (fields: unknown[]) => run<{ fields: { status: string }[] }>(fill, { fields }) };
   }
