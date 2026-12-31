@@ -4,7 +4,7 @@ still owes, as Invoicing says (none for whoever does not see invoices), and the 
 from django.db.models import Max
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.sales_order.models import SalesOrder
 from apps.sales_order.schemas.customers import CustomersIn, CustomersOut
@@ -66,9 +66,10 @@ def _rows(ctx: OperationContext, cards: list) -> list[dict]:
     permission="sales_order.view",
     input=CustomersIn,
     output=CustomersOut,
-    ai=INTERNAL,
 )
 def customers(ctx: OperationContext, params: CustomersIn) -> dict:
+    """The customers an order can be taken for, by part of their name, tax ID or company: each with the day of their last
+    order and what they still owe, overdue apart; and the three who ordered last."""
     asked = {"search": params.search, "sort": "name", "limit": params.limit, "offset": params.offset}
     if params.customer_id:
         cards = [card for card in [_card(ctx, params.customer_id)] if card is not None]

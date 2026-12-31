@@ -4,9 +4,11 @@ by the template; without one, the template shows the business's logo, and withou
 import base64
 import hashlib
 import io
+import json
 
 import pytest
 from django.apps import apps
+from live import assistant as shared
 from live.errors import InvalidPayload, NotFound, PermissionDenied
 from live.models import OutboxEvent
 from PIL import Image as PILImage
@@ -15,6 +17,7 @@ from apps.invoice.tests.conftest import HUB_DB, ctx_for, run
 from base.operations import hub_id
 from base.storage import hub_prefix, media_url
 from base.tenancy.tests.business import A
+from base.tests.assistant_context import asked, said_yes, turn
 from base.tests.test_images import hub_files as hub_files
 
 pytestmark = HUB_DB
@@ -122,3 +125,48 @@ def test_the_logo_of_a_template_that_does_not_exist_is_not_found(hub_files):
     run("invoice.template.delete", {"template_id": str(saved.id)})
     with pytest.raises(NotFound):
         set_logo(saved, png())
+
+
+# Asked in the assistant's chat
+
+
+def attached(raw: bytes) -> dict:
+    url = f"data:image/png;base64,{base64.b64encode(raw).decode()}"
+    photo = {"type": "image_url", "image_url": {"url": url}, "filename": "reformas.png"}
+    return {"role": "user", "content": [{"type": "text", "text": "ponle este logo al modelo Reformas"}, photo]}
+
+
+def called(action: str, **arguments) -> dict:
+    return {"call_id": "c1", "name": shared.tool_name(f"invoice.template.{action}"), "arguments": json.dumps(arguments)}
+
+
+def said(card: dict) -> list[tuple]:
+    return [(field["label"], field["value"]) for field in card["fields"]]
+
+
+def test_the_image_attached_in_the_chat_becomes_the_templates_logo_after_its_card(hub_files):
+    owner, saved, raw = ctx_for("hub_owner", language="es"), template(), png()
+    image = {"filename": "reformas.png", "content_type": "image/png", "data_base64": "reformas.png"}
+    asking = called("logo_set", template_id=str(saved.id), **image)
+    messages = [attached(raw), asked(asking)]
+
+    drawn = turn(owner, messages, [asking])
+    assert said(drawn["confirm"]) == [("Modelo", "Reformas"), ("Logo", "reformas.png")]
+    assert shown(saved) == ("", False)
+
+    done = said_yes(owner, messages, drawn)
+    assert [(ran["name"], ran["outcome"]) for ran in done["executed"]] == [("invoice.template.logo_set", "ok")]
+    assert shown(saved) == (served(name_of(raw)), True)
+
+
+def test_a_templates_logo_is_removed_after_a_card_that_names_the_template(hub_files):
+    owner, saved = ctx_for("hub_owner", language="es"), template()
+    set_logo(saved, png())
+    asking = called("logo_remove", template_id=str(saved.id))
+    messages = [{"role": "user", "content": "quítale el logo al modelo Reformas"}, asked(asking)]
+
+    drawn = turn(owner, messages, [asking])
+    assert said(drawn["confirm"]) == [("Modelo", "Reformas")]
+
+    said_yes(owner, messages, drawn)
+    assert shown(saved) == ("", False)

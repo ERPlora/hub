@@ -8,7 +8,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.invoice import fiscal
 from apps.invoice.models import FACTORY_SERIES_NAMES, Invoice, InvoiceSeries
@@ -188,11 +188,11 @@ def peek_of(series: InvoiceSeries) -> dict:
     permission="invoice.manage_series",
     input=SeriesPreviewIn,
     output=SeriesPeekOut,
-    ai=INTERNAL,
 )
 def preview_next(ctx: OperationContext, params: SeriesPreviewIn) -> dict:
-    """The edit window's «Next number» with what is typed in it, WITHOUT using it nor saving anything. A series that
-    already numbered a document says its own: saving would not change it."""
+    """The number the next document of a series would get with a prefix, a format and a next number still to be saved: it
+    neither uses the number nor saves anything. A series that already numbered a document answers its own, which a change
+    would not move."""
     series = find_series(ctx, params.series_id, None, None)
     if series_started(series):
         return peek_of(series)

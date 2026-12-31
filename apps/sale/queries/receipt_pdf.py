@@ -13,7 +13,7 @@ import pypdfium2.raw as pdfium
 from django.template.loader import render_to_string
 from django.utils import translation
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.invoice.queries.pdf import CONTENT_TYPE, file_name, pdf_of
 from apps.sale.queries.receipt_paper import receipt_paper
@@ -112,10 +112,10 @@ def cut(content: bytes) -> bytes:
     input=SalePrintIn,
     output=SalePdfOut,
     expose_api=True,
-    # The receipt's window shares or sends it; the assistant reprints the receipt with sale.sale.print.
-    ai=INTERNAL,
 )
 def sale_pdf(ctx: OperationContext, data: SalePrintIn) -> dict:
+    """The receipt or the invoice of one sale as a PDF file for the person to keep, as its paper prints it; ``duplicate``
+    marks it as a copy."""
     sale = visible_sale(ctx, data.sale_id, data.sale)
     with translation.override(ctx.language):
         detail = SaleOut.model_validate(sale_detail(sale))
