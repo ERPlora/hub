@@ -515,6 +515,10 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
   flex: 1 1 11rem;
   min-width: 9rem;
 }
+/* The name of the person chosen, or the box's label, reads whole: with less room, what is beside it goes under it. */
+.task-sheet__actions > :deep(.combo) {
+  flex-basis: 16rem;
+}
 .task-sheet__row {
   display: flex;
   gap: 10px;
@@ -536,13 +540,14 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
 }
 .task-sheet__compose {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: flex-end;
   margin-top: 8px;
 }
 .task-sheet__compose :deep(ion-input),
 .task-sheet__compose :deep(ion-textarea) {
-  flex: 1;
+  flex: 1 1 12rem;
 }
 h4 {
   margin: 16px 0 6px;
