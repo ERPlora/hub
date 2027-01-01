@@ -90,6 +90,12 @@ def load_product(product_id: UUID, scope: Scope) -> dict | None:
     },
 )
 def list_products(ctx: OperationContext, params: ProductListIn) -> dict:
+    """Lists the catalog's products with their current stock, a page at a time, filtered by search, category, status,
+    price, stock or type.
+
+    needs_tax_setup marks the ones without a tax category, which cannot be sold, and is_sold_out the ones marked sold
+    out. is_active=true gives what the till offers; with include_sold_out=true, every active product, sold out or not.
+    """
     products = filter_products(_products(current_settings()), params)
     return _page(products, params, partial(_product_row, urls=images.Urls(ctx.scope)))
 
@@ -116,6 +122,8 @@ def list_products(ctx: OperationContext, params: ProductListIn) -> dict:
     },
 )
 def get_product(ctx: OperationContext, data: ProductRefIn) -> dict:
+    """The full detail of one product, named by its id, SKU or name: prices, cost, stock, units, tax category,
+    categories, allergens and image."""
     return product_of(data, ctx.scope)
 
 
@@ -148,7 +156,12 @@ def product_of(ref: ProductRefIn, scope: Scope) -> dict:
     },
 )
 def suggest_image(ctx: OperationContext, data: ProductImageSuggestIn) -> dict:
-    """INVENTORY-F30: the library searched by the product's name in either of its languages, titled in the person's."""
+    """Proposes images of ERPlora's shared library for a product, named by its id, SKU or name: the best matches for its
+    name first, each with its title and reference.
+
+    The library is searched by the product's name in English and Spanish, and the titles come in the request's language.
+    It sets none: inventory.product.set_image takes the reference chosen (catalog:<folder>/<name>).
+    """
     product = find_product(data.id, data.product)
     return {
         "product_id": product.id,
@@ -180,6 +193,12 @@ def suggest_image(ctx: OperationContext, data: ProductImageSuggestIn) -> dict:
     },
 )
 def list_for_sale(ctx: OperationContext, params: ForSaleListIn) -> dict:
+    """Lists the products on sale (active and not sold out) with what prices a sale line: price, cost, tax category and
+    units, and whether a sale lowers their stock.
+
+    Never their stock: inventory.product.list gives it. show_on_website narrows it to what the website's catalog shows
+    or hides.
+    """
     products = (
         Product.objects.filter(ON_SALE, is_deleted=False)
         .select_related("tax_category")
@@ -218,6 +237,12 @@ def list_for_sale(ctx: OperationContext, params: ForSaleListIn) -> dict:
     },
 )
 def list_low_stock(ctx: OperationContext, params: LowStockListIn) -> dict:
+    """Lists the active products with stock control at or under their low-stock threshold, the one with the least stock
+    first.
+
+    A balance at zero or below does not take a product off the till: only one marked sold out (is_sold_out) is not
+    offered.
+    """
     products = (
         Product.objects.filter(is_deleted=False, is_active=True)
         .annotate(tracks=tracks_stock_expression(current_settings()))

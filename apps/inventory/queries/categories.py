@@ -63,6 +63,11 @@ def category_of(ref: CategoryRefIn) -> dict:
 def list_product_categories(
     ctx: OperationContext, params: ProductCategoryListIn
 ) -> dict:
+    """Lists which categories each active product is in, as pairs of product and category ids, filtered by product,
+    category or a search on their names.
+
+    The till groups its grid by category with it.
+    """
     links = ProductCategory.objects.filter(
         product__is_deleted=False, product__is_active=True, category__is_deleted=False
     )
@@ -101,6 +106,8 @@ def list_product_categories(
     },
 )
 def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
+    """Lists the product categories with how many active products each has (sold out included), filtered by name, slug,
+    icon, colour, product count or ids."""
     categories = _categories()
     if params.ids is not None:
         categories = categories.filter(id__in=params.ids)
@@ -118,6 +125,8 @@ def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     ai=INTERNAL,
 )
 def get_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
+    """One product category, named by its id, name or slug: its icon, colour, position on the till's strip, tax category
+    and number of active products."""
     return category_of(data)
 
 

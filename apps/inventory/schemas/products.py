@@ -12,12 +12,14 @@ from pydantic import ConfigDict
 from apps.inventory.schemas.fields import (
     A_CATEGORY,
     CATEGORIES,
+    EXAMPLE_CATEGORY_ID,
     MAX_BATCH,
     TAX_CATEGORY,
     T_PRODUCT,
     Cents,
     Description,
     IN_THEIR_WORDS,
+    EXAMPLE_PRODUCT_ID,
     Page,
     PageIn,
     ProductRefIn,
@@ -52,7 +54,10 @@ ProductSort = Literal[
 #: What a product costs the business, as a product reads: only whoever sees the costs gets it (base.sensitive).
 ProductCost = Annotated[
     int | None,
-    Field(description="Cost in cents; null for whoever does not see the costs.", json_schema_extra={"money": True, **COSTS}),
+    Field(
+        description="Cost in cents of the business's currency; null for whoever does not see the costs.",
+        json_schema_extra={"money": True, **COSTS},
+    ),
 ]
 #: One of a product's categories, which the assistant's card and a report name by the category's name.
 CategoryId = Annotated[UUID, Field(json_schema_extra=A_CATEGORY)]
@@ -65,6 +70,8 @@ COST_PER_UNIT = {**COSTS, **per_unit("unit", each="ud")}
 NEW_PRICE_PER_UNIT = per_unit("pricing_unit", "unit", quantity="price_quantity", each="ud", read="inventory.product.get")
 NEW_COST_PER_UNIT = {**COSTS, **per_unit("unit", each="ud", read="inventory.product.get")}
 BOX_WEIGHT = "Of a product sold by the kilo, the kilos a box of it weighs, more or less; null when it says none."
+WITH_OR_WITHOUT_TAX = "tax included unless Sales' «Prices include VAT» is off (included without Sales)"
+PRICE_IN = f"in cents of the business's currency, {WITH_OR_WITHOUT_TAX}, per price_quantity of pricing_unit."
 Name = _text(200, 1)
 Sku = _text(64)
 Ean13 = _text(13)
@@ -73,7 +80,8 @@ Ean13 = _text(13)
 class ProductSoldOutIn(ProductRefIn):
     sold_out: bool = Field(
         title=gettext_noop("Sold out"),
-        description="True: sold out («86»), the till stops offering it; false: back on sale."
+        description="True: sold out («86»), the till stops offering it; false: back on sale.",
+        examples=[True],
     )
 
 
@@ -93,22 +101,30 @@ class ProductFiltersIn(Schema):
     """The product list's search, filters and order; the export takes the same."""
 
     search: ProductSearch = None
-    name: str | None = Field(None, max_length=200, description=f"Part of the name, {IN_THEIR_WORDS}.")
-    sku: str | None = Field(None, max_length=64, description="Part of the SKU.")
-    price_min: Cents | None = Field(None, description="Lowest price, in cents.")
-    price_max: Cents | None = Field(None, description="Highest price, in cents.")
-    stock_min: Quantity | None = Field(None, description="Lowest stock.")
-    stock_max: Quantity | None = Field(None, description="Highest stock.")
+    name: str | None = Field(
+        None, max_length=200, description=f"Part of the name, {IN_THEIR_WORDS}.", examples=["croissant"]
+    )
+    sku: str | None = Field(None, max_length=64, description="Part of the SKU.", examples=["1004"])
+    price_min: Cents | None = Field(
+        None, description="Lowest price, in cents of the business's currency, as the product keeps it.", examples=[150]
+    )
+    price_max: Cents | None = Field(
+        None, description="Highest price, in cents of the business's currency, as the product keeps it.", examples=[450]
+    )
+    stock_min: Quantity | None = Field(None, description="Lowest stock, in each product's unit.", examples=[0])
+    stock_max: Quantity | None = Field(None, description="Highest stock, in each product's unit.", examples=[10])
     status: ProductStatus | None = Field(
         None,
         description="active or inactive (with a tax category), needs_tax_setup (no tax category: cannot be sold), "
         "or sold_out (marked sold out: the till does not offer it).",
         json_schema_extra={"choices_of": "product_status"},
+        examples=["needs_tax_setup"],
     )
     is_active: bool | None = Field(
         None,
         description="Only the products on sale in the till (true: active and not sold out) or the rest "
         "(false: inactive or sold out); with include_sold_out, the active switch alone.",
+        examples=[True],
     )
     include_sold_out: bool = Field(
         False,
@@ -123,15 +139,18 @@ class ProductFiltersIn(Schema):
         description="Only products whose stock is (true) or is not (false) tracked.",
     )
     category_id: UUID | None = Field(
-        None, description="Only the products of this category."
+        None, description="Only the products of this category, by its id.", examples=[EXAMPLE_CATEGORY_ID]
     )
     category: str | None = Field(
         None,
         max_length=200,
         description="Only the products of the category with this name or slug.",
+        examples=["Bebidas"],
     )
-    product_type: ProductType | None = Field(None, description="physical or service.")
-    sort: ProductSort = Field("name", description="Order; a leading '-' reverses it.")
+    product_type: ProductType | None = Field(
+        None, description="physical (has stock) or service (never has stock).", examples=["physical"]
+    )
+    sort: ProductSort = Field("name", description="Order; a leading '-' reverses it.", examples=["-price"])
 
 
 class ProductListIn(PageIn, ProductFiltersIn):
@@ -141,72 +160,86 @@ class ProductListIn(PageIn, ProductFiltersIn):
 class ForSaleListIn(PageIn):
     search: ProductSearch = None
     show_on_website: bool | None = Field(
-        None, description="Only the ones the business shows (true) or hides (false) on its website; the till asks none."
+        None,
+        description="Only the ones the business shows (true) or hides (false) on its website; the till asks none.",
+        examples=[True],
     )
 
 
 class ProductIn(AllergensIn):
     name: Name = Field(
-        description="The product's name, as the till and the ticket show it."
+        description="The product's name, as the till and the ticket show it.", examples=["Café con leche"]
     )
     sku: Sku = Field(
         "",
         description="The product's code; its identity, never edited afterwards. Left empty, it gets the next number "
         "of the catalog's own, from 10000.",
+        examples=["10042"],
     )
     price: Cents = Field(
-        description="Sale price in cents, per price_quantity of pricing_unit.", json_schema_extra=PRICE_PER_UNIT
+        description="Sale price " + PRICE_IN,
+        json_schema_extra=PRICE_PER_UNIT,
+        examples=[180],
     )
     tax_category_key: TaxKey = Field(
         title=TAX_CATEGORY,
         description="Key of the tax category (Taxes app) that says how it is taxed.",
         json_schema_extra=A_TAX_CATEGORY,
+        examples=["restaurant.drink"],
     )
     cost: Cents = Field(
-        0, description="Cost in cents; only whoever sees the costs sends one.", json_schema_extra=COST_PER_UNIT
+        0,
+        description="Cost in cents of the business's currency, per unit; only whoever sees the costs sends one.",
+        json_schema_extra=COST_PER_UNIT,
+        examples=[45],
     )
     initial_stock: Quantity = Field(
         Decimal("0"),
         ge=0,
         title=gettext_noop("Initial stock"),
-        description="Stock it starts with; it leaves an 'initial' movement.",
+        description="Stock it starts with, in its unit; it leaves an 'initial' movement.",
+        examples=[24],
     )
     low_stock_threshold: Quantity | None = Field(
         None,
         ge=0,
-        description="Low-stock threshold; null takes the business's default from the settings.",
+        description="Low-stock threshold, in its unit; null takes the business's default from the settings.",
+        examples=[6],
     )
-    ean13: Ean13 | None = Field(None, description="Its EAN-13 barcode, if it has one.")
-    description: Description = Field("", description="Free description.")
+    ean13: Ean13 | None = Field(None, description="Its EAN-13 barcode, if it has one.", examples=["8412345678905"])
+    description: Description = Field("", description="Free description.", examples=["Espresso with steamed milk."])
     product_type: ProductType = Field(
-        "physical", description="physical (has stock) or service (never has stock)."
+        "physical", description="physical (has stock) or service (never has stock).", examples=["physical"]
     )
-    unit: UnitCode = Field(
-        "ud", description="Unit of measure of its stock and of its quantities."
-    )
+    unit: UnitCode = Field("ud", description="Unit of measure of its stock and of its quantities.", examples=["ud"])
     price_quantity: Quantity = Field(
         Decimal("1"),
         gt=0,
         description="The price is per this quantity (e.g. 100 for 'per 100 g').",
+        examples=[1],
     )
     pricing_unit: UnitCode | None = Field(
-        None, description="The unit the price refers to; null = the product's unit."
+        None, description="The unit the price refers to; null = the product's unit.", examples=["ud"]
     )
-    box_weight: Quantity | None = Field(None, gt=0, description=BOX_WEIGHT)
+    box_weight: Quantity | None = Field(None, gt=0, description=BOX_WEIGHT, examples=[5])
     track_stock: bool | None = Field(
         None,
         description="Whether its stock is tracked; null follows the business's setting.",
+        examples=[True],
     )
     category_ids: list[CategoryId] = Field(
         default_factory=list,
         max_length=MAX_BATCH,
         title=CATEGORIES,
-        description="Categories that group it in the till.",
+        description="Categories that group it in the till, by their ids.",
+        examples=[[EXAMPLE_CATEGORY_ID]],
     )
     is_active: bool = Field(
-        True, description="Whether it is on sale; one created inactive stays out of the till until it is activated."
+        True,
+        description="Whether it is on sale; one created inactive stays out of the till until it is activated.",
+        examples=[True],
     )
-    show_on_website: bool = Field(True, title=SHOW_ON_WEBSITE, description=SHOWN_ON_WEBSITE)
+    show_on_website: bool = Field(True, title=SHOW_ON_WEBSITE, description=SHOWN_ON_WEBSITE, examples=[True])
 
 
 class ProductCreateIn(AttemptIn, ProductIn):
@@ -226,14 +259,20 @@ class ProductPatchIn(ProductRefIn, AllergensPatchIn):
 
     model_config = ConfigDict(extra="forbid")
 
-    name: Name | None = Field(None, description="New name.")
-    price: Cents | None = Field(None, description="New price in cents.", json_schema_extra=NEW_PRICE_PER_UNIT)
+    name: Name | None = Field(None, description="New name.", examples=["Café con leche grande"])
+    price: Cents | None = Field(
+        None,
+        description="New price in cents of the business's currency, " + WITH_OR_WITHOUT_TAX + ".",
+        json_schema_extra=NEW_PRICE_PER_UNIT,
+        examples=[220],
+    )
     cost: Cents | None = Field(
-        None, description="New cost in cents; only whoever sees the costs sends one.", json_schema_extra=NEW_COST_PER_UNIT
+        None,
+        description="New cost in cents of the business's currency; only whoever sees the costs sends one.",
+        json_schema_extra=NEW_COST_PER_UNIT,
+        examples=[50],
     )
-    low_stock_threshold: Quantity | None = Field(
-        None, ge=0, description="New low-stock threshold."
-    )
+    low_stock_threshold: Quantity | None = Field(None, ge=0, description="New low-stock threshold.", examples=[10])
     ean13: Ean13 | None = Field(
         None, description="New EAN-13; an empty text removes it."
     )
@@ -241,9 +280,7 @@ class ProductPatchIn(ProductRefIn, AllergensPatchIn):
     tax_category_key: TaxKey | None = Field(
         None, title=TAX_CATEGORY, description="Key of the new tax category; it cannot be emptied.", json_schema_extra=A_TAX_CATEGORY
     )
-    is_active: bool | None = Field(
-        None, description="Activate (true) or deactivate (false) it."
-    )
+    is_active: bool | None = Field(None, description="Activate (true) or deactivate (false) it.", examples=[False])
     unit: UnitCode | None = Field(
         None, description="New unit of measure; only while its stock is zero."
     )
@@ -257,25 +294,24 @@ class ProductPatchIn(ProductRefIn, AllergensPatchIn):
     track_stock: bool | None = Field(
         None, description="Track (true) or stop tracking (false) its stock."
     )
-    show_on_website: bool | None = Field(None, title=SHOW_ON_WEBSITE, description=SHOWN_ON_WEBSITE)
+    show_on_website: bool | None = Field(None, title=SHOW_ON_WEBSITE, description=SHOWN_ON_WEBSITE, examples=[False])
     category_ids: list[CategoryId] | None = Field(
         None,
         max_length=MAX_BATCH,
         title=CATEGORIES,
-        description="Its categories, all of them: replaces the ones it had.",
+        description="Its categories, all of them, by their ids: replaces the ones it had.",
+        examples=[[EXAMPLE_CATEGORY_ID]],
     )
 
 
 class ProductOut(AllergensOut):
-    id: UUID = Field(description="The product's id.")
+    id: UUID = Field(description="The product's id.", examples=[EXAMPLE_PRODUCT_ID])
     name: str = Field(description="Name.")
     sku: str = Field(description="SKU, its identity.")
     ean13: str | None = Field(description="EAN-13 barcode.")
     description: str = Field(description="Description.")
     product_type: ProductType = Field(description="physical or service.")
-    price: int = Field(
-        description="Price in cents, per price_quantity of pricing_unit.", json_schema_extra={"money": True}
-    )
+    price: int = Field(description="Price " + PRICE_IN, json_schema_extra={"money": True})
     cost: ProductCost
     stock: Decimal = Field(description="Current stock, in its unit.")
     tracked_stock: Decimal | None = Field(
@@ -287,7 +323,7 @@ class ProductOut(AllergensOut):
     price_quantity: Decimal = Field(description="Quantity the price refers to.")
     pricing_unit: UnitCode = Field(description="Unit the price refers to.")
     box_weight: Decimal | None = Field(description=BOX_WEIGHT)
-    tax_category_id: UUID | None = Field(description="Its tax category.")
+    tax_category_id: UUID | None = Field(description="The id of its tax category.")
     tax_category_key: str | None = Field(description="Key of its tax category.", json_schema_extra=ITS_TAX_CATEGORY)
     needs_tax_setup: bool = Field(
         description="True: no tax category, it cannot be sold until it has one."
@@ -305,14 +341,14 @@ class ProductOut(AllergensOut):
         json_schema_extra={"choices_of": "product_status"},
     )
     show_on_website: bool = Field(description=SHOWN_ON_WEBSITE)
-    category_ids: list[CategoryId] = Field(description="Its categories.")
+    category_ids: list[CategoryId] = Field(description="The ids of its categories.")
     image: str = Field(
         description="Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, "
         "or empty."
     )
     image_url: str = Field(description="Where the Hub serves its image; empty: it has none (show its initials).")
-    created_at: datetime = Field(description="When it was created.")
-    updated_at: datetime = Field(description="When it last changed.")
+    created_at: datetime = Field(description="When it was created (ISO 8601, with its offset).")
+    updated_at: datetime = Field(description="When it last changed (ISO 8601, with its offset).")
 
 
 ProductPage = Page[ProductOut]
@@ -330,11 +366,9 @@ class SaleProductOut(AllergensOut):
     description: str = Field(description="Description, as the website's catalog shows it under the name.")
     sku: str = Field(description="SKU.")
     product_type: ProductType = Field(description="physical or service.")
-    price: int = Field(
-        description="Price in cents, per price_quantity of pricing_unit.", json_schema_extra={"money": True}
-    )
+    price: int = Field(description="Price " + PRICE_IN, json_schema_extra={"money": True})
     cost: ProductCost
-    tax_category_id: UUID | None = Field(description="Its tax category.")
+    tax_category_id: UUID | None = Field(description="The id of its tax category.")
     tax_category_key: str | None = Field(description="Key of its tax category.", json_schema_extra=ITS_TAX_CATEGORY)
     needs_tax_setup: bool = Field(
         description="True: it cannot be sold until it has a tax category."

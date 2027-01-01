@@ -86,11 +86,13 @@ _QUANTITY_RE = re.compile(r"^\d+(\.\d{1,3})?$")
     },
 )
 def bulk_create_products(ctx: OperationContext, data: ProductImportIn) -> dict:
-    """Each row is checked on its own and reported; a row whose SKU a live product has is skipped untouched.
+    """Creates many products at once from the rows of a CSV, 100 per call at most: each row is created, skipped because
+    its SKU exists, or failed with its reason.
 
-    Created rows are active products that follow the business's stock control, without categories, «physical» and
-    priced by one of their unit unless the row says otherwise; their stock leaves an «initial» movement. The rehearsal
-    (``dry_run``) writes nothing.
+    Each row is checked and reported on its own; a row whose SKU a live product has is left untouched. Created products
+    are active, physical and without categories, follow the business's stock control and are priced per one of their
+    unit unless the row says otherwise; their stock leaves an «initial» movement. With dry_run=true every row is checked
+    and nothing is created.
     """
     settings = current_settings()
     currency = platform.business_currency(ctx.scope)
@@ -157,7 +159,12 @@ def bulk_create_products(ctx: OperationContext, data: ProductImportIn) -> dict:
     },
 )
 def bulk_create_categories(ctx: OperationContext, data: CategoryImportIn) -> dict:
-    """The fiscal text of a row is read by Taxes (key, name in any language or learned alias), all first."""
+    """Creates many categories at once from a CSV's rows, 100 per call at most; a row whose name already exists is
+    skipped, so repeating the file duplicates nothing.
+
+    Each row's fiscal text is read as a tax category's key, name in any language or learned alias. New categories go to
+    the end of the till's strip, and each row is reported as created, skipped or failed with its reason.
+    """
     texts = {row.tax_category_key.strip() for row in data.rows if row.tax_category_key.strip()}
     resolve = get("tax.alias.resolve")
     resolved = {text: resolve(ctx, resolve.input(text=text)).tax_category_key for text in texts}

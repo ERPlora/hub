@@ -37,7 +37,12 @@ from apps.inventory.schemas.stock import SummaryIn, SummaryOut
     },
 )
 def get_summary(ctx: OperationContext, data: SummaryIn) -> dict:
-    """The panel's figures over the active articles with stock control; a negative balance never subtracts."""
+    """The inventory's figures: active products with stock control, how many are in stock, out of stock, low on stock
+    and without cost, and the stock's value at cost.
+
+    Also the number of active products, services included. A negative balance never subtracts from the value, and the
+    value is null for whoever does not see the costs.
+    """
     tracked = Q(tracks=True)
     in_stock = tracked & Q(stock__gt=0)
     value = ExpressionWrapper(

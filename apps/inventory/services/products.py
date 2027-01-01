@@ -90,7 +90,12 @@ _PRODUCT_CONSTRAINTS = {
     },
 )
 def create_product(ctx: OperationContext, data: ProductCreateIn) -> dict:
-    """Saved whole or not at all: the product, its categories and its initial stock (an «initial» movement)."""
+    """Creates a product of the catalog with its price, tax category, unit, categories and, if given, initial stock, all
+    saved in one step or none.
+
+    An empty SKU takes the catalog's next number, from 10000, and the initial stock leaves an «initial» movement in the
+    ledger. Repeating the call with the same attempt_key answers the product it already created.
+    """
     already = product_before(data)
     if already is not None:
         return load_product(already.id, ctx.scope)
@@ -174,7 +179,12 @@ def _new_product(ctx: OperationContext, data: ProductCreateIn, **attempt: str) -
     },
 )
 def update_product(ctx: OperationContext, data: ProductPatchIn) -> dict:
-    """Changes only the fields sent, with its categories, in one step; no change, no event."""
+    """Changes a product, named by its id, SKU or name: its data, whether it is active, its stock control, its
+    categories and whether the website shows it.
+
+    Only the fields sent change, in one step, and category_ids replaces every category it had. The SKU, the type and the
+    stock cannot be changed here, and the unit only while its stock is zero.
+    """
     product = find_product(data.id, data.product, lock=True)
     sent = data.model_dump(exclude_unset=True, exclude_none=True, exclude={"id", "product", "category_ids"})
     if "tax_category_key" in sent:
@@ -238,8 +248,12 @@ def update_product(ctx: OperationContext, data: ProductPatchIn) -> dict:
     },
 )
 def delete_product(ctx: OperationContext, data: ProductRefIn) -> dict:
-    """INVENTORY-F04: its movements stay; its photo of its own goes with it (INVENTORY-F31), once this is saved. An
-    image of the library is ERPlora's, not the business's: it stays, so that restoring it (INVENTORY-F34) shows it."""
+    """Deletes a product of the catalog, named by its id, SKU or name: it leaves the lists and the till, its stock
+    movements stay and its SKU and EAN-13 are freed.
+
+    A photo of its own is deleted with it; an image of the shared library stays linked, so the product shows it again if
+    it is restored.
+    """
     product = find_product(data.id, data.product, lock=True)
     photo = product.image
     product.is_deleted, product.is_active, product.deleted_at = True, False, timezone.now()
@@ -313,7 +327,11 @@ def restore_product(ctx: OperationContext, data: ProductRestoreIn) -> dict:
     },
 )
 def set_sold_out(ctx: OperationContext, data: ProductSoldOutIn) -> dict:
-    """INVENTORY-F29: the till's catalog (INVENTORY-F27) re-runs on the event; no change, no event."""
+    """Marks a product sold out («86»: it stays active, but the till stops offering it) or puts it back on sale, named
+    by its id, SKU or name.
+
+    Sending the state it already has changes nothing.
+    """
     product = find_product(data.id, data.product, lock=True)
     if product.is_sold_out != data.sold_out:
         product.is_sold_out = data.sold_out

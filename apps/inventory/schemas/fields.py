@@ -62,8 +62,12 @@ PRODUCT_SAID = (
     "(«Draught beer» for «caña»): then say which one you took."
 )
 ProductSearch = Annotated[
-    str | None, Field(max_length=200, description=f"Part of the name or the SKU, {IN_THEIR_WORDS}.")
+    str | None,
+    Field(max_length=200, description=f"Part of the name or the SKU, {IN_THEIR_WORDS}.", examples=["café"]),
 ]
+#: UUIDv7, as the Hub makes them: every example that names the product or the category names the same one.
+EXAMPLE_PRODUCT_ID = "0195f3a2-7c41-7d1e-9b2a-3f6c8d0e1a24"
+EXAMPLE_CATEGORY_ID = "0195f3a1-2b80-7a4c-8e51-6d2f0c9b3e17"
 
 # The assistant's card names the record a write acts on by these reads (base/assistant/cards.py ``REFERS``), run as whoever
 # asks, never by its id: a product and a category by their name, as the screens' «Delete» dialogs and forms say them.
@@ -81,12 +85,8 @@ A_CATEGORY_CHECKED = assistant.names("inventory.category.check", by="category", 
 
 
 class PageIn(Schema):
-    limit: int = Field(
-        50, ge=1, le=100, description="How many rows to return (1 to 100)."
-    )
-    offset: int = Field(
-        0, ge=0, description="How many rows to skip, to read the next pages."
-    )
+    limit: int = Field(50, ge=1, le=100, description="How many rows to return (1 to 100).", examples=[20])
+    offset: int = Field(0, ge=0, description="How many rows to skip, to read the next pages.", examples=[40])
 
 
 class Page(Schema, Generic[T]):
@@ -100,9 +100,18 @@ class Page(Schema, Generic[T]):
 
 
 class ProductRefIn(Schema):
-    id: UUID | None = Field(None, title=T_PRODUCT, description="The product's id.", json_schema_extra=A_PRODUCT)
+    id: UUID | None = Field(
+        None,
+        title=T_PRODUCT,
+        description="The product's id.",
+        json_schema_extra=A_PRODUCT,
+        examples=[EXAMPLE_PRODUCT_ID],
+    )
     product: Said | None = Field(
-        None, description=PRODUCT_SAID, json_schema_extra=assistant.unless_given(A_PRODUCT_SAID, "id")
+        None,
+        description=PRODUCT_SAID,
+        json_schema_extra=assistant.unless_given(A_PRODUCT_SAID, "id"),
+        examples=["Café con leche"],
     )
 
     @model_validator(mode="after")
@@ -113,11 +122,18 @@ class ProductRefIn(Schema):
 
 
 class CategoryRefIn(Schema):
-    id: UUID | None = Field(None, title=T_CATEGORY, description="The category's id.", json_schema_extra=A_CATEGORY)
+    id: UUID | None = Field(
+        None,
+        title=T_CATEGORY,
+        description="The category's id.",
+        json_schema_extra=A_CATEGORY,
+        examples=[EXAMPLE_CATEGORY_ID],
+    )
     category: Said | None = Field(
         None,
         description="The category's name or slug, when its id is not known.",
         json_schema_extra=assistant.unless_given(A_CATEGORY_SAID, "id"),
+        examples=["Desayunos"],
     )
 
     @model_validator(mode="after")
@@ -130,9 +146,14 @@ class CategoryRefIn(Schema):
 class _ProductLineRef(Schema):
     """A product named by ``product_id`` or by its SKU or name (``product``)."""
 
-    product_id: UUID | None = Field(None, description="The product's id.", json_schema_extra=A_PRODUCT)
+    product_id: UUID | None = Field(
+        None, description="The product's id.", json_schema_extra=A_PRODUCT, examples=[EXAMPLE_PRODUCT_ID]
+    )
     product: Said | None = Field(
-        None, description=PRODUCT_SAID, json_schema_extra=assistant.unless_given(A_PRODUCT_CHECKED, "product_id")
+        None,
+        description=PRODUCT_SAID,
+        json_schema_extra=assistant.unless_given(A_PRODUCT_CHECKED, "product_id"),
+        examples=["Croissant"],
     )
 
     @model_validator(mode="after")
