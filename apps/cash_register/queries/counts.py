@@ -61,6 +61,10 @@ def visible_counts(ctx: OperationContext, session: Session) -> QuerySet[Count]:
     },
 )
 def list_counts(ctx: OperationContext, params: CountListIn) -> dict:
+    """Lists the counts of a cash session (by its id or number), newest first: opening or closing, the total counted
+    in cents and its notes and coins.
+
+    While the session is open, a blind count shows whoever may not see the expected cash only their own counts."""
     session = find_session(ctx, params.session_id, params.session)
     counts = visible_counts(ctx, session).order_by(
         *list_order(params.sort, descending=params.dir == "desc")

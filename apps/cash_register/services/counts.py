@@ -44,6 +44,12 @@ from base.queries.ownership import reads_as
     },
 )
 def add_count(ctx: OperationContext, data: CountAddIn) -> dict:
+    """Records a count of the drawer in the open session: opening (checking the float) or closing (end of the shift);
+    it closes nothing by itself.
+
+    The notes and coins go by face value in major units of the business's currency and the server adds them up; a
+    total in cents, when sent, prevails. The same attempt_key sent again answers the count already recorded, never a
+    second one."""
     already = recorded_before(Count, data)
     if already is not None:
         return count_row(already)

@@ -59,6 +59,10 @@ def _refuse_taken_name() -> Conflict:
     },
 )
 def create_register(ctx: OperationContext, data: RegisterIn) -> dict:
+    """Creates a drawer, one per physical cash drawer (Bar, Terrace), offered from then on when opening a session.
+
+    It is born active. Two drawers never share a name (capitals do not count): a taken name is refused.
+    cash_register.register.update renames or deactivates it; a drawer is never deleted."""
     if _name_taken(data.name):
         raise _refuse_taken_name()
     try:
@@ -98,6 +102,10 @@ def create_register(ctx: OperationContext, data: RegisterIn) -> dict:
     },
 )
 def update_register(ctx: OperationContext, data: RegisterUpdateIn) -> dict:
+    """Renames a drawer, or deactivates it (no longer offered when opening a session) and activates it again.
+
+    The drawer is named by its id or by its current name. A name another drawer already has is refused, and a drawer
+    is never deleted."""
     register = find_register(data.register_id, data.register_name, lock=True)
     if data.name is not None and _name_taken(data.name, but=register):
         raise _refuse_taken_name()

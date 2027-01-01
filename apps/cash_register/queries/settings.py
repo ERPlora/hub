@@ -54,4 +54,9 @@ def settings_row(settings: Settings) -> dict:
     },
 )
 def get_settings(ctx: OperationContext, params: EmptyIn) -> dict:
+    """Reads how the cash register works: on or off, opening float and closing count required, negative balance,
+    blind count and the daily auto-close hour.
+
+    Until the settings are first saved it answers the factory values, with updated_at empty.
+    cash_register.settings.update changes them."""
     return settings_row(current_settings())

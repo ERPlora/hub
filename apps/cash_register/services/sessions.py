@@ -165,6 +165,11 @@ def _already_open() -> Conflict:
     },
 )
 def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
+    """Opens the cash session (the shift of the drawer) with its opening float in cents and its drawer, by id or
+    name; a single active drawer is taken alone.
+
+    One session is open at a time in the business, numbered by the system S-YYMMDD-NNNN. A session forgotten past the
+    daily cut-off is closed by itself first. When the settings require an opening float, none or zero is refused."""
     settings, now = current_settings(), timezone.now()
     _close_due(ctx, settings, now)
     if Session.objects.filter(status=Session.Status.OPEN).exists():
@@ -242,6 +247,12 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
     },
 )
 def close_session(ctx: OperationContext, data: SessionCloseIn) -> dict:
+    """Closes a cash session (the open one unless its number is given) with the cash counted in the drawer, in cents,
+    and closing notes.
+
+    The expected cash, the counted one and their difference (negative = short) are frozen for good. The count is
+    required unless the settings do not ask for it. A closed session is never reopened.
+    cash_register.session.closing_summary gives the same figures without closing."""
     session = session_to_close(ctx, data.session_id, data.session, lock=True)
     settings = current_settings()
     require_count(data.closing_balance, settings)
@@ -285,6 +296,11 @@ def close_session(ctx: OperationContext, data: SessionCloseIn) -> dict:
     },
 )
 def auto_close(ctx: OperationContext, data: EmptyIn) -> dict:
+    """Runs the daily auto-close now: with it on, every session still open from before the last cut-off closes at
+    that cut-off, without a count.
+
+    The system runs it by itself at the cut-off hour. With the auto-close off or nothing due, nothing changes and the
+    list of closed sessions comes back empty."""
     settings, now = current_settings(), timezone.now()
     closed = _close_due(ctx, settings, now)
     return {"closed": [session_row(ctx, session, settings, now) for session in closed]}

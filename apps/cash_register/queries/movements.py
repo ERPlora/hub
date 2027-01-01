@@ -72,6 +72,12 @@ def named(ctx: OperationContext, lines: list[Line]) -> list[Line]:
     },
 )
 def list_movements(ctx: OperationContext, params: MovementListIn) -> dict:
+    """Lists a cash session's lines (by its id or number), newest first: cash in and out, by hand or by another app
+    (tips), and the sales, voids and refunds in it.
+
+    With unassigned=true it lists instead the sale lines that fell in no shift. Search by concept, document number or
+    sale number; filter by line type, payment method type and amount in cents. A blind count shows whoever may not
+    see the expected cash only the hand-written lines of an open session."""
     settings, now = current_settings(), timezone.now()
     if params.unassigned:
         lines = unassigned_lines(ctx, settings, now)
