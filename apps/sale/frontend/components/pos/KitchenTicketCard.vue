@@ -163,7 +163,6 @@ const dishes = computed(() =>
 }
 .pos-kticket__dish-name {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 .pos-kticket__dish--voided .pos-kticket__dish-name {
   text-decoration: line-through;

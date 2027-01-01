@@ -8,7 +8,7 @@
 // if nothing new was typed meanwhile); a refusal stays inside the sheet, with the text kept. The task it opened on is at
 // its own address, which «Copy link» copies; a subtask opened inside it has none. A subtask or a comment whose answer is
 // lost on its way says that it could not be confirmed, and adding it again is the same attempt, which makes no other.
-import { Combo, type ComboOption, ConfirmDialog, CopyLinkButton, InlineFeedback, StatusPill } from '@erplora/ui/components';
+import { Combo, type ComboOption, ConfirmDialog, CopyLinkButton, InlineFeedback, StatusPill, TextWithCodes } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import {
@@ -206,7 +206,7 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
           </ion-button>
         </ion-buttons>
         <ion-title data-testid="task-sheet-title">
-          <span>{{ task ? `${task.number} — ${task.title}` : t('task.loading') }}</span>
+          <span><TextWithCodes :text="task ? `${task.number} — ${task.title}` : t('task.loading')" /></span>
         </ion-title>
         <ion-buttons slot="end">
           <CopyLinkButton
@@ -387,7 +387,7 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
           class="task-sheet__row"
           :data-testid="`task-sheet-subtask-${sub.id}`"
         >
-          <span class="task-sheet__grow">{{ sub.number }} — {{ sub.title }}</span>
+          <span class="task-sheet__grow"><TextWithCodes :text="`${sub.number} — ${sub.title}`" /></span>
           <StatusPill
             size="sm"
             :tone="STATUS_TONE[sub.status]"
@@ -515,6 +515,10 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
   flex: 1 1 11rem;
   min-width: 9rem;
 }
+/* The name of the person chosen, or the box's label, reads whole: with less room, what is beside it goes under it. */
+.task-sheet__actions > :deep(.combo) {
+  flex-basis: 16rem;
+}
 .task-sheet__row {
   display: flex;
   gap: 10px;
@@ -525,7 +529,6 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
 .task-sheet__grow {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 .task-sheet__comment {
   border-top: 1px solid var(--ion-border-color, #e7e2d6);
@@ -537,13 +540,14 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
 }
 .task-sheet__compose {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: flex-end;
   margin-top: 8px;
 }
 .task-sheet__compose :deep(ion-input),
 .task-sheet__compose :deep(ion-textarea) {
-  flex: 1;
+  flex: 1 1 12rem;
 }
 h4 {
   margin: 16px 0 6px;

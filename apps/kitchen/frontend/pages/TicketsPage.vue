@@ -33,6 +33,7 @@ import type { OrderType, Priority, TicketStatus } from '../operations/fields';
 import type { TicketListIn, TicketRowOut } from '../operations/tickets';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('kitchen');
 
@@ -247,7 +248,7 @@ async function confirmCancel(): Promise<void> {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('kitchen.tickets.entity.one'), many: $t('kitchen.tickets.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('kitchen.tickets.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('kitchen.tickets.loadError') : undefined"
       :actions="actions"
       :primary-action="canAdd ? { label: $t('kitchen.tickets.new'), icon: 'add-outline' } : undefined"
       :search-placeholder="$t('kitchen.tickets.search')"

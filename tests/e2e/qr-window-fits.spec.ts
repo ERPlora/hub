@@ -9,7 +9,8 @@ import { login } from './login';
 import { qrWindow } from './online-order-helpers';
 import { A } from './stack';
 import { untilStill } from './still';
-import { cutTexts, inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
+import { cutTexts } from './text-cut';
 
 const turnedOn: string[] = [];
 

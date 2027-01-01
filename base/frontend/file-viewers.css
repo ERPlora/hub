@@ -8,7 +8,6 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.8125rem;
   line-height: 1.6;
-  overflow-wrap: anywhere;
 }
 
 .file-json-summary {
@@ -98,7 +97,6 @@
   margin-inline: auto;
   width: 100%;
   line-height: 1.55;
-  overflow-wrap: anywhere;
 }
 
 .file-document-empty {

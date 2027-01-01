@@ -104,4 +104,13 @@ describe('TemplateCatalog', () => {
     expect(m.wrapper.text()).toContain('The templates could not be loaded right now. You can still import a file.');
     expect(m.wrapper.find('[data-testid="templates-retry"]').exists()).toBe(true);
   });
+
+  it('says it could not load, with Retry, when the server answers the live connection with an error before the catalogue came', async () => {
+    const m = await mountBase(TemplateCatalog, { locale: 'en' });
+    m.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
+    await m.clock.advance(150);
+    await flush();
+    expect(m.wrapper.find('[data-testid="templates-loading"]').exists()).toBe(false);
+    expect(m.wrapper.find('[data-testid="templates-retry"]').exists()).toBe(true);
+  });
 });

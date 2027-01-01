@@ -3,7 +3,7 @@
 // base's public door serves): the ticket, her tax details for its full invoice, and that invoice once issued. As in
 // the invoice's own page, the screen shows it in parts that fit a phone and its A4 is only for «Print / PDF». Asking
 // again answers the same invoice, so a reload or a second visit shows it instead of the form.
-import { InlineFeedback, missingOf, useMissingFields, useRefusal } from '@erplora/ui/components';
+import { InlineFeedback, missingOf, TextWithCodes, useMissingFields, useRefusal } from '@erplora/ui/components';
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ionic/vue';
@@ -174,7 +174,7 @@ onMounted(load);
         {{ issuedNow ? $t('invoice.public.ready') : $t('invoice.public.already') }}
       </InlineFeedback>
       <h2 data-testid="invoice-public-number">
-        {{ $t('invoice.detail.title', { number: invoice.number }) }}
+        <TextWithCodes :text="$t('invoice.detail.title', { number: invoice.number })" />
       </h2>
       <ion-list
         inset
@@ -223,7 +223,7 @@ onMounted(load);
     <template v-else-if="ticket">
       <section data-testid="invoice-public-ticket">
         <h2 data-testid="invoice-public-ticket-number">
-          {{ $t('invoice.public.ticket', { number: ticket.ticket.number }) }}
+          <TextWithCodes :text="$t('invoice.public.ticket', { number: ticket.ticket.number })" />
         </h2>
         <ion-list inset>
           <ion-item data-testid="invoice-public-business">

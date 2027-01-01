@@ -92,7 +92,6 @@ const t = useT();
 }
 .ei-message-head__people p {
   margin: 0;
-  overflow-wrap: anywhere;
 }
 .ei-message-head__side {
   display: inline-flex;

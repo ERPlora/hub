@@ -42,7 +42,7 @@ const { data: result, status, pending, error, refresh } = useLiveList('tax.alias
 /** The Category filter searches the server: all the business's categories, not a first page. */
 const byCategory = useCategoryFilter(client, () => filters.value.tax_category_key);
 
-const { blocked, filterErrors, tableError } = useListErrors(error, status);
+const { blocked, filterErrors, tableError } = useListErrors(error, status, result);
 const creating = ref(false);
 
 const columns = computed<DataTableColumn<AliasOut>[]>(() => [

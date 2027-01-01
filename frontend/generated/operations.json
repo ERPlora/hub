@@ -79,6 +79,10 @@
     "method": "get",
     "path": "/api/operations/describe"
   },
+  "base.operation.find": {
+    "method": "get",
+    "path": "/api/operations/find"
+  },
   "base.operation.words": {
     "method": "get",
     "path": "/api/operations/words"
@@ -86,6 +90,10 @@
   "base.operation.name": {
     "method": "get",
     "path": "/api/operations/name"
+  },
+  "base.operation.check": {
+    "method": "post",
+    "path": "/api/operations/check"
   },
   "base.operation.reach": {
     "method": "get",

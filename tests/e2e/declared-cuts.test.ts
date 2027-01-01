@@ -4,7 +4,7 @@
 // does not count: its id changes from one run to the next (`ion-input-2-label`).
 import { describe, expect, it } from 'vitest';
 
-import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
+import { againstDeclared, againstDeclaredWindows, type DeclaredCut, type DeclaredWindow, type SeenCut } from './declared-cuts';
 
 const ISSUE = 'https://github.com/ERPlora/hub/issues/3107';
 const LABEL: DeclaredCut = { screen: '/verifactu/recovery', size: '820-assistant', kind: 'ellipsis', text: 'Nº de factura', issue: ISSUE };
@@ -40,5 +40,25 @@ describe('againstDeclared: the cuts seen, set against the ones declared with the
   it('the same text at another size, of another kind or on another screen is not covered either', () => {
     const elsewhere = [seen({ size: '375' }), seen({ kind: 'cut' }), seen({ screen: '/verifactu/records' })];
     expect(againstDeclared(elsewhere, [LABEL])).toEqual({ undeclared: elsewhere, gone: [LABEL] });
+  });
+
+  it('a figure is matched by its place in the text, as the number of a document changes from one run to the next', () => {
+    const numbered = { ...LABEL, text: 'FACT-#-#' };
+    const other = seen({ text: 'TICKET-2026-000006' });
+    expect(againstDeclared([seen({ text: 'FACT-2026-000003' }), other], [numbered])).toEqual({ undeclared: [other], gone: [] });
+  });
+});
+
+describe('againstDeclaredWindows: the cuts of a window declared for a part of it, whatever its rows say', () => {
+  const COLUMNS: DeclaredWindow = { window: '«Columns», task-tasks-columns', kind: 'split-word', box: 'th', issue: ISSUE };
+  const heading = seen({ screen: '/task/tasks · «Columns», task-tasks-columns', kind: 'split-word', box: 'th', text: 'Responsable' });
+
+  it('a cut of that window, kind and box is declared at any size and with any text', () => {
+    expect(againstDeclaredWindows([heading, { ...heading, size: '375', text: 'Prioridad' }], [COLUMNS])).toEqual({ undeclared: [], gone: [] });
+  });
+
+  it('the same cut in another window, in another box or of another kind is not', () => {
+    const others = [{ ...heading, screen: '/task/tasks' }, { ...heading, box: 'span.status-pill__label' }, { ...heading, kind: 'cut' }];
+    expect(againstDeclaredWindows(others, [COLUMNS])).toEqual({ undeclared: others, gone: [COLUMNS] });
   });
 });

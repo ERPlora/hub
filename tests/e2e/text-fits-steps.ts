@@ -6,9 +6,10 @@ import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { pickDay } from './date-time-fields';
 import { createProduct, pick, presentedDialog, searchProducts } from './inventory-helpers';
-import { fillCompanyInvoice } from './invoice-helpers';
+import { fillCompanyInvoice, issueManualInvoice } from './invoice-helpers';
 import { shown } from './page-on-view';
 import { psql } from './psql';
+import { refusedDay } from './refused-day';
 import { madridDay } from './reservation-helpers';
 import { hook } from './sales-order-helpers';
 import { post, rowAction } from './service-helpers';
@@ -76,13 +77,13 @@ async function sayHowItIsPaid(page: Page): Promise<void> {
   await hook(page, 'invoice-sheet-payment-iban').locator('input').fill(PAID_BY.iban);
 }
 
-/** A manual invoice of `customer` paid by transfer, and issued two days before the one the seed issued today
- *  (text-fits-seed.ts): the server refuses the date and its reason goes under it, beside the business's name. */
-const refusedByItsDate = (customer: string) => async (page: Page): Promise<void> => {
+/** A manual invoice of `customer` paid by transfer, and issued on the day `refused`, before the last one of its series: the
+ *  server refuses the date and its reason goes under it, beside the business's name. */
+const refusedByItsDate = (customer: string, refused: string) => async (page: Page): Promise<void> => {
   await fillCompanyInvoice(shown(page), customer, 'Toldos para la terraza');
   await sayHowItIsPaid(page);
   const date = hook(page, 'invoice-sheet-issue-date');
-  await pickDay(page, date, madridDay(-2).date);
+  await pickDay(page, date, refused);
   await hook(page, 'invoice-sheet-issue').click();
   await expect(date.locator('.error-text')).not.toBeEmpty();
 };
@@ -93,6 +94,10 @@ export async function stepScreens(context: BrowserContext, buyer: string): Promi
   const burger = await createProduct(context, { ...BURGER, ...FOOD });
   const station = await post<{ id: string }>(context, '/kitchen/stations', { name: STATION });
   await post(context, '/kitchen/routing/replace', { station_id: station.id, category_ids: [], product_ids: [steak.id, burger.id] }, 200);
+  const today = madridDay(0).date;
+  const { refused, last } = refusedDay(today);
+  // Today's is the seed's (text-fits-seed.ts).
+  if (last !== today) await issueManualInvoice(context, undefined, last);
   const items = [{ product_id: steak.id, quantity: '0.350' }, { product_id: burger.id }];
   await post(context, '/kitchen/tickets', { label: TICKET, items });
   return [
@@ -102,6 +107,6 @@ export async function stepScreens(context: BrowserContext, buyer: string): Promi
     { screen: 'a write-off', address: '/inventory/products', open: writeOff(steak.id) },
     { screen: 'an order to weigh', address: '/sales_order/new', open: orderToWeigh(buyer, steak.id) },
     { screen: 'a manual invoice', address: '/invoice/invoices/new', open: sayHowItIsPaid, whole: INVOICE_TERMS },
-    { screen: 'a manual invoice with its date refused', address: '/invoice/invoices/new', open: refusedByItsDate(buyer), whole: INVOICE_TERMS },
+    { screen: 'a manual invoice with its date refused', address: '/invoice/invoices/new', open: refusedByItsDate(buyer, refused), whole: INVOICE_TERMS },
   ];
 }
