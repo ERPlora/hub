@@ -108,13 +108,10 @@ def wake(ctx: OperationContext, conversation_id: UUID) -> None:
     permission=RECEIVE,
     input=HearIn,
     output=HeardOut,
-    ai={
-        "description": "System only (the reaction to a message received): hands the agent what a customer just wrote, "
-        "unless the business answers by hand, has no agent here or a person has the conversation.",
-        "risk": "normal",
-    },
 )
 def hear(ctx: OperationContext, data: HearIn) -> dict:
+    """Hands the agent what a customer just wrote, unless the business answers by hand, has no agent here or a person
+    has the conversation."""
     if data.auto_reply_paused or not answers_by_itself() or not acting.works_in(ctx.scope, APP):
         return {"heard": False}
     message = _written().filter(pk=data.id).first()
@@ -151,13 +148,10 @@ def _written() -> QuerySet[Message]:
     permission=RECEIVE,
     input=TurnRefIn,
     output=ClaimedOut,
-    ai={
-        "description": "System only: takes a conversation's turn for the agent, under a lease, with what it is told and "
-        "may do; nothing when it is taken, or nothing in it waits for the agent.",
-        "risk": "normal",
-    },
 )
 def claim(ctx: OperationContext, data: TurnRefIn) -> dict:
+    """Takes a conversation's turn for the agent, under a lease, with what it is told and may do; nothing when it is
+    taken or nothing in it waits for the agent."""
     turn = AgentTurn.objects.select_for_update().filter(conversation_id=data.conversation_id).first()
     if turn is None or _taken(turn):
         return {"claimed": False}
@@ -258,13 +252,10 @@ def _outcome(proposal: Proposal) -> str:
     permission=RECEIVE,
     input=RoundIn,
     output=RoundOut,
-    ai={
-        "description": "System only: does what the agent asks for in its turn, for the customer of the conversation "
-        "alone, and keeps what each call gave; once a person has the conversation, its turn ends there.",
-        "risk": "normal",
-    },
 )
 def do_round(ctx: OperationContext, data: RoundIn) -> dict:
+    """Does what the agent asks for in its turn, for the customer of the conversation alone, and keeps what each call
+    gave. Once a person has the conversation, its turn ends there."""
     turn = _held(data.conversation_id, data.lease)
     message = _written().filter(pk=turn.answering).first() if turn else None
     if turn is None:
@@ -291,14 +282,10 @@ def do_round(ctx: OperationContext, data: RoundIn) -> dict:
     permission=RECEIVE,
     input=FinishIn,
     output=FinishedOut,
-    ai={
-        "description": "System only: ends the agent's turn: sends the customer its answer, or the apology when it gave "
-        "none, and leaves the conversation needing attention when it could not answer; nothing when the business turns "
-        "out to have no agent.",
-        "risk": "normal",
-    },
 )
 def finish(ctx: OperationContext, data: FinishIn) -> dict:
+    """Ends the agent's turn and sends the customer its answer, or the apology when it gave none. The conversation is
+    left needing attention when it could not answer; nothing when the business has no agent."""
     turn = _held(data.conversation_id, data.lease)
     if turn is None:
         return {"sent": False}
@@ -359,13 +346,9 @@ def _sent(ctx: OperationContext, turn: AgentTurn, text: str, catalog: str = "") 
     permission=RECEIVE,
     input=DueIn,
     output=ResumedOut,
-    ai={
-        "description": "System only (the worker's scheduled task): hands the agent again the conversations whose turn was "
-        "lost on its way or cut half-way.",
-        "risk": "normal",
-    },
 )
 def resume(ctx: OperationContext, data: DueIn) -> dict:
+    """Hands the agent again the conversations whose turn was lost on its way or cut half-way."""
     due = list(left_to_do().filter(due_at__lte=timezone.now()).values_list("conversation_id", flat=True))
     for conversation_id in due:
         wake(ctx, conversation_id)

@@ -3,6 +3,7 @@
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -34,26 +35,7 @@ def _status_label(job: PrintJob) -> str:
     input=JobRefIn,
     output=JobOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "retry the failed print of ticket T-000123",
-                "print that failed ticket again",
-                "reprint the stuck job",
-            ),
-            "es": (
-                "reintenta la impresión fallida del ticket T-000123",
-                "vuelve a mandar a imprimir ese ticket que falló",
-                "reenvía la impresión atascada a la cola",
-            ),
-        },
-        "description": "Send a queued, failed or unknown print job (or a sent one with no answer) back to the queue, "
-        "named by its id or the number of its document («retry ticket T-000123»): its attempts start again, and if its "
-        "printer is no longer active it goes to the printer of its function now. An unknown job may have printed: "
-        "print it again only when the person says it did not.",
-        "risk": "normal",
-        "check": "printing.job.check",
-    },
+    confirm=Confirm(check="printing.job.check"),
 )
 def retry_job(ctx: OperationContext, data: JobRefIn) -> dict:
     """Sends a queued, failed or unknown print job, or a sent one with no answer, back to the queue, named by its id or
@@ -81,25 +63,7 @@ def retry_job(ctx: OperationContext, data: JobRefIn) -> dict:
     input=JobCancelIn,
     output=JobOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "cancel the print job of ticket T-000123",
-                "do not print that queued document",
-                "drop the stuck print from the queue",
-            ),
-            "es": (
-                "cancela la impresión del ticket T-000123",
-                "no imprimas ese documento que está en cola",
-                "saca de la cola la impresión atascada",
-            ),
-        },
-        "description": "Cancel a print job that is queued, failed, unknown or sent with no answer, named by its id or "
-        "the number of its document, with an optional reason. It is not printed and stays in the queue with who, when "
-        "and why. A job a printer is printing or has printed is not cancelled.",
-        "risk": "normal",
-        "check": "printing.job.check",
-    },
+    confirm=Confirm(check="printing.job.check"),
 )
 def cancel_job(ctx: OperationContext, data: JobCancelIn) -> dict:
     """Cancels a print job that is queued, failed, unknown or sent with no answer, named by its id or its document's

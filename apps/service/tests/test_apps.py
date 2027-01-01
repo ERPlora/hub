@@ -127,8 +127,8 @@ def test_navigation_is_the_three_tabs_of_the_old_module_and_the_settings_with_re
 
 
 #: What only the recovery from a separate copy runs (a service made again with who performed it, what the business kept
-#: put back into a category brought back, which service stands for one of the copy's): no tool (``INTERNAL``). What names
-#: a record on the assistant's card has a route, so it says why it is no tool.
+#: put back into a category brought back, which service stands for one of the copy's): no route. What names
+#: a record on the assistant's card has a route, so it says why no model is offered it.
 NO_TOOL = {
     "service.service.recover",
     "service.category.recover",
@@ -139,7 +139,7 @@ NO_TOOL = {
     *("service.category.parent", "service.member.find", "service.grant.package", "service.package.services"),
     "service.grant.customer",
 }
-#: The writes that check what they take by the words said before their card (``ai={"check": …}``), with the reads that
+#: The writes that check what they take by the words said before their card (``confirm=Confirm(check=…)``), with the reads that
 #: find it as the write will: words several records fit, or none, draw no card and the model asks which one (hub#3364).
 CHECKED = {
     "service.service.create": "service.category.find",
@@ -157,48 +157,25 @@ CHECKED = {
 }
 
 
-def test_every_operation_is_a_tool_of_the_assistant():
-    # The assistant uses the app by voice and text with the user's own session: the operation's
-    # permission is its only door. A command says its risk; a read has none. A tool says what a
-    # person types to ask for it, in both languages (live.E020: Services is listed in
-    # LIVE_ASSISTANT_ASKS_REQUIRED).
-    from live.operations import AI, INTERNAL, MIN_ASKS, Hidden, registry
+#: Their cards put first what the person checks: the voucher, whose it is and its sale; a new service's price and how long
+#: it lasts; several services, each by its name. A change of a service says its custom fields in words.
+SUMMARISED = {"service.grant.create", "service.service.create", "service.service.bulk_create", "service.service.update"}
+
+
+def test_each_write_declares_what_its_card_checks_and_says():
+    from live.operations import registry
 
     operations = {name: op for name, op in registry.items() if name.startswith("service.")}
-    # 45 + the service's image (SERVICE-F34, F35): set_image, upload_image, suggest_image
-    # + what the assistant's card names by its id: assignment.get, grant.get, session.get
-    # + what it names of Sales and Appointments: record.get, which is no tool
-    # + a service made again from a separate copy with who performed it: service.recover, no tool either,
-    # + and a category made again from it: category.recover, no tool either,
-    # + and what the business kept put back into it: service.return_to_category, category.return_to_parent, neither,
-    # + and which service stands for one of the copy's, which Price Lists asks: service.standing_for, no tool either,
-    # + and saying later which sale charged a voucher granted without it: grant.link,
-    # + and when the expiry of the holds has work, which only the scheduler reads: session.next_expiry
-    # + and what a write takes by the words said, which only its card and its check read: the nine of queries/said.py.
     assert len(operations) == 68
-    assert operations.pop("service.record.get").ai == Hidden(reason="system")
-    for op in operations.values():
-        if op.name in NO_TOOL:
-            assert op.ai is INTERNAL, op.name
-            continue
-        assert isinstance(op.ai, dict) and op.ai.get("description"), op.name
-        expected = {"description", "risk"} if op.kind == "command" else {"description"}
-        if isinstance(op.ai_spec(), AI):
-            expected |= {"asks"}
-            said = {language: len(op.ai.get("asks", {}).get(language, ())) for language in ("en", "es")}
-            assert min(said.values()) >= MIN_ASKS, (op.name, said)
-        # Their cards put first what the person checks: the voucher, whose it is and its sale; a new service's price and
-        # how long it lasts; several services, each by its name. A change of a service says its custom fields in words.
-        if op.name in {
-            "service.grant.create", "service.service.create", "service.service.bulk_create", "service.service.update",
-        }:  # fmt: skip
-            expected |= {"summary"}
-        if op.name in CHECKED:
-            expected |= {"check"}
-            assert op.ai["check"] == CHECKED[op.name], op.name
-        assert set(op.ai) == expected, op.name
-        if op.kind == "command":
-            assert op.ai["risk"] in {"normal", "high"}, op.name
+    assert {name: op.confirmation.check for name, op in operations.items() if op.confirmation.check} == CHECKED
+    assert {name for name, op in operations.items() if op.confirmation.summary} == SUMMARISED
+
+
+def test_what_has_no_screen_has_no_route_and_what_only_names_a_record_is_offered_to_no_model():
+    from live.operations import get
+
+    assert not any(get(name).expose_api for name in NO_TOOL)
+    assert get("service.record.get").not_for_models == "system"
 
 
 def test_every_input_field_says_what_it_is():

@@ -23,22 +23,6 @@ MIN_ABOVE_MAX = _("The minimum guests cannot be more than the maximum.")
     input=SettingsIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "change the reservation settings to take bookings 30 days ahead",
-                "enable automatic confirmation for reservations",
-            ),
-            "es": (
-                "deja reservar con hasta 30 días de antelación",
-                "haz que las reservas se confirmen solas",
-            ),
-        },
-        "description": "Changes the book's rules: fewest and most guests, notice for online and WhatsApp, days ahead, "
-        "default duration, automatic confirmation, phone or email required, and the minutes after which an unconfirmed "
-        "reservation is released. Only what is sent changes.",
-        "risk": "normal",
-    },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     """Changes the rules of the reservation book, such as the most guests, the notice online guests give or whether

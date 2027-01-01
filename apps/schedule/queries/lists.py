@@ -49,19 +49,6 @@ def _page(rows: QuerySet[Any], params: PageIn, out: Any) -> dict:
     input=SpecialDayListIn,
     output=SpecialDayPage,
     expose_api=True,
-    ai={
-        "description": "Lists the special days (holidays, closures, days with other hours) with their intervals.",
-        "asks": {
-            "en": (
-                "which holidays have we got on the calendar?",
-                "list the special days of this year",
-            ),
-            "es": (
-                "¿qué festivos tenemos apuntados este año?",
-                "dime las fiestas y las fechas especiales del calendario",
-            ),
-        },
-    },
 )
 def list_special_days(ctx: OperationContext, params: SpecialDayListIn) -> dict:
     """Lists the special days (holidays, closures, dates with other hours), filtered by text, name, dates, closed or
@@ -97,21 +84,6 @@ def list_special_days(ctx: OperationContext, params: SpecialDayListIn) -> dict:
     input=OverrideListIn,
     output=OverridePage,
     expose_api=True,
-    ai={
-        "description": "Lists the temporary changes of the opening hours (a range of dates closed or with other "
-        "hours).",
-        "asks": {
-            "en": (
-                "which temporary changes of the opening are planned?",
-                "is there a summer closure planned?",
-            ),
-            "es": (
-                "¿qué cambios temporales de apertura hay programados?",
-                "¿cuándo cerramos por vacaciones o hacemos horario de verano?",
-                "¿hay alguna temporada de reformas con otra apertura?",
-            ),
-        },
-    },
 )
 def list_overrides(ctx: OperationContext, params: OverrideListIn) -> dict:
     """Lists the temporary changes of the opening hours (date ranges closed or with other hours), filtered by text,

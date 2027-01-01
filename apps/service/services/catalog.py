@@ -4,6 +4,7 @@ restored, each holding the tax category and the category it names until it commi
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
 from live.operations import operation
@@ -151,20 +152,7 @@ def _announce_created(ctx: OperationContext, service: Service) -> None:
     input=ServiceCreateIn,
     output=ServiceDetailOut,
     expose_api=True,
-    ai={
-        "description": "Create a service of the catalog at its price; its duration, buffer after, online booking and tax "
-        "category, when not said, are the settings'.",
-        "risk": "normal",
-        "check": "service.category.find",
-        "summary": service_card.summary,
-        "asks": {
-            "en": ("add a new service: men's haircut, 30 minutes, 15 euros", "create a keratin treatment at 90 euros"),
-            "es": (
-                "da de alta el servicio de corte de caballero a 15 €",
-                "crea un servicio de alisado de keratina de 90 minutos",
-            ),
-        },
-    },
+    confirm=Confirm(check="service.category.find", summary=service_card.summary),
 )
 def create_service(ctx: OperationContext, data: ServiceCreateIn) -> dict:
     """Create a service of the catalog at its price. What it does not say takes the settings (service.settings.get): its
@@ -194,22 +182,13 @@ def create_service(ctx: OperationContext, data: ServiceCreateIn) -> dict:
     input=ServiceBulkIn,
     output=ServicesOut,
     expose_api=True,
-    ai={
-        "description": "Create up to 500 services at once, all of them or none: a line that cannot be created says "
-        "why under its own field and nothing is created.",
-        "risk": "high",
-        "asks": {
-            "en": (
-                "add these three services at once: cut, colour and blow-dry",
-                "create the whole list of beauty services in one go",
-            ),
-            "es": ("da de alta de golpe corte, tinte y peinado", "crea de una vez todos estos servicios de estética"),
-        },
-        "check": "service.service.categories",
-        "summary": file_rows.rows_named_by(
+    confirm=Confirm(
+        risk="high",
+        check="service.service.categories",
+        summary=file_rows.rows_named_by(
             "services", "name", beside={"category_id": CATEGORY, "category": CATEGORY, "tax_category_key": TAX_CATEGORY}
         ),
-    },
+    ),
 )
 def bulk_create_services(ctx: OperationContext, data: ServiceBulkIn) -> dict:
     """Creates up to 500 services at once, all of them or none: a line that cannot be created says why under its own
@@ -248,17 +227,7 @@ def bulk_create_services(ctx: OperationContext, data: ServiceBulkIn) -> dict:
     input=ServicePatchIn,
     output=ServiceDetailOut,
     expose_api=True,
-    ai={
-        "description": "Change a service (named by its id or its name): only the fields sent change; null empties "
-        "its category or its minimum and maximum prices. Its tax category can be changed, never emptied. field_values sets its custom fields.",
-        "risk": "normal",
-        "check": ("service.service.get", "service.category.find"),
-        "asks": {
-            "en": ("raise the colour service to 45 euros", "the manicure now lasts 50 minutes"),
-            "es": ("sube el tinte a 45 €", "cambia la duración de la manicura a 50 minutos"),
-        },
-        "summary": said_values,
-    },
+    confirm=Confirm(check=("service.service.get", "service.category.find"), summary=said_values),
 )
 def update_service(ctx: OperationContext, data: ServicePatchIn) -> dict:
     """Changes a service, named by its id or its name: only the fields sent change, and null empties its category or its
@@ -310,16 +279,7 @@ def update_service(ctx: OperationContext, data: ServicePatchIn) -> dict:
     input=ServiceRefIn,
     output=ServiceOut,
     expose_api=True,
-    ai={
-        "description": "Archive a service: it is no longer offered nor bookable; its history, the appointments "
-        "already booked and the vouchers that include it are kept. Archiving it again changes nothing.",
-        "risk": "high",
-        "check": "service.service.get",
-        "asks": {
-            "en": ("we no longer do perms, archive them", "stop offering the beard trim"),
-            "es": ("ya no hacemos permanentes, archívalo", "deja de ofrecer el arreglo de barba"),
-        },
-    },
+    confirm=Confirm(risk="high", check="service.service.get"),
 )
 def archive_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
     """Archives a service: it is no longer offered nor bookable, while its history, the appointments already booked and
@@ -342,18 +302,7 @@ def archive_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
     input=ArchivedServiceRefIn,
     output=ServiceOut,
     expose_api=True,
-    ai={
-        "description": "Restore an archived service (named by its id or its name): it is offered and bookable again.",
-        "risk": "normal",
-        "check": "service.service.archived",
-        "asks": {
-            "en": ("bring back the perm service", "restore the archived beard trim"),
-            "es": (
-                "recupera el masaje relajante para venderlo otra vez",
-                "restaura el servicio de mechas que archivamos",
-            ),
-        },
-    },
+    confirm=Confirm(check="service.service.archived"),
 )
 def restore_service(ctx: OperationContext, data: ArchivedServiceRefIn) -> dict:
     """Restores an archived service, named by its id or by its name among the archived ones: it is offered and bookable

@@ -14,7 +14,7 @@ from django.db.models import Count, Exists, F, Func, JSONField, OuterRef, Sum
 from django.db.models.fields.json import KeyTextTransform
 from django.db.models.functions import Coalesce
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.invoice.queries.refunds import taken_off, taken_off_each
 from apps.sale import pricing
@@ -88,26 +88,6 @@ def declared_tax_kind(sales) -> str | None:
     permission="sale.view_sale",
     input=PeriodIn,
     output=StatsOut,
-    ai=AI(
-        description="How the business is doing in a period of business days (a week, a month, a quarter; inclusive; "
-        "empty = all): tickets, revenue, taxable base and tax (refunds taken off), average ticket, discounts, refunds "
-        "and voided sales, in cents; what each payment method took, gave back and is left with; and the "
-        "tax the sales were declared with (VAT, IGIC, IPSI; empty when they mix taxes).",
-        asks={
-            "en": (
-                "how are we doing this month?",
-                "what's the average ticket this week?",
-                "what VAT did we charge last quarter?",
-                "how much have I sold by card this month?",
-            ),
-            "es": (
-                "¿cómo vamos este mes?",
-                "¿cuál es el ticket medio de la semana?",
-                "¿cuánto IVA hemos cobrado este trimestre?",
-                "¿cuánto he vendido con tarjeta y cuánto en efectivo este mes?",
-            ),
-        },
-    ),
 )
 def stats(ctx: OperationContext, params: PeriodIn) -> dict:
     """How the business did in a period of business days: tickets, revenue, base and tax, average ticket, discounts,
@@ -158,22 +138,6 @@ def _revenue_by_day(sales, first: dt.date, last: dt.date) -> dict[dt.date, int]:
     permission="sale.view_sale",
     input=EmptyIn,
     output=TodayOut,
-    ai=AI(
-        description="What was sold today (business day) in cents, refunds taken off, and how many tickets.",
-        asks={
-            "en": (
-                "what have I sold today?",
-                "how much did we take today?",
-                "how many tickets so far today?",
-            ),
-            "es": (
-                "¿cuánto llevo hoy?",
-                "¿qué vendí hoy?",
-                "¿cuánto hemos hecho hoy?",
-                "¿cuántos tickets van hoy?",
-            ),
-        },
-    ),
 )
 def today(ctx: OperationContext, params: EmptyIn) -> dict:
     """What was sold today (the business day) in cents, refunds taken off, and how many tickets."""
@@ -192,19 +156,6 @@ def today(ctx: OperationContext, params: EmptyIn) -> dict:
     permission="sale.view_sale",
     input=EmptyIn,
     output=LastDaysOut,
-    ai=AI(
-        description="What was sold each of the last seven business days, today included, oldest first, 0 on a day without sales.",
-        asks={
-            "en": (
-                "how did the last seven days go?",
-                "show me sales day by day this past week",
-            ),
-            "es": (
-                "¿cómo han ido los últimos siete días?",
-                "¿cuánto hicimos cada día esta semana?",
-            ),
-        },
-    ),
 )
 def last_7_days(ctx: OperationContext, params: EmptyIn) -> dict:
     """What was sold each of the last seven business days, today included, oldest first, in cents; 0 on a day without
@@ -223,25 +174,6 @@ def last_7_days(ctx: OperationContext, params: EmptyIn) -> dict:
     input=PeriodIn,
     output=ByStaffOut,
     expose_api=True,
-    ai=AI(
-        description="What each professional sold in a period of business days: their lines (a line's own professional wins "
-        "over the sale's), the sales they served, gross, base and tax in cents, what refunds gave back on their lines "
-        "and the revenue left; what of it paid for vouchers they sold; what the voucher sessions they did are worth (no "
-        "money of the period: the voucher was paid when it was sold); and their production, the revenue without the "
-        "vouchers sold plus the sessions, which is what a commission is on. For the per-professional close.",
-        asks={
-            "en": (
-                "how much did each waiter sell this month?",
-                "what did Laura bring in this week?",
-                "work out the stylists' commissions",
-            ),
-            "es": (
-                "¿cuánto ha facturado cada peluquera este mes?",
-                "¿cuánto vendió Laura esta semana?",
-                "¿qué comisión le toca a cada uno?",
-            ),
-        },
-    ),
 )
 def by_staff(ctx: OperationContext, params: PeriodIn) -> dict:
     """What each professional sold in a period of business days, for the per-professional close and its commissions.

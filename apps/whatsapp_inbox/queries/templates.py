@@ -5,7 +5,7 @@ from django.db.models import Q, QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.whatsapp_inbox.models.templates import FILE_HEADERS, Template, TemplateSample, hub_writes
 from apps.whatsapp_inbox.queries.reads import page
@@ -137,22 +137,6 @@ TEMPLATE_ORDER = {
     input=TemplateListIn,
     output=TemplatePage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which WhatsApp templates has Meta approved?",
-                "list our message templates",
-                "is the welcome template still in review?",
-            ),
-            "es": (
-                "¿cuáles de mis plantillas ha aprobado Meta?",
-                "enséñame las plantillas de mensajes",
-                "¿sigue en revisión la plantilla de bienvenida?",
-            ),
-        },
-        "description": "The business's WhatsApp message templates as Meta judged them (APPROVED ones can be "
-        "sent), with their text and how many variables they take; search by name."
-    },
 )
 def list_templates(ctx: OperationContext, params: TemplateListIn) -> dict:
     """Lists the business's WhatsApp message templates with their state at Meta, their text and how many variables
@@ -172,14 +156,14 @@ def list_templates(ctx: OperationContext, params: TemplateListIn) -> dict:
     return page(rows.order_by(*order), params, template_out)
 
 
-# Not an assistant tool: a link to a template open in its window over Settings reads its row of the list by its id.
+# A link to a template open in its window over Settings reads its row of the list by its id.
 @operation(
     "whatsapp_inbox.template.detail",
     kind="query",
     permission="whatsapp_inbox.reply",
     input=TemplateRefIn,
     output=TemplateOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def template_detail(ctx: OperationContext, data: TemplateRefIn) -> dict:
     """One WhatsApp template by its id, with its text, header, footer, buttons, variables and what Meta said of it."""
@@ -198,7 +182,6 @@ def template_detail(ctx: OperationContext, data: TemplateRefIn) -> dict:
     permission="whatsapp_inbox.reply",
     input=TemplateRefIn,
     output=TemplateNamedOut,
-    ai=INTERNAL,
 )
 def get_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
     row = listed_templates(ctx.scope).filter(pk=data.id).first()

@@ -9,9 +9,10 @@ from django.conf import settings
 from django.db import IntegrityError
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, OperationError
-from live.operations import Hidden, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.whatsapp_inbox import clock, events, gateway
@@ -41,13 +42,10 @@ logger = logging.getLogger(__name__)
     permission=RECEIVE,
     input=ChannelSyncIn,
     output=ChannelSyncOut,
-    ai={
-        "description": "System only (erplora.com's /internal/whatsapp/channel and the state snapshot): the "
-        "number's state and the templates Meta holds; an older version is ignored.",
-        "risk": "normal",
-    },
 )
 def sync_channel(ctx: OperationContext, data: ChannelSyncIn) -> dict:
+    """Keeps the number's state and the templates Meta holds, as erplora.com sends them; an older version is
+    ignored."""
     row = _locked_channel(ctx)
     if data.version <= row.version:
         return {"applied": False, "version": row.version}
@@ -215,24 +213,6 @@ def _return_page(value) -> str:
     permission=CONFIGURE,
     input=ChannelPrepareIn,
     output=ChannelPrepareOut,
-    ai={
-        "asks": {
-            "en": (
-                "can I connect WhatsApp yet?",
-                "what's missing to connect our WhatsApp number?",
-                "is WhatsApp ready to connect from Settings?",
-            ),
-            "es": (
-                "¿se puede preparar ya la conexión de WhatsApp?",
-                "¿qué me falta para conectar el número de WhatsApp?",
-                "¿está todo preparado para conectar WhatsApp en Ajustes?",
-            ),
-        },
-        "description": "Whether the business's WhatsApp number can be connected from Settings now (Meta's window "
-        "opens there, and only a person in it connects a number), and why not: WhatsApp not set up on erplora.com "
-        "yet, or the window not available yet.",
-        "risk": "normal",
-    },
 )
 def prepare_connect(ctx: OperationContext, data: ChannelPrepareIn) -> dict:
     """What the connection window of Meta opens with, and the reason when the number cannot be connected yet."""
@@ -260,7 +240,8 @@ def prepare_connect(ctx: OperationContext, data: ChannelPrepareIn) -> dict:
     permission=CONFIGURE,
     input=ChannelConnectIn,
     output=ChannelConnectOut,
-    ai=Hidden(reason="secret", risk="high"),
+    confirm=Confirm(risk="high"),
+    not_for_models="secret",
 )
 def connect_number(ctx: OperationContext, data: ChannelConnectIn) -> dict:
     """Connects the business's WhatsApp number with the one-time code that Meta's connection window returned. Only
@@ -297,7 +278,8 @@ def _connected(answer: dict) -> ChannelConnectOut | None:
     permission=CONFIGURE,
     input=ChannelDisconnectIn,
     output=ChannelDisconnectOut,
-    ai=Hidden(reason="secret", risk="high"),
+    confirm=Confirm(risk="high"),
+    not_for_models="secret",
 )
 def disconnect_number(ctx: OperationContext, data: ChannelDisconnectIn) -> dict:
     """Disconnects the business's WhatsApp number: the inbox neither receives nor sends until one is connected

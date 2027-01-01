@@ -778,30 +778,9 @@ Ventas **no** requiere Tarifas y Tarifas no toca Ventas. Lo que se pide a Ventas
   del servidor, nunca los de `Intl`; mientras no contesta, un importe es «—» y no se puede «Hacer general»).
 - El «hoy» es el del reloj del negocio (`base.business.business_zone`, hub#771), también el día de un `when`;
   `pricing.price.resolve` toma `when` y los tests nunca leen el reloj real.
-- Asistente: toda operación declara `ai={"description"…}` (`risk` solo en las acciones: `high` en
-  elegir o quitar la general, desactivar o activar una tarifa, quitar un precio y desactivar una regla) y
-  todo campo de entrada lleva `description`. Declaran también sus `asks`, lo que una persona escribe para
-  pedir cada una, en `en` y `es` (hub#1101): `pricing` está en `LIVE_ASSISTANT_ASKS_REQUIRED` y
-  `base/tests/test_assistant_asks.py` exige que cada frase traiga su herramienta entre las diez primeras, por
-  rol. Sin ellos, volver a activar una tarifa o una regla (PRICING-F05, F12) quedaba fuera de las 40
-  herramientas que se ofrecen en un turno, y añadir un precio (F07) y desactivar una regla, en los últimos
-  puestos: el Hub leía «activar» solo como encender (una app, un ajuste; hasta ERPlora/live#70), «regla» no nombra
-  la regla y «descuento» es el de una cuenta del TPV. Los `asks` no dicen «tarifa», «precio» ni «price»: el
-  nombre de las herramientas ya las trae con esas palabras, y en sus frases subían las 20 de Tarifas en
-  toda pregunta de precios de Ventas y Carrito. Tampoco «lista»/«listas», «members» (es el personal),
-  «importe» (se lee como Importar), «artículo», «euros», «impuesto»/«IVA», «automáticas» (Automatizaciones),
-  «desactiva» (sube las de Personal), «configurado» (live lee su raíz «confi» también como «confirma» y la
-  ponía detrás de los `*.confirm` de Citas y Reservas online; ERPlora/live#68) ni nombres de las sondas de
-  la QA («Mayorista», «Café», «Ana»): nombran las tarifas por su nombre («la de Hostelería») y cada
-  herramienta tiene el suyo. Medido sobre todos los
-  `asks` del Hub y las 857 sondas de la capa 2: ningún ask de otra app pierde puesto.
-  `tests/test_assistant_asks.py` mide con las frases reales de la QA
-  (`tests/e2e/qa/probes/owner-es-pricing-2026-11-08.json`), nunca con los propios `asks`: cada una ofrece su
-  herramienta entre las 15 que ofrece un turno antes de la búsqueda, y
-  una frase propia por herramienta (ni `ask` ni sonda, con `assert_its_asks_bring` de la plataforma) la trae
-  entre las diez primeras solo con sus `asks`; el empleado no recibe ninguna escritura. Reactivar una
-  tarifa o una regla sale antes que `base.app.enable`: live lee «activar» también como la acción `activate`
-  (ERPlora/live#70).
+- Asistente: lo que hace cada operación lo dice su docstring, que sale en el OpenAPI, y todo campo de entrada
+  lleva `description`. Son de riesgo alto (`confirm=Confirm(risk="high")`) elegir o quitar la general, desactivar
+  o activar una tarifa, quitar un precio y desactivar o borrar una regla.
 - Lo que el negocio cobra por algo a un importe es su precio: `apps.py` declara «cobro a» y «cobramos a»
   seguidos de un importe junto a «precio», y añadir un precio se describe como lo que la tarifa cobra. Sin
   ellas, «En la terraza la caña la cobro a 2,50 y el refresco a 3 euros.» solo se leía como cobrar una venta y
@@ -809,7 +788,7 @@ Ventas **no** requiere Tarifas y Tarifas no toca Ventas. Lo que se pide a Ventas
   entera («2,50» como «2»): por eso cada importe hasta 999 es una frase. Sin el importe, «se la cobro a la mesa
   4» contiene «la cobro a» y sacaba del turno la vista previa del cobro y las herramientas de Mesas. «I charge»
   no se declara: también es cobrar una cuenta («should I charge again?», «can I charge table 4 now?»); en
-  inglés, la búsqueda encuentra dónde añadir el precio. Medido sobre todos los `asks` del Hub y las sondas de
+  inglés, la búsqueda encuentra dónde añadir el precio.
   la capa 2: ninguno pierde puesto (`tests/test_assistant_list_price.py`).
 - La tarjeta de confirmación del asistente (BASE-F97) nombra cada registro que una escritura señala por su id
   con las marcas `refers` de `schemas/` (`A_LIST`, `A_PRICE`, `A_RULE`, `A_PRODUCT`, `A_SERVICE`, `A_CATEGORY`,

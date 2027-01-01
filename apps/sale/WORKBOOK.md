@@ -2667,7 +2667,7 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
   la línea) es el responsable que aprobó (`authoriser`, con `base.approvals.approval_of`); la venta anulada guarda quién la anuló y el
   registro de aprobaciones, quién la aprobó.
 - **Dónde lee Ventas una sesión gastada fuera del cobro** (SALE-F28, SERVICE-F21, hub#770): Ventas la guarda en su
-  propia tabla (`VoucherSession`) cuando Servicios se la dice (`sale.voucher_session.record`, `ai=INTERNAL`, sin
+  propia tabla (`VoucherSession`) cuando Servicios se la dice (`sale.voucher_session.record`, sin ruta ni
   `requires` nuevo), igual que copia en la línea lo que vale la del cobro (`SaleLine.voucher_value`, hub#783). No la
   lee de Servicios al pedir las cifras: así la producción de un periodo no cambia si Servicios se apaga (como la del
   cobro, `test_a_session_keeps_counting_with_services_off`) y el informe no pide permisos de Servicios. El día es el

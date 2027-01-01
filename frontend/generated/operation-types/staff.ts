@@ -1065,7 +1065,7 @@ declare module '@erplora/ui/sdk' {
     'staff.member.list': { input: MemberListIn; output: Page_MemberRowOut_ };
     /** Returns the signed-in user's own staff record, with their own contact details, hourly rate and commission; member is null when the user has no record. The team's records are staff.member.detail; the id and name alone, staff.member.current. */
     'staff.member.mine': { input: Record<string, never>; output: MineOut };
-    /** Counts the team: staff members by status, how many are away today on approved time off and how many time-off requests wait for an answer. Terminated records are not counted. */
+    /** Counts the team: staff members by status, how many are away today on approved time off and how many time-off requests are unanswered. Terminated records are not counted. */
     'staff.member.stats': { input: Record<string, never>; output: MemberStatsOut };
     /** Ends a staff member's job for good, named by id or by name, and frees their linked user. It stamps their last day (today by default, never a later day) and the reason. It cannot be undone: the record leaves the team and stops taking appointments. A stretch away from the business is staff.member.deactivate. */
     'staff.member.terminate': { input: TerminateIn; output: TerminatedOut };

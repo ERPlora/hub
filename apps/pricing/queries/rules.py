@@ -20,24 +20,6 @@ from base.text_search import contains_text
     input=RuleListIn,
     output=Page[RuleOut],
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "show me the promotions running now",
-                "which promotions apply by themselves?",
-                "what gets cheaper by itself and for whom?",
-            ),
-            "es": (
-                "enséñame las promociones que hay ahora",
-                "¿qué promociones se aplican solas?",
-                "¿qué se rebaja solo y para quién?",
-            ),
-        },
-        "description": "List the automatic discount rules, the discount a product or a category gets by itself on "
-        "every sale (the coffee discount), the active ones by default: type and value (a percent, an amount per unit, "
-        "buy X get Y, tiers by quantity), what each applies to, its customer group, minimum quantity, dates and "
-        "priority. Search by code or name."
-    },
 )
 def list_rules(ctx: OperationContext, params: RuleListIn) -> dict:
     """Lists the automatic discount rules, the active ones by default: type and value, what each applies to, customer
@@ -68,21 +50,6 @@ def list_rules(ctx: OperationContext, params: RuleListIn) -> dict:
     input=RuleRefIn,
     output=RuleOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how big is the happy hour discount and how long does it last?",
-                "what does the happy hour consist of?",
-                "give me the details of the happy hour, PROMO-HH",
-            ),
-            "es": (
-                "¿de cuánto es el descuento de la happy hour y cuánto dura?",
-                "¿en qué consiste la happy hour?",
-                "dame el detalle de la happy hour, la PROMO-HH",
-            ),
-        },
-        "description": "Get one discount rule, active or not, by its id, its code or its name (e.g. «summer rule»).",
-    },
 )
 def get_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
     """One automatic discount rule, active or not, by its id, its code or its name: its type and value, what it applies

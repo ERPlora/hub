@@ -92,14 +92,6 @@ def load_category(category_id: UUID) -> dict:
     input=CategoryListIn,
     output=CategoryPage,
     expose_api=True,
-    ai={
-        "description": "List the service categories by their order, with their parent and how many offered services "
-        "each has.",
-        "asks": {
-            "en": ("what service categories do we have?", "how are the services split into categories?"),
-            "es": ("¿qué categorías de servicios hay?", "enséñame las familias de servicios"),
-        },
-    },
 )
 def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     """Lists the service categories in their order, with their parent and how many offered services each one has,
@@ -125,13 +117,6 @@ def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     input=CategoryRefIn,
     output=CategoryOut,
     expose_api=True,
-    ai={
-        "description": "Get one service category, named by its id or its name.",
-        "asks": {
-            "en": ("get me the colour category with its services", "which category is the nails one under?"),
-            "es": ("dame la categoría de color con sus servicios", "¿de qué categoría cuelga la de uñas?"),
-        },
-    },
 )
 def get_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
     """One service category, named by its id or its name, with its parent and how many offered services it has."""

@@ -88,23 +88,6 @@ def category_label(category: TaxCategory) -> str:
     input=CategoryListIn,
     output=CategoryPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "list the tax categories",
-                "which VAT categories can a product have?",
-                "show me the tax categories with their rate today",
-            ),
-            "es": (
-                "lista las categorías de impuestos",
-                "¿qué categorías fiscales hay y qué tipo tiene cada una?",
-                "muéstrame las categorías de IVA con su porcentaje",
-            ),
-        },
-        "description": "List the active tax categories (the key products and services link to), or the deactivated "
-        "ones on asking, with the rate each one has today in a country and region (the business's unless a country "
-        "is named); search by key, name or description."
-    },
 )
 def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     """List the tax categories products and services link to, each with the rate it charges today: the active ones, or the
@@ -147,22 +130,6 @@ def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     input=CategoryGetIn,
     output=CategoryNamedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "does the tax category for books exist?",
-                "check that the tax category product.books exists",
-                "what is the Spanish name of the VAT category for food?",
-            ),
-            "es": (
-                "¿existe la categoría fiscal de libros?",
-                "¿cómo se llama en español la categoría de impuestos product.books?",
-                "dame la categoría fiscal de los medicamentos",
-            ),
-        },
-        "description": "Get one tax category by its key, its name or an alias, with its name in the reader's "
-        "language (to check that a category exists before linking a product or a service to it)."
-    },
 )
 def get_category(ctx: OperationContext, params: CategoryGetIn) -> dict:
     """Get one tax category by its key, its name or an alias, with its name in the reader's language and the rate it

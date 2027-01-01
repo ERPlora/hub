@@ -6,7 +6,7 @@ from django.apps import apps
 from django.utils import translation
 from live.live_registry import live_registry
 from live.meta import Category, LiveAppConfig, Nav, Widget, module_configs, permissions_for_role
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 from apps.staff import events as E
 from apps.staff import queries, services  # noqa: F401  (importing them registers the operations)
@@ -221,37 +221,11 @@ def test_the_operations_of_the_app():
     assert {name for name, op in operations.items() if op.kind == "command"} == COMMANDS
 
 
-#: The reads that are no assistant tool: the checks of a record's person, role and account, of the person who leaves
-#: and their last day, of the person a schedule or a time off is for and of the request an approval, a rejection or a
-#: cancel takes, before its card; what names a role and a time-off request on the card of a write, and the till's own
-#: record (the assistant has staff.member.mine).
-INTERNAL_READS = {
-    "staff.role.resolve", "staff.role.find", "staff.account.check", "staff.member.find", "staff.member.leaving",
-    "staff.member.holder",
-    "staff.role.detail", "staff.time_off.get", "staff.time_off.approvable", "staff.time_off.rejectable",
-    "staff.time_off.cancellable", "staff.member.current",
-}
-
-
-def test_every_operation_tells_the_assistant_what_it_does():
-    operations = staff_operations()
-    assert {name for name, op in operations.items() if op.ai is INTERNAL} == INTERNAL_READS
-    for name, op in operations.items():
-        if name in INTERNAL_READS:
-            continue
-        assert isinstance(op.ai, dict), name
-        assert str(op.ai.get("description", "")).strip(), name
-        if op.kind == "command":
-            assert op.ai.get("risk") in {"normal", "high"}, name
-        else:
-            assert "risk" not in op.ai, name
-
-
 def test_the_high_risk_commands():
     assert {
         name
         for name, op in staff_operations().items()
-        if isinstance(op.ai, dict) and op.ai.get("risk") == "high"
+        if op.confirmation.risk == "high"
     } == HIGH_RISK
 
 

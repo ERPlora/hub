@@ -1,6 +1,7 @@
 """The team's work on a conversation: read it (WHATSAPP_INBOX-F05), assign it (F07), change its status
 (F35), flag it «Needs attention» (F20) and join it to a customer card (F37)."""
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import get, operation
 from live.outbox import record_event
@@ -26,23 +27,7 @@ from .writes import _save
     input=ConversationRefIn,
     output=ConversationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "mark Nuria's chat as read",
-                "clear the unread count of Jorge's conversation",
-                "I've seen Elena's WhatsApp, mark it read",
-            ),
-            "es": (
-                "da por leído el chat de Nuria",
-                "pon a cero los no leídos de la conversación de Jorge",
-                "ya he visto el WhatsApp de Elena, quítale el sin leer",
-            ),
-        },
-        "description": "Marks a WhatsApp conversation as read: its unread counter goes back to zero.",
-        "risk": "normal",
-        "check": "whatsapp_inbox.conversation.find",
-    },
+    confirm=Confirm(check="whatsapp_inbox.conversation.find"),
 )
 def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
     """Marks a WhatsApp conversation as read: its unread counter goes back to zero."""
@@ -62,25 +47,7 @@ def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
     input=AssignIn,
     output=ConversationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "assign Nuria's conversation to Jorge",
-                "I'll take the conversation with Elena",
-                "unassign Raúl's WhatsApp",
-            ),
-            "es": (
-                "asigna la conversación de Nuria a Jorge",
-                "me quedo yo con la conversación de Elena",
-                "quita la asignación del WhatsApp de Raúl",
-            ),
-        },
-        "description": "Assigns a WhatsApp conversation to a person of the team («assign Ana's conversation to "
-        "Luis», «take it»: assignee me), or to nobody. Only managers assign somebody else or take it from "
-        "somebody; «only if unassigned» never takes it from anybody.",
-        "risk": "normal",
-        "check": ("whatsapp_inbox.conversation.find", "whatsapp_inbox.conversation.assignee"),
-    },
+    confirm=Confirm(check=("whatsapp_inbox.conversation.find", "whatsapp_inbox.conversation.assignee")),
 )
 def assign(ctx: OperationContext, data: AssignIn) -> dict:
     """Assigns a WhatsApp conversation to a person of the team, to the caller (assignee me) or to nobody. Only
@@ -115,24 +82,7 @@ def assign(ctx: OperationContext, data: AssignIn) -> dict:
     input=SetStatusIn,
     output=ConversationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "change the status of Nuria's conversation to closed",
-                "set Jorge's chat to pending",
-                "reopen the WhatsApp conversation with Elena",
-            ),
-            "es": (
-                "cambia a cerrada la conversación de Nuria",
-                "deja pendiente el chat de Jorge",
-                "vuelve a abrir la conversación de Elena",
-            ),
-        },
-        "description": "Marks a WhatsApp conversation open, pending (waiting for the customer) or closed (done); "
-        "a new message from the customer opens it again.",
-        "risk": "high",
-        "check": "whatsapp_inbox.conversation.find",
-    },
+    confirm=Confirm(risk="high", check="whatsapp_inbox.conversation.find"),
 )
 def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
     """Marks a WhatsApp conversation open, pending (waiting for the customer) or closed (done). A new message from
@@ -160,25 +110,7 @@ def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
     input=ConversationRefIn,
     output=FlaggedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "flag Nuria's chat as needing attention",
-                "the bot didn't understand Jorge: flag the conversation",
-                "a person needs to look at Elena's WhatsApp",
-            ),
-            "es": (
-                "pon en atención la conversación de Jorge",
-                "la respuesta automática no entendió a Nuria, que la mire una persona",
-                "señala el chat de Elena: necesita a alguien del negocio",
-            ),
-        },
-        "description": "Marks an open WhatsApp conversation as needing attention: an automatic answer could not answer "
-        "the customer, so she waits for a person even after its apology; somebody of the business answering, or "
-        "changing its status, takes it away. A pending or closed conversation is left as it is.",
-        "risk": "normal",
-        "check": "whatsapp_inbox.conversation.find",
-    },
+    confirm=Confirm(check="whatsapp_inbox.conversation.find"),
 )
 def flag(ctx: OperationContext, data: ConversationRefIn) -> dict:
     """Marks an open WhatsApp conversation as needing a person, when an automatic answer could not answer the
@@ -202,24 +134,7 @@ def flag(ctx: OperationContext, data: ConversationRefIn) -> dict:
     input=LinkCustomerIn,
     output=ConversationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "link Nuria's WhatsApp to her customer card",
-                "put Elena's WhatsApp chat on her customer card",
-                "unlink the customer from Jorge's conversation",
-            ),
-            "es": (
-                "une el WhatsApp de Nuria a su ficha de cliente",
-                "haz la ficha de cliente desde esta conversación",
-                "quita la ficha de cliente de la conversación de Jorge",
-            ),
-        },
-        "description": "Joins a WhatsApp conversation to a customer card (by id or by the card's name, phone "
-        "or email), creates the card from the WhatsApp name and number, or takes the card off.",
-        "risk": "normal",
-        "check": ("whatsapp_inbox.conversation.customer", "whatsapp_inbox.conversation.find"),
-    },
+    confirm=Confirm(check=("whatsapp_inbox.conversation.customer", "whatsapp_inbox.conversation.find")),
 )
 def link_customer(ctx: OperationContext, data: LinkCustomerIn) -> dict:
     """Joins a WhatsApp conversation to a customer card, creates the card from its WhatsApp name and number, or

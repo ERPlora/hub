@@ -15,6 +15,7 @@ from dataclasses import dataclass
 import pydantic
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import get, operation
@@ -81,12 +82,9 @@ class _Ready:
     permission="reports.manage",
     input=BlockRunIn,
     output=BlockRunOut,
-    ai={
-        "description": "Not an assistant tool of the chat: the notebook's page answers its own tool, run_block, with "
-        "it.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
     database=False,
+    not_for_models="system",
 )
 def run_block(ctx: OperationContext, data: BlockRunIn) -> dict:
     """Asks for a block in words: the Hub writes its code, calculates it and keeps it, new at the end of the report or
@@ -109,12 +107,9 @@ def run_block(ctx: OperationContext, data: BlockRunIn) -> dict:
     permission="reports.view",
     input=BlockRefIn,
     output=BlockOut,
-    ai={
-        "description": "Not an assistant tool: «Repeat the calculation», «Retry», opening a report and changing its "
-        "period.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
     database=False,
+    not_for_models="system",
 )
 def recalculate_block(ctx: OperationContext, data: BlockRefIn) -> dict:
     """Calculates a block again with the data of now and the code it already has, without the assistant and without

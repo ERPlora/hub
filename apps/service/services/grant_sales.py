@@ -11,6 +11,7 @@ from uuid import UUID
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import AppInactive, Conflict
 from live.operations import UnknownOperation, operation
@@ -79,23 +80,7 @@ def _refuse_saying_its_sale(grant: Grant) -> None:
     input=GrantSaleIn,
     output=GrantOut,
     expose_api=True,
-    ai={
-        "description": "Say which sale (and which of its lines, if it charged several) charged a voucher granted "
-        "without it: from now on its sessions count for whoever does them, the ones already done stay at 0, and that "
-        "much of the line stops counting for the seller, on the day of that sale. The voucher's id comes from "
-        "service.grant.list (by its owner's name or phone, or its package).",
-        "risk": "high",
-        "asks": {
-            "en": (
-                "Nuria's massage voucher was paid in sale 20261014-0007",
-                "say which sale paid for Rocío's laser voucher",
-            ),
-            "es": (
-                "Nuria pagó su bono de masajes en la venta 20261014-0007",
-                "di en qué venta se pagó el bono de láser de Rocío",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high"),
 )
 def link_sale(ctx: OperationContext, data: GrantSaleIn) -> dict:
     """Links a voucher sold without its sale to the sale that charged it, and to its line when the sale charged several.

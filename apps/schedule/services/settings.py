@@ -18,21 +18,6 @@ from .writes import _locked_settings
     permission="schedule.manage_settings",
     input=SettingsIn,
     output=SettingsOut,
-    ai={
-        "description": "Changes the day the opening week starts on (1 = Monday … 7 = Sunday): only the order of the "
-        "week's table, never an hour.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "start the week on Sunday on the calendar",
-                "I want the week to begin on Monday",
-            ),
-            "es": (
-                "cambia el inicio de semana al lunes",
-                "ordena la semana del calendario empezando por el domingo",
-            ),
-        },
-    },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     """Changes the day the opening week starts on (1 = Monday … 7 = Sunday): only the order the week is shown in,

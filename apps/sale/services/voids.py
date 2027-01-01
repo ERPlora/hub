@@ -3,6 +3,7 @@
 
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -39,24 +40,7 @@ def _charged_for(sale: Sale) -> list:
     permission="sale.void_sale",
     input=VoidIn,
     output=SaleOut,
-    ai={
-        "description": "Void a charged sale (by its id or number) with a mandatory reason, before any money went back: it is "
-        "kept, marked voided with who, when and why, the sessions of the vouchers it spent go back, and stock and the "
-        "customer's history are corrected. A sale with "
-        "refunds is refunded instead; one charged as a full invoice is corrected with a credit note.",
-        "risk": "high",
-        "check": "sale.sale.get",
-        "asks": {
-            "en": (
-                "void the last sale, I charged it twice",
-                "void ticket 12, wrong table",
-            ),
-            "es": (
-                "anula la última venta, la cobré dos veces",
-                "anula el ticket 12, que me equivoqué de mesa",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="sale.sale.get"),
 )
 def void_sale(ctx: OperationContext, data: VoidIn) -> dict:
     """Voids a charged sale (by its id or number) with a mandatory reason, before any money went back.

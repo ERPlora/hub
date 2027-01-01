@@ -21,23 +21,6 @@ from base.text_search import contains_text
     input=PriceItemListIn,
     output=Page[PriceItemOut],
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how much is the croissant in each one?",
-                "what does the croissant go for everywhere?",
-                "show me one by one what each thing costs in Hospitality",
-            ),
-            "es": (
-                "¿cuánto cuesta el croissant en cada una?",
-                "¿a cuánto va el croissant en todas?",
-                "enséñame uno por uno lo que cuesta cada cosa en la de Hostelería",
-            ),
-        },
-        "description": "List the prices of a price list (named by its code or name), or the prices of one product "
-        "or service across every list: the article, its catalog price, the from quantity and the price in cents. "
-        "Search by product name or SKU or by service name."
-    },
 )
 def list_price_items(ctx: OperationContext, params: PriceItemListIn) -> dict:
     """Lists the prices of one price list, or of one product or service across every list: the article, its catalog
@@ -68,22 +51,6 @@ def list_price_items(ctx: OperationContext, params: PriceItemListIn) -> dict:
     input=PriceItemIdIn,
     output=PriceItemDetailOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "from how many does the beer's amount in the partners' one apply?",
-                "give me the details of the croissant in the partners' one",
-                "what exactly does a beer go for with the partners?",
-            ),
-            "es": (
-                "¿a partir de cuántas vale lo de la caña de los socios?",
-                "dame el detalle de lo del croissant en la de socios",
-                "¿a cuánto va exactamente la caña para los socios?",
-            ),
-        },
-        "description": "Get one price of a price list by its id (see pricing.price_item.list): the article, its list "
-        "and the list's currency, the from quantity and the price in cents of that currency."
-    },
 )
 def get_price_item(ctx: OperationContext, data: PriceItemIdIn) -> dict:
     """One price of a price list by its id: the article, its list and that list's currency, the from quantity and the

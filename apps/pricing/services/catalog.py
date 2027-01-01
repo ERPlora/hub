@@ -31,13 +31,9 @@ def _switch_off(ctx: OperationContext, rules) -> int:
     permission="pricing.system",
     input=CatalogEventIn,
     output=CatalogOut,
-    ai={
-        "description": "Platform reaction to inventory.product.deleted: remove the product's prices from every list "
-        "and switch off its rules.",
-        "risk": "normal",
-    },
 )
 def forget_product(ctx: OperationContext, data: CatalogEventIn) -> dict:
+    """Removes the prices of a product deleted in Inventory from every list and switches off its rules."""
     items = list(PriceItem.objects.select_for_update().filter(product_id=data.id))
     for item in items:
         record_event(ctx, events.PRICE_ITEM_REMOVED, {"id": str(item.id), "price_list_id": str(item.price_list_id)})
@@ -52,13 +48,9 @@ def forget_product(ctx: OperationContext, data: CatalogEventIn) -> dict:
     permission="pricing.system",
     input=CatalogEventIn,
     output=CatalogOut,
-    ai={
-        "description": "Platform reaction to inventory.product.restored: switch back on the product's rules that its "
-        "deletion switched off.",
-        "risk": "normal",
-    },
 )
 def recall_product(ctx: OperationContext, data: CatalogEventIn) -> dict:
+    """Switches back on the rules of a product restored in Inventory that its deletion switched off."""
     if not Product.objects.filter(pk=data.id, is_deleted=False).exists():
         # Deleted again before this reached the app: its deletion's own reaction comes next.
         return {"lists": 0, "items": 0, "rules": 0}
@@ -84,12 +76,9 @@ def recall_product(ctx: OperationContext, data: CatalogEventIn) -> dict:
     permission="pricing.system",
     input=CatalogEventIn,
     output=CatalogOut,
-    ai={
-        "description": "Platform reaction to inventory.category.deleted: switch off the category's rules.",
-        "risk": "normal",
-    },
 )
 def forget_category(ctx: OperationContext, data: CatalogEventIn) -> dict:
+    """Switches off the rules of a category deleted in Inventory."""
     return {"lists": 0, "items": 0, "rules": _switch_off(ctx, DiscountRule.objects.filter(category_id=data.id))}
 
 
@@ -99,13 +88,10 @@ def forget_category(ctx: OperationContext, data: CatalogEventIn) -> dict:
     permission="pricing.system",
     input=CatalogEventIn,
     output=CatalogOut,
-    ai={
-        "description": "Platform reaction to customer.group.deleted: the group's lists stay without group and its "
-        "rules are switched off (never does a group's discount spread to everybody).",
-        "risk": "normal",
-    },
 )
 def forget_group(ctx: OperationContext, data: CatalogEventIn) -> dict:
+    """Leaves the lists of a deleted customer group without group and switches off its rules, so its discount never
+    spreads to everybody."""
     lists = list(PriceList.objects.select_for_update().filter(customer_group_id=data.id))
     for price_list in lists:
         price_list.customer_group_id = None
@@ -122,13 +108,9 @@ def forget_group(ctx: OperationContext, data: CatalogEventIn) -> dict:
     permission="pricing.system",
     input=CatalogEventIn,
     output=CatalogOut,
-    ai={
-        "description": "Platform reaction to service.service.updated: copy the service's new name into its prices "
-        "and rules.",
-        "risk": "normal",
-    },
 )
 def refresh_service(ctx: OperationContext, data: CatalogEventIn) -> dict:
+    """Copies a service's new name into its prices and rules."""
     try:
         service = call_service(ctx, data.id, None)
     except (NotFound, Conflict):

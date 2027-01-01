@@ -4,6 +4,7 @@ is locked, so it is decided once, also against a notice of the bank or another p
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -38,30 +39,16 @@ def _undecided(ctx: OperationContext, data: PaymentRefIn) -> Payment:
     input=PaymentRefIn,
     output=DecidedOut,
     expose_api=True,
-    ai={
-        "description": "Settles an unconfirmed online payment as paid, by its id from redsys.payment.list, once its order "
-        "shows authorised in Redsys's portal: it charges the table's check by the online payment method, as Redsys's "
-        "confirmation does, with its fiscal document and its receipt. If the check can no longer be charged, the money "
-        "is left to give back. A payment already confirmed or decided is refused.",
-        "risk": "high",
-        "preview": {"operation": "redsys.payment.get", "fields": ["title", "amount", "order_number"]},
-        "asks": {
-            "en": (
-                "table 4's card payment shows authorised in Redsys: it is paid",
-                "the customer says they paid on the phone and Redsys has it: charge their check",
-            ),
-            "es": (
-                "el pago con tarjeta de la mesa 4 sale autorizado en Redsys: está pagado",
-                "el cliente dice que ha pagado con el móvil y en Redsys está: cóbrale la cuenta",
-            ),
-        },
-    },
+    confirm=Confirm(
+        risk="high",
+        preview={"operation": "redsys.payment.get", "fields": ["title", "amount", "order_number"]},
+    ),
 )
 def mark_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
     """Settles an unconfirmed online payment as paid, once its order shows authorised in Redsys's portal: it charges the
     table's check.
 
-    It charges it by «Online payment», as Redsys's confirmation does, with its fiscal document and its receipt; if
+    It charges it as paid online, as Redsys's confirmation does, with its fiscal document and its receipt; if
     the check can no longer be charged, the money is left to give back. A payment already confirmed or decided is
     refused; redsys.payment.mark_not_paid is the opposite."""
     payment = _undecided(ctx, data)
@@ -77,23 +64,10 @@ def mark_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
     output=DecidedOut,
     expose_api=True,
     repeatable=True,
-    ai={
-        "description": "Settles an unconfirmed online payment as not paid, by its id from redsys.payment.list, when its "
-        "order is not in Redsys's portal or shows declined there: the table's check stays as it was. It is not taken "
-        "back: only Redsys's confirmation changes it after. A payment already confirmed or decided is refused.",
-        "risk": "high",
-        "preview": {"operation": "redsys.payment.get", "fields": ["title", "amount", "order_number"]},
-        "asks": {
-            "en": (
-                "table 4's card payment was declined in Redsys: it is not paid",
-                "that card payment from the table never went through",
-            ),
-            "es": (
-                "el pago con tarjeta de la mesa 4 sale denegado en Redsys: no está pagado",
-                "ese pago con tarjeta de la mesa no se llegó a hacer",
-            ),
-        },
-    },
+    confirm=Confirm(
+        risk="high",
+        preview={"operation": "redsys.payment.get", "fields": ["title", "amount", "order_number"]},
+    ),
 )
 def mark_not_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
     """Settles an unconfirmed online payment as not paid, when its order is not in Redsys's portal or shows declined

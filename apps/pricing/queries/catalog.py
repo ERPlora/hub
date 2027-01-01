@@ -16,22 +16,6 @@ from apps.pricing.schemas.catalog import CatalogRecordOut, CatalogRefIn
     input=CatalogRefIn,
     output=CatalogRecordOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what group is behind the partners' one?",
-                "what is the real name of the group behind that identifier?",
-                "name the identifier this one points at",
-            ),
-            "es": (
-                "¿qué grupo hay detrás de la de socios?",
-                "¿cómo se llama de verdad el grupo de ese identificador?",
-                "¿a qué apunta ese identificador y cómo se llama?",
-            ),
-        },
-        "description": "Name by its id the service, the category or the customer group a price list, a price or a "
-        "rule points at, as Services, Inventory or Customers name it (a service needs its permission in Services)."
-    },
 )
 def get_catalog_record(ctx: OperationContext, data: CatalogRefIn) -> dict:
     """Names the service, category or customer group that a price list, a price or a rule points at, from its id.

@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import Hidden, operation
+from live.operations import operation
 
 from apps.service.schemas.fields import RecordRefIn
 from base.operations import call
@@ -66,7 +66,7 @@ RECORD_NAMES = {
     permission="service.view_package_balance",
     input=RecordRefIn,
     output=RecordNameOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def get_record(ctx: OperationContext, data: RecordRefIn) -> dict:
     """The name of one record of Sales or Appointments that a voucher or one of its sessions refers to, given by exactly

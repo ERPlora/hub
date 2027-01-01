@@ -18,23 +18,6 @@ from .reads import resolve_member
     input=AvailabilityIn,
     output=AvailabilityOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "can Lucía work on Saturday afternoon?",
-                "which days is Pablo free this month, counting his vacation?",
-                "at what times can Ana see clients on Monday?",
-            ),
-            "es": (
-                "¿Lucía puede trabajar el sábado por la tarde?",
-                "¿qué días tiene libres Pablo este mes, contando sus vacaciones?",
-                "¿a qué horas puede atender Ana el lunes?",
-            ),
-        },
-        "description": "Returns when a staff member can work on each day of a date range: the shifts of "
-        "the schedule that governs the day minus their approved time off. The authoritative answer to "
-        "when a professional can work."
-    },
 )
 def member_availability(ctx: OperationContext, data: AvailabilityIn) -> dict:
     """Returns, day by day over a date range, when one staff member can work: the shifts of the schedule that

@@ -7,7 +7,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.sale.models.departments import Department, QuickNote
 from apps.sale.models.orders import OrderLine
@@ -150,20 +150,6 @@ def find_tax_category(reference: str, field: str = "tax_category_key") -> TaxCat
     permission="sale.view_sale",
     input=DepartmentListIn,
     output=DepartmentPage,
-    ai=AI(
-        description="List the departments of the till's open price, in the order they are shown, with the tax category "
-        "each one charges at and its rate today.",
-        asks={
-            "en": (
-                "what sections do we have for open prices?",
-                "which VAT does the drinks section charge?",
-            ),
-            "es": (
-                "¿qué secciones tengo para el precio libre?",
-                "¿a qué IVA va la sección de bebidas?",
-            ),
-        },
-    ),
 )
 def list_departments(ctx: OperationContext, params: DepartmentListIn) -> dict:
     """Lists the sections of the till's open-price sheet in the order they are shown, with the tax category each one
@@ -214,19 +200,6 @@ def quick_note_row(note: QuickNote) -> dict:
     permission="sale.view_sale",
     input=QuickNoteListIn,
     output=QuickNotePage,
-    ai=AI(
-        description="List the quick notes the line-note sheet of the till offers, in the order they are shown.",
-        asks={
-            "en": (
-                "what notes can waiters pick for a dish?",
-                "show me the kitchen notes we have",
-            ),
-            "es": (
-                "¿qué notas pueden elegir los camareros?",
-                "enséñame las notas de cocina que tenemos",
-            ),
-        },
-    ),
 )
 def list_quick_notes(ctx: OperationContext, params: QuickNoteListIn) -> dict:
     """Lists the quick notes the till's line-note sheet offers, in the order they are shown."""

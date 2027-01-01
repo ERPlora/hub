@@ -12,7 +12,7 @@ from django.utils import translation
 from django.utils.translation import pgettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.operations import INTERNAL, get, operation
+from live.operations import get, operation
 
 from apps.invoice.queries.emails import QUEUED_AT_MOST, SENDING_AT_MOST, SUBJECT, Message
 from apps.invoice.queries.emails import REASONS as INVOICE_REASONS
@@ -136,7 +136,6 @@ def _stuck_at(status: str, waits: dt.timedelta) -> dt.datetime | None:
     input=ReceiptEmailResumeIn,
     output=PendingOut,
     # Not an assistant tool: the scheduler's ``pending`` of the task that resumes them.
-    ai=INTERNAL,
 )
 def next_resume(ctx: OperationContext, data: ReceiptEmailResumeIn) -> dict:
     """When the first email nobody took, or one that stopped while it was sent, is due to be resumed

@@ -263,5 +263,5 @@ def test_whoever_may_reply_may_notify_and_nobody_else():
 
 def test_an_automation_may_be_granted_it_it_needs_no_person_in_front():
     op = get(NOTIFY)
-    assert (op.kind, op.ai["risk"]) == ("command", "normal")
+    assert (op.kind, op.confirmation.risk) == ("command", "normal")
     assert op.permission == "whatsapp_inbox.reply"

@@ -5,7 +5,7 @@ never asked to confirm what the write would refuse after their yes."""
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope
 from live.errors import Conflict
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.verifactu import erplora_route
 from apps.verifactu.models.config import Config, Environment
@@ -101,7 +101,6 @@ def refuse_going_live(ctx: OperationContext, config: Config) -> None:
     permission=VIEW,
     input=NoInput,
     output=ConfigOut,
-    ai=INTERNAL,
 )
 def check_go_live(ctx: OperationContext, data: NoInput) -> ConfigOut:
     """The configuration ``verifactu.config.go_live`` would switch, once nothing keeps the business from going live."""

@@ -5,6 +5,7 @@ from uuid import UUID
 
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import atomic, operation
@@ -61,25 +62,7 @@ def _save_item(item: PriceItem) -> None:
     input=PriceItemIn,
     output=PriceItemOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "add the toast at 2 € to Hospitality",
-                "add the croissant to the partners' one",
-                "add the orange juice at 1.80 for distributors from ten on",
-            ),
-            "es": (
-                "mete la tostada a 2 € en Hostelería",
-                "añade el croissant a la de los socios",
-                "agrega el zumo de naranja a 1,80 para distribuidores desde diez",
-            ),
-        },
-        "description": "Put the price a price list (by its code or name) charges for a product (by its SKU or name) "
-        "or a service (by its name), in cents, from a minimum quantity on (1 by default). Repeat the product with "
-        "another minimum quantity for volume prices.",
-        "risk": "normal",
-        "check": ("pricing.price_list.find", "pricing.catalog.product", "pricing.catalog.service"),
-    },
+    confirm=Confirm(check=("pricing.price_list.find", "pricing.catalog.product", "pricing.catalog.service")),
 )
 def add_price_item(ctx: OperationContext, data: PriceItemIn) -> dict:
     """Adds the price a price list charges for a product or a service, in cents, from a minimum quantity on (1 by
@@ -132,23 +115,6 @@ def _locked_item(item_id: UUID) -> PriceItem:
     input=PriceItemPatchIn,
     output=PriceItemOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "raise the muffin to 1.40 for partners",
-                "change the beer in Hospitality, it is 2.20 now",
-                "change the muffin so it applies from five on",
-            ),
-            "es": (
-                "sube la magdalena a 1,40 para los socios",
-                "cambia la caña de Hostelería, que ahora vale 2,20",
-                "cambia la magdalena para que valga desde cinco",
-            ),
-        },
-        "description": "Change a price of a price list, by its id (see pricing.price_item.list): its price in cents "
-        "or its from quantity.",
-        "risk": "normal",
-    },
 )
 def update_price_item(ctx: OperationContext, data: PriceItemPatchIn) -> dict:
     """Changes one price of a price list, named by its id: its price in cents or its from quantity; only the fields sent
@@ -180,25 +146,7 @@ def update_price_item(ctx: OperationContext, data: PriceItemPatchIn) -> dict:
     input=PriceItemRefIn,
     output=PriceRemovedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "remove the juice from the distributors' one",
-                "delete the sandwich in the hotels' one",
-                "partners should pay for the sandwich like everybody else",
-            ),
-            "es": (
-                "quita el zumo de la de distribuidores",
-                "borra lo del bocadillo en la de hoteles",
-                "que los socios paguen el bocadillo como todo el mundo",
-            ),
-        },
-        "description": "Remove a price from a price list: by its id, or by the list (code or name), the product "
-        "(SKU or name) or the service (name) and its from quantity (1 if not said). It answers what the article costs on that list now, read after removing it: "
-        "price_now in cents, from the list price_now_list or, when that is null, the catalog's (price_now null: not known). Tell that price, never the price just removed.",
-        "risk": "high",
-        "check": "pricing.price_item.find",
-    },
+    confirm=Confirm(risk="high", check="pricing.price_item.find"),
 )
 def remove_price_item(ctx: OperationContext, data: PriceItemRefIn) -> dict:
     """Removes one price from a price list and answers what the article costs on that list afterwards (from the list or,

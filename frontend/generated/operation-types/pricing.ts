@@ -658,7 +658,7 @@ declare module '@erplora/ui/sdk' {
     'pricing.price_list.update': { input: PriceListPatchIn; output: PriceListOut };
     /** Brings a deactivated discount rule back, named by its id, code or name, so it applies to new sales again. */
     'pricing.rule.activate': { input: RuleRefIn; output: RuleOut };
-    /** Creates an automatic discount rule for sale lines: its type and value (percent, amount per unit, buy X get Y or tiers by quantity), scope and conditions. The conditions are optional: a customer group, a minimum quantity, a first and last day and a priority. A line gets only the rule that takes the most off it. */
+    /** Creates an automatic discount rule for sale lines: its type and value (percent, amount per unit, buy X get Y or tiers by quantity), scope and conditions. The conditions are optional: a customer group, a minimum quantity, a first and last day and a priority. A line gets only the rule that takes the most off it, so a lower discount for what a rule already covers is a change of that rule (pricing.rule.update). */
     'pricing.rule.create': { input: RuleIn; output: RuleOut };
     /** Deactivates a discount rule, named by its id, code or name, so it takes nothing off new sales; it can be activated again and past sales do not change. */
     'pricing.rule.deactivate': { input: RuleRefIn; output: RuleOut };

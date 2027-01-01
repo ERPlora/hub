@@ -6,7 +6,7 @@ from django.db.models import Count, Q
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.queries.line_parts import gift_amount
@@ -135,22 +135,6 @@ def order_detail(order: Order) -> dict:
     input=OrderRefIn,
     output=OrderOut,
     expose_api=True,
-    ai=AI(
-        description="Get an open check with the lines left to charge (each with its frozen price, quantity, discount, comp, "
-        "note, professional and kitchen round), its ticket discount and its provisional total.",
-        asks={
-            "en": (
-                "what's on table 4's check?",
-                "how much is that open tab so far?",
-                "what did the terrace order?",
-            ),
-            "es": (
-                "¿qué lleva la cuenta de la mesa 4?",
-                "¿cuánto va la cuenta de la terraza?",
-                "¿qué han pedido en la 6?",
-            ),
-        },
-    ),
 )
 def get_order(ctx: OperationContext, params: OrderRefIn) -> dict:
     """One check by its id, with the lines left to charge, its ticket discount and its provisional total.
@@ -166,22 +150,6 @@ def get_order(ctx: OperationContext, params: OrderRefIn) -> dict:
     input=OrderListIn,
     output=OrderPage,
     expose_api=True,
-    ai=AI(
-        description="List the open checks of the business (a table's, a tab, a parked ticket: what is still to "
-        "charge), or of another status, newest first, with their title and total.",
-        asks={
-            "en": (
-                "which checks are still open?",
-                "any tabs left unpaid?",
-                "show me the parked tickets",
-            ),
-            "es": (
-                "¿qué cuentas hay abiertas?",
-                "¿queda alguna mesa sin cobrar?",
-                "enséñame las cuentas aparcadas",
-            ),
-        },
-    ),
 )
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     """Lists the open checks (a table's, a tab, a parked ticket: what is still to charge), or those of another

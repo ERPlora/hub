@@ -5,9 +5,10 @@ there, and changed or retired from any device."""
 from django.db import IntegrityError
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload
-from live.operations import INTERNAL, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.printing import events
@@ -55,22 +56,7 @@ def _reached_printers(ids: list) -> list[Printer]:
     input=DeviceRegisterIn,
     output=DeviceOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "enroll this station as the one that prints",
-                "this counter's station will take the print jobs",
-            ),
-            "es": (
-                "deja este equipo encargado de la impresión de los tickets",
-                "este equipo se encargará de los trabajos de impresión",
-            ),
-        },
-        "description": "Set up the device the person is using to print, with its name and the printers it reaches: from "
-        "then on it prints their jobs with anybody's session. Only from the device itself (it says which device it is); "
-        "setting up a retired device again brings it back.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def register_device(ctx: OperationContext, data: DeviceRegisterIn) -> dict:
     """Sets up the device that calls (its X-Device-Id header) to print, with its name and the printers it reaches. From
@@ -132,7 +118,6 @@ def pair_asking_device(ctx: OperationContext, job: PrintJob) -> None:
     permission="printing.print",
     input=DeviceSeenIn,
     output=DeviceSeenOut,
-    ai=INTERNAL,
 )
 def see_device(ctx: OperationContext, data: DeviceSeenIn) -> dict:
     """The device's presence: base's /ws/print runs it at the hello and at the beats of a device that prints
@@ -155,21 +140,7 @@ def see_device(ctx: OperationContext, data: DeviceSeenIn) -> dict:
     input=DeviceUpdateIn,
     output=DeviceOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "change the name and the printers of the Bar 2 station",
-                "make this station reach the kitchen printer too",
-            ),
-            "es": (
-                "cambia el nombre del equipo de impresión Barra 2",
-                "haz que este equipo también llegue a la impresora de cocina",
-            ),
-        },
-        "description": "Rename a device that prints, or change the printers it reaches, by its registration id "
-        "(printing.device.list). From any device.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def update_device(ctx: OperationContext, data: DeviceUpdateIn) -> dict:
     """Renames a device that prints or changes the printers it reaches, by its registration id (as printing.device.list
@@ -192,22 +163,7 @@ def update_device(ctx: OperationContext, data: DeviceUpdateIn) -> dict:
     input=DeviceRefIn,
     output=DeviceOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "retire the Bar 2 station for good",
-                "that station was lost, take it out of service",
-            ),
-            "es": (
-                "retira el dispositivo Barra 2, ya no está",
-                "el equipo de la barra se ha perdido: retíralo",
-            ),
-        },
-        "description": "Retire a device that prints (a till replaced or lost), by its registration id: it takes, confirms "
-        "and fails no job any more, and printing from it does not set it up again. Its jobs in hand go back to the "
-        "queue when their time to answer runs out.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def retire_device(ctx: OperationContext, data: DeviceRefIn) -> dict:
     """Retires a device that prints (a till replaced or lost), by its registration id: it takes, confirms and fails no

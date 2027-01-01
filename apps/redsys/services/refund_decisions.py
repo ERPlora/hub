@@ -5,6 +5,7 @@ it once."""
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -40,24 +41,10 @@ def _to_settle(data: SettleIn) -> tuple[Payment, Refund]:
     input=SettleIn,
     output=SettledOut,
     expose_api=True,
-    ai={
-        "description": "Asks Redsys again, once, for one refund of an online payment that Redsys refused or did not "
-        "answer, by its id from the refunds of redsys.payment.get. When Redsys did not answer, the first request may "
-        "have reached it: say so before asking for the yes, as the money goes back twice if it is already made; the "
-        "person checks Redsys's portal first. A refund made or on its way is refused.",
-        "risk": "high",
-        "preview": {"operation": "redsys.refund.get", "fields": ["amount", "title", "order_number", "response_code"]},
-        "asks": {
-            "en": (
-                "ask Redsys again for the refund of table 4 that did not go through",
-                "the refund to the customer failed: try it again",
-            ),
-            "es": (
-                "vuelve a pedir a Redsys la devolución de la mesa 4 que no salió",
-                "la devolución al cliente falló: inténtala otra vez",
-            ),
-        },
-    },
+    confirm=Confirm(
+        risk="high",
+        preview={"operation": "redsys.refund.get", "fields": ["amount", "title", "order_number", "response_code"]},
+    ),
 )
 def retry(ctx: OperationContext, data: SettleIn) -> dict:
     """Asks Redsys again, once, for one refund of an online payment that Redsys refused or did not answer, or that
@@ -81,23 +68,10 @@ def retry(ctx: OperationContext, data: SettleIn) -> dict:
     output=SettledOut,
     expose_api=True,
     repeatable=True,
-    ai={
-        "description": "Settles as returned one refund of an online payment that Redsys did not make here but that is "
-        "already made in Redsys's portal, by its id from the refunds of redsys.payment.get: nothing is asked of "
-        "Redsys, and who settled it and when is kept. A refund already settled is refused.",
-        "risk": "high",
-        "preview": {"operation": "redsys.refund.get", "fields": ["amount", "title", "order_number"]},
-        "asks": {
-            "en": (
-                "the refund of table 4 is already done in the Redsys portal",
-                "I gave that money back myself from the Redsys portal",
-            ),
-            "es": (
-                "la devolución de la mesa 4 ya está hecha en el portal de Redsys",
-                "ese dinero ya lo he devuelto yo desde el portal de Redsys",
-            ),
-        },
-    },
+    confirm=Confirm(
+        risk="high",
+        preview={"operation": "redsys.refund.get", "fields": ["amount", "title", "order_number"]},
+    ),
 )
 def mark_done(ctx: OperationContext, data: SettleIn) -> dict:
     """Settles as returned one refund of an online payment that Redsys did not make here but that is already made in

@@ -1,5 +1,6 @@
 """The settings of the service app (SERVICE-F11)."""
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -19,21 +20,7 @@ from apps.service.services.writes import _apply, _changes, _tax_category
     input=SettingsIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "description": "Save the service settings: only the fields sent change. The duration, buffer, online booking "
-        "and tax category are what a new service takes when it does not say them.",
-        "risk": "high",
-        "asks": {
-            "en": (
-                "change the services settings: 45 minutes by default",
-                "leave ten minutes between services by default",
-            ),
-            "es": (
-                "que los servicios nuevos duren una hora por defecto",
-                "en los ajustes de servicios, pon diez minutos de margen",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high"),
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     """Saves the service settings; only the fields sent change.

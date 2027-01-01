@@ -28,9 +28,10 @@ from typing import Any
 
 from django.utils import timezone
 from django.utils.translation import pgettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext, Scope
 from live.errors import InvalidPayload
-from live.operations import INTERNAL, on_commit, operation
+from live.operations import on_commit, operation
 from live.outbox import record_event
 
 from apps.website import events, reviews
@@ -178,34 +179,7 @@ def _at(section: dict, path: str) -> Any:
     input=SaveIn,
     output=SiteOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "change the main title of the website",
-                "put opening hours Monday to Friday 9 to 8 on the website",
-                "hide the gallery section of the web page",
-            ),
-            "es": (
-                "cambia el título de la portada de la web",
-                "pon en la página web el horario de lunes a viernes de 9 a 20",
-                "oculta la sección de la galería en la página web",
-                "edita el borrador de la página web sin perder nada",
-            ),
-        },
-        "description": "Saves the website's whole draft, which replaces the one kept: read it first with "
-        "website.site.get, change only what was asked and send everything back (a section left out goes back to "
-        "empty). It holds the template (classic, modern, minimal or bold), the theme (a palette by its id, optionally "
-        "with the owner's own primary and accent colours over it in custom, null for the palette's own, and the "
-        "page's mode: light, dark or auto) and the content of each section: the top bar's name, the hero's title "
-        "and tagline, about us (Markdown text), the catalog's source, the gallery (up to 12 photos already uploaded, "
-        "by id, in their order), the Google reviews (the business's Google Maps link or Place ID in place_ref; the "
-        "Hub reads the rating and reviews from Google itself), contact (phone, WhatsApp, email, social links and the "
-        "opening hours, one row per day with up to three intervals HH:MM-HH:MM), location (address lines and an "
-        "https:// map link) and the footer's line; about, catalog, gallery, reviews, contact and location can be "
-        "hidden. Visitors see it only once it is published.",
-        "risk": "normal",
-        "summary": _save_summary,
-    },
+    confirm=Confirm(summary=_save_summary),
 )
 def save_site(ctx: OperationContext, data: SaveIn) -> dict:
     """Saves the website's whole draft (template, theme and every section's content), which replaces the one kept;
@@ -236,23 +210,6 @@ def save_site(ctx: OperationContext, data: SaveIn) -> dict:
     input=NoIn,
     output=PublicationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "publish the website",
-                "put the web page online",
-                "make my latest changes to the website live",
-            ),
-            "es": (
-                "publica la página web",
-                "haz pública la web del negocio",
-                "sube a la web los últimos cambios del borrador",
-            ),
-        },
-        "description": "Publishes the website's draft: from now on, whoever opens the business's address sees it, with "
-        "the catalog as it is now.",
-        "risk": "normal",
-    },
 )
 def publish_site(ctx: OperationContext, data: NoIn) -> dict:
     """Publishes the website's draft as a new version: whoever opens the business's address sees it from now on, with
@@ -289,23 +246,6 @@ def publish_site(ctx: OperationContext, data: NoIn) -> dict:
     input=NoIn,
     output=PublicationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "take the website offline",
-                "unpublish the web page for now",
-                "hide the website from visitors without losing anything",
-            ),
-            "es": (
-                "pon la página web fuera de línea",
-                "desconecta la web un tiempo sin perder el contenido",
-                "retira la web publicada pero guarda el borrador",
-            ),
-        },
-        "description": "Takes the website offline: the business's address goes back to the team's sign-in page until "
-        "it is published again. Nothing is lost.",
-        "risk": "normal",
-    },
 )
 def unpublish_site(ctx: OperationContext, data: NoIn) -> dict:
     """Takes the website offline: the business's address leads to the team's sign-in again, and nothing is lost.
@@ -361,7 +301,7 @@ def _publication(site: Site) -> dict[str, Any]:
 # Images
 
 
-# Not an assistant tool: it takes the file in base64, up to 5 MB; the editor uploads it.
+# It takes the file in base64, up to 5 MB; the editor uploads it.
 @operation(
     "website.image.upload",
     kind="command",
@@ -369,7 +309,7 @@ def _publication(site: Site) -> dict[str, Any]:
     input=ImageUploadIn,
     output=ImageOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def upload_image(ctx: OperationContext, data: ImageUploadIn) -> dict:
     """Uploads an image for the website (JPEG, PNG or WebP in base64, up to 5 MB and 8000 pixels a side) and answers

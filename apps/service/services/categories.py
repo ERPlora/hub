@@ -4,6 +4,7 @@ or goes, so two writes never hang one inside the other.
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -64,15 +65,7 @@ def lock_tree() -> dict:
     input=CategoryIn,
     output=CategoryOut,
     expose_api=True,
-    ai={
-        "description": "Create a service category, optionally inside another one; its name is unique.",
-        "risk": "normal",
-        "check": "service.category.parent",
-        "asks": {
-            "en": ("create a nails category for the services", "add a Colour service category"),
-            "es": ("crea la categoría Uñas para los servicios", "añade una familia de servicios llamada Color"),
-        },
-    },
+    confirm=Confirm(check="service.category.parent"),
 )
 def create_category(ctx: OperationContext, data: CategoryIn) -> dict:
     """Creates a service category, at the root or inside another one; its name is unique among the live categories,
@@ -107,19 +100,7 @@ def create_category(ctx: OperationContext, data: CategoryIn) -> dict:
     input=CategoryPatchIn,
     output=CategoryOut,
     expose_api=True,
-    ai={
-        "description": "Change a service category (named by its id or its name): only the fields sent change; "
-        "parent_id null makes it a root category.",
-        "risk": "normal",
-        "check": ("service.category.get", "service.category.parent"),
-        "asks": {
-            "en": ("rename the nails category to Hands and feet", "move the colour category inside Hair"),
-            "es": (
-                "cambia el nombre de la categoría Uñas a Manos y pies",
-                "mueve la categoría de color dentro de Peluquería",
-            ),
-        },
-    },
+    confirm=Confirm(check=("service.category.get", "service.category.parent")),
 )
 def update_category(ctx: OperationContext, data: CategoryPatchIn) -> dict:
     """Changes a service category, named by its id or its name: only the fields sent change, and a null parent makes it
@@ -168,19 +149,7 @@ def update_category(ctx: OperationContext, data: CategoryPatchIn) -> dict:
     input=CategoryRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "description": "Delete a service category: its services stay, without a category, and its subcategories "
-        "move up to its parent; its name is free again.",
-        "risk": "high",
-        "check": "service.category.get",
-        "asks": {
-            "en": (
-                "delete the nails category, its services can stay without one",
-                "remove the Others service category",
-            ),
-            "es": ("elimina la categoría Uñas", "borra la familia de servicios Varios"),
-        },
-    },
+    confirm=Confirm(risk="high", check="service.category.get"),
 )
 def delete_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
     """Deletes a service category: its services stay, without a category, its subcategories move up to its parent, and

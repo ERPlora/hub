@@ -5,6 +5,7 @@ from uuid import UUID, uuid7
 
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import atomic, operation
@@ -87,24 +88,7 @@ def _queue(ctx: OperationContext, row: Template, key: UUID, event: str) -> None:
     input=TemplateCreateIn,
     output=TemplateOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "create a WhatsApp template to remind appointments",
-                "make a marketing template with a 10% offer",
-                "add a template that says your order is ready",
-            ),
-            "es": (
-                "crea una plantilla de WhatsApp para recordar citas",
-                "haz una plantilla de marketing con una oferta del 10 %",
-                "añade una plantilla con el texto: gracias por tu visita",
-            ),
-        },
-        "description": "Creates a WhatsApp message template (name, language, utility or marketing, header, text with "
-        "{{1}}… and an example of each, footer, buttons) and sends it to Meta for review. Give a new submit_key per "
-        "save (the same one if you retry it): it is registered once.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def create_template(ctx: OperationContext, data: TemplateCreateIn) -> dict:
     """Creates a WhatsApp message template and sends it to Meta for review: it can be sent once Meta approves it. It
@@ -155,23 +139,7 @@ def _changeable(row: Template, content: dict) -> None:
     input=TemplateUpdateIn,
     output=TemplateOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "change the text of the reminder template",
-                "edit the welcome template and send it for review again",
-                "update the promo template's footer",
-            ),
-            "es": (
-                "cambia el texto de la plantilla de recordatorio",
-                "edita la plantilla de bienvenida y mándala otra vez a revisión",
-                "actualiza el pie de la plantilla de la promoción",
-            ),
-        },
-        "description": "Changes a WhatsApp template (not its name or language) and sends it to Meta for review "
-        "again; until Meta takes the change, the approved one keeps being the one sent. Not while Meta reviews it.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def update_template(ctx: OperationContext, data: TemplateUpdateIn) -> dict:
     """Changes a WhatsApp template, except its name and language, and sends it to Meta for review again. Until Meta
@@ -206,23 +174,6 @@ def update_template(ctx: OperationContext, data: TemplateUpdateIn) -> dict:
     input=TemplateRefIn,
     output=TemplateOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "retry sending the template to Meta",
-                "the reminder template never reached Meta, try again",
-                "send Meta again the template deletion it did not confirm",
-            ),
-            "es": (
-                "vuelve a mandar la plantilla a Meta",
-                "la plantilla de recordatorio no llegó a Meta, reinténtalo",
-                "reintenta en Meta el borrado de la plantilla que no confirmó",
-            ),
-        },
-        "description": "Hands a template that did not reach Meta (or a deletion Meta has not confirmed) to "
-        "erplora.com again: never registered twice.",
-        "risk": "normal",
-    },
 )
 def retry_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
     """Sends again to Meta a template that did not reach it, or a deletion it has not confirmed. It is never
@@ -252,23 +203,7 @@ def retry_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
     input=TemplateRefIn,
     output=TemplateOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "delete the welcome template",
-                "remove the old promo template from WhatsApp",
-                "get rid of the English reminder template",
-            ),
-            "es": (
-                "ya no queremos la plantilla de bienvenida, bórrala",
-                "elimina la plantilla vieja de la promoción",
-                "quita la plantilla de recordatorio en inglés",
-            ),
-        },
-        "description": "Deletes a WhatsApp template here and at Meta (that language only). Irreversible: an approved "
-        "template takes days to be approved again.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def delete_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
     """Deletes a WhatsApp template here and at Meta, in that language only. It cannot be undone: a new template

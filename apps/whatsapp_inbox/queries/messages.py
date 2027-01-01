@@ -53,22 +53,6 @@ def message_out(row: Message) -> dict:
     input=MessageListIn,
     output=MessagePage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "show me the messages of Nuria's chat",
-                "read me the WhatsApp thread with Jorge",
-                "were our last messages to Elena delivered and read?",
-            ),
-            "es": (
-                "enséñame los mensajes del chat de Nuria",
-                "léeme el hilo de WhatsApp con Jorge",
-                "¿le han llegado a Elena nuestros mensajes y los ha leído?",
-            ),
-        },
-        "description": "The messages of a WhatsApp conversation (named by its id, number or customer's name), "
-        "newest first: who said what and when, attachments, and whether each one sent was delivered and read."
-    },
 )
 def list_messages(ctx: OperationContext, params: MessageListIn) -> dict:
     """The messages of a WhatsApp conversation, newest first: who said what and when, the attachments, and whether
@@ -85,24 +69,6 @@ def list_messages(ctx: OperationContext, params: MessageListIn) -> dict:
     input=MessageRefIn,
     output=MessageGetOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "open the message Nuria just sent",
-                "what did that WhatsApp message say and when did it arrive?",
-                "which options did we give her in the message she is answering?",
-            ),
-            "es": (
-                "abre el mensaje que acaba de mandar Nuria",
-                "¿qué decía ese mensaje de WhatsApp y cuándo llegó?",
-                "¿qué opciones le dimos en el mensaje al que responde?",
-            ),
-        },
-        "description": "One WhatsApp message by its id (the one an automation started on): what it says, who said it "
-        "and when, its conversation's exact international number, what to call the customer, whether anything "
-        "can be sent now, the options the business last offered her, which she may be answering, and what both "
-        "said in the 24 hours before."
-    },
 )
 def get_message(ctx: OperationContext, data: MessageRefIn) -> dict:
     """One WhatsApp message by its id, with what is needed to answer it: what it says, who said it and when, and
