@@ -40,6 +40,10 @@ from apps.expense.services import matching, uploads
     },
 )
 def import_statement(ctx: OperationContext, data: StatementImportIn) -> dict:
+    """Keeps the debits of a bank statement given row by row, with a name for the statement: each one's day, what the bank
+    says and the amount that went out, in cents. Only money that went out, above zero; a debit already there (same day,
+    description and amount) is not kept twice, and the new ones are matched with the expenses. A statement in PDF or a
+    photo goes to expense.statement.upload."""
     new = not_there(ctx, data.rows)
     already = len(data.rows) - len(new)
     if not new:
@@ -101,6 +105,8 @@ def not_there(ctx: OperationContext, rows: list[StatementRowIn]) -> list[Stateme
     },
 )
 def delete_statement(ctx: OperationContext, data: StatementRefIn) -> dict:
+    """Deletes a bank statement, by its id, with every debit it brought; it cannot be undone. Its expenses stay, but those
+    only its debits had marked as paid are to pay again, and they are free for the debits of other statements."""
     statement = find_statement(data.id, lock=True)
     statement_id, key = statement.pk, statement.file_key
     for charge in statement.charges.filter(marked_paid=True):

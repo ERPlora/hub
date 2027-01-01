@@ -17,14 +17,17 @@ from base.schemas.people import MailRecipientOut
 
 Every = Literal["month", "quarter"]
 EmailStatus = Literal["queued", "sending", "sent", "failed"]
-#: Why an email to the accountant did not go: the address takes no mail, the mail server did not answer, the business has
-#: no owner's email for the replies, the listing could not be made, it stopped while it was being sent, the address is
-#: no longer anyone's of the business, or the business's own address it leaves from no longer lets it in.
 EmailFailure = Literal[
     "refused", "unavailable", "no_reply", "not_built", "unconfirmed", "not_a_member", "password_rejected", "signed_out", ""
 ]
 #: Django's own words, so its translations come with them.
 INVALID_EMAIL = _("Enter a valid email address.")
+D_FAILURE = (
+    "Why it did not go: `refused` (the address takes no mail), `unavailable` (the mail server did not answer), `no_reply` "
+    "(no owner's email for the replies), `not_built` (the listing could not be made), `unconfirmed` (it stopped while "
+    "sending), `not_a_member` (no longer anyone's of the business), `password_rejected` or `signed_out` (the business's "
+    "own address no longer lets it in); empty when it went or waits."
+)
 
 
 def _email(value: str) -> str:
@@ -45,39 +48,47 @@ EmailOrBlank = Annotated[str, StringConstraints(strip_whitespace=True, max_lengt
 
 
 class SettingsPatchIn(Schema):
-    send_enabled: bool | None = Field(None, description="Email the accountant each period's listing of expenses.")
+    send_enabled: bool | None = Field(
+        None, description="Email the accountant each period's listing of expenses.", examples=[True]
+    )
     send_to: list[Email] | None = Field(
         None,
         description="The emails the listing goes to. From ERPlora's address, people of the business, the recipients its "
         "settings give; from an address of the business's own (send_from), any, such as the accountancy firm's.",
+        examples=[["gestoria@asesorialopez.es"]],
         json_schema_extra=IN_OWN_WORDS,
     )
     send_from: EmailOrBlank | None = Field(
         None,
         description="An address of the business's own the listing leaves from, one of the senders its settings give; "
         "empty: ERPlora sends it on the business's behalf.",
+        examples=["bar.lasencina@gmail.com"],
     )
-    send_every: Every | None = Field(None, description="Every month or every quarter, on the 1st after it ends.")
-    remind_enabled: bool | None = Field(None, description="Show in the bell the unpaid expenses falling due.")
-    remind_days: int | None = Field(None, ge=0, le=32767, description="How many days before the due date.")
+    send_every: Every | None = Field(
+        None, description="Every month or every quarter, on the 1st after it ends.", examples=["quarter"]
+    )
+    remind_enabled: bool | None = Field(
+        None, description="Show in the bell the unpaid expenses falling due.", examples=[True]
+    )
+    remind_days: int | None = Field(None, ge=0, le=32767, description="How many days before the due date.", examples=[5])
 
 
 class NextSendOut(Schema):
-    on: dt.date
-    period_from: dt.date
-    period_to: dt.date
+    on: dt.date = Field(description="The day it goes, YYYY-MM-DD.")
+    period_from: dt.date = Field(description="The first day of the period it lists, YYYY-MM-DD.")
+    period_to: dt.date = Field(description="The last day of the period it lists, YYYY-MM-DD, included.")
 
 
 class PeriodEmailOut(Schema):
-    to_address: str
-    status: EmailStatus
-    failure: EmailFailure
+    to_address: str = Field(description="The email it went to.")
+    status: EmailStatus = Field(description="`queued` (waits to go), `sending`, `sent` or `failed`.")
+    failure: EmailFailure = Field(description=D_FAILURE)
 
 
 class LastSendOut(Schema):
-    period_from: dt.date
-    period_to: dt.date
-    emails: list[PeriodEmailOut]
+    period_from: dt.date = Field(description="The first day of the period sent, YYYY-MM-DD.")
+    period_to: dt.date = Field(description="The last day of the period sent, YYYY-MM-DD, included.")
+    emails: list[PeriodEmailOut] = Field(description="One per address it went to.")
 
 
 class DueCountOut(CountOut):
@@ -86,12 +97,12 @@ class DueCountOut(CountOut):
 
 
 class SettingsOut(Schema):
-    send_enabled: bool
-    send_to: list[str]
+    send_enabled: bool = Field(description="Whether each period's listing of expenses is emailed to the accountant.")
+    send_to: list[str] = Field(description="The emails the listing goes to.")
     send_from: str = Field(description="The business's own address the listing leaves from; empty: ERPlora's.")
-    send_every: Every
-    remind_enabled: bool
-    remind_days: int
+    send_every: Every = Field(description="`month` or `quarter`: it goes on the 1st after each one ends.")
+    remind_enabled: bool = Field(description="Whether the bell shows the unpaid expenses falling due.")
+    remind_days: int = Field(description="How many days before the due date the reminder starts.")
     updated_at: dt.datetime | None = Field(description="None while the factory values apply.")
     next_send: NextSendOut | None = Field(description="When the next listing goes, and of which period.")
     last_send: LastSendOut | None = Field(description="The latest period sent, and how each of its emails ended.")

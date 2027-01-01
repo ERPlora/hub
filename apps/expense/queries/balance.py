@@ -76,6 +76,11 @@ _PERIODS = (
     },
 )
 def summary(ctx: OperationContext, data: BalanceIn) -> dict:
+    """Income and expenses of a period, in cents: income and confirmed expenses without VAT, the result, the VAT to pay or
+    to offset and what is owed today. The period, this month by default, counts each document by its issue date. A
+    received invoice costs its bases, as its VAT is deducted, and a receipt its whole total. The result is income less
+    expenses with the VAT to pay already taken off, or the VAT to offset already counted. The split by category, month
+    and supplier is expense.balance.breakdown. The amounts are null for whoever may not see the business's totals."""
     income = call(ctx, "invoice.invoice.revenue", {"period": data.period})
     issued = _confirmed().filter(issue_date__range=(income.date_from, income.date_to))
     invoices = ExpenseTaxLine.objects.filter(expense__in=issued.filter(kind=Expense.Kind.INVOICE))
@@ -119,6 +124,10 @@ def summary(ctx: OperationContext, data: BalanceIn) -> dict:
     },
 )
 def breakdown(ctx: OperationContext, data: BalanceIn) -> dict:
+    """How the confirmed expenses of a period split, in cents: by category, by the five suppliers with the most and by
+    month over the year up to it. It also brings the next due dates of the unpaid expenses, overdue first, whatever the
+    period. The period, this month by default, counts each document by its issue date; the totals and the result are
+    expense.balance.summary. The amounts are null for whoever may not see the business's totals."""
     period = call(ctx, "invoice.invoice.revenue", {"period": data.period})
     issued = _confirmed().filter(issue_date__range=(period.date_from, period.date_to))
     return {
@@ -142,7 +151,8 @@ def breakdown(ctx: OperationContext, data: BalanceIn) -> dict:
 )
 def payable(ctx: OperationContext, data: NothingIn) -> dict:
     """What the business owes its suppliers today, whatever the date of each bill: the total in cents, how many bills they
-    are, and the next due dates, overdue first."""
+    are, and the next due dates, overdue first. Unlike expense.balance.summary it takes no period; the amounts are null
+    for whoever may not see the business's totals."""
     owed = _owed()
     return {"payable": owed["total"], "payable_count": owed["count"], "upcoming": _upcoming()}
 

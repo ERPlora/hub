@@ -72,6 +72,10 @@ EXPENSE_ORDER = {
     },
 )
 def expense_list(ctx: OperationContext, params: ExpenseListIn) -> dict:
+    """The invoices and receipts the business received, a page at a time, newest first unless sorted by another column.
+    Each row has who issued it, its date, base, VAT and total in cents, category, status and whether it is paid;
+    searched and filtered by supplier, dates, kind, category, status or payment. What a search adds up to is
+    expense.expense.totals."""
     order = list_order(*EXPENSE_ORDER[params.sort], descending=params.dir == "desc", nulls_last=True)
     rows = listed(params)
     if params.status:
@@ -120,6 +124,9 @@ def listed(params: ExpenseFiltersIn) -> QuerySet[Expense]:
     },
 )
 def expense_get(ctx: OperationContext, data: ExpenseRefIn) -> dict:
+    """One received invoice or receipt, by its id, with what its list shows plus its VAT breakdown per rate, withholding
+    and document. It also gives its place in the register once confirmed, why it could not be read, the bank debit it
+    goes with and the expenses it may repeat."""
     return detail(find_expense(data.id))
 
 
@@ -132,7 +139,8 @@ def expense_get(ctx: OperationContext, data: ExpenseRefIn) -> dict:
     expose_api=True,
 )
 def expense_file(ctx: OperationContext, data: ExpenseFileIn) -> dict:
-    """Hands the person the document of an expense, by its id: the PDF or the photo kept with it."""
+    """The document of an expense, by its id: the PDF or the photo kept with it, in base64, with its name, type and size.
+    Its route streams the bytes themselves unless only JSON is accepted."""
     expense = find_expense(data.id)
     name = document_name(expense)
     return {
