@@ -93,7 +93,6 @@ defineExpose({ svg });
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 14px;
   letter-spacing: 0.08em;
-  overflow-wrap: anywhere;
 }
 
 .barcode-invalid {

@@ -40,6 +40,7 @@ import { taxBasisLabel } from '../lib/rules';
 import type { Kind } from '../operations/fields';
 import type { PriceItemListIn, PriceItemOut } from '../operations/prices';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const KINDS: readonly Kind[] = ['product', 'service'];
 
@@ -321,7 +322,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
           :sort-dir="table.dir.value"
           :entity-label="{ one: $t('pricing.items.entity.one'), many: $t('pricing.items.entity.many') }"
           :loading="pending"
-          :error="status === 'error' && !blocked && !listGone(error) ? $t('pricing.items.loadError') : undefined"
+          :error="readFailed(status, error, result !== undefined) && !blocked && !listGone(error) ? $t('pricing.items.loadError') : undefined"
           :addable="canChangePrices"
           :row-clickable="canChangePrices"
           :actions="actions"
@@ -409,8 +410,6 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
 .pricing-summary dd {
   margin: 2px 0 0;
   font-weight: 600;
-  /* A code of up to 50 characters breaks inside its cell instead of running over the next one. */
-  overflow-wrap: anywhere;
 }
 .pricing-summary__code {
   display: inline-flex;
@@ -419,6 +418,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
   gap: 6px;
   max-width: 100%;
 }
+/* A code of up to 50 characters breaks inside its cell instead of running over the next one. */
 .pricing-summary__code > span:first-child {
   min-width: 0;
 }

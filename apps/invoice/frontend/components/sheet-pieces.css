@@ -217,7 +217,6 @@ ion-popover.sheet-menu--names {
 }
 .sheet-text__body--read {
   white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 .sheet-text__field {
   width: 100%;
@@ -272,7 +271,7 @@ ion-popover.sheet-menu--names {
   color: var(--ep-text-muted);
 }
 .verifactu-receipt__csv {
-  overflow-wrap: anywhere;
+  min-width: 0;
 }
 .verifactu-receipt__check {
   color: var(--ep-primary-text);

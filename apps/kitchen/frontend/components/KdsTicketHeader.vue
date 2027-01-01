@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The head of a kitchen card. Its row is the shortcut that marks every dish on screen; the pills under it are not.
-import { StatusPill } from '@erplora/ui/components';
+import { StatusPill, TextWithCodes } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonCardHeader, IonItem, IonLabel, IonNote, IonThumbnail } from '@ionic/vue';
 import { computed } from 'vue';
@@ -61,7 +61,7 @@ function bumpAll(): void {
         <span
           class="ep-order-ticket__label"
           :data-testid="`kitchen-card-${id}-label`"
-        >{{ label }}</span>
+        ><TextWithCodes :text="label" /></span>
         <span
           v-if="ticket.waiter"
           class="ep-order-ticket__waiter"

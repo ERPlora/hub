@@ -152,7 +152,7 @@ describe('DeliverModal: the invoice issued, while the window closes (SALES_ORDER
   const said = (s: Awaited<ReturnType<typeof setup>>) =>
     s
       .find('sales-order-deliver-who')
-      .findAll('span, strong')
+      .findAll(':scope > span, :scope > strong')
       .map((part) => part.text().replace(/\s+/g, ' '))
       .join(' | ');
 

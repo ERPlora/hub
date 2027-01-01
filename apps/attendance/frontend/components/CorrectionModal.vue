@@ -163,6 +163,7 @@ const canDismiss = useUnsavedFormOnOpen(
         class="attendance-correct__when"
         testid="attendance-correct-clock_out"
         :label="$t('attendance.correct.clockOut')"
+        :helper-text="$t('attendance.correct.clockOutHelper')"
         name="clock_out_at"
         :error-text="fieldErrors.clock_out_at"
         @incomplete="clockOutHalf = $event"
