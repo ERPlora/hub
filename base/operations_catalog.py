@@ -27,7 +27,7 @@ def contracts_by_app() -> Iterator[tuple[str, dict[str, dict]]]:
     all of them at once take far more memory than the text they are told as."""
     routes = api_docs.routes()
     apps: dict[str, list[Operation]] = defaultdict(list)
-    for name, op in sorted(registry.items()):
+    for _, op in sorted(registry.items()):
         apps[op.app_label].append(op)
     for app, operations in sorted(apps.items()):
         with override("en"):
