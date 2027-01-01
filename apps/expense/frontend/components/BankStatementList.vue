@@ -20,6 +20,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { type BankStatement, STATEMENT_FAILURES, type StatementSort, type StatementStatus } from '../operations/bank';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
 const emit = defineEmits<{ open: [id: string]; files: [files: File[]] }>();
 const PILL: Record<StatementStatus, { label: string; tone: StatusPillTone }> = {
@@ -89,7 +90,7 @@ async function act(event: DataTableActionEvent<BankStatement>): Promise<void> {
       row-clickable
       :file-drop="canManage"
       :loading="!data && pending"
-      :error="status === 'error' ? error?.message : undefined"
+      :error="readFailure(status, error, data !== undefined)?.message"
       :labels="{ loadError: $t('expense.bank.statementsError'), retry: $t('expense.live.retry'), fileDrop: $t('expense.bank.drop'), fileDropHint: $t('expense.bank.formats') }"
       route-query="statements"
       @row-click="emit('open', $event.id)"

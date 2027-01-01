@@ -23,6 +23,7 @@ import { formatDate } from '../lib/format';
 import { hoursSummary } from '../lib/intervals';
 import type { SpecialDayListIn, SpecialDayOut } from '../operations';
 import PageNotices, { blockingError } from './PageNotices.vue';
+import { useListFailure } from '../../../../base/frontend/lib/live-read';
 import SpecialDayFormModal from './SpecialDayFormModal.vue';
 
 const t = useT();
@@ -53,8 +54,7 @@ const {
   refresh,
 } = useLiveList('schedule.special_day.list', () => ({ ...filterParams(filters.value), ...table.query.value }) as SpecialDayListIn, () => table.windows.value);
 
-const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message : undefined));
+const { blocked, tableError } = useListFailure({ status, error, data: result }, blockingError);
 
 const columns = computed<DataTableColumn<SpecialDayOut>[]>(() => [
   {

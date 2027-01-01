@@ -3,7 +3,7 @@
 // pinned in pages/SettingsPage.test.ts; here, that it follows both and paints the number and the templates.
 import { describe, expect, it } from 'vitest';
 
-import { mountInbox } from '../__tests__/mount-inbox';
+import { flush, mountInbox } from '../__tests__/mount-inbox';
 import ChannelSettings from './ChannelSettings.vue';
 
 describe('ChannelSettings', () => {
@@ -24,5 +24,16 @@ describe('ChannelSettings', () => {
     await m.result('whatsapp_inbox.settings.get', { sign_messages: true });
     expect(m.find('whatsapp-inbox-settings-messages').text()).toContain('Sign messages with the name of whoever writes them');
     expect(m.find('whatsapp-inbox-templates-title').text()).toBe('Meta templates');
+  });
+
+  it('says the templates could not load, with Retry, when the server answers the live connection with an error', async () => {
+    const m = await mountInbox(ChannelSettings, { path: '/whatsapp_inbox/settings' });
+    m.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
+    await m.clock.advance(150);
+    await flush();
+    expect(m.find('whatsapp-inbox-settings-error').exists()).toBe(true);
+    expect(m.wrapper.find('[data-role="load-error"]').exists()).toBe(true);
+    expect(m.find('whatsapp-inbox-templates-retry').exists()).toBe(true);
+    expect(m.wrapper.find('.data-table__empty').exists()).toBe(false);
   });
 });

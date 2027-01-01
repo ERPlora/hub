@@ -20,6 +20,7 @@ import { formatDate, formatMoney, formatPercent, useBusinessMoney } from '../lib
 import type { CommissionPeriod, CommissionReportIn, CommissionReportRow } from '../operations/commissions';
 import { useAddressChoice, useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('staff');
 
@@ -63,7 +64,9 @@ function pick(event: CustomEvent<{ value?: unknown }>): void {
 /** What the server refused of the custom days, by field (its 422): said under the field, not as a failure of the list. */
 const fieldErrors = computed<Readonly<Record<string, string>>>(() => error.value?.fields ?? {});
 const listError = computed(() =>
-  status.value === 'error' && error.value && !blockingError(error.value) && !error.value.fields ? error.value.message : undefined,
+  readFailed(status.value, error.value, data.value !== undefined) && error.value && !blockingError(error.value) && !error.value.fields
+    ? error.value.message
+    : undefined,
 );
 
 const days = computed(() => {

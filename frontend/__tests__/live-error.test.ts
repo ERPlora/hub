@@ -1,0 +1,51 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+
+import { failureByState } from './live-error';
+
+const found = (code: string, modules: Record<string, string> = {}): string[] =>
+  failureByState('apps/x/frontend/pages/W.vue', code, (path) => modules[path]);
+
+describe('failureByState', () => {
+  it('finds a piece told it failed by comparing a state with error, in the template', () => {
+    expect(found('<DataTable :error="status === \'error\' ? error?.message : undefined" />')).toEqual(['apps/x/frontend/pages/W.vue#status']);
+    expect(found('<StatCard :error="list.status.value === \'error\'" />')).toEqual(['apps/x/frontend/pages/W.vue#list.status.value']);
+    expect(found('<DataTable v-bind:error="\'error\' !== status ? undefined : t(\'x\')" />')).toEqual(['apps/x/frontend/pages/W.vue#status']);
+  });
+
+  it('finds one told through a name of the script, also through another name', () => {
+    const script = "const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));";
+    expect(found(`${script}\n<DataTable :error="tableError" />`)).toEqual(['apps/x/frontend/pages/W.vue#status.value']);
+    const failed = "const failed = computed(() => live.status.value === 'error' && !blocked.value);\nconst shown = computed(() => (failed.value ? t('x') : undefined));";
+    expect(found(`${failed}\n<DataTable :error="shown" />`)).toEqual(['apps/x/frontend/pages/W.vue#live.status.value']);
+  });
+
+  it('finds one told through a composable of its app', () => {
+    const page = "import { useListErrors } from '../composables/useListErrors';\nconst { tableError, filterErrors } = useListErrors(list);\n<DataTable :error=\"tableError\" />";
+    const composable = "export function useListErrors(list) {\n  const tableError = computed(() => (list.status.value === 'error' ? list.error.value?.message : undefined));\n  return { tableError };\n}";
+    expect(found(page, { 'apps/x/frontend/composables/useListErrors.ts': composable })).toEqual(['apps/x/frontend/pages/W.vue#list.status.value']);
+  });
+
+  it('leaves the rule itself: a composable whose error readFailed says, read down to readFailed', () => {
+    const page = "import { useListFailure } from '../../../../base/frontend/lib/live-read';\nconst { tableError } = useListFailure(read, blockingError);\n<DataTable :error=\"tableError\" />";
+    const piece =
+      "export function readFailed(status, error, answered) {\n  return !!error && (status === 'error' || !answered);\n}\nexport function readFailure(status, error, answered) {\n  return readFailed(status, error, answered) ? error : null;\n}\nexport function useListFailure(read, blocking) {\n  const tableError = computed(() => readFailure(read.status.value, read.error.value, true)?.message);\n  return { tableError };\n}";
+    expect(found(page, { 'base/frontend/lib/live-read.ts': piece })).toEqual([]);
+  });
+
+  it('leaves a piece told by readFailed, and a comparison that does not feed an error', () => {
+    expect(found('<DataTable :error="readFailed(status, error, data !== undefined) ? error?.message : undefined" />')).toEqual([]);
+    expect(found('<InlineFeedback v-if="status === \'error\'" /><DataTable :error="undefined" />')).toEqual([]);
+    expect(found("const failed = computed(() => status.value === 'error');\n<DataTable :loading=\"pending\" />")).toEqual([]);
+  });
+
+  it('leaves a state of its own the file keeps in a ref, and what a comment says', () => {
+    expect(found("const state = ref<'error' | 'ready'>('ready');\n<StatCard :error=\"state === 'error'\" />")).toEqual([]);
+    expect(found("// :error=\"status === 'error'\"\n<!-- <DataTable :error=\"status === 'error'\" /> -->")).toEqual([]);
+  });
+
+  it('writes each one once per file, in the order it is met', () => {
+    const code = '<DataTable :error="status === \'error\' ? a : undefined" />\n<DataTable :error="other.status.value === \'error\' ? b : undefined" />\n<StatCard :error="status === \'error\'" />';
+    expect(found(code)).toEqual(['apps/x/frontend/pages/W.vue#status', 'apps/x/frontend/pages/W.vue#other.status.value']);
+  });
+});
