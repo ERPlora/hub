@@ -228,6 +228,8 @@ def resume_due(ctx: OperationContext, data: DueIn) -> dict:
     },
 )
 def run_now(ctx: OperationContext, data: RunIn) -> dict:
+    """Runs an automation now, for real, by its id or its name, with input as what its steps read. Only when it is on;
+    flow.flow.test shows what it would do without effects."""
     flow = resolve_flow(data.id, data.flow, lock=True)
     if (already := run_before(ctx, data, flow)) is not None:
         with translation.override(ctx.language):
@@ -275,6 +277,8 @@ def run_now(ctx: OperationContext, data: RunIn) -> dict:
     },
 )
 def retry_run(ctx: OperationContext, data: RunRefIn) -> dict:
+    """Resumes a run that stopped by an error at the step that failed, once its cause is fixed; the steps before it are
+    not repeated. Only within 7 days and with the automation on, and it acts for real."""
     run = FlowRun.objects.filter(pk=data.id).values("flow_id").first()
     if run is None:
         raise NotFound(str(RUN_NOT_FOUND))

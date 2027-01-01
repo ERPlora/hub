@@ -59,6 +59,9 @@ NUMBERED = "%(name)s (%(n)s)"
     },
 )
 def create_flow(ctx: OperationContext, data: CreateIn) -> dict:
+    """Creates an automation from scratch, from a gallery card or from a draft (draft_id, marked as used in the same
+    step). It is born paused and with no permissions: flow.flow.grant allows what it may run and
+    flow.flow.set_enabled turns it on."""
     if (already := flow_before(ctx, data)) is not None:
         return flow_row(already)
     now = timezone.now()
@@ -120,6 +123,9 @@ def create_flow(ctx: OperationContext, data: CreateIn) -> dict:
     },
 )
 def update_flow(ctx: OperationContext, data: UpdateIn) -> dict:
+    """Changes the name, the trigger or the steps of an automation, by its id or its name; only what is sent changes,
+    and its permissions and its switch stay. Changing the trigger or the steps raises its version, and the runs
+    already under way go on with the version they started with."""
     now = timezone.now()
     flow = resolve_flow(data.id, data.flow, lock=True)
     _taken_off(ctx, flow, data.trigger, data.steps)
@@ -192,6 +198,8 @@ def update_flow(ctx: OperationContext, data: UpdateIn) -> dict:
     },
 )
 def set_enabled(ctx: OperationContext, data: EnabledIn) -> dict:
+    """Turns an automation on or pauses it, by its id or its name. A schedule turned on counts from now, and one turned
+    on without every permission it needs does nothing until they are granted."""
     flow = resolve_flow(data.id, data.flow, lock=True)
     _switch(ctx, flow, data.enabled)
     return flow_row(flow)
@@ -234,6 +242,8 @@ def _switch(ctx: OperationContext, flow: Flow, enabled: bool) -> None:
     },
 )
 def duplicate_flow(ctx: OperationContext, data: DuplicateIn) -> dict:
+    """Copies an automation as «Copy of …», paused, with the same trigger and steps and none of its permissions or
+    history. Sending the same attempt key again returns the copy already made."""
     if (already := flow_before(ctx, data, COPY_REUSED)) is not None:
         return flow_row(already)
     original = resolve_flow(data.id, data.flow)
@@ -290,6 +300,8 @@ def duplicate_flow(ctx: OperationContext, data: DuplicateIn) -> dict:
     },
 )
 def delete_flow(ctx: OperationContext, data: FlowRefIn) -> dict:
+    """Deletes an automation by its id or its name: it stops at once, its waiting runs and their questions are
+    cancelled and its history stays. It cannot be undone; flow.flow.set_enabled pauses one for a while instead."""
     flow = resolve_flow(data.id, data.flow, lock=True)
     now = timezone.now()
     with translation.override(flow.language):
@@ -344,6 +356,9 @@ def delete_flow(ctx: OperationContext, data: FlowRefIn) -> dict:
     },
 )
 def grant(ctx: OperationContext, data: GrantIn) -> dict:
+    """Sets the whole list of actions and reads an automation may run, by name; whatever is not in the list is
+    withdrawn. A list that names something this business does not have, or that the caller may not do, is refused
+    whole."""
     flow = resolve_flow(data.id, data.flow, lock=True)
     problems: dict[str, str] = {}
     code = "invalid_payload"

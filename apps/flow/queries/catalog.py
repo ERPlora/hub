@@ -358,6 +358,9 @@ def in_part(data: CatalogIn, app: str, name: str) -> bool:
     },
 )
 def read_catalog(ctx: OperationContext, data: CatalogIn) -> dict:
+    """What an automation can start on and do here: the events of the active apps and the actions and reads it can be
+    granted, with the data each one takes. Narrowed by apps or by names; an event read by its name also brings the
+    data it brought the last time it happened here."""
     with translation.override(ctx.language):
         apps = active_apps(ctx.scope)
         # Read once per app: asked event by event, each one would walk every installed app again.

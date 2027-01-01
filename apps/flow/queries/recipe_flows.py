@@ -60,7 +60,9 @@ def built_flow(ref: str, *, lock: bool = False) -> Flow:
     },
 )
 def list_recipes(ctx: OperationContext, data: RecipeListIn) -> dict:
-    """The recipes from the ``offset``-th on, and the ones set aside."""
+    """Lists the ready-made automations the active apps bring, with what each does, the permissions it asks for and
+    why, and the automation built here from it, if any. Also the ones this business cannot use and why; offset reads
+    on where a cut list stopped."""
     offered, set_aside = recipes.shelf(ctx.scope)
     mine = {flow.recipe: flow for flow in live_flows().exclude(recipe="")}
     rows = []
