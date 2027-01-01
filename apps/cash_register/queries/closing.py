@@ -85,6 +85,13 @@ def shift_review(ctx: OperationContext) -> dict:
     },
 )
 def closing_summary(ctx: OperationContext, params: ClosingSummaryIn) -> dict:
+    """What closing a cash session (the open one unless its number is given) would give with the cash counted, before
+    closing it; it changes nothing.
+
+    It answers the session's number, the counted cash and, unless a blind count hides them from the reader, the
+    expected cash and the difference in cents (negative = short); and what is still pending at the close: open
+    checks, kitchen tickets not served, prints that did not come out. cash_register.session.close closes. When the
+    settings require the count and none is given, it is refused."""
     session = session_to_close(ctx, params.session_id, params.session)
     settings = current_settings()
     require_count(params.closing_balance, settings)

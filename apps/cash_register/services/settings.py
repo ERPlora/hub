@@ -54,6 +54,12 @@ def _locked_settings(ctx: OperationContext) -> tuple[Settings, bool]:
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
+    """Changes how the cash register works, field by field: a field not sent keeps its value, and the answer is every
+    setting as saved.
+
+    It covers turning the cash register on or off, the opening float and the closing count required, a negative
+    balance, the blind count and the daily auto-close with its whole hour in business time.
+    cash_register.settings.get reads them without changing anything."""
     settings, created = _locked_settings(ctx)
     sent = data.model_dump(exclude_unset=True, exclude_none=True)
     if "auto_close_time" in sent:
