@@ -2861,6 +2861,7 @@
       "print_receipt_on_sale": "Print receipt on sale",
       "printed_at": "Printed at",
       "printer": "Printer",
+      "printer_error": "Why the printer does not answer",
       "printer_id": "Printer",
       "printer_name": "Printer name",
       "printer_usage": "Printer usage",

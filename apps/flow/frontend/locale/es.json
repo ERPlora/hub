@@ -2861,6 +2861,7 @@
       "print_receipt_on_sale": "Imprimir el tique al vender",
       "printed_at": "Fecha de impresión",
       "printer": "Impresora",
+      "printer_error": "Por qué no contesta la impresora",
       "printer_id": "Impresora",
       "printer_name": "Nombre de la impresora",
       "printer_usage": "Uso de la impresora",
