@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import type { BasketLine } from '../lib/basket';
-import type { PublicOrderOut } from '../operations';
+import type { PublicOrderOut } from '../../../../frontend/generated/operation-types/online_order';
 import { REREAD_MS } from './rereadWhile';
 import { MAX_SENT, useSentOrders } from './useSentOrders';
 

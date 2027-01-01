@@ -13,7 +13,7 @@ import { useRouter } from 'vue-router';
 
 import DeliveryZones from '../components/DeliveryZones.vue';
 import PickupShare from '../components/PickupShare.vue';
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/online_order';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import '../../../../base/frontend/settings.css';
 

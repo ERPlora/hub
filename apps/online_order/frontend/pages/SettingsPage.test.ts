@@ -12,7 +12,7 @@ import DeliveryZones from '../components/DeliveryZones.vue';
 import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
 import { click, errorFrame, ionChecked, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { flush, mountOnlineOrder, OWNER } from '../__tests__/mount-online-order';
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/online_order';
 import SettingsPage from './SettingsPage.vue';
 
 const OP = 'online_order.settings.get';

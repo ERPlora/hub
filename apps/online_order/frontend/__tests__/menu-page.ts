@@ -9,9 +9,7 @@ import TableMenu from '../components/TableMenu.vue';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import { PORTION } from '../lib/basket';
-import type { PublicMenuOut, PublicOptionsOut, PublicOrdersOut, PublicSentOut } from '../operations';
-import type { PublicCancelledOut } from '../operations/public-cancel';
-import type { PublicQuoteOut } from '../operations/quote';
+import type { PublicCancelledOut, PublicMenuOut, PublicOptionsOut, PublicOrdersOut, PublicQuoteOut, PublicSentOut } from '../../../../frontend/generated/operation-types/online_order';
 import { click, ionValue, mountInShell, settle } from './mount-online-order';
 import { CROQUETTES_SENT, MONEY, SAUCES, VISITOR } from './table-page';
 

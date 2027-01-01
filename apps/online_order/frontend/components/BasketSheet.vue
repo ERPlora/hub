@@ -28,7 +28,7 @@ import type { OrderFigures } from '../composables/useOrderQuote';
 import { type AheadDetails, type Way, zoneFor } from '../lib/ahead';
 import { basketTotal, type BasketLine, lineAmount, MAX_MEASURE, MAX_QUANTITY, PORTION_UNIT } from '../lib/basket';
 import { lineField } from '../lib/refused-line';
-import type { MenuZoneOut } from '../operations';
+import type { MenuZoneOut } from '../../../../frontend/generated/operation-types/online_order';
 import AheadFields from './AheadFields.vue';
 
 const props = defineProps<{

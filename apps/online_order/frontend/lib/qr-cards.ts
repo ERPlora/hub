@@ -2,7 +2,7 @@
 // those its zone filter keeps (every table, without one); only the tables with a QR have a card.
 import type { DataTableFilterOption, DataTableFilters } from '@erplora/ui/components';
 
-import type { TableCodeOut } from '../operations';
+import type { TableCodeOut } from '../../../../frontend/generated/operation-types/online_order';
 
 /** The filter of the Zone column: the zone's name, as the row holds it. */
 export const ZONE_FILTER = 'zone_name';

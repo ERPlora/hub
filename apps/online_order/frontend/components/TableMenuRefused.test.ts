@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addDish, MENU, type MenuPage, SENT, setup, setupPickup } from '../__tests__/menu-page';
 import { click, settle } from '../__tests__/mount-online-order';
 import { words } from '../__tests__/table-page';
-import type { PublicMenuOut } from '../operations';
+import type { PublicMenuOut } from '../../../../frontend/generated/operation-types/online_order';
 
 const REASON = 'This is no longer on the menu: take it out of your order and send it again.';
 /** The menu once the bread is gone. */
