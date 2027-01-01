@@ -13,7 +13,7 @@ from live.errors import AppInactive, Conflict, NotFound, PermissionDenied
 from live.operations import get, registry
 from pydantic import ValidationError
 
-from apps.customer.models import Activity, Customer, CustomerGroup, CustomerTag, CustomField
+from apps.customer.models import Activity, Customer, CustomerGroup, CustomerTag
 from apps.customer.schemas.merging import A_DUPLICATE, A_MERGE_TARGET
 from base import assistant
 from base.schemas.assistant import names
@@ -21,7 +21,7 @@ from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID
 from base.tests.test_assistant_yes_for_its_card import unless_marked, yes_to_its_card
 
-from .conftest import HUB_DB, ctx_for
+from .conftest import HUB_DB, ctx_for, custom_field
 from .test_integration_assistant import customer_writes
 
 A_MISSING_ID = "0192f0b2-3333-7000-8000-000000000003"
@@ -181,7 +181,6 @@ SAID = {
     "customer_of": names("customer.customer.said", by="customer", as_said=True),
     "group": names("customer.group.find", by="group", as_said=True),
     "tag": names("customer.tag.find", by="tag", as_said=True),
-    "field": names("customer.field.find", by="field", as_said=True),
 }
 ON_A_CARD = ("delete", "erase", "set_groups", "set_tags", "update")
 OF_A_CARD = (
@@ -197,7 +196,7 @@ UNLESS_SAID = {
     **{(write, "customer"): {"customer_id"} for write in OF_A_CARD},
     **{
         (f"customer.{entity}.{action}", entity): {"id"}
-        for entity in ("group", "tag", "field")
+        for entity in ("group", "tag")
         for action in ("delete", "update")
     },
 }
@@ -211,16 +210,15 @@ EXTRA = {
     "customer.order.link": {"order_id": A_MISSING_ID},
     "customer.group.update": {"color": "#ff0000"},
     "customer.tag.update": {"color": "#ff0000"},
-    "customer.field.update": {"is_required": True},
 }
-MODELS = {"customer": Customer, "group": CustomerGroup, "tag": CustomerTag, "field": CustomField}
+MODELS = {"customer": Customer, "group": CustomerGroup, "tag": CustomerTag}
 
 
 def two(kind: str) -> tuple:
     """A record of ``kind`` a write takes by its id, and another one whose name may come beside that id."""
     if kind == "customer":
         return a_card("Ana López", email="ana@example.com"), a_card("Bea Ruiz", email="bea@example.com")
-    first, second = {"group": ("Regulars", "VIP"), "tag": ("Punctual", "Allergic"), "field": ("Size", "Allergies")}[kind]
+    first, second = {"group": ("Regulars", "VIP"), "tag": ("Punctual", "Allergic")}[kind]
     return MODELS[kind].objects.create(name=first), MODELS[kind].objects.create(name=second)
 
 
@@ -285,7 +283,6 @@ def touched(write: str, kind: str) -> object:
         ("customer.note.add", "customer", ["Ana López"]),
         ("customer.group.delete", "group", ["VIP"]),
         ("customer.tag.delete", "tag", ["Allergic"]),
-        ("customer.field.delete", "field", ["Allergies"]),
     ],
 )
 def test_the_yes_touches_only_the_record_of_the_id_whatever_words_come_beside_it(write, datum, after):
@@ -356,7 +353,7 @@ def test_the_groups_and_tags_a_card_is_given_go_by_their_names():
 @HUB_DB
 def test_the_custom_fields_of_an_edited_card_go_by_their_names():
     card = a_card()
-    allergies = CustomField.objects.create(name="Allergies")
+    allergies = custom_field(name="Allergies")
     said = shown(
         "customer.customer.update", {"id": str(card.id), "field_values": [{"field_id": str(allergies.id), "value": "Nuts"}]}
     )
@@ -373,7 +370,7 @@ def test_a_write_on_a_group_a_tag_or_a_field_says_which_by_its_name(language, gr
     records = {
         "customer.group": (CustomerGroup.objects.create(name="VIP", is_active=False), group),
         "customer.tag": (CustomerTag.objects.create(name="Allergic"), tag),
-        "customer.field": (CustomField.objects.create(name="Allergies"), field),
+        "base.record_field": (custom_field(name="Allergies"), field),
     }
     for entity, (record, title) in records.items():
         for action in ("update", "delete"):
@@ -431,7 +428,6 @@ def test_without_sales_the_read_of_an_order_says_sales_is_unavailable(sales_unav
         ("customer.view", "customer.note.add", "customer_id"),
         ("customer.view", "customer.group.delete", "id"),
         ("customer.view", "customer.tag.delete", "id"),
-        ("customer.view", "customer.field.delete", "id"),
         ("customer.view", "customer.order.link", "order_id"),
         ("sale.view_sale", "customer.order.link", "order_id"),
     ],
@@ -442,7 +438,6 @@ def test_what_the_person_may_not_read_is_left_out_never_said_by_its_id(needed, w
         "customer.note.add": a_card,
         "customer.group.delete": lambda: CustomerGroup.objects.create(name="VIP"),
         "customer.tag.delete": lambda: CustomerTag.objects.create(name="Allergic"),
-        "customer.field.delete": lambda: CustomField.objects.create(name="Allergies"),
         "customer.order.link": an_order,
     }[write]()
     arguments = {datum: str(target.id), "content": "Window table"} if write == "customer.note.add" else {datum: str(target.id)}
@@ -462,7 +457,7 @@ def test_what_the_person_may_not_read_is_left_out_never_said_by_its_id(needed, w
         ("customer.consent.withdraw", "customer_id"),
         ("customer.group.delete", "id"),
         ("customer.tag.delete", "id"),
-        ("customer.field.delete", "id"),
+        ("base.record_field.delete", "id"),
         ("customer.order.link", "order_id"),
     ],
 )
@@ -498,7 +493,7 @@ def test_a_record_of_another_business_is_left_out(hub_a, hub_b):
             ("customer.customer.delete", a_card()),
             ("customer.group.delete", CustomerGroup.objects.create(name="VIP")),
             ("customer.tag.delete", CustomerTag.objects.create(name="Allergic")),
-            ("customer.field.delete", CustomField.objects.create(name="Allergies")),
+            ("base.record_field.delete", custom_field(name="Allergies")),
         ]
         for write, record in writes:  # positive control
             assert "id" in shown(write, {"id": str(record.id)}, ctx=in_a), write
@@ -511,7 +506,7 @@ def test_a_record_of_another_business_is_left_out(hub_a, hub_b):
 def test_words_that_fit_a_record_of_another_business_are_said_as_said(hub_a, hub_b):
     """Each business in its own database: the words that name a record of A name nothing in B (hub#1280)."""
     in_a, in_b = ctx_for(scope=Scope("host", hub_a.slug)), ctx_for(scope=Scope("host", hub_b.slug))
-    writes = ["customer.customer.delete", "customer.group.delete", "customer.tag.delete", "customer.field.delete"]
+    writes = ["customer.customer.delete", "customer.group.delete", "customer.tag.delete"]
     said = []
     with use_hub(hub_a):
         for write in writes:
@@ -555,18 +550,16 @@ def test_a_consent_says_its_channel_and_where_it_was_given_in_both_languages(lan
 
 # ── The reads that name them ──────────────────────────────────────────────────────────────────────────────────────────
 
-READS = ["customer.group.detail", "customer.tag.detail", "customer.field.detail", "customer.order.get"]
+READS = ["customer.group.detail", "customer.tag.detail", "customer.order.get"]
 
 
 @HUB_DB
 def test_the_reads_answer_the_name_of_what_they_read():
     vip = CustomerGroup.objects.create(name="VIP")
     allergic = CustomerTag.objects.create(name="Allergic")
-    allergies = CustomField.objects.create(name="Allergies")
     order = an_order("Table 4")
     assert read("customer.group.detail", {"id": str(vip.id)}).name == "VIP"
     assert read("customer.tag.detail", {"id": str(allergic.id)}).name == "Allergic"
-    assert read("customer.field.detail", {"id": str(allergies.id)}).name == "Allergies"
     assert read("customer.order.get", {"order_id": str(order.id)}).name == "Table 4"
 
 

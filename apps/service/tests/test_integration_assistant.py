@@ -33,7 +33,7 @@ from apps.service.models.grants import Grant
 from apps.service.models.packages import Package
 from apps.service.schemas.fields import MAX_CENTS
 from base import assistant
-from base.business import business_zone
+from base.business import business_zone, time_text
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import named_by_the_screen
 from base.tests.test_assistant_card_values_references import AN_ID, list_field, unnamed
@@ -380,12 +380,11 @@ def said_at_the_till(till: dict, language: str = "es") -> dict:
     """How the card names each record of ``a_till``: the sale by its number, the lines by what they charge, the
     appointment as Appointments' cards say it and the refund by the sale it gives back."""
     refund = {"es": "Devolución de la venta {}", "en": "Refund of sale {}"}[language]
-    # As the screens write the hour: 12 hours in English, 24 in Spanish.
-    hour = {"es": "10:00", "en": "10:00 AM"}[language]
+    ten = time_text(dt.time(10), language=language)
     return {
         "sale": till["number"],
         "sale_line": "Tinte",
-        "appointment": f"Lucía Pérez · {as_appointments_says(till["day"], language)} · {hour} · Ana López",
+        "appointment": f"Lucía Pérez · {as_appointments_says(till["day"], language)} · {ten} · Ana López",
         "check_line": "Tinte",
         "refund": refund.format(till["number"]),
     }

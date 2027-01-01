@@ -94,7 +94,7 @@ class ApiKeyTokenOut(Schema):
     key: ApiKeyOut = Field(description="The key, as the list shows it.")
     token: str = Field(
         description="The whole token, sent as Authorization: Bearer on each request; the Hub keeps only its digest.",
-        examples=["erpk_live_Xb7QmR2kP9sT4vW1yZ3aC5eG7iK9mO1qS3uW5yA7cE9"],
+        examples=["erpk_live_Xb7QmR2k…"],
     )
 
 

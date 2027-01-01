@@ -16,7 +16,7 @@ from apps.customer.queries.reads import business_country
 from apps.customer.queries.recovery import live_twin
 from apps.customer.schemas.cards import CustomerIn
 from apps.customer.schemas.importing import ImportIn, ImportOut, ImportRowIn
-from apps.customer.services.writes import PHONE_INVALID
+from apps.customer.phone_cards import PHONE_INVALID
 from base.assistant import file_rows
 from base.choice_names import choice_named
 

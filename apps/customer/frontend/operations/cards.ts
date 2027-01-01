@@ -5,10 +5,10 @@ import type {
   CustomerRefIn,
   CustomerSource,
   CustomerStage,
-  CustomFieldType,
   PageIn,
   PreferredChannel,
 } from './fields';
+import type { CustomFieldValueIn, CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 
 export type CustomerSort =
   | 'name'
@@ -39,6 +39,8 @@ export interface CustomerFilters {
   last_purchase_from?: string;
   last_purchase_to?: string;
   birthday_on?: string;
+  /** `<field id>:<value>` of the business's own fields that are a choice or a yes or no. */
+  field_filters?: string[];
   sort?: CustomerSort;
   descending?: boolean;
 }
@@ -64,11 +66,6 @@ export interface CustomerIn {
   notes?: string;
 }
 
-export interface FieldValueIn {
-  field_id: string;
-  value: string;
-}
-
 /** Only the fields sent change. */
 /** `attempt_key`: the same on a retry, which answers with the card the first try made. */
 export interface CustomerCreateIn extends CustomerIn {
@@ -78,7 +75,7 @@ export interface CustomerCreateIn extends CustomerIn {
 export interface CustomerPatchIn extends CustomerRefIn, Partial<Omit<CustomerIn, 'name'>> {
   name?: string;
   is_active?: boolean;
-  field_values?: FieldValueIn[];
+  field_values?: CustomFieldValueIn[];
 }
 
 /** `email` and `phone` come null to whoever does not see the customers' contact details. */
@@ -95,16 +92,6 @@ export interface CustomerRow {
   total_purchases: number;
   total_spent: number;
   last_purchase_at: string | null;
-}
-
-export interface CustomFieldValueOut {
-  field_id: string;
-  name: string;
-  field_type: CustomFieldType;
-  options: string[];
-  is_required: boolean;
-  sort_order: number;
-  value: string;
 }
 
 export interface CustomerDetailOut extends CustomerRow {
