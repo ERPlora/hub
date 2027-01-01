@@ -13,7 +13,8 @@ from pydantic import ValidationError
 from apps.invoice.tests.conftest import HUB_DB, ctx_for, run
 from apps.invoice.tests.quoted import CUSTOMER
 from apps.invoice.tests.test_line_catalog_refs import bottles, physio, session, shampoo
-from base import activation, assistant
+from base import activation
+from base import cards
 from base.tests.test_assistant_card_values_references import AN_ID
 
 pytestmark = HUB_DB
@@ -28,7 +29,7 @@ def named(**record) -> str:
 
 
 def card_lines(write: str, data: dict, ctx=None) -> list[dict]:
-    card = assistant.cards.card(get(write), data, "en", ctx or ctx_for())
+    card = cards.card(get(write), data, "en", ctx or ctx_for())
     assert not AN_ID.search(json.dumps(card, ensure_ascii=False))
     lines = next(field["value"] for field in card["fields"] if field["name"] == "lines")
     return [{key: line.get(key) for key in ("description", "product_id", "service_id")} for line in lines]

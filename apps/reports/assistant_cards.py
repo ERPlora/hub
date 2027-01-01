@@ -5,7 +5,7 @@ from django.utils.translation import gettext
 from live.context import OperationContext
 
 from apps.reports import exporting, sources
-from base.assistant import card_order
+from base.cards import card_order
 
 _unnamed = card_order.unnamed("reports.report.create", exporting.UNTITLED, "title")
 

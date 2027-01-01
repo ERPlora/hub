@@ -9,7 +9,7 @@ from live.errors import NotFound, PermissionDenied
 from live.operations import get
 from pydantic import ValidationError
 
-from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 
 from .conftest import HUB_DB, B, ctx_for, make_delivery_zone, run
@@ -78,7 +78,7 @@ def test_one_zone_by_its_id_and_one_that_does_not_exist():
 def test_the_assistant_s_card_names_the_zone_and_says_its_postal_codes_one_by_one():
     centre = make_delivery_zone("Centro", "28001")
     change = {"id": str(centre.id), "postal_codes": ["28001", "28012"]}
-    card = assistant.cards.card(get("online_order.delivery_zone.update"), change, "es", ctx_for())
+    card = cards.card(get("online_order.delivery_zone.update"), change, "es", ctx_for())
     shown = {field["name"]: field for field in card["fields"]}
     assert shown["id"]["value"] == "Centro"
     assert (shown["postal_codes"]["value"], shown["postal_codes"].get("named")) == (["28001", "28012"], True)

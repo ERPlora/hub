@@ -18,6 +18,7 @@ from live.operations import get, registry
 
 from apps.schedule.queries.outputs import day_label
 from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID, list_field
 
@@ -79,7 +80,7 @@ def without(permissions: set[str], language: str = "en") -> OperationContext:
 
 
 def card_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    return assistant.cards.card(get(write), arguments, language, ctx or as_admin(language))
+    return cards.card(get(write), arguments, language, ctx or as_admin(language))
 
 
 def fields_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
@@ -390,7 +391,7 @@ def test_nobody_behind_the_request_reads_no_record(salon):
         ("appointment.recurring.delete", {"id": str(diary.series.id)}),
         ("appointment.blocked_time.create", {"title": "Off", "staff_id": str(salon.ana.id)}),
     ):
-        card = assistant.cards.card(get(write), sent, "en")
+        card = cards.card(get(write), sent, "en")
         assert no_id(card), write
         assert {"id", "staff_id"}.isdisjoint(field["name"] for field in card["fields"]), write
 

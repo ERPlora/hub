@@ -21,7 +21,7 @@ from apps.reservation.services.gate import lock_book
 from apps.reservation.services.guests import _guest_contact, booking_card
 from apps.reservation.services.other_apps import drop_hold, status_changed, sync_hold
 from apps.reservation.services.writes import S, _stamp
-from base.assistant import card_order
+from base.cards import card_order
 from base.attempts import attempt_of
 
 #: The data that say for whom a booking is: the customer card, by its id or as said, else the guest's name.

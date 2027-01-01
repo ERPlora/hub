@@ -30,7 +30,7 @@ from apps.service.schemas.fields import CATEGORY, TAX_CATEGORY, ArchivedServiceR
 from apps.service.services.attempts import created_before, save_once
 from apps.service.services.writes import TAX_UNKNOWN, _actor, _apply, _changes, _refuse, _tax_category
 from apps.tax.queries.categories import held_categories
-from base.assistant import file_rows
+from base.cards import file_rows
 from base.custom_field_words import said_values
 from base.services.custom_values import hold_sent, put_sent
 
