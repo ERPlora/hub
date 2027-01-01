@@ -106,7 +106,7 @@ def test_an_app_is_told_whole_without_what_has_no_route(catalog):
 
 def test_a_contract_goes_without_its_name_permission_nor_automatic_titles(ours):
     told = ours.describe("appointment", ["appointment.appointment.create"])["operations"]["appointment.appointment.create"]
-    assert set(told) == {"kind", "route", "description", "input", "output"}
+    assert set(told) == {"kind", "route", "description", "input", "output", "tasks"}
     assert told["input"]["required"] == ["services", "start"]
     assert "title" not in told["input"] and "title" not in told["input"]["$defs"]["ServiceRefIn"]
     assert "title" not in told["input"]["properties"]["notes"]
@@ -168,6 +168,36 @@ def test_when_the_examples_do_not_fit_the_contracts_are_told_without_them(tmp_pa
         assert "examples" not in one["input"]
     # One alone keeps its own.
     assert catalog.describe("task", ["create"])["operations"]["task.task.create"]["input"]["examples"]
+
+
+TASKS = [{"id": "TASK-F01", "title": "Create a task"}]
+
+
+def test_the_tasks_a_contract_takes_part_in_reach_the_model(tmp_path, ours):
+    one = shown("task.task.create") | {"tasks": TASKS}
+    [told] = catalog_of(tmp_path / "operations", one).describe("task", [])["operations"].values()
+    assert told["tasks"] == TASKS
+    confirm = ours.describe("appointment", ["confirm"])["operations"]["appointment.appointment.confirm"]
+    assert {"id": "APPOINTMENT-F03", "title": "Confirm a pending appointment"} in confirm["tasks"]
+
+
+def test_when_the_examples_do_not_fit_their_tasks_are_told_all_the_same(tmp_path):
+    long = "x" * (MAX_CHARS // 2)
+    catalog = catalog_of(
+        tmp_path / "operations",
+        *(shown(name, called=long) | {"tasks": TASKS} for name in ("task.task.create", "task.task.update")),
+    )
+    told = catalog.describe("task", [])
+    assert all("examples" not in one["input"] and one["tasks"] == TASKS for one in told["operations"].values())
+
+
+def test_the_tasks_count_in_what_fits_at_once(tmp_path):
+    many = [{"id": f"TASK-F{number:02d}", "title": "x" * 100} for number in range(MAX_CHARS // 200)]
+    catalog = catalog_of(
+        tmp_path / "operations",
+        *(contract(name) | {"tasks": many} for name in ("task.task.create", "task.task.update")),
+    )
+    assert catalog.describe("task", [])["notes"] == [operations_told.TOO_LONG]
 
 
 def test_a_datum_called_examples_is_told_when_the_examples_are_not(tmp_path):

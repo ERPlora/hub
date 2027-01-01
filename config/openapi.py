@@ -3,7 +3,8 @@
 django-ninja writes the schemas of every route into one ``components/schemas`` by class name, and a second class with
 a name already taken replaces the first: two apps' ``SettingsOut`` would be one, shown on the routes of both.
 
-Each call says what its operation is for (``base.operation_description``) and shows the example its input declares.
+Each call says what its operation is for (``base.operation_description``), shows the example its input declares and
+names, under ``x-workbook``, the tasks of the WORKBOOKs its operation takes part in (``base.workbook_tasks``).
 """
 
 from django.apps import apps
@@ -13,6 +14,7 @@ from ninja.openapi.schema import OpenAPISchema
 from ninja.schema import NinjaGenerateJsonSchema
 from pydantic.json_schema import CoreModeRef, DefsRef
 
+from base import workbook_tasks
 from base.operation_description import description_of
 
 
@@ -66,6 +68,8 @@ class OwnerNamedOpenAPISchema(OpenAPISchema):
         op = registry.get(details["operationId"])
         if op and "description" not in details and (said := description_of(op)):
             details["description"] = said
+        if op:
+            details["x-workbook"] = workbook_tasks.tasks_of(op.name)
         return details
 
     def _extract_parameters(self, model) -> list:

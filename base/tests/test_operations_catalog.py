@@ -61,7 +61,7 @@ def test_every_registered_operation_is_in_the_file_of_its_app(catalog):
 
 def test_an_operation_says_its_contract(catalog):
     op = catalog["appointment.json"]["appointment.appointment.create"]
-    assert set(op) == {"name", "kind", "permission", "route", "description", "input", "output"}
+    assert set(op) == {"name", "kind", "permission", "route", "description", "input", "output", "tasks"}
     assert (op["kind"], op["permission"]) == ("command", registry[op["name"]].permission)
     assert op["route"] == {"method": "post", "path": "/api/appointment/appointments"}
     assert op["input"]["required"] == ["services", "start"]
@@ -92,6 +92,15 @@ def test_the_browser_can_call_every_operation_with_a_route(catalog):
 
 def test_an_operation_without_a_route_says_so(monkeypatch):
     assert entry(monkeypatch, declared())["route"] is None
+
+
+def test_an_operation_says_the_tasks_of_the_workbooks_it_takes_part_in(catalog):
+    tasks = catalog["appointment.json"]["appointment.appointment.confirm"]["tasks"]
+    assert {"id": "APPOINTMENT-F03", "title": "Confirm a pending appointment"} in tasks
+
+
+def test_an_operation_no_task_uses_says_none(monkeypatch):
+    assert entry(monkeypatch, declared())["tasks"] == []
 
 
 def test_the_index_groups_each_app_by_entity(catalog):

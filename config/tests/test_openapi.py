@@ -13,6 +13,7 @@ from apps.printing.schemas.jobs import JobCreateIn
 from apps.sale.schemas.settings import SettingsOut as SaleSettingsOut
 from apps.table.schemas.settings import SettingsIn as TableSettingsIn
 from apps.table.schemas.settings import SettingsOut as TableSettingsOut
+from base import workbook_tasks
 from base.schemas.devices import DeviceOut as BaseDeviceOut
 from config.api import build_api
 
@@ -117,9 +118,13 @@ class FoundIn(Schema):
     page: int = Field(default=1, examples=[2, 3])
 
 
+FIND_TASK = {"id": "DEMO-F01", "title": "Find a customer"}
+
+
 @pytest.fixture
 def described(monkeypatch) -> dict:
-    """The document of two routes of one operation each: one says nothing of it, the other has words of its own."""
+    """The document of two routes of one operation each: one says nothing of it and takes part in a task of the
+    WORKBOOKs, the other has words of its own and takes part in none."""
 
     def find(ctx, data):
         """Finds the customers whose name has those letters."""
@@ -130,6 +135,7 @@ def described(monkeypatch) -> dict:
             ai={"description": "Find a customer; ask the person which one."}, fn=find,
         )
         monkeypatch.setitem(registry, name, op)
+    monkeypatch.setattr(workbook_tasks, "tasks_of", lambda name: [FIND_TASK] if name == "demo.thing.find" else [])
     routes = Router()
 
     @routes.get("/find", operation_id="demo.thing.find")
@@ -152,6 +158,15 @@ def test_a_call_says_what_its_operation_is_for_unless_its_route_says_it(describe
 
 def test_a_call_that_is_no_operation_is_left_without_a_description():
     assert "description" not in document()["paths"]["/table"]["get"]
+
+
+def test_a_call_names_the_tasks_of_the_workbooks_its_operation_takes_part_in(described):
+    assert described["paths"]["/find"]["get"]["x-workbook"] == [FIND_TASK]
+    assert described["paths"]["/rename"]["post"]["x-workbook"] == []
+
+
+def test_a_call_that_is_no_operation_names_no_task():
+    assert "x-workbook" not in document()["paths"]["/table"]["get"]
 
 
 def test_the_data_of_a_query_take_their_value_in_the_example_of_its_input(described):
