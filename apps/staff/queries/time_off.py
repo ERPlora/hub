@@ -17,7 +17,7 @@ from apps.staff.schemas.time_off import (
     TimeOffPage,
     TodayIn,
 )
-from base.assistant.card_period import each_day, period
+from base.cards.card_period import each_day, period
 from base.business import babel_locale
 from base.ordering import list_order_for
 from base.queries.ownership import Owned

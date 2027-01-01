@@ -9,7 +9,7 @@ from django.utils import translation
 from live.operations import get
 
 from apps.customer.models import Activity, Consent
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import yes_to_its_card
 
 from .conftest import HOST, HUB_DB, card, ctx_for, make_user
@@ -90,7 +90,7 @@ def test_the_assistant_records_a_yes_with_the_sentence_and_version_of_the_card_s
 def test_the_assistants_card_shows_the_sentence_to_read_out_before_it_runs(language):
     card("Lucía Gómez", phone="+34611222333")
     arguments = {"customer": "Lucía Gómez", "channel": "whatsapp", "purpose": "marketing", "source": "counter"}
-    drawn = assistant.cards.card(get("customer.consent.grant"), arguments, language, ctx_for(language=language))
+    drawn = cards.card(get("customer.consent.grant"), arguments, language, ctx_for(language=language))
     lines = [(field["label"], field["value"]) for field in drawn["fields"] if field["kind"] != "empty"]
     # A normal write says its data in one line, first the customer, the channel and the words.
     assert lines[2] == (READ_OUT[language], SENTENCE[language])

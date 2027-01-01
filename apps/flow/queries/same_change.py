@@ -11,7 +11,7 @@ from live.context import OperationContext
 from live.operations import Operation, registry
 from pydantic.fields import FieldInfo
 
-from base.assistant import card_reads
+from base.cards import card_reads
 from base.business import business_zone
 
 #: The data that say something beside a change and not what it does. One that a write leaves as it is until told

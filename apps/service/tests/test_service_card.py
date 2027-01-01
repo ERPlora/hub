@@ -5,7 +5,7 @@ from live.meta import all_live_app_configs, permissions_for_role
 from live.operations import get
 
 from apps.service.models.settings import ServiceSettings
-from base import assistant
+from base import cards
 
 from .conftest import HUB_DB, ctx_for
 
@@ -16,7 +16,7 @@ CUT = {"name": "Corte y peinado", "tax_category_key": "service.generic", "catego
 
 
 def fields(arguments: dict, ctx=None, language: str = "es") -> list[dict]:
-    return assistant.cards.card(get(CREATE), arguments, language, ctx or ctx_for())["fields"]
+    return cards.card(get(CREATE), arguments, language, ctx or ctx_for())["fields"]
 
 
 def test_its_name_price_and_duration_come_first():

@@ -28,6 +28,7 @@ from apps.sale.models.sales import ForeignIdType
 from apps.sale.tests.conftest import HUB_DB, A, ctx_for, run
 from apps.tax.models import TaxCategory
 from base import assistant
+from base import cards
 from base.business import business_zone
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
@@ -41,7 +42,7 @@ def setup(name: str, data: dict):
 
 
 def fields_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx or ctx_for(language=language))
+    card = cards.card(get(write), arguments, language, ctx or ctx_for(language=language))
     return {field["name"]: field for field in card["fields"]}
 
 
@@ -98,7 +99,7 @@ def test_a_new_section_says_the_tax_category_it_charges_at_and_its_rate_as_its_s
     the rate the Sections screen gives it; the yes is for that category (its id among the records the card read)."""
     found: list = []
     arguments = {"name": "Varios", "tax_category_key": "product.generic", "sort_order": 0}
-    card = assistant.cards.card(get("sale.department.create"), arguments, language, ctx_for(language=language), found=found)
+    card = cards.card(get("sale.department.create"), arguments, language, ctx_for(language=language), found=found)
     assert {field["name"]: field["value"] for field in card["fields"]}["tax_category_key"] == vat
     assert str(TaxCategory.objects.get(key="product.generic").id) in {str(one) for one in found}
     section = run("sale.department.create", arguments, ctx_for(language=language))

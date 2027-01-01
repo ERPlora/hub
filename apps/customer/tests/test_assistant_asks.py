@@ -15,6 +15,7 @@ from live.operations import AI, registry
 from apps.customer.models import Customer
 from apps.customer.schemas.merging import MergeIn
 from base import assistant
+from base import cards
 from base.models import Membership
 from base.tests.test_assistant_asks import assert_its_asks_bring, assert_its_words_name, assert_offered_or_found
 from base.tests.test_assistant_asks import offered_to
@@ -186,7 +187,7 @@ def test_the_reported_merge_keeps_its_confirmation_and_absorbs_the_right_card():
     arguments = {"customer": "611 222 333", "absorbed": "611 222 444"}
     ctx = ctx_for("hub_owner", language="es")
 
-    card = assistant.cards.card(op, arguments, "es", ctx)
+    card = cards.card(op, arguments, "es", ctx)
     assert op.ai_spec().risk == "high"
     assert [(field["name"], field["value"]) for field in card["fields"]] == [
         ("customer", "Ana QA"),
@@ -211,7 +212,7 @@ def test_a_merge_whose_survivor_fits_two_cards_leaves_it_out_of_the_card_and_mer
     arguments = {"customer": "Ana", "absorbed": "611 222 444"}
     ctx = ctx_for("hub_owner", language="es")
 
-    card = assistant.cards.card(op, arguments, "es", ctx)
+    card = cards.card(op, arguments, "es", ctx)
     assert [(field["name"], field["value"]) for field in card["fields"]] == [("absorbed", "Ana QA copia")]
 
     with pytest.raises(Conflict) as excinfo:

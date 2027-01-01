@@ -14,7 +14,7 @@ from apps.flow import document as documents
 from apps.flow.models import FlowRun, Flow, Question
 from apps.flow.schemas.flows import CreateIn
 from apps.task.models import Task
-from base.assistant import once
+from base.ai import once
 from base.tests.assistant_turns import said, wants
 
 from .conftest import A, CHAT, HUB_DB, make_flow, run

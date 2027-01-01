@@ -10,7 +10,7 @@ from live.assistant import NAMED
 from live.context import OperationContext
 from live.operations import get
 
-from base.assistant.cards import moment
+from base.cards import moment
 from base.business import babel_locale
 from base.services.custom_values import BOOLEANS, problem_of
 

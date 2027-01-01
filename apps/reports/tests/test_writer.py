@@ -8,7 +8,7 @@ import json
 import pytest
 
 from apps.reports import writer
-from base.assistant import once
+from base.ai import once
 
 ASKED = writer.Asked(
     request="Sales by day",
