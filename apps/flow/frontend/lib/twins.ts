@@ -1,6 +1,6 @@
 // A record an action takes two ways: by its id (`project_id`, `id`) or by the words a person says it by (`project`: its
 // code or its name; `task`: its number or its title). The catalog names, beside the words, the datum that takes the same
-// record by its id (`by_id`). Neither takes what the other does, so a step, and what an «Ask the assistant» step fixes,
+// record by its id (`by_id`). Neither takes what the other does, so a step, and what an «Ask the agent» step fixes,
 // offer and paint the record once, by its words, and keep its value under the one that takes it: a datum of the
 // automation inserted alone that is an id, under the id; anything else, under the words (WORKBOOK FLOW-F11, FLOW-F37).
 import type { ItemOut } from '../operations/catalog';

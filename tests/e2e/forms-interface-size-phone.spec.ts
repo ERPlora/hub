@@ -13,7 +13,8 @@ import { signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { interfaceSize } from './screen';
 import { settled } from './still';
-import { cutTexts, inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
+import { cutTexts } from './text-cut';
 import { WINDOW } from './text-fits-windows';
 
 appsOnForTheFile(['reservation', 'printing']);

@@ -39,6 +39,7 @@ import { inboxWriting } from '../lib/writing';
 import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations/conversations';
 import { useAddressWindow } from '../../../../base/frontend/lib/address-window';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('whatsapp_inbox');
 
@@ -242,7 +243,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('whatsapp_inbox.inbox.entity.one'), many: $t('whatsapp_inbox.inbox.entity.many') }"
       :loading="pending"
-      :error="status === 'error' ? $t('whatsapp_inbox.inbox.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) ? $t('whatsapp_inbox.inbox.loadError') : undefined"
       :search-placeholder="$t(seesContact ? 'whatsapp_inbox.inbox.search' : 'whatsapp_inbox.inbox.searchWithoutContact')"
       :labels="{ loadError: $t('whatsapp_inbox.inbox.loadError'), retry: $t('whatsapp_inbox.live.retry') }"
       :actions="actions"
@@ -333,7 +334,6 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
 /* The table's cell gives «…» to its own span only: in the row with the mark, the name has its own. */
 .wa-inbox__display {
   min-width: 0;
-  overflow-wrap: break-word;
 }
 .wa-inbox__contact--unread {
   font-weight: 700;

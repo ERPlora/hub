@@ -3829,3 +3829,9 @@ msgstr "Objeto"
 msgctxt "card datum"
 msgid "Empty"
 msgstr "Vacío"
+
+msgid "Last entry"
+msgstr "Última entrada"
+
+msgid "last activity"
+msgstr "última actividad"

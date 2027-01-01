@@ -1,7 +1,7 @@
 """A run parked on something outside the Hub goes out as its own business, whichever way the worker reaches it
 (FLOW-F27, F37, F38).
 
-«Ask the assistant» and «Call another system» park their run with its wait already over (``resume_at`` = now): nobody
+«Ask the agent» and «Call another system» park their run with its wait already over (``resume_at`` = now): nobody
 holds it yet. Two ways reach it: the outbox relay (``flow.run.parked`` → ``flow.run.call``) and the sweep
 (``flow.run.resume_due``, in the first minute after the worker learns that a run waits), which is also what sends again
 a step whose process died. Here they go as production does:
@@ -23,16 +23,16 @@ from django.utils import timezone
 from live.context import Scope, system_context
 from live.models import OutboxEvent
 
-from base.ai import once
+from apps.agent import gateway as doors
 from apps.flow import http, services
 from apps.flow.models import Flow, FlowRun
 from apps.task.models import Task
 from apps.whatsapp_inbox.models.conversations import Message
-from apps.whatsapp_inbox.tests.conftest import inbound, system
+from apps.whatsapp_inbox.tests.conftest import answers_by_hand, inbound, system
 from base import hub_visits, outbound
 from base.tenancy.context import use_control, use_hub
 from base.tenancy.tests import hubs
-from base.tests.assistant_turns import said
+from base.tests.agent_turns import put_to_work, said
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 from base.tests.test_hub_visits_rest import seen
 
@@ -43,7 +43,7 @@ pytestmark = [
     pytest.mark.django_db(transaction=True, databases=hubs.HUB_DATABASES),
 ]
 
-CHAT = "/internal/assistant/chat"
+CHAT = "/internal/agent/turn"
 SEND = "/internal/whatsapp/send"
 NOTIFY = "whatsapp_inbox.message.notify"
 THEN_A_TASK = TASK_STEP | {"id": "s2"}
@@ -57,7 +57,7 @@ THREAD_WAIT_SECONDS = 10
 def every_hub_in_one_pass(monkeypatch):
     """A pass that serves every hub however slow the machine, no retry pauses."""
     monkeypatch.setattr(hub_visits, "HUB_PASS_SECONDS", 3600)
-    monkeypatch.setattr(once, "PAUSES", (0, 0))
+    monkeypatch.setattr(doors, "PAUSES", (0, 0))
 
 
 @pytest.fixture
@@ -69,6 +69,7 @@ def tick(hub_a, hub_b, worker_visits):
     is never sooner than the next minute. The second, past that minute, runs it if a run waits. The first pass, here,
     writes each hub's schedule (each task due at its next time), as a process that just started."""
     start = timezone.now()
+    put_to_work(hub_b)
     with use_control():
         for hub in (hub_a, hub_b):
             seen(hub, start)
@@ -189,6 +190,7 @@ def test_what_the_assistant_answers_reaches_the_customer_past_the_minute(gateway
     ``whatsapp_inbox.channel_not_connected``, because the turn went on as the platform hub, which has no number."""
     scope = scope_of(hub_b)
     with use_hub(hub_b):
+        answers_by_hand()
         system("whatsapp_inbox.channel.sync", CONNECTED, scope)
         system("whatsapp_inbox.message.receive", inbound("wamid.IN", "34600111222", sent_at=timezone.now().isoformat()), scope)
     gateway.reply(CHAT, json=said("Table for four at nine"))
@@ -225,9 +227,9 @@ def test_each_business_gets_its_own_turn_of_the_same_sweep(gateway, hub_a, hub_b
             assert not FlowRun.objects.filter(pk=other).exists()
 
 
-def both_ways_in_one_tick(held, hub) -> None:
+def both_ways_in_one_tick(held, hub, *, jobs: int = 2) -> None:
     """The relay's job and the sweep's, both for ``hub``, both asked in the same tick and neither made."""
-    assert [(job.args[0], job.database.hub.slug) for job in held.jobs] == [(scope_of(hub), hub.slug)] * 2
+    assert [(job.args[0], job.database.hub.slug) for job in held.jobs] == [(scope_of(hub), hub.slug)] * jobs
 
 
 def second_goes_while_the_first_waits(held, monkeypatch, module, name: str) -> None:
@@ -251,9 +253,10 @@ def test_the_relay_and_the_sweep_in_one_tick_give_one_turn(gateway, held, hub_a,
 
     tick()
 
-    both_ways_in_one_tick(held, hub_b)
+    # Each of the two visits also hands out what still waits for the agent (``base.agent_waits``).
+    both_ways_in_one_tick(held, hub_b, jobs=4)
     assert held.jobs[0].fn is services.assistant_steps.dispatch_assistant
-    second_goes_while_the_first_waits(held, monkeypatch, once, "turn")
+    second_goes_while_the_first_waits(held, monkeypatch, doors, "turn")
     assert turns(gateway) == [hub_b.slug]
     went_on_in_its_business_alone(run_id, hub_b, hub_a, told)
 

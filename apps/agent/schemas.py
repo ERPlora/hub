@@ -1,10 +1,13 @@
 """Schemas of the agent's operations."""
 
+from datetime import datetime
 from typing import Literal
 
+from django.utils.translation import gettext_noop
 from ninja import Schema
 from pydantic import Field
 
+from apps.agent.models import Settings
 from base.schemas.assistant import names
 
 
@@ -66,3 +69,31 @@ class AgentPlanOut(Schema):
     missing: Literal["plan", "demo"] | None = Field(
         description="Why there is no agent: the plan does not include it, or the business is a demo."
     )
+
+
+class AgentUsageIn(Schema):
+    """No input: the month of the business of the request."""
+
+
+class AgentUsageOut(Schema):
+    used: int = Field(description="The agent's replies used this month, as erplora.com counts them; a deep one counts two.")
+    limit: int = Field(description="The agent's replies the business has a month.")
+    resets_at: datetime | None = Field(description="When they come back.")
+    spent: bool = Field(description="Whether another reply does not fit, thinking as much as the agent does now.")
+
+
+LEVEL = gettext_noop("How much it thinks")
+
+
+class SettingsGetIn(Schema):
+    """No input: the agent of the business of the request."""
+
+
+class SettingsUpdateIn(Schema):
+    level: Settings.Level = Field(
+        title=LEVEL, description="normal, or deep: it thinks each reply more, and each one counts as two of the month's."
+    )
+
+
+class SettingsOut(Schema):
+    level: Settings.Level = Field(title=LEVEL, description="normal, or deep: each reply counts as two of the month's.")

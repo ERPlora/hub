@@ -17,7 +17,7 @@ import { capture, record, shot } from './captures';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { measureInOneFont } from './text-cut';
+import { measureInOneFont } from './one-font';
 import { topbarApps } from './topbar';
 
 /** 320: the narrowest phone the market still supports, where five tabs of the 56px floor still fit. 360: the most common

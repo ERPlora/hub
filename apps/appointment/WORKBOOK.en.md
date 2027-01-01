@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:00674b4b745a -->
+<!-- from WORKBOOK.md sha256:0853ca6c88c2 -->
 A bar with the day (‹ date field › and **Today**, always in the same place, and behind them the date in words, which a
 phone leaves out; the field opens the calendar to jump to a date), **Filter by
 status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
@@ -155,8 +155,8 @@ the view and **Day · Week** go in the address too.
   not apply and are hidden; tapping **N to confirm** again or **Back to the agenda** brings the day back. With none:
   "No appointments left to confirm.".
 - **Add appointment** button → **New appointment**, a wide panel in two columns (on a phone, the whole screen in
-  one column). On the left, who and what: Customer (search "Search by name,
-  phone, email…"; if they are not there, **+ New customer** creates them with name and phone without leaving),
+  one column). On the left, who and what: Customer (search "Name,
+  phone or email…"; if they are not there, **+ New customer** creates them with name and phone without leaving),
   Services (one or more, in order, with their **Total**), Professional (only those who perform all those services)
   and, folded until asked for, Notes for the customer and Internal notes. On the right, when: Day, "Duration (min)"
   and the **Free times**. "Duration (min)" is one-tap buttons (15, 30, 45, 60, 90 and 120) and **Other** to type it;
@@ -461,7 +461,7 @@ charge it or void it there first.".
 Involved: ONLINE_BOOKING-F05
 
 ### APPOINTMENT-F06 The customer cancels or moves their own appointment
-<!-- from WORKBOOK.md sha256:e5957acaaaa0 -->
+<!-- from WORKBOOK.md sha256:304b4a018cb9 -->
 Status: done
 Actor: customer (through WhatsApp or online booking)
 Screen: none
@@ -477,7 +477,7 @@ Steps:
 6. Doing it on behalf of the customer does not give more permissions: whoever notes it down only changes
    the appointments they could already change (an employee, their own, and they do not hand them over to
    a colleague). A person of the team can cancel outside the policy; an automation, never.
-7. An automation only cancels if it asks first: an **Ask the assistant** step with "Ask me first" that is allowed to,
+7. An automation only cancels if it asks first: an **Ask the agent** step with "Ask me first" that is allowed to,
    after a yes from someone who can change any professional's appointments; then it works on anyone's appointment,
    under the same policy (FLOW-F28, FLOW-F38). Without that question, it cannot. The exception is the **Cancel**
    button of the reminder (APPOINTMENT-F30, WHATSAPP_INBOX-F39): it is not an automation interpreting what the

@@ -600,16 +600,14 @@ Implicados: RESERVATION-F06, RESERVATION-F14
 
 ### RESERVATION-F17 Reserva que llega por WhatsApp
 Estado: hecho
-Actor: cliente, propietario, asistente
-Pantalla: Reservas; se activa en Bandeja de WhatsApp → Ajustes y se aprueba en Automatizaciones
+Actor: cliente, propietario
+Pantalla: Reservas; se decide en Bandeja de WhatsApp → Ajustes
 Pasos:
-1. En **Bandeja de WhatsApp → Ajustes → ¿Para qué lo usas?**, el dueño activa **Reservar mesa** y elige si
-   las reservas se confirman solas o las revisa él antes.
-2. El cliente escribe al WhatsApp del restaurante («mesa para 4 el sábado a las 21»). El asistente mira
-   cuánto queda libre ese día y propone la reserva; el día, la hora y los comensales los dice el
-   cliente, nunca el asistente.
-3. La reserva espera en **Automatizaciones**, en «Esperan tu respuesta», con el teléfono de quien la
-   pide. Con «Aprobar» entra en Reservas con las reglas del cliente que reserva solo (comensales,
+1. Con el agente contestando a los clientes, el dueño elige en **Bandeja de WhatsApp → Ajustes →
+   Respuestas automáticas** si las reservas se confirman solas o las revisa él antes.
+2. El cliente escribe al WhatsApp del restaurante («mesa para 4 el sábado a las 21»). El agente mira
+   cuánto queda libre ese día; el día, la hora y los comensales los dice el cliente, nunca el agente.
+3. Con sitio, la reserva entra en Reservas en el acto, con las reglas del cliente que reserva solo (comensales,
    antelación, días máximos; una franja llena, nunca), ligada a la ficha que ya tiene ese teléfono o a
    una nueva de origen WhatsApp, y con el teléfono desde el que escribe, nunca otro; con el nombre que
    dé en el mensaje o el de su WhatsApp y, si no llega ninguno, a nombre de su teléfono.
@@ -620,27 +618,22 @@ Entra: el mensaje, el teléfono y la ficha del cliente.
 Sale: la reserva, de origen WhatsApp (avisa: `reservation.reservation.created`).
 Si falla: los motivos por los que no se acepta una reserva que hace el propio cliente (una hora ya pasada, los
 comensales, la antelación o los días vista fuera de las reglas, el día bloqueado, el negocio cerrado, ninguna franja a
-esa hora o la franja llena): se le cuentan y se le ofrecen otras horas
-o la lista de espera. Con «No» en «Esperan tu respuesta», o si nadie contesta en 72 horas, no se
-reserva nada.
-Implicados: CUSTOMER-F10, RESERVATION-F04, RESERVATION-F19, WHATSAPP_INBOX-F15, WHATSAPP_INBOX-F16,
+esa hora o la franja llena): se le cuentan y se le ofrecen otras horas o la lista de espera.
+Implicados: CUSTOMER-F10, RESERVATION-F04, RESERVATION-F19, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F16,
 WHATSAPP_INBOX-F24
 
 ### RESERVATION-F18 Cambiar o anular la reserva por WhatsApp
 Estado: hecho
-Actor: cliente, propietario, asistente
-Pantalla: Reservas; se aprueba en Automatizaciones
+Actor: cliente, propietario
+Pantalla: Reservas; la anulación se aprueba en la Bandeja de WhatsApp
 Pasos:
-1. Con **Reservar mesa** activa en la Bandeja de WhatsApp, el cliente escribe «no vamos a poder ir» o
-   «¿podemos ir a las nueve?».
-2. Se busca por el número desde el que escribe su próxima reserva que sigue en pie (una cancelada no cuenta). El cambio o la anulación de esa misma
-   reserva espera en **Automatizaciones**, en «Esperan tu respuesta», nombrada por su cliente, su día y
-   su hora; una anulación solo la aprueba quien puede cancelar reservas.
-3. Con «Aprobar», se comprueba que la reserva es de quien escribe (su ficha); si no, se rechaza sin
-   contar nada de ella, ni siquiera si existe. Nombrada con palabras, se busca solo entre las suyas, y la tarjeta
-   de «Esperan tu respuesta» la nombra solo si es suya. Se cambia con las reglas del cliente que reserva solo; la
-   mesa, las notas internas y reservar igualmente siguen siendo cosa del restaurante.
-4. En **Reservas** la reserva sale a su nueva hora, o «Cancelada»; la mesa retenida se mueve o se suelta,
+1. El cliente escribe «no vamos a poder ir» o «¿podemos ir a las nueve?».
+2. El agente busca por el número desde el que escribe sus reservas que siguen en pie (una cancelada no cuenta).
+3. El cambio se hace en el acto con las reglas del cliente que reserva solo; la mesa, las notas internas y reservar
+   igualmente siguen siendo cosa del restaurante.
+4. La anulación espera el sí de alguien que pueda cancelar reservas, encima del hilo de su conversación en la Bandeja, con su
+   cliente, su día y su hora.
+5. En **Reservas** la reserva sale a su nueva hora, o «Cancelada»; la mesa retenida se mueve o se suelta,
    como al cambiar o cancelar a mano, y el cliente recibe por WhatsApp lo que ha pasado.
 Entra: el mensaje y la ficha del cliente.
 Sale: la reserva anulada o cambiada (avisa: `reservation.reservation.status_changed`,
@@ -648,7 +641,7 @@ Sale: la reserva anulada o cambiada (avisa: `reservation.reservation.status_chan
 Si falla: «Esa reserva es de otro comensal, así que no se puede gestionar en su nombre.»; «La mesa y
 las notas internas las pone el restaurante: no se pueden cambiar desde la reserva del propio
 cliente.»; o el motivo por el que no se acepta la reserva: se le explica por WhatsApp y la reserva sigue
-como estaba. Con «No» en «Esperan tu respuesta», o si nadie contesta en 72 horas, no cambia nada.
+como estaba. Con un no, o si nadie contesta en 72 horas, no se anula nada.
 Implicados: RESERVATION-F08, RESERVATION-F09, RESERVATION-F17, WHATSAPP_INBOX-F25
 
 ### RESERVATION-F19 Avisar por WhatsApp cuando el restaurante confirma
@@ -1047,15 +1040,13 @@ la que solo se le autorizó reservar.
   encendida, en su BD y en su ámbito (`host`, su slug: `base.hub_visits` → `base.scheduler.run_due`),
   así que su aviso vivo sale por el canal de ese negocio y no por el de otro (hub#551). Un ámbito que no
   es el del negocio activo no llega a liberar nada (`HubContextMismatch`).
-- **WhatsApp** (F17, F18): la conversación es la receta `reservation_from_whatsapp` de `whatsapp_inbox`
-  (`apps/whatsapp_inbox/recipes.py`, WHATSAPP_INBOX-F24, F25), un paso de asistente con «Que me lo pregunte»
-  cuyas herramientas son `reservation.availability.day`, `.availability.tables`, `.reservation.create`,
-  `.reservation.update`, `.reservation.cancel` y `.waitlist.create`. La receta fija (`pinned`) la ficha y el
-  teléfono de quien escribe en el alta y la espera (`customer_id`, `guest_phone`) y la ficha en el cambio y la
-  anulación (`on_behalf_of`), y el asistente no los ve; la próxima reserva en pie la lee `reservation.reservation.list`
-  por `guest_phone` y `upcoming`. Reservas toma la ficha antes que cualquier nombre y aplica la puerta del cliente
-  (`engine.GUEST_SOURCES`) a `source="whatsapp"` y a todo `on_behalf_of`. La e2e
-  `tests/e2e/reservation-whatsapp.spec.ts` la sigue hasta la pantalla de Reservas.
+- **WhatsApp** (F17, F18): lo lleva el agente desde `whatsapp_inbox` (WHATSAPP_INBOX-F24, F25), con
+  `reservation.availability.day`, `.availability.tables`, `.reservation.list`, `.reservation.create`, `.reservation.update`,
+  `.reservation.cancel` y `.waitlist.create`. Esa app pone la ficha y el teléfono de quien escribe
+  (`apps/whatsapp_inbox/customer_rules.py`: `customer_id`, `guest_phone`, `on_behalf_of`) y el agente no puede dar otros.
+  Reservas toma la ficha antes que cualquier nombre y aplica la puerta del cliente (`engine.GUEST_SOURCES`) a
+  `source="whatsapp"` y a todo `on_behalf_of`. La e2e `tests/e2e/reservation-whatsapp.spec.ts` la sigue hasta la pantalla
+  de Reservas.
 - **Relay del outbox** (`base/relay.py`, en el worker): entrega `customer.customer.merged`
   y `customer.customer.erased` a `events.REACTIONS` (F21, F22), como sistema en el ámbito del hub que anotó
   el aviso; idempotentes.

@@ -255,7 +255,7 @@ function onAction({ actionId, row }: { actionId: string; row: DeviceOut }): void
   max-width: 100%;
 }
 .printing-devices__label {
+  min-width: 0;
   white-space: normal;
-  overflow-wrap: anywhere;
 }
 </style>

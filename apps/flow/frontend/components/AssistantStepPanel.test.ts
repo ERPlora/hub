@@ -1,4 +1,4 @@
-// The form of «Ask the assistant» (WORKBOOK FLOW-F37): what it is asked (with data inserted), the reads and actions it
+// The form of «Ask the agent» (WORKBOOK FLOW-F37): what it is asked (with data inserted), the reads and actions it
 // may use — only the ones the assistant can use, each a permission of the automation —, whether a change waits for a
 // yes («Ask me first») or it makes it on its own, and its most turns. Refusals show by field.
 import { describe, expect, it } from 'vitest';
@@ -117,8 +117,8 @@ describe('AssistantStepPanel', () => {
   });
 
   it('shows the server refusals next to their field', async () => {
-    const s = await setup(STEP, { 'steps.0.tools': 'The assistant cannot use “customer.health.detail”.' });
-    expect(s.find('flow-assistant-tools-error-s1').text()).toBe('The assistant cannot use “customer.health.detail”.');
+    const s = await setup(STEP, { 'steps.0.tools': 'The agent cannot use “customer.health.detail”.' });
+    expect(s.find('flow-assistant-tools-error-s1').text()).toBe('The agent cannot use “customer.health.detail”.');
   });
 });
 
@@ -147,7 +147,7 @@ describe('AssistantStepPanel fixed data', () => {
 
   it('says when nothing is fixed, and offers each datum of each tool it may use', async () => {
     const s = await mount(TABLE);
-    expect(s.find('flow-assistant-nopins-s1').text()).toBe('None: the assistant fills in every datum itself.');
+    expect(s.find('flow-assistant-nopins-s1').text()).toBe('None: the agent fills in every datum itself.');
     const offered = (s.combo()!.props('options') as { id: string; label: string; hint: string }[]).map(({ id, label, hint }) => [id, label, hint]);
     expect(offered).toEqual([
       ['reservation.reservation.cancel|id', 'Id', 'Cancel a reservation'],
@@ -218,7 +218,7 @@ describe('AssistantStepPanel fixed data', () => {
     const s = await mount(PINNED, { 'steps.0.pinned': '“Customer” is no datum of “Cancel a reservation”.' });
     expect(s.find('flow-assistant-pinned-error-s1').text()).toBe('“Customer” is no datum of “Cancel a reservation”.');
     expect(s.find('flow-assistant-pinnedhint-s1').text()).toBe(
-      'The assistant never sees them nor can change them: they are filled in when it is asked, and a tool whose fixed datum is empty is not used.',
+      'The agent never sees them nor can change them: they are filled in when it is asked, and a tool whose fixed datum is empty is not used.',
     );
   });
 

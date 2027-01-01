@@ -113,7 +113,6 @@ function when(row: TimeOffOut): string {
 }
 .staff-away-today__row {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 .staff-away-today__what {
   color: var(--ion-color-medium-shade, #5f5f5f);

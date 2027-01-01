@@ -100,7 +100,8 @@
     "correct": {
       "title": "Correct working day",
       "clockIn": "Clock-in",
-      "clockOut": "Clock-out (empty = still open)",
+      "clockOut": "Clock-out",
+      "clockOutHelper": "Leave it empty if the working day is still open.",
       "reason": "Reason",
       "reasonHelper": "Required. It stays in the history of the day with your name.",
       "save": "Save correction",

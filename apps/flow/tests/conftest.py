@@ -24,22 +24,20 @@ from base.models import Membership
 from base.permissions import permissions_of_role
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from base.tenancy.tests.concurrency import hub_staff, plan_with_room
+from base.tests.agent_turns import QUOTA, TURN as CHAT, agent_at_work, written_catalog
 from base.tests.fake_gateway import gateway
 from base.tests.relay_pass import no_pauses, worker
 
 #: The marks, scopes and fixtures of the businesses' own databases, and the worker's pass of the outbox relay, that
 #: these tests take from here.
 __all__ = [
-    "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "gateway",
-    "hub_staff", "in_business_a", "no_pauses", "plan_with_room", "worker",
+    "B", "CHAT", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "QUOTA", "agent_at_work", "gateway",
+    "hub_staff", "in_business_a", "no_pauses", "plan_with_room", "worker", "written_catalog",
 ]
 
 MADRID = dt.timezone(dt.timedelta(hours=2))
 #: The frozen «now» of a test that sets the clock: noon of 15 October 2026 in Madrid.
 NOON = dt.datetime(2026, 10, 15, 12, 0, tzinfo=ZoneInfo("Europe/Madrid"))
-#: The assistant's door at erplora.com, and the quota it answers with.
-CHAT = "/internal/assistant/chat"
-QUOTA = {"used": 1, "limit": 30, "resets_at": "2026-11-01T00:00:00Z", "demo": False}
 
 
 def ctx_for(

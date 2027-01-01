@@ -5,6 +5,7 @@ its number (any format) or the name of its customer card or WhatsApp profile (``
 """
 
 from . import (
+    agent_turns as agent_turns,
     agents as agents,
     auto_reply as auto_reply,
     channel as channel,
@@ -13,6 +14,7 @@ from . import (
     messages as messages,
     notes as notes,
     notices as notices,
+    proposals as proposals,
     public_info as public_info,
     reads as reads,
     reasons as reasons,

@@ -96,7 +96,6 @@ const fields = computed(() => {
   margin: 0;
   color: var(--ion-text-color);
   font-weight: 500;
-  overflow-wrap: break-word;
 }
 .expense-readonly__loading {
   width: 60%;

@@ -27,6 +27,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('online_order');
 const { t, locale } = useBaseI18n();
@@ -195,7 +196,7 @@ function onAction({ actionId, row }: DataTableActionEvent<WaitingOrderOut>): voi
       :actions="actions"
       :entity-label="{ one: $t('online_order.orders.entity.one'), many: $t('online_order.orders.entity.many') }"
       :loading="list.pending.value"
-      :error="list.status.value === 'error' ? (list.error.value?.message ?? $t('online_order.orders.loadError')) : undefined"
+      :error="readFailed(list.status.value, list.error.value, list.complete.value) ? (list.error.value?.message ?? $t('online_order.orders.loadError')) : undefined"
       :labels="{ loadError: $t('online_order.orders.loadError'), retry: $t('online_order.orders.retry') }"
       route-query
       @action="onAction"

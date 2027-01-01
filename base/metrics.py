@@ -8,7 +8,8 @@ never waits for it), one worker of the platform measures and publishes with ``Pu
   the oldest hub still being prepared waits (requested, creating, migrating, seeding, or failed and retried);
   ``HubsFailed``, how many failed; ``DemosDropPending``, since when the oldest demo that ended waits to be dropped;
   and (:class:`StuckActivations`) ``AppsActivationStuck``, how many apps of every ready business are stuck turning on
-  (making their tables for more than 10 minutes, or failed);
+  (making their tables for more than 10 minutes, or failed); and (:class:`AgentBacklog`) ``AgentOldestPendingAgeSeconds``,
+  since when the oldest turn of the agent nobody has begun waits: what the worker's autoscaling follows;
 - ``ERPlora/Fiscal`` (:class:`FiscalBacklog`): ``OldestPendingAgeSeconds``, since when the oldest production record
   of every business served waits to reach the tax authority.
 
@@ -167,13 +168,10 @@ class FiscalBacklog(HubReadings):
             self._readings[hub.pk] = now
 
 
-class StuckActivations(HubReadings):
-    """``ERPlora/Hubs`` ``AppsActivationStuck``: how many apps of every ready business are stuck turning on when the
-    pass publishes (``visit_readings.Reading.stuck_apps``); 0 when none is. Only the ready ones: a business that left
-    keeps its database for its fiscal records, and nobody waits there for an app. A business without a reading counts
-    nothing until it has one: the fiscal backlog already pages for it."""
-
-    what = "count of stuck apps"
+class ReadyReadings(HubReadings):
+    """A measure of the ready businesses only: one that left keeps its database for its fiscal records, and nobody waits
+    there for anything else. A business without a reading counts nothing until it has one: the fiscal backlog already
+    pages for it."""
 
     def hubs(self, now: dt.datetime) -> list:
         return [hub for hub in super().hubs(now) if hub.status == Hub.Status.READY]
@@ -181,14 +179,33 @@ class StuckActivations(HubReadings):
     def pick(self, reading: Reading) -> Reading:
         return reading
 
+
+class StuckActivations(ReadyReadings):
+    """``ERPlora/Hubs`` ``AppsActivationStuck``: how many apps of every ready business are stuck turning on when the
+    pass publishes (``visit_readings.Reading.stuck_apps``); 0 when none is."""
+
+    what = "count of stuck apps"
+
     def metrics(self, readings: list, now: dt.datetime) -> list[Metric]:
         stuck = sum(reading.stuck_apps(now) for reading in readings)
         return [Metric(HUBS_NAMESPACE, "AppsActivationStuck", float(stuck), "Count")]
 
 
+class AgentBacklog(ReadyReadings):
+    """``ERPlora/Hubs`` ``AgentOldestPendingAgeSeconds``: the oldest turn of the agent nobody has begun, of every ready
+    business; 0 when none waits. One that runs, or that waits for somebody's yes, does not count."""
+
+    what = "oldest waiting turn of the agent"
+
+    def metrics(self, readings: list, now: dt.datetime) -> list[Metric]:
+        oldest = min((reading.agent_since for reading in readings if reading.agent_since is not None), default=None)
+        return [Metric(HUBS_NAMESPACE, "AgentOldestPendingAgeSeconds", seconds_since(oldest, now), "Seconds")]
+
+
 def default_collectors() -> list[Collector]:
-    """What each pass measures: the registry's metrics, the fiscal backlog and the apps stuck turning on."""
-    return [registry_metrics, FiscalBacklog(), StuckActivations()]
+    """What each pass measures: the registry's metrics, the fiscal backlog, the apps stuck turning on and the agent's
+    turns that wait."""
+    return [registry_metrics, FiscalBacklog(), StuckActivations(), AgentBacklog()]
 
 
 def cloudwatch_client():
