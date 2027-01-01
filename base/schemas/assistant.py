@@ -135,9 +135,15 @@ class AssistantCallIn(Schema):
     fingerprint of what that card showed, which the panel gives back with the calls that wait, so that the yes is
     for that card alone."""
 
-    call_id: str = Field(min_length=1, max_length=200)
-    name: str = Field(min_length=1, max_length=200)
-    arguments: str = Field(default="{}", max_length=1_000_000)
+    call_id: str = Field(
+        min_length=1, max_length=200, description="The call's id, as the gateway gave it.", examples=["call_8f2k"]
+    )
+    name: str = Field(
+        min_length=1, max_length=200, description="The tool's name.", examples=["inventory__product__list"]
+    )
+    arguments: str = Field(
+        default="{}", max_length=1_000_000, description="Its arguments, JSON text.", examples=['{"search": "caña"}']
+    )
     shown: str = Field(
         default="",
         max_length=64,
@@ -150,10 +156,12 @@ class AssistantDecisionIn(Schema):
     """The person's answer to the card of the first pending write: ``accepted``, what it typed when the card asks to
     type (a word, or how many) and ``stop`` («Cancel all»: this write and the rest of the turn)."""
 
-    call_id: str = Field(min_length=1, max_length=200)
-    accepted: bool
-    typed: str = Field(default="", max_length=200)
-    stop: bool = False
+    call_id: str = Field(
+        min_length=1, max_length=200, description="The call whose card was answered.", examples=["call_8f2k"]
+    )
+    accepted: bool = Field(description="true: yes to the card; false: no to this write.", examples=[True])
+    typed: str = Field(default="", max_length=200, description="What the person typed when the card asks to type.")
+    stop: bool = Field(default=False, description="true: cancel this write and the rest of the turn.")
 
 
 class AssistantPageToolIn(Schema):
@@ -161,9 +169,13 @@ class AssistantPageToolIn(Schema):
     may have (theirs join their words with two ``_``), what it is for, in English, and the JSON Schema of its
     arguments."""
 
-    name: str = Field(max_length=64, pattern=r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
-    description: str = Field(min_length=1, max_length=4000)
-    parameters: dict[str, Any]
+    name: str = Field(
+        max_length=64, pattern=r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$", description="The tool's name.", examples=["fill_form"]
+    )
+    description: str = Field(min_length=1, max_length=4000, description="What the tool does, in English.")
+    parameters: dict[str, Any] = Field(
+        description="The JSON Schema of its arguments.", examples=[{"type": "object", "properties": {}}]
+    )
 
 
 class AssistantTurnIn(Schema):
@@ -172,11 +184,22 @@ class AssistantTurnIn(Schema):
     the person is setting up the business (``setup``: the checklist goes to the model, read again), the tools the
     open page offers (``page_tools``) and what it says of itself (``page_now``)."""
 
-    messages: list[dict[str, Any]] = Field(min_length=1, max_length=1000)
-    continuation: str | None = Field(default=None, max_length=4096)
-    pending: list[AssistantCallIn] = Field(default_factory=list, max_length=64)
-    decision: AssistantDecisionIn | None = None
-    setup: bool = False
+    messages: list[dict[str, Any]] = Field(
+        min_length=1,
+        max_length=1000,
+        description="The whole conversation, oldest first, in the chat format of role and content.",
+        examples=[[{"role": "user", "content": "¿Cuántas cañas vendimos ayer?"}]],
+    )
+    continuation: str | None = Field(default=None, max_length=4096, description="The previous turn's continuation.")
+    pending: list[AssistantCallIn] = Field(
+        default_factory=list,
+        max_length=64,
+        description="The tools asked for that still wait, as the last turn gave them.",
+    )
+    decision: AssistantDecisionIn | None = Field(
+        default=None, description="The person's answer to the first one's card."
+    )
+    setup: bool = Field(default=False, description="The person is setting up the business: the checklist goes along.")
     page_tools: list[AssistantPageToolIn] = Field(
         default_factory=list,
         max_length=16,
@@ -191,17 +214,17 @@ class AssistantTurnIn(Schema):
 
 
 class AssistantHandedFileOut(Schema):
-    filename: str
-    content_type: str
+    filename: str = Field(description="The file's name.", examples=["productos.csv"])
+    content_type: str = Field(description="The file's type.", examples=["text/csv"])
     content: str = Field(
         description="The whole file, as its screen's button saves it: a text as it is, any other type in base64."
     )
 
 
 class AssistantExecutedOut(Schema):
-    call_id: str
+    call_id: str = Field(description="The call's id.", examples=["call_8f2k"])
     name: str = Field(description="The operation («demo.item.create»), or the tool's name when there was none.")
-    app: str
+    app: str = Field(description="The operation's app, by id; empty when there was none.", examples=["inventory"])
     app_name: str = Field(
         description="Where it happened, in the person's language, as its card says it: the app's name, or the "
         "platform's screen («Settings»); empty when there was no operation."
@@ -211,9 +234,11 @@ class AssistantExecutedOut(Schema):
         description="The platform's screen it happened on, by its key («settings»), for the receipt to name it in the "
         "language it is read in; empty for an app's (its menu names it).",
     )
-    kind: Literal["query", "command", ""]
-    outcome: Literal["ok", "error", "refused", "cancelled"]
-    code: str
+    kind: Literal["query", "command", ""] = Field(description="A read, a write, or empty without an operation.")
+    outcome: Literal["ok", "error", "refused", "cancelled"] = Field(
+        description="ok; error; refused (not allowed); cancelled (the person said no).", examples=["ok"]
+    )
+    code: str = Field(description="The error's code when it failed; empty when it went well.")
     reason: dict[str, str] = Field(
         default_factory=dict,
         description="Why it failed, for its receipt, keyed by the language it is said in («es»); empty unless it failed.",
@@ -224,17 +249,19 @@ class AssistantExecutedOut(Schema):
 
 
 class AssistantMoneyOut(Schema):
-    currency: str
-    decimals: int
+    currency: str = Field(description="ISO 4217 code.", examples=["EUR"])
+    decimals: int = Field(description="Decimals of its amounts, which come in the smallest unit.", examples=[2])
 
 
 class AssistantFieldOut(Schema):
-    name: str
-    label: str
+    name: str = Field(description="The datum's name in the operation.", examples=["price"])
+    label: str = Field(description="How the screens call it, in the person's language.", examples=["Precio"])
     kind: Literal["text", "money", "bool", "list", "object", "empty"] = Field(
-        json_schema_extra={"choices_of": "base.field_kind"}
+        description="How the card shows its value.",
+        examples=["money"],
+        json_schema_extra={"choices_of": "base.field_kind"},
     )
-    value: Any = None
+    value: Any = Field(default=None, description="Its value, said in words or as sent.", examples=[250])
     titled: bool = Field(
         default=False,
         description="Its label is the title its app wrote (a check, a table): the card calls it so over its own word "
@@ -265,13 +292,15 @@ class AssistantFieldOut(Schema):
 
 
 class AssistantCardOut(Schema):
-    operation: str
-    app: str
-    app_name: str
-    action: str
-    risk: Literal["normal", "high"]
-    fields: list[AssistantFieldOut]
-    count: int | None = None
+    operation: str = Field(description="The write, by its operation's name.", examples=["inventory.product.create"])
+    app: str = Field(description="Its app, by id.", examples=["inventory"])
+    app_name: str = Field(description="Where it happens, in the person's language.", examples=["Inventario"])
+    action: str = Field(description="The last part of the operation's name.", examples=["create"])
+    risk: Literal["normal", "high"] = Field(
+        description="high: a dangerous write, confirmed by typing.", examples=["normal"]
+    )
+    fields: list[AssistantFieldOut] = Field(description="The data it sends, as the card shows them.")
+    count: int | None = Field(default=None, description="How many records it touches, for a write over several.")
     confirm_word: str = Field(description="What to type to confirm a dangerous write; empty for a normal one.")
     blocked: bool = Field(description="A dangerous write that names no record: not done from the chat.")
     money: AssistantMoneyOut | None = Field(default=None, description="The business's currency, for its amounts.")
@@ -293,15 +322,17 @@ class AssistantTurnOut(Schema):
     what goes to the gateway (``messages``, ``tools``, ``instructions``, ``continuation``; no tool on the last round of
     the request); ``stop``, why it goes no further (``assistant.too_many_steps``)."""
 
-    messages: list[dict[str, Any]]
-    append: list[dict[str, Any]]
-    executed: list[AssistantExecutedOut]
-    confirm: AssistantCardOut | None = None
-    pending: list[AssistantCallIn]
-    tools: list[dict[str, Any]]
-    instructions: str
-    continuation: str | None = None
-    stop: str = ""
+    messages: list[dict[str, Any]] = Field(description="The conversation for the gateway.")
+    append: list[dict[str, Any]] = Field(description="The tools' results to keep in the conversation.")
+    executed: list[AssistantExecutedOut] = Field(description="What ran in this turn, for its receipts.")
+    confirm: AssistantCardOut | None = Field(default=None, description="The card of the write that waits for a yes.")
+    pending: list[AssistantCallIn] = Field(description="The tools asked for that still wait, to send back.")
+    tools: list[dict[str, Any]] = Field(description="The tools offered to the model; none on the last round.")
+    instructions: str = Field(description="The model's instructions for this round.")
+    continuation: str | None = Field(default=None, description="To send back with the next turn.")
+    stop: str = Field(
+        default="", description="Why it goes no further; empty while it may.", examples=["assistant.too_many_steps"]
+    )
     approvable: list[str] = Field(
         default_factory=list,
         description="The writes offered that this person runs only with a manager's approval, by operation name: the model "
@@ -314,10 +345,12 @@ class AssistantUsageIn(Schema):
 
 
 class AssistantUsageOut(Schema):
-    used: int
+    used: int = Field(description="Messages used this month.", examples=[137])
     limit: int = Field(description="Messages of the month in the plan; 0: the plan has no assistant.")
-    resets_at: str | None = Field(None, description="When the allowance comes back (UTC); none for a demo.")
-    demo: bool
+    resets_at: str | None = Field(
+        None, description="When the allowance comes back (UTC); none for a demo.", examples=["2027-02-01T00:00:00Z"]
+    )
+    demo: bool = Field(description="A demo's allowance, which does not come back.")
 
 
 #: The most excerpts of ERPlora's documentation a search returns (erplora.com's own cap, saas ASSISTANT-F28).
@@ -388,19 +421,24 @@ class FindToolsOut(Schema):
 class AssistantReportIn(Schema):
     """What erplora.com's ``report`` door takes, with its limits: a long answer is reported whole."""
 
-    message_id: str = Field(min_length=1, max_length=128)
-    reason: Literal["incorrect", "harmful", "instructions", "other"]
-    comment: str = Field(default="", max_length=20_000)
-    question: str = Field(default="", max_length=200_000)
-    answer: str = Field(min_length=1, max_length=200_000)
-    #: Whether the answer's turn brought pages of the web (its ``done.web``): erplora.com then does not mail its text.
+    message_id: str = Field(
+        min_length=1, max_length=128, description="The answer's id in the chat.", examples=["msg_01"]
+    )
+    reason: Literal["incorrect", "harmful", "instructions", "other"] = Field(
+        description="incorrect; harmful; instructions (it did not follow them); other.", examples=["incorrect"]
+    )
+    comment: str = Field(
+        default="", max_length=20_000, description="What the person adds.", examples=["El total no cuadra"]
+    )
+    question: str = Field(default="", max_length=200_000, description="The question that led to it.")
+    answer: str = Field(min_length=1, max_length=200_000, description="The answer reported, whole.")
     #: None, a browser that does not know.
-    web: bool | None = None
+    web: bool | None = Field(default=None, description="The answer brought pages of the web: its text is not mailed.")
     mode: Literal["server", "browser"] = Field(
         default="server", description="Which assistant gave the answer: the one of the server or the one of the browser."
     )
 
 
 class AssistantReportOut(Schema):
-    sent: bool
-    duplicate: bool
+    sent: bool = Field(description="erplora.com took the report.", examples=[True])
+    duplicate: bool = Field(description="That answer was reported already: nothing new was sent.", examples=[False])

@@ -84,11 +84,11 @@ def _language(code: str) -> str:
     ),
 )
 def help_get(ctx: OperationContext, data: AppHelpIn) -> dict:
-    """An app's help in the person's language while its file is current, else in its base language's, else in the
-    source's (``language`` says which); its video and each task's short videos likewise. Without the screens whose
-    permission the person does not hold, nor the tasks that are only done there or that their role does not do. With an
-    ``offset``, the tasks from that one on and no screens: they came on the first page, and repeated on every page they
-    would leave a long task no room. With a ``flow``, that task alone, with its tools (``_tools_of``)."""
+    """An app's help, or the help of the Hub's own screens with app base. What it is for, its screens and its tasks step
+    by step with their videos, in the person's language when its translation is current.
+
+    Without the screens the person may not open, nor the tasks their role does not do. With offset, the tasks from that
+    one on and no screens; with flow, that task alone, with the assistant's tools that do it."""
     config = _ready(data.app)
     if config is None:
         with translation.override(ctx.language):

@@ -22,9 +22,11 @@ from .assistant import LAST_ROUND
     database=False,
 )
 def assistant_browser_turn(ctx: OperationContext, data: BrowserTurnIn) -> dict:
-    """A round made ready for the gateway, as the browser sent it. The one that reaches ``shared.MAX_ROUNDS`` offers no
-    tool and says so before the instructions, which end with the language of the answer; a model that still asks for one
-    after hearing so twice goes no further (``stop``)."""
+    """One round of the browser's assistant, passed on to the model as the browser made it: the Hub runs nothing and
+    nothing waits.
+
+    The last round allowed offers no tool and says so before the instructions; a model that still asks for one after
+    hearing so twice goes no further."""
     browser_mode.require(ctx.scope)
     rounds = shared.rounds(data.messages)
     last = rounds >= shared.MAX_ROUNDS

@@ -32,7 +32,8 @@ from base.services.support_entry import end_support_sessions
     ),
 )
 def support_access_update(ctx: OperationContext, data: SupportAccessUpdateIn) -> dict:
-    """«Support access»: saved at once, with who changed it; off, support leaves the business at once."""
+    """Lets ERPlora's support enter the business, or stops it: saved at once with who changed it; turned off, support
+    leaves the business at once."""
     row = locked_single_row(SupportAccess)
     row.enabled = data.enabled
     row.updated_by = _actor_label(ctx)

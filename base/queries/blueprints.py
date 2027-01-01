@@ -59,8 +59,11 @@ IMPORTS_SHOWN = 50
     ),
 )
 def blueprint_list(ctx: OperationContext, data: BlueprintListIn) -> dict:
-    """One seed per vertical, in the business's language (the person's when it has none): the hub's country first,
-    then that language, then the hub's vertical."""
+    """The catalogue of templates to start a business with example data, one per kind of business, in its language. Each
+    with the apps it turns on and what it brings.
+
+    The business's country first, then its language, then its kind of business. Also whether the business has nothing a
+    template brings yet."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         country, vertical, language = (hub.country, hub.vertical, hub.language) if hub else ("", "", "")
@@ -98,7 +101,10 @@ def blueprint_list(ctx: OperationContext, data: BlueprintListIn) -> dict:
     ),
 )
 def blueprint_export(ctx: OperationContext, data: BlueprintExportIn) -> dict:
-    """The file of the apps and datasets chosen, in base64 for the screen to save."""
+    """Makes a file of the business's data, to keep as a backup or share as a template, in base64 to save as a
+    .blueprint.zip. It holds the apps chosen, the ones whose data travels and which datasets.
+
+    A template never carries personal data. What can travel, app by app, comes from base.dataset.list."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         on = active_apps(ctx.scope)
@@ -162,7 +168,8 @@ def blueprint_export(ctx: OperationContext, data: BlueprintExportIn) -> dict:
     ),
 )
 def import_list(ctx: OperationContext, data: ImportListIn) -> dict:
-    """The loads, newest first; the last one, when it did not go in whole and stands, is shown first."""
+    """The loads of templates and files into the business, newest first (the last 50), and the last one apart when it
+    did not go in whole and was not undone."""
     loads = list(ImportBatch.objects.order_by("-created_at", "-id")[:IMPORTS_SHOWN])
     latest = loads[0] if loads else None
     unfinished = latest if latest and latest.status != ImportBatch.Status.COMPLETE and latest.undone_at is None else None
@@ -187,7 +194,8 @@ def import_list(ctx: OperationContext, data: ImportListIn) -> dict:
     ),
 )
 def import_detail(ctx: OperationContext, data: ImportIdIn) -> dict:
-    """One load of Settings › Data, as its row."""
+    """One load of a template or a file into the business, by its id, as the list of loads shows it. Its report app by
+    app, the rows it created and whether it can be undone or retried."""
     load = ImportBatch.objects.filter(pk=data.id).first()
     if load is None:
         raise NotFound(gettext("This load is not there any more."))
@@ -211,7 +219,8 @@ def import_detail(ctx: OperationContext, data: ImportIdIn) -> dict:
     ),
 )
 def dataset_list(ctx: OperationContext, data: DatasetListIn) -> dict:
-    """Every app on, with its datasets and their rows: what an export can take."""
+    """Every app on in the business, with its datasets and how many rows each has: what an export can take, and whether
+    the app keeps data that never travels."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         on = active_apps(ctx.scope)

@@ -79,7 +79,10 @@ def _weigh(files: list[SupportFileIn]) -> None:
     database=False,
 )
 def support_send(ctx: OperationContext, data: SupportSendIn) -> SupportMessageOut:
-    """Kept by erplora.com, which limits how many an hour and mails it to the support team."""
+    """Sends ERPlora's support a message of the person, with words, files or both; the account, the business and the
+    screen go with it.
+
+    Kept by erplora.com, which limits how many an hour and mails it to the support team."""
     support_chat.account_of(ctx)
     text = data.text.strip()
     if not text and not data.attachments:
@@ -109,8 +112,8 @@ def support_send(ctx: OperationContext, data: SupportSendIn) -> SupportMessageOu
     ai=INTERNAL,
 )
 def support_read(ctx: OperationContext, data: SupportReadIn) -> dict:
-    """The person has read their conversation: erplora.com is told first, before any read or write of the hub, so nothing
-    is locked while it answers; out of reach, it stays unread on both sides."""
+    """Marks the person's conversation with support as read, on erplora.com first; when it cannot be reached, it stays
+    unread on both sides."""
     support_chat.ask(ctx, support_chat.READ, {})
     row = SupportUnread.objects.select_for_update().filter(person__username=ctx.actor.get_username()).first()
     if row is None:

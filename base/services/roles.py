@@ -59,8 +59,10 @@ STATE_LABELS = {
     ),
 )
 def role_create(ctx: OperationContext, data: RoleCreateIn) -> dict:
-    """«Duplicate»: the states the other role shows for a basic one, the saved ones for one of the business's own (what
-    it was not saved with stays to review in the copy too)."""
+    """Makes a role of the business's own as a copy of another, basic or own, with a new name and description; it starts
+    with what the other allows.
+
+    Change what it allows with base.role.update and give it to a person with base.role.assign."""
     basic = queries.roles.basic_role(data.based_on)
     if basic is None:
         source = queries.roles.business_role(data.based_on)
@@ -132,7 +134,10 @@ def _update_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) 
     },
 )
 def role_update(ctx: OperationContext, data: RoleUpdateIn) -> dict:
-    """«Save»: what is sent changes and nothing else; every open device of the business reads it again."""
+    """Changes a role of the business's own: its name, its description or what it allows, permission by permission; only
+    what is sent changes.
+
+    Every open device of the business reads the change at once."""
     sent = data.model_dump(exclude_none=True, exclude={"role"})
     if not sent:
         raise InvalidPayload(gettext("Nothing to change."), code="base.nothing_to_change")
@@ -191,7 +196,7 @@ def _changed_states(ctx: OperationContext, role: BusinessRole, changes: dict[str
     },
 )
 def role_delete(ctx: OperationContext, data: RoleIn) -> dict:
-    """«Delete»: while nobody of the business holds it; whoever left with it, or it never ruled, keeps none."""
+    """Deletes a role of the business's own, only while nobody of the business holds it."""
     role = _own_role(ctx, data.role)
     key = str(role.pk)
     members = queries.roles.members_by_role(ctx.scope)[key]
@@ -243,7 +248,11 @@ def role_delete(ctx: OperationContext, data: RoleIn) -> dict:
     },
 )
 def role_assign(ctx: OperationContext, data: RoleAssignIn) -> dict:
-    """«Role in this business»: the person's open devices follow what they may do now without signing in again."""
+    """Gives a person a role of the business's own, or returns them to the role of their invitation. Their open devices
+    follow what they may do now, without signing in again.
+
+    Other basic roles are given on erplora.com. Refused for the owner, the accountancy firm, oneself and anyone who is
+    not below the person who asks."""
     person = queries.people.person_of(ctx, data.person)
     why = people_rules.role_refusal(
         actor=queries.people.signed_in_username(ctx),

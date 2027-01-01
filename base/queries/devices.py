@@ -110,8 +110,10 @@ def ended_by_the_device_limit():
     ),
 )
 def device_current(ctx: OperationContext, data: DeviceCurrentIn) -> dict[str, Any]:
-    """«This device» of Settings › General: the mode of the browser that asks, and whether the hub knows it
-    (someone entered with an account from it). An unknown one reads as shared, the strict mode."""
+    """The mode of the browser that asks, shared or personal, who chose it and whether the hub knows this device
+    (someone entered with an account from it).
+
+    An unknown device reads as shared, the strict mode. Its mode is changed with base.device.mode_set."""
     device = device_of(ctx.request)
     if device is None:
         return {"known": False, "mode": access.SHARED, "mode_set_by": "", "mode_set_at": None}
@@ -140,7 +142,10 @@ def device_current(ctx: OperationContext, data: DeviceCurrentIn) -> dict[str, An
     ),
 )
 def device_list(ctx: OperationContext, data: DeviceListIn) -> dict[str, Any]:
-    """«Devices» of Settings › General: never a device's token, which is its proof."""
+    """The business's devices, the last entered first. Each with its name, browser, mode, whether it has a session open,
+    who entered last and whether nobody used it in 30 days.
+
+    Never a device's token, which is its proof. Also how many unused ones base.device.prune would remove."""
     rows = _device_rows(ctx, list(TrustedDevice.objects.order_by("-last_entry_at")))
     return {"devices": rows, "unused": sum(row["unused"] for row in rows)}
 
@@ -165,7 +170,7 @@ def device_list(ctx: OperationContext, data: DeviceListIn) -> dict[str, Any]:
     ),
 )
 def device_detail(ctx: OperationContext, data: DeviceByIdIn) -> dict[str, Any]:
-    """One device of «Devices», as its row: what the assistant's card names a device by."""
+    """One device of the business by its id, as the list of devices shows it."""
     return _device_rows(ctx, [_registered(data.id)])[0]
 
 

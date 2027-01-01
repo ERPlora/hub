@@ -38,7 +38,8 @@ def _answer(ctx: OperationContext, name: str) -> dict:
     ai=INTERNAL,
 )
 def logo_set(ctx: OperationContext, data: ImageUploadIn) -> dict:
-    """The business's logo from now on, kept with its print version."""
+    """Sets the business's logo from an uploaded JPG, PNG or WebP image, kept with a black and white version for the
+    receipt printer; it replaces the one it had."""
     kept = public_images.keep(ctx, LOGO_FOLDER, data)
     printed = raster(base64.b64decode(data.data_base64))
     public_images.keep_made(ctx, LOGO_FOLDER, print_name(kept.name), printed.png)
@@ -61,7 +62,7 @@ def logo_set(ctx: OperationContext, data: ImageUploadIn) -> dict:
     ai=INTERNAL,
 )
 def logo_remove(ctx: OperationContext, data: LogoRemoveIn) -> dict:
-    """The business without a logo; nothing changes when it had none."""
+    """Removes the business's logo; nothing changes when it had none."""
     row = BusinessLogo.objects.select_for_update().exclude(name="").first()
     if row is not None:
         row.name, row.print_width, row.print_height, row.print_rows = "", 0, 0, b""

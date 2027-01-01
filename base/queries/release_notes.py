@@ -34,7 +34,10 @@ FALLBACK_LANGUAGE = "en"
     ),
 )
 def release_note_list(ctx: OperationContext, data: ReleaseNoteListIn) -> dict:
-    """The notes the image ships (``base.release_notes``), anyone's in the business: they say nothing of it."""
+    """A page of what is new in ERPlora, newest first: each change the businesses notice, as something new, an
+    improvement or a fix, in the person's language.
+
+    The same for every business: they say nothing of it."""
     language = _language(ctx.language)
     shipped = release_notes.shipped()
     page = shipped[data.offset : data.offset + data.limit]

@@ -62,7 +62,8 @@ REPORT = support_chat.Door("/internal/support/report", failed=_not_sent)
     database=False,
 )
 def support_report(ctx: OperationContext, data: SupportReportIn) -> SupportReportOut:
-    """«Report a problem» (BASE-F108). The text is never logged."""
+    """Reports a problem to ERPlora's support with a subject, what happened and the screen the person was on, and says
+    where support will answer. The text is never logged."""
     if session_account(ctx) is None:
         raise PermissionDenied(
             gettext("Sign in with your erplora.com account to report a problem."), code="base.support_needs_account"

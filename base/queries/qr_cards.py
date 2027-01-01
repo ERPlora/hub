@@ -74,6 +74,11 @@ def cards_file(ctx: OperationContext, cards: QrCardsOut) -> dict:
     ai=INTERNAL,
 )
 def qr_cards_page(ctx: OperationContext, asked: QrCardsIn) -> dict:
+    """The A4 page of printable QR cards an app's source gives, as HTML: the tables' ordering codes, say. Each card with
+    its title, detail, what scanning does and its QR.
+
+    The source's own read checks its permission; a read that is no source of cards is refused. The same cards as a PDF
+    come from base.qr_card.pdf, and on the receipt printer from base.qr_card.print."""
     return {"html": cards_page(ctx, source_cards(ctx, asked))}
 
 
@@ -87,4 +92,8 @@ def qr_cards_page(ctx: OperationContext, asked: QrCardsIn) -> dict:
     ai=INTERNAL,
 )
 def qr_cards_pdf(ctx: OperationContext, asked: QrCardsIn) -> dict:
+    """The printable QR cards an app's source gives, as an A4 PDF in base64 to download; the same page base.qr_card.page
+    shows.
+
+    The source's own read checks its permission. Unavailable (503) when the server cannot make PDFs."""
     return cards_file(ctx, source_cards(ctx, asked))

@@ -21,8 +21,10 @@ from base.schemas.health import HealthListIn, HealthListOut
     ai=INTERNAL,
 )
 def health_list(ctx: OperationContext, data: HealthListIn) -> dict:
-    """What the apps on say of their own (Printing: whether its receipt station answers now), for who runs the business:
-    empty for everybody else, so the Home asks it for everybody."""
+    """How the apps on in the business are working, for who runs it: each app's state (working, no signal, not set up or
+    unknown) and what fixes it.
+
+    Empty for anybody else."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         configs = home.shown_modules.home_modules(active_apps(ctx.scope), demo_hub=bool(hub and hub.is_demo))

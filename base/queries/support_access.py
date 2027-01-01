@@ -34,7 +34,8 @@ def support_may_enter() -> bool:
     ),
 )
 def support_access_get(ctx: OperationContext, data: SupportAccessIn) -> dict:
-    """«Support access» in Settings › General; off without a row."""
+    """Whether ERPlora's support may enter the business, who changed that last, and the last times support entered. Off
+    until someone who runs the business turns it on."""
     row = SupportAccess.objects.first()
     visits = SupportVisit.objects.order_by("-entered_at", "-id")[:RECENT_VISITS]
     return {

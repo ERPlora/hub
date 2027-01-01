@@ -8,10 +8,15 @@ from pydantic import Field
 
 
 class SaasPassIn(Schema):
-    #: Where the pass leads on erplora.com: this business's plan or this business (ACCOUNTS-F29 of the SaaS).
-    next: Literal["plan", "business"] = Field(title=gettext_noop("Where to go"))
+    next: Literal["plan", "business"] = Field(
+        title=gettext_noop("Where to go"),
+        description="Where the pass leads on erplora.com: plan, this business's plan; business, its panel.",
+        examples=["plan"],
+    )
 
 
 class SaasPassOut(Schema):
-    #: erplora.com's door with the signed pass: it opens for a minute, once.
-    url: str
+    url: str = Field(
+        description="erplora.com's door with the signed pass: it opens for a minute, once.",
+        examples=["https://erplora.com/hub-pass/?pass=eyJ1IjoiMDE5MGYwYTEiLCJoIjoiYmFyLW1hbm9sbyJ9..."],
+    )

@@ -16,18 +16,20 @@ class OperationIndexOut(Schema):
         description=(
             "A line per app that is on, with its operations by entity, `!` on the ones that write and `[help]` on the "
             "apps with a help."
-        )
+        ),
+        examples=["inventory: product(list, create!, update!); category(list) [help]"],
     )
 
 
 class OperationDescribeIn(Schema):
     """An app, and which of its operations."""
 
-    app: str = Field(max_length=100, description="The app's id, as the index starts its line.")
+    app: str = Field(max_length=100, description="The app's id, as the index starts its line.", examples=["inventory"])
     operations: list[str] = Field(
         default_factory=list,
         max_length=20,
         description="The operations to read, as the index names them. Empty: all of the app's.",
+        examples=[["inventory.product.list", "inventory.product.create"]],
     )
 
 
@@ -47,13 +49,15 @@ class OperationDescribeOut(Schema):
 class OperationWordsIn(Schema):
     """An operation, by its name."""
 
-    operation: str = Field(max_length=100, description="The operation's name, as the index says it.")
+    operation: str = Field(
+        max_length=100, description="The operation's name, as the index says it.", examples=["inventory.product.update"]
+    )
 
 
 class RecordRead(Schema):
     """The read that names the record a datum takes."""
 
-    read: str
+    read: str = Field(description="The read, by its operation's name.", examples=["inventory.product.get"])
     param: str = Field(description="The datum of the read that takes the value.")
     name: list[str] = Field(description="The data of its answer that name the record: the first one that is not empty.")
     within: list[str] = Field(description="The data beside this one the read takes too.")
@@ -63,8 +67,8 @@ class RecordRead(Schema):
 class CurrencyRead(Schema):
     """Where the currency of the amounts beside a datum is: in its record or, with no read, in the datum itself."""
 
-    read: str
-    param: str
+    read: str = Field(description="The read, by its operation's name; empty when the datum itself is the currency.")
+    param: str = Field(description="The datum of the read that takes the value.")
     code: str = Field(description="The datum of the read's answer that is the currency.")
 
 
@@ -76,17 +80,25 @@ class DatumWords(Schema):
     number: bool = Field(description="A figure that may carry decimals.")
     secret: bool = Field(description="Never to be shown.")
     options: dict[str, str] = Field(description="The name of each value of a closed list, by its code.")
-    refers: RecordRead | None
-    currency: CurrencyRead | None
+    refers: RecordRead | None = Field(description="The read that names the record it takes; null for no record.")
+    currency: CurrencyRead | None = Field(description="Where the currency of its amounts is; null: the business's.")
     fields: dict[str, DatumWords] = Field(description="The data of an object, by their names.")
 
 
 class OperationNameIn(Schema):
     """A datum of an operation that names a record, and its value."""
 
-    operation: str = Field(max_length=100, description="The operation's name, as the index says it.")
-    datum: str = Field(max_length=200, description="The datum, by its path in the data: `payments.method`.")
-    value: str = Field(max_length=500, description="What the datum says of the record: its id, its number or its name.")
+    operation: str = Field(
+        max_length=100, description="The operation's name, as the index says it.", examples=["sale.sale.refund"]
+    )
+    datum: str = Field(
+        max_length=200, description="The datum, by its path in the data: `payments.method`.", examples=["sale_id"]
+    )
+    value: str = Field(
+        max_length=500,
+        description="What the datum says of the record: its id, its number or its name.",
+        examples=["0190fbe5-9a01-7bc3-8d45-f60718293a4b"],
+    )
     beside: Json[dict[str, str | int | float | bool | None]] = Field(
         default_factory=dict,
         description="The data of its own object, as JSON: the ones its record is read with, as its words say.",
@@ -94,18 +106,24 @@ class OperationNameIn(Schema):
 
 
 class OperationNameOut(Schema):
-    name: str | None = Field(description="The record's name, as the person reads it; none when it cannot be read.")
+    name: str | None = Field(
+        description="The record's name, as the person reads it; none when it cannot be read.", examples=["20261014-0007"]
+    )
 
 
 class BusinessMoney(Schema):
-    currency: str = Field(description="The ISO 4217 code of the business's currency.")
-    decimals: int = Field(description="How many decimals its amounts carry.")
+    currency: str = Field(description="The ISO 4217 code of the business's currency.", examples=["EUR"])
+    decimals: int = Field(description="How many decimals its amounts carry.", examples=[2])
 
 
 class OperationWordsOut(Schema):
-    risk: Literal["normal", "high"] = Field(description="High when its app declares it dangerous: the person types to confirm it.")
+    risk: Literal["normal", "high"] = Field(
+        description="High when its app declares it dangerous: the person types to confirm it."
+    )
     fields: dict[str, DatumWords] = Field(description="Each datum the operation takes, by its name.")
-    money: BusinessMoney = Field(description="The business's currency, which its amounts are said in unless a datum names another.")
+    money: BusinessMoney = Field(
+        description="The business's currency, which its amounts are said in unless a datum names another."
+    )
 
 
 class OperationReachIn(Schema):
@@ -119,14 +137,21 @@ class OperationReachOut(Schema):
             " empty for a caller that is no person of the business."
         )
     )
-    denied: list[str] = Field(description="Those writes, by name: the page shows no card for one.")
+    denied: list[str] = Field(
+        description="Those writes, by name: the page shows no card for one.", examples=[["sale.sale.refund"]]
+    )
 
 
 class OperationPreviewIn(Schema):
     """A write and the data it would be sent with."""
 
-    operation: str = Field(max_length=100, description="The operation's name, as the index says it.")
-    input: Json[dict[str, Any]] = Field(description="The data the write would be sent with, as JSON.")
+    operation: str = Field(
+        max_length=100, description="The operation's name, as the index says it.", examples=["inventory.product.delete"]
+    )
+    input: Json[dict[str, Any]] = Field(
+        description="The data the write would be sent with, as JSON.",
+        examples=['{"id": "0190fbe5-9a01-7bc3-8d45-f60718293a4b"}'],
+    )
 
 
 class OperationPreviewOut(Schema):

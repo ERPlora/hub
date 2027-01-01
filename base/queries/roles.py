@@ -61,7 +61,10 @@ ROLE_NOT_FOUND = _("This role does not exist in this business.")
     ),
 )
 def role_list(ctx: OperationContext, data: RoleListIn) -> dict:
-    """Employees › Roles: erplora.com's, from the top, and the business's own by their name."""
+    """The business's roles: erplora.com's basic ones from the top, then the business's own by name. Each with how many
+    people hold it and how many permissions it gives.
+
+    Filtered by a text. What each role allows, permission by permission, comes from base.role.detail."""
     members, on, ruling = members_by_role(ctx.scope), configs_on(ctx.scope), ruling_key(ctx)
     own = sorted(BusinessRole.objects.all(), key=lambda role: role.name.casefold())
     with translation.override(ctx.language):
@@ -95,7 +98,10 @@ def role_list(ctx: OperationContext, data: RoleListIn) -> dict:
     ),
 )
 def role_detail(ctx: OperationContext, data: RoleDetailIn) -> dict:
-    """Employees › Roles › What it allows: one role, read only; its panels from the ``offset``-th on."""
+    """What one role allows, app by app: each permission in business words, whether the role does it, needs a manager's
+    approval or not at all. Also what is still to review. Read only.
+
+    With offset, the apps from that one on."""
     with translation.override(ctx.language):
         basic = basic_role(data.role)
         on = configs_on(ctx.scope)

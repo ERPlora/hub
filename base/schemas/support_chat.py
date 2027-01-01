@@ -26,36 +26,53 @@ class SupportFileIn(Schema):
 class SupportSendIn(Schema):
     """A message to ERPlora's support: words, files or both. The account, the business and the browser go with it."""
 
-    text: str = Field("", max_length=MAX_TEXT, title=gettext_noop("Message"))
+    text: str = Field(
+        "",
+        max_length=MAX_TEXT,
+        title=gettext_noop("Message"),
+        description="What the person writes to support.",
+        examples=["Hola, ¿cómo cambio el IVA de las bebidas?"],
+    )
     #: Up to five files of any type, 20 MB in all. Out of the schema, so out of the assistant's tool: they are attached on
     #: the Support screen, and a model would make up their base64.
     attachments: SkipJsonSchema[list[SupportFileIn]] = Field(
         default_factory=list, max_length=MAX_FILES, title=gettext_noop("Attached files")
     )
-    #: The hub's screen the person was on, as the SPA's router knew it.
-    page: str | None = Field(None, max_length=500, title=gettext_noop("Screen"))
+    page: str | None = Field(
+        None,
+        max_length=500,
+        title=gettext_noop("Screen"),
+        description="The screen the person was on.",
+        examples=["/inventory/products"],
+    )
 
 
 class SupportAttachmentOut(Schema):
-    id: UUID
-    name: str
-    content_type: str
-    size: int = Field(description="Its bytes.")
+    id: UUID = Field(description="The file's id, to download it.", examples=["0190fd18-cd34-7ef6-9078-293a4b5c6d7e"])
+    name: str = Field(description="Its name.", examples=["captura-ticket.png"])
+    content_type: str = Field(description="Its type.", examples=["image/png"])
+    size: int = Field(description="Its bytes.", examples=[84211])
 
 
 class SupportMessageOut(Schema):
-    id: UUID
+    id: UUID = Field(description="The message's id.", examples=["0190fd07-bc23-7de5-8f67-18293a4b5c6d"])
     author: Literal["customer", "agent"] = Field(
-        description="«agent» is ERPlora's support.", json_schema_extra={"choices_of": "support_author"}
+        description="«agent» is ERPlora's support.",
+        examples=["agent"],
+        json_schema_extra={"choices_of": "support_author"},
     )
-    author_name: PersonName
-    text: str
-    created_at: dt.datetime
-    attachments: list[SupportAttachmentOut]
+    author_name: PersonName = Field(description="Who wrote it, by name.", examples=["Ana de ERPlora"])
+    text: str = Field(description="What it says.", examples=["Hola, Manolo: lo miramos ahora mismo."])
+    created_at: dt.datetime = Field(description="When it was written, ISO 8601 with its UTC offset.")
+    attachments: list[SupportAttachmentOut] = Field(description="Its files.")
 
 
 class SupportMessagesIn(Schema):
-    before: UUID | None = Field(None, description="The messages before this one, to read further back.")
+    before: UUID | None = Field(
+        None,
+        description="The messages before this one, to read further back.",
+        examples=["0190fd07-bc23-7de5-8f67-18293a4b5c6d"],
+    )
 
 
 class SupportMessagesOut(Schema):
@@ -72,19 +89,21 @@ class SupportUnreadIn(Schema):
 
 
 class SupportUnreadOut(Schema):
-    count: int
+    count: int = Field(description="Answers of support the person has not read.", examples=[1])
     last_message_id: UUID | None = Field(description="The last answer told, read or not: another one, another id.")
-    last_message_at: dt.datetime | None
+    last_message_at: dt.datetime | None = Field(description="When that answer came, ISO 8601; null without one.")
 
 
 class SupportAttachmentIn(Schema):
-    id: UUID
+    id: UUID = Field(
+        description="The file's id, as its message gives it.", examples=["0190fd18-cd34-7ef6-9078-293a4b5c6d7e"]
+    )
 
 
 class SupportAttachmentFileOut(Schema):
-    name: str
-    content_type: str
-    content_base64: str
+    name: str = Field(description="Its name.", examples=["captura-ticket.png"])
+    content_type: str = Field(description="Its type.", examples=["image/png"])
+    content_base64: str = Field(description="The file, in base64.")
 
 
 class SupportReceiveIn(Schema):

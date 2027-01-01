@@ -65,12 +65,11 @@ def same_name(typed: str, name: str) -> bool:
     ),
 )
 def hub_reset(ctx: OperationContext, data: HubResetIn) -> dict:
-    """The plan of what each app would lose, or the reset of the apps chosen asked, with the business's name typed:
-    a copy of its database first, by the worker, and only then the sections emptied («The reset of a business»,
-    below).
+    """Empties the data of the apps chosen, with the business's name typed to confirm: the business's database is copied
+    first, and only then the sections are emptied. With dry_run, only the plan of what each app would lose.
 
-    Without a bucket for its copy it is unavailable (503); while one runs, a second one waits for it (409). ERPlora's own
-    hub is never emptied (409)."""
+    Unavailable (503) when there is nowhere to keep the copy; refused (409) while another reset runs, and always for
+    ERPlora's own business. How it went is read with base.hub.dumps."""
     from base.tenancy import dumps
 
     with translation.override(ctx.language):

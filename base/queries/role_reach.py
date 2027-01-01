@@ -49,7 +49,8 @@ FIGURES = (
     ai=Hidden(reason="system"),
 )
 def operation_reach(ctx: OperationContext, data: OperationReachIn) -> dict:
-    """Whom the assistant serves and the writes of the apps on that their role does not let them run, by who can."""
+    """What the role of the person who asks does not let them run: the writes of the apps on they may not do, with who
+    of the business can, in a sentence and by name."""
     return reach(ctx)
 
 
