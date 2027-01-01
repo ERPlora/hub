@@ -100,7 +100,7 @@ const blocks = useLive(
   computed(() => ({ ...range.value, limit: 100 })),
 );
 /** The day's appointments or blocks are on their way: the grid says so, and paints only what is of its day meanwhile. */
-const rangeLoading = computed(() => list.status.value === 'loading' || blocks.status.value === 'loading');
+const rangeLoading = computed(() => list.pending.value || blocks.pending.value);
 const { data: toConfirm } = useLive('appointment.appointment.count_to_confirm', {});
 /** The business's hours of the range (Schedules): the day grid shades what is closed. */
 const hours = useLive('schedule.hours.for_range', range);
@@ -323,7 +323,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
       :list-query="{ operation: 'appointment.appointment.list', params: listParams }"
       :can-add="canAdd"
       :can-delete="canDelete"
-      :loading="list.status.value === 'loading'"
+      :loading="list.pending.value"
       :error="listError"
       :with-day="span === 'week'"
       :empty-message="span === 'week' ? $t('appointment.list.emptyWeek') : undefined"
@@ -336,7 +336,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
 
     <template v-else-if="view === 'staff'">
       <div
-        v-if="lanes.status.value === 'loading' && !lanes.data.value"
+        v-if="lanes.pending.value && !lanes.data.value"
         class="agenda__state"
         data-testid="appointment-agenda-lanes-loading"
       >

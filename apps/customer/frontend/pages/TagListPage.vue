@@ -47,7 +47,7 @@ const query = computed(
     }) as TagListIn,
 );
 const tableLink = listLink('customer.tag.list', () => query.value);
-const { data: result, status, error, refresh } = useLiveList('customer.tag.list', () => query.value, () => list.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('customer.tag.list', () => query.value, () => list.windows.value);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
 const columns = computed<DataTableColumn<TagRow>[]>(() => [
@@ -123,7 +123,7 @@ const { actions, record, shown: editing, open: formOpen, show: edit, create, del
       :sort="list.sort.value"
       :sort-dir="list.dir.value"
       :entity-label="{ one: $t('customer.tags.entity.one'), many: $t('customer.tags.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' ? error?.message : undefined"
       :addable="canConfigure"
       :actions="actions"

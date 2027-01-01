@@ -4,7 +4,7 @@ each the rows the list keeps under its status, so pressing a figure shows what i
 from django.db.models import Count, Sum
 from django.db.models.functions import Coalesce
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.expense.models import Expense
 from apps.expense.queries.expenses import VIEW, listed
@@ -22,10 +22,10 @@ FIGURES = {"spent": Expense.Status.CONFIRMED, "unpaid": UNPAID, "overdue": OVERD
     permission=VIEW,
     input=ExpenseFiltersIn,
     output=ExpenseTotalsOut,
-    # The strip over the list; the assistant reads what is spent and owed in the balance.
-    ai=INTERNAL,
 )
 def list_totals(ctx: OperationContext, params: ExpenseFiltersIn) -> dict:
+    """What the expenses of a search add up to, in cents: the confirmed ones, those of them still to pay and those overdue,
+    and how many each is; searched and filtered as the list of expenses."""
     sums = {}
     for figure, status in FIGURES.items():
         kept = status_filter(status)

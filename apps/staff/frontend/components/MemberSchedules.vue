@@ -32,7 +32,7 @@ const t = useT();
 const locale = useLocale();
 const canManage = computed(() => session.can('staff.manage_settings'));
 
-const { data: result, status, error, refresh } = useLive('staff.schedule.list', () => ({ member_id: props.memberId, limit: 100 }));
+const { data: result, status, pending, error, refresh } = useLive('staff.schedule.list', () => ({ member_id: props.memberId, limit: 100 }));
 const blocked = computed(() => blockingError(error.value));
 /** Whether the member has a default schedule: a new one is not proposed as «Default» then. */
 const hasDefault = computed(() => (result.value?.rows ?? []).some((schedule) => schedule.is_default));
@@ -139,7 +139,7 @@ async function remove(): Promise<void> {
     fill
     :rows="result?.rows ?? []"
     :entity-label="{ one: $t('staff.schedules.entity.one'), many: $t('staff.schedules.entity.many') }"
-    :loading="status === 'loading'"
+    :loading="pending"
     :error="status === 'error' && !blocked ? error?.message : undefined"
     :addable="canManage"
     :row-clickable="canManage"

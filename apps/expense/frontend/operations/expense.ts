@@ -173,8 +173,16 @@ declare module '@erplora/ui/sdk' {
     'expense.expense.get': { input: { id: string }; output: ExpenseDetail };
     'expense.expense.statuses': { input: { ids: string[] }; output: ExpenseStatuses };
     'expense.expense.file': {
-      input: { id: string; inline?: boolean };
-      output: { name: string; content_type: string; size: number; preview: PreviewKind; key: string };
+      input: { id: string; inline?: boolean; content?: boolean };
+      output: {
+        name: string;
+        content_type: string;
+        size: number;
+        preview: PreviewKind;
+        key: string;
+        filename: string;
+        content_base64: string;
+      };
     };
     'expense.expense.upload': {
       input: { name: string; content_base64: string };

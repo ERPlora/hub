@@ -3,8 +3,8 @@
 // SERVER's to say: `tax.rule.parent_candidates` answers with the predicate `tax.rule.create` checks
 // (the same country, region and category, whatever the dates — a root starting in 2027 too —, one that
 // charges no tax only for a component at 0 %). Nothing is asked until the country and the category are
-// chosen; a rate still being typed is not sent (the server then reads it as one that charges tax). With no
-// root to offer the box is off and says why under itself, once the server has answered.
+// chosen; a rate or a region still being typed is not sent (the server then reads one that charges tax, or the
+// whole country). With no root to offer the box is off and says why under itself, once the server has answered.
 import { type UseLive, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, type EffectScope, effectScope, onScopeDispose, shallowRef, watch } from 'vue';
@@ -30,13 +30,16 @@ const locale = useLocale();
 
 /** A rate the server can read: 0 to 100, up to two decimals. */
 const RATE = /^\d{1,3}(\.\d{1,2})?$/;
+/** A whole ISO 3166-2 code (ES-CN): the Region box tells each key, and «E» or «ES-» would be asked and refused. */
+const REGION = /^[A-Z]{2}-[A-Z0-9]{1,3}$/i;
 
 const slot = computed<RuleParentIn | null>(() => {
   if (!props.country || !props.category) return null;
   const rate = props.rate.trim();
+  const region = props.region.trim();
   return {
     country_code: props.country,
-    region_code: props.region.trim() || undefined,
+    region_code: REGION.test(region) ? region : undefined,
     tax_category_key: props.category,
     rate_pct: RATE.test(rate) && Number(rate) <= 100 ? rate : undefined,
     limit: 50,

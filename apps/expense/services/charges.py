@@ -2,21 +2,17 @@
 expense already in Expenses; says it needs none, or that it does after all; or lets go of an expense that is not its
 own, never offered to it again. Each change looks for matches again, since an expense let go may suit another charge."""
 
-from django.utils import translation
-from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.expense import events
 from apps.expense.models import BankCharge, BankChargeRejection, Expense
 from apps.expense.queries.bank import MANAGE_BANK, charge_row, find_charge
+from apps.expense.queries.card_records import refuse_taken
 from apps.expense.queries.expenses import find_expense
 from apps.expense.schemas.bank import ChargeLinkIn, ChargeOut, ChargeRefIn, ChargeUploadIn, ChargeUploadOut
 from apps.expense.services import matching, uploads
-
-INVOICE_TAKEN = _("That invoice already goes with another charge.")
 
 
 def _changed(ctx: OperationContext, charge: BankCharge) -> dict:
@@ -34,7 +30,11 @@ def _changed(ctx: OperationContext, charge: BankCharge) -> dict:
     input=ChargeRefIn,
     output=ChargeOut,
     expose_api=True,
-    ai=INTERNAL,
+    ai={
+        "description": "Notes that a bank debit, by its id, comes with no invoice: a bank fee, a tax, a payroll, a transfer. "
+        "If it went with an expense, it lets go of it.",
+        "check": "expense.charge.get",
+    },
 )
 def mark_not_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
     charge = find_charge(data.id, lock=True)
@@ -51,7 +51,11 @@ def mark_not_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
     input=ChargeRefIn,
     output=ChargeOut,
     expose_api=True,
-    ai=INTERNAL,
+    ai={
+        "description": "Takes back that a bank debit, by its id, comes with no invoice: it looks for its expense again and, "
+        "without one, it lacks its invoice.",
+        "check": "expense.charge.get",
+    },
 )
 def mark_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
     charge = find_charge(data.id, lock=True)
@@ -67,7 +71,11 @@ def mark_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
     input=ChargeRefIn,
     output=ChargeOut,
     expose_api=True,
-    ai=INTERNAL,
+    ai={
+        "description": "Lets go of the expense tied to a bank debit, by the debit's id, because it is not its own: it is never "
+        "offered for that debit again. The expense stays in Expenses.",
+        "check": "expense.charge.get",
+    },
 )
 def unmatch(ctx: OperationContext, data: ChargeRefIn) -> dict:
     charge = find_charge(data.id, lock=True)
@@ -86,7 +94,11 @@ def unmatch(ctx: OperationContext, data: ChargeRefIn) -> dict:
     input=ChargeUploadIn,
     output=ChargeUploadOut,
     expose_api=True,
-    ai=INTERNAL,
+    ai={
+        "description": "Adds the invoice of a bank debit, by the debit's id, from its PDF or its photo: it becomes an expense, "
+        "already paid, tied to that debit, and is read to be reviewed.",
+        "check": "expense.charge.get",
+    },
 )
 def upload_invoice(ctx: OperationContext, data: ChargeUploadIn) -> dict:
     charge = find_charge(data.id, lock=True)
@@ -102,7 +114,11 @@ def upload_invoice(ctx: OperationContext, data: ChargeUploadIn) -> dict:
     input=ChargeLinkIn,
     output=ChargeOut,
     expose_api=True,
-    ai=INTERNAL,
+    ai={
+        "description": "Ties a bank debit to an expense already in Expenses, by both ids, when the Hub did not pair them; "
+        "`expense__charge__candidates` gives the expenses it can go with. The expense counts as paid.",
+        "check": "expense.charge.link_check",
+    },
 )
 def link(ctx: OperationContext, data: ChargeLinkIn) -> dict:
     charge = find_charge(data.id, lock=True)
@@ -111,9 +127,7 @@ def link(ctx: OperationContext, data: ChargeLinkIn) -> dict:
 
 def _tie(ctx: OperationContext, charge: BankCharge, expense: Expense) -> dict:
     """Ties ``charge`` with ``expense`` as a pair the person made, which pays the expense as a matching would."""
-    if BankCharge.objects.filter(expense=expense).exclude(pk=charge.pk).exists():
-        with translation.override(ctx.language):
-            raise Conflict(str(INVOICE_TAKEN), code="expense.invoice_taken")
+    refuse_taken(ctx, charge, expense)
     BankChargeRejection.objects.filter(charge=charge, expense=expense).delete()
     if charge.expense_id != expense.pk:
         matching.unpay(ctx, charge)

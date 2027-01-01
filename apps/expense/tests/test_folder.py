@@ -54,7 +54,7 @@ def test_a_document_downloads_with_the_name_it_has_in_the_folder():
         status="confirmed", supplier_name="Hornos San Vicente, S.L.", number="", file_key="expense/a.pdf"
     )
     [shown] = folder("2026/invoices").files
-    downloaded = run("expense.expense.file", {"id": str(expense.id)})
+    downloaded = run("expense.expense.file", {"id": str(expense.id), "content": False})
     assert shown.name == downloaded.name == "2026-03-14 Hornos San Vicente, S.L.pdf"
 
 

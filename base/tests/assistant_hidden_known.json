@@ -86,28 +86,6 @@
     "email_inbox.message.retry",
     "email_inbox.message.send"
   ],
-  "expense": [
-    "expense.balance.payable",
-    "expense.charge.candidates",
-    "expense.charge.link",
-    "expense.charge.list",
-    "expense.charge.mark_needed",
-    "expense.charge.mark_not_needed",
-    "expense.charge.summary",
-    "expense.charge.unmatch",
-    "expense.charge.upload_invoice",
-    "expense.expense.file",
-    "expense.expense.statuses",
-    "expense.expense.totals",
-    "expense.expense.upload",
-    "expense.folder.list",
-    "expense.reading.retry",
-    "expense.settings.get",
-    "expense.statement.delete",
-    "expense.statement.import",
-    "expense.statement.list",
-    "expense.statement.upload"
-  ],
   "flow": [
     "flow.question.count_pending",
     "flow.question.notices",
