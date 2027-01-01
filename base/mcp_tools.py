@@ -11,7 +11,7 @@ from live.operations import registry
 from mcp.types import Tool, ToolAnnotations
 
 from base import api_actions, api_docs
-from base.operations_told import plain
+from base.operations_told import plain_input
 
 #: How many tools ``tools/list`` tells at once.
 PAGE_SIZE = 100
@@ -81,7 +81,7 @@ def _input_schema(route: dict, schemas: dict) -> dict:
             "required": [parameter["name"] for parameter in parameters if parameter.get("required")],
         }
     used = api_docs.schemas_used(taken, schemas)
-    return _pointing_inside(plain({**taken, "$defs": used} if used else taken))
+    return _pointing_inside(plain_input({**taken, "$defs": used} if used else taken))
 
 
 def _pointing_inside(schema: object) -> object:

@@ -13,7 +13,7 @@ from django.utils.translation import gettext
 from live.context import OperationContext, Scope
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError, PermissionDenied, signed_out
 from live.meta import declared_permissions
-from live.operations import AI, atomic, operation
+from live.operations import AI, Hidden, atomic, operation
 from live.outbox import record_event
 
 from base import api_actions, api_keys, events, queries
@@ -130,24 +130,7 @@ def api_key_rotate(ctx: OperationContext, data: ApiKeyIdIn) -> dict:
     permission=ADMINISTER_HUB,
     input=ApiKeyIdIn,
     output=ApiKeyRevokeOut,
-    ai=AI(
-        description=(
-            "Revokes an API key: any system using it loses access at once, for good. The key stays listed as revoked."
-        ),
-        risk="high",
-        asks={
-            "en": (
-                "revoke the old Shopify key",
-                "cut off the key the accountant was using",
-                "kill that API key, it leaked",
-            ),
-            "es": (
-                "revoca la clave de la tienda online",
-                "córtale el acceso a la clave de la gestoría",
-                "anula esa clave de API, se ha filtrado",
-            ),
-        },
-    ),
+    ai=Hidden(reason="secret", risk="high"),
 )
 def api_key_revoke(ctx: OperationContext, data: ApiKeyIdIn) -> dict:
     """«Revoke»: at once and for good; the key is kept, for the record."""

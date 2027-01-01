@@ -3843,8 +3843,68 @@ msgctxt "card datum"
 msgid "Empty"
 msgstr "Vacío"
 
+msgid "Badge"
+msgstr "Tarjeta de acceso"
+
+msgid "What is wrong with it"
+msgstr "Qué le pasa"
+
+msgid "Comment"
+msgstr "Comentario"
+
+msgid "New PIN"
+msgstr "PIN nuevo"
+
+msgid "Current PIN"
+msgstr "PIN actual"
+
+msgid "Reason"
+msgstr "Motivo"
+
+msgid "Photo"
+msgstr "Foto"
+
+msgid "Image"
+msgstr "Imagen"
+
+msgid "Filters"
+msgstr "Filtros"
+
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Only say what it would do"
+msgstr "Solo decir lo que haría"
+
+msgctxt "assistant report"
+msgid "It is wrong"
+msgstr "Es incorrecta"
+
+msgctxt "assistant report"
+msgid "It is harmful or offensive"
+msgstr "Es dañina u ofensiva"
+
+msgctxt "assistant report"
+msgid "It did not do what I asked"
+msgstr "No hace lo que pedí"
+
+msgctxt "assistant report"
+msgid "Something else"
+msgstr "Otra cosa"
+
+msgctxt "erplora.com page"
+msgid "The business's plan"
+msgstr "El plan del negocio"
+
+msgctxt "erplora.com page"
+msgid "The business"
+msgstr "El negocio"
+
 msgid "Last entry"
 msgstr "Última entrada"
 
 msgid "last activity"
 msgstr "última actividad"
+
+msgid "Data"
+msgstr "Datos"

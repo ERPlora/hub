@@ -59,6 +59,15 @@ async function listOf(items: unknown[], words: DatumWords | undefined, at: Place
   return said.join(said.some((item) => item.includes(',')) ? '; ' : ', ');
 }
 
+/** The words an object is said with: those of the operation the datum beside it names (the data a step sends), else its
+ *  own. */
+async function objectWords(words: DatumWords | undefined, at: Place): Promise<CardWords & { path?: string }> {
+  const operation = words?.input_of ? at.beside[words.input_of] : undefined;
+  const told = typeof operation === 'string' ? await at.read('base.operation.words', { operation }) : undefined;
+  const fields = told?.fields as CardWords['fields'] | undefined;
+  return fields && typeof operation === 'string' ? { ...at, operation, fields, path: undefined } : { ...at, fields: words?.fields ?? {} };
+}
+
 async function valueOf(value: unknown, words: DatumWords | undefined, at: Place): Promise<string> {
   if (typeof value === 'boolean') return yesOrNo(value);
   if (typeof value === 'string' || typeof value === 'number') {
@@ -66,7 +75,7 @@ async function valueOf(value: unknown, words: DatumWords | undefined, at: Place)
     return (said ?? textOf(String(value), at.zone)) || '—';
   }
   if (Array.isArray(value)) return (await listOf(value, words, at)) || '—';
-  return (await linesOf((value ?? {}) as CardOf['input'], { ...at, fields: words?.fields ?? {} })).join(' · ') || '—';
+  return (await linesOf((value ?? {}) as CardOf['input'], await objectWords(words, at))).join(' · ') || '—';
 }
 
 /** `guest_phone` → `Guest phone`: a datum its operation has no words for. */
@@ -77,12 +86,13 @@ function nameOf(field: string): string {
 
 const given = (value: unknown) => value !== undefined && value !== null && value !== '';
 
-/** Each datum of `input`, by its label and its value; a record another datum of `input` names instead, not at all. `at`
- *  has the path of `input` when it is the object of a datum. */
+/** Each datum of `input`, by its label and its value; a record another datum of `input` names instead, the key of an
+ *  attempt and a datum of the system, not at all. `at` has the path of `input` when it is the object of a datum. */
 async function dataOf(input: CardOf['input'], at: CardWords & { path?: string }): Promise<AssistantField[]> {
   const place = { ...at, money: await moneyOf(input, at), beside: input };
   const words = (name: string) => (Object.hasOwn(at.fields, name) ? at.fields[name] : undefined);
-  const shown = Object.entries(input).filter(([name]) => !words(name)?.refers?.unless.some((other) => given(input[other])));
+  const unseen = (name: string) => words(name)?.hidden || words(name)?.refers?.unless.some((other) => given(input[other]));
+  const shown = Object.entries(input).filter(([name]) => !unseen(name));
   return Promise.all(
     shown.map(async ([name, value]) => {
       const path = at.path ? `${at.path}.${name}` : name;

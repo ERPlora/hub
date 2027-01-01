@@ -6,7 +6,7 @@ import pytest
 from django.apps import apps
 from django.utils import translation
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
-from live.operations import INTERNAL, registry
+from live.operations import INTERNAL, Hidden, registry
 
 from apps.flow import assistant_card
 from base import assistant
@@ -17,6 +17,7 @@ from base.tests import help_videos
 PERMISSIONS = ["flow.view", "flow.manage", "flow.answer", "flow.answer_manager"]
 QUERIES = {
     "flow.operation.get",
+    "flow.event.get",
     "flow.flow.list",
     "flow.flow.detail",
     "flow.flow.status",
@@ -107,10 +108,10 @@ SYSTEM = {
     "flow.question.next_expiry",
     "flow.run.next_prune",
 }
-# Only the assistant's card reads them, a grant's for its permissions, a create's or a change's to check its calls
+# Only the assistant's card reads them, a grant's for its permissions and a new automation's for what starts it, a create's or a change's to check its calls
 # first, a ready-made automation's to name it and say what it does and may do, and the automation built from one, which
 # turning it off, restoring it and repairing it act on: no route, API key or assistant tool.
-CARD_ONLY = {"flow.operation.get", "flow.flow.check", "flow.recipe.get", "flow.recipe.automation"}
+CARD_ONLY = {"flow.operation.get", "flow.event.get", "flow.flow.check", "flow.recipe.get", "flow.recipe.automation"}
 
 # The bell's count and the device's notices of what waits for the person's answer (FLOW-F40): neither a route nor a tool.
 NOTICE_ONLY = {"flow.question.count_pending", "flow.question.notices"}
@@ -279,10 +280,17 @@ def declared_for_the_assistant(name: str, op) -> set[str]:
     return expected
 
 
+#: What a person does on its screen and the assistant never does, with why.
+HIDDEN = {"flow.secret.delete": Hidden(reason="secret", risk="high")}
+
+
 def test_every_operation_tells_the_assistant_what_it_does(flow_operations):
     for name, op in flow_operations.items():
         if name in CARD_ONLY | NOTICE_ONLY:
             assert op.ai is INTERNAL and op.expose_api is False, name
+            continue
+        if name in HIDDEN:
+            assert op.ai == HIDDEN[name], name
             continue
         assert isinstance(op.ai, dict), name
         assert str(op.ai.get("description", "")).strip(), name
@@ -292,9 +300,8 @@ def test_every_operation_tells_the_assistant_what_it_does(flow_operations):
 
 
 def test_the_high_risk_commands(flow_operations):
-    assert {
-        name for name, op in flow_operations.items() if isinstance(op.ai, dict) and op.ai.get("risk") == "high"
-    } == HIGH_RISK
+    declared = {name: op.ai.get("risk") if isinstance(op.ai, dict) else getattr(op.ai, "risk", None) for name, op in flow_operations.items()}
+    assert {name for name, risk in declared.items() if risk == "high"} == HIGH_RISK
 
 
 def test_every_input_field_is_described_for_the_assistant(flow_operations):

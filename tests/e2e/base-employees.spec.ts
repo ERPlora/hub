@@ -175,14 +175,9 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await expect(apiEntry).toHaveCount(0);
     await testid(page, 'api-docs-toggle').click();
     await expect(apiEntry).toHaveCount(1);
-    // The connection for AI assistants has its own switch, and on it gives its address to copy.
-    await testid(page, 'mcp-toggle').click();
-    await expect(testid(page, 'mcp-address-url')).toHaveText(`${A}/api/mcp`);
-    await testid(page, 'mcp-address-copy').scrollIntoViewIfNeeded();
     await snap(page, 'BASE-G100', width);
     await testid(page, 'api-docs-open').click();
     await expect(page).toHaveURL(/\/api-docs$/);
-    await expect(testid(page, 'api-docs-mcp')).toContainText(`${A}/api/mcp`);
     await expect(shown(page).locator('[data-testid="api-docs-section"]').first()).toBeVisible();
     const route = shown(page).locator('[data-testid="api-docs-route"]').first();
     await route.locator('summary').click();

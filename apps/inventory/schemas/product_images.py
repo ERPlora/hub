@@ -27,7 +27,7 @@ class ProductImageIn(ProductRefIn):
 
 
 class ProductImageUploadIn(ProductRefIn):
-    data_base64: str = Field(
+    data_base64: str = Field(title=gettext_noop("Photo"),
         max_length=MAX_UPLOAD_BASE64,
         description="The photo, a JPG, PNG or WebP of 2 MB at most, in base64; it is kept as a 512 × 512 WebP.",
     )

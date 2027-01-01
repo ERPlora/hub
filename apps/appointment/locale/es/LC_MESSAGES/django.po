@@ -806,3 +806,6 @@ msgstr "Reservada"
 msgctxt "appointment notice"
 msgid "Cancelled"
 msgstr "Cancelada"
+
+msgid "Until"
+msgstr "Hasta"

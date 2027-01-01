@@ -8,6 +8,7 @@ from live.meta import BellCounter, Category, Help, LiveAppConfig, Nav, Widget
 from apps.expense.events import EXPENSE_EVENTS, SETTINGS_UPDATED
 from apps.invoice.events import INVOICE_EVENTS
 from apps.invoice.revenue_periods import PERIOD_NAMES
+from base.custom_fields import CustomFieldEntity
 
 
 class ExpenseConfig(LiveAppConfig):
@@ -41,6 +42,8 @@ class ExpenseConfig(LiveAppConfig):
     # The income and the output VAT of the balance are Invoicing's.
     requires = ["invoice"]
     default_auto_field = "django.db.models.BigAutoField"
+    # A supplier does not travel in an export, so neither do its values: only the fields.
+    custom_field_entities = (CustomFieldEntity("Supplier", _("Suppliers")),)
     # None of its rows travels in an export of the business: what was received and confirmed, and the register counter.
     blueprint_stays = {
         "Supplier": "history",

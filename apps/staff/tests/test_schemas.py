@@ -26,6 +26,7 @@ from apps.staff.schemas.members import (
     MemberIn,
     MemberListIn,
     MemberMineOut,
+    MemberRecordOut,
     MemberOut,
     MemberRowOut,
     MemberPage,
@@ -146,6 +147,7 @@ def test_member_list_filters_and_sorts():
         "color": None,
         "user_id": None,
         "sort": "name",
+        "field_filters": [],
     }
     # A terminated record is never listed, so it is no filter either.
     assert invalid_fields(MemberListIn, status="terminated") == {"status"}
@@ -339,16 +341,18 @@ def test_member_outputs():
         "bio",
         "created_at",
         "updated_at",
+        "custom_fields",
     ]
     # Pay and HR notes travel only in the caller's own record and in the compensation sheet, and the hourly rate on the
     # directory's rows, to whoever holds the permission of the pay.
-    assert list(MemberRowOut.model_fields)[len(MemberOut.model_fields) :] == ["hourly_rate"]
+    assert list(MemberRowOut.model_fields)[len(MemberOut.model_fields) :] == ["field_values", "hourly_rate"]
     assert required_permission(MemberRowOut.model_fields["hourly_rate"]) == "staff.view_compensation"
     assert (
         "hourly_rate" not in MemberDetailOut.model_fields
         and "notes" not in MemberDetailOut.model_fields
     )
-    assert issubclass(MemberMineOut, MemberDetailOut)
+    # One's own record brings none of the business's own fields: they are for whoever manages the records.
+    assert issubclass(MemberMineOut, MemberRecordOut) and "custom_fields" not in MemberMineOut.model_fields
     assert list(MemberMineOut.model_fields)[-2:] == ["hourly_rate", "commission_rate"]
     assert MineOut(member=None).model_dump() == {"member": None}
     assert list(CompensationOut.model_fields) == [

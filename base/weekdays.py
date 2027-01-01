@@ -7,7 +7,7 @@ both, the assistant's card names the day («Viernes») instead of its number. A 
 them breaks them.
 """
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from babel.dates import get_day_names
 from django.utils.text import capfirst
@@ -18,9 +18,24 @@ from base.business import babel_locale
 
 #: A day of the week in a schema: one of its seven numbers. Declared as a closed list (``enum``) without making the
 #: check strict, so a query string's «4» is still read as 4.
-Weekday = Annotated[int, Field(ge=0, le=6, json_schema_extra={"enum": list(range(7))})]
+Weekday = Annotated[
+    int, Field(ge=0, le=6, description="0 = Monday … 6 = Sunday.", json_schema_extra={"enum": list(range(7))})
+]
 #: The same, numbered as ISO 8601 numbers the week: 1 = Monday … 7 = Sunday.
-IsoWeekday = Annotated[int, Field(ge=1, le=7, json_schema_extra={"enum": list(range(1, 8))})]
+IsoWeekday = Annotated[
+    int, Field(ge=1, le=7, description="1 = Monday … 7 = Sunday.", json_schema_extra={"enum": list(range(1, 8))})
+]
+
+
+def numbering(schema: dict) -> Literal["weekday", "iso_weekday"] | None:
+    """How the datum ``schema`` declares numbers the days of the week, as ``Weekday`` or as ``IsoWeekday``; none when it
+    is no day."""
+    match schema.get("enum"):
+        case [0, 1, 2, 3, 4, 5, 6]:
+            return "weekday"
+        case [1, 2, 3, 4, 5, 6, 7]:
+            return "iso_weekday"
+    return None
 
 
 def weekday_name(day: int, language: str | None = None) -> str:

@@ -68,7 +68,8 @@ export async function moneyOf(input: Data, { fields, money, read }: CardWords): 
   return typeof code === 'string' ? currencyOf(code.trim().toUpperCase()) : undefined;
 }
 
-function currencyOf(currency: string): Money | undefined {
+/** The currency of the code `currency` with its decimals; nothing when the code is none. */
+export function currencyOf(currency: string): Money | undefined {
   try {
     const { maximumFractionDigits } = new Intl.NumberFormat('en', { style: 'currency', currency, useGrouping: 'always' }).resolvedOptions();
     return { currency, decimals: maximumFractionDigits ?? 2 };

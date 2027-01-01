@@ -1719,19 +1719,11 @@
             }
           },
           "verifactu": {
-            "certificate": {
-              "remove": "Remove the certificate"
-            },
             "diagnostic": {
               "run": "Test the connection"
             },
             "test_invoice": {
               "create": "Create test invoice"
-            }
-          },
-          "whatsapp_inbox": {
-            "channel": {
-              "disconnect": "Disconnect the number"
             }
           },
           "website": {

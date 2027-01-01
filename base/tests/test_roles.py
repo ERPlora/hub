@@ -18,7 +18,7 @@ from base.roles import APPROVAL, OFF, ON
 from base.sensitive import DATA_PERMISSIONS
 from base.tenancy.tests.business import A, HOST, HUB_DB, in_business_a
 from base.tests.roles import a_role, held_by
-from base.tests.routes import bound_routes, spa_routes
+from base.tests.routes import bound_routes
 
 __all__ = ["in_business_a"]
 
@@ -302,12 +302,10 @@ class TestTheRolesOfTheBusiness:
 
 
 class TestHowItIsReached:
-    def test_its_route_is_the_one_the_spa_calls(self):
+    def test_base_api_binds_its_route(self):
         from base.api.people import router
 
-        route = ("GET", "/roles/detail", "base.role.detail")
-        assert route in bound_routes(router)
-        assert route in spa_routes("base.")
+        assert ("GET", "/roles/detail", "base.role.detail") in bound_routes(router)
 
     def test_it_follows_the_photo_the_apps_turned_on_or_off_and_the_roles_of_the_business(self):
         from live.live_registry import live_registry

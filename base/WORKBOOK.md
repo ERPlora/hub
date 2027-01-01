@@ -2706,7 +2706,7 @@ Implicados: BASE-F81, BASE-F83
 
 ### BASE-F78 Retirar el PIN a una persona
 Estado: hecho
-Actor: propietario, administrador, asistente
+Actor: propietario, administrador
 Pantalla: Ficha de una persona
 Pasos:
   1. En **Empleados › Personal**, toca a la persona: se abre su ficha.
@@ -2715,17 +2715,13 @@ Pasos:
      sigue entrando.». Confirma con «Retirar el PIN».
   4. Sale «PIN retirado.» y la ficha dice «Sin PIN: lo elige la propia persona en «Mi perfil» o la primera vez que
      entra en una caja.».
-  5. Por el asistente («quítale el PIN a Ana, que se le ha olvidado»): la tarjeta dice lo que se retira, con las
-     palabras del botón, y nombra a la persona una sola vez, la que encuentra por lo dicho y con su nombre completo, con
-     su correo en «Lo que va a pasar» («Retirar el PIN en Empleados. Revisa cada dato antes de seguir.» · «Correo:
-     ana@…» · «Persona: Ana García»). Se confirma escribiendo CONFIRMAR.
+  5. El asistente no retira un PIN: si se lo piden («quítale el PIN a Ana, que se le ha olvidado»), dice que se hace
+     en la ficha de la persona y da el enlace a **Empleados**.
 Entra: la persona.
 Sale: la persona sin PIN: desaparece de las caras de las cajas al momento. Evento `base.person.pin_removed`.
 Si falla: «No se pudo retirar el PIN.»; el acceso del propietario solo lo cambia el propietario: «Solo el
-propietario cambia el acceso del propietario.». Al asistente, si lo dicho vale para varias personas («Ana» coincide
-con varias personas: Ana García, Ana Pérez. Di cuál.) o para ninguna («Esa persona no está en este negocio.»), no
-sale tarjeta y pregunta cuál.
-Implicados: BASE-F81, BASE-F55
+propietario cambia el acceso del propietario.».
+Implicados: BASE-F81, BASE-F55, BASE-F98
 
 ### BASE-F79 Dar de alta la placa de una persona
 Estado: hecho
@@ -2752,18 +2748,17 @@ Implicados: BASE-F56, BASE-F81, BASE-F137
 
 ### BASE-F137 Retirar la placa de una persona
 Estado: hecho
-Actor: propietario, administrador, asistente
-Pantalla: Ficha de una persona; asistente
+Actor: propietario, administrador
+Pantalla: Ficha de una persona
 Pasos:
   1. En la ficha de una persona con placa, «Retirar la placa»: «Placa retirada.» y «Sin placa.». Esa tarjeta ya no abre
      la caja; su PIN y su cuenta siguen como estaban.
-  2. Con el asistente: «Luis ha perdido la tarjeta, quítale la placa». La tarjeta nombra a la persona que encuentra por
-     lo dicho, con su nombre completo («Persona: Luis Gómez»).
+  2. El asistente no retira una placa: si se lo piden («Luis ha perdido la tarjeta, quítale la placa»), dice que se hace
+     en la ficha de la persona y da el enlace a **Empleados**.
 Entra: la persona.
 Sale: la persona sin placa. Evento `base.person.badge_removed`.
-Si falla: «No se pudo retirar la placa.»; a quien no tiene placa, «Esta persona no tiene placa que quitar.». Al
-asistente, si lo dicho vale para varias personas o para ninguna, no sale tarjeta y pregunta cuál.
-Implicados: BASE-F79, BASE-F81
+Si falla: «No se pudo retirar la placa.»; a quien no tiene placa, «Esta persona no tiene placa que quitar.».
+Implicados: BASE-F79, BASE-F81, BASE-F98
 
 ### BASE-F80 Reincorporar a una persona que salió del negocio
 Estado: hecho
@@ -3198,6 +3193,7 @@ Implicados: BASE-F90, BASE-F146
 Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes · General
+Operaciones: `base.api_doc.settings`, `base.api_doc.settings_update`
 Pasos:
   1. En **Ajustes › General**, en la tarjeta de la documentación de la API, enciende «Conexión para asistentes de IA
      (MCP)». Viene apagado, se guarda al instante y debajo sale la dirección de la conexión, con su botón de copiar.
@@ -3603,9 +3599,8 @@ Pasos:
      Servicios. Revisa cada dato antes de seguir.», pone cada dato en su línea con su nombre en el idioma de la
      persona y pide «Para confirmar, escribe CONFIRMAR:».
   2. Si su app lo declara, la tarjeta dice antes, bajo «Lo que va a pasar», lo que la acción va a hacer, tal como su
-     app lo calcula para quien pregunta y con sus permisos. Por ejemplo, al quitar el PIN a alguien sale de quién es
-     («Nombre: …» y «Correo: …»), no solo el código de la persona. Lo que la app no le enseña a esa persona tampoco
-     sale en la tarjeta.
+     app lo calcula para quien pregunta y con sus permisos. Lo que la app no le enseña a esa persona tampoco sale en la
+     tarjeta.
   3. Si la acción nombra los registros uno a uno, dice cuántos («Afecta a 3 registros.») y pide escribir ese número
      en lugar de la palabra.
   4. Si no los nombra (todos, o los que cumplen un filtro), no se hace desde el chat: no sale tarjeta, la respuesta dice «No puedo
@@ -3614,6 +3609,11 @@ Pasos:
   5. «Ejecutar» solo se puede pulsar cuando lo escrito coincide (sin importar las mayúsculas ni los espacios de los
      extremos), y el negocio lo vuelve a comprobar antes de hacerlo.
   6. Restablecer el negocio y exportar una copia nunca se hacen desde el chat: se hacen en Ajustes › Datos y copias.
+     Tampoco lo que crea, cambia, enseña o borra un secreto: poner o quitar un PIN o una placa, crear, renovar o revocar
+     una API key, subir o quitar el certificado, las claves de los pagos y de otros servicios, y conectar o desconectar
+     una cuenta de correo o el número de WhatsApp. Pedido al asistente, tampoco por el propietario, dice en una frase que
+     se hace en su pantalla y da el enlace («Empleados › API keys», «Mi perfil»). Lo mismo hace el asistente que trabaja
+     desde el navegador (BASE-F144).
 Entra: el riesgo que la app declara en cada acción y sus datos; si la declara, su vista previa, leída con el permiso
 de la acción, como lo demás de la tarjeta (BASE-F97): quien puede enviar una factura por correo sin poder ver las
 facturas ve a qué dirección va.
@@ -3878,7 +3878,8 @@ Pasos:
      app activa y para qué sirve, así que entiende de qué app le habla la persona: «el agente» es la app Agente, no el
      propio asistente. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
      enciende en Apps › «Añadir apps», sin hacerlo con otra app. La hora a la que pasó algo la dice en la hora del
-     negocio, como las pantallas. Antes de proponer un
+     negocio, como las pantallas; un importe, en su moneda («25,00 €»), y una fecha o una serie que se repite, con su día
+     de la semana. Antes de proponer un
      cambio hace una pregunta corta, y no propone nada, si la persona cuenta algo sin pedir nada («se han roto 3
      botellas»), si lo que nombra encaja con más de un registro o con ninguno seguro, si falta un dato obligatorio que
      ninguna consulta da o si puede ser una vez o siempre («cerramos el viernes»). Lo que se sabe consultando lo
@@ -3890,7 +3891,13 @@ Pasos:
      nombre («Origen: Teléfono», «Día de la semana: Lunes») y lo que se toca (el producto, la categoría, la reserva) por
      el suyo, para comprobar que coinciden. Lo nombra como en la pantalla que guarda el cambio, también cuando lo que se
      toca es de otra pantalla o va dentro de una lista (el plato de un menú, la ausencia de un empleado, el medio de un
-     cobro), y lo dice una vez: si va por su identificador y por su nombre, sale solo el registro que se toca. Un
+     cobro), y lo dice una vez: si va por su identificador y por su nombre, sale solo el registro que se toca. Lo que va
+     dentro de una lista o de otro dato lleva también su etiqueta en su idioma («Línea: Caña de cerveza», «Trabaja: No»),
+     y lo que el Hub pone por su cuenta y la persona no lee (la versión de la cuenta que leyó la pantalla, la clave de un
+     paso dentro de su automatización, lo que manda Microsoft al volver de iniciar sesión) no sale. Una automatización
+     sale con las palabras de su editor: cómo arranca («Tipo: Pasa algo»), qué tiene que pasar («Qué pasa: Un
+     artículo cruza su stock mínimo»), cada paso por lo que hace («Paso: Hacer algo · Acción: Crear una tarea») y lo que
+     manda cada paso con las palabras de esa acción («Con: Prioridad: Alta»). Un
      registro cuyo nombre la persona no puede leer sale con su identificador,
      y una contraseña, tapada. La frase va en el idioma de la persona, y un texto suyo que se guarda (un motivo, una nota)
      va con sus palabras. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
@@ -3920,7 +3927,8 @@ Pasos:
      las apps encendidas no le deja hacer ese rol, con quién puede (BASE-F100): si le pide una, no sale la tarjeta ni se
      hace nada, y le dice en una frase que su rol no le deja y quién puede, como la pantalla al pulsar el botón. La que un
      responsable puede aprobar sí sale con su tarjeta, que pide la aprobación. Lo que el Hub rechaza por otro motivo, el
-     asistente lo intenta y le dice por qué no se hizo.
+     asistente lo intenta y le dice por qué no se hizo. Lo que nunca se hace desde el chat (BASE-F98) tampoco lo hace
+     este: da el enlace a su pantalla.
      Si su rol solo le deja ver lo suyo en una app (sus ventas, sus citas), el asistente lo sabe: de lo de otra persona
      dice que solo puede ver lo suyo, nunca que la otra no tiene nada, y por las cifras del negocio, que su rol no le deja
      verlas, nunca da las suyas como las del negocio.
@@ -5879,8 +5887,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   tool», «System only» o un permiso que ninguna app declara) están, por app, en
   `base/tests/assistant_hidden_known.json`, que solo encoge (`tests/test_guardrails_assistant_hidden.py`). Lo que solo
   corre la plataforma (sin permiso, o con uno que ninguna app declara: `live.meta.declared_permissions`) no se abre
-  nunca, ni para un superusuario. Fuera también las `base.assistant.*` y `NOT_FROM_CHAT` = `base.hub.reset` y
-  `base.blueprint.export`), `relevant` (solo las que nombran las palabras, en los `PLACES` = 15 puestos de un turno, y la búsqueda `base.assistant.find_tools` al final, por las
+  nunca, ni para un superusuario. Fuera también las `base.assistant.*` y `NOT_FROM_CHAT`: `base.hub.reset`,
+  `base.blueprint.export` y las que crean, cambian, enseñan o borran un secreto (`base/secret_operations.py`, la lista
+  que también lee el agente), cada una con la pantalla en la que la hace una persona; `base.assistant.not_from_chat` la
+  pone en las instrucciones de los dos asistentes, con el enlace de cada pantalla que la persona puede abrir, y una
+  prueba falla si una operación con un dato con nombre o formato de secreto no está en la lista), `relevant` (solo las que nombran las palabras, en los `PLACES` = 15 puestos de un turno, y la búsqueda `base.assistant.find_tools` al final, por las
   palabras de la petición que sigue abierta: lo que la persona escribió desde que el modelo pidió su última escritura,
   con sus respuestas a las preguntas del asistente, y nunca menos de sus dos últimos mensajes; lo que el modelo encuentra
   al buscar va justo detrás de `ALWAYS` y se suma a lo que ofrecían las palabras, sin sacar ninguna, porque el modelo
@@ -5989,8 +6000,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   escritura que su entrada toma, antes de la tarjeta; quita los vacíos y los `None`, lo que la lectura oculta; si no
   se puede leer, su error es el de la escritura y no sale tarjeta; `base.E005` comprueba al arrancar que es una
   query de la misma app, que da esos campos, que la escritura lleva toda su entrada y que es `risk="high"`; la
-  tarjeta la pinta bajo «Lo que va a pasar», `AssistantConfirm.vue`; hoy la declara `base.person.pin_remove` con
-  `base.person.detail`), la
+  tarjeta la pinta bajo «Lo que va a pasar», `AssistantConfirm.vue`; hoy la declaran `base.device.remove` con
+  `base.device.removal` y `base.device.prune` con `base.device.unused`), la
   comparación del servidor (`confirmed`, como `ConfirmDialog`: sin mayúsculas ni espacios de los extremos),
   `run_tool` (la operación como la persona; `PermissionDenied`, `AppInactive` y `Unauthorized` → `refused`) y las
   puertas firmadas del SaaS (`/internal/assistant/chat/stream`, `usage`, `report`, `docs/search`,
@@ -6023,7 +6034,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase
   del modelo (`summary`) y, debajo, los datos que se mandan de verdad, con las palabras de su operación
   (`base.operation.words`, `base/operation_words.py`: etiqueta, importe, opciones, secreto y la lectura que nombra un
-  registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app) y con los nombres que leen esas
+  registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app;
+  y, en `answer`, qué números de su respuesta son un importe o un día de la semana, con los que `assistant-answer.ts` le
+  da al modelo lo que lee: el importe en su moneda y cada fecha con su día, que no calcula él) y con los nombres que leen esas
   lecturas, como la persona (`assistant-card-words.ts`): las pide todas a `base.operation.name`, que corre en el
   servidor la lectura que marca el dato de esa escritura (tenga ruta o no) con el permiso con el que la tarjeta del
   servidor la lee (`base/cards/card_reads.py`) y devuelve solo el nombre; un dato marcado `unless` no sale si viene
@@ -6052,7 +6065,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
   el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
   `base.operation.index` y `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es
-  JSON Schema). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
+  JSON Schema y dice con palabras la unidad de cada importe). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
   cada una con la primera frase de su descripción (su docstring, hasta 160 caracteres), para que el modelo vea la que
   hace de una vez lo que le costaría varias escrituras: sin eso, al cambiar el menú del día con una foto iba elección
   por elección y no usaba `combo.combo.renew` (hub#5370). Por entorno, `deploy/app-env.json`: en `pre` y en producción,
@@ -6297,8 +6310,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   el nombre entero, sin mayúsculas ni acentos, y si no, la única cuyo nombre lo contiene; varias, 409
   `base.person_ambiguous` que las nombra) y un rol por su clave, su id o su nombre tal como lo lee la lista
   (`queries.roles.role_key`, 409 `base.role_ambiguous`), las dos con `base.text_search.named_as`. Antes de la tarjeta del
-  asistente, quitar el PIN o la placa comprueba la persona con `base.person.detail`, y cambiar, borrar o dar un rol
-  comprueban el rol con `base.role.find` y la persona con `base.role.person`: lecturas internas sin ruta, con el
+  asistente, cambiar, borrar o dar un rol comprueban el rol con `base.role.find` y la persona con `base.role.person`: lecturas internas sin ruta, con el
   permiso de su escritura (`base.manage_roles`), que la tarjeta lee para nombrar lo que encuentran.
 - Roles propios (`base.models.roles.BusinessRole`, en la BD del negocio): `base/roles.py` dice sin ORM lo que permite
   uno hoy y lo que queda por revisar; `base.permissions.permissions_of_business_role` es el único cálculo, el mismo de
@@ -6403,7 +6415,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   no todos los programas aceptan puntos). `tools/list` da las que puede la llave hoy
   (`services.api_keys.mcp_operations`) y `tools/call` llama a la ruta de la API con la misma llave, sin la sesión: los
   permisos, el ritmo y los errores son los de la API. Lo que nunca se hace por aquí es la lista fija
-  `config/mcp_never.py`; `config/tests/test_mcp_never.py` cae si una operación nueva lleva un secreto y no está en ella.
+  `config/mcp_never.py`: la del asistente, que lleva la de los secretos (`base/secret_operations.py`), y la del agente.
   El ajuste es `ApiSettings.mcp_enabled`. Tests: `base/tests/test_mcp_door.py` y `test_mcp_tools.py`.
 - Acceso de soporte (BASE-F126): el ajuste es `base.models.support_access.SupportAccess`, de una sola fila como
   `ApiSettings` (sin fila, apagado), y cada entrada de soporte, una fila de `SupportVisit`; los dos, en la base de datos

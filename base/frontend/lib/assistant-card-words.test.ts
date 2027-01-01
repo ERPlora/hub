@@ -165,3 +165,32 @@ it('with no words of its operation says each datum by its own name, and is taken
   expect(card).toMatchObject({ risk: 'high', confirm_word: 'base.assistant.card.confirmWord' });
   expect(card.fields.at(-1)).toMatchObject({ label: 'Sort order', value: '2' });
 });
+
+describe('what the card leaves out and whose words say an object', () => {
+  it('leaves out the version of a record and the key of an attempt, at any depth', async () => {
+    const fields = {
+      order_version: datumWords('Versión de la cuenta', { hidden: true }),
+      lines: datumWords('Líneas', { fields: { client_line_id: datumWords('Clave', { hidden: true }), quantity: datumWords('Cantidad') } }),
+      note: datumWords('Nota'),
+    };
+    expect(await said({ order_version: 4, lines: [{ client_line_id: 'k1', quantity: 2 }], note: 'Sin hielo' }, fields)).toEqual(['Líneas: Cantidad: 2', 'Nota: Sin hielo']);
+  });
+
+  it('says the data a step sends with the words of the action it names', async () => {
+    const step = { operation: datumWords('Acción', { refers: { ...namedBy('flow.operation.get', ['label']), param: 'operation' } }), params: datumWords('Con', { input_of: 'operation' }) };
+    const task = { title: datumWords('Título'), priority: datumWords('Prioridad', { options: { high: 'Alta' } }) };
+    call.mockImplementation(async (operation: string, asked: { operation?: string; datum?: string }) => {
+      if (operation === 'base.operation.words') return { fields: asked.operation === 'task.task.create' ? task : { steps: datumWords('Pasos', { fields: step }) }, risk: 'normal' };
+      if (operation === 'base.operation.name' && asked.datum === 'steps.operation') return { name: 'Crear una tarea' };
+      throw new ApiError(404, 'not_found', 'x');
+    });
+    const asked = { operation: 'flow.flow.create', app: 'flow', app_name: 'Automatizaciones', input: { steps: [{ operation: 'task.task.create', params: { title: 'Reponer', priority: 'high' } }] } };
+    const card = await writeCard(asked, 'Frase', await cardWords(client, asked.operation, (key) => key));
+    expect(cardLine(card, { locale: 'es', t: (key) => key }).split('\n').slice(2)).toEqual(['Pasos: Acción: Crear una tarea · Con: Título: Reponer · Prioridad: Alta']);
+  });
+
+  it('says such an object by its own data when the action it names has no words', async () => {
+    const fields = { operation: datumWords('Acción'), params: datumWords('Con', { input_of: 'operation' }) };
+    expect(await said({ operation: 'task.task.create', params: { priority: 'high' } }, fields)).toEqual(['Acción: task.task.create', 'Con: Priority: high']);
+  });
+});

@@ -100,18 +100,6 @@ def test_the_api_keeps_parity():
     assert ensure_api_parity(api) == []
 
 
-def test_the_spas_map_has_every_route():
-    spa = json.loads(
-        (settings.BASE_DIR / "frontend" / "generated" / "operations.json").read_text()
-    )
-    mine = {
-        (route["method"].upper(), route["path"].removeprefix("/api"), op)
-        for op, route in spa.items()
-        if op.startswith("verifactu.")
-    }
-    assert mine == ROUTES
-
-
 @HUB_DB
 def test_anonymous_gets_the_401_envelope(client):
     for response in (

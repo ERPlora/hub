@@ -22,7 +22,9 @@ __all__ = ["in_business_a"]
 pytestmark = HUB_DB
 
 SET_KEY = "redsys.settings.set_key"
-SETTINGS_TOOLS = ["redsys.settings.get", "redsys.settings.update"]
+SETTINGS_TOOLS = ["redsys.settings.get"]
+#: What changes the settings: a person does it in Redsys › Settings, never the assistant.
+CHANGES = ("redsys.settings.update", SET_KEY)
 TOOLS = [
     "redsys.payment.list", "redsys.payment.mark_not_paid", "redsys.payment.mark_paid", "redsys.payment.print_receipt",
     "redsys.refund.mark_done", "redsys.refund.retry", *SETTINGS_TOOLS,
@@ -38,10 +40,10 @@ def call(name: str, arguments: dict) -> dict:
     return {"call_id": "c1", "name": shared.tool_name(name), "arguments": json.dumps(arguments)}
 
 
-def test_the_owners_tools_are_the_settings_and_the_payments_and_never_the_key(owner):
+def test_the_owners_tools_read_the_settings_and_the_payments_and_never_change_the_settings(owner):
     tools = assistant.tools.catalog(owner)
     assert sorted(name for name, op in tools.items() if op.app_label == "redsys") == TOOLS
-    assert not assistant.tools.is_tool(get(SET_KEY))
+    assert not any(assistant.tools.is_tool(get(name)) for name in CHANGES)
     for language in ("es", "en"):
         said = {"es": "guarda la clave secreta de Redsys", "en": "save the Redsys secret key"}[language]
         assert shared.tool_name(SET_KEY) not in offered(owner, {"role": "user", "content": said})
@@ -77,12 +79,9 @@ def test_what_the_assistant_reads_never_carries_the_key(owner):
     assert SECRET not in outcome.content and Settings.objects.get().key_token not in outcome.content
 
 
-@pytest.mark.parametrize("name", SETTINGS_TOOLS)
-def test_the_model_is_told_not_to_ask_for_the_key_and_where_it_is_typed(name):
-    told = shared.description(get(name))
+def test_the_model_is_told_where_the_key_is_typed():
+    told = shared.description(get("redsys.settings.get"))
     assert "key" in told and "Settings" in told
-    if name.endswith("update"):
-        assert "NEVER ask" in told
 
 
 def test_the_card_of_a_change_names_each_datum_as_the_screen_does():

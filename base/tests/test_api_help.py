@@ -6,7 +6,7 @@ from live.meta import all_live_app_configs
 from base import api_help
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
 from base.tests.help_workbooks import ready_tables
-from base.tests.routes import bound_routes, published_routes, spa_routes
+from base.tests.routes import bound_routes, published_routes
 
 __all__ = ["in_business_a"]
 
@@ -14,9 +14,8 @@ __all__ = ["in_business_a"]
 HELP_ROUTES = {("GET", "/help", "base.help.get")}
 
 
-def test_its_one_route_calls_the_operation_and_the_spa_knows_it():
+def test_its_one_route_calls_the_operation():
     assert bound_routes(api_help.router) == HELP_ROUTES
-    assert spa_routes("base.help.") == HELP_ROUTES
 
 
 @HUB_DB

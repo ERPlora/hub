@@ -18,7 +18,6 @@ from ninja import Schema
 from base import assistant
 from base.models import Hub, Membership
 from base.roles import ON
-from base.sensitive import VIEW_TEAM_CONTACT
 from base.services.assistant import LAST_ROUND
 from base.tenancy import context
 from base.tenancy.tests.business import HUB_DB, HUB_DB_COMMITTED, A, in_business_a
@@ -360,30 +359,6 @@ def test_a_preview_is_read_with_the_write_s_permission_for_whoever_may_do_it(set
     plan = turn(call("demo.item.settle", {"id": "7"}), permissions={"base.view_home", "demo.manage"})
     assert plan["confirm"]["operation"] == "demo.item.settle"
     assert [field["name"] for field in plan["confirm"]["preview"]] == ["asked_by", "name", "total_cents"]
-
-
-def said_on(card: dict) -> tuple[dict, dict]:
-    """A dangerous write's card as the person reads it: its data, then what it will do (its preview)."""
-    return (
-        {field["name"]: field["value"] for field in card["fields"]},
-        {field["name"]: field["value"] for field in card["preview"]},
-    )
-
-
-def test_taking_a_pin_away_names_whose_it_is_once_with_their_address(make_user):
-    """Base's own: the card of «Remove the PIN» named the person by the id the model sent («saas:3»); then twice, as the
-    person it acts on and again in what it will do (hub#2654)."""
-    make_user("saas:3", host=A.key, role=Membership.Role.EMPLOYEE, first_name="Eva", last_name="Gil", email="eva@example.com")
-    admin = {"base.view_home", "base.administer_hub", VIEW_TEAM_CONTACT}
-    card = turn(call("base.person.pin_remove", {"person": "saas:3"}), permissions=admin)["confirm"]
-    assert said_on(card) == ({"person": "Eva Gil"}, {"email": "eva@example.com"})
-
-
-def test_the_card_names_the_person_without_their_address_to_who_does_not_see_the_teams_contact(make_user):
-    make_user("saas:3", host=A.key, role=Membership.Role.EMPLOYEE, first_name="Eva", last_name="Gil", email="eva@example.com")
-    without_contact = {"base.view_home", "base.administer_hub"}
-    card = turn(call("base.person.pin_remove", {"person": "saas:3"}), permissions=without_contact)["confirm"]
-    assert said_on(card) == ({"person": "Eva Gil"}, {})
 
 
 @pytest.mark.parametrize("name", ["base.app.enable", "base.app.disable", "base.app.retry"])

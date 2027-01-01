@@ -395,3 +395,12 @@ msgstr "Por imprimir"
 msgctxt "payment receipt"
 msgid "Printed"
 msgstr "Impreso"
+
+msgid "Card payment"
+msgstr "Cobro con tarjeta"
+
+msgid "Refund"
+msgstr "Devolución"
+
+msgid "Terminal"
+msgstr "Terminal"

@@ -220,7 +220,7 @@ Two sections, side by side when they fit, with a single "Save":
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "You do not have permission to see business figures" and "The balance is hidden, not zero." instead of the period, the figures, the chart and the breakdowns, never zeros, and still sees "To review", "No invoice data" and the latest to review. |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:e1f9a9182a36 -->
+<!-- from WORKBOOK.md sha256:1788af5acc8d -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -253,6 +253,7 @@ Two sections, side by side when they fit, with a single "Save":
 | EXPENSE-F27 | Read a statement in PDF or a photo | done |
 | EXPENSE-F28 | Link a charge with an expense already in Expenses | done |
 | EXPENSE-F29 | See on the Dashboard the bank charges without invoice | done |
+| EXPENSE-F30 | Fill in the business's own fields on a supplier and search by them | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
 <!-- from WORKBOOK.md sha256:a409f34a42a0 -->
@@ -916,12 +917,33 @@ business figures sees how many there are, without amounts.
 If it fails: the figure says it could not be loaded, with "Retry".
 Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 
+### EXPENSE-F30 Fill in the business's own fields on a supplier and search by them
+<!-- from WORKBOOK.md sha256:798d1f93cd90 -->
+Status: done
+Actor: owner, administrator, manager; the accountant searches and filters by them
+Screen: Suppliers
+Steps:
+1. The business creates its fields in Settings · Fields, under "Fields of" "Suppliers": the contact person, the
+   delivery day…
+2. In **Suppliers**, a supplier's window shows them under the tax ID, under "Custom fields", each with its shape. They are
+   filled in and "Save" is pressed.
+3. The table's search also finds what the text ones say. The select and yes/no ones are its filters; "No" includes the
+   suppliers that do not say it.
+4. **Download** takes them, each in its column; in the table they are not a column.
+In: the business's fields, from the platform.
+Out: the supplier with its values; Expenses tells of it (`expense.supplier.updated`). They are internal data: they do not go
+in what is sent to the accountant. Like the suppliers, their values do not travel in a backup nor in a template; the
+fields do.
+If it fails: the reason shows under its field and nothing of the supplier is saved: "This field is required.", "Enter a
+number.", "Enter a valid date.". A required field is asked for when saving the window, not when confirming an expense that
+adds its supplier.
+Involved: BASE-F145, EXPENSE-F11
 
 ## Services: what comes in and what goes out
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing; all can be followed live)
-<!-- from WORKBOOK.md sha256:7b1a116c430e -->
+<!-- from WORKBOOK.md sha256:feb73c5becee -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -930,8 +952,8 @@ Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 | An expense's document | view | F04, F14, F15 | `expense.expense.file` |
 | How far the reading of some given expenses has got, or that one no longer exists: what the list follows of the files it just uploaded, whatever its period | view | F01, F07, F15 | `expense.expense.statuses` |
 | What the expenses of a search add up to: the confirmed ones, those still to pay and the overdue ones | view | F10, F15 | `expense.expense.totals` |
-| The suppliers, with search and pages | view | F11, F15 | `expense.supplier.list` |
-| A supplier and how many expenses it has | view | F11, F15 | `expense.supplier.get` |
+| The suppliers, with search and pages | view | F11, F15, F30 | `expense.supplier.list` |
+| A supplier and how many expenses it has | view | F11, F15, F30 | `expense.supplier.get` |
 | The balance figures of a period | view the balance | F12, F13, F15 | `expense.balance.summary` |
 | The expenses by category, by month and by supplier, and the next due dates | view the balance | F12, F15 | `expense.balance.breakdown` |
 | What is owed to suppliers today, with the next due dates | view the balance | F12, F15 | `expense.balance.payable` |
@@ -946,7 +968,7 @@ Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 | How many charges of some dates have no invoice, what they add up to and the difference of the linked ones | see the bank | F15, F29 | `expense.charge.summary` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:5e05af5ce87c -->
+<!-- from WORKBOOK.md sha256:dd3e62036c66 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -955,7 +977,7 @@ Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 | Confirms an expense and gives it its register number | manage | F04, F05, F15 | `expense.expense.confirm` |
 | Deletes an unconfirmed expense and its document | manage | F05, F07, F15 | `expense.expense.discard` |
 | Marks an expense as paid | manage | F09, F15 | `expense.expense.mark_paid` |
-| Changes a supplier's name or tax ID | manage | F11, F15 | `expense.supplier.update` |
+| Changes a supplier's name or tax ID | manage | F11, F15, F30 | `expense.supplier.update` |
 | Sends a newly uploaded expense to be read | the system | F03 | `expense.reading.start` |
 | Keeps what was read, or the reason it was not | the system | F03 | `expense.reading.record` |
 | Sends again the readings left half-way, of expenses and of statements | the system | F16, F27 | `expense.reading.resume_due` |

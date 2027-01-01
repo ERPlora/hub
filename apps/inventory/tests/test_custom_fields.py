@@ -4,6 +4,7 @@ searched and filtered in the list, and carried by a backup. The till never reads
 import pytest
 from django.db import connections
 from django.test.utils import CaptureQueriesContext
+from django.utils import translation
 from live.errors import InvalidPayload
 from live.live_registry import live_registry
 from live.models import OutboxEvent
@@ -135,3 +136,54 @@ def test_a_backup_brings_the_fields_and_the_values_back_with_the_product(ctx, ge
     assert parts["inventory.product_field_value"] == (2, 0)
     [back] = call(ctx, "inventory.product.list", limit=100).rows
     assert kept(call(ctx, "inventory.product.get", id=back.id)) == {"Origin": "Lugo", "Size": "M"}
+
+
+# ── The file of the catalog (INVENTORY-F09, F11) ──
+
+
+def the_file(ctx) -> list[list[str]]:
+    return read_csv(call(ctx, "inventory.product.export"), ",")
+
+
+def test_the_file_of_the_catalog_ends_with_a_column_per_field_as_a_person_reads_it(ctx, general):
+    weight = field("Weight", field_type="number", sort_order=1)
+    vegan = field("Vegan", field_type="boolean", sort_order=2)
+    origin = field("Origin", sort_order=3)
+    field("Old", is_active=False)
+    product("Shirt", tax=general, custom_data={str(weight.id): "1.5", str(vegan.id): "true", str(origin.id): "=Lugo"})
+    product("Tie", tax=general)
+    header, shirt, tie = the_file(ctx)
+    assert (header[-4:], shirt[-3:], tie[-3:]) == (["Active", "Weight", "Vegan", "Origin"], ["1.5", "Yes", "'=Lugo"], ["", "", ""])
+    with translation.override("es"):
+        assert read_csv(call(ctx, "inventory.product.export"), ";")[1][-3:] == ["1,5", "Sí", "'=Lugo"]
+
+
+def imported(ctx, *values, **more):
+    row = {"line": 2, "name": "Shirt", "sku": "S-1", "tax_category_key": "product.general", "field_values": list(values)}
+    return call(ctx, "inventory.product.bulk_create", rows=[row], **more)
+
+
+def test_a_file_brings_the_values_of_each_row_and_asks_for_no_required_one(ctx, general):
+    field("Origin")
+    field("Vegan", field_type="boolean")
+    field("Brand", is_required=True)
+    assert imported(ctx, *sent(Origin="'=Lugo", Vegan="true"), dry_run=True).ready == 1
+    assert not Product.objects.exists()
+    [row] = imported(ctx, *sent(Origin="'=Lugo", Vegan="true")).rows
+    assert kept(call(ctx, "inventory.product.get", id=row.id)) == {"Brand": "", "Origin": "=Lugo", "Vegan": "true"}
+
+
+def test_a_row_with_a_value_its_field_does_not_take_fails_saying_which(ctx, general):
+    field("Weight", field_type="number")
+    gone = {"field_id": "0199a1b2-0000-7000-8000-000000000001", "value": "x"}
+    assert [(row.status, row.reason) for row in imported(ctx, *sent(Weight="heavy")).rows] == [("failed", "Weight: Enter a number.")]
+    assert [(row.status, row.reason) for row in imported(ctx, gone).rows] == [("failed", "That field no longer exists.")]
+    assert not Product.objects.exists()
+
+
+def test_the_fields_of_a_file_are_read_once_however_many_rows_it_has(ctx, general):
+    field("Origin")
+    rows = [{"line": n, "name": f"P{n}", "sku": f"P-{n}", "tax_category_key": general.key, "field_values": sent(Origin="Lugo")} for n in range(2, 6)]
+    with CaptureQueriesContext(connections[current_alias()]) as queries:
+        call(ctx, "inventory.product.bulk_create", rows=rows, dry_run=True)
+    assert len([query for query in queries.captured_queries if "base_customfield" in query["sql"]]) == 1

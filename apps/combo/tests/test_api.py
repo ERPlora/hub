@@ -11,7 +11,6 @@ from live.ninja import ensure_api_parity
 
 from apps.combo.api import router
 from apps.flow.tests.test_api import get, post
-from base.tests.routes import spa_routes
 from config.api import api
 
 from .conftest import FOOD, HOST, HUB_DB, A, make_combo, make_group, make_option, make_product
@@ -81,10 +80,6 @@ def test_the_openapi_describes_the_combo_routes(client):
         if op["operationId"].startswith("combo.")
     }
     assert served == ROUTES
-
-
-def test_the_spas_route_map_names_every_combo_route():
-    assert spa_routes("combo.") == ROUTES
 
 
 # Authentication and permissions
