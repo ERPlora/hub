@@ -7,7 +7,7 @@ import { afterEach, describe } from 'vitest';
 import { type MountOptions, mountRedsys } from '../__tests__/mount-redsys';
 import { DETAIL, PAID, pageOf, UNCONFIRMED } from '../__tests__/payments';
 import PaymentDetailModal from '../components/PaymentDetailModal.vue';
-import type { PaymentRowOut } from '../operations/payments';
+import type { PaymentRowOut } from '../../../../frontend/generated/operation-types/redsys';
 import PaymentsPage from './PaymentsPage.vue';
 import { itOpensItsRecordAtItsAddress } from '../../../../frontend/testing/record-window';
 
