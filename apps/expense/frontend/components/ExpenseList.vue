@@ -285,7 +285,7 @@ async function send(files: File[]): Promise<void> {
         </template>
         <template #number="{ row }">
           <span
-            class="expense-list__wrap"
+            class="expense-list__wrap ep-text-whole"
             data-testid="expense-number"
           >{{ row.number || '—' }}</span>
         </template>
@@ -360,10 +360,8 @@ async function send(files: File[]): Promise<void> {
 .expense-list__wrap,
 .expense-list :deep(.data-table__identity-title) {
   overflow: visible;
-  overflow-wrap: break-word;
   text-overflow: clip;
   white-space: normal;
-  word-break: normal;
 }
 .expense-list__reading {
   margin: 0 0 8px;

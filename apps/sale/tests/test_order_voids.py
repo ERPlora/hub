@@ -58,6 +58,18 @@ def test_whoever_lacks_the_void_permission_is_refused_a_check_with_something_on_
     assert refused.value.message == "You don't have permission to “Void a sale”."
 
 
+def test_the_page_of_the_assistant_hears_it_before_its_card_and_the_managers_door_does_get_one(coffee):
+    order_id = a_check(coffee)
+
+    def before_the_card(name: str):
+        asked = {"operation": name, "input": {"order_id": order_id}}
+        return run("base.operation.check", asked, ctx_for("hub_employee")).refused
+
+    refused = before_the_card(VOID)
+    assert (refused.outcome, refused.code, refused.approved_as) == ("refused", "permission_denied", "sale.order.void_ordered")
+    assert before_the_card("sale.order.void_ordered") is None
+
+
 @pytest.mark.parametrize("status", ["completed", "voided"])
 def test_a_check_no_longer_open_is_the_voids_to_answer_whoever_asks(coffee, status):
     # The void answers that a check is no longer open before it looks at who asks: no manager is called for it.

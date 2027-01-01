@@ -4,7 +4,7 @@
 // destination, type, status, waiter and when it was sent, its notes, and its dishes with their quantity,
 // any allergy, their menu and options (KITCHEN-F06, F07), station and state (a voided one with its reason). The page
 // mounts it only while it is open. Its body carries the order ticket's class so a dish's allergy looks as on the card.
-import { FormModal, InlineFeedback } from '@erplora/ui/components';
+import { FormModal, InlineFeedback, TextWithCodes } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
@@ -66,7 +66,7 @@ const title = computed(() => t('kitchen.detail.title', { number: ticket.value?.n
         >
           <dt>{{ label }}</dt>
           <dd :data-testid="`kitchen-ticket-detail-${key}`">
-            {{ value }}
+            <TextWithCodes :text="value" />
           </dd>
         </template>
       </dl>

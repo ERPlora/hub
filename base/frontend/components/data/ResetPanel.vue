@@ -452,7 +452,7 @@ function exportFirst(): void {
       :message="t('base.data.reset.confirmMessage', { n: pickedRows })"
       :consequences="consequences"
       :require-text="plan?.confirm_with"
-      :require-text-label="t('base.data.reset.typeName', { name: plan?.confirm_with ?? '' })"
+      :require-text-label="t('base.data.reset.typeName')"
       :confirm-label="t('base.data.reset.confirmLabel')"
       :pending="resetPending"
       :error="resetError"

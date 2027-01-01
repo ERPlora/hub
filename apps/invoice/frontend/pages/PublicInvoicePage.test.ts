@@ -242,6 +242,12 @@ describe('PublicInvoicePage', () => {
     expect(mocks.print.mock.calls[0][1]).toEqual({ title: 'Invoice FACT-2026-000001' });
   });
 
+  it('heads the issued invoice with its number whole, never split after a hyphen', async () => {
+    const s = await open({ 'invoice.public.ticket': [200, { ...TICKET, invoice: INVOICE, record: RECORD, look: LOOK }] });
+    expect(s.el('number')?.textContent?.trim()).toBe('Invoice FACT-2026-000001');
+    expect(s.el('number')?.querySelector('.ep-text-whole')?.textContent).toBe('FACT-2026-000001');
+  });
+
   it('a print the browser refused says so in a toast', async () => {
     mocks.print.mockRejectedValueOnce(new Error('blocked'));
     const s = await open({ 'invoice.public.ticket': [200, { ...TICKET, invoice: INVOICE, record: RECORD, look: LOOK }] });
@@ -255,6 +261,7 @@ describe('PublicInvoicePage', () => {
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Solicita tu factura');
     const labels = [...(s.el('ticket')?.querySelectorAll('ion-label') ?? [])].map((label) => label.innerHTML);
     expect(s.el('ticket-number')?.textContent?.trim()).toBe('Tique TICKET-2026-000001');
+    expect(s.el('ticket-number')?.querySelector('.ep-text-whole')?.textContent).toBe('TICKET-2026-000001');
     expect(labels).toEqual(['Negocio', 'Fecha', 'Total']);
     expect(s.el('ticket')?.textContent).toContain('12,10');
     expect(s.el('submit')?.textContent).toContain('Solicitar factura completa');

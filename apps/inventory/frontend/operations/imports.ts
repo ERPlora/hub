@@ -1,4 +1,5 @@
 // Types of apps/inventory/schemas/imports.py for the SDK; what they follow, in ./fields.ts.
+import type { CustomFieldValueIn } from '../../../../base/frontend/operations/custom_fields';
 import type { ImportStatus } from './fields';
 
 /** One CSV row, its columns mapped to our fields, each cell as written in the file. */
@@ -15,6 +16,8 @@ export interface ProductImportRowIn {
   allergens?: string;
   unit?: string;
   tax_category_key?: string;
+  /** What the row says of the business's own fields. */
+  field_values?: CustomFieldValueIn[];
 }
 
 export interface ProductImportIn {

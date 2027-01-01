@@ -481,9 +481,9 @@ async function save(): Promise<void> {
   gap: 0.5rem;
 }
 .combo-course__name {
+  min-width: 0;
   font-weight: 600;
   flex: 1 1 auto;
-  overflow-wrap: anywhere;
 }
 .combo-course__rule {
   border-radius: 999px;
@@ -512,6 +512,7 @@ async function save(): Promise<void> {
   min-width: 0;
 }
 .combo-course__choices {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   border-top: 1px solid var(--ion-border-color, #e7e2d6);
 }
@@ -538,7 +539,7 @@ async function save(): Promise<void> {
   margin-left: auto;
 }
 .combo-course__choice-name {
-  overflow-wrap: anywhere;
+  min-width: 0;
 }
 .combo-course__delta {
   font-variant-numeric: tabular-nums;

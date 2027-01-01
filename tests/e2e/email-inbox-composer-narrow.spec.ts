@@ -9,7 +9,8 @@ import { inboxWithCustomerEmail, openContact, ownerAt, replyComposer } from './e
 import { noHorizontalScroll } from './service-helpers';
 import { A } from './stack';
 import { settled } from './still';
-import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
+import { inRoboto, measureInOneFont } from './one-font';
+import { cutTexts } from './text-cut';
 
 const RUN = Date.now();
 
