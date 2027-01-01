@@ -23,7 +23,7 @@ from django.utils import timezone
 from live.context import Scope, system_context
 from live.models import OutboxEvent
 
-from base.assistant import once
+from base.ai import once
 from apps.flow import http, services
 from apps.flow.models import Flow, FlowRun
 from apps.task.models import Task

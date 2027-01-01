@@ -10,6 +10,7 @@ from live.operations import Operation, get, registry
 from ninja import Schema
 
 from base import assistant
+from base import cards
 from base.tenancy.tests.business import A
 
 ADMIN = frozenset({"base.view_home", "base.administer_hub"})
@@ -43,5 +44,5 @@ def is_attempt_key(prop: dict) -> bool:
 
 def assert_a_sent_amount_is_in_the_business_currency() -> None:
     """An amount a write sends is said in the business's currency: the card's ``money``, never a preview's."""
-    price = next(field for field in assistant.cards.card(get("service.service.create"), {"price": 1500}, "es")["fields"])
+    price = next(field for field in cards.card(get("service.service.create"), {"price": 1500}, "es")["fields"])
     assert price == {"name": "price", "label": price["label"], "kind": "money", "value": 1500}

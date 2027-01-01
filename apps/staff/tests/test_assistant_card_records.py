@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from apps.staff.models import Member, TimeOff
 from apps.staff.schemas.time_off import TimeOffDetailOut
 from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, the_model_hears, turn_as
@@ -25,7 +26,7 @@ A_MISSING_ID = "0192f0b2-3333-7000-8000-000000000003"
 
 
 def fields_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx or ctx_for(language=language))
+    card = cards.card(get(write), arguments, language, ctx or ctx_for(language=language))
     return {field["name"]: field for field in card["fields"]}
 
 

@@ -7,6 +7,8 @@ export type StationState = 'ok' | 'no_signal' | 'not_configured';
 export interface DeviceHealthOut {
   usage: Usage;
   state: StationState;
+  /** With `no_signal` while the device is on: why its printer does not answer, in the reader's words; null otherwise. */
+  printer_error: string | null;
 }
 
 declare module '@erplora/ui/sdk' {

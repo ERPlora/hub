@@ -13,8 +13,6 @@ from apps.customer.models import (
     Customer,
     CustomerGroup,
     CustomerTag,
-    CustomField,
-    CustomFieldValue,
     HealthRecord,
     OrderLink,
     Purchase,
@@ -184,15 +182,6 @@ def test_a_tag_name_is_unique_among_the_active_ones_whatever_its_case():
     CustomerTag.objects.create(name="moroso", is_active=False)
 
 
-def test_a_field_name_is_unique_among_the_active_ones_whatever_its_case():
-    CustomField.objects.create(name="Alergias")
-    assert unique_violation(
-        "customer_field_name_unique",
-        lambda: CustomField.objects.create(name="alergias"),
-    )
-    CustomField.objects.create(name="ALERGIAS", is_active=False)
-
-
 def test_group_and_tag_defaults():
     group = CustomerGroup.objects.create(name="VIP")
     tag = CustomerTag.objects.create(name="Moroso")
@@ -214,46 +203,6 @@ def test_deleting_a_group_or_a_tag_takes_it_off_every_card():
     group.delete()
     tag.delete()
     assert (customer.groups.count(), customer.tags.count()) == (0, 0)
-
-
-def test_field_types_and_defaults():
-    assert CustomField.FieldType.values == [
-        "text",
-        "number",
-        "date",
-        "boolean",
-        "select",
-        "textarea",
-    ]
-    field = CustomField.objects.create(name="Alergias")
-    defaults = (
-        field.field_type,
-        field.options,
-        field.is_required,
-        field.sort_order,
-        field.is_active,
-    )
-    assert defaults == ("text", [], False, 0, True)
-
-
-def test_one_value_per_card_and_field():
-    customer = make_customer()
-    field = CustomField.objects.create(name="Alergias")
-    CustomFieldValue.objects.create(customer=customer, field=field, value="Látex")
-    assert unique_violation(
-        "customer_field_value_unique",
-        lambda: CustomFieldValue.objects.create(
-            customer=customer, field=field, value="Polen"
-        ),
-    )
-
-
-def test_deleting_a_field_deletes_its_values():
-    customer = make_customer()
-    field = CustomField.objects.create(name="Alergias")
-    CustomFieldValue.objects.create(customer=customer, field=field, value="Látex")
-    field.delete()
-    assert not CustomFieldValue.objects.exists()
 
 
 # Activity, purchases, consent and orders

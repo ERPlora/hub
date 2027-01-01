@@ -331,26 +331,6 @@
     "method": "post",
     "path": "/api/customer/tags/delete"
   },
-  "customer.field.list": {
-    "method": "get",
-    "path": "/api/customer/fields"
-  },
-  "customer.field.detail": {
-    "method": "get",
-    "path": "/api/customer/fields/detail"
-  },
-  "customer.field.create": {
-    "method": "post",
-    "path": "/api/customer/fields"
-  },
-  "customer.field.update": {
-    "method": "post",
-    "path": "/api/customer/fields/update"
-  },
-  "customer.field.delete": {
-    "method": "post",
-    "path": "/api/customer/fields/delete"
-  },
   "customer.activity.list": {
     "method": "get",
     "path": "/api/customer/activity"
@@ -3618,6 +3598,30 @@
   "base.api_doc.settings_update": {
     "method": "post",
     "path": "/api/api-docs/settings/update"
+  },
+  "base.record_field.entities": {
+    "method": "get",
+    "path": "/api/custom-fields/entities"
+  },
+  "base.record_field.list": {
+    "method": "get",
+    "path": "/api/custom-fields"
+  },
+  "base.record_field.detail": {
+    "method": "get",
+    "path": "/api/custom-fields/detail"
+  },
+  "base.record_field.create": {
+    "method": "post",
+    "path": "/api/custom-fields"
+  },
+  "base.record_field.update": {
+    "method": "post",
+    "path": "/api/custom-fields/update"
+  },
+  "base.record_field.delete": {
+    "method": "post",
+    "path": "/api/custom-fields/delete"
   },
   "base.support_access.get": {
     "method": "get",

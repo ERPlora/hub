@@ -7,6 +7,7 @@ from live.context import OperationContext
 from live.operations import get
 
 from base import assistant
+from base import cards
 from base.models import HubUser, Membership
 from base.permissions import access_for
 from base.roles import OFF, ON
@@ -104,7 +105,7 @@ def test_renaming_one_says_its_name_of_now_and_the_new_one(olga, cashier, langua
 
 
 def test_a_permission_no_app_declares_is_not_said_as_it_was_sent(olga, cashier):
-    fields = assistant.cards.card(
+    fields = cards.card(
         get("base.role.update"),
         {"role": str(cashier.pk), "states": {"sale.fly": "on", "sale.void_sale": "maybe"}},
         "en",
@@ -174,7 +175,7 @@ def test_whoever_manages_roles_and_does_not_run_the_business_sees_the_person_by_
 
 
 def test_somebody_who_is_not_of_the_business_is_not_said_by_their_id(olga, cashier):
-    fields = assistant.cards.card(
+    fields = cards.card(
         get("base.role.assign"), {"person": "saas:99", "role": str(cashier.pk)}, "en", asking(olga, "en")
     )["fields"]
 

@@ -18,6 +18,7 @@ from live.errors import OperationError
 from base import platform_hub
 from base.models.activation import AppActivation
 from base.models import Hub, Membership
+from base.models.custom_fields import CustomField
 from base.models.locations import Location
 from base.models.scheduler import TaskSchedule
 from base.registry import REGISTRY_SCOPE
@@ -155,6 +156,16 @@ class AppActivationAdmin(ReadOnlyAdmin):
     list_display = ("host", "app", "state", "chosen", "changed_at")
     list_filter = ("state", "chosen")
     search_fields = ("host", "app")
+
+
+@admin.register(CustomField)
+class CustomFieldAdmin(ReadOnlyAdmin):
+    """The fields each business added to its records, as they are: read only. Its operations are what changes one, and
+    what takes its values off the records with it."""
+
+    list_display = ("name", "entity", "field_type", "is_required", "sort_order", "is_active")
+    list_filter = ("entity", "field_type", "is_required", "is_active")
+    search_fields = ("name",)
 
 
 def open_hub(request: HttpRequest, slug: str) -> HttpResponseRedirect:

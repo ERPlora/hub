@@ -13,7 +13,7 @@ from apps.inventory.schemas.products import (
     ForSaleListIn,
     ProductFiltersIn,
     ProductListIn,
-    ProductOut,
+    ProductDetailOut,
     ProductPage,
     SaleProductPage,
 )
@@ -36,7 +36,7 @@ pytestmark = HUB_DB
             ProductPage,
             True,
         ),
-        ("inventory.product.get", "inventory.view_product", ProductRefIn, ProductOut, True),
+        ("inventory.product.get", "inventory.view_product", ProductRefIn, ProductDetailOut, True),
         (
             "inventory.product.list_for_sale",
             "inventory.view_product",

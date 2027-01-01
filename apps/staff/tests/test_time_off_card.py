@@ -4,7 +4,7 @@ dic 2026», without whose (hub#2347): a normal card's line said only its first t
 
 from live.operations import get
 
-from base import assistant
+from base import cards
 
 from .conftest import HUB_DB, ctx_for
 
@@ -15,7 +15,7 @@ THIN = " "
 
 
 def its_data(arguments: dict, language: str = "es") -> list[tuple[str, object]]:
-    fields = assistant.cards.card(get(TIME_OFF), arguments, language, ctx_for(language=language))["fields"]
+    fields = cards.card(get(TIME_OFF), arguments, language, ctx_for(language=language))["fields"]
     return [(field["name"], field["value"]) for field in fields if field["kind"] != "empty"]
 
 

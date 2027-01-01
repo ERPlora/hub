@@ -115,7 +115,7 @@ def test_removing_one_of_two_devices_with_the_same_name_says_when_it_was_last_us
     card = turn(in_hand, call("base.device.remove", {"id": str(lost.pk)}), language=language)["confirm"]
     assert [field["value"] for field in card["fields"]] == ["Chrome · Linux"]
     label, when = LAST_USE[language]
-    assert preview_lines(card) == [("last_entry_at", label, when)]
+    assert preview_lines(card) == [("last_used_at", label, when)]
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
@@ -147,7 +147,7 @@ def test_removing_the_device_in_hand_says_as_devices_does_that_it_closes_the_per
     here, in_hand = a_device(days_ago=0, name="Bar")
     card = turn(in_hand, call("base.device.remove", {"id": str(here.pk)}), language=language)["confirm"]
     [last_use, yours] = card["preview"]
-    assert last_use["name"] == "last_entry_at"
+    assert last_use["name"] == "last_used_at"
     assert yours["titled"] is True
     assert f"{yours['label']}: {yours['value']}" == REMOVE_YOURS[language]
 

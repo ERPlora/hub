@@ -52,6 +52,13 @@ describe('SystemPrinterCard', () => {
     expect(m.find('printing-system-card-setup').exists()).toBe(true);
   });
 
+  it('with the device on but the receipt printer not answering, says why instead of blaming the device', async () => {
+    embed(DOWNLOADS);
+    const silent = 'La impresora no contesta. Comprueba que está encendida y conectada.';
+    const m = await card('es', { [HEALTH]: [200, { usage: 'receipt', state: 'no_signal', printer_error: silent }] });
+    expect(state(m)).toEqual({ pill: expect.objectContaining({ label: 'Impresora sin conectar', tone: 'warning' }), says: silent });
+  });
+
   it('asks Printing about the receipt station, once, and follows no stream for it', async () => {
     embed(DOWNLOADS);
     const m = await card();
