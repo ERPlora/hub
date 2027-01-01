@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { assistantPage } from '../__tests__/assistant-page';
 import { OWNER } from '../__tests__/mount-base';
+import { OPERATIONS_INDEX } from '../__tests__/operations-index';
 import { pageCall } from '../__tests__/page-call';
 import { assistantBrowser } from './assistant-browser';
 
@@ -16,8 +17,12 @@ const SEND = { operation: 'demo.item.create', input: { name: TEXT }, summary: 'M
 
 const call = vi.fn();
 /** The card asks the server for the words of the operation and what is known against it; the write itself is `call`. */
-const BEFORE: Record<string, unknown> = { 'base.operation.words': { fields: {}, answer: {} }, 'base.operation.check': { refused: null } };
-const api = { call: (operation: string, input: unknown) => (operation in BEFORE ? Promise.resolve(BEFORE[operation]) : call(operation, input)) };
+const APART: Record<string, unknown> = {
+  'base.operation.words': { fields: {}, answer: {} },
+  'base.operation.index': { index: OPERATIONS_INDEX },
+  'base.operation.check': { refused: null },
+};
+const api = { call: (operation: string, input: unknown) => (operation in APART ? Promise.resolve(APART[operation]) : call(operation, input)) };
 const subscribe: LiveClient['stream']['subscribe'] = () => Object.assign(() => undefined, { id: 's1' });
 const client = { api, stream: { subscribe } } as unknown as LiveClient;
 

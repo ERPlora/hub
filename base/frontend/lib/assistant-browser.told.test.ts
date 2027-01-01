@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { assistantPage } from '../__tests__/assistant-page';
 import { OWNER } from '../__tests__/mount-base';
+import { OPERATIONS_INDEX } from '../__tests__/operations-index';
 import { pageCall } from '../__tests__/page-call';
 import { AMOUNTS_IN_CENTS } from './assistant-answer';
 import { assistantBrowser } from './assistant-browser';
@@ -18,8 +19,13 @@ const MONEY = { currency: 'EUR', decimals: 2 };
 const call = vi.fn();
 const words = vi.fn();
 const checked = vi.fn();
-/** Before the card the page asks for the words of the operation and what is known against it; the rest is `call`. */
-const BEFORE: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.check': checked };
+/** The page asks apart for the index, and before the card for the words of the operation and what is known against it;
+ *  the rest is `call`. */
+const BEFORE: Record<string, typeof call> = {
+  'base.operation.words': words,
+  'base.operation.index': vi.fn(async () => ({ index: OPERATIONS_INDEX })),
+  'base.operation.check': checked,
+};
 const api = { call: (operation: string, input: unknown) => (BEFORE[operation] ?? call)(operation, input) };
 const subscribe: LiveClient['stream']['subscribe'] = (_op, _params, listener) => {
   listener({ type: 'result', data: BUSINESS, rev: 1 });

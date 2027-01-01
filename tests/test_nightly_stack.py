@@ -58,6 +58,9 @@ def test_the_databases_are_made_and_the_saas_seeded_before_the_servers_start(red
                      " DB_NAME=saas_e2e_9771") == 1
     assert red.calls("manage saas seed_taxonomy DB_NAME=saas_e2e_9771") == 1
     assert red.first("database saas") < red.first("manage saas seed_taxonomy") < red.first("runserver")
+    # The assistant learns the operations from this catalogue: without it, it answers nothing.
+    assert red.calls("manage hub collect_operations DB_NAME=hub_e2e_9770") == 1
+    assert red.first("manage hub collect_operations") < red.first("runserver hub")
 
 
 def test_the_servers_run_as_the_e2e_readme_says_and_are_waited_for(red):

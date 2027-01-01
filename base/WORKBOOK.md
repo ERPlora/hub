@@ -6001,12 +6001,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (ni catálogo, ni relevancia, ni tarjetas, ni instrucciones), para comparar los dos. Está en los negocios de
   `ASSISTANT_BROWSER_HUBS` (`base/ai/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
   cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
-  `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas (de
-  `operations.json`), cada app activa por su id, su nombre y para qué sirve, y las apagadas por su nombre
-  (`assistant-apps.ts`, con el `name` y el `summary` de `base.app.list`, leídos una vez por idioma), las instrucciones,
-  los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
-  y cinco herramientas: `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, y
-  `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla sin guardar. Los
+  `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas, cada app
+  activa por su id, su nombre y para qué sirve, y las apagadas por su nombre (`assistant-apps.ts`, con el `name` y el
+  `summary` de `base.app.list`, leídos una vez por idioma), las instrucciones y seis herramientas: `hub_describe`,
+  `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, `hub_find`, que busca la operación que
+  hace lo que le piden, y `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla
+  sin guardar. Los
   permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase
   del modelo (`summary`) y, debajo, los datos que se mandan de verdad, con las palabras de su operación
   (`base.operation.words`, `base/operation_words.py`: etiqueta, importe, opciones, secreto y la lectura que nombra un
@@ -6037,17 +6037,18 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,
   por el reenvío; las herramientas que una app ofrece solas (`assistant_page_tools_alone`) van solas también aquí. Lo
   que no es el chat (`base/ai/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
-  asistente que conteste. En los negocios de `ASSISTANT_CATALOG_HUBS` (`base/assistant_catalog_mode.py`;
-  `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
-  el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
-  `base.operation.index` y `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es
-  JSON Schema y dice con palabras la unidad de cada importe). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
-  cada una con la primera frase de su descripción (su docstring, hasta 160 caracteres), para que el modelo vea la que
+  asistente que conteste. Lo que hay y lo que puede llamar lo aprende solo del catálogo que escribe
+  `collect_operations` (en la imagen viene escrito; en un checkout se corre a mano): el índice, del que salen también
+  qué operaciones existen y cuáles escriben, y lo que responde `hub_describe`, por `base.operation.index` y
+  `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es JSON Schema, dice con
+  palabras la unidad de cada importe y deja fuera `NOT_FROM_CHAT`). Lo que no está en el índice no se llama.
+  `operations.json` es solo la tabla de rutas del cliente de la API, la de todas las pantallas. Junto a los contratos
+  que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app, cada una con la primera frase de su descripción (su docstring, hasta 160 caracteres), para que el modelo vea la que
   hace de una vez lo que le costaría varias escrituras: sin eso, al cambiar el menú del día con una foto iba elección
   por elección y no usaba `combo.combo.renew` (hub#5370). Por entorno, `deploy/app-env.json`: en `pre` y en producción,
   este asistente en todos los negocios y el chat por servidor apagado.
-- **El asistente del navegador busca qué operación hace lo que le piden** (`hub_find`, `assistant-find.ts`, en los
-  negocios de `ASSISTANT_CATALOG_HUBS`): cuando no lo sabe, la busca por palabras con `base.operation.find`
+- **El asistente del navegador busca qué operación hace lo que le piden** (`hub_find`, `assistant-find.ts`): cuando no
+  lo sabe, la busca por palabras con `base.operation.find`
   (`base/operations_search.py`). Busca en lo que dice cada operación (en inglés) y cada tarea hecha de los WORKBOOK (en
   los dos idiomas), que lleva a las operaciones que cita su tabla de servicios; por eso el modelo escribe las palabras,
   con sus sinónimos, en inglés y en español, hable como hable la persona. Responde los contratos de las 5 que mejor
