@@ -10,7 +10,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.chat.keys import hash_key, is_email_key, normalized
 from apps.chat.models import Conversation
@@ -59,8 +59,8 @@ def of_email(email: str, *, lock: bool = False) -> Conversation | None:
     return rows.alias(address=Lower(Trim("email"))).filter(address=Lower(Trim(Value(normalized(email))))).first()
 
 
-# Not an assistant tool: the chat page's read, for its visitor, and the website's, for its button.
-@operation("chat.public.page", kind="query", permission=PUBLIC, input=NoIn, output=PublicPageOut, ai=INTERNAL)
+# The chat page's read, for its visitor, and the website's, for its button.
+@operation("chat.public.page", kind="query", permission=PUBLIC, input=NoIn, output=PublicPageOut)
 def public_page(ctx: OperationContext, data: NoIn) -> dict:
     row = settings_row()
     opened = is_open(row)
@@ -83,14 +83,13 @@ def website_url(request) -> str:
     return f"https://{domain}/" if domain else "/"
 
 
-# Not an assistant tool: the messages of the conversation the page's key opens, read again every few seconds.
+# The messages of the conversation the page's key opens, read again every few seconds.
 @operation(
     "chat.public.messages",
     kind="query",
     permission=PUBLIC,
     input=PublicMessagesIn,
     output=PublicMessagesOut,
-    ai=INTERNAL,
 )
 def public_messages(ctx: OperationContext, data: PublicMessagesIn) -> dict:
     with translation.override(ctx.language):

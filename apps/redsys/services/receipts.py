@@ -5,7 +5,7 @@ of the payment is locked, so two prints at once give one original."""
 from dataclasses import replace
 
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.redsys import events
@@ -29,24 +29,6 @@ ON_THIS_DEVICE = {"queued": False, "job_id": None, "printer": None, "waits_for_d
     input=PrintIn,
     output=PaperOut,
     expose_api=True,
-    ai=AI(
-        description="Gives the customer of an online payment from their table's QR, by its id from redsys.payment.list, "
-        "its receipt on the business's receipt device, when they come for it: the original while it is still pending, "
-        "a duplicate after. Without a receipt device, or with its fiscal document still pending, it fails and says why: "
-        "nothing was queued. When the answer says it waits for a device, say it waits in its queue, never that it is "
-        "done. It creates no fiscal document.",
-        risk="normal",
-        asks={
-            "en": (
-                "give me the ticket of what table 4 paid on the phone",
-                "the customer who paid by card from the table wants their ticket",
-            ),
-            "es": (
-                "dame el tique de lo que ha pagado la mesa 4 con el móvil",
-                "el cliente que ha pagado con el móvil desde la mesa quiere su tique",
-            ),
-        },
-    ),
 )
 def print_receipt(ctx: OperationContext, data: PrintIn) -> dict:
     """Prints the receipt of an online payment on the business's receipt printer: the original while it is pending, a

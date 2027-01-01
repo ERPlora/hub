@@ -3,6 +3,7 @@
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -35,13 +36,7 @@ COPY = _("Copy of %(title)s")
     permission="reports.manage",
     input=ReportCreateIn,
     output=ReportOut,
-    ai={
-        "description": "Opens a new empty report, the person's alone until it is saved with its name, and in place of "
-        "the one they had left unsaved. Its blocks are asked for on its own page of Reports, where the person writes "
-        "what to see: this adds none.",
-        "items": {"sources": assistant_cards.opened_with},
-        "summary": assistant_cards.new_report,
-    },
+    confirm=Confirm(summary=assistant_cards.new_report, items={"sources": assistant_cards.opened_with}),
 )
 def create_report(ctx: OperationContext, data: ReportCreateIn) -> dict:
     """Opens a new empty report, a notebook only the person sees until it is saved with its name, in place of the one they
@@ -111,11 +106,7 @@ def rename_report(ctx: OperationContext, data: ReportTitleIn) -> dict:
     permission="reports.manage",
     input=ReportPeriodIn,
     output=ReportOut,
-    ai={
-        "description": "Changes the period of a report, which sets the dates of all its blocks. Their results stay as "
-        "they were until the person opens the report on its page of Reports, which calculates every block again.",
-        "summary": assistant_cards.with_every_date_said,
-    },
+    confirm=Confirm(summary=assistant_cards.with_every_date_said),
 )
 def set_period(ctx: OperationContext, data: ReportPeriodIn) -> dict:
     """Changes the period of a report, which sets the dates of all its blocks.
@@ -180,11 +171,7 @@ def duplicate_report(ctx: OperationContext, data: ReportDuplicateIn) -> dict:
     permission="reports.manage",
     input=ReportRefIn,
     output=DeletedOut,
-    ai={
-        "description": "Deletes a report for good, with all its blocks.",
-        "risk": "high",
-        "check": "reports.report.find",
-    },
+    confirm=Confirm(risk="high", check="reports.report.find"),
 )
 def delete_report(ctx: OperationContext, data: ReportRefIn) -> dict:
     """Deletes a report for good, with all its blocks; ``reports.block.delete`` deletes one block alone."""

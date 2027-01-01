@@ -9,7 +9,7 @@ import pytest
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.meta import all_live_app_configs
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.schedule.tests.conftest import HUB_DB, A, B, ctx_for, make_override, make_special_day
 from base.tenancy.context import use_hub
@@ -139,7 +139,7 @@ def test_a_record_of_another_business_is_not_found(hub_b):
 @pytest.mark.parametrize("read", [SPECIAL_DAY, OVERRIDE])
 def test_they_are_no_tool_no_door_of_the_api_and_check_their_permissions_themselves(read):
     op = get(read)
-    assert (op.kind, op.permission, op.ai, op.expose_api) == ("query", None, INTERNAL, False)
+    assert (op.kind, op.permission, op.expose_api) == ("query", None, False)
 
 
 @HUB_DB

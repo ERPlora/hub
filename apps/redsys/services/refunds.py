@@ -24,10 +24,9 @@ def _given_back(ctx: OperationContext, data: SaleBackIn) -> int:
     permission=SYSTEM,
     input=SaleBackIn,
     output=RequestOut,
-    ai={"description": "System only: reaction to a sale refunded or voided in Sales, which gives back to the card "
-        "what went back by «Online payment»."},
 )
 def request(ctx: OperationContext, data: SaleBackIn) -> dict:
+    """Gives back to the card what a sale refunded or voided in Sales gave back as paid online."""
     payment = Payment.objects.select_for_update().filter(sale_id=data.sale_id).first()
     if payment is None:
         return {"id": None}

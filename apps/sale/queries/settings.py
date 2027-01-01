@@ -1,7 +1,7 @@
 """The till's settings, as the manager reads them and as the till sells with them."""
 
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.sale.models.settings import Settings
 from apps.sale.schemas.fields import EmptyIn
@@ -47,22 +47,6 @@ def settings_row(settings: Settings) -> dict:
     permission="sale.manage_settings",
     input=EmptyIn,
     output=SettingsOut,
-    ai=AI(
-        description="Read the till settings: payment methods allowed, products and services shown, customer required, "
-        "discounts and their cap, parked checks, prices with VAT, default document and the receipt's texts.",
-        asks={
-            "en": (
-                "what's the till configured to do?",
-                "what's the most discount we allow?",
-                "what does the receipt footer say?",
-            ),
-            "es": (
-                "¿cómo tengo configurado el TPV?",
-                "¿cuál es el descuento máximo que dejamos?",
-                "¿qué pone al pie del ticket?",
-            ),
-        },
-    ),
 )
 def get_settings(ctx: OperationContext, params: EmptyIn) -> dict:
     """The till settings, for whoever manages them; sale.pos_settings.get reads the same for whoever sells.
@@ -78,21 +62,6 @@ def get_settings(ctx: OperationContext, params: EmptyIn) -> dict:
     permission="sale.view_sale",
     input=EmptyIn,
     output=SettingsOut,
-    ai=AI(
-        description="Read the till settings the till needs to sell, readable by whoever sells: payment methods "
-        "allowed, products and services shown, customer required, discounts and their cap, parked checks, prices with "
-        "VAT included or not, default document and the receipt's texts.",
-        asks={
-            "en": (
-                "can I park checks on this till?",
-                "do our prices include VAT?",
-            ),
-            "es": (
-                "¿puedo dejar cuentas aparcadas?",
-                "¿los precios del TPV van con IVA?",
-            ),
-        },
-    ),
 )
 def get_pos_settings(ctx: OperationContext, params: EmptyIn) -> dict:
     """The till settings, readable by whoever sells: the same as sale.settings.get, which needs the permission to

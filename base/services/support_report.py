@@ -12,7 +12,7 @@ from django.conf import settings
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import InvalidPayload, OperationError, PermissionDenied
-from live.operations import AI, operation
+from live.operations import operation
 
 from base import support_chat
 from base.account_session import session_account
@@ -39,31 +39,13 @@ REPORT = support_chat.Door("/internal/support/report", failed=_not_sent)
     permission=VIEW_HOME,
     input=SupportReportIn,
     output=SupportReportOut,
-    ai=AI(
-        description=(
-            "Sends erplora.com's support team a problem the person describes: a short subject and what happened. Their "
-            "account, this business, the screen and the browser go with it, and support answers by email to their "
-            "account. Only for a person who entered with their erplora.com account, never with a PIN."
-        ),
-        asks={
-            "en": (
-                "tell support the payment screen freezes",
-                "report a bug: the totals don't add up",
-                "send ERPlora a problem",
-            ),
-            "es": (
-                "reporta un fallo: no me cuadran los totales",
-                "mándale una incidencia a ERPlora",
-                "avisa a soporte de que la app se queda colgada",
-            ),
-        },
-    ),
     # It waits on erplora.com: no transaction holds the hub's connection meanwhile.
     database=False,
 )
 def support_report(ctx: OperationContext, data: SupportReportIn) -> SupportReportOut:
     """Reports a problem to ERPlora's support with a subject, what happened and the screen the person was on, and says
-    where support will answer. The text is never logged."""
+    where support will answer. The text is never logged. Only for a person who entered with their
+    erplora.com account, never with a PIN."""
     if session_account(ctx) is None:
         raise PermissionDenied(
             gettext("Sign in with your erplora.com account to report a problem."), code="base.support_needs_account"

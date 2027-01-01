@@ -8,6 +8,7 @@ import datetime as dt
 from django.utils import timezone, translation
 from django.utils.translation import gettext, ngettext_lazy
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -155,18 +156,7 @@ def _delivered(ctx: OperationContext, order: SalesOrder, lines: list[SalesOrderL
     input=DeliverIn,
     output=OrderOut,
     expose_api=True,
-    ai={
-        "description": "Deliver and invoice a sales order in one step: a pending one by its number, or a new one by "
-        "its customer and lines. Invoicing issues its invoice: on credit (payment credit) it falls due in 15, 30 or "
-        "60 days (days) and stays unpaid; paid on the spot (either other payment) it is marked paid. Every line sold by "
-        "weight needs its real kilos (weights). Inventory then lowers the stock. An issued invoice is never edited.",
-        "risk": "high",
-        "check": "sales_order.order.find",
-        "asks": {
-            "en": ("deliver and invoice order P-2026-0142 at 30 days", "Bar La Plaza paid order P-2026-0140 in cash"),
-            "es": ("entrega y factura el pedido P-2026-0142 a 30 días", "el pedido P-2026-0140 se ha cobrado en efectivo"),
-        },
-    },
+    confirm=Confirm(risk="high", check="sales_order.order.find"),
 )
 def deliver_order(ctx: OperationContext, data: DeliverIn) -> dict:
     """Delivers a sales order and issues its invoice in one step: a pending order by its number, or a new one by its

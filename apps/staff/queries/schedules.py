@@ -24,22 +24,6 @@ SCHEDULE_NOT_FOUND = _("That schedule does not exist in this business.")
     input=ScheduleListIn,
     output=SchedulePage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which schedules does Lucía have?",
-                "list Pablo's schedules",
-                "what schedule is Ana on now?",
-            ),
-            "es": (
-                "¿qué horarios tiene Lucía?",
-                "lista los horarios de Pablo",
-                "¿con qué horario está Ana ahora?",
-            ),
-        },
-        "description": "Lists the work schedules of a staff member (by id or by name), each with its "
-        "weekly working hours and breaks."
-    },
 )
 def list_schedules(ctx: OperationContext, params: ScheduleListIn) -> dict:
     """Lists the work schedules of one staff member, named by id or by name, the usual (default) one first, each
@@ -57,21 +41,6 @@ def list_schedules(ctx: OperationContext, params: ScheduleListIn) -> dict:
     permission="staff.view",
     input=ByIdIn,
     output=ScheduleDetailOut,
-    ai={
-        "asks": {
-            "en": (
-                "show me Lucía's schedule day by day",
-                "what time is Pablo's break each day of his schedule?",
-                "the hours of Ana's summer schedule",
-            ),
-            "es": (
-                "enséñame el horario de Lucía día por día",
-                "¿a qué hora descansa Pablo cada día de su horario?",
-                "las horas del horario de verano de Ana",
-            ),
-        },
-        "description": "Returns one work schedule with its weekly working hours.",
-    },
 )
 def schedule_detail(ctx: OperationContext, data: ByIdIn) -> Schedule:
     """Returns one work schedule by its id: whose it is, its validity, whether it is active and the usual one, and

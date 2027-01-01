@@ -40,21 +40,6 @@ def log_row(entry: LogEntry, names: dict[str, str] | None = None) -> dict:
     input=LogListIn,
     output=LogPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "who voided number 12?",
-                "what happened on the display yesterday?",
-            ),
-            "es": (
-                "¿quién anuló la comanda 12?",
-                "enséñame el historial de platos de ayer",
-            ),
-        },
-        "description": "The kitchen's history, newest first unless sorted by when or by action: what happened (received, dish ready, served, "
-        "cancelled…), on which ticket and dish, who did it and when; searching the ticket's number or the notes, "
-        "by action and by days."
-    },
 )
 def list_log(ctx: OperationContext, params: LogListIn) -> dict:
     """Lists the kitchen's history, newest first: what happened to each ticket and dish, who did it and when.

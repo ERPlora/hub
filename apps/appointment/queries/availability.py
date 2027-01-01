@@ -55,24 +55,6 @@ def _windows(agenda: engine.Agenda, day: dt.date, *, professional: bool) -> list
     input=SlotsIn,
     output=SlotsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what free times are there on Saturday for a manicure?",
-                "when could Inés fit a colour on Thursday?",
-            ),
-            "es": (
-                "¿qué horas libres hay el sábado para una manicura?",
-                "¿a qué horas puede coger Inés un tinte el jueves?",
-            ),
-        },
-        "description": "The free times of a business day to book some services (or a length), for one professional "
-        "(by name) or for anybody who does them: each time says which professionals are free, and the day says the "
-        "spans the professional works (empty: not that day; without one, the opening hours). It crosses the "
-        "opening hours (Schedules), each professional's shift and time off (Staff), blocked time and the appointments "
-        "already booked, each with the buffer its services leave after it. for_customer=true when the customer books "
-        "herself (the minimum notice applies)."
-    },
 )
 def availability_slots(ctx: OperationContext, data: SlotsIn) -> dict:
     """The free times of a business day to book some services (or a length), with one professional or with anybody
@@ -162,22 +144,6 @@ def availability_slots(ctx: OperationContext, data: SlotsIn) -> dict:
     input=CheckIn,
     output=CheckOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "check if Sara can take an appointment on Friday at 6 pm",
-                "is 9:30 tomorrow bookable, and if not, why?",
-            ),
-            "es": (
-                "¿se puede dar cita a Sara el viernes a las 18:00?",
-                "¿mañana a las 9:30 se puede citar a alguien o por qué no?",
-            ),
-        },
-        "description": "Whether a time can be booked (for a professional, by name, or the business alone) and why not: "
-        "invalid_start, in_past, too_soon, too_far, outside_schedule (the business is shut), outside_staff_hours (the "
-        "professional does not work then or is off), blocked or overlap (with the appointments it overlaps). The same "
-        "rules a booking applies."
-    },
 )
 def availability_check(ctx: OperationContext, data: CheckIn) -> dict:
     """Whether one given time can be booked, for a professional or for the business alone, and why not. The reasons:

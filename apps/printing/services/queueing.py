@@ -7,6 +7,7 @@ from django.db import IntegrityError
 from django.template.loader import render_to_string
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, OperationError
 from live.operations import UnknownOperation, atomic, operation
@@ -114,26 +115,7 @@ def _new_job(ctx: OperationContext, **values) -> PrintJob:
     input=JobCreateIn,
     output=JobCreateOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "print this document on the Till printer",
-                "print the label of this product",
-                "send this document to the kitchen printer",
-            ),
-            "es": (
-                "imprime este documento en la impresora de la caja",
-                "imprime la etiqueta de este producto",
-                "manda este documento a la impresora de cocina",
-            ),
-        },
-        "description": "Print a document: put it in the print queue, where the device next to its printer prints it. "
-        "The document is structured (a receipt: business_name, receipt_id, items [{name, quantity, total}], totals, "
-        "payment; a barcode label: product_name, barcode, price, price_per) and goes to the printer of its function (the "
-        "kitchen's, the bar's), or to a printer named by its name. The same job_key twice is one job.",
-        "risk": "normal",
-        "check": "printing.printer.check",
-    },
+    confirm=Confirm(check="printing.printer.check"),
 )
 def create_job(ctx: OperationContext, data: JobCreateIn) -> dict:
     """Puts a document in the print queue, where the device next to its printer prints it; the same job_key twice is one
@@ -221,41 +203,15 @@ def _copies(data: JobCreateIn, settings) -> int:
     input=PrinterTestIn,
     output=PrinterTestOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "print a test page on the Caja 2 printer",
-                "test the kitchen printer",
-                "send a test ticket to the Till printer",
-                "check that the euro sign comes out right on the terrace printer",
-                "send a test sheet to the bar printer",
-            ),
-            "es": (
-                "saca una página de prueba en la impresora Caja 2",
-                "prueba la impresora de cocina",
-                "manda un ticket de prueba a la impresora de la caja",
-                "comprueba si el euro sale bien en la impresora de la terraza",
-                "manda una hoja de prueba a la impresora de la barra",
-            ),
-        },
-        "description": "Print a test page on a printer, named by its name or id («test the kitchen printer»: the one "
-        "of that function, by its name): the device "
-        "next to it prints the sheet with the printer's address and the time, or an A4 page on the system printer. When "
-        "the answer says no device that prints that printer is on, say the page stays in that printer's queue until a "
-        "device set up in Printing › Devices prints it, never that it printed. Printers print as an image; only when "
-        "the image prints wrong, encoding_probe prints the lettered test instead (one line per character set, A to "
-        "E) and the answer lists the lines: ask which one shows «€» right and set the printer to text with that "
-        "line's values (printing.printer.update); none of them, set it back to graphic (print_mode graphic).",
-        "risk": "normal",
-        "check": "printing.printer.find",
-    },
+    confirm=Confirm(check="printing.printer.find"),
 )
 def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
-    """Prints a test page on a printer, named by its id or name, to check that it prints. The device next to it prints
-    the sheet with the printer's address and the time, or an A4 page on the system printer; waits_for_device gives
-    whether it waits in the queue for a device to print it. Printers print as an image: when the image prints wrong,
-    encoding_probe prints the lettered test instead (one line per character set, A to E), and the line that shows «€»
-    right gives the encoding and code_table to set the printer to text with (printing.printer.update)."""
+    """Prints a test page on a printer, named by its id or name, to check that it prints. The device next to it
+    prints the sheet with the printer's address and the time, or an A4 page on the system printer; waits_for_device
+    gives whether it waits in the queue for a device to print it. Printers print as an image: when the image prints
+    wrong, encoding_probe prints the lettered test instead (one line per character set, A to E), and the line that
+    shows «€» right gives the encoding and code_table to set the printer to text with (printing.printer.update). When
+    no line shows it right, the printer goes back to printing as an image (print_mode graphic)."""
     # Held until its test page is saved: a deletion waits for it.
     printer = find_printer(data.printer_id, data.printer, hold=True)
     if not printer.is_active:
@@ -304,25 +260,7 @@ def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
     input=PrinterRefIn,
     output=PrinterTestOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "test the cash drawer of the Till printer",
-                "see if the cash drawer of Caja 2 pops open",
-            ),
-            "es": (
-                "prueba el cajón de la impresora de la caja",
-                "comprueba que se abre el cajón de Caja 2",
-            ),
-        },
-        "description": "Test the cash drawer connected to a receipt printer, named by its name or id («test the drawer "
-        "of the till printer»): the device next to it opens the drawer and prints nothing. An equipment test, not a "
-        "cash movement: no amount, no open cash session, nothing in the Cash Register session. Not for the system "
-        "printer, which has no drawer. When the answer says no device that prints that printer is on, say the drawer "
-        "opens once a device set up in Printing › Devices takes it, never that it opened.",
-        "risk": "normal",
-        "check": "printing.printer.find",
-    },
+    confirm=Confirm(check="printing.printer.find"),
 )
 def test_drawer(ctx: OperationContext, data: PrinterRefIn) -> dict:
     """Opens the cash drawer connected to a receipt printer, named by its id or name, to test it; nothing prints. An

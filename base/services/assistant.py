@@ -249,7 +249,7 @@ def _assistant_approved(ctx: OperationContext, op, arguments: str) -> OperationC
     permission=VIEW_HOME,
     input=AssistantTurnIn,
     output=AssistantTurnOut,
-    ai={"description": "Not an assistant tool (the assistant's own turn: the person writes it in its panel)."},
+    not_for_models="system",
 )
 def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
     """One turn of the server's assistant: it runs the reads the model asked for and shows the card of a write that
@@ -446,7 +446,7 @@ def _gateway_failure(code: str, message: str) -> OperationError:
     permission=VIEW_HOME,
     input=AssistantReportIn,
     output=AssistantReportOut,
-    ai={"description": "Not an assistant tool (the person reports an answer of the assistant from its panel)."},
+    not_for_models="system",
     # It waits on erplora.com: no transaction holds the hub's connection meanwhile.
     database=False,
 )

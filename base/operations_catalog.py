@@ -1,8 +1,8 @@
 """The catalogue of the Hub's operations, by app: what each one is for, the data it takes and what it answers.
 
 All of it comes from the operations' own declarations: their schemas, their docstrings and the routes of the API, read
-from the document of the API the process keeps (``base.api_docs``). What an operation says to the assistant (``ai=``)
-is not read; the tasks each one takes part in come from the WORKBOOKs (``base.workbook_tasks``).
+from the document of the API the process keeps (``base.api_docs``). The tasks each one
+takes part in come from the WORKBOOKs (``base.workbook_tasks``).
 """
 
 import json

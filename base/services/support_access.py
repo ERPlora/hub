@@ -1,7 +1,7 @@
 """Turning ERPlora's support access to the business on or off (``base.support_access.update``)."""
 
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from base import events, queries
@@ -20,16 +20,6 @@ from base.services.support_entry import end_support_sessions
     permission=ADMINISTER_HUB,
     input=SupportAccessUpdateIn,
     output=SupportAccessOut,
-    ai=AI(
-        description=(
-            "Turns on or off ERPlora's support access: on, ERPlora's support staff may enter this business to help set "
-            "it up, until someone of the business turns it off; off by default."
-        ),
-        asks={
-            "en": ("let ERPlora support in to help us set up", "turn off ERPlora's support access"),
-            "es": ("deja entrar al soporte de ERPlora para que nos ayude", "quita el acceso de soporte de ERPlora"),
-        },
-    ),
 )
 def support_access_update(ctx: OperationContext, data: SupportAccessUpdateIn) -> dict:
     """Lets ERPlora's support enter the business, or stops it: saved at once with who changed it; turned off, support

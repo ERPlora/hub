@@ -10,7 +10,7 @@ import pytest
 from django.core.files.storage import storages
 from django.db import IntegrityError
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat import events
 from apps.chat.keys import hash_key, key_for, provisional_key
@@ -36,7 +36,7 @@ OTHER_DEVICE = "198.51.100.9"
 def test_declaration():
     op = get("chat.public.send")
     assert (op.kind, op.permission, op.input, op.output) == ("command", "chat.public", PublicSendIn, PublicSentOut)
-    assert op.ai_spec() == INTERNAL
+    assert op.ai_spec() is None
 
 
 # The first message

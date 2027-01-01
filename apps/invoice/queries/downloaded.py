@@ -3,7 +3,7 @@ invoice that repeats the figures of a ticket of the same list names the ticket a
 to the list's «Invoiced» figure."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.invoice.queries.invoices import filter_invoices, ordered
 from apps.invoice.queries.revenue import added_once
@@ -20,7 +20,6 @@ NO_AMOUNTS = {"base_amount": None, "tax_amount": None, "total_amount": None}
     permission="invoice.view_invoice",
     input=InvoiceListIn,
     output=DownloadedPage,
-    ai=INTERNAL,
 )
 def downloaded_invoices(ctx: OperationContext, params: InvoiceListIn) -> dict:
     listed = filter_invoices(ctx, params)

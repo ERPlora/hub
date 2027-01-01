@@ -22,7 +22,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope, system_context
 from live.errors import AppInactive, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.website.models import Site
 from apps.website.queries.editor import shown_reviews
@@ -109,8 +109,7 @@ def _without_hidden(content: dict) -> dict:
     return valid.model_dump(mode="json")
 
 
-# The visitors' anonymous reads are no assistant tools (no ``ai=``): the team's assistant reads website.site.get.
-# Not an assistant tool: the public website's read, for its visitors.
+# The public website's read, for its visitors with no session: no model is offered it.
 @operation(
     "website.public.site",
     kind="query",
@@ -118,7 +117,7 @@ def _without_hidden(content: dict) -> dict:
     input=NoIn,
     output=PublicSiteOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def public_site(ctx: OperationContext, data: NoIn) -> dict:
     """What visitors see of the published website, with no session: its version, template, theme and content, each
@@ -139,7 +138,7 @@ def public_site(ctx: OperationContext, data: NoIn) -> dict:
     }
 
 
-# Not an assistant tool: the public website's read, for its visitors.
+# The public website's read, for its visitors with no session: no model is offered it.
 @operation(
     "website.public.catalog",
     kind="query",
@@ -147,7 +146,7 @@ def public_site(ctx: OperationContext, data: NoIn) -> dict:
     input=NoIn,
     output=CatalogOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def public_catalog(ctx: OperationContext, data: NoIn) -> dict:
     """The published website's catalog as visitors see it now, with no session: its products or services by category,
@@ -184,7 +183,7 @@ def live_catalog(scope: Scope, content: dict) -> dict[str, Any]:
     return _published_catalog(system_context(scope), content)
 
 
-# Not an assistant tool: the public website's read, for its visitors.
+# The public website's read, for its visitors with no session: no model is offered it.
 @operation(
     "website.public.reviews",
     kind="query",
@@ -192,7 +191,7 @@ def live_catalog(scope: Scope, content: dict) -> dict[str, Any]:
     input=NoIn,
     output=ReviewsOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def public_reviews(ctx: OperationContext, data: NoIn) -> dict:
     """The Google rating and reviews the published website shows, with no session, as the Hub keeps them: a read never

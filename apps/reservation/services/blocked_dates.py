@@ -3,6 +3,7 @@
 from django.db import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -27,21 +28,6 @@ BLOCK_EXISTS = _("That date is already blocked at that time.")
     input=BlockedDateIn,
     output=BlockedDateOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "block bookings on 24 December",
-                "close reservations next Monday evening for a private event",
-            ),
-            "es": (
-                "bloquea el día de Año Nuevo para que nadie reserve",
-                "bloquea el lunes por la noche para un evento privado",
-            ),
-        },
-        "description": "Blocks a day for reservations (a holiday, a closure, a private event), whole or only some hours "
-        "(from, until). The reservations it already had stay.",
-        "risk": "normal",
-    },
 )
 def create_blocked(ctx: OperationContext, data: BlockedDateIn) -> dict:
     """Blocks a day for reservations (a holiday, a closure, a private event), the whole day or only some hours. The
@@ -79,22 +65,7 @@ def create_blocked(ctx: OperationContext, data: BlockedDateIn) -> dict:
     input=BlockedDateRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "unblock 24 December for bookings",
-                "remove the block of the holiday closure",
-            ),
-            "es": (
-                "desbloquea el 24 de diciembre",
-                "ya no cerramos por vacaciones, quita ese bloqueo",
-                "borra el bloqueo del día de Navidad",
-            ),
-        },
-        "description": "Unblocks a blocked date (by id, or by its date when it is blocked once): reservations are taken "
-        "again. A block named by its reason («the Christmas closure») is found in reservation.blocked_date.list.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def delete_blocked(ctx: OperationContext, data: BlockedDateRefIn) -> dict:
     """Unblocks a blocked date, by its id or by its day when it is blocked once: reservations are taken again. One

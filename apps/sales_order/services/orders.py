@@ -10,6 +10,7 @@ from django.db import IntegrityError
 from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import atomic, operation
@@ -232,18 +233,6 @@ def changed_order(ctx: OperationContext, order: SalesOrder, data: OrderPatchIn) 
     return False
 
 
-ORDER_ASKS = {
-    "en": (
-        "put down 10 boxes of lager for Bar La Plaza",
-        "Cervecería El Puerto wants 15 boxes of beer and 2 of tonic for Thursday",
-    ),
-    "es": (
-        "apúntale al Bar La Plaza 10 cajas de cerveza rubia para el jueves",
-        "pedido para la Cervecería El Puerto: 15 cajas de cerveza y 2 de tónica para el jueves",
-    ),
-}
-
-
 @operation(
     "sales_order.order.create",
     kind="command",
@@ -251,14 +240,6 @@ ORDER_ASKS = {
     input=OrderIn,
     output=OrderOut,
     expose_api=True,
-    ai={
-        "description": "Save a sales order, pending delivery: each line a product and its boxes (and "
-        "a discount %, if any; without one, the Price lists discount rule for its boxes), priced at its price list "
-        "of today, without VAT. It is delivered the next "
-        "weekday unless delivery_date says another day. It issues no invoice: sales_order.order.deliver does.",
-        "risk": "normal",
-        "asks": ORDER_ASKS,
-    },
 )
 def create_order(ctx: OperationContext, data: OrderIn) -> dict:
     """Saves a new sales order of a customer, pending delivery: each line a product and its boxes, priced with the
@@ -276,13 +257,7 @@ def create_order(ctx: OperationContext, data: OrderIn) -> dict:
     input=OrderPatchIn,
     output=OrderOut,
     expose_api=True,
-    ai={
-        "description": "Change a sales order still pending delivery, by its number: its lines, its delivery day or its "
-        "note. The lines sent replace all the ones it has: read it first (sales_order.order.get) and send every line that "
-        "stays, with a discount only where it was typed (discount_typed). They are priced again as today.",
-        "risk": "normal",
-        "check": ("sales_order.order.get", "sales_order.order.check_pending"),
-    },
+    confirm=Confirm(check=("sales_order.order.get", "sales_order.order.check_pending")),
 )
 def update_order(ctx: OperationContext, data: OrderPatchIn) -> dict:
     """Changes a sales order still pending delivery: its lines, its delivery day or its note. The lines sent replace
@@ -301,16 +276,7 @@ def update_order(ctx: OperationContext, data: OrderPatchIn) -> dict:
     input=OrderRefIn,
     output=OrderOut,
     expose_api=True,
-    ai={
-        "description": "Cancel a sales order still pending delivery, by its number: it stays in the list as "
-        "cancelled. An invoiced one cannot be cancelled: its invoice is corrected in Invoicing.",
-        "risk": "high",
-        "check": ("sales_order.order.get", "sales_order.order.check_pending"),
-        "asks": {
-            "en": ("cancel order P-2026-0141", "Bar La Plaza does not want today's order any more"),
-            "es": ("cancela el pedido P-2026-0141", "anula el pedido de hoy del Bar La Plaza"),
-        },
-    },
+    confirm=Confirm(risk="high", check=("sales_order.order.get", "sales_order.order.check_pending")),
 )
 def cancel_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     """Cancels a sales order still pending delivery. It cannot be undone: it stays in the list as cancelled. An

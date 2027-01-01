@@ -6,7 +6,7 @@ not said finds nothing, since a group is applied to one of the two (hub#3364, BA
 import pytest
 from live.context import Scope
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, get, registry
+from live.operations import get, registry
 from pydantic import ValidationError
 
 from base.tenancy.context import use_hub
@@ -38,7 +38,7 @@ def refused(read: str, data: dict) -> str:
 @pytest.mark.parametrize("read", READS)
 def test_each_read_is_no_tool_of_the_assistant_nor_a_route_and_asks_to_see_modifiers(read):
     op = registry[read]
-    assert (op.kind, op.ai, op.expose_api, op.permission) == ("query", INTERNAL, False, "modifier.view")
+    assert (op.kind, op.ai_spec(), op.expose_api, op.permission) == ("query", None, False, "modifier.view")
 
 
 @pytest.mark.parametrize("read", READS)

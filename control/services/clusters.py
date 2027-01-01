@@ -8,7 +8,7 @@ from django.db.models import Q
 from django.utils.translation import gettext, ngettext
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
-from live.operations import INTERNAL, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from base.tenancy.credentials import APP, CredentialsUnavailable, credentials_for
@@ -88,7 +88,7 @@ def _record(ctx: OperationContext, name: str, cluster: Cluster, cluster_id: UUID
 
 
 # Not an assistant tool: the platform's admins, in the Hub admin.
-@operation("control.cluster.create", kind="command", permission=None, input=ClusterIn, output=ClusterOut, ai=INTERNAL)
+@operation("control.cluster.create", kind="command", permission=None, input=ClusterIn, output=ClusterOut)
 def cluster_create(ctx: OperationContext, data: ClusterIn) -> dict:
     """Register a cluster, open or closed, with its limit of hubs; its secret, if it names one, must resolve first."""
     platform_admin_only(ctx)
@@ -101,7 +101,7 @@ def cluster_create(ctx: OperationContext, data: ClusterIn) -> dict:
 
 # Not an assistant tool: the platform's admins, in the Hub admin.
 @operation(
-    "control.cluster.update", kind="command", permission=None, input=ClusterUpdateIn, output=ClusterOut, ai=INTERNAL
+    "control.cluster.update", kind="command", permission=None, input=ClusterUpdateIn, output=ClusterOut
 )
 def cluster_update(ctx: OperationContext, data: ClusterUpdateIn) -> dict:
     """Edit a cluster: its name, PgBouncer, whether it is open, its limit and its secret (a new one must resolve); its
@@ -128,7 +128,7 @@ def cluster_update(ctx: OperationContext, data: ClusterUpdateIn) -> dict:
 
 
 # Not an assistant tool: the platform's admins, in the Hub admin («Close to new hubs»).
-@operation("control.cluster.close", kind="command", permission=None, input=ClusterIdIn, output=ClusterOut, ai=INTERNAL)
+@operation("control.cluster.close", kind="command", permission=None, input=ClusterIdIn, output=ClusterOut)
 def cluster_close(ctx: OperationContext, data: ClusterIdIn) -> dict:
     """Close a cluster to new hubs: none is placed on it from now on; the ones on it stay. A closed one stays so."""
     platform_admin_only(ctx)
@@ -142,7 +142,7 @@ def cluster_close(ctx: OperationContext, data: ClusterIdIn) -> dict:
 
 # Not an assistant tool: the platform's admins, in the Hub admin.
 @operation(
-    "control.cluster.delete", kind="command", permission=None, input=ClusterIdIn, output=ClusterDeletedOut, ai=INTERNAL
+    "control.cluster.delete", kind="command", permission=None, input=ClusterIdIn, output=ClusterDeletedOut
 )
 def cluster_delete(ctx: OperationContext, data: ClusterIdIn) -> dict:
     """Delete a cluster that no hub's row points at; one that holds any is refused with how many."""

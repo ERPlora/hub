@@ -26,7 +26,7 @@ from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.online_order.measures import measure_of, units
 from apps.online_order.models import Order, Settings, TableCode
@@ -101,21 +101,6 @@ def code_row(ctx: OperationContext, table, code: TableCode | None) -> dict:
     input=TableCodeListIn,
     output=TableCodePage,
     expose_api=True,
-    ai={
-        "description": "Lists the tables in the floor plan's order (2 before 10), each with its zone and, once its "
-        "QR has been generated, the code its QR carries, the address of the table's ordering page and when the code "
-        "was generated; a table without a code has none yet. A page at a time.",
-        "asks": {
-            "en": (
-                "which tables already have their ordering QR code?",
-                "give me the address of the QR code of each table",
-            ),
-            "es": (
-                "¿qué mesas tienen ya su código QR para pedir?",
-                "dame la dirección del código QR de cada mesa",
-            ),
-        },
-    },
 )
 def list_qr_codes(ctx: OperationContext, params: TableCodeListIn) -> dict:
     """Lists the tables with the QR of each one: its code, the address of the table's ordering page and when it was
@@ -175,23 +160,6 @@ def settings_row(ctx: OperationContext, settings: Settings) -> dict:
     input=NoIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "description": "Reads whether what diners choose on the table's QR goes straight onto the table, whether they "
-        "may only choose within the opening hours, whether customers may order ahead for pickup, with the pickup "
-        "address, or for delivery, and whether those hours are the business's own.",
-        "asks": {
-            "en": (
-                "does what diners choose on the table's QR go straight onto the table?",
-                "can diners use the table's QR outside opening hours?",
-                "what is the address customers use to order ahead for pickup?",
-            ),
-            "es": (
-                "¿lo que eligen los clientes con el QR de la mesa entra directo en la mesa?",
-                "¿los clientes pueden usar el QR de la mesa fuera del horario?",
-                "¿cuál es la dirección para que los clientes encarguen para recoger?",
-            ),
-        },
-    },
 )
 def get_settings(ctx: OperationContext, data: NoIn) -> dict:
     """The settings of Online orders: how the tables' orders come in and whether customers may order ahead. They say
@@ -214,7 +182,6 @@ def _dish(row: Any, known: dict, priced: Pricer) -> dict:
     permission=PUBLIC,
     input=PublicCodeIn,
     output=PublicMenuOut,
-    ai=INTERNAL,
 )
 def public_menu(ctx: OperationContext, data: PublicCodeIn) -> dict:
     reader = menu_reader(ctx)
@@ -252,7 +219,6 @@ def _closed_ahead(ctx: OperationContext, offer: dict) -> dict:
     permission=PUBLIC,
     input=PublicOptionsIn,
     output=PublicOptionsOut,
-    ai=INTERNAL,
 )
 def public_options(ctx: OperationContext, data: PublicOptionsIn) -> dict:
     reader = menu_reader(ctx)
@@ -311,7 +277,6 @@ def _waiting_line(line) -> dict:
     permission=PUBLIC,
     input=PublicOrdersIn,
     output=PublicOrdersOut,
-    ai=INTERNAL,
 )
 def public_orders(ctx: OperationContext, data: PublicOrdersIn) -> dict:
     if data.code:
@@ -388,22 +353,6 @@ def waiting_orders():
     input=OrderListIn,
     output=WaitingOrderPage,
     expose_api=True,
-    ai={
-        # Neither «order» nor «pedido» in its words: a question of Staff's or Sales' about their own («he pedido»,
-        # «cuentas») brought it before theirs.
-        "description": "Lists what the tables' customers sent from their phones that still waits for the staff, oldest "
-        "first: the table, the dishes and the total of each. A page at a time.",
-        "asks": {
-            "en": (
-                "what have the tables sent from their phones that is still waiting?",
-                "what did table 4 send from the phone?",
-            ),
-            "es": (
-                "¿qué han mandado las mesas desde el móvil que sigue esperando?",
-                "¿qué ha mandado la mesa 4 desde el móvil?",
-            ),
-        },
-    },
 )
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     """Lists the online orders that still wait for the staff to accept or reject them, oldest first, with the dishes
@@ -429,7 +378,7 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     output=WaitingCountOut,
     expose_api=True,
     # The bell's counter: only the orders ahead, since a table's order is decided from its table in the POS.
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def count_pending(ctx: OperationContext, data: WaitingCountIn) -> dict:
     """How many orders ahead, for pickup or delivery, still wait for the staff to accept or reject them. What the
@@ -444,7 +393,6 @@ def count_pending(ctx: OperationContext, data: WaitingCountIn) -> dict:
     input=OrderRefIn,
     output=OrderOut,
     # What names an order on the assistant's card; the list is what answers a person.
-    ai=INTERNAL,
 )
 def get_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = Order.objects.prefetch_related("lines").filter(pk=data.id).first()

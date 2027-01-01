@@ -24,7 +24,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, OperationError, PermissionDenied
-from live.operations import INTERNAL, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 from live.slugs import DEMO_SLUG_PREFIX
 
@@ -116,7 +116,7 @@ def _locked_demo(slug: str) -> Hub:
 
 
 # Not an assistant tool: the SaaS's door to the demo (/internal), no person.
-@operation("base.demo.create", kind="command", permission=None, input=DemoCreateIn, output=DemoOut, ai=INTERNAL)
+@operation("base.demo.create", kind="command", permission=None, input=DemoCreateIn, output=DemoOut)
 def demo_create(ctx: OperationContext, data: DemoCreateIn) -> dict:
     """This browser's demo: its live one (``created`` false, nothing spent), or a new, empty ``demo-<8 hex>``.
 
@@ -188,7 +188,7 @@ def _code_hash(code: str) -> str:
 
 
 # Not an assistant tool: the SaaS's door to the demo (/internal), no person.
-@operation("base.demo.code_create", kind="command", permission=None, input=DemoCodeIn, output=DemoCodeOut, ai=INTERNAL)
+@operation("base.demo.code_create", kind="command", permission=None, input=DemoCodeIn, output=DemoCodeOut)
 def demo_code_create(ctx: OperationContext, data: DemoCodeIn) -> dict:
     """A one-time code into the demo ``data.slug`` for the browser that owns it, valid ``DEMO_CODE_TTL_SECONDS``.
 
@@ -268,7 +268,7 @@ def open_demo_session(request: HttpRequest, hub: Hub):
 
 
 # Not an assistant tool: the SaaS's door to the demo (/internal), no person.
-@operation("base.demo.expire", kind="command", permission=None, input=DemoSlugIn, output=DemoStatusOut, ai=INTERNAL)
+@operation("base.demo.expire", kind="command", permission=None, input=DemoSlugIn, output=DemoStatusOut)
 def demo_expire(ctx: OperationContext, data: DemoSlugIn) -> dict:
     """End the demo ``data.slug`` now: its host answers 410 at once and the reaper purges it on its next pass.
 
@@ -288,7 +288,7 @@ def demo_expire(ctx: OperationContext, data: DemoSlugIn) -> dict:
 
 
 # Not an assistant tool: the SaaS's door to the demo (/internal), no person.
-@operation("base.demo.purge", kind="command", permission=None, input=DemoSlugIn, output=DemoStatusOut, ai=INTERNAL)
+@operation("base.demo.purge", kind="command", permission=None, input=DemoSlugIn, output=DemoStatusOut)
 def demo_purge(ctx: OperationContext, data: DemoSlugIn) -> dict:
     """Purge the demo ``data.slug``, which ended: its codes, its owner and its role go; the row stays ``purged`` as a
     tombstone (410) for ``DEMO_TOMBSTONE_DAYS``. Rows only: its database and its files went before, outside any

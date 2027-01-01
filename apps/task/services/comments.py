@@ -1,5 +1,6 @@
 """Writes of a task's comments (TASK-F10): a comment is added to the thread, signed by whoever writes it."""
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -22,22 +23,7 @@ from base.services.sessions import acting_hub_user
     input=CommentIn,
     output=CommentOut,
     expose_api=True,
-    ai={
-        "description": "Add a comment to a task's thread, signed by the caller.",
-        "risk": "normal",
-        "yes_permission": CHANGE_ALL,
-        "check": "task.comment.task",
-        "asks": {
-            "en": (
-                "comment on the boiler task that the technician comes on Monday",
-                "leave a comment on task TSK-0042: waiting for parts",
-            ),
-            "es": (
-                "comenta en la tarea de la caldera que el técnico viene el lunes",
-                "deja un comentario en la TSK-0042: faltan piezas",
-            ),
-        },
-    },
+    confirm=Confirm(check="task.comment.task", yes_permission=CHANGE_ALL),
 )
 def add_comment(ctx: OperationContext, data: CommentIn) -> dict:
     """Adds a comment to the thread of a task the caller may change, signed by the caller; a comment cannot be edited and

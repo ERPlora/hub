@@ -6,7 +6,7 @@ from django.db.models import Count, Q, QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.staff.models import Member, Role
 from apps.staff.schemas.fields import ByIdIn
@@ -59,10 +59,9 @@ def role_for(role_id: UUID | None, name: str | None) -> Role | None:
     permission="staff.add_member",
     input=RoleResolveIn,
     output=RoleResolveOut,
-    ai=INTERNAL,
 )
 def resolve_role(ctx: OperationContext, params: RoleResolveIn) -> dict:
-    """STAFF-F01 (hub#538): the role a new member would take, refused as staff.member.create refuses it."""
+    """The role a new member would take, refused as staff.member.create refuses it."""
     return _found(role_for(params.role_id, params.role))
 
 
@@ -74,7 +73,6 @@ def resolve_role(ctx: OperationContext, params: RoleResolveIn) -> dict:
     permission="staff.change_member",
     input=RoleSaidIn,
     output=RoleResolveOut,
-    ai=INTERNAL,
 )
 def find_role(ctx: OperationContext, params: RoleSaidIn) -> dict:
     return _found(role_for(None, params.role))
@@ -91,22 +89,6 @@ def _found(role: Role | None) -> dict:
     input=RoleListIn,
     output=RolePage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what roles does the business have?",
-                "list the roles with how many people hold each",
-                "which roles can I give a new employee?",
-            ),
-            "es": (
-                "muéstrame los roles que tengo creados",
-                "lista los roles con cuánta gente tiene cada uno",
-                "¿qué roles puedo darle a un empleado nuevo?",
-            ),
-        },
-        "description": "Lists the roles of the business (catalogue labels such as stylist or waiter; "
-        "they grant no permission) with how many active people hold each."
-    },
 )
 def list_roles(ctx: OperationContext, params: RoleListIn) -> dict:
     """Lists the roles of the business (labels such as stylist or waiter; they grant no permission) with how many
@@ -135,7 +117,7 @@ def list_roles(ctx: OperationContext, params: RoleListIn) -> dict:
     permission="staff.view",
     input=ByIdIn,
     output=RoleOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def role_detail(ctx: OperationContext, data: ByIdIn) -> Role:
     """Returns one role by its id, also a retired one: its name, description, colour, position and how many active

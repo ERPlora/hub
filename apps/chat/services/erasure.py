@@ -8,7 +8,7 @@ from uuid import UUID
 from django.core.files.storage import storages
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.chat import events
@@ -27,8 +27,8 @@ logger = logging.getLogger(__name__)
 RUN_BATCH = 500
 
 
-# Not an assistant tool: the scheduled task of every day.
-@operation("chat.conversation.expire", kind="command", permission=RECEIVE, input=NoIn, output=ExpireOut, ai=INTERNAL)
+# The scheduled task of every day.
+@operation("chat.conversation.expire", kind="command", permission=RECEIVE, input=NoIn, output=ExpireOut)
 def expire(ctx: OperationContext, data: NoIn) -> dict:
     # Another run, or the erasure of a customer's data, holding some of them erases those.
     due = expired(timezone.now()).select_for_update(skip_locked=True).order_by("last_message_at", "id")

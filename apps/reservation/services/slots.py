@@ -2,6 +2,7 @@
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -27,21 +28,6 @@ SLOT_OVERLAPS = _("That slot overlaps another one of the same day (%(start)s–%
     input=TimeSlotIn,
     output=TimeSlotOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "add a booking slot on Saturdays from 1 pm to 4 pm",
-                "take reservations on Sunday evenings from 8 to 11",
-            ),
-            "es": (
-                "nueva franja de reservas: sábados de 13:00 a 16:00",
-                "acepta reservas los domingos por la noche de 20:00 a 23:00",
-            ),
-        },
-        "description": "Creates a slot the book takes reservations in: a weekday (0 = Monday … 6 = Sunday), from and "
-        "to, how many reservations fit and, optionally, how many guests. Slots of a day never overlap.",
-        "risk": "normal",
-    },
 )
 def create_slot(ctx: OperationContext, data: TimeSlotIn) -> dict:
     """Creates a slot the book takes reservations in: a weekday, from and to, how many reservations fit and,
@@ -80,21 +66,7 @@ def create_slot(ctx: OperationContext, data: TimeSlotIn) -> dict:
     input=TimeSlotRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "remove the Monday lunch slot",
-                "stop taking bookings in the Sunday 8 pm slot",
-            ),
-            "es": (
-                "quita la franja de los lunes a mediodía",
-                "ya no damos cenas los domingos: borra esa franja de reservas",
-            ),
-        },
-        "description": "Removes a slot (by id, or by its weekday and start): no more reservations are taken in it; the "
-        "ones it had stay.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def delete_slot(ctx: OperationContext, data: TimeSlotRefIn) -> dict:
     """Removes a slot of the book, by its id or by its weekday and start: no more reservations are taken in it, and

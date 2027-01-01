@@ -148,7 +148,7 @@ def _each(say: Callable[[OperationContext, Any], str]) -> Callable[[OperationCon
     return said
 
 
-#: Who says each list of lines a write of a check sends (``ai={"items": CHECK_LINES}``).
+#: Who says each list of lines a write of a check sends (``confirm=Confirm(items=CHECK_LINES)``).
 CHECK_LINES = {
     "lines": _each(_product),
     "open_lines": _each(_open),
@@ -158,7 +158,7 @@ CHECK_LINES = {
 
 
 def dishes_of_the_menu(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
-    """The card of a menu added to a check (``ai={"summary": …}``): each dish picked, found in that menu, which a list
+    """The card of a menu added to a check (``confirm=Confirm(summary=…)``): each dish picked, found in that menu, which a list
     of the dishes alone does not hold. As it came when the data do not hold or a dish cannot be read."""
     try:
         line = OrderAddComboLineIn.model_validate(arguments)

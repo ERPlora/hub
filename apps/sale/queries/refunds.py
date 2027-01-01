@@ -7,7 +7,7 @@ from django.db.models.functions import Coalesce
 from django.utils import translation
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from apps.sale.models.refunds import Refund
 from apps.sale.models.sales import Sale
@@ -64,23 +64,6 @@ def tender_options(sale: Sale) -> list[dict]:
     input=SaleRefIn,
     output=RefundOptionsOut,
     expose_api=True,
-    ai=AI(
-        description="Refund options: what a sale can still give back, for each tender and each line. For each tender, "
-        "what it charged, what it already returned, what is left and whether it can go back through its own method; "
-        "for each line, the units already returned and left; and what else goes back to the customer when the refund "
-        "leaves nothing to refund (the sale's tip). Use this read before sale.sale.refund. If no sale number was given, "
-        "find the sale with sale.sale.list; never ask the person for its internal id.",
-        asks={
-            "en": (
-                "how much can I still give back on that sale?",
-                "what's left to refund on ticket 12?",
-            ),
-            "es": (
-                "¿cuánto se puede devolver todavía de esa venta?",
-                "¿qué queda por devolver del ticket 12?",
-            ),
-        },
-    ),
 )
 def refund_options(ctx: OperationContext, params: SaleRefIn) -> dict:
     """What a sale can still give back, read before sale.sale.refund: per tender and per line, what was charged, what
@@ -142,21 +125,6 @@ def refund_row(refund: Refund) -> dict:
     input=SaleRefIn,
     output=RefundListOut,
     expose_api=True,
-    ai=AI(
-        description="List the refunds of a sale, newest first, with their amount, reason and who made them. If no sale "
-        "number was given, find the sale with sale.sale.list rather than looking through open checks; never ask the "
-        "person for its internal id.",
-        asks={
-            "en": (
-                "what refunds did that sale have?",
-                "who gave money back on ticket 7?",
-            ),
-            "es": (
-                "¿qué devoluciones tiene esa venta?",
-                "¿quién hizo la devolución del ticket 7?",
-            ),
-        },
-    ),
 )
 def list_refunds(ctx: OperationContext, params: SaleRefIn) -> dict:
     """Lists the refunds of a sale, newest first, with their amount, reason and who made them; sale.sale.list finds
@@ -176,19 +144,6 @@ def list_refunds(ctx: OperationContext, params: SaleRefIn) -> dict:
     input=RefundByKeyIn,
     output=RefundByKeyOut,
     expose_api=True,
-    ai=AI(
-        description="Find the refund recorded with a refund attempt's key, so a retry recovers it instead of refunding twice.",
-        asks={
-            "en": (
-                "the refund froze halfway, did it go through?",
-                "was that refund saved or do I do it again?",
-            ),
-            "es": (
-                "se cortó al devolver, ¿se hizo la devolución?",
-                "¿quedó hecha la devolución que se colgó?",
-            ),
-        },
-    ),
 )
 def refund_by_key(ctx: OperationContext, params: RefundByKeyIn) -> dict:
     """The refund recorded with a refund attempt's key, if any: a retry whose answer was lost recovers it instead of
@@ -207,7 +162,6 @@ def refund_by_key(ctx: OperationContext, params: RefundByKeyIn) -> dict:
     permission="sale.read_refund",
     input=RefundRefIn,
     output=RefundDetailOut,
-    ai=INTERNAL,
 )
 def get_refund(ctx: OperationContext, params: RefundRefIn) -> dict:
     refund = Refund.objects.select_related("sale").filter(pk=params.refund_id).first()

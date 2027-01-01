@@ -5,6 +5,7 @@ reaches, confirms it or reports its failure; a lease that runs out leaves the jo
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, PermissionDenied
 from live.operations import operation
@@ -99,22 +100,7 @@ def _copy_of(job: PrintJob) -> dict | None:
     input=JobClaimIn,
     output=JobClaimOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "take the next print job for this device",
-                "this device is ready to print the oldest job",
-            ),
-            "es": (
-                "este equipo recoge el siguiente trabajo de impresión",
-                "que este puesto coja el trabajo de impresión más antiguo",
-            ),
-        },
-        "description": "For the device that prints (base's /ws/print): take the oldest queued job of the printers this "
-        "device reaches, or one with no printer of their function. It is marked sent for 90 s; without an answer "
-        "nobody knows whether it printed, and it is left unknown for a person. Not for a person.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def claim_job(ctx: OperationContext, data: JobClaimIn) -> dict:
     """For the device that prints, not for a person: takes the oldest queued job of the printers the device reaches. It
@@ -177,23 +163,7 @@ def claim_job(ctx: OperationContext, data: JobClaimIn) -> dict:
     input=JobCompleteIn,
     output=JobAckOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "this device confirms the job came out on paper",
-                "the print job is done on this device",
-            ),
-            "es": (
-                "este dispositivo dice que el trabajo de impresión ya salió en papel",
-                "el trabajo de impresión ya está hecho en este equipo",
-            ),
-        },
-        "description": "For the device that prints: confirm a job came out on paper, saying which device and which "
-        "hand-out. Confirming twice is one confirmation; a late confirmation of the device that took it is taken even "
-        "if the job was left unknown or went back to the queue (the paper did come out). Another device: refused. Not "
-        "for a person.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def complete_job(ctx: OperationContext, data: JobCompleteIn) -> dict:
     """For the device that prints, not for a person: confirms that a job came out on paper, with the device and the
@@ -227,23 +197,7 @@ def complete_job(ctx: OperationContext, data: JobCompleteIn) -> dict:
     input=JobFailIn,
     output=JobAckOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "this device reports the print job did not come out",
-                "the printer ran out of paper on this job",
-            ),
-            "es": (
-                "este equipo avisa de que el trabajo no salió impreso",
-                "la impresora se quedó sin papel en este trabajo",
-            ),
-        },
-        "description": "For the device that prints: say a job did not come out, with the device's error, the device "
-        "and the hand-out it answers. With nothing sent to the printer it goes back to the queue, and fails after its "
-        "fifth hand-out; with part of it sent (delivery unknown) nobody knows whether it printed, and it is left "
-        "unknown for a person. Another device or another hand-out: refused. Not for a person.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def fail_job(ctx: OperationContext, data: JobFailIn) -> dict:
     """For the device that prints, not for a person: reports that a job did not come out, with the device's error. With

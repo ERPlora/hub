@@ -6,7 +6,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import OperationError
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.agent import gateway, prohibited
 from apps.agent.apps import VIEW
@@ -73,19 +73,12 @@ def _shown(ctx: OperationContext, config: Any, *, active: frozenset[str], assign
     permission=VIEW,
     input=AssignmentListIn,
     output=AssignmentListOut,
-    ai=AI(
-        description=(
-            "Lists where the business's agent (what works on its own when nobody is there: it answers WhatsApp and does "
-            "steps of automations; not you, the assistant) can work: what it does in each place, whether it is turned "
-            "on and whether the agent is assigned to it."
-        ),
-        asks={
-            "en": ("where does the agent work?", "what is the agent assigned to?"),
-            "es": ("¿dónde trabaja el agente?", "¿a qué está asignado el agente?"),
-        },
-    ),
 )
 def list_assignments(ctx: OperationContext, data: AssignmentListIn) -> dict:
+    """Lists where the business's agent can work: what it does in each place, whether that app is turned on and whether
+    the agent is assigned to it.
+
+    The agent works on its own, when nobody is there: it answers WhatsApp and does steps of automations."""
     assigned = _assigned()
     active = active_apps(ctx.scope)
     return {"rows": [_shown(ctx, config, active=active, assigned=assigned) for config in apps_with_work()]}
@@ -97,18 +90,10 @@ def list_assignments(ctx: OperationContext, data: AssignmentListIn) -> dict:
     permission=VIEW,
     input=ProhibitionListIn,
     output=ProhibitionListOut,
-    ai=AI(
-        description=(
-            "Lists what the business's agent never does, wherever it is assigned, each with its reason, in groups. The "
-            "platform fixes the list: nobody of the business can change it. It says nothing of what you may do."
-        ),
-        asks={
-            "en": ("what can't the agent do?", "what does the agent never do?"),
-            "es": ("¿qué no puede hacer el agente?", "¿qué es lo que el agente no hace nunca?"),
-        },
-    ),
 )
 def list_prohibitions(ctx: OperationContext, data: ProhibitionListIn) -> dict:
+    """Lists what the business's agent never does, wherever it is assigned, each with its reason, in groups. The
+    platform fixes the list: nobody of the business can change it."""
     with translation.override(ctx.language):
         return {
             "groups": [
@@ -128,19 +113,11 @@ def list_prohibitions(ctx: OperationContext, data: ProhibitionListIn) -> dict:
     permission=VIEW,
     input=AgentPlanIn,
     output=AgentPlanOut,
-    ai=AI(
-        description=(
-            "Says whether this business has the agent and how many replies a month the plan gives it; without "
-            "it, the reason: the plan comes without it (a paid plan has it), or the business is a demo. They are not "
-            "the assistant's messages. How many were already used: agent.usage.get."
-        ),
-        asks={
-            "en": ("do I have the agent in my plan?", "how many replies does the agent have in my plan?"),
-            "es": ("¿tengo el agente en mi plan?", "¿cuántas respuestas tiene el agente en mi plan?"),
-        },
-    ),
 )
 def get_plan(ctx: OperationContext, data: AgentPlanIn) -> dict:
+    """Says whether this business has the agent and how many replies a month its plan gives it. Without the agent, the
+    reason: the plan comes without it (a paid plan has it) or the business is a demo. How many were already used:
+    agent.usage.get."""
     plan = agent_plan(ctx.scope)
     return {"included": plan.included, "replies_per_month": plan.replies_per_month, "missing": plan.missing}
 
@@ -151,16 +128,6 @@ def get_plan(ctx: OperationContext, data: AgentPlanIn) -> dict:
     permission=VIEW,
     input=AgentUsageIn,
     output=AgentUsageOut,
-    ai=AI(
-        description=(
-            "Reads how many of the agent's replies this business used and how many it has, as erplora.com counts them. "
-            "They are not the assistant's messages (base.assistant.usage)."
-        ),
-        asks={
-            "en": ("how many replies does the agent have left?", "how much of its quota did the agent use?"),
-            "es": ("¿cuántas respuestas le quedan al agente?", "¿cuánto ha gastado el agente de su cupo?"),
-        },
-    ),
     database=False,  # It waits on erplora.com: no transaction holds the business's connection meanwhile.
 )
 def get_usage(ctx: OperationContext, data: AgentUsageIn) -> dict:
@@ -183,16 +150,8 @@ def get_usage(ctx: OperationContext, data: AgentUsageIn) -> dict:
     permission=VIEW,
     input=SettingsGetIn,
     output=SettingsOut,
-    ai=AI(
-        description=(
-            "Says how much the business's agent (what works on its own when nobody is there; not you, the assistant) thinks "
-            "each reply: normal or deep. A deep reply counts as two of the month's."
-        ),
-        asks={
-            "en": ("how much does the agent think?", "is the agent on normal or deep?"),
-            "es": ("¿cuánto piensa el agente?", "¿el agente está en normal o en profundo?"),
-        },
-    ),
 )
 def get_settings(ctx: OperationContext, data: SettingsGetIn) -> dict:
+    """Says how much the business's agent thinks each reply, normal or deep. A deep reply counts as two of the replies
+    the business has a month."""
     return {"level": level()}

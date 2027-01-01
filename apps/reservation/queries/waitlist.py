@@ -98,20 +98,6 @@ WAITLIST_SORTS = {
     input=WaitlistListIn,
     output=WaitlistPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "who is on the waitlist tonight?",
-                "show me Saturday's waitlist",
-            ),
-            "es": (
-                "¿quién está en lista de espera esta noche?",
-                "enséñame la lista de espera del sábado",
-            ),
-        },
-        "description": "Lists the waitlist in the order people were written down (day, preferred time, arrival): who, "
-        "for how many, contacted or not, and converted into a reservation or still waiting."
-    },
 )
 def list_waitlist(ctx: OperationContext, params: WaitlistListIn) -> dict:
     """Lists the waitlist in the order people were written down: who, for how many, whether they were contacted and
@@ -143,20 +129,6 @@ def list_waitlist(ctx: OperationContext, params: WaitlistListIn) -> dict:
     input=WaitlistRefIn,
     output=WaitlistDetailOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "is Luis still on the waitlist?",
-                "show me Marta's waitlist entry",
-            ),
-            "es": (
-                "¿sigue Luis en la lista de espera?",
-                "¿hemos contactado ya con Marta de la lista de espera?",
-            ),
-        },
-        "description": "Reads one waitlist entry: by id, or by its guest's name or phone (and its day, when they wait "
-        "for several); among several, the ones still waiting."
-    },
 )
 def get_entry(ctx: OperationContext, params: WaitlistRefIn) -> dict:
     """One waitlist entry, by its id or by its guest's name or phone (and its day, when they wait for several).

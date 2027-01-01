@@ -60,16 +60,6 @@ EXPENSE_ORDER = {
     input=ExpenseListIn,
     output=ExpensePage,
     expose_api=True,
-    ai={
-        "description": "Lists the invoices and receipts the business received, newest on top unless sorted by another "
-        "column: who issued each, its "
-        "date, base, VAT, total, category, status (`reading`, `to_review` or `confirmed`) and whether it is settled; "
-        "searches and filters them, a page at a time.",
-        "asks": {
-            "en": ("which received bills are still waiting to be reviewed?", "show me this month's expenses"),
-            "es": ("¿qué gastos tengo por revisar?", "enséñame los gastos de este mes"),
-        },
-    },
 )
 def expense_list(ctx: OperationContext, params: ExpenseListIn) -> dict:
     """The invoices and receipts the business received, a page at a time, newest first unless sorted by another column.
@@ -112,16 +102,6 @@ def listed(params: ExpenseFiltersIn) -> QuerySet[Expense]:
     permission=VIEW,
     input=ExpenseRefIn,
     output=ExpenseOut,
-    ai={
-        "description": "Returns one received invoice or receipt by its id: who issued it and their tax ID, its "
-        "reference, dates, VAT breakdown (per rate: base, rate and VAT), withholding, total, category, whether it is "
-        "settled, its place in the register once confirmed, why it could not be read if so, and the expenses it may "
-        "repeat.",
-        "asks": {
-            "en": ("what VAT does that expense carry?", "which register entry did that expense get?"),
-            "es": ("¿qué IVA lleva ese gasto?", "¿qué registro le tocó a ese gasto?"),
-        },
-    },
 )
 def expense_get(ctx: OperationContext, data: ExpenseRefIn) -> dict:
     """One received invoice or receipt, by its id, with what its list shows plus its VAT breakdown per rate, withholding

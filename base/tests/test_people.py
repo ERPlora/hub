@@ -18,13 +18,13 @@ from django.contrib.auth.hashers import make_password
 from django.core.cache import cache
 from django.utils import timezone
 from django.utils.translation import override
-from live.assistant import description
 from live.context import OperationContext
 from live.errors import OperationError
 from live.models import OutboxEvent
-from live.operations import Hidden
 from live.operations import get as get_operation
 
+from base.secret_operations import SECRET_OPERATIONS
+from base.operation_description import description_of
 from base import access, services
 from base.services import sessions
 from base import people as people_rules
@@ -539,10 +539,9 @@ class TestTheRoutes:
     @pytest.mark.parametrize("name", sorted(op for _, _, op in PEOPLE_ROUTES))
     def test_each_tells_the_assistant_what_it_does(self, name):
         op = get_operation(name)
-        if isinstance(hidden := op.ai_spec(), Hidden):
-            # Taking a PIN or a badge away is done on the person's page, never by the assistant.
-            assert hidden.reason == "secret"
-        else:
-            assert description(op)
+        assert description_of(op)
+        if name in SECRET_OPERATIONS:
+            # Giving or taking away a PIN or a badge is done on the person's page, never by the assistant.
+            assert op.not_for_models == "secret"
         if op.kind == "command":
             assert op.confirmation.risk in {"normal", "high"}

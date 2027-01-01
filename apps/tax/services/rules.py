@@ -3,6 +3,7 @@
 from decimal import Decimal
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import operation
@@ -108,26 +109,7 @@ def _coherent_parent(data: RuleIn, category: TaxCategory) -> TaxRule:
     permission="tax.manage",
     input=RuleIn,
     output=RuleOut,
-    ai={
-        "asks": {
-            "en": (
-                "create a 21 % VAT rule for books in Spain",
-                "add a tax rule of 10 % for food from 1 January",
-                "new exempt tax rule for medical services in Spain",
-            ),
-            "es": (
-                "crea una regla de IVA del 10 % para la comida en España",
-                "añade una regla fiscal exenta para los servicios médicos",
-                "nueva regla de impuestos del 4 % para los libros desde el 1 de enero",
-            ),
-        },
-        "description": "Create a tax rule: the rate in % of a tax category in a country (or one of its regions) "
-        "between two dates, with its fiscal qualification (operation_class: subject, or exempt, not subject or "
-        "reverse charge, which charge no tax and take rate 0; exempt_reason, regime_key). With parent_id it is "
-        "a component, such as the equivalence surcharge, of that root rule. Two active rules of the same country, "
-        "region and category cannot apply on the same day: end the old one the day before (tax.rule.end).",
-        "risk": "high", "does": ("set", "update"),  # A rule is never changed: creating one sets or changes a rate.
-    },
+    confirm=Confirm(risk="high"),
 )
 def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
     """Create a tax rule: the rate in % of a tax category in a country, or one of its regions, between two dates, with its
@@ -158,25 +140,7 @@ def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
     permission="tax.manage",
     input=RuleBulkIn,
     output=RuleBulkOut,
-    ai={
-        "asks": {
-            "en": (
-                "create the 2026 VAT rates of Portugal in one go",
-                "import several tax rules at once",
-                "add these three tax rules together: books 4 %, food 10 % and general 21 %",
-            ),
-            "es": (
-                "crea de una vez todas las reglas de IVA de Portugal para 2026",
-                "importa varias reglas fiscales en un lote",
-                "añade juntas tres reglas de impuestos: libros al 4 %, comida al 10 % y general al 21 %",
-            ),
-        },
-        "description": "Create up to 100 root tax rules at once (for example the 2026 VAT rates of a country), "
-        "each with the checks of tax.rule.create: either all are saved or none, and every refusal names its "
-        "row. Components are created one by one with tax.rule.create.",
-        "risk": "high",
-        "items": {"rules": assistant_card.rules},
-    },
+    confirm=Confirm(risk="high", items={"rules": assistant_card.rules}),
 )
 def bulk_create_rules(ctx: OperationContext, data: RuleBulkIn) -> dict:
     """Create up to 100 root tax rules at once (for example a country's VAT rates for a year), each with the checks of

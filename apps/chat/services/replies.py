@@ -6,6 +6,7 @@ import base64
 
 from django.core.files.storage import storages
 from django.db import IntegrityError
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import atomic, operation
 from live.outbox import record_event
@@ -40,24 +41,11 @@ def file_names(ctx: OperationContext, files: list[FileIn]) -> list[str]:
     permission=REPLY,
     input=SendIn,
     output=MessageOut,
-    ai={
-        "description": "Answers a visitor of the business's website in their chat with the team, by their name or email: "
-        "they read it there, signed with the person's name, and get an email. Up to 3 answers in a row until the visitor "
-        "speaks again. Give a new client_key per answer (the same one if you retry it): it is kept once.",
-        "risk": "high",
-        "check": ("chat.conversation.get", "chat.message.check"),
-        "items": {"attachments": file_names},
-        "asks": {
-            "en": (
-                "reply to Noelia in the website chat: we open at nine",
-                "answer Noelia's website chat that we have a table tomorrow",
-            ),
-            "es": (
-                "contesta a Noelia por el chat de la web: abrimos a las nueve",
-                "respóndele a Noelia en el chat de la web que mañana hay mesa",
-            ),
-        },
-    },
+    confirm=Confirm(
+        risk="high",
+        check=("chat.conversation.get", "chat.message.check"),
+        items={"attachments": file_names},
+    ),
 )
 def send(ctx: OperationContext, data: SendIn) -> dict:
     """Sends the team's answer in a chat conversation: the customer reads it on the chat page, signed with the sender's

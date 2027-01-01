@@ -8,7 +8,7 @@ each read takes its data by the names its writes give them."""
 from uuid import UUID
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.customer.queries.said import said_customer
 from apps.service.queries.catalog import find_service
@@ -45,7 +45,6 @@ def _category(category_id: UUID | None, said: str | None) -> dict:
     permission="service.view_service",
     input=ServiceSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_service(ctx: OperationContext, data: ServiceSaidIn) -> dict:
     """The service a professional is assigned to, a session is spent on or a line of a new voucher covers; none said,
@@ -62,7 +61,6 @@ def find_said_service(ctx: OperationContext, data: ServiceSaidIn) -> dict:
     permission="service.change_service",
     input=ArchivedServiceRefIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_archived_service(ctx: OperationContext, data: ArchivedServiceRefIn) -> dict:
     """The archived service brought back: by its name, among the archived ones."""
@@ -76,7 +74,6 @@ def find_archived_service(ctx: OperationContext, data: ArchivedServiceRefIn) -> 
     permission="service.view_category",
     input=CategorySaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_category(ctx: OperationContext, data: CategorySaidIn) -> dict:
     """The category a service goes in; none said, none (a new one goes in none, a changed one keeps its own)."""
@@ -89,7 +86,6 @@ def find_said_category(ctx: OperationContext, data: CategorySaidIn) -> dict:
     permission="service.change_service",
     input=ServicesCategoriesIn,
     output=FoundAllOut,
-    ai=INTERNAL,
 )
 def find_new_services_categories(ctx: OperationContext, data: ServicesCategoriesIn) -> dict:
     """The category each of several new services goes in, line by line; none for a line that says none."""
@@ -103,7 +99,6 @@ def find_new_services_categories(ctx: OperationContext, data: ServicesCategories
     permission="service.view_category",
     input=ParentSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_parent(ctx: OperationContext, data: ParentSaidIn) -> dict:
     """The category another goes inside; none said, none (a new one is a root category, a moved one stays)."""
@@ -116,7 +111,6 @@ def find_said_parent(ctx: OperationContext, data: ParentSaidIn) -> dict:
     permission="service.view_service",
     input=MemberSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_member(ctx: OperationContext, data: MemberSaidIn) -> dict:
     """The professional of Staff who performs a service or did a session; none said, none (a session that counts for
@@ -133,7 +127,6 @@ def find_said_member(ctx: OperationContext, data: MemberSaidIn) -> dict:
     permission="service.grant_package",
     input=PackageSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_package_sold(ctx: OperationContext, data: PackageSaidIn) -> dict:
     """The voucher of the catalog a sale grants, among the ones still on sale."""
@@ -147,7 +140,6 @@ def find_package_sold(ctx: OperationContext, data: PackageSaidIn) -> dict:
     permission="service.grant_package",
     input=CustomerSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_voucher_owner(ctx: OperationContext, data: CustomerSaidIn) -> dict:
     """The customer a voucher is sold to, as selling it finds them: by their name, phone or email."""
@@ -160,7 +152,6 @@ def find_voucher_owner(ctx: OperationContext, data: CustomerSaidIn) -> dict:
     permission="service.add_package",
     input=PackageServicesIn,
     output=FoundAllOut,
-    ai=INTERNAL,
 )
 def find_package_services(ctx: OperationContext, data: PackageServicesIn) -> dict:
     """The services a new voucher covers, line by line, as creating it finds them."""

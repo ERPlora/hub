@@ -6,7 +6,7 @@ the business does not have."""
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.combo.models import Combo
 from apps.combo.schemas.public import NoIn, PublicPageOut
@@ -24,8 +24,8 @@ PUBLIC = "combo.public"
 NO_PAGE = _("This page does not exist.")
 
 
-# Not an assistant tool and no route: the page's own read, through base's public door, for its visitor.
-@operation("combo.public.menu", kind="query", permission=PUBLIC, input=NoIn, output=PublicPageOut, ai=INTERNAL)
+# No route: the page's own read, through base's public door, for its visitor.
+@operation("combo.public.menu", kind="query", permission=PUBLIC, input=NoIn, output=PublicPageOut)
 def public_menu(ctx: OperationContext, data: NoIn) -> dict:
     published = Combo.objects.filter(is_published=True)
     if not published.exists():

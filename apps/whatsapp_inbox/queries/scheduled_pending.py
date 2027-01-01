@@ -38,13 +38,10 @@ def _first(rows: QuerySet, field: str) -> dt.datetime | None:
     permission=RECEIVE,
     input=ResumeIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the first message, erasure, template or template deletion "
-        "left half-way is due to be handed to erplora.com again (whatsapp_inbox.delivery.resume); none when nothing "
-        "is on its way."
-    },
 )
 def next_resume(ctx: OperationContext, data: ResumeIn) -> dict:
+    """When the first message, erasure, template or template deletion left half-way is due to go to erplora.com
+    again; none when nothing is on its way."""
     on_its_way = (
         _first(Message.objects.filter(origin=Message.Origin.HUB, status__in=ON_ITS_WAY), "status_at"),
         _first(Conversation.objects.filter(erase_status=Conversation.EraseStatus.PENDING), "erased_at"),

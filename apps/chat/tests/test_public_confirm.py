@@ -5,7 +5,7 @@ import uuid
 
 import pytest
 from live.errors import NotFound
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat.keys import key_for
 from apps.chat.models import Conversation
@@ -21,7 +21,7 @@ CARMEN = "carmen@correo.example"
 def test_declaration():
     op = get("chat.public.confirm")
     assert (op.kind, op.permission, op.input, op.output) == ("command", "chat.public", PublicConfirmIn, PublicConfirmOut)
-    assert op.ai_spec() == INTERNAL
+    assert op.ai_spec() is None
 
 
 def test_the_email_s_link_empties_the_provisional_key_and_once_is_enough():

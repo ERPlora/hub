@@ -7,7 +7,7 @@ import json
 from live import assistant as shared
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import Hidden, Operation, operation, registry
+from live.operations import Operation, operation, registry
 
 from base import approvals, cards
 from base.permissions import VIEW_HOME
@@ -21,7 +21,7 @@ from base.schemas.operations import OperationCheckIn, OperationCheckOut
     permission=VIEW_HOME,
     input=OperationCheckIn,
     output=OperationCheckOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def check_operation(ctx: OperationContext, data: OperationCheckIn) -> dict:
     """Says whether a write would be refused, without running it, and why. It is refused when its data do not fit what it

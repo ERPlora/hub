@@ -160,20 +160,6 @@ def filter_tasks(tasks: QuerySet[Task], params: TaskListIn) -> QuerySet[Task]:  
     input=TaskListIn,
     output=TaskPage,
     expose_api=True,
-    ai={
-        "description": "Lists the team's tasks (an employee, only their own) with their status, priority, "
-        "due date, assignee and project; filters by status, priority, project, assignee, overdue and dates.",
-        "asks": {
-            "en": (
-                "which tasks are still open?",
-                "show me the overdue tasks",
-            ),
-            "es": (
-                "¿qué tareas siguen abiertas?",
-                "enséñame las tareas vencidas",
-            ),
-        },
-    },
 )
 def list_tasks(ctx: OperationContext, params: TaskListIn) -> dict:
     """Lists the team's tasks a page at a time, with their status, priority, due date, assignee and project; an employee
@@ -195,20 +181,6 @@ def list_tasks(ctx: OperationContext, params: TaskListIn) -> dict:
     input=TaskMineIn,
     output=TaskPage,
     expose_api=True,
-    ai={
-        "description": "Lists the caller's own open tasks (assigned to their staff record): dated ones "
-        "first, the soonest due on top, then the undated ones; optionally only those due within N days.",
-        "asks": {
-            "en": (
-                "which of the open tasks are mine?",
-                "what is left on my own to-do list?",
-            ),
-            "es": (
-                "¿qué tareas me tocan a mí?",
-                "¿qué tareas tengo yo sin acabar?",
-            ),
-        },
-    },
 )
 def my_tasks(ctx: OperationContext, params: TaskMineIn) -> dict:
     """Lists the caller's own open tasks (assigned to their staff record), the soonest due first and the undated ones
@@ -237,19 +209,6 @@ def my_tasks(ctx: OperationContext, params: TaskMineIn) -> dict:
     input=TaskRefIn,
     output=TaskOut,
     expose_api=True,
-    ai={
-        "description": "Returns one task, by id, by its number (TSK-…) or by its title.",
-        "asks": {
-            "en": (
-                "show me the task TSK-0042",
-                "what does the task change the gas bottle say?",
-            ),
-            "es": (
-                "enséñame la tarea de cambiar la bombona",
-                "¿qué dice la tarea TSK-0042?",
-            ),
-        },
-    },
 )
 def task_detail(ctx: OperationContext, data: TaskRefIn) -> dict:
     """Returns one task the caller sees, named by its id, its number (TSK-20270104-0003) or its title, with its project,
@@ -269,19 +228,6 @@ def task_detail(ctx: OperationContext, data: TaskRefIn) -> dict:
     input=SubtaskListIn,
     output=TaskPage,
     expose_api=True,
-    ai={
-        "description": "Lists the subtasks of a task (by id, number or title), in the order they were added.",
-        "asks": {
-            "en": (
-                "what subtasks does the Saturday opening task have?",
-                "list the subtasks of task TSK-0042",
-            ),
-            "es": (
-                "¿qué subtareas tiene la tarea de la apertura del sábado?",
-                "dime las subtareas de la TSK-0042",
-            ),
-        },
-    },
 )
 def list_subtasks(ctx: OperationContext, params: SubtaskListIn) -> dict:
     """Lists the subtasks of one task (named by its id, number or title) that the caller sees, in the order they were

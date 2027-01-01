@@ -3,6 +3,7 @@ reservation and taking them off.
 """
 
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -43,23 +44,7 @@ def _entry_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -
     input=WaitlistIn,
     output=WaitlistOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "put Luis on the waitlist for Saturday, four people",
-                "add Marta to tonight's waitlist",
-            ),
-            "es": (
-                "añade a Luis a la lista de espera del sábado",
-                "mete a Marta en la lista de espera de esta noche",
-            ),
-        },
-        "description": "Writes somebody on the waitlist for a day, around a time, for a number of guests: the guest's "
-        "card (by id, name or phone; with a name and phone, the card with that phone or a new one).",
-        "risk": "normal",
-        "check": "reservation.waitlist.customer",
-        "summary": _entry_summary,
-    },
+    confirm=Confirm(check="reservation.waitlist.customer", summary=_entry_summary),
 )
 def create_entry(ctx: OperationContext, data: WaitlistIn) -> dict:
     """Writes somebody on the waitlist for a day, around a time and for a number of guests. It keeps no table nor
@@ -102,21 +87,7 @@ def create_entry(ctx: OperationContext, data: WaitlistIn) -> dict:
     input=WaitlistPatchIn,
     output=WaitlistOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "I already called Luis from the waitlist",
-                "note on Marta's waitlist entry that she comes with a baby",
-            ),
-            "es": (
-                "cambia a Luis de la lista de espera a contactado",
-                "anota en la espera de Marta que viene con un bebé",
-            ),
-        },
-        "description": "Marks a waitlist entry as contacted (or not) and changes its notes (by id, or by its guest).",
-        "risk": "normal",
-        "check": "reservation.waitlist.find",
-    },
+    confirm=Confirm(check="reservation.waitlist.find"),
 )
 def update_entry(ctx: OperationContext, data: WaitlistPatchIn) -> dict:
     """Marks a waitlist entry as contacted (or not) and changes its notes. It goes by its id, or by its guest's name
@@ -141,23 +112,7 @@ def update_entry(ctx: OperationContext, data: WaitlistPatchIn) -> dict:
     input=WaitlistConvertIn,
     output=ConvertedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "turn Luis's waitlist entry into a booking",
-                "a spot opened up: convert Marta's waitlist entry",
-            ),
-            "es": (
-                "pasa a Luis de la lista de espera a reserva",
-                "se ha liberado sitio: dale la reserva a Marta de la lista de espera",
-            ),
-        },
-        "description": "Turns a waitlist entry (by id, or by its guest's name or phone) into a reservation with its own "
-        "data (guest, day, preferred time, guests, notes) and the default duration. It only checks the blocked days, "
-        "the opening hours and a slot with room; the entry is marked converted.",
-        "risk": "normal",
-        "check": ("reservation.waitlist.find", "reservation.waitlist.check_convert"),
-    },
+    confirm=Confirm(check=("reservation.waitlist.find", "reservation.waitlist.check_convert")),
 )
 def convert_entry(ctx: OperationContext, data: WaitlistConvertIn) -> dict:
     """Turns a waitlist entry into a reservation with its own data: guest, day, preferred time, guests and notes,
@@ -206,21 +161,7 @@ def convert_entry(ctx: OperationContext, data: WaitlistConvertIn) -> dict:
     input=WaitlistRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "take Luis off the waitlist",
-                "remove Marta from the waiting list",
-            ),
-            "es": (
-                "elimina a Luis de la lista de espera",
-                "borra a Marta de la lista de espera",
-            ),
-        },
-        "description": "Takes somebody off the waitlist (by id, or by their name or phone).",
-        "risk": "high",
-        "check": "reservation.waitlist.find",
-    },
+    confirm=Confirm(risk="high", check="reservation.waitlist.find"),
 )
 def delete_entry(ctx: OperationContext, data: WaitlistRefIn) -> dict:
     """Takes somebody off the waitlist, by the entry's id or by their name or phone."""

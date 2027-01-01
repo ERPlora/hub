@@ -164,13 +164,10 @@ def _told(ctx: OperationContext, conversation: Conversation, message: Message, c
     permission=RECEIVE,
     input=ReceiveIn,
     output=ReceiveOut,
-    ai={
-        "description": "System only (erplora.com's /internal/whatsapp/inbound): stores a WhatsApp message of a "
-        "customer, or the owner's reply from the phone, in the conversation of its number, once per WhatsApp id.",
-        "risk": "normal",
-    },
 )
 def receive_message(ctx: OperationContext, data: ReceiveIn) -> dict:
+    """Stores a WhatsApp message of a customer, or the owner's reply from the phone, in the conversation of its
+    number, once per WhatsApp id."""
     try:
         phone = e164(data.from_, ctx, from_whatsapp=True)
     except InvalidPhone:
@@ -235,13 +232,10 @@ def receive_message(ctx: OperationContext, data: ReceiveIn) -> dict:
     permission=RECEIVE,
     input=StatusIn,
     output=StatusOut,
-    ai={
-        "description": "System only (erplora.com's /internal/whatsapp/status): records that a message the Hub "
-        "sent was delivered, read or failed, matched by WhatsApp's id or by the Hub's key; a status only moves forward.",
-        "risk": "normal",
-    },
 )
 def update_status(ctx: OperationContext, data: StatusIn) -> dict:
+    """Records that a message the Hub sent was delivered, read or failed, matched by WhatsApp's id or by the Hub's
+    key; a status only moves forward."""
     message = (
         Message.objects.select_for_update()
         .filter(wa_message_id=data.wa_message_id)

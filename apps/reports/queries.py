@@ -15,9 +15,10 @@ from django.utils import translation
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live import list_files
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.reports import assistant, csv_file, excel, exporting, pdf, sources
 from apps.reports.models import Block, Report
@@ -60,14 +61,6 @@ REPORT_ORDER = {"title": (Lower("title"),), "updated_at": ("updated_at",)}
     permission="reports.view",
     input=ReportListIn,
     output=ReportPageOut,
-    ai={
-        "description": "Lists the saved reports of the business, most recently changed first, with how many blocks "
-        "each has; searches by a piece of the title, a page at a time.",
-        "asks": {
-            "en": ("which reports have I saved?", "find my report about the sales of November"),
-            "es": ("¿qué informes tengo guardados?", "busca mi informe de las ventas de noviembre"),
-        },
-    },
 )
 def report_list(ctx: OperationContext, params: ReportListIn) -> dict:
     """Lists the saved reports of the business, most recently changed first, with how many blocks each has; searches by a
@@ -116,7 +109,6 @@ def report_detail(ctx: OperationContext, data: ReportDetailIn) -> dict:
     permission="reports.view",
     input=ReportRefIn,
     output=ReportFoundOut,
-    ai=INTERNAL,
 )
 def report_found(ctx: OperationContext, data: ReportRefIn) -> dict:
     """The report a write acts on, as the assistant's card names it."""
@@ -130,7 +122,6 @@ def report_found(ctx: OperationContext, data: ReportRefIn) -> dict:
     permission="reports.view",
     input=BlockRefIn,
     output=BlockFoundOut,
-    ai=INTERNAL,
 )
 def block_found(ctx: OperationContext, data: BlockRefIn) -> dict:
     """The block a write acts on, as the assistant's card names it: by what it asked, with its report."""
@@ -144,11 +135,8 @@ def block_found(ctx: OperationContext, data: BlockRefIn) -> dict:
     permission="reports.view",
     input=SourceListIn,
     output=SourceListOut,
-    ai={
-        "description": "Not an assistant tool: the data the person can see, which a notebook opened without any takes "
-        "its suggested questions from.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
+    not_for_models="system",
 )
 def source_list(ctx: OperationContext, data: SourceListIn) -> dict:
     """Lists Reports' own sources of data the person may read, with their columns and whether the report's period
@@ -176,11 +164,8 @@ def source_list(ctx: OperationContext, data: SourceListIn) -> dict:
     permission="reports.manage",
     input=ToolListIn,
     output=ToolListOut,
-    ai={
-        "description": "Not an assistant tool: the tools the notebook's page offers the assistant in its turn "
-        "(``page_tools``).",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
+    not_for_models="system",
 )
 def tool_list(ctx: OperationContext, data: ToolListIn) -> dict:
     """Lists the tools the notebook's page of a report offers the assistant: ``run_block`` and ``cannot_answer``.

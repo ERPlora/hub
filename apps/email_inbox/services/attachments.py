@@ -8,6 +8,7 @@ account to ask, are read apart (``base.outbound.apart``) before the wait, with t
 import base64
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext, Scope
 from live.errors import OperationError
 from live.operations import operation
@@ -30,10 +31,8 @@ UNREACHABLE = _("The attachment could not be brought from the mailbox. Try again
     permission="email_inbox.view",
     input=AttachmentFetchIn,
     output=AttachmentOut,
-    ai={
-        "description": "Not an assistant tool: opening a file of an email brings it from the mailbox to the screen.",
-        "risk": "high",
-    },
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
     # It waits on the mailbox: no transaction holds the business's database meanwhile.
     database=False,
 )

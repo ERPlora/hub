@@ -2,6 +2,7 @@
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -52,22 +53,7 @@ def _delete(ctx: OperationContext, appointment: Appointment) -> None:
     input=AppointmentRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "delete Lucía's appointment from the agenda",
-                "erase that test appointment of Friday",
-            ),
-            "es": (
-                "borra de la agenda la cita de Lucía",
-                "quita del todo la cita de prueba del viernes",
-            ),
-        },
-        "description": "Delete an appointment from the agenda (it is archived, not destroyed): pending, confirmed, "
-        "cancelled or no-show and not charged. Cancelling keeps the record and is usually what is wanted.",
-        "risk": "high",
-        "check": "appointment.appointment.find",
-    },
+    confirm=Confirm(risk="high", check="appointment.appointment.find"),
 )
 def delete_appointment(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     """Deletes an appointment from the agenda: it is archived, not destroyed. It must be pending, confirmed,
@@ -85,20 +71,7 @@ def delete_appointment(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     input=BulkDeleteIn,
     output=BulkDeletedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "delete these three appointments at once",
-                "remove all of Clara's appointments next week in one go",
-            ),
-            "es": (
-                "borra de una vez las tres citas de Clara",
-                "elimina juntas todas las citas de prueba del lunes",
-            ),
-        },
-        "description": "Delete several appointments at once (all or none).",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def bulk_delete(ctx: OperationContext, data: BulkDeleteIn) -> dict:
     """Deletes several appointments at once, all or none, under the same rules as appointment.appointment.delete. To
@@ -120,15 +93,11 @@ def bulk_delete(ctx: OperationContext, data: BulkDeleteIn) -> dict:
     permission=SYSTEM,
     input=AppointmentIdIn,
     output=AppointmentOut,
-    ai={
-        "description": "Bring a deleted appointment back to the agenda, the same one with its number, its history and "
-        "its series (run by the platform when ERPlora's staff recovers the business from a separate copy).",
-        "risk": "normal",
-    },
 )
 def restore_appointment(ctx: OperationContext, data: AppointmentIdIn) -> dict:
     """A deleted appointment back on the agenda as it was (deleting keeps it, APPOINTMENT-F11), with a line in its
-    history. One already on the agenda is answered as it is."""
+    history. One already on the agenda is answered as it is. The platform runs it when ERPlora's staff recovers the
+    business from a separate copy."""
     # Its series first, as every write takes them: a run of the series cannot book its date meanwhile.
     lock_series(Appointment.objects.filter(pk=data.id).values("recurring_id"))
     appointment = Appointment.objects.select_for_update(of=("self",)).filter(pk=data.id).first()

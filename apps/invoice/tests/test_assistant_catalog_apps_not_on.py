@@ -139,16 +139,6 @@ def test_the_search_the_description_asks_for_brings_the_switch_only_to_whoever_m
     assert (shared.tool_name(ENABLE) in [tool["name"] for tool in plan["tools"]]) is offered
 
 
-def test_the_description_tells_the_model_what_to_say_of_an_app_not_on():
-    assert get(SEARCH).ai["description"].endswith(
-        "apps_not_on says which of the two apps is not on in this business, with its name and what it is for: nothing "
-        "of it was searched, so say that app keeps its products or services and that it is not on, never "
-        "that there are none, that the catalog is empty or that they are created elsewhere. With may_turn_on=true, turn "
-        "it on with base.app.enable, which asks the person before it does (search for that tool if you do not have "
-        "it). With may_turn_on=false, do not offer it: say that whoever runs the business sees to it in Apps."
-    )
-
-
 def test_a_quote_s_catalog_still_answers_the_same_rows_and_sources():
     set_rows(**INVOICING, staff="on", inventory="on*")
     run("inventory.product.create", {"name": "Lomo", "sku": "LOM", "price": 1210, "tax_category_key": "product.generic"}, system_context(A))

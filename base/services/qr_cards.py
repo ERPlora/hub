@@ -9,7 +9,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from base import operations as platform
 from base.queries.qr_cards import source_cards
@@ -57,7 +57,7 @@ def send_cards(ctx: OperationContext, cards: list[QrCard], app: str) -> dict:
     input=QrCardsIn,
     output=QrCardsPrintOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def print_qr_cards(ctx: OperationContext, asked: QrCardsIn) -> dict:
     """Prints the QR cards an app's source gives on the business's receipt printer, one print job per card.

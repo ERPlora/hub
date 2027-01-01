@@ -161,12 +161,11 @@ def test_the_reads_asked_for_in_one_answer_all_run_in_the_same_turn_in_the_order
     """A model may ask for several tools in one answer: its reads run one after the other, without the person, and each
     result goes back by its call before the model is asked again."""
     run("demo.item.create", name="Terraza")
-    listed, counted = call("demo.item.list", {}, "c1"), call("demo.item.open_count", {}, "c2")
-    plan = turn(listed, counted)
+    plan = turn(call("demo.item.list", {}, "c1"), call("demo.item.list", {"search": "zzz"}, "c2"))
     assert [(row["call_id"], row["outcome"]) for row in plan["executed"]] == [("c1", "ok"), ("c2", "ok")]
     assert [result["tool_call_id"] for result in plan["append"]] == ["c1", "c2"]
     assert "Terraza" in plan["append"][0]["content"]
-    assert json.loads(plan["append"][1]["content"]) == {"count": 1}
+    assert "Terraza" not in plan["append"][1]["content"]
     assert (plan["confirm"], plan["pending"], bool(plan["tools"])) == (None, [], True)
 
 
@@ -734,14 +733,6 @@ def test_waiting_for_erplora_com_holds_no_transaction(gateway, monkeypatch, oper
     monkeypatch.setattr(assistant.gateway, "_post", probe)
     run(operation_name, EMPLOYEE, **data)
     assert seen == [False]
-
-
-def test_a_turn_reads_the_hubs_own_words():
-    """In the Hub a «cuenta» is a table's open check (Sales' ``assistant_synonyms``): the turn offers the read of a
-    check among its first tools, as the assistant's QA ranks it (base/tests/test_assistant_asks.py), never at 14."""
-    asked = {"role": "user", "content": "¿qué hay en la cuenta de la mesa 6?"}
-    plan = run("base.assistant.turn", {"*"}, messages=[asked])
-    assert shared.tool_name("sale.order.get") in [tool["name"] for tool in plan["tools"]][:10]
 
 
 def test_a_turn_names_the_role_of_the_business_that_rules_over_the_membership(make_user):

@@ -19,9 +19,10 @@ from dataclasses import replace
 from django.db import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import INTERNAL, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.online_order import events
@@ -69,23 +70,7 @@ CODE_BYTES = 16
     input=QrTableRefIn,
     output=TableCodeOut,
     expose_api=True,
-    ai={
-        "description": "Gives a table, by its id or its number (with its zone if the number repeats), a new code for "
-        "its ordering QR: the QR printed before stops working at once and the new one has to be printed. A table "
-        "without a code gets its first one. It cannot be undone.",
-        "risk": "high",
-        "check": "online_order.qr_code.table",
-        "asks": {
-            "en": (
-                "regenerate the QR code of table 4 on the terrace",
-                "someone took a photo of table 7's QR code, give it a new one",
-            ),
-            "es": (
-                "regenera el código QR de la mesa 4 de la terraza",
-                "alguien se ha llevado una foto del código QR de la mesa 7, genera otro",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="online_order.qr_code.table"),
 )
 def regenerate_qr_code(ctx: OperationContext, data: QrTableRefIn) -> dict:
     """Gives a table a new QR, its first one or one that replaces the QR it has. The QR printed before stops
@@ -143,7 +128,6 @@ def _count(ctx: OperationContext, sender: str, action: str = "send") -> None:
     permission=PUBLIC,
     input=PublicSendIn,
     output=PublicSentOut,
-    ai=INTERNAL,
 )
 def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     caller = order_caller(ctx)
@@ -283,17 +267,6 @@ def _waiting(order_id, table_id=None) -> Order:
     input=OrderRefIn,
     output=OrderDecidedOut,
     expose_api=True,
-    ai={
-        "description": "Lets through an online order that waits for the staff, one a table's customer sent from their "
-        "phone or one ordered ahead for pickup or delivery (find it with online_order.order.list): a table's goes on "
-        "the table, one ordered ahead opens its own check in the customer's name, with the delivery charge if it is "
-        "delivered, and its dishes go to the kitchen.",
-        "risk": "normal",
-        "asks": {
-            "en": ("let table 4's online order through", "the online order from the terrace can go through"),
-            "es": ("da paso al pedido online de la mesa 4", "el pedido online de la terraza, adelante"),
-        },
-    },
 )
 def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     """Accepts an online order that waits for the staff and sends its dishes to the kitchen. One a table's customer
@@ -319,16 +292,6 @@ def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     input=OrderRefIn,
     output=OrderDecidedOut,
     expose_api=True,
-    ai={
-        "description": "Rejects an online order that waits for the staff, one a table's customer sent from their phone "
-        "or one ordered ahead for pickup or delivery (find it with online_order.order.list): nothing of it goes into a "
-        "check nor to the kitchen. It cannot be undone.",
-        "risk": "normal",
-        "asks": {
-            "en": ("reject table 9's online order, nobody is sitting there", "refuse the online order from table 4"),
-            "es": ("rechaza el pedido online de la mesa 9, que ahí no hay nadie", "no admitas el pedido online de la mesa 4"),
-        },
-    },
 )
 def reject_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     """Rejects an online order that waits for the staff: nothing of it goes into a check nor to the kitchen. It is
@@ -345,7 +308,6 @@ def reject_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     permission=PUBLIC,
     input=PublicCancelIn,
     output=PublicCancelledOut,
-    ai=INTERNAL,
 )
 def public_cancel(ctx: OperationContext, data: PublicCancelIn) -> dict:
     """A table's order its phone sent, while nobody of the staff has decided it: whoever comes second is told it is
@@ -379,26 +341,6 @@ def _settings_row_locked() -> Settings:
     input=SettingsIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "description": "Changes whether what diners choose on the table's QR goes straight onto the table, whether "
-        "they may only choose within the opening hours, whether customers may order ahead for pickup from the "
-        "pickup address, and whether they may order delivery to the delivery zones. Only the settings given change.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "let what diners choose on the table's QR go straight onto the table",
-                "diners can use the table's QR only within opening hours",
-                "let customers order ahead for pickup",
-                "let customers order delivery",
-            ),
-            "es": (
-                "que lo que elijan los clientes con el QR de la mesa entre directo en la mesa",
-                "que los clientes solo puedan usar el QR de la mesa dentro del horario",
-                "que los clientes puedan encargar para recoger",
-                "que los clientes puedan encargar a domicilio",
-            ),
-        },
-    },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     """Changes the settings of Online orders, such as turning pickup or delivery on, or letting a table's order go

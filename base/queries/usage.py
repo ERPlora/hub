@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import OperationError
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from base import activation, files, home, meter
 from base.business import business_zone
@@ -39,39 +39,14 @@ BUSY_WINDOW_DAYS = 7
     permission=ADMINISTER_HUB,
     input=PlanUsageIn,
     output=PlanUsageOut,
-    ai=AI(
-        description=(
-            "Reads what this business uses of its plan and whether it should upgrade: the plan it is on, the space its "
-            "files take up, its apps, people and devices, and the messages of its apps this month, each against what the "
-            "plan includes; its capacity (what it does at once against what it really has, and the times it fell short "
-            "in the last 7 days); the requests served this month, the people active now and in 30 days, and the size of "
-            "its database. A figure that is null has not been measured yet: say so, never read it as a zero. The "
-            "assistant's own messages of the month are read with base.assistant.usage. Files and the database are "
-            "measured every night. With platform true it is ERPlora's own business, which has no plan: never say one is "
-            "coming nor that it should upgrade."
-        ),
-        asks={
-            "en": (
-                "how much space do I have left?",
-                "how many requests have we had this month?",
-                "how many people are active now?",
-                "does my plan fall short?",
-            ),
-            "es": (
-                "¿cuánto espacio me queda?",
-                "¿cuántas peticiones llevamos este mes?",
-                "¿cuántas personas están usando el Hub ahora?",
-                "¿se me queda corto el plan?",
-            ),
-        },
-    ),
 )
 def plan_usage(ctx: OperationContext, data: PlanUsageIn) -> dict:
     """The business's plan against what it uses: places taken by its people, devices in use and apps chosen. Also the
     size of its database and files, its connections at once, this month's requests and its active people.
 
     For who runs the business. What the last night measures and what is counted during the day come as null until
-    measured, never as a zero. The assistant's messages are read apart, with base.assistant.usage."""
+    measured, never as a zero. The assistant's messages are read apart, with base.assistant.usage. ERPlora's own business
+    (platform) has no plan."""
     hub = Hub.objects.filter(slug=ctx.scope.key).first()
     state, plan, known = _plan_of(hub)
     people = seats_taken(ctx.scope.key)
@@ -251,7 +226,7 @@ def _plan_motives(hub: Hub | None) -> int:
 
 
 # Not an assistant tool: the platform's door (/internal, the SaaS), no person.
-@operation("base.usage.list", kind="query", permission=None, input=UsageListIn, output=UsageListOut, ai=INTERNAL)
+@operation("base.usage.list", kind="query", permission=None, input=UsageListIn, output=UsageListOut)
 def usage_list(ctx: OperationContext, data: UsageListIn) -> dict[str, Any]:
     """One page of what the hubs with their own database used on ``data.day`` (``GET /internal/usage``, the SaaS's
     ``collect_hub_usage``), by hub id, after ``data.cursor``; 409 ``usage_not_ready`` until that night was measured to

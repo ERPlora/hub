@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import Hidden, operation
+from live.operations import operation
 
 from apps.table.models import Hold
 from apps.table.queries.floor import table_label
@@ -69,23 +69,6 @@ def _on_day(day: dt.date) -> dict:
     input=HoldListIn,
     output=HoldPage,
     expose_api=True,
-    ai={
-        "description": "List the tables set aside by hand and not released yet, today's and later ones, by their "
-        "table, whom they are for or their day: which table, when, for whom and the reference table.hold.release "
-        "takes. A reservation of Reservations is not one of them.",
-        "asks": {
-            "en": (
-                "which tables have we set aside manually?",
-                "are we keeping a table for Pedro?",
-                "is table 6 set aside for anyone tomorrow?",
-            ),
-            "es": (
-                "¿qué tenemos apartado a mano para hoy?",
-                "¿le estamos guardando sitio a Pedro?",
-                "¿la 6 está apartada para alguien mañana?",
-            ),
-        },
-    },
 )
 def list_holds(ctx: OperationContext, params: HoldListIn) -> dict:
     """Lists the tables set aside by hand and not released yet, today's and later ones: which table, when, for whom and
@@ -118,20 +101,6 @@ def list_holds(ctx: OperationContext, params: HoldListIn) -> dict:
     input=HoldByReservationIn,
     output=HoldOut,
     expose_api=True,
-    ai={
-        "description": "Get the hold a reservation of Reservations keeps on its table, while it holds it: the table, "
-        "its window and the name it paints on the table.",
-        "asks": {
-            "en": (
-                "which table is Ana's booking holding?",
-                "what table did we keep for the Garcia reservation?",
-            ),
-            "es": (
-                "¿qué mesa tiene guardada la reserva de Ana?",
-                "¿qué mesa retiene la reserva de los García?",
-            ),
-        },
-    },
 )
 def hold_by_reservation(ctx: OperationContext, params: HoldByReservationIn) -> dict:
     """Returns the hold a reservation of Reservations keeps on its table while it holds it: the table, its time window
@@ -164,7 +133,7 @@ def hold_label(hold: Hold, language: str) -> str:
     permission="table.view_table",
     input=HoldRefIn,
     output=HoldFoundOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def find_hold(ctx: OperationContext, params: HoldRefIn) -> dict:
     """Finds a hold still on by its reference and source, named by its table with its zone, whom it is for and when. One

@@ -5,6 +5,7 @@ from uuid import UUID
 
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import get, operation
@@ -37,16 +38,7 @@ BEYOND_YOU = _("Only someone who may do it themselves can say yes to “%(name)s
     permission="whatsapp_inbox.reply",
     input=ProposalAnswerIn,
     output=ProposalAnsweredOut,
-    ai={
-        "asks": {
-            "en": ("say yes to the cancellation Lucía asked for by WhatsApp", "refuse the cancellation asked for by WhatsApp"),
-            "es": ("aprueba la anulación que ha pedido Lucía por WhatsApp", "rechaza la anulación pedida por WhatsApp"),
-        },
-        "description": "Say yes or no to a cancellation a customer asked for by WhatsApp and that waits for the team (from "
-        "`whatsapp_inbox.proposal.list`): with the yes it is made at once and the customer is told; with the no nothing "
-        "changes. The yes or the no is the one the person said, never your own.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def answer_proposal(ctx: OperationContext, data: ProposalAnswerIn) -> dict:
     """Says yes or no to a cancellation a customer asked for by WhatsApp that waits for the team. A yes makes it at
@@ -104,13 +96,9 @@ def _close(ctx: OperationContext, proposal: Proposal, who: str = "") -> None:
     permission=RECEIVE,
     input=DueIn,
     output=ResumedOut,
-    ai={
-        "description": "System only (the worker's scheduled task): closes the changes nobody of the team said yes to in "
-        "time and leaves their conversations needing attention.",
-        "risk": "normal",
-    },
 )
 def expire_due(ctx: OperationContext, data: DueIn) -> dict:
+    """Closes the changes nobody of the team said yes to in time and leaves their conversations needing attention."""
     waits = Proposal.objects.select_for_update(skip_locked=True).filter(
         asks=Proposal.Asks.TEAM, status=Proposal.Status.OPEN, expires_at__lte=timezone.now()
     )

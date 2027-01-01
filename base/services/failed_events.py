@@ -9,9 +9,10 @@ from uuid import UUID
 
 from django.utils import timezone
 from django.utils.translation import gettext
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import AI, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from base import events, system
@@ -33,17 +34,6 @@ from base.schemas.failed_events import (
     permission=ADMINISTER_HUB,
     input=FailedEventIn,
     output=FailedEventOutId,
-    ai=AI(
-        description=(
-            "Resends one failed event of this hub (by its id, from the list of failed events) once its cause is fixed: "
-            "it goes back to the queue with its attempts at zero, for the app that could not take it only. Refused "
-            "when that app is no longer on in this business."
-        ),
-        asks={
-            "en": ("retry that failed event", "send the stuck invoicing event again"),
-            "es": ("reintenta ese evento caído", "vuelve a mandar el evento de facturación que se quedó atascado"),
-        },
-    ),
 )
 def failed_event_retry(ctx: OperationContext, data: FailedEventIn) -> dict:
     """Resends one failed delivery of an event between apps: it is pending again, due now, with its attempts back at
@@ -68,17 +58,6 @@ def failed_event_retry(ctx: OperationContext, data: FailedEventIn) -> dict:
     permission=ADMINISTER_HUB,
     input=FailedEventRetryAllIn,
     output=FailedEventCountOut,
-    ai=AI(
-        description=(
-            "Resends every failed event of this hub that can be resent (also those beyond the first page of the list), "
-            "once the cause of a passing failure is fixed. Those for an app that is no longer on stay. Says how many "
-            "went back to the queue."
-        ),
-        asks={
-            "en": ("retry all the failed events", "the printer is back, resend everything that failed"),
-            "es": ("reintenta todos los eventos caídos", "vuelve a mandar todos los eventos que fallaron"),
-        },
-    ),
 )
 def failed_event_retry_all(ctx: OperationContext, data: FailedEventRetryAllIn) -> dict:
     """Resends every failed delivery of the business whose app is still on, and says how many went back to the queue."""
@@ -104,23 +83,13 @@ def failed_event_retry_all(ctx: OperationContext, data: FailedEventRetryAllIn) -
     permission=ADMINISTER_HUB,
     input=FailedEventDiscardIn,
     output=FailedEventOutId,
-    ai=AI(
-        description=(
-            "Discards one failed event of this hub for good (by its id), with an optional reason: it is never "
-            "delivered again and is kept with who discarded it, when and why. Only when it must not be delivered (a "
-            "duplicate, already done by hand): discarding a sale's event for Invoicing leaves that sale without its "
-            "invoice."
-        ),
-        risk="high",
-        asks={
-            "en": ("discard that failed event, I already did it by hand", "drop the duplicate event that failed"),
-            "es": ("descarta ese evento caído, ya lo hice a mano", "olvídate del evento duplicado que falló"),
-        },
-    ),
+    confirm=Confirm(risk="high"),
 )
 def failed_event_discard(ctx: OperationContext, data: FailedEventDiscardIn) -> dict:
     """Discards one failed delivery of an event between apps, with who, when and why; it stays, with its last error, for
-    the record."""
+    the record.
+
+    What it carried never arrives: a sale's event discarded for Invoicing leaves that sale without its invoice."""
     delivery = _failed_event(ctx, data.id)
     delivery.status = EventDelivery.Status.DISCARDED
     delivery.closed_at = timezone.now()

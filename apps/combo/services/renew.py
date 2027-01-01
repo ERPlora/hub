@@ -5,6 +5,7 @@ brings another."""
 
 from uuid import UUID
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import get, operation
@@ -62,27 +63,7 @@ def _apply(ctx: OperationContext, change: renewal.CourseChange, created: dict[st
     input=MenuRenewIn,
     output=ComboDetailOut,
     expose_api=True,
-    ai={
-        "description": "Change the dishes of a menu to match a photo of today's menu (a blackboard, a sheet) the person "
-        "attaches, not the menu's own picture: give each course written in the photo with its products. In those courses "
-        "the choices always on the menu stay, the others the photo leaves out go and the new products enter; a dish "
-        "Inventory lacks is created there. Courses not in the photo do not change. When a product is refused as not in "
-        "Inventory and the refusal names one like it, send this whole change again with that name, the price too; with "
-        "none like it, ask what it is called there.",
-        "risk": "high",
-        "check": ("combo.combo.find", "combo.combo.renew_check"),
-        "summary": renewal.summary,
-        "asks": {
-            "en": (
-                "change today's dishes of the menu to those on this blackboard photo",
-                "here is a picture of today's board, change the dishes of the menu to match it",
-            ),
-            "es": (
-                "cambia los platos de hoy del menú por los de esta foto de la pizarra",
-                "aquí tienes la pizarra de hoy, pon esos platos en el menú del día",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check=("combo.combo.find", "combo.combo.renew_check"), summary=renewal.summary),
 )
 def renew_menu(ctx: OperationContext, data: MenuRenewIn) -> dict:
     """Changes the dishes of a menu to those of today's menu (a blackboard, a sheet) in one write, course by course,

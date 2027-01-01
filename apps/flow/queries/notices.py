@@ -4,7 +4,7 @@ the questions «Waiting for your answer» shows them (``questions.pending_for``)
 from django.db.models import Count, Min
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.flow.models import Question
 from apps.flow.phrasing import action_label
@@ -21,7 +21,7 @@ from .reads import ANSWER
     permission=ANSWER,
     input=PendingCountIn,
     output=PendingCountOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def count_pending(ctx: OperationContext, data: PendingCountIn) -> dict:
     return pending_for(ctx).aggregate(count=Count("id"), earliest=Min("expires_at"))
@@ -40,7 +40,7 @@ def _asks(ctx: OperationContext, question: Question) -> str:
     permission=ANSWER,
     input=QuestionNoticesIn,
     output=QuestionNoticesOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def notices(ctx: OperationContext, data: QuestionNoticesIn) -> dict:
     since = data.since or timezone.now() - NOTICES_WINDOW

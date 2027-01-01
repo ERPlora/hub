@@ -183,20 +183,6 @@ def sender_address(ctx: OperationContext, send_from: str, app: str) -> str:
     input=EmailListIn,
     output=EmailListOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "has Carpintería Lema been emailed theirs?",
-                "did what we mailed Nuria bounce back?",
-            ),
-            "es": (
-                "¿le llegó a Carpintería Lema la factura que le mandamos por correo?",
-                "¿ha fallado el correo de Nuria?",
-            ),
-        },
-        "description": "The emails one invoice was sent in, the newest first: to which address, when, whether each left "
-        "and, if not, why; the email on its customer's card; and whom it may go to from ERPlora's address.",
-    },
 )
 def list_emails(ctx: OperationContext, params: EmailListIn) -> dict:
     """List the emails one invoice was sent in, newest first: to which address, when, whether each left and, if not,
@@ -218,21 +204,6 @@ def list_emails(ctx: OperationContext, params: EmailListIn) -> dict:
     input=QuoteEmailListIn,
     output=EmailListOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "did quote PRE-2026-000001 reach Reformas Lema?",
-                "did the Reformas Lema estimate bounce?",
-            ),
-            "es": (
-                "¿le llegó a Reformas Lema el presupuesto PRE-2026-000001?",
-                "¿ya le mandamos por correo el presupuesto a Reformas Lema?",
-            ),
-        },
-        "description": "The emails a quote was sent in, newest on top: to which address, when, whether the mail "
-        "server took each one and, if not, why; the email on its customer's card; and whom it may go to from ERPlora's "
-        "address.",
-    },
 )
 def list_quote_emails(ctx: OperationContext, params: QuoteEmailListIn) -> dict:
     """List the emails one quote was sent in, newest first: to which address, when, whether the mail server took each

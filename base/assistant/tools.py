@@ -1,10 +1,9 @@
 """The tools of the Hub's assistant (``catalog``): the operations of the apps on in this business (``active_apps``: its
-right and its switch) that this person may run: what a screen does, and what has none and says ``ai=AI(...)``
-(``live.assistant.is_tool``), but what is kept out with its reason (``not_for_models=…``) — the declarations before
-it (``Hidden``, ``INTERNAL``, a «Not an assistant tool»/«System only» dictionary) still keep out the ones that write them —, never
-the search of the rest (``base.assistant.find_tools``) nor what is never done from the chat (``NOT_FROM_CHAT``: emptying the
-business, a copy of its data and what makes, changes, shows or deletes a secret). A write a manager may approve is theirs
-too (``approvals``), unless their role says no to it. A tool runs for the model with ``run``.
+right and its switch) that this person may run: what a screen does (``live.assistant.is_tool``), but what is kept out
+with its reason (``not_for_models=…``), never the search of the rest (``base.assistant.find_tools``) nor what is never
+done from the chat (``NOT_FROM_CHAT``: emptying the business, a copy of its data and what makes, changes, shows or
+deletes a secret). A write a manager may approve is theirs too (``approvals``), unless their role says no to it. A tool
+runs for the model with ``run``.
 """
 
 from collections.abc import Collection

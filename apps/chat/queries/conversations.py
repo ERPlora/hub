@@ -5,7 +5,7 @@ from django.db.models import Q, QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.chat.models import Conversation
 from apps.chat.queries.blocking import with_blocked
@@ -120,23 +120,6 @@ def _filtered(ctx: OperationContext, params: ConversationListIn) -> QuerySet:
     permission=REPLY,
     input=ConversationListIn,
     output=ConversationPage,
-    ai=AI(
-        description="Lists the threads the visitors of the business's website have with the team, the latest first: who "
-        "each is with, how it ends, open or closed, read or not and blocked or not. Search by the visitor's name or "
-        "email; filter by open or closed and by read or not.",
-        asks={
-            "en": (
-                "show me the conversations of the website chat",
-                "which website chats are still open?",
-                "list the customers of the website chat",
-            ),
-            "es": (
-                "enséñame las conversaciones del chat de la web",
-                "¿qué chats de la web siguen abiertos?",
-                "¿qué clientes hay en el chat de la web?",
-            ),
-        },
-    ),
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
     """Lists the chat conversations with the website's visitors, newest message first, by pages: who each is with, open
@@ -161,21 +144,6 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
     permission=REPLY,
     input=ConversationRefIn,
     output=ConversationOut,
-    ai=AI(
-        description="One thread with a visitor of the business's website, by their name or email: open or closed, "
-        "read or not, blocked or not, whether they get each answer by email and how many answers the team may "
-        "still give until the visitor speaks again.",
-        asks={
-            "en": (
-                "is Noelia's website chat open or closed?",
-                "how many more answers can we send Noelia in the website chat?",
-            ),
-            "es": (
-                "¿el chat de la web de Noelia está abierto o cerrado?",
-                "¿cuántas respuestas más le podemos mandar a Noelia en el chat de la web?",
-            ),
-        },
-    ),
 )
 def conversation_get(ctx: OperationContext, data: ConversationRefIn) -> dict:
     """Reads one chat conversation: open or closed, unread or not, blocked or not, and how many answers the team may

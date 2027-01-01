@@ -4,6 +4,7 @@ reprint.
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -48,21 +49,7 @@ PRINT_FAILED = _("The ticket could not be printed: %(reason)s")
     input=TicketRefIn,
     output=TicketOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "start cooking number 12",
-                "begin cooking number 7 now",
-            ),
-            "es": (
-                "empieza con la comanda 12",
-                "inicia ya la comanda 7",
-            ),
-        },
-        "description": "Start cooking a ticket («fire table 4»): it and its dishes go to preparing.",
-        "risk": "normal",
-        "check": "kitchen.ticket.get",
-    },
+    confirm=Confirm(check="kitchen.ticket.get"),
 )
 def start_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     """Starts cooking a kitchen ticket: it and its pending dishes go to preparing."""
@@ -85,21 +72,7 @@ def start_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     input=TicketRefIn,
     output=TicketOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "everything on number 12 is ready for the pass",
-                "number 7 is ready to go, all of it",
-            ),
-            "es": (
-                "la comanda 12 ya está acabada entera",
-                "la 7 ya está hecha, que vaya al pase",
-            ),
-        },
-        "description": "Mark a whole ticket ready, every dish of it («table 4 is ready»): it goes to the pass.",
-        "risk": "normal",
-        "check": "kitchen.ticket.get",
-    },
+    confirm=Confirm(check="kitchen.ticket.get"),
 )
 def ready_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     """Marks a whole kitchen ticket ready, every dish still to do included, so it goes to the pass.
@@ -125,21 +98,7 @@ def ready_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     input=TicketRefIn,
     output=TicketOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "number 12 has gone out",
-                "number 7 is out of the pass",
-            ),
-            "es": (
-                "la 12 ya ha salido del pase",
-                "da por servida la comanda 7",
-            ),
-        },
-        "description": "Mark a ready ticket served («table 4 is out»): it leaves the pass.",
-        "risk": "normal",
-        "check": "kitchen.ticket.get",
-    },
+    confirm=Confirm(check="kitchen.ticket.get"),
 )
 def serve_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     """Marks a ticket waiting at the pass as served: it and its ready dishes leave the pass."""
@@ -162,22 +121,7 @@ def serve_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     input=TicketRefIn,
     output=TicketOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "bring number 12 back from the pass, it is not finished",
-                "we marked number 7 ready by mistake, recall it",
-            ),
-            "es": (
-                "recupera la 12 del pase, que no estaba acabada",
-                "la comanda 7 vuelve a preparación, falta algo",
-            ),
-        },
-        "description": "Recall a ticket marked ready by mistake: it goes back to preparing with its ready dishes.",
-        "risk": "normal",
-        "check": "kitchen.ticket.get",
-        "does": ("withdraw",),  # Recalling takes the ticket off the pass.
-    },
+    confirm=Confirm(check="kitchen.ticket.get"),
 )
 def recall_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     """Recalls a ticket marked ready by mistake: it leaves the pass and goes back to preparing with its ready dishes."""
@@ -201,22 +145,7 @@ def recall_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     input=TicketCancelIn,
     output=TicketOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "cancel number 12, they left",
-                "void number 7 on the display, the bill stays as it is",
-            ),
-            "es": (
-                "anula la comanda 12, se han ido",
-                "cancela la comanda 7 aunque ya esté empezada",
-            ),
-        },
-        "description": "Cancel a kitchen ticket that is still on the line, with an optional reason: it leaves the "
-        "kitchen display and a void slip prints. The check in the till does not change.",
-        "risk": "high",
-        "check": "kitchen.ticket.get",
-    },
+    confirm=Confirm(risk="high", check="kitchen.ticket.get"),
 )
 def cancel_ticket(ctx: OperationContext, data: TicketCancelIn) -> dict:
     """Cancels a kitchen ticket still on the line, with an optional reason: it leaves the display and, if it went to
@@ -260,22 +189,7 @@ def cancel_ticket(ctx: OperationContext, data: TicketCancelIn) -> dict:
     input=TicketRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "delete the crew meal I made by hand",
-                "remove the cancelled manual one, number 12",
-            ),
-            "es": (
-                "borra la comanda que hice a mano para rehacer la ensalada",
-                "elimina la comanda manual 12, ya anulada",
-            ),
-        },
-        "description": "Delete a kitchen ticket made by hand that is to prepare or cancelled (one from a check is "
-        "cancelled instead).",
-        "risk": "high",
-        "check": "kitchen.ticket.get",
-    },
+    confirm=Confirm(risk="high", check="kitchen.ticket.get"),
 )
 def delete_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     """Deletes a kitchen ticket made by hand that is still pending or already cancelled; a ticket from a check is
@@ -308,22 +222,7 @@ def delete_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     input=TicketRushIn,
     output=TicketOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "number 12 is in a hurry, rush it",
-                "take the rush off number 7",
-            ),
-            "es": (
-                "la 12 tiene prisa, ponla la primera",
-                "la comanda 7 ya no es urgente",
-            ),
-        },
-        "description": "Rush a ticket that is being cooked («table 4 is in a hurry»), or take the rush away: a rush "
-        "jumps to the front of every display and prints a short notice where its dishes are still to do.",
-        "risk": "normal",
-        "check": "kitchen.ticket.get",
-    },
+    confirm=Confirm(check="kitchen.ticket.get"),
 )
 def set_rush(ctx: OperationContext, data: TicketRushIn) -> dict:
     """Rushes a ticket being cooked, or takes the rush away: a rush goes to the front of every display and prints a
@@ -366,22 +265,7 @@ def set_rush(ctx: OperationContext, data: TicketRushIn) -> dict:
     input=TicketRefIn,
     output=TicketReprintOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "reprint number 12 for the grill",
-                "print another copy of number 7, the paper jammed",
-            ),
-            "es": (
-                "reimprime la comanda 12",
-                "la comanda 7 se ha roto, reimprímela",
-            ),
-        },
-        "description": "Print a kitchen ticket again, as a copy, on its stations' printers. When the answer says no "
-        "device is printing it now, say the copy stays in that printer's queue, never that it is printed.",
-        "risk": "normal",
-        "check": "kitchen.ticket.get",
-    },
+    confirm=Confirm(check="kitchen.ticket.get"),
 )
 def reprint_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     """Prints a kitchen ticket again, as a copy, on its stations' printers.

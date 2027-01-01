@@ -213,22 +213,6 @@ def _answer(ctx: OperationContext, own: Settings, appointment: Appointment, toke
     permission=PUBLIC,
     input=PublicBookIn,
     output=BookedOut,
-    ai={
-        "asks": {
-            "en": (
-                "book Maite in by herself for a cut on Thursday at 5 pm, mobile 622 000 111",
-                "make a self-booking as the customer would, anyone free is fine",
-            ),
-            "es": (
-                "resérvale a Maite por internet un tinte el jueves a las 17:00, móvil 622 000 111",
-                "reserva por internet como lo haría la clienta, con cualquiera que esté libre",
-            ),
-        },
-        "description": "Book from the public booking page as the customer: services (their ids, from "
-        "online_booking.public.services), a professional or anyone, a free time (one of online_booking.public.slots), "
-        "her name and mobile. Hands back the appointment number and her personal link token.",
-        "risk": "normal",
-    },
 )
 def public_book(ctx: OperationContext, data: PublicBookIn) -> dict:
     """Books an appointment from the public booking page as the customer: services, a professional or anybody free, one

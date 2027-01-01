@@ -1,6 +1,7 @@
 """Cash brought into the drawer or taken out of it (CASH_REGISTER-F05), in the open session."""
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -30,24 +31,7 @@ NEGATIVE_BALANCE = _(
     input=MovementAddIn,
     output=MovementRow,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "record 20 € taken out to pay the supplier",
-                "put 50 € of change from the safe in the till",
-            ),
-            "es": (
-                "apunta una salida de 35 € de la caja",
-                "mete 50 € de cambio en la caja",
-            ),
-        },
-        "description": "Record cash brought into the drawer (type in: change from the safe) or taken out (type out: a "
-        "supplier paid, money to the bank) in the open session (or the one whose number is said), with its amount in "
-        "cents, always positive, and why. Cash by default; card, transfer or other do not count for the drawer. A "
-        "cash-out that leaves the drawer below zero is refused unless the settings allow it.",
-        "risk": "high",
-        "check": "cash_register.session.find",
-    },
+    confirm=Confirm(risk="high", check="cash_register.session.find"),
 )
 def add_movement(ctx: OperationContext, data: MovementAddIn) -> dict:
     """Records cash brought into the drawer (in: change from the safe) or taken out (out: a supplier paid, money to

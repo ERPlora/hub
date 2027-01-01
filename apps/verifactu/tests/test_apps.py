@@ -9,7 +9,6 @@ from django.apps import apps
 from django.conf import settings
 from django.utils import translation
 from live.live_registry import live_registry
-from live.operations import INTERNAL, Hidden
 from live.meta import (
     Category,
     LiveAppConfig,
@@ -177,23 +176,17 @@ OPERATIONS = {
     "verifactu.representation.record",
     "verifactu.representation.model",
 }
+#: What no model is offered, and why: a certificate with its password, the signer's identity document, and keeping what
+#: ERPlora answered to an authorisation, which only the platform does.
+NOT_FOR_MODELS = {
+    "verifactu.representation.record": "system",
+    "verifactu.certificate.remove": "secret",
+    "verifactu.certificate.upload": "secret",
+    "verifactu.representation.submit": "identity_document",
+}
 #: High risk: sending to the AEAT, the queue, correcting and cancelling, the chain's recovery and the configuration.
-#: What is no assistant tool: the reads before a card, and the two halves of a sending of the platform's.
-INTERNAL_ONES = {
-    "verifactu.config.check_go_live",
-    "verifactu.record.find",
-    "verifactu.record.invoice",
-    "verifactu.sending.claim",
-    "verifactu.sending.record",
-}
-#: What only the platform runs, kept from the assistant with its reason: keeping what ERPlora answered to an
-#: authorisation, which no automation may claim on its own.
-HIDDEN = {
-    "verifactu.representation.record": Hidden(reason="system", risk="high"),
-    # The business's own certificate: a person removes it in Configuration, never the assistant.
-    "verifactu.certificate.remove": Hidden(reason="secret", risk="high"),
-}
 HIGH = {
+    "verifactu.representation.record",
     "verifactu.record.correct",
     "verifactu.record.cancel",
     "verifactu.record.transmit",
@@ -214,23 +207,13 @@ HIGH = {
 }
 
 
-def test_every_operation_is_described_for_the_assistant():
+def test_the_operations_their_risk_and_what_no_model_is_offered():
     from live.operations import registry
 
     ops = {name: op for name, op in registry.items() if name.startswith("verifactu.")}
     assert set(ops) == OPERATIONS
-    assert {name for name, op in ops.items() if op.ai is INTERNAL} == INTERNAL_ONES
-    assert {name: op.ai for name, op in ops.items() if isinstance(op.ai, Hidden)} == HIDDEN
-    for name, op in ops.items():
-        if name in INTERNAL_ONES or name in HIDDEN:
-            continue
-        assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), (
-            name
-        )
-        if op.kind == "command":
-            assert op.ai.get("risk") == ("high" if name in HIGH else "normal"), name
-        else:
-            assert "risk" not in op.ai, name
+    assert {name for name, op in ops.items() if op.confirmation.risk == "high"} == HIGH
+    assert {name: op.not_for_models for name, op in ops.items() if op.not_for_models} == NOT_FOR_MODELS
 
 
 def test_every_input_field_says_what_it_is():

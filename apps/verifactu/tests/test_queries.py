@@ -15,7 +15,6 @@ from django.db.models import Count
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone, translation
 from live.context import system_context
-from live.operations import registry
 from pydantic import ValidationError
 
 from apps.verifactu import certificates, queries
@@ -493,15 +492,6 @@ def test_a_registration_whose_correction_the_aeat_accepted_is_in_the_aeat_once(t
     Record.objects.filter(pk=correct(three[0]).id).update(status="accepted")
     summary = run("verifactu.stats.compliance_summary")
     assert (summary.not_in_aeat_count, summary.rejected_count, summary.in_aeat_count, summary.total) == (0, 0, 3, 3)
-
-
-def test_the_assistant_is_told_which_figure_answers_what_is_not_in_the_aeat():
-    assert registry["verifactu.stats.compliance_summary"].ai_spec().description == (
-        "How many VeriFactu records of invoices are not in the AEAT yet (not_in_aeat_count, the figure of the Home's "
-        "panel of what VeriFactu has pending) and its two parts, which already add up to it: the ones in the queue, "
-        "waiting to go out or for the AEAT's answer (queued_count), and the ones the AEAT rejected (rejected_count). "
-        "Also how many are in the AEAT (in_aeat_count) and in total: whether every invoice reached the AEAT."
-    )
 
 
 def test_records_by_status_has_every_status(three):

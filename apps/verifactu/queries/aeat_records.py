@@ -32,21 +32,6 @@ def aeat_row(row: AeatRecord) -> dict:
     permission=VIEW,
     input=AeatRecordListIn,
     output=Page[AeatRecordOut],
-    ai={
-        "description": "The last photo of what the AEAT holds (from the last query to the AEAT), the newest first: "
-        "search by invoice number, fingerprint or CSV; filter by its state at the AEAT (Correcto, "
-        "AceptadoConErrores, Anulado) and issue date.",
-        "asks": {
-            "en": (
-                "what does the AEAT hold of ours, per the last query?",
-                "show what the AEAT has on file for us",
-            ),
-            "es": (
-                "¿qué registros nuestros constan en la AEAT según la última consulta?",
-                "enséñame lo que dice Hacienda que tiene nuestro",
-            ),
-        },
-    },
 )
 def list_aeat_records(ctx: OperationContext, data: AeatRecordListIn) -> dict:
     """Lists the last photo of what the AEAT holds, taken by the last query to it, the newest generated first, searched

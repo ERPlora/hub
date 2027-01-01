@@ -13,10 +13,11 @@ from django.db import IntegrityError
 from django.db.models import QuerySet
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.ninja import field_message
-from live.operations import INTERNAL, atomic, operation
+from live.operations import atomic, operation
 from pydantic import ValidationError
 
 from apps.customer.queries.contact import masked_address, sees_contact
@@ -59,7 +60,7 @@ from .drafts import (
     told,
 )
 from . import forwarding
-from .sending import NOT_A_TOOL, new_conversation, queue, refuse_stopped, reply_mail, stopped
+from .sending import new_conversation, queue, refuse_stopped, reply_mail, stopped
 from .storing import settle
 
 logger = logging.getLogger(__name__)
@@ -217,7 +218,8 @@ def _locked_or_left(ctx: OperationContext, draft_id, *, own_out_of_reach: bool =
     permission="email_inbox.reply",
     input=DraftSendIn,
     output=DraftSentOut,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def send_draft(ctx: OperationContext, data: DraftSendIn) -> dict:
     """Sends one of the caller's drafts with ten seconds to take it back: it leaves when they are over.
@@ -256,7 +258,8 @@ def send_draft(ctx: OperationContext, data: DraftSendIn) -> dict:
     permission="email_inbox.reply",
     input=DraftRefIn,
     output=DraftOut,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def cancel_send(ctx: OperationContext, data: DraftRefIn) -> dict:
     """Takes back an email on its way or scheduled: it is a draft again, to change it or send it again.
@@ -298,7 +301,8 @@ def _unscheduled(ctx: OperationContext, draft: Draft) -> None:
     permission="email_inbox.reply",
     input=DraftSendIn,
     output=LeftOut,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def send_now(ctx: OperationContext, data: DraftSendIn) -> dict:
     """Puts an email on its way, or a scheduled one, into the sending queue now, without waiting for its time.
@@ -321,14 +325,13 @@ def send_now(ctx: OperationContext, data: DraftSendIn) -> dict:
     return _left(_leave(ctx, found) or Message.objects.get(send_key=key))
 
 
-# Not an assistant tool: the worker's scheduled task.
+# The worker's scheduled task.
 @operation(
     "email_inbox.draft.send_due",
     kind="command",
     permission=RECEIVE,
     input=DueIn,
     output=DueOut,
-    ai=INTERNAL,
 )
 def send_due(ctx: OperationContext, data: DueIn) -> dict:
     """Send, as this business, the drafts on their way and the scheduled ones whose time came and nobody else is
@@ -358,14 +361,13 @@ def _send_one(ctx: OperationContext, draft: Draft) -> int:
     return 1 if _leave(ctx, draft) is not None else 0
 
 
-# Not an assistant tool: the delivery of every email runs it, as the system, once its server took it or did not.
+# The delivery of every email runs it, as the system, once its server took it or did not.
 @operation(
     "email_inbox.draft.record_delivery",
     kind="command",
     permission=RECEIVE,
     input=DeliveryRefIn,
     output=HandedOut,
-    ai=INTERNAL,
 )
 def record_delivery(ctx: OperationContext, data: DeliveryRefIn) -> dict:
     """The scheduled draft the email ``data.id`` was, handed: it goes once the server took the email; if the server did
@@ -417,7 +419,8 @@ def _unsent(ctx: OperationContext, draft: Draft, message: Message) -> None:
     permission="email_inbox.reply",
     input=DraftScheduleIn,
     output=DraftOut,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def schedule(ctx: OperationContext, data: DraftScheduleIn) -> dict:
     """Schedules a draft, a scheduled email or one not sent to leave at a time to come, checked first as any email.

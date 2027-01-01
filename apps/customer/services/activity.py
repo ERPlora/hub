@@ -2,6 +2,7 @@
 attempt, whose first answer was lost on its way, gets the note the first one added."""
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -11,7 +12,6 @@ from apps.customer import events
 from apps.customer.models import Activity
 from apps.customer.queries.reads import find_customer
 from apps.customer.schemas.activity import ActivityIn, ActivityRow, NoteIn
-from apps.customer.schemas.health import NOT_FOR_HEALTH_DATA
 from apps.customer.services.writes import _actor
 from base.attempts import attempt_of, done_before
 
@@ -37,23 +37,7 @@ def _note_before(data: NoteIn) -> Activity | None:
     permission="customer.manage",
     input=NoteIn,
     output=ActivityRow,
-    ai={
-        "description": "Adds a note to a customer's card, by its id or name, phone or email; the note shows at the "
-        f"top of its activity with who wrote it and when. {NOT_FOR_HEALTH_DATA}",
-        "check": "customer.customer.said",
-        "asks": {
-            "en": (
-                "add a note to Luis",
-                "note that Marta likes her coffee black",
-                "jot down that Carmen prefers mornings",
-            ),
-            "es": (
-                "añade una nota a Marta: prefiere venir por la tarde",
-                "apunta que Carmen prefiere las mañanas",
-                "apunta que Luis viene siempre con su perro",
-            ),
-        },
-    },
+    confirm=Confirm(check="customer.customer.said"),
 )
 def add_note(ctx: OperationContext, data: NoteIn) -> Activity:
     """Adds a note to a customer's card, shown at the top of its activity with who wrote it and when. Never for
@@ -86,21 +70,7 @@ def add_note(ctx: OperationContext, data: NoteIn) -> Activity:
     permission="customer.record_activity",
     input=ActivityIn,
     output=ActivityRow,
-    ai={
-        "description": "Records an entry of another app in a customer's activity history (a visit, a booking), with "
-        "that app's own key, title and data.",
-        "check": "customer.customer.said",
-        "asks": {
-            "en": (
-                "log Ana's visit to the tasting in her history",
-                "put on Luis's timeline that he came to the workshop",
-            ),
-            "es": (
-                "deja constancia en la ficha de Luis de la visita de hoy",
-                "apunta en el historial de Ana que vino a la cata",
-            ),
-        },
-    },
+    confirm=Confirm(check="customer.customer.said"),
 )
 def add_activity(ctx: OperationContext, data: ActivityIn) -> Activity:
     """Records an entry of another app in a customer's activity history (a visit, a booking), with that app's own

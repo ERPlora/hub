@@ -70,22 +70,6 @@ def _enrich(  # noqa: PLR0913
     input=TicketSendIn,
     output=TicketOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "send what is left on table 4, urgent",
-                "fire another round of this check",
-            ),
-            "es": (
-                "manda lo que falta de la mesa 4, urgente",
-                "envía otra ronda de esta cuenta",
-            ),
-        },
-        "description": "Send to the kitchen what is pending on an open check, as a new round, normal or rush "
-        "(«send table 4 to the kitchen, urgent»): Sales marks the lines sent and the kitchen opens the ticket and "
-        "prints it on its stations' printers.",
-        "risk": "normal",
-    },
 )
 def send(ctx: OperationContext, data: TicketSendIn) -> dict:
     """Sends what is pending on an open check of Sales to the kitchen as a new round, normal or rush.
@@ -132,23 +116,10 @@ def send(ctx: OperationContext, data: TicketSendIn) -> dict:
     permission="kitchen.add_ticket",
     input=TicketReceiveIn,
     output=ReceivedOut,
-    ai={
-        "asks": {
-            "en": (
-                "take in the round table 4 just fired",
-                "open the last round sent from table 2",
-            ),
-            "es": (
-                "la mesa 4 acaba de mandar otra ronda: recíbela",
-                "recibe la ronda de la mesa 2",
-            ),
-        },
-        "description": "Open the kitchen ticket of a round Sales already fired (the reaction to a round sent), with "
-        "its priority, channel and who sent it, and print it. Receiving it twice opens it once.",
-        "risk": "normal",
-    },
 )
 def receive(ctx: OperationContext, data: TicketReceiveIn) -> dict:
+    """Open the kitchen ticket of a round Sales already fired (the reaction to a round sent), with its priority, channel
+    and who sent it, and print it. Receiving it twice opens it once."""
     begin(ctx)
     line_ids = [item.order_item_id for item in data.items]
     if not line_ids:
@@ -176,12 +147,9 @@ def receive(ctx: OperationContext, data: TicketReceiveIn) -> dict:
     permission="kitchen.system",
     input=TicketSyncIn,
     output=SyncOut,
-    ai={
-        "description": "Bring the kitchen up to date with what Sales did (rounds fired, checks charged or voided, "
-        "lines voided): the system's reaction.",
-        "risk": "normal",
-    },
 )
 def sync(ctx: OperationContext, data: TicketSyncIn) -> dict:
+    """Bring the kitchen up to date with what Sales did (rounds fired, checks charged or voided, lines voided): the
+    system's reaction."""
     received, changed = settle(ctx, locked_settings())
     return {"received": received, "changed": changed}

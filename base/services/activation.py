@@ -10,7 +10,7 @@ from uuid import UUID
 from django.db.models import Max, Q
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.operations import on_commit as after_commit
 from live.outbox import record_event
 
@@ -107,7 +107,6 @@ def _activation_retry_delay(attempts: int) -> dt.timedelta:
     permission=None,
     input=AppActivationSettleIn,
     output=AppActivationSettleOut,
-    ai=INTERNAL,
 )
 def app_activation_settle(ctx: OperationContext, data: AppActivationSettleIn) -> dict:
     """The worker's step after ``ensure_schema`` in a hub's own database (``base.worker``), as the platform.

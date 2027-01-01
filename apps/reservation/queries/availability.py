@@ -25,23 +25,6 @@ from base.business import zone_name
     input=DayIn,
     output=DayOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how many covers are booked today?",
-                "how does Saturday night look for bookings?",
-                "is there still room to book on Sunday?",
-            ),
-            "es": (
-                "¿cuántos cubiertos tenemos reservados hoy?",
-                "¿cómo vamos de reservas el sábado por la noche?",
-                "¿queda hueco para reservar el domingo?",
-            ),
-        },
-        "description": "How a service day looks (today if no date): its covers and reservations, whether it is blocked, "
-        "the business's opening hours, and each slot with its reservations, guests, maximum and what is left (full or "
-        "not, inside the opening hours or not). Counts exactly what booking checks."
-    },
 )
 def day_availability(ctx: OperationContext, params: DayIn) -> dict:
     """How a service day of the reservation book looks (today if no date): its covers and reservations, and what is
@@ -91,21 +74,6 @@ def day_availability(ctx: OperationContext, params: DayIn) -> dict:
     input=TablesIn,
     output=FreeTablesOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "where can I seat a party of four on Friday at 9 pm?",
-                "what is still free for a booking of six tomorrow at 21:00?",
-            ),
-            "es": (
-                "¿qué mesa le doy a una reserva de cuatro el viernes a las 21:00?",
-                "¿tengo la mesa 5 libre para reservar mañana a las 21:00?",
-            ),
-        },
-        "description": "The tables in service for a day, time and party: whether each one is free then (no live "
-        "reservation overlaps the stay) and whether the party fits its seats; free and fitting first. Use it to pick "
-        "the table of a reservation («is table 5 free tomorrow at 21?»)."
-    },
 )
 def free_tables(ctx: OperationContext, params: TablesIn) -> dict:
     """The tables for a day, a time and a party: whether each one is free then and whether the party fits its seats,

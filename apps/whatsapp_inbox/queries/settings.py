@@ -28,23 +28,6 @@ def settings_out() -> dict:
     input=SettingsGetIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "are our WhatsApp messages signed with the name of whoever writes them?",
-                "does the customer see who answers them on WhatsApp?",
-                "is WhatsApp answering our customers by itself?",
-            ),
-            "es": (
-                "¿los mensajes de WhatsApp salen firmados con el nombre de quien escribe?",
-                "¿ve el cliente quién le contesta por WhatsApp?",
-                "¿llevan firma los mensajes de WhatsApp del equipo?",
-                "¿está contestando WhatsApp por sí solo a los clientes?",
-            ),
-        },
-        "description": "Whether each WhatsApp message a person writes reaches the customer signed, with the name of "
-        "whoever writes it on the first line, and whether the agent answers by itself what the customers write."
-    },
 )
 def settings_get(ctx: OperationContext, data: SettingsGetIn) -> dict:
     """The WhatsApp inbox's settings: whether each message a person writes goes signed with their name, and whether the

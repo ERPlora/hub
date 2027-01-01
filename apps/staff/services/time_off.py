@@ -4,6 +4,7 @@ from uuid import UUID
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -46,25 +47,7 @@ TRANSITIONS = {
     permission="staff.manage_time_off",
     input=TimeOffIn,
     output=TimeOffDetailOut,
-    ai={
-        "asks": {
-            "en": (
-                "register a vacation for Lucía from 1 to 7 August",
-                "Pablo is off sick tomorrow",
-                "add a training day off for Ana on Friday",
-            ),
-            "es": (
-                "registra unas vacaciones de Lucía del 1 al 7 de agosto",
-                "Pablo está de baja por enfermedad mañana",
-                "apunta una ausencia por formación de Ana el viernes",
-            ),
-        },
-        "description": "Registers a time-off request (vacation, sick leave, personal, training or other) "
-        "for a staff member, by id or by name; it starts pending.",
-        "risk": "normal",
-        "summary": time_off_card.summary,
-        "check": "staff.member.holder",
-    },
+    confirm=Confirm(check="staff.member.holder", summary=time_off_card.summary),
 )
 def create_time_off(ctx: OperationContext, data: TimeOffIn) -> TimeOff | None:
     """Registers a time-off request for one staff member, named by id or by name; it starts pending. Its type is
@@ -83,22 +66,6 @@ def create_time_off(ctx: OperationContext, data: TimeOffIn) -> TimeOff | None:
     permission="staff.request_time_off",
     input=TimeOffRequestIn,
     output=TimeOffDetailOut,
-    ai={
-        "asks": {
-            "en": (
-                "I want to ask for a day off on Friday",
-                "request vacation for me from 1 to 15 August",
-                "I need the afternoon off tomorrow",
-            ),
-            "es": (
-                "quiero pedirme un día libre el viernes",
-                "solicito vacaciones del 1 al 15 de agosto",
-                "necesito librar mañana por la tarde",
-            ),
-        },
-        "description": "Asks for time off for the current user (their own staff record); it starts pending.",
-        "risk": "normal",
-    },
 )
 def request_time_off(ctx: OperationContext, data: TimeOffRequestIn) -> TimeOff | None:
     """Asks for time off for the signed-in user, on their own staff record: whole days or the same hours on each
@@ -152,23 +119,7 @@ def _register_time_off(
     permission="staff.manage_time_off",
     input=TimeOffRefIn,
     output=TimeOffDetailOut,
-    ai={
-        "asks": {
-            "en": (
-                "approve Lucía's vacation",
-                "accept Pablo's time-off request for Friday",
-                "say yes to Ana's day off",
-            ),
-            "es": (
-                "aprueba las vacaciones de Lucía",
-                "acepta la solicitud de ausencia de Pablo del viernes",
-                "dale el visto bueno al día libre de Ana",
-            ),
-        },
-        "description": "Approves a pending time-off request: its hours leave the person's availability.",
-        "risk": "normal",
-        "check": "staff.time_off.approvable",
-    },
+    confirm=Confirm(check="staff.time_off.approvable"),
 )
 def approve_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None:
     """Approves one pending time-off request, named by its id, and records who approved it and when: its hours leave
@@ -188,23 +139,7 @@ def approve_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | Non
     permission="staff.manage_time_off",
     input=TimeOffRefIn,
     output=TimeOffDetailOut,
-    ai={
-        "asks": {
-            "en": (
-                "reject Lucía's vacation request",
-                "say no to Pablo's day off on Friday",
-                "turn down Ana's pending time off",
-            ),
-            "es": (
-                "rechaza la solicitud de vacaciones de Lucía",
-                "dile que no al día libre de Pablo del viernes",
-                "deniega la ausencia pendiente de Ana",
-            ),
-        },
-        "description": "Rejects a pending time-off request.",
-        "risk": "normal",
-        "check": "staff.time_off.rejectable",
-    },
+    confirm=Confirm(check="staff.time_off.rejectable"),
 )
 def reject_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None:
     """Rejects one pending time-off request, named by its id.
@@ -220,24 +155,7 @@ def reject_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None
     permission="staff.request_time_off",
     input=TimeOffRefIn,
     output=TimeOffDetailOut,
-    ai={
-        "asks": {
-            "en": (
-                "cancel Lucía's vacation",
-                "Pablo no longer needs Friday off, cancel it",
-                "withdraw my pending day off",
-            ),
-            "es": (
-                "cancela las vacaciones de Lucía",
-                "Pablo ya no necesita el viernes libre, anúlalo",
-                "retira mi solicitud de día libre pendiente",
-            ),
-        },
-        "description": "Cancels a pending or approved time-off request (an employee may only withdraw their "
-        "own pending one).",
-        "risk": "normal",
-        "check": "staff.time_off.cancellable",
-    },
+    confirm=Confirm(check="staff.time_off.cancellable"),
 )
 def cancel_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None:
     """Cancels one pending or approved time-off request, named by its id; it is final and keeps who approved it.

@@ -2,6 +2,7 @@
 erased (F11) takes, moves, lets go or erases the conversations of its number."""
 
 from django.db.models import Q
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -23,13 +24,10 @@ from .writes import _link_by_phone, _locked_cards_of, _only_card_of, _save
     permission=RECEIVE,
     input=CustomerEventIn,
     output=ReactionOut,
-    ai={
-        "description": "System only (customer.customer.created/updated/restored): joins the conversations of "
-        "the card's number that have no live card to it, when no other live card has that number.",
-        "risk": "normal",
-    },
 )
 def claim_for_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
+    """Joins the conversations of a customer card's number that have no live card to it, when no other live card has
+    that number."""
     # The card before its number's conversations (``_locked_cards_of``); one the Hub admin deleted claims nothing.
     if not lock_customers([data.id]):
         return {"count": 0}
@@ -61,13 +59,9 @@ def claim_for_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     permission=RECEIVE,
     input=MergedEventIn,
     output=ReactionOut,
-    ai={
-        "description": "System only (customer.customer.merged): the conversations of the absorbed card follow the "
-        "card that stays.",
-        "risk": "normal",
-    },
 )
 def move_customer(ctx: OperationContext, data: MergedEventIn) -> dict:
+    """Moves the conversations of a merged customer card to the card that stays."""
     # The card that stays before the conversations that move to it; one the Hub admin deleted takes nothing.
     if data.id == data.absorbed_id or not lock_customers([data.id]):
         return {"count": 0}
@@ -91,13 +85,10 @@ def move_customer(ctx: OperationContext, data: MergedEventIn) -> dict:
     permission=RECEIVE,
     input=CustomerEventIn,
     output=ReactionOut,
-    ai={
-        "description": "System only (customer.customer.deleted): the conversations of the deleted card are left "
-        "without it, and another live card of their number, if there is exactly one, claims them.",
-        "risk": "normal",
-    },
 )
 def release_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
+    """Leaves the conversations of a deleted customer card without it; another live card of their number, if there is
+    exactly one, claims them."""
     phones = live_conversations().filter(customer_id=data.id).values_list("phone", flat=True)
     claims = _locked_cards_of(sorted(set(phones)))
     rows = list(live_conversations().select_for_update().filter(customer_id=data.id))
@@ -119,13 +110,10 @@ def release_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     permission=RECEIVE,
     input=CustomerEventIn,
     output=ReactionOut,
-    ai={
-        "description": "System only (customer.customer.erased): erases every conversation of the erased card, as "
-        "erasing a number does, here and at erplora.com.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def erase_for_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
+    """Erases every conversation of an erased customer, as erasing a number does, here and at erplora.com."""
     rows = list(live_conversations().select_for_update().filter(customer_id=data.id))
     for conversation in rows:
         _erase(ctx, conversation)

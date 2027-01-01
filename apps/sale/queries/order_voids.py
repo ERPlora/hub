@@ -4,7 +4,7 @@ approvals as that action, whichever command voids it. The void asks it, and the 
 card, so nobody confirms a card the void then refuses."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.permissions import refusal
 
 from apps.sale.models.orders import Order
@@ -30,7 +30,6 @@ def refuse_unpermitted_void(ctx: OperationContext, order: Order) -> None:
     permission="sale.add_sale",
     input=OrderRefIn,
     output=CheckFoundOut,
-    ai=INTERNAL,
 )
 def check_void(ctx: OperationContext, data: OrderRefIn) -> dict:
     """The open check ``sale.order.void`` voids, once its person may void it. One no longer open is the void's to

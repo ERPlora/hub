@@ -968,12 +968,8 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   quien lo hizo (`system`, `flow_run:<id>`, `copy_recovery:<id>`) y sale con ella en la API, acompañada de un booleano
   que lo dice (`by_platform`, `opened_by_platform`, `closed_by_platform`: `says_platform` de `base/who_acted.py`); la
   pantalla lo escribe con `whoDidIt` (`base/frontend/lib/who-acted.ts`) y el papel con `name_on_paper`.
-- **Asistente**: cada operación declara `ai` (descripción; en las escrituras, `risk`: `high` en abrir,
-  cerrar, cerrar sola, apuntar y contar; y sus `asks`, 2–3 frases en `en` y `es` como las diría quien
-  la usa: Caja está en `LIVE_ASSISTANT_ASKS_REQUIRED`, `live.E020`, hub#1087) y cada campo de
-  `schemas/` su `description`. `tests/test_assistant_asks.py` comprueba con las frases reales de la QA
-  del asistente (hub#1087) que cada una llega a su herramienta y, si nombra «el turno abierto», también
-  a `session.current`, que da su número; para el Hub, «arqueo», «recuento» y «conteo» son el arqueo
+- **Asistente**: cada operación dice lo que hace en su docstring; abrir, cerrar, cerrar sola, apuntar y contar son de
+  riesgo alto (`confirm=Confirm(risk="high")`), y cada campo de `schemas/` lleva su `description`; para el Hub, «arqueo», «recuento» y «conteo» son el arqueo
   (`count`), «moneda» o «divisa», la del negocio (`currency`), y «una entrada», «una salida» o «un
   movimiento» (también tras «otra» u «otro»), un movimiento de caja (`movement`, F05) (`assistant_synonyms`, en
   `apps.py`). Van como frase y no como palabra suelta: «entrada» suelta comparte raíz con «entre» y «entra», y
@@ -981,8 +977,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   antes del importe también lo son: de dos a cinco, en letra o en cifra, delante de «entradas de», «salidas de» o
   «movimientos de» («apúntame dos entradas de 20 € en el turno», «anota 2 salidas de 10 €») y, en inglés, de
   «entries of» («two entries of 20 €»). Siempre con su «de» u «of»: «vende dos entradas para el concierto», «apunta
-  dos entradas en la lista de espera» o «add two entries to the waitlist» no son movimientos, y la prueba negativa
-  `OTHER_COUNTED` cae si alguien mete la frase sin él o «entradas» o «entries» sueltas. «Las cajas de la» barra
+  dos entradas en la lista de espera» o «add two entries to the waitlist» no son movimientos. «Las cajas de la» barra
   o tienda son sus cajas (`register`): Inventario lee «cajas de» como mercancía («5 cajas de leche») y, sin la frase de Caja, «¿qué cajas
   de la tienda hay dadas de alta?» dejaría la lista de cajas fuera de las 10 primeras. La tarjeta de
   confirmación nombra cada dato por el `title` de su esquema (`gettext_noop`, con su `es` en el catálogo:
@@ -1012,7 +1007,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   entero de Cocina, que con muchas comandas no cabe en una respuesta en vivo. Su nombre no lleva el verbo de una acción (`close_…`): la plataforma nombra la acción de cada
   recibo por su verbo y una lectura no puede decir «Hecho: Cerrar». La confirmación es la tarjeta de riesgo
   alto de la plataforma (escribir la palabra, que el servidor vuelve a comprobar), con su bloque «Lo que va
-  a pasar» (BASE-F98): `session.close` declara en su `ai` el `preview` `session.closing_summary` con
+  a pasar» (BASE-F98): `session.close` declara en su `confirm=` el `preview` `session.closing_summary` con
   `number`, `register_name`, `expected_balance` y `difference`, que la plataforma lee como la persona
   (sus permisos, su negocio) con lo que el cierre envía. Lo que el arqueo ciego deja vacío no sale, y si la
   lectura no se puede hacer (recuento obligatorio sin contado: 409) no sale la tarjeta. Cada dato se

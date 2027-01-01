@@ -23,7 +23,6 @@ from django.utils.functional import Promise
 from django.utils.text import capfirst
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
-from live.assistant.tools import is_tool
 from live.context import OperationContext
 from live.errors import AppInactive, InvalidPayload, PermissionDenied
 from live.meta import module_configs
@@ -36,6 +35,7 @@ from base import operations as platform
 from base.apps_on import active_apps
 from base.business import business_zone, currency_decimals
 from base.entitlement import EntitlementBlocked
+from base.usable_operations import offered_to_a_model
 
 #: Rows a source may have at most; its first page's ``total`` says it before anything else is read.
 MAX_ROWS = 50_000
@@ -189,13 +189,13 @@ def offered(ctx: OperationContext, starting: list[dict]) -> list[Source]:
 
 
 def listed() -> list[str]:
-    """The name of every list of an app (not the platform's) that the assistant reads, a page at a time: its ``ai=``
-    tells what it holds."""
+    """The name of every list of an app (not the platform's) that a model is offered and that is read a page at a
+    time: its description tells what it holds."""
     modules = {config.label for config in module_configs()}
     return [
         name
         for name, op in sorted(registry.items())
-        if op.app_label in modules and is_tool(op) and list_reading.list_operation(name) and list_reading.paged(op)
+        if op.app_label in modules and offered_to_a_model(op) and list_reading.list_operation(name) and list_reading.paged(op)
     ]
 
 

@@ -5,6 +5,7 @@ import logging
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -184,21 +185,7 @@ def _query_aeat(  # noqa: PLR0913, PLR0917
     permission=TRANSMIT,
     input=AeatQueryIn,
     output=AeatQueryOut,
-    ai={
-        "description": "Ask the AEAT which records of an issuer (Invoicing's by default) it holds in a month (this one "
-        "by default), through ERPlora's gateway; the answer replaces the last photo. It does not touch the chain.",
-        "risk": "high",
-        "asks": {
-            "en": (
-                "ask the AEAT what it holds of ours for October",
-                "refresh what the AEAT has on file for September",
-            ),
-            "es": (
-                "consulta a la AEAT qué registros nuestros tiene de octubre",
-                "pide a Hacienda la relación de lo remitido en octubre",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high"),
 )
 def query_aeat(ctx: OperationContext, data: AeatQueryIn) -> AeatQueryOut:
     """Asks the AEAT, through ERPlora's gateway, which records of an issuer it holds in a month: Invoicing's issuer and

@@ -4,6 +4,7 @@ from a separate copy."""
 from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -36,20 +37,6 @@ from base.attempts import attempt_of, saved_once
     input=CategoryCreateIn,
     output=CategoryOut,
     expose_api=True,
-    ai={
-        "description": "Create a product category; its slug is made from the name when not given.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "create a category called Desserts",
-                "add a new family for the till: Wines",
-            ),
-            "es": (
-                "crea una categoría que se llame Postres",
-                "añade una familia nueva para el TPV: Vinos",
-            ),
-        },
-    },
 )
 def create_category(ctx: OperationContext, data: CategoryCreateIn) -> dict:
     """Creates a product category for the till's strip; its slug is made from the name when not given, and without a
@@ -73,16 +60,11 @@ def create_category(ctx: OperationContext, data: CategoryCreateIn) -> dict:
     permission=SYSTEM,
     input=CategoryRecoverIn,
     output=CategoryOut,
-    ai={
-        "description": "Bring a deleted category back as a new one, with the deleted products it had back in it (run "
-        "by the platform when ERPlora's staff recovers the business from a separate copy).",
-        "risk": "normal",
-    },
 )
 def recover_category(ctx: OperationContext, data: CategoryRecoverIn) -> dict:
     """INVENTORY-F07: the category created as its screen creates it, and each of ``product_ids`` the business still
     holds deleted put back in it, so that restoring it (INVENTORY-F34) brings it back inside. A live product stays as
-    the business keeps it."""
+    the business keeps it. The platform runs it when ERPlora's staff recovers the business from a separate copy."""
     category = _new_category(ctx, data)
     category.save()
     _record_created(ctx, category)
@@ -118,22 +100,7 @@ def _record_created(ctx: OperationContext, category: Category) -> None:
     input=CategoryPatchIn,
     output=CategoryOut,
     expose_api=True,
-    ai={
-        "description": "Change a category, named by its id or name; what is not sent (icon, colour, order, "
-        "description) is kept.",
-        "risk": "normal",
-        "check": "inventory.category.get",
-        "asks": {
-            "en": (
-                "rename the Drinks category to Beverages",
-                "change the colour of the Desserts family",
-            ),
-            "es": (
-                "renombra la categoría Bebidas a Refrescos",
-                "cámbiale el color a la familia Postres",
-            ),
-        },
-    },
+    confirm=Confirm(check="inventory.category.get"),
 )
 def update_category(ctx: OperationContext, data: CategoryPatchIn) -> dict:
     """Changes a category, named by its id, name or slug: only the fields sent change (name, slug, description, icon,
@@ -168,21 +135,7 @@ def update_category(ctx: OperationContext, data: CategoryPatchIn) -> dict:
     input=CategoryRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "description": "Delete a category, named by its id or name: its products stay, only unlinked from it.",
-        "risk": "high",
-        "check": "inventory.category.get",
-        "asks": {
-            "en": (
-                "delete the Desserts category",
-                "remove the family Wines from the till",
-            ),
-            "es": (
-                "borra la categoría Postres",
-                "quita la familia Vinos del TPV",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="inventory.category.get"),
 )
 def delete_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
     """Deletes a category, named by its id, name or slug: its products stay in the catalog, only unlinked from it, in
@@ -221,23 +174,7 @@ def category_names(ctx: OperationContext, items: list[CategoryRefIn]) -> list[st
     input=CategoryReorderIn,
     output=CategoryReorderOut,
     expose_api=True,
-    ai={
-        "description": "Put the business's categories in a new order (the order the till shows them): give every "
-        "category, by id or name, in order.",
-        "risk": "normal",
-        "check": "inventory.category.bulk_check",
-        "items": {"categories": category_names},
-        "asks": {
-            "en": (
-                "reorder the categories: starters, mains, desserts, drinks",
-                "put the categories in this order: drinks, starters, mains",
-            ),
-            "es": (
-                "ordena las categorías: entrantes, principales, postres, bebidas",
-                "ordena las categorías del TPV: bebidas, entrantes, principales",
-            ),
-        },
-    },
+    confirm=Confirm(check="inventory.category.bulk_check", items={"categories": category_names}),
 )
 def reorder_categories(ctx: OperationContext, data: CategoryReorderIn) -> dict:
     """Puts every category of the business in a new order, the one the till's strip shows, all in one step or none.

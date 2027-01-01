@@ -21,22 +21,6 @@ from .rows import load_calendar
     input=HoursRangeIn,
     output=HoursRangeOut,
     expose_api=True,
-    ai={
-        "description": "Returns the business's opening hours of each day of a range (up to 366 days): the rule that "
-        "governs the day and its opening spans as wall-clock date and time. A booking fits when it lies inside one "
-        "span of its day or of the eve (past midnight). The authoritative answer to when the business is open.",
-        "asks": {
-            "en": (
-                "what are our opening times for every date from 1 to 15 December?",
-                "which rule sets our opening on every date of next month?",
-            ),
-            "es": (
-                "¿cuándo abrimos cada día entre el 1 y el 15 de diciembre?",
-                "¿de dónde sale la apertura de cada día del mes que viene?",
-                "dime día a día cuándo abrimos la próxima quincena",
-            ),
-        },
-    },
 )
 def hours_for_range(ctx: OperationContext, data: HoursRangeIn) -> dict:
     """Returns the opening hours of each day of a range (1 to 366 days): the rule that governs each day and its

@@ -12,7 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from live.assistant import NAMED
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound, OperationError
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from pydantic import ValidationError
 
 from apps.combo.models import ChoiceGroup, ChoiceOption, Combo
@@ -127,7 +127,6 @@ def planned(ctx: OperationContext, data: MenuRenewIn, *, lock: bool = False) -> 
     permission="combo.manage",
     input=MenuRenewIn,
     output=ComboDetailOut,
-    ai=INTERNAL,
 )
 def check_renew(ctx: OperationContext, data: MenuRenewIn) -> dict:
     """The menu ``combo.combo.renew`` changes, once every course and every dish it names is there."""

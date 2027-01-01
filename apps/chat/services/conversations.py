@@ -1,6 +1,7 @@
 """The team's writes on a conversation: reading it, which reads it for the whole team and calls off the email to the
 team that was waiting, and closing or reopening it."""
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -18,16 +19,7 @@ from apps.chat.schemas.conversations import ConversationOut, SetStatusIn
     permission=REPLY,
     input=ConversationRefIn,
     output=ConversationOut,
-    ai={
-        "description": "Marks what a visitor of the business's website wrote as read for the whole team, by their name "
-        "or email: the bell counts it no more. The visitor is told nothing.",
-        "risk": "normal",
-        "check": "chat.conversation.get",
-        "asks": {
-            "en": ("mark Noelia's website chat as read", "Noelia's website chat is dealt with, mark it read"),
-            "es": ("marca como leído el chat de la web de Noelia", "lo de Noelia en el chat de la web ya está leído, márcalo"),
-        },
-    },
+    confirm=Confirm(check="chat.conversation.get"),
 )
 def read(ctx: OperationContext, data: ConversationRefIn) -> dict:
     """Marks a chat conversation as read for the whole team: the bell stops counting it and the waiting email to the
@@ -52,17 +44,7 @@ def read(ctx: OperationContext, data: ConversationRefIn) -> dict:
     permission=REPLY,
     input=SetStatusIn,
     output=ConversationOut,
-    ai={
-        "description": "Closes the thread with a visitor of the business's website, or opens it again, by their name or "
-        "email. The visitor is told nothing, and writing again opens it by itself.",
-        "does": ("close",),
-        "check": "chat.conversation.get",
-        "asks": {
-            "en": ("close Noelia's website chat", "reopen Noelia's website chat"),
-            "es": ("cierra el chat de la web de Noelia", "reabre el chat de la web de Noelia"),
-        },
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high", check="chat.conversation.get"),
 )
 def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
     """Closes a chat conversation when it is done, or opens it again, named by its id or by the customer's name or

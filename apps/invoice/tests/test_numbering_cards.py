@@ -125,7 +125,7 @@ def test_every_write_of_the_assistant_that_takes_a_number_format_says_its_number
         op.name
         for op in registry.values()
         if op.kind == "command"
-        and op.ai
+        and op.ai_spec()
         and (info := op.input.model_fields.get("format")) is not None
         and get_origin(info.annotation) is not Literal
     }

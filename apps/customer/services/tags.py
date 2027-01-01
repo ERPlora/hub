@@ -1,8 +1,9 @@
 """Customer tags created, changed and deleted (CUSTOMER-F28)."""
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer import events
@@ -22,13 +23,6 @@ TAG_NAME_TAKEN = _("There is already a tag with that name. Choose another name."
     permission="customer.configure",
     input=TagIn,
     output=TagRow,
-    ai=AI(
-        "Creates a customer tag (name unique among the active tags, and color).",
-        asks={
-            "en": ("create a vegan tag", "I need a new tag called regular"),
-            "es": ("crea la etiqueta habitual", "nueva etiqueta: vegano"),
-        },
-    ),
 )
 def create_tag(ctx: OperationContext, data: TagIn) -> dict:
     """Creates a customer tag, with a name unique among the active tags and a color."""
@@ -45,14 +39,7 @@ def create_tag(ctx: OperationContext, data: TagIn) -> dict:
     permission="customer.configure",
     input=TagPatchIn,
     output=TagRow,
-    ai={
-        "description": "Updates a customer tag, by its id or current name: name, color and whether it is active.",
-        "check": "customer.tag.find",
-        "asks": {
-            "en": ("rename the vegan tag to vegetarian", "make the VIP tag green"),
-            "es": ("cambia la etiqueta vegano a vegetariano", "ponle color verde a la etiqueta VIP"),
-        },
-    },
+    confirm=Confirm(check="customer.tag.find"),
 )
 def update_tag(ctx: OperationContext, data: TagPatchIn) -> dict:
     """Changes a customer tag, by its id or current name: its name, its color and whether it is active. Who has it
@@ -71,15 +58,7 @@ def update_tag(ctx: OperationContext, data: TagPatchIn) -> dict:
     permission="customer.delete",
     input=TagRefIn,
     output=DeletedOut,
-    ai={
-        "description": "Deletes a customer tag, by its id or name; the customers that had it lose it.",
-        "risk": "high",
-        "check": "customer.tag.find",
-        "asks": {
-            "en": ("delete the vegan tag", "get rid of the regular tag"),
-            "es": ("borra la etiqueta vegano", "quita la etiqueta de habitual, ya no la usamos"),
-        },
-    },
+    confirm=Confirm(risk="high", check="customer.tag.find"),
 )
 def delete_tag(ctx: OperationContext, data: TagRefIn) -> dict:
     """Deletes a customer tag, by its id or name; the customers that had it lose it and their cards stay."""

@@ -3,6 +3,7 @@
 from django.db import IntegrityError
 from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -42,21 +43,6 @@ def _refuse_taken_name() -> Conflict:
     input=RegisterIn,
     output=RegisterOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "add a drawer for the terrace",
-                "create another till drawer for the bar",
-            ),
-            "es": (
-                "añade el cajón de la terraza",
-                "da de alta otro cajón para la barra",
-            ),
-        },
-        "description": "Create a drawer by its name (Bar, Terrace), one per physical drawer; it is offered when opening a "
-        "session. Two drawers never share a name.",
-        "risk": "normal",
-    },
 )
 def create_register(ctx: OperationContext, data: RegisterIn) -> dict:
     """Creates a drawer, one per physical cash drawer (Bar, Terrace), offered from then on when opening a session.
@@ -82,24 +68,7 @@ def create_register(ctx: OperationContext, data: RegisterIn) -> dict:
     input=RegisterUpdateIn,
     output=RegisterOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "rename the Bar drawer to Front",
-                "set the terrace drawer to inactive",
-                "activate the bar drawer again",
-            ),
-            "es": (
-                "cambia el nombre del cajón Barra a Entrada",
-                "pon el cajón de la terraza como inactivo",
-                "vuelve a poner activo el cajón de la barra",
-            ),
-        },
-        "description": "Rename a drawer, or deactivate it (it is no longer offered when opening) and activate it again. "
-        "Name it by its id or its current name. A drawer is never deleted.",
-        "risk": "normal",
-        "check": "cash_register.register.find",
-    },
+    confirm=Confirm(check="cash_register.register.find"),
 )
 def update_register(ctx: OperationContext, data: RegisterUpdateIn) -> dict:
     """Renames a drawer, or deactivates it (no longer offered when opening a session) and activates it again.

@@ -3,6 +3,7 @@
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
 from live.operations import operation
@@ -39,25 +40,7 @@ DEFAULT_SCHEDULE_NAME = _("Regular schedule")
     permission="staff.manage_settings",
     input=ScheduleIn,
     output=ScheduleOut,
-    ai={
-        "asks": {
-            "en": (
-                "create a schedule for Lucía from Monday to Friday, 10 to 18",
-                "give Pablo a weekend schedule",
-                "new summer schedule for Ana with a break at 14:00",
-            ),
-            "es": (
-                "crea un horario para Lucía de lunes a viernes de 10 a 18",
-                "crea a Pablo un horario de fin de semana",
-                "horario nuevo de verano para Ana con descanso a las 14:00",
-            ),
-        },
-        "description": "Creates a weekly work schedule for a staff member (by id or by name), with the "
-        "hours and break of each working day.",
-        "risk": "normal",
-        "summary": schedule_card.created,
-        "check": "staff.member.holder",
-    },
+    confirm=Confirm(check="staff.member.holder", summary=schedule_card.created),
 )
 def create_schedule(ctx: OperationContext, data: ScheduleIn) -> Schedule | None:
     """Creates a weekly work schedule for one staff member, named by id or by name, with the hours and break of each
@@ -95,24 +78,7 @@ def create_schedule(ctx: OperationContext, data: ScheduleIn) -> Schedule | None:
     permission="staff.manage_settings",
     input=ScheduleUpdateIn,
     output=ScheduleOut,
-    ai={
-        "asks": {
-            "en": (
-                "change Lucía's schedule so she starts at 9 on Mondays",
-                "Pablo's schedule: Saturdays off from now on",
-                "edit Ana's schedule to end at 20:00",
-            ),
-            "es": (
-                "actualiza el horario de Lucía: los lunes empieza a las 9",
-                "en el horario de Pablo, los sábados libres a partir de ahora",
-                "edita el horario de Ana para que acabe a las 20:00",
-            ),
-        },
-        "description": "Edits a work schedule (name, validity, default) and replaces its whole week of "
-        "working hours.",
-        "risk": "normal",
-        "summary": schedule_card.updated,
-    },
+    confirm=Confirm(summary=schedule_card.updated),
 )
 def update_schedule(ctx: OperationContext, data: ScheduleUpdateIn) -> Schedule | None:
     """Edits one work schedule, named by its id: its name, its validity and whether it is the usual one, and
@@ -159,24 +125,6 @@ def update_schedule(ctx: OperationContext, data: ScheduleUpdateIn) -> Schedule |
     permission="staff.manage_settings",
     input=SetActiveIn,
     output=ScheduleOut,
-    ai={
-        "asks": {
-            "en": (
-                "deactivate Lucía's summer schedule for now",
-                "turn Pablo's winter schedule back on",
-                "pause Ana's schedule without deleting it",
-            ),
-            "es": (
-                "desactiva de momento el horario de verano de Lucía",
-                "vuelve a activar el horario de invierno de Pablo",
-                "pausa el horario de Ana sin borrarlo",
-            ),
-        },
-        "description": "Activates or deactivates a work schedule; an inactive schedule never governs "
-        "availability.",
-        "risk": "normal",
-        "does": ("deactivate",),  # Its name says it activates a schedule; it also deactivates one.
-    },
 )
 def set_schedule_active(ctx: OperationContext, data: SetActiveIn) -> Schedule | None:
     """Activates or deactivates one work schedule, named by its id, without deleting it; an inactive schedule never
@@ -202,22 +150,7 @@ def set_schedule_active(ctx: OperationContext, data: SetActiveIn) -> Schedule | 
     permission="staff.manage_settings",
     input=ScheduleRefIn,
     output=DeletedOut,
-    ai={
-        "asks": {
-            "en": (
-                "delete Lucía's summer schedule",
-                "remove Pablo's old schedule",
-                "get rid of Ana's weekend schedule",
-            ),
-            "es": (
-                "borra el horario de verano de Lucía",
-                "elimina el horario antiguo de Pablo",
-                "quita el horario de fin de semana de Ana",
-            ),
-        },
-        "description": "Deletes a work schedule and its working hours; they stop counting for availability.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def delete_schedule(ctx: OperationContext, data: ScheduleRefIn) -> dict:
     """Deletes one work schedule, named by its id, with its working hours: they stop counting for availability.

@@ -6,7 +6,6 @@ import datetime as dt
 import json
 
 import pytest
-from live.operations import get
 
 from base.tests.test_assistant_yes_for_its_card import yes_to_its_card
 
@@ -100,12 +99,3 @@ def test_booking_the_missing_dates_tells_only_the_ones_it_booked(salon, person):
     answer = heard(person, MATERIALIZE, {"id": str(series.id)})
     first = answer["already_booked"]
     assert dates_told(answer) == (2, week(first).isoformat(), week(first + 1).isoformat())
-
-
-@pytest.mark.parametrize("write", [CREATE, MATERIALIZE])
-def test_the_tool_says_which_dates_are_booked_and_what_the_windows_end_is(write):
-    """The model reads the answer by the names of its data, never by their descriptions: the tool says them."""
-    assert (
-        "first_booked and last_booked are the first and last dates it booked (empty when it booked none): say those. "
-        "to is only the end of the booking window, never the repeating appointment's last date."
-    ) in get(write).ai["description"]

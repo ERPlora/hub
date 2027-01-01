@@ -7,6 +7,7 @@ import datetime as dt
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -108,22 +109,7 @@ def held_table(reservation: Reservation) -> None:
     input=ReservationRefIn,
     output=ReservationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "confirm Luis's booking for Saturday",
-                "Marta called to say she is coming: confirm her reservation",
-            ),
-            "es": (
-                "confirma la reserva de Luis del sábado",
-                "Marta ha llamado para decir que viene: confírmale la reserva",
-            ),
-        },
-        "description": "Confirms a pending reservation (by id, or by its guest and day). With a table, the floor plan "
-        "shows it Reserved from an hour before.",
-        "risk": "normal",
-        "check": "reservation.reservation.named",
-    },
+    confirm=Confirm(check="reservation.reservation.named"),
 )
 def confirm_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     """Confirms a pending reservation. With a table, the floor plan shows it reserved from an hour before. It goes
@@ -145,27 +131,11 @@ def confirm_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     input=ReservationRefIn,
     output=ReservationSeatedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "Luis's booking has arrived, seat them",
-                "seat Marta's party at their reserved table",
-            ),
-            "es": (
-                "ha llegado la reserva de Luis, pásalos a su mesa",
-                "ya están aquí los de la reserva de Marta, dales su mesa",
-            ),
-        },
-        "description": "Seats a pending or confirmed reservation when the party arrives (by id, or by its guest and "
-        "day). If its table is free, the party is seated there in Tables with its guests and customer: the table's "
-        "check opens in Sales. A table that is taken is refused (free it or move the reservation first). "
-        "When this party was already seated from the floor plan, even if it has paid and left, only the reservation "
-        "is marked and no check opens.",
-        "risk": "normal",
-        "check": "reservation.reservation.named",
+    confirm=Confirm(
+        check="reservation.reservation.named",
         # Done at the door by whoever receives the party, never by an automation (FLOW-F12).
-        "in_person": True,
-    },
+        in_person=True,
+    ),
 )
 def seat_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     """Seats a pending or confirmed reservation when the party arrives: if its table is free, its check opens in
@@ -189,21 +159,7 @@ def seat_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     input=ReservationRefIn,
     output=ReservationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "Luis's party has left, complete the booking",
-                "mark Marta's reservation as completed",
-            ),
-            "es": (
-                "los de la reserva de Luis ya se han ido, ciérrala",
-                "da por terminada la reserva de Marta",
-            ),
-        },
-        "description": "Completes a seated reservation when the party leaves (by id, or by its guest and day).",
-        "risk": "normal",
-        "check": "reservation.reservation.named",
-    },
+    confirm=Confirm(check="reservation.reservation.named"),
 )
 def complete_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     """Completes a seated reservation when the party leaves. It goes by its id, or by its guest and day."""
@@ -222,22 +178,7 @@ def complete_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     input=CancelIn,
     output=ReservationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "cancel Luis's booking for Saturday",
-                "Marta can't make it, call off her reservation",
-            ),
-            "es": (
-                "anula la reserva de Luis del sábado",
-                "Marta no puede venir, cancélale la reserva",
-            ),
-        },
-        "description": "Cancels a pending or confirmed reservation (by id, or by its guest and day), with an optional "
-        "reason: its place and its table are freed.",
-        "risk": "high",
-        "check": "reservation.reservation.find",
-    },
+    confirm=Confirm(risk="high", check="reservation.reservation.find"),
 )
 def cancel_reservation(ctx: OperationContext, data: CancelIn) -> dict:
     """Cancels a pending or confirmed reservation, with an optional reason: its place and its table are freed. It
@@ -261,22 +202,7 @@ def cancel_reservation(ctx: OperationContext, data: CancelIn) -> dict:
     input=ReservationRefIn,
     output=ReservationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "Luis never turned up for his booking",
-                "mark Marta's reservation as a no-show",
-            ),
-            "es": (
-                "Luis no ha aparecido a su reserva",
-                "marca la reserva de Marta como no presentada",
-            ),
-        },
-        "description": "Marks a pending or confirmed reservation as a no-show (by id, or by its guest and day): its "
-        "place and its table are freed.",
-        "risk": "high",
-        "check": "reservation.reservation.named",
-    },
+    confirm=Confirm(risk="high", check="reservation.reservation.named"),
 )
 def no_show_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     """Marks a pending or confirmed reservation as a no-show: the party did not come, and its place and its table
@@ -297,22 +223,7 @@ def no_show_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     input=ReservationRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "delete Luis's reservation for good",
-                "erase Marta's duplicate booking",
-            ),
-            "es": (
-                "elimina del todo la reserva de Luis",
-                "borra la reserva repetida de Marta",
-            ),
-        },
-        "description": "Deletes a reservation from the book for good (by id, or by its guest and day); its table is "
-        "freed. When the person asks to delete or erase it; to call it off and keep it with its reason is to cancel it.",
-        "risk": "high",
-        "check": "reservation.reservation.named",
-    },
+    confirm=Confirm(risk="high", check="reservation.reservation.named"),
 )
 def delete_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     """Deletes a reservation from the book for good, by its id or by its guest and day; its table is freed.
@@ -336,22 +247,6 @@ def delete_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     input=NoIn,
     output=ReleasedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "let go of the bookings nobody confirmed",
-                "release the unconfirmed reservations whose time has passed",
-            ),
-            "es": (
-                "suelta las reservas que nadie ha confirmado",
-                "suelta las reservas de hoy que siguen pendientes y ya pasó su hora",
-            ),
-        },
-        "description": "Releases the pending reservations nobody confirmed whose time passed more than the book's "
-        "window (15 minutes): they are cancelled as «unconfirmed» and free their place. Runs at the first quarter "
-        "of an hour after a window ends (reservation.reservation.next_release); safe to run by hand.",
-        "risk": "normal",
-    },
 )
 def release_unconfirmed(ctx: OperationContext, data: NoIn) -> dict:
     """Cancels the pending reservations nobody confirmed whose time passed longer ago than the book's window, and

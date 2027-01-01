@@ -36,23 +36,6 @@ COMMISSION_LINES = Owned(
     input=CommissionSummaryIn,
     output=CommissionPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what commission rate does each professional have?",
-                "the team's commission sheet with each one's linked user",
-                "what percentage does Lucía get as commission?",
-            ),
-            "es": (
-                "¿con qué comisión trabaja cada profesional?",
-                "hoja de comisiones del equipo con el usuario vinculado de cada uno",
-                "¿qué porcentaje se lleva Lucía de comisión?",
-            ),
-        },
-        "description": "Returns each staff member who can earn a commission (active or on leave) with "
-        "their record id, the user id their record hangs from and their commission rate. What each one "
-        "earned in a period is staff.commission.report."
-    },
 )
 def commission_summary(ctx: OperationContext, params: CommissionSummaryIn) -> dict:
     """Lists the commission rate of each staff member who can earn one (active or on leave), with their record id
@@ -80,26 +63,6 @@ EARNING = (Member.Status.ACTIVE, Member.Status.ON_LEAVE)
     input=CommissionReportIn,
     output=CommissionReportOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how much commission did each stylist earn this week?",
-                "work out the team's commissions for yesterday",
-                "sales and commission per professional this month",
-            ),
-            "es": (
-                "¿cuánto ha ganado de comisión cada estilista esta semana?",
-                "calcula las comisiones del equipo de ayer",
-                "comisiones ganadas por cada profesional en lo que va de mes",
-            ),
-        },
-        "description": "The commission each professional earned in a period of business days: today by default, "
-        "yesterday, this week, this month or two days of your own. Per person: what they sold (refunds and the "
-        "vouchers they sold taken off, the value of the voucher sessions they did added), their rate and their "
-        "commission, in cents, and the totals. Lists everyone who can earn a commission, also without sales, and "
-        "whoever sold in the period though no longer active; whoever lacks the team's pay or the business's totals "
-        "gets only their own line. Without Sales in the business, sales_available is false and nobody is listed."
-    },
 )
 def commission_report(ctx: OperationContext, params: CommissionReportIn) -> dict:
     """Works out the commission each professional earned in a period of business days, with what they sold, their

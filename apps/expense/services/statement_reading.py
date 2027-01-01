@@ -11,7 +11,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import INTERNAL, atomic, on_commit, operation
+from live.operations import atomic, on_commit, operation
 from live.outbox import record_event
 
 from apps.expense import documents, events, statement_reader
@@ -66,7 +66,7 @@ def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
     return {"statement": statement, "existing": False}
 
 
-@operation("expense.statement.read_start", kind="command", permission=SYSTEM, input=StatementRefIn, output=CountOut, ai=INTERNAL)
+@operation("expense.statement.read_start", kind="command", permission=SYSTEM, input=StatementRefIn, output=CountOut)
 def start(ctx: OperationContext, data: StatementRefIn) -> dict:
     return {"count": send_due(ctx, BankStatement.objects.filter(pk=data.id))}
 
@@ -94,7 +94,7 @@ def send_due(ctx: OperationContext, rows: QuerySet[BankStatement]) -> int:
     return len(sent)
 
 
-@operation("expense.statement.record", kind="command", permission=SYSTEM, input=StatementRecordIn, output=CountOut, ai=INTERNAL)
+@operation("expense.statement.record", kind="command", permission=SYSTEM, input=StatementRecordIn, output=CountOut)
 def record(ctx: OperationContext, data: StatementRecordIn) -> dict:
     """What was read of a statement still being read, or why it was not; nothing on any other."""
     statement = BankStatement.objects.select_for_update().filter(pk=data.id, status=BankStatement.Status.READING).first()

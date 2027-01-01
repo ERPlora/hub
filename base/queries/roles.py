@@ -15,7 +15,7 @@ from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope
 from live.errors import Conflict, NotFound
 from live.meta import LiveAppConfig, all_live_app_configs
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from base import listing
 from base import people as people_rules
@@ -47,18 +47,6 @@ ROLE_NOT_FOUND = _("This role does not exist in this business.")
     permission=VIEW_HOME,
     input=RoleListIn,
     output=RoleListOut,
-    ai=AI(
-        description=(
-            "Lists the roles of this business: the basic ones of erplora.com (owner, admin, manager, employee, "
-            "accountant) and the ones the business made (origin own), each with how many people have it, how many "
-            "permissions of the apps it gives and whether it has new permissions to review. A basic role is given on "
-            "erplora.com."
-        ),
-        asks={
-            "en": ("how many managers do we have?", "what can a manager do here?"),
-            "es": ("¿qué roles hay en el negocio?", "¿cuántos encargados tenemos?"),
-        },
-    ),
 )
 def role_list(ctx: OperationContext, data: RoleListIn) -> dict:
     """The business's roles: erplora.com's basic ones from the top, then the business's own by name. Each with how many
@@ -84,18 +72,6 @@ def role_list(ctx: OperationContext, data: RoleListIn) -> dict:
     permission=VIEW_HOME,
     input=RoleDetailIn,
     output=RoleDetailOut,
-    ai=AI(
-        description=(
-            "Reads what one role of this business (owner, admin, manager, employee, accountant or one of its own) "
-            "allows, app by app: each permission in business words and whether the role does it, does it only with a "
-            "manager's approval or not at all. A basic role is given on erplora.com and is not changed here; the "
-            "business's own (origin own) are changed with base.role.update."
-        ),
-        asks={
-            "en": ("what does the employee role allow?", "which permissions does the accountant role have?"),
-            "es": ("¿qué permite el rol de empleado?", "¿qué permisos tiene el rol de gestoría?"),
-        },
-    ),
 )
 def role_detail(ctx: OperationContext, data: RoleDetailIn) -> dict:
     """What one role allows, app by app: each permission in business words, whether the role does it, needs a manager's
@@ -190,7 +166,7 @@ def _as_id(said: str) -> str:
 
 # Not assistant tools: the role and the person a write on roles takes, found as that write finds them; its card names
 # them, and the write checks them with the same reads before the card. Whoever manages roles, as the writes ask.
-@operation("base.role.find", kind="query", permission=MANAGE_ROLES, input=RoleIn, output=RoleOut, ai=INTERNAL)
+@operation("base.role.find", kind="query", permission=MANAGE_ROLES, input=RoleIn, output=RoleOut)
 def role_find(ctx: OperationContext, data: RoleIn) -> dict:
     """The role a change, a deletion or a giving acts on, with how many people have it."""
     key = role_key(ctx, data.role)
@@ -203,7 +179,7 @@ def role_find(ctx: OperationContext, data: RoleIn) -> dict:
     return {**found, "mine": key == ruling_key(ctx)}
 
 
-@operation("base.role.person", kind="query", permission=MANAGE_ROLES, input=PersonIn, output=PersonFoundOut, ai=INTERNAL)
+@operation("base.role.person", kind="query", permission=MANAGE_ROLES, input=PersonIn, output=PersonFoundOut)
 def role_person(ctx: OperationContext, data: PersonIn) -> dict:
     """The person a role is given to."""
     person = person_of(ctx, data.person)

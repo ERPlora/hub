@@ -5,7 +5,7 @@ from fractions import Fraction
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.sale import pricing
 from apps.sale.models.orders import OrderLine
@@ -59,24 +59,6 @@ def _release_vouchers(ctx: OperationContext, lines) -> None:
     input=OrderApplyVoucherIn,
     output=OrderOut,
     expose_api=True,
-    ai=AI(
-        description="Pay a line of a service of an open check with one session of a customer's voucher (Services): the "
-        "session is held for the line and the line is charged at 0. Resolve the check with sale.order.list(search=...) "
-        "and its line with sale.order.get, then read the customer's vouchers for that service with "
-        "service.grant.tender_options; never ask the person for order_id, line_id or grant_id. One unit per line "
-        "(split it first). The sale must then be charged to the voucher's owner.",
-        risk="normal",
-        asks={
-            "en": (
-                "use a session of Ana's voucher for the haircut",
-                "the massage goes on her pack of sessions",
-            ),
-            "es": (
-                "usa una sesión del bono de Ana para el corte",
-                "el masaje se lo descuentas del bono",
-            ),
-        },
-    ),
 )
 def apply_voucher(ctx: OperationContext, data: OrderApplyVoucherIn) -> dict:
     """Pays a line of a service of an open check with one session of a customer's voucher: the session is held for
@@ -135,22 +117,6 @@ def apply_voucher(ctx: OperationContext, data: OrderApplyVoucherIn) -> dict:
     input=OrderLineRefIn,
     output=OrderOut,
     expose_api=True,
-    ai=AI(
-        description="Undo the voucher of a line of an open check: its session goes back to the voucher and the line is "
-        "charged at its price again. Resolve the check with sale.order.list(search=...) and its line with "
-        "sale.order.get; never ask the person for order_id or line_id. Only before the sale is charged.",
-        risk="normal",
-        asks={
-            "en": (
-                "don't use the voucher for the haircut after all",
-                "leave the voucher unused on this check",
-            ),
-            "es": (
-                "al final no uses el bono en el corte",
-                "deja el bono sin usar en esta cuenta",
-            ),
-        },
-    ),
 )
 def remove_voucher(ctx: OperationContext, data: OrderLineRefIn) -> dict:
     """Undoes the voucher of a line of an open check: its session goes back to the voucher and the line is charged at

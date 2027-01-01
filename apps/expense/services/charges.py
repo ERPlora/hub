@@ -2,6 +2,7 @@
 expense already in Expenses; says it needs none, or that it does after all; or lets go of an expense that is not its
 own, never offered to it again. Each change looks for matches again, since an expense let go may suit another charge."""
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -30,11 +31,7 @@ def _changed(ctx: OperationContext, charge: BankCharge) -> dict:
     input=ChargeRefIn,
     output=ChargeOut,
     expose_api=True,
-    ai={
-        "description": "Notes that a bank debit, by its id, comes with no invoice: a bank fee, a tax, a payroll, a transfer. "
-        "If it went with an expense, it lets go of it.",
-        "check": "expense.charge.get",
-    },
+    confirm=Confirm(check="expense.charge.get"),
 )
 def mark_not_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
     """Marks a bank debit, by its id, as needing no invoice: a bank fee, a tax, a payroll or a transfer. If it was tied to
@@ -53,11 +50,7 @@ def mark_not_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
     input=ChargeRefIn,
     output=ChargeOut,
     expose_api=True,
-    ai={
-        "description": "Takes back that a bank debit, by its id, comes with no invoice: it looks for its expense again and, "
-        "without one, it lacks its invoice.",
-        "check": "expense.charge.get",
-    },
+    confirm=Confirm(check="expense.charge.get"),
 )
 def mark_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
     """Takes back that a bank debit, by its id, needs no invoice: it is matched with the expenses again and, with none that
@@ -75,11 +68,7 @@ def mark_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
     input=ChargeRefIn,
     output=ChargeOut,
     expose_api=True,
-    ai={
-        "description": "Lets go of the expense tied to a bank debit, by the debit's id, because it is not its own: it is never "
-        "offered for that debit again. The expense stays in Expenses.",
-        "check": "expense.charge.get",
-    },
+    confirm=Confirm(check="expense.charge.get"),
 )
 def unmatch(ctx: OperationContext, data: ChargeRefIn) -> dict:
     """Lets go of the expense tied to a bank debit, by the debit's id, because it is not its own: that expense is never
@@ -101,11 +90,7 @@ def unmatch(ctx: OperationContext, data: ChargeRefIn) -> dict:
     input=ChargeUploadIn,
     output=ChargeUploadOut,
     expose_api=True,
-    ai={
-        "description": "Adds the invoice of a bank debit, by the debit's id, from its PDF or its photo: it becomes an expense, "
-        "already paid, tied to that debit, and is read to be reviewed.",
-        "check": "expense.charge.get",
-    },
+    confirm=Confirm(check="expense.charge.get"),
 )
 def upload_invoice(ctx: OperationContext, data: ChargeUploadIn) -> dict:
     """Adds the invoice of a bank debit from its PDF or its photo, by the debit's id: it becomes an expense, already paid
@@ -123,11 +108,7 @@ def upload_invoice(ctx: OperationContext, data: ChargeUploadIn) -> dict:
     input=ChargeLinkIn,
     output=ChargeOut,
     expose_api=True,
-    ai={
-        "description": "Ties a bank debit to an expense already in Expenses, by both ids, when the Hub did not pair them; "
-        "`expense__charge__candidates` gives the expenses it can go with. The expense counts as paid.",
-        "check": "expense.charge.link_check",
-    },
+    confirm=Confirm(check="expense.charge.link_check"),
 )
 def link(ctx: OperationContext, data: ChargeLinkIn) -> dict:
     """Ties a bank debit to an expense already kept, by both ids, when they were not paired on their own; the expense

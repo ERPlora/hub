@@ -78,19 +78,6 @@ def sample_of(ctx: OperationContext, name: str) -> dict[str, Any]:
     permission=MANAGE,
     input=SampleIn,
     output=SampleOut,
-    ai={
-        "asks": {
-            "en": (
-                "what data does the sale event bring?",
-                "give me a real sample of the appointment confirmed event",
-            ),
-            "es": (
-                "¿qué datos trae el evento de una venta cobrada?",
-                "¿qué trae de verdad el evento de una cita confirmada?",
-            ),
-        },
-        "description": "The last time an event really happened in this business, with what it brought."
-    },
 )
 def event_sample(ctx: OperationContext, data: SampleIn) -> dict:
     """The last time an event really happened in this business, with what it brought, its amounts as they are read and
@@ -244,21 +231,6 @@ def _tried_document(document_json: str) -> TestDocumentIn:
     permission=MANAGE,
     input=TestIn,
     output=TestOut,
-    ai={
-        "asks": {
-            "en": (
-                "try the welcome automation without doing anything for real",
-                "test the birthday automation without it doing anything for real",
-            ),
-            "es": (
-                "prueba la automatización de bienvenida sin que haga nada de verdad",
-                "simula qué haría la automatización de cumpleaños con la última venta",
-            ),
-        },
-        "description": "Try an automation without effects: walk its steps against the last time its event really "
-        "happened here and say, step by step, what it would do, what would come out empty, what the action "
-        "would refuse, where a condition would stop it and what it is not allowed yet. Executes nothing."
-    },
 )
 def try_flow(ctx: OperationContext, data: TestIn) -> dict:
     """Tries an automation, saved or not, without effects: walks its steps against the last time its event happened

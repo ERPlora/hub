@@ -32,6 +32,7 @@ from base.models import Hub
 from base.storage import hub_prefix
 from base.tenancy.context import current_alias, use_hub
 from base.tests.test_image_catalog import IMAGES, write_library
+from base.operation_description import description_of
 from base.tests.test_images import hub_files  # noqa: F401 - the store fixture
 
 from .conftest import HOST, HUB_DB, A, B, ctx_for, make_combo, make_group, make_option, make_product, run
@@ -127,9 +128,9 @@ def test_the_three_operations_and_who_may_run_them():
     set_op, upload_op, suggest_op = (get(f"combo.combo.{name}") for name in ("set_image", "upload_image", "suggest_image"))
 
     assert (set_op.kind, set_op.permission, set_op.input, set_op.output) == ("command", "combo.manage", ComboImageIn, ComboDetailOut)
-    assert set_op.ai["risk"] == "normal" and "catalog:" in set_op.ai["description"]
+    assert set_op.confirmation.risk == "normal" and "catalog:" in description_of(set_op)
     assert (upload_op.permission, upload_op.input) == ("combo.manage", ComboImageUploadIn)
-    assert upload_op.ai["description"].startswith("Not an assistant tool")
+    assert upload_op.not_for_models == "system"
     assert (suggest_op.kind, suggest_op.permission, suggest_op.output) == ("query", "combo.view", ComboImageSuggestOut)
     assert ComboImageIn.model_json_schema()["properties"]["image"]["refers"]["read"] == "base.catalog_image.get"
 

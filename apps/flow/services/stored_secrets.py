@@ -3,9 +3,10 @@ deleted."""
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import Hidden, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.flow import events, vault
@@ -30,12 +31,8 @@ SECRET_NOT_FOUND = _("There is no secret called “%(name)s”.")
     permission=MANAGE,
     input=SecretSetIn,
     output=SecretOut,
-    ai={
-        "description": "Not an assistant tool: saves a secret (an API key, a token) by name for the automations' "
-        "calls to other systems; saving a name again replaces its value. NEVER ask anybody for a secret's value in a "
-        "conversation: the person types it in the automation's step, on the screen. Its value is never shown again.",
-        "risk": "high",
-    },
+    not_for_models="secret",
+    confirm=Confirm(risk="high"),
 )
 def set_secret(ctx: OperationContext, data: SecretSetIn) -> dict:
     """Saves a secret (an API key, a token) by name for the automations' calls to other systems; saving a name again
@@ -62,7 +59,8 @@ def set_secret(ctx: OperationContext, data: SecretSetIn) -> dict:
     permission=MANAGE,
     input=SecretRefIn,
     output=DeletedOut,
-    ai=Hidden(reason="secret", risk="high"),
+    not_for_models="secret",
+    confirm=Confirm(risk="high"),
 )
 def delete_secret(ctx: OperationContext, data: SecretRefIn) -> dict:
     """Deletes a secret by its name. The automations whose calls use it fail with flow.secret_not_found until it is

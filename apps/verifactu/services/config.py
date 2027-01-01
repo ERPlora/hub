@@ -5,6 +5,7 @@ photo, and ERPlora's own hub following its deployment."""
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -53,25 +54,7 @@ def _go_live_summary(ctx: OperationContext, arguments: dict, fields: list[dict])
     permission=CONFIGURE,
     input=NoInput,
     output=ConfigOut,
-    ai={
-        "description": "Go live: from now on every VeriFactu record goes to the real AEAT. It needs the server opened for "
-        "it by ERPlora, a business that is not a demo, Invoicing's issuer, a route ready for production (the own valid certificate, or ERPlora's "
-        "approved signed authorisation) and an active ERPlora account; it cannot "
-        "go back once a production record is sealed.",
-        "risk": "high",
-        "check": "verifactu.config.check_go_live",
-        "asks": {
-            "en": (
-                "file for real with the AEAT from now on",
-                "with the signed authorisation, take VeriFactu out of testing",
-            ),
-            "es": (
-                "con la autorización firmada, pasa al envío real a Hacienda",
-                "quiero remitir de verdad a la AEAT a partir de ahora",
-            ),
-        },
-        "summary": _go_live_summary,
-    },
+    confirm=Confirm(risk="high", check="verifactu.config.check_go_live", summary=_go_live_summary),
 )
 def go_live(ctx: OperationContext, data: NoInput) -> ConfigOut:
     """Goes live: from then on every VeriFactu record goes to the real AEAT, and once a production record is sealed
@@ -98,20 +81,7 @@ def go_live(ctx: OperationContext, data: NoInput) -> ConfigOut:
     permission=CONFIGURE,
     input=NoInput,
     output=ConfigOut,
-    ai={
-        "description": "Go back to the AEAT's test environment; only while no VeriFactu record was sealed in production.",
-        "risk": "high",
-        "asks": {
-            "en": (
-                "go back to the AEAT's test environment",
-                "put VeriFactu back in testing",
-            ),
-            "es": (
-                "regresa al entorno de pruebas de la AEAT",
-                "deja VeriFactu otra vez en pruebas",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high"),
 )
 def back_to_testing(ctx: OperationContext, data: NoInput) -> ConfigOut:
     """Goes back to the AEAT's test environment, only while no VeriFactu record was sealed in production; already in
@@ -139,14 +109,11 @@ def back_to_testing(ctx: OperationContext, data: NoInput) -> ConfigOut:
     permission="verifactu.sync_config",
     input=ConfigSyncIn,
     output=ConfigSyncOut,
-    ai={
-        "description": "System only: the platform hands over the ERPlora account's VeriFactu block (the signed "
-        "authorisation's state, the business's status) with its version; "
-        "an equal or older version is ignored.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def sync_config(ctx: OperationContext, data: ConfigSyncIn) -> ConfigSyncOut:
+    """Keeps the ERPlora account's VeriFactu block (the signed authorisation's state, the business's status) with its
+    version; an equal or older version is ignored."""
     config = _config()
     if config.synced_version is not None and data.version <= config.synced_version:
         return ConfigSyncOut(applied=False, version=config.synced_version)
@@ -179,13 +146,11 @@ def sync_config(ctx: OperationContext, data: ConfigSyncIn) -> ConfigSyncOut:
     permission="verifactu.follow_deployment",
     input=NoInput,
     output=ConfigOut,
-    ai={
-        "description": "System only: ERPlora's own business takes the AEAT environment of its server (prod: production; "
-        "pre: testing), the one its records file in anyway; refused for any other business.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def follow_deployment(ctx: OperationContext, data: NoInput) -> ConfigOut:
+    """Gives ERPlora's own business the AEAT environment of its server (production or testing), the one its records
+    are filed in; refused for any other business."""
     if not platform.is_platform_hub(ctx.scope):
         raise Conflict(str(PLATFORM_ONLY), code="verifactu.platform_only")
     config = _config()

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from django.utils.html import escape, strip_tags
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, registry
+from live.operations import registry
 from live import pdf
 
 from apps.invoice.tests.conftest import A, HUB_DB, ctx_for, run
@@ -179,8 +179,8 @@ def test_without_permission_to_see_quotes_there_is_no_page(issuer):
 
 
 def test_the_pages_are_the_screens_own_and_never_an_assistant_tool():
-    assert registry["invoice.invoice.page"].ai is INTERNAL
-    assert registry["invoice.quote.page"].ai is INTERNAL
+    assert registry["invoice.invoice.page"].not_for_models == "system"
+    assert registry["invoice.quote.page"].not_for_models == "system"
 
 
 # On a phone

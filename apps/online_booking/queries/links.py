@@ -78,19 +78,6 @@ def public_booking_out(ctx: OperationContext, appointment: Appointment) -> dict:
     permission=PUBLIC,
     input=TokenIn,
     output=PublicBookingOut,
-    ai={
-        "asks": {
-            "en": (
-                "what does Leire see on the link of her booking?",
-                "can Leire cancel it from her own link?",
-            ),
-            "es": (
-                "¿qué ve Leire con el enlace de su reserva?",
-                "¿Leire todavía puede anular desde su enlace?",
-            ),
-        },
-        "description": "The booking behind a customer's personal link, and whether she may still cancel it."
-    },
 )
 def public_booking(ctx: OperationContext, data: TokenIn) -> dict:
     """The booking behind a customer's personal link, as she sees it: its number, status, time, services and

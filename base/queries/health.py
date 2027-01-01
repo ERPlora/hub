@@ -2,7 +2,7 @@
 
 from django.utils import translation
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from base import home, home_health
 from base.apps_on import active_apps
@@ -18,7 +18,7 @@ from base.schemas.health import HealthListIn, HealthListOut
     permission=VIEW_HOME,
     input=HealthListIn,
     output=HealthListOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def health_list(ctx: OperationContext, data: HealthListIn) -> dict:
     """How the apps on in the business are working, for who runs it: each app's state (working, no signal, not set up or

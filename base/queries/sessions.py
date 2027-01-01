@@ -5,7 +5,7 @@ from typing import Any
 
 from django.utils import translation
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from base import activation, entitlement, home
 from base.models import Hub, HubUser
@@ -18,7 +18,7 @@ from .roles import approvable_of, signed_in_role_held
 
 
 # Not an assistant tool: the SPA's own session, read at start.
-@operation("base.session.me", kind="query", permission=None, input=SessionMeIn, output=SessionMeOut, ai=INTERNAL)
+@operation("base.session.me", kind="query", permission=None, input=SessionMeIn, output=SessionMeOut, not_for_models="system")
 def session_me(ctx: OperationContext, data: SessionMeIn) -> dict[str, Any]:
     """The session of whoever asks: the person, their permissions and role, and the apps and menu entries they may open
     on this business, already translated.
@@ -92,7 +92,7 @@ def _locked(ctx: OperationContext, configs: list[Any]) -> dict[str, list[str]]:
     permission=VIEW_HOME,
     input=SessionAccessIn,
     output=SessionAccessOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def session_access(ctx: OperationContext, data: SessionAccessIn) -> dict[str, str]:
     """A fingerprint of what the session may do on this scope (its permissions, which every live re-run reads again from

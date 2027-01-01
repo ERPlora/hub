@@ -7,7 +7,7 @@ import pytest
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.meta import all_live_app_configs
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 from apps.invoice.tests.conftest import HUB_DB, A, ctx_with, run
 from base.permissions import access_for
@@ -52,7 +52,7 @@ def employee(make_user):
 @pytest.mark.parametrize("read", READS)
 def test_each_read_is_no_tool_of_the_assistant_nor_a_route(read):
     op = registry[read]
-    assert (op.kind, op.ai, op.expose_api) == ("query", INTERNAL, False)
+    assert (op.kind, op.ai_spec(), op.expose_api) == ("query", None, False)
 
 
 @pytest.fixture

@@ -24,7 +24,7 @@ from apps.inventory.schemas.products import (
 from apps.inventory.schemas.stock import LowStockListIn, LowStockPage
 from apps.tax.queries.categories import chargeable, not_chargeable
 from base import images
-from base.queries.catalog_images import image_suggestion, titled_search
+from base.queries.catalog_images import titled_search
 from base.ordering import list_order_for
 from base.queries.custom_field_lists import narrowed, saying, with_values
 from base.queries.custom_fields import shown_on
@@ -81,24 +81,6 @@ def _detail(ctx: OperationContext, product: Product) -> dict:
     input=ProductListIn,
     output=ProductPage,
     expose_api=True,
-    ai={
-        "description": "List the catalog's products with their current stock; needs_tax_setup marks the ones "
-        "without a tax category, which cannot be sold, and is_sold_out the ones marked sold out. Filter by "
-        "category to get one category's articles, by is_active=true to get what the till offers (add "
-        "include_sold_out=true for every active product, sold out or not).",
-        "asks": {
-            "en": (
-                "what products do I have?",
-                "show me the catalog with their stock",
-                "list all my products",
-            ),
-            "es": (
-                "¿qué productos tengo?",
-                "enséñame el catálogo con su stock",
-                "lista todos mis productos",
-            ),
-        },
-    },
 )
 def list_products(ctx: OperationContext, params: ProductListIn) -> dict:
     """Lists the catalog's products with their current stock, a page at a time, filtered by search, category, status,
@@ -123,19 +105,6 @@ def list_products(ctx: OperationContext, params: ProductListIn) -> dict:
     input=ProductRefIn,
     output=ProductDetailOut,
     expose_api=True,
-    ai={
-        "description": "Get the full detail of one product, named by its id, its SKU or its name.",
-        "asks": {
-            "en": (
-                "tell me everything about the coffee product",
-                "show the detail of the croissant",
-            ),
-            "es": (
-                "dime todo del producto café",
-                "enséñame la ficha del cruasán",
-            ),
-        },
-    },
 )
 def get_product(ctx: OperationContext, data: ProductRefIn) -> dict:
     """The full detail of one product, named by its id, SKU or name: prices, cost, stock, units, tax category,
@@ -156,20 +125,6 @@ def product_of(ref: ProductRefIn, scope: Scope) -> dict:
     input=ProductImageSuggestIn,
     output=ProductImageSuggestOut,
     expose_api=True,
-    ai={
-        "description": "Propose images of ERPlora's shared image library for a product's photo («ponle foto al café "
-        "con leche»), the product named by its id, SKU or name: " + image_suggestion("inventory.product.set_image"),
-        "asks": {
-            "en": (
-                "which library images could fit the latte?",
-                "suggest an image for the croissant",
-            ),
-            "es": (
-                "¿qué imagen le iría al café con leche?",
-                "propón una imagen para el cruasán",
-            ),
-        },
-    },
 )
 def suggest_image(ctx: OperationContext, data: ProductImageSuggestIn) -> dict:
     """Proposes images of ERPlora's shared library for a product, named by its id, SKU or name: the best matches for its
@@ -193,20 +148,6 @@ def suggest_image(ctx: OperationContext, data: ProductImageSuggestIn) -> dict:
     input=ForSaleListIn,
     output=SaleProductPage,
     expose_api=True,
-    ai={
-        "description": "Sale catalog: the products on sale (active, not sold out) with what prices a sale line "
-        "(price, cost, tax category, units) and whether a sale lowers their stock; never their stock.",
-        "asks": {
-            "en": (
-                "what can I sell right now?",
-                "list the products on sale with their prices",
-            ),
-            "es": (
-                "¿qué puedo vender ahora mismo?",
-                "lista los productos a la venta con sus precios",
-            ),
-        },
-    },
 )
 def list_for_sale(ctx: OperationContext, params: ForSaleListIn) -> dict:
     """Lists the products on sale (active and not sold out) with what prices a sale line: price, cost, tax category and
@@ -234,23 +175,6 @@ def list_for_sale(ctx: OperationContext, params: ForSaleListIn) -> dict:
     input=LowStockListIn,
     output=LowStockPage,
     expose_api=True,
-    ai={
-        "description": "List the active articles with stock control at or under their low-stock threshold, the one with "
-        "less first. A balance at zero or below does not take an article off the till: the till still offers it, and "
-        "only one marked sold out (is_sold_out) is not offered.",
-        "asks": {
-            "en": (
-                "what is running low?",
-                "which products are almost out of stock?",
-                "which products are below their minimum stock?",
-            ),
-            "es": (
-                "¿qué me queda poco?",
-                "¿qué productos están a punto de agotarse?",
-                "¿qué productos están por debajo del stock mínimo?",
-            ),
-        },
-    },
 )
 def list_low_stock(ctx: OperationContext, params: LowStockListIn) -> dict:
     """Lists the active products with stock control at or under their low-stock threshold, the one with the least stock

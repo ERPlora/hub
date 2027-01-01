@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext, pgettext
 from live.context import OperationContext
 from live.meta import all_live_app_configs
-from live.operations import AI, operation
+from live.operations import operation
 
 from base import approvals as approval_rules, blueprint, business
 from base.models.approvals import Approval
@@ -58,25 +58,6 @@ def approval_action(operation: str, figures: dict | None = None, currency: str |
     permission=ADMINISTER_HUB,
     input=ApprovalListIn,
     output=ApprovalListOut,
-    ai=AI(
-        description=(
-            "Lists, a page at a time and the newest first, the actions that need a manager's approval, the ones "
-            "approved with a PIN or badge and the ones done by somebody who needed no approval: when, what in words, "
-            "who, who approved it, how, and whether it was done; searches and filters them as the export does."
-        ),
-        asks={
-            "en": (
-                "who approved that discount?",
-                "show me today's approvals",
-                "what did the manager authorise with their PIN?",
-            ),
-            "es": (
-                "¿quién aprobó la anulación de ayer?",
-                "enséñame las aprobaciones de hoy",
-                "¿qué ha autorizado el encargado con su PIN?",
-            ),
-        },
-    ),
 )
 def approval_list(ctx: OperationContext, data: ApprovalListIn) -> dict:
     """A page of the record of approvals, newest first by default. It holds the actions approved with a manager's PIN or
@@ -162,17 +143,6 @@ def _approval_cell(text: str) -> str:
     permission=ADMINISTER_HUB,
     input=ApprovalExportIn,
     output=ApprovalExportOut,
-    ai=AI(
-        description=(
-            "Exports the record of approvals as a CSV file, the newest first, with the search and the filters of "
-            "Employees › Approvals (days, action, PIN, badge or no approval needed, done or not): when, what in words, "
-            "who approved it, who, how and whether it was done. It names people of the business."
-        ),
-        asks={
-            "en": ("show me last month's manager approvals", "list the approvals made with a badge this week"),
-            "es": ("enséñame las autorizaciones del mes pasado", "¿qué se aprobó con placa esta semana?"),
-        },
-    ),
 )
 def approval_export(ctx: OperationContext, data: ApprovalExportIn) -> dict:
     """The record of approvals as a CSV file in the person's language: every action the search and filters keep, not
@@ -215,10 +185,7 @@ def approval_export(ctx: OperationContext, data: ApprovalExportIn) -> dict:
     permission=VIEW_HOME,
     input=ApproversIn,
     output=ApproversOut,
-    ai={
-        "description": "Not an assistant tool: names who of the business can approve one refused action with their "
-        "PIN (they hold its permission and have a PIN), for the approval dialog."
-    },
+    not_for_models="system",
 )
 def approval_approvers(ctx: OperationContext, data: ApproversIn) -> dict:
     """Who of the business can approve a refused action with their PIN: the people who hold its permission and have a

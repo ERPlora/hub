@@ -6,7 +6,7 @@ from uuid import UUID
 from django.db.models import Count, Q, QuerySet, Value
 from django.db.models.functions import Concat
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.staff.models import Member, TimeOff
 from apps.staff.schemas.fields import MemberDetailIn, MemberOfIn
@@ -74,22 +74,6 @@ CONTACT_SEARCH = ("email", "phone")
     input=MemberListIn,
     output=MemberPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "who works on the team?",
-                "list the active staff",
-                "show me the staff with their roles",
-            ),
-            "es": (
-                "¿quién trabaja en el equipo?",
-                "lista de empleados activos",
-                "muéstrame la plantilla con sus roles",
-            ),
-        },
-        "description": "Lists the staff members (the directory) with their status and role, and their hourly rate "
-        "only to whoever may see the pay."
-    },
 )
 def list_members(ctx: OperationContext, params: MemberListIn) -> dict:
     """Lists the staff members (the team directory) with their status, role and contact details, filtered (also by
@@ -125,21 +109,6 @@ def filter_members(ctx: OperationContext, members: QuerySet[Member], params: Mem
     input=MemberDetailIn,
     output=MemberDetailOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "Lucía's staff record: role, status and phone",
-                "Pablo's contact details",
-                "what role does Ana have and is she still active?",
-            ),
-            "es": (
-                "¿qué datos tiene la ficha de Lucía?",
-                "datos de contacto de Pablo",
-                "¿qué rol tiene Ana y sigue activa?",
-            ),
-        },
-        "description": "Returns the record of one staff member, by id or by name; never their pay."
-    },
 )
 def member_detail(ctx: OperationContext, data: MemberDetailIn) -> Member:
     """Returns one staff member's record, named by id or by name, never with their pay. It has their contact details,
@@ -175,7 +144,6 @@ HOLDER_PERMISSIONS = ("staff.manage_settings", "staff.manage_time_off")
     permission=None,  # either of RECORD_PERMISSIONS, checked below
     input=MemberDetailIn,
     output=CurrentMemberRecordOut,
-    ai=INTERNAL,
 )
 def find_member(ctx: OperationContext, data: MemberDetailIn) -> Member:
     """The person a change or a deactivation acts on."""
@@ -189,7 +157,6 @@ def find_member(ctx: OperationContext, data: MemberDetailIn) -> Member:
     permission="staff.delete_member",
     input=TerminateIn,
     output=CurrentMemberRecordOut,
-    ai=INTERNAL,
 )
 def find_leaving(ctx: OperationContext, data: TerminateIn) -> Member:
     """The person a termination acts on, and its last day: never a later one than today."""
@@ -204,7 +171,6 @@ def find_leaving(ctx: OperationContext, data: TerminateIn) -> Member:
     permission=None,  # either of HOLDER_PERMISSIONS, checked below
     input=MemberOfIn,
     output=CurrentMemberRecordOut,
-    ai=INTERNAL,
 )
 def find_holder(ctx: OperationContext, data: MemberOfIn) -> Member:
     """The person a new schedule or a new time off is for."""
@@ -219,22 +185,6 @@ def find_holder(ctx: OperationContext, data: MemberOfIn) -> Member:
     input=MineIn,
     output=MineOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what is my own staff record?",
-                "how much do I earn per hour and what is my commission?",
-                "my details linked to my user",
-            ),
-            "es": (
-                "¿qué ficha de empleado es la mía?",
-                "mi comisión y lo que gano por hora",
-                "mis datos vinculados a mi usuario",
-            ),
-        },
-        "description": "Returns the staff record of the current user, with their own hourly rate and "
-        "commission; empty when the user has no record."
-    },
 )
 def my_record(ctx: OperationContext, data: MineIn) -> dict:
     """Returns the signed-in user's own staff record, with their own contact details, hourly rate and commission;
@@ -253,7 +203,7 @@ def my_record(ctx: OperationContext, data: MineIn) -> dict:
     permission=None,
     input=CurrentMemberIn,
     output=CurrentMemberOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def current_record(ctx: OperationContext, data: CurrentMemberIn) -> dict:
     """Returns the id and the name of the staff record linked to the signed-in user, or null without one; never
@@ -270,21 +220,6 @@ def current_record(ctx: OperationContext, data: CurrentMemberIn) -> dict:
     permission="staff.view_compensation",
     input=CompensationListIn,
     output=CompensationPage,
-    ai={
-        "asks": {
-            "en": (
-                "how much does each person earn per hour?",
-                "hourly rates and HR notes",
-                "show me Pablo's hourly rate, commission and private notes",
-            ),
-            "es": (
-                "¿cuánto gana por hora cada persona?",
-                "lo que gana cada uno por hora y sus notas internas",
-                "enséñame el sueldo y las notas privadas de Pablo",
-            ),
-        },
-        "description": "Lists the hourly rate, commission and private HR notes of the staff members."
-    },
 )
 def compensation(ctx: OperationContext, params: CompensationListIn) -> dict:
     """Lists the pay of the staff members: hourly rate, commission rate and private HR notes, with the record id and
@@ -304,26 +239,10 @@ def compensation(ctx: OperationContext, params: CompensationListIn) -> dict:
     permission="staff.view",
     input=MemberStatsIn,
     output=MemberStatsOut,
-    ai={
-        "asks": {
-            "en": (
-                "how many active staff are there?",
-                "summary: active, on leave and away today",
-                "how many time-off requests are waiting for approval?",
-            ),
-            "es": (
-                "¿cuántos empleados activos hay?",
-                "resumen: activos, de baja y ausentes hoy",
-                "¿cuántas ausencias faltan por aprobar?",
-            ),
-        },
-        "description": "Returns staff statistics: members by status, members away today and time-off "
-        "requests waiting for an answer."
-    },
 )
 def member_stats(ctx: OperationContext, data: MemberStatsIn) -> dict:
     """Counts the team: staff members by status, how many are away today on approved time off and how many time-off
-    requests wait for an answer.
+    requests are unanswered.
 
     Terminated records are not counted."""
     counts = live_members().aggregate(

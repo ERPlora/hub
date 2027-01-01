@@ -6,7 +6,6 @@ import json
 import uuid
 
 import pytest
-from live.assistant.tools import description
 from live.context import OperationContext
 from live.operations import registry
 
@@ -14,6 +13,7 @@ from apps.reports import assistant, periods
 from apps.reports.models import Report
 from apps.reports.schemas import PeriodIn
 from base.assistant import page_tools
+from base.operation_description import description_of
 from base.schemas.assistant import AssistantPageToolIn
 
 from .conftest import HUB_DB, A, ctx_for
@@ -68,9 +68,9 @@ def test_a_list_the_notebook_was_not_opened_with_is_told_by_what_its_operation_s
     """Every list of the apps on is offered: told whole, the tool would weigh many turns; the code is written on the
     Hub's side with all its columns all the same."""
     told = keys(tools()["run_block"])
-    assert told["expense.expense.list"] == description(registry["expense.expense.list"])
-    assert told["inventory.category.list"] == description(registry["inventory.category.list"])
-    appointments = description(registry["appointment.appointment.list"])
+    assert told["expense.expense.list"] == description_of(registry["expense.expense.list"])
+    assert told["inventory.category.list"] == description_of(registry["inventory.category.list"])
+    appointments = description_of(registry["appointment.appointment.list"])
     assert told["appointment.appointment.list"] == f"{appointments} It needs in params: date_from (date)."
 
 
@@ -176,11 +176,10 @@ def test_the_lines_of_the_sales_are_told_as_the_source_of_what_sells_most_and_le
 def test_the_kitchen_tickets_are_told_as_the_source_of_how_long_the_kitchen_takes_to_get_a_ticket_out():
     """«What is the average time the kitchen takes to get the orders out?» was answered that no data could tell it: the
     chat hears of a list only what its operation says it holds, so the tickets say they hold their moments."""
-    told = keys(tools()["run_block"])
+    told = " ".join(keys(tools()["run_block"])["kitchen.ticket.list"].split())
     assert (
-        "Each one says when it was received, started, ready and served: how long the kitchen takes to get a ticket "
-        "out, by day, hour or type."
-    ) in told["kitchen.ticket.list"]
+        "when the ticket was received, started, ready and served, so the kitchen's times can be measured by day, hour or type."
+    ) in told
 
 
 def test_the_notebooks_data_and_period_are_told_when_it_has_them():

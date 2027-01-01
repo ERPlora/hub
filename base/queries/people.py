@@ -11,7 +11,7 @@ from django.db.models.functions import Coalesce, Concat, NullIf, Trim
 from django.utils.translation import gettext, gettext_lazy, pgettext
 from live.context import OperationContext, Scope, system_context
 from live.errors import AppInactive, Conflict, NotFound
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from base import access, people as people_rules
 from base.catalog_groups import every_row
@@ -129,7 +129,7 @@ def hub_user_of(ctx: OperationContext) -> HubUser | None:
 
 
 # Not an assistant tool: what the cards of the writes that link a person read to name them (``REFERS``).
-@operation("base.hub_user.get", kind="query", permission=VIEW_HOME, input=HubUserGetIn, output=HubUserOut, ai=INTERNAL)
+@operation("base.hub_user.get", kind="query", permission=VIEW_HOME, input=HubUserGetIn, output=HubUserOut, not_for_models="system")
 def hub_user_get(ctx: OperationContext, data: HubUserGetIn) -> dict[str, Any]:
     """A person of this business by their id in its database: their name, as a record that names them shows it.
 
@@ -200,26 +200,13 @@ def person_detail_out(ctx: OperationContext, person: dict[str, Any]) -> dict[str
     permission=VIEW_HOME,
     input=PersonListIn,
     output=PersonListOut,
-    ai=AI(
-        description=(
-            "Lists the people of this business: name, role (their invitation's: owner, admin, manager, employee; "
-            "role_name, the one that rules them here: the business's own by its name when they hold one), how each one "
-            "gets in (their erplora.com account, and a PIN or a badge at the shared tills) and whether they entered "
-            "yet; and the places of the plan taken. Inviting, changing the role of an invitation or removing someone is "
-            "done on erplora.com; a role of the business is given with base.role.assign."
-        ),
-        asks={
-            "en": ("who has access to the business?", "list everyone and their role", "who still hasn't signed in?"),
-            "es": ("¿quién tiene acceso al negocio?", "¿quién puede entrar en el negocio y con qué rol?"),
-        },
-    ),
 )
 def person_list(ctx: OperationContext, data: PersonListIn) -> dict:
     """The business's people, each once and the owner first, with the plan's places used. Each with their role, how they
     get in (account, PIN, badge) and whether they have entered yet.
 
     Filtered by a text. Their email only for who may see the team's contact details. For one person, base.person.detail.
-    """
+    Inviting someone, changing the role of their invitation or removing them is done on erplora.com."""
     shown = matching((person_out(ctx, person) for person in people_of(ctx.scope.key)), data.search, SEARCHED)
     return {"people": shown, "seats": seats_of(ctx.scope.key)}
 
@@ -230,16 +217,6 @@ def person_list(ctx: OperationContext, data: PersonListIn) -> dict:
     permission=ADMINISTER_HUB,
     input=PersonIn,
     output=PersonDetailOut,
-    ai=AI(
-        description=(
-            "Reads one person of this business by their id: role, how they get in (PIN, badge), since when, and "
-            "whether who asks may take their PIN away or give them a badge."
-        ),
-        asks={
-            "en": ("how does Luis get in, PIN or badge?", "can Ana still use her PIN?"),
-            "es": ("¿cómo entra Luis, con PIN o con placa?", "¿Ana tiene placa?"),
-        },
-    ),
 )
 def person_detail(ctx: OperationContext, data: PersonIn) -> dict:
     """One person of the business, as their page shows it: their role and how they get in, and since when. Also what the

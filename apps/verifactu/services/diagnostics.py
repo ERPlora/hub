@@ -8,6 +8,7 @@ from babel.numbers import format_percent
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import get as get_operation
@@ -71,21 +72,6 @@ def _test_invoice_summary(ctx: OperationContext, arguments: dict, fields: list[d
     permission=TRANSMIT,
     input=NoInput,
     output=DiagnosticOut,
-    ai={
-        "description": "Test whether this business can send VeriFactu records now, presenting nothing to the AEAT: the "
-        "issuer, the producer's details, the route and, with ERPlora's gateway, its own answer.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "test the connection to the AEAT without filing anything",
-                "run a VeriFactu sending diagnostic",
-            ),
-            "es": (
-                "prueba si la conexión con la AEAT funciona sin enviar nada",
-                "comprueba si podríamos remitir registros, sin mandar nada",
-            ),
-        },
-    },
 )
 def run_diagnostic(ctx: OperationContext, data: NoInput) -> DiagnosticOut:
     """Tests whether this business can send VeriFactu records now, presenting nothing to the AEAT: the issuer, the
@@ -170,22 +156,7 @@ def run_diagnostic(ctx: OperationContext, data: NoInput) -> DiagnosticOut:
     permission=CONFIGURE,
     input=NoInput,
     output=TestInvoiceOut,
-    ai={
-        "description": "Create the VeriFactu test invoice (only in the test environment): a real ticket (F2) of one line "
-        "«Prueba VeriFactu», 1.00 € plus 21 % VAT, issued by Invoicing in its TICKET series, and its record.",
-        "risk": "high",
-        "asks": {
-            "en": (
-                "run the one-euro VeriFactu trial in testing",
-                "issue VeriFactu's official trial in testing",
-            ),
-            "es": (
-                "lanza la prueba de un euro de VeriFactu",
-                "emite la prueba oficial de VeriFactu en el entorno de pruebas",
-            ),
-        },
-        "summary": _test_invoice_summary,
-    },
+    confirm=Confirm(risk="high", summary=_test_invoice_summary),
 )
 def create_test_invoice(ctx: OperationContext, data: NoInput) -> TestInvoiceOut:
     """Creates the VeriFactu test invoice, only in the test environment: a real ticket (F2) of one line «Prueba

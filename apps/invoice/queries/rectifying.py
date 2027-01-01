@@ -139,25 +139,6 @@ def rectification_figures(
     input=RectificationPreviewIn,
     output=RectificationPreviewOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "before rectifying FACT-2025-000317, show me what would be issued",
-                "preview the rectification of FACT-2025-000317 without issuing it",
-            ),
-            "es": (
-                "antes de rectificar la FACT-2025-000317, enséñame cómo quedaría",
-                "¿qué rectificativa saldría de la FACT-2025-000317 si la corrijo ahora?",
-            ),
-        },
-        "description": "The rectifying invoice that rectifying an invoice (by its number) with that reason and type "
-        "would issue now, before issuing it: the invoice it rectifies (number, date, customer, total and what is left "
-        "of it), its type (R1 by default, R5 for a ticket), the reason, this year's RECT series and the next number "
-        "(NOT reserved: say it as the next one), today's date, and its base, tax, total and lines in negative. Changes "
-        "nothing and takes no number. To rectify, read it with the reason and type said and, in the same answer "
-        "where you tell the person this preview, call invoice.invoice.rectify: do not wait for a yes in the chat. "
-        "When the invoice cannot be rectified it says why, and there is nothing to rectify."
-    },
 )
 def rectification_preview(
     ctx: OperationContext, params: RectificationPreviewIn

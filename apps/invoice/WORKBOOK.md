@@ -2698,7 +2698,7 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   «pendiente» con su factura emitida). `record_invoice` solo escribe lo que no está
   «emitido» y avisa `sale.sale.invoiced` una vez por documento; «Emitir ahora» no lo escribe dos veces.
 - **Validación del NIF**: `python-stdnum` (NIF, NIE y CIF de España; NIF-IVA de la UE con el tipo 02).
-- **Asistente**: cada operación declara `ai` (en las escrituras, `risk`: `high` al emitir, sustituir,
+- **Asistente**: cada operación dice lo que hace en su docstring y su riesgo en `confirm=` (`high` al emitir, sustituir,
   rectificar y en el emisor) y cada campo su `description`. La tarjeta de confirmación nombra cada
   dato por el `title` de su esquema (`gettext_noop`, con su `es` en el catálogo: «Copia», «Líneas»,
   «Tipo de rectificativa», «Siguiente número», «Venta», «Devolución de la venta») o, si no lo tiene,
@@ -2716,20 +2716,8 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   vista previa se cuenta en la misma respuesta que llama a rectificar, como el cierre de Caja: pedirle contar la
   vista previa y después rectificar hace que el asistente enseñe la vista previa y nunca la tarjeta (lo guarda
   `tests/test_guardrails_assistant.py` para todo el Hub).
-  Cada herramienta dice además sus `asks`, las frases en `en` y `es` con que una persona la pide (`live.E020`:
-  Facturación está en `LIVE_ASSISTANT_ASKS_REQUIRED`, hub#1102), con clientes y números de ejemplo que ninguna
-  sonda usa (Carpintería Lema, Fontanería Ortega, `FACT-2025-000317`: «2026» sale en cientos de sondas y
-  «Construcciones» comparte raíz con «conste»), las que nombran la factura por su número sin decir «factura» (cada
-  palabra de las `asks` suma a toda frase que la diga, y con ella las 13 `invoice.invoice.*` empatan por delante de las
-  de VeriFactu), y los `SYNONYMS` del Hub
-  (`base/assistant/relevance.py`) leen «pagada», «pagado» y «como cobrada» como una factura pagada (`paid`; «cobrar» y «cobro»
-  a secas siguen siendo el cobro de una venta). Así marcar cobrada, rectificar y el resto de las 25 herramientas
-  llegan a su operación desde el chat: las frases reales de la QA del asistente
-  (`tests/e2e/qa/probes/owner-es-invoice-2026-11-08.json`) quedan entre las 15 herramientas que ofrece el turno,
-  «marca como cobrada la FACT-2026-000001» y «rectifícala con una R1» entre las 8 primeras, y una frase propia por
-  herramienta solo llega con sus `asks` (`tests/test_assistant_asks.py`). La sonda «…sin tocar caja ni cambiar
-  importes» sale 5.ª: live no lee como pedido el «cambiar» detrás de «ni» cuando
-  hay un «sin» antes.
+  Los `SYNONYMS` del Hub (`base/assistant/relevance.py`) leen «pagada», «pagado» y «como cobrada» como una factura pagada
+  (`paid`; «cobrar» y «cobro» a secas siguen siendo el cobro de una venta).
 - **Lo dicho con palabras, como lo encontrará la escritura** (hub#3364, BASE-F97): el número de una factura
   (`InvoiceRefIn`) y de un presupuesto (`QuoteRefIn`), la venta de la que sale una factura (`SaleRefIn`) y el cliente
   de una factura (`RecipientIn`) o de un presupuesto (`QuoteCustomerIn`) llevan la marca que los lee como los buscará

@@ -8,9 +8,10 @@ from uuid import UUID
 
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext, Scope, system_context
 from live.errors import Conflict, OperationError
-from live.operations import INTERNAL, get, operation
+from live.operations import get, operation
 from live.outbox import record_event
 
 from apps.invoice.services.emails import EMAILS_PER_HOUR, HOUR, KEY_REUSED
@@ -79,26 +80,12 @@ def _tell(ctx: OperationContext, step: str, email: ReceiptEmail) -> None:
     input=SendReceiptEmailIn,
     output=ReceiptEmailOut,
     expose_api=True,
-    ai={
-        "description": "Emails the receipt or the invoice of one sale, as a PDF, to one address. From ERPlora's address it "
-        "goes only to one of the business's people, who forwards it to the customer (sale.email.list names them); from an "
-        "address of the business's own, to any, such as the customer's. It leaves in a moment, really and "
-        "once per call: sale.email.list says whether it left. The sale does not change.",
+    confirm=Confirm(
         # What leaves cannot be called back, and no automation sends it alone.
-        "risk": "high",
-        "check": ("sale.sale.get", CHECK),
-        "asks": {
-            "en": (
-                "I want the receipt of the last sale by email",
-                "email the ticket of sale 20261014-0007 to Pablo so he forwards it",
-            ),
-            "es": (
-                "mándame por correo el tique de la última venta",
-                "envía a Pablo por correo el tique de la venta 20261014-0007 para que lo reenvíe",
-            ),
-        },
-        "preview": {"operation": CHECK, "fields": ["document", "customer", "total"]},
-    },
+        risk="high",
+        check=("sale.sale.get", CHECK),
+        preview={"operation": CHECK, "fields": ["document", "customer", "total"]},
+    ),
 )
 def send_email(ctx: OperationContext, data: SendReceiptEmailIn) -> dict:
     """Emails a sale's receipt or invoice as a PDF, the original or a copy, to one address.
@@ -171,7 +158,6 @@ def _handed_over(ctx: OperationContext, email_id: UUID, claimed: ReceiptEmailCla
     input=ReceiptEmailRefIn,
     output=ReceiptEmailClaimOut,
     # Not an assistant tool: each delivery takes its email, so that nobody else sends it.
-    ai=INTERNAL,
 )
 def claim_email(ctx: OperationContext, data: ReceiptEmailRefIn) -> dict:
     email = (
@@ -200,7 +186,6 @@ def claim_email(ctx: OperationContext, data: ReceiptEmailRefIn) -> dict:
     input=ReceiptEmailRecordIn,
     output=ReceiptEmailRecordOut,
     # Not an assistant tool: each delivery keeps how its email ended.
-    ai=INTERNAL,
 )
 def record_email(ctx: OperationContext, data: ReceiptEmailRecordIn) -> dict:
     email = (
@@ -231,7 +216,6 @@ def _end(ctx: OperationContext, email: ReceiptEmail, failure: str) -> None:
     input=ReceiptEmailResumeIn,
     output=ReceiptEmailResumeOut,
     # Not an assistant tool: the worker's scheduled task.
-    ai=INTERNAL,
 )
 def resume_emails(ctx: OperationContext, data: ReceiptEmailResumeIn) -> dict:
     """Hand over again the emails nobody took, and tell as not confirmed the ones that stopped while they were sent."""
@@ -255,7 +239,6 @@ def resume_emails(ctx: OperationContext, data: ReceiptEmailResumeIn) -> dict:
     input=ForgetCustomerIn,
     output=ForgottenOut,
     # Not an assistant tool: the platform's reaction to customer.customer.erased (GDPR).
-    ai=INTERNAL,
 )
 def forget_customer(ctx: OperationContext, data: ForgetCustomerIn) -> dict:
     """The emails of the receipts of a card whose personal data was erased lose the address they went to; the rest of

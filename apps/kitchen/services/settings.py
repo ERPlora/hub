@@ -23,22 +23,6 @@ AMBER_FIRST = _("The amber warning has to come before the red one.")
     input=SettingsPatchIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "mute the display",
-                "make the display go red sooner",
-            ),
-            "es": (
-                "pon más bajo el sonido de la pantalla",
-                "que la pantalla avise antes en ámbar",
-            ),
-        },
-        "description": "Change the kitchen display settings (only what is sent): the clock, the amber and red minutes, "
-        "the sound and its tone and volume, the pass on paper, whether the kitchen works from the screen, the "
-        "default ticket type.",
-        "risk": "normal",
-    },
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
     """Changes the kitchen display settings, only the fields sent: the clock and its amber and red minutes, the sound,

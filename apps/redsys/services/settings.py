@@ -1,9 +1,10 @@
 """Saving the settings and the secret key; a payment half way keeps the details it was started with."""
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
-from live.operations import Hidden, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.redsys import events, signing_key
@@ -33,7 +34,7 @@ def _save(ctx: OperationContext, settings: Settings, fields: list[str]) -> None:
     input=SettingsIn,
     output=SettingsOut,
     expose_api=True,
-    ai=Hidden(reason="secret"),
+    not_for_models="secret",
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     """Changes the Redsys settings: the merchant code, the terminal, the test or live environment and whether customers
@@ -68,12 +69,11 @@ def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     permission=MANAGE_SETTINGS,
     input=KeyIn,
     output=SettingsOut,
-    ai={
-        "description": "Not an assistant tool: saves the secret key the business signs its Redsys payments with. NEVER "
-        "ask anybody for it in a conversation: the person types it in Redsys › Settings. It is never shown again.",
+    confirm=Confirm(
         # Nor an automation's: its step would keep the key.
-        "risk": "high",
-    },
+        risk="high",
+    ),
+    not_for_models="secret",
 )
 def set_key(ctx: OperationContext, data: KeyIn) -> dict:
     """Saves, sealed, the secret key the business signs its Redsys payments with, replacing the one saved before; it is

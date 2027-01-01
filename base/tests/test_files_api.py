@@ -14,7 +14,6 @@ import json
 import pytest
 from django.core.files.base import ContentFile
 from django.core.files.storage import storages
-from live.assistant import description
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound, OperationError, PermissionDenied
 from live.live_registry import live_registry
@@ -23,6 +22,7 @@ from live.models import OutboxEvent
 from live.operations import get
 from live.outbox import channel_for
 
+from base.operation_description import description_of
 from base import events, files
 from base.models import Hub
 from base.queries.files import refuse_past_the_plans_space
@@ -97,7 +97,7 @@ def recorded(*names):
 def test_each_operation_has_its_permission_and_the_assistant_knows_it(name, declared):
     op = get(name)
     assert (op.kind, op.permission) == declared
-    assert description(op)
+    assert description_of(op)
     # Integrations reach the files with an API key too (read for the queries, write for the commands).
     assert op.expose_api
 

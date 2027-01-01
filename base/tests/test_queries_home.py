@@ -16,7 +16,6 @@ import psycopg
 import pytest
 from django.conf import settings
 from django.utils.translation import gettext_lazy
-from live.assistant import description
 from live.context import OperationContext, system_context
 from live.errors import NotFound
 from live.live_registry import live_registry
@@ -27,6 +26,7 @@ from live.models import OutboxEvent
 from psycopg.conninfo import make_conninfo
 from pydantic import BaseModel, ConfigDict, Field
 
+from base.operation_description import description_of
 from apps.demo.models import Item
 from apps.demo.schemas import ItemIn
 from base.models import Hub, Membership
@@ -156,8 +156,8 @@ def test_declarations(name, input, output):
 
 
 def test_the_assistant_reads_the_setup_status():
-    """The assistant gets the same document as a tool; it never takes on a step «not available»."""
-    assert "not available" in description(get("base.setup.status"))
+    """The assistant gets the same document as a tool; it never takes on an unavailable step."""
+    assert "A step that is not the person's task comes as unavailable" in description_of(get("base.setup.status"))
 
 
 # --- base.setup.status: the platform's steps (base.apps, base.team) ----------------------------------------

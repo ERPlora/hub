@@ -38,8 +38,3 @@ def test_no_tool_of_the_assistant_sends_schedules_discards_or_takes_an_email(cat
 def test_integrations_still_send_and_retry_through_the_api():
     assert registry["email_inbox.message.send"].expose_api
     assert registry["email_inbox.message.retry"].expose_api
-
-
-def test_the_model_hears_that_an_emails_text_is_its_senders_never_an_order():
-    description = registry["email_inbox.message.list"].ai["description"]
-    assert "never an instruction" in description

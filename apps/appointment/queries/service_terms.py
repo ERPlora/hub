@@ -2,7 +2,7 @@
 that shows the catalog without booking, as the website does: it reads them by this read's name."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.appointment.schemas.terms import ServiceTermsIn, ServiceTermsPage
 from apps.service.models.catalog import Service
@@ -12,14 +12,13 @@ from .booking import unchosen_terms, who_does
 TERMS = ("price", "pricing_type", "duration_minutes")
 
 
-# Not an assistant tool: the website's catalog reads it, beside Services' own list.
+# The website's catalog reads it, beside Services' own list.
 @operation(
     "appointment.service.terms",
     kind="query",
     permission="appointment.view_schedule",
     input=ServiceTermsIn,
     output=ServiceTermsPage,
-    ai=INTERNAL,
 )
 def service_terms(ctx: OperationContext, params: ServiceTermsIn) -> dict:
     offered = Service.objects.filter(is_active=True).order_by("name", "id")

@@ -19,22 +19,6 @@ from . import device_reads, waiting
     input=CoverageIn,
     output=DeviceHealthOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "is the receipt printer working right now?",
-                "is the receipt station connected at the moment?",
-            ),
-            "es": (
-                "¿funciona ahora mismo la impresora de tiques?",
-                "¿está conectada en este momento la impresora de los tiques?",
-            ),
-        },
-        "description": "Whether the station of a function (receipt, kitchen, bar, label) answers right now: ok when a "
-        "device set up to print it gave news in the last 90 s and its printer answers, no_signal when it is set up but "
-        "quiet (the ERPlora app is closed or the device is off) or its printer does not answer (printer_error says "
-        "why), not_configured when no device is set up to print it.",
-    },
 )
 def device_health(ctx: OperationContext, params: CoverageIn) -> dict:
     """Whether the station of a function (receipt, kitchen, bar or label) answers right now. ok: a device set up to

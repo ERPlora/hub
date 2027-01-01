@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.redsys import events, redirect, signing_key
@@ -68,7 +68,6 @@ def _attempt(check: dict, settings: Settings) -> Payment:
     permission=PAY,
     input=StartIn,
     output=StartOut,
-    ai=INTERNAL,
 )
 def start(ctx: OperationContext, data: StartIn) -> dict:
     check = assessed(ctx, data.order_id)

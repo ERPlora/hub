@@ -91,21 +91,6 @@ def series_row(series: InvoiceSeries) -> dict:
     permission="invoice.view_invoice",
     input=SeriesListIn,
     output=SeriesPage,
-    ai={
-        "asks": {
-            "en": (
-                "which numbering series do we have?",
-                "list this year's invoice series",
-            ),
-            "es": (
-                "¿qué series de numeración tenemos?",
-                "enséñame las series de facturas de este año",
-                "¿qué prefijos usan nuestras series?",
-            ),
-        },
-        "description": "List the numbering series (this year's first): code, name, type, year, prefix, format, the "
-        "current number and the number the next document will carry. Search by code or name."
-    },
 )
 def list_series(ctx: OperationContext, params: SeriesListIn) -> dict:
     """List the numbering series, this year's first: code, name, type, year, prefix, format, the current number and the
@@ -153,20 +138,6 @@ def find_series(ctx: OperationContext, series_id, code: str | None, year: int | 
     input=SeriesPeekIn,
     output=SeriesPeekOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what number will the next invoice get?",
-                "which number comes next in the FACT series?",
-            ),
-            "es": (
-                "¿qué número llevará la próxima factura?",
-                "¿cuál es el siguiente número de la serie FACT?",
-            ),
-        },
-        "description": "Preview the number the next document of a series (by its code, this year, or its id) will "
-        "carry, written with its own format, WITHOUT using it; and whether its format can still change."
-    },
 )
 def peek_next(ctx: OperationContext, params: SeriesPeekIn) -> dict:
     """Preview the number the next document of a series will carry, written with its format, without using it. The
@@ -219,22 +190,6 @@ def preview_next(ctx: OperationContext, params: SeriesPreviewIn) -> dict:
     input=SeriesPeekIn,
     output=SeriesDetailOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "show me this year's FACT series",
-                "give me the details of the RECT series",
-            ),
-            "es": (
-                "enséñame la serie FACT de este año",
-                "¿cómo es la serie RECT?",
-                "dame el detalle de la serie RECT",
-            ),
-        },
-        "description": "Get one numbering series, active or not, by its id or by its code (this year, or the year "
-        "said): what the Series screen shows of it (its format, its counter and whether it is active) and how it is "
-        "named (code, year and name)."
-    },
 )
 def get_series(ctx: OperationContext, params: SeriesPeekIn) -> dict:
     """Read one numbering series, active or not, by its id or by its code (this year, or the year said). It gives its

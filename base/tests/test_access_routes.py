@@ -2,9 +2,9 @@
 address. And each of its operations tells the assistant what it does, or that it is not the assistant's to run."""
 
 import pytest
-from live.assistant import description
 from live.operations import get
 
+from base.operation_description import description_of
 from base.tests.routes import bound_routes
 
 ROUTES = {
@@ -47,14 +47,14 @@ NOT_ASSISTANT_TOOLS = ["base.access.door", "base.access.faces", "base.pin.set", 
 @pytest.mark.parametrize("name", WAY_IN_OPERATIONS)
 def test_each_operation_of_the_way_in_declares_what_it_does_to_the_assistant(name):
     op = get(name)
-    assert description(op)
+    assert description_of(op)
     if op.kind == "command":
         assert op.confirmation.risk in {"normal", "high"}
 
 
 @pytest.mark.parametrize("name", NOT_ASSISTANT_TOOLS)
 def test_what_the_assistant_must_not_run_says_so_where_it_is_declared(name):
-    assert get(name).ai["description"].startswith("Not an assistant tool (")
+    assert get(name).not_for_models in {"secret", "system"}
 
 
 def test_choosing_ones_pin_is_never_run_without_the_person_in_front():

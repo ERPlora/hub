@@ -6,7 +6,7 @@ from uuid import UUID
 from django.db.models import Count, Q
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.inventory.models import Category, ProductCategory
 from apps.inventory.queries.reads import CATEGORY_NOT_FOUND, _bounds, _page, find_category
@@ -46,19 +46,6 @@ def category_of(ref: CategoryRefIn) -> dict:
     input=ProductCategoryListIn,
     output=ProductCategoryPage,
     expose_api=True,
-    ai={
-        "description": "Map each active product to its categories; the till filters its grid by category with it.",
-        "asks": {
-            "en": (
-                "which category is each till item in?",
-                "what family does each article belong to?",
-            ),
-            "es": (
-                "¿en qué familia está cada artículo del TPV?",
-                "¿a qué categoría pertenece cada producto?",
-            ),
-        },
-    },
 )
 def list_product_categories(
     ctx: OperationContext, params: ProductCategoryListIn
@@ -91,19 +78,6 @@ def list_product_categories(
     input=CategoryListIn,
     output=CategoryPage,
     expose_api=True,
-    ai={
-        "description": "List the product categories, with how many active products each one has (sold out included).",
-        "asks": {
-            "en": (
-                "what categories do I have?",
-                "list the families of the till with how many items each",
-            ),
-            "es": (
-                "¿qué categorías tengo?",
-                "lista las familias del TPV con cuántos artículos tiene cada una",
-            ),
-        },
-    },
 )
 def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     """Lists the product categories with how many active products each has (sold out included), filtered by name, slug,
@@ -114,7 +88,7 @@ def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     return _page(_filter_categories(categories, params), params, _category_row)
 
 
-# Not an assistant tool: what names a category on the card of a write (``schemas.fields.A_CATEGORY``), as the screens
+# What names a category on the card of a write (``schemas.fields.A_CATEGORY``), as the screens
 # show it; the model finds a category in its list.
 @operation(
     "inventory.category.get",
@@ -122,7 +96,7 @@ def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     permission="inventory.view_category",
     input=CategoryRefIn,
     output=CategoryOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def get_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
     """One product category, named by its id, name or slug: its icon, colour, position on the till's strip, tax category
@@ -130,7 +104,7 @@ def get_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
     return category_of(data)
 
 
-# Not an assistant tool either: it checks every category a reorder names before its card, as ``category.get`` does for
+# It checks every category a reorder names before its card, as ``category.get`` does for
 # one (BASE-F97). A name the business does not have, or several fit, is refused here, so no card is drawn for it.
 @operation(
     "inventory.category.bulk_check",
@@ -138,7 +112,6 @@ def get_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
     permission="inventory.view_category",
     input=CategoryReorderIn,
     output=CategoryReorderOut,
-    ai=INTERNAL,
 )
 def check_categories(ctx: OperationContext, data: CategoryReorderIn) -> dict:
     return {"categories": [category_of(item) for item in data.categories]}

@@ -10,7 +10,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.tax.models import TaxCategory, TaxRule
 from apps.tax.queries.categories import shown_category_text
@@ -84,7 +84,6 @@ def rule_words(category: str, component: str, country: str, region: str | None, 
     permission="tax.view",
     input=RuleGetIn,
     output=RuleNamedOut,
-    ai=INTERNAL,
 )
 def get_rule(ctx: OperationContext, params: RuleGetIn) -> dict:
     """One rule, active or deactivated, with its name: what names a rule on the assistant's card
@@ -115,24 +114,6 @@ _RULE_COLUMNS = {"tax_category_key": "category_shown_name"}
     input=RuleListIn,
     output=RulePage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "show me the tax rules",
-                "which VAT rates apply in Spain?",
-                "list the deactivated tax rules of Portugal",
-            ),
-            "es": (
-                "muéstrame las reglas de impuestos",
-                "¿a qué tipo está hoy el IVA de los libros en España?",
-                "¿qué porcentaje tiene cada regla de IVA de Portugal y desde cuándo?",
-            ),
-        },
-        "description": "List the tax rules (the rate of a category in a country or region between two dates, "
-        "with its fiscal qualification: subject, exempt, not subject or reverse charge, and its components such "
-        "as the equivalence surcharge). Active ones by default; filter by country, region, category, tax type, "
-        "qualification, rate or status."
-    },
 )
 def list_rules(ctx: OperationContext, params: RuleListIn) -> dict:
     """List the tax rules: the rate of a category in a country or region between two dates, with its fiscal qualification
@@ -187,23 +168,6 @@ def list_rules(ctx: OperationContext, params: RuleListIn) -> dict:
     permission="tax.view",
     input=RuleStatusIn,
     output=RuleStatusOut,
-    ai={
-        "asks": {
-            "en": (
-                "do I have the tax rules the till needs to start selling?",
-                "does the till have the tax rules it needs to sell?",
-                "how many tax rules are in force in Spain today?",
-            ),
-            "es": (
-                "¿le falta alguna regla de impuestos al negocio para poder vender?",
-                "¿hay alguna regla de IVA en vigor para poder cobrar?",
-                "¿cuántas reglas fiscales están en vigor hoy en España?",
-            ),
-        },
-        "description": "Whether the business's taxes are configured: how many active root tax rules of its country "
-        "(or of the one named) are in force today, and whether Taxes brings that country's rules ready (only "
-        "Spain's). Zero means the till cannot price what the business sells until it creates them in Rules."
-    },
 )
 def rule_status(ctx: OperationContext, params: RuleStatusIn) -> dict:
     """Tell whether the business's taxes are set up: how many active root rules of its country, or of the one named, are in
@@ -251,22 +215,6 @@ def parent_candidates(
     permission="tax.view",
     input=RuleParentIn,
     output=RulePage,
-    ai={
-        "asks": {
-            "en": (
-                "which rule can the equivalence surcharge hang from?",
-                "list the main VAT rules a surcharge can go under in Spain",
-                "what parent rules are there for a component of the books category?",
-            ),
-            "es": (
-                "¿bajo qué regla raíz puedo poner el recargo de equivalencia de la cerveza?",
-                "lista las reglas principales que admiten un recargo en España",
-                "¿qué reglas pueden ser padre de un componente de la categoría de libros?",
-            ),
-        },
-        "description": "List the root tax rules a component (such as the equivalence surcharge) may hang from "
-        "in a country, region and category: the ones tax.rule.create accepts as its parent_id."
-    },
 )
 def list_parent_candidates(ctx: OperationContext, params: RuleParentIn) -> dict:
     """List the root rules a new component (such as the equivalence surcharge) may hang from in a country, region and
@@ -298,22 +246,6 @@ def list_parent_candidates(ctx: OperationContext, params: RuleParentIn) -> dict:
     permission="tax.view",
     input=RuleCountriesIn,
     output=RuleCountriesOut,
-    ai={
-        "asks": {
-            "en": (
-                "which countries do I have tax rules for?",
-                "in which countries are my VAT rules deactivated?",
-                "show the countries of my VAT rules",
-            ),
-            "es": (
-                "¿de qué países hay reglas fiscales en el negocio?",
-                "¿qué países tienen alguna regla de IVA desactivada?",
-                "lista los países con impuestos configurados",
-            ),
-        },
-        "description": "List the countries the business has tax rules for (all of them, or only active or "
-        "deactivated).",
-    },
 )
 def rule_countries(ctx: OperationContext, params: RuleCountriesIn) -> dict:
     """List the countries the business has tax rules for, once each and sorted: of all its rules, or only of the active or

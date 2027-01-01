@@ -34,24 +34,6 @@ def _locked_settings(ctx: OperationContext) -> tuple[Settings, bool]:
     input=SettingsPatchIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "turn on the blind count",
-                "close the till by itself every night at 3 am",
-                "don't require a count to close the till",
-            ),
-            "es": (
-                "activa el arqueo ciego",
-                "que la caja se cierre sola cada noche a las 3",
-                "configura la caja para cerrar sin contar el efectivo",
-            ),
-        },
-        "description": "Change how the drawer works, field by field: cash register on, opening float required, count "
-        "required to close, negative balance allowed, blind count, daily auto-close and its hour («04:00»). What is not "
-        "sent is kept.",
-        "risk": "normal",
-    },
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
     """Changes how the cash register works, field by field: a field not sent keeps its value, and the answer is every

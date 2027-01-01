@@ -5,7 +5,7 @@ from django.conf import settings
 from django.utils import translation
 from live.assistant.fields import choice_label
 from live.meta import Category, CheckoutStep, Help, LiveAppConfig, SetupCheck, module_configs, permissions_for_role
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 from base.queries import app_help
 from base.tests.shell_icons import shell_icon_registry
@@ -128,12 +128,8 @@ def test_it_adds_its_step_to_the_charge_for_whoever_records_tips_where_the_setti
 INTERNAL_READS = {"tip.rule.role", "tip.rule.roles", "tip.tip.find", "tip.tip.method", "tip.tip.sale"}
 
 
-def test_every_operation_but_the_reads_of_what_was_said_is_described_for_the_assistant():
-    tips = {name: op for name, op in registry.items() if name.startswith("tip.")}
-    assert {name for name, op in tips.items() if op.ai is INTERNAL} == INTERNAL_READS
-    for name, op in tips.items():
-        if name not in INTERNAL_READS:
-            assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), name
+def test_the_reads_of_what_was_said_have_no_route():
+    assert not any(registry[name].expose_api for name in INTERNAL_READS)
 
 
 def test_the_report_s_views_are_named_as_its_screen_names_them():

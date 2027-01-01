@@ -14,19 +14,6 @@ from apps.table.schemas.floor_plan import FloorStatusOut
     permission="table.view_table",
     input=NoIn,
     output=FloorStatusOut,
-    ai={
-        "description": "Whether the floor plan is set up: how many tables are in use and how many zones there are.",
-        "asks": {
-            "en": (
-                "is my floor plan set up?",
-                "how many tables do I have in use?",
-            ),
-            "es": (
-                "¿tengo montado el plano de la sala?",
-                "¿cuántas mesas tengo en uso?",
-            ),
-        },
-    },
 )
 def floor_status(ctx: OperationContext, params: NoIn) -> dict:
     """Tells whether the floor plan is set up: how many tables are in use (active, not deleted) and how many zones the

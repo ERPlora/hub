@@ -22,6 +22,7 @@ from apps.cash_register import events as E
 from base import home
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
+from base.operation_description import description_of
 from base.tests.shell_icons import shell_icon_registry
 
 PERMISSIONS = [
@@ -138,21 +139,16 @@ INTERNAL_READS = {"cash_register.session.find", "cash_register.session.drawer", 
 
 
 def test_every_operation_is_described_for_the_assistant():
-    from live.operations import INTERNAL, registry
+    from live.operations import registry
 
     ops = {n: op for n, op in registry.items() if n.startswith("cash_register.")}
-    assert {name for name, op in ops.items() if op.ai is INTERNAL} == INTERNAL_READS
+    assert {name for name, op in ops.items() if op.ai_spec() is None and op.permission != "cash_register.system"} == INTERNAL_READS
     assert all(ops[name].kind == "query" for name in INTERNAL_READS)
     ops = {name: op for name, op in ops.items() if name not in INTERNAL_READS}
     assert ops
     for name, op in ops.items():
-        assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), (
-            name
-        )
-        if op.kind == "command":
-            assert op.ai.get("risk") in {"normal", "high"}, name
-        else:
-            assert "risk" not in op.ai, name
+        assert description_of(op), name
+        assert op.kind == "command" or op.confirmation.risk == "normal", name
 
 
 def test_opening_closing_moving_and_counting_cash_are_high_risk():
@@ -161,7 +157,7 @@ def test_opening_closing_moving_and_counting_cash_are_high_risk():
     high = {
         name
         for name, op in registry.items()
-        if name.startswith("cash_register.") and (op.ai or {}).get("risk") == "high"
+        if name.startswith("cash_register.") and op.confirmation.risk == "high"
     }
     assert high == {
         "cash_register.session.open",

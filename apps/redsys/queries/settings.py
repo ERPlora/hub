@@ -2,7 +2,7 @@
 
 from django.conf import settings as deployment
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.redsys import signing_key
 from apps.redsys.apps import MANAGE_SETTINGS
@@ -47,24 +47,6 @@ def settings_row(settings: Settings) -> dict:
     input=NoIn,
     output=SettingsOut,
     expose_api=True,
-    ai=AI(
-        description="Reads the Redsys settings, the bank's online terminal customers pay their table's check with: "
-        "the merchant code, the terminal, whether its secret key is saved (never the key, which is typed in Redsys › "
-        "Settings), the test or live environment, whether customers pay from their table's page and whether the details "
-        "are complete to charge.",
-        asks={
-            "en": (
-                "which merchant code and terminal does Redsys have?",
-                "is Redsys in test or live?",
-                "are the details of the bank's online terminal complete?",
-            ),
-            "es": (
-                "¿qué código de comercio y terminal tiene puestos Redsys?",
-                "¿Redsys está en pruebas o en real?",
-                "¿están completos los datos del TPV virtual del banco?",
-            ),
-        },
-    ),
 )
 def get_settings(ctx: OperationContext, data: NoIn) -> dict:
     """Reads the Redsys settings, the bank's online terminal customers pay their table's check with: merchant code,

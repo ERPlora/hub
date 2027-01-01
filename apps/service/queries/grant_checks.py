@@ -19,17 +19,6 @@ from apps.service.schemas.grant_checks import AdjustCheckOut, RedeemCheckIn, Red
     input=ByIdIn,
     output=VoidCheckOut,
     expose_api=True,
-    ai={
-        "description": "Whether a voucher sold can be voided now and, if not, why (already_voided, in_use). The "
-        "voucher's id comes from service.grant.list (by its owner's name or phone, or its package).",
-        "asks": {
-            "en": ("can Inés's voucher still be voided?", "is it too late to void Pilar's voucher?"),
-            "es": (
-                "¿se puede anular todavía el bono de Inés?",
-                "¿el bono de Pilar ya tiene sesiones gastadas o aún se puede anular?",
-            ),
-        },
-    },
 )
 def void_check(ctx: OperationContext, data: ByIdIn) -> dict:
     """Whether a voucher sold can be voided now and, if not, why: already voided, or already in use.
@@ -61,17 +50,6 @@ def void_refusal(grant: Grant) -> str:
     input=ByIdIn,
     output=AdjustCheckOut,
     expose_api=True,
-    ai={
-        "description": "What can be adjusted on a voucher sold: sessions (if it has a limit) and its expiry (if it has "
-        "one). The voucher's id comes from service.grant.list (by its owner's name or phone, or its package).",
-        "asks": {
-            "en": ("what can I change on Inés's voucher?", "can Pilar's voucher get a later expiry?"),
-            "es": (
-                "¿el bono de Inés admite más sesiones o más días de caducidad?",
-                "¿se le puede alargar la caducidad al bono de Pilar?",
-            ),
-        },
-    },
 )
 def adjust_check(ctx: OperationContext, data: ByIdIn) -> dict:
     """What can be adjusted on a voucher sold: its sessions, if it has a limit, and its expiry, if it has one; a voided
@@ -97,15 +75,6 @@ def adjust_check(ctx: OperationContext, data: ByIdIn) -> dict:
     input=RedeemCheckIn,
     output=RedeemCheckOut,
     expose_api=True,
-    ai={
-        "description": "Whether a session of a voucher sold can be spent now (optionally on a service) and, if not, "
-        "why: voided, expired, no_uses_left or does_not_cover_service. The voucher's id comes from service.grant.list "
-        "(by its owner's name or phone, or its package).",
-        "asks": {
-            "en": ("can Inés's voucher pay for a manicure?", "why can't Pilar's voucher be used?"),
-            "es": ("¿le sirve a Inés su bono para una manicura?", "¿por qué no se puede gastar el bono de Pilar?"),
-        },
-    },
 )
 def redeem_check(ctx: OperationContext, data: RedeemCheckIn) -> dict:
     """Whether a session of a voucher sold can be spent now, optionally on a service, and if not, why: voided, expired,

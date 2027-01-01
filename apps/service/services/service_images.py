@@ -2,6 +2,7 @@
 hub's prefix.
 """
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -26,17 +27,7 @@ PHOTOS = "service/services/"
     input=ServiceImageIn,
     output=ServiceOut,
     expose_api=True,
-    ai={
-        "description": "Set the image («foto») a service shows on the till («ponle foto al corte de señora»), named by "
-        "its id or its name: an image of ERPlora's shared library by its reference (catalog:<folder>/<name>, from service.service.suggest_image or "
-        "base.catalog_image.search), or empty to show none (its initials).",
-        "risk": "normal",
-        "check": "service.service.get",
-        "asks": {
-            "en": ("put the second picture on the manicure service", "use that drawing as the beard trim's photo"),
-            "es": ("ponle al tinte la foto que me has propuesto", "usa la segunda imagen para el servicio de manicura"),
-        },
-    },
+    confirm=Confirm(check="service.service.get"),
 )
 def set_image(ctx: OperationContext, data: ServiceImageIn) -> dict:
     """Sets the image a service shows: one of ERPlora's shared library by its reference (catalog:<folder>/<name>), or
@@ -57,11 +48,7 @@ def set_image(ctx: OperationContext, data: ServiceImageIn) -> dict:
     input=ServiceImageUploadIn,
     output=ServiceOut,
     expose_api=True,
-    ai={
-        "description": "Not an assistant tool (it takes the photo the person picks in the service's form): keeps a "
-        "photo of the service, a JPG, PNG or WebP of 2 MB at most, as its image.",
-        "risk": "normal",
-    },
+    not_for_models="system",
 )
 def upload_image(ctx: OperationContext, data: ServiceImageUploadIn) -> dict:
     """Keeps a photo of the service, a JPG, PNG or WebP of 2 MB at most, as its image.
