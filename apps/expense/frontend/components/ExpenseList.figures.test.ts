@@ -5,7 +5,7 @@ import { DataTable, type DataTableColumn, StatStrip } from '@erplora/ui/componen
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import { flush, mountExpense } from '../__tests__/mount-expense';
+import { flush, mountExpense, onListDay } from '../__tests__/mount-expense';
 import ExpenseList from './ExpenseList.vue';
 
 async function setup(path = '/expense/expenses', locale: 'en' | 'es' = 'en') {
@@ -24,6 +24,8 @@ async function setup(path = '/expense/expenses', locale: 'en' | 'es' = 'en') {
 }
 
 describe('ExpenseList figures', () => {
+  onListDay();
+
   it('add up the list with its search, filters and period, never its status, order or page', async () => {
     const s = await setup('/expense/expenses?status=to_review&search=luz&paid=false');
     expect(s.params('expense.expense.totals')).toEqual([{ search: 'luz', paid: false, date_from: '2026-12-01', date_to: '2026-12-31' }]);
