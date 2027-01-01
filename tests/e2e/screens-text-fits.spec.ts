@@ -34,8 +34,8 @@ import { playedTurn, says } from './played-turn';
 import { askNotebook, newNotebook } from './reports-blocks';
 import { A } from './stack';
 import { settled } from './still';
-import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
-import { DECLARED, DECLARED_SHEETS } from './text-fits-declared';
+import { againstDeclared, againstDeclaredWindows, type DeclaredCut, type SeenCut } from './declared-cuts';
+import { DECLARED, DECLARED_RECORDS, DECLARED_SHEETS } from './text-fits-declared';
 import { appOf, hubApps, measuredApps, recordScreensAmong, registeredRoutes, screensAmong, withoutSample } from './journey-screens';
 import { measureInOneFont } from './one-font';
 import { cutTexts } from './text-cut';
@@ -191,7 +191,8 @@ for (const language of LANGUAGES) {
     const unsampled = withoutSample(records, sampled.map((record) => record.address));
     expect(unsampled, 'screens of one record with no record of the seed to open (text-fits-seed.ts)').toEqual([]);
     test.skip(!sampled.length, 'none of the apps measured has a screen of one record');
-    expect((await recordCuts(sampled, NIGHT_SIZES)).map(described), 'texts cut').toEqual([]);
+    const { undeclared } = againstDeclaredWindows(await recordCuts(sampled, NIGHT_SIZES), DECLARED_RECORDS);
+    expect(undeclared.map(described), 'texts cut').toEqual([]);
   });
 }
 

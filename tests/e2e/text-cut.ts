@@ -238,9 +238,15 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
   };
   /** The widest a table's column grows: a text longer than it, a description or a message, the table shortens. */
   const columnMaxPx = 20 * parseFloat(style(document.documentElement).fontSize);
-  /** Whether `rects` are a table's text that its column shows whole, or puts under the row: one up to its widest. */
-  const tableShows = (node: Text, rects: DOMRect[]): boolean =>
-    !!node.parentElement?.closest('tr > [data-column]') && Math.max(...rects.map((r) => r.right)) - Math.min(...rects.map((r) => r.left)) <= columnMaxPx;
+  /** Whether `node` is of a table's text, all that `box` cuts, that its column shows whole, or puts under the row: one up
+   *  to its widest. */
+  const tableShows = (node: Text, box: Element): boolean => {
+    if (!node.parentElement?.closest('tr > [data-column]')) return false;
+    const range = document.createRange();
+    range.selectNodeContents(box);
+    const rects = rectsOf(range);
+    return Math.max(...rects.map((r) => r.right)) - Math.min(...rects.map((r) => r.left)) <= columnMaxPx;
+  };
   /** Whether `node` is the bar's title beside a button that shows words at the end of the bar, out of its «⋮»: letters
    *  painted on it, not its name for screen readers nor a count such as the bell's. */
   const besideWords = (node: Text): boolean => {
@@ -254,8 +260,8 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
   /** Whether a text that ends in «…» is given whole: a title around it where it is shortened on purpose, or it is the
    *  value an ion-select shows. Never what must show whole there, a table's text its column shows whole, nor the bar's
    *  title beside buttons with words. */
-  const readable = (node: Text, text: string, rects: DOMRect[]): boolean => {
-    if ((whole && node.parentElement?.closest(whole)) || tableShows(node, rects) || besideWords(node)) return false;
+  const readable = (node: Text, text: string, box: Element): boolean => {
+    if ((whole && node.parentElement?.closest(whole)) || tableShows(node, box) || besideWords(node)) return false;
     const byTitle = !!node.parentElement?.closest(`${titled}, tr > [data-column]`);
     for (let el = above(node); el; el = above(el)) {
       if (byTitle && words(el.getAttribute('title') ?? '').includes(text)) return true;
@@ -311,7 +317,7 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
     if (!cut) return;
     const text = words(node.textContent ?? '');
     const dots = shortened(node, cut);
-    if (dots && readable(node, text, rects) && !tableCouldShow(node, rects, cut.box)) return;
+    if (dots && readable(node, text, cut.box) && !tableCouldShow(node, rects, cut.box)) return;
     note({ kind: dots ? 'ellipsis' : 'cut', box: pathOf(cut.box), text });
   };
   /** Whether this browser breaks `word` at its syllables with a hyphen in the language of `block`. */

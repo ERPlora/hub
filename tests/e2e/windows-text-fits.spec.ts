@@ -10,11 +10,12 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
-import type { SeenCut } from './declared-cuts';
+import { againstDeclaredWindows, type DeclaredWindow, type SeenCut } from './declared-cuts';
 import { appOf, hubApps, measuredApps, registeredRoutes, screensAmong } from './journey-screens';
 import { signedInSpanish } from './login';
 import { A } from './stack';
 import { measureInOneFont } from './one-font';
+import { DECLARED_WINDOWS } from './text-fits-declared';
 import { assistantClosed, chosenCuts, described, freshPage, LANGUAGES, measured, onDesk, pageSpeaking, STEP_MS, WINDOW_MS } from './text-fits-measure';
 import { brought, buttonHooks, buttonOpeners, editOpeners, entryOpeners, listOpeners, type Opener } from './text-fits-openers';
 import type { RecordScreen } from './text-fits-records';
@@ -93,11 +94,19 @@ async function windowCuts(screen: RecordScreen, openersOf: (page: Page) => Promi
   return onceEach(seen);
 }
 
-/** Fails with the texts cut in the windows of `screen`, or with what stopped them, and lets the walk go on: one screen
- *  hides none of the others. */
-async function windowsRead(screen: RecordScreen, openersOf: (page: Page) => Promise<Opener[]>): Promise<void> {
-  const seen = await windowCuts(screen, openersOf).then((cuts) => cuts.map(described), (error: unknown) => [`${screen.screen}: ${String(error)}`]);
-  expect.soft(seen, `texts cut in the windows of ${screen.screen}`).toEqual([]);
+/** Fails with the texts cut in the windows of `screen` that no line of `declared` waits for, or with what stopped them, and
+ *  lets the walk go on: one screen hides none of the others. All it saw, for the lines whose cut no longer shows. */
+async function windowsRead(screen: RecordScreen, openersOf: (page: Page) => Promise<Opener[]>, declared: readonly DeclaredWindow[]): Promise<SeenCut[]> {
+  let cuts: SeenCut[] = [];
+  let stopped: string[] = [];
+  try {
+    cuts = await windowCuts(screen, openersOf);
+  } catch (error) {
+    stopped = [`${screen.screen}: ${String(error)}`];
+  }
+  const undeclared = againstDeclaredWindows(cuts, declared).undeclared.map(described);
+  expect.soft([...undeclared, ...stopped], `texts cut in the windows of ${screen.screen}`).toEqual([]);
+  return cuts;
 }
 
 for (const language of LANGUAGES) {
@@ -106,7 +115,13 @@ for (const language of LANGUAGES) {
     page = await pageSpeaking(page, language.code);
     const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), MEASURED);
     test.setTimeout(300_000 + 30_000 * screens.length);
-    for (const screen of screens) await windowsRead({ screen, address: addressOf(screen) }, listOpeners);
+    const declared = DECLARED_WINDOWS[language.code];
+    const seen: SeenCut[] = [];
+    for (const screen of screens) seen.push(...(await windowsRead({ screen, address: addressOf(screen) }, listOpeners, declared)));
+    // Only with every app walked: the lines are of the lists of several.
+    if (MEASURED.length < hubApps().length) return;
+    const gone = againstDeclaredWindows(seen, declared).gone.map(({ window, kind, box, issue }) => `${window} · ${kind} · ${box} · ${issue}`);
+    expect.soft(gone, 'declared cuts no longer seen: their issue is fixed, remove their line from text-fits-declared.ts').toEqual([]);
   });
 
   test(`every window the screen of one record opens, with its buttons and its lists, reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and with the interface at 120 %`, async () => {
@@ -121,9 +136,9 @@ for (const language of LANGUAGES) {
     // The bar's own windows («My apps», the help, the notices) are the same on every screen: opened once, from the start.
     await screenOpened(HOME);
     const common = await buttonHooks(page);
-    if (MEASURED.includes('base')) await windowsRead(HOME, buttonOpeners);
+    if (MEASURED.includes('base')) await windowsRead(HOME, buttonOpeners, []);
     for (const record of records) {
-      await windowsRead(record, async (on) => [...(await listOpeners(on)), ...(await buttonOpeners(on, common))]);
+      await windowsRead(record, async (on) => [...(await listOpeners(on)), ...(await buttonOpeners(on, common))], DECLARED_WINDOWS[language.code]);
     }
   });
 }

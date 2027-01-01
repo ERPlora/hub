@@ -167,6 +167,14 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, card(360), '.appointment')).toEqual([]);
   });
 
+  // A code inside a text is a text of its own, kept whole (TextWithCodes): the cell is shortened for what it says in all.
+  test('e2e-text-cut: a description a table shortens is right where its «…» falls on a code in it; a short text with one is not', async ({ page }) => {
+    const cell = (before: string, width: number) =>
+      `<table><tr><td data-column="what" title="${before} FACT-2026-000003."><div class="text" style="width: ${width}px; ${NOWRAP}; text-overflow: ellipsis">${before} <span>FACT-2026-000003</span>.</div></td></tr></table>`;
+    expect(await pageOf(page, cell('Se ha corregido el registro de la venta a la que sustituye', 480)), 'longer than a column grows').toEqual([]);
+    expect((await pageOf(page, cell('Anulación de', 150))).map(({ text }) => text), 'a column shows it whole').toContain('FACT-2026-000003');
+  });
+
   // hub#5437: «Ajustar la propina de 20261231-» with «0005» alone below: a line may break after any hyphen.
   test('e2e-text-cut: a number or a code broken at its hyphen is split; whole on the next line, in words or in a long name, it is not', async ({ page }) => {
     const box = (width: number, text: string) => `<div class="head" style="width: ${width}px">${text}</div>`;
