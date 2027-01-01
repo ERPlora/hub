@@ -201,7 +201,6 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   }
 
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
-    ...(catalog ? [findTool(client)] : []),
     { ...DESCRIBE, ...(catalog ? { description: CONTRACTS_TOLD.tool } : {}), run: async (args) => described(client, args) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
     { ...writeTool(t), run: async (args, _signal, call) => written(client, args, call) },
@@ -217,6 +216,6 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
       const said = { told: catalog ? CONTRACTS_TOLD.rule : undefined, person: await reach.told(client) };
       return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), said), index, operations };
     },
-    tools: (client) => [...hubTools(client), ...screen.tools()],
+    tools: (client) => [...hubTools(client), ...(catalog ? [findTool(client)] : []), ...screen.tools()],
   };
 }
