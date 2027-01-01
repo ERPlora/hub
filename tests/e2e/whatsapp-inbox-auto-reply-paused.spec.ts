@@ -4,6 +4,7 @@
 // takes the notice away; what the customer writes meanwhile is not handed to it. In three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
+import { agentAtRest, agentInThePlan } from './agent-at-work';
 import { capture } from './captures';
 import { appsOnForTheFile } from './local-owner-apps';
 import { FLEET_SIZES, shown } from './page-on-view';
@@ -24,10 +25,12 @@ test.beforeAll(() => {
   keepPhoto();
   cleanUp();
   pushChannel({ status: 'connected' });
+  agentInThePlan();
 });
 
 test.afterAll(() => {
   cleanUp();
+  agentAtRest();
   restorePhoto();
 });
 

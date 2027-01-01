@@ -27,7 +27,7 @@ from apps.flow.queries.reasons import ASSISTANT_GONE_KEY
 from apps.flow.schemas.assistant_steps import AssistantRoundIn, AssistantRoundOut, ClaimAssistantOut, RecordAssistantIn
 from apps.flow.schemas.fields import DueOut
 from apps.flow.schemas.runs import RunRefIn
-from base import assistant as hub_assistant
+from base import cards
 from base.agent_plan import agent_plan
 
 from . import agent_task, assistant_waiting
@@ -177,7 +177,7 @@ def _propose(run: FlowRun, step: dict, op: Operation, said: str, now: dt.datetim
         run=run,
         flow=run.flow,
         step_id=f"{step['id']}:{Question.objects.filter(run=run).count() + 1}",
-        title=(str(ASSISTANT_WANTS) % {"app": hub_assistant.cards.app_name(op)})[:300],
+        title=(str(ASSISTANT_WANTS) % {"app": cards.app_name(op)})[:300],
         details=_plain(said)[:2000],
         role="",
         on_no="stop",

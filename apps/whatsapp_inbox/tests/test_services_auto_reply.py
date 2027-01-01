@@ -10,7 +10,7 @@ from live.errors import Conflict, PermissionDenied
 from apps.inventory.models import Category, Product, ProductCategory
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, NOW, A, connect, conv, ctx_for, events, ready, receive, run, send
-from base.assistant import on_behalf
+from base.ai import on_behalf
 
 pytestmark = HUB_DB
 

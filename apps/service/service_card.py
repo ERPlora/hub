@@ -6,7 +6,7 @@ from live import assistant as shared
 from live.context import OperationContext
 from live.operations import get
 
-from base.assistant import card_order
+from base.cards import card_order
 
 FIRST = ("name", "price", "duration_minutes")
 SETTINGS = "service.settings.get"

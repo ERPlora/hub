@@ -1379,7 +1379,7 @@ Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tien
   Ajustes.
 - `Settings` (una fila por negocio como mucho; sin ella, los valores de fábrica): si los mensajes salen firmados
   (`sign_messages`, F40; migración `0018`). La firma la pone `message.send` al guardar el mensaje, solo en un texto y solo
-  si quien llama es una persona y no el asistente en su nombre (`base.assistant.on_behalf`). Y si el agente contesta solo
+  si quien llama es una persona y no el asistente en su nombre (`base.ai.on_behalf`). Y si el agente contesta solo
   (`auto_reply`, encendido de fábrica; F14).
 - `Conversation`: número E.164 (`phone`, único entre las no borradas), nombre de WhatsApp y su forma
   para buscar (`contact_search`: sin mayúsculas, tildes, emojis ni espacios de más), ficha

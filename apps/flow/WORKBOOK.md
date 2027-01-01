@@ -737,6 +737,8 @@ Pasos:
    por su código («Llamar a api.example.com: No ha podido llegar…»). Una llamada a otro sistema o una petición
    al agente dice «Llamando a…» mientras sigue y, en cuanto acaba, solo cómo fue. Lo que contestó el agente se
    lee con su formato, como en su panel: tablas, listas y citas.
+   Cada paso se nombra tal como era cuando corrió esa ejecución: cambiar, quitar o sustituir después un paso no cambia
+   cómo lo cuentan las ejecuciones anteriores.
 4. Una parada por error dice qué pasó y, debajo y una sola vez, qué hacer, en tu idioma aunque la
    automatización se guardara en otro («Ha intentado hacer algo que no le has permitido («Crear una
    tarea»).» y «Abre Permisos y concédele lo que necesita.»), con la acción nombrada
@@ -1701,7 +1703,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   vacío (`queries.pinned.fixed_value`: `None` o texto en blanco, la misma regla en «Probar») → `flow.pinned_empty` al
   modelo y `assistant_pinned_empty` en el log, sin proponer ni ejecutar. «Probar» devuelve `pinned` por paso
   (`PinnedOut`: `filled`, `empty` o `unknown` si lee un paso que no corre en la prueba), cada `filled` con `said`,
-  el dato de `base.assistant.cards.card` (la tarjeta de FLOW-F29) leído con el `ctx` de quien prueba: `null` si la tarjeta
+  el dato de `base.cards.card` (la tarjeta de FLOW-F29) leído con el `ctx` de quien prueba: `null` si la tarjeta
   lo deja fuera (`_LEFT_OUT`), y entonces `TestPanel.vue` no lo pinta; los demás, con `fieldText` de base. Un importe
   lleva la moneda del negocio en su `money` (la pone el servidor), para que abrir la pestaña no abra una lectura viva
   más (reabriría el flujo de la página). Otro nombre o un dato anidado los rechaza `extra="forbid"` de la entrada. Mercado: Zapier
@@ -1758,7 +1760,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
 - **Los datos del cambio que espera un sí**:
   `_propose` guarda en `Question.details` solo lo que dijo el agente; `flow.question.list` añade `fields` con
   `queries.questions.question_row`, que lee con `queries.questions.proposal_of` la propuesta que el paso `assistant` guarda en `run.outputs["_turn"]` (una a
-  la vez, la misma que hace `_make_proposal` tras el sí) y la pasa por `base.assistant.cards.card` con el `ctx` de quien
+  la vez, la misma que hace `_make_proposal` tras el sí) y la pasa por `base.cards.card` con el `ctx` de quien
   lee: fechas en su idioma y a la hora del negocio, listas cerradas por su etiqueta y registros por la lectura de
   su marca `refers`, ejecutada como esa persona (si no puede leerlo, el dato no sale). La pantalla los pinta con
   `fieldLines` del chat compartido (`@erplora/ui/components`), como la tarjeta del chat, sin los vacíos y con la

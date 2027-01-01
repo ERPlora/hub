@@ -11,6 +11,7 @@ from live.operations import Operation, registry
 from ninja import Field, Schema
 
 from base import assistant
+from base import cards
 from base.models import Hub
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.card_values import ADMIN, VisitIn, ctx, values, writes
@@ -76,7 +77,7 @@ def test_an_amount_its_schema_marks_is_money_whatever_its_words_at_any_depth(lan
     money the screen writes in the business's currency, the same inside an object or a list as on top (the server
     never words it: «1,50 PLN» beside «15,00 zł»). A whole number that is no amount stays as sent."""
     Hub.objects.update_or_create(slug=A.key, defaults={"name": "Bar A", "country": country})
-    card = assistant.cards.card(priced(), PRICED_ARGUMENTS, language, ctx=ctx(language=language))
+    card = cards.card(priced(), PRICED_ARGUMENTS, language, ctx=ctx(language=language))
     shown = {field["name"]: (field["kind"], field["value"]) for field in card["fields"]}
     assert shown == {
         "price": ("money", 1500),
@@ -95,7 +96,7 @@ class WordsOnlyIn(Schema):
 def test_words_alone_make_no_amount_its_mark_does():
     """The words of a description are for the model, and rewriting them changes nothing of the card: the mark says an
     amount. Every amount the assistant shows or fills carries its mark (the ratchet below)."""
-    card = assistant.cards.card(priced(WordsOnlyIn), {"price": 1500, "rate": 1250}, "es")
+    card = cards.card(priced(WordsOnlyIn), {"price": 1500, "rate": 1250}, "es")
     assert [(field["name"], field["kind"]) for field in card["fields"]] == [("price", "text"), ("rate", "text")]
 
 
@@ -117,7 +118,7 @@ def test_a_name_in_cents_alone_makes_no_amount_its_mark_does():
     amount, on top and inside an object or a list: the rest stays as sent."""
     Hub.objects.update_or_create(slug=A.key, defaults={"name": "Bar A", "country": "ES"})
     arguments = {"total_cents": 1500, "line": {"text": "Café", "unit_cents": 150}, "lines": [{"text": "Té", "unit_cents": 1200}]}
-    card = assistant.cards.card(priced(NamedCentsIn), arguments, "es", ctx=ctx(language="es"))
+    card = cards.card(priced(NamedCentsIn), arguments, "es", ctx=ctx(language="es"))
     shown = {field["name"]: (field["kind"], field["value"]) for field in card["fields"]}
     assert shown == {
         "total_cents": ("text", 1500),
@@ -146,7 +147,7 @@ def test_an_amount_inside_a_datum_of_a_preview_is_said_in_the_currency_its_read_
     write = declaring({"operation": read.name, "fields": ["totals"]})
     monkeypatch.setitem(registry, read.name, read)
     monkeypatch.setitem(registry, write.name, write)
-    failure, fields = assistant.cards.preview(ctx({*ADMIN, "demo.view", "demo.manage"}, language="en"), write, {"id": "7"})
+    failure, fields = cards.preview(ctx({*ADMIN, "demo.view", "demo.manage"}, language="en"), write, {"id": "7"})
     assert failure is None
     assert [(field["name"], field["kind"], field["value"]) for field in fields] == [
         ("totals", "object", {"due": amount(1200, USD), "note": "R1"})
@@ -183,7 +184,7 @@ class PaidIn(Schema):
 
 def paid(arguments: dict, language: str = "es") -> dict:
     """The card of a payment of 15.00 with a line of 1.50 and ``arguments``, read as the person: its data by name."""
-    card = assistant.cards.card(
+    card = cards.card(
         priced(PaidIn), {"amount": 1500, "line": {"text": "Café", "unit_price": 150}, **arguments}, language, ctx=ctx(language=language)
     )
     return {field["name"]: {key: value for key, value in field.items() if key != "label"} for field in card["fields"]}
@@ -247,7 +248,7 @@ class PaidLinesIn(Schema):
 def test_inside_an_object_the_currency_it_names_is_the_one_of_its_amounts():
     Hub.objects.update_or_create(slug=A.key, defaults={"name": "Bar A", "country": "ES"})
     line = {"text": "Café", "unit_price": 150, "currency": "USD"}
-    card = assistant.cards.card(priced(PaidLinesIn), {"line": line, "lines": [line, {**line, "currency": ""}]}, "en", ctx=ctx(language="en"))
+    card = cards.card(priced(PaidLinesIn), {"line": line, "lines": [line, {**line, "currency": ""}]}, "en", ctx=ctx(language="en"))
     assert values(card) == {
         "line": {"text": "Café", "unit_price": amount(150, USD), "currency": "USD"},
         "lines": [{"text": "Café", "unit_price": amount(150, USD), "currency": "USD"}, {"text": "Café", "unit_price": amount(150), "currency": ""}],
@@ -324,7 +325,7 @@ WRITER = {*ADMIN, "demo.view", "demo.manage"}
 
 
 def entered(arguments: dict, permissions=WRITER, *, person: bool = True) -> dict:
-    card = assistant.cards.card(priced(LedgerEntryIn), arguments, "es", ctx=ctx(permissions) if person else None)
+    card = cards.card(priced(LedgerEntryIn), arguments, "es", ctx=ctx(permissions) if person else None)
     return {field["name"]: {key: value for key, value in field.items() if key != "label"} for field in card["fields"]}
 
 

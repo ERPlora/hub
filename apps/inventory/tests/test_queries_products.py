@@ -83,6 +83,7 @@ def test_a_row_has_everything_the_screen_and_the_form_show(general):
         # No image yet, so the till shows its initials.
         "image": "",
         "image_url": "",
+        "field_values": {},
     }
 
 

@@ -1,7 +1,7 @@
 // Types of apps/flow/schemas/runs.py for the SDK; what they follow, in ./fields.ts.
 import type { Page } from '../../../../frontend/sdk-types';
 import type { QuestionRole, RunStatus, TriggerKind } from './fields';
-import type { Operator, StepKind } from './document';
+import type { Operator, Step, StepKind } from './document';
 import type { FlowRefIn } from './flows';
 
 export interface RunIn extends FlowRefIn {
@@ -73,6 +73,8 @@ export interface RunOut {
   input: Record<string, unknown>;
   step_index: number;
   steps_total: number;
+  /** Its steps as they were when it started: the ones its log names, even after the automation changes. */
+  steps: Step[];
   log: LogEntry[];
   error_code: string;
   error_message: string;

@@ -7,7 +7,7 @@ from live.assistant import NAMED
 from live.context import OperationContext
 
 from apps.invoice.queries.documents import percent
-from base.assistant.card_order import put_first
+from base.cards.card_order import put_first
 
 
 def lines(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:

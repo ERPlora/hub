@@ -511,7 +511,6 @@ function onResumed(run: RunOut): void {
         <HistoryPanel
           v-if="flow"
           :flow-id="flow.id"
-          :steps="doc.steps"
           :catalog="catalog"
           @resumed="onResumed"
         />

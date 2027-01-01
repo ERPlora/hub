@@ -24,6 +24,7 @@ from apps.website.tests.test_choices import editor_words
 from apps.website.tests.conftest import products_catalog, services_catalog, source_off  # noqa: F401 (fixtures)
 from apps.website.tests.test_services import png_bytes, save as save_draft, upload
 from base import assistant
+from base import cards
 from base.tests.test_assistant import technical_names
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID
@@ -45,12 +46,12 @@ def a_save(content: dict | None = None, palette: str = "ocean", mode: str = "aut
 
 def said(arguments: dict, language: str = "en", ctx=None) -> dict:
     """Each datum of the card of the save, in words."""
-    card = assistant.cards._card_details(get(SAVE), arguments, language, ctx or ctx_for())
+    card = cards._card_details(get(SAVE), arguments, language, ctx or ctx_for())
     return {field["name"]: field["value"] for field in card["fields"]}
 
 
 def summary(arguments: dict, language: str = "en") -> dict:
-    card = assistant.cards.card(get(SAVE), arguments, language, ctx_for())
+    card = cards.card(get(SAVE), arguments, language, ctx_for())
     return {field["name"]: field["value"] for field in card["fields"]}
 
 
@@ -182,7 +183,7 @@ def test_no_datum_of_a_write_of_the_website_reaches_a_spanish_card_by_its_techni
     and unpublish send none."""
     assert [op.name for op in website_writes()] == [SAVE, "website.site.publish", "website.site.unpublish"]
     assert technical_names(website_writes()) == {}
-    card = assistant.cards._card_details(get(SAVE), a_save(), "es", ctx_for())
+    card = cards._card_details(get(SAVE), a_save(), "es", ctx_for())
     assert [field["label"] for field in card["fields"]] == ["Plantilla", "Tema", "Contenido"]
 
 
@@ -190,7 +191,7 @@ def test_each_datum_of_the_save_is_titled_by_the_website_s_own_catalog_not_anoth
     """The predicate ``technical_names()`` cannot see (hub#927's review): «template» is translated by base and the
     WhatsApp inbox too, so a title the website forgot would still reach a Spanish card. Each one is in its own."""
     own = gettext.translation("django", localedir=Path(settings.BASE_DIR) / "apps/website/locale", languages=["es"])
-    card = assistant.cards._card_details(get(SAVE), a_save(), "es", ctx_for())
+    card = cards._card_details(get(SAVE), a_save(), "es", ctx_for())
     for field in card["fields"]:
         with translation.override("en"):
             msgid = str(Site._meta.get_field(field["name"]).verbose_name)

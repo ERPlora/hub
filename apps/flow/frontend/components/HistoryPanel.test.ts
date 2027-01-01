@@ -32,6 +32,7 @@ const run = (id: string, over: Partial<RunOut> = {}): RunOut => ({
   input: {},
   step_index: 1,
   steps_total: 1,
+  steps: STEPS,
   log: [{ step: 's1', kind: 'command', operation: 'task.task.create', outcome: 'done', at: '2026-10-15T10:00:00+02:00' }],
   error_code: '',
   error_message: '',
@@ -53,10 +54,17 @@ const FAILED = run('r2', {
 });
 
 async function setup(rows: RunOut[], failed = 0, total = rows.length) {
-  const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', steps: STEPS, catalog: CATALOG } });
+  const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', catalog: CATALOG } });
   await m.live();
   await m.result(OP, { rows, total, limit: 20, offset: 0, failed });
   return m;
+}
+
+/** The lines of `row`, a run stopped by an error, opened in the History. */
+async function openedLines(row: RunOut) {
+  const m = await setup([row], 1);
+  await click(m.find(`flow-run-toggle-${row.id}`).element);
+  return { m, lines: m.find(`flow-run-steps-${row.id}`).findAll('li').map((line) => line.text()) };
 }
 
 /** The owner presses «Resume» on the run stopped by an error (`r2`) and says yes; the server answers `answer`. */
@@ -71,7 +79,7 @@ async function resumeAnswered(answer: [number, unknown]) {
 
 describe('HistoryPanel', () => {
   it('says «Loading…» as a status until the first runs are in, with the one LoadingNote of flow (hub#969)', async () => {
-    const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', steps: STEPS, catalog: CATALOG } });
+    const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', catalog: CATALOG } });
     await m.live();
     expect(m.find('flow-history-loading').text()).toBe('Loading…');
     expect(m.find('flow-history-loading').attributes('role')).toBe('status');
@@ -86,7 +94,7 @@ describe('HistoryPanel', () => {
   });
 
   it('a history that could not be read says the screen\'s sentence when the server did not word it', async () => {
-    const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', steps: STEPS, catalog: CATALOG } });
+    const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', catalog: CATALOG } });
     const call = await m.live();
     call.push(errorFrame(m.subId(OP, { flow_id: 'f1' }), 'internal_error'));
     await settle();
@@ -95,7 +103,7 @@ describe('HistoryPanel', () => {
   });
 
   it('a refusal the server worded is shown as it came', async () => {
-    const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', steps: STEPS, catalog: CATALOG } });
+    const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', catalog: CATALOG } });
     const call = await m.live();
     call.push(errorFrame(m.subId(OP, { flow_id: 'f1' }), 'permission_denied'));
     await settle();
@@ -149,9 +157,10 @@ describe('HistoryPanel', () => {
     const stopped = run('r5', {
       status: 'stopped',
       event_name: received,
+      steps: [{ id: 's1', kind: 'condition', when: { 'input.direction': { eq: 'inbound' } } }],
       log: [{ step: 's1', kind: 'condition', outcome: 'stopped', at: '2026-10-15T10:00:00+02:00', failed: [{ path: 'input.direction', op: 'eq', value: 'inbound' }] }],
     });
-    const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', steps: [{ id: 's1', kind: 'condition', when: { 'input.direction': { eq: 'inbound' } } }], catalog } });
+    const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', catalog } });
     await m.live();
     await m.result(OP, { rows: [stopped], total: 1, limit: 20, offset: 0, failed: 0 });
     await click(m.find('flow-run-toggle-r5').element);
@@ -201,18 +210,28 @@ describe('HistoryPanel', () => {
       status: 'failed',
       error_code: 'flow.http_unreachable',
       error_message: why,
+      steps: [call],
       log: [
         { step: 's4', kind: 'http', outcome: 'calling', host: 'qa.invalid', at },
         { step: 's4', kind: 'http', outcome: 'failed', at, error: { code: 'flow.http_unreachable', message: why } },
       ],
     });
-    const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', steps: [call], catalog: CATALOG } });
-    await m.live();
-    await m.result(OP, { rows: [failed], total: 1, limit: 20, offset: 0, failed: 1 });
-    await click(m.find('flow-run-toggle-r4').element);
-    const lines = m.find('flow-run-steps-r4').findAll('li').map((line) => line.text());
+    const { m, lines } = await openedLines(failed);
     expect(lines).toEqual([`Call qa.invalid: ${why}`]);
     expect(internalCodesIn(screenText(m.find('flow-run-r4')), catalogNames(CATALOG))).toEqual([]);
+  });
+
+  it('names the steps of a run by the ones it ran, never by the automation’s steps of now (hub#5539)', async () => {
+    const call: Step = { id: 's4', kind: 'http', method: 'POST', url: 'https://example.invalid/', headers: {}, body: '', timeout: 5 };
+    const why = 'It could not reach “example.invalid”.';
+    const failed = run('r6', {
+      status: 'failed',
+      error_code: 'flow.http_unreachable',
+      error_message: why,
+      steps: [call],
+      log: [{ step: 's4', kind: 'http', outcome: 'failed', at: '2026-10-15T10:00:00+02:00', error: { code: 'flow.http_unreachable', message: why } }],
+    });
+    expect((await openedLines(failed)).lines).toEqual([`Call example.invalid: ${why}`]);
   });
 
   it('copies its reference for support', async () => {

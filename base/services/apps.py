@@ -233,7 +233,7 @@ def _disable_card(ctx: OperationContext, arguments: dict, fields: list[dict]) ->
     permission=ADMINISTER_HUB,
     input=AppChangeIn,
     output=AppChangeOut,
-    # A dict, not AI(...): AI has no ``check`` (base.assistant.cards.check_of), the read run before the card (hub#542).
+    # A dict, not AI(...): AI has no ``check`` (base.cards.check_of), the read run before the card (hub#542).
     ai={
         "description": "Turns on one of this business's apps (by its name as the person says it, or its id), with the "
         "apps it needs, which come along: it shows in the menu and can be used, with the data it had. Refused when the "
@@ -347,7 +347,7 @@ def _unchanged(hub: Hub | None, label: str, row: activation.Activation) -> dict:
     permission=ADMINISTER_HUB,
     input=AppChangeIn,
     output=AppChangeOut,
-    # A dict, not AI(...): AI has no ``check`` (base.assistant.cards.check_of), the read run before the card (hub#542).
+    # A dict, not AI(...): AI has no ``check`` (base.cards.check_of), the read run before the card (hub#542).
     ai={
         "description": "Turns off one of this business's apps (by its name as the person says it, or its id): it "
         "leaves everyone's menu and its screens stop opening; the apps that came along only with it go off too. Nothing "
@@ -417,7 +417,7 @@ def _disable(ctx: OperationContext, data: AppChangeIn) -> dict:
     permission=ADMINISTER_HUB,
     input=AppChangeIn,
     output=AppChangeOut,
-    # A dict, not AI(...): AI has no ``check`` (base.assistant.cards.check_of), the read run before the card (hub#542, hub#539).
+    # A dict, not AI(...): AI has no ``check`` (base.cards.check_of), the read run before the card (hub#542, hub#539).
     ai={
         "description": "Tries again to set up one of this business's apps that could not be turned on (its state "
         "`failed` in base.app.list; by its name as the person says it, or its id), with what it needs that failed too: "

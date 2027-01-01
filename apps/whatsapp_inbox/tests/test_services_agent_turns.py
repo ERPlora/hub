@@ -30,7 +30,7 @@ from apps.whatsapp_inbox.tests.agent_talk import (
     writes,
 )
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, A, connect, ctx_for, receive, run, send, system
-from base.assistant import on_behalf
+from base.ai import on_behalf
 from base.tests.agent_turns import offered, put_to_work, said, wants, words
 
 pytestmark = HUB_DB_COMMITTED

@@ -315,8 +315,8 @@ class Night:
         graph = run(["node", "tests/e2e/whatsapp-graph.ts", str(self.hub_port), f"http://localhost:{self.saas_port}"],
                     self.hub_wt, stdout=subprocess.PIPE, text=True)
         if graph.returncode != 0:
-            say("whatsapp-graph.ts failed: the SaaS starts without Meta's proxy and the WhatsApp specs will say what is"
-                " missing")
+            say("whatsapp-graph.ts failed: the SaaS starts without Meta's proxy and the e2e's start stops the run before"
+                " its first spec, naming what is missing")
         proxy = assignments(graph.stdout) if graph.returncode == 0 else {}
         if not (self.start_fake_mail()
                 and self.start_server(self.saas_wt, f"{self.folder}/saas.log", {**self.saas_env, **proxy})

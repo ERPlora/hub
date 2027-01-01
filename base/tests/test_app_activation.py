@@ -241,11 +241,11 @@ def test_the_states_are_named_in_spanish_as_the_screen_names_them():
 
 
 def test_the_assistants_card_names_the_apps_screen():
-    from base import assistant
+    from base import cards
 
     for name in ("base.app.enable", "base.app.disable"):
-        assert assistant.cards.card(get(name), {"app": "task"}, "es")["app_name"] == "Apps"
-        assert assistant.cards.card(get(name), {"app": "task"}, "en")["app_name"] == "Apps"
+        assert cards.card(get(name), {"app": "task"}, "es")["app_name"] == "Apps"
+        assert cards.card(get(name), {"app": "task"}, "en")["app_name"] == "Apps"
 
 
 def test_the_commands_are_for_who_runs_the_business_and_told_to_the_assistant():
@@ -425,12 +425,12 @@ def test_the_read_is_for_who_sees_the_home_and_told_to_the_assistant():
 @HUB_DB
 def test_the_assistants_card_names_the_app_by_its_name_never_by_its_id():
     """hub#539: the card said «online_booking», and the person confirmed Reservas online asking for Reservas."""
-    from base import assistant
+    from base import cards
 
     set_rows()
 
     def card(name, app, language):
-        shown = assistant.cards.card(get(name), {"app": app}, language, ctx(language=language))
+        shown = cards.card(get(name), {"app": app}, language, ctx(language=language))
         return [(field["name"], field["value"]) for field in shown["fields"]]
 
     assert card("base.app.enable", "online_booking", "es") == [
