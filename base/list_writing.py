@@ -9,7 +9,7 @@ from decimal import Decimal
 from babel.numbers import format_decimal
 from live.list_files import Figure, Moment, Money
 
-from base.assistant.cards import moment
+from base.cards import moment
 from base.business import babel_locale, currency_decimals, currency_symbol, money_text
 
 

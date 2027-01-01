@@ -10,7 +10,7 @@ from live import assistant as shared
 from live.assistant import NAME_OF, REFERS, preview_of, risk
 from live.operations import Operation, registry
 
-from .cards import CURRENCY, _names, active_apps_label, check_of
+from base.cards import CURRENCY, _names, active_apps_label, check_of
 
 # The card's helpers by the names this module reads them by (``live.assistant``'s).
 _is_money = shared.is_money

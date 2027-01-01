@@ -13,7 +13,8 @@ from live.operations import get, registry
 
 from apps.sale.models.orders import OrderLine
 from apps.sale.tests.conftest import HUB_DB, A, ctx_for, run
-from base import activation, assistant
+from base import activation
+from base import cards
 from base.models import Hub
 
 pytestmark = HUB_DB
@@ -23,12 +24,12 @@ ADD = "sale.order.add_line"
 
 def card_values(arguments: dict, language: str = "en", ctx=None) -> list:
     """The values of the card's line, in the order the person reads them («2 · White coffee · 4 (Dining room)»)."""
-    card = assistant.cards.card(get(ADD), arguments, language, ctx or ctx_for(language=language))
+    card = cards.card(get(ADD), arguments, language, ctx or ctx_for(language=language))
     return [field["value"] for field in card["fields"]]
 
 
 def said(arguments: dict, language: str = "en", ctx=None) -> dict:
-    card = assistant.cards.card(get(ADD), arguments, language, ctx or ctx_for(language=language))
+    card = cards.card(get(ADD), arguments, language, ctx or ctx_for(language=language))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 

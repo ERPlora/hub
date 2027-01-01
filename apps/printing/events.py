@@ -60,15 +60,19 @@ JOB_EVENTS = [JOB_QUEUED, JOB_CLAIMED, JOB_PRINTED, JOB_FAILED, JOB_OUTCOME_UNKN
 #: printer»): a device set up (also by printing from it), changed or retired, and a printer switched off or on, or
 #: moved to another function or connection. Never a printer just added: no device reaches it yet.
 COVERAGE_EVENTS = [PRINTER_UPDATED, *DEVICE_EVENTS]
-#: What changes how many jobs of a function wait that no device set up here can print (the bell's «Nothing is
-#: printing»): a job queued (new, retried, back from a device that did not answer, moved off a printer), one failed
-#: back to the queue, one cancelled, and what changes who reaches their printers. Never a claim alone (it only takes
-#: what a device already reaches; setting a device up by printing records its own event), a print, a final failure
-#: of a job a device had, a retry (it records ``queued`` too) nor a prune (it forgets ended jobs only).
-UNATTENDED_EVENTS = [JOB_QUEUED, JOB_FAILED, JOB_CANCELLED, *COVERAGE_EVENTS]
+#: What changes how many jobs of a function wait that nothing prints (the bell's «Nothing is printing»): a job queued
+#: (new, retried, back from a device that did not answer, moved off a printer), one failed back to the queue, one
+#: cancelled, a print (its printer answers again, and so prints what waits on it), one left unknown (no longer tried on
+#: a printer that does not answer), and what changes who reaches their printers. Never a claim alone (it only takes what
+#: a device already reaches, and one tried again on a printer that does not answer still counts; setting a device up by
+#: printing records its own event), a retry (it records ``queued`` too) nor a prune (it forgets ended jobs only).
+UNATTENDED_EVENTS = [JOB_QUEUED, JOB_FAILED, JOB_CANCELLED, JOB_PRINTED, JOB_OUTCOME_UNKNOWN, *COVERAGE_EVENTS]
 #: What changes how many jobs of a function are unknown (the bell's «Check the paper»): one left unknown, and one that
 #: stops being so because a person printed it again or cancelled it, its device confirmed it late or the prune forgot it.
 UNKNOWN_EVENTS = [JOB_OUTCOME_UNKNOWN, JOB_RETRIED, JOB_CANCELLED, JOB_PRINTED, JOB_PRUNED]
+#: What changes how many jobs of a function failed for good (the bell's «Printing failed in “…”»): one that used its
+#: last attempt, and one a person prints again or cancels, or the prune forgets.
+FAILED_EVENTS = [JOB_FAILED, JOB_RETRIED, JOB_CANCELLED, JOB_PRUNED]
 
 #: Event of another app → the operation of this app that reacts to it: none (see above).
 REACTIONS: dict[str, str] = {}

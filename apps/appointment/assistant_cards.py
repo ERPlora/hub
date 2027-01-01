@@ -7,8 +7,8 @@ from live.context import OperationContext
 from pydantic import ValidationError
 
 from apps.appointment.schemas.blocked_times import BlockedTimeCreateIn
-from base.assistant import card_order
-from base.assistant.card_period import period
+from base.cards import card_order
+from base.cards.card_period import period
 
 WHEN = gettext_noop("When")
 #: The service and who does it, after whom and when.

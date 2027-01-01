@@ -20,7 +20,7 @@ from apps.reservation.tests.conftest import (
     set_rules,
     set_week_hours,
 )
-from base.assistant.cards import check_of
+from base.cards import check_of
 
 pytestmark = HUB_DB
 

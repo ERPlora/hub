@@ -7,6 +7,7 @@ from live.assistant import NAMED, resolved
 from live.operations import get, registry
 
 from base import assistant
+from base import cards
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.card_values import ctx
 
@@ -27,7 +28,7 @@ SAID_IN_THEIR_APP_WORDS = {
 
 
 def rows_field(write: str, rows: list, language: str = "es") -> dict:
-    card = assistant.cards.card(get(write), {"rows": rows}, language, ctx({"*"}, language=language))
+    card = cards.card(get(write), {"rows": rows}, language, ctx({"*"}, language=language))
     return next(field for field in card["fields"] if field["name"] == "rows")
 
 
@@ -86,7 +87,7 @@ def test_rows_that_are_no_list_are_said_as_sent():
 @HUB_DB
 def test_the_rest_of_the_card_stays_as_it_was():
     """The rehearsal of a product import still says «Solo revisar: Sí» beside the rows."""
-    card = assistant.cards.card(
+    card = cards.card(
         get("inventory.product.bulk_create"), {"rows": [IMPORTS["inventory.product.bulk_create"]], "dry_run": True}, "es", ctx({"*"})
     )
     assert [(field["label"], field["value"]) for field in card["fields"]] == [
@@ -142,7 +143,7 @@ def test_every_write_of_records_the_person_names_row_by_row_says_each_one():
 
 def batch_field(write: str, rows: list, language: str = "es") -> dict:
     datum = BATCHES[write][0]
-    card = assistant.cards.card(get(write), {datum: rows}, language, ctx({"*"}, language=language))
+    card = cards.card(get(write), {datum: rows}, language, ctx({"*"}, language=language))
     return next(field for field in card["fields"] if field["name"] == datum)
 
 

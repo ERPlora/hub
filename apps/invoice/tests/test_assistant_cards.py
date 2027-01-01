@@ -11,7 +11,7 @@ from live.assistant import NAMED
 from live.operations import get
 
 from apps.invoice.tests.conftest import HUB_DB, ctx_for
-from base import assistant
+from base import cards
 
 PARTY = {"customer_name": "Bodas Sur QA SL", "customer_tax_id": "B24680134", "customer_address": "Calle Alcalá 200"}
 MENUS = {"description": "Menús de cumpleaños privado", "quantity": "30", "unit_price": 2273, "tax_rate": "10"}
@@ -22,7 +22,7 @@ PERCENT = {"en": "{}%", "es": "{} %"}
 
 def lines_of(lines: list[dict], language: str = "en") -> dict:
     ctx = dataclasses.replace(ctx_for(), language=language)
-    card = assistant.cards.card(get("invoice.invoice.create"), {**PARTY, "lines": lines}, language, ctx)
+    card = cards.card(get("invoice.invoice.create"), {**PARTY, "lines": lines}, language, ctx)
     return next(field for field in card["fields"] if field["name"] == "lines")
 
 

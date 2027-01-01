@@ -39,6 +39,7 @@ import { useT } from '../composables/useT';
 import { useUnits } from '../composables/useUnits';
 import { amountFilterErrors, formatMoney, formatQuantity, perUnitPrice, useBusinessMoney } from '../lib/format';
 import { filterParams, filtersInUse, PRICE_ENDS, PRODUCT_STATUSES, type ProductStatus, quantityFilterErrors } from '../lib/productFilters';
+import { useCustomFieldList } from '../../../../base/frontend/lib/custom-field-list';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
@@ -61,6 +62,9 @@ const canImport = computed(() => session.can('inventory.import_product') && sess
 /** The «Not configured» chip of a row: what it says, also its `title` when a narrow column cuts it to «…». */
 const unconfiguredText = computed(() => `${t('inventory.tax.unconfigured')} · ${t('inventory.tax.unconfiguredReason')}`);
 
+/** The business's own fields: searched and filtered with the rest, written in the download, shown in the sheet and the form. */
+const own = useCustomFieldList<Product>('inventory.product');
+
 // ── The list ──────────────────────────────────────────────────────────────────────────────────────
 /** The table's filters (its funnel), as typed: the price in euros. A filter not in use is absent. The table keeps them
  *  in the address, so a link with `?status=needs_tax_setup` (the till's «N articles cannot be sold») opens filtered. */
@@ -68,11 +72,12 @@ const filters = ref<DataTableFilters>({});
 const table = useServerTable<NonNullable<InputOf<'inventory.product.list'>['sort']>>({
   operation: 'inventory.product.list',
   sort: 'name',
-  filters: () => filterParams(filters.value, locale.value, business.value),
+  filters: () => ({ ...filterParams(filters.value, locale.value, business.value), ...own.params(filters.value) }),
 });
 // Only the filters that really apply narrow the list (an amount it cannot read does not).
-table.restart({ narrowed: filtersInUse(filters.value, locale.value, business.value) > 0 });
-watch(filters, (now) => table.restart({ narrowed: filtersInUse(now, locale.value, business.value) > 0 }));
+const narrowed = (now: DataTableFilters): boolean => filtersInUse(now, locale.value, business.value) > 0 || !!own.params(now).field_filters;
+table.restart({ narrowed: narrowed(filters.value) });
+watch(filters, (now) => table.restart({ narrowed: narrowed(now) }));
 
 /** The search, filters and sort of every window of the list; its export and «Analyze» take them too. */
 const { data: result, status: listStatus, pending: listPending, error, refresh } = useLiveList('inventory.product.list', () => table.query.value, () => table.windows.value);
@@ -149,6 +154,7 @@ const columns = computed<DataTableColumn<Product>[]>(() => [
   },
   // The switch the status paints: the download says it beside the status («Sold out» and «No»).
   { key: 'is_active', label: t('inventory.products.active'), exportOnly: true },
+  ...own.columns.value,
 ]);
 
 const isService = (row: Product): boolean => row.product_type === 'service';
@@ -324,6 +330,7 @@ async function importFile(file: File): Promise<void> {
       :importable="canImport"
       :importing="importer.phase.value === 'running'"
       searchable
+      :filter-fields="own.filterFields.value"
       :filter-errors="filterErrors"
       row-clickable
       :rows="rows"
@@ -419,10 +426,12 @@ async function importFile(file: File): Promise<void> {
       :product="editing"
       :units="units"
       :hub-tracks-stock="hubTracksStock"
+      :custom-fields="own.of(editing)"
     />
     <ProductDetailModal
       v-model:open="detailOpen"
       :product="detailed"
+      :custom-fields="own.of(detailed)"
       @stock="openStock"
     />
     <StockModal

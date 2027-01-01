@@ -12,6 +12,7 @@ from live import assistant as shared
 from live.operations import get
 
 from base import assistant
+from base import cards
 from base.models import Membership
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.account_sessions import ACCOUNT_ID, account, ana
@@ -48,7 +49,7 @@ def test_a_message_without_files_reaches_support(client, account):
 
 @pytest.mark.parametrize(("language", "name", "label"), [("en", "Support", "Message"), ("es", "Soporte", "Mensaje")])
 def test_its_card_says_the_message_and_the_screen_the_answer_is_read_on(language, name, label):
-    card = assistant.cards.card(get("base.support.send"), {"text": "La pantalla de cobro se queda colgada"}, language)
+    card = cards.card(get("base.support.send"), {"text": "La pantalla de cobro se queda colgada"}, language)
 
     assert card["app_name"] == name
     assert [(field["label"], field["value"]) for field in card["fields"]] == [
@@ -60,16 +61,16 @@ def test_its_card_says_the_message_and_the_screen_the_answer_is_read_on(language
 def test_a_report_s_card_says_the_user_menu_s_report_a_problem(language, name):
     told = {"subject": "La caja no cuadra", "description": "El total sale dos veces."}
 
-    card = assistant.cards.card(get("base.support.report"), told, language)
+    card = cards.card(get("base.support.report"), told, language)
 
     assert card["app_name"] == name
     assert [field["value"] for field in card["fields"]] == list(told.values())
 
 
 def test_each_receipt_is_named_by_its_own_place():
-    assert assistant.cards.screen(get("base.support.send")) == "support"
-    assert assistant.cards.screen(get("base.support.messages")) == "support"
-    assert assistant.cards.screen(get("base.support.report")) == "report"
+    assert cards.screen(get("base.support.send")) == "support"
+    assert cards.screen(get("base.support.messages")) == "support"
+    assert cards.screen(get("base.support.report")) == "report"
 
 
 def test_no_phrase_asks_for_both():

@@ -14,7 +14,7 @@ from live.operations import Operation, registry
 from ninja import Field, Schema
 from pydantic import ValidationError
 
-from base import assistant
+from base import cards
 from base.schemas.assistant import names
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests import card_values
@@ -81,7 +81,7 @@ def scalar(prop: dict, kind: str | None):
 
 
 def card_of(op: Operation, arguments: dict, language: str = "es") -> dict:
-    return assistant.cards.card(op, arguments, language)
+    return cards.card(op, arguments, language)
 
 
 # ── An amount, never in cents ─────────────────────────────────────────────────────────────────────────────────────────
@@ -317,7 +317,7 @@ def figures_said_as_figures(op: Operation) -> list[str]:
         if "integer" not in {branch.get("type") for branch in datum.get("anyOf") or [datum]}:
             continue
         for figure in {int(said) for said in FIGURE_WORDS.findall(str(datum.get("description", "")))}:
-            shown = [field for field in assistant.cards.card(op, {name: figure}, "es")["fields"] if field["name"] == name]
+            shown = [field for field in cards.card(op, {name: figure}, "es")["fields"] if field["name"] == name]
             if shown and shown[0]["kind"] != "empty" and shown[0]["value"] == figure:
                 found.append(f"{op.name}:{name}={figure}")
     return found
@@ -397,7 +397,7 @@ def fractions_as_sent(op: Operation) -> list[str]:
         if not takes_a_fraction(prop, defs) or refuses(op, name, "5.2"):
             continue
         for language, written in (("es", "5,2"), ("en", "5.2")):
-            card = assistant.cards.card(op, {name: "5.2"}, language, card_values.ctx(language=language))
+            card = cards.card(op, {name: "5.2"}, language, card_values.ctx(language=language))
             field = next((field for field in card["fields"] if field["name"] == name), None)
             if field is not None and (field["value"], field.get("choice")) != (written, True):
                 found.append(f"{op.name}:{name}:{language}")
@@ -459,7 +459,7 @@ def counted(op: Operation) -> list[str]:
     """The lists of ``op`` its card says as «N items» when the model names their records by their names."""
     found = []
     for name, items, taken in lists_by_name(op):
-        card = assistant.cards.card(op, {name: items}, "es", card_values.ctx()) if taken else {"fields": []}
+        card = cards.card(op, {name: items}, "es", card_values.ctx()) if taken else {"fields": []}
         if any(field["kind"] == "list" and not field.get("named") for field in card["fields"]):
             found.append(f"{op.name}:{name}")
     return found
@@ -486,6 +486,8 @@ NOT_DRAWN = {
     "expense.settings.update:send_to",
     "flow.flow.create:steps",
     "flow.flow.update:steps",
+    "inventory.product.create:field_values",
+    "inventory.product.update:field_values",
     "reports.report.create:sources",
     "sale.sale.refund:allocations",
     "sale.sale.refund:lines",
@@ -541,13 +543,13 @@ def made_unsaid(op: Operation) -> bool:
         op.input.model_validate({})
     except ValidationError:
         return False
-    return all(field["kind"] == "empty" for field in assistant.cards.card(op, {}, "es", card_values.ctx())["fields"])
+    return all(field["kind"] == "empty" for field in cards.card(op, {}, "es", card_values.ctx())["fields"])
 
 
 @HUB_DB
 def test_what_a_write_makes_is_said_when_nothing_sent_says_it():
     """«Ábreme una cuenta nueva» drew «Abrir en Ventas / TPV.»: whoever confirmed could not tell what was opened. A write
-    that can make something from no data says what (``base.assistant.card_order.unnamed``)."""
+    that can make something from no data says what (``base.cards.card_order.unnamed``)."""
     # «Abrir en Caja»: the till is all that opens there.
     assert [op.name for op in writes() if made_unsaid(op)] == ["cash_register.session.open"]
 
@@ -596,7 +598,7 @@ def said_line(line: dict, defs: dict) -> bool:
 def lists_of_objects_said_by_nobody(op: Operation) -> list[str]:
     """The lists of ``op`` whose items are objects the card cannot say by itself (``said_line``: a step with its
     settings, a payment method with its suggestions, a tier of two figures) and whose write names nobody who says them
-    (``ai={"items": {"<datum>": …}}``, ``base.assistant.card_items``)."""
+    (``ai={"items": {"<datum>": …}}``, ``base.cards.card_items``)."""
     props, defs = schema_of(op)
     sayers = (op.ai.get("items") if isinstance(op.ai, dict) else None) or {}
     found = []
@@ -608,7 +610,7 @@ def lists_of_objects_said_by_nobody(op: Operation) -> list[str]:
     return found
 
 
-_ROWS = "said by its card's summary: each row by the name it gives (base.assistant.file_rows)"
+_ROWS = "said by its card's summary: each row by the name it gives (base.cards.file_rows)"
 
 #: The lists of objects whose write names nobody who says their items: each said by its card's own summary, or counted
 #: until its app says them. A new one fails here, never in front of a person.

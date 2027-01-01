@@ -7,6 +7,7 @@ from live.operations import get
 from pydantic import ValidationError
 
 from base import assistant
+from base.ai import attachments
 from base.services.assistant import LAST_ROUND
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.assistant_context import ctx
@@ -98,7 +99,7 @@ def test_what_the_open_page_says_and_the_files_go_as_in_the_servers_turn(client,
     messages = [{"role": "user", "content": [{"type": "text", "text": "mira"}, photo]}]
     now = {"sheet_read": {"lines": 2}}
     sent = sent_by(client, make_user, gateway, messages=messages, page_now=now, continuation="tok")
-    named = assistant.attachments.for_gateway(messages)
+    named = attachments.for_gateway(messages)
     assert sent["messages"] == assistant.page_tools.with_now(named, now)
     assert sent["continuation"] == "tok"
 
