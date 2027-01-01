@@ -10,12 +10,14 @@ MANAGE = "agent.manage"
 class AgentConfig(LiveAppConfig):
     name = "apps.agent"
     label = "agent"
-    blueprint_stays = {"Assignment": "settings"}
+    blueprint_stays = {"Assignment": "settings", "Settings": "settings"}
     kind = "app"
     verbose_name = _("Agent")
     icon = "lucide:bot"
     category = Category.ORGANIZATION
     premium = False
+    # It comes with the platform: it takes none of the apps the plan lets a business choose (base.activation).
+    takes_plan_place = False
     summary = _("It works for your business when nobody is there: it answers, books and does what you automated.")
     description = _(
         "The agent works for your business when nobody is at the till. You choose the apps it works in: in WhatsApp it "
@@ -38,6 +40,6 @@ class AgentConfig(LiveAppConfig):
     }
     permissions = {
         VIEW: _("See where the agent works and what it never does"),
-        MANAGE: _("Assign the agent to an app or remove it"),
+        MANAGE: _("Assign the agent to an app or remove it, and choose how much it thinks"),
     }
     role_permissions = {"hub_owner": ["agent.*"], "hub_admin": ["agent.*"]}

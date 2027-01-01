@@ -1,6 +1,6 @@
 """A write of the inbox that takes a booking by the words a person said, its number or its customer and day, shows on
 its card the booking it found, as the diary names it, never only those words: «confirm Lucía's booking» says «Lucía
-Pérez · Tuesday, March 5, 2030 · 10:00 · Ana López». The write checks it with that same read before any card: words
+Pérez · Tuesday, March 5, 2030 · 10:00 AM · Ana López». The write checks it with that same read before any card: words
 several bookings fit, or none, draw no card and the model asks which one; and the yes holds only for the booking the
 card showed (hub#3364, ONLINE_BOOKING-F02 to F06, BASE-F97)."""
 
@@ -13,7 +13,7 @@ from apps.appointment.models.appointments import Appointment
 from apps.online_booking.schemas.bookings import BY_ITS_CUSTOMER, BY_ITS_NUMBER
 from apps.online_booking.tests.conftest import HUB_DB, TUESDAY, at, ctx_for, make_appointment, make_customer
 from apps.online_booking.tests.test_assistant_card_records import LUCIAS, PABLOS, WEDNESDAY, make_salon
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import (
     no_card_but_the_model_hears,
     turn_as,
@@ -53,7 +53,7 @@ def asking(ctx=None):
 
 
 def shown(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    card = assistant.cards.card(get(write), {**WRITES[write], **arguments}, language, in_(language, ctx))
+    card = cards.card(get(write), {**WRITES[write], **arguments}, language, in_(language, ctx))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 
@@ -85,7 +85,7 @@ def test_the_day_said_tells_apart_two_bookings_of_the_same_customer():
     salon = make_salon()
     make_appointment(salon.lucias.customer, salon.bea, [salon.cut], at(WEDNESDAY, "12:00"), number="APT-0005")
     said = shown("online_booking.booking.confirm", {"customer": "Lucía", "date": WEDNESDAY.isoformat()})
-    assert said["customer"] == "Lucía Pérez · Wednesday, March 6, 2030 · 12:00 · Bea Ruiz"
+    assert said["customer"] == "Lucía Pérez · Wednesday, March 6, 2030 · 12:00\u202fPM · Bea Ruiz"
     assert shown("online_booking.booking.confirm", {"customer": "Lucía"})["customer"] == LUCIAS["en"]
 
 
@@ -109,7 +109,7 @@ def test_beside_its_number_or_its_id_the_customer_said_is_neither_read_nor_shown
 def test_the_customers_words_are_said_as_said_when_nobody_is_at_hand_to_read_them():
     """An automation's card reads nothing: the customer as written, never a booking found for somebody else."""
     make_salon()
-    card = assistant.cards.card(get("online_booking.booking.confirm"), {"customer": "lucía"}, "en")
+    card = cards.card(get("online_booking.booking.confirm"), {"customer": "lucía"}, "en")
     assert {field["name"]: field["value"] for field in card["fields"]} == {"customer": "lucía"}
 
 
@@ -191,6 +191,6 @@ def test_the_yes_cancels_nothing_when_an_earlier_booking_of_hers_comes_in_before
     done = yes_to_its_card(asking(), "online_booking.booking.cancel", {"customer": "Pablo", "reason": "Called"},
                            meanwhile=earlier)
     assert done["executed"] == []
-    assert card_fields(done)[0] == ("customer", "Pablo Ruiz · martes, 5 de marzo de 2030 · 09:00 · Ana López")
+    assert card_fields(done)[0] == ("customer", "Pablo Ruiz · martes, 5 de marzo de 2030 · 9:00 · Ana López")
     assert Appointment.objects.filter(status="cancelled").count() == 0
     assert Appointment.objects.get(pk=salon.pablos.pk).start == at(WEDNESDAY, "17:30")

@@ -18,7 +18,12 @@ const MONEY = { currency: 'EUR', decimals: 2 };
 
 const call = vi.fn();
 const words = vi.fn();
-const APART: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.index': vi.fn(async () => ({ index: OPERATIONS_INDEX })) };
+/** Before the card the page also asks what is known against the write: nothing, here. */
+const APART: Record<string, typeof call> = {
+  'base.operation.words': words,
+  'base.operation.index': vi.fn(async () => ({ index: OPERATIONS_INDEX })),
+  'base.operation.check': vi.fn(async () => ({ refused: null })),
+};
 const api = { call: (operation: string, input: unknown) => (APART[operation] ?? call)(operation, input) };
 const subscribe: LiveClient['stream']['subscribe'] = (_op, _params, listener) => {
   listener({ type: 'result', data: BUSINESS, rev: 1 });

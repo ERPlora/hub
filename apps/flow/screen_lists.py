@@ -14,7 +14,7 @@ SCREEN_LISTS = {
         ("delay", pgettext_lazy("automation step", "Wait")),
         ("http", pgettext_lazy("automation step", "Call another system")),
         ("ask", pgettext_lazy("automation step", "Ask someone first")),
-        ("assistant", pgettext_lazy("automation step", "Ask the assistant")),
+        ("assistant", pgettext_lazy("automation step", "Ask the agent")),
     ),
     # «Try it» writes the action, the wait or the host into most of them; here they are said without it, which the
     # step's own data gives.
@@ -34,7 +34,7 @@ SCREEN_LISTS = {
         ("skipped", pgettext_lazy("automation trial", "Would be skipped: its “Only if…” does not hold")),
         ("would_call", pgettext_lazy("automation trial", "Would call another system with this")),
         ("would_ask", pgettext_lazy("automation trial", "Would ask and wait for the answer")),
-        ("would_ask_assistant", pgettext_lazy("automation trial", "Would ask the assistant")),
+        ("would_ask_assistant", pgettext_lazy("automation trial", "Would ask the agent")),
     ),
     "pinned_state": (
         ("filled", pgettext_lazy("automation trial datum", "Filled")),

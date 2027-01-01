@@ -14,7 +14,7 @@ import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { computed, onScopeDispose, type Ref, shallowRef, watch } from 'vue';
 
 import { useReadWhileOpen } from '../../../../base/frontend/lib/read-while-open';
-import { keyFor, type MessageKey, startAnother } from '../lib/message-key';
+import { keyFor, type MessageKey, startAnother } from '../../../../base/frontend/lib/message-key';
 import type { ConversationOut, ConversationStatus, MessageOut } from '../operations';
 
 type Thread = SupportChatThread<MessageOut>;

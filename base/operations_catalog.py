@@ -7,7 +7,6 @@ schemas, their docstrings and the routes of the API; the tasks, from the WORKBOO
 assistant (``ai=``) is not read.
 """
 
-import inspect
 import json
 from collections import defaultdict
 from dataclasses import asdict, dataclass
@@ -19,6 +18,7 @@ from live.operations import Operation, registry
 from pydantic.errors import PydanticUserError
 
 from base import operation_tasks
+from base.operation_description import description_of
 from base.operations_told import INDEX, TASKS
 
 #: The files that are no app's contracts.
@@ -98,7 +98,7 @@ def _contract(op: Operation) -> dict:
             "name": op.name,
             "kind": op.kind,
             "permission": op.permission,
-            "description": inspect.cleandoc(op.fn.__doc__ or op.input.__doc__ or ""),
+            "description": description_of(op),
             "input": op.input.model_json_schema(mode="validation"),
             "output": op.output.model_json_schema(mode="serialization"),
         }

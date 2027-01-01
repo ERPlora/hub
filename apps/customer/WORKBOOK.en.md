@@ -66,7 +66,7 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
   erase personal data are different permissions.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:577c16759574 -->
+<!-- from WORKBOOK.md sha256:1a5540b337fb -->
 
 1. Turn on **Customers** on the business's apps page. It needs no other app. With **Sales & POS** the
    search appears at the till and purchases are recorded by themselves; with **Appointments**, the
@@ -75,7 +75,7 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
    Spain if it has none): a phone from another country is written with its prefix (`+48…`)
    (CUSTOMER-F11).
 3. If segmenting is needed, create the groups, the tags (CUSTOMER-F27, F28) and the business's own
-   fields (CUSTOMER-F29). Mark as required only the essential ones: they are demanded every time the
+   fields (BASE-F145). Mark as required only the essential ones: they are demanded every time the
    full card is saved (not when it is added).
 4. Bring in the customers you already have with **Import**, from a CSV or an Excel (CUSTOMER-F08), or add them
    (CUSTOMER-F01).
@@ -86,11 +86,11 @@ The business is the first part of the address (`a.localhost:8000` is business `a
 has its own database: its cards are seen by that business alone.
 
 ## Screens
-<!-- from WORKBOOK.md sha256:a0a53eceedca -->
+<!-- from WORKBOOK.md sha256:ab61d0331c29 -->
 
-Customers opens from the **Customers** menu and has four tabs: **Customers**, **Groups**, **Tags** and
-**Fields**; the last three, only for whoever can configure Customers. It has no settings
-tab. The till's customer search is not a tab of Customers: it lives in
+Customers opens from the **Customers** menu and has three tabs: **Customers**, **Groups** and
+**Tags**; the last two, only for whoever can configure Customers. It has no settings
+tab: the business's own fields are made in **Settings → Fields** (BASE-F145). The till's customer search is not a tab of Customers: it lives in
 **Sales & POS → Sell**, behind the "Assign customer" button.
 
 ### Customers
@@ -161,26 +161,13 @@ mornings". Here you create, change and delete them; on each customer's card you 
 Table "Name", "Color", "Customers" and "Active"; search "Search tag…" and color and active filters; same actions as
 Groups. A tag opens, as a group does, in its window with its own address and **Copy link**.
 
-### Fields
-<!-- from WORKBOOK.md sha256:796220c857b0 -->
-Own fields are the details your business wants to keep about each customer and that the card does not bring, such
-as their size or their hair type. Here you create them with their type (text, number, date, yes or no, a list of
-options or a long text) and decide whether they are required; they show on the card of all your customers.
-
-#### Detail
-<!-- from WORKBOOK.md sha256:e826c25810ea -->
-Table "Name", "Type", "Required" (Yes/No), "Order" and "Active"; search "Search field…"; filters by
-type, required and active; **Add**, **Edit** and **Delete** for whoever may configure and for the
-employee (with a manager's PIN). A field opens, as a group does, in its window with its own address and **Copy
-link**.
-
 ## States of each screen
-<!-- from WORKBOOK.md sha256:f9b5dd602658 -->
+<!-- from WORKBOOK.md sha256:886efc457c83 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives. |
-| Empty | "No customers." (or "No results" if there is a search or a filter); "No groups.", "No tags.", "No custom fields.", "No activity recorded." |
+| Empty | "No customers." (or "No results" if there is a search or a filter); "No groups.", "No tags.", "No activity recorded." |
 | Error | The reason with "Retry"; what was typed is kept. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not available in this business" (BASE-F26). |
@@ -195,7 +182,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:65f86a48a4e8 -->
+<!-- from WORKBOOK.md sha256:3bd01aa3eb10 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -224,10 +211,9 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | CUSTOMER-F23 | See a customer's purchase history | done | common |
 | CUSTOMER-F24 | See on the card what other apps know about the customer | done | common |
 | CUSTOMER-F25 | Create the client without leaving the agenda | done | hair salon |
-| CUSTOMER-F26 | Create the card of whoever asks for an appointment on WhatsApp | done | hair salon |
+| CUSTOMER-F26 | Create the card of whoever books on WhatsApp | done | common |
 | CUSTOMER-F27 | Create, change and delete customer groups | done | common |
 | CUSTOMER-F28 | Create, change and delete customer tags | done | common |
-| CUSTOMER-F29 | Define the card's custom fields | done | common |
 | CUSTOMER-F30 | Give a customer's card to other apps | done | common |
 | CUSTOMER-F31 | See the customers' figures | done | common |
 | CUSTOMER-F32 | Note allergies or the sensitivity test with their permission | done | hair salon |
@@ -270,7 +256,7 @@ was already created, as it was before your latest changes. Open it in Customers:
 Involved: WHATSAPP_INBOX-F04, BASE-F114 (the ERPlora staff bring back from a separate copy the cards that were lost, each by this same creation, with its groups and tags, CUSTOMER-F06, and its custom fields, CUSTOMER-F04)
 
 ### CUSTOMER-F02 Search and filter cards
-<!-- from WORKBOOK.md sha256:0aca2a10042e -->
+<!-- from WORKBOOK.md sha256:2f4bc8dd7f18 -->
 Status: done
 Actor: everyone
 Screen: Customers
@@ -278,13 +264,15 @@ Steps:
 1. Type in the search. It searches at once in name, email, phone, tax ID and company, ignoring case and
    accents ("garcia" finds "García"). A term made only of digits and phone signs (with spaces, dashes or
    brackets, with the + or the 00 in front) is searched by its digits, without the 00 or the national zero,
-   so the card is found however it is written. Whoever does not see the customers' contact details
-   searches only in name, tax ID and company: a phone or an email finds nobody for them.
+   so the card is found however it is written. It also searches in the business's own text fields. Whoever does not see the customers' contact details
+   searches only in name, tax ID, company and those fields: a phone or an email finds nobody for them.
 2. With the filters: stage, source, active and spent by range ("From / To", in the business's currency,
    the one of its country in Settings → Business, with its decimals: the yen has none; with or without its
    symbol, "12,50 zł"). The amount is typed as in any amount field of the Hub and as in the other lists:
    with or without thousands separators ("1.000,50", "1,000.50", "2 500"); in euros "1.000"
-   could be a thousand euros or one euro, and it asks for the decimals.
+   could be a thousand euros or one euro, and it asks for the decimals. The business's own select and
+   yes or no fields are filters too; "No" includes the cards that do not say it. "Download" carries all its own fields,
+   which are no column in the table.
 3. Sort by name, stage, spent, last purchase or date added (never by email or phone: the order would tell the
    contact details to whoever does not see them). To begin with, by name from A to Z, 50 per page (at most 100).
 4. Tap a row to open its card.
@@ -650,7 +638,7 @@ manage cards sees the status without buttons.
 Involved: none
 
 ### CUSTOMER-F16 Erase a customer's personal data (GDPR)
-<!-- from WORKBOOK.md sha256:5859f297f9c4 -->
+<!-- from WORKBOOK.md sha256:03005016aed4 -->
 Status: done
 Actor: owner, administrator
 Screen: Customer card
@@ -658,8 +646,7 @@ Steps:
 1. On the card tap **Erase personal data**.
 2. "Erase personal data (GDPR)" shows with the text "This erases Ana García's personal data, their notes,
    their activity, their health data and their custom fields, and cannot be undone. Sales and invoices
-   keep their reference. An audit entry records who, when and why." and the field "Reason (kept in the
-   audit)".
+   keep their reference. An audit entry records who, when and why." and the field "Reason".
 3. Tap **Erase personal data**. The card closes, goes back to the list as it was left, with its search and its
    filters, and "Personal data erased." shows.
 In: the card and the reason (optional, up to 500 characters). It also works for a card already deleted or
@@ -870,21 +857,20 @@ services, the professional, the day and the time of the appointment. A field's r
 field is corrected; correct it and tap "Create and assign" again. Whoever does not manage cards does not see "+ New customer".
 Involved: APPOINTMENT-F01, CUSTOMER-F18
 
-### CUSTOMER-F26 Create the card of whoever asks for an appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:88d6aa761827 -->
+### CUSTOMER-F26 Create the card of whoever books on WhatsApp
+<!-- from WORKBOOK.md sha256:e81d41c5909c -->
 Status: done
-Actor: assistant
+Actor: system
 Screen: none
 Steps:
-1. A client writes to the salon's WhatsApp with the automatic appointment answer switched on.
-2. The answer looks up her card by the number (CUSTOMER-F10). If it finds it, it uses it.
-3. If not, it creates a card with the name the client has given (or her phone as the name), her phone
-   in E.164 and source "WhatsApp".
-4. In the restaurant, the table answer does the same with whoever asks for a table (WHATSAPP_INBOX-F24).
+1. A customer writes to the business's WhatsApp and the agent answers (WHATSAPP_INBOX-F14).
+2. When it books their appointment or their table, it looks up their card by the number (CUSTOMER-F10). If it finds it, it
+   uses it.
+3. If not, it creates a card with their WhatsApp name (or their phone as the name), their phone in E.164 and source
+   "WhatsApp". Whoever only asks something gets no card.
 In: the number and the message.
 Out: the new card and the card-created notice.
-If it fails: a number that is not valid creates no card; if it matches two or more cards, it creates
-none.
+If it fails: if it matches two or more cards, it creates none and leaves it to the team.
 Involved: WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F37, APPOINTMENT-F18
 
 ### CUSTOMER-F27 Create, change and delete customer groups
@@ -936,34 +922,6 @@ If it fails: "There is already a tag with that name. Choose another name." under
 "An approval is needed": "This needs a manager's approval." and nothing is saved.
 A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 The link of a tag that no longer exists says "That tag no longer exists." and leaves the list.
-Involved: BASE-F84
-
-### CUSTOMER-F29 Define the card's custom fields
-<!-- from WORKBOOK.md sha256:a7c6bd06bfc1 -->
-Status: done
-Actor: owner, administrator, manager; an employee does not open Fields: by its address, "No access" (BASE-F118)
-Screen: Fields
-Steps:
-1. In **Fields** tap **Add** ("New custom field"): "Name", "Type" ("Text", "Number", "Date", "Yes/No",
-   "Select" or "Long text"), the "Options" if it is a select, "Order" and, if needed, "Required".
-2. **Save** → "Field created". The field appears on the card of ALL the customers, when viewing and
-   editing it, with its shape.
-3. When editing ("Edit · Size") "Active" appears: an inactive field does not show on the cards and is
-   not demanded, and its values stay. Everything can be changed except the type, if there are already
-   cards with a value. Taking an option out does not touch the cards that had it: they keep it and can still be
-   edited. As a group's, that window has its own address and **Copy link**. **Delete** → "Delete Size? The values saved on the cards are deleted too." →
-   "Field Size deleted".
-4. As with the groups, an employee does not open Fields: by its address, "No access".
-In: the field's definition.
-Out: the field and its notice (`customer.field.created`, `.updated`, `.deleted`). "Required" is only
-demanded when saving the full card (CUSTOMER-F04), never when adding it (Customers, till, import or
-WhatsApp).
-If it fails: "There is already a field with that name. Choose another name." under "Name"; a select
-field without options: "Add at least one option."; changing the type of a field with values: "This field
-already has values on some cards: its type cannot change."; "Cancel" in "An approval is needed": "This
-needs a manager's approval." and nothing changes.
-A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
-The link of a field that no longer exists says "That field no longer exists." and leaves the list.
 Involved: BASE-F84
 
 ### CUSTOMER-F30 Give a customer's card to other apps
@@ -1052,7 +1010,7 @@ does not manage cards sees the block without buttons.
 Involved: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41, APPOINTMENT-F04
 
 ### CUSTOMER-F33 Recover a deleted card
-<!-- from WORKBOOK.md sha256:21b74a557231 -->
+<!-- from WORKBOOK.md sha256:271ac185f5a0 -->
 Status: done
 Actor: ERPlora's staff, when the business asks (in the business no screen undoes a deletion)
 Screen: none of the business; the Hubs admin › Separate copies › "Recover into the business…" (BASE-F114)
@@ -1067,12 +1025,12 @@ Steps:
 4. If after deleting it the business deleted one of its groups, tags or custom fields, the card also comes back with
    it, as a card the business no longer has comes back: the one with the same name if the business made it again and,
    if not, one made again as it was in the copy, with the operations of the Groups, Tags and Fields screens
-   (CUSTOMER-F06, CUSTOMER-F04, CUSTOMER-F29).
+   (CUSTOMER-F06, CUSTOMER-F04, BASE-F145).
 In: the deleted card, by its identifier, and its groups, tags and custom field values in the copy, each with its
 identifier there.
 Out: the card live again, none of its details changed, and the card-recovered notice
 (`customer.customer.restored`); and, if it lacked something that hung from it, each group, tag or field made again with
-its notice (`customer.group.created`, `customer.tag.created`, `customer.field.created`, and `customer.group.updated` or
+its notice (`customer.group.created`, `customer.tag.created`, `base.record_field.created`, and `customer.group.updated` or
 `customer.tag.updated` if it was deactivated) and those of its groups and tags set (`customer.customer.groups_changed`,
 `customer.customer.tags_changed`).
 If it fails: a card merged into another (CUSTOMER-F13) or with its personal data erased (CUSTOMER-F16) never comes
@@ -1081,11 +1039,11 @@ available."). Nor does it come back if the business has already created the same
 and email, and no different tax ID, CUSTOMER-F12): the one it made stays. A card the business no longer has at all is created again
 (CUSTOMER-F01), with its groups, tags and custom fields from the copy: the group, tag or field the business has with
 that name is that one, without making another, and one it no longer has is made again as it was (CUSTOMER-F06,
-CUSTOMER-F04, CUSTOMER-F29). A value of a field the business deactivated, or one its field no longer accepts (no
+CUSTOMER-F04, BASE-F145). A value of a field the business deactivated, or one its field no longer accepts (no
 longer one of its options or no longer of its type), does not come back, but it does not leave the card out: the card
 comes back without it, and Recoveries counts it ("Customers: 2 created, 1 with notes") and says under "notes" which
-field and why, without the value, which is the customer's ("customer.field_inactive: came back without its value of
-the field "Size": deactivated in Customers", "customer.field_invalid_option: … no longer one of its options")
+field and why, without the value, which is the customer's ("base.record_field_inactive: came back without its value of
+the field "Size": deactivated in Settings", "base.record_field_invalid_option: … no longer one of its options")
 (hub#1438). For a deleted card that comes back, what the business still has stays as it is, even if it took the card
 out of a group or removed a value before deleting it; a value it already has in a field the business made again stays,
 and one of a field the business deactivated or that its field no longer accepts does not come back: the card comes
@@ -1093,10 +1051,10 @@ back all the same, without it and with its note (hub#1356, hub#1438). On a live 
 notifies again. What was charged in its name
 while it was deleted does not add up (CUSTOMER-F20).
 Involved: BASE-F114, CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F06, CUSTOMER-F07, CUSTOMER-F12, CUSTOMER-F13, CUSTOMER-F16,
-CUSTOMER-F29
+BASE-F145
 
 ### CUSTOMER-F34 Find who has a birthday on a day
-<!-- from WORKBOOK.md sha256:c5b4a954235f -->
+<!-- from WORKBOOK.md sha256:50317d14e7d7 -->
 Status: done
 Actor: everyone, through the assistant or the API; an automation, with the permission to view customers
 Screen: none
@@ -1105,7 +1063,7 @@ Steps:
    of customers is asked for through the API with the day of the birthday.
 2. The cards whose birthday falls on that day come out: the same month and the same day, whatever the year, a birthday
    kept without its year too. "Today" is the business's day, in its time zone.
-3. An automation that starts every day (FLOW-F10) with an "Ask the assistant" step that may use the list of customers
+3. An automation that starts every day (FLOW-F10) with an "Ask the agent" step that may use the list of customers
    (FLOW-F37) finds this way whom to congratulate.
 In: the day (`birthday_on`, a date whose year does not count) and, if needed, the search, the other filters, the sort
 and the pages of the list (CUSTOMER-F02). The CSV export through the API takes the same filter (CUSTOMER-F09).
@@ -1116,7 +1074,7 @@ cards, merged into another or with their data erased do not come out; the ones m
 Involved: CUSTOMER-F02, FLOW-F37
 
 ## What the verticals share
-<!-- from WORKBOOK.md sha256:a5be6b3c5297 -->
+<!-- from WORKBOOK.md sha256:d97fc491d934 -->
 
 Touching a piece of this table affects the hair salon, the restaurant **and** the business that only invoices.
 
@@ -1130,7 +1088,7 @@ Touching a piece of this table affects the hair salon, the restaurant **and** th
 | The data erasure and its notice, the deletion and recovering a deleted card | F07, F16, F33 |
 | The till's search, the tax copy and the purchase history | F17, F18, F19, F20, F21, F23 |
 | The consent per channel | F14, F15 |
-| Groups, tags and custom fields | F06, F27, F28, F29 |
+| Groups and tags | F06, F27, F28 |
 
 What is **not** shared: the visit history on the card (Appointments only, F24) and adding from the agenda
 (F25).
@@ -1167,7 +1125,7 @@ comes to belong to another one (another card with that email, an active group wi
 the new confirmation card is shown.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:a980118b45cd -->
+<!-- from WORKBOOK.md sha256:729006caf50f -->
 
 | What it gives | Who may | Flows | Live | Service |
 |---|---|---|---|---|
@@ -1178,7 +1136,6 @@ the new confirmation card is shown.
 | The CSV of all the cards that match the search | export | F09 | no | `customer.customer.export` |
 | The groups, with how many cards each one has | view | F06, F27 | yes | `customer.group.list` |
 | The tags, with how many cards each one has | view | F06, F28 | yes | `customer.tag.list` |
-| The custom fields | view | F04, F29 | yes | `customer.field.list` |
 | A card's activity, newest first | view | F03, F05 | yes | `customer.activity.list` |
 | A card's purchases | view | F23 | yes | `customer.purchase.list` |
 | The cards whose figures do not add up with their purchases (audit) | view | F20, F21 | yes | `customer.purchase.divergences` |
@@ -1189,7 +1146,6 @@ the new confirmation card is shown.
 | A card's health data and its permission (on screen only) | view | F32 | yes | `customer.health.detail` |
 | A group by its id or by its name, also an inactive one: what the assistant's card reads to name it (BASE-F97) | view | F06, F27 | no | `customer.group.detail` |
 | A tag by its id or by its name, also an inactive one: what the assistant's card reads (BASE-F97) | view | F06, F28 | no | `customer.tag.detail` |
-| A custom field by its id or by its name: what the assistant's card reads (BASE-F97) | view | F04, F29 | no | `customer.field.detail` |
 | The name of an open order, as Sales names it: what the assistant's card reads (BASE-F97) | view (and view sales, in Sales) | F19 | no | `customer.order.get` |
 | The card an action takes by its id or by what is said of it (changing it, deleting it, erasing its data, giving it groups or tags); by its id, also one already deleted: what the assistant's card reads to name it and what the action checks before showing it (BASE-F97). It is no tool of the assistant, has no route in the API and does not show in Automations | manage, delete or erase data | F04, F06, F07, F16 | no | `customer.customer.find` |
 | The card that stays in a merge, likewise | merge, or view (whoever asks for the approval) | F13 | no | `customer.customer.merge_target` |
@@ -1197,10 +1153,9 @@ the new confirmation card is shown.
 | The card a note, an activity or a consent hangs from, or the one put on an order (with none said, none), likewise | manage or note activity | F05, F14, F15, F19, F24 | no | `customer.customer.said` |
 | The group being changed or deleted, by its id or its name, likewise | configure, delete, or view (whoever asks for the approval of a change) | F27 | no | `customer.group.find` |
 | The tag being changed or deleted, likewise | configure, delete, or view (whoever asks for the approval of a change) | F28 | no | `customer.tag.find` |
-| The custom field being changed or deleted, likewise | configure, or view (whoever asks for the approval) | F29 | no | `customer.field.find` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:0f4967e2b658 -->
+<!-- from WORKBOOK.md sha256:9445ab5c7f2f -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
@@ -1224,13 +1179,12 @@ the new confirmation card is shown.
 | Saves the allergies and the sensitivity test (with the permission in force) | manage | F32 | `customer.health.update` |
 | Creates and changes groups; deletes them | configure; delete | F27 | `customer.group.create`, `.update`; `.delete` |
 | Creates and changes tags; deletes them | configure; delete | F28 | `customer.tag.create`, `.update`; `.delete` |
-| Creates, changes and deletes custom fields | configure | F29 | `customer.field.create`, `.update`, `.delete` |
 | Records the purchase of a charged sale (system only) | system | F20 | `customer.purchase.record` |
 | Subtracts the purchase of a voided sale (system only) | system | F21 | `customer.purchase.void` |
 | Records a refund and subtracts it from spent (system only) | system | F22 | `customer.purchase.refund` |
 
 ### What it announces (for the apps that want to react)
-<!-- from WORKBOOK.md sha256:21c2219cc284 -->
+<!-- from WORKBOOK.md sha256:8501ea69c1c4 -->
 
 The notices carry only identifiers, never personal data: whoever needs the card asks for it
 (CUSTOMER-F30).
@@ -1251,7 +1205,7 @@ The notices carry only identifiers, never personal data: whoever needs the card 
 | Order linked / unlinked | Link with another customer / let go of them | `order_id` and `customer_id` | `customer.order.linked`, `customer.order.unlinked` |
 | Purchase recorded / voided | Sale charged / voided | `customer_id` and `sale_id` | `customer.purchase.recorded`, `customer.purchase.voided` |
 | Refund recorded | Sale refunded (all or part) | `customer_id`, `sale_id` and `refund_id` | `customer.purchase.refunded` |
-| Group, tag or field created, changed or deleted | Configure | `id` | `customer.group.*`, `customer.tag.*`, `customer.field.*` |
+| Group or tag created, changed or deleted | Configure | `id` | `customer.group.*`, `customer.tag.*` |
 | Health data permission given / withdrawn | Record / withdraw | `id` (the fact) and `customer_id` | `customer.health.consent_granted`, `customer.health.consent_withdrawn` |
 | Health data saved | Save with some change | `id` and `customer_id` | `customer.health.updated` |
 
@@ -1279,13 +1233,13 @@ recognition by number and automatic adding. None of those apps is a requirement 
 who use the services of Customers.
 
 ### Who may do what
-<!-- from WORKBOOK.md sha256:501ed6c71217 -->
+<!-- from WORKBOOK.md sha256:8fb87f353162 -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
 | View cards, groups, tags, fields, activity, purchases and consents | yes | yes | yes | yes | `customer.view` |
 | Add, edit, import, add notes, assign groups and tags, record consent and link orders | yes | yes | yes | yes | `customer.manage` |
-| Create and change groups, tags and custom fields; delete fields | yes | yes | yes | no ("No access") | `customer.configure` |
+| Create and change groups and tags | yes | yes | yes | no ("No access") | `customer.configure` |
 | Merge duplicate cards | yes | yes | yes | with PIN | `customer.merge` |
 | Export to CSV | yes | yes | yes | no | `customer.export` |
 | Note in the activity what other apps bring | yes | yes | yes | no | `customer.record_activity` |

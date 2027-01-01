@@ -276,6 +276,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | SERVICE-F34 | Elegir la imagen de un servicio desde la librería | hecho |
 | SERVICE-F35 | Subir una foto propia del servicio | hecho |
 | SERVICE-F36 | Decir después qué venta cobró un bono | hecho (asistente y API); en **Bonos vendidos**, no (ver «Lo que queda fuera») |
+| SERVICE-F37 | Rellenar los campos propios del negocio en un servicio y buscar por ellos | hecho |
 
 ### SERVICE-F01 Dar de alta un servicio
 Estado: hecho
@@ -1116,6 +1117,26 @@ venta.», «A esa línea le quedan … para pagar bonos: no puede pagar uno de �
 venta se anuló: no pagó ningún bono.»; quien no puede cobrar no puede decirlo. Nada cambia.
 Implicados: SERVICE-F14, SERVICE-F17, SERVICE-F24, SALE-F28, STAFF-F21
 
+### SERVICE-F37 Rellenar los campos propios del negocio en un servicio y buscar por ellos
+Estado: hecho
+Actor: propietario, administrador, responsable
+Pantalla: Servicios
+Pasos:
+1. El negocio crea sus campos en Ajustes · Campos, en «Campos de» «Servicios»: la cabina, el material…
+2. **Nuevo servicio** y «Editando servicio» los enseñan debajo de la foto, en «Campos personalizados», cada uno con su
+   forma. Se rellenan y se guardan con el resto del servicio.
+3. El buscador de la tabla encuentra también lo que dicen los de texto. Los de selección y los de sí o no son filtros;
+   «No» incluye los servicios que no lo tienen dicho.
+4. **Descargar** los lleva, cada uno en su columna; en la tabla no son columna.
+Entra: los campos del negocio, de la plataforma.
+Sale: el servicio con sus valores (`service.service.created`, `service.service.updated`). Son datos internos: no salen en
+el TPV, en Citas, en un tique ni en Reservas online. En una copia de seguridad o una plantilla viajan los campos y sus
+valores, cada uno en el servicio de ese nombre y categoría; los de un servicio archivado se quedan, como el servicio.
+Si falla: el motivo sale debajo de su campo y no se guarda nada del servicio: «Este campo es obligatorio.», «Introduce un
+número.», «Introduce una fecha válida.». Un campo obligatorio se pide al guardar el formulario; no lo piden el alta de
+varios de golpe ni un alta del asistente o de la API que no diga ninguno.
+Implicados: BASE-F145, SERVICE-F01, SERVICE-F02
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de quien
@@ -1143,8 +1164,8 @@ antes de confirmar otro encaja mejor con lo dicho, no se toca nada y sale la tar
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Los servicios, con búsqueda, filtros y orden, en páginas (hasta 100) | ver servicios | F01–F05 | `service.service.list` |
-| Un servicio completo | ver servicios | F02, F10 | `service.service.get` |
+| Los servicios, con búsqueda, filtros y orden, en páginas (hasta 100) | ver servicios | F01–F05, F37 | `service.service.list` |
+| Un servicio completo | ver servicios | F02, F10, F37 | `service.service.get` |
 | El catálogo para vender y reservar: los servicios en oferta | ver servicios | F09, F10 | `service.service.list_for_sale` |
 | Cuántos servicios hay en oferta y cuántos se pueden cobrar (el paso «Tu catálogo de servicios» del Inicio) | ver servicios | F01 | `service.catalog.status` |
 | Las categorías, con los servicios en oferta de cada una | ver categorías | F07, F08 | `service.category.list` |
@@ -1183,9 +1204,9 @@ sesión, se pueden seguir en vivo.
 
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Da de alta un servicio | dar de alta servicios | F01, F03 | `service.service.create` |
+| Da de alta un servicio | dar de alta servicios | F01, F03, F37 | `service.service.create` |
 | Da de alta hasta 500 servicios de golpe | editar servicios | F06 | `service.service.bulk_create` |
-| Cambia un servicio (solo lo enviado) | editar servicios | F02, F03 | `service.service.update` |
+| Cambia un servicio (solo lo enviado) | editar servicios | F02, F03, F37 | `service.service.update` |
 | Archiva un servicio | archivar servicios | F04 | `service.service.archive` |
 | Restaura un servicio archivado | editar servicios | F05 | `service.service.restore` |
 | Pone la foto de un servicio, de la librería, o se la quita | editar servicios | F34 | `service.service.set_image` |
@@ -1545,7 +1566,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   (las de «Contrato con Ventas», sin requerirla), Reservas online (`service.service.list` y `.update` en sus
   Ajustes, y los modelos con «Mostrar precios» y «Mostrar duración», que requiere) y Tarifas
   (`service.service.list` y `.get`, sin requerirla). Menús no admite servicios (solo artículos de
-  Inventario) y la respuesta automática de WhatsApp lo leerá por el asistente (WHATSAPP_INBOX-F21).
+  Inventario) y el agente lo oye al contestar por WhatsApp (WHATSAPP_INBOX-F21).
 - **La foto del servicio (SERVICE-F34 y F35)**: la misma pieza que
   la foto del artículo (bullet «La foto del artículo» del WORKBOOK de Inventario, INVENTORY-F30 a F33).
   `Service.image` guarda una referencia lógica, nunca una URL: `catalog:<carpeta>/<nombre>` (la librería

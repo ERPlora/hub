@@ -151,8 +151,8 @@ dirección.
   aplican y se ocultan; volver a pulsar **N por confirmar** o **Volver a la agenda** devuelve el día. Sin ninguna:
   «No quedan citas por confirmar.».
 - Botón **Añadir cita** → **Nueva cita**, un panel ancho a dos columnas (en el móvil, a pantalla completa y en una
-  sola columna). A la izquierda, quién y qué: Cliente (buscador «Buscar por
-  nombre, teléfono, email…»; si no está, **+ Nuevo cliente** la crea con nombre y teléfono sin salir), Servicios
+  sola columna). A la izquierda, quién y qué: Cliente (buscador «Nombre,
+  teléfono o email…»; si no está, **+ Nuevo cliente** la crea con nombre y teléfono sin salir), Servicios
   (uno o varios, en orden, con su **Total**), Profesional (solo los que hacen todos esos servicios) y, plegadas
   hasta que se piden, Notas para la clienta y Notas internas. A la derecha, cuándo: Día, «Duración (min)» y las
   **Horas libres**. «Duración (min)» son botones de un toque (15, 30, 45, 60, 90 y 120) y **Otra** para teclearla;
@@ -448,7 +448,7 @@ Pasos:
 6. Hacerlo en nombre de la clienta no da más permisos: quien lo anota solo cambia las citas que ya
    podía cambiar (un empleado, las suyas, y no se las pasa a un compañero). Una persona del equipo
    puede cancelar fuera de la política; una automatización, nunca.
-7. Una automatización solo cancela si pregunta antes: un paso **Pedírselo al asistente** con «Que me lo pregunte», al
+7. Una automatización solo cancela si pregunta antes: un paso **Pedírselo al agente** con «Que me lo pregunte», al
    que se le permite, y tras el sí de quien puede cambiar las citas de cualquier profesional; entonces vale para la
    cita de cualquiera, con la misma política (FLOW-F28, FLOW-F38). Sin esa pregunta, no puede. La excepción es el
    botón **Anular** del recordatorio (APPOINTMENT-F30, WHATSAPP_INBOX-F39): no es una automatización que interpreta

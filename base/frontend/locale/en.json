@@ -1,5 +1,8 @@
 {
   "base": {
+    "live": {
+      "reconnecting": "Reconnecting…"
+    },
     "missing": {
       "fillIn": "Fill in this field."
     },
@@ -287,7 +290,8 @@
         "data": "Data and backups",
         "business": "Business",
         "tickets": "Printing",
-        "general": "General"
+        "general": "General",
+        "fields": "Fields"
       }
     },
     "data": {
@@ -437,7 +441,7 @@
         "confirmTitle": "This cannot be undone",
         "confirmMessage": "{n} row will be removed for good: | {n} rows will be removed for good:",
         "confirmLabel": "Remove for good",
-        "typeName": "Type “{name}” to confirm",
+        "typeName": "Business name",
         "done": "Business reset:",
         "busy": "A reset is under way: wait for it to finish.",
         "keptCopy": "A full copy of the data from before is kept in “Copies”.",
@@ -1414,7 +1418,7 @@
       "card": {
         "confirmWord": "CONFIRM",
         "summary": "What will be done",
-        "summaryExample": "Booking for Marta Ruiz, 4 guests, Thursday 31 December at 21:00, phone 600 123 456",
+        "summaryExample": "Booking for Marta Ruiz, 4 guests, Thursday, December 31 at 9:00 PM, phone 600 123 456",
         "actions": {
           "accept": "Accept",
           "activate": "Activate",
@@ -1826,7 +1830,9 @@
         "outdated": "this version of the ERPlora app cannot print; update it"
       }
     },
-    "rows": { "changed": "{name}: {now}." },
+    "rows": {
+      "changed": "{name}: {now}."
+    },
     "pageFrame": {
       "loadError": "The document could not be loaded",
       "retry": "Retry"
@@ -1891,6 +1897,47 @@
       "platform": "the platform",
       "agentDid": "ERPlora Agent",
       "agent": "the ERPlora Agent"
+    },
+    "customFields": {
+      "title": "Custom fields",
+      "entity": "Fields of",
+      "search": "Search field…",
+      "empty": "No custom fields.",
+      "noResults": "No results",
+      "noResultsMessage": "No field matches the search or the filters.",
+      "noEntities": "None of your apps takes custom fields",
+      "noEntitiesMessage": "Turn on Customers in Apps to add fields to its cards.",
+      "loadError": "Could not load the custom fields",
+      "retry": "Retry",
+      "add": "Add",
+      "edit": "Edit",
+      "delete": "Delete",
+      "yes": "Yes",
+      "no": "No",
+      "new": "New custom field",
+      "editTitle": "Edit · {name}",
+      "name": "Name",
+      "type": "Type",
+      "options": "Options (comma-separated)",
+      "required": "Required",
+      "order": "Order",
+      "active": "Active",
+      "created": "Field created",
+      "updated": "Field updated",
+      "deleteTitle": "Delete field",
+      "deleteMessage": "Delete {name}? The values saved in it are deleted too.",
+      "deleted": "Field {name} deleted",
+      "one": "field",
+      "many": "fields",
+      "invalidNumber": "Enter a number.",
+      "types": {
+        "text": "Text",
+        "number": "Number",
+        "date": "Date",
+        "boolean": "Yes/No",
+        "select": "Select",
+        "textarea": "Long text"
+      }
     }
   }
 }

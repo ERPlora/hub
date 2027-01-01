@@ -56,8 +56,8 @@ import { ARTIFACTS, HUB_DIR, REPO_DIR } from './paths';
 import { psql } from './psql';
 import { capturedAtSizes, noHorizontalScroll, settled } from './service-helpers';
 import { SAAS, STACK } from './stack';
-import { GRAPH_PORT_OFFSET, META_APP, NUMBER_ID, PROBE_CODE, WABA_ID } from './whatsapp-graph-answers';
-import { configProblem, type DoorAnswer, type ErploraRun, graphProblem } from './whatsapp-graph-erplora';
+import { META_APP, NUMBER_ID, PROBE_CODE, WABA_ID } from './whatsapp-graph-answers';
+import { askDoor, configProblem, type DoorAnswer, erploraRun, graphProblem, internalSecret } from './whatsapp-graph-erplora';
 import { type GraphThread, startGraphThread } from './whatsapp-graph-thread';
 import { messageIds, type Push, pushProblem } from './whatsapp-pushes';
 import { SEED_TEMPLATES } from './whatsapp-seed';
@@ -253,12 +253,7 @@ export function restorePhoto(): void {
   );
 }
 
-const GRAPH_RUN: ErploraRun = {
-  saas: SAAS,
-  hubPort: STACK.hubPort,
-  graphPort: STACK.hubPort + GRAPH_PORT_OFFSET,
-  ca: join(ARTIFACTS, `meta-graph-${STACK.hubPort}`, 'ca.pem'),
-};
+const GRAPH_RUN = erploraRun(SAAS, STACK.hubPort, ARTIFACTS);
 let graph: Promise<GraphThread> | undefined;
 let proven: Promise<void> | undefined;
 
@@ -293,36 +288,9 @@ async function proveErplora(started: GraphThread): Promise<void> {
   if (problem) throw new Error(problem);
 }
 
-/** The secret this stack signs `/internal` with (the local default unless the run exports another). */
-const INTERNAL_SECRET = process.env.INTERNAL_SHARED_SECRET || 'local-internal-shared-secret';
-
-const parsed = (text: string): unknown => {
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return text;
-  }
-};
-
-/** Calls erplora.com's WhatsApp door `name` as this Hub does (apps/whatsapp_inbox/gateway.py: JSON signed with
- *  HMAC-SHA256 of `<timestamp>.<body>`): its status and body, or status 0 and why nothing answered. */
-async function door(name: 'config' | 'connect', payload: Record<string, string>): Promise<DoorAnswer> {
-  const body = JSON.stringify(payload);
-  const timestamp = String(Math.floor(Date.now() / 1000));
-  const signature = createHmac('sha256', INTERNAL_SECRET).update(`${timestamp}.${body}`).digest('hex');
-  try {
-    const response = await fetch(`${SAAS}/internal/whatsapp/${name}`, {
-      method: 'POST',
-      body,
-      headers: { 'Content-Type': 'application/json', 'X-Erplora-Timestamp': timestamp, 'X-Erplora-Signature': signature },
-      signal: AbortSignal.timeout(30_000),
-    });
-    return { status: response.status, body: parsed(await response.text()) };
-  } catch (error) {
-    const cause = (error as { cause?: { message?: string } }).cause?.message;
-    return { status: 0, body: cause ? `${(error as Error).message}: ${cause}` : (error as Error).message };
-  }
-}
+/** erplora.com's WhatsApp door `name`, asked as this Hub asks it. */
+const door = (name: 'config' | 'connect', payload: Record<string, string>): Promise<DoorAnswer> =>
+  askDoor(SAAS, internalSecret(process.env), name, payload);
 
 /** One change of Meta's webhook for `a`'s number (`messages` or `smb_message_echoes`), as Meta posts it. */
 export function notice(field: 'messages' | 'smb_message_echoes', value: Record<string, unknown>): string {
@@ -459,6 +427,8 @@ export function cleanUp(): void {
   const ids = [...new Set([...byMessage.split(','), ...byPhone.split(',')].filter(Boolean))];
   if (ids.length) {
     const list = ids.map((id) => `'${id.replace(/'/g, '')}'`).join(',');
+    psql(`delete from whatsapp_inbox_agentturn where conversation_id in (${list})`);
+    psql(`delete from whatsapp_inbox_proposal where conversation_id in (${list})`);
     psql(`delete from whatsapp_inbox_note where conversation_id in (${list})`);
     psql(`delete from whatsapp_inbox_message where conversation_id in (${list})`);
     psql(`delete from whatsapp_inbox_conversation where id in (${list})`);
@@ -467,4 +437,17 @@ export function cleanUp(): void {
   // The files of their photo, video or document headers (F29), once no template of theirs is left.
   psql("delete from whatsapp_inbox_templatesample where name like 'e2e%' and id not in (select header_sample_id from whatsapp_inbox_template where header_sample_id is not null)");
   psql('delete from whatsapp_inbox_channel where version >= 900000000');
+}
+
+/** What a spec file of the inbox needs around its specs: `a`'s photo kept and its number connected (as `channel` says)
+ *  before the first, and what they created deleted and the photo put back after the last. */
+export function whatsappFile(channel: ChannelPush = { status: 'connected' }): void {
+  test.beforeAll(() => {
+    keepPhoto();
+    pushChannel(channel);
+  });
+  test.afterAll(() => {
+    cleanUp();
+    restorePhoto();
+  });
 }

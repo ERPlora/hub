@@ -170,6 +170,15 @@ describe('HoursPage', () => {
     expect(off.wrapper.findAllComponents(InlineFeedback).map((b) => b.attributes('data-testid'))).toContain('schedule-hours-inactive');
   });
 
+  it('a failure the server answers the connection with, before the week came, is the table’s too', async () => {
+    const m = await mountSchedule(HoursPage, { path: '/schedule/hours' });
+    m.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
+    await m.clock.advance(150);
+    await flush();
+    const table = m.wrapper.findComponent(DataTable as unknown as Component);
+    expect(typeof (table.props() as Record<string, unknown>).error).toBe('string');
+  });
+
   it('a table that does not load names what failed, then the cause, never the generic text', async () => {
     const s = await setup({ locale: 'es' });
     s.net.lastStream().push(errorFrame(s.subId(OP), 'boom'));

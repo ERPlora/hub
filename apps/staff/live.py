@@ -18,12 +18,13 @@ from apps.staff.events import (
     TIME_OFF_CANCELLED,
     TIME_OFF_REJECTED,
 )
+from base.events import CUSTOM_FIELD_EVENTS
 
 # The directory and the pay show the role's name: a renamed role re-runs them.
 live("staff.member.list", on=[*MEMBER_ALL, ROLE_UPDATED])
 live(
     "staff.member.detail",
-    on=[MEMBER_UPDATED, MEMBER_DEACTIVATED, MEMBER_TERMINATED, ROLE_UPDATED],
+    on=[MEMBER_UPDATED, MEMBER_DEACTIVATED, MEMBER_TERMINATED, ROLE_UPDATED, *CUSTOM_FIELD_EVENTS],
 )
 live("staff.member.mine", on=[*MEMBER_ALL, ROLE_UPDATED])
 live("staff.member.compensation", on=[*MEMBER_ALL, ROLE_UPDATED])

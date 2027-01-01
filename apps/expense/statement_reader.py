@@ -18,8 +18,8 @@ from live.operations import get
 from apps.expense import documents
 from apps.expense.schemas.bank import StatementRecordIn
 from base import outbound
-from base.assistant import once, reading
-from base.assistant.once import Answer
+from base.ai import once, reading
+from base.ai.once import Answer
 
 NAME = "record_bank_movements"
 TOOL = {

@@ -95,7 +95,7 @@ describe('whyNoDemo(): after the door answered, whether the run waits again or f
   });
 });
 
-describe('the README starts the SaaS of a stack with its demo limit raised', () => {
+describe('the README starts the SaaS of a stack as the e2e needs it', () => {
   const readme = readFileSync(join(HERE, 'README.md'), 'utf8');
 
   it('finds the SaaS of each recipe (the general one, the assistant\'s and WhatsApp\'s)', () => {
@@ -112,5 +112,17 @@ describe('the README starts the SaaS of a stack with its demo limit raised', () 
   it('every one raises the questions a business asks the assistant in an hour too', () => {
     const without = saasRunservers(readme).filter((command) => !command.includes('ASSISTANT_TURN_RATELIMIT=6000/h '));
     expect(without).toEqual([]);
+  });
+
+  // Without the run's Meta Graph the SaaS sends to the real Meta what the inbox specs send without it (a reply, a
+  // signed message), and global-setup.ts stops the run: each recipe starts it under the Graph of its own Hub and SaaS.
+  it("every one starts under the Meta Graph of its own Hub and its own SaaS (whatsapp-graph.ts)", () => {
+    const elsewhere = saasRunservers(readme).filter((command) => {
+      const graph = /env \$\(node \S*tests\/e2e\/whatsapp-graph\.ts (\d+) http:\/\/localhost:(\d+)\)/.exec(command);
+      const hub = /HUB_CALLBACK_TEMPLATE='http:\/\/\{slug\}\.localhost:(\d+)\//.exec(command)?.[1];
+      const saas = /manage\.py runserver 127\.0\.0\.1:(\d+)/.exec(command)?.[1];
+      return graph?.[1] !== hub || graph?.[2] !== saas;
+    });
+    expect(elsewhere).toEqual([]);
   });
 });

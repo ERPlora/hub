@@ -21,6 +21,7 @@ import { managementOffered } from '../lib/management';
 import { badgeProblem, roleKey } from '../lib/people';
 import '../settings.css';
 import NoAccessPage from './NoAccessPage.vue';
+import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { useBusinessZone } from '../lib/zone';
 
 const { t, locale } = useBaseI18n();
@@ -147,6 +148,7 @@ onBeforeUnmount(() => stopReader?.());
     back-href="/employees"
     content-layout="detail"
   >
+    <ReconnectingNotice :status="status" />
     <template
       v-if="person"
       #actions
@@ -367,7 +369,6 @@ onBeforeUnmount(() => stopReader?.());
 .person-facts dd {
   min-width: 0;
   margin: 0;
-  overflow-wrap: break-word;
 }
 
 /* On a phone each value goes under its label: an email never breaks in the middle. */

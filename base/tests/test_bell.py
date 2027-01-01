@@ -64,6 +64,16 @@ def test_what_a_counter_declares_wins_filled_in_with_its_number_and_label():
     }
 
 
+def test_a_row_that_brings_its_own_sentence_says_it_instead_of_the_declared_one():
+    """Its query knows why this time (a printer that does not answer, not a device off): it says it, already in the
+    person's language; with none, the declared sentence."""
+    declared = counter(body="%(count)d of them start today.")
+
+    assert bell.notice("stock.to_confirm", declared, {"count": 2, "body": "The shelf is empty."})["body"] == "The shelf is empty."
+    assert bell.notice("stock.to_confirm", declared, {"count": 2, "body": None})["body"] == "2 of them start today."
+    assert bell.notice("stock.to_confirm", counter(), {"count": 2, "body": "The shelf is empty."})["body"] == "The shelf is empty."
+
+
 def test_a_plural_heading_follows_the_number_in_each_language():
     titles = {}
     for language in ("en", "es"):

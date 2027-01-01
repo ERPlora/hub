@@ -464,7 +464,6 @@ const label = (row: AppointmentRow): string =>
   font-size: 0.88rem;
   font-weight: 600;
   line-height: 1.2;
-  overflow-wrap: break-word;
 }
 .day-grid__head--kept {
   color: var(--ion-color-medium, #6b7280);
@@ -534,7 +533,6 @@ const label = (row: AppointmentRow): string =>
   display: -webkit-box;
   overflow: hidden;
   line-height: 1rem;
-  overflow-wrap: break-word;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--day-grid-lines);
   line-clamp: var(--day-grid-lines);

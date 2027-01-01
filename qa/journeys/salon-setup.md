@@ -39,3 +39,4 @@ Para qué: dejar el salón listo para dar citas: cuándo abre, qué servicios ha
 23. SERVICE-F08 — «Manicura», todavía vacía, eliminada.
 24. APPOINTMENT-F19 — las reglas de reserva de citas.
 25. INVOICE-F21 — la razón social y el NIF del salón, que pide `verifactu-setup.md` antes del primer cobro.
+26. BASE-F145, SERVICE-F37 — el campo propio «Cabina» de los servicios, relleno en «Corte y peinado» y buscado en la lista.

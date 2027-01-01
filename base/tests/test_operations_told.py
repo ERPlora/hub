@@ -189,7 +189,7 @@ def _served(ours: Catalog):
     """Every contract of the Hub with a route: its name, its side and each schema of it beside what is told."""
     for app in ours._apps:
         written = json.loads((ours.directory / f"{app}.json").read_text())
-        for name, contract_told in ours._contracts(app).items():
+        for name, contract_told in ours._texts(app).items():
             for side in ("input", "output"):
                 yield name, side, _pairs(written[name][side], json.loads(contract_told)[side])
 
@@ -224,6 +224,48 @@ def test_a_charge_tells_the_number_of_the_sale_from_the_one_of_its_ticket(ours):
     """Asked for the ticket just charged, the number of the sale was said to be the ticket's."""
     told = json.dumps(ours.describe("sale", ["sale.complete"]))
     assert "The sale's number, AAAAMMDD-NNNN; not its ticket's, which is `invoice_number`." in told
+
+
+#: A contract of one datum and its example, with the words of both.
+def shown(name: str, *, description: str = "Books a table.", called: str = "Lucía") -> dict:
+    one = contract(name, kind="command", description=description)
+    one["input"] = {
+        "type": "object", "examples": [{"guest": called}],
+        "properties": {"guest": {"type": "string", "description": "Who comes.", "examples": ["Marta"]}},
+    }
+    return one
+
+
+def test_the_words_and_the_examples_of_a_contract_reach_the_model(tmp_path):
+    [told] = catalog_of(tmp_path / "operations", shown("task.task.create")).describe("task", [])["operations"].values()
+    assert told["description"] == "Books a table."
+    assert told["input"]["examples"] == [{"guest": "Lucía"}]
+    assert told["input"]["properties"]["guest"] == {
+        "type": "string", "description": "Who comes.", "examples": ["Marta"],
+    }
+
+
+def test_when_the_examples_do_not_fit_the_contracts_are_told_without_them(tmp_path):
+    long = "x" * (MAX_CHARS // 2)
+    catalog = catalog_of(
+        tmp_path / "operations", shown("task.task.create", called=long), shown("task.task.update", called=long)
+    )
+    told = catalog.describe("task", [])
+    assert (names(told), told["notes"]) == (["task.task.create", "task.task.update"], [])
+    for one in told["operations"].values():
+        assert one["description"] == "Books a table."
+        assert one["input"]["properties"] == {"guest": {"type": "string", "description": "Who comes."}}
+        assert "examples" not in one["input"]
+    # One alone keeps its own.
+    assert catalog.describe("task", ["create"])["operations"]["task.task.create"]["input"]["examples"]
+
+
+def test_a_datum_called_examples_is_told_when_the_examples_are_not(tmp_path):
+    one = shown("task.task.create", called="x" * MAX_CHARS)
+    one["input"]["properties"]["examples"] = {"type": "array", "description": "Its own.", "examples": [["a"]]}
+    [told] = catalog_of(tmp_path / "operations", one).describe("task", [])["operations"].values()
+    assert "examples" not in told["input"]
+    assert told["input"]["properties"]["examples"] == {"type": "array", "description": "Its own."}
 
 
 def test_no_contract_of_the_hub_carries_a_mark_of_the_assistant_of_the_server(ours):
@@ -426,3 +468,12 @@ def test_the_files_are_read_once_per_process(catalog, settings):
         file.unlink()
     assert operations_told.current() is first
     assert (first.describe("sale", []), first.index({"sale"}, helped=set())) == (told, index)
+
+
+# ── Some operations, of any app ──────────────────────────────────────────────────────────────────────────────────
+
+
+def test_some_operations_are_told_by_name_whatever_their_app(catalog):
+    told = catalog.contracts(["sale.sale.create", "base.file.delete", "reservation.reservation.find", "gone.thing.create"])
+    assert {name: contract["kind"] for name, contract in told.items()} == {"sale.sale.create": "command", "base.file.delete": "command"}
+    assert set(told["sale.sale.create"]) == {"kind", "route", "description", "input", "output"}

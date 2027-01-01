@@ -118,7 +118,9 @@ Menú **Impresión → Impresoras**. Título «Impresión». Dos zonas, en este 
   que lo imprime no responde: enciéndelo y abre en él la app de ERPlora.»; si no está apagado sino que perdió la
   sesión porque alguien entró en otro dispositivo y el plan no cubre más a la vez, sale «Sesión cerrada» con «El
   dispositivo que lo imprime perdió la sesión al entrar alguien en otro: tu plan no cubre más dispositivos a la vez.
-  Vuelve a entrar en él, o amplía los dispositivos de tu plan.». Una
+  Vuelve a entrar en él, o amplía los dispositivos de tu plan.». Si el dispositivo está encendido pero la impresora
+  no contesta (apagada o fuera de la red) y algún trabajo espera ya un minuto, sale «Con errores» con lo que dijo el
+  dispositivo: «La impresora no contesta. Comprueba que está encendida y conectada.». Una
   función con trabajos esperando más de un minuto y sin ninguna impresora activa saca el aviso naranja
   «3 trabajos de impresión de Cocina llevan 3 min esperando. Ninguna impresora activa tiene esta
   función: añade una abajo o dale esta función a una de ellas.» («1 trabajo … lleva …» si es uno). Con
@@ -287,7 +289,7 @@ cierra sin preguntar (BASE-F05).
 | PRINTING-F24 | El logo del negocio sale en el tique, la cuenta y la factura | común | hecho |
 | PRINTING-F25 | Poner en automático una impresora de red recién sacada de la caja | común | hecho |
 | PRINTING-F26 | Dejar la cuenta y el tique a la caja principal | común | hecho |
-| PRINTING-F27 | Poner en marcha una impresora WiFi recién sacada de la caja | común | parcial — falta probarlo con una impresora tal como es desde la versión 1.1.42 de la app, también el camino a mano |
+| PRINTING-F27 | Poner en marcha una impresora WiFi recién sacada de la caja | común | parcial — falta probar con una impresora una clave de WiFi equivocada, la foto de su hoja, otras unidades y otra familia |
 | PRINTING-F28 | Poner en marcha una impresora Epson WiFi recién sacada de la caja | común | no hecho — hecho según la documentación de Epson, falta probarlo con una impresora |
 
 ### PRINTING-F01 Ver cómo va la impresión
@@ -300,27 +302,36 @@ Pasos:
    imprime los tiques de tus clientes, para que la primera venta salga en papel.»), «Recomendado», a
    quien gestiona las impresoras. «Configurar» lleva a **Impresión → Dispositivos**; el
    paso queda «Hecho» en cuanto ese dispositivo está dado de alta, encendido o no.
-2. Si una función tiene trabajos que llevan un minuto o más en cola y ningún dispositivo encendido puede
-   sacarlos (ninguno dado de alta llega a su impresora, o esperan impresora y ninguno llega a una de su función,
-   o el que llega lleva 90 s sin dar señales: está apagado o sin la app de ERPlora abierta), la campana de todos
+2. Si una función tiene trabajos que llevan un minuto o más en cola y nada los saca (ningún dispositivo dado de alta
+   llega a su impresora, o esperan impresora y ninguno llega a una de su función, o el que llega lleva 90 s sin dar
+   señales: está apagado o sin la app de ERPlora abierta; o el dispositivo está encendido pero su impresora no
+   contesta: está apagada o fuera de la red), la campana de todos
    los que ven Impresión enseña una fila por función: «Nadie está imprimiendo «Recibo»» (o «Cocina», «Barra»,
    «Etiqueta») con cuántos esperan, urgente para «Cocina» y «Barra» (un pedido que no sale en papel es un plato o
    una bebida que nadie prepara) y de atención para «Recibo» y «Etiqueta», con «No saldrán hasta que un dispositivo
-   con la app de ERPlora abierta pueda imprimirlos.». «Ver las impresoras» abre **Impresión → Impresoras**, donde la
+   con la app de ERPlora abierta pueda imprimirlos.» o, si el dispositivo está encendido pero la impresora no contesta,
+   con lo que dijo el dispositivo («La impresora no contesta. Comprueba que está encendida y conectada.»), lo mismo que
+   la tarjeta de esa función. «Ver las impresoras» abre **Impresión → Impresoras**, donde la
    tarjeta de esa
    función dice por qué: «Sin dispositivo» y «Ningún dispositivo dado de alta lo imprime: dalo de alta en
    Dispositivos.», «Dispositivo apagado» y «El dispositivo que lo imprime no responde: enciéndelo y abre en él
    la app de ERPlora.», «Sesión cerrada» y «El dispositivo que lo imprime perdió la sesión al entrar alguien en otro:
    tu plan no cubre más dispositivos a la vez. Vuelve a entrar en él, o amplía los dispositivos de tu plan.» cuando
    no está apagado sino que su sesión se cerró porque alguien entró en otro dispositivo y el plan no cubre más a la
-   vez (el Gratis cubre uno), o «En cola, sin impresora» si no tiene ninguna impresora activa.
+   vez (el Gratis cubre uno), «Con errores» y lo que dijo el dispositivo («La impresora no contesta. Comprueba que
+   está encendida y conectada.») cuando el dispositivo está encendido pero la impresora no contesta, o «En cola, sin
+   impresora» si no tiene ninguna impresora activa. Mientras el dispositivo vuelve a intentarlo con la impresora aún
+   apagada, la fila sigue: no aparece y desaparece a cada intento.
 3. Si un trabajo de una función queda «Desconocido» (la impresora se cortó a medias, o el dispositivo no contestó a
    tiempo, y nadie sabe si salió el papel), la campana de todos los que ven Impresión enseña una fila por función:
    «Revisa el papel de «Cocina»» (o «Recibo», «Barra», «Etiqueta») con cuántos, urgente para «Cocina» y «Barra» (una
    comanda que no salió es un plato que nadie prepara) y de atención para «Recibo» y «Etiqueta», con «No se sabe si
    salió: mira la impresora y, en la cola, vuelve a imprimirlo o descártalo.». «Ver la cola» abre **Impresión →
    Cola**, donde se decide. La fila se va sola en cuanto ninguno de esa función sigue «Desconocido»: se reimprime, se
-   cancela o el dispositivo confirma tarde que sí salió.
+   cancela o el dispositivo confirma tarde que sí salió. Si una comanda de «Cocina» o de «Barra» agota sus intentos (la
+   impresora siguió sin contestar) y queda «Fallido», la campana enseña «Falló la impresión en «Cocina»» (o «Barra»)
+   con cuántos, urgente, con «No saldrá solo: vuelve a imprimirlo o descártalo en la cola.» y «Ver la cola»; la fila se
+   va sola en cuanto ninguno sigue «Fallido»: se reimprime o se cancela.
 4. Abre **Impresión → Impresoras**: las tarjetas de función dicen si cada una tiene impresora y cuál
    la imprime, cuánto espera y desde cuándo.
 5. Abre **Impresión → Cola** para ver cada trabajo con su estado, sus intentos y su último error.
@@ -332,16 +343,20 @@ Sale: nada guardado. Lo que depende del reloj (cuánto lleva esperando, el aviso
 30 s, sin esperar a otro cambio ni recargar; «Todo al
 día» exige que no haya nada en cola, enviado sin confirmar, fallido ni desconocido. Las pantallas se refrescan solas al encolarse, enviarse, imprimirse, fallar,
 reintentarse o cancelarse un trabajo. El paso del Inicio y las filas de la campana cambian solos, sin
-recargar, al encolarse, fallar o cancelarse un trabajo, al darse de alta, cambiarse o retirarse un
-dispositivo y al cambiar una impresora; las de «Revisa el papel», al quedar un trabajo «Desconocido» y al
+recargar, al encolarse, fallar o cancelarse un trabajo (las filas de la campana, también al imprimirse o quedar
+«Desconocido»: con una impresora que no contestaba, eso cambia lo que espera), al darse de alta, cambiarse o retirarse
+un dispositivo y al cambiar una impresora; las de «Revisa el papel», al quedar un trabajo «Desconocido» y al
 reimprimirse, cancelarse, confirmarse tarde u olvidarse (PRINTING-F20); lo que mueve el reloj (un trabajo que cumple el minuto, un dispositivo
 que deja de dar señales o vuelve) lo recogen solas cada 30 s la campana y la tarjeta de la
 función mientras hay algo en cola (una lectura que falla deja lo último). La fila se va sola
-cuando un dispositivo encendido puede sacar lo que espera (no hay «marcar como leído»).
+cuando un dispositivo encendido puede sacar lo que espera por una impresora que contesta (la impresora vuelve a
+imprimir) o la cola de esa función se vacía (no hay «marcar como leído»).
 Si falla: «No se pudo leer la cola de impresión.» con «Reintentar»; no se pinta «Todo al día» cuando
 la lectura falla. Un dispositivo dado de alta pero apagado sí hace sonar la campana, pasado el minuto: el paso
 del Inicio sigue «Hecho» (dado de alta basta), pero nadie está imprimiendo. Un trabajo que lleva menos de un
-minuto no la hace sonar (un dispositivo que se reinicia no es una alarma).
+minuto no la hace sonar (un dispositivo que se reinicia no es una alarma). Lo mismo con el dispositivo encendido y su
+impresora apagada: la app de ERPlora dice que no contesta, el trabajo vuelve a la cola y, pasado el minuto, suena
+la misma fila, urgente para «Cocina» y «Barra».
 Implicados: PRINTING-F14, PRINTING-F18, CASH_REGISTER-F08, BASE-F01, BASE-F57
 
 ### PRINTING-F02 Encontrar una impresora de la red sin escribir su dirección
@@ -854,7 +869,9 @@ Pasos:
    Con Impresión apagada no hay tarjeta: un negocio que no imprime no ve nada de esto.
 2. Debajo, si la impresora de tiques responde ahora, con la misma lectura y los mismos colores que la fila del Inicio
    (BASE-F02): «Impresora lista — Los tiques salen solos al cobrar.», en verde; «Impresora sin conectar — El
-   dispositivo que imprime los tiques no responde: enciéndelo y abre en él la app de ERPlora.» o «Impresora sin
+   dispositivo que imprime los tiques no responde: enciéndelo y abre en él la app de ERPlora.», «Impresora sin
+   conectar» con lo que dijo el dispositivo («La impresora no contesta. Comprueba que está encendida y conectada.»)
+   si el dispositivo está encendido pero la impresora de tiques no contesta desde su último intento, o «Impresora sin
    configurar — Todavía no hay ningún dispositivo dado de alta que imprima los tiques.», en ámbar. Mientras lo
    comprueba, una línea gris.
 3. «Configurar la impresión» abre **Impresión → Impresoras** (PRINTING-F01).
@@ -1009,10 +1026,13 @@ SALE-F21, SALE-F29
 ### PRINTING-F27 Poner en marcha una impresora WiFi recién sacada de la caja
 Estado: parcial — la app de ERPlora para Android, desde la versión 1.1.42, y la ventana «Configurar mi impresora de
 red» hacen todos los pasos, también el camino a mano con «Poner los datos de mi impresora» y «Rellenar con una foto».
-Con una impresora delante falta probar el camino automático tal como es desde esa versión (la prueba que se hizo con
-una impresora es de una versión anterior), el camino a mano con una unidad que traiga otra red, otra clave u otra
-dirección, la foto de su hoja, una impresora de otra familia y una clave de WiFi equivocada o con símbolos (hub#3590,
-ERPlora/app#123)
+Probado con la impresora en una tableta con Android 17 y la app 1.1.44: el camino automático con la impresora emitiendo
+su red de fábrica, como la dejan los pasos del botón; rechazar la pregunta de Android y repetir; el camino a mano con una
+red de la impresora de otro nombre y con clave; la impresora que el negocio ya tenía, y una clave de WiFi con símbolos,
+que la impresora guarda tal cual.
+Con una impresora delante falta probar una clave de WiFi equivocada, que la deja sin red hasta repetir los pasos del
+botón; la foto de una hoja de configuración de verdad; que la dirección que reparte su red sea la de la impresora
+también en otras unidades, y una impresora de otra familia (ERPlora/app#123)
 Actor: administrador, responsable
 Pantalla: Impresoras (ventanas «Buscar impresoras» y «Configurar mi impresora de red»; solo dentro de la app de ERPlora
 para Android 10 o superior)
@@ -1075,10 +1095,12 @@ Si falla:
   impresoras».»;
 - si después la impresora no aparece en la WiFi del negocio, «La impresora no ha aparecido en la WiFi del negocio.» y
   «Revisa la clave y que la red no sea solo WPA3, y vuelve a pulsar «Configurar». Puede que la impresora ya no emita
-  su red: si la tableta no la encuentra, repite los pasos del botón.»;
+  su red: si la tableta no la encuentra, repite los pasos del botón.»; es el mismo aviso si la orden de reiniciarla no
+  le llega, porque la app no exige respuesta a esa orden: la impresora sigue emitiendo su red y volver a pulsar
+  «Configurar» lo repite todo;
 - sin permiso para la red local o con la app sin vincular al negocio, los mismos avisos que en «Buscar impresoras»;
-- cualquier otro fallo de la app, también si la tableta llega a la red de la impresora pero no puede pasarle la WiFi
-  ni reiniciarla, «Este dispositivo no ha podido hablar con la impresora.», como al configurar una impresora de cable.
+- cualquier otro fallo de la app, también si la tableta llega a la red de la impresora pero no puede pasarle la WiFi,
+  «Este dispositivo no ha podido hablar con la impresora.», como al configurar una impresora de cable.
 Si el negocio ya tenía una impresora en su dirección nueva: «La impresora está lista: el negocio ya la tenía en
 192.168.100.175.», sin abrir «Nueva impresora». En un navegador no sale «Configurar mi impresora de red»; con una app
 que no sabe configurar esta marca, o en un Android anterior al 10, «Iggual WiFi» no sale en «Marca».
@@ -1148,10 +1170,11 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | El estado de una impresora (por id o nombre) | ver | F19 | `printing.printer.status` |
 | La cola, del más reciente al más antiguo, con búsqueda por documento, filtros (estado, función, impresora) y páginas | ver | F01, F14 | `printing.job.list` |
 | Un trabajo de la cola por id o por el número de su documento (el más reciente), con su título como lo pone la cola | ver | F14, F16 | `printing.job.get` |
-| El resumen de la cola por función, con la impresora por la que sale cada una, cuántos trabajos no puede sacar ningún dispositivo dado de alta, cuántos llevan un minuto sin dispositivo encendido y cuántos son «Desconocido» | ver | F01, F22 | `printing.job.summary` |
+| El resumen de la cola por función, con la impresora por la que sale cada una, cuántos trabajos no puede sacar ningún dispositivo dado de alta, cuántos llevan un minuto sin dispositivo encendido, cuántos llevan un minuto con una impresora que no contesta y por qué, y cuántos son «Desconocido» | ver | F01, F22 | `printing.job.summary` |
 | Cuántos trabajos de una función son «Desconocido» (la campana «Revisa el papel de «…»»; sin ruta ni asistente: el resumen dice lo mismo) | ver | F01 | `printing.job.count_unknown` |
-| Si una función tiene un dispositivo dado de alta que la imprime, encendido o no (el paso del Inicio), y cuántos de sus trabajos llevan un minuto o más en cola sin un dispositivo encendido que los saque (la campana) | ver | F01 | `printing.device.coverage` |
-| Si la estación de una función responde ahora: lista (un dispositivo dado de alta que la imprime ha dado señales en los últimos 90 s), sin conectar (dado de alta, pero callado) o sin configurar (ninguno); para la fila de salud del Inicio y la tarjeta «Tu impresora» | ver | F21 | `printing.device.health` |
+| Cuántos trabajos de una función son «Fallido» (la campana «Falló la impresión en «…»» de Cocina y Barra; sin ruta ni asistente: el resumen dice lo mismo) | ver | F01 | `printing.job.count_failed` |
+| Si una función tiene un dispositivo dado de alta que la imprime, encendido o no (el paso del Inicio), y cuántos de sus trabajos llevan un minuto o más en cola sin que nada los saque: sin un dispositivo encendido o con su impresora sin contestar (la campana) | ver | F01 | `printing.device.coverage` |
+| Si la estación de una función responde ahora: lista (un dispositivo dado de alta que la imprime ha dado señales en los últimos 90 s y su impresora contesta), sin conectar (dado de alta, pero callado, o su impresora no contesta, con lo que dijo el dispositivo) o sin configurar (ninguno); para la fila de salud del Inicio y la tarjeta «Tu impresora» | ver | F21 | `printing.device.health` |
 | Si el dispositivo que pregunta puede imprimir la cuenta y el tique: siempre con el ajuste encendido; apagado, solo uno dado de alta con su impresora de tiques activa (para esconder los botones de imprimir; sin ruta ni asistente) | imprimir | F26 | `printing.device.can_print_receipts` |
 
 ### Lo que ofrece: acciones (cambian datos)
@@ -1218,6 +1241,7 @@ lee el logo del negocio para el papel (`base.queries.business_logo.print_logo`, 
 | `base` (`/ws/print`) | Entregar y confirmar trabajos | `printing.job.claim`, `printing.job.complete`, `printing.job.fail` |
 | `base` (Inicio y campana) | «Configura la impresora» y «Nadie está imprimiendo «…»» | `printing.device.coverage` |
 | `base` (campana) | «Revisa el papel de «…»» | `printing.job.count_unknown` |
+| `base` (campana) | «Falló la impresión en «…»» (Cocina y Barra) | `printing.job.count_failed` |
 | `base` (fila de salud del Inicio) | «Impresora lista», «Impresora sin conectar» o «Impresora sin configurar» | `printing.device.health` |
 
 ### Quién puede qué
@@ -1566,18 +1590,18 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   app del dispositivo barre también la red de cada dirección privada suya (su wifi o su cable), no solo la de su
   ruta hacia internet (`discovery.rs` de `ERPlora/app`, app#19); falta probarlo en la tablet con una impresora de
   verdad en una red así. Lo del Hub está («Buscar impresoras», sus avisos y el alta por la dirección, PRINTING-F03).
-- **Probar con una impresora la puesta en marcha de la impresora WiFi (PRINTING-F27)**: la app de ERPlora para Android,
-  desde la 1.1.42 (HUB_APP-F36 de `ERPlora/app`), y la ventana «Configurar mi impresora de red» ya ponen en marcha la
-  Iggual WiFi: la tableta se une a la red que emite la impresora, le pasa la WiFi del negocio, la reinicia y la
-  encuentra en la WiFi del negocio con su dirección y su MAC. La clave va de la ventana a la app y de la app a la
-  impresora: no la recibe ninguna operación del Hub ni se escribe en un registro. También está el camino a mano:
-  «Poner los datos de mi impresora» con sus tres campos y «Rellenar con una foto», que lee la hoja de configuración con
-  la misma pieza que Gastos y el menú del día (`printing.printer.read_sheet`); la orden de la app acepta la red, la
-  clave y la dirección de la impresora y avisa de una impresora de otra familia. Falta probar con una impresora de
-  verdad el camino automático tal como es desde la 1.1.42, que busca la red de la impresora por el principio de su
-  nombre y le pide la dirección a quien la reparte en esa red (la prueba que se hizo es de una versión anterior), el
-  camino a mano con una unidad que traiga otra red, otra clave u otra dirección, la foto de su hoja, una impresora de
-  otra familia y una clave de WiFi equivocada o con símbolos (hub#3590, ERPlora/app#123).
+- **Probar con una impresora lo que falta de la impresora WiFi (PRINTING-F27)**: la app de ERPlora para Android
+  (HUB_APP-F36 de `ERPlora/app`) y la ventana «Configurar mi impresora de red» ponen en marcha la Iggual WiFi: la
+  tableta se une a la red que emite la impresora, le pasa la WiFi del negocio, la reinicia y la encuentra en la WiFi
+  del negocio con su dirección y su MAC. La clave va de la ventana a la app y de la app a la impresora: no la recibe
+  ninguna operación del Hub ni se escribe en un registro. También está el camino a mano: «Poner los datos de mi
+  impresora» con sus tres campos y «Rellenar con una foto», que lee la hoja de configuración con la misma pieza que
+  Gastos y el menú del día (`printing.printer.read_sheet`); la orden de la app acepta la red, la clave y la dirección
+  de la impresora y avisa de una impresora de otra familia. Lo probado con la impresora lo dice el `Estado:` del flujo.
+  Falta, con una persona junto a la impresora, una clave de WiFi equivocada, que la deja sin red hasta que alguien
+  repite los pasos del botón, y la foto de una hoja de configuración de verdad, que se imprime con el botón de la
+  impresora; y, con otras unidades, que la dirección que reparte su red sea la de la impresora y una impresora de otra
+  familia (ERPlora/app#123).
 - **Probar con una impresora la Xprinter (PRINTING-F25) y la Epson WiFi (PRINTING-F28)**: la app de ERPlora las
   configura según la documentación de cada fabricante (ERPlora/app#154 y #153), sin haberlas probado con una impresora
   de verdad. La ventana lee de la marca que manda la app si es WiFi (`wifi`) y si pide la contraseña de la impresora

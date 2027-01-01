@@ -295,7 +295,6 @@ const current = (id: string) => (!props.folder && props.selected === id ? 'true'
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 .ei-accounts__name small {
   font-size: 0.75rem;

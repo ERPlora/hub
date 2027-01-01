@@ -1,7 +1,8 @@
-"""The «Ask the assistant» steps (FLOW-F37 to F39): the worker asks the model a run's step with the
-tools it was offered, runs what it asks for as the automation, and with «Ask me first» a change
-waits for a person's yes."""
+"""The «Ask the agent» steps (FLOW-F37 to F39): the worker gives a run's step to the agent (``apps.agent.turn``) as a
+task of what it was offered (``agent_task``), runs what it asks for, and with «Ask me first» a change waits for a
+person's yes."""
 
+import dataclasses
 import datetime as dt
 import json
 import re
@@ -13,10 +14,12 @@ from live.context import OperationContext, Scope, system_context
 from live.errors import OperationError
 from live.operations import Operation, get, operation
 
-from apps.flow import assistant_answer, document, recipes
+from apps.agent import acting, tools as agent_tools, turn as agent
+from apps.agent.gateway import Call, Failed, Said
+from apps.agent.task import Conversation, Task
+from apps.flow import document, recipes
 from apps.flow.models import Flow, FlowRun, Question
-from apps.flow.queries.catalog import ask_first_catalog, catalog_operations
-from apps.flow.queries.earlier_proposals import already_waits, told as earlier_told
+from apps.flow.queries.earlier_proposals import already_waits
 from apps.flow.queries.pinned import pinned_values
 from apps.flow.queries.questions import ASSISTANT_WANTS
 from apps.flow.queries.reads import SYSTEM, TURN
@@ -24,11 +27,12 @@ from apps.flow.queries.reasons import ASSISTANT_GONE_KEY
 from apps.flow.schemas.assistant_steps import AssistantRoundIn, AssistantRoundOut, ClaimAssistantOut, RecordAssistantIn
 from apps.flow.schemas.fields import DueOut
 from apps.flow.schemas.runs import RunRefIn
-from base import assistant as hub_assistant, outbound
-from base.assistant import once
+from base import cards
+from base.agent_plan import agent_plan
 
-from . import assistant_waiting
+from . import agent_task, assistant_waiting
 from .engine import (
+    StepFailed,
     _back_to_assistant,
     _call_failed,
     _end_turn,
@@ -42,31 +46,18 @@ from .engine import (
 )
 from .writes import CALL_LEASE_MINUTES
 
-#: What the step's instructions add to the assistant's own: nobody is in front, and what a change does.
-UNATTENDED = (
-    "This is a step of the automation «%(name)s» and nobody is watching: never ask whoever runs it a question, decide "
-    f"with your tools and answer with what you found or did, in a few words. {assistant_answer.RULE}"
-)
-#: What the step's model does when none of its tools does what was asked: it is offered no search of other tools.
-NO_TOOL = "- If something cannot be done from here (you have no tool for it), say on which screen it is done."
 #: What the assistant hears of a call of its answer that was not made: one change waits for a person at a time.
 NOT_MADE = shared.error_content("not_made", "Not made: ask for one change at a time.")
 #: What it hears of a change that an earlier message of the conversation already left waiting for a person's yes.
 ALREADY_WAITING = shared.error_content(
     "flow.already_waiting", "Not asked for again: that same change already waits for a yes. Answer what the new message asks."
 )
-#: What the assistant hears of a call whose fixed datum is empty in this run: the tool is not used (nothing half done).
+#: What the assistant hears of a call whose fixed datum is empty in this run: it is not made (nothing half done).
 PINNED_EMPTY_CODE = "flow.pinned_empty"
-PINNED_EMPTY_TOLD = "Not made: %(fields)s, fixed by this step, is empty in this run, so this tool cannot be used now."
-CHANGES = {
-    "ask": "A change you ask for waits for a person's yes before it is made. When its tool comes back with its result, "
-    "that yes was given and it is done: say it as done, never as pending nor as a mistake of yours, and do not ask for "
-    "it again. When it comes back with an error, nothing changed.",
-    "auto": "A change you ask for is made at once, for real.",
-}
-#: The Markdown the step's model writes, as the chat's instructions ask, that nothing paints where what it says goes (the
-#: next steps, a question's details; the history paints it): a heading's hashes, a quotation's marks and bold, italic
-#: and strikethrough. A list or a table reads as written.
+PINNED_EMPTY_TOLD = "Not made: %(fields)s, fixed by this step, is empty in this run, so this operation cannot be used now."
+#: The Markdown the step's model may write, that nothing paints where what it says goes (the next steps, a question's
+#: details; the history paints it): a heading's hashes, a quotation's marks and bold, italic and strikethrough. A list or
+#: a table reads as written.
 _HEADING = re.compile(r"^#{1,6}[ \t]+(.+?)[ \t#]*$", re.MULTILINE)
 _QUOTE = re.compile(r"^>[ \t]?", re.MULTILINE)
 _EMPHASIS = re.compile(r"(?<![\w*~])(\*\*|__|~~|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\w*~])")
@@ -80,73 +71,6 @@ def _plain(text: str) -> str:
     return text
 
 
-def _offered(ctx: OperationContext, flow: Flow, step: dict) -> dict[str, Operation]:
-    """The tools of the step: what it names AND the automation was granted, of the active apps, that the assistant
-    may use; never a person's permissions. Cancelling a booking (``ASK_FIRST``) only when it asks first."""
-    catalog = ask_first_catalog(ctx.scope) if step.get("mode", "ask") == "ask" else catalog_operations(ctx.scope)
-    tools: dict[str, Operation] = {}
-    for name in step.get("tools") or []:
-        op = catalog.get(name)
-        if name in flow.grants and op is not None and hub_assistant.tools.is_tool(op):
-            tools[name] = op
-    return tools
-
-
-def _spec(op: Operation, step: dict) -> dict:
-    """``op`` as the step offers it to the assistant: without the data the step fixes, which it never sees,
-    and with the notice to wait it writes beside a change (``assistant_waiting``)."""
-    spec = shared.tool_spec(op)
-    parameters = dict(spec["parameters"])
-    fixed = (step.get("pinned") or {}).get(op.name)
-    if fixed:
-        parameters["properties"] = {name: prop for name, prop in parameters.get("properties", {}).items() if name not in fixed}
-        if "required" in parameters:
-            parameters["required"] = [name for name in parameters["required"] if name not in fixed]
-    return {**spec, "parameters": assistant_waiting.offered(step, op, parameters)}
-
-
-def _pinned(run: FlowRun, step: dict, op: Operation) -> tuple[dict, list[str]]:
-    """``(values, empty)``: the data the step fixes for ``op``, filled in with the run's data as its prompt is, and
-    the names of those empty now (a path not found, a text with nothing in it)."""
-    return pinned_values(run, step, op.name)
-
-
-def _with_pinned(op: Operation, arguments: str, values: dict) -> str:
-    """The model's ``arguments`` as ``op`` takes them (a list it wrote as text, as that list), with the step's fixed data
-    put in over whatever it sent for them; arguments that are no JSON object are left as they are (the tool refuses them
-    before running)."""
-    arguments = hub_assistant.arguments.taken(op, arguments)
-    if not values:
-        return arguments
-    try:
-        sent = json.loads(arguments or "{}")
-    except ValueError:
-        return arguments
-    if not isinstance(sent, dict):
-        return arguments
-    return json.dumps({**sent, **values}, ensure_ascii=False)
-
-
-def _instructions(ctx: OperationContext, run: FlowRun, step: dict) -> str:
-    flow = run.flow
-    try:
-        business = get("base.business.get")(ctx, get("base.business.get").input()).model_dump()
-    except OperationError:
-        business = {}
-    currency = business.get("currency") or "EUR"
-    text = hub_assistant.prompt.instructions(
-        language=flow.language,
-        currency=currency,
-        decimals=business.get("currency_decimals", 2),
-        business=business.get("name") or "",
-        screens={},
-    )
-    mode = CHANGES.get(step.get("mode", "ask"), CHANGES["ask"])
-    clock = hub_assistant.business_facts.clock(timezone.now())
-    task = f"{UNATTENDED % {'name': flow.name}} {mode}"
-    return "\n\n".join(part for part in (f"{text}\n{NO_TOOL}", task, earlier_told(run), clock) if part)
-
-
 def _step_of(ctx: OperationContext, run: FlowRun, flow: Flow) -> dict:
     """The step ``run`` is on, as its automation was when it started, with the data its app fixes today (FLOW-F36):
     also a run started before its app fixed them."""
@@ -154,7 +78,7 @@ def _step_of(ctx: OperationContext, run: FlowRun, flow: Flow) -> dict:
 
 
 def _assistant_run(ctx: OperationContext, run_id: uuid.UUID) -> tuple[FlowRun | None, dict]:
-    """The run whose «Ask the assistant» step is thinking, locked, and that step; ``None`` for any other."""
+    """The run whose «Ask the agent» step is thinking, locked, and that step; ``None`` for any other."""
     run = FlowRun.objects.select_for_update(of=("self",)).select_related("flow").filter(pk=run_id).first()
     if run is None or run.status != FlowRun.Status.CALLING:
         return None, {}
@@ -163,36 +87,28 @@ def _assistant_run(ctx: OperationContext, run_id: uuid.UUID) -> tuple[FlowRun | 
 
 
 def dispatch_assistant(scope: Scope, run_id: uuid.UUID) -> None:
-    """Asks the assistant a run's step, with no transaction and no lock around a turn: ``flow.run.claim_assistant`` →
-    a turn → ``flow.run.assistant_round`` (its reads and actions, in a transaction of their own) → … →
+    """Gives the agent a run's step, with no transaction and no lock around a turn: ``flow.run.claim_assistant`` → a turn
+    → ``flow.run.assistant_round`` (its reads and changes, in a transaction of their own) → … →
     ``flow.run.record_assistant``. A step another process holds, or that ended meanwhile, is left alone."""
     system = system_context(scope)
     claimed = get("flow.run.claim_assistant")(system, RunRefIn(id=run_id))
     if not claimed.claimed:
         return
-    messages, continuation = claimed.messages, claimed.continuation
-    while True:
-        outbound.release()  # each turn waits on the assistant with no connection held
-        try:
-            answer = once.turn(
-                scope.key, messages=messages, tools=claimed.tools, instructions=claimed.instructions, continuation=continuation
-            )
-            final = assistant_answer.given(
-                scope.key, answer, messages=messages, instructions=claimed.instructions, asked_with=claimed.tools[-1]
-            )
-        except once.Failed as failed:
-            get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, failure=failed.code))
-            return
-        if final is not None:
-            get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, text=final.pop("text"), also=final))
-            return
+
+    def work(_before: Conversation, said: Said) -> Conversation | None:
+        calls = [{"call_id": call.id, "name": call.name, "arguments": call.arguments} for call in said.calls]
         went = get("flow.run.assistant_round")(
-            system,
-            AssistantRoundIn(id=run_id, text=answer.text, calls=answer.calls, continuation=answer.continuation),
+            system, AssistantRoundIn(id=run_id, text=said.text, calls=calls, continuation=said.continuation)
         )
-        if not went.go_on:
-            return
-        messages, continuation = went.messages, went.continuation
+        return Conversation(went.messages, went.continuation) if went.go_on else None
+
+    try:
+        answer = agent.run(scope, Task(**claimed.task), Conversation(claimed.messages, claimed.continuation), work=work)
+    except Failed as failed:
+        get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, failure=failed.code))
+        return
+    if answer is not None:
+        get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, text=answer.text, also=answer.also))
 
 
 def _due_calling_run(data: RunRefIn, now: dt.datetime) -> FlowRun | None:
@@ -211,7 +127,7 @@ def _due_calling_run(data: RunRefIn, now: dt.datetime) -> FlowRun | None:
     input=RunRefIn,
     output=ClaimAssistantOut,
     ai={
-        "description": "System only: takes a run's «Ask the assistant» step to ask it (nobody else holds it), with "
+        "description": "System only: takes a run's «Ask the agent» step to ask it (nobody else holds it), with "
         "its task filled in, the tools it may use and its conversation so far, for CALL_LEASE_MINUTES.",
         "risk": "normal",
     },
@@ -234,15 +150,18 @@ def claim_assistant(ctx: OperationContext, data: RunRefIn) -> dict:
             "rounds": 0,
             "continuation": None,
         }
-        instructions = _instructions(ctx, run, step)
+        try:
+            task = agent_task.of(ctx, run, step)
+        except OperationError as refused:  # this image has no catalogue of operations
+            _call_failed(ctx, run, flow, step, _own("flow.assistant_unavailable", technical=refused.code), now)
+            return {"claimed": False}
     run.outputs = {**run.outputs, TURN: turn}
     run.resume_at = now + dt.timedelta(minutes=CALL_LEASE_MINUTES)
     run.save(update_fields=["outputs", "resume_at"])
     return {
         "claimed": True,
         "messages": turn["messages"],
-        "tools": [*(_spec(op, step) for op in _offered(ctx, flow, step).values()), assistant_answer.tool(step.get("also"))],
-        "instructions": instructions,
+        "task": dataclasses.asdict(task),
         "continuation": turn["continuation"],
     }
 
@@ -258,7 +177,7 @@ def _propose(run: FlowRun, step: dict, op: Operation, said: str, now: dt.datetim
         run=run,
         flow=run.flow,
         step_id=f"{step['id']}:{Question.objects.filter(run=run).count() + 1}",
-        title=(str(ASSISTANT_WANTS) % {"app": hub_assistant.cards.app_name(op)})[:300],
+        title=(str(ASSISTANT_WANTS) % {"app": cards.app_name(op)})[:300],
         details=_plain(said)[:2000],
         role="",
         on_no="stop",
@@ -274,13 +193,70 @@ def _asks_first(step: dict, op: Operation) -> bool:
     return op.kind == "command" and step.get("mode", "ask") == "ask"
 
 
-def _waits_already(ctx: OperationContext, run: FlowRun, step: dict, op: Operation, arguments: str) -> bool:
-    """Whether the change the assistant asks for again is one its conversation already waits for a yes to."""
-    if not _asks_first(step, op):
-        return False
-    own, _meanwhile = assistant_waiting.taken(step, op, arguments)
-    fixed, _empty = _pinned(run, step, op)
-    return already_waits(_step_context(ctx, run, run.flow, op), run, op, _with_pinned(op, own, fixed))
+@dataclasses.dataclass(frozen=True)
+class _Asking:
+    """The step of a run the assistant works on, at ``now``."""
+
+    ctx: OperationContext
+    run: FlowRun
+    step: dict
+    task: Task
+    now: dt.datetime
+
+    def log(self, op: Operation, **more) -> None:
+        _log(self.run, self.step, "assistant_used", self.now, operation=op.name, **more)
+
+
+@dataclasses.dataclass(frozen=True)
+class _Change:
+    """A change the assistant asks for that waits for a person's yes, and the notice to wait it wrote beside it."""
+
+    op: Operation
+    arguments: str
+    meanwhile: str
+
+
+def _asking(ctx: OperationContext, run: FlowRun, step: dict, now: dt.datetime) -> _Asking:
+    return _Asking(ctx, run, step, agent_task.of(ctx, run, step), now)
+
+
+def _heard(at: _Asking, call: Call) -> str | _Change:
+    """What the assistant hears of ``call``, made for the automation, or the change that waits for a yes."""
+    try:
+        if call.name == agent_tools.DESCRIBE:
+            return agent_tools.described(at.ctx.scope, at.task, call)
+        asked = agent_tools.asked_for(at.task, call)
+    except agent_tools.NotDone as refused:
+        return refused.content
+    op = get(asked.name)
+    own, meanwhile = assistant_waiting.taken(at.step, op, asked.arguments)
+    arguments, told_empty = _ready(at, op, own)
+    if arguments is None:
+        return told_empty
+    if not _asks_first(at.step, op):
+        return _used(at, op, arguments)
+    if already_waits(_step_context(at.ctx, at.run, at.run.flow, op), at.run, op, arguments):
+        at.log(op, ok=False)
+        return ALREADY_WAITING
+    return _Change(op, arguments, meanwhile)
+
+
+def _ready(at: _Asking, op: Operation, arguments: str) -> tuple[str | None, str]:
+    """``(arguments, "")``, with what the step fixes for ``op`` put in over whatever the model sent for it, or ``(None, what
+    the assistant hears)`` when one of those data is empty in this run: then ``op`` is not used."""
+    fixed, empty = pinned_values(at.run, at.step, op.name)
+    if not empty:
+        return json.dumps({**json.loads(arguments), **fixed}, ensure_ascii=False), ""
+    _log(at.run, at.step, "assistant_pinned_empty", at.now, operation=op.name, fields=empty)
+    told = PINNED_EMPTY_TOLD % {"fields": ", ".join(f"«{name}»" for name in empty)}
+    return None, shared.error_content(PINNED_EMPTY_CODE, told)
+
+
+def _used(at: _Asking, op: Operation, arguments: str) -> str:
+    """``op`` run by the agent for the automation, and what the assistant hears of it."""
+    outcome = acting.run(at.ctx.scope, at.task, op.name, arguments)
+    at.log(op, ok=outcome.outcome == "ok")
+    return outcome.content
 
 
 @operation(
@@ -301,60 +277,62 @@ def assistant_round(ctx: OperationContext, data: AssistantRoundIn) -> dict:
     turn = run.outputs.get(TURN) if run is not None else None
     if run is None or turn is None:
         return {"go_on": False}
-    flow = run.flow
-    tools = _offered(ctx, flow, step)
-    asked = [{"call_id": call.call_id, "name": call.name, "arguments": call.arguments} for call in data.calls]
-    messages = [*turn["messages"], {"role": "assistant", "content": data.text, "tool_calls": [
-        {"id": call["call_id"], "type": "function", "function": {"name": call["name"], "arguments": call["arguments"]}}
-        for call in asked
-    ]}]
-    with translation.override(flow.language):
-        for index, call in enumerate(data.calls):
-            op = shared.operation_of(call.name, tools)
-            fixed, empty = _pinned(run, step, op) if op is not None else ({}, [])
-            if op is None:
-                content = assistant_answer.not_run(call.name)
-            elif empty:
-                told = PINNED_EMPTY_TOLD % {"fields": ", ".join(f"«{name}»" for name in empty)}
-                content = shared.error_content(PINNED_EMPTY_CODE, told)
-                _log(run, step, "assistant_pinned_empty", now, operation=op.name, fields=empty)
-            elif _waits_already(ctx, run, step, op, call.arguments):
-                content = ALREADY_WAITING
-                _log(run, step, "assistant_used", now, operation=op.name, ok=False)
-            elif _asks_first(step, op):
-                own, meanwhile = assistant_waiting.taken(step, op, call.arguments)
-                arguments = _with_pinned(op, own, fixed)
-                later = [behind.call_id for behind in data.calls[index + 1 :]]
-                proposal = {"call_id": call.call_id, "operation": op.name, "arguments": arguments, "later": later}
-                asked_turn = {**turn, "messages": messages, "continuation": data.continuation, "proposal": proposal}
-                run.outputs = {**run.outputs, TURN: asked_turn}
-                question = _propose(run, step, op, data.text, now)
-                assistant_waiting.tell(ctx, run, step, _plain(meanwhile), now)
-                _park_on_question(ctx, run, flow, question)
+    calls = [Call(call.call_id, call.name, call.arguments) for call in data.calls]
+    said = Said(data.text, tuple(calls), data.continuation)
+    before = Conversation(turn["messages"])
+    results: list[tuple[str, str]] = []
+    with translation.override(run.flow.language):
+        at = _asking(ctx, run, step, now)
+        for call in calls:
+            heard = _heard(at, call)
+            if isinstance(heard, _Change):
+                proposal = {"call_id": call.id, "operation": heard.op.name, "arguments": heard.arguments}
+                proposal["later"] = [behind.id for behind in calls[len(results) + 1 :]]
+                messages = agent.with_results(before, said, results).messages
+                _wait_for_the_yes(at, heard, {**turn, "messages": messages, "continuation": data.continuation, "proposal": proposal}, data.text)
                 return {"go_on": False}
-            else:
-                outcome = hub_assistant.tools.run(_step_context(ctx, run, flow, op), op, _with_pinned(op, call.arguments, fixed))
-                _log(run, step, "assistant_used", now, operation=op.name, ok=outcome.outcome == "ok")
-                content = outcome.content
-            messages.append({"role": "tool", "tool_call_id": call.call_id, "content": content})
+            results.append((call.id, heard))
         rounds = turn["rounds"] + 1
-        if _out_of_rounds(ctx, run, flow, step, rounds, now):
+        if _out_of_rounds(ctx, run, run.flow, step, rounds, now):
             return {"go_on": False}
+    messages = agent.with_results(before, said, results).messages
     run.outputs = {**run.outputs, TURN: {**turn, "messages": messages, "rounds": rounds, "continuation": data.continuation}}
     run.resume_at = now + dt.timedelta(minutes=CALL_LEASE_MINUTES)
     run.save()
     return {"go_on": True, "messages": messages, "continuation": data.continuation}
 
 
-#: How a turn that did not come back ends: the gateway's code → ours (and the name of its reason).
-_ASSISTANT_FAILURES = {
-    "assistant.quota_exceeded": "flow.assistant_quota_exceeded",
-    "assistant.unreachable": "flow.assistant_unreachable",
-    "assistant.provider_unavailable": "flow.assistant_unavailable",
-    "assistant.internal_error": "flow.assistant_unavailable",
-    "assistant.unavailable": "flow.assistant_unavailable",
+def _wait_for_the_yes(at: _Asking, change: _Change, turn: dict, said: str) -> None:
+    """Keeps the step's conversation (``turn``), with the change it holds, and parks the run on its question; whoever
+    waits for it is told."""
+    at.run.outputs = {**at.run.outputs, TURN: turn}
+    question = _propose(at.run, at.step, change.op, said, at.now)
+    assistant_waiting.tell(at.ctx, at.run, at.step, _plain(change.meanwhile), at.now)
+    _park_on_question(at.ctx, at.run, at.run.flow, question)
+
+
+#: Why the agent gave no answer (its code or erplora.com's) → our code (and the name of its reason).
+_FAILURES = {
+    "app_inactive": "flow.agent_off",
+    "agent.not_in_plan": "flow.agent_not_in_plan",
+    "agent.not_included": "flow.agent_not_in_plan",
+    "agent.not_assigned": "flow.agent_not_assigned",
+    "agent.quota_exceeded": "flow.agent_quota_exceeded",
+    "agent.unreachable": "flow.assistant_unreachable",
+    "agent.provider_unavailable": "flow.assistant_unavailable",
+    "agent.internal_error": "flow.assistant_unavailable",
+    "agent.unavailable": "flow.assistant_unavailable",
+    "agent.no_model": "flow.assistant_unavailable",
+    "agent.no_answer": "flow.assistant_unavailable",
     "rate_limited": "flow.assistant_unavailable",
 }
+
+
+def _why(scope: Scope, failure: str) -> StepFailed:
+    """The step's failure for the agent's ``failure``: a demo, which has no plan to upgrade, hears a reason of its own."""
+    code = _FAILURES.get(failure, "flow.assistant_refused")
+    demo = code == "flow.agent_not_in_plan" and agent_plan(scope).missing == "demo"
+    return _own(code, "flow.agent_not_in_demos" if demo else "", technical=failure)
 
 
 @operation(
@@ -379,8 +357,7 @@ def record_assistant(ctx: OperationContext, data: RecordAssistantIn) -> dict:
     _end_turn(run)
     with translation.override(flow.language):
         if data.failure:
-            code = _ASSISTANT_FAILURES.get(data.failure, "flow.assistant_refused")
-            _call_failed(ctx, run, flow, step, _own(code, technical=data.failure), now, answered)
+            _call_failed(ctx, run, flow, step, _why(ctx.scope, data.failure), now, answered)
             return {"count": 1}
         run.outputs = {**run.outputs, step["id"]: {"text": _plain(data.text), **data.also, **answered}}
         _log(run, step, "assistant_answered", now, text=data.text[:2000])
@@ -410,7 +387,7 @@ def _make_proposal(ctx: OperationContext, run: FlowRun, flow: Flow, answered: di
     turn = run.outputs.get(TURN) or {}
     proposal = turn.get("proposal") or {}
     name = str(proposal.get("operation") or "")
-    op = _offered(ctx, flow, step).get(name)
+    op = agent_task.offered(ctx, flow, step).get(name)
     if op is None:
         _end_turn(run)
         if _fail(ctx, run, step, _own("flow.not_allowed", ASSISTANT_GONE_KEY, operation=name), now, answered):
@@ -418,16 +395,10 @@ def _make_proposal(ctx: OperationContext, run: FlowRun, flow: Flow, answered: di
         return
     # What the step fixes goes in again: a change proposed before its app fixed that datum is never made as the
     # assistant chose it (FLOW-F36), and one whose fixed datum is empty now is not made.
-    fixed, empty = _pinned(run, step, op)
-    if empty:
-        told_empty = PINNED_EMPTY_TOLD % {"fields": ", ".join(f"«{name}»" for name in empty)}
-        content = shared.error_content(PINNED_EMPTY_CODE, told_empty)
-        _log(run, step, "assistant_pinned_empty", now, operation=op.name, fields=empty)
-    else:
-        arguments = _with_pinned(op, str(proposal.get("arguments") or "{}"), fixed)
-        outcome = hub_assistant.tools.run(_step_context(ctx, run, flow, op), op, arguments)
-        _log(run, step, "assistant_used", now, operation=op.name, ok=outcome.outcome == "ok")
-        content = outcome.content
+    at = _asking(ctx, run, step, now)
+    arguments, content = _ready(at, op, str(proposal.get("arguments") or "{}"))
+    if arguments is not None:
+        content = _used(at, op, arguments)
     told = [{"role": "tool", "tool_call_id": proposal["call_id"], "content": content}]
     told += [{"role": "tool", "tool_call_id": call_id, "content": NOT_MADE} for call_id in proposal.get("later") or []]
     rounds = turn["rounds"] + 1

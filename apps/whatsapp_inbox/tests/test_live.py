@@ -30,14 +30,16 @@ INBOX = [
     E.FLAGGED,
     E.CUSTOMER_LINKED,
     E.ERASED,
+    E.PROPOSAL_ASKED,
+    E.PROPOSAL_CLOSED,
 ]
 
 
 #: The number's state: erplora.com's photo, and its answer when the business connects or disconnects it here.
 CHANNEL = [E.CHANNEL_SYNCED, E.CHANNEL_CONNECTED, E.CHANNEL_DISCONNECTED]
 #: What changes whether a conversation waits for an answer: a message in or out, its status, the «Needs attention» an
-#: automatic answer leaves (F20), its erasure.
-AWAITING = [E.MESSAGE_RECEIVED, E.MESSAGE_SENT, E.STATUS_CHANGED, E.FLAGGED, E.ERASED]
+#: automatic answer leaves (F20), a change that waits for the team's yes (F22), its erasure.
+AWAITING = [E.MESSAGE_RECEIVED, E.MESSAGE_SENT, E.STATUS_CHANGED, E.FLAGGED, E.ERASED, E.PROPOSAL_ASKED, E.PROPOSAL_CLOSED]
 
 
 def inbox_queries():
@@ -63,6 +65,8 @@ def test_each_screen_and_its_events():
             E.STATUS_CHANGED,
             E.FLAGGED,
             E.ERASED,
+            E.PROPOSAL_ASKED,
+            E.PROPOSAL_CLOSED,
             *CHANNEL,
         ],
         "whatsapp_inbox.message.list": [
@@ -74,6 +78,7 @@ def test_each_screen_and_its_events():
         "whatsapp_inbox.note.list": [E.NOTE_ADDED, E.NOTE_DELETED, E.ERASED],
         "whatsapp_inbox.template.list": [E.CHANNEL_SYNCED, E.TEMPLATE_CREATED, E.TEMPLATE_UPDATED, E.TEMPLATE_DELETED],
         "whatsapp_inbox.channel.get": CHANNEL,
+        "whatsapp_inbox.proposal.list": [E.PROPOSAL_ASKED, E.PROPOSAL_CLOSED],
         "whatsapp_inbox.settings.get": [E.SETTINGS_UPDATED],
         # WHATSAPP_INBOX-F09: who waits for an answer, for the bell and the device's notices (a card's name is the
         # notice's title).

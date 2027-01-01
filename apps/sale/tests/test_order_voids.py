@@ -9,7 +9,7 @@ from live.operations import INTERNAL, get
 
 from apps.sale.models.orders import Order
 from apps.sale.tests.conftest import HUB_DB, ctx_for, run
-from base import assistant
+from base import cards
 
 pytestmark = HUB_DB
 
@@ -34,7 +34,7 @@ def checked(role: str, order_id: str):
 
 
 def test_the_void_is_checked_before_its_card_and_the_check_is_no_tool():
-    assert assistant.cards.check_of(get(VOID)) == CHECK
+    assert cards.check_of(get(VOID)) == CHECK
     assert get(CHECK).ai is INTERNAL
 
 
@@ -56,6 +56,18 @@ def test_whoever_lacks_the_void_permission_is_refused_a_check_with_something_on_
     assert refused.value.code == "permission_denied"
     assert refused.value.permission == "sale.void_sale"
     assert refused.value.message == "You don't have permission to “Void a sale”."
+
+
+def test_the_page_of_the_assistant_hears_it_before_its_card_and_the_managers_door_does_get_one(coffee):
+    order_id = a_check(coffee)
+
+    def before_the_card(name: str):
+        asked = {"operation": name, "input": {"order_id": order_id}}
+        return run("base.operation.check", asked, ctx_for("hub_employee")).refused
+
+    refused = before_the_card(VOID)
+    assert (refused.outcome, refused.code, refused.approved_as) == ("refused", "permission_denied", "sale.order.void_ordered")
+    assert before_the_card("sale.order.void_ordered") is None
 
 
 @pytest.mark.parametrize("status", ["completed", "voided"])

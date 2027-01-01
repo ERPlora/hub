@@ -23,6 +23,7 @@ import FileOpenActions from '../components/FileOpenActions.vue';
 import FilePreview from '../components/FilePreview.vue';
 import FileTree from '../components/FileTree.vue';
 import NameModal from '../components/NameModal.vue';
+import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { saveFile } from '../lib/download';
 import { refusedWith } from '../lib/file-refusal';
 import { useFileUploads } from '../lib/file-uploads';
@@ -41,7 +42,6 @@ import {
   nameOf,
   parentOf,
   refusalKey,
-  splitName,
 } from '../lib/files';
 import { useBaseI18n } from '../lib/i18n';
 import { fileUrl } from '../lib/file-url';
@@ -368,6 +368,7 @@ async function askDelete(entry: Entry): Promise<void> {
       class="files"
       data-testid="files-manager"
     >
+      <ReconnectingNotice :status="status" />
       <InlineFeedback
         v-if="failed"
         tone="danger"
@@ -706,10 +707,7 @@ async function askDelete(entry: Entry): Promise<void> {
                     <span
                       class="files-item-name"
                       :title="entry.name"
-                    ><span class="files-item-stem">{{ splitName(entry.name, entry.folder).stem }}</span><span
-                      v-if="splitName(entry.name, entry.folder).extension"
-                      class="files-item-ext"
-                    >{{ splitName(entry.name, entry.folder).extension }}</span></span>
+                    >{{ entry.name }}</span>
                     <span
                       v-if="entry.file"
                       class="files-item-meta"
@@ -990,13 +988,13 @@ async function askDelete(entry: Entry): Promise<void> {
 }
 
 .files-crumbs button {
+  min-width: 0;
   padding: 2px 4px;
   border: 0;
   border-radius: 6px;
   background: none;
   color: var(--ion-color-primary, #0091ce);
   font: inherit;
-  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -1087,11 +1085,9 @@ p.files-space,
 .files-item-name {
   min-width: 0;
   font-weight: 500;
-  overflow-wrap: anywhere;
 }
 
-/* The list: each name on one line, what it says cut with an ellipsis and its extension whole (Drive, Dropbox);
-   the size and the date beside it, or under it on a phone. */
+/* The list: each name whole, over the lines it needs; the size and the date beside it, or under it on a phone. */
 .files-list .files-item-text {
   flex-direction: row;
   align-items: center;
@@ -1099,18 +1095,7 @@ p.files-space,
 }
 
 .files-list .files-item-name {
-  display: flex;
   flex: 1;
-  white-space: nowrap;
-}
-
-.files-list .files-item-stem {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.files-list .files-item-ext {
-  flex-shrink: 0;
 }
 
 .files-item-meta {

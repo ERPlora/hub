@@ -238,7 +238,7 @@ def test_every_operation_is_a_tool_of_the_assistant():
             expected = expected | {"in_person"}
         if is_tool(op):
             expected = expected | {"asks"}
-        if op.name == "table.table.create":  # its card says a table without its number (base.assistant.card_order)
+        if op.name == "table.table.create":  # its card says a table without its number (base.cards.card_order)
             expected = expected | {"summary"}
         if op.name in CHECKED:
             expected = expected | {"check"}

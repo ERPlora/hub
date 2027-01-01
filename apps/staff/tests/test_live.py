@@ -10,6 +10,7 @@ from live.live_registry import live_registry
 
 from apps.sale import events as sale_events
 from apps.staff import events, services
+from base.events import CUSTOM_FIELD_EVENTS
 
 EVENTS_SOURCE = Path(events.__file__).read_text()
 SERVICES_SOURCE = "".join(path.read_text() for path in sorted(Path(services.__file__).parent.glob("*.py")))
@@ -86,6 +87,7 @@ def test_each_query_and_its_events():
         events.MEMBER_DEACTIVATED,
         events.MEMBER_TERMINATED,
         events.ROLE_UPDATED,
+        *CUSTOM_FIELD_EVENTS,
     ]
     assert queries["staff.member.stats"] == [*MEMBER, *TIME_OFF]
     # The report names and rates people (a renamed role too) and reads what Sales sold.
@@ -134,7 +136,7 @@ def test_each_query_and_its_events():
 def test_every_event_is_a_literal_of_events_py_recorded_by_a_service():
     for on in staff_queries().values():
         for event in on:
-            if event in SALE_FIGURES:
+            if event in (*SALE_FIGURES, *CUSTOM_FIELD_EVENTS):  # Sales' and the platform's own
                 continue
             assert f'"{event}"' in EVENTS_SOURCE, event
     for name, value in vars(events).items():

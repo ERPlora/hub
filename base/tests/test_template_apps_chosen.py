@@ -78,6 +78,15 @@ def test_a_spanish_restaurant_on_the_free_plan_loads_its_template_and_still_turn
     assert AppActivation.objects.get(host=A.key, app="tax").chosen is False
 
 
+def test_the_plans_limit_never_keeps_a_business_from_the_agent(born):
+    with_max_apps(A.key, 1)
+    call(born, "base.app.enable", app="website")
+
+    call(born, "base.app.enable", app="agent")
+
+    assert {"website", "agent"} <= modules_on()
+
+
 def test_the_plans_limit_never_keeps_a_business_of_spain_from_verifactu(born):
     with_max_apps(A.key, 1)
     call(born, "base.app.enable", app="website")

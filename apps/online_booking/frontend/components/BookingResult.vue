@@ -38,6 +38,8 @@ const startsAt = computed(() => {
 });
 
 const cancelled = computed(() => props.seen?.status === 'cancelled');
+// What she was told on booking only holds while the booking keeps the status it was born with.
+const stillAsBooked = computed(() => props.booked !== null && (props.seen === null || props.seen.status === props.booked.status));
 
 // Cancelling asks first, as on her link's page; the confirmation has done its job once the booking shows as cancelled.
 // It opens without the last refusal: only what this attempt is refused with shows in it.
@@ -58,7 +60,7 @@ function ask(): void {
 
 <template>
   <InlineFeedback
-    v-if="booked && !cancelled"
+    v-if="booked && stillAsBooked"
     tone="success"
     class="written-lines"
     data-testid="ob-preview-booked"
@@ -72,7 +74,6 @@ function ask(): void {
   />
   <p
     v-if="booked"
-    class="ob-result__token"
     data-testid="ob-preview-token"
   >
     {{ $t('online_booking.preview.link') }}:
@@ -167,8 +168,5 @@ function ask(): void {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-.ob-result__token {
-  overflow-wrap: anywhere;
 }
 </style>

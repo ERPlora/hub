@@ -6,8 +6,8 @@ from typing import Any
 from django.utils.translation import gettext_lazy as _
 from live.context import Scope
 
+from apps.agent import acting
 from apps.flow import document, phrasing
-from base import assistant as hub_assistant
 from apps.flow.models import Secret
 
 from .catalog import (
@@ -38,7 +38,7 @@ ASK_FIRST_ONLY = _("“%(name)s” needs a person's yes first: choose “Ask me 
 HIGH_RISK_CODE = "flow.high_risk"
 NO_SECRET = _("There is no secret called “%(name)s”.")
 BAD_HTTP_GRANT = _("“%(name)s” is no address this automation can be allowed to call.")
-NOT_FOR_THE_ASSISTANT = _("The assistant cannot use “%(name)s”.")
+NOT_FOR_THE_ASSISTANT = _("The agent cannot use “%(name)s”.")
 
 
 def _app_name(label: str) -> str:
@@ -93,13 +93,13 @@ def _secret_problems(step: Any, kept: set[str]) -> dict[str, str]:
 
 def _tool_problem(scope: Scope, name: str, *, asking: bool) -> tuple[str, str] | None:
     problem = operation_problem(scope, name, asking=asking)
-    if problem is None and not hub_assistant.tools.is_tool(grantable_operations(scope)[name]):
+    if problem is None and not acting.can(name):
         return "invalid_payload", str(NOT_FOR_THE_ASSISTANT) % {"name": _action(name)}
     return problem
 
 
 def _assistant_problems(scope: Scope, step: Any) -> dict[str, tuple[str, str]]:
-    """``{field: (code, message)}`` of an «Ask the assistant» step: the first tool it may not use, its fixed data and
+    """``{field: (code, message)}`` of an «Ask the agent» step: the first tool it may not use, its fixed data and
     its notice to wait."""
     found = {}
     tools = (_tool_problem(scope, name, asking=step.mode == "ask") for name in step.tools)

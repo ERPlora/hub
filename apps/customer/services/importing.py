@@ -16,8 +16,8 @@ from apps.customer.queries.reads import business_country
 from apps.customer.queries.recovery import live_twin
 from apps.customer.schemas.cards import CustomerIn
 from apps.customer.schemas.importing import ImportIn, ImportOut, ImportRowIn
-from apps.customer.services.writes import PHONE_INVALID
-from base.assistant import file_rows
+from apps.customer.phone_cards import PHONE_INVALID
+from base.cards import file_rows
 from base.choice_names import choice_named
 
 COUNTRY_IMPORTED_EMPTY = _(
@@ -88,7 +88,7 @@ def _import_row(
     permission="customer.manage",
     input=ImportIn,
     output=ImportOut,
-    # A dict, not AI(...): AI carries no card summary (base.assistant.cards.card).
+    # A dict, not AI(...): AI carries no card summary (base.cards.card).
     ai={
         "description": "Creates customers in bulk from up to 50 rows of a CSV file: each row is checked on its own, "
         "the bad ones are skipped with their reason and the rest are created without consent.",

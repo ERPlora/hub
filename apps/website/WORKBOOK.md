@@ -297,8 +297,8 @@ Pasos:
    precios con **Mostrar precios**. Se guarda solo, como el resto del borrador.
 Entra: la fuente, las categorías elegidas y si se ven los precios.
 Sale: en la vista previa y, al publicar, en la página: el catálogo agrupado por categoría en su orden (lo que no tiene
-categoría, al final), hasta 200 elementos, con píldoras para saltar de categoría si hay dos o más. Cada producto lleva
-su foto (la propia o la de la librería de imágenes; sin foto, un degradado con su inicial), su descripción y sus
+categoría, al final), hasta 200 elementos, con píldoras para saltar de categoría si hay dos o más: cada una deja el
+título de su categoría justo debajo de la barra de arriba, ocupe esta una fila o dos. Cada producto lleva su foto (la propia o la de la librería de imágenes; sin foto, un degradado con su inicial), su descripción y sus
 alérgenos por su nombre, en el idioma del visitante («Alérgenos: Gluten, Leche»); cada servicio, su duración. Con Citas
 activa, el precio y la duración de un servicio son los de la página de reservas sin elegir profesional: los de quien lo
 hace, «Desde» el más bajo si no todos cobran lo mismo y la duración del servicio si no todos tardan lo mismo; sin Citas,
@@ -418,7 +418,8 @@ Entra: la dirección del negocio.
 Sale: la página publicada, con su propia política de seguridad (sin scripts del usuario: solo el paquete de la
 página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el logotipo o la inicial del nombre. La
 barra de arriba despliega sus enlaces en un ordenador y los pliega en su menú en un móvil o en una tableta en vertical,
-sin partir nunca una palabra que quepa en su línea. El nombre de la barra, de la cabecera sin título, del pie y de
+sin partir nunca una palabra que quepa en su línea; un enlace de la barra a una sección deja su título justo debajo de
+la barra, también con el menú abierto en el móvil. El nombre de la barra, de la cabecera sin título, del pie y de
 la pestaña es el que
 escribió el propietario o, vacío, el del negocio en **Ajustes › Negocio**, y un cambio de ese nombre en erplora.com se
 ve en la siguiente visita. La
@@ -805,7 +806,7 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   (HTML para el marco del editor), el QR (una imagen en base64), la subida (un fichero en base64 de hasta 5 MB), las
   tres lecturas públicas de los visitantes, sin sesión, y las dos con las que la tarjeta nombra una imagen o una
   categoría. Lo comprueba `tests/test_apps.py`, que también exige descripción en cada campo de `SaveIn`.
-- La tarjeta de confirmación del asistente (BASE-F97, hub#679 y hub#693): `base.assistant.cards._card_details` traduce el
+- La tarjeta de confirmación del asistente (BASE-F97, hub#679 y hub#693): `base.cards._card_details` traduce el
   detalle con las marcas `refers` de `schemas.py`, leídas como quien pregunta (cada imagen por `website.image.get` y
   cada categoría por `website.category.get`, las dos `INTERNAL`, sin ruta ni consulta viva) y las listas cerradas de
   `choices.py` (`WebsiteConfig.choices`). Después, el `summary` que `website.site.save` declara en su `ai=`

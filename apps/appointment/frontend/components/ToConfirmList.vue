@@ -8,13 +8,14 @@ import { computed } from 'vue';
 import { useT } from '../composables/useT';
 import type { AppointmentRow } from '../operations/appointments';
 import AppointmentList from './AppointmentList.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 defineProps<{ canDelete: boolean }>();
 const emit = defineEmits<{ action: [event: { actionId: string; row: AppointmentRow }]; back: [] }>();
 
 const t = useT();
 const list = useLiveAllRows('appointment.appointment.list_to_confirm');
-const error = computed(() => (list.status.value === 'error' ? t('appointment.list.loadError') : undefined));
+const error = computed(() => (readFailed(list.status.value, list.error.value, list.complete.value) ? t('appointment.list.loadError') : undefined));
 </script>
 
 <template>

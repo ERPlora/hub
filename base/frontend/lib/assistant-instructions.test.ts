@@ -59,6 +59,12 @@ describe('the instructions of the assistant of the browser', () => {
     expect(text).toMatch(/`screen_fill` never saves/);
   });
 
+  it("say that the API is described in English and the person is answered in their language, with the settings of the business", () => {
+    const text = instructions('es', 'Europe/Madrid');
+    expect(text).toMatch(/descriptions and the examples of the operations are in English.*in the person's language/);
+    expect(text).toMatch(/days, hours and amounts with the settings of this business.*`base\.business\.get`.*time zone.*currency.*language/);
+  });
+
   it('say when to ask one question before writing, and that a read answers instead of a question', () => {
     const text = instructions('es', 'Europe/Madrid');
     expect(text).toMatch(/one short question.*write nothing yet/);

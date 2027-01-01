@@ -31,6 +31,8 @@ Calling it:
 - `request`: what the block answers, in the person's words and language, as its title, without naming a period \
 (this month, today, this year): the report's period, above the notebook, sets the dates of every block and the person \
 changes it for all of them, so «Sales», never «Sales this month».
+- `period`: only when the person names a period (last month, December, last year, all time): that one, a month or a \
+year by its name as `custom` with its first and last day; the report's period becomes it, for every block.
 - `sources`: all the data it needs, each by its `key` with filters of its list in `params` (only those its key \
 names): a block that compares two kinds of data (the sales with the expenses) names both.
 - To change a block, call it with its `block_id`, only the change the person asks for as `request` and its same \
@@ -59,6 +61,7 @@ TOLD_ROWS = 20
 TOLD_POINTS = 60
 TOLD_TEXT = 2000
 SHOWN = "The block shows this to the person: answer in one short sentence."
+PERIOD_SET = "The report's period is now `report_period`, for every block: say so."
 EMPTY = "The sources have no rows for this period: the block says so. Tell the person; do not call run_block again."
 TELL = "Do not call run_block again: tell the person, in plain words, what the message says."
 
@@ -144,7 +147,7 @@ def _kind(prop: dict) -> str:
 
 
 def _notebook(report) -> str:
-    """What the model is told of the notebook open: the data it was opened with and its period."""
+    """What the model is told of the notebook open: the data it was opened with, the date of today and its period."""
     if report is None:
         return ""
     said = []
@@ -154,26 +157,29 @@ def _notebook(report) -> str:
             f"This notebook was opened with this data: {data}. Its filters apply on their own to every block that reads "
             "them: leave them out of a source's `params`."
         )
-    start, end = periods.resolve(
-        report.period, report.period_from, report.period_to, today=periods.today(business_zone())
-    )
-    if start is not None:
-        said.append(f"Its period is {report.period}, from {start.isoformat()} to {end.isoformat()}.")
-    return "\n\n" + " ".join(said) if said else ""
+    today = periods.today(business_zone())
+    start, end = periods.resolve(report.period, report.period_from, report.period_to, today=today)
+    when = f"{report.period}, from {start.isoformat()} to {end.isoformat()}" if start is not None else "all time"
+    said.append(f"Today is {today.isoformat()}. Its period is {when}.")
+    return "\n\n" + " ".join(said)
 
 
-def told(block: dict) -> str:
+def told(block: dict, period=None) -> str:
     """What the model hears of ``block``'s calculation (a ``BlockOut``): its outputs, without the content of its images
-    and files, or why it failed and what to do next; within the turn's limit for a tool's result."""
+    and files, or why it failed and what to do next; within the turn's limit for a tool's result. With ``period``, the
+    one the request named, now the report's."""
     result = block["result"] or {}
     status = result.get("status")
     base = {"block_id": str(block["id"])}
     if status == "failed":
-        return _within(_failure(base, result.get("error") or {}))
-    if status == "empty":
-        return _within({"ok": True, **base, "empty": True, "next": EMPTY})
-    outputs = [_output(output) for output in result.get("outputs", [])]
-    return _within({"ok": True, **base, "outputs": outputs, "next": SHOWN})
+        heard = _failure(base, result.get("error") or {})
+    elif status == "empty":
+        heard = {"ok": True, **base, "empty": True, "next": EMPTY}
+    else:
+        heard = {"ok": True, **base, "outputs": [_output(output) for output in result.get("outputs", [])], "next": SHOWN}
+    if period is not None:
+        heard |= {"report_period": period.model_dump(mode="json", exclude_none=True), "next": f"{PERIOD_SET} {heard['next']}"}
+    return _within(heard)
 
 
 def _failure(base: dict, error: dict) -> dict:

@@ -8,7 +8,8 @@ from live.operations import Hidden, get
 from pydantic import ValidationError
 
 from apps.online_order.models import DeliveryZone
-from base import activation, assistant, operations_told
+from base import activation, operations_told
+from base import cards
 from base.models import Membership
 from base.operations_catalog import write_catalog
 from base.queries.app_help import ready_apps
@@ -137,7 +138,7 @@ def test_a_record_inside_a_list_is_read_with_the_data_of_its_object_its_mark_nam
         return None, read.output(id=None, label="Mesa 4", zone_name="Terraza")
 
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr("base.assistant.card_reads.run", lambda ctx, write, read, input: table(ctx, read, input))
+        patch.setattr("base.cards.card_reads.run", lambda ctx, write, read, input: table(ctx, read, input))
         named = ask("base.operation.name", "base.view_home", **data, beside='{"zone": "Terraza", "guest": "Ana"}')
     assert named == {"name": "Mesa 4"}
     assert asked == [{"zone": "Terraza", "table": "4"}]
@@ -170,7 +171,7 @@ def test_what_a_dangerous_write_will_do_is_read_for_the_person_as_the_server_s_c
     previewed = ask("base.operation.preview", "base.view_home", ADMIN, VIEW_TEAM_CONTACT, language="es", **PIN_REMOVE)["preview"]
 
     ctx = OperationContext(scope=A, actor="ana", permissions=frozenset({"base.view_home", ADMIN, VIEW_TEAM_CONTACT}), language="es")
-    assert previewed == assistant.cards.preview(ctx, get("base.person.pin_remove"), {"person": "saas:3"})[1]
+    assert previewed == cards.preview(ctx, get("base.person.pin_remove"), {"person": "saas:3"})[1]
     assert [(field["name"], field["kind"], field["value"]) for field in previewed] == [("email", "text", "eva@example.com")]
     # What the app does not show this person is not on the card either.
     assert ask("base.operation.preview", "base.view_home", ADMIN, **PIN_REMOVE)["preview"] == []

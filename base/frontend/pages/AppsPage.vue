@@ -38,6 +38,7 @@ import { appActions, appStateLabel, appSwitchColumn } from '../lib/apps-table';
 import AppStateCell from '../components/AppStateCell.vue';
 import { useBaseI18n } from '../lib/i18n';
 import PlanUpgradeLink from '../components/PlanUpgradeLink.vue';
+import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { useMayBuy } from '../lib/plan-link';
 import type { AppRow } from '../operations/apps';
 
@@ -309,6 +310,7 @@ const emptyHeading = computed(() => t(`base.appsPage.empty.${tab.value}`));
     content-layout="fill"
   >
     <div class="page-fill apps-page">
+      <ReconnectingNotice :status="status" />
       <p
         v-if="counter"
         class="apps-counter"

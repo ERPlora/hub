@@ -9,6 +9,7 @@ import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
+import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { apiDocFileName, apiDocSections } from '../lib/api-docs';
 import { saveFile } from '../lib/download';
 import { useBaseI18n } from '../lib/i18n';
@@ -63,6 +64,7 @@ async function download(): Promise<void> {
     content-layout="detail"
   >
     <div class="api-docs">
+      <ReconnectingNotice :status="settings.status.value" />
       <template v-if="hidden">
         <InlineFeedback
           tone="info"
@@ -262,7 +264,7 @@ async function download(): Promise<void> {
 }
 
 .api-docs__path {
-  overflow-wrap: anywhere;
+  min-width: 0;
   font-size: 0.8125rem;
 }
 
@@ -311,7 +313,6 @@ async function download(): Promise<void> {
   background: var(--ion-color-step-50, #f3f3f4);
   font-size: 0.75rem;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .api-docs__link {

@@ -19,7 +19,7 @@ from base.models import HubUser
 from base.approvals import approvable_permissions
 from base.models.roles import NAME_UNIQUE, BusinessRole
 from base.permissions import (
-    MANAGE_ROLES, OWNER_ONLY, RoleHeld, grantable, permissions_of_role, refused_outright, role_label,
+    MANAGE_ROLES, OWNER_ONLY, RoleHeld, approvable_for, grantable, permissions_of_role, refused_outright, role_label,
 )
 from base.schemas.roles import RoleAssignIn, RoleAssignOut, RoleCreateIn, RoleDeleteOut, RoleIn, RoleRowOut, RoleUpdateIn
 from base.services.sessions import _account_id, _wake_open_apps
@@ -76,7 +76,7 @@ def role_create(ctx: OperationContext, data: RoleCreateIn) -> dict:
 
 def _states_of_basic(ctx: OperationContext, origin: str) -> dict[str, str]:
     on = queries.roles.configs_on(ctx.scope)
-    approved = approvable_permissions(on)
+    approved = approvable_for(origin, approvable_permissions(on))
     return roles.effective({}, grantable(on), given=permissions_of_role(origin), approvable=approved)
 
 
@@ -166,7 +166,7 @@ def _changed_states(ctx: OperationContext, role: BusinessRole, changes: dict[str
     if any(state == roles.APPROVAL and permission not in approved for permission, state in changes.items()):
         message = gettext("That cannot be approved with a PIN: choose allowed or no.")
         raise InvalidPayload(message, code="base.role_not_approvable", fields={"states": message})
-    return roles.saved(role.states, apps, permissions_of_role(role.origin), approved, changes)
+    return roles.saved(role.states, apps, permissions_of_role(role.origin), approvable_for(role.origin, approved), changes)
 
 
 @operation(

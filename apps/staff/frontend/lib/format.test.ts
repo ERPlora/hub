@@ -117,10 +117,11 @@ describe('moneyText and centsFromText (the hourly-rate field)', () => {
 });
 
 describe('formatPercent', () => {
-  it('paints the commission without trailing zeros, in the reader’s decimal mark', () => {
-    expect(formatPercent('12.50', 'es')).toBe('12,5 %');
-    expect(formatPercent('10.00', 'en')).toBe('10 %');
-    expect(formatPercent('0.00', 'en')).toBe('0 %');
+  it('paints the commission without trailing zeros, with the sign where the reader’s language puts it', () => {
+    expect(formatPercent('12.50', 'es')).toBe('12,5\u00a0%');
+    expect(formatPercent('12.50', 'en')).toBe('12.5%');
+    expect(formatPercent('10.00', 'en')).toBe('10%');
+    expect(formatPercent('0.00', 'en')).toBe('0%');
   });
 });
 

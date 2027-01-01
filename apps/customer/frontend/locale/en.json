@@ -51,14 +51,6 @@
       "phone": "Phone",
       "postal": "Post"
     },
-    "fieldType": {
-      "text": "Text",
-      "number": "Number",
-      "date": "Date",
-      "boolean": "Yes/No",
-      "select": "Select",
-      "textarea": "Long text"
-    },
     "stats": {
       "label": "Figures",
       "customers": "Customers",
@@ -122,10 +114,7 @@
       "stage": "Stage",
       "preferredChannel": "Preferred channel",
       "notes": "Internal notes",
-      "customFields": "Custom fields",
-      "active": "Active",
-      "required": "{name} *",
-      "invalidNumber": "Enter a number."
+      "active": "Active"
     },
     "importCsv": {
       "importing": "Importing…",
@@ -163,8 +152,7 @@
         "active": "Active",
         "birthday": "Birthday",
         "anniversary": "Anniversary",
-        "notes": "Internal notes",
-        "customFields": "Custom fields"
+        "notes": "Internal notes"
       }
     },
     "delete": {
@@ -281,13 +269,13 @@
     "erase": {
       "title": "Erase personal data (GDPR)",
       "message": "This erases {name}'s personal data, their notes, their activity, their health data and their custom fields, and cannot be undone. Sales and invoices keep their reference. An audit entry records who, when and why.",
-      "reason": "Reason (kept in the audit)",
+      "reason": "Reason",
       "submit": "Erase personal data",
       "done": "Personal data erased."
     },
     "picker": {
-      "search": "Search by name, phone, email…",
-      "searchWithoutContact": "Search by name, tax ID, company…",
+      "search": "Name, phone or email…",
+      "searchWithoutContact": "Name, tax ID or company…",
       "searchLabel": "Search customers",
       "noResults": "No results.",
       "noCustomers": "No customers.",
@@ -367,37 +355,6 @@
       "entity": {
         "one": "tag",
         "many": "tags"
-      }
-    },
-    "fields": {
-      "title": "Custom fields",
-      "search": "Search field…",
-      "empty": "No custom fields.",
-      "noResults": "No field matches your search or filters.",
-      "loadError": "The custom fields could not be loaded",
-      "columns": {
-        "name": "Name",
-        "type": "Type",
-        "required": "Required",
-        "order": "Order",
-        "active": "Active"
-      },
-      "new": "New custom field",
-      "editTitle": "Edit · {name}",
-      "name": "Name",
-      "type": "Type",
-      "options": "Options (comma-separated)",
-      "required": "Required",
-      "order": "Order",
-      "active": "Active",
-      "created": "Field created",
-      "updated": "Field updated",
-      "deleteTitle": "Delete field",
-      "deleteMessage": "Delete {name}? The values saved on the cards are deleted too.",
-      "deleted": "Field {name} deleted",
-      "entity": {
-        "one": "field",
-        "many": "fields"
       }
     },
     "colors": {

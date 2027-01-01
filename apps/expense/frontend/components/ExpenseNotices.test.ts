@@ -94,7 +94,7 @@ describe('ExpenseNotices', () => {
       'We could not find invoice data in this document.', 'This document is in USD', 'Possible duplicate',
     ]);
     expect(mounted.wrapper.text()).not.toMatch(/by hand|Write its amounts|You can discard/);
-    expect(mounted.wrapper.find('[data-testid="expense-duplicate-other"]').exists()).toBe(true);
+    expect(mounted.wrapper.get('[data-testid="expense-duplicate-other"]').find('.ep-text-whole').text()).toBe('F-1');
   });
 
   it('links each possible duplicate without using its file name', async () => {

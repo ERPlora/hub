@@ -17,7 +17,8 @@ from apps.appointment import engine
 from apps.appointment.models.appointments import Appointment
 from apps.appointment.models.series import Recurring
 from apps.appointment.schemas.series import RecurringDetailOut, RecurringGetIn, RecurringListIn, RecurringPage
-from base.assistant.cards import moment
+from base.business import time_text
+from base.cards import moment
 from base.ordering import list_order_for
 from base.text_search import contains_text
 from base.weekdays import weekday_name
@@ -163,7 +164,7 @@ def series_label(series: Recurring) -> str:
     (nothing once her data were erased), its repetition, its weekday (only a weekly or biweekly one keeps one) and its
     hour."""
     weekday = "" if series.day_of_week is None else weekday_name(series.day_of_week)
-    parts = (series.customer_name, series.get_frequency_display(), weekday, f"{series.time:%H:%M}")
+    parts = (series.customer_name, series.get_frequency_display(), weekday, time_text(series.time))
     return " · ".join(str(part) for part in parts if part)
 
 

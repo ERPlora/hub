@@ -32,6 +32,7 @@ from apps.whatsapp_inbox.schemas.sending import SendIn
 from base.services import auto_reply
 from base.services.sessions import acting_hub_user
 
+from .attempts import kept_before, sent_message
 from .deliveries import deliver, deliver_in_order
 from .signing import signed
 from .writes import (
@@ -149,12 +150,6 @@ def _target(ctx: OperationContext, data: SendIn) -> tuple[Conversation | None, s
     return live_conversations().select_for_update().filter(phone=phone).first(), phone
 
 
-def _sent_message(key: UUID) -> Message | None:
-    return (
-        Message.objects.select_related("sent_by").filter(client_message_id=key).first()
-    )
-
-
 @operation(
     "whatsapp_inbox.message.send",
     kind="command",
@@ -185,7 +180,9 @@ def _sent_message(key: UUID) -> Message | None:
     },
 )
 def send_message(ctx: OperationContext, data: SendIn) -> dict:
-    already = _sent_message(data.client_message_id)
+    already = kept_before(
+        ctx, data.client_message_id, data.text, data.template, lambda text: signed(ctx, whatsapp_text(text))
+    )
     if already is not None:
         return message_out(already)
     conversation, phone = _target(ctx, data)
@@ -214,7 +211,7 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
     sample = _file_to_send(ctx, template, data.template.header_sample) if template else None
     # Somebody of the business answers from the inbox: she waits no more (F20); an automation's notice leaves the mark.
     conversation.needs_attention = False
-    auto_reply.pause_for_writer(ctx, conversation, at=now)
+    auto_reply.pause_for_person(ctx, conversation, at=now)
     text = signed(ctx, whatsapp_text(data.text))
     return _queue_message(ctx, conversation, Outgoing(text, template, variables, sample), data.client_message_id, now)
 
@@ -259,7 +256,7 @@ def _queue_message(ctx: OperationContext, conversation: Conversation, out: Outgo
     message = _keep_message(ctx, conversation, out, key, now)
     if message is None:
         # The same key at the same time: the other one kept it and hands it over.
-        return message_out(_sent_message(key))
+        return message_out(sent_message(key))
     _after_commit(ctx, deliver, message.id)
     return message_out(message)
 
@@ -402,7 +399,7 @@ def _in_language(ctx: OperationContext, data: NotifyIn) -> NotifyIn:
 )
 def notify(ctx: OperationContext, data: NotifyIn) -> dict:
     key = data.client_message_id or uuid7()
-    already = _sent_message(key) if data.client_message_id else None
+    already = kept_before(ctx, data.client_message_id, data.text, data.template)
     if already is not None:
         return message_out(already)
     conversation = _conversation_to_notify(ctx, data.phone)

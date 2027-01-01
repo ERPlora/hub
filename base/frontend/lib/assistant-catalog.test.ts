@@ -92,4 +92,8 @@ describe('the assistant of the browser by the catalogue', () => {
       'Its `tasks` are what people do with those operations, each with what it calls, in order: before a task with more than one write, or when you do not know how the app does it, read its steps with `base.help.get` and `{"app": "<app>", "flow": "<id>"}`; one marked `(no steps)` has none.',
     );
   });
+
+  it('offers the search of operations beside describing, reading and writing', () => {
+    expect(byCatalog().tools(client).map(({ name }) => name)).toEqual(expect.arrayContaining(['hub_describe', 'hub_read', 'hub_write', 'hub_find']));
+  });
 });

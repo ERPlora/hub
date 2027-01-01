@@ -6,8 +6,8 @@ origen, de Pendiente a Completada; y una lista de espera para quien no cabe. Con
 sentar abre su cuenta en Ventas. Las reservas que el cliente hace o cambia por WhatsApp entran con sus reglas.
 
 - **Estado**: completa (2026-11-05): los 23 flujos `RESERVATION-F01` … `F23` están `hecho`. RESERVATION-F17 y
-  F18 (reservar, cambiar y anular por WhatsApp) se cerraron al cerrar la app: la conversación es la respuesta
-  «Reservar mesa» de la Bandeja de WhatsApp. RESERVATION-F13 (liberar solas las pendientes) volvió a `hecho` con
+  F18 (reservar, cambiar y anular por WhatsApp) se cerraron al cerrar la app: la conversación la lleva el agente
+  desde la Bandeja de WhatsApp. RESERVATION-F13 (liberar solas las pendientes) volvió a `hecho` con
   hub#551: el worker libera en cada negocio y en su ámbito, y su pantalla de Reservas lo ve al momento.
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta
   «Para quien lo mantiene»). Lo que se cambie de la app se cambia antes allí.
@@ -40,9 +40,9 @@ sentar abre su cuenta en Ventas. Las reservas que el cliente hace o cambia por W
 | Verticales | `restaurant` |
 | `requires` | `["table", "customer", "schedule"]` (Mesas trae Ventas) |
 | Usa de otras apps | la retención y la sesión de mesa de Mesas, y su búsqueda de una mesa por su número y su zona (`find_table`, `found_table`); la ficha de Clientes (buscar o crear por teléfono; la dicha con palabras, con `said_customer`), el horario de Horarios |
-| Quién la usa | la Bandeja de WhatsApp (receta `reservation_from_whatsapp`, «Reservar mesa», y `reservation_confirmed`), Automatizaciones, Mesas (lo que retiene y suelta), el asistente |
+| Quién la usa | la Bandeja de WhatsApp (el agente, que reserva para quien escribe, y el aviso `reservation_confirmed`), Automatizaciones, Mesas (lo que retiene y suelta), el asistente |
 | Pantallas | `/reservation/reservations`, `/reservation/waitlist`, `/reservation/availability` y `/reservation/settings` |
-| Operaciones | 20 consultas (`queries/`) y 21 acciones (`services/`), todas con `ai=`; 29 rutas en `/api/reservation/…` (sin ruta: `reservation.reservation.check`, que comprueba para quién es una reserva antes de la tarjeta del asistente; las siete de `queries/said.py`, que buscan la reserva, la entrada de la lista de espera, la mesa y la ficha del cliente que una acción toma por las palabras dichas, para la tarjeta del asistente y su comprobación, cada una con el permiso de las acciones que comprueba; y `reservation.reservation.next_release`, solo del sistema, que dice cuándo tiene trabajo la liberación de las pendientes) |
+| Operaciones | 22 consultas (`queries/`) y 21 acciones (`services/`), todas con `ai=`; 29 rutas en `/api/reservation/…` (sin ruta: las tres de `queries/checks.py`, `reservation.reservation.check`, `reservation.reservation.check_change` y `reservation.waitlist.check_convert`, que comprueban antes de la tarjeta del asistente si el libro acepta la reserva, el cambio o la conversión, con las mismas reglas que la acción (`queries/judging.py`), y la primera, además, para quién es; las siete de `queries/said.py`, que buscan la reserva, la entrada de la lista de espera, la mesa y la ficha del cliente que una acción toma por las palabras dichas, para la tarjeta del asistente y su comprobación, cada una con el permiso de las acciones que comprueba; y `reservation.reservation.next_release`, solo del sistema, que dice cuándo tiene trabajo la liberación de las pendientes) |
 | Eventos | 16 (`events.py`): `reservation.reservation.{created,updated,status_changed,deleted,unconfirmed_released}`, `reservation.waitlist.{created,updated,deleted,converted}`, `reservation.time_slot.{created,deleted}`, `reservation.blocked_date.{created,deleted}`, `reservation.settings.updated` y `reservation.customer.{reassigned,erased}`; reacciona a `customer.customer.merged`, `customer.customer.erased` y `table.session.opened` |
 | Tarea programada | `release_unconfirmed_reservations` (`*/15 * * * *`, `collapse`), por demanda (`pending`: `reservation.reservation.next_release`), en cada negocio y con su ámbito (`base.hub_visits`) |
 | Migraciones | `0001_initial` y `0002_guest_phone_e164` |
@@ -67,9 +67,9 @@ CI=1 pnpm e2e tests/e2e/reservation-whatsapp.spec.ts   # pila con SaaS, proveedo
   tick real del relay y del scheduler; `test_scheduled_release_per_hub.py`, por el recorrido real del worker sobre
   dos negocios con su BD (el aviso de la liberación llega a su negocio y no al otro); `test_concurrency.py`, con
   hilos (el último sitio de una franja).
-- La parte de WhatsApp la prueban además `apps/whatsapp_inbox/tests/test_recipes.py`,
-  `test_relay_auto_replies.py` y `test_relay_notify.py`, y las e2e `fix-whatsapp-inbox-recipes-assistant.spec.ts`,
-  `fix-whatsapp-inbox-table-cancel.spec.ts` y `flow-send-message.spec.ts`.
+- La parte de WhatsApp la prueban además `apps/whatsapp_inbox/tests/test_services_agent_calls.py`,
+  `test_services_proposal_answers.py` y `test_relay_notify.py`, y las e2e `reservation-whatsapp.spec.ts` y
+  `flow-send-message.spec.ts`.
 
 ## Qué queda fuera
 

@@ -11,7 +11,7 @@ from live.operations import get
 
 from apps.appointment.models.blocked_times import BlockedTime
 from apps.schedule.queries.outputs import day_label
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
 
@@ -89,12 +89,13 @@ SHE_ASKS = [("appointment.appointment.cancel", HERSELF), ("appointment.appointme
 
 
 def shown(write: str, arguments: dict, language: str) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx_for(language=language))
+    card = cards.card(get(write), arguments, language, ctx_for(language=language))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 
 def the_appointment(language: str) -> str:
-    return f"Lucía Pérez · {day_label(MONDAY, language)} · 10:00 · Ana López"
+    hour = {"en": "10:00\u202fAM", "es": "10:00"}[language]
+    return f"Lucía Pérez · {day_label(MONDAY, language)} · {hour} · Ana López"
 
 
 @pytest.mark.parametrize("language", ["es", "en"])

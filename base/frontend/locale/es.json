@@ -1,5 +1,8 @@
 {
   "base": {
+    "live": {
+      "reconnecting": "Reconectando…"
+    },
     "missing": {
       "fillIn": "Rellena este campo."
     },
@@ -287,7 +290,8 @@
         "data": "Datos y copias",
         "business": "Negocio",
         "tickets": "Impresión",
-        "general": "General"
+        "general": "General",
+        "fields": "Campos"
       }
     },
     "data": {
@@ -437,7 +441,7 @@
         "confirmTitle": "Esto no se puede deshacer",
         "confirmMessage": "Se borrará definitivamente {n} fila: | Se borrarán definitivamente {n} filas:",
         "confirmLabel": "Borrar definitivamente",
-        "typeName": "Escribe «{name}» para confirmar",
+        "typeName": "Nombre del negocio",
         "done": "Negocio restablecido:",
         "busy": "Se está restableciendo el negocio: espera a que termine.",
         "keptCopy": "Se guarda una copia completa de los datos de antes en «Copias».",
@@ -806,7 +810,7 @@
         "appearance": "Apariencia",
         "appearanceHelp": "Elige el modo, la paleta y el tamaño de interfaz que prefieras.",
         "scale": "Tamaño de la interfaz",
-        "scaleHelp": "Escala toda la interfaz del 60% al 120%. Se guarda en este dispositivo, para quien lo use.",
+        "scaleHelp": "Escala toda la interfaz del 60 % al 120 %. Se guarda en este dispositivo, para quien lo use.",
         "scaleNotKept": "Este dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que recargues la página.",
         "palette": "Paleta de tema",
         "palettes": {
@@ -1826,7 +1830,9 @@
         "outdated": "esta versión de la app de ERPlora no puede imprimir; actualízala"
       }
     },
-    "rows": { "changed": "{name}: {now}." },
+    "rows": {
+      "changed": "{name}: {now}."
+    },
     "pageFrame": {
       "loadError": "No se pudo cargar el documento",
       "retry": "Reintentar"
@@ -1891,6 +1897,47 @@
       "platform": "la plataforma",
       "agentDid": "Agente de ERPlora",
       "agent": "el Agente de ERPlora"
+    },
+    "customFields": {
+      "title": "Campos personalizados",
+      "entity": "Campos de",
+      "search": "Buscar campo…",
+      "empty": "Sin campos personalizados.",
+      "noResults": "Sin resultados",
+      "noResultsMessage": "Ningún campo coincide con la búsqueda o los filtros.",
+      "noEntities": "Ninguna de tus apps admite campos personalizados",
+      "noEntitiesMessage": "Activa Clientes en Apps para añadir campos a sus fichas.",
+      "loadError": "No se pudieron cargar los campos personalizados",
+      "retry": "Reintentar",
+      "add": "Añadir",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "yes": "Sí",
+      "no": "No",
+      "new": "Nuevo campo personalizado",
+      "editTitle": "Editar · {name}",
+      "name": "Nombre",
+      "type": "Tipo",
+      "options": "Opciones (separadas por coma)",
+      "required": "Obligatorio",
+      "order": "Orden",
+      "active": "Activo",
+      "created": "Campo creado",
+      "updated": "Campo actualizado",
+      "deleteTitle": "Eliminar campo",
+      "deleteMessage": "¿Eliminar {name}? Se borran también los valores guardados.",
+      "deleted": "Campo {name} eliminado",
+      "one": "campo",
+      "many": "campos",
+      "invalidNumber": "Introduce un número.",
+      "types": {
+        "text": "Texto",
+        "number": "Número",
+        "date": "Fecha",
+        "boolean": "Sí/No",
+        "select": "Selección",
+        "textarea": "Texto largo"
+      }
     }
   }
 }

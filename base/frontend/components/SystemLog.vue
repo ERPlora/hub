@@ -5,10 +5,12 @@ import { DataTable, type DataTableColumn, formatDateTime, StatusPill, type Statu
 import { useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
 
+import ReconnectingNotice from './ReconnectingNotice.vue';
 import { browserListQuery } from '../lib/browser-list-query';
 import { useBaseI18n } from '../lib/i18n';
 import type { EventLogEntry } from '../operations/system';
 import { useBusinessZone } from '../lib/zone';
+import { readFailed } from '../lib/live-read';
 
 const LEVELS = ['info', 'warning', 'error'] as const;
 const TONE: Record<EventLogEntry['level'], StatusPillTone> = { info: 'neutral', warning: 'warning', error: 'danger' };
@@ -16,12 +18,12 @@ const TONE: Record<EventLogEntry['level'], StatusPillTone> = { info: 'neutral', 
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
 
-const { data, status, refresh } = useLive('base.event.list', {});
+const { data, status, error: readError, refresh } = useLive('base.event.list', {});
 /** What the table's «Download» and «Analyze» read: the log with the level and the search on screen. */
 const list = browserListQuery('base.event.list');
 
 const rows = computed<EventLogEntry[]>(() => data.value?.entries ?? []);
-const failed = computed(() => status.value === 'error' && data.value === undefined);
+const failed = computed(() => readFailed(status.value, readError.value, data.value !== undefined) && data.value === undefined);
 
 const when = (iso: string) =>
   formatDateTime(iso, locale.value, { timeZone: zone.value });
@@ -47,6 +49,7 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
 
 <template>
   <section class="system-log">
+    <ReconnectingNotice :status="status" />
     <DataTable
       testid="system-log"
       :title="t('base.system.log.heading')"
@@ -102,7 +105,6 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .system-log-detail,

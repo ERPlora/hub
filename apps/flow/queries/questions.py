@@ -12,7 +12,7 @@ from live.errors import NotFound, PermissionDenied
 from live.operations import Operation, operation, registry
 
 from apps.flow import recipes
-from base import assistant as hub_assistant
+from base import cards
 from apps.flow.models import FlowRun, Question
 from apps.flow.schemas.questions import QuestionListIn, QuestionOut, QuestionPageOut, QuestionRefIn
 
@@ -25,7 +25,7 @@ QUESTION_NOT_YOURS = _("This question was asked of someone else: you cannot answ
 QUESTION_CLOSED = _("This question is closed: its automation no longer waits for it.")
 #: The title of a change the assistant wants (FLOW-F38): kept when it is asked and said again, with its action, in the
 #: language of whoever reads it (``question_row``).
-ASSISTANT_WANTS = _("The assistant wants to change something in “%(app)s”")
+ASSISTANT_WANTS = _("The agent wants to change something in “%(app)s”")
 
 
 def can_answer(ctx: OperationContext, role: str) -> bool:
@@ -103,9 +103,9 @@ def question_row(ctx: OperationContext, question: Question) -> dict[str, Any]:
         return row
     op, arguments = proposal
     with translation.override(ctx.language):
-        title = str(ASSISTANT_WANTS) % {"app": hub_assistant.cards.app_name(op)}
+        title = str(ASSISTANT_WANTS) % {"app": cards.app_name(op)}
         action = action_label(op, ctx.language)
-    fields = hub_assistant.cards.card(op, arguments, ctx.language, ctx)["fields"]
+    fields = cards.card(op, arguments, ctx.language, ctx)["fields"]
     return row | {"title": title[:300], "action": action, "fields": fields}
 
 

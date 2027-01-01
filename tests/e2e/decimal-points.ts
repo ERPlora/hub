@@ -26,10 +26,12 @@ function pointedIn(frame: Frame, within: string): Promise<string[]> {
       const said = (text ?? '').replace(/\s+/g, ' ').trim();
       if ((said.replace(ADDRESS, '').match(POINTED) ?? []).some((number) => !THOUSANDS.test(number))) found.add(said.slice(0, 160));
     };
-    // A version keeps its point in every language: a bare «2.0» after the term that calls it a version, such as the
-    // `Version` every record declares to the tax agency.
-    const version = (text: Text): boolean =>
-      VERSION.test(text.data.trim()) && /\bversi[oó]n\b/i.test(text.parentElement?.previousElementSibling?.textContent ?? '');
+    // A version keeps its point in every language: a bare «2.0» described by a term (`dt`) that starts by calling it a
+    // version, such as the `Version` every record declares to the tax agency.
+    const version = (text: Text): boolean => {
+      const term = text.parentElement?.previousElementSibling;
+      return VERSION.test(text.data.trim()) && term?.localName === 'dt' && /^versi[oó]n\b/i.test(term.textContent?.trim() ?? '');
+    };
     const field = (el: Element): void => {
       if (el instanceof HTMLTextAreaElement) read(el.value);
       // A number field draws its value in the browser's language: its `value` always holds a point.

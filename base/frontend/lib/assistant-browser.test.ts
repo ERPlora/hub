@@ -48,7 +48,15 @@ const index = vi.fn();
 /** What the role of the person reaches. */
 const reach = vi.fn();
 const preview = vi.fn();
-const apart: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.index': index, 'base.operation.reach': reach, 'base.operation.preview': preview };
+/** What the server knows against a write before its card. */
+const checked = vi.fn();
+const apart: Record<string, typeof call> = {
+  'base.operation.words': words,
+  'base.operation.index': index,
+  'base.operation.reach': reach,
+  'base.operation.preview': preview,
+  'base.operation.check': checked,
+};
 const api = { call: (operation: string, input: unknown) => (apart[operation] ?? call)(operation, input) };
 const client = { api, stream: { subscribe } } as unknown as LiveClient;
 let ask: AskApproval;
@@ -78,6 +86,7 @@ beforeEach(() => {
   call.mockReset();
   index.mockReset().mockResolvedValue({ index: OPERATIONS_INDEX });
   words.mockReset().mockResolvedValue({ risk: 'normal', fields: {}, answer: {} });
+  checked.mockReset().mockResolvedValue({ refused: null });
   reach.mockReset().mockResolvedValue({ told: '', denied: [] });
   preview.mockReset().mockResolvedValue({ preview: null });
   document.documentElement.lang = 'es';
@@ -148,12 +157,13 @@ describe('what the model is told', () => {
     expect(told.length).toBeLessThanOrEqual(30_000);
   });
 
-  it('has five tools: what there is, a read and a write of the API, and the two of the screen', () => {
+  it('has six tools: what there is, a read and a write of the API, the search of operations and the two of the screen', () => {
     expect(browser().turnUrl).toBe('/api/assistant/browser/turn');
     expect(browser().tools(client).map(({ name, parameters }) => [name, parameters.required])).toEqual([
       ['hub_describe', ['app']],
       ['hub_read', ['operation']],
       ['hub_write', ['operation', 'input', 'summary']],
+      ['hub_find', ['english', 'spanish']],
       ['screen_read', undefined],
       ['screen_fill', ['fields']],
     ]);
@@ -388,7 +398,7 @@ describe('a file the person attached, in a write', () => {
 
 describe('the sentence of the card', () => {
   it.each([
-    ['en', 'Booking for Marta Ruiz, 4 guests, Thursday 31 December at 21:00, phone 600 123 456', 'Reserva para'],
+    ['en', 'Booking for Marta Ruiz, 4 guests, Thursday, December 31 at 9:00\u202fPM, phone 600 123 456', 'Reserva para'],
     ['es', 'Reserva para Marta Ruiz, 4 personas, el jueves 31 de diciembre a las 21:00, teléfono 600 123 456', 'Booking for'],
   ] as const)('is asked with its example in the language of the person (%s)', (locale, example, other) => {
     const t = createShellI18n({ locale, messages: { en, es } }).global.t as Translate;

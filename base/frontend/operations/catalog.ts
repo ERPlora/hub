@@ -16,6 +16,16 @@ export interface OperationsDescribed {
   choose_from: string[];
 }
 
+/** `base.OperationFindOut`: the operations that fit best the words of a request. */
+export interface OperationsFound {
+  /** The contract of the best, by name. */
+  operations: Record<string, Record<string, unknown>>;
+  /** The tasks that fit best, each with what it calls, in order: `DEMO-F02 Add an item: demo.item.create`. */
+  tasks: string[];
+  /** Others that may fit, the best first, as `OperationsDescribed` lists its own. */
+  choose_from: string[];
+}
+
 /** `base.DatumWords`: a datum an operation takes as the screens say it; a list, by what each of its items is. */
 export interface DatumWords {
   /** Its name in the language of the person. */
@@ -36,6 +46,17 @@ export interface DatumWords {
   fields: Record<string, DatumWords>;
 }
 
+/** `base.OperationRefusal`. */
+export interface OperationRefusal {
+  /** `refused` when the person may not do it, `error` otherwise. */
+  outcome: 'error' | 'refused';
+  code: string;
+  message: string;
+  fields: Record<string, string> | null;
+  /** The write that does the same with a manager's approval, when this person may ask for it. */
+  approved_as: string | null;
+}
+
 /** The numbers of an answer that say another thing, by their path through its objects and lists (`rows.price`): an amount
  *  in the minor unit of its currency, or a day of the week, from Monday 0 or (ISO 8601) from Monday 1. */
 export type AnswerMarks = Record<string, 'money' | 'weekday' | 'iso_weekday'>;
@@ -52,11 +73,15 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.operation.index': { input: Record<string, never>; output: { index: string } };
     'base.operation.describe': { input: { app: string; operations?: string[] }; output: OperationsDescribed };
+    /** The same words in the two languages of the manuals, English and Spanish. */
+    'base.operation.find': { input: { english: string; spanish: string }; output: OperationsFound };
     /** `money`, the business's currency, which the card's amounts are said in unless a datum names another. */
     'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords>; answer: AnswerMarks; money: Money } };
     /** The name of the record a datum of `operation` names (`datum`, by its path), as the person reads it; `beside`, the
      *  data of its own object as JSON. */
     'base.operation.name': { input: { operation: string; datum: string; value: string; beside?: string }; output: { name: string | null } };
+    /** Why the write `operation` would refuse `input`, as far as it is known before it runs; it writes nothing. */
+    'base.operation.check': { input: { operation: string; input: Record<string, unknown> }; output: { refused: OperationRefusal | null } };
     'base.operation.reach': { input: Record<string, never>; output: OperationReach };
     /** What the write `operation` will do with `input` (the data it would be sent with, as JSON), datum by datum as its
      *  card says it; none when its app declares no preview. */

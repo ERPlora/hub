@@ -1,5 +1,5 @@
 """Every refusal of saving an automation names what it speaks of with the words of the screens, never with its internal
-name: what the app of a recipe fixes on it (FLOW-F36), the data an «Ask the assistant» step fixes (FLOW-F37) and what
+name: what the app of a recipe fixes on it (FLOW-F36), the data an «Ask the agent» step fixes (FLOW-F37) and what
 the business does not have, has turned off or may not leave to an automation (FLOW-F11, FLOW-F12). Two walks keep
 the whole class, in English and in Spanish:
 

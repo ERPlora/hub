@@ -58,7 +58,7 @@ def _set_members(
         members.set(ids)
         customer.save(update_fields=["updated_at"])
         record_event(ctx, event, {"id": str(customer.id)})
-    return load_detail(customer)
+    return load_detail(ctx, customer)
 
 
 @operation(

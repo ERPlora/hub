@@ -2,7 +2,7 @@
 record it acts on by its name, read as whoever asks, never by an id, and leaves it out when that person may not read it
 or it is not there. A professional goes by their name, an appointment by its customer, day, hour and professional (as
 the Agenda tells one from another), a repeating appointment as the series list titles one («Lucía Pérez · Every week ·
-Monday · 10:00») and a blocked period by its title, its day and its professional, each under the word its list calls
+Monday · 10:00 AM») and a blocked period by its title, its day and its professional, each under the word its list calls
 one.
 """
 
@@ -18,6 +18,7 @@ from live.operations import get, registry
 
 from apps.schedule.queries.outputs import day_label
 from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID, list_field
 
@@ -79,7 +80,7 @@ def without(permissions: set[str], language: str = "en") -> OperationContext:
 
 
 def card_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    return assistant.cards.card(get(write), arguments, language, ctx or as_admin(language))
+    return cards.card(get(write), arguments, language, ctx or as_admin(language))
 
 
 def fields_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
@@ -129,8 +130,15 @@ def make_diary(salon) -> Diary:
     )
 
 
+#: The hours of the diary as the reader's language writes them: 12 hours in English, 24 in Spanish.
+SAID_HOUR = {
+    "en": {"10:00": "10:00\u202fAM", "11:00": "11:00\u202fAM", "14:00": "2:00\u202fPM"},
+    "es": {"10:00": "10:00", "11:00": "11:00", "14:00": "14:00"},
+}
+
+
 def appointment_said(language: str, hour: str, professional: str) -> str:
-    return f"Lucía Pérez · {day_label(MONDAY, language)} · {hour} · {professional}"
+    return f"Lucía Pérez · {day_label(MONDAY, language)} · {SAID_HOUR[language][hour]} · {professional}"
 
 
 # ── A professional, by their name ─────────────────────────────────────────────────────────────────────────────────────
@@ -189,7 +197,7 @@ def test_a_write_on_a_series_says_it_as_the_series_list_titles_one(salon, write,
     calls one («Repeating appointment»)."""
     diary = make_diary(salon)
     field = fields_of(write, {"id": str(diary.series.id)}, language).get("id", {})
-    said = {"en": "Lucía Pérez · Every week · Monday · 10:00", "es": "Lucía Pérez · Cada semana · Lunes · 10:00"}
+    said = {"en": "Lucía Pérez · Every week · Monday · 10:00\u202fAM", "es": "Lucía Pérez · Cada semana · Lunes · 10:00"}
     assert (field.get("value"), field.get("label")) == (said[language], word(language, "series", "entity", "one"))
 
 
@@ -197,9 +205,9 @@ def test_a_write_on_a_series_says_it_as_the_series_list_titles_one(salon, write,
 @pytest.mark.parametrize(
     ("frequency", "said"),
     [
-        ("daily", "Lucía Pérez · Every day · 10:00"),
-        ("biweekly", "Lucía Pérez · Every two weeks · Monday · 10:00"),
-        ("monthly", "Lucía Pérez · Every month · 10:00"),
+        ("daily", "Lucía Pérez · Every day · 10:00\u202fAM"),
+        ("biweekly", "Lucía Pérez · Every two weeks · Monday · 10:00\u202fAM"),
+        ("monthly", "Lucía Pérez · Every month · 10:00\u202fAM"),
     ],
 )
 def test_a_series_says_its_weekday_only_when_it_repeats_by_the_week(salon, frequency, said):
@@ -213,7 +221,7 @@ def test_a_series_whose_customer_was_erased_and_whose_professional_left_still_sa
     series = make_series(salon)
     series.customer_name = ""
     series.save(update_fields=["customer_name"])
-    assert shown("appointment.recurring.delete", {"id": str(series.id)}) == {"id": "Every week · Monday · 10:00"}
+    assert shown("appointment.recurring.delete", {"id": str(series.id)}) == {"id": "Every week · Monday · 10:00\u202fAM"}
 
 
 @HUB_DB
@@ -224,7 +232,7 @@ def test_removing_a_block_says_its_title_its_day_its_hour_and_whose_it_is(salon,
     diary = make_diary(salon)
     training = fields_of("appointment.blocked_time.delete", {"id": str(diary.training.id)}, language)["id"]
     assert (training["value"], training["label"]) == (
-        f"Training · {day_label(MONDAY, language)} · 14:00 · Ana López",
+        f"Training · {day_label(MONDAY, language)} · {SAID_HOUR[language]['14:00']} · Ana López",
         BLOCKED_PERIOD[language],
     )
     holiday = shown("appointment.blocked_time.delete", {"id": str(diary.holiday.id)}, language)
@@ -237,7 +245,7 @@ def test_among_several_the_card_says_the_one_the_write_names(salon):
     diary = make_diary(salon)
     other_series = make_series(salon, staff=salon.bea, frequency="daily", day_of_week=None)
     series = [shown("appointment.recurring.activate", {"id": str(s.id)})["id"] for s in (other_series, diary.series)]
-    assert series == ["Lucía Pérez · Every day · 10:00", "Lucía Pérez · Every week · Monday · 10:00"]
+    assert series == ["Lucía Pérez · Every day · 10:00\u202fAM", "Lucía Pérez · Every week · Monday · 10:00\u202fAM"]
     blocks = [shown("appointment.blocked_time.delete", {"id": str(b.id)})["id"] for b in (diary.holiday, diary.training)]
     assert [block.split(" · ")[0] for block in blocks] == ["Local holiday", "Training"]
     professionals = [
@@ -383,7 +391,7 @@ def test_nobody_behind_the_request_reads_no_record(salon):
         ("appointment.recurring.delete", {"id": str(diary.series.id)}),
         ("appointment.blocked_time.create", {"title": "Off", "staff_id": str(salon.ana.id)}),
     ):
-        card = assistant.cards.card(get(write), sent, "en")
+        card = cards.card(get(write), sent, "en")
         assert no_id(card), write
         assert {"id", "staff_id"}.isdisjoint(field["name"] for field in card["fields"]), write
 

@@ -16,6 +16,8 @@ import { managementOffered } from '../lib/management';
 import { usePlanLink } from '../lib/plan-link';
 import type { Person } from '../operations/people';
 import PlanUpgradeLink from './PlanUpgradeLink.vue';
+import ReconnectingNotice from './ReconnectingNotice.vue';
+import { readFailed } from '../lib/live-read';
 
 const { t, locale } = useBaseI18n();
 const router = useRouter();
@@ -28,13 +30,13 @@ const membersUrl = home?.members_url ?? '';
 const { planUrl, offered: planOffered } = usePlanLink();
 const offered = managementOffered();
 
-const { data, status, refresh } = useLive('base.person.list', {});
+const { data, status, error: readError, refresh } = useLive('base.person.list', {});
 /** What the table's «Download» and «Analyze» read: the people with the search on screen. */
 const list = browserListQuery('base.person.list');
 
 const rows = computed<Person[]>(() => data.value?.people ?? []);
 const seats = computed(() => data.value?.seats);
-const failed = computed(() => status.value === 'error' && data.value === undefined);
+const failed = computed(() => readFailed(status.value, readError.value, data.value !== undefined) && data.value === undefined);
 const number = (n: number) => new Intl.NumberFormat(locale.value).format(n);
 
 const seatsText = computed(() => {
@@ -80,6 +82,7 @@ function open(row: Person): void {
 
 <template>
   <section class="people">
+    <ReconnectingNotice :status="status" />
     <header class="people-head">
       <p
         v-if="seats"

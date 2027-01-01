@@ -40,3 +40,6 @@ HUB_BASE_DOMAIN = (
 ASSISTANT_BROWSER_HUBS = config("ASSISTANT_BROWSER_HUBS", default="", cast=Csv())
 # Whether the chat of the assistant runs on the server; off, the chat is only the assistant that works from the browser.
 ASSISTANT_SERVER_CHAT_ENABLED = config("ASSISTANT_SERVER_CHAT_ENABLED", default=True, cast=bool)
+# How many of the worker's threads for slow work (base.outbound) the agent's turns may take at once: the rest, the
+# fiscal sending among it, always has one free.
+AGENT_THREADS = config("AGENT_THREADS", default=2, cast=int)

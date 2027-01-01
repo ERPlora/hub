@@ -5,15 +5,17 @@ import { DataTable, type DataTableAction, type DataTableActionEvent, type DataTa
 import { useLive } from '@erplora/ui/sdk';
 import { computed, ref } from 'vue';
 
+import ReconnectingNotice from '../ReconnectingNotice.vue';
 import { templateMatches } from '../../lib/data';
 import { useBaseI18n } from '../../lib/i18n';
 import type { Template } from '../../operations/blueprints';
+import { readFailed } from '../../lib/live-read';
 
 const props = withDefaults(defineProps<{ busy?: string }>(), { busy: '' });
 const emit = defineEmits<{ use: [template: Template] }>();
 
 const { t, locale } = useBaseI18n();
-const { data, status, refresh } = useLive('base.blueprint.list', {});
+const { data, status, error: readError, refresh } = useLive('base.blueprint.list', {});
 const search = ref('');
 
 type Row = Template & { country_name: string; brings: string };
@@ -62,10 +64,9 @@ const actions = computed<DataTableAction<Row>[]>(() => [
   },
 ]);
 
-const loading = computed(() => data.value === undefined && status.value !== 'error');
-const error = computed(() =>
-  data.value === undefined && status.value === 'error' ? t('base.data.import.loadError') : undefined,
-);
+const failed = computed(() => readFailed(status.value, readError.value, data.value !== undefined) && data.value === undefined);
+const loading = computed(() => data.value === undefined && !failed.value);
+const error = computed(() => (failed.value ? t('base.data.import.loadError') : undefined));
 const noMatch = computed(() => Boolean(search.value.trim()) && (data.value?.templates.length ?? 0) > 0);
 
 function onAction(event: DataTableActionEvent<Row>): void {
@@ -75,6 +76,7 @@ function onAction(event: DataTableActionEvent<Row>): void {
 </script>
 
 <template>
+  <ReconnectingNotice :status="status" />
   <div
     v-if="loading"
     class="templates-loading"

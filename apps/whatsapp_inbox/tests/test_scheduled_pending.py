@@ -89,7 +89,7 @@ def worker(monkeypatch):
 
 
 def test_the_resume_runs_on_demand_at_most_every_five_minutes():
-    [task] = [task for task in scheduler.tasks() if task.app_label == "whatsapp_inbox"]
+    [task] = [task for task in scheduler.tasks() if task.app_label == "whatsapp_inbox" and task.name == TASK]
 
     assert (task.name, task.cron, task.pending) == (TASK, "*/5 * * * *", NEXT)
 

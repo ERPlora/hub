@@ -101,7 +101,7 @@ class TestStepOut(Schema):
     errors: dict[str, str] = {}
     failed: list[ClauseOut] = []
     seconds: int | None = None
-    #: The data an «Ask the assistant» step fixes, tool by tool (FLOW-F37).
+    #: The data an «Ask the agent» step fixes, tool by tool (FLOW-F37).
     pinned: list[PinnedOut] = []
 
 

@@ -17,6 +17,7 @@ from live.meta import all_live_app_configs, permissions_for_role
 from live.operations import get, registry
 
 from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import technical_names
 from base.tests.test_assistant_card_values_references import AN_ID, list_field
@@ -46,7 +47,7 @@ def person(hub, language: str, without: frozenset = frozenset()) -> OperationCon
 
 
 def services_of(write: str, ids: list, ctx: OperationContext) -> dict:
-    card = assistant.cards.card(get(write), {"services": [{"service_id": str(id_)} for id_ in ids]}, ctx.language, ctx)
+    card = cards.card(get(write), {"services": [{"service_id": str(id_)} for id_ in ids]}, ctx.language, ctx)
     assert not AN_ID.search(json.dumps(card, ensure_ascii=False)), write
     return list_field(card, "services")
 
@@ -85,14 +86,14 @@ def test_a_name_the_model_writes_as_null_beside_the_id_still_names_the_service(h
     with use_hub(hub_a):
         cut = make_service("Corte de pelo")
         booking = {"services": [{"service_id": str(cut.id), "service": None}]}
-        card = assistant.cards.card(get("appointment.appointment.create"), booking, "es", person(hub_a, "es"))
+        card = cards.card(get("appointment.appointment.create"), booking, "es", person(hub_a, "es"))
         shown = list_field(card, "services")
     assert (shown["value"], shown.get(NAMED)) == ([{"service_id": "Corte de pelo"}], True)
 
 
 def services_said(write: str, services: list, ctx: OperationContext) -> tuple:
     """What the card of ``write`` shows of the booking's ``services`` as sent: its value and whether it is ``named``."""
-    shown = list_field(assistant.cards.card(get(write), {"services": services}, ctx.language, ctx), "services")
+    shown = list_field(cards.card(get(write), {"services": services}, ctx.language, ctx), "services")
     return shown["value"], shown.get(NAMED, False)
 
 
@@ -227,7 +228,7 @@ def test_the_card_names_a_datum_no_model_names_by_its_title_in_the_persons_langu
     title = op.input.model_fields[datum].title
     assert title and title != shared.generated_title(datum)
     said = {
-        language: [field["label"] for field in assistant.cards.card(op, {datum: "x"}, language)["fields"]]
+        language: [field["label"] for field in cards.card(op, {datum: "x"}, language)["fields"]]
         for language in ("es", "en")
     }
     spanish = own_catalogue().gettext(title)
@@ -240,5 +241,5 @@ def test_the_card_names_a_datum_no_model_names_by_its_title_in_the_persons_langu
 def test_the_card_names_the_weekday_of_a_series_never_its_number(write, language, friday):
     """APPOINTMENT-F12 asked to the assistant: a weekly series on Fridays says «Viernes», never «4»; and so does moving a
     series to another weekday."""
-    card = assistant.cards.card(get(write), {"frequency": "weekly", "day_of_week": 4}, language)
+    card = cards.card(get(write), {"frequency": "weekly", "day_of_week": 4}, language)
     assert {field["name"]: field["value"] for field in card["fields"]}["day_of_week"] == friday

@@ -10,6 +10,7 @@ from pydantic import StringConstraints
 from apps.inventory.schemas.fields import FILE_ROWS, MAX_BATCH, _text
 from apps.tax.schemas.references import A_TAX_CATEGORY
 from base.allergens import AllergensCellIn
+from base.schemas.custom_fields import CustomFieldValueIn
 from base.sensitive import COSTS
 
 ImportStatus = Literal["ready", "created", "skipped", "failed"]
@@ -49,6 +50,12 @@ class ProductImportRowIn(AllergensCellIn):
     )
     tax_category_key: Cell = Field(
         "", description="Key of the tax category chosen for this row's fiscal text.", json_schema_extra=A_TAX_CATEGORY
+    )
+    field_values: list[CustomFieldValueIn] = Field(
+        [],
+        max_length=200,
+        title=gettext_noop("Custom fields"),
+        description="What the row says of the custom fields; no required one is asked for.",
     )
 
 

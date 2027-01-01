@@ -95,6 +95,8 @@ export interface PinnedBlocksOut {
 export interface BlockRunOut extends BlockOut {
   /** What the assistant hears of this calculation: the page answers its tool `run_block` with it. */
   told: string;
+  /** The report's period the block counted: the one the request named, which became the report's, if any. */
+  report_period: ReportPeriod;
 }
 
 export interface ReportOut {
@@ -144,6 +146,9 @@ export interface PeriodIn {
   period_to?: string | null;
 }
 
+/** A report's period as the Hub answers it. */
+export type ReportPeriod = Pick<ReportOut, 'period' | 'period_from' | 'period_to'>;
+
 export interface ReportCreateIn extends PeriodIn {
   title?: string;
   sources?: ReportSourceIn[];
@@ -184,6 +189,8 @@ export interface BlockRunIn {
   for_call?: ForCallIn | null;
   /** Asked again because its own calculation failed: its code is written anew, never changed from the one that failed. */
   again?: boolean;
+  /** The period the person named, which becomes the report's for every block; none when they named none. */
+  period?: PeriodIn | null;
 }
 
 export interface BlockRefIn {

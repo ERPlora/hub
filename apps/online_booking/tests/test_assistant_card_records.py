@@ -30,7 +30,7 @@ from apps.online_booking.tests.conftest import (
     make_service,
     wall,
 )
-from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID
 
@@ -54,11 +54,11 @@ ACTS_ON_THE_INBOX = {"online_booking.confirm_booking", "online_booking.change_bo
 
 #: How the diary says Lucía's booking of Tuesday at 10:00 with Ana, and Pablo's of Wednesday at 17:30 with Bea.
 LUCIAS = {
-    "en": "Lucía Pérez · Tuesday, March 5, 2030 · 10:00 · Ana López",
+    "en": "Lucía Pérez · Tuesday, March 5, 2030 · 10:00\u202fAM · Ana López",
     "es": "Lucía Pérez · martes, 5 de marzo de 2030 · 10:00 · Ana López",
 }
 PABLOS = {
-    "en": "Pablo Ruiz · Wednesday, March 6, 2030 · 17:30 · Bea Ruiz",
+    "en": "Pablo Ruiz · Wednesday, March 6, 2030 · 5:30\u202fPM · Bea Ruiz",
     "es": "Pablo Ruiz · miércoles, 6 de marzo de 2030 · 17:30 · Bea Ruiz",
 }
 
@@ -78,7 +78,7 @@ def without(permissions: set[str], language: str = "en") -> OperationContext:
 
 
 def fields_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx or as_admin(language))
+    card = cards.card(get(write), arguments, language, ctx or as_admin(language))
     return {field["name"]: field for field in card["fields"]}
 
 
@@ -250,10 +250,10 @@ def test_nobody_behind_the_request_reads_no_record():
     """An automation's card (no person at hand) names no booking, service nor professional: nothing is read."""
     salon = make_salon()
     op = get("online_booking.booking.cancel")
-    card = assistant.cards.card(op, {"id": str(salon.lucias.id), "reason": "Llamó"}, "en")
+    card = cards.card(op, {"id": str(salon.lucias.id), "reason": "Llamó"}, "en")
     assert {field["name"]: field["value"] for field in card["fields"]} == {"reason": "Llamó"}
     book = get("online_booking.public.book")
-    card = assistant.cards.card(book, {"service_ids": [str(salon.cut.id)], "staff_id": str(salon.ana.id)}, "en")
+    card = cards.card(book, {"service_ids": [str(salon.cut.id)], "staff_id": str(salon.ana.id)}, "en")
     assert no_id(card) and "staff_id" not in {field["name"] for field in card["fields"]}
 
 

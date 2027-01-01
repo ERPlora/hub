@@ -7,7 +7,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { openBrowserAssistant, scripted, type Turn } from './assistant-browser-script';
-import { askForACard, assistantsSaid, card, confirmationReady, confirmedWithTheWord, decide, freshPage, lastAnswer, panel, receipts, shots } from './assistant-panel';
+import { ask, askForACard, assistantsSaid, card, confirmationReady, confirmedWithTheWord, decide, freshPage, lastAnswer, panel, receipts, shots } from './assistant-panel';
 import { shot } from './captures';
 import { CHAT_APPS, conversationOf, forgetChatLimits, visitorWrites } from './chat-helpers';
 import { api } from './hub-api';
@@ -156,15 +156,42 @@ test('BASE-F144 — a Chat answer whose key the model does not write goes once, 
   }
 });
 
-test('BASE-F144 — what the person may not do, the API refuses and the model hears it', async ({ browser }) => {
+test('BASE-F144 — what the person may not do shows no card and reaches no API: the model hears their role does not let them, and who can', async ({ browser }) => {
   const page = await freshPage(browser, EMPLOYEE);
-  const seen = await scripted(page, [[['hub_write', { operation: 'base.role.create', input: { name: 'Nuevo', based_on: 'employee' }, summary: 'A new role like the employee' }]]]);
+  const name = `Rol navegador ${Date.now().toString(36)}`;
+  const seen = await scripted(page, [[['hub_write', { operation: 'base.role.create', input: { name, based_on: 'employee' }, summary: 'A new role like the employee' }]]]);
   await openBrowserAssistant(page);
-  await askForACard(page, 'Crea un rol');
-  await decide(page, 'submit');
+  const posted: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/roles') posted.push(request.url());
+  });
+
+  // The turn ends with no card waiting for the person's say: «ask» waits for it to end.
+  await ask(page, 'Crea un rol');
   await expect(lastAnswer(page)).toContainText('Listo.');
-  expect(JSON.parse(heard(seen)[0])).toEqual({ error: expect.objectContaining({ code: 'permission_denied' }) });
-  await expect(receipts(page).last()).toContainText('Not done, not allowed');
+  await expect(card(page)).toBeHidden();
+  await expect(receipts(page).last()).toHaveText('Not done, not allowed: Create in ERPlora');
+  expect(posted).toEqual([]);
+  expect(psql(`select count(*) from base_businessrole where name = '${name}'`)).toBe('0');
+
+  const { instructions } = seen[0];
+  expect(instructions).toContain('You talk to the «Employee» of this business.');
+  expect(instructions).toContain(
+    'Their role does not let them run these writes, and no approval lifts it: when they ask for one, write nothing and show no card, nor do ' +
+      'something else in its place. Say in one sentence that their role does not let them and who can, as its line says; offer another way ' +
+      'only as a question.',
+  );
+  expect(instructions).toMatch(/^- the «Owner» or an «Admin» can: .*\bbase\.role\([^)]*\bcreate\b/m);
+  expect(heard(seen).map((content) => JSON.parse(content))).toEqual([
+    {
+      error: {
+        code: 'base.assistant_role_denied',
+        message:
+          "This person's role does not let them run this write, and no approval lifts it: nothing was done and no card was shown. Say so in " +
+          'one sentence and who can, as the instructions say, and do not try it again.',
+      },
+    },
+  ]);
   await page.context().close();
 });
 

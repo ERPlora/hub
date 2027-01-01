@@ -51,14 +51,6 @@
       "phone": "Teléfono",
       "postal": "Correo postal"
     },
-    "fieldType": {
-      "text": "Texto",
-      "number": "Número",
-      "date": "Fecha",
-      "boolean": "Sí/No",
-      "select": "Selección",
-      "textarea": "Texto largo"
-    },
     "stats": {
       "label": "Cifras",
       "customers": "Clientes",
@@ -122,10 +114,7 @@
       "stage": "Etapa",
       "preferredChannel": "Canal preferido",
       "notes": "Notas internas",
-      "customFields": "Campos personalizados",
-      "active": "Activo",
-      "required": "{name} *",
-      "invalidNumber": "Introduce un número."
+      "active": "Activo"
     },
     "importCsv": {
       "importing": "Importando…",
@@ -163,8 +152,7 @@
         "active": "Activo",
         "birthday": "Cumpleaños",
         "anniversary": "Aniversario",
-        "notes": "Notas internas",
-        "customFields": "Campos personalizados"
+        "notes": "Notas internas"
       }
     },
     "delete": {
@@ -281,13 +269,13 @@
     "erase": {
       "title": "Borrar datos personales (RGPD)",
       "message": "Borra los datos personales de {name}, sus notas, su actividad, sus datos de salud y sus campos personalizados, y no se puede deshacer. Las ventas y facturas conservan su referencia. Queda una entrada de auditoría con quién, cuándo y por qué.",
-      "reason": "Motivo (queda en la auditoría)",
+      "reason": "Motivo",
       "submit": "Borrar datos personales",
       "done": "Datos personales borrados."
     },
     "picker": {
-      "search": "Buscar por nombre, teléfono, email…",
-      "searchWithoutContact": "Buscar por nombre, NIF, empresa…",
+      "search": "Nombre, teléfono o email…",
+      "searchWithoutContact": "Nombre, NIF o empresa…",
       "searchLabel": "Buscar clientes",
       "noResults": "Sin resultados.",
       "noCustomers": "No hay clientes.",
@@ -367,37 +355,6 @@
       "entity": {
         "one": "etiqueta",
         "many": "etiquetas"
-      }
-    },
-    "fields": {
-      "title": "Campos personalizados",
-      "search": "Buscar campo…",
-      "empty": "Sin campos personalizados.",
-      "noResults": "Ningún campo coincide con la búsqueda o los filtros.",
-      "loadError": "No se pudieron cargar los campos personalizados",
-      "columns": {
-        "name": "Nombre",
-        "type": "Tipo",
-        "required": "Obligatorio",
-        "order": "Orden",
-        "active": "Activo"
-      },
-      "new": "Nuevo campo personalizado",
-      "editTitle": "Editar · {name}",
-      "name": "Nombre",
-      "type": "Tipo",
-      "options": "Opciones (separadas por coma)",
-      "required": "Obligatorio",
-      "order": "Orden",
-      "active": "Activo",
-      "created": "Campo creado",
-      "updated": "Campo actualizado",
-      "deleteTitle": "Eliminar campo",
-      "deleteMessage": "¿Eliminar {name}? Se borran también los valores guardados en las fichas.",
-      "deleted": "Campo {name} eliminado",
-      "entity": {
-        "one": "campo",
-        "many": "campos"
       }
     },
     "colors": {

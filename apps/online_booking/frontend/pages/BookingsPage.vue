@@ -29,6 +29,7 @@ import { allowed, type InboxAction, inboxActions } from '../lib/actions';
 import type { BookingListIn, BookingOut, BookingRow, BookingSort, BookingStatus } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('online_booking');
 
@@ -234,7 +235,7 @@ async function confirmDelete(): Promise<void> {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('online_booking.bookings.entity.one'), many: $t('online_booking.bookings.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('online_booking.bookings.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('online_booking.bookings.loadError') : undefined"
       :addable="false"
       :actions="actions"
       :search-placeholder="$t(session.can('base.view_customer_contact') ? 'online_booking.bookings.search' : 'online_booking.bookings.searchWithoutContact')"

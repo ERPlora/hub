@@ -16,6 +16,8 @@ import { managementOffered } from '../lib/management';
 import { roleName } from '../lib/people';
 import type { HubRoleRow } from '../operations/people';
 import NewRoleModal from './NewRoleModal.vue';
+import ReconnectingNotice from './ReconnectingNotice.vue';
+import { readFailed } from '../lib/live-read';
 
 const { t, locale } = useBaseI18n();
 const session = useSession();
@@ -25,12 +27,12 @@ const manages = computed(() => session.can('base.manage_roles'));
 const membersUrl = readJsonBlock<HubHome>('hub-home')?.members_url ?? '';
 const offered = managementOffered();
 
-const { data, status, refresh } = useLive('base.role.list', {});
+const { data, status, error: readError, refresh } = useLive('base.role.list', {});
 /** What the table's «Download» and «Analyze» read: the roles with the search on screen. */
 const list = browserListQuery('base.role.list');
 
 const rows = computed<HubRoleRow[]>(() => data.value?.roles ?? []);
-const failed = computed(() => status.value === 'error' && data.value === undefined);
+const failed = computed(() => readFailed(status.value, readError.value, data.value !== undefined) && data.value === undefined);
 const number = (n: number) => new Intl.NumberFormat(locale.value).format(n);
 const openRole = (key: string) => void router.push(`/employees/roles/${key}`);
 
@@ -102,6 +104,7 @@ async function confirmDelete(): Promise<void> {
 
 <template>
   <section class="roles">
+    <ReconnectingNotice :status="status" />
     <header
       v-if="admin && membersUrl && offered"
       class="roles-head"

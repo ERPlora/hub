@@ -7,6 +7,7 @@ from live.operations import get
 
 from apps.inventory import events
 from apps.tax import events as tax_events
+from base.events import CUSTOM_FIELD_EVENTS
 
 EVENTS_SOURCE = Path(events.__file__).read_text()
 TAX_EVENTS_SOURCE = Path(tax_events.__file__).read_text()
@@ -36,6 +37,7 @@ def test_each_live_query_and_its_events():
             events.STOCK_CHANGED,
             events.CONFIG_UPDATED,
             *TAX_SWITCH,
+            *CUSTOM_FIELD_EVENTS,
         ],
         # The sale catalog carries no stock: a movement does not re-run it.
         "inventory.product.list_for_sale": [*PRODUCT, events.CONFIG_UPDATED, *TAX_SWITCH],
@@ -73,7 +75,7 @@ def test_every_live_query_is_a_read_with_a_permission():
 
 def test_every_event_is_a_literal_of_events_py():
     for on in inventory_queries().values():
-        for event in on:
+        for event in set(on) - set(CUSTOM_FIELD_EVENTS):  # the platform's own
             assert any(f'"{event}"' in source for source in (EVENTS_SOURCE, TAX_EVENTS_SOURCE)), event
 
 

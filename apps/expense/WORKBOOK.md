@@ -241,6 +241,7 @@ Dos apartados, uno al lado del otro cuando caben, con un solo «Guardar»:
 | EXPENSE-F27 | Leer un extracto en PDF o foto | hecho |
 | EXPENSE-F28 | Vincular un cargo con un gasto que ya está en Gastos | hecho |
 | EXPENSE-F29 | Ver en el Panel los cargos del banco sin factura | hecho |
+| EXPENSE-F30 | Rellenar los campos propios del negocio en un proveedor y buscar por ellos | hecho |
 
 ### EXPENSE-F01 Subir facturas y tiques
 Estado: hecho
@@ -869,6 +870,25 @@ Extractos. Quien no ve el banco no la tiene, y quien lo ve sin ver las cifras de
 Si falla: la cifra dice que no se pudo cargar, con «Reintentar».
 Implicados: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 
+### EXPENSE-F30 Rellenar los campos propios del negocio en un proveedor y buscar por ellos
+Estado: hecho
+Actor: propietario, administrador, responsable; la gestoría los busca y los filtra
+Pantalla: Proveedores
+Pasos:
+1. El negocio crea sus campos en Ajustes · Campos, en «Campos de» «Proveedores»: la persona de contacto, el
+   día de reparto…
+2. En **Proveedores**, la ventana de un proveedor los enseña debajo del NIF, en «Campos personalizados», cada uno con su
+   forma. Se rellenan y se pulsa «Guardar».
+3. El buscador de la tabla encuentra también lo que dicen los de texto. Los de selección y los de sí o no son sus filtros;
+   «No» incluye los proveedores que no lo tienen dicho.
+4. **Descargar** los lleva, cada uno en su columna; en la tabla no son columna.
+Entra: los campos del negocio, de la plataforma.
+Sale: el proveedor con sus valores; Gastos avisa (`expense.supplier.updated`). Son datos internos: no van en el envío a la
+gestoría. Como los proveedores, sus valores no viajan en una copia de seguridad ni en una plantilla; los campos, sí.
+Si falla: el motivo sale debajo de su campo y no se guarda nada del proveedor: «Este campo es obligatorio.», «Introduce un
+número.», «Introduce una fecha válida.». Un campo obligatorio se pide al guardar la ventana, no al confirmar un gasto que
+da de alta a su proveedor.
+Implicados: BASE-F145, EXPENSE-F11
 
 ## Servicios: lo que entra y lo que sale
 
@@ -881,8 +901,8 @@ Implicados: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 | El documento de un gasto | ver | F04, F14, F15 | `expense.expense.file` |
 | En qué punto de la lectura está cada uno de unos gastos dados, o que ya no existe: lo que sigue la lista de los ficheros que acaba de subir, sea cual sea su periodo | ver | F01, F07, F15 | `expense.expense.statuses` |
 | Cuánto suman los gastos de una búsqueda: los confirmados, los que quedan por pagar y los vencidos | ver | F10, F15 | `expense.expense.totals` |
-| Los proveedores, con búsqueda y páginas | ver | F11, F15 | `expense.supplier.list` |
-| Un proveedor y cuántos gastos tiene | ver | F11, F15 | `expense.supplier.get` |
+| Los proveedores, con búsqueda y páginas | ver | F11, F15, F30 | `expense.supplier.list` |
+| Un proveedor y cuántos gastos tiene | ver | F11, F15, F30 | `expense.supplier.get` |
 | Las cifras del balance de un periodo | ver el balance | F12, F13, F15 | `expense.balance.summary` |
 | Los gastos por categoría, por mes y por proveedor, y los próximos vencimientos | ver el balance | F12, F15 | `expense.balance.breakdown` |
 | Lo que se debe a los proveedores hoy, con los próximos vencimientos | ver el balance | F12, F15 | `expense.balance.payable` |
@@ -905,7 +925,7 @@ Implicados: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 | Confirma un gasto y le da su número de registro | gestionar | F04, F05, F15 | `expense.expense.confirm` |
 | Borra un gasto sin confirmar y su documento | gestionar | F05, F07, F15 | `expense.expense.discard` |
 | Marca un gasto como pagado | gestionar | F09, F15 | `expense.expense.mark_paid` |
-| Cambia el nombre o el NIF de un proveedor | gestionar | F11, F15 | `expense.supplier.update` |
+| Cambia el nombre o el NIF de un proveedor | gestionar | F11, F15, F30 | `expense.supplier.update` |
 | Manda a leer un gasto recién subido | el sistema | F03 | `expense.reading.start` |
 | Guarda lo leído, o el motivo de no haberlo leído | el sistema | F03 | `expense.reading.record` |
 | Vuelve a mandar a leer las lecturas a medias, de gastos y de extractos | el sistema | F16, F27 | `expense.reading.resume_due` |
@@ -1018,7 +1038,7 @@ cifras del negocio (Facturación).
   los plazos vencidos. Cada envío cuenta en `reading_attempts`: un rechazo que la pasarela marca
   `retriable` deja el gasto «Leyendo» hasta el tercer envío, y el último lo deja `unavailable`; lo que
   decide si se reintenta es ese campo, nunca una lista de códigos del Hub.
-- La pregunta va por `POST /internal/assistant/chat` (`base/assistant/once.py`, el mismo turno que
+- La pregunta va por `POST /internal/assistant/chat` (`base/ai/once.py`, el mismo turno que
   los pasos del asistente de Automatizaciones, con sus tres intentos): el documento como adjunto (la
   imagen reducida a WebP de 2048 px como `image_url`, el PDF de hasta 9 MB como `input_file`), unas
   instrucciones y una sola herramienta, `record_expense`, con `tool_choice` para que el modelo conteste

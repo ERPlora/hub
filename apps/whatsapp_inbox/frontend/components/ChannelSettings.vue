@@ -8,8 +8,7 @@
 // WhatsApp Manager the Hub cannot fill is not sent nor edited here) and Text;
 // «Add template» and a row open the form (F29, F30), a template at its own address over the list, Delete asks first
 // (F31), «Send to Meta again» hands over again what did not get there. Between the number and the templates, «Your
-// messages» (MessageSettings, F40) and, only for a business with Citas or Reservas on, «What do you use it for?»
-// (AutoReplyCards, F14–F18).
+// messages» (MessageSettings, F40) and «Automatic answers» (AutoReply, F14–F17).
 import {
   ConfirmDialog,
   type DataTableAction,
@@ -22,29 +21,24 @@ import {
   useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
-import AutoReplyCards from './AutoReplyCards.vue';
+import AutoReply from './AutoReply.vue';
 import MessageSettings from './MessageSettings.vue';
 import NumberConnection from './NumberConnection.vue';
 import TemplateFormModal from './TemplateFormModal.vue';
-
 import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { TemplateListIn, TemplateOut } from '../operations/templates';
 import { rejectedText } from '../lib/verdict';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const t = useT();
-const session = useSession();
 const { data: channel, error: channelError } = useLive('whatsapp_inbox.channel.get', {});
-const canBook = computed(() =>
-  (session.me.value?.apps ?? []).some((app) => ['appointment', 'reservation'].includes(app.label) && app.state === 'on'),
-);
 
 // The templates list takes a search, a sort (by name at first) and a page, all the server's.
 const table = useServerTable({ sort: 'name', sortForm: 'split', maxSearch: 120 });
-const { data: templates, status, pending, refresh } = useLiveList(
+const { data: templates, status, pending, error, refresh } = useLiveList(
   'whatsapp_inbox.template.list',
   () => table.query.value as TemplateListIn,
   () => table.windows.value,
@@ -194,8 +188,7 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
       <MessageSettings />
     </section>
 
-    <!-- «What do you use it for?» (F14–F18): only where an answer can book, so nobody else asks Automatizaciones. -->
-    <AutoReplyCards v-if="canBook" />
+    <AutoReply />
 
     <section class="wa-settings__block wa-settings__block--templates">
       <h2 data-testid="whatsapp-inbox-templates-title">
@@ -215,7 +208,7 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
         :sort-dir="table.dir.value"
         :entity-label="{ one: $t('whatsapp_inbox.templates.entity.one'), many: $t('whatsapp_inbox.templates.entity.many') }"
         :loading="pending"
-        :error="status === 'error' ? $t('whatsapp_inbox.templates.loadError') : undefined"
+        :error="readFailed(status, error, templates !== undefined) ? $t('whatsapp_inbox.templates.loadError') : undefined"
         :search-placeholder="$t('whatsapp_inbox.templates.search')"
         :labels="{ add: $t('whatsapp_inbox.templates.add'), loadError: $t('whatsapp_inbox.templates.loadError'), retry: $t('whatsapp_inbox.live.retry') }"
         :columns="columns"
