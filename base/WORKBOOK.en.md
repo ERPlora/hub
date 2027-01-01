@@ -3494,10 +3494,11 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:947f6c01b8bf -->
+<!-- from WORKBOOK.md sha256:e7cd48590e57 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
+Operations: `base.operation.check`
 Steps:
   1. The person asks it for something that changes data ("create the service Haircut at €15 for 30 minutes"). What
      the action needs and the person has not said, the assistant looks up with its tools; if none gives it, it asks

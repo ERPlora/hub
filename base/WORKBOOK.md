@@ -3373,6 +3373,7 @@ Implicados: BASE-F92, BASE-F99
 Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Tarjeta de confirmación del asistente
+Operaciones: `base.operation.check`
 Pasos:
   1. La persona le pide algo que cambia datos («crea el servicio Corte a 15 € de 30 minutos»). Lo que la acción
      necesita y la persona no ha dicho, el asistente lo busca con sus herramientas; si ninguna lo da, se lo pregunta
