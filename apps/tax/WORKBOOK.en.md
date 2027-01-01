@@ -716,8 +716,12 @@ checkout and the rate of the sections are recalculated with the four of rules an
 Invoicing, the general rate a line of the manual invoice starts with, too.
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:f97b272b4498 -->
-Nothing: Taxes depends on no app and reacts to no notice of others.
+<!-- from WORKBOOK.md sha256:88555381dd9a -->
+Taxes reacts to no notice of other apps and depends on none. From the platform it only needs what each form is like:
+
+| From | What for | Flows | Service |
+|---|---|---|---|
+| Platform | The fields of each new record and correction (their order, their name in the person's language, which are required, their limits and their options), as the server defines them | F02, F04, F07, F14, F20 | `base.operation.form` |
 
 ### Who uses it
 <!-- from WORKBOOK.md sha256:75a83a0fa51a -->
