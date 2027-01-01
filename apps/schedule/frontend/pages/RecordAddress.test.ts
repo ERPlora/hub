@@ -16,7 +16,7 @@ import OverrideFormModal from '../components/OverrideFormModal.vue';
 import OverridesList from '../components/OverridesList.vue';
 import SpecialDayFormModal from '../components/SpecialDayFormModal.vue';
 import SpecialDaysList from '../components/SpecialDaysList.vue';
-import type { WeekOut } from '../operations';
+import type { WeekDayOut, WeekOut } from '../../../../frontend/generated/operation-types/schedule';
 import HoursPage from './HoursPage.vue';
 import { itOpensItsRecordAtItsAddress } from '../../../../frontend/testing/record-window';
 
@@ -24,9 +24,9 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const WEEK: WeekOut = { week_starts_on: 1, confirmed: true, timezone: 'Europe/Madrid', days: [0, 1, 2, 3, 4, 5, 6].map((d) => weekDay(d)) };
+const WEEK: WeekOut = { week_starts_on: 1, confirmed: true, timezone: 'Europe/Madrid', days: ([0, 1, 2, 3, 4, 5, 6] as const).map((d) => weekDay(d)) };
 /** A day of the week as its window has it: named by its weekday. */
-const named = (weekday: number) => ({ ...weekDay(weekday), id: String(weekday) });
+const named = (weekday: WeekDayOut['weekday']) => ({ ...weekDay(weekday), id: String(weekday) });
 const SPECIAL = [specialDay('sd1', { date: '2026-12-24', name: 'Christmas Eve' }), specialDay('sd2')];
 const OVERRIDES = [override('o1'), override('o2', { start_date: '2026-09-01', end_date: '2026-09-15', reason: 'Summer' })];
 

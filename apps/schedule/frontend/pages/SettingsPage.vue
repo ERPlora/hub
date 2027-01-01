@@ -13,7 +13,7 @@ import { computed } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale } from '../composables/useT';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/schedule';
 
 const tabs = useAppTabs('schedule');
 
@@ -34,7 +34,7 @@ const { form: chosen, fieldErrors } = form;
 
 /** Monday and Sunday, as the old screen; another stored day (from the API) stays offered. */
 const options = computed(() => {
-  const days = [1, 7];
+  const days: SettingsOut['week_starts_on'][] = [1, 7];
   const stored = settings.value?.week_starts_on;
   if (stored && !days.includes(stored)) days.push(stored);
   return days;
@@ -111,7 +111,7 @@ const dayKey = (iso: number): string => `schedule.days.${iso - 1}`;
             :disabled="!canManage"
             :error-text="fieldErrors.week_starts_on"
             :class="{ 'ion-invalid ion-touched': fieldErrors.week_starts_on }"
-            @ion-change="form.set('week_starts_on', Number($event.detail.value))"
+            @ion-change="form.set('week_starts_on', Number($event.detail.value) as SettingsOut['week_starts_on'])"
           >
             <ion-select-option
               v-for="day in options"
