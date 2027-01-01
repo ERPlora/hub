@@ -3,7 +3,7 @@
 // in cents, the rate %, declared with the tax of the business's territory (VAT, IGIC or IPSI; TAX-F11). The
 // server computes the tax, closed once per rate; the form only checks that each line can be sent. A section or a note
 // is its description alone and travels so, in its place.
-import { centsFromAmount, type Money } from '../lib/format';
+import { centsFromAmount, formatPercent, type Money } from '../lib/format';
 import { readQuantity, sentQuantity } from '../lib/quantity';
 import type { LineKind } from '../operations/fields';
 import type { ConvertLineIn } from '../operations/quotes';
@@ -62,6 +62,16 @@ export function edited(line: DraftLine, field: 'description' | 'quantity' | 'pri
   return { ...line, [field]: value, ...(retyped ? { taxCategoryKey: undefined, surchargeRate: undefined } : {}) };
 }
 
+/** The rate as typed («10,5»), as a decimal with a dot («10.5»). */
+function sentRate(line: Pick<DraftLine, 'taxRate'>): string {
+  return line.taxRate.trim().replace(',', '.');
+}
+
+/** The rate as the sheet reads it, its sign where the language puts it («21%», «10,5 %»); none typed is «—». */
+export function rateText(line: Pick<DraftLine, 'taxRate'>, locale: string): string {
+  return formatPercent(sentRate(line), locale);
+}
+
 /** A line as the command takes it, its quantity read in the page's `locale` and its price in minor units of the
  *  business's `money` (call it once `linesReady` and `unreadablePrice` find nothing wrong). */
 export function linePayload(line: DraftLine, locale: string, money?: Money): ConvertLineIn {
@@ -70,7 +80,7 @@ export function linePayload(line: DraftLine, locale: string, money?: Money): Con
     description: line.description.trim(),
     quantity: sentQuantity(line.quantity, locale),
     unit_price: centsFromAmount(line.price, money) ?? 0,
-    tax_rate: line.taxRate.trim().replace(',', '.'),
+    tax_rate: sentRate(line),
     ...(line.taxCategoryKey ? { tax_category_key: line.taxCategoryKey } : {}),
     ...(line.productId ? { product_id: line.productId } : {}),
     ...(line.serviceId ? { service_id: line.serviceId } : {}),
