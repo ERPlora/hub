@@ -110,6 +110,11 @@ def resolve_override(
     ai=INTERNAL,
 )
 def get_special_day(ctx: OperationContext, data: ByIdIn) -> dict:
+    """Returns one special day by its id, with its intervals: what a link to it opens and what names it on the
+    confirmation card of a write.
+
+    To find special days by name or date, or to browse them, use schedule.special_day.list.
+    """
     return special_day_out(resolve_special_day(data.id, None))
 
 
@@ -122,4 +127,9 @@ def get_special_day(ctx: OperationContext, data: ByIdIn) -> dict:
     ai=INTERNAL,
 )
 def get_override(ctx: OperationContext, data: ByIdIn) -> dict:
+    """Returns one temporary change by its id, with its intervals: what a link to it opens and what names it on the
+    confirmation card of a write.
+
+    To find temporary changes by reason or dates, or to browse them, use schedule.override.list.
+    """
     return override_out(resolve_override(data.id, None))

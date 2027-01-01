@@ -64,6 +64,12 @@ def _page(rows: QuerySet[Any], params: PageIn, out: Any) -> dict:
     },
 )
 def list_special_days(ctx: OperationContext, params: SpecialDayListIn) -> dict:
+    """Lists the special days (holidays, closures, dates with other hours), filtered by text, name, dates, closed or
+    yearly, in pages of up to 100.
+
+    Each comes with its intervals, sorted by date by default. It lists what was entered; the hours that really apply to
+    a date (with the temporary changes and the usual week) come from schedule.hours.for_range.
+    """
     rows = special_days()
     if params.search:
         rows = rows.filter(contains_text(params.search, "name", "notes"))
@@ -108,6 +114,12 @@ def list_special_days(ctx: OperationContext, params: SpecialDayListIn) -> dict:
     },
 )
 def list_overrides(ctx: OperationContext, params: OverrideListIn) -> dict:
+    """Lists the temporary changes of the opening hours (date ranges closed or with other hours), filtered by text,
+    reason, dates or closed, in pages of up to 100.
+
+    Each comes with its intervals, sorted by start date by default. A special day on a date inside a temporary change
+    wins over it; the hours that really apply to a date come from schedule.hours.for_range.
+    """
     rows = overrides()
     if params.search:
         rows = rows.filter(contains_text(params.search, "reason"))

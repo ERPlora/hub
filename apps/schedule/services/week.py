@@ -43,7 +43,12 @@ NO_WEEK = _("There are no weekly opening hours to confirm.")
     },
 )
 def set_day(ctx: OperationContext, data: SetDayIn) -> dict:
-    """SCHEDULE-F02: the day's intervals are replaced, and whoever saves a day has seen the week."""
+    """Sets the opening hours of one day of the usual week (by number, 0 = Monday, or by name): closed, or its
+    intervals, replacing what the day had.
+
+    Intervals may be a split shift, run past midnight or be 00:00–00:00 for 24 hours. Saving a day also confirms the
+    week. For several days in one go use schedule.week.set_days; for one date only, a special day.
+    """
     return _save_days(ctx, [data])
 
 
@@ -74,7 +79,11 @@ def set_day(ctx: OperationContext, data: SetDayIn) -> dict:
     },
 )
 def set_days(ctx: OperationContext, data: SetDaysIn) -> dict:
-    """SCHEDULE-F14: each day sent is saved as SCHEDULE-F02 saves one, all in one write."""
+    """Sets the usual opening hours of several weekdays at once (1 to 7, each once), each closed or with its intervals
+    as schedule.week.set_day does for one.
+
+    The days not sent keep their hours; all of them are saved together, and the week is confirmed.
+    """
     return _save_days(ctx, data.days)
 
 
@@ -116,7 +125,12 @@ def _save_days(ctx: OperationContext, days: list[SetDayIn]) -> dict:
     },
 )
 def confirm_week(ctx: OperationContext, data: NoParamsIn) -> dict:
-    """SCHEDULE-F03: no hour travels; confirming twice says nothing."""
+    """Confirms the usual week as it is saved (usually the default week set up when the app was turned on) without
+    changing any hour.
+
+    Confirming a week already confirmed changes nothing; with no weekday saved at all it is refused (409
+    schedule.no_week). To change the hours use schedule.week.set_day or schedule.week.set_days.
+    """
     settings = _locked_settings()
     if not WeekDay.objects.exists():
         raise Conflict(str(NO_WEEK), code="schedule.no_week")

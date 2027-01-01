@@ -33,6 +33,16 @@ D_INTERVALS = (
     "in any order. Required when it is open."
 )
 D_SEARCH = "Free text to search."
+D_TIMEZONE = (
+    "The business's time zone (IANA name, such as Europe/Madrid): the clock every date and hour here is read on."
+)
+D_SORT = "Column to sort by; ties keep a stable order by id."
+
+# Realistic values the OpenAPI document shows as examples.
+EXAMPLE_SPECIAL_DAY_ID = "01957a40-6b1c-7d2e-8f3a-4b5c6d7e8f90"
+EXAMPLE_OVERRIDE_ID = "01957a41-7c2d-7e3f-9a4b-5c6d7e8f9a01"
+EXAMPLE_WEEKDAY_ID = "01957a42-8d3e-7f40-ab5c-6d7e8f9a0b12"
+EXAMPLE_TIMEZONE = "Europe/Madrid"
 
 # How the assistant's card names a datum the models do not (its Spanish in this app's catalog), as the screens say it.
 T_INTERVALS = gettext_noop("Opening intervals")
@@ -62,18 +72,18 @@ class PageIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
     limit: int = Field(
-        50, ge=1, le=100, description="How many rows to return (1 to 100)."
+        50, ge=1, le=100, description="How many rows to return (1 to 100).", examples=[50]
     )
     offset: int = Field(
-        0, ge=0, description="How many rows to skip, for the next pages."
+        0, ge=0, description="How many rows to skip, for the next pages.", examples=[0]
     )
 
 
 class Page(Schema, Generic[T]):
-    rows: list[T]
-    total: int = Field(description="Rows that match, over all pages.")
-    limit: int
-    offset: int
+    rows: list[T] = Field(description="The rows of this page, in the order asked for.")
+    total: int = Field(description="Rows that match, over all pages.", examples=[12])
+    limit: int = Field(description="The page size applied.", examples=[50])
+    offset: int = Field(description="The rows skipped before this page.", examples=[0])
 
 
 class NoParamsIn(Schema):
@@ -81,11 +91,15 @@ class NoParamsIn(Schema):
 
 
 class DeletedOut(Schema):
-    id: UUID
+    id: UUID = Field(description="The id of the record deleted.", examples=[EXAMPLE_SPECIAL_DAY_ID])
 
 
 class ByIdIn(Schema):
-    id: UUID = Field(description="The record's id.")
+    id: UUID = Field(
+        description="The id of the record to read (the special day or the temporary change the operation names), "
+        "as its list returns it.",
+        examples=[EXAMPLE_SPECIAL_DAY_ID],
+    )
 
 
 def _not_before(field: str) -> Any:

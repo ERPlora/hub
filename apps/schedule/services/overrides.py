@@ -79,7 +79,12 @@ def _override_event(ctx: OperationContext, name: str, row: Override) -> None:
     },
 )
 def create_override(ctx: OperationContext, data: OverrideIn) -> dict:
-    """SCHEDULE-F05: two temporary changes never cover the same day."""
+    """Adds a temporary change of the opening hours for a range of dates (holidays, summer hours, works): closed, or
+    the same intervals every day of the range.
+
+    Two temporary changes never cover the same day: an overlap is refused (409 schedule.override_overlaps). A special
+    day wins over it on its date. For a single date use schedule.special_day.create.
+    """
     _locked_settings()
     _refuse_overlap(data.start_date, data.end_date)
     row = Override.objects.create(
@@ -119,7 +124,11 @@ def create_override(ctx: OperationContext, data: OverrideIn) -> dict:
     },
 )
 def update_override(ctx: OperationContext, data: OverridePatchIn) -> dict:
-    """SCHEDULE-F13; no change, no event."""
+    """Corrects a temporary change, named by id, by reason or by a date it covers: its dates, reason, closed or hours.
+
+    Only what is sent changes; sent intervals replace them all and open a closed change. New dates may not end before
+    they start nor overlap another change (409 schedule.override_overlaps).
+    """
     _locked_settings()
     row = resolve_override(data.id, data.override, lock=True)
     sent = data.model_dump(exclude_unset=True, exclude={"id", "override", "intervals"})
@@ -169,7 +178,11 @@ def update_override(ctx: OperationContext, data: OverridePatchIn) -> dict:
     },
 )
 def delete_override(ctx: OperationContext, data: OverrideRefIn) -> dict:
-    """SCHEDULE-F06."""
+    """Deletes a temporary change, named by id, by reason or by a date it covers, with its hours; the usual week rules
+    those dates again.
+
+    Cannot be undone. A reason that fits several asks which one (409 schedule.ambiguous_reference).
+    """
     row = resolve_override(data.id, data.override, lock=True)
     deleted = row.id
     row.delete()

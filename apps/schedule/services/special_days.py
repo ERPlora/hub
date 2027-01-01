@@ -78,7 +78,13 @@ def _special_day_event(ctx: OperationContext, name: str, row: SpecialDay) -> Non
     },
 )
 def create_special_day(ctx: OperationContext, data: SpecialDayIn) -> dict:
-    """SCHEDULE-F04: one special day per date."""
+    """Adds a special day: one date closed all day (a holiday) or open with other hours, once or every year on the
+    same day and month.
+
+    One special day per date: a taken date is refused (409 schedule.special_day_exists). It wins over temporary
+    changes and the usual week. For a range of dates use schedule.override.create; for many dates,
+    schedule.special_day.bulk_create.
+    """
     row = SpecialDay(
         date=data.date,
         name=data.name,
@@ -117,7 +123,12 @@ def create_special_day(ctx: OperationContext, data: SpecialDayIn) -> dict:
     },
 )
 def bulk_create_special_days(ctx: OperationContext, data: BulkSpecialDayIn) -> dict:
-    """SCHEDULE-F07: tolerant per day, never silent; one «created» per day that went in."""
+    """Adds several special days at once (1 to 366, such as the year's holidays); a day whose date is taken or whose
+    hours are not valid is skipped with its reason.
+
+    The rest go in. It returns the ids created, in the order sent, and each skipped day with its position, date and
+    code (already_exists or invalid_hours). For a single day use schedule.special_day.create.
+    """
     taken = set(
         SpecialDay.objects.filter(
             date__in=[day.date for day in data.special_days]
@@ -193,7 +204,11 @@ def bulk_create_special_days(ctx: OperationContext, data: BulkSpecialDayIn) -> d
     },
 )
 def update_special_day(ctx: OperationContext, data: SpecialDayPatchIn) -> dict:
-    """SCHEDULE-F13; no change, no event."""
+    """Corrects a special day, named by id, by name or by date: its date, name, closed or hours, yearly or notes.
+
+    Only what is sent changes; sent intervals replace them all and open a closed day. A date already taken is refused
+    (409 schedule.special_day_exists) and a name that fits several asks which one (409 schedule.ambiguous_reference).
+    """
     row = resolve_special_day(data.id, data.special_day, lock=True)
     sent = data.model_dump(
         exclude_unset=True, exclude={"id", "special_day", "intervals"}
@@ -240,7 +255,11 @@ def update_special_day(ctx: OperationContext, data: SpecialDayPatchIn) -> dict:
     },
 )
 def delete_special_day(ctx: OperationContext, data: SpecialDayRefIn) -> dict:
-    """SCHEDULE-F06."""
+    """Deletes a special day, named by id, by name or by date, with its hours; its date is free again and follows the
+    temporary changes or the usual week.
+
+    Cannot be undone. A name that fits several asks which one (409 schedule.ambiguous_reference).
+    """
     row = resolve_special_day(data.id, data.special_day, lock=True)
     deleted = row.id
     row.delete()

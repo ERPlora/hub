@@ -39,7 +39,13 @@ from .rows import load_calendar
     },
 )
 def business_is_open(ctx: OperationContext, data: IsOpenIn) -> dict:
-    """SCHEDULE-F10; the rules are the server's own, the caller only says when."""
+    """Says whether the business is open at a moment (now if none is given) on its own clock, which rule decided and
+    why, as a stable code.
+
+    The rule that decides is the special day of that date, else a yearly special day, else a temporary change, else
+    the usual week, else none (no_hours: not open). Its intervals are every opening interval of that day, not only the
+    running one; with overnight_open, the eve's interval still running. For whole days use schedule.hours.for_range.
+    """
     moment = engine.parse_when(data.when, business_zone(), timezone.now())
     verdict = engine.is_open(load_calendar(moment.date(), moment.date()), moment)
     return {
