@@ -13,11 +13,12 @@ import { useSavedSwitch } from '../lib/saved-switch';
 import type { DeviceMode } from '../operations/devices';
 import DeviceAutostart from './DeviceAutostart.vue';
 import '../settings.css';
+import { readFailed } from '../lib/live-read';
 
 const { t } = useBaseI18n();
 const session = useSession();
 const canChange = computed(() => session.can('base.administer_hub'));
-const { data, status } = useLive('base.device.current', {});
+const { data, status, error } = useLive('base.device.current', {});
 const { run, pending } = useCommand('base.device.mode_set');
 
 const mode = ref<DeviceMode | null>(null);
@@ -45,7 +46,7 @@ const MODES: DeviceMode[] = ['shared', 'personal'];
       {{ t('base.device.title') }}
     </h2>
     <InlineFeedback
-      v-if="status === 'error' && !data"
+      v-if="readFailed(status, error, data !== undefined) && !data"
       tone="danger"
       data-testid="device-mode-load-error"
       :heading="t('base.device.loadError')"

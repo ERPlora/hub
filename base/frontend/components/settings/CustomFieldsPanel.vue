@@ -181,7 +181,7 @@ async function confirmDelete(): Promise<void> {
         @row-click="edit"
         @action="onAction"
         @add="create()"
-        @retry="asked === 'error' ? askAgain() : refresh()"
+        @retry="readFailed(asked, askError, offered !== undefined) ? askAgain() : refresh()"
       >
         <template #type="{ row }">
           <span data-testid="custom-fields-type">{{ t(`base.customFields.types.${(row as CustomFieldRow).field_type}`) }}</span>

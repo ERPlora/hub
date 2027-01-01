@@ -19,6 +19,7 @@ import '../../../../base/frontend/settings.css';
 import MethodSuggestions from '../components/MethodSuggestions.vue';
 import { type MethodFields, suggestionErrors, toFields, toServer } from '../lib/suggestions';
 import type { SettingsOut } from '../operations';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 interface Form {
   enabled: boolean;
@@ -42,7 +43,7 @@ const editable = computed(() => session.can('tip.manage_settings'));
 
 const { data, status, error, refresh } = useLive('tip.settings.get', {});
 const blocked = computed(() => blockingError(error.value));
-const loadFailed = computed(() => status.value === 'error' && !blocked.value);
+const loadFailed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && !blocked.value);
 
 const settingsForm = useSettingsForm(data, useCommand('tip.settings.update'), {
   toForm: (settings: SettingsOut): Form => ({

@@ -344,7 +344,7 @@ const listError = computed(() => (readFailed(list.status.value, list.error.value
         <ion-spinner name="dots" />{{ $t('appointment.grid.staffLoading') }}
       </div>
       <InlineFeedback
-        v-else-if="lanes.status.value === 'error'"
+        v-else-if="readFailed(lanes.status.value, lanes.error.value, lanes.data.value !== undefined)"
         tone="danger"
         data-testid="appointment-agenda-lanes-error"
       >

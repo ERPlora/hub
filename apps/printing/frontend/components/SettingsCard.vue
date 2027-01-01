@@ -23,6 +23,7 @@ import { printerName } from '../lib/format';
 import { refusal } from '../lib/refusal';
 import type { Usage } from '../operations/fields';
 import type { SettingsOut } from '../operations/settings';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 defineProps<{
   /** The person may change the settings (`printing.manage_settings`). */
@@ -87,7 +88,7 @@ function helperFor(usage: Usage): string | undefined {
 
 const saleOn = computed(() => (session.me.value?.apps ?? []).some((app) => app.label === 'sale' && app.state === 'on'));
 const loading = computed(() => !form.value && pending.value);
-const failed = computed(() => !form.value && status.value === 'error');
+const failed = computed(() => !form.value && readFailed(status.value, error.value, live.data.value !== undefined));
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 </script>
 

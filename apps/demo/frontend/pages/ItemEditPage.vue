@@ -11,6 +11,7 @@ import { useRouter } from 'vue-router';
 
 import { onLeftUnsaved } from '../../../../base/frontend/lib/left-unsaved';
 import ItemForm, { changedFields, type ItemFields } from '../components/ItemForm.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ id: string }>();
 
@@ -77,7 +78,7 @@ async function save(): Promise<void> {
       {{ $t('demo.form.noPermission') }}
     </InlineFeedback>
     <InlineFeedback
-      v-else-if="status === 'error'"
+      v-else-if="readFailed(status, loadError, item !== undefined)"
       tone="warning"
       data-testid="demo-edit-error"
       :heading="loadError?.code === 'app_inactive' ? $t('demo.live.appInactive') : $t('demo.detail.loadError')"

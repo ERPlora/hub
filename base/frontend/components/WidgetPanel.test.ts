@@ -62,6 +62,15 @@ describe('WidgetPanel', () => {
     expect(m.wrapper.get('[data-testid="widget-error"]').text()).toBe('Unavailable');
   });
 
+  it('says «Unavailable», not that it loads, when the server answers the live connection with an error before it came', async () => {
+    const m = await panel({ kind: 'timeline', map: { title: 'who' } });
+    m.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
+    await m.clock.advance(150);
+    await flush();
+    expect(m.wrapper.get('.widget').attributes('aria-busy')).toBe('false');
+    expect(m.wrapper.get('[data-testid="widget-error"]').text()).toBe('Unavailable');
+  });
+
   it('a panel that is no figure without rows: «No data»', async () => {
     const m = await panel({ kind: 'timeline', map: { title: 'who' } }, 'es');
     const call = await m.live();

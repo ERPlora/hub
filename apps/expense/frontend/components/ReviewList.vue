@@ -9,6 +9,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { REVIEW_QUEUE } from '../lib/report';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const { locale } = useBaseI18n();
 const money = useBusinessMoney();
@@ -25,7 +26,7 @@ const arrived = (value: string) => formatMoment(value, locale.value, { timeZone:
     class="expense-report-rows__bone"
   />
   <InlineFeedback
-    v-else-if="queue.status.value === 'error'"
+    v-else-if="readFailed(queue.status.value, queue.error.value, queue.data.value !== undefined)"
     tone="danger"
     :heading="$t('expense.list.loadError')"
   >

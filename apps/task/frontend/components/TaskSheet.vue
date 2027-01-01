@@ -35,6 +35,7 @@ import type { TaskStatus } from '../operations';
 import ComposeBox from './ComposeBox.vue';
 import TaskFormModal from './TaskFormModal.vue';
 import TaskMarks from './TaskMarks.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const STATUSES: readonly TaskStatus[] = ['todo', 'in_progress', 'blocked', 'done', 'cancelled'];
 
@@ -69,7 +70,7 @@ const task = computed(() => (detail.data.value?.id === current.value ? detail.da
 const notFound = computed(() => detail.error.value?.code === 'not_found');
 /** Deleted from this sheet, the notice that the task is gone is that deletion: neither gone nor a failure to load it. */
 const gone = computed(() => notFound.value && !removingHere.value);
-const loadFailed = computed(() => detail.status.value === 'error' && !notFound.value);
+const loadFailed = computed(() => readFailed(detail.status.value, detail.error.value, detail.data.value !== undefined) && !notFound.value);
 const myMemberId = computed(() => mine.data.value?.member?.id ?? null);
 const canChange = computed(() => task.value?.can_change === true);
 const canDelete = computed(() => session.can('task.delete'));

@@ -26,6 +26,7 @@ import { useLocale, useT } from '../composables/useT';
 import { formatMoney, type Money, useBusinessMoney } from '../lib/format';
 import { searchMembers } from '../lib/pickers';
 import type { AssignIn, AssignmentOut } from '../operations/assignments';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{
   serviceId: string;
@@ -241,7 +242,7 @@ const setDraft = (id: string, part: Partial<Draft>) => {
       {{ failure.message }}
     </InlineFeedback>
     <InlineFeedback
-      v-if="status === 'error'"
+      v-if="readFailed(status, loadFailure, data !== undefined)"
       tone="danger"
       data-testid="service-professionals-load-error"
       :heading="t('service.professionals.loadError')"

@@ -5,6 +5,7 @@ import { type LiveClient, useLive } from '@erplora/ui/sdk';
 import { computed, type ComputedRef, onScopeDispose, type ShallowRef, shallowRef } from 'vue';
 
 import type { Business } from '../operations/business';
+import { readFailed } from './live-read';
 
 export function useBusinessZone(): ComputedRef<string | undefined> {
   return useBusinessClock().zone;
@@ -82,9 +83,9 @@ export function useBusinessToday(): ComputedRef<string> {
 
 /** The same zone, and whether it could not be read: the screen that cannot go on without it has to say so. */
 export function useBusinessClock(): { zone: ComputedRef<string | undefined>; unread: ComputedRef<boolean> } {
-  const { data, status } = useLive('base.business.get', {});
+  const { data, status, error } = useLive('base.business.get', {});
   return {
     zone: computed(() => data.value?.timezone),
-    unread: computed(() => !data.value && (status.value === 'error' || status.value === 'reconnecting')),
+    unread: computed(() => !data.value && (readFailed(status.value, error.value, data.value !== undefined) || status.value === 'reconnecting')),
   };
 }

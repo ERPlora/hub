@@ -6,8 +6,9 @@
 // two to a row on a phone: here the three share one line so the list still shows below them.
 import { useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
-const { data, status } = useLive('staff.member.stats', {});
+const { data, status, error } = useLive('staff.member.stats', {});
 
 const loading = computed(() => data.value === undefined);
 
@@ -31,7 +32,7 @@ const figures = computed(() => {
     :aria-busy="loading ? 'true' : 'false'"
   >
     <p
-      v-if="status === 'error' && !data"
+      v-if="readFailed(status, error, data !== undefined) && !data"
       class="staff-figures__error"
       data-testid="staff-figures-error"
       role="alert"

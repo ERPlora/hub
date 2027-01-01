@@ -31,6 +31,7 @@ import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { customFieldErrorKeys, sentCustomFields, typedCustomFields } from '../../../../base/frontend/lib/custom-fields';
 import { onLeftUnsaved } from '../../../../base/frontend/lib/left-unsaved';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('customer');
 
@@ -70,7 +71,7 @@ const inactive = computed(() => error.value?.code === 'app_inactive');
 const customer = computed(() => (gone.value || inactive.value ? undefined : card.value));
 const who = computed(() => (customer.value ? { id: customer.value.id, name: customer.value.name } : null));
 /** The blocks follow the card's id from the start, so the page opens one stream, not one per result. */
-const failed = computed(() => unavailable.value || inactive.value || (status.value === 'error' && !card.value));
+const failed = computed(() => unavailable.value || inactive.value || (readFailed(status.value, error.value, card.value !== undefined) && !card.value));
 
 // ── Edit (F04): the form starts from the card as saved and never follows later results ─────────
 const editing = ref(false);
@@ -180,7 +181,7 @@ async function save(): Promise<void> {
       {{ error?.message }}
     </InlineFeedback>
     <InlineFeedback
-      v-else-if="status === 'error' && !card"
+      v-else-if="readFailed(status, error, card !== undefined) && !card"
       tone="danger"
       data-testid="customer-detail-error"
       :heading="$t('customer.detail.loadError')"

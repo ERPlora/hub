@@ -23,6 +23,7 @@ import type { AllDayOut } from '../operations/board';
 import type { SettingsOut } from '../operations/settings';
 import type { TicketOut } from '../operations/tickets';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('kitchen');
 
@@ -77,7 +78,7 @@ onScopeDispose(() => allDayScope?.stop());
 const { data: settingsData } = useLive('kitchen.settings.get', {});
 const settings = computed(() => settingsData.value ?? FACTORY);
 const blocked = computed(() => blockingError(error.value));
-const failed = computed(() => status.value === 'error' && !!error.value && !blocked.value);
+const failed = computed(() => readFailed(status.value, error.value, board.value !== undefined) && !!error.value && !blocked.value);
 // The station this device remembers no longer exists (or never did): back to every station.
 watch(error, (now) => {
   if (now?.code === 'kitchen.station_not_found' && station.value) station.value = '';
