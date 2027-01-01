@@ -158,19 +158,19 @@ queue, "Correct" (VERIFACTU-F24) and "Cancel record" (VERIFACTU-F30). A refusal 
 Error on opening: "Record not found" or the failure's message.
 
 ### Contingency
-<!-- from WORKBOOK.md sha256:3e85a70c1e35 -->
+<!-- from WORKBOOK.md sha256:072d4679a875 -->
 The queue of the records that are not at the AEAT yet, in the order they will go out, with their attempts, the next
 attempt and the last error. The system sends them by itself, in order, and whatever fails again waits a little
 longer before the next attempt. "Process queue" does the pass at that moment and "Retry" sets a record to go out
-with the next one. Empty, everything is at the AEAT.
+with the next one. Empty, nothing is waiting to go out (a rejected record is not in the queue).
 
 #### Detail
-<!-- from WORKBOOK.md sha256:7f441fbbb58a -->
+<!-- from WORKBOOK.md sha256:08e99d89c7b3 -->
 Menu **VeriFactu → Contingency**. Title "Contingency queue" and button "Process queue" ("Processing…" while it
 works). Table of the records not yet at the AEAT: "Invoice", "Environment", "Attempts", "Status", "Next attempt"
 and "Last error", in the order they go out (every column sorts); search box "Search invoice or error…". Per row:
 "Retry" (sets it to go out with the next pass) and "View". Under the table, the result of the last manual pass.
-Empty: "Queue empty: everything is in the AEAT.". Loading: "Loading…". Error: the message above the table.
+Empty: "Queue empty: nothing is waiting to go out.". Loading: "Loading…". Error: the message above the table.
 
 ### Events
 <!-- from WORKBOOK.md sha256:22f21975f195 -->
@@ -217,7 +217,7 @@ ERPlora files on behalf of businesses, the tab "ERPlora files for you" lets you 
 once signed, send it for review, and says what status it is in. Only whoever sets up VeriFactu uploads or sends anything.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:8773bf3e4bb1 -->
+<!-- from WORKBOOK.md sha256:fe15c90f8788 -->
 Menu **VeriFactu → Configuration**. Title "VeriFactu configuration". With ERPlora's route available, two tabs,
 the two routes:
 - **"ERPlora files for you"** (opens by default): "Representation
@@ -484,7 +484,7 @@ waiting:", and what is missing to go live, by the list "It cannot go live yet:",
 Involved: VERIFACTU-F02, VERIFACTU-F03, VERIFACTU-F05, VERIFACTU-F08
 
 ### VERIFACTU-F05 Sign and upload the representation authorisation so ERPlora files
-<!-- from WORKBOOK.md sha256:16dafd1a97bc -->
+<!-- from WORKBOOK.md sha256:3ecc3edea865 -->
 Status: done — uploaded in the Hub, reviewed by staff in the SaaS and the status comes back in the snapshot
 Actor: administrator ("configure" permission)
 Screen: Configuration
@@ -514,10 +514,11 @@ In: Invoicing's issuer (the taxpayer), the representative, the document type and
 (`verifactu.representation.submit`); the form, from `verifactu.representation.model`, which passes the issuer's
 details to the SaaS.
 Out: `POST /internal/hubs/{id}/representation` to the SaaS; "Under review" (an approved one stays in force and
-filing until the new one is approved), its trace in "What you sent" and in the audit log (number, date, document
+filing until the new one is approved; if the account sends a newer status while it is being sent, that one stays), its trace in "What you sent" and in the audit log (number, date, document
 type and which documents; never their content) and the notice `verifactu.config.changed`. The Hub keeps no
 document. Approved, it opens the ERPlora route in production (VERIFACTU-F08).
-If it fails: before sending anything, the screen says what is missing: the form ("Attach the signed form."), that it
+If it fails: on pressing "Send for review", and before sending anything, the screen says next to each gap what is
+missing, and takes it away once filled in: the form ("Attach the signed form."), that it
 be a PDF ("The signed form has to be a PDF — scan it or sign it with AutoFirma."), the copy of the document, with a
 NIE the signature sample, with a company the representative or the proof, or a file over 5 MB ("Each file has to be
 5 MB at most."). If ERPlora refuses it on receiving it, its reason shows. With no issuer in Invoicing, it asks to set

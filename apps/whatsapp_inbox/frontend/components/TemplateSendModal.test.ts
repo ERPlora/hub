@@ -142,6 +142,33 @@ describe('TemplateSendModal (WHATSAPP_INBOX-F33)', () => {
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
   });
 
+  it('sent again as it was it goes with the same key; with another value or another template, with a key of its own', async () => {
+    const s = await setup();
+    await s.result(OP, PAGE);
+    const unanswered = () => s.answer(503, { error: { code: 'service_unavailable', message: 'The hub did not answer.' } });
+    await s.pick('t1');
+    await ionValue(s.variable(1), 'Ana', 'ionInput');
+    await ionValue(s.variable(2), 'viernes', 'ionInput');
+    unanswered();
+    await click(s.send());
+    await flush();
+    unanswered();
+    await click(s.send());
+    await flush();
+    // The hub may have kept it: another value is another message, and so is another template.
+    await ionValue(s.variable(2), 'sábado', 'ionInput');
+    unanswered();
+    await click(s.send());
+    await flush();
+    await s.pick('t2');
+    s.answer(201, { id: 'm9', status: 'sent' });
+    await click(s.send());
+    await flush();
+    const [first, again, otherValue, otherTemplate] = s.sent().map((call) => (call.body as { client_message_id: string }).client_message_id);
+    expect(again).toBe(first);
+    expect(new Set([first, otherValue, otherTemplate]).size).toBe(3);
+  });
+
   it('without approved templates it says where they are made', async () => {
     const s = await setup('es');
     await s.result(OP, { rows: [], total: 0, limit: 100, offset: 0 });

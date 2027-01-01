@@ -5,6 +5,7 @@ import { DataTable, type DataTableColumn, formatDateTime, StatusPill, type Statu
 import { useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
 
+import ReconnectingNotice from './ReconnectingNotice.vue';
 import { browserListQuery } from '../lib/browser-list-query';
 import { useBaseI18n } from '../lib/i18n';
 import type { EventLogEntry } from '../operations/system';
@@ -47,6 +48,7 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
 
 <template>
   <section class="system-log">
+    <ReconnectingNotice :status="status" />
     <DataTable
       testid="system-log"
       :title="t('base.system.log.heading')"

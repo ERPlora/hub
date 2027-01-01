@@ -6,7 +6,7 @@ import { computed } from 'vue';
 
 import { useLocale } from '../composables/useT';
 import { centsFromAmount, formatMoney, type Money } from '../lib/format';
-import { type DraftLine, edited } from './lines';
+import { type DraftLine, edited, rateText } from './lines';
 import SheetTools from './SheetTools.vue';
 
 const props = defineProps<{
@@ -43,6 +43,7 @@ const price = computed(() => {
   const cents = centsFromAmount(props.line.price, props.money);
   return cents === undefined ? props.line.price : formatMoney(cents, locale.value, props.money);
 });
+const rate = computed(() => rateText(props.line, locale.value));
 const label = computed(() => (props.line.kind === 'item' ? 'invoice.sheet.rows.description' : `invoice.sheet.rows.${props.line.kind}`));
 
 function set(field: 'description' | 'quantity' | 'price' | 'taxRate', event: Event): void {
@@ -74,7 +75,7 @@ function set(field: 'description' | 'quantity' | 'price' | 'taxRate', event: Eve
       <template v-if="line.kind === 'item'">
         <span class="sheet-row__qty">{{ line.quantity }}</span>
         <span class="sheet-row__price">{{ price }}</span>
-        <span class="sheet-row__rate">{{ line.taxRate }} %</span>
+        <span class="sheet-row__rate">{{ rate }}</span>
         <span class="sheet-row__amount">{{ amount }}</span>
       </template>
     </template>

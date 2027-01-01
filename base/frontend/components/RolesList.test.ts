@@ -3,6 +3,7 @@ import { columnHeaders, listQueryOf, offeredRowActions, openRow, pressRowAction 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { accessibleName, click, EMPLOYEE, errorFrame, flush, installedApp, ionValue, leaveInstalledApp, mountBase, OWNER, settle, subId, tap } from '../__tests__/mount-base';
+import { expectReconnectingWhileTheTableLoads } from '../__tests__/offline-screen';
 import type { HubRoleRow } from '../operations/people';
 import RolesList from './RolesList.vue';
 import { layOutPhone } from '../../../frontend/testing/table-box';
@@ -226,6 +227,12 @@ describe('RolesList', () => {
     m.call.push(errorFrame(subId(m.client, 'base.role.list'), 'server_error'));
     await flush();
     expect(m.wrapper.text()).toContain('The roles could not be loaded.');
+  });
+
+  it('without the connection before the roles arrive, it says «Reconnecting…» and keeps loading (hub#5499)', async () => {
+    const m = await open();
+    await expectReconnectingWhileTheTableLoads(m, { op: 'base.role.list', data: { roles: ROLES } });
+    expect(m.wrapper.text()).toContain('Accountant');
   });
 });
 

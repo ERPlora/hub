@@ -115,12 +115,11 @@ for (const language of LANGUAGES) {
     page = await pageSpeaking(page, language.code);
     const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), MEASURED);
     test.setTimeout(300_000 + 30_000 * screens.length);
-    const declared = DECLARED_WINDOWS[language.code];
     const seen: SeenCut[] = [];
-    for (const screen of screens) seen.push(...(await windowsRead({ screen, address: addressOf(screen) }, listOpeners, declared)));
+    for (const screen of screens) seen.push(...(await windowsRead({ screen, address: addressOf(screen) }, listOpeners, DECLARED_WINDOWS)));
     // Only with every app walked: the lines are of the lists of several.
     if (MEASURED.length < hubApps().length) return;
-    const gone = againstDeclaredWindows(seen, declared).gone.map(({ window, kind, box, issue }) => `${window} · ${kind} · ${box} · ${issue}`);
+    const gone = againstDeclaredWindows(seen, DECLARED_WINDOWS).gone.map(({ window, kind, box, issue }) => `${window} · ${kind} · ${box} · ${issue}`);
     expect.soft(gone, 'declared cuts no longer seen: their issue is fixed, remove their line from text-fits-declared.ts').toEqual([]);
   });
 
@@ -138,7 +137,7 @@ for (const language of LANGUAGES) {
     const common = await buttonHooks(page);
     if (MEASURED.includes('base')) await windowsRead(HOME, buttonOpeners, []);
     for (const record of records) {
-      await windowsRead(record, async (on) => [...(await listOpeners(on)), ...(await buttonOpeners(on, common))], DECLARED_WINDOWS[language.code]);
+      await windowsRead(record, async (on) => [...(await listOpeners(on)), ...(await buttonOpeners(on, common))], DECLARED_WINDOWS);
     }
   });
 }

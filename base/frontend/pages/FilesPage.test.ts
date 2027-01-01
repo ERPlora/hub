@@ -6,6 +6,7 @@ import { byTestid, file, freshEachTest, input, listing, menu, OP, open } from '.
 import { mocks } from '../__tests__/files-page-spies';
 import { errorFrame, flush, subId } from '../__tests__/mount-base';
 import source from './FilesPage.vue?raw';
+import { bringTheConnectionBack, dropTheConnection, reconnectingNotice } from '../__tests__/offline-screen';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/files-page-spies')).componentsWithSpies(importOriginal));
 vi.mock('@erplora/ui/sdk', async (importOriginal) => (await import('../__tests__/files-page-spies')).sdkWithFetchSpy(importOriginal));
@@ -160,6 +161,17 @@ describe('FilesPage · see', () => {
     m.call.push(errorFrame(subId(m.client, OP), 'base.file_folder_missing'));
     await flush();
     expect(m.wrapper.find('[data-testid="files-error"]').text()).toContain('That folder no longer exists.');
+  });
+
+  it('without the connection before the listing arrives, it says «Reconnecting…» and keeps loading (hub#5499)', async () => {
+    const m = await open({}, null);
+    await dropTheConnection(m);
+    expect(reconnectingNotice(m).text()).toBe('Reconnecting…');
+    expect(m.wrapper.find('[data-testid="files-loading"]').exists()).toBe(true);
+
+    await m.result(await bringTheConnectionBack(m), OP, listing());
+    expect(reconnectingNotice(m).exists()).toBe(false);
+    expect(m.wrapper.find('[data-testid="files-loading"]').exists()).toBe(false);
   });
 
   it('in Spanish', async () => {

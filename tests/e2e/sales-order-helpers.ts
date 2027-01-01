@@ -7,12 +7,14 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { turnOn } from './app-commands';
 import { capture } from './captures';
 import { api } from './hub-api';
+import { cleanInventory } from './inventory-helpers';
 import { cleanInvoices, readyToInvoice } from './invoice-helpers';
 import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { rowAction } from './service-helpers';
 import { A } from './stack';
 import { settled } from './still';
+import { cleanUp as cleanTaxes } from './tax-helpers';
 
 export interface Shop {
   tag: string;
@@ -172,6 +174,16 @@ export function invoicingOrders(): void {
   test.afterAll(() => {
     cleanSalesOrders();
     cleanInvoices();
+  });
+}
+
+/** A file that sells products of a tax category of its own: the products and the category gone after it, once its
+ *  orders and invoices are (Playwright runs the `afterAll` hooks in the order they were declared). Taxes' cleanup drops
+ *  every `e2e.` category, and Postgres refuses to drop one that a product left behind still carries. */
+export function ownTaxCategories(): void {
+  test.afterAll(() => {
+    cleanInventory();
+    cleanTaxes();
   });
 }
 

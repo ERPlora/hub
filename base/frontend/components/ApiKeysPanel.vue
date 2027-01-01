@@ -26,6 +26,7 @@ import { useBaseI18n } from '../lib/i18n';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { ApiAction, ApiKeyRow, ApiKeyScopes } from '../operations/api_keys';
 import FieldGroup from './FieldGroup.vue';
+import ReconnectingNotice from './ReconnectingNotice.vue';
 import { useBusinessZone } from '../lib/zone';
 
 interface KeyForm {
@@ -233,6 +234,7 @@ async function confirmRevoke(): Promise<void> {
 
 <template>
   <section class="api-keys">
+    <ReconnectingNotice :status="status" />
     <header
       v-if="data"
       class="api-keys-head"

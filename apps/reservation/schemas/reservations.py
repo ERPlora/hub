@@ -278,7 +278,7 @@ class ReservationOut(Schema):
         description="Its day ready to say, in the caller's language (e.g. martes, 5 de marzo de 2030)."
     )
     time_label: str = Field(
-        description="Its hour ready to say, 24-hour on the business's clock (e.g. 21:30)."
+        description="Its hour ready to say, in the caller's language on the business's clock (e.g. 9:30 PM, 21:30)."
     )
     duration_minutes: int = Field(description="How long the table is kept, in minutes.")
     party_size: int = Field(description="How many guests come.")

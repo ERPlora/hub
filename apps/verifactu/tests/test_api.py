@@ -14,7 +14,7 @@ from apps.verifactu import certificates
 from apps.verifactu.api import router
 from apps.verifactu.models.config import OwnCertificate
 from apps.verifactu.models.records import Record
-from apps.verifactu.tests.conftest import HOST, HUB_DB, A, B, b64, make_p12, manual
+from apps.verifactu.tests.conftest import HOST, HUB_DB, A, B, b64, committed, make_p12, manual
 from config.api import api
 
 ROUTES = {
@@ -280,7 +280,7 @@ def linked(issuer, settings):
     run("verifactu.config.sync", {"version": 1, "hub_id": HUB_ID}, system_context(A))
 
 
-@HUB_DB
+@committed
 def test_the_authorisation_travels_over_http_beyond_djangos_upload_ceiling(admin_client, linked):
     import httpx
     import respx
@@ -333,7 +333,7 @@ def test_a_422_never_echoes_the_documents(admin_client, linked):
     assert signed not in response.content.decode()
 
 
-@HUB_DB
+@committed
 def test_the_model_is_served_as_a_pdf_to_download(admin_client, linked):
     import httpx
     import respx
@@ -351,7 +351,7 @@ def test_the_model_is_served_as_a_pdf_to_download(admin_client, linked):
     assert response.content == b"%PDF-1.4 Anexo I"
 
 
-@HUB_DB
+@committed
 def test_the_spas_client_asking_json_gets_the_operations_output(admin_client, linked):
     import base64
 
@@ -374,7 +374,7 @@ def test_the_spas_client_asking_json_gets_the_operations_output(admin_client, li
     assert base64.b64decode(model["content_base64"]) == b"%PDF-1.4 Anexo I"
 
 
-@HUB_DB
+@committed
 def test_the_model_without_the_saas_is_a_503_envelope(admin_client, linked):
     import httpx
     import respx
