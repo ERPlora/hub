@@ -14,8 +14,8 @@ from ninja import Field, Schema
 from pydantic import StringConstraints, field_validator
 
 from apps.invoice.schemas.revenue import Period
+from base.schemas.assistant import A_HANDED_FILE, AN_ATTACHED_FILE, names
 from base.schemas.custom_fields import CustomFieldFiltersIn, CustomFieldsOnRow, CustomFieldValueOut, FormFieldValues
-from base.schemas.assistant import names
 from base.schemas.files import FILE_UPLOAD_BASE64_MAX, FilePreview
 from base.sensitive import BUSINESS_TOTALS
 
@@ -141,7 +141,13 @@ class ExpensePatchIn(ExpenseRefIn, ExpenseFields):
 
 class ExpenseUploadIn(Schema):
     name: str = Field(min_length=1, max_length=255, description="The file's name, as it was on the device.")
-    content_base64: str = Field(min_length=1, max_length=FILE_UPLOAD_BASE64_MAX)
+    content_base64: str = Field(
+        min_length=1,
+        max_length=FILE_UPLOAD_BASE64_MAX,
+        title=gettext_noop("File"),
+        description="The file in base64, 25 MB at most; from the chat, the name of the one the person attached.",
+        json_schema_extra=AN_ATTACHED_FILE,
+    )
 
 
 class ConfirmIn(ExpenseRefIn):
@@ -223,6 +229,7 @@ ExpensePage = Page[ExpenseRowOut]
 
 class ExpenseFileIn(ExpenseRefIn):
     inline: bool = Field(False, description="Shown in the page rather than downloaded, when its type can be shown.")
+    content: bool = Field(True, description="Whether the answer carries the document itself; false, only for the page that streams it.")
 
 
 class ExpenseFileOut(DocumentOut):
@@ -230,6 +237,8 @@ class ExpenseFileOut(DocumentOut):
     preview: FilePreview
     #: Where the document is kept in the business's file store.
     key: str
+    filename: str = Field(description="The name it is downloaded with.")
+    content_base64: str = Field(description="The document, in base64.", json_schema_extra=A_HANDED_FILE)
 
 
 class ExpenseUploadOut(Schema):

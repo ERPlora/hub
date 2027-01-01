@@ -6,7 +6,7 @@ import { columnHeaders, downloadList, listQueryOf, openRow, provideListTools } f
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { flush, memoryRouter, mountInShell, overBase, type ShellMountOptions } from '../../__tests__/mount-in-shell';
+import { BYE, flush, memoryRouter, mountInShell, overBase, type ShellMountOptions } from '../../__tests__/mount-in-shell';
 import { OWNER } from '../../__tests__/mount-base';
 import type { CustomFieldRow } from '../../operations/custom_fields';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
@@ -52,6 +52,21 @@ describe('CustomFieldsPanel', () => {
     expect(s.params()).toContainEqual({ ...FIRST, entity: 'inventory.product' });
     expect(s.router.currentRoute.value.fullPath).toBe('/settings?of=inventory.product#fields');
     expect(s.wrapper.findComponent(CustomFieldModal).props('entity')).toBe('inventory.product');
+  });
+
+  it('without the connection, a search not read yet says it loads, never «No results» nor the rows before', async () => {
+    const s = await setup();
+    await s.show(PAGE);
+    s.net.lastStream().push(BYE);
+    await flush();
+    s.table().vm.$emit('update:search', 'size');
+    await flush();
+    expect(s.prop('loading')).toBe(true);
+    expect(s.wrapper.findComponent(EmptyState).exists()).toBe(false);
+    await s.clock.advance(3000);
+    await s.result(LIST, pageOf([]));
+    expect(s.prop('loading')).toBe(false);
+    expect(s.wrapper.findComponent(EmptyState).exists()).toBe(true);
   });
 
   it('says so when no app that is on takes custom fields', async () => {

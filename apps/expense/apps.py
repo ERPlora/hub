@@ -19,6 +19,16 @@ class ExpenseConfig(LiveAppConfig):
     icon = "ion:file-tray-outline"
     category = Category.SALES
     premium = False
+    # How a person names what the app keeps, whose operations say it in English. «Gasto» goes with its article: alone, it
+    # is also «gastar» («sin gastarlo todavía»).
+    assistant_synonyms = (
+        ("el gasto", "ese gasto", "este gasto", "un gasto", "los gastos", "mis gastos", "en gastos", "a gastos", "expense"),
+        ("extracto", "statement"),
+        ("cargo del banco", "cargos del banco", "cargo bancario", "cargos bancarios", "bank charge", "bank charges", "charge"),
+        ("necesita factura", "lleva factura", "needs no invoice", "needs an invoice", "need"),
+        ("vuelve a leer", "volver a leer", "read again", "read it again", "reading"),
+        ("en gastos", "a gastos", "a los gastos", "to expenses", "to my expenses", "in expenses", "upload"),
+    )
     # The app store's texts, which register_apps writes to shared.app.
     summary = _("The invoices and receipts you receive, read for you and checked by you, and your income and expenses.")
     description = _(
@@ -64,8 +74,13 @@ class ExpenseConfig(LiveAppConfig):
         "hub_employee": [],
         "hub_accountant": ["expense.view", "expense.view_balance"],
     }
-    # Closed lists no model field holds: the balance's periods and what its result is.
+    # Closed lists no model field holds: the balance's periods, what its result is and how a bank charge stands.
     choices = {
+        "charge_status": (
+            ("missing", _("Without an invoice")),
+            ("matched", _("With an invoice")),
+            ("not_needed", _("Needs no invoice")),
+        ),
         "period": PERIOD_NAMES,
         "result_is": (
             ("vat_due_taken_off", _("What the business is left with, the VAT to pay already taken off")),

@@ -23,7 +23,7 @@ const table = useServerTable<SupplierSort, 'split'>({
 });
 watch(filters, (now) => table.restart({ narrowed: !!own.params(now).field_filters }));
 const paging = tablePaging(table);
-const { data, status, error, refresh } = useLiveList('expense.supplier.list', () => table.query.value, () => table.windows.value);
+const { data, status, pending, error, refresh } = useLiveList('expense.supplier.list', () => table.query.value, () => table.windows.value);
 const client = useLiveClient();
 /** The supplier open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
 const { record, shown: editing, open, show } = useRecordWindow<Supplier>({
@@ -66,7 +66,7 @@ const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expens
       :columns="columns"
       :actions="actions"
       :row-clickable="canManage"
-      :loading="!data && status === 'loading'"
+      :loading="!data && pending"
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('expense.suppliers.search')"
       :labels="{ loadError: $t('expense.suppliers.loadError'), retry: $t('expense.live.retry') }"

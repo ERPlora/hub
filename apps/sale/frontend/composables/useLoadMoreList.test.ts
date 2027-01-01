@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { shallowRef } from 'vue';
 
+import { itLoadsANewQueryOffline } from '../../../../base/frontend/__tests__/offline-query';
 import { errorFrame, mountComposable } from '../__tests__/mount-sale';
 import { type LoadMoreList, useLoadMoreList } from './useLoadMoreList';
 
@@ -66,6 +67,8 @@ describe('useLoadMoreList', () => {
     await s.reopen();
     expect(s.params(OP).map((p) => p.offset)).toEqual([0]);
   });
+
+  itLoadsANewQueryOffline(setup, (s) => s.result(OP, { rows: [row('a'), row('b')], total: 3, limit: 2, offset: 0 }), { status: 'closed' });
 
   it('after a new query, «load more» waits for the first window of it', async () => {
     const s = await setup();

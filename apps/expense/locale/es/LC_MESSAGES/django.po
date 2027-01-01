@@ -731,3 +731,31 @@ msgstr "Lo que le queda al negocio, con el IVA a compensar ya contado"
 
 msgid "Custom fields"
 msgstr "Campos personalizados"
+
+#: apps.py
+msgid "Without an invoice"
+msgstr "Sin factura"
+
+#: apps.py
+msgid "With an invoice"
+msgstr "Con factura"
+
+#: apps.py
+msgid "Needs no invoice"
+msgstr "No necesita factura"
+
+#: schemas/bank.py
+msgid "Bank charge"
+msgstr "Cargo del banco"
+
+#: schemas/bank.py
+msgid "Bank charges"
+msgstr "Cargos del banco"
+
+#: schemas/bank.py
+msgid "Bank statement"
+msgstr "Extracto del banco"
+
+#: schemas/bank.py
+msgid "Charges that are deleted"
+msgstr "Cargos que se borran"

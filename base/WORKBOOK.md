@@ -368,6 +368,7 @@ una acción peligrosa, cada dato en su línea y un cuadro para escribir lo que p
 | Cargando | La fila de cómo está funcionando el negocio en gris, baldosas grises en «Mis apps» («Cargando tus apps…» para el lector de pantalla), la lista en gris, «Cargando widgets…» en el tablero, la cifra de cada panel en gris y «Cargando…» en «Actividad»; «Cargando…» en el pinpad, «Cargando tu perfil…» y «Cargando los dispositivos…». |
 | Vacío | «Aquí aparecerán tus apps. Añade las que necesite tu negocio.»; sin pasos, la lista no sale; «Panel vacío. Pulsa ⋮ para añadir widgets.»; un panel sin datos, «Sin datos»; el panel de la campana, «Todo al día» y «No queda nada que requiera acción.»; «Todavía no ha entrado nadie desde ningún dispositivo.»; en «Cambiar de usuario», «Aquí nadie tiene PIN todavía: se pone en Mi perfil o en Empleados.». |
 | Error | Cada zona falla por su cuenta: «No hemos podido comprobar cómo está funcionando tu negocio.» con «Reintentar», «No se han podido cargar tus apps. Recarga la página; si sigue fallando, vuelve a iniciar sesión.», «No se ha podido cargar lo que te falta por configurar» con «Reintentar», «No se han podido cargar los paneles» con «Reintentar», un panel con «No disponible» (nunca la cifra de antes), «No se han podido cargar las últimas ventas» con «Reintentar» y, en el panel de la campana, «No se pudieron cargar los avisos» con «Reintentar» o, si ya tenía avisos, «No se pudieron actualizar los avisos. Lo que ves puede no estar al día.» con los de antes. En el acceso: «No se pudo cargar el pinpad. Puedes entrar con tu cuenta.», «No se pudo cargar el perfil» con «Reintentar», «No se pudo cargar este dispositivo. Comprueba la conexión e inténtalo de nuevo.», «No se pudo cargar cómo pide el PIN el negocio. Comprueba la conexión e inténtalo de nuevo.» y «No se pudieron cargar los dispositivos. Comprueba la conexión e inténtalo de nuevo.». En la app de un ordenador, «No se pudo cambiar el ajuste de arranque al iniciar sesión.» (BASE-F120). |
+| Reconectando | Sin conexión, las pantallas que se leen en vivo dicen «Reconectando…» en una franja arriba mientras la conexión se recupera: Archivos, Empleados (Personal, Roles y API keys), Inicio › Actividad, Apps, Sistema · Registros, Ajustes · Campos, las plantillas de Ajustes · Datos y copias, la ficha de una persona y la de un rol, Mi perfil, la documentación de la API, Cambiar de usuario y las pantallas de una app apagada o sin acceso. Lo pintado se queda y lo que aún no había llegado sigue «Cargando…»; al volver la conexión, la franja se va. |
 | Sin permiso | Un paso que la persona no puede hacer: sin botón y «Esto lo tiene que configurar un administrador.». Un panel o un contador que no puede ver, no sale. En Ajustes, quien no administra ve «Este dispositivo» y «Pinpad» con los controles apagados («Solo un administrador puede cambiar cómo entra la gente en este dispositivo.», «Solo un administrador puede cambiar si se pregunta.»), salvo «Arrancar al iniciar sesión», que es del ordenador y no del negocio, y, en lugar de la lista, «Solo un administrador puede ver y quitar los dispositivos.». Una pantalla que su rol no abre, de una app o de la plataforma (como «Sistema»), abierta por su dirección: «Sin acceso» (BASE-F118). Lo que se intenta sin el permiso por otra puerta (la API, el asistente o una pantalla que seguía abierta cuando cambió su rol) se rechaza nombrando el permiso con lo que dice su interruptor en el rol, nunca con su nombre interno: «No tienes permiso para «Cobrar».»; uno que ninguna app nombra, «No tienes permiso para hacer esto.». |
 
 En la pantalla Ajustes · Negocio:
@@ -1548,7 +1549,8 @@ Actor: propietario, administrador
 Pantalla: Ajustes · Datos y copias (Exportar)
 Pasos:
   1. En «Exportar», bajo «Apps» («Elige qué apps registra el archivo y si sus datos viajan con él.»), una fila
-     por app encendida con dos casillas, «App» y «Datos». Vienen todas con la app marcada y sin datos; una app
+     por app encendida, por orden alfabético (la tilde no cambia el sitio de la letra: «Página web» va entre «Mesas» y
+     «Personal»), con dos casillas, «App» y «Datos». Vienen todas con la app marcada y sin datos; una app
      cuyos datos no viajan en el archivo (solo historial, personas, datos fiscales, ajustes o lo ligado a algo de
      fuera) dice «Sus datos no viajan en el archivo», y una sin datos propios, «Nada propio que copiar».
   2. Desmarcar la app desmarca sus datos. «Seleccionar todo» marca todas las apps y los datos que viajan: los de
@@ -1741,8 +1743,8 @@ Pasos:
      lateral y la dirección de la pestaña le dice que no tiene acceso.
 Entra: la versión que corre y cuándo se publicó.
 Sale: nada guardado.
-Si falla: «No se pudo consultar el sistema» — «Las métricas y los registros no están disponibles ahora. Puedes
-volver a intentarlo.» con «Reintentar».
+Si falla: debajo del título y a lo ancho de la pestaña, «No se pudo consultar el sistema» — «Las métricas y los
+registros no están disponibles ahora. Puedes volver a intentarlo.» con «Reintentar»; las novedades siguen debajo.
 Implicados: BASE-F39, BASE-F116
 
 ### BASE-F42 Ver el registro de sucesos del sistema
@@ -2318,8 +2320,8 @@ Pasos:
   4. En «Preferencias», «Idioma» («Usar el idioma del negocio», «Español», «English») y «Apariencia» («Paleta de
      tema», «Tema»: «Sistema (auto)», «Claro», «Oscuro») se guardan al elegir y se aplican al momento en cualquier
      dispositivo; «Usar la apariencia del negocio» deshace lo propio. «Tamaño de la interfaz» (60, 70, 80, 90, 100,
-     110 o 120%, por defecto 100%; «Escala toda la interfaz del 60% al 120%. Se guarda en este dispositivo, para quien
-     lo use.») se aplica al momento y lo guarda este dispositivo, no la cuenta: cada dispositivo recuerda el suyo, sea
+     110 o 120 %, por defecto 100 %; «Escala toda la interfaz del 60 % al 120 %. Se guarda en este dispositivo, para
+     quien lo use.») se aplica al momento y lo guarda este dispositivo, no la cuenta: cada dispositivo recuerda el suyo, sea
      quien sea quien entre, y «Usar la apariencia del negocio» no lo toca. El idioma pasa a toda la aplicación abierta, también a
      los textos que manda el servidor (el menú lateral, «Mis apps», el checklist, los paneles de Inicio y la campana),
      sin recargar ni volver a Inicio, y lo mismo en sus otros dispositivos con la sesión abierta, al momento y al
@@ -2615,7 +2617,7 @@ pieza con la que la página lee un PDF, una hoja o un documento puede no llegar:
 misma carpeta y ya con la versión nueva, y el archivo se abre al pulsarlo otra vez; nunca dice que un archivo bueno está
 dañado. Si el servidor no responde, «No se pudo abrir el archivo» con «No llegó el contenido del archivo. Revisa la
 conexión e inténtalo de nuevo.».
-Implicados: CHAT-F03, BASE-F112 (dentro de la app)
+Implicados: CHAT-F03, EMAIL_INBOX-F10, BASE-F112 (dentro de la app)
 
 ### BASE-F75 Mover y renombrar un archivo o una carpeta
 Estado: hecho
@@ -3110,7 +3112,8 @@ Pasos:
   1. En la fila de la llave, «Rotar».
   2. «Rotar la API key» con ««Tienda online» recibe un token nuevo. El actual deja de funcionar de inmediato.»; confirma
      con «Rotar».
-  3. Sale el token nuevo, una sola vez, con «Copiar».
+  3. Sale «API key rotada» con el token nuevo, una sola vez, «Copia el token ahora» y «Copiar»: es la misma llave, con
+     su nombre y lo que puede hacer, y solo cambia su token.
 Entra: la llave.
 Sale: la llave con un token nuevo; el anterior deja de abrir nada al momento. Evento `base.api_key.rotated`.
 Si falla: «No se pudo rotar la API key.», «Esa key está revocada: no vuelve a funcionar.» o «Esa key ya no existe.
@@ -3861,7 +3864,13 @@ Pasos:
      Chat, un WhatsApp) sale una sola vez aunque repita el cambio tras un fallo de la red: como en las pantallas, el Hub
      pone la clave que evita el envío doble, y la tarjeta no la enseña. Una acción que su app marca como peligrosa
      (borrar un producto o la ficha de un cliente) no se confirma con un clic: como en BASE-F98, pide escribir
-     CONFIRMAR o, si nombra los registros uno a uno, cuántos son. Si no se puede saber si lo es, se pide igual.
+     CONFIRMAR o, si nombra los registros uno a uno, cuántos son. Si no se puede saber si lo es, se pide igual. Si su
+     app lo declara, antes dice, bajo «Lo que va a pasar», lo que va a hacer, como en BASE-F98: el Hub lo calcula para
+     esa persona con los datos que se van a mandar, sin hacer nada todavía; en una factura, el «Siguiente número» de su
+     serie, la «Fecha de emisión», la «Base imponible», el «Impuesto» y el «Total». Es una previsión: el número no
+     queda reservado, y la factura lleva el que le toca al emitirla. Si no se puede calcular (el registro ya no está, la
+     persona no puede verlo o la acción se rechazaría), no sale la tarjeta ni se hace nada, y el asistente cuenta por
+     qué.
   4. Si adjunta un fichero y pide guardarlo donde una pantalla lo admite (en Archivos, la factura de un cargo de
      Gastos), el cambio lo lleva entero, y la tarjeta dice su nombre y su tamaño.
   5. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
@@ -3906,7 +3915,7 @@ Pasos:
   2. Recorre la plataforma como su dueño, en el móvil, la tableta y el ordenador, en español y en inglés: el Inicio
      con «Resumen» y «Actividad», «Mis apps» y la campana; «Añadir apps» y las pestañas de Apps («De pago» no sale
      mientras ninguna app se contrate aparte); las pestañas de Ajustes y las secciones de «Datos y copias»; Empleados, la ficha de una persona, los roles, las llaves y las
-     aprobaciones; las cinco pestañas de Sistema; Archivos; «Mi perfil»; una dirección que no existe; y el
+     aprobaciones; las cuatro pestañas de Sistema; Archivos; «Mi perfil»; una dirección que no existe; y el
      asistente, que se abre y contesta.
   3. En cada pantalla comprueba que carga sin error, que nada se sale por un lado y que no queda ningún texto en el
      otro idioma ni sin traducir.
@@ -5302,7 +5311,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   para esa transacción (PgBouncer en modo transacción); todas las demás siguen con los 30 s del clúster. Test:
   `base/tenancy/tests/test_limits.py`.
 - Pantallas: `base/frontend/pages/AppsPage.vue` (`/apps`, pestañas por hash `#all`/`#paid`;
-  reglas en `lib/apps.ts`), `SystemPage.vue` (`/system`, cinco pestañas por hash: ver «Sistema» abajo) y `AppGatePage.vue`, que monta la guarda de `lib/app-gate.ts` (`frontend/main.ts`: cada ruta
+  reglas en `lib/apps.ts`), `SystemPage.vue` (`/system`, cuatro pestañas por hash: ver «Sistema» abajo) y `AppGatePage.vue`, que monta la guarda de `lib/app-gate.ts` (`frontend/main.ts`: cada ruta
   de `apps/<id>/frontend/routes.ts` lleva `meta.app`; la página va por nombre en la misma dirección, como `NotInAppPage`
   del shell, y se comprueba también la primera dirección antes de montar). Pinta `AppBlockedPage.vue` cuando la app no
   está `on` en `base.session.me` y `NoAccessPage.vue` («Sin acceso», BASE-F118) cuando la entrada de menú más larga de

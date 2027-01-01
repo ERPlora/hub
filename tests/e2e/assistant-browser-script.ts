@@ -2,9 +2,10 @@
 // model: the mode turned on in the page, as the Hub says it where it is on, and each round of `/api/assistant/browser/turn`
 // answered with what the script asks for. The API, the card and the database are the stack's own. `roundOf` is pure, so
 // Vitest proves it (assistant-browser-script.test.ts).
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-import { assistantsSaid } from './assistant-panel';
+import { assistantsSaid, panel } from './assistant-panel';
+import { A } from './stack';
 
 interface Message {
   role: string;
@@ -38,4 +39,12 @@ export async function scripted(page: Page, rounds: Call[][]): Promise<Turn[]> {
     await route.fulfill({ contentType: 'text/event-stream', body: roundOf(calls, calls.length ? '' : 'Listo.', `r${seen.length}`) });
   });
   return seen;
+}
+
+/** Opens the panel of the assistant of the browser on the home of `a`, at a computer's size. */
+export async function openBrowserAssistant(page: Page): Promise<void> {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${A}/`);
+  await page.getByTestId('assistant-button-browser').click();
+  await expect(panel(page)).toBeVisible();
 }

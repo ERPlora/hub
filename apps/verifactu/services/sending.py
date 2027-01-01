@@ -12,7 +12,6 @@ from live.errors import Conflict
 from live.outbox import record_event
 
 from base import operations as platform
-from base.business import business_zone
 from apps.verifactu import certificates, envelope, events, gateway, producer, xsd
 from apps.verifactu.models.audit import Event
 from apps.verifactu.models.chains import SendControl
@@ -26,6 +25,7 @@ from apps.verifactu.queries.route import (
     route_problem,
     sending_route,
     system_for,
+    wait_until_text,
 )
 from apps.verifactu.schemas.sending import OutgoingOut
 
@@ -134,7 +134,7 @@ def _turn(issuer_nif: str, environment: str, now, *, strict: bool) -> SendContro
         return None
     if control.next_send_at and control.next_send_at > now:
         if strict:
-            at = timezone.localtime(control.next_send_at, business_zone()).strftime("%H:%M:%S")
+            at = wait_until_text(control.next_send_at)
             raise Conflict(str(AEAT_WAIT) % {"at": at}, code="verifactu.aeat_wait")
         return None
     return control

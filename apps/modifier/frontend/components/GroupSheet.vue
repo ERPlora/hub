@@ -174,7 +174,7 @@ watch(
         :sort="optionTable.sort.value"
         :sort-dir="optionTable.dir.value"
         :entity-label="{ one: t('modifier.sheet.entity.option.one'), many: t('modifier.sheet.entity.option.many') }"
-        :loading="options.status.value === 'loading'"
+        :loading="options.pending.value"
         :error="options.status.value === 'error' ? options.error.value?.message || t('modifier.sheet.optionsError') : undefined"
         :addable="canManage"
         :actions="optionActions"
