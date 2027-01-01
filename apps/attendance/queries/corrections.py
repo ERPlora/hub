@@ -67,6 +67,11 @@ def correction_out(trail: Correction) -> dict:
     },
 )
 def list_corrections(ctx: OperationContext, params: CorrectionListIn) -> dict:
+    """Lists the corrections of one working day, or of every day the caller may see: times and status before and
+    after, the reason, who made it and when.
+
+    Newest first. Without `record_id`, an employee gets those of their own days and whoever sees the team, everyone's.
+    For the day itself, attendance.record.detail."""
     trails = Correction.objects.all()
     if params.record_id is not None:
         trails = trails.filter(record=visible_record(ctx, params.record_id))

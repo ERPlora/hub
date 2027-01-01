@@ -52,8 +52,10 @@ MAX_CANDIDATES = 5
     },
 )
 def list_items(ctx: OperationContext, params: ItemListIn) -> dict:
-    """Most recently changed first unless another column is asked, ``id`` as the tie-break so that pages never
-    overlap."""
+    """Lists the demo items with their status and how many lines each has, a page at a time (up to 100).
+
+    Searches by a piece of the name and filters by status. Most recently changed first unless `sort` and `dir` say
+    otherwise, the id breaking ties so that pages never overlap. For one item with its lines, demo.item.detail."""
     items = Item.objects.all()
     if params.search:
         items = items.filter(contains_text(params.search, "name"))
@@ -91,6 +93,10 @@ def list_items(ctx: OperationContext, params: ItemListIn) -> dict:
     },
 )
 def item_detail(ctx: OperationContext, data: ItemRefIn) -> Item:
+    """One demo item by its id or, when the id is not known, by its name: its name, status and note, and its lines.
+
+    A name finds the same name in any case before one that only contains it; when it fits several items, a 409 names
+    them. The lines come in the order they were added."""
     return find_item(data, rows=_detailed())
 
 
@@ -115,6 +121,9 @@ def item_detail(ctx: OperationContext, data: ItemRefIn) -> Item:
     },
 )
 def item_stats(ctx: OperationContext, data: ItemStatsIn) -> dict:
+    """Counts the demo items: how many there are, how many are open and how many done, and their lines altogether.
+
+    Unlike the list and the detail, it needs the permission to manage the demo."""
     counts = Item.objects.aggregate(
         total=Count("id"),
         open=Count("id", filter=Q(status=Item.Status.OPEN)),

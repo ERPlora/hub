@@ -89,6 +89,11 @@ def _flag(value: bool | None) -> str:
     },
 )
 def export_records(ctx: OperationContext, params: RecordExportIn) -> dict:
+    """Exports the working days of a filter, every page of it, as a CSV file for the accountant or a labour inspection.
+
+    It takes the filters of attendance.record.list, and an employee exports only their own days. One row per day:
+    date, person, local clock-in and clock-out, break and worked minutes, status and whether each mark was within the
+    radius."""
     as_of = timezone.now()
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\r\n")
