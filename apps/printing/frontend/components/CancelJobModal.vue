@@ -13,7 +13,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../composables/useT';
 import { jobTitle } from '../lib/format';
 import { refusal } from '../lib/refusal';
-import type { JobOut } from '../operations/jobs';
+import type { JobOut } from '../../../../frontend/generated/operation-types/printing';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ job: JobOut | null }>();

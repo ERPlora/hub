@@ -15,8 +15,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
-import type { DeviceOut } from '../operations/devices';
-import type { PrinterOut } from '../operations/printers';
+import type { DeviceOut, PrinterOut } from '../../../../frontend/generated/operation-types/printing';
 import PrintingNameField from './PrintingNameField.vue';
 
 // `printers`: the business's active printers, the ones a device may print for.
