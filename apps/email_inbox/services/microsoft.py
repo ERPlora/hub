@@ -110,6 +110,12 @@ def _keep(session, reference: str, attempt: dict) -> None:
     database=False,
 )
 def microsoft_sign_in(ctx: OperationContext, data: MicrosoftSignInIn) -> dict:
+    """Starts signing in with Microsoft to connect a Microsoft mailbox, or to sign in again to one already connected.
+
+    It answers Microsoft's page, where the mailbox's owner signs in and gives permission, and the page where an
+    administrator approves ERPlora for their organization. email_inbox.account.microsoft_connect finishes it, within ten
+    minutes and from the same session.
+    """
     session = _session(ctx)
     if not microsoft.configured():
         raise Conflict(str(MICROSOFT), code="email_inbox.microsoft_unsupported")
@@ -187,6 +193,12 @@ def _signed_in_again(account_id: str, grant: microsoft.Grant, sealed: str) -> Ac
     ai={"description": NOT_A_TOOL, "risk": "high"},
 )
 def microsoft_connect(ctx: OperationContext, data: MicrosoftConnectIn) -> dict:
+    """Finishes signing in with Microsoft with what Microsoft's page gave back: the mailbox is connected or signed in
+    to again.
+
+    The mailbox is opened first: a sign-in whose account cannot open it, one older than ten minutes or one started in
+    another session is refused. A new mailbox has its last 30 days read first.
+    """
     session = _session(ctx)
     if is_demo_hub(ctx.scope):
         raise Conflict(str(DEMO), code="email_inbox.demo")

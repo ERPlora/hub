@@ -20,11 +20,19 @@ class NoteListIn(ConversationPageIn):
 
 
 class NoteAddIn(AttemptIn, ConversationRefIn):
-    text: bounded(5000, 1) = Field(description="The note; the other side never sees it.")
+    text: bounded(5000, 1) = Field(
+        description="The note; the other side never sees it.",
+        examples=["Call her after five to confirm the deposit for the table of 12."],
+    )
 
 
 class NoteRefIn(Schema):
-    id: UUID = Field(title=NOTE, description="The note's id.", json_schema_extra=A_NOTE)
+    id: UUID = Field(
+        title=NOTE,
+        description="The note's id.",
+        json_schema_extra=A_NOTE,
+        examples=["01a2cf4a-3acd-742a-bf1a-bc10eaf89af6"],
+    )
 
 
 class NoteOut(Schema):

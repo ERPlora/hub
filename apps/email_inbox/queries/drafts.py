@@ -190,6 +190,11 @@ def _row(ctx: OperationContext, draft: Draft) -> dict:
     ai={"description": "Not an assistant tool: the inbox's «Drafts» and «Scheduled», the person's own.", "risk": "high"},
 )
 def list_drafts(ctx: OperationContext, params: DraftListIn) -> dict:
+    """Lists the caller's drafts, latest saved first, or with scheduled their scheduled emails, the soonest first.
+
+    The scheduled ones also bring those not sent whose author is gone or no longer reaches its account. Searchable by
+    subject and text, and by address for whoever sees the customers' contact details.
+    """
     mine = Q(author_id=actor_id(ctx))
     if params.scheduled:
         rows = _reachable(ctx).filter(mine | (without_author() & Q(status=Draft.Status.FAILED)), status__in=LATER)
@@ -213,6 +218,11 @@ def list_drafts(ctx: OperationContext, params: DraftListIn) -> dict:
     ai={"description": "Not an assistant tool: the page of a new email reads its draft back.", "risk": "high"},
 )
 def get_draft(ctx: OperationContext, params: DraftRefIn) -> dict:
+    """Reads a draft back, with its recipients, its text and its files, to go on writing it or to see a scheduled email.
+
+    Only one the caller reaches: a reply of an account they have access to, a new email of their own or a scheduled one
+    left without its author.
+    """
     draft = reachable_draft(ctx, params.id)
     if draft is None:
         raise NotFound(str(DRAFT_GONE), code=DRAFT_GONE_CODE)
@@ -228,6 +238,11 @@ def get_draft(ctx: OperationContext, params: DraftRefIn) -> dict:
     ai={"description": "Not an assistant tool: the composer of a conversation reads its draft.", "risk": "high"},
 )
 def for_conversation(ctx: OperationContext, params: ForConversationIn) -> dict:
+    """Reads what is being written in an email conversation: the reply in progress, whoever writes it, and its scheduled
+    emails.
+
+    It also brings who a reply goes to unless it names other recipients.
+    """
     conversation = access.conversation(ctx, params.conversation_id)
     rows = Draft.objects.filter(conversation=conversation).select_related("account", "author")
     rows = with_shown_names(rows, "author")

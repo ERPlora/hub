@@ -38,6 +38,11 @@ UNREACHABLE = _("The attachment could not be brought from the mailbox. Try again
     database=False,
 )
 def fetch(ctx: OperationContext, data: AttachmentFetchIn) -> dict:
+    """Opens a file of an email of a conversation: its name, its type and its content in base64.
+
+    It is brought from the mailbox, read-only and without marking the email read, or from the Hub's own copy while an
+    email sent from the Hub is not in the mailbox yet.
+    """
     found, account = outbound.apart(_where_it_is, ctx, data)
     content = found.content_base64
     if content is None:
