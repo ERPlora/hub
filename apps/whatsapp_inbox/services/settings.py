@@ -39,6 +39,8 @@ from base.services.single_row import locked_single_row
     },
 )
 def settings_update(ctx: OperationContext, data: SettingsUpdateIn) -> dict:
+    """Turns on or off the signature of the WhatsApp messages people write: the name of whoever writes, on the first
+    line. Automatic answers and templates are never signed."""
     row = locked_single_row(Settings)
     if data.sign_messages is not None and data.sign_messages != row.sign_messages:
         row.sign_messages = data.sign_messages

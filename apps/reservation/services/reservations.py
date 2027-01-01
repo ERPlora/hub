@@ -115,11 +115,15 @@ def _whom_by_phone(ctx: OperationContext, arguments: dict) -> dict | None:
     },
 )
 def create_reservation(ctx: OperationContext, data: ReservationIn) -> dict:
-    """Take a reservation: the guest (a customer card, or a name and phone), the day, the time and how many come.
-    Optionally the table, how long it is kept, the source and notes. Every reservation needs the guest's phone unless
-    the restaurant turned that off (require_phone of reservation.settings.get), and an email only when it turned that
-    on (require_email); those of the chosen customer card count. When neither the request nor the card gives one that
-    is needed, ask the guest's before offering the booking: without it the booking is refused."""
+    """Books a table of the restaurant for a guest: who, the day, the time and how many come. The guest is a
+    customer card, or a name and a phone. Optionally the table, how long it is kept, the source and notes. Every
+    reservation needs the guest's phone unless the restaurant turned that off (require_phone of
+    reservation.settings.get), and an email only when it turned that on (require_email); those of the customer card
+    count. Without one that is needed the booking is refused. A guest booking by themselves (source online or
+    whatsapp) is also held to the party size, the notice and the days ahead of the settings. The status in the
+    answer says where it stands: confirmed when the book confirms by itself (auto_confirm), otherwise pending, still
+    to be confirmed by the restaurant. reservation.availability.day gives the slots with room; somebody already on
+    the waitlist is booked with reservation.waitlist.convert."""
     typed = typed_phone(ctx, data.guest_phone)
     settings = lock_book()
     if (already := reservation_before(data)) is not None:
@@ -221,6 +225,11 @@ CONTACT_FIELDS = ("guest_name", "guest_phone", "guest_email")
     },
 )
 def update_reservation(ctx: OperationContext, data: ReservationPatchIn) -> dict:  # noqa: C901
+    """Changes a reservation: its day, time, guests, duration, table, the guest's name, phone or email, or its
+    notes. Only what is sent changes, and the change passes the same checks as booking; no_table leaves it without a
+    table. Its status stays as it was. For a channel that acts for the guest, on_behalf_of (a customer card) finds
+    only that customer's reservations. Once seated, completed, cancelled or not shown, only its notes change. It
+    goes by its id, or by its guest and day."""
     settings = lock_book()
     reservation = _named(ctx, data)
     if data.on_behalf_of is not None and any(

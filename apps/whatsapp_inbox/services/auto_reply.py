@@ -116,6 +116,8 @@ def flag_unanswered(ctx: OperationContext, data: ConversationRefIn) -> dict:
     },
 )
 def resume_auto_reply(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """Lets the automatic reply answer again in a WhatsApp conversation where it is paused because a person of the
+    team wrote in it or has it. It answers from the customer's next message on."""
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
     if conversation.auto_reply_paused(clock.now()):
         _save(conversation, *auto_reply.resume(conversation))

@@ -44,6 +44,8 @@ BLOCK_EXISTS = _("That date is already blocked at that time.")
     },
 )
 def create_blocked(ctx: OperationContext, data: BlockedDateIn) -> dict:
+    """Blocks a day for reservations (a holiday, a closure, a private event), the whole day or only some hours. The
+    reservations it already had stay."""
     block = BlockedDate(
         date=data.date,
         reason=data.reason,
@@ -95,6 +97,8 @@ def create_blocked(ctx: OperationContext, data: BlockedDateIn) -> dict:
     },
 )
 def delete_blocked(ctx: OperationContext, data: BlockedDateRefIn) -> dict:
+    """Unblocks a blocked date, by its id or by its day when it is blocked once: reservations are taken again. One
+    known by its reason (the Christmas closure) is found in reservation.blocked_date.list."""
     block = find_block(data.id, data.date, lock=True)
     block.is_deleted, block.deleted_at = True, timezone.now()
     _stamp(block, ctx)

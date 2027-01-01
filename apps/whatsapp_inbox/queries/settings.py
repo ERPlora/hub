@@ -36,4 +36,6 @@ def signs_messages() -> bool:
     },
 )
 def settings_get(ctx: OperationContext, data: SettingsGetIn) -> dict:
+    """The settings of the WhatsApp inbox: whether each message a person writes goes signed, with their name on the
+    first line."""
     return {"sign_messages": signs_messages()}

@@ -85,6 +85,8 @@ SLOT_SORTS = {
     },
 )
 def list_slots(ctx: OperationContext, params: TimeSlotListIn) -> dict:
+    """Lists the slots the book takes reservations in, by weekday and start: from, to and the most reservations and
+    guests of each. What is left of them on a given day is in reservation.availability.day."""
     rows = TimeSlot.objects.filter(is_deleted=False)
     if params.day_of_week is not None:
         rows = rows.filter(day_of_week=params.day_of_week)
@@ -114,5 +116,6 @@ def list_slots(ctx: OperationContext, params: TimeSlotListIn) -> dict:
     },
 )
 def get_slot(ctx: OperationContext, params: TimeSlotRefIn) -> dict:
+    """One slot the book takes reservations in, by its id or by its weekday and its start."""
     slot = find_slot(params.id, params.day_of_week, params.start_time)
     return {**slot_out(slot), "label": slot_label(slot, ctx.language)}

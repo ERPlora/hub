@@ -41,6 +41,8 @@ MIN_ABOVE_MAX = _("The minimum guests cannot be more than the maximum.")
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
+    """Changes the rules of the reservation book, such as the most guests, the notice online guests give or whether
+    a phone is required. Only what is sent changes."""
     settings = lock_book()
     changes = {
         field: value for field, value in data.model_dump(exclude_none=True).items()

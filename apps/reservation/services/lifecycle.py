@@ -125,6 +125,8 @@ def held_table(reservation: Reservation) -> None:
     },
 )
 def confirm_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
+    """Confirms a pending reservation. With a table, the floor plan shows it reserved from an hour before. It goes
+    by its id, or by its guest and day."""
     reservation = _named(ctx, data)
     held_table(reservation)
     previous = step(ctx, reservation, S.CONFIRMED)
@@ -165,6 +167,10 @@ def confirm_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     },
 )
 def seat_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
+    """Seats a pending or confirmed reservation when the party arrives: if its table is free, its check opens in
+    Sales with its guests and customer. A table that is taken is refused: it has to be freed, or the reservation
+    moved first. When this party was already seated from the floor plan, even if it has paid and left, only the
+    reservation is marked and no check opens. It goes by its id, or by its guest and day."""
     reservation = _named(ctx, data)
     previous = step(ctx, reservation, S.SEATED)
     if reservation.table_id is not None:
@@ -199,6 +205,7 @@ def seat_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     },
 )
 def complete_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
+    """Completes a seated reservation when the party leaves. It goes by its id, or by its guest and day."""
     reservation = _named(ctx, data)
     previous = step(ctx, reservation, S.COMPLETED)
     reservation.save()
@@ -232,6 +239,10 @@ def complete_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     },
 )
 def cancel_reservation(ctx: OperationContext, data: CancelIn) -> dict:
+    """Cancels a pending or confirmed reservation, with an optional reason: its place and its table are freed. It
+    stays in the book as cancelled, a status that never changes again. For a channel that acts for the guest,
+    on_behalf_of (a customer card) finds only that customer's reservations. It goes by its id, or by its guest and
+    day."""
     reservation = _named(ctx, data)
     previous = step(ctx, reservation, S.CANCELLED)
     reservation.cancellation_reason = data.reason
@@ -267,6 +278,8 @@ def cancel_reservation(ctx: OperationContext, data: CancelIn) -> dict:
     },
 )
 def no_show_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
+    """Marks a pending or confirmed reservation as a no-show: the party did not come, and its place and its table
+    are freed. It goes by its id, or by its guest and day."""
     reservation = _named(ctx, data)
     previous = step(ctx, reservation, S.NO_SHOW)
     reservation.save()
@@ -301,6 +314,8 @@ def no_show_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     },
 )
 def delete_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
+    """Deletes a reservation from the book for good, by its id or by its guest and day; its table is freed.
+    Cancelling it (reservation.reservation.cancel) keeps it in the book with its reason."""
     reservation = _named(ctx, data)
     reservation.is_deleted = True
     reservation.deleted_at = timezone.now()
@@ -338,6 +353,9 @@ def delete_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     },
 )
 def release_unconfirmed(ctx: OperationContext, data: NoIn) -> dict:
+    """Cancels the pending reservations nobody confirmed whose time passed longer ago than the book's window, and
+    frees their place. Their cancellation reason is then unconfirmed. The window is 15 minutes unless the settings
+    say another. It also runs by itself after each window ends; running it by hand is safe."""
     window = dt.timedelta(minutes=lock_book().no_show_window_minutes)
     now = timezone.now()
     stale = [

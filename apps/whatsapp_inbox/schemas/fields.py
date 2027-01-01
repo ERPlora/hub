@@ -6,7 +6,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import StringConstraints, ValidationInfo, field_validator
+from pydantic import ConfigDict, StringConstraints, ValidationInfo, field_validator
 
 from base.schemas.assistant import names
 
@@ -89,6 +89,8 @@ class Page(Schema, Generic[T]):
 
 class ConversationRefIn(Schema):
     """A conversation by its ``id`` or by its number or customer's name (``conversation``); the id wins."""
+
+    model_config = ConfigDict(json_schema_extra={"examples": [{"conversation": "600 111 222"}]})
 
     id: UUID | None = Field(
         None, title=CONVERSATION, description="The conversation's id.", json_schema_extra=A_CONVERSATION

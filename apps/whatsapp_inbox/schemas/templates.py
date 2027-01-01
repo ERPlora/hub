@@ -7,7 +7,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
-from pydantic import StringConstraints, ValidationInfo, field_validator
+from pydantic import ConfigDict, StringConstraints, ValidationInfo, field_validator
 
 from apps.whatsapp_inbox.models.templates import NAMED_VARIABLE
 from apps.whatsapp_inbox.schemas.fields import A_SAMPLE, A_TEMPLATE, TEMPLATE, Page, PageIn, _text
@@ -148,6 +148,21 @@ class TemplateWriteIn(Schema):
 
 
 class TemplateCreateIn(TemplateWriteIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "name": "booking_reminder",
+                    "language": "en",
+                    "category": "UTILITY",
+                    "body": "Hi {{1}}, we expect you on {{2}}.",
+                    "body_examples": ["Ana", "Friday at 21:00"],
+                    "submit_key": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c09",
+                },
+            ],
+        }
+    )
+
     name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=512)] = Field(
         description="Its name at Meta: lowercase letters, numbers and underscores (recordatorio_cita); it never changes."
     )
@@ -171,6 +186,20 @@ class TemplateCreateIn(TemplateWriteIn):
 
 
 class TemplateUpdateIn(TemplateWriteIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01",
+                    "category": "UTILITY",
+                    "body": "Hi {{1}}, we expect you on {{2}}. Reply to change it.",
+                    "body_examples": ["Ana", "Friday at 21:00"],
+                    "submit_key": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c09",
+                },
+            ],
+        }
+    )
+
     id: UUID = Field(
         title=TEMPLATE,
         description="The template's id in the Hub; its name and language do not change.",
@@ -179,6 +208,8 @@ class TemplateUpdateIn(TemplateWriteIn):
 
 
 class TemplateRefIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01"}]})
+
     id: UUID = Field(title=TEMPLATE, description="The template's id in the Hub.", json_schema_extra=A_TEMPLATE)
 
 
@@ -201,6 +232,8 @@ class TemplateDraftOut(Schema):
 
 
 class TemplateListIn(PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"status": "APPROVED", "language": "es"}]})
+
     search: _text(120) | None = Field(None, description="Part of the template's name.")
     status: TemplateStatus | None = Field(
         None, description="Only templates in this state at Meta (APPROVED to send)."
@@ -233,7 +266,10 @@ class TemplateOut(Schema):
     category: TemplateCategory = Field(
         description="UTILITY, MARKETING or AUTHENTICATION."
     )
-    status: TemplateStatus = Field(description="What Meta says of it (DRAFT: Meta never had it).")
+    status: TemplateStatus = Field(
+        description="What Meta says of it: APPROVED (can be sent), PENDING (in review), REJECTED, PAUSED or DISABLED (by Meta), "
+        "DELETED, or DRAFT (Meta never had it)."
+    )
     header_format: HeaderFormat = Field(
         description="Its header: none, TEXT, IMAGE, VIDEO or DOCUMENT (a file), or LOCATION (made in WhatsApp Manager)."
     )
@@ -249,7 +285,7 @@ class TemplateOut(Schema):
     variables: int = Field(description="How many variables it takes.")
     rejected_reason: str = Field(description="Meta's reason when it rejected it.")
     meta_id: str = Field(description="Meta's id; empty while Meta never had it.")
-    synced_at: datetime | None = Field(description="When erplora.com last reported it.")
+    synced_at: datetime | None = Field(description="The instant (with its UTC offset) erplora.com last reported it.")
     draft: TemplateDraftOut | None = Field(description="An edit waiting to reach Meta; the template above is what Meta has.")
     submit_state: SubmitState = Field(description="Its hand-over to Meta: queued, sending (to retry) or failed (fix it).")
     submit_error_code: str = Field(description="Why the last hand-over or deletion did not end well.")

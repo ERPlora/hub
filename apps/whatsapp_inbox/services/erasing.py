@@ -149,6 +149,9 @@ def record_erasure(ctx: OperationContext, data: RecordErasureIn) -> dict:
     },
 )
 def erase(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """Erases all the WhatsApp data of a number at the person's request (GDPR), here and at erplora.com. The number,
+    the name and every text, attachment and note of the conversation go. It cannot be undone; if they write again, a
+    new conversation starts."""
     conversation = find_conversation(
         ctx, data.id, data.conversation, lock=True, live=data.id is None
     )

@@ -180,6 +180,11 @@ def _target(ctx: OperationContext, data: SendIn) -> tuple[Conversation | None, s
     },
 )
 def send_message(ctx: OperationContext, data: SendIn) -> dict:
+    """Sends a WhatsApp message to a customer, in a conversation or to a number: free text only within 24 hours of
+    their last message, otherwise a template. The template is an approved one, with its variables; marketing ones go
+    only to customers who consented. client_message_id is new for each message and the same on a retry, so it goes
+    out once. It really goes out. The answer says queued: whether it was delivered and read is in
+    whatsapp_inbox.message.list."""
     already = kept_before(
         ctx, data.client_message_id, data.text, data.template, lambda text: signed(ctx, whatsapp_text(text))
     )
@@ -329,6 +334,8 @@ def _keep_message(
     },
 )
 def retry_message(ctx: OperationContext, data: MessageRefIn) -> dict:
+    """Sends again a WhatsApp message that has not left (queued or sending), with the same key: the customer never
+    gets it twice. One that failed is not sent again: a new one is written."""
     message = (
         Message.objects.select_for_update(of=("self",))
         .select_related("sent_by")
@@ -398,6 +405,10 @@ def _in_language(ctx: OperationContext, data: NotifyIn) -> NotifyIn:
     },
 )
 def notify(ctx: OperationContext, data: NotifyIn) -> dict:
+    """Tells a customer something by WhatsApp, such as a booking confirmed, only if that exact international number
+    already has a live conversation. It never starts a new one. Within 24 hours of the customer's last message the
+    text goes as it is; later, the approved template given. To answer or to write first to somebody, use
+    whatsapp_inbox.message.send."""
     key = data.client_message_id or uuid7()
     already = kept_before(ctx, data.client_message_id, data.text, data.template)
     if already is not None:
