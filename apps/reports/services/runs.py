@@ -22,7 +22,16 @@ from live.operations import get, operation
 from apps.reports import assistant, periods, runner, sources, titles, writer
 from apps.reports.models import Report
 from apps.reports.queries import BLOCK_NOT_FOUND, find_block, find_report
-from apps.reports.schemas import MAX_SOURCES, BlockOut, BlockRefIn, BlockRunIn, BlockRunOut, RunnerErrorOut, SourceIn
+from apps.reports.schemas import (
+    MAX_SOURCES,
+    BlockOut,
+    BlockRefIn,
+    BlockRunIn,
+    BlockRunOut,
+    PeriodIn,
+    RunnerErrorOut,
+    SourceIn,
+)
 from base import operations as platform
 from base import outbound
 from base.assistant import once
@@ -83,11 +92,12 @@ def run_block(ctx: OperationContext, data: BlockRunIn) -> dict:
     """A block asked for in words (new, or changed when ``block_id`` comes), its code written on the Hub's side,
     calculated and kept, with what the assistant hears of it (``told``): its outputs, or why it failed. Asked from the
     chat (``for_call``), writing its code counts in the message the chat already spent."""
+    period, named = outbound.apart(_period_of, ctx, data)
     ready = outbound.apart(_ready_to_ask, ctx, data)
     code, outcome = _written(ctx, data, ready)
     record = {"report_id": data.report_id, "block_id": data.block_id, "asked": _asked(data, ready, code), "outcome": outcome}
     block = outbound.apart(_keep, ctx, record)
-    return {**block, "told": assistant.told(block)}
+    return {**block, "report_period": period, "told": assistant.told(block, period if named else None)}
 
 
 @operation(
@@ -107,6 +117,20 @@ def recalculate_block(ctx: OperationContext, data: BlockRefIn) -> dict:
     code, report_id, ready = outbound.apart(_ready_again, ctx, data.id)
     outcome = _calculate(ready, code)
     return outbound.apart(_keep, ctx, {"report_id": report_id, "block_id": data.id, "outcome": outcome})
+
+
+def _period_of(ctx: OperationContext, data: BlockRunIn) -> tuple[PeriodIn, bool]:
+    """The period the block counts, and whether the request named another than the report's: that one becomes the
+    report's (``reports.report.set_period``), for every block, before the block's data is read."""
+    report = find_report(hub_user_of(ctx), data.report_id)
+    own = PeriodIn(period=report.period, period_from=report.period_from, period_to=report.period_to)
+    if data.period is None or data.period == own:
+        return own, False
+    if data.block_id is not None and not report.blocks.filter(pk=data.block_id).exists():
+        raise NotFound(BLOCK_NOT_FOUND)
+    op = get("reports.report.set_period")
+    op(ctx, op.input.model_validate({"id": data.report_id, **data.period.model_dump()}))
+    return data.period, True
 
 
 def _ready_to_ask(ctx: OperationContext, data: BlockRunIn) -> _Ready:

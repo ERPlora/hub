@@ -10,7 +10,7 @@ from live.assistant.tools import description
 from live.context import OperationContext
 from live.operations import registry
 
-from apps.reports import assistant
+from apps.reports import assistant, periods
 from apps.reports.models import Report
 from base.assistant import page_tools
 from base.schemas.assistant import AssistantPageToolIn
@@ -97,6 +97,29 @@ def test_a_new_block_is_titled_without_a_period_because_the_report_s_period_chan
     ) in run["description"]
     request = run["parameters"]["properties"]["request"]["description"]
     assert "as its title, without naming a period" in request
+
+
+def test_a_period_the_person_names_is_sent_apart_and_becomes_the_reports_for_every_block():
+    """«¿Cuánto vendimos en diciembre?» in a report on «This month» counted the sales of this month under the title
+    «Ventas de diciembre de 2026»: the period a question names goes apart, and the Hub makes it the report's."""
+    run = tools()["run_block"]
+    assert (
+        "- `period`: only when the person names a period (last month, December, last year, all time): that one, a month "
+        "or a year by its name as `custom` with its first and last day; the report's period becomes it, for every block."
+    ) in run["description"]
+    assert "period" not in run["parameters"]["required"]
+    named = run["parameters"]["$defs"]["PeriodIn"]["properties"]
+    assert {"last_month", "last_year", "custom", ""} <= set(named["period"]["enum"])
+    assert set(named) == {"period", "period_from", "period_to"}
+
+
+def test_the_notebook_tells_the_date_of_today_to_name_a_month_or_a_year_by_its_name(monkeypatch):
+    """On the 1st of January, «December» is of last year."""
+    monkeypatch.setattr(periods, "now", lambda: dt.datetime(2027, 1, 1, 11, 0, tzinfo=dt.UTC))
+    this_month = tools(report=Report.objects.create(period="this_month"))["run_block"]["description"]
+    assert "Today is 2027-01-01. Its period is this_month, from 2027-01-01 to 2027-01-01." in this_month
+    all_time = tools(report=Report.objects.create(period=""))["run_block"]["description"]
+    assert all_time.endswith("\n\nToday is 2027-01-01. Its period is all time.")
 
 
 def test_a_comparison_names_every_kind_of_data_it_compares_and_a_change_adds_the_data_it_asks_for():

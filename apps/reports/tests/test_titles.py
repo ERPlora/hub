@@ -30,6 +30,26 @@ from apps.reports.titles import without_period
         ("Sales last week", "Sales"),
         # The menu of the day is a thing the business sells, not a period: only «de hoy» goes.
         ("Ventas del menú del día de hoy", "Ventas del menú del día"),
+        # A month or a year by its name, as the chat titled «¿Cuánto vendimos en diciembre?» and «… el año pasado?»
+        # on the 1st of January over the figures of that day.
+        ("Ventas de diciembre de 2026", "Ventas"),
+        ("Ventas de diciembre", "Ventas"),
+        ("Ventas 2026", "Ventas"),
+        ("Gastos 2026", "Gastos"),
+        ("Gastos de 2026", "Gastos"),
+        ("Ventas del año 2026", "Ventas"),
+        ("Ventas por mes de 2026", "Ventas por mes"),
+        ("¿Cuánto vendimos en diciembre?", "¿Cuánto vendimos?"),
+        ("Ventas del 25 de diciembre", "Ventas"),
+        ("Ventas del 25 de diciembre de 2026", "Ventas"),
+        ("Ventas en enero 2027", "Ventas"),
+        ("Sales in December 2026", "Sales"),
+        ("Sales for December", "Sales"),
+        ("December sales", "Sales"),
+        ("December's sales", "Sales"),
+        ("Sales on December 25, 2026", "Sales"),
+        ("Expenses in 2026", "Expenses"),
+        ("2026 sales", "Sales"),
     ],
 )
 def test_a_new_block_s_title_leaves_out_the_period_it_names(asked, kept):
@@ -47,13 +67,20 @@ def test_a_new_block_s_title_leaves_out_the_period_it_names(asked, kept):
         "Ventas por mes",
         "Sales by hour of the day",
         "Sales by day of the week",
-        "Ventas de diciembre",
         "Ventas del menú del día",
         "Platos del día más vendidos",
         "Sales of the dish of the day",
         # Two periods are a comparison, which only reads as it was asked.
         "Ventas de este mes frente al mes pasado",
         "This month against last month",
+        "Ventas de noviembre frente a diciembre",
+        "Ventas de 2025 y 2026",
+        "Sales from November to December",
+        # A number or a word that is no month nor year.
+        "Top 10 productos",
+        "Ventas de salsa mayo",
+        "Sales that may grow",
+        "Mesa 12",
         # Nothing but the period.
         "Este mes",
     ],
