@@ -58,24 +58,6 @@ def _sample_bytes(data: TemplateSampleUploadIn) -> tuple[bytes, str]:
     input=TemplateSampleUploadIn,
     output=TemplateSampleOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "use this photo as a WhatsApp template header",
-                "upload this PDF for the template's header",
-                "keep this video for the header of the template",
-            ),
-            "es": (
-                "esta foto es para la cabecera de la plantilla de WhatsApp",
-                "sube este PDF para la cabecera de la plantilla",
-                "quiero este vídeo arriba en la plantilla de WhatsApp",
-            ),
-        },
-        "description": "Keeps the file of a WhatsApp template's header the person attached (a JPEG or PNG photo up "
-        "to 5 MB, an MP4 video up to 16 MB or a PDF up to 25 MB) and answers its id, to give as header_sample when "
-        "creating or changing the template: Meta reviews the template with it.",
-        "risk": "normal",
-    },
 )
 def upload_sample(ctx: OperationContext, data: TemplateSampleUploadIn) -> dict:
     """Keeps the file of a WhatsApp template's header and answers its id, to give as header_sample when creating or

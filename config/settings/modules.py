@@ -134,5 +134,4 @@ LIVE_ASSISTANT_ASKS_REQUIRED = (
     "modifier",
     "online_booking",
     "online_order",
-    "whatsapp_inbox",
 )

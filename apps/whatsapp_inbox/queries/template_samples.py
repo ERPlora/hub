@@ -33,22 +33,6 @@ def sample_out(sample: TemplateSample | None) -> dict | None:
     input=TemplateSampleRefIn,
     output=TemplateSampleOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which file is the header of that template?",
-                "is the template's header a photo, a video or a PDF?",
-                "how big is the header file I uploaded?",
-            ),
-            "es": (
-                "¿qué archivo lleva de cabecera la plantilla?",
-                "¿la cabecera de la plantilla es una foto, un vídeo o un PDF?",
-                "¿cuánto pesa el archivo de cabecera que subí?",
-            ),
-        },
-        "description": "One file of a WhatsApp template's header by its id (the one whatsapp_inbox.template_sample."
-        "upload answered): its name, whether it is a photo, a video or a document, and its size."
-    },
 )
 def template_sample_detail(ctx: OperationContext, data: TemplateSampleRefIn) -> dict:
     """The file of a template's header, by the id its upload answered: its name, its type and its size."""
