@@ -7,7 +7,7 @@ import { afterEach, describe } from 'vitest';
 import { EMPLOYEE, type MountOptions, mountReservation, page } from '../__tests__/mount-reservation';
 import { dayOut, reservationRow, settingsOut } from '../__tests__/rows';
 import ReservationFormModal from '../components/ReservationFormModal.vue';
-import type { ReservationDetailOut, ReservationOut } from '../operations/reservations';
+import type { ReservationDetailOut, ReservationOut } from '../../../../frontend/generated/operation-types/reservation';
 import ReservationsPage from './ReservationsPage.vue';
 import { itOpensItsRecordAtItsAddress } from '../../../../frontend/testing/record-window';
 

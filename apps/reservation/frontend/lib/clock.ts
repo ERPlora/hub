@@ -4,6 +4,8 @@
 // `useWallNow`, in the business's zone (the settings bring it). Pages never format by hand: they call these.
 import { formatTimeOfDay } from '@erplora/ui/components';
 
+import type { TimeSlotOut } from '../../../../frontend/generated/operation-types/reservation';
+
 const formats = new Map<string, Intl.DateTimeFormat>();
 
 function formatIn(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
@@ -31,8 +33,8 @@ export function addDays(day: string, count: number): string {
 }
 
 /** 0 = Monday … 6 = Sunday, as the slots count the week. */
-export function weekdayOf(day: string): number {
-  return (asUtc(day).getUTCDay() + 6) % 7;
+export function weekdayOf(day: string): TimeSlotOut['day_of_week'] {
+  return ((asUtc(day).getUTCDay() + 6) % 7) as TimeSlotOut['day_of_week'];
 }
 
 /** «Thursday, October 15» / «jueves, 15 de octubre»: a day inside a sentence, cased as the language writes it. */

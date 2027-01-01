@@ -6,8 +6,7 @@
 import { isoTime, type StatusPillTone } from '@erplora/ui/components';
 
 import type { Translate } from '../composables/useT';
-import type { DayOut, SlotLoadOut, SpanOut } from '../operations/availability';
-import type { ReservationOut, ReservationStatus } from '../operations/reservations';
+import type { DayOut, ReservationOut, SlotLoadOut, SpanOut } from '../../../../frontend/generated/operation-types/reservation';
 
 export type RowAction = 'confirm' | 'seat' | 'complete' | 'cancel' | 'no_show' | 'edit' | 'delete';
 
@@ -27,7 +26,7 @@ export function allows(action: RowAction, status: string): boolean {
   return from === null || from.includes(status);
 }
 
-const TONES: Record<ReservationStatus, StatusPillTone> = {
+const TONES: Record<ReservationOut['status'], StatusPillTone> = {
   pending: 'warning',
   confirmed: 'info',
   seated: 'success',
@@ -37,7 +36,7 @@ const TONES: Record<ReservationStatus, StatusPillTone> = {
 };
 
 export function statusTone(status: string): StatusPillTone {
-  return TONES[status as ReservationStatus] ?? 'neutral';
+  return TONES[status as ReservationOut['status']] ?? 'neutral';
 }
 
 /** The reason the book's own release leaves (services.py `UNCONFIRMED`): the screen translates it. */
