@@ -499,6 +499,8 @@ NOT_DRAWN = {
     "schedule.week.set_days:days",
     "staff.schedule.create:days",
     "staff.schedule.update:days",
+    "staff.member.create:field_values",
+    "staff.member.update:field_values",
     "tax.rule.bulk_create:rules",
 }
 

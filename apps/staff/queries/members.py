@@ -1,6 +1,8 @@
 """The directory, a record, a person's own, the pay sheet and the staff figures (STAFF-F08, F09, F20, F21, F23)."""
 
 
+from uuid import UUID
+
 from django.db.models import Count, Q, QuerySet, Value
 from django.db.models.functions import Concat
 from live.context import OperationContext
@@ -25,6 +27,8 @@ from apps.staff.schemas.members import (
 )
 from base.ordering import list_order_for
 from base.permissions import require_any
+from base.queries.custom_field_lists import narrowed, saying, with_values
+from base.queries.custom_fields import shown_on
 from base.sensitive import VIEW_TEAM_CONTACT
 from base.text_search import contains_text
 
@@ -89,22 +93,25 @@ CONTACT_SEARCH = ("email", "phone")
 )
 def list_members(ctx: OperationContext, params: MemberListIn) -> dict:
     """The directory with the old table's filters and sorts; its hourly rate only to whoever sees the pay (STAFF-F09)."""
-    members = filter_members(live_members(), params, contact=ctx.has(VIEW_TEAM_CONTACT))
-    return _page(members.order_by(*list_order_for(params.sort, columns=MEMBER_ORDER, nulls_last=True)), params)
+    members = filter_members(ctx, live_members(), params)
+    found = _page(members.order_by(*list_order_for(params.sort, columns=MEMBER_ORDER, nulls_last=True)), params)
+    with_values(ctx, Member, found["rows"])
+    return found
 
 
-def filter_members(members: QuerySet[Member], params: MemberListIn, *, contact: bool) -> QuerySet[Member]:
+def filter_members(ctx: OperationContext, members: QuerySet[Member], params: MemberListIn) -> QuerySet[Member]:
     """The directory's search and filters, shared by the pay sheet so both give the same rows. The search looks into
-    the email and the phone only when ``contact``: the caller sees the team's contact details."""
+    the email and the phone, and into the custom fields, only for whoever sees each."""
     members = members.annotate(search_name=Concat("first_name", Value(" "), "last_name"))
     if params.search:
-        columns = MEMBER_SEARCH + (CONTACT_SEARCH if contact else ())
-        members = members.filter(contains_text(params.search, *columns))
+        columns = MEMBER_SEARCH + (CONTACT_SEARCH if ctx.has(VIEW_TEAM_CONTACT) else ())
+        members = members.filter(contains_text(params.search, *columns) | saying(ctx, Member, params.search))
     for column in MEMBER_TEXT_FILTERS:
         if getattr(params, column):
             members = members.filter(contains_text(getattr(params, column), column))
     given = {name: getattr(params, name) for name in MEMBER_FILTERS}
-    return members.filter(**{MEMBER_FILTERS[name]: value for name, value in given.items() if value not in NO_FILTER})
+    members = members.filter(**{MEMBER_FILTERS[name]: value for name, value in given.items() if value not in NO_FILTER})
+    return narrowed(ctx, members, params.field_filters)
 
 
 @operation(
@@ -131,7 +138,18 @@ def filter_members(members: QuerySet[Member], params: MemberListIn, *, contact: 
     },
 )
 def member_detail(ctx: OperationContext, data: MemberDetailIn) -> Member:
-    return resolve_member(data.id, data.member)
+    return with_fields(ctx, resolve_member(data.id, data.member))
+
+
+def with_fields(ctx: OperationContext, member: Member) -> Member:
+    """``member`` with its ``custom_fields`` (a ``MemberDetailOut``)."""
+    member.custom_fields = shown_on(ctx, member)
+    return member
+
+
+def load_detail(ctx: OperationContext, member_id: UUID) -> Member:
+    """A live record as a ``MemberDetailOut``; services returns it after a write."""
+    return with_fields(ctx, resolve_member(member_id, None))
 
 
 #: Who changes, deactivates or ends a record, and who creates a person's schedule or time off: what the reads of the
@@ -253,7 +271,7 @@ def current_record(ctx: OperationContext, data: CurrentMemberIn) -> dict:
 def compensation(ctx: OperationContext, params: CompensationListIn) -> dict:
     """Pay and HR notes of each record, with both ids a person's sales can carry (STAFF-F21). Same
     filters, sort and pages as the directory: a screen reads the pay of exactly the rows it shows."""
-    members = filter_members(live_members(), params, contact=ctx.has(VIEW_TEAM_CONTACT))
+    members = filter_members(ctx, live_members(), params)
     if params.id:
         members = members.filter(pk=params.id)
     return _page(members.order_by(*list_order_for(params.sort, columns=MEMBER_ORDER, nulls_last=True)), params)
