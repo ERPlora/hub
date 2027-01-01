@@ -175,7 +175,7 @@ class LastRunOut(Schema):
 class FixedByAppOut(Schema):
     """What its app fixes today on an automation built from one of its recipes, which is not taken off from the
     automation: the data its «Only when…» has a condition on while it starts on ``event``, and, by step id
-    and tool, the fixed data of its «Ask the assistant» steps. Another value of the owner's goes; leaving one out is
+    and tool, the fixed data of its «Ask the agent» steps. Another value of the owner's goes; leaving one out is
     refused (``flow.recipe_fixed``)."""
 
     app: str = Field(description="The app whose recipe it was built from, by its id (`appointment`).")

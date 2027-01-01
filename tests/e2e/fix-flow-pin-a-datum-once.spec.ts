@@ -1,5 +1,5 @@
 // flow: FLOW-F37
-// «Fix a datum» of «Ask the assistant» offers each datum of each tool once and by its own name: a record a tool takes
+// «Fix a datum» of «Ask the agent» offers each datum of each tool once and by its own name: a record a tool takes
 // by its id or by its words (the customer of «Cancel an appointment», the services and the professional of «Look for
 // free times») is one entry, named by its words, checked over the whole catalog of this business and on the screen, in
 // Spanish, at the three sizes. Inserting the id a step before found keeps the customer by their id, still read as

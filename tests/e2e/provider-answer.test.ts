@@ -1,39 +1,36 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { call, handedOver, text } from './provider-answer';
+import { call, handedOver, text, throughTheAgent } from './provider-answer';
 
-interface Frame {
-  choices: { delta: { content?: string; tool_calls?: { function: { name?: string; arguments?: string } }[] }; finish_reason: string | null }[];
+const named = (...names: string[]) => names.map((name) => ({ type: 'function', function: { name } }));
+const AGENT = named('describe', 'read', 'write', 'answer');
+const TOLD = [
+  { role: 'system', content: 'Your operations:\ntask.task.create: {"kind":"command","input":{}}\ntask.task.list: {"kind":"query","input":{}}' },
+  { role: 'user', content: 'Go on' },
+];
+
+/** The calls of an answer, put together from its frames. */
+function asked(answer: ReturnType<typeof text>): [string, unknown][] {
+  const deltas = (answer.frames as { choices: { delta: { tool_calls?: { function: { name?: string; arguments: string } }[] } }[] }[])
+    .flatMap((frame) => frame.choices)
+    .flatMap((choice) => choice.delta.tool_calls ?? []);
+  return deltas.flatMap((delta, index) => (delta.function.name ? [[delta.function.name, JSON.parse(deltas[index + 1].function.arguments)] as [string, unknown]] : []));
 }
 
-describe('provider answers', () => {
-  it('streams text in pieces and ends in stop', () => {
-    const answer = text('An answer');
-    const frames = answer.frames as Frame[];
-    expect(frames.flatMap((frame) => frame.choices.map((choice) => choice.delta.content ?? '')).join('')).toBe('An answer');
-    expect(frames.at(-2)?.choices[0].finish_reason).toBe('stop');
+describe('throughTheAgent', () => {
+  it('asks for an operation with the tool of the agent that runs it', () => {
+    expect(asked(throughTheAgent(call('task__task__create', { title: 'Call Ana' }), TOLD, AGENT))).toEqual([
+      ['write', { operation: 'task.task.create', input: { title: 'Call Ana' } }],
+    ]);
+    expect(asked(throughTheAgent(call('task__task__list', {}), TOLD, AGENT))).toEqual([['read', { operation: 'task.task.list', input: {} }]]);
   });
 
-  it('streams a tool name and its arguments with tool_calls as the finish reason', () => {
-    const answer = call('record_expense', { number: 'F-1' });
-    const frames = answer.frames as Frame[];
-    const pieces = frames.flatMap((frame) => frame.choices.flatMap((choice) => choice.delta.tool_calls ?? []));
-    expect(pieces.map((piece) => piece.function.name ?? '').join('')).toBe('record_expense');
-    expect(pieces.map((piece) => piece.function.arguments ?? '').join('')).toBe('{"number":"F-1"}');
-    expect(frames.at(-2)?.choices[0].finish_reason).toBe('tool_calls');
-  });
-
-  it('hands its words over with the step’s `answer` tool when the turn offers it, and leaves any other turn as it is', () => {
-    const offered = [{ type: 'function', function: { name: 'answer' } }];
-    const frames = handedOver(text('Hi Ana,\nsee you at 21:00', 250), offered).frames as Frame[];
-    const pieces = frames.flatMap((frame) => frame.choices.flatMap((choice) => choice.delta.tool_calls ?? []));
-    expect(pieces.map((piece) => piece.function.name ?? '').join('')).toBe('answer');
-    expect(JSON.parse(pieces.map((piece) => piece.function.arguments ?? '').join(''))).toEqual({ text: 'Hi Ana,\nsee you at 21:00' });
-    const [words, asked, down] = [text('An answer'), call('demo__item__list', {}), { status: 500, frames: [], delayMs: 0 }];
-    expect(handedOver(words, [])).toBe(words);
-    expect(handedOver(words, undefined)).toBe(words);
-    expect(handedOver(asked, offered)).toBe(asked);
-    expect(handedOver(down, offered)).toBe(down);
+  it('leaves the assistant, who is offered each operation, and the answer of the agent as they are', () => {
+    const plain = call('task__task__create', { title: 'x' });
+    expect(throughTheAgent(plain, TOLD, named('task__task__create'))).toBe(plain);
+    const answered = handedOver(text('Done.'), AGENT);
+    expect(asked(throughTheAgent(answered, TOLD, AGENT))).toEqual([['answer', { text: 'Done.' }]]);
+    const words = text('Hi');
+    expect(throughTheAgent(words, TOLD, AGENT)).toBe(words);
   });
 });

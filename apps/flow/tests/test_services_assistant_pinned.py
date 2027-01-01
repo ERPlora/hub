@@ -1,4 +1,4 @@
-"""Fixed data of an «Ask the assistant» step (WORKBOOK FLOW-F37, FLOW-F38, FLOW-F29).
+"""Fixed data of an «Ask the agent» step (WORKBOOK FLOW-F37, FLOW-F38, FLOW-F29).
 
 A step's tool may get data the automation fixes (``pinned``: ``{tool: {input: value}}``), filled in when it runs with
 the same data as the prompt: the assistant never sees them and cannot change nor leave them out — what it sends for
@@ -20,10 +20,10 @@ import pytest
 from live.context import system_context
 from live.errors import InvalidPayload
 
-from base.ai import once
+from apps.agent import gateway as doors
 from apps.flow.models import Flow, FlowRun, Question
 from apps.flow.queries.reads import TURN
-from base.tests.assistant_turns import said, wants
+from base.tests.agent_turns import said, told_operations, wants
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
 from .conftest import A, CHAT, HUB_DB, NOON, ctx_for, make_flow, run
@@ -43,7 +43,7 @@ THEIRS = {CANCEL: {"on_behalf_of": "input.customer"}, UPDATE: {"on_behalf_of": "
 
 @pytest.fixture(autouse=True)
 def no_pauses(monkeypatch):
-    monkeypatch.setattr(once, "PAUSES", (0, 0))
+    monkeypatch.setattr(doors, "PAUSES", (0, 0))
 
 
 @pytest.fixture
@@ -182,12 +182,12 @@ def test_the_fixed_datum_under_another_name_or_inside_another_one_changes_nothin
 def test_the_fixed_datum_is_left_out_of_what_the_assistant_is_offered(gateway, worker, guests):
     asked(worker, gateway, guests, assistant(tools=[CANCEL, UPDATE], pinned={CANCEL: THEIRS[CANCEL]}), {"id": str(guests["hers"].id)})
     first = gateway.sent(CHAT)[0]
-    offered = {tool["name"]: tool["parameters"] for tool in first.body["tools"]}
-    assert "on_behalf_of" not in offered["reservation__reservation__cancel"]["properties"]
-    assert "on_behalf_of" not in offered["reservation__reservation__cancel"].get("required", [])
-    assert "id" in offered["reservation__reservation__cancel"]["properties"]
-    # A tool with nothing fixed is offered whole.
-    assert "on_behalf_of" in offered["reservation__reservation__update"]["properties"]
+    offered = {name: told["input"] for name, told in told_operations(first).items()}
+    assert "on_behalf_of" not in offered[CANCEL]["properties"]
+    assert "on_behalf_of" not in offered[CANCEL].get("required", [])
+    assert "id" in offered[CANCEL]["properties"]
+    # An operation with nothing fixed is offered whole.
+    assert "on_behalf_of" in offered[UPDATE]["properties"]
 
 
 def test_a_fixed_datum_is_filled_in_with_the_data_of_the_run_as_the_prompt_is(gateway, worker, guests):
@@ -256,7 +256,7 @@ def test_a_step_without_fixed_data_is_saved_as_before():
     [
         (
             {UPDATE: {"on_behalf_of": "input.customer"}},
-            "“Change a reservation” has fixed data but the assistant may not use it: add it to what it may "
+            "“Change a reservation” has fixed data but the agent may not use it: add it to what it may "
             "use or remove its fixed data.",
         ),
         (
@@ -292,7 +292,7 @@ def test_fixed_data_of_a_tool_it_may_not_use_is_not_saved_on_a_change_either():
     [
         ("steps.s2.id", "Step 1 reads “2. Find a customer by phone › Id”, which no earlier step leaves."),
         ("{{steps.s2.id}}", "Step 1 reads “2. Find a customer by phone › Id”, which no earlier step leaves."),
-        ("steps.s1.text", "Step 1 reads “1. Ask the assistant › Text”, which no earlier step leaves."),
+        ("steps.s1.text", "Step 1 reads “1. Ask the agent › Text”, which no earlier step leaves."),
         ("{{secret.KEY}}", "Step 1 reads “Secret “KEY””: a secret or the call's key only go in “Call another system”."),
     ],
 )

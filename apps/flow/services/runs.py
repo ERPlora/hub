@@ -19,12 +19,11 @@ from apps.flow.queries.reads import MANAGE, SYSTEM
 from apps.flow.queries.runs import RUN_NOT_FOUND, resume_problem, run_row
 from apps.flow.schemas.fields import DueIn, DueOut
 from apps.flow.schemas.runs import ReactIn, ReactOut, RunIn, RunOut, RunRefIn
-from base import outbound
 from base.business import business_zone
 from base.recovery import brought_back
 
 from .attempts import keep_attempt, run_before
-from .calls import _dispatcher
+from .calls import dispatch_later
 from .engine import StepFailed, _advance, _finish, _go_on, _log, _own, _start
 from .writes import DISABLED, _actor
 
@@ -198,7 +197,7 @@ def resume_due(ctx: OperationContext, data: DueIn) -> dict:
         .values("pk", "definition", "step_index")
     )
     for parked in stuck:
-        outbound.after_commit(_dispatcher(parked), ctx.scope, parked["pk"])
+        dispatch_later(ctx.scope, parked["pk"], parked)
         resumed += 1
     return {"count": resumed}
 

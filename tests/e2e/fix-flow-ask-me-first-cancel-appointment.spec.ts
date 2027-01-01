@@ -1,4 +1,4 @@
-// Cancelling an appointment with «Ask the assistant» and «Ask me first» (hub#634), end to end with its real dependencies:
+// Cancelling an appointment with «Ask the agent» and «Ask me first» (hub#634), end to end with its real dependencies:
 // the Hub of this stack, its SaaS's gateway and, behind it, the e2e's provider (assistant-provider.ts; the SaaS seeded
 // with it, README «El asistente»). A real appointment of a professional is booked; in the editor the step is given
 // «Cancel an appointment», which only «Ask me first» offers; saved, granted and run, the worker asks the assistant
@@ -15,7 +15,7 @@ import { A } from './stack';
 import { aMonday, salonCleanUp } from './appointment-helpers';
 import { emptyMonth } from './assistant-real';
 import { approve, saveGrantAndSwitchOn, signedIn } from './flow-helpers';
-import { providerSpec, runAndAsk, runFinishes } from './provider-helpers';
+import { agentSpec, runAndAsk, runFinishes } from './provider-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { post } from './service-helpers';
 import { pick } from './task-helpers';
@@ -41,7 +41,7 @@ function cleanUp(): void {
   emptyMonth();
 }
 
-providerSpec(cleanUp);
+agentSpec(cleanUp);
 
 /** A real appointment of a professional at 10:00 on `DAY`, through each app's own API: `DAY` open from 09:00 to 18:00. */
 async function booked(context: BrowserContext, stamp: string): Promise<{ id: string; customer: string }> {

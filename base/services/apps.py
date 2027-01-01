@@ -317,7 +317,7 @@ def _enable(ctx: OperationContext, data: AppChangeIn) -> dict:
 def _refuse_past_limit(ctx: OperationContext, hub: Hub | None, config: Any, current: dict) -> None:
     """One more app the business chooses at its plan's limit: 402 ``base.app_limit_reached``. Never one its country
     requires (VeriFactu in Spain): the plan's limit never keeps a business from what the law asks of it."""
-    if home.mandatory_apps.mandatory_in(config, hub.country if hub else ""):
+    if not activation.takes_a_place(config) or home.mandatory_apps.mandatory_in(config, hub.country if hub else ""):
         return
     limit = queries.apps.app_limit(hub)
     shown = {module.label for module in home.shown_modules.shown_modules(demo_hub=bool(hub and hub.is_demo))}

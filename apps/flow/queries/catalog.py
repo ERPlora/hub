@@ -15,7 +15,7 @@ from live.meta import LiveAppConfig, module_configs
 from live.operations import Operation, operation, registry
 
 from base import apps_on
-from base import assistant as hub_assistant
+from apps.agent import acting
 from apps.flow import phrasing
 from apps.flow.schemas.catalog import CatalogIn, CatalogOut
 from apps.flow.words import yes_no_words
@@ -23,7 +23,7 @@ from apps.flow.words import yes_no_words
 from .event_data import brought
 from .reads import VIEW
 
-#: What needs a person in front that an automation may still be granted, only for an «Ask the assistant» step that
+#: What needs a person in front that an automation may still be granted, only for an «Ask the agent» step that
 #: asks first: cancelling a booking a customer asks to cancel, done once someone who may cancel it says yes (Zapier's
 #: Human in the Loop and n8n's human review gate the step that cannot be undone; Fresha's AI Concierge cancels within
 #: the business's policy). Never what is done in person, money, fiscal records nor erasing.
@@ -146,22 +146,13 @@ def asks_first(op: Operation) -> bool:
     return op.name in ASK_FIRST and needs_a_person(op) and not in_person(op)
 
 
-def yes_permission(op: Operation) -> str | None:
-    """What a person needs to let an automation make ``op``'s change, granting it (FLOW-F12) or saying yes to it
-    (``ASK_FIRST``): its own permission or, when that one only reaches what is theirs, the one over everybody's that its
-    app names (``ai.yes_permission``, a key of the ``ai=`` dictionary).
-    The automation's change reaches anybody's (Appointments' ``is_own``), and the yes lends nothing."""
-    declared = op.ai.get("yes_permission") if isinstance(op.ai, dict) else None
-    return declared or op.permission
-
-
 def catalog_operations(scope: Scope) -> dict[str, Operation]:
     """What an automation may be granted and run: the grantable operations that do not need a person."""
     return {name: op for name, op in grantable_operations(scope).items() if not needs_a_person(op)}
 
 
 def ask_first_catalog(scope: Scope) -> dict[str, Operation]:
-    """What an «Ask the assistant» step that asks first may be granted and offered: the catalog and ``ASK_FIRST``."""
+    """What an «Ask the agent» step that asks first may be granted and offered: the catalog and ``ASK_FIRST``."""
     return {
         name: op
         for name, op in grantable_operations(scope).items()
@@ -170,7 +161,7 @@ def ask_first_catalog(scope: Scope) -> dict[str, Operation]:
 
 
 def asked_first(steps: list[dict]) -> set[str]:
-    """The tools of the steps that ask first («Ask me first», the default of «Ask the assistant»)."""
+    """The tools of the steps that ask first («Ask me first», the default of «Ask the agent»)."""
     return {
         str(name)
         for step in steps
@@ -425,6 +416,6 @@ def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> d
         "outputs": action_outputs(op),
         "output_choices": output_lists(op, phrasing.current()),
         "yes_no": yes_or_no(op),
-        "assistant": hub_assistant.tools.is_tool(op),
+        "assistant": acting.can(op.name),
         "ask_first": asks_first(op),
     }

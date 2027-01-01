@@ -12,7 +12,7 @@ from live.outbox import record_event
 
 from apps.flow import events
 from apps.flow.models import Flow, FlowRun, Question
-from apps.flow.queries.catalog import grantable_operations, needs_a_person, yes_permission
+from apps.flow.queries.catalog import grantable_operations, needs_a_person
 from apps.flow.queries.questions import (
     QUESTION_CLOSED,
     QUESTION_NOT_FOUND,
@@ -24,6 +24,7 @@ from apps.flow.queries.reads import ANSWER, SYSTEM, TURN
 from apps.flow.phrasing import action_label
 from apps.flow.schemas.fields import DueIn, DueOut
 from apps.flow.schemas.questions import AnsweredOut, AnswerIn
+from base.acting_alone import yes_permission
 from base.queries.people import acting_name
 
 from . import assistant_waiting

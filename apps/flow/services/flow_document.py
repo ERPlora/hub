@@ -47,7 +47,7 @@ def _apply_trigger(flow: Flow, trigger: Any) -> None:
 
 def _taken_off(ctx: OperationContext, flow: Flow, trigger: Any, steps: list[Any] | None) -> None:
     """Refuses, by field, a change that leaves out what its app fixes on ``flow`` (FLOW-F36): a condition of its «Only
-    when…» while it starts on the recipe's event, or a datum of an «Ask the assistant» step (or leaves it empty) while
+    when…» while it starts on the recipe's event, or a datum of an «Ask the agent» step (or leaves it empty) while
     that step may use its tool. Saved, it would come back on reading it without a word."""
     fixed = recipes.fixed_by_app(flow)
     if fixed is None:

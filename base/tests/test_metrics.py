@@ -32,7 +32,7 @@ from botocore.stub import Stubber
 from django.utils import timezone
 
 from base import metrics, visit_readings
-from base.metrics import FISCAL_NAMESPACE, HUBS_NAMESPACE, Emitter, FiscalBacklog, Metric, StuckActivations
+from base.metrics import FISCAL_NAMESPACE, HUBS_NAMESPACE, AgentBacklog, Emitter, FiscalBacklog, Metric, StuckActivations
 from base.tenancy.context import use_control
 from base.tenancy.tests import hubs
 from base.tests.test_visit_readings import Down
@@ -443,13 +443,14 @@ def test_the_cloudwatch_client_is_the_tasks_region_with_short_timeouts(monkeypat
     assert metrics.cloudwatch_client().meta.region_name == "eu-west-1"
 
 
-def test_the_measures_are_the_registrys_the_fiscal_backlog_and_the_stuck_apps():
+def test_the_measures_are_the_registrys_the_fiscal_backlog_the_stuck_apps_and_the_agents_turns():
     collectors = metrics.default_collectors()
 
     assert collectors[0] is metrics.registry_metrics
     assert isinstance(collectors[1], FiscalBacklog)
     assert isinstance(collectors[2], StuckActivations)
-    assert len(collectors) == 3
+    assert isinstance(collectors[3], AgentBacklog)
+    assert len(collectors) == 4
 
 
 # ── When a pass starts ──────────────────────────────────────────────────────────────────────────────────────────

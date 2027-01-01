@@ -122,5 +122,5 @@ class ChannelAdmin(admin.ModelAdmin):
 
 @admin.register(Settings)
 class SettingsAdmin(admin.ModelAdmin):
-    list_display = ("sign_messages", "updated_at", "updated_by")
+    list_display = ("sign_messages", "auto_reply", "updated_at", "updated_by")
     readonly_fields = ("id", "updated_at")

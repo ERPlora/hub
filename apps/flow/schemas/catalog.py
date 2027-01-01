@@ -125,10 +125,10 @@ class CatalogActionOut(Schema):
         default_factory=list,
         description="The `outputs` that are a yes or a no (`is_active`), compared with `true` or `false`.",
     )
-    assistant: bool = Field(False, description="Whether an AI step («Ask the assistant») may use it.")
+    assistant: bool = Field(False, description="Whether an «Ask the agent» step may use it.")
     ask_first: bool = Field(
         False,
-        description="Whether it needs a person's yes first: only an AI step with «Ask me first» may use it.",
+        description="Whether it needs a person's yes first: only an «Ask the agent» step with «Ask me first» may use it.",
     )
 
 

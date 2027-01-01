@@ -4,7 +4,7 @@
 // customer card it is joined to («View card», «Unlink») or Customers' own search to join one and
 // «Create card»; «Assigned to» (the team, for whoever may assign anybody) and «Assign to me», which never
 // takes it from somebody else; the status buttons Open / Pending / Closed; the live thread with its notes
-// («View earlier» follows 50 more), under the notice that the automatic answer is paused in it (F41); the composer; and «Erase this number's data» for owner and admin,
+// («View earlier» follows 50 more), under what waits for the team's yes in it (F22, F25) and the notice that the agent is paused in it (F41); the composer; and «Erase this number's data» for owner and admin,
 // asked first naming the number. Opening it leaves it read, and so does a message arriving while open.
 import {
   type ComboOption,
@@ -35,6 +35,7 @@ import type { ChannelOut } from '../operations/channel';
 import type { NoteOut } from '../operations/notes';
 import AutoReplyPaused from './AutoReplyPaused.vue';
 import MessageComposer from './MessageComposer.vue';
+import ProposalsWaiting from './ProposalsWaiting.vue';
 import ThreadView from './ThreadView.vue';
 
 const PAGE = 50;
@@ -281,6 +282,7 @@ async function removeNote(note: NoteOut): Promise<void> {
         {{ actionError.message }}
       </InlineFeedback>
 
+      <ProposalsWaiting :conversation-id="conversationId" />
       <AutoReplyPaused
         :until="conversation.auto_reply_paused_until"
         :pending="resumeAutoReply.pending.value"

@@ -130,7 +130,7 @@ class TestStepOut(Schema):
         [], description="The comparisons that do not hold: of a condition that stops here or an «Only if…» that skips it."
     )
     seconds: int | None = Field(None, description="Of a wait, how many seconds it waits.")
-    pinned: list[PinnedOut] = Field([], description="The data an AI step keeps fixed, action by action.")
+    pinned: list[PinnedOut] = Field([], description="The data an «Ask the agent» step keeps fixed, action by action.")
 
 
 class TestOut(Schema):
