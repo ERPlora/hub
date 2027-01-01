@@ -79,6 +79,7 @@ function filterParams(values: DataTableFilters): Partial<MemberListIn> {
 const {
   data: result,
   status,
+  pending,
   error,
   refresh,
 } = useLiveList(
@@ -242,7 +243,7 @@ async function deactivate(): Promise<void> {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('staff.members.entity.one'), many: $t('staff.members.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? error?.message : undefined"
       :addable="canAdd"
       :row-clickable="canChange"

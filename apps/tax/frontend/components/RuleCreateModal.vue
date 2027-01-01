@@ -173,7 +173,6 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-form', form, open);
           fill="outline"
           mode="md"
           :maxlength="6"
-          :debounce="300"
           autocapitalize="characters"
           :error-text="fieldErrors.region_code"
           :class="invalid(fieldErrors.region_code)"

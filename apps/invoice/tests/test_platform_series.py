@@ -175,7 +175,7 @@ def test_without_a_series_a_manual_invoice_takes_the_businesss_own_whatever_is_d
 
 
 @HUB_DB
-def test_every_way_of_issuing_by_hand_numbers_in_the_businesss_own_series(born, product, charge, today):
+def test_every_way_of_issuing_by_hand_numbers_in_the_businesss_own_series(born, product, charge):
     """The till's ticket and invoice, the full invoice of a ticket, a refund, a void, a rectification and a manual one."""
     product()
     sale = charge("own-0001")
@@ -203,10 +203,8 @@ def test_every_way_of_issuing_by_hand_numbers_in_the_businesss_own_series(born, 
         ("manual", "FACT"),
         ("rectification", "RECT"),
     }
-    assert {row.code: row.current_number for row in InvoiceSeries.objects.filter(year=today.year, code__in=CODES)} == {
-        "ERP": 0,
-        "ERPR": 0,
-    }
+    # erplora.com's series are of its invoice's year, not of the year the test runs in.
+    assert sorted(InvoiceSeries.objects.filter(code__in=CODES).values_list("code", "current_number")) == [("ERP", 0), ("ERPR", 0)]
 
 
 # ── The series themselves ─────────────────────────────────────────────────────────────────────────────────────────

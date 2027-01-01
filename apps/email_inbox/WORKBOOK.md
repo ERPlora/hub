@@ -590,13 +590,14 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. Debajo de cada correo salen sus adjuntos, con su nombre y su tamaño.
-2. Toca uno: el Hub lo pide al buzón en ese momento y lo abre en una pestaña nueva (en la app instalada, en el
-   navegador del dispositivo) o lo descarga si el navegador no sabe enseñarlo.
+2. Toca uno: el Hub lo pide al buzón en ese momento. Un PDF, un texto o una foto se abre encima de la conversación, en
+   el visor de Archivos, con su nombre arriba y **Descargar**, que lo guarda con ese nombre; cualquier otro adjunto se
+   descarga con su nombre (en la app instalada, en las descargas del dispositivo).
 Entra: el correo y el adjunto elegidos.
 Sale: nada cambia, ni en el Hub ni en el buzón.
 Si falla: si el correo ya no está en el buzón, «Este correo ya no está en el buzón.»; si el servidor no contesta, «No se
 ha podido traer el adjunto del buzón. Inténtalo de nuevo en unos minutos.».
-Implicados: ninguna otra app
+Implicados: BASE-F74
 
 ### EMAIL_INBOX-F11 Buscar, filtrar y ordenar las conversaciones
 Estado: hecho

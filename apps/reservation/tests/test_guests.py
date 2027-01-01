@@ -63,6 +63,7 @@ def test_a_guest_who_books_herself_by_whatsapp_with_only_her_phone_still_gets_he
 
 
 def test_the_check_before_the_card_finds_the_card_of_the_phone():
+    open_week()
     lucia = make_customer("Lucía Gómez", phone="+34600111222")
     answer = run(CHECK, {**BY_PHONE, "date": "2026-10-15", "time": "14:00", "party_size": 4}, employee())
     assert answer.id == lucia.id
@@ -75,6 +76,7 @@ def test_the_check_before_the_card_refuses_a_phone_no_card_has():
 
 
 def test_the_check_before_the_card_finds_the_customer_said_by_her_phone_or_refuses_one_nobody_is():
+    open_week()
     lucia = make_customer("Lucía Gómez", phone="+34600111222")
     said = {"customer": "600 111 222", "date": "2026-10-15", "time": "14:00", "party_size": 4}
     assert run(CHECK, said, employee()).id == lucia.id
@@ -84,7 +86,8 @@ def test_the_check_before_the_card_finds_the_customer_said_by_her_phone_or_refus
 
 
 def test_the_check_before_the_card_lets_a_named_guest_through_without_reading_a_card():
-    answer = run(CHECK, {"guest_name": "Ana", "date": "2026-10-15", "time": "14:00", "party_size": 4}, employee())
+    open_week()
+    answer = run(CHECK, {"guest_name": "Ana", "guest_phone": "600111222", "date": "2026-10-15", "time": "14:00", "party_size": 4}, employee())
     assert answer.id is None
 
 

@@ -142,7 +142,9 @@ class AppointmentOut(AppointmentRow):
         description="Its day ready to say, in the caller's language on the business's clock (e.g. martes, 5 de "
         "marzo de 2030)."
     )
-    start_time_label: str = Field(description="Its hour ready to say, 24-hour on the business's clock (e.g. 10:30).")
+    start_time_label: str = Field(
+        description="Its hour ready to say, in the caller's language on the business's clock (e.g. 10:30 AM, 10:30)."
+    )
     label: str = Field(
         description="The words a card names it by, in the caller's language: its customer, day, hour and professional."
     )
@@ -203,7 +205,7 @@ class NoticeOut(Schema):
     staff_name: str
     start: dt.datetime
     start_date_label: str = Field(description="Its day ready to say, in the caller's language.")
-    start_time_label: str = Field(description="Its hour ready to say, 24-hour on the business's clock.")
+    start_time_label: str = Field(description="Its hour ready to say, in the caller's language on the business's clock.")
 
 
 class NoticesOut(Schema):

@@ -22,10 +22,10 @@ const { t, locale } = useT();
 const business = useBusinessMoney();
 const tabs = useAppTabs('inventory');
 
-const { data: summary, status: summaryStatus, error: summaryError, refresh } = useLive('inventory.stock.get_summary', {});
+const { data: summary, status: summaryStatus, pending: summaryPending, error: summaryError, refresh } = useLive('inventory.stock.get_summary', {});
 
 const table = useServerTable<NonNullable<InputOf<'inventory.product.list_low_stock'>['sort']>>({ sort: 'stock', pageSize: 5 });
-const { data: lowStock, status: lowStatus, error: lowError } = useLiveList('inventory.product.list_low_stock', () => table.query.value, () => table.windows.value);
+const { data: lowStock, status: lowStatus, pending: lowPending, error: lowError } = useLiveList('inventory.product.list_low_stock', () => table.query.value, () => table.windows.value);
 
 const inactive = computed(() => summaryError.value?.code === 'app_inactive' || lowError.value?.code === 'app_inactive');
 const reconnecting = computed(() => summaryStatus.value === 'reconnecting' || lowStatus.value === 'reconnecting');
@@ -103,7 +103,7 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
       class="inventory-dashboard"
     >
       <p
-        v-if="!summary && summaryStatus === 'loading'"
+        v-if="!summary && summaryPending"
         class="inventory-dashboard__state"
         data-testid="inventory-dashboard-loading"
       >
@@ -158,7 +158,7 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
           :sort="table.sort.value"
           :sort-dir="table.dir.value"
           :columns="columns"
-          :loading="lowStatus === 'loading'"
+          :loading="lowPending"
           :error="lowStatus === 'error' ? lowError?.message : undefined"
           :empty-message="$t('inventory.dashboard.lowStockEmpty')"
           :labels="{ loadError: $t('inventory.dashboard.lowStockLoadError'), retry: $t('inventory.live.retry') }"

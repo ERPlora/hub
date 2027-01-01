@@ -3,7 +3,7 @@
 // and totals without what waits, and the total once everything waiting is accepted. A quote's customer and a whole
 // document the person attaches (INVOICE-F41) are proposed with it too, and what still waits is changed or taken off with
 // it by talking. Beside each message of the person the model hears what still waits and what they accepted or undid.
-import type { DraftLine } from '../components/lines';
+import { type DraftLine, rateText } from '../components/lines';
 import { centsFromAmount, formatMoney, type Money } from './format';
 import type { Changed } from './sheetProposalChanges';
 import { type BlockPlace, nameOf, type Proposal, type ProposedParty, type ProposedRows, sectionOf, withRows } from './sheetProposals';
@@ -181,7 +181,7 @@ function rowsSaid(proposed: ProposedRows, said: Said): RowSaid[] {
   return proposed.lines.map((line) => {
     if (line.kind !== 'item') return { kind: line.kind, description: line.description };
     const { kind, description, quantity } = line;
-    return { kind, description, quantity, price: money(centsFromAmount(line.price, said.money)), tax_rate: `${line.taxRate} %`, amount: money(bases.get(line.uid)) };
+    return { kind, description, quantity, price: money(centsFromAmount(line.price, said.money)), tax_rate: rateText(line, said.locale), amount: money(bases.get(line.uid)) };
   });
 }
 

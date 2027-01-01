@@ -16,6 +16,7 @@ import { managementOffered } from '../lib/management';
 import { roleName } from '../lib/people';
 import type { HubRoleRow } from '../operations/people';
 import NewRoleModal from './NewRoleModal.vue';
+import ReconnectingNotice from './ReconnectingNotice.vue';
 
 const { t, locale } = useBaseI18n();
 const session = useSession();
@@ -102,6 +103,7 @@ async function confirmDelete(): Promise<void> {
 
 <template>
   <section class="roles">
+    <ReconnectingNotice :status="status" />
     <header
       v-if="admin && membersUrl && offered"
       class="roles-head"

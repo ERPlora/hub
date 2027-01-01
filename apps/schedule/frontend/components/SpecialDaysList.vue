@@ -48,6 +48,7 @@ function filterParams(values: DataTableFilters): Partial<SpecialDayListIn> {
 const {
   data: result,
   status,
+  pending,
   error,
   refresh,
 } = useLiveList('schedule.special_day.list', () => ({ ...filterParams(filters.value), ...table.query.value }) as SpecialDayListIn, () => table.windows.value);
@@ -127,7 +128,7 @@ const tableLabels = computed<Partial<DataTableLabels>>(() => ({
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('schedule.specialDays.entity.one'), many: $t('schedule.specialDays.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :addable="canAdd"
       :row-clickable="canChange"

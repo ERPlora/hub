@@ -16,7 +16,7 @@ from live.errors import Conflict, NotFound
 from live.meta import Category, module_configs
 from live.operations import AI, INTERNAL, operation
 
-from base import activation, app_switch, business, entitlement, home, saas_store
+from base import activation, app_switch, business, entitlement, home, listing, saas_store
 from base.models.activation import AppActivation
 from base.models import Hub
 from base.permissions import ADMINISTER_HUB, VIEW_HOME
@@ -198,7 +198,7 @@ def find_app(said: str, *, demo: bool, language: str) -> Any:
             raise NotFound(str(APP_NOT_FOUND))
     if len(found) > 1:
         with translation.override(language):
-            names = ", ".join(sorted(str(config.verbose_name) for config in found))
+            names = ", ".join(listing.ordered(str(config.verbose_name) for config in found))
             raise Conflict(str(APP_AMBIGUOUS) % {"said": said.strip(), "names": names}, code="base.app_ambiguous")
     return found[0]
 

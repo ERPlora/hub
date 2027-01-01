@@ -1,4 +1,4 @@
-import { formatMoney, formatQuantity, type Money } from '@erplora/ui/components';
+import { formatMoney, formatPercent, formatQuantity, type Money } from '@erplora/ui/components';
 
 import type { BlockOut, ChartKind, Output } from '../operations';
 
@@ -23,8 +23,7 @@ export const CHART_ICONS: Record<ChartKind, string> = {
 export function figureText(output: FigureOutput, locale: string, money?: Money): string {
   if (output.value === null) return '—';
   if (output.format === 'currency') return formatMoney(Math.round(output.value * 10 ** (money?.decimals ?? 0)), locale, money);
-  const value = formatQuantity(output.value, locale);
-  return output.format === 'percent' ? `${value} %` : value;
+  return output.format === 'percent' ? formatPercent(output.value, locale) : formatQuantity(output.value, locale);
 }
 
 /** The values of a chart, written as a figure of its format is written. */

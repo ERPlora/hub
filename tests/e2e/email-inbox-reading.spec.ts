@@ -3,7 +3,8 @@
 // The email that arrives, in a hidden Chrome against the run's fake mail servers (email-inbox-helpers.ts), with the
 // worker's reading of the mailboxes played by the spec: a customer's email with a PDF lands in «Important», unread,
 // and a newsletter (List-Unsubscribe) in «Other», which is moved to «Important» this once; the conversation opens with
-// its text and its quoted part folded, and its PDF opens in a new tab; a reply leaves through the account's SMTP server
+// its text and its quoted part folded, and its PDF opens in the Hub's viewer under its name, downloaded under it, and in
+// no tab (a tab could only name it with a code); a reply leaves through the account's SMTP server
 // in the same thread (In-Reply-To, one «Re:», no Auto-Submitted); a reply sent from another mail program, read from
 // «Sent», says so; and an owner who sees no account reads «You have no access to any email account.» with «Go to
 // Settings». Each screen captured in the three sizes, in Spanish.
@@ -73,7 +74,7 @@ test('a customer’s email lands in «Important» and a newsletter in «Other»,
   await expect(contact(page, 'Cosmética')).toBeVisible();
 });
 
-test('the conversation opens with its quoted text folded, and its PDF opens in a new tab', async ({ browser }) => {
+test('the conversation opens with its quoted text folded, and its PDF opens in the viewer under its name', async ({ browser }) => {
   const { context, page } = await ownerAt(browser);
   await contact(page, 'Carmen').click();
   const opened = conversation(page);
@@ -83,10 +84,19 @@ test('the conversation opens with its quoted text folded, and its PDF opens in a
   await expect(folded).not.toHaveAttribute('open', '');
   await capturedAtSizes(page, 'email-inbox-conversation', FLOW_VIEWPORTS, () => expect(opened.locator('[data-testid=email-inbox-thread]')).toBeVisible());
 
-  const tab = context.waitForEvent('page');
+  const tabs = context.pages().length;
   await opened.locator('[data-testid^=email-inbox-file-]', { hasText: 'justificante.pdf' }).click();
-  const pdf = await tab;
-  await expect.poll(() => pdf.url(), { message: 'the PDF brought from the mailbox, in its tab' }).toMatch(/^blob:/);
+  const viewer = page.locator('[data-testid=file-preview]').filter({ visible: true });
+  await expect(viewer.locator('[data-testid=file-preview-title]')).toHaveText('justificante.pdf');
+  await expect(viewer.locator('[data-testid=file-preview-pdf] canvas')).toHaveCount(1);
+  await capturedAtSizes(page, 'email-inbox-attachment', FLOW_VIEWPORTS, () => expect(viewer.locator('[data-testid=file-preview-pdf] canvas')).toBeVisible());
+  const download = page.waitForEvent('download');
+  await viewer.locator('[data-testid=file-preview-download]').click();
+  expect((await download).suggestedFilename(), 'saved under its own name, never a code').toBe('justificante.pdf');
+  expect(context.pages(), 'no tab opened').toHaveLength(tabs);
+  await viewer.locator('[data-testid=file-preview-close]').click();
+  await expect(viewer).toBeHidden();
+  await expect(opened).toBeVisible();
 });
 
 test('a reply leaves through the account in the same thread, with one «Re:» and not marked automatic', async ({ browser }) => {

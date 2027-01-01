@@ -45,7 +45,7 @@ const query = computed(
     }) as GroupListIn,
 );
 const tableLink = listLink('customer.group.list', () => query.value);
-const { data: result, status, error, refresh } = useLiveList('customer.group.list', () => query.value, () => list.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('customer.group.list', () => query.value, () => list.windows.value);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
 const columns = computed<DataTableColumn<GroupRow>[]>(() => [
@@ -114,7 +114,7 @@ const { actions, record, shown: editing, open: formOpen, show: edit, create, del
       :sort="list.sort.value"
       :sort-dir="list.dir.value"
       :entity-label="{ one: $t('customer.groups.entity.one'), many: $t('customer.groups.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' ? error?.message : undefined"
       :addable="canConfigure"
       :actions="actions"
