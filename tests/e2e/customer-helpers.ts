@@ -110,7 +110,7 @@ export const cardDeletes = (cards: string): string[] => [
   `delete from customer_customer where id in (${cards})`,
 ];
 
-/** Deletes what the specs created: the recorded cards, any `e2e.` card, group, tag and custom field of the cards. */
+/** Deletes what the specs created: the recorded cards, any `e2e.` card, group, tag and custom field. */
 export function cleanUp(): void {
   const named = psql(`select string_agg(id::text, ',') from customer_customer where name like '${PREFIX}%'`);
   const ids = new Set([...createdIds, ...named.split(',').filter(Boolean)]);
@@ -124,7 +124,7 @@ export function cleanUp(): void {
   psql(`delete from customer_customergroup where name like '${PREFIX}%'`);
   psql(`delete from customer_customer_tags where customertag_id in (select id from customer_customertag where name like '${PREFIX}%')`);
   psql(`delete from customer_customertag where name like '${PREFIX}%'`);
-  psql(`delete from base_customfield where entity = 'customer.customer' and name like '${PREFIX}%'`);
+  psql(`delete from base_customfield where name like '${PREFIX}%'`);
   createdIds.clear();
 }
 
