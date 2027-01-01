@@ -171,7 +171,7 @@ def _served(ours: Catalog):
     """Every contract of the Hub with a route: its name, its side and each schema of it beside what is told."""
     for app in ours._apps:
         written = json.loads((ours.directory / f"{app}.json").read_text())
-        for name, contract_told in ours._contracts(app).items():
+        for name, contract_told in ours._texts(app).items():
             for side in ("input", "output"):
                 yield name, side, _pairs(written[name][side], json.loads(contract_told)[side])
 
