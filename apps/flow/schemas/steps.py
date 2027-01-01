@@ -10,6 +10,7 @@ from pydantic import AfterValidator, StringConstraints, ValidationError, Validat
 
 from apps.flow import document, phrasing
 from apps.flow.schemas.fields import (
+    AN_ACTION,
     ASK_THEN,
     BAD_ACTION,
     BAD_HEADER,
@@ -44,7 +45,7 @@ class _OperationStep(In):
     )
     run_if: StepCondition | None = Field(None, title=gettext_noop("Only if"), description=D_RUN_IF)
     on_error: Literal["stop", "continue"] | None = Field(None, title=gettext_noop("If it fails"), description=D_ON_ERROR)
-    operation: str = Field(title=gettext_noop("Action"),
+    operation: str = Field(title=gettext_noop("Action"), json_schema_extra=AN_ACTION,
         max_length=96, description="The operation of another app, by its name."
     )
     params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"),
@@ -197,12 +198,12 @@ D_PINNED = (
 
 
 class UnansweredNotice(In):
-    operation: OperationName = Field(title=gettext_noop("Action"), description="The action done: a permission of the automation.")
+    operation: OperationName = Field(title=gettext_noop("Action"), json_schema_extra=AN_ACTION, description="The action done: a permission of the automation.")
     params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"), default_factory=dict, description="What it receives, each input by its name.")
 
 
 class WaitingNotice(In):
-    operation: OperationName = Field(title=gettext_noop("Action"), description="The action that tells them: a permission of the automation.")
+    operation: OperationName = Field(title=gettext_noop("Action"), json_schema_extra=AN_ACTION, description="The action that tells them: a permission of the automation.")
     params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"), default_factory=dict, description="What it receives, each input by its name.")
     said: InputName = Field(title=gettext_noop("Words said"),
         description="The input of `params` the assistant words, in the language of whoever waits; without its words, "
@@ -224,7 +225,7 @@ class AssistantStep(In):
         json_schema_extra=STEP_KIND,
     )
     prompt: _text(4000, 1) = Field(title=gettext_noop("What to ask it"), description="What it is asked to do, with `{{…}}` data filled in when it runs.")
-    tools: list[OperationName] = Field(title=gettext_noop("What it may use"),
+    tools: list[OperationName] = Field(title=gettext_noop("What it may use"), json_schema_extra=AN_ACTION,
         default_factory=list,
         max_length=20,
         description="The reads and actions it may use, by name: each one is a permission of the automation.",
