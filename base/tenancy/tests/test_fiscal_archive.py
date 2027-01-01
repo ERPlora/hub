@@ -606,8 +606,6 @@ NOT_ARCHIVED = {
     "customer": {
         "Activity",
         "Consent",
-        "CustomField",
-        "CustomFieldValue",
         "Customer",
         "CustomerGroup",
         "CustomerTag",

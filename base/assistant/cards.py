@@ -316,6 +316,7 @@ BASE_SCREENS = {
     "person": "employees",
     "plan": "system",
     "profile": "profile",
+    "record_field": "settings",
     "release_note": "system",
     "role": "employees",
     "setup": "home",

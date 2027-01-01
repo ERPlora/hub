@@ -3,7 +3,7 @@
 // it follows the latest events itself, each with its moment, its type in the reader's language — never its code, which
 // is why it is a component and not a declarative timeline — and the sentence the server composes in that language, as
 // the Events tab says them. A failed read says so, never the list it had.
-import { formatDateTime } from '@erplora/ui/components';
+import { formatDateTime, TextWithCodes } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
 
@@ -75,7 +75,7 @@ const entries = computed(() =>
       <span
         class="events-panel-muted events-panel-message"
         data-testid="verifactu-events-panel-message"
-      >{{ entry.message }}</span>
+      ><TextWithCodes :text="entry.message" /></span>
     </li>
   </ol>
 </template>

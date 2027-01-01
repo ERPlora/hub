@@ -735,6 +735,8 @@ Pasos:
    por su código («Llamar a api.example.com: No ha podido llegar…»). Una llamada a otro sistema o una petición
    al asistente dice «Llamando a…» mientras sigue y, en cuanto acaba, solo cómo fue. Lo que contestó el asistente se
    lee con su formato, como en su panel: tablas, listas y citas.
+   Cada paso se nombra tal como era cuando corrió esa ejecución: cambiar, quitar o sustituir después un paso no cambia
+   cómo lo cuentan las ejecuciones anteriores.
 4. Una parada por error dice qué pasó y, debajo y una sola vez, qué hacer, en tu idioma aunque la
    automatización se guardara en otro («Ha intentado hacer algo que no le has permitido («Crear una
    tarea»).» y «Abre Permisos y concédele lo que necesita.»), con la acción nombrada

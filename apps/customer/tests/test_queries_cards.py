@@ -6,11 +6,11 @@ from datetime import date, timedelta
 import pytest
 from live.errors import PermissionDenied
 
-from apps.customer.models import Consent, CustomerGroup, CustomerTag, CustomField, CustomFieldValue
+from apps.customer.models import Consent, CustomerGroup, CustomerTag
 from apps.customer.schemas.cards import ByPhoneIn, CustomerListIn, CustomerStatsIn
 from apps.customer.schemas.fields import CustomerRefIn
 
-from .conftest import HUB_DB, NOW, card, run
+from .conftest import HUB_DB, NOW, card, custom_field, keep, run
 
 
 pytestmark = HUB_DB
@@ -58,6 +58,7 @@ def test_by_name_a_to_z_with_its_columns():
         "total_purchases": 2,
         "total_spent": 1250,
         "last_purchase_at": None,
+        "field_values": {},
     }
 
 
@@ -191,14 +192,12 @@ def test_the_detail_is_the_whole_card_with_its_groups_tags_fields_and_consent():
     tag = CustomerTag.objects.create(name="Moroso")
     ana.groups.add(vip)
     ana.tags.add(tag)
-    allergies = CustomField.objects.create(
-        name="Allergies", sort_order=2, is_required=True
+    allergies = custom_field(name="Allergies", sort_order=2, is_required=True
     )
-    CustomField.objects.create(
-        name="Hair", field_type="select", options=["Short", "Long"], sort_order=1
+    custom_field(name="Hair", field_type="select", options=["Short", "Long"], sort_order=1
     )
-    CustomField.objects.create(name="Old", is_active=False)
-    CustomFieldValue.objects.create(customer=ana, field=allergies, value="Latex")
+    custom_field(name="Old", is_active=False)
+    keep(ana, allergies, "Latex")
     Consent.objects.create(
         customer=ana,
         channel="email",
@@ -340,3 +339,18 @@ def test_no_number_is_nobody_never_the_whole_list(asked):
     card("Ana", phone="+34600111222")
     card("Empty")
     assert found(asked) == []
+
+
+# The business's own fields in the list (CUSTOMER-F02)
+
+
+def test_the_list_finds_narrows_and_brings_the_custom_fields():
+    pet = custom_field(name="Pet")
+    vip = custom_field(name="VIP", field_type="boolean")
+    ana, bea = card("Ana"), card("Bea")
+    keep(ana, pet, "Lúna")
+    keep(bea, vip, "true")
+    assert [row.name for row in listed(search="luna").rows] == ["Ana"]
+    assert [row.name for row in listed(search="bea").rows] == ["Bea"]
+    assert [row.name for row in listed(field_filters=[f"{vip.id}:true"]).rows] == ["Bea"]
+    assert [row.field_values for row in listed().rows] == [{str(pet.id): "Lúna"}, {str(vip.id): "true"}]

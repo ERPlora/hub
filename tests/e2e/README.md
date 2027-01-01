@@ -20,7 +20,8 @@ CI=1 pnpm e2e tests/e2e/sale-sales.spec.ts     # una spec: SIN `--` (con él, Pl
 
 Antes de la primera spec, `global-setup.ts` comprueba que la BD de la ejecución (`DB_NAME`) no tiene
 migraciones pendientes (`migrate --check`, `migrate_hubs --check`) y nunca migra nada; después, que el SaaS de la pila
-tiene las cuentas de demo con las que entran las specs (abajo, «Varias ejecuciones a la vez»). Antes aún, rechaza más de un
+tiene las cuentas de demo con las que entran las specs y, por último, que ese SaaS arrancó bajo el Graph de Meta de la
+ejecución (abajo, «Varias ejecuciones a la vez»). Antes aún, rechaza más de un
 worker: `--workers=N` pisa el `workers: 1` de `playwright.config.ts`, y dos specs a la vez sobre la misma pila se
 borran los datos. Para correr en paralelo, otra pila (abajo, «Varias ejecuciones a la vez»).
 
@@ -62,7 +63,7 @@ Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de ot
 | `list-figures.ts` | la franja de cifras sobre una lista (`StatStrip`), atada a su lista con `listStrip`: una cifra y su importe (`figure`, `value`), si cada importe cabe entero en su tarjeta (`fits`) y pulsar una cifra para filtrar la lista (`pick`) |
 | `table-columns.ts` | cómo reparte su ancho una lista `DataTable`, columna a columna, cuando deja de moverse (`steady`): lo que mide cada una, lo que corta y si la cabecera cae encima de sus celdas |
 | `declared-cuts.ts` | los cortes de `screens-text-fits.spec.ts` ya vistos que esperan su issue: se declaran en el spec con su pantalla, tamaño, tipo, texto e issue, y `againstDeclared` separa lo visto que no está declarado de lo declarado que ya no aparece (los dos hacen fallar el recorrido: la línea se quita con su arreglo) |
-| `decimal-points.ts` | los números escritos con punto decimal que una persona lee en una pantalla en español (`pointedDecimals`): textos, valores y pistas de los campos, títulos y etiquetas, también en un marco como el A4 de una factura; deja pasar los miles («1.234»), las direcciones web, las versiones y un documento enviado tal cual (`pre`) |
+| `decimal-points.ts` | los números escritos con punto decimal que una persona lee en una pantalla en español (`pointedDecimals`): textos, valores y pistas de los campos, títulos y etiquetas, también en un marco como el A4 de una factura; deja pasar los miles («1.234»), las direcciones web, las versiones («v1.2», «1.2.3», y una «2.0» sola bajo el término `dt` de su fila que empieza por «Versión», como la que se declara a la AEAT) y un documento enviado tal cual (`pre`) |
 | `decimal-figures-seed.ts` | cifras con decimales en cada app para `numbers-in-language.spec.ts`: un artículo por kilos vendido, pedido, facturado, presupuestado y en cocina, un IVA, una comisión, tarifas, descuentos, un reparto de propinas, un cliente con un campo propio de número, una automatización con una condición y un gasto con su IVA y su retención, y las pantallas que los enseñan (`seedDecimalFigures`, `removeDecimalFigures`) |
 | `detectors.ts` | los dos detectores que corren en la página: qué se mueve (`movingInPage`) y si una captura repite su parte de arriba (`repeatedTop`) |
 | `menu-cleanup.ts` | lo que una spec del TPV hizo en Menús y en Suplementos, borrado por los nombres que les dio (`cleanMenusAndGroups`) |
@@ -154,7 +155,9 @@ prueba cae diciendo qué faltaba («the last /api/live answered 12 of its 16 sub
 ## La pila compartida
 
 Sin variables, el e2e va contra la pila compartida: Hub en `:8000` (Vite `:5173`), SaaS en `:8001` y las BD
-`hub` y `saas` (la del SaaS, con sus cuentas de demo). La usan otras sesiones: no se migra ni se borra desde aquí.
+`hub` y `saas` (la del SaaS, con sus cuentas de demo). La usan otras sesiones: no se migra ni se borra desde aquí. Su
+SaaS también tiene que haber arrancado bajo el Graph de Meta de la ejecución, como en la receta de abajo
+(`env $(node <checkout del Hub>/tests/e2e/whatsapp-graph.ts 8000 http://localhost:8001) …`): si no, el e2e no arranca.
 
 ## Varias ejecuciones a la vez
 
@@ -228,6 +231,14 @@ Reglas que el e2e hace cumplir:
   nada) y, si faltan, para antes de la primera spec con la orden de la receta que las siembra, ya con la BD y el puerto de
   su Hub; si esa BD no existe, con la que la crea. Sin ellas, cada login esperaba 30 s para caer con «The email address
   and/or password you specified are not correct.».
+- **El SaaS de la pila, bajo el Graph de Meta de la ejecución** (`whatsapp-graph.ts`, abajo «WhatsApp»): después de las
+  cuentas, `global-setup.ts` pregunta a su puerta 10, la que dice con qué app se abre la ventana de Meta y que no pregunta
+  nada a Meta, y para antes de la primera spec si no la abre con la app de Meta del e2e. Esa app solo llega con las
+  variables que imprime `whatsapp-graph.ts`, y con ella `HTTPS_PROXY`, que manda al Graph de la ejecución toda llamada del
+  SaaS a Meta. Un SaaS arrancado sin ellas mandaba al `graph.facebook.com` de verdad, con el permiso inventado de la
+  siembra, lo que las specs de la Bandeja de WhatsApp envían sin arrancar el Graph (una respuesta, un mensaje firmado).
+  El error dice la orden que lo arranca bien, ya con los puertos de la pila. Con `QA_REAL_PROVIDER=1` no pregunta: ese
+  SaaS va a los proveedores de verdad, que el Graph no deja pasar (abajo, «La QA del asistente con el modelo real»).
 
 Lo que no puede comprobar el e2e, y lo pide la receta:
 
@@ -280,8 +291,11 @@ env -u DB_NAME E2E_SAAS_PORT=8031 node tests/e2e/database.ts        # crea y mig
 # las cuentas de demo con las que entran las specs, con a y b con los ids del Hub (el Hub, aún sin arrancar)
 env DB_NAME=saas_e2e_8031 HUB_INTERNAL_URL=http://127.0.0.1:8030 uv run python tests/e2e/panel/whatsapp_hub_seed.py \
   $(docker compose exec -T postgres psql -U hub -d hub_e2e_8030 -At -c "select id from base_hub where slug in ('a', 'b') order by slug")
-env DB_NAME=saas_e2e_8031 VITE_DEV_PORT=5204 HUB_CALLBACK_TEMPLATE='http://{slug}.localhost:8030/auth/callback' \
-  HUB_ADMIN_CALLBACK_URL='http://hubs.localhost:8030/auth/callback' HUB_INTERNAL_URL=http://localhost:8030 \
+# el SaaS, bajo el Graph de Meta de la ejecución: la orden, del worktree del Hub, crea su autoridad si falta e imprime
+# sus variables, HUB_INTERNAL_URL y HTTPS_PROXY entre ellas («WhatsApp», abajo); sin él, el e2e no arranca
+env $(node <hub-wt>/tests/e2e/whatsapp-graph.ts 8030 http://localhost:8031) \
+  DB_NAME=saas_e2e_8031 VITE_DEV_PORT=5204 HUB_CALLBACK_TEMPLATE='http://{slug}.localhost:8030/auth/callback' \
+  HUB_ADMIN_CALLBACK_URL='http://hubs.localhost:8030/auth/callback' \
   EMAIL_FILE_PATH="$PWD/.mail-8031" E2E_RELAX_LOGIN_RATE_LIMIT=True DEMO_SPAWN_RATELIMIT=100/h \
   ASSISTANT_TURN_RATELIMIT=6000/h \
   uv run python manage.py runserver 127.0.0.1:8031   # su propio Vite en 5204 (saas#38); nunca --novite sobre el Vite de otro árbol
@@ -427,10 +441,10 @@ al SaaS de la pila:
   cada spec fija en ella los mensajes del mes del negocio `a` antes de cada test, así que nunca gasta el cupo del plan.
 
 ```bash
-# El SaaS de la pila (8871), desde su worktree:
-env DB_NAME=saas_e2e_8871 VITE_DEV_PORT=6071 \
+# El SaaS de la pila (8871), desde su worktree, bajo el Graph de Meta de la ejecución (<hub-wt>: el worktree del Hub):
+env $(node <hub-wt>/tests/e2e/whatsapp-graph.ts 8870 http://localhost:8871) DB_NAME=saas_e2e_8871 VITE_DEV_PORT=6071 \
   OPENAI_API_KEY=sk-e2e-0000000000000000000000000000e2e1 HUB_CALLBACK_TEMPLATE='http://{slug}.localhost:8870/auth/callback' \
-  HUB_ADMIN_CALLBACK_URL='http://hubs.localhost:8870/auth/callback' HUB_INTERNAL_URL=http://localhost:8870 \
+  HUB_ADMIN_CALLBACK_URL='http://hubs.localhost:8870/auth/callback' \
   EMAIL_FILE_PATH="$PWD/.mail-8871" E2E_RELAX_LOGIN_RATE_LIMIT=True DEMO_SPAWN_RATELIMIT=100/h \
   ASSISTANT_TURN_RATELIMIT=6000/h \
   uv run python manage.py runserver 127.0.0.1:8871
@@ -449,8 +463,8 @@ with this provider») deja el negocio como estaba: nunca apaga Control horario, 
 encendido para las specs que vienen detrás (hub#480). `apps-turned-on.test.ts` lo vigila: fuera de un `test(…)`, nadie
 llama a `/apps/disable` salvo ese helper.
 
-Si la misma pila corre también specs de WhatsApp, su SaaS arranca como dice «WhatsApp» (abajo), con estas mismas
-variables más las del Graph: nunca con un `SSL_CERT_FILE` escrito a mano.
+Como en la receta, el SaaS arranca bajo el Graph aunque la pila no corra specs de WhatsApp, y sus variables salen de la
+orden: nunca con un `SSL_CERT_FILE` escrito a mano.
 
 ## La QA del asistente con el modelo real (`qa/assistant-battery.spec.ts`)
 
@@ -470,6 +484,10 @@ propia (arriba, «Varias ejecuciones a la vez») y, en el entorno de la ejecuci�
   ese asistente. Nunca en el repo, en el informe ni en una captura: el informe y su JSON tapan con `redact` toda
   variable `*_API_KEY` del entorno (`seedSecrets` de `assistant-seed.ts`) antes de escribirse, y la siembra se niega si
   falta alguna. La de Qwen (`DASHSCOPE_API_KEY`) no hace falta.
+- **El SaaS de la pila, sin el Graph de Meta de la ejecución** (sin el `env $(node …/whatsapp-graph.ts …)` de la
+  receta): la autoridad del Graph sustituye a las del sistema y su proxy no deja pasar nada que no sea Meta, así que ese
+  SaaS no llegaría al modelo. Con `QA_REAL_PROVIDER=1`, `global-setup.ts` no lo exige. Lo que ese SaaS mande a WhatsApp
+  sale al Meta de verdad, que lo rechaza por el permiso inventado de la siembra.
 - `E2E_SAAS_DIR`: el checkout del SaaS de la pila.
 
 En cada invocación, antes del primer punto: `register_apps` del Hub en el esquema `shared` de la BD del SaaS de la
@@ -501,7 +519,8 @@ respuesta nunca se comprueba: la lee una persona en el informe. C35 pone el mes 
 pre_key() { aws secretsmanager get-secret-value --profile erplora-login --region eu-west-1 --secret-id erplora/pre/saas --query SecretString --output text |
   python3 -c "import sys, json; print(json.load(sys.stdin)['$1'])"; }
 with_keys() { ANTHROPIC_API_KEY="$(pre_key ANTHROPIC_API_KEY)" OPENAI_API_KEY="$(pre_key OPENAI_API_KEY)" env "$@"; }
-# El SaaS de la pila (8895, con el Hub en 8894), desde su worktree, con el resto de variables de su receta (arriba):
+# El SaaS de la pila (8895, con el Hub en 8894), desde su worktree, con el resto de variables de su receta (arriba)
+# salvo las del Graph de Meta:
 with_keys DB_NAME=saas_e2e_8895 … uv run python manage.py runserver 127.0.0.1:8895
 # La batería, desde el worktree del Hub, con las variables de la pila exportadas:
 export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
@@ -1023,7 +1042,7 @@ que el Hub dio a `a` y `b`: `seedErplora` (`whatsapp-helpers.ts`) vuelve a corre
 cada spec que siembra, y lo rechaza si `a` tiene allí otro id. El orden del arranque del SaaS:
 
 1. Esa orden, dentro del arranque del SaaS (`env $(…)`): la autoridad existe antes de que el SaaS la lea.
-2. El SaaS arranca con esas variables (y las suyas de «Varias ejecuciones a la vez»).
+2. El SaaS arranca con esas variables (y las suyas de «Varias ejecuciones a la vez», cuya receta ya lo arranca así).
 3. La primera spec de WhatsApp de la ejecución arranca el Graph (`metaGraph()`), que vuelve a crear la autoridad en el
    mismo sitio; el SaaS la lee en cada llamada, así que no hace falta reiniciarlo.
 
@@ -1031,7 +1050,8 @@ Sin el paso 1, un SaaS arrancado con `SSL_CERT_FILE` apuntando a una autoridad q
 llamada saliente, también en las de `http://`: hasta que una spec de WhatsApp arrancaba el Graph, su pasarela del
 asistente respondía 502 al Hub (`FileNotFoundError` de httpx) y `fix-flow-assistant-step.spec.ts` caía sin decir por
 qué. Si la orden falla (argumentos que no entiende o la autoridad que no se puede crear), lo dice en una línea y el
-SaaS arranca sin esas variables: las specs de WhatsApp paran entonces en segundos nombrando lo que falta.
+SaaS arranca sin esas variables: `global-setup.ts` para entonces la ejecución antes de la primera spec, nombrando lo que
+falta.
 
 Con el Graph en marcha, erplora.com también empuja la foto de `a` (con su plan Gratis) cuando **contesta** al Hub, no
 solo al sembrar: una plantilla mandada a revisión que Meta rechaza por el permiso inventado de la siembra (`meta_code=190`)
