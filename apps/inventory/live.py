@@ -21,6 +21,7 @@ from apps.inventory.events import (
     STOCK_CHANGED,
 )
 from apps.tax.events import CATEGORY_SWITCHED
+from base.events import CUSTOM_FIELD_EVENTS
 
 PRODUCT = PRODUCT_EVENTS
 LINKS = [PRODUCT_CATEGORIZED, PRODUCT_UNCATEGORIZED]
@@ -31,7 +32,10 @@ live("inventory.product.list", on=[*PRODUCT, *LINKS, STOCK_CHANGED, CONFIG_UPDAT
 # A new product changes no existing detail; a deleted one brought back is its own again (INVENTORY-F34).
 live(
     "inventory.product.get",
-    on=[PRODUCT_UPDATED, PRODUCT_DELETED, PRODUCT_RESTORED, *LINKS, STOCK_CHANGED, CONFIG_UPDATED, *CATEGORY_SWITCHED],
+    on=[
+        PRODUCT_UPDATED, PRODUCT_DELETED, PRODUCT_RESTORED, *LINKS, STOCK_CHANGED, CONFIG_UPDATED, *CATEGORY_SWITCHED,
+        *CUSTOM_FIELD_EVENTS,
+    ],  # fmt: skip
 )
 # The sale catalog carries no stock: a movement does not re-run it.
 live("inventory.product.list_for_sale", on=[*PRODUCT, CONFIG_UPDATED, *CATEGORY_SWITCHED])

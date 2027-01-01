@@ -1897,8 +1897,8 @@ Actor: propietario, administrador, responsable; un empleado, pidiéndoselo al as
 Pantalla: Ajustes · Campos
 Operaciones: `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete`
 Pasos:
-  1. En «Campos de» elige las fichas a las que quiere añadir un dato; salen las de las apps encendidas que los admiten
-     (hoy, las de Clientes).
+  1. En «Campos de» elige las fichas a las que quiere añadir un dato; salen las de las apps encendidas que los
+     admiten.
   2. Pulsa «Añadir» («Nuevo campo personalizado»): «Nombre», «Tipo» («Texto», «Número», «Fecha», «Sí/No», «Selección»
      o «Texto largo»), las «Opciones» si es de selección, «Orden» y, si hace falta, «Obligatorio».
   3. Pulsa «Guardar»: sale «Campo creado», y el campo aparece en todas esas fichas, al verlas y al editarlas, con su
@@ -1910,7 +1910,7 @@ Pasos:
      ficha guardaba en él se borran, y sale «Campo Talla eliminado».
 Entra: la definición del campo.
 Sale: el campo y su aviso (`base.record_field.created`, `.updated`, `.deleted`). «Obligatorio» solo se exige al guardar
-la ficha completa en su formulario, nunca al darla de alta, al importarla ni cuando la crea otra app. Los valores son
+la ficha completa en su formulario, nunca en un alta rápida, al importarla ni cuando la crea otra app. Los valores son
 datos internos del negocio: no se imprimen ni salen en la web pública, el TPV ni la reserva online.
 Si falla: «Ya hay un campo con ese nombre. Elige otro nombre.» debajo de «Nombre»; un campo de selección sin opciones,
 «Añade al menos una opción.»; cambiar el tipo de un campo con valores, «Este campo ya tiene valores: su tipo no se puede
@@ -5227,14 +5227,17 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`base.models.custom_fields.CustomField`, con el modelo en `entity`) y el valor vive en el `custom_data` de la ficha,
   bajo el id de su campo: renombrarlo no pierde nada y borrarlo lo quita de todas (`forget_values`). Las lecturas de
   la app los dan con `base.queries.custom_fields.shown_on` y sus escrituras los comprueban con
-  `base.services.custom_values.set_values`, que toma antes los campos (`hold_fields`) que la ficha. Un permiso propio
+  `base.services.custom_values.set_values`, que toma antes los campos (`hold_fields`) que la ficha; el alta y el cambio
+  de su formulario usan `hold_sent` y `put_sent`, que no tocan nada ni piden los obligatorios si no llega `field_values`. Un permiso propio
   de la entidad los esconde a quien no lo tiene, también en Ajustes. Viajan solos en la exportación
   (`base.blueprint.custom_fields`): los campos antes que las fichas de su app y los valores después, con el cambio de
   la propia ficha. En la lista de sus fichas, `base.queries.custom_field_lists` busca en los de texto (`saying`), filtra
   por los de selección y de sí o no (`narrowed`) y da a cada fila sus valores para la descarga (`with_values`), y
-  `useCustomFieldList` pone esas columnas y filtros en la tabla; con 20.000 fichas, filtrar tarda unos 2 ms y buscar
+  `useCustomFieldList` pone esas columnas y filtros en la tabla y da al formulario y a la ficha los campos de cada fila
+  (`of`); con 20.000 fichas, filtrar tarda unos 2 ms y buscar
   unos 9 sin índice, así que no lleva ninguno. Son datos internos: ninguna lectura para imprimir, vender o publicar los lleva. En pantalla,
-  `CustomFieldsForm.vue`, `CustomFieldFacts.vue` y `lib/custom-fields.ts`; en la tarjeta del asistente,
+  `CustomFieldsForm.vue`, `CustomFieldFacts.vue`, `lib/custom-fields.ts` y `lib/custom-fields-form.ts` (lo escrito, si
+  queda algo por guardar y lo que se envía, que es solo lo cambiado); en la tarjeta del asistente,
   `base.custom_field_words.said_values`.
 - Frontend: `base/frontend/pages/SettingsPage.vue` (`/settings`, pestaña en el hash `#data`; `/import` y `/export`
   llevan aquí), `components/data/*` y `lib/data.ts`; la tarjeta `components/BlueprintCard.vue` («Ahora
