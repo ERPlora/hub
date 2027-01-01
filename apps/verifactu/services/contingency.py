@@ -3,6 +3,7 @@ to send, and a record put out with the next one."""
 
 
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -29,22 +30,7 @@ from .writes import TRANSMIT, _event
     permission=TRANSMIT,
     input=NoInput,
     output=TransmitOut,
-    ai={
-        "description": "Process the VeriFactu queue now: every chain whose turn has come goes to the AEAT in order, "
-        "declared as late when it failed before. It is what the scheduled task does, at most every minute, while the "
-        "queue has something to send.",
-        "risk": "high",
-        "asks": {
-            "en": (
-                "process the VeriFactu queue",
-                "send everything due in the queue to the AEAT",
-            ),
-            "es": (
-                "procesa la cola de envíos de VeriFactu",
-                "despacha a Hacienda todo lo que toque de la contingencia",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high"),
 )
 def process_queue(ctx: OperationContext, data: NoInput) -> TransmitOut:
     """Processes the VeriFactu queue now: every chain whose turn has come goes to the AEAT in order, declared as late
@@ -70,22 +56,7 @@ def process_queue(ctx: OperationContext, data: NoInput) -> TransmitOut:
     permission=TRANSMIT,
     input=ContingencyRetryIn,
     output=RecordSummaryOut,
-    ai={
-        "description": "Put a record of the VeriFactu queue (by its id or its invoice's number) out with the next pass, "
-        "with the earlier ones of its chain; its attempts are kept.",
-        "risk": "high",
-        "check": "verifactu.record.find",
-        "asks": {
-            "en": (
-                "retry VeriFactu entry 12 on the next round",
-                "push that stuck registration out of the queue sooner",
-            ),
-            "es": (
-                "reintenta el registro 12 en la próxima pasada",
-                "adelanta el envío del registro que espera en la cola",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="verifactu.record.find"),
 )
 def retry_record(ctx: OperationContext, data: ContingencyRetryIn) -> RecordSummaryOut:
     """Puts a record of the VeriFactu queue, by its id or its invoice's number, out with the next pass, with the earlier

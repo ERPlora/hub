@@ -209,24 +209,6 @@ SORTS = {
     input=RecordListIn,
     output=Page[RecordRowOut],
     expose_api=True,
-    ai={
-        "description": "List the VeriFactu billing records, the last sealed first: search by invoice number, "
-        "#sequence, issuer's name or tax ID; filter by status (pending, sent, accepted, accepted_with_errors, "
-        "rejected), record type, invoice type, environment, issue date and total in cents. Each row says whether a "
-        "registration the AEAT rejected or accepted with errors is already corrected (correction_status corrected, "
-        "corrected_by_id the record that corrects it) or still to correct (pending); correction_status=pending lists "
-        "only the ones still to correct, correction_status=corrected only the corrected ones.",
-        "asks": {
-            "en": (
-                "list the VeriFactu registrations sealed in October",
-                "which rejected registrations still need correcting?",
-            ),
-            "es": (
-                "lista los registros de VeriFactu de octubre",
-                "¿qué registros rechazados quedan por subsanar?",
-            ),
-        },
-    },
 )
 def list_records(ctx: OperationContext, data: RecordListIn) -> dict:  # noqa: C901
     """Lists the VeriFactu billing records, the last sealed first, searched by invoice number, sequence, issuer's name
@@ -282,21 +264,6 @@ def list_records(ctx: OperationContext, data: RecordListIn) -> dict:  # noqa: C9
     input=RecordGetIn,
     output=RecordOut,
     expose_api=True,
-    ai={
-        "description": "One VeriFactu record, by its id or by its invoice's number (e.g. TICKET-2026-000012): its "
-        "invoice's figures, its chain (sequence, fingerprint, previous one), its QR link, its XML, the AEAT's answer "
-        "(CSV, code, message), its attempts and why it is not in the AEAT yet.",
-        "asks": {
-            "en": (
-                "give me the XML and fingerprint of VeriFactu entry 12",
-                "why has the AEAT not taken VeriFactu entry 12?",
-            ),
-            "es": (
-                "dame el XML y la huella del registro 12",
-                "¿qué respondió Hacienda al registro 12?",
-            ),
-        },
-    },
 )
 def get_record(ctx: OperationContext, data: RecordGetIn) -> RecordOut:
     """Reads one VeriFactu record in full, by its id or by its invoice's number: its invoice's figures, its chain, its
@@ -361,20 +328,6 @@ def get_record(ctx: OperationContext, data: RecordGetIn) -> RecordOut:
     input=ByInvoiceIn,
     output=ByInvoiceOut,
     expose_api=True,
-    ai={
-        "description": "The VeriFactu record of an invoice (by the invoice's id): its QR link and image, its CSV and "
-        "its status, for the ticket or the invoice; none when the invoice has no record yet.",
-        "asks": {
-            "en": (
-                "what QR does invoice F-2026-0007 carry?",
-                "get me the VeriFactu registration of this invoice",
-            ),
-            "es": (
-                "¿qué QR lleva la factura F-2026-0007?",
-                "dame el registro de VeriFactu de esta factura",
-            ),
-        },
-    },
 )
 def by_invoice(ctx: OperationContext, data: ByInvoiceIn) -> ByInvoiceOut:
     """Reads the latest VeriFactu record of an invoice, by the invoice's id: its QR link and image, its CSV and its
