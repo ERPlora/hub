@@ -5,7 +5,8 @@
 // printing». In a browser it says where to get that app (`AppDownloadButtons`); inside the installed app there is no
 // download, which would be the app offering itself. It says whether the receipt printer answers right now with
 // Printing's own reading (`printing.device.health`), the one the Home's health row reads too, in its colours (base's
-// `HEALTH_PILLS`); a reading that fails says it could not check, never ready. It wears Settings' cards
+// `HEALTH_PILLS`); a reading that fails says it could not check, never ready. With the device on but the printer not
+// answering, it says what the device said instead of blaming the device. It wears Settings' cards
 // (`base/frontend/settings.css`).
 import { StatusPill } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
@@ -26,9 +27,11 @@ const client = useLiveClient();
 const { offered } = useAppDownloads();
 
 const health = ref<StationState | 'unknown'>();
+const printerError = ref<string | null>(null);
 client.api.call('printing.device.health', { usage: 'receipt' }).then(
   (answer) => {
     health.value = answer.state;
+    printerError.value = answer.printer_error ?? null;
   },
   (error: unknown) => {
     console.warn('printing: «Your printer» could not check the receipt printer', error);
@@ -67,7 +70,7 @@ client.api.call('printing.device.health', { usage: 'receipt' }).then(
           :tone="HEALTH_PILLS[health].tone"
           :icon="HEALTH_PILLS[health].icon"
         />
-        <span data-testid="printing-system-card-state-text">{{ t(`printing.systemCard.state.${health}.text`) }}</span>
+        <span data-testid="printing-system-card-state-text">{{ printerError ?? t(`printing.systemCard.state.${health}.text`) }}</span>
       </template>
     </p>
     <div class="settings-card__actions">
