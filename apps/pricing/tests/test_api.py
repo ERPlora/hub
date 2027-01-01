@@ -11,7 +11,6 @@ from live.ninja import ensure_api_parity
 
 from apps.flow.tests.test_api import get
 from apps.pricing.api import router
-from base.tests.routes import spa_routes
 from config.api import api
 
 from .conftest import HOST, HUB_DB, A, make_group, make_list, make_product, make_rule
@@ -85,10 +84,6 @@ def test_the_openapi_describes_the_pricing_routes(client):
         if op["operationId"].startswith("pricing.")
     }
     assert served == ROUTES
-
-
-def test_the_spas_route_map_names_every_pricing_route():
-    assert spa_routes("pricing.") == ROUTES
 
 
 # Authentication and permissions

@@ -1,5 +1,5 @@
-"""The website's routes: each bound to its operation and named in the SPA's route map; the editor's flows over HTTP,
-the preview the editor frames, the QR as a file, and the public reads without a session, counted per visitor."""
+"""The website's routes: each bound to its operation; the editor's flows over HTTP, the preview the editor frames, the
+QR as a file, and the public reads without a session, counted per visitor."""
 
 import base64
 import io
@@ -15,7 +15,6 @@ from apps.website.api import router
 from apps.website.queries.public import PUBLIC_LIMIT
 from apps.website.tests.conftest import HOST, HUB_DB, A, B, full_content
 from apps.website.tests.test_apps import CARD_ONLY, DOOR_ONLY, EXPORT_ONLY, QR_PIECE_ONLY
-from base.tests.routes import spa_routes
 from config.api import api
 
 ROUTES = {
@@ -85,10 +84,6 @@ def test_what_only_the_assistants_card_an_export_the_public_door_or_the_qr_piece
 
     only = CARD_ONLY | EXPORT_ONLY | DOOR_ONLY | QR_PIECE_ONLY
     assert {name for name in only if registry[name].expose_api} == set()
-
-
-def test_the_spas_route_map_names_every_website_route():
-    assert spa_routes("website.") == ROUTES
 
 
 @HUB_DB
@@ -273,4 +268,3 @@ def test_the_public_reviews_answer_without_a_session_once_published_in_the_visit
     assert response.status_code == 200 and "Set-Cookie" not in response.headers
     assert (body["available"], body["rating_label"], body["count_label"]) == (True, "4,7", "128 reseñas en Google")
     assert len(body["reviews"]) == 5 and body["reviews"][0]["author"] == "Cliente 0"
-

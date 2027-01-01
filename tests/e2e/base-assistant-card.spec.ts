@@ -4,13 +4,13 @@ import { copyFileSync } from 'node:fs';
 
 import { expect, test } from '@playwright/test';
 
+import { thisDeviceNamed } from './assistant-card-helpers';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
 import { THREE_SIZES as VIEWPORTS } from './page-on-view';
-import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
-import { answers, ask, askForACard, cancelAtComputerSize, captureConfirmation, card, confirmationReady, confirmationSettled, decide, freshPage, lastAnswer, lastAnswerAtEachSize, openPanelAtTheDesk, panel, panelAtTheDesk, receipts, shots } from './assistant-panel';
+import { answers, ask, askForACard, cancelAtComputerSize, captureConfirmation, card, confirmationReady, confirmationSettled, decide, freshPage, lastAnswer, lastAnswerAtEachSize, openPanelAtTheDesk, ownerIn, panel, panelAtTheDesk, receipts, shots } from './assistant-panel';
 import { DONE, NOT_DONE, STEPS_SAID } from './assistant-provider';
 import { panelSpec } from './provider-helpers';
 
@@ -101,45 +101,37 @@ test('a dangerous write lists its data and runs only after typing the word', asy
 });
 
 // flow: BASE-F98 (dangerous actions: type to confirm) and BASE-F97 (the card)
-// A dangerous write's card shows what it will do, not only what it sends: Base's «Remove the PIN» says that it is the
-// PIN that goes, and whose, once, with their address as its read (`base.person.detail`) answers it to who asks. One
+// A dangerous write's card shows what it will do, not only what it sends: removing the device in hand says, once, which
+// one it is, when it was last used and that it ends this session, as its read (`base.device.removal`) answers it. One
 // whose preview cannot be read shows no card: nothing to confirm blind. Cancelled, and the second refused: nothing
 // changes. A write confirmed and refused by its app says why.
 test('BASE-F98 — a dangerous card shows what will happen, as its app reads it for the person; one whose preview cannot be read shows no card', async ({ browser }) => {
   const KEY = 'FIX-HUB-BASE-ASSISTANT-HIGH-RISK-CARD-NO-OPERATION-PREVIEW';
-  // The employee enters once, as on their first day: a fresh database knows only who has entered.
-  await (await freshPage(browser, EMPLOYEE)).context().close();
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await login(page, A, '/');
-  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
-  const people = await api<{ people: { id: string; name: string; email: string }[] }>(context, A, 'GET', '/people');
-  expect(people.status, JSON.stringify(people.data)).toBe(200);
-  const employee = people.data.people.find((person) => person.email === EMPLOYEE.email);
-  expect(employee, JSON.stringify(people.data.people)).toBeDefined();
+  const [context, page] = await ownerIn(browser, 'es');
+  const { device, stays } = await thisDeviceNamed(context, 'Barra');
   await openPanelAtTheDesk(page);
-  await askForACard(page, `E2E-ASK base__person__pin_remove {"person":"${employee!.id}"}`);
+  await askForACard(page, `E2E-ASK base__device__remove {"id":"${device.id}"}`);
   const preview = card(page).locator('[data-testid="assistant-confirm-preview"]');
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await expect(card(page)).toContainText('Retirar el PIN en Empleados. Revisa cada dato antes de seguir.');
+    await expect(card(page)).toContainText('Quitar en Ajustes. Revisa cada dato antes de seguir.');
     await expect(preview).toContainText('Lo que va a pasar');
-    await expect(preview.locator('li')).toHaveText([`Correo: ${EMPLOYEE.email}`]);
-    // The person by their name, as Employees reads it, never by the id sent, and once (hub#2654: twice).
-    await expect(card(page)).toContainText(`Persona: ${employee!.name}`);
-    await expect(card(page)).not.toContainText(employee!.id);
-    const said = (await card(page).innerText()).replaceAll(EMPLOYEE.email, '');
-    expect(said.split(employee!.name).length - 1, said).toBe(1);
+    await expect(preview.locator('li')).toHaveText([/^Último uso: \S/, /^Es el dispositivo que estás usando: \S/]);
+    // The record by its name, never by the id sent, and once.
+    await expect(card(page)).toContainText('Dispositivo: Barra');
+    await expect(card(page)).not.toContainText(device.id);
+    const said = await card(page).innerText();
+    expect(said.split('Barra').length - 1, said).toBe(1);
     await captureConfirmation(page, `${KEY}-${vp.label}`);
     // Kept in the run's own output too: a stack that removes its worktree afterwards keeps it.
     copyFileSync(shot(`${KEY}-${vp.label}`), test.info().outputPath(`${KEY}-${vp.label}.png`));
   }
   await cancelAtComputerSize(page);
-  await expect(panel(page).locator('[data-testid="assistant-receipt"]').last()).toHaveText('No se hizo, cancelado: Retirar el PIN en Empleados');
-  // A person this business does not have: the preview cannot be read, so no card, and no receipt either, since the
+  await expect(panel(page).locator('[data-testid="assistant-receipt"]').last()).toHaveText('No se hizo, cancelado: Quitar en Ajustes');
+  // A device this business does not have: the preview cannot be read, so no card, and no receipt either, since the
   // person was never asked: the assistant says it was not done.
   const shown = await receipts(page).count();
-  await ask(page, 'E2E-ASK base__person__pin_remove {"person":"saas:0"}');
+  await ask(page, 'E2E-ASK base__device__remove {"id":"0192f5a0-0000-7000-8000-000000000001"}');
   await expect(card(page)).toBeHidden();
   await expect(lastAnswer(page)).toContainText('No lo he hecho.');
   await expect(receipts(page)).toHaveCount(shown);
@@ -157,6 +149,7 @@ test('BASE-F98 — a dangerous card shows what will happen, as its app reads it 
   await page.setViewportSize({ width: 390, height: 844 });
   const icons = panel(page).locator('[data-testid="assistant-receipt"] ion-icon');
   expect((await icons.last().boundingBox())?.width).toBe((await icons.first().boundingBox())?.width);
+  await stays();
   await context.close();
 });
 
