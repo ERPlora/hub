@@ -42,6 +42,8 @@ _OPTION_ORDER = {
     },
 )
 def list_options(ctx: OperationContext, params: OptionListIn) -> dict:
+    """Lists the options of a modifier group, or of every group, a page at a time, with their supplement in cents. Each
+    says its own tax category, if any, and whether it comes chosen by default."""
     options = ModifierOption.objects.select_related("group", "tax_category")
     by_group = ()
     if params.group_id is not None or params.group is not None:
@@ -80,5 +82,7 @@ def list_options(ctx: OperationContext, params: OptionListIn) -> dict:
     },
 )
 def get_option(ctx: OperationContext, data: OptionRefIn) -> dict:
+    """Reads one option of a modifier group, by its id or its name (and its group when two groups share that name), with
+    its supplement in cents and its group."""
     option = find_option(data.id, data.option, data.group_id, data.group)
     return {**option_row(option), "label": _option_label(option)}

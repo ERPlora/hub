@@ -48,6 +48,8 @@ def _suggestions(settings: Settings, data: SettingsPatchIn) -> dict | None:
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
+    """Changes the charge's tip settings, only what is sent: asking for a tip, the preselected suggestion, another
+    amount or a payment method's three suggestions."""
     settings = Settings.objects.select_for_update().first() or Settings()
     sent = {field: getattr(data, field) for field in FLAGS if getattr(data, field) is not None}
     changed = [field for field, value in sent.items() if value != getattr(settings, field)]

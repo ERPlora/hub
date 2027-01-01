@@ -66,6 +66,8 @@ def _fixed(day, by: str, split: dict) -> Pool:
     },
 )
 def settle(ctx: OperationContext, data: PoolDayIn) -> dict:
+    """Approves the tip split of a business day: each person's share under the current rules is fixed in cents and
+    becomes pending to pay. Refused without rules, with no tips or with a working day still open."""
     if day_paid(data.day, None):
         raise Conflict(str(ALREADY_PAID), code="tip.day_paid")
     split, unclosed = day_split(ctx, data.day)
@@ -102,6 +104,8 @@ def settle(ctx: OperationContext, data: PoolDayIn) -> dict:
     },
 )
 def reopen(ctx: OperationContext, data: PoolDayIn) -> dict:
+    """Reopens an approved business day of the tip split: the fixed shares are dropped, so its tips and declarations can
+    change and it can be approved again. Refused once someone of that day has been paid."""
     pool = Pool.objects.select_for_update().filter(day=data.day).first()
     if pool is None:
         raise Conflict(str(NOT_SETTLED), code="tip.day_not_settled")

@@ -44,6 +44,8 @@ from apps.modifier.services.writes import LINK_EXISTS, SYSTEM, _actor, _save
     },
 )
 def attach_link(ctx: OperationContext, data: LinkIn) -> dict:
+    """Applies a modifier group, by its id or name, to one product (by id, SKU or name) or one category (by id or name),
+    so the till asks for it when that is sold."""
     # The group's row is locked: a deletion at the same time waits, or is waited for and then said.
     group = find_group(data.group_id, data.group, lock=True)
     product, category = _target(data, hold=True)
@@ -83,6 +85,8 @@ def attach_link(ctx: OperationContext, data: LinkIn) -> dict:
     },
 )
 def detach_link(ctx: OperationContext, data: LinkRefIn) -> dict:
+    """Stops applying a modifier group to a product or a category, by the link's id or by the group and the product or
+    category. It can be applied again later."""
     if data.id is not None:
         link = ModifierLink.objects.select_for_update().filter(pk=data.id).first()
     else:
@@ -126,6 +130,8 @@ def detach_link(ctx: OperationContext, data: LinkRefIn) -> dict:
     },
 )
 def replace_links(ctx: OperationContext, data: LinkReplaceIn) -> dict:
+    """Sets at once every category and product a modifier group applies to, by id. What is left out stops asking for the
+    group; empty lists apply it to nothing."""
     group = find_group(data.group_id, data.group, lock=True)
     # Held in the order of their ids, as a sale's stock movement locks its products: never waiting in a circle.
     wanted = {

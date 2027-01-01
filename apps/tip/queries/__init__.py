@@ -104,6 +104,8 @@ TIP_ORDER = {
     },
 )
 def get_settings(ctx: OperationContext, params: EmptyIn) -> dict:
+    """Reads the charge's tip settings: asking for a tip, the preselected suggestion, allowing another amount and each
+    payment method's three suggestions."""
     return settings_row(current_settings())
 
 
@@ -133,6 +135,8 @@ def _tip_of(suggestion: dict, total: int) -> dict:
     },
 )
 def get_suggestions(ctx: OperationContext, params: SuggestionIn) -> dict:
+    """The tips the charge proposes for a payment method and a check total before discounts, in cents. It answers the
+    three suggestions with what each comes to, the preselected one and who the tip goes to."""
     settings = current_settings()
     suggestions = settings.suggestions.get(str(params.method_id), FACTORY_SUGGESTIONS) if settings.enabled else []
     return {
@@ -233,6 +237,8 @@ def changeable_tip(ref: TipRefIn, *, lock: bool = False) -> Tip:
     },
 )
 def get_tip(ctx: OperationContext, params: TipRefIn) -> dict:
+    """Reads one tip, by its id or its sale's number: who it belongs to, its payment method, amount in cents, status and
+    any adjustment or void with its reason. An employee reads only their own."""
     tip = find_tip(params)
     if not ctx.has("tip.manage") and (tip.member_id is None or tip.member_id != own_member_id(ctx)):
         only_theirs()
@@ -293,6 +299,8 @@ def _filtered(params: TipListIn) -> QuerySet[Tip]:
     },
 )
 def list_tips(ctx: OperationContext, params: TipListIn) -> dict:
+    """Lists the tips, newest first, a page at a time, searching by sale number or person and filtering by person,
+    payment type, status and business days. An employee sees only their own."""
     rows = _filtered(params)
     if not ctx.has("tip.manage"):
         only_theirs()
@@ -393,6 +401,8 @@ def _by_shift(shifts: list, rows: QuerySet[Tip]) -> list[dict]:
     },
 )
 def get_report(ctx: OperationContext, params: ReportIn) -> dict:
+    """Reports the team's active tips over a range of business days (today by default), by card, cash and other, per
+    person or per clocked shift, with totals. Voided tips come apart; the caller's own are in tip.report.mine."""
     last = params.date_to or business_today()
     first = params.date_from or last
     rows = active_tips(first, last)
@@ -437,6 +447,8 @@ def _shift_lines(ctx: OperationContext, first: dt.date, last: dt.date, rows: Que
     },
 )
 def my_tips(ctx: OperationContext, params: EmptyIn) -> dict:
+    """The caller's own active tips today and this week (from Monday), by card, cash and other, in cents. Their voided
+    ones come apart, with what was paid and is still pending to them."""
     current = call(ctx, CURRENT_MEMBER, {}).member
     if current is None:
         raise Conflict(str(MEMBER_NOT_LINKED), code="tip.member_not_linked")

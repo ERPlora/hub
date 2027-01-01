@@ -102,6 +102,8 @@ def read_rule(rule_id: UUID) -> dict:
     },
 )
 def get_policy(ctx: OperationContext, params: EmptyIn) -> dict:
+    """Lists the tip split rules, each with its pool of Staff roles and points and its tip-outs between roles. With no
+    rule, each tip belongs to whoever served it."""
     return {"rules": [rule_row(rule) for rule in rules()]}
 
 
@@ -122,6 +124,8 @@ def get_policy(ctx: OperationContext, params: EmptyIn) -> dict:
     },
 )
 def get_rule(ctx: OperationContext, params: RuleRefIn) -> dict:
+    """Reads one tip split rule, by its id or its name: its pool's roles and points, how they share it and its tip-outs.
+    Every rule at once is read with tip.policy.get."""
     return read_rule(find_rule(params).pk)
 
 
@@ -209,6 +213,8 @@ def _line(member: Member, person: Person, share) -> dict:
     },
 )
 def preview(ctx: OperationContext, params: PreviewIn) -> dict:
+    """Previews the tip split of a business day (today by default) under the current rules, without saving anything. Per
+    person: tips, declared cash, what they give, receive and keep; read it before tip.pool.settle."""
     split, unclosed = day_split(ctx, params.day or business_today())
     return {**split, "open_shifts": unclosed}
 

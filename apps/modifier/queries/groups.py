@@ -46,6 +46,8 @@ _GROUP_ORDER = {
     },
 )
 def list_groups(ctx: OperationContext, params: GroupListIn) -> dict:
+    """Lists the modifier groups, a page at a time, with their rule, how many options they have and how many products
+    and categories they apply to. Filters by name and by required or optional."""
     groups = groups_with_counts()
     if params.search:
         groups = groups.filter(contains_text(params.search, "name", "kitchen_name"))
@@ -84,6 +86,8 @@ def list_groups(ctx: OperationContext, params: GroupListIn) -> dict:
     },
 )
 def get_group(ctx: OperationContext, data: GroupRefIn) -> dict:
+    """Reads one modifier group, by its id or its name, with its rule: minimum and maximum choices and whether an option
+    may repeat."""
     return group_row(find_group(data.id, data.group, rows=groups_with_counts()))
 
 
@@ -110,5 +114,7 @@ def get_group(ctx: OperationContext, data: GroupRefIn) -> dict:
     },
 )
 def get_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
+    """Reads an Inventory category by its id, or finds it by its name, as the list of what a modifier group applies to
+    names it."""
     category = find_category(data.id, data.category)
     return {"id": category.id, "name": category.name}

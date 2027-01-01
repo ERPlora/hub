@@ -7,7 +7,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
-from pydantic import model_validator
+from pydantic import ConfigDict, model_validator
 
 from apps.modifier.schemas.fields import (
     A_CATEGORY,
@@ -38,26 +38,40 @@ TargetKind = Literal["product", "category"]
 class LinkListIn(PageIn):
     group_id: UUID | None = Field(None, description="Only the links of this group.")
     group: Said | None = Field(
-        None, description="Only the links of the group with this name."
+        None, description="Only the links of the group with this name.", examples=["Sauces"]
     )
-    product_id: UUID | None = Field(None, description="Only the links to this product.")
+    product_id: UUID | None = Field(
+        None, description="Only the links to this product.", examples=["0193a1c3-1a2b-7c3d-8e4f-5a6b7c8d9e0f"]
+    )
     category_id: UUID | None = Field(
         None, description="Only the links to this category."
     )
 
 
 class _Target(_Input):
-    product_id: UUID | None = Field(None, description="The product's id.", json_schema_extra=A_PRODUCT)
+    product_id: UUID | None = Field(
+        None,
+        description="The product's id.",
+        json_schema_extra=A_PRODUCT,
+        examples=["0193a1c3-1a2b-7c3d-8e4f-5a6b7c8d9e0f"],
+    )
     product: Said | None = Field(
         None,
         description="The product's SKU or name, when its id is not known.",
         json_schema_extra=A_PRODUCT_SAID,
+        examples=["Classic burger"],
     )
-    category_id: UUID | None = Field(None, description="The category's id.", json_schema_extra=A_CATEGORY)
+    category_id: UUID | None = Field(
+        None,
+        description="The category's id.",
+        json_schema_extra=A_CATEGORY,
+        examples=["0193a1c3-2b3c-7d4e-9f5a-6b7c8d9e0f1a"],
+    )
     category: Said | None = Field(
         None,
         description="The category's name, when its id is not known.",
         json_schema_extra=A_CATEGORY_SAID,
+        examples=["Burgers"],
     )
 
     def _targets(self) -> int:
@@ -67,6 +81,18 @@ class _Target(_Input):
 
 
 class LinkIn(_Target):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"group": "Sauces", "product": "Classic burger"},
+                {
+                    "group_id": "0193a1c3-3c4d-7e5f-8a6b-7c8d9e0f1a2b",
+                    "category_id": "0193a1c3-2b3c-7d4e-9f5a-6b7c8d9e0f1a",
+                },
+            ],
+        }
+    )
+
     group_id: UUID | None = Field(None, description="The group's id.", json_schema_extra=A_GROUP)
     group: Said | None = Field(
         None,
@@ -84,6 +110,15 @@ class LinkIn(_Target):
 
 
 class LinkRefIn(_Target):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"id": "0193a1c3-6f7a-7b8c-9d9e-0f1a2b3c4d5e"},
+                {"group": "Sauces", "product": "Classic burger"},
+            ],
+        }
+    )
+
     product_id: UUID | None = Field(
         None, description="The product's id.", json_schema_extra=unless_given(A_PRODUCT, "id")
     )
@@ -100,7 +135,13 @@ class LinkRefIn(_Target):
         description="The category's name, when its id is not known.",
         json_schema_extra=of_a_link("category"),
     )
-    id: UUID | None = Field(None, title=APPLIES_TO, description="The link's id.", json_schema_extra=A_LINK)
+    id: UUID | None = Field(
+        None,
+        title=APPLIES_TO,
+        description="The link's id.",
+        json_schema_extra=A_LINK,
+        examples=["0193a1c3-6f7a-7b8c-9d9e-0f1a2b3c4d5e"],
+    )
     group_id: UUID | None = Field(None, description="The group's id.", json_schema_extra=unless_given(A_GROUP, "id"))
     group: Said | None = Field(
         None,
@@ -118,6 +159,18 @@ class LinkRefIn(_Target):
 
 
 class LinkReplaceIn(_Input):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "group": "Sauces",
+                    "category_ids": ["0193a1c3-2b3c-7d4e-9f5a-6b7c8d9e0f1a"],
+                    "product_ids": ["0193a1c3-1a2b-7c3d-8e4f-5a6b7c8d9e0f"],
+                },
+            ],
+        }
+    )
+
     group_id: UUID | None = Field(None, description="The group's id.", json_schema_extra=A_GROUP)
     group: Said | None = Field(
         None,
@@ -146,14 +199,19 @@ class LinkReplaceIn(_Input):
 
 class LinkCatalogIn(_Input):
     group_id: UUID | None = Field(
-        None, description="The group whose links are marked; without it, nothing is marked."
+        None,
+        description="The group whose links are marked; without it, nothing is marked.",
+        examples=["0193a1c3-3c4d-7e5f-8a6b-7c8d9e0f1a2b"],
     )
 
 
 class CategoryRefIn(_Input):
-    id: UUID | None = Field(None, description="The category's id.")
+    id: UUID | None = Field(None, description="The category's id.", examples=["0193a1c3-2b3c-7d4e-9f5a-6b7c8d9e0f1a"])
     category: Said | None = Field(
-        None, description="The category's name, when its id is not known.", json_schema_extra={"name_of": "id"}
+        None,
+        description="The category's name, when its id is not known.",
+        json_schema_extra={"name_of": "id"},
+        examples=["Burgers"],
     )
 
     @model_validator(mode="after")
