@@ -1,6 +1,7 @@
-"""What an API test compares: the routes a router binds to its operations and the routes the SPA's op → route map
-(``frontend/generated/operations.json``, written by hand) gives them, since the pages call an operation, never an
-address. Paths are as the router binds them, without the ``/api`` it is mounted under, unless a name says otherwise."""
+"""What an API test compares: the routes a router binds to its operations, the ones the OpenAPI publishes and the ones
+the SPA's op → route map (``frontend/generated/operations.json``, which ``manage.py export_operation_routes`` writes from
+the OpenAPI) gives them. Paths are as the router binds them, without the ``/api`` it is mounted under, unless a name
+says otherwise."""
 
 import json
 

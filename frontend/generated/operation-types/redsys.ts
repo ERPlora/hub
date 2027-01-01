@@ -399,7 +399,7 @@ export interface SaleSaleLineOut {
 export interface SaleSaleOut {
   /** The sale's id. */
   id: string;
-  /** Its number, AAAAMMDD-NNNN. */
+  /** The sale's number, AAAAMMDD-NNNN; not its ticket's, which is `invoice_number`. */
   number: string;
   /** Its business day. */
   business_day: string;

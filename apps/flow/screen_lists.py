@@ -1,5 +1,6 @@
-"""The closed lists of Automations that no field of its models holds, by the words its screens say: the steps the editor
-adds (an action of the catalogue and each step of «Try it»), what «Try it» says each step would do, how a datum an «Ask
+"""The closed lists of Automations that no field of its models holds, by the words its screens say: how an automation
+starts and how often, the steps the editor adds (an action of the catalogue and each step of «Try it») and what each one
+of them takes (what a failure does, a call's method, what a read gives back, whether the assistant asks first), what «Try it» says each step would do, how a datum an «Ask
 the assistant» step fixes would be in the trial, who a question is asked of and what a no or a silence does there, and
 the kind of each datum an event brings.
 The app declares them (``FlowConfig.choices``) so the assistant reads each value by that word, never by its code."""
@@ -7,6 +8,31 @@ The app declares them (``FlowConfig.choices``) so the assistant reads each value
 from django.utils.translation import pgettext_lazy
 
 SCREEN_LISTS = {
+    "trigger_kind": (
+        ("event", pgettext_lazy("automation start", "Something happens")),
+        ("schedule", pgettext_lazy("automation start", "On a schedule")),
+        ("at", pgettext_lazy("automation start", "Once, at a date and time")),
+        ("manual", pgettext_lazy("automation start", "Only by hand")),
+    ),
+    "every": (
+        ("day", pgettext_lazy("automation schedule", "Every day")),
+        ("week", pgettext_lazy("automation schedule", "Every week")),
+        ("month", pgettext_lazy("automation schedule", "Every month")),
+    ),
+    "on_error": (
+        ("stop", pgettext_lazy("automation step", "Stop the automation")),
+        ("continue", pgettext_lazy("automation step", "Carry on with the next steps")),
+    ),
+    # An HTTP method is said by its own name in every language.
+    "method": tuple((method, method) for method in ("GET", "POST", "PUT", "PATCH", "DELETE")),
+    "result": (
+        ("first", pgettext_lazy("automation read", "The first one it finds")),
+        ("count", pgettext_lazy("automation read", "How many there are")),
+    ),
+    "mode": (
+        ("ask", pgettext_lazy("automation assistant", "Ask me first")),
+        ("auto", pgettext_lazy("automation assistant", "On its own")),
+    ),
     "step_kind": (
         ("command", pgettext_lazy("automation step", "Do something")),
         ("query", pgettext_lazy("automation step", "Look something up")),

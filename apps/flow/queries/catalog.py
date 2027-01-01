@@ -9,15 +9,16 @@ from typing import Any
 
 from django.db.models import Choices
 from django.utils import translation
+from django.utils.text import capfirst
 from live.assistant import description, input_schema, is_attempt_key, output_schema, resolved, risk
 from live.context import OperationContext, Scope
 from live.meta import LiveAppConfig, module_configs
-from live.operations import Operation, operation, registry
+from live.operations import INTERNAL, Operation, operation, registry
 
 from base import apps_on
 from apps.agent import acting
 from apps.flow import phrasing
-from apps.flow.schemas.catalog import CatalogIn, CatalogOut
+from apps.flow.schemas.catalog import CatalogIn, CatalogOut, EventNameOut, EventRefIn
 from apps.flow.words import yes_no_words
 
 from .event_data import brought
@@ -416,3 +417,18 @@ def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> d
         "assistant": acting.can(op.name),
         "ask_first": asks_first(op),
     }
+
+
+@operation(
+    "flow.event.get",
+    kind="query",
+    permission=VIEW,
+    input=EventRefIn,
+    output=EventNameOut,
+    ai=INTERNAL,
+)
+def event_name(ctx: OperationContext, data: EventRefIn) -> dict:
+    """What happens for an automation to start, as its editor says it: the card of a write that starts one names its
+    event by this. No route and no assistant tool."""
+    with translation.override(ctx.language):
+        return {"event": data.event, "label": capfirst(phrasing.event_label(data.event, phrasing.current()))}
