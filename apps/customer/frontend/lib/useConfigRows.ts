@@ -1,4 +1,4 @@
-// What the three configuration lists of Customers (Groups, Tags and Custom fields) do with a row: «Edit» and a tap on
+// What the two configuration lists of Customers (Groups and Tags) do with a row: «Edit» and a tap on
 // the row open it in its window at an address of its own, for whoever configures the customers; «Delete» asks in its
 // own dialog. «Add» is `create`: the same window, empty and without an address.
 import { type DataTableAction, useRecordWindow } from '@erplora/ui/components';
@@ -14,7 +14,7 @@ interface ConfigRow {
 
 export interface ConfigRowsOptions<Row extends ConfigRow> {
   /** The read of one row by its id, for a link to one the list does not show. */
-  detail: 'customer.group.detail' | 'customer.tag.detail' | 'customer.field.detail';
+  detail: 'customer.group.detail' | 'customer.tag.detail';
   rows: () => readonly Row[];
   /** The key of what a failed read says without words of its own. */
   readError: string;
