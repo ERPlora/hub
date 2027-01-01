@@ -1472,6 +1472,7 @@
       "printing__job__list": "Look for prints",
       "printing__job__retry": "Try a print again",
       "printing__job__summary": "Read the prints summary",
+      "printing__job__count_failed": "Count the prints that failed for good",
       "printing__job__count_unknown": "Count the prints nobody knows came out",
       "printing__job__get": "Read a print",
       "printing__job__check": "Find a print by its document's number",

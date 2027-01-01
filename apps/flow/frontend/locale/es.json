@@ -1472,6 +1472,7 @@
       "printing__job__list": "Buscar impresiones",
       "printing__job__retry": "Reintentar una impresión",
       "printing__job__summary": "Leer el resumen de impresiones",
+      "printing__job__count_failed": "Contar las impresiones que fallaron del todo",
       "printing__job__count_unknown": "Contar las impresiones que no se sabe si salieron",
       "printing__job__get": "Leer una impresión",
       "printing__job__check": "Buscar una impresión por el número de su documento",
