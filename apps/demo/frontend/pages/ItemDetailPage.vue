@@ -24,7 +24,7 @@ const t = useT();
 const router = useRouter();
 const session = useSession();
 const canManage = computed(() => session.can('demo.manage'));
-const { data: item, status, error } = useLive('demo.item.detail', () => ({ id: props.id }));
+const { data: item, status, pending, error } = useLive('demo.item.detail', () => ({ id: props.id }));
 // After these failures the painted item is gone for this person (deleted elsewhere, permission or
 // session taken away, app turned off or blocked): it is no longer shown, nor are its actions; only
 // why. A passing failure (the query failed once) keeps it on screen under the warning. The failure
@@ -189,7 +189,7 @@ async function onDeleteDismissed(event: CustomEvent<{ role?: string }>): Promise
       {{ error?.message }}
     </InlineFeedback>
     <div
-      v-if="!item && status === 'loading'"
+      v-if="!item && pending"
       class="ion-text-center ion-padding"
     >
       <ion-spinner data-testid="demo-detail-loading" />

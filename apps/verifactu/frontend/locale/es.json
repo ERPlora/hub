@@ -5,6 +5,7 @@
     "onlyInSpain": "VeriFactu solo es para negocios de España.",
     "ownRecords": "ERPlora remite sus propios registros de facturación a Hacienda con su propio sello: no hay ninguna autorización que firmar.",
     "cancel": "Cancelar",
+    "fillIn": "Rellena este campo.",
     "yes": "Sí",
     "no": "No",
     "tabs": {
@@ -173,7 +174,7 @@
       "processed": "{sent}, {accepted}, {rejected}, {waiting}.",
       "processFailed": "No se pudo procesar la cola",
       "search": "Buscar factura o error…",
-      "empty": "Cola vacía: todo está en la AEAT.",
+      "empty": "Cola vacía: no queda nada esperando para salir.",
       "loading": "Cargando…",
       "loadError": "No se ha podido cargar la cola",
       "entity": {
@@ -411,7 +412,7 @@
       "step2Hint": "Lo revisa una persona de ERPlora y te avisa por email en 24-72 horas. Cada fichero, un PDF de 5 MB como máximo.",
       "legalRepresentative": "Representante legal",
       "legalRepresentativeHint": "La persona que firma en nombre de la sociedad, tal como la nombra su escritura. La copia del documento de identidad que se sube abajo es la suya.",
-      "signerName": "Nombre y apellidos de quien firma",
+      "signerName": "Nombre y apellidos",
       "signerNif": "NIF/NIE de quien firma",
       "documentType": "Documento de identidad",
       "documentTypeDni": "DNI",

@@ -22,6 +22,7 @@ no transaction, and what it asks for (``agent_calls``) and answers in short ones
 from . import (
     agent_calls as agent_calls,
     agent_turns as agent_turns,
+    attempts as attempts,
     auto_reply as auto_reply,
     channel as channel,
     conversations as conversations,

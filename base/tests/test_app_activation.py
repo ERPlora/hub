@@ -382,6 +382,14 @@ def test_a_name_that_fits_several_apps_is_refused_naming_them_and_changes_nothin
 
 
 @HUB_DB
+def test_the_apps_a_name_fits_are_named_in_alphabetical_order_case_aside():
+    with pytest.raises(Conflict) as refused:
+        app_get("bandeja", language="es")
+
+    assert re.findall(r"Bandeja de \w+", str(refused.value)) == ["Bandeja de correo", "Bandeja de WhatsApp"]
+
+
+@HUB_DB
 def test_one_already_on_says_so_also_when_it_had_come_along_with_another():
     """«Activa la app de clientes» with Clientes on (it came with Sales): it was on already, and the answer says so."""
     set_rows(sale="on*", tax="on", customer="on")

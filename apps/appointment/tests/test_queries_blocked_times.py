@@ -14,7 +14,7 @@ def test_a_block_is_named_by_its_title_its_day_its_hour_and_its_professional(sal
     visit = make_block(at(MONDAY, "10:00"), at(MONDAY, "11:00"), member=salon.ana, title="Doctor")
     holiday = make_block(at(MONDAY, "00:00"), at(TUESDAY, "00:00"), title="Holiday", all_day=True)
     day = day_label(MONDAY, "en")
-    assert block_label(ctx_for(), blocked_out(visit)) == f"Doctor · {day} · 10:00 · Ana López"
+    assert block_label(ctx_for(), blocked_out(visit)) == f"Doctor · {day} · 10:00\u202fAM · Ana López"
     assert block_label(ctx_for(), blocked_out(holiday)) == f"Holiday · {day}"
 
 

@@ -112,7 +112,7 @@ describe('RecordDetailPage', () => {
   it('when every wait clears by itself it goes out with the next pass and there is nothing to do', async () => {
     const s = await setup({
       waiting: [
-        { code: 'aeat_wait', message: 'the AEAT asked to wait until 10:01:00' },
+        { code: 'aeat_wait', message: 'the AEAT asked to wait until 10:01 AM' },
         { code: 'unreachable', message: 'the gateway or the AEAT could not be reached (timeout)' },
       ],
     });
@@ -129,7 +129,7 @@ describe('RecordDetailPage', () => {
     async (code) => {
       const s = await setup({
         waiting: [
-          { code: 'aeat_wait', message: 'the AEAT asked to wait until 10:01:00' },
+          { code: 'aeat_wait', message: 'the AEAT asked to wait until 10:01 AM' },
           { code, message: `why: ${code}` },
         ],
       });

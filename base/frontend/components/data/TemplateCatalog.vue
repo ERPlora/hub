@@ -5,6 +5,7 @@ import { DataTable, type DataTableAction, type DataTableActionEvent, type DataTa
 import { useLive } from '@erplora/ui/sdk';
 import { computed, ref } from 'vue';
 
+import ReconnectingNotice from '../ReconnectingNotice.vue';
 import { templateMatches } from '../../lib/data';
 import { useBaseI18n } from '../../lib/i18n';
 import type { Template } from '../../operations/blueprints';
@@ -75,6 +76,7 @@ function onAction(event: DataTableActionEvent<Row>): void {
 </script>
 
 <template>
+  <ReconnectingNotice :status="status" />
   <div
     v-if="loading"
     class="templates-loading"

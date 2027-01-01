@@ -300,10 +300,13 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # On a clock moved to another month and year (vitest.clock.ts): a test that writes this month or this year by
+      # hand fails on the branch that adds it, not on the first day of the next month for every branch at once.
       - name: Vitest, this job's shard of the suite
         env:
           SHARD_INDEX: ${{ strategy.job-index }}
           SHARD_TOTAL: ${{ strategy.job-total }}
+          TEST_CLOCK: '2028-02-15T10:00:00+01:00'
         run: bash .github/scripts/test-shard.sh vitest "$SHARD_INDEX" "$SHARD_TOTAL" 20
 
   scripts:

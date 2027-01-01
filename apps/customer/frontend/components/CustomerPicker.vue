@@ -42,7 +42,7 @@ const hint = computed(
 useSearchbarName(useTemplateRef('bar'), () => hint.value);
 
 const FIRST = 20;
-const { data, status, error, refresh } = useLive('customer.customer.list', () => ({
+const { data, status, pending, error, refresh } = useLive('customer.customer.list', () => ({
   ...(term.value.trim() ? { search: term.value.trim() } : {}),
   limit: FIRST,
   sort: 'name' as const,
@@ -51,7 +51,7 @@ const { data, status, error, refresh } = useLive('customer.customer.list', () =>
 const rows = computed(() => (data.value?.rows ?? []).filter((row) => !props.exclude.includes(row.id)));
 const forbidden = computed(() => error.value?.code === 'permission_denied');
 const failed = computed(() => status.value === 'error' && error.value?.code !== 'app_inactive');
-const searching = computed(() => status.value === 'loading' && !failed.value);
+const searching = computed(() => pending.value && !failed.value);
 
 function onInput(event: Event): void {
   term.value = String((event.target as HTMLInputElement | null)?.value ?? '');

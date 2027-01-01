@@ -2,16 +2,19 @@
 page after page up to the whole filtered set, as a CSV with the columns that person sees, the amounts in units of
 their currency and the moments on the business's clock. Too much data is refused before anything is calculated."""
 
+import dataclasses
 import datetime as dt
 import types
+from importlib import import_module
 from pathlib import Path
 
 import pytest
 from django.apps import apps as installed
+from django.conf import settings
 from django.utils import timezone
 from live.context import system_context
 from live.meta import LiveAppConfig
-from live.operations import AI, Operation, registry
+from live.operations import AI, Hidden, Operation, registry
 from ninja import Schema
 
 from apps.customer.models import Customer
@@ -344,6 +347,9 @@ LEDGER_LIST = Operation(
 @pytest.fixture
 def ledger(monkeypatch):
     """A made-up app installed in the Hub and turned on in the business, with one list, which Reports knows nothing of."""
+    # Loading the routes mounts the api.py of every installed app, and this app has no module to look into: they are
+    # loaded before it is installed, so that it does not matter which test of the process would load them first.
+    import_module(settings.ROOT_URLCONF)
     monkeypatch.setitem(installed.app_configs, "ledger", LedgerConfig("ledger", types.ModuleType("ledger")))
     monkeypatch.setitem(registry, LEDGER_LIST.name, LEDGER_LIST)
     AppActivation.objects.create(host=A.key, app="ledger", state="on", chosen=True)
@@ -378,9 +384,15 @@ def test_reports_own_sources_come_first_and_each_list_is_offered_once():
     "name",
     [
         "base.approval.list",  # the platform's, not an app's
-        "expense.statement.list",  # a screen's own read: it tells the assistant nothing
         "sale.sale.by_staff",  # a summary of a period, not a list read a page at a time
     ],
 )
 def test_only_the_lists_of_an_app_that_the_assistant_reads_a_page_at_a_time_are_offered(name):
+    assert name not in offered_keys(ctx_for("hub_admin"))
+
+
+def test_a_list_kept_from_the_assistant_is_not_offered(monkeypatch):
+    name = "expense.statement.list"
+    assert name in offered_keys(ctx_for("hub_admin"))
+    monkeypatch.setitem(registry, name, dataclasses.replace(registry[name], ai=Hidden(reason="system")))
     assert name not in offered_keys(ctx_for("hub_admin"))

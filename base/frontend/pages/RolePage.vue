@@ -8,6 +8,7 @@ import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ion
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 
+import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import RoleEditor from '../components/RoleEditor.vue';
 import { useBaseI18n } from '../lib/i18n';
 import { roleName } from '../lib/people';
@@ -37,6 +38,7 @@ const members = computed(() => new Intl.NumberFormat(locale.value).format(role.v
     back-href="/employees#roles"
     content-layout="detail"
   >
+    <ReconnectingNotice :status="status" />
     <template
       v-if="role"
       #actions

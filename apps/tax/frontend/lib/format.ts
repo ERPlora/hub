@@ -1,23 +1,9 @@
-// How the tax screens show a rate and a day in the reader's language. `@erplora/ui` has a date-and-time
-// formatter only (`formatDateTime`); these two are asked for in apps/tax/UI-REQUESTS.md and move there
-// when it has them. Pages never format by hand: they call these.
+// How the tax screens show a rate and a day in the reader's language. A rate is the platform's `formatPercent` with
+// two decimals; `@erplora/ui` has no calendar-day formatter yet (asked for in apps/tax/UI-REQUESTS.md), so the day is
+// written here until it has one. Pages never format by hand: they call these.
+import { formatPercent as percentText } from '@erplora/ui/components';
 
-const percents = new Map<string, Intl.NumberFormat>();
 const dates = new Map<string, Intl.DateTimeFormat>();
-
-function percentIn(locale: string): Intl.NumberFormat {
-  let found = percents.get(locale);
-  if (!found) {
-    const options: Intl.NumberFormatOptions = { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 };
-    try {
-      found = new Intl.NumberFormat(locale, options);
-    } catch {
-      found = new Intl.NumberFormat('en', options);
-    }
-    percents.set(locale, found);
-  }
-  return found;
-}
 
 function dateIn(locale: string): Intl.DateTimeFormat {
   let found = dates.get(locale);
@@ -36,9 +22,7 @@ function dateIn(locale: string): Intl.DateTimeFormat {
 
 /** A tax rate in % (the server's decimal string) as the reader writes it: «21,00 %», «21.00%». */
 export function formatPercent(rate: string | number, locale: string): string {
-  const value = Number(rate);
-  if (typeof rate === 'string' && (rate.trim() === '' || !Number.isFinite(value))) return rate;
-  return percentIn(locale).format(value / 100);
+  return percentText(rate, locale, { decimals: 2 });
 }
 
 /** A calendar day (`YYYY-MM-DD`) in the reader's language; empty for none, as it came if not a date. */

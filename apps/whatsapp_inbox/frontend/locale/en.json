@@ -298,7 +298,7 @@
         "disconnect": "Disconnect",
         "disconnectTitle": "Disconnect the WhatsApp number?",
         "disconnectMessage": "{number} stops receiving and sending messages in the inbox until it is connected again.",
-        "disconnectStays": "The conversations kept stay.",
+        "disconnectStays": "Your saved conversations are kept.",
         "disconnected": "WhatsApp disconnected.",
         "noNumber": "erplora.com had no number connected for this business."
       },

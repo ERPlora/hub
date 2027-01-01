@@ -100,7 +100,7 @@ def test_confirming_tells_the_customer_once_in_her_conversation_through_erplora(
     [message] = outbound()
     assert (message.conversation.phone, message.kind, message.status) == (ANA, "text", "sent")
     assert message.body.startswith("Confirmed! We are expecting you on Monday, ")
-    assert message.body.endswith(" at 10:00 for your Haircut with Ana López.")
+    assert message.body.endswith(" at 10:00\u202fAM for your Haircut with Ana López.")
     assert [json.loads(call.request.content)["to"] for call in door.calls] == [ANA]
     assert OutboxEvent.objects.filter(name="whatsapp_inbox.message.sent").count() == 1
 
@@ -115,7 +115,7 @@ def test_after_the_24_hours_it_goes_with_the_approved_utility_template(tick, doo
     assert (message.kind, message.template_name) == ("template", "appointment_confirmed")
     sent = json.loads(door.calls.last.request.content)["template"]
     assert sent["name"] == "appointment_confirmed"
-    assert sent["variables"][1:] == ["10:00", "Haircut", "Ana López"]
+    assert sent["variables"][1:] == ["10:00\u202fAM", "Haircut", "Ana López"]
 
 
 def test_without_a_conversation_of_exactly_that_number_nothing_leaves_and_the_history_says_why(tick, door):
@@ -201,7 +201,7 @@ def test_confirming_a_reservation_tells_the_guest_once_in_her_conversation(resta
     assert run_row.status == "succeeded"
     [message] = outbound()
     assert (message.conversation.phone, message.kind, message.status) == (ANA, "text", "sent")
-    assert message.body == "Confirmed! We are expecting you on Friday, Oct. 16, 2026 at 21:00, table for 4."
+    assert message.body == "Confirmed! We are expecting you on Friday, Oct. 16, 2026 at 9:00\u202fPM, table for 4."
     assert [json.loads(call.request.content)["to"] for call in door.calls] == [ANA]
 
     tick()
@@ -225,7 +225,7 @@ def test_a_reservation_born_confirmed_tells_the_guest_too(restaurant_clock, tick
     assert run_row.status == "succeeded"
     [message] = outbound()
     assert message.conversation.phone == ANA
-    assert message.body.endswith("at 21:00, table for 4.")
+    assert message.body.endswith("at 9:00\u202fPM, table for 4.")
 
 
 def test_any_other_change_of_status_tells_nobody(restaurant_clock, tick, door):
@@ -252,7 +252,7 @@ def test_after_the_24_hours_the_table_notice_goes_with_its_utility_template(rest
     assert (message.kind, message.template_name) == ("template", "reservation_confirmed")
     sent = json.loads(door.calls.last.request.content)["template"]
     assert sent["name"] == "reservation_confirmed"
-    assert sent["variables"] == ["Friday, Oct. 16, 2026", "21:00", "4"]
+    assert sent["variables"] == ["Friday, Oct. 16, 2026", "9:00\u202fPM", "4"]
 
 
 def test_without_a_conversation_of_exactly_the_reservation_s_number_nothing_leaves(restaurant_clock, tick, door):
