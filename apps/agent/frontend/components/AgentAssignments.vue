@@ -8,7 +8,7 @@ import { computed, useId } from 'vue';
 
 import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import '../../../../base/frontend/settings.css';
-import type { Assignment } from '../operations';
+import type { AssignmentOut } from '../../../../frontend/generated/operation-types/agent';
 
 const headingId = useId();
 const session = useSession();
@@ -22,7 +22,7 @@ const saving = computed(() => assigning.pending.value || unassigning.pending.val
 const refused = computed(() => assigning.error.value ?? unassigning.error.value);
 const failed = computed(() => status.value === 'error' && !data.value);
 
-async function save(row: Assignment, assigned: boolean): Promise<boolean> {
+async function save(row: AssignmentOut, assigned: boolean): Promise<boolean> {
   assigning.error.value = null;
   unassigning.error.value = null;
   try {

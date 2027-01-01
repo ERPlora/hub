@@ -9,7 +9,7 @@ import { useRouter } from 'vue-router';
 
 import PlanUpgradeLink from '../../../../base/frontend/components/PlanUpgradeLink.vue';
 import { usePlanLink } from '../../../../base/frontend/lib/plan-link';
-import type {} from '../../../agent/frontend/operations';
+import type {} from '../../../../frontend/generated/operation-types/agent';
 
 const router = useRouter();
 const client = useLiveClient();
