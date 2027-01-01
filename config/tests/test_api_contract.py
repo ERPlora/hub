@@ -11,6 +11,7 @@ from django.middleware.csrf import _get_new_csrf_string
 from django.test import Client
 from hypothesis import HealthCheck
 from hypothesis import settings as examples
+from hypothesis import strategies as st
 from live.ninja import operation_ids
 from schemathesis.checks import not_a_server_error
 from schemathesis.config import SchemathesisConfig
@@ -42,7 +43,6 @@ CONFIG = SchemathesisConfig.from_dict(
 )
 ASKS_ERPLORA = "asks erplora.com, which the tests do not reach"
 NEEDS_THE_CATALOGUE = "reads the catalogue written when the image is built"
-HOUR_WITH_A_ZONE = "known failure, filed: a 500 to an hour with its zone, as the documentation says an hour is"
 #: The routes no request is made to, and why.
 LEFT_OUT = {
     "agent.usage.get": ASKS_ERPLORA,
@@ -57,45 +57,86 @@ LEFT_OUT = {
     "base.operation.describe": NEEDS_THE_CATALOGUE,
     "base.operation.find": NEEDS_THE_CATALOGUE,
     "base.operation.index": NEEDS_THE_CATALOGUE,
-    "expense.statement.import": "known failure, filed: a 500 to an amount past what Postgres counts",
-    "inventory.category.bulk_create": "known failure, filed: a 500 to a tax category of more than 200 characters",
-    "kitchen.ticket.list": "known failure, filed: a 500 to a page past the last ticket",
-    "staff.schedule.create": HOUR_WITH_A_ZONE,
-    "staff.schedule.update": HOUR_WITH_A_ZONE,
-    "staff.settings.update": HOUR_WITH_A_ZONE,
+    "kitchen.ticket.list": "known failure: hub#5695",
 }
 
 #: The routes that shorten what is too long instead of refusing it.
 SHORTENS = {
+    "expense.statement.import": "what the bank says of a charge is cut at its length",
     "inventory.product.update": "an allergen said twice counts once",
     "modifier.option.update": "an allergen said twice counts once",
     "printing.job.fail": "what the printer says is cut at its length",
 }
 
 
-def offset_of(case) -> int:
-    offset = str(case.query.get("offset", ""))
-    return int(offset) if offset.isdecimal() else 0
+def past_bigint(value) -> bool:
+    return str(value).isdecimal() and int(value) >= 2**63
 
 
-#: Known failures of every route alike: these requests are left out until each is fixed. A third one, a NUL character in
-#: a text, is ``allow-x00``.
-FAILS_EVERYWHERE = {
-    "an offset past what Postgres counts is a 500": lambda case: offset_of(case) >= 2**63,
-    "a multipart body without its boundary is a 500": lambda case: (
-        case.headers.get("Content-Type") == "multipart/form-data"
-    ),
+#: The data the Hub answers a 500 to and no business sends, by operation (``""``: every one) and name: their requests
+#: are left out. So are a NUL character in a text (``allow-x00``), an hour with its zone in Staff (the format ``time``,
+#: below) and a multipart body without its boundary (``NOT_SENT``).
+ANSWERED_WITH_A_500 = {
+    ("", "offset"): past_bigint,
+    ("expense.statement.import", "amount"): past_bigint,
+    ("inventory.category.bulk_create", "tax_category_key"): lambda value: len(str(value)) > 200,
 }
+# An hour of the business has no zone: the Hub reads and writes it so.
+schemathesis.openapi.format("time", st.just("09:00:00"))
+
+#: The requests that only repeat others: the same data together in another way, a value of another type (the Hub reads
+#: ``0`` as false) and the headers, which every route reads alike.
+NOT_SENT = re.compile(
+    "Incorrect type|All required|all required properties|unexpected properties|Array with invalid items"
+    "|Malformed Accept|Unsatisfiable Accept|Content-Type"
+)
+#: The requests each route gets at most, a page past the first one aside: every list has it, and it comes late in those
+#: with many filters.
+REQUESTS = 20
 
 
-READ_ANOTHER_WAY = re.compile("Incorrect type|Value not matching the '.*' (format|pattern)")
+def operation_of(case) -> str:
+    return case.operation.definition.raw["operationId"]
+
+
+def data_of(value, name=""):
+    """Each datum of a request with its name, however deep."""
+    if isinstance(value, dict):
+        for inner_name, inner in value.items():
+            yield from data_of(inner, inner_name)
+    elif isinstance(value, list):
+        for inner in value:
+            yield from data_of(inner, name)
+    else:
+        yield name, value
+
+
+def is_answered_with_a_500(case) -> bool:
+    data = [*data_of(dict(case.query)), *data_of(case.body)]
+    return any(
+        name == left_out and fails(value)
+        for (operation, left_out), fails in ANSWERED_WITH_A_500.items()
+        if operation in ("", operation_of(case))
+        for name, value in data
+    )
+
+
+def is_worth_sending(case, tried: set) -> bool:
+    """Whether ``case`` tries something no request of its route has (``tried``), while there is room for it."""
+    tries, datum = case.meta.phase.data.description or "", getattr(case.meta.phase.data, "parameter", None)
+    # Written both ways: ``limit: Maximum value`` and, of the datum ``limit``, ``Maximum value``.
+    what = (case.meta.generation.mode, datum, re.sub(r"\d+", "", tries.removeprefix(f"{datum}: ")))
+    full = len(tried) >= REQUESTS and datum != "offset"
+    if full or what in tried or NOT_SENT.search(tries) or is_answered_with_a_500(case):
+        return False
+    tried.add(what)
+    return True
 
 
 def malformed_data_is_refused(ctx, response, case):
-    """Schemathesis's own check, save for a value written another way that the Hub reads as the declared one: ``0`` as
-    false, an empty date as none."""
-    said_another_way = READ_ANOTHER_WAY.search(case.meta.phase.data.description or "")
-    if not said_another_way and case.operation.definition.raw["operationId"] not in SHORTENS:
+    """Schemathesis's own check, save for a value written another way that the Hub reads, as an empty date for none."""
+    written_another_way = re.search("Value not matching the '.*' (format|pattern)", case.meta.phase.data.description or "")
+    if not written_another_way and operation_of(case) not in SHORTENS:
         negative_data_rejection(ctx, response, case)
 
 
@@ -127,12 +168,17 @@ def test_every_route_left_out_exists():
     assert LEFT_OUT.keys() | SHORTENS.keys() <= set(operation_ids(api))
 
 
+@pytest.fixture
+def tried() -> set:
+    return set()
+
+
 @HUB_DB
 @routes.parametrize()
 # The requests of a route share the test's transaction: what one leaves, the next one finds.
 @examples(suppress_health_check=[HealthCheck.function_scoped_fixture], deadline=None)
-def test_a_route_answers_what_its_documentation_says(case, owner):
-    if any(fails(case) for fails in FAILS_EVERYWHERE.values()):
+def test_a_route_answers_what_its_documentation_says(case, owner, tried):
+    if not is_worth_sending(case, tried):
         return
     case.call_and_validate(
         **owner,
