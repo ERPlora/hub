@@ -16,7 +16,7 @@ from django.utils import translation
 from live.operations import get
 
 from apps.flow import phrasing
-from base import assistant
+import base.cards
 
 from .conftest import HUB_DB, ctx_for, make_draft, make_flow, run
 from .internal_codes import internal_codes_in
@@ -39,7 +39,7 @@ CODES = ("cash_register.session.closed", "task.task.create", '"s1"', '"command"'
 
 
 def drawn(write: str, arguments: dict, language: str) -> list[dict]:
-    return assistant.cards.card(get(write), arguments, language, ctx_for("hub_owner", language=language))["fields"]
+    return base.cards.card(get(write), arguments, language, ctx_for("hub_owner", language=language))["fields"]
 
 
 def its_line(fields: list[dict]) -> list[tuple[str, object]]:

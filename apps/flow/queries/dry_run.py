@@ -10,7 +10,7 @@ from live.errors import InvalidPayload
 from live.operations import Operation, operation, registry
 
 from apps.flow import document, vault
-from base import assistant as hub_assistant
+from base import cards
 from base.business import currency_decimals
 from base.validation_messages import refused_fields
 from apps.flow.schemas.dry_run import SampleIn, SampleOut, TestDocumentIn, TestIn, TestOut
@@ -24,7 +24,7 @@ from .values import _currency, event_amounts_said, map_params, prepared, says_of
 
 
 def _tried_pinned(ctx: OperationContext, step: Any, values: dict, unknown_steps: set[str]) -> list[dict]:
-    """What «Try it» says of the data an «Ask the assistant» step fixes: each, tool by tool, with the value it would
+    """What «Try it» says of the data an «Ask the agent» step fixes: each, tool by tool, with the value it would
     have as the card of the change says it (FLOW-F29: a record by its name for whoever may read it, else left out;
     never its id; an amount with the business's currency, so the screen needs no live read of its own), empty (its
     tool would not be used) or unknown (it reads a step that does not run)."""
@@ -44,7 +44,7 @@ def _tried_pinned(ctx: OperationContext, step: Any, values: dict, unknown_steps:
         op = registry.get(tool)
         if op is None or not filled:
             continue
-        said = {field["name"]: field for field in hub_assistant.cards.card(op, filled, ctx.language, ctx)["fields"]}
+        said = {field["name"]: field for field in cards.card(op, filled, ctx.language, ctx)["fields"]}
         for field in said.values():
             if field["kind"] == "money" and currency and "money" not in field:
                 field["money"] = {"currency": currency, "decimals": currency_decimals(currency)}
@@ -147,7 +147,7 @@ def _tried_ask(walk: _Walk, step: Any) -> dict:
 
 
 def _tried_assistant(walk: _Walk, step: Any) -> dict:
-    """What «Ask the assistant» would ask it, and the data it fixes; nothing is asked. A prompt that reads a step not
+    """What «Ask the agent» would ask it, and the data it fixes; nothing is asked. A prompt that reads a step not
     known here cannot be told."""
     prompt, empty, unknown = map_params({"prompt": step.prompt}, walk.values, walk.unknown)
     pinned = _tried_pinned(walk.ctx, step, walk.values, walk.unknown)

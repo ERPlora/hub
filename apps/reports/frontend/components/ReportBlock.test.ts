@@ -44,9 +44,10 @@ describe('ReportBlock', () => {
     expect(m.wrapper.text()).toContain('Sales are up.');
   });
 
-  it('lets its request take the free width and wrap to two lines before clipping', () => {
+  it('lets its request take the free width and wrap to two lines before clipping', async () => {
     expect(sheet).toMatch(/\.report-block__head\s*\{[^}]*flex-wrap:\s*wrap;/);
-    expect(sheet).toMatch(/\.report-block__request span\s*\{[^}]*display:\s*-webkit-box;[^}]*white-space:\s*normal;[^}]*-webkit-line-clamp:\s*2;/);
+    const m = await setup();
+    expect(m.wrapper.get('.report-block__request span').classes()).toEqual(['ep-text-two-lines']);
     expect(sheet).toMatch(/@media\s*\(max-width:\s*640px\)\s*\{\s*\.report-block__request\s*\{\s*flex-basis:\s*auto;/);
   });
 

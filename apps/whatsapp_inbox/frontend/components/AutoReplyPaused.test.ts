@@ -1,4 +1,4 @@
-// The notice of a conversation whose automatic answer is paused because a person of the team has it (WHATSAPP_INBOX-F41).
+// The notice of a conversation where the agent is paused because a person of the team has it (WHATSAPP_INBOX-F41).
 import { describe, expect, it, vi } from 'vitest';
 
 import { click, mountInbox, settle } from '../__tests__/mount-inbox';
@@ -17,8 +17,8 @@ async function setup(until: string | null, locale: 'en' | 'es' = 'en', props: Re
 
 describe('AutoReplyPaused', () => {
   it.each([
-    ['en', 'The automatic answer is paused in this conversation. The pause ends: 4:00 PM.', 'Resume the automatic answer'],
-    ['es', 'La respuesta automática está en pausa en esta conversación. Fin de la pausa: 16:00.', 'Reanudar la respuesta automática'],
+    ['en', 'The agent is paused in this conversation. The pause ends: 4:00 PM.', 'Let the agent answer again'],
+    ['es', 'El agente está en pausa en esta conversación. Fin de la pausa: 16:00.', 'Que el agente vuelva a contestar'],
   ] as const)('says in %s until when, on the business’s clock, with only the icon to resume it', async (locale, text, label) => {
     const s = await setup('2026-10-15T14:00:00Z', locale);
     expect(s.notice()?.textContent?.trim()).toBe(text);

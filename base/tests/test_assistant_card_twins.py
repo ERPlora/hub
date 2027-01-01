@@ -11,7 +11,7 @@ from live.operations import Operation, get, registry
 from ninja import Schema
 from pydantic import Field, create_model
 
-from base import assistant
+from base import cards
 
 from .card_values import writes
 
@@ -35,7 +35,7 @@ def said_beside_their_id(op: Operation) -> list[tuple[str, str]]:
 
 
 def shown(op: Operation, arguments: dict) -> set[str]:
-    return {field["name"] for field in assistant.cards.card(op, arguments, "es")["fields"]}
+    return {field["name"] for field in cards.card(op, arguments, "es")["fields"]}
 
 
 PAIRS = [(op.name, name, of) for op in writes() for name, of in said_beside_their_id(op)]

@@ -12,6 +12,8 @@ class Settings(UUIDModel):
 
     singleton = models.BooleanField(_("single row"), default=True, editable=False)
     sign_messages = models.BooleanField(_("sign messages with the name of whoever writes them"), default=False)
+    # The agent answers what the customers write; off, only people do.
+    auto_reply = models.BooleanField(_("answer by itself"), default=True, db_default=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
     updated_by = models.CharField(_("updated by"), max_length=ACTOR_MAX_LENGTH, blank=True)
 

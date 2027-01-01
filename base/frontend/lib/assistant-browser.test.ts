@@ -43,7 +43,14 @@ const subscribe: LiveClient['stream']['subscribe'] = (op, _params, listener) => 
 const words = vi.fn();
 const reach = vi.fn();
 const preview = vi.fn();
-const apart: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.reach': reach, 'base.operation.preview': preview };
+/** What the server knows against a write before its card. */
+const checked = vi.fn();
+const apart: Record<string, typeof call> = {
+  'base.operation.words': words,
+  'base.operation.reach': reach,
+  'base.operation.preview': preview,
+  'base.operation.check': checked,
+};
 const api = { call: (operation: string, input: unknown) => (apart[operation] ?? call)(operation, input) };
 const client = { api, stream: { subscribe } } as unknown as LiveClient;
 let ask: AskApproval;
@@ -72,6 +79,7 @@ beforeEach(() => {
   ask = async () => null;
   call.mockReset();
   words.mockReset().mockResolvedValue({ risk: 'normal', fields: {} });
+  checked.mockReset().mockResolvedValue({ refused: null });
   reach.mockReset().mockResolvedValue({ told: '', denied: [] });
   preview.mockReset().mockResolvedValue({ preview: null });
   document.documentElement.lang = 'es';

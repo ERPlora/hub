@@ -1,17 +1,28 @@
 <script setup lang="ts">
-import { DataTable, type DataTableColumn, EmptyState, InlineFeedback, tablePaging, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn, type DataTableFilters, EmptyState, InlineFeedback, tablePaging, useLiveList, useRecordWindow, useServerTable } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 
+import { useCustomFieldList } from '../../../../base/frontend/lib/custom-field-list';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import type { Supplier, SupplierSort } from '../operations/expense';
 import SupplierFormModal from './SupplierFormModal.vue';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
 const { t } = useBaseI18n();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage'));
-const table = useServerTable<SupplierSort, 'split'>({ operation: 'expense.supplier.list', sort: 'name', sortForm: 'split' });
+/** The business's own fields: searched with the rest, the list's only filters, and written in the download. */
+const own = useCustomFieldList<Supplier>('expense.supplier');
+const filters = ref<DataTableFilters>({});
+const table = useServerTable<SupplierSort, 'split'>({
+  operation: 'expense.supplier.list',
+  sort: 'name',
+  sortForm: 'split',
+  filters: () => own.params(filters.value),
+});
+watch(filters, (now) => table.restart({ narrowed: !!own.params(now).field_filters }));
 const paging = tablePaging(table);
 const { data, status, pending, error, refresh } = useLiveList('expense.supplier.list', () => table.query.value, () => table.windows.value);
 const client = useLiveClient();
@@ -26,6 +37,7 @@ const columns = computed<DataTableColumn<Supplier>[]>(() => [
   { key: 'name', label: t('expense.suppliers.name'), identity: { icon: () => 'ion:people-outline' }, sortable: true },
   { key: 'tax_id', label: t('expense.suppliers.taxId'), sortable: true },
   { key: 'expense_count', label: t('expense.suppliers.expenseCount'), align: 'right', sortable: true },
+  ...own.columns.value,
 ]);
 const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expense.suppliers.edit'), icon: 'ion:create-outline' }] : []);
 </script>
@@ -42,11 +54,13 @@ const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expens
     <DataTable
       v-else
       v-model:search="table.search.value"
+      v-model:filters="filters"
       v-model:record="record"
       testid="expense-suppliers-table"
       server-side
       :table="table"
       searchable
+      :filter-fields="own.filterFields.value"
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"
       v-bind="paging"
@@ -54,7 +68,7 @@ const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expens
       :actions="actions"
       :row-clickable="canManage"
       :loading="!data && pending"
-      :error="status === 'error' ? error?.message : undefined"
+      :error="readFailure(status, error, data !== undefined)?.message"
       :search-placeholder="$t('expense.suppliers.search')"
       :labels="{ loadError: $t('expense.suppliers.loadError'), retry: $t('expense.live.retry') }"
       route-query
@@ -73,6 +87,7 @@ const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expens
     <SupplierFormModal
       v-model:open="open"
       :supplier="editing"
+      :custom-fields="own.of(editing)"
       copy-link
     />
   </section>

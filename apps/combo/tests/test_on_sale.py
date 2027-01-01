@@ -10,7 +10,7 @@ from live.models import OutboxEvent
 from live.operations import get
 
 from apps.combo.models import Combo
-from base import assistant
+from base import cards
 from base.models import Membership
 from base.tests.test_assistant_asks import TOP, offered_to, place_of_no_ask
 
@@ -60,7 +60,7 @@ def test_a_menu_that_is_not_there_is_not_found():
 
 
 def card_of(write: str, combo, language: str) -> dict:
-    return assistant.cards.card(get(write), {"id": str(combo.id), "is_active": False}, language, ctx_for())
+    return cards.card(get(write), {"id": str(combo.id), "is_active": False}, language, ctx_for())
 
 
 @pytest.mark.parametrize(("language", "menu", "on_sale"), [("en", "Menu", "On sale"), ("es", "Menú", "A la venta")])

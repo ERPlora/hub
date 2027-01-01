@@ -211,8 +211,8 @@ screen" — "Your role in this business does not open it.", the names of who can
 avatar, and "Go to Home".
 
 ### Settings · Business
-<!-- from WORKBOOK.md sha256:4cc196daca61 -->
-The second of the tabs at the bottom of "Settings" ("General", "Business", "Printing" and "Data and backups").
+<!-- from WORKBOOK.md sha256:19be6091412e -->
+The second of the tabs at the bottom of "Settings" ("General", "Business", "Printing", "Fields" and "Data and backups").
 The "Your business" card shows, with no fields to fill in, "Business name", "Country", "Time
 zone" (with the name it is picked by on erplora.com and the time it is there: "Canaries (Western European
 Time) · 3:38 PM"), "Currency" and "Business language", each with a line that says what it is for. Below, where they are changed and, for the owner and the administrator, "Change on erplora.com" (in the installed app, in the device's browser; the Google Play copy does not have it). Further
@@ -223,9 +223,15 @@ issuer.
 <!-- from WORKBOOK.md sha256:35026ff0c1c7 -->
 The "Printing" tab: a single row, "Printers and receipt", which opens the Printing app.
 
+### Settings · Fields
+<!-- from WORKBOOK.md sha256:bf84fe8edcac -->
+The "Fields" tab: the details your business wants to keep on its records and that they do not bring, such as a
+customer's size. "Fields of" picks the records; below, the table of their fields ("Name", "Type", "Required",
+"Order" and "Active"), with "Search field…", filters by type, required and active, and "Add", "Edit" and "Delete".
+
 ### Settings · Data and backups
-<!-- from WORKBOOK.md sha256:8ebc254aa44f -->
-The "Data and backups" tab of "Settings", the last one, after "General", "Business" and "Printing". On top, a
+<!-- from WORKBOOK.md sha256:0d0c735a2864 -->
+The "Data and backups" tab of "Settings", the last one, after "General", "Business", "Printing" and "Fields". On top, a
 selector with "Import" (what opens), "Export" and "Reset";
 the one chosen stays in the link, so it can be shared and Back leaves Settings.
 
@@ -306,15 +312,14 @@ which starts at "Files" (the very top), with the open folder highlighted; on a n
 folder" and "Upload file" (its cloud alone). Below, what the open folder holds: tapping a file opens it.
 
 #### The open folder
-<!-- from WORKBOOK.md sha256:df4db3467d43 -->
+<!-- from WORKBOOK.md sha256:eecb219b4297 -->
 On top, the folder's path, with ⋮ beside it if the person can rename, move or delete that folder; "Space", with what is
 used and the plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first
 and then the files, each with its icon, its name, its size (in the list, also when it changed) and a ⋮ with what the
 person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete"; in the folder an app
 shows, "Open", "Download" and the option that leads to its record ("Open the expense"). A folder they can do none of that
-with has no ⋮. In the list, each name takes one line: what does not fit is cut with "…" and the
-extension always shows whole; on a phone, the size and the date go under the name, in grey. Tapping a file opens it in
-the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
+with has no ⋮. In the list, each name shows whole, over the lines it needs; on a phone, the size and the date go
+under the name, in grey. Tapping a file opens it in the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
 
 ### Employees · Staff
 <!-- from WORKBOOK.md sha256:c09a5761b418 -->
@@ -379,14 +384,14 @@ action?", what it will do, in which app and with which data, and "Run it" and "C
 behind it). In a dangerous action, each datum on its own line and a box to type what it asks before "Run it".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:726faebf3f25 -->
+<!-- from WORKBOOK.md sha256:59b15de461d4 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | The row of how the business is working in grey, grey tiles in "My apps" ("Loading your apps…" for the screen reader), the list in grey, "Loading widgets…" on the board, each panel's figure in grey and "Loading…" in "Activity"; "Loading…" on the PIN pad, "Loading your profile…" and "Loading the devices…". |
 | Empty | "Your apps will show up here. Add the ones your business needs."; with no steps, the list does not show; "Empty panel. Tap ⋮ to add widgets."; a panel without data, "No data"; the bell's panel, "All caught up" and "Nothing needs your attention."; "Nobody has entered from any device yet."; in "Switch user", "Nobody here has a PIN yet: give one in My profile or in Employees.". |
 | Error | Each zone fails on its own: "We couldn't check how your business is working." with "Retry", "Could not load your apps. Reload the page; if it keeps failing, sign in again.", "Could not load what is left to set up" with "Retry", "Could not load the panels" with "Retry", a panel with "Unavailable" (never the figure it had), "Could not load the latest sales" with "Retry" and, in the bell's panel, "Could not load notifications" with "Retry" or, if it already had notices, "Could not refresh the notifications. What you see may be out of date." with the ones from before. In the way in: "Could not load the PIN pad. You can still enter with your account.", "Could not load the profile" with "Retry", "Could not load this device. Check the connection and try again.", "Could not load how the business asks for the PIN. Check the connection and try again." and "Could not load the devices. Check the connection and try again.". In the app on a computer, "Could not change the start on login setting." (BASE-F120). |
-| Reconnecting | Without the connection, the screens read live say "Reconnecting…" in a band on top while the connection recovers: Files, Employees (Staff, Roles and API keys), Home › Activity, Apps, System · Event log, the templates of Settings · Data and backups, a person's page and a role's, My profile, the API documentation, Switch user and the screens of an app turned off or without access. What is painted stays and what had not arrived yet goes on "Loading…"; once the connection is back, the band goes. |
+| Reconnecting | Without the connection, the screens read live say "Reconnecting…" in a band on top while the connection recovers: Files, Employees (Staff, Roles and API keys), Home › Activity, Apps, System · Event log, Settings · Fields, the templates of Settings · Data and backups, a person's page and a role's, My profile, the API documentation, Switch user and the screens of an app turned off or without access. What is painted stays and what had not arrived yet goes on "Loading…"; once the connection is back, the band goes. |
 | No permission | A step the person cannot do: no button and "An administrator has to set this up.". A panel or a counter they may not see does not show. In Settings, whoever does not run the business sees "This device" and "PIN pad" with the controls off ("Only an administrator can change how people enter on this device.", "Only an administrator can change whether it asks."), except "Start on login", which belongs to the computer and not to the business, and, instead of the list, "Only an administrator can see and remove the devices.". A screen their role does not open, of an app or of the platform (such as "System"), opened by its address: "No access" (BASE-F118). What is tried without the permission through another door (the API, the assistant or a screen still open when their role changed) is refused naming the permission by what its switch in the role says, never by its internal name: "You don't have permission to “Take payments”."; one no app names, "You don't have permission to do this.". |
 
 On the Settings · Business screen:
@@ -416,6 +421,15 @@ In the assistant's panel:
 | Error | In the bubble, with its way out: "The assistant could not be reached. Check the connection and try again.", "The assistant is not available right now. Try again in a few minutes." or "The answer was cut off.", with "Try again"; "The assistant is not available for this business: contact ERPlora's support.", without "Try again"; "This conversation is too long: start a new one." with "New conversation"; "Your session has ended. Sign in again to keep talking." with "Sign in again". Without Internet, in the foot, "No connection: you can write, and send when it is back.". |
 | No permission | What the person cannot do with their buttons, the assistant cannot either: it is not offered and, if it tries, the receipt reads "Not done, not allowed: …". With the month's messages spent, whoever is not the owner sees "Ask the business's owner to upgrade the plan." instead of "Upgrade plan"; in ERPlora's own business, which has no plan, nobody sees either: "This is ERPlora's own business: it has no plan.". |
 
+On the Settings · Fields screen:
+
+| State | What the person sees |
+|---|---|
+| Loading | The table's rows in grey. |
+| Empty | "No custom fields." or, with a search or a filter, "No results"; with no app on that takes them, "None of your apps takes custom fields". |
+| Error | "Could not load the custom fields" with "Retry". |
+| No permission | Whoever may not create, change and delete fields has no "Fields" tab: its address opens "General" for them (BASE-F48). |
+
 On the Settings · Data and backups screen:
 
 | State | What the person sees |
@@ -444,7 +458,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:aa5f20124b9a -->
+<!-- from WORKBOOK.md sha256:45a3ab6f7399 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -587,6 +601,7 @@ On the Employees screens and the API documentation:
 | BASE-F142 | Choose where a file comes from on Android | done |
 | BASE-F143 | Leave the browser's page with unsaved changes | done |
 | BASE-F144 | Open the assistant that works from the browser | done |
+| BASE-F145 | Add the business's own fields to its records | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:fa3d8e7d007d -->
@@ -627,7 +642,7 @@ side to do yet. We are on it.".
 Involved: INVENTORY-F28, BASE-F24, BASE-F25, VERIFACTU-F01, TAX-F17, BASE-F14
 
 ### BASE-F02 See the business at a glance on coming in
-<!-- from WORKBOOK.md sha256:c6b4c12d29cf -->
+<!-- from WORKBOOK.md sha256:a71dcb948179 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary
@@ -640,8 +655,9 @@ Steps:
   3. For who administers the business, under the greeting, a row with how what the business needs to work is
      doing and "View system", which leads to System. Each app on that the person can see says its own in a coloured
      label: green what works, amber what needs fixing and grey what could not be checked. With Printing, "Printer
-     ready" if the device that prints the receipts gave signs in the last minute and a half, "Printer not connected"
-     if it is set up but does not answer, or "Printer not set up" if there is none; the last two with "Set up
+     ready" if the device that prints the receipts gave signs in the last minute and a half and its printer answers,
+     "Printer not connected" if it is set up but does not answer or its printer does not answer, or "Printer not set
+     up" if there is none; the last two with "Set up
      printing", which opens Printing. With the WhatsApp Inbox, "WhatsApp connected", "WhatsApp needs reconnecting" if
      WhatsApp asks for it, or "WhatsApp not connected" if no number is connected; the last two with "Connect
      WhatsApp", which opens the Inbox's settings. The row is checked again each time the person comes back to the
@@ -1110,7 +1126,7 @@ If it fails: without the list, as in "My apps".
 Involved: APPS-F01, APPS-F07, BASE-F14, BASE-F20
 
 ### BASE-F18 Turn on an app
-<!-- from WORKBOOK.md sha256:2723a2c989f5 -->
+<!-- from WORKBOOK.md sha256:88d4a168ffe7 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1124,7 +1140,7 @@ Steps:
      "26 apps turned on · 16 of 20 in your plan" to "27 apps turned on · 17 of 20 in your plan"; the ones that come
      along with it add to the apps turned on, not to the plan's.
 In: the chosen app, the ones it needs and what the business has subscribed to on erplora.com.
-Out: the app running in this business, chosen by it: it counts towards its plan's limit of apps.
+Out: the app running in this business, chosen by it: it counts towards its plan's limit of apps, except Agent, which comes with the platform.
 If it fails: with the plan's limit reached nothing is turned on and a notice that floats, which stays until it is closed,
 says "You have reached the 20-app limit of your plan. Upgrade your plan or turn one off."; while the chosen apps fill the
 plan, the counter at the top offers "Upgrade plan" to the owner in the browser (not in the installed app). The limit never stops an app the business's country requires (VeriFactu in Spain): it turns on
@@ -1615,7 +1631,7 @@ be exported.
 Involved: INVENTORY-F33, BASE-F35
 
 ### BASE-F37 Reset the business by sections
-<!-- from WORKBOOK.md sha256:cc68880b3de0 -->
+<!-- from WORKBOOK.md sha256:0de7aad868d3 -->
 Status: done
 Actor: owner
 Screen: Settings · Data and backups (Reset)
@@ -1631,7 +1647,8 @@ Steps:
      the done or cancelled tasks stay, like the rest of the history. Of Price lists, the active price lists with
      their prices are removed, the general one too, and the active discount rules; the deactivated ones stay.
   4. Tick the sections and tap "Reset the business": "This cannot be undone", with "120 rows will be removed for
-     good:" and the breakdown. Type the business's name ("Type «Casa Ramón» to confirm") and tap "Remove for good" (or
+     good:" and the breakdown. In "Business name", type the one the sentence above says ("To
+     confirm, type Casa Ramón:") and tap "Remove for good" (or
      "Cancel").
   5. "Copying the business's data before emptying…" shows, with "Then Inventory, Customers will be emptied. You can
      leave this screen: it goes on by itself.", and then "Emptying Inventory, Customers…". Meanwhile no other is
@@ -1930,18 +1947,18 @@ with more than 30 reports a minute from the same person, the hub does not note i
 Involved: none
 
 ### BASE-F48 Open Settings and move through its tabs
-<!-- from WORKBOOK.md sha256:9bfbea0bd0b6 -->
+<!-- from WORKBOOK.md sha256:1ba377e2a0b6 -->
 Status: done
 Actor: owner, administrator, manager, employee
-Screen: Settings · General, Settings · Business, Settings · Printing, Settings · Data and backups
+Screen: Settings · General, Settings · Business, Settings · Printing, Settings · Fields, Settings · Data and backups
 Operations: none
 Steps:
   1. Tap "Settings" in the side menu, or arrive from a link on another screen.
-  2. At the bottom, the tabs "General", "Business", "Printing" and "Data and backups", each one only for whoever can use
-     what it holds: "Printing", for whoever sets up the Printing app (owner, administrator and manager), and "Data and
+  2. At the bottom, the tabs "General", "Business", "Printing", "Fields" and "Data and backups", each one only for whoever can use
+     what it holds: "Printing", for whoever sets up the Printing app (owner, administrator and manager), "Fields", for whoever sets up the business's own fields (the same), and "Data and
      backups", for whoever runs the business. An employee has "General" and "Business". "General" opens. The tab chosen
      stays in the link, so a saved link comes back to it and Back leaves Settings instead of walking its tabs. On the
-     phone the four fit, whole.
+     phone the five fit, whole.
   3. Old links still take you to their place: the one of the old "General" opens "General", the one of the old
      taxes tab opens "Business", and the one of a tab that no longer exists, or that the person does not have, opens
      the first.
@@ -1952,6 +1969,35 @@ In: the business's apps.
 Out: nothing saved.
 If it fails: it does not fail: it is navigation. Each tab says in itself when it could not load its own.
 Involved: PRINTING-F06, BASE-F29, BASE-F49, BASE-F62
+
+### BASE-F145 Add the business's own fields to its records
+<!-- from WORKBOOK.md sha256:d51f218a3898 -->
+Status: done
+Actor: owner, administrator, manager; an employee, asking the assistant for it and with a manager's PIN
+Screen: Settings · Fields
+Operations: `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete`
+Steps:
+  1. In "Fields of" they pick the records they want to add a detail to; the ones of the apps that are on and take them
+     show.
+  2. They tap "Add" ("New custom field"): "Name", "Type" ("Text", "Number", "Date", "Yes/No", "Select" or "Long text"),
+     the "Options" if it is a select, "Order" and, if needed, "Required".
+  3. They tap "Save": "Field created" shows, and the field appears on all those records, when viewing and editing them,
+     with its shape.
+  4. When editing ("Edit · Size") "Active" appears: an inactive field does not show on the records and is not demanded,
+     and its values stay. Everything can be changed except the type, if there are already records with a value. Taking an
+     option out does not touch the records that had it: they keep it and can still be edited. That window has its own
+     address and "Copy link".
+  5. "Delete" asks first ("Delete Size? The values saved in it are deleted too."): the field and what each record kept
+     in it are deleted, and "Field Size deleted" shows.
+In: the field's definition.
+Out: the field and its notice (`base.record_field.created`, `.updated`, `.deleted`). "Required" is only demanded when
+saving the full record in its form, never in a quick add, when importing it or when another app creates it. The values are the
+business's internal data: they are not printed nor shown on the public website, the till or online booking.
+If it fails: "There is already a field with that name. Choose another name." under "Name"; a select field without
+options, "Add at least one option."; changing the type of a field with values, "This field already has values: its type
+cannot change.". A field's reason goes as soon as that field is corrected. The link of a field that no longer exists says
+"That field no longer exists." and leaves the list.
+Involved: BASE-F48, BASE-F84, BASE-F35, CUSTOMER-F03, CUSTOMER-F04, CUSTOMER-F13, CUSTOMER-F16, CUSTOMER-F33
 
 ### BASE-F49 See the business's country
 <!-- from WORKBOOK.md sha256:befe3104e7be -->
@@ -2486,7 +2532,7 @@ inactivity" without its minutes does not reach the card: it goes back to the ass
 Involved: BASE-F55, BASE-F59, BASE-F97, BASE-F98
 
 ### BASE-F68 See the devices someone has entered on
-<!-- from WORKBOOK.md sha256:f6341f73bf68 -->
+<!-- from WORKBOOK.md sha256:37bd6a79a4e0 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2499,6 +2545,11 @@ Steps:
      "Last entered: Ana", by the name the team knows them by today: their My profile name, else the one on their Staff
      record, else their account's and, without any, what goes before the @ of their email; also when they named
      themselves after entering. Never its identifier.
+     "In use right now" means someone used it in the last 5 minutes, the way System counts the people "Active now",
+     or it has the business open and connected even if nobody touches it (a screen that only looks, like Kitchen's),
+     and always the one you are using. The rest say when they were last used even if their session is still open: a
+     phone closed in the afternoon does not show as in use, so you can tell which one to remove. That moment is its
+     last activity or, if someone entered on it later, that entry; with no session open, its last entry.
   3. It updates by itself when someone changes, names or removes a device.
 In: the business's devices.
 Out: nothing saved.
@@ -2862,7 +2913,7 @@ If it fails: "The people of this business could not be loaded." with "Retry".
 Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F130, BASE-F137
 
 ### BASE-F82 See the business's roles and what each one allows
-<!-- from WORKBOOK.md sha256:557adc052305 -->
+<!-- from WORKBOOK.md sha256:e6cf462acc00 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Roles; Employees · Roles · What it allows
@@ -2878,8 +2929,9 @@ Steps:
   3. "Accountant" is the role of the firm that keeps the business's books, and it only reads: everyone's sales, with
      the business's totals, and the invoices issued, which it opens, prints and downloads, each with its taxes and
      its VeriFactu record. Its menu has Sales and Invoicing. It does not sell, charge, issue or rectify invoices nor
-     change any setting, and it takes no place of the plan. That is why it is given no role of your own: with one, a
-     free place could do more than read.
+     change any setting, and it takes no place of the plan. Nothing is approved for it either: what other roles do
+     "With approval", such as voiding or refunding a sale, is "No" for the accountant. That is why it is given no role
+     of your own: with one, a free place could do more than read.
   4. Tapping a role opens "What it allows": what this role lets a person do in this business, app by app. At the top,
      the role's name, "Copy link" in the bar (it sends it to another person, who opens it as it is) and "People with
      this role: 2"; a role of erplora.com is given there and is not changed here.
@@ -3069,7 +3121,7 @@ the last it knew, as with the other notices.
 Involved: BASE-F10, BASE-F82, BASE-F128
 
 ### BASE-F84 Approve with a manager's PIN
-<!-- from WORKBOOK.md sha256:eef350d2fd13 -->
+<!-- from WORKBOOK.md sha256:1ec189a255b1 -->
 Status: done
 Actor: employee, manager
 Screen: An approval is needed
@@ -3089,7 +3141,8 @@ Steps:
      without a question; "With approval", the question shows; "No", there is no question: it is refused and no PIN lets
      it through, nor an approval they had already been given. If the role changes, it counts from the next action on,
      without closing the session (BASE-F13). An app turned on after the role was saved asks as the basic role it came
-     from; a permission an app added later is "No" until it is reviewed (BASE-F131). The owner is never asked.
+     from; a permission an app added later is "No" until it is reviewed (BASE-F131). The owner is never asked, nor is
+     the accountant: it only reads, and what it tries is refused without the question, as with "No".
   6. Whoever may do it by their role does not see the question: they do it and it is recorded as done by them, with
      nobody's approval (BASE-F85).
   From the assistant too: the "yes" of its card opens the same dialog, with the figures of what it was asked.
@@ -3441,10 +3494,11 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:947f6c01b8bf -->
+<!-- from WORKBOOK.md sha256:e7cd48590e57 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
+Operations: `base.operation.check`
 Steps:
   1. The person asks it for something that changes data ("create the service Haircut at €15 for 30 minutes"). What
      the action needs and the person has not said, the assistant looks up with its tools; if none gives it, it asks
@@ -3914,7 +3968,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:e859429c336e -->
+<!-- from WORKBOOK.md sha256:f517a4e1fd33 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3981,7 +4035,11 @@ Steps:
   8. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.
 In: the session, the message and the files they attach.
 Out: whatever was accepted, done as if the person did it. Each message counts towards the month's limit (BASE-F104).
-If it fails: as with the other assistant (BASE-F106). If a change is refused, the receipt says why and nothing is
+If it fails: as with the other assistant (BASE-F106). What the Hub is already known to refuse (a value that is not
+valid, a record that does not exist, what the action's app checks) never reaches the card: the assistant says why, or
+corrects the value and goes on; and if the app has another action that does the same with a manager's approval
+(deleting a check with something ordered on it, SALE-F18), it proposes that one and says the approval will be needed.
+If a change is refused later, the receipt says why and nothing is
 saved; if the assistant proposes it again, it changes only what the refusal names and keeps the rest of the data, also
 what it took from an attached file. A file attached before the page was reloaded is no longer there: no card shows and
 the assistant asks to attach it again.
@@ -4434,7 +4492,7 @@ in the Microsoft Store one, nor to whoever does not run the business.
 Involved: HUB_APP-F31 (ERPlora/app), BASE-F133
 
 ### BASE-F114 Put a business back as it was at a past moment from the Hub admin
-<!-- from WORKBOOK.md sha256:f0e133e38257 -->
+<!-- from WORKBOOK.md sha256:ef7efec46734 -->
 Status: done (the action and the restore, in its place or to a separate copy, and getting back from the separate copy
 the customers that were lost, the deleted ones as they were, the products, the services with their categories, the
 appointments, the repeating appointments, the price list prices, the modifier groups the business deleted, with their
@@ -4646,7 +4704,7 @@ the business, each deleted card it still held, live again with its card-recovere
 a new card for each customer it no longer had, with its card-created notice (`customer.customer.created`), and on both
 those of its groups and tags set (`customer.customer.groups_changed`, `customer.customer.tags_changed`), each group, tag or own
 field it lacked made again, with its notice (`customer.group.created`, `customer.tag.created`,
-`customer.field.created`, and `customer.group.updated` or `customer.tag.updated` if it was deactivated), a new
+`base.record_field.created`, and `customer.group.updated` or `customer.tag.updated` if it was deactivated), a new
 product category for each one it lacked, with its category-created notice (`inventory.category.created`) and that of
 each deleted product that comes back in it (`inventory.product.categorized`), each deleted
 product it still held, live again with its product-recovered notice (`inventory.product.restored`), a new product for
@@ -4701,7 +4759,7 @@ With the platform frozen for a database upgrade, the restore waits, with the bus
 is unfrozen. With records from the test environment only, the chain is recovered afterwards (VERIFACTU-F28). The
 support staff see the list, Separate copies and Recoveries, but not the actions.
 Involved: VERIFACTU-F28, BASE-F111 (the same waiting page as a move), CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F06,
-CUSTOMER-F07, CUSTOMER-F12, CUSTOMER-F13, CUSTOMER-F16, CUSTOMER-F29, CUSTOMER-F33, INVENTORY-F01, INVENTORY-F04,
+CUSTOMER-F07, CUSTOMER-F12, CUSTOMER-F13, CUSTOMER-F16, BASE-F145, CUSTOMER-F33, INVENTORY-F01, INVENTORY-F04,
 INVENTORY-F07, INVENTORY-F30, INVENTORY-F34, SERVICE-F01, SERVICE-F04, SERVICE-F05, SERVICE-F07, SERVICE-F08,
 SERVICE-F31, SERVICE-F34, APPOINTMENT-F01, APPOINTMENT-F10, APPOINTMENT-F11, APPOINTMENT-F12, APPOINTMENT-F15, PRICING-F07,
 PRICING-F14, PRICING-F15, MODIFIER-F02, MODIFIER-F04, MODIFIER-F05, MODIFIER-F10, COMBO-F04, COMBO-F05, COMBO-F06, COMBO-F15, FLOW-F21, WHATSAPP_INBOX-F04; hub#1198,

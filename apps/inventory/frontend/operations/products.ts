@@ -1,5 +1,6 @@
 // Types of apps/inventory/schemas/products.py for the SDK; what they follow, in ./fields.ts.
 import type { AllergenCode } from '@erplora/ui/components';
+import type { CustomFieldValueIn, CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 import type { Page } from '../../../../frontend/sdk-types';
 import type { DecimalIn, DeletedOut, PageIn, ProductRefIn, ProductStatus, ProductType, Sorted, UnitCode } from './fields';
 
@@ -20,6 +21,8 @@ export interface ProductFiltersIn {
   category_id?: string;
   category?: string;
   product_type?: ProductType;
+  /** `<field id>:<value>` of the business's own fields that are a choice or a yes or no. */
+  field_filters?: string[];
   sort?: Sorted<'name' | 'sku' | 'price' | 'stock' | 'created_at'>;
 }
 
@@ -58,6 +61,8 @@ export interface ProductIn {
   allergens?: AllergenCode[];
   /** Absent: active. An inactive one stays out of the till until it is activated. */
   is_active?: boolean;
+  /** What its form gives of the business's own fields; absent, none is asked for. */
+  field_values?: CustomFieldValueIn[];
 }
 
 /** `attempt_key`: the same on a retry, which answers with the product the first try made. */
@@ -85,6 +90,7 @@ export interface ProductPatchIn extends ProductRefIn {
   /** All of its categories: replaces the ones it had. */
   category_ids?: string[];
   allergens?: AllergenCode[];
+  field_values?: CustomFieldValueIn[];
 }
 
 export interface SaleProductOut {
@@ -130,6 +136,10 @@ export interface ProductOut extends SaleProductOut {
   /** The status the list filters by. */
   status: NonNullable<ProductListIn['status']>;
   category_ids: string[];
+  /** Only in the list: its value in each of the business's own fields that has one, by the field's id. */
+  field_values?: Record<string, string>;
+  /** Only in one product read or saved: the business's own fields with its values. */
+  custom_fields?: CustomFieldValueOut[];
   created_at: string;
   updated_at: string;
 }

@@ -17,7 +17,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { emptyMonth } from './assistant-real';
 import { expectInWords, manualFlow, signedIn } from './flow-helpers';
-import { providerSpec, workerAsks } from './provider-helpers';
+import { agentSpec, workerAsks } from './provider-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { toastSaying } from './toast-helpers';
 
@@ -43,7 +43,7 @@ function cleanUp(): void {
   emptyMonth();
 }
 
-providerSpec(cleanUp);
+agentSpec(cleanUp);
 
 for (const viewport of VIEWPORTS) {
   test(`FLOW-F29 the assistant's change says each datum in words in «Waiting for your answer», at ${viewport.label}`, async ({ browser }) => {
@@ -69,7 +69,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/flow/automations');
       const card = shown(page).locator('[data-testid=flow-inbox] article').filter({ hasText: name });
       await expect(card).toBeVisible();
-      await expect(card).toContainText('The assistant wants to change something in “Appointments”');
+      await expect(card).toContainText('The agent wants to change something in “Appointments”');
       await expect(card.locator('[data-testid^=flow-question-action-]')).toHaveText('Book an appointment');
       // Before: «Services: [{}]» in its details, as the model sent it; then «Services: 2 items» (hub#860).
       const text = await card.innerText();

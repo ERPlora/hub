@@ -207,6 +207,21 @@ describe('RecordDetailPage', () => {
     expect(s.find('verifactu-record-digest').text()).toContain('Not stamped yet');
   });
 
+  it('the invoice number of an event goes whole to the next line instead of breaking after a hyphen', async () => {
+    const s = await setup();
+    const event = s.wrapper.get('.verifactu-record__events li');
+    const whole = event.findAll('.ep-text-whole').map((part) => part.text());
+    expect([whole.length, whole[0]]).toEqual([1, expect.stringContaining('TICKET-2026-000002')]);
+    expect(event.text()).toContain('Registration record #2 sealed for invoice TICKET-2026-000002.');
+  });
+
+  it('the number of the previous record goes whole to the next line, though its fingerprint breaks anywhere', async () => {
+    const s = await setup();
+    const previous = s.find('verifactu-record-previous');
+    expect(previous.findAll('.ep-text-whole').map((part) => part.text())).toEqual(['(TICKET-2026-000001)']);
+    expect(previous.text()).toBe(`${'B'.repeat(64)} (TICKET-2026-000001)`);
+  });
+
   it('in the installed app, «Verify at the AEAT» opens the AEAT’s page in the system browser', async () => {
     const invoke = insideTheInstalledApp();
     const s = await setup();

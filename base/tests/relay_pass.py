@@ -1,5 +1,5 @@
 """Fixtures for the tests of an app whose work goes on in the worker: one pass of the outbox relay, as the worker runs it
-every tick, with what each COMMIT leaves for after it; and the assistant's door for the work nobody watches, retrying
+every tick, with what each COMMIT leaves for after it; and the agent's door, retrying
 at once. An app's ``conftest.py`` imports them."""
 
 import pytest
@@ -21,10 +21,10 @@ def _run(name: str, data, ctx: OperationContext | None):
 
 @pytest.fixture
 def no_pauses(monkeypatch):
-    """The assistant's door retries at once."""
-    from base.assistant import once
+    """The agent's door retries at once."""
+    from apps.agent import gateway
 
-    monkeypatch.setattr(once, "PAUSES", (0, 0))
+    monkeypatch.setattr(gateway, "PAUSES", (0, 0))
 
 
 @pytest.fixture

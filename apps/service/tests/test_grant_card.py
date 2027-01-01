@@ -8,7 +8,7 @@ import json
 from live.operations import get
 
 from apps.sale.models.sales import SaleLine
-from base import assistant
+from base import cards
 from base.tests.test_assistant_card_values_references import AN_ID
 
 from .conftest import HUB_DB, ctx_for
@@ -31,7 +31,7 @@ def test_a_voucher_says_which_whose_and_the_sale_that_charged_it(lucia):
         "sale_line_id": str(line.id),
     }
     spanish = dataclasses.replace(ctx_for(), language="es")
-    fields = assistant.cards.card(get("service.grant.create"), arguments, "es", spanish)["fields"]
+    fields = cards.card(get("service.grant.create"), arguments, "es", spanish)["fields"]
     shown = [field for field in fields if field["kind"] != "empty"][:3]
     assert [field["name"] for field in shown] == ["package", "customer_id", "sale_id"]
     assert shown[1]["value"] == "Lucía Pérez"

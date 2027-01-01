@@ -1,6 +1,6 @@
 """The assistant's confirmation card names each datum of a write of Tasks by a name of the app's own (base's half is
 hub#258): in Spanish, never by the title pydantic makes up from the field («Assignee», «Member Id», «To Me»), nor by a
-word another app's catalog happens to lend. The card is base's (``base.assistant.cards.card``); the names are task's: the
+word another app's catalog happens to lend. The card is base's (``base.cards.card``); the names are task's: the
 titles of its schemas and the ``verbose_name`` of its models, with their Spanish in its catalog, as its screens (the
 task form, the task sheet and the projects) say them."""
 
@@ -14,6 +14,7 @@ from live import assistant as shared
 from live.operations import get, registry
 
 from base import assistant
+from base import cards
 from base.tests.test_assistant import named_by_the_screen, technical_names
 
 APP = Path(apps.get_app_config("task").path)
@@ -34,7 +35,7 @@ def labels(card: dict) -> list[str]:
 def named(monkeypatch):
     """Every record a write names by its id comes out named, as a person who may read it sees it: these tests are about
     what the card calls each datum, and a record nobody names is left out of it (hub#677)."""
-    monkeypatch.setattr(assistant.cards, "_reference", lambda value, prop, words: "Clean the store room")
+    monkeypatch.setattr(cards, "_reference", lambda value, prop, words: "Clean the store room")
 
 
 def task_writes() -> list:
@@ -63,7 +64,7 @@ def test_no_datum_of_a_write_of_task_reaches_a_spanish_card_by_its_technical_nam
     assert len(writes) >= 10  # positive control: the registry has task's writes
     assert technical_names(writes) == {"task.project.create": ["color"], "task.project.update": ["color"]}
     for name in ("task.project.create", "task.project.update"):
-        assert labels(assistant.cards.card(get(name), {"color": "#AA3300"}, "es")) == [SCREENS["projects"]["form"]["color"]]
+        assert labels(cards.card(get(name), {"color": "#AA3300"}, "es")) == [SCREENS["projects"]["form"]["color"]]
 
 
 def test_no_datum_of_a_write_of_task_borrows_its_name_from_another_apps_catalog(named):
@@ -74,7 +75,7 @@ def test_no_datum_of_a_write_of_task_borrows_its_name_from_another_apps_catalog(
     borrowed: dict[str, list[str]] = {}
     for op in task_writes():
         props = shared.input_schema(op).get("properties", {})
-        for field in assistant.cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
+        for field in cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
             datum = field["name"]
             if datum not in screen and not named_by_task(op, datum, props[datum].get("title")):
                 borrowed.setdefault(op.name, []).append(datum)
@@ -99,7 +100,7 @@ def test_the_card_names_the_record_of_a_write_as_its_list_calls_one(named, write
     op = get(write)
     for screens, language in ((SCREENS, "es"), (SCREENS_EN, "en")):
         one = screens[list_]["entity"]["one"]
-        assert labels(assistant.cards.card(op, {"id": "0192f0b2-3333-7000-8000-000000000003"}, language)) == [
+        assert labels(cards.card(op, {"id": "0192f0b2-3333-7000-8000-000000000003"}, language)) == [
             one[:1].upper() + one[1:]
         ], (write, language)
 
@@ -109,7 +110,7 @@ def test_the_card_names_the_task_of_a_comment_as_its_list_calls_one(named):
     add = get("task.comment.add")
     for screens, language in ((SCREENS, "es"), (SCREENS_EN, "en")):
         one = screens["tasks"]["entity"]["one"]
-        assert labels(assistant.cards.card(add, {"task_id": "0192f0b2-3333-7000-8000-000000000003"}, language)) == [
+        assert labels(cards.card(add, {"task_id": "0192f0b2-3333-7000-8000-000000000003"}, language)) == [
             one[:1].upper() + one[1:]
         ], language
 
@@ -118,19 +119,19 @@ def test_the_card_names_the_assignee_of_a_new_task_as_the_task_form(named):
     """By their name or by their id, the same person: «Assigned to», as the task form says it."""
     create = get("task.task.create")
     for arguments in ({"assignee": "Ana"}, {"assigned_to_id": "x"}):
-        assert labels(assistant.cards.card(create, arguments, "es")) == [SCREENS["form"]["assignee"]]
-        assert labels(assistant.cards.card(create, arguments, "en")) == [SCREENS_EN["form"]["assignee"]]
+        assert labels(cards.card(create, arguments, "es")) == [SCREENS["form"]["assignee"]]
+        assert labels(cards.card(create, arguments, "en")) == [SCREENS_EN["form"]["assignee"]]
 
 
 def test_the_card_names_whom_a_task_is_assigned_to_as_the_task_form(named):
     """Assigning an existing task names the person as creating one does: «Assigned to», by their name or by their id."""
     assign = get("task.task.assign")
     for arguments in ({"member": "Ana"}, {"member_id": "x"}):
-        assert labels(assistant.cards.card(assign, arguments, "es")) == [SCREENS["form"]["assignee"]]
-        assert labels(assistant.cards.card(assign, arguments, "en")) == [SCREENS_EN["form"]["assignee"]]
+        assert labels(cards.card(assign, arguments, "es")) == [SCREENS["form"]["assignee"]]
+        assert labels(cards.card(assign, arguments, "en")) == [SCREENS_EN["form"]["assignee"]]
 
 
 def test_the_card_names_assigning_to_oneself_as_the_task_sheet_button():
     assign = get("task.task.assign")
-    assert labels(assistant.cards.card(assign, {"to_me": True}, "es")) == [SCREENS["actions"]["assignToMe"]]
-    assert labels(assistant.cards.card(assign, {"to_me": True}, "en")) == [SCREENS_EN["actions"]["assignToMe"]]
+    assert labels(cards.card(assign, {"to_me": True}, "es")) == [SCREENS["actions"]["assignToMe"]]
+    assert labels(cards.card(assign, {"to_me": True}, "en")) == [SCREENS_EN["actions"]["assignToMe"]]

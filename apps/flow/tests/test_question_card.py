@@ -1,5 +1,5 @@
 """FLOW-F29 step 1, FLOW-F38 step 4: in the assistant's change that waits in «Waiting for your answer» each datum comes
-with the question as the assistant's confirmation card in the chat says it (BASE-F97 step 2, ``base.assistant.cards.card``),
+with the question as the assistant's confirmation card in the chat says it (BASE-F97 step 2, ``base.cards.card``),
 read for whoever opens the inbox: a moment in their language at the business's hour, a value of a closed list by its
 label, an amount in cents marked as money, a yes or no as one, a list as a list, and a record by its name only when they
 may read it — never by its id. The details keep only what the assistant said.
@@ -15,15 +15,18 @@ from live.operations import Operation, registry
 from ninja import Field, Schema
 
 from apps.customer.models import Customer
-from base.assistant import once
+from apps.agent import acting, gateway as doors
 from apps.flow.models import Flow, Question
 from apps.flow.queries.reads import TURN
+from base import routed
 from base.models import Hub, Membership
+from base.operations_told import Catalog
 from base.schemas.assistant import names
 from base.tenancy.context import use_hub
+from base.tests.agent_turns import together, wants
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
-from .conftest import A, CHAT, HUB_DB, NOON, QUOTA, ctx_for, make_flow, run
+from .conftest import A, CHAT, HUB_DB, NOON, ctx_for, make_flow, run
 
 pytestmark = HUB_DB
 
@@ -83,12 +86,18 @@ NO_PEOPLE = {"base.view_home", "flow.view", "flow.answer", "flow.manage"}
 
 @pytest.fixture(autouse=True)
 def no_pauses(monkeypatch):
-    monkeypatch.setattr(once, "PAUSES", (0, 0))
+    monkeypatch.setattr(doors, "PAUSES", (0, 0))
 
 
 @pytest.fixture
 def plan(monkeypatch):
+    """The API serves it and the catalogue tells it, as it does any other write of Tasks."""
     monkeypatch.setitem(registry, PLAN.name, PLAN)
+    monkeypatch.setattr(routed, "serves", lambda name, real=routed.serves: name == PLAN.name or real(name))
+    monkeypatch.setattr(acting, "serves", routed.serves)
+    told = {PLAN.name: {"kind": "command", "description": "", "input": ChorePlanIn.model_json_schema()}}
+    real = Catalog.contracts
+    monkeypatch.setattr(Catalog, "contracts", lambda self, names: real(self, names) | {name: told[name] for name in names if name in told})
     return PLAN
 
 
@@ -100,17 +109,11 @@ def eva():
     return user
 
 
-def wants(name: str, arguments: dict, text: str = "") -> dict:
-    said = [{"type": "message", "content": [{"type": "output_text", "text": text}]}] if text else []
-    call = {"type": "function_call", "call_id": "call_1", "name": name, "arguments": json.dumps(arguments)}
-    return {"output": [*said, call], "continuation": "token-1", "quota": QUOTA}
-
-
 def waiting(worker, gateway, operation: str, arguments: dict, text: str = "") -> Question:
     """An automation whose assistant, asking first, wants to run ``operation`` with ``arguments``: its question."""
     step = {"id": "s1", "kind": "assistant", "prompt": "Help {{input.name}}", "tools": [operation]}
     flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[step], grants=[operation])
-    gateway.reply(CHAT, json=wants(operation.replace(".", "__"), arguments, text))
+    gateway.reply(CHAT, json=together(wants(operation, arguments), text=text))
     ran = worker.request("flow.flow.run", {"id": str(flow.id), "input": {"name": "Ana"}})
     worker()
     return Question.objects.get(run_id=ran.id)
@@ -240,7 +243,7 @@ def test_a_question_an_automation_step_asks_has_no_data_of_a_change(clock):
 
 # --- The action it waits on -----------------------------------------------------------------------------------------
 # The card says the action first, as the History names it (``queries.reasons.action_label``), and its title, in the language
-# of whoever reads it, never a bare «The assistant wants to change something in «Reservations»» — also for a question
+# of whoever reads it, never a bare «The agent wants to change something in «Reservations»» — also for a question
 # that was already waiting, since both come from the change it waits on, never from what was kept.
 
 RESERVATION = "0192f0b2-4444-7000-8000-000000000004"
@@ -250,7 +253,7 @@ def waiting_in(worker, gateway, language: str, operation: str, arguments: dict) 
     """``waiting``, for an automation written in ``language``."""
     step = {"id": "s1", "kind": "assistant", "prompt": "Help {{input.name}}", "tools": [operation]}
     flow = make_flow(trigger_kind=Flow.Trigger.MANUAL, steps=[step], grants=[operation], language=language)
-    gateway.reply(CHAT, json=wants(operation.replace(".", "__"), arguments, ""))
+    gateway.reply(CHAT, json=wants(operation, arguments))
     ran = worker.request("flow.flow.run", {"id": str(flow.id), "input": {"name": "Ana"}})
     worker()
     return Question.objects.get(run_id=ran.id)
@@ -284,8 +287,8 @@ def test_the_card_says_the_action_the_assistant_wants_in_the_readers_language(
     question = waiting_in(worker, gateway, "es", operation, arguments)
     english, spanish = row_of(question, OWNER, "en"), row_of(question, OWNER, "es")
     assert (english["action"], spanish["action"]) == (said["en"], said["es"])
-    assert english["title"] == "The assistant wants to change something in “Reservations”"
-    assert spanish["title"] == "El asistente quiere cambiar algo en «Reservas»"
+    assert english["title"] == "The agent wants to change something in “Reservations”"
+    assert spanish["title"] == "El agente quiere cambiar algo en «Reservas»"
     for row in (english, spanish):
         assert operation not in json.dumps(row, ensure_ascii=False)
 
@@ -303,16 +306,16 @@ def test_one_question_read_by_id_says_the_action_too(gateway, clock, worker):
     clock(NOON)
     question = waiting_in(worker, gateway, "en", "reservation.reservation.cancel", {"id": RESERVATION})
     found = run("flow.question.get", {"id": str(question.id)}, ctx_for(permissions=OWNER, language="es"))
-    assert (found.action, found.title) == ("Anular una reserva", "El asistente quiere cambiar algo en «Reservas»")
+    assert (found.action, found.title) == ("Anular una reserva", "El agente quiere cambiar algo en «Reservas»")
 
 
 def test_a_question_already_waiting_with_the_old_title_says_the_action(gateway, clock, worker):
     # One asked before this change kept only «… in «Reservations»», in the automation's language.
     clock(NOON)
     question = waiting_in(worker, gateway, "en", "reservation.reservation.cancel", {"id": RESERVATION})
-    Question.objects.filter(pk=question.pk).update(title="The assistant wants to change something in «Reservations»")
+    Question.objects.filter(pk=question.pk).update(title="The agent wants to change something in «Reservations»")
     row = row_of(question, OWNER, "es")
-    assert (row["action"], row["title"]) == ("Anular una reserva", "El asistente quiere cambiar algo en «Reservas»")
+    assert (row["action"], row["title"]) == ("Anular una reserva", "El agente quiere cambiar algo en «Reservas»")
 
 
 def test_an_action_without_its_own_words_is_still_said_with_its_app(gateway, clock, worker, plan):

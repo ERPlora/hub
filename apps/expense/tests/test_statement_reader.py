@@ -5,7 +5,7 @@ answer cut short."""
 import pytest
 
 from apps.expense import statement_reader
-from base.assistant.once import Answer
+from base.ai.once import Answer
 
 
 def answer(arguments: str) -> Answer:

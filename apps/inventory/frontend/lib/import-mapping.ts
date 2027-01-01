@@ -17,6 +17,10 @@ export const PRODUCT_IMPORT_FIELDS = [
   'tax_category_key',
 ] as const;
 export type ProductImportField = (typeof PRODUCT_IMPORT_FIELDS)[number];
+/** One of the business's own fields, by its id (`import-own-fields`). */
+export type OwnFieldColumn = `field:${string}`;
+/** Where a column of a product file may go. */
+export type ProductColumn = ProductImportField | OwnFieldColumn;
 
 /** Without them no product can be created (as Lightspeed and WooCommerce require). */
 export const PRODUCT_IMPORT_REQUIRED: readonly ProductImportField[] = ['name', 'sku'];

@@ -1,4 +1,4 @@
-// The line of a closed «Ask the assistant»: the step by its kind, and beneath it the start of what it asks.
+// The line of a closed «Ask the agent»: the step by its kind, and beneath it the start of what it asks.
 import { describe, expect, it } from 'vitest';
 
 import { mountFlow } from '../__tests__/mount-flow';
@@ -7,7 +7,7 @@ import AssistantStepTitle from './AssistantStepTitle.vue';
 describe('AssistantStepTitle', () => {
   it('names the step by its kind and puts what it asks beneath, cut by the card', async () => {
     const m = await mountFlow(AssistantStepTitle, { props: { prompt: 'Resume «Cliente › Nombre»' }, locale: 'es' });
-    expect(m.wrapper.find('.flow-card__title').text()).toBe('Pedírselo al asistente');
+    expect(m.wrapper.find('.flow-card__title').text()).toBe('Pedírselo al agente');
     const excerpt = m.wrapper.find('[data-testid=flow-step-prompt]');
     expect(excerpt.text()).toBe('Resume «Cliente › Nombre»');
     expect(excerpt.classes()).toContain('flow-card__excerpt');
@@ -16,7 +16,7 @@ describe('AssistantStepTitle', () => {
 
   it('without anything asked yet, only its kind', async () => {
     const m = await mountFlow(AssistantStepTitle, { props: { prompt: '' } });
-    expect(m.wrapper.text()).toBe('Ask the assistant');
+    expect(m.wrapper.text()).toBe('Ask the agent');
     expect(m.wrapper.find('[data-testid=flow-step-prompt]').exists()).toBe(false);
   });
 });

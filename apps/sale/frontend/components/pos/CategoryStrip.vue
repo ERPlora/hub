@@ -71,7 +71,7 @@ function onWheel(event: WheelEvent): void {
       data-testid="pos-category-all"
     >
       <ion-label class="pos-cat__label">
-        <span class="pos-cat__name">{{ $t('sale.pos.all') }}</span>
+        <span class="pos-cat__name ep-text-two-lines">{{ $t('sale.pos.all') }}</span>
         <span
           v-if="allCount !== undefined"
           class="pos-cat__count"
@@ -85,7 +85,7 @@ function onWheel(event: WheelEvent): void {
       data-testid="pos-category-services"
     >
       <ion-label class="pos-cat__label">
-        <span class="pos-cat__name">{{ $t('sale.pos.services') }}</span>
+        <span class="pos-cat__name ep-text-two-lines">{{ $t('sale.pos.services') }}</span>
         <span
           v-if="servicesCount !== undefined"
           class="pos-cat__count"
@@ -100,7 +100,7 @@ function onWheel(event: WheelEvent): void {
       :data-testid="`pos-category-${category.id}`"
     >
       <ion-label class="pos-cat__label">
-        <span class="pos-cat__name">{{ category.name }}</span>
+        <span class="pos-cat__name ep-text-two-lines">{{ category.name }}</span>
         <span class="pos-cat__count">{{ count(category.product_count) }}</span>
       </ion-label>
     </ion-segment-button>
@@ -180,17 +180,10 @@ function onWheel(event: WheelEvent): void {
   text-align: left;
 }
 .pos-cat__name {
-  display: -webkit-box;
   width: 100%;
-  overflow: hidden;
   font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.1;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
 }
 .pos-cat__count {
   margin-top: 0.1rem;

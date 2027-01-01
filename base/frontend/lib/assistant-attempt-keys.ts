@@ -42,6 +42,8 @@ function attemptOver(reply: PageReply): boolean {
 export function attemptKeys(newKey: () => string = () => globalThis.crypto.randomUUID()) {
   const open = new Map<string, string>();
   return {
+    /** Whether `call` was already sent and has not ended well: its first answer may be lost, with the write made. */
+    sent: (call: AttemptCall): boolean => open.has(sameCall(call)),
     /** `call`'s input with the key of its attempt in each of its fields. */
     keyed(call: AttemptCall): AttemptCall['input'] {
       const fields = keyFields(call.operation);
@@ -50,6 +52,10 @@ export function attemptKeys(newKey: () => string = () => globalThis.crypto.rando
       const key = open.get(id) ?? newKey();
       open.set(id, key);
       return { ...call.input, ...Object.fromEntries(fields.map((field) => [field, key])) };
+    },
+    /** `call` was never sent: the next one is another attempt. */
+    unsent(call: AttemptCall): void {
+      open.delete(sameCall(call));
     },
     /** How `call` ended, which says whether its key is spent. */
     ended(call: AttemptCall, reply: PageReply): void {

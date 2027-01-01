@@ -31,7 +31,8 @@ business with apps still to set up whose ring was lost. Last, before it reads wh
 each task on demand of its apps that are on has work (``scheduler.refresh``): what the business did since, whose notice
 brought the visit, may have left some. In that same transaction it reads what the worker's metrics need of the business
 (``base.visit_readings``: its fiscal records still to send, its apps stuck turning on) and keeps it in the cache, so the
-metrics never enter its database. Every claim is ``SKIP LOCKED`` and marked in its own transaction, so two workers in
+metrics never enter its database. While a turn of the agent waits there for a free thread, the visit hands it out again
+and the next one comes in seconds (``base.agent_waits``). Every claim is ``SKIP LOCKED`` and marked in its own transaction, so two workers in
 one business at once (a business taken again by a worker that missed it from the list) never deliver nor run the same
 thing twice. A visit that left events for later comes back at the next pass; one that fails is logged, comes back after
 ``RETRY`` and forgets the business's reading; its connections are released either way.
@@ -45,7 +46,7 @@ from django.db import close_old_connections
 from live.context import Scope
 from live.operations import atomic
 
-from base import apps_on, queries, relay, scheduler, services, visit_index, visit_readings
+from base import agent_waits, apps_on, queries, relay, scheduler, services, visit_index, visit_readings
 from base.hub_listener import Listener
 from base.queries.due_work import DueWork
 from base.tenancy.connections import close_hub_aliases
@@ -177,7 +178,11 @@ class HubVisits:
         visit_readings.keep(str(hub.pk), reading)
         if taken >= relay.TAKE_PER_TICK:
             return now + NEXT_PASS  # more may be waiting: the next pass takes them
-        return _next_visit(due, now, in_use=hub.slug in self._in_use, active=hub.slug in self._active)
+        then = _next_visit(due, now, in_use=hub.slug in self._in_use, active=hub.slug in self._active)
+        if reading is None or reading.agent_since is None:
+            return then
+        agent_waits.hand_out(scope, apps)
+        return min(then, now + agent_waits.AGAIN)
 
     def _sweep(self, hub: Hub, now: dt.datetime) -> None:
         """At the sweep's pace, ring again a ready business with apps still to set up (a ring lost)."""

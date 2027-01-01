@@ -9,7 +9,7 @@ from live.operations import get, registry
 
 from apps.staff.models import Member
 from apps.staff.schemas.fields import A_MEMBER_OF_SAID, A_MEMBER_SAID, A_NEW_ROLE_SAID, A_ROLE_SAID
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import (
     no_card_but_the_model_hears,
     turn_as,
@@ -69,7 +69,7 @@ NONE = [
 
 
 def card_of(write: str, arguments: dict, language: str) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx_for(language=language))
+    card = cards.card(get(write), arguments, language, ctx_for(language=language))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 

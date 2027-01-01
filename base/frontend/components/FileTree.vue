@@ -115,6 +115,5 @@ function dropped(event: DragEvent, path: string): void {
 
 .file-tree-name {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 </style>

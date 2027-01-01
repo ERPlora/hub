@@ -1,4 +1,5 @@
-"""Events of the WhatsApp inbox (``whatsapp_inbox.<entity>.<fact>``) and its reactions to Customers.
+"""Events of the WhatsApp inbox (``whatsapp_inbox.<entity>.<fact>``) and its reactions: to Customers and, to
+answer it, to each message.
 
 ``services`` records them in the outbox, in the command's transaction; live.py names the ones that
 re-run each live query. They carry ids only, never a number or a text.
@@ -40,6 +41,9 @@ TEMPLATE_DELETED = "whatsapp_inbox.template.deleted"
 #: The file of a template's header with a photo, a video or a document, kept in the hub's store (F29).
 TEMPLATE_SAMPLE_UPLOADED = "whatsapp_inbox.template_sample.uploaded"
 SETTINGS_UPDATED = "whatsapp_inbox.settings.updated"
+#: The agent leaves a cancellation waiting for the yes of the team (WHATSAPP_INBOX-F22, F25), and it stops waiting.
+PROPOSAL_ASKED = "whatsapp_inbox.proposal.asked"
+PROPOSAL_CLOSED = "whatsapp_inbox.proposal.closed"
 
 ALL = [
     MESSAGE_RECEIVED,
@@ -62,13 +66,17 @@ ALL = [
     TEMPLATE_DELETED,
     TEMPLATE_SAMPLE_UPLOADED,
     SETTINGS_UPDATED,
+    PROPOSAL_ASKED,
+    PROPOSAL_CLOSED,
 ]
+#: What only the inbox's own screens follow: no automation starts on them.
+SYSTEM_ONLY = [PROPOSAL_ASKED, PROPOSAL_CLOSED]
 
 #: What changes whether a conversation waits for an answer (WHATSAPP_INBOX-F09; the bell's count): a message arrives
 #: (the customer's, or the echo of one sent from the business's phone), one is sent from the Hub, its status changes,
-#: an automatic answer marks it «Needs attention» (F20) or it is erased. Never a read, an assignment, a note nor a card
+#: an automatic answer marks it «Needs attention» (F20), leaves a change waiting for the team's yes, or it is erased. Never a read, an assignment, a note nor a card
 #: joined.
-AWAITING_REPLY_EVENTS = [MESSAGE_RECEIVED, MESSAGE_SENT, STATUS_CHANGED, FLAGGED, ERASED]
+AWAITING_REPLY_EVENTS = [MESSAGE_RECEIVED, MESSAGE_SENT, STATUS_CHANGED, FLAGGED, ERASED, PROPOSAL_ASKED, PROPOSAL_CLOSED]
 #: What may leave a customer waiting anew (the device's notices): a message of hers, or a conversation opened again.
 NOTICE_EVENTS = [MESSAGE_RECEIVED, STATUS_CHANGED]
 #: What changes the conversations somebody else assigned to a person that wait for an answer (the bell's second count).
@@ -98,8 +106,10 @@ CUSTOMER_ERASED = "customer.customer.erased"
 #: A deleted card back, the same one, from the separate copy (CUSTOMER-F33): its number claims again what deleting let go.
 CUSTOMER_RESTORED = "customer.customer.restored"
 
-#: Event of another app → the operation of this app that reacts to it.
+#: Event → the operation of this app that reacts to it: another app's, or what the agent answers or tells the customer (F20, F22).
 REACTIONS = {
+    MESSAGE_RECEIVED: "whatsapp_inbox.agent_turn.hear",
+    PROPOSAL_CLOSED: "whatsapp_inbox.agent_turn.resume",
     CUSTOMER_CREATED: "whatsapp_inbox.conversation.claim_for_customer",
     CUSTOMER_UPDATED: "whatsapp_inbox.conversation.claim_for_customer",
     CUSTOMER_RESTORED: "whatsapp_inbox.conversation.claim_for_customer",

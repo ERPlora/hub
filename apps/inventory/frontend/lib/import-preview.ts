@@ -4,16 +4,16 @@
 import { decimalMark, readFigure } from '@erplora/ui/components';
 
 import type { FileRow } from '../../../../base/frontend/lib/table-file';
-import type { ProductImportField } from './import-mapping';
+import type { ProductColumn } from './import-mapping';
 
 /** The fields that hold a figure. */
-const FIGURES: ReadonlySet<ProductImportField> = new Set(['price', 'cost', 'stock', 'low_stock_threshold']);
+const FIGURES: ReadonlySet<ProductColumn> = new Set(['price', 'cost', 'stock', 'low_stock_threshold']);
 const WITH_POINT = /^-?\d+\.\d+$/;
 
 /** The cell of `row` at the column `index`, which goes to `field` (`''`: not imported), as `locale` writes it. */
-export function previewCell(row: FileRow, { index, field }: { index: number; field: ProductImportField | '' }, locale: string): string {
+export function previewCell(row: FileRow, { index, field }: { index: number; field: ProductColumn | '' }, locale: string): string {
   const text = row.values[index] ?? '';
-  const figure = field ? FIGURES.has(field) : row.numbers?.[index];
+  const figure = (!!field && FIGURES.has(field)) || ((!field || field.startsWith('field:')) && row.numbers?.[index]);
   const twoWays = !row.numbers?.[index] && !readFigure(text, locale).ok;
   return figure && !twoWays && WITH_POINT.test(text) ? text.replace('.', decimalMark(locale)) : text;
 }

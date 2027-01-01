@@ -6,13 +6,19 @@ from live import assistant as shared
 from live.context import OperationContext
 from live.operations import get
 
-from base.assistant import card_order
+from base.cards import card_order
+from base.custom_field_words import said_values
 
 FIRST = ("name", "price", "duration_minutes")
 SETTINGS = "service.settings.get"
 
 
 def summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
+    """Its custom fields, each value in words, stay where the form asks them."""
+    return said_values(ctx, arguments, _first(ctx, arguments, fields))
+
+
+def _first(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
     """The settings' duration is shown as if said; when they cannot be read, the card says no duration at all."""
     if arguments.get("duration_minutes") is not None:
         return card_order.put_first(fields, FIRST)
