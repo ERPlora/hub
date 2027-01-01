@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('base', '0047_credential_pin_length'),
+        ('base', '0048_custom_fields'),
     ]
 
     operations = [
