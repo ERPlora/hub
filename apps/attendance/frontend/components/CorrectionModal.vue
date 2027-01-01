@@ -17,7 +17,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useBusinessClock } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
 import { formatDay, toLocalInput } from '../lib/time';
-import type { RecordOut } from '../operations';
+import type { RecordOut } from '../../../../frontend/generated/operation-types/attendance';
 
 const props = defineProps<{
   /** The day being corrected; `null` while no row asked. */

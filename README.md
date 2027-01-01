@@ -10,6 +10,7 @@ uv run python manage.py migrate && uv run python manage.py seed_local_hubs   # d
 uv run python manage.py runserver    # Django en a.localhost:8000 y Vite (`pnpm run dev`)
 uv run pytest -q                     # Postgres de compose.yaml (`docker compose up -d`)
 uv run python manage.py collect_operations   # catálogo de operaciones en `operations/` (la imagen lo lleva hecho)
+uv run pnpm gen:operation-types         # tipos de las operaciones para las pantallas, tras cambiar un esquema o una ruta (se commitean)
 uv run lint-imports                  # cada app importa solo lo que requiere; contratos en pyproject.toml (la suite lo corre)
 uv run complexipy                    # complejidad cognitiva ≤ 15; lo de antes, congelado en complexipy-snapshot.json (la suite lo corre)
 ```

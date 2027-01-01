@@ -20,7 +20,7 @@ import { useServerNow } from '../composables/useServerNow';
 import { useLocale, useT } from '../composables/useT';
 import { GeoError, type GeoErrorCode, getPosition } from '../lib/geo';
 import { formatDay, formatHm, formatHms, formatTime, liveSeconds } from '../lib/time';
-import type { PositionIn, RecordOut, RecordStatus } from '../operations';
+import type { ClockInIn, RecordOut } from '../../../../frontend/generated/operation-types/attendance';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('attendance');
@@ -28,7 +28,7 @@ const tabs = useAppTabs('attendance');
 type Busy = '' | 'in' | 'out' | 'break';
 type Notice = { kind: 'success' | 'error' | 'info'; text: string } | null;
 
-const TONE: Record<RecordStatus, StatusPillTone> = { open: 'success', closed: 'neutral', needs_review: 'warning' };
+const TONE: Record<RecordOut['status'], StatusPillTone> = { open: 'success', closed: 'neutral', needs_review: 'warning' };
 const GEO_KEYS: Record<GeoErrorCode, string> = {
   denied: 'attendance.clock.locationDenied',
   unavailable: 'attendance.clock.locationUnavailable',
@@ -102,7 +102,7 @@ async function clockIn(): Promise<void> {
   notice.value = null;
   distance.value = null;
   try {
-    let where: PositionIn = {};
+    let where: ClockInIn = {};
     if (locationChecked.value) {
       if (!settings.value?.workplace_set) {
         notice.value = { kind: 'error', text: t('attendance.clock.workplaceNotSet') };
@@ -132,7 +132,7 @@ async function clockOut(): Promise<void> {
   notice.value = null;
   distance.value = null;
   try {
-    let where: PositionIn = {};
+    let where: ClockInIn = {};
     if (locationChecked.value) {
       notice.value = { kind: 'info', text: t('attendance.clock.locating') };
       try {

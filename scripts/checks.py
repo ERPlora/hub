@@ -72,8 +72,8 @@ OPERATIONS = re.compile(r"(?:base|apps/\w+)/(?:services|queries|schemas|api\w*|l
 #: before has to survive; the operations of an app or of the platform, whose cards' reads need a sample of the data they
 #: take, whose answers' closed lists the assistant tells with the names the screens give them, whose descriptions quote
 #: no text of the screens in English, whose use on a screen opens them to the assistant, whose commands open to an API
-#: key by their verb, whose typed fields say their shape and whose long reads the assistant reads whole; and a catalog,
-#: whose texts follow the rules of every other's.
+#: key by their verb, whose typed fields say their shape, whose long reads the assistant reads whole and
+#: whose types for the pages are written from them; and a catalog, whose texts follow the rules of every other's.
 CONTRACTS = (
     (re.compile(r"frontend/generated/operations\.json"), "base/tests/test_api.py"),
     (re.compile(r"(?:\w+/)+migrations/\d{4}_\w+\.py"), "base/tests/test_migration_safety.py"),
@@ -84,6 +84,8 @@ CONTRACTS = (
     (OPERATIONS, "base/tests/test_api_actions.py"),
     (OPERATIONS, "base/tests/test_shapes.py"),
     (OPERATIONS, "base/tests/test_assistant_reads_whole.py"),
+    (OPERATIONS, "base/tests/test_operation_types.py"),
+    (re.compile(r"frontend/generated/operation-types/\w+\.ts"), "base/tests/test_operation_types.py"),
     (re.compile(r"(?:\w+/)+locale/.+\.po"), "base/tests/test_locale_*.py"),
     (re.compile(r"(?:\w+/)+locale/.+\.po"), "base/tests/test_po.py"),
 )
