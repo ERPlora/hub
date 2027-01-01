@@ -1003,13 +1003,13 @@ export interface PreviewIn {
   /** Only these lines of the check (a partial charge); none = all. */
   line_ids?: string[];
   /** Loose catalog lines (a counter sale). */
-  lines?: ({ quantity?: number | string; notes?: string; staff_id?: string | null; is_gift?: boolean; gift_reason?: string; product_id?: string | null; product?: string | null; option_ids?: string[] })[];
+  lines?: { quantity?: number | string; notes?: string; staff_id?: string | null; is_gift?: boolean; gift_reason?: string; product_id?: string | null; product?: string | null; option_ids?: string[] }[];
   /** Loose open-price lines (a counter sale). */
-  open_lines?: ({ quantity?: number | string; notes?: string; staff_id?: string | null; is_gift?: boolean; gift_reason?: string; unit_price: number; department_id?: string | null; department?: string | null; tax_category_key?: string | null; name?: string })[];
+  open_lines?: { quantity?: number | string; notes?: string; staff_id?: string | null; is_gift?: boolean; gift_reason?: string; unit_price: number; department_id?: string | null; department?: string | null; tax_category_key?: string | null; name?: string }[];
   /** Loose lines of services of the Services app (a counter sale). */
-  service_lines?: ({ quantity?: number | string; notes?: string; staff_id?: string | null; is_gift?: boolean; gift_reason?: string; service_id?: string | null; service?: string | null; unit_price?: number | null; booked_price?: number | null })[];
+  service_lines?: { quantity?: number | string; notes?: string; staff_id?: string | null; is_gift?: boolean; gift_reason?: string; service_id?: string | null; service?: string | null; unit_price?: number | null; booked_price?: number | null }[];
   /** Loose menus of the Menus app, each with its dishes (a counter sale). */
-  combo_lines?: ({ quantity?: number | string; notes?: string; staff_id?: string | null; is_gift?: boolean; gift_reason?: string; combo_id?: string | null; combo?: string | null; choices?: ComboChoiceIn[] })[];
+  combo_lines?: { quantity?: number | string; notes?: string; staff_id?: string | null; is_gift?: boolean; gift_reason?: string; combo_id?: string | null; combo?: string | null; choices?: ComboChoiceIn[] }[];
   /** Counter sale only: ticket discount in %. */
   discount_percent?: number | string;
   /** Counter sale only: fixed ticket discount in cents. */
@@ -1569,7 +1569,7 @@ export interface SaleMethodRow {
 export interface SaleOut {
   /** The sale's id. */
   id: string;
-  /** Its number, AAAAMMDD-NNNN. */
+  /** The sale's number, AAAAMMDD-NNNN; not its ticket's, which is `invoice_number`. */
   number: string;
   /** Its business day. */
   business_day: string;
@@ -1985,98 +1985,145 @@ export interface VoidIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** Today's date in the business's time zone: the business day sales are numbered and counted in. */
     'sale.business_day.get': { input: Record<string, never>; output: BusinessDayOut };
+    /** How much a charge would come to, without charging or writing anything: an open check (all of it or some lines) or loose lines. The same arithmetic as sale.sale.complete: total, taxable base, tax by rate, discounts and comps in cents, and each line. */
     'sale.checkout.preview': { input: PreviewIn; output: PreviewOut };
-    /** What the apps turned on add to a charge between its amount and its payments, a tip for one, in their order: none when no app adds anything, and then a charge takes nothing on top of the sale. */
+    /** What the apps turned on add to a charge between its amount and its payments, a tip for one, in their order. None when no app adds anything, and then a charge takes nothing on top of the sale. */
     'sale.checkout.steps': { input: Record<string, never>; output: CheckoutStepsOut };
+    /** Adds a section to the till's open-price sheet: the name the cashier reads, the tax category it charges at (key, name or alias) and its position. */
     'sale.department.create': { input: DepartmentIn; output: DepartmentOut };
+    /** Retires a section of the open-price sheet, named by its id or its name; the lines already sold keep their name and VAT. */
     'sale.department.delete': { input: DepartmentRefIn; output: DepartmentOut };
     /** One section of the till's open price, by its name: the tax category it charges at, its rate today and its place in the sheet. */
     'sale.department.get': { input: DepartmentRefIn; output: DepartmentOut };
+    /** Lists the sections of the till's open-price sheet in the order they are shown, with the tax category each one charges at and its rate today. */
     'sale.department.list': { input: DepartmentListIn; output: Page_DepartmentOut_ };
+    /** Changes the name, the tax category or the position of a section of the open-price sheet, named by its id or its current name. What was already sold keeps the name and the VAT it was charged with. */
     'sale.department.update': { input: DepartmentUpdateIn; output: DepartmentOut };
-    /** The emails the receipt of one sale was sent in, the newest first: to which address, when, whether each left and, if not, why; and the email on the card of its customer. */
+    /** The emails the receipt of one sale was sent in, the newest first: to which address, when and whether each left. One that did not leave says why; the email on the card of the sale's customer comes too. */
     'sale.email.list': { input: ReceiptEmailListIn; output: ReceiptEmailListOut };
-    /** Emails a sale's receipt, as the original or a copy, to one address: from ERPlora's address only to one of the business's people, who forwards it; from one of the business's own, to anybody. It leaves in a moment and cannot be called back: sale.email.list tells whether it left. The same attempt_key on a retry never sends twice. */
+    /** Emails a sale's receipt or invoice as a PDF, the original or a copy, to one address. From ERPlora's address it goes only to one of the business's people, who forwards it; from one of the business's own, to anybody. It leaves in a moment and cannot be called back: sale.email.list tells whether it left. The same attempt_key on a retry never sends twice. */
     'sale.email.send': { input: SendReceiptEmailIn; output: ReceiptEmailOut };
+    /** The business's name, tax ID and address as receipts and bills print them, with the receipt header under them. For a sale, those of the issuer of its fiscal document; without one, today's issuer in Invoicing. */
     'sale.letterhead.get': { input: LetterheadIn; output: LetterheadOut };
-    /** Adds a menu of Menus (by id or name) to an open check, whose id sale.order.list gives, with the dishes picked in each course. Menus checks the courses and prices it: its closed price plus the supplements, frozen on the line; the kitchen receives its dishes. */
+    /** Adds a menu of Menus (by id or name) to an open check, with the dishes picked in each course. Menus checks the courses and prices it: its closed price plus the supplements, frozen on the line; the kitchen receives its dishes. */
     'sale.order.add_combo_line': { input: OrderAddComboLineIn; output: OrderOut };
+    /** Adds a product of the catalog (by id, SKU or name) to an open check, with its quantity in the product's unit. The price is the catalog's and stays frozen on the line. An open price goes through sale.order.add_open_line, a service through sale.order.add_service_line and a menu through sale.order.add_combo_line. */
     'sale.order.add_line': { input: OrderAddLineIn; output: OrderOut };
+    /** Adds an open-price line to an open check: the amount typed, charged at a section's VAT (or a tax category's when there are no sections). It needs the open-price permission. */
     'sale.order.add_open_line': { input: OrderAddOpenLineIn; output: OrderOut };
-    /** Adds a service of Services (by id or name) to an open check, whose id sale.order.list gives. A fixed-price service takes its price; one without it needs the amount charged, within its minimum and maximum. */
+    /** Adds a service of Services (by id or name) to an open check. A fixed-price service takes its price; one without it (from, hourly, variable, free) needs the amount charged, within its minimum and maximum. Its tax category is the service's. */
     'sale.order.add_service_line': { input: OrderAddServiceLineIn; output: OrderOut };
-    /** Pays a line of a service of an open check with one session of a customer's voucher, one unit per line: the session is held for the line, charged at 0. The check's id comes from sale.order.list, its line's from sale.order.get and the voucher's from service.grant.tender_options. The sale must then be charged to the voucher's owner. */
+    /** Pays a line of a service of an open check with one session of a customer's voucher: the session is held for the line and the line is charged at 0. One unit per line (sale.order.split_line first); the voucher comes from service.grant.tender_options, and the sale must then be charged to the voucher's owner. sale.order.remove_voucher undoes it. */
     'sale.order.apply_voucher': { input: OrderApplyVoucherIn; output: OrderOut };
+    /** Sends the pending lines of an open check to the kitchen as a new round; sending twice sends nothing twice. The label is what the kitchen reads as the check's name. */
     'sale.order.fire': { input: OrderFireIn; output: OrderFireOut };
+    /** One check by its id, with the lines left to charge, its ticket discount and its provisional total. Each line comes with its frozen price, quantity, discount, comp, note, professional and kitchen round. */
     'sale.order.get': { input: OrderRefIn; output: OrderOut };
+    /** Lists the open checks (a table's, a tab, a parked ticket: what is still to charge), or those of another status, newest first, with their title and total. */
     'sale.order.list': { input: OrderListIn; output: Page_OrderRow_ };
+    /** Joins two open checks: every unpaid line of the first moves to the second (what was sent to the kitchen keeps its round) and the first ends voided. */
     'sale.order.merge': { input: OrderMergeIn; output: OrderOut };
-    /** The screen printed an open check's bill on the device, as no receipt printer took it: the check notes it as the printer's bill does (TABLE-F34). The assistant prints nothing by itself, so it is not one of its tools. */
+    /** Notes that an open check's bill was printed on the device itself, when no receipt printer took it. The check records it as a bill from the printer, and its table shows the bill requested. */
     'sale.order.note_bill': { input: OrderRefIn; output: BillNoteOut };
+    /** Opens a check (an open ticket), empty or with lines: catalog products, services, menus and, with the open-price permission, open-price lines. Each line's price is frozen on it. An appointment has one open check at a time: opening it again answers that check and adds nothing. */
     'sale.order.open': { input: OrderOpenIn; output: OrderOut };
     /** Prints the bill of an open check for the table (not an invoice: no number, no payment) on the receipt printer, once per call. When it cannot be printed it fails with the reason. waits_for_device tells whether it waits in the queue for a device to print it. Its table shows on the floor plan that the bill was requested until the check is charged in full. */
     'sale.order.print_bill': { input: OrderRefIn; output: PaperOut };
+    /** Removes a line of an open check that was not sent to the kitchen yet; a line already sent is voided with a reason instead (sale.order.void_line). */
     'sale.order.remove_line': { input: OrderLineRefIn; output: OrderOut };
-    /** Undoes the voucher of a line of an open check: its session goes back to the voucher and the line is charged at its price again. The check's id comes from sale.order.list and its line's from sale.order.get. Only before the sale is charged. */
+    /** Undoes the voucher of a line of an open check: its session goes back to the voucher and the line is charged at its price again. Only before the sale is charged. */
     'sale.order.remove_voucher': { input: OrderLineRefIn; output: OrderOut };
+    /** Links an open check to the appointment it charges, or unlinks it: charging the check then tells the diary. */
     'sale.order.set_appointment': { input: OrderSetAppointmentIn; output: OrderOut };
+    /** Sets the ticket discount of an open check: a percentage (0 removes it) and/or a fixed amount in cents. Above the business's cap it is refused; a manager sets a bigger one with sale.order.set_discount_over_limit. */
     'sale.order.set_discount': { input: OrderSetDiscountIn; output: OrderOut };
+    /** The same ticket discount as sale.order.set_discount, for one bigger than the business's cap, with a manager's permission. The check remembers who approved it. */
     'sale.order.set_discount_over_limit': { input: OrderSetDiscountIn; output: OrderOut };
+    /** Sets the title of an open check (Table 4, Ana — terrace): how it is recognised among the open checks. */
     'sale.order.set_label': { input: OrderSetLabelIn; output: OrderOut };
+    /** Marks a guest's allergy on their dish: every allergen of the fourteen they must not eat, on a line of an open check not yet sent to the kitchen. An empty list takes it off. The kitchen gets it with the dish, and the check says which of them the dish contains. It is not health data of the customer's card and needs no consent of theirs. */
     'sale.order.set_line_allergy': { input: OrderSetLineAllergyIn; output: OrderOut };
+    /** Sets the discount in % of a pending line of an open check (0 removes it). Above the business's cap it is refused; a manager sets a bigger one with sale.order.set_line_discount_over_limit. */
     'sale.order.set_line_discount': { input: OrderSetLineDiscountIn; output: OrderOut };
+    /** The same line discount as sale.order.set_line_discount, for one bigger than the business's cap, with a manager's permission. The line remembers who approved it. */
     'sale.order.set_line_discount_over_limit': { input: OrderSetLineDiscountIn; output: OrderOut };
+    /** Sets who did a pending line of an open check (a member of Staff), or empty for the check's professional; the money does not change. */
     'sale.order.set_line_staff': { input: OrderSetLineStaffIn; output: OrderOut };
+    /** Sets who serves an open check (a member of Staff), or empty for whoever holds the session. The lines added from then on, its kitchen ticket and its sale are theirs. */
     'sale.order.set_staff': { input: OrderSetStaffIn; output: OrderOut };
+    /** Splits an open check in two: the lines named move whole (amount, VAT and kitchen round) to a new check, or none for a blank one; both add up to the original. */
     'sale.order.split': { input: OrderSplitIn; output: OrderSplitOut };
+    /** Splits a pending line of N whole units (2 to 50) of an open check into N lines of one unit, the check worth the same. The line keeps its id and the new ones come back. */
     'sale.order.split_line': { input: OrderLineRefIn; output: SplitLineOut };
+    /** Changes a line of an open check: its quantity, whether it is a comp (charged at 0, with a reason) and its note. A line already sent to the kitchen only takes or loses the comp. The amount comes from the line's frozen price. */
     'sale.order.update_line': { input: OrderUpdateLineIn; output: OrderOut };
     /** Void (delete) an open check with nothing on it: it is kept as voided, never erased. One with something ordered or charged is voided with sale.order.void_ordered. */
     'sale.order.void': { input: OrderRefIn; output: OrderVoidedOut };
+    /** Voids a line of an open check already sent to the kitchen, with a mandatory reason: it leaves the check and the kitchen is told. The line keeps the reason, who and when. A line not sent yet is removed with sale.order.remove_line. */
     'sale.order.void_line': { input: OrderVoidLineIn; output: OrderOut };
     /** Void (delete) an open check with something ordered or charged on it: it is kept as voided, never erased, and what was already charged stays in its sales. Whoever may not void asks for it all the same: a manager approves it with their PIN on that device. */
     'sale.order.void_ordered': { input: OrderRefIn; output: OrderVoidedOut };
+    /** Adds a payment method to the charge sheet (Bizum, bank transfer, vouchers…) with its type: cash, card, transfer or other. Without a type it is cash: it counts in the till, and in Spain a charge in cash is limited from 1,000 €. */
     'sale.payment_method.create': { input: PaymentMethodIn; output: PaymentMethodOut };
+    /** Lists the active payment methods the till charges with, in the order of the charge sheet, with their type and whether the till settings let them charge today. sale.sale.payment_methods lists every active one, also those the till does not offer. */
     'sale.payment_method.list': { input: PaymentMethodListIn; output: Page_PaymentMethodOut_ };
+    /** The till settings, readable by whoever sells: the same as sale.settings.get, which needs the permission to manage them. Payment methods allowed, products and services shown, customer required, discounts and their cap, parked checks, prices with VAT or not, the default document and the receipt's texts. */
     'sale.pos_settings.get': { input: Record<string, never>; output: SettingsOut };
+    /** Adds a quick note to the till (no salt): a chip of the line-note sheet, at a position. */
     'sale.quick_note.create': { input: QuickNoteIn; output: QuickNoteOut };
+    /** Retires a quick note of the till, named by its id or its text; the notes already written keep their text. */
     'sale.quick_note.delete': { input: QuickNoteRefIn; output: QuickNoteOut };
     /** One quick note of the till, by its text, and its place among them. */
     'sale.quick_note.get': { input: QuickNoteRefIn; output: QuickNoteOut };
+    /** Lists the quick notes the till's line-note sheet offers, in the order they are shown. */
     'sale.quick_note.list': { input: QuickNoteListIn; output: Page_QuickNoteOut_ };
+    /** Changes the text or the position of a quick note of the till, named by its id or its current text. */
     'sale.quick_note.update': { input: QuickNoteUpdateIn; output: QuickNoteOut };
-    /** The name of one record a write of Sales names, by its id, for the assistant's card (``schemas.fields.A_*``): the screen says it by that name, and the model never needs this read, it names them from its own reads. */
+    /** The name of one record a write of Sales takes by its id (a check, a line, a section, a member of Staff…): exactly one id per call, named as the screens name it. */
     'sale.record.get': { input: RecordRefIn; output: BaseRecordNameOut };
+    /** The refund recorded with a refund attempt's key, if any: a retry whose answer was lost recovers it instead of refunding twice. */
     'sale.refund.by_idempotency_key': { input: RefundByKeyIn; output: RefundByKeyOut };
-    /** Lists the refunds of a sale, newest first, with their amount, reason and who made them. sale.sale.list finds the sale. */
+    /** Lists the refunds of a sale, newest first, with their amount, reason and who made them; sale.sale.list finds the sale. */
     'sale.refund.list': { input: SaleRefIn; output: RefundListOut };
-    /** What a sale can still give back: for each tender, what it charged, what it already returned, what is left and whether it can go back through its own method; for each line, the units returned and left; and what else goes back when nothing is left to refund (the sale's tip). sale.sale.refund makes the refund. */
+    /** What a sale can still give back, read before sale.sale.refund: per tender and per line, what was charged, what already went back and what is left. Each tender says whether it can go back through its own method; and what else goes back when nothing is left to refund (the sale's tip). */
     'sale.refund.options': { input: SaleRefIn; output: RefundOptionsOut };
+    /** The sale recorded with a charge attempt's key, if any: a charge whose answer was lost resolves to the very sale it created instead of a second one. */
     'sale.sale.by_idempotency_key': { input: SaleByKeyIn; output: SaleByKeyOut };
+    /** What each professional sold in a period of business days, for the per-professional close and its commissions. Their lines (a line's own professional wins over the sale's), the sales they served, gross, base and tax in cents, what refunds gave back on their lines and the revenue left; what of it paid for vouchers they sold; what the voucher sessions they did are worth; and their production, the revenue without the vouchers sold plus the sessions. */
     'sale.sale.by_staff': { input: PeriodIn; output: ByStaffOut };
-    /** Charges a sale: an open check (all its lines, or some for a partial charge) or loose lines (products by SKU or name, services by name, open prices by department). What an open check has not sent to the kitchen yet goes to it first. The sessions of the lines paid with a voucher are spent with it. Payments: cash with what was handed over, others for the exact amount, or split. The server prices, taxes and numbers it: a ticket up to 3,000 €; above, or on request, an invoice, which needs the customer's name, tax ID and address. The same idempotency_key on a retry never charges twice. */
+    /** Charges a sale: an open check (all its lines, or some for a partial charge) or loose lines (a counter sale). What an open check has not sent to the kitchen yet goes to it first; the sessions of the lines paid with a voucher are spent with it. Payments: cash with what was handed over, others for the exact amount, or split. The server prices, taxes and numbers it: a ticket up to 3,000 €; above, or on request, an invoice, which needs the customer's name, tax ID and address. The same idempotency_key on a retry never charges twice. */
     'sale.sale.complete': { input: CompleteIn; output: SaleOut };
+    /** The same charge as sale.sale.complete, for a sale with a discount bigger than the business's cap: it needs a manager's permission. */
     'sale.sale.complete_over_limit': { input: CompleteIn; output: SaleOut };
+    /** One sale by its id or its number: header, lines with their VAT, tenders, the tax breakdown, what was refunded and, if voided, why. Each tender says what was handed over and the change. */
     'sale.sale.get': { input: SaleRefIn; output: SaleOut };
-    /** «Issue now» (the relay gives up after its last attempt): every document of the sale that waits, in order — its own, then its void's or its refunds' rectifying invoices, which need it —, each by its operation of Invoicing with the caller's session. Invoicing gives each one it issues to the sale or the refund (``sale.sale.record_invoice``, in this transaction, INVOICE-F06): only an answer with no document (nothing left to declare) is written here. Any refusal reaches the caller and nothing is kept. */
+    /** Issues now the fiscal documents of a sale (by its id or number) that wait because Invoicing could not issue them at the charge, the void or a refund. In order: its ticket or invoice, then the rectifying invoices of its void or its refunds, each with the caller's session. A refusal says why and keeps nothing; with nothing waiting, nothing happens. */
     'sale.sale.issue_documents': { input: SaleRefIn; output: SaleOut };
+    /** What was sold each of the last seven business days, today included, oldest first, in cents; 0 on a day without sales. */
     'sale.sale.last_7_days': { input: Record<string, never>; output: LastDaysOut };
+    /** Lists the sales, newest first by default, searched by number or customer's name. Filters by status, payment method (any of its tenders), customer, professional, business days (inclusive) and total in cents; sale.sale_line.list lists what they sold, line by line. */
     'sale.sale.list': { input: SaleListIn; output: Page_SaleRow_ };
     /** The payment methods the sales can be filtered by: every active one, also those the till does not offer, such as the online payment. */
     'sale.sale.payment_methods': { input: PaymentMethodListIn; output: Page_SaleMethodRow_ };
     /** The receipt or the invoice of one sale as a PDF file for the person to keep, as its paper prints it; ``duplicate`` marks it as a copy. */
     'sale.sale.pdf': { input: SalePrintIn; output: SalePdfOut };
-    /** Prints a sale's receipt (or its full invoice) again on the receipt printer, marked as a duplicate, by the sale's id or number. When it cannot be printed (no receipt printer, its fiscal document still pending) it fails with the reason. waits_for_device tells whether it waits in the queue for a device to print it. */
+    /** Prints a sale's receipt (or its full invoice) again on the receipt printer, marked as a duplicate, by the sale's id or number. When it cannot be printed (no receipt printer, its fiscal document still pending) it fails with the reason. waits_for_device tells whether it waits in the queue for a device to print it. It creates no sale nor fiscal document. */
     'sale.sale.print': { input: SalePrintIn; output: PaperOut };
+    /** Refunds a charged sale (by its id or number), whole or in part, with a mandatory reason. How much goes back on each of its tenders (never more than each charged minus what it already returned; another method if the original is gone) and, if the customer returns them, which lines and how many units; sale.refund.options gives the tender and line ids. A line paid with a voucher gives its session back, also with no money. The same idempotency_key on a retry never refunds twice. */
     'sale.sale.refund': { input: RefundIn; output: RefundOut };
+    /** How the business did in a period of business days: tickets, revenue, base and tax, average ticket, discounts, refunds and voids, in cents. The days are inclusive and empty means all; refunds are taken off. Also what each payment method took, gave back and is left with, and the tax the sales were declared with (VAT, IGIC, IPSI; empty when they mix taxes). */
     'sale.sale.stats': { input: PeriodIn; output: StatsOut };
+    /** What was sold today (the business day) in cents, refunds taken off, and how many tickets. */
     'sale.sale.today': { input: Record<string, never>; output: TodayOut };
+    /** Voids a charged sale (by its id or number) with a mandatory reason, before any money went back. It is kept, marked voided with who, when and why; the voucher sessions it spent go back, and stock and the customer's history are corrected. A sale with refunds is refunded instead; one charged as a full invoice is corrected with a credit note. */
     'sale.sale.void': { input: VoidIn; output: SaleOut };
-    /** The products and services customers took, a row each, a page at a time, by name, by customer or by the same filters as the list they belong to: its number and day, quantity, price and amount, less what came back. It says when and where something went; never add a page up to say what goes best, which Reports calculates over every row. */
+    /** The products and services customers took, one row per line, a page at a time: its number and day, quantity, price and amount, less what came back. Searched by name, number or customer, with the same filters as the list they belong to. It says when and where something went; a page is never added up for what goes best, which Reports calculates over every line. */
     'sale.sale_line.list': { input: SaleLineListIn; output: Page_SaleLineRow_ };
+    /** The till settings, for whoever manages them; sale.pos_settings.get reads the same for whoever sells. Payment methods allowed, products and services shown, customer required, discounts and their cap, parked checks, prices with VAT or not, the default document and the receipt's texts. */
     'sale.settings.get': { input: Record<string, never>; output: SettingsOut };
-    /** Only the fields sent change; the rest keep their value. */
+    /** Changes the till settings: only the fields sent, the rest keep their value. Which payment types charge, products and services shown, customer required, discounts and their cap (in %, per discount), parked checks, prices with VAT, the default document (ticket or invoice) and the receipt's texts. */
     'sale.settings.update': { input: SettingsPatchIn; output: SettingsOut };
   }
 }

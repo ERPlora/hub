@@ -18,6 +18,7 @@ export interface DeclarationIn {
 }
 
 export interface DeclarationOut {
+  /** The declaration's id. */
   id: string;
   /** Whose they are: the caller's record of the team. */
   member_id: string;
@@ -29,7 +30,9 @@ export interface DeclarationOut {
   day: string;
   /** In cents: the last declared. */
   amount: number;
+  /** When it was first declared, ISO 8601 with its offset. */
   created_at: string;
+  /** When it was last declared, ISO 8601 with its offset. */
   updated_at: string;
 }
 
@@ -47,6 +50,7 @@ export interface FiguresOut {
 }
 
 export interface MethodSuggestionsIn {
+  /** The id of an active payment method of Sales. */
   method_id: string;
   /** Its three suggestions, in the order they show. */
   suggestions: SuggestionGiven[];
@@ -96,17 +100,23 @@ export interface PayoutIn {
 }
 
 export interface PayoutOut {
+  /** The payout's id. */
   id: string;
+  /** The id in Staff of the person paid. */
   member_id: string;
+  /** Their name. */
   member_name: string;
   /** Paid, in cents. */
   amount: number;
+  /** cash: out of the open drawer; other: a bank transfer, the payroll… */
   way: 'cash' | 'other';
   /** The cash session it left; empty: paid another way. */
   session_id: string | null;
   /** What is still pending for that person after it, in cents. */
   pending: number;
+  /** When it was paid, ISO 8601 with its offset. */
   created_at: string;
+  /** Who paid it. */
   created_by: string;
   /** No person did it (created_by): the platform (the system, an automation, a recovery). */
   by_platform: boolean;
@@ -125,7 +135,9 @@ export interface PendingOut {
 }
 
 export interface PendingRowOut {
+  /** The person's id in Staff. */
   member_id: string;
+  /** Their name. */
   member_name: string;
   /** Approved for them, less the cash they declared, in cents. */
   owed: number;
@@ -148,6 +160,7 @@ export interface PoolDayIn {
 export interface PoolOut {
   /** The approved day's id; empty: not approved. */
   id: string | null;
+  /** The business day. */
   day: string;
   /** Approved: each one's share is fixed. */
   settled: boolean;
@@ -170,6 +183,7 @@ export interface PoolOut {
 }
 
 export interface PoolRoleIn {
+  /** The id of the Staff role; empty when it is named by its name. */
   role_id?: string | null;
   /** The role's name, when its id is not known. */
   role?: string | null;
@@ -178,13 +192,18 @@ export interface PoolRoleIn {
 }
 
 export interface PoolRoleOut {
+  /** The id of the Staff role. */
   role_id: string;
+  /** The role's name in Staff. */
   role_name: string;
+  /** Its points; 0: its people put their tips in and receive nothing. */
   points: string;
 }
 
 export interface PoolShareOut {
+  /** The person's id in Staff. */
   member_id: string;
+  /** Their name. */
   member_name: string;
   /** Their role in Staff now; empty: none. */
   role_name: string;
@@ -208,7 +227,9 @@ export interface PreviewIn {
 }
 
 export interface PreviewLineOut {
+  /** The person's id in Staff. */
   member_id: string;
+  /** Their name. */
   member_name: string;
   /** Their role in Staff; empty: none. */
   role_name: string;
@@ -227,6 +248,7 @@ export interface PreviewLineOut {
 }
 
 export interface PreviewOut {
+  /** The business day previewed. */
   day: string;
   /** false: no rule, each tip is whoever served's. */
   has_rules: boolean;
@@ -303,19 +325,25 @@ export interface RuleIn {
 }
 
 export interface RuleOut {
+  /** The rule's id. */
   id: string;
+  /** Its name, unique in the business. */
   name: string;
+  /** hours: each person's points times their clocked hours that day; equal: their points alone. */
   split_by: 'hours' | 'equal';
   /** The roles of its pool, by name. */
   roles: PoolRoleOut[];
   /** Its tip-outs, by the names of their roles. */
   tip_outs: TipOutOut[];
+  /** When it was created, ISO 8601 with its offset. */
   created_at: string;
+  /** When it was last changed, ISO 8601 with its offset. */
   updated_at: string;
 }
 
 /** Only what is sent changes; roles or tip-outs sent replace the rule's whole list. */
 export interface RulePatchIn {
+  /** The rule's id; empty when it is named by its name. */
   id?: string | null;
   /** Its name, when its id is not known. */
   rule?: string | null;
@@ -331,6 +359,7 @@ export interface RulePatchIn {
 
 /** A rule, by its id or by its name; the id wins. */
 export interface RuleRefIn {
+  /** The rule's id; empty when it is named by its name. */
   id?: string | null;
   /** Its name, when its id is not known. */
   rule?: string | null;
@@ -408,6 +437,7 @@ export interface SuggestionOut {
 export interface TipAddIn {
   /** A key of the caller's own for THIS attempt (a new one per write, the same on a retry): asking again with it answers what the first try made and makes nothing else. */
   attempt_key?: string | null;
+  /** The id of the sale in Sales; empty with pool, or when the sale is named by its number. */
   sale_id?: string | null;
   /** The sale's number, when its id is not known. */
   sale?: string | null;
@@ -496,9 +526,11 @@ export interface TipOut {
 }
 
 export interface TipOutIn {
+  /** The id of the Staff role that gives; empty when it is named by its name. */
   from_role_id?: string | null;
   /** Its name, when its id is not known. */
   from_role?: string | null;
+  /** The id of the Staff role that receives; empty when it is named by its name. */
   to_role_id?: string | null;
   /** Its name, when its id is not known. */
   to_role?: string | null;
@@ -509,15 +541,22 @@ export interface TipOutIn {
 }
 
 export interface TipOutOut {
+  /** The id of the Staff role that gives. */
   from_role_id: string;
+  /** The name of the role that gives. */
   from_role_name: string;
+  /** The id of the Staff role that receives. */
   to_role_id: string;
+  /** The name of the role that receives. */
   to_role_name: string;
+  /** The percentage each person of the role that gives hands over. */
   percent: string;
+  /** sales: of their day's sales without VAT; tips: of their day's tips. */
   base: 'sales' | 'tips';
 }
 
 export interface TipPatchIn {
+  /** The tip's id; empty when it is named by its sale's number. */
   id?: string | null;
   /** Its sale's number, when its id is not known. */
   sale?: string | null;
@@ -531,12 +570,14 @@ export interface TipPatchIn {
 
 /** A tip, by its id or by its sale's number (the one tip of that sale); the id wins. */
 export interface TipRefIn {
+  /** The tip's id; empty when it is named by its sale's number. */
   id?: string | null;
   /** Its sale's number, when its id is not known. */
   sale?: string | null;
 }
 
 export interface TipVoidIn {
+  /** The tip's id; empty when it is named by its sale's number. */
   id?: string | null;
   /** Its sale's number, when its id is not known. */
   sale?: string | null;
@@ -546,33 +587,49 @@ export interface TipVoidIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** Declares, in cents, the cash tips the caller received in hand during today's working day, outside the POS. One per working day: declaring again replaces it; it never enters the drawer and counts in the day's split. */
     'tip.declaration.add': { input: DeclarationIn; output: DeclarationOut };
+    /** Pays a team member their pending tips, in cents: everything pending unless an amount is given, never more. In cash it leaves the open drawer; another way (a transfer, the payroll) leaves the drawer alone. */
     'tip.payout.add': { input: PayoutIn; output: PayoutOut };
+    /** What the business still owes each team member in tips, or one member, in cents: what is owed from approved days, what was paid and what is left. Read it before tip.payout.add. */
     'tip.payout.due': { input: PendingIn; output: PendingOut };
+    /** Lists the tip split rules, each with its pool of Staff roles and points and its tip-outs between roles. With no rule, each tip belongs to whoever served it. */
     'tip.policy.get': { input: Record<string, never>; output: PolicyOut };
+    /** Previews the tip split of a business day (today by default) under the current rules, without saving anything. Per person: tips, declared cash, what they give, receive and keep; read it before tip.pool.settle. */
     'tip.policy.preview': { input: PreviewIn; output: PreviewOut };
+    /** Reads one business day of the tip split: whether it is approved and, if so, each person's fixed share in cents and who approved it. An unapproved day's split is read with tip.policy.preview. */
     'tip.pool.get': { input: PoolDayIn; output: PoolOut };
+    /** Reopens an approved business day of the tip split: the fixed shares are dropped, so its tips and declarations can change and it can be approved again. Refused once someone of that day has been paid. */
     'tip.pool.reopen': { input: PoolDayIn; output: PoolOut };
+    /** Approves the tip split of a business day: each person's share under the current rules is fixed in cents and becomes pending to pay. Refused without rules, with no tips or with a working day still open. */
     'tip.pool.settle': { input: PoolDayIn; output: PoolOut };
+    /** Reports the team's active tips over a range of business days (today by default), by card, cash and other, per person or per clocked shift, with totals. Voided tips come apart; the caller's own are in tip.report.mine. */
     'tip.report.get': { input: ReportIn; output: ReportOut };
+    /** The caller's own active tips today and this week (from Monday), by card, cash and other, in cents. Their voided ones come apart, with what was paid and is still pending to them. */
     'tip.report.mine': { input: Record<string, never>; output: MineOut };
+    /** Creates a tip split rule: a pool of Staff roles with points, shared by clocked hours or equally, and tip-outs between roles. It needs one of the two; a tip-out hands a percentage of sales or tips to another role. */
     'tip.rule.create': { input: RuleIn; output: RuleOut };
-    /** A rule, by its id or by its name; the id wins. */
+    /** Deletes a tip split rule, by its id or its name, with its pool and its tip-outs; from then on its roles keep their own tips. */
     'tip.rule.delete': { input: RuleRefIn; output: RuleOut };
-    /** A rule, by its id or by its name; the id wins. */
+    /** Reads one tip split rule, by its id or its name: its pool's roles and points, how they share it and its tip-outs. Every rule at once is read with tip.policy.get. */
     'tip.rule.get': { input: RuleRefIn; output: RuleOut };
-    /** Only what is sent changes; roles or tip-outs sent replace the rule's whole list. */
+    /** Changes a tip split rule, by its id or its name: its name, how its pool is shared, or its roles or tip-outs, each list sent whole and replacing the old one. */
     'tip.rule.update': { input: RulePatchIn; output: RuleOut };
+    /** Reads the charge's tip settings: asking for a tip, the preselected suggestion, allowing another amount and each payment method's three suggestions. */
     'tip.settings.get': { input: Record<string, never>; output: SettingsOut };
-    /** Only what is sent changes; ``null`` leaves a setting as it is. */
+    /** Changes the charge's tip settings, only what is sent: asking for a tip, the preselected suggestion, another amount or a payment method's three suggestions. */
     'tip.settings.update': { input: SettingsPatchIn; output: SettingsOut };
+    /** The tips the charge proposes for a payment method and a check total before discounts, in cents. It answers the three suggestions with what each comes to, the preselected one and who the tip goes to. */
     'tip.suggestion.get': { input: SuggestionIn; output: SuggestionOut };
-    /** A tip of a sale, by its id or its number, with its payment method; or, with ``pool``, cash to the pool. */
+    /** Records a tip in cents on a sale, by its id or number, with its payment method, or cash to the pool. It enters the open drawer as its own line; tip.tip.update and tip.tip.void change or cancel it later. */
     'tip.tip.add': { input: TipAddIn; output: TipOut };
-    /** A tip, by its id or by its sale's number (the one tip of that sale); the id wins. */
+    /** Reads one tip, by its id or its sale's number: who it belongs to, its payment method, amount in cents, status and any adjustment or void with its reason. An employee reads only their own. */
     'tip.tip.get': { input: TipRefIn; output: TipOut };
+    /** Lists the tips, newest first, a page at a time, searching by sale number or person and filtering by person, payment type, status and business days. An employee sees only their own. */
     'tip.tip.list': { input: TipListIn; output: SalePage_TipOut_ };
+    /** Adjusts a tip, by its id or its sale's number, with a reason: its amount in cents or who it belongs to. The difference enters or leaves the open drawer; a voided tip does not change. */
     'tip.tip.update': { input: TipPatchIn; output: TipOut };
+    /** Voids a tip, by its id or its sale's number, with a reason: what it put in the open drawer goes out again. It cannot be undone; a wrong amount is fixed with tip.tip.update instead. */
     'tip.tip.void': { input: TipVoidIn; output: TipOut };
   }
 }

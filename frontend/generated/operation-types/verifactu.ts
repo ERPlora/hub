@@ -25,11 +25,11 @@ export interface AeatRecordListIn {
   offset?: number;
   /** Words to look for. Invoice number, fingerprint or CSV. */
   search?: string | null;
-  /** Only this state at the AEAT. */
+  /** Only this state at the AEAT: Correcto (registered), AceptadoConErrores (registered with errors) or Anulado (cancelled). */
   state?: 'Correcto' | 'AceptadoConErrores' | 'Anulado' | null;
-  /** Invoices issued on this day or later. */
+  /** Invoices issued on this day (YYYY-MM-DD) or later. */
   issue_date_from?: string | null;
-  /** Invoices issued on this day or earlier. */
+  /** Invoices issued on this day (YYYY-MM-DD) or earlier. */
   issue_date_to?: string | null;
   /** Column to sort by (the last generated first by default). */
   sort?: 'generated_on' | 'invoice_number' | 'issue_date' | 'fingerprint' | 'state' | 'csv' | 'queried_at' | null;
@@ -46,22 +46,22 @@ export interface AeatRecordOut {
   environment: 'testing' | 'production';
   /** Invoice number. */
   invoice_number: string;
-  /** Issue date. */
+  /** Issue date (YYYY-MM-DD). */
   issue_date: string | null;
   /** Fingerprint the AEAT holds. */
   fingerprint: string;
-  /** The AEAT's state of it. */
+  /** The AEAT's state of it: Correcto (registered), AceptadoConErrores (registered with errors) or Anulado (cancelled). */
   state: string;
   /** CSV, if the AEAT gave it. */
   csv: string;
-  /** When it was generated. */
+  /** When it was generated, as the AEAT says: ISO 8601. */
   generated_on: string | null;
-  /** When the AEAT was asked. */
+  /** When the AEAT was asked: ISO 8601, in UTC. */
   queried_at: string;
 }
 
 export interface ByInvoiceIn {
-  /** Id of the invoice. */
+  /** Id of the invoice, in Invoicing. */
   invoice_id: string;
 }
 
@@ -79,9 +79,9 @@ export interface CertificateOut {
   holder_tax_id: string;
   /** seal, representative, personal or unknown; empty without one. */
   kind: '' | 'seal' | 'representative' | 'personal' | 'unknown';
-  /** When it was uploaded. */
+  /** When it was uploaded: ISO 8601, in UTC. */
   uploaded_at: string | null;
-  /** When it expires. */
+  /** When it expires: ISO 8601, in UTC. */
   expires_at: string | null;
   /** Days left (negative: expired). */
   expires_in_days: number | null;
@@ -118,7 +118,7 @@ export interface ChainOut {
   anchored_at: string | null;
   /** aeat or manual. */
   anchor_source: string;
-  /** When it was last validated. */
+  /** When it was last validated: ISO 8601, in UTC. */
   validated_at: string | null;
   /** The last verdict: intact, broken, or not validated. */
   valid: boolean | null;
@@ -152,7 +152,7 @@ export interface ChainValidationOut {
   valid: boolean;
   /** Records checked. */
   total: number;
-  /** Where it breaks. */
+  /** Where it breaks; none when it is intact. */
   first_invalid_sequence: number | null;
 }
 
@@ -172,15 +172,15 @@ export interface ComplianceSummaryOut {
 }
 
 export interface ConfigOut {
-  /** testing or production. */
+  /** `testing`: the AEAT's test environment; `production`: the real AEAT. */
   environment: 'testing' | 'production';
-  /** The route the records go by, never chosen: own while a valid own certificate is uploaded, erplora (ERPlora files for you) without one; fixed when going live. */
+  /** The route the records go by, never chosen: own while a valid own certificate is uploaded, erplora (ERPlora files for the business) without one; fixed when going live. */
   route: 'erplora' | 'own';
   /** ERPlora's route is open to this business here; if not, only the own certificate goes live. */
   erplora_route_available: boolean;
   /** ERPlora's own business, whose records ERPlora's seal presents in its own name: there is no signed authorisation to sign or wait for. */
   presents_own_records: boolean;
-  /** When it went live. */
+  /** When it went live: ISO 8601, in UTC; none in testing. */
   production_since: string | null;
   /** This server lets a business go live. */
   production_open: boolean;
@@ -204,7 +204,7 @@ export interface ConfigOut {
   own_certificate: CertificateOut;
   /** The signed authorisation, as the account says. */
   representation: RepresentationOut;
-  /** When the account last sent its data. */
+  /** When the account last sent its data: ISO 8601, in UTC. */
   synced_at: string | null;
   /** The route can file in this environment. */
   route_ready: boolean;
@@ -246,7 +246,7 @@ export interface ContingencySummaryOut {
   queued_count: number;
   /** Records whose attempt is due now. */
   overdue_count: number;
-  /** ok (empty), warning or danger (failing). */
+  /** `ok`: the queue is empty; `warning`: records wait and none has failed yet; `danger`: at least one failed to go out. */
   severity: 'ok' | 'warning' | 'danger';
 }
 
@@ -256,7 +256,7 @@ export interface DiagnosticLastOut {
 }
 
 export interface DiagnosticOut {
-  /** When it ran. */
+  /** When it ran: ISO 8601, in UTC. */
   ran_at: string;
   /** The environment tested. */
   environment: 'testing' | 'production';
@@ -289,9 +289,9 @@ export interface EventListIn {
   kind?: 'record_created' | 'deferred' | 'accepted' | 'accepted_with_errors' | 'failed' | 'queue_processed' | 'queue_retried' | 'chain_valid' | 'chain_broken' | 'aeat_queried' | 'chain_recovered' | 'connection_test' | 'config_changed' | null;
   /** Only this severity. */
   severity?: 'debug' | 'info' | 'warning' | 'error' | 'critical' | null;
-  /** On this day or later. */
+  /** On this day (YYYY-MM-DD) or later. */
   date_from?: string | null;
-  /** On this day or earlier. */
+  /** On this day (YYYY-MM-DD) or earlier. */
   date_to?: string | null;
   /** Column to sort by (the newest first by default). */
   sort?: 'created_at' | 'kind' | 'severity' | null;
@@ -302,7 +302,7 @@ export interface EventListIn {
 export interface EventOut {
   /** Id of the event. */
   id: string;
-  /** When it happened. */
+  /** When it happened: ISO 8601, in UTC. */
   created_at: string;
   /** What happened. */
   kind: 'record_created' | 'deferred' | 'accepted' | 'accepted_with_errors' | 'failed' | 'queue_processed' | 'queue_retried' | 'chain_valid' | 'chain_broken' | 'aeat_queried' | 'chain_recovered' | 'connection_test' | 'config_changed';
@@ -416,13 +416,13 @@ export interface QueueRowOut {
   environment: 'testing' | 'production';
   /** Failed sends so far. */
   attempts: number;
-  /** pending or sent. */
+  /** `pending`: waiting to go out; `sent`: sent, the AEAT's answer has not come. */
   status: 'pending' | 'sent' | 'accepted' | 'accepted_with_errors' | 'rejected';
-  /** Next attempt; none while a refusal of the gateway waits for a change. */
+  /** Next attempt, ISO 8601 in UTC; none while a refusal of the gateway waits for a change. */
   next_attempt_at: string | null;
   /** Why the last attempt did not go, in the reader's language. */
   last_error: string;
-  /** When it was sealed. */
+  /** When it was sealed: ISO 8601, in UTC. */
   created_at: string;
 }
 
@@ -452,7 +452,7 @@ export interface RecordCorrectIn {
 
 /** The issued invoice (also the payload of ``invoice.invoice.issued``, whose other keys are ignored). */
 export interface RecordCreateIn {
-  /** Id of the issued invoice. */
+  /** Id of the issued invoice, in Invoicing. */
   invoice_id?: string | null;
   /** Number of the issued invoice, instead of its id. */
   number?: string | null;
@@ -481,7 +481,7 @@ export interface RecordListIn {
   offset?: number;
   /** Words to look for. Invoice number, sequence, issuer's name or tax ID. */
   search?: string | null;
-  /** Only this status. */
+  /** Only this status. `pending`: sealed, waiting in the queue to go to the AEAT; `sent`: sent, the AEAT's answer has not come; `accepted`: the AEAT registered it; `accepted_with_errors`: registered, with errors to correct; `rejected`: the AEAT refused it, to correct with a new record. */
   status?: 'pending' | 'sent' | 'accepted' | 'accepted_with_errors' | 'rejected' | null;
   /** Only alta or only anulacion. */
   record_type?: 'alta' | 'anulacion' | null;
@@ -489,13 +489,13 @@ export interface RecordListIn {
   invoice_type?: 'F1' | 'F2' | 'F3' | 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | null;
   /** Only testing or only production. */
   environment?: 'testing' | 'production' | null;
-  /** Invoices issued on this day or later. */
+  /** Invoices issued on this day (YYYY-MM-DD) or later. */
   issue_date_from?: string | null;
-  /** Invoices issued on this day or earlier. */
+  /** Invoices issued on this day (YYYY-MM-DD) or earlier. */
   issue_date_to?: string | null;
-  /** Total of at least this many cents. */
+  /** Total of at least this much, in euro cents, taxes included. */
   total_amount_from?: number | null;
-  /** Total of at most this many cents. */
+  /** Total of at most this much, in euro cents, taxes included. */
   total_amount_to?: number | null;
   /** Only the registrations the AEAT rejected or accepted with errors that are not corrected yet (pending) or that a newer record already corrects (corrected). */
   correction_status?: 'pending' | 'corrected' | null;
@@ -516,19 +516,19 @@ export interface RecordOut {
   invoice_id: string;
   /** Number of its invoice. */
   invoice_number: string;
-  /** Issue date of its invoice. */
+  /** Issue date of its invoice (YYYY-MM-DD). */
   issue_date: string;
-  /** F1, F2, F3 or R1–R5; empty in a cancellation. */
+  /** F1 (invoice), F2 (simplified invoice or ticket), F3 (invoice replacing tickets) or R1–R5 (rectifying); empty in a cancellation. */
   invoice_type: string;
   /** Issuer's legal name. */
   issuer_name: string;
   /** Issuer's tax ID. */
   issuer_nif: string;
-  /** Total in cents (none in a cancellation). */
+  /** Total in euro cents, taxes included (none in a cancellation). */
   total_amount: number | null;
   /** testing or production: the AEAT it goes to. */
   environment: 'testing' | 'production';
-  /** pending, sent, accepted, accepted_with_errors or rejected. */
+  /** `pending`: sealed, waiting in the queue to go to the AEAT; `sent`: sent, the AEAT's answer has not come; `accepted`: the AEAT registered it; `accepted_with_errors`: registered, with errors to correct; `rejected`: the AEAT refused it, to correct with a new record. */
   status: 'pending' | 'sent' | 'accepted' | 'accepted_with_errors' | 'rejected';
   /** Whether it is a correction (subsanación). */
   correction: boolean;
@@ -538,9 +538,9 @@ export interface RecordOut {
   corrected_by_id: string | null;
   /** The AEAT's verification link (its QR). */
   qr_url: string;
-  /** When it was sealed. */
+  /** When it was sealed: ISO 8601, in UTC. */
   created_at: string;
-  /** Operation date when it is not the issue date. */
+  /** Operation date (YYYY-MM-DD) when it is not the issue date. */
   operation_date: string | null;
   /** I (by differences) or S in a rectifying invoice. */
   rectification_kind: string;
@@ -556,9 +556,9 @@ export interface RecordOut {
   recipient_tax_id: string;
   /** Customer's country (ISO 3166-1). */
   recipient_country: string;
-  /** Taxable base in cents. */
+  /** Taxable base in euro cents, before taxes. */
   base_amount: number | null;
-  /** Tax in cents. */
+  /** Tax in euro cents. */
   tax_amount: number | null;
   /** RechazoPrevio: X when the AEAT holds no registration of the invoice, S when it holds one and a later correction was rejected (or an earlier cancellation), N for the usual correction; empty otherwise. */
   previous_rejection: string;
@@ -580,9 +580,9 @@ export interface RecordOut {
   envelope: string;
   /** Failed sends so far. */
   attempts: number;
-  /** Next send attempt, while it is in the queue. */
+  /** Next send attempt, while it is in the queue: ISO 8601, in UTC. */
   next_attempt_at: string | null;
-  /** When it was last sent. */
+  /** When it was last sent: ISO 8601, in UTC. */
   transmitted_at: string | null;
   /** Id of the submission that carried it. */
   transmission_id: string | null;
@@ -627,19 +627,19 @@ export interface RecordRowOut {
   invoice_id: string;
   /** Number of its invoice. */
   invoice_number: string;
-  /** Issue date of its invoice. */
+  /** Issue date of its invoice (YYYY-MM-DD). */
   issue_date: string;
-  /** F1, F2, F3 or R1–R5; empty in a cancellation. */
+  /** F1 (invoice), F2 (simplified invoice or ticket), F3 (invoice replacing tickets) or R1–R5 (rectifying); empty in a cancellation. */
   invoice_type: string;
   /** Issuer's legal name. */
   issuer_name: string;
   /** Issuer's tax ID. */
   issuer_nif: string;
-  /** Total in cents (none in a cancellation). */
+  /** Total in euro cents, taxes included (none in a cancellation). */
   total_amount: number | null;
   /** testing or production: the AEAT it goes to. */
   environment: 'testing' | 'production';
-  /** pending, sent, accepted, accepted_with_errors or rejected. */
+  /** `pending`: sealed, waiting in the queue to go to the AEAT; `sent`: sent, the AEAT's answer has not come; `accepted`: the AEAT registered it; `accepted_with_errors`: registered, with errors to correct; `rejected`: the AEAT refused it, to correct with a new record. */
   status: 'pending' | 'sent' | 'accepted' | 'accepted_with_errors' | 'rejected';
   /** Whether it is a correction (subsanación). */
   correction: boolean;
@@ -649,7 +649,7 @@ export interface RecordRowOut {
   corrected_by_id: string | null;
   /** The AEAT's verification link (its QR). */
   qr_url: string;
-  /** When it was sealed. */
+  /** When it was sealed: ISO 8601, in UTC. */
   created_at: string;
 }
 
@@ -660,15 +660,15 @@ export interface RecordSummaryOut {
   invoice_id: string;
   /** Number of its invoice. */
   invoice_number: string;
-  /** alta or anulacion. */
+  /** alta (registration) or anulacion (cancellation). */
   record_type: 'alta' | 'anulacion';
-  /** F1…R5. */
+  /** F1…R5; empty in a cancellation. */
   invoice_type: string;
   /** Its number in its chain. */
   sequence: number;
   /** testing or production. */
   environment: 'testing' | 'production';
-  /** Its status. */
+  /** `pending`: sealed, waiting in the queue to go to the AEAT; `sent`: sent, the AEAT's answer has not come; `accepted`: the AEAT registered it; `accepted_with_errors`: registered, with errors to correct; `rejected`: the AEAT refused it, to correct with a new record. */
   status: 'pending' | 'sent' | 'accepted' | 'accepted_with_errors' | 'rejected';
   /** Its fingerprint. */
   fingerprint: string;
@@ -676,7 +676,7 @@ export interface RecordSummaryOut {
   qr_url: string;
   /** The QR as an SVG data URI. */
   qr_svg: string;
-  /** The AEAT's CSV, once accepted. */
+  /** The AEAT's CSV, once accepted; empty before. */
   csv: string;
 }
 
@@ -735,9 +735,9 @@ export interface RepresentationModelOut {
 }
 
 export interface RepresentationOut {
-  /** none, submitted, approved, returned or revoked. */
+  /** `none`: not signed; `submitted`: under review at ERPlora; `approved`: approved, ERPlora files for the business; `returned`: sent back with the reviewer's note, to correct and send again; `revoked`: no longer in force, to send again. */
   status: 'none' | 'submitted' | 'approved' | 'returned' | 'revoked';
-  /** When it last changed. */
+  /** When it last changed: ISO 8601, in UTC. */
   updated_at: string | null;
   /** The reviewer's note. */
   reason: string;
@@ -752,9 +752,9 @@ export interface RepresentationOut {
 }
 
 export interface RepresentationStepOut {
-  /** none, submitted, approved, returned or revoked. */
+  /** `none`: not signed; `submitted`: under review at ERPlora; `approved`: approved, ERPlora files for the business; `returned`: sent back with the reviewer's note, to correct and send again; `revoked`: no longer in force, to send again. */
   status: 'none' | 'submitted' | 'approved' | 'returned' | 'revoked';
-  /** When it happened. */
+  /** When it happened: ISO 8601, in UTC. */
   at: string;
   /** The authorisation's number, when sent from here. */
   version: number | null;
@@ -793,7 +793,7 @@ export interface RepresentationSubmitIn {
 }
 
 export interface StatusCountOut {
-  /** A status. */
+  /** A status. `pending`: sealed, waiting in the queue to go to the AEAT; `sent`: sent, the AEAT's answer has not come; `accepted`: the AEAT registered it; `accepted_with_errors`: registered, with errors to correct; `rejected`: the AEAT refused it, to correct with a new record. */
   status: 'pending' | 'sent' | 'accepted' | 'accepted_with_errors' | 'rejected';
   /** Its name in the reader's language. */
   label: string;
@@ -802,7 +802,7 @@ export interface StatusCountOut {
 }
 
 export interface TestInvoiceOut {
-  /** Id of the test invoice. */
+  /** Id of the test invoice, in Invoicing. */
   invoice_id: string;
   /** Its number. */
   number: string;
@@ -838,61 +838,69 @@ export interface WaitOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** Asks the AEAT, through ERPlora's gateway, which records of an issuer it holds in a month: Invoicing's issuer and this month by default. The answer replaces the last photo, which verifactu.aeat_record.list reads. It does not touch the chain. */
     'verifactu.aeat.query': { input: AeatQueryIn; output: AeatQueryOut };
-    /** The last photo of the AEAT, the last generated first unless sorted otherwise. */
+    /** Lists the last photo of what the AEAT holds, taken by the last query to it, the newest generated first, searched by invoice number, fingerprint or CSV. Filtered by the state at the AEAT (Correcto, AceptadoConErrores, Anulado) and issue date, a page at a time; verifactu.aeat.query takes a new photo. */
     'verifactu.aeat_record.list': { input: AeatRecordListIn; output: Page_AeatRecordOut_ };
-    /** No parameters. */
+    /** Removes the business's own certificate from this Hub. In testing, records then go out with ERPlora's seal; live on the «own» route, they wait in the queue until another certificate is uploaded. */
     'verifactu.certificate.remove': { input: Record<string, never>; output: ConfigOut };
-    /** The business's own certificate: kept sealed in the hub's database, never shown again. */
+    /** Uploads the business's own certificate (.p12/.pfx in base64, with its password) to file its VeriFactu records with it, by the «own» route. It must belong to Invoicing's issuer, allow client authentication and be in force. It replaces the one uploaded before and is kept encrypted, never shown again. */
     'verifactu.certificate.upload': { input: CertificateUploadIn; output: ConfigOut };
-    /** Anchor the chain on the last record the AEAT holds this month. */
+    /** After restoring a backup, anchors the VeriFactu chain of an issuer on the last record the AEAT holds this month, asked through ERPlora's gateway. Invoicing's issuer by default; only with no records pending. */
     'verifactu.chain.recover_from_aeat': { input: RecoverFromAeatIn; output: RecoveryOut };
+    /** Continues the VeriFactu chain of another application after a migration: the next record chains to that application's last invoice. That invoice is given by its fingerprint, number and issue date. It works on the chain of the current environment, testing or production, and leaves the other alone; the records already sealed here stay as they are. It is refused while records of the chain wait to go out. */
     'verifactu.chain.recover_manual': { input: RecoverManualIn; output: RecoveryOut };
+    /** Reads the VeriFactu chains of an issuer, one per environment: last sequence, last fingerprint, anchors and the last validation's verdict. Invoicing's issuer by default. It validates nothing: verifactu.chain.validate does. */
     'verifactu.chain.status': { input: IssuerIn; output: ChainStatusOut };
-    /** The chain of an issuer in the current environment. */
+    /** Verifies the VeriFactu chain of an issuer in the current environment: each record's SHA-256 fingerprint is recomputed and must carry the previous one's. Invoicing's issuer by default. The verdict is kept on the chain; it repairs nothing and does not re-audit amounts. */
     'verifactu.chain.validate': { input: ChainValidateIn; output: ChainValidationOut };
-    /** No parameters. */
+    /** Goes back to the AEAT's test environment, only while no VeriFactu record was sealed in production; already in testing, it changes nothing. It answers with the configuration, as verifactu.config.get does. ERPlora's own business is refused: it follows its server's environment. */
     'verifactu.config.back_to_testing': { input: Record<string, never>; output: ConfigOut };
-    /** No parameters. */
+    /** Reads VeriFactu's configuration: the environment (testing or production), the route the records go by, the own certificate and the signed authorisation's state. Also the software producer's details and the responsible declaration, what keeps records from leaving now, why new sales and invoices would be refused, and what keeps the business from going live. The certificate's material is never given. */
     'verifactu.config.get': { input: Record<string, never>; output: ConfigOut };
-    /** No parameters. */
+    /** Goes live: from then on every VeriFactu record goes to the real AEAT, and once a production record is sealed there is no going back to testing. It needs the server opened for it by ERPlora, a business that is not a demo, Invoicing's issuer, a route ready for production (the own valid certificate, or ERPlora's approved signed authorisation) and an active ERPlora account. verifactu.config.back_to_testing goes back while nothing is sealed in production. */
     'verifactu.config.go_live': { input: Record<string, never>; output: ConfigOut };
+    /** Lists the queue: the VeriFactu records still to go to the AEAT (pending, or sent without an answer), in the order they go out. Each with its attempts, next attempt and last error; searched by invoice number or last error, filtered by environment, a page at a time. The rejected are never in it: verifactu.stats.compliance_summary counts them. */
     'verifactu.contingency.list': { input: ContingencyListIn; output: Page_QueueRowOut_ };
-    /** No parameters. */
+    /** Processes the VeriFactu queue now: every chain whose turn has come goes to the AEAT in order, declared as late when it failed before. It is what the scheduled task does, at most every minute, while the queue has something to send. The answer counts what was sent, accepted, rejected and left waiting, or says why nothing could go. */
     'verifactu.contingency.process': { input: Record<string, never>; output: TransmitOut };
-    /** A record of the queue to put out with the next pass. */
+    /** Puts a record of the VeriFactu queue, by its id or its invoice's number, out with the next pass, with the earlier ones of its chain; its attempts are kept. It sends nothing now: verifactu.record.transmit sends at once. */
     'verifactu.contingency.retry': { input: ContingencyRetryIn; output: RecordSummaryOut };
-    /** No parameters. */
+    /** Reads the result of the last VeriFactu connection test, or none if it never ran. verifactu.diagnostic.run runs a new one. */
     'verifactu.diagnostic.last': { input: Record<string, never>; output: DiagnosticLastOut };
-    /** No parameters. */
+    /** Tests whether this business can send VeriFactu records now, presenting nothing to the AEAT: the issuer, the producer's details, the route and the gateway. With ERPlora's gateway, its own answer too. The result is kept as an audit event, which verifactu.diagnostic.last reads. */
     'verifactu.diagnostic.run': { input: Record<string, never>; output: DiagnosticOut };
+    /** Lists VeriFactu's audit events, newest first, each message in the reader's language, searched by the words shown in Spanish or English. Filtered by type, severity and day, a page at a time; verifactu.stats.events_recent gives only the latest few. */
     'verifactu.event.list': { input: EventListIn; output: Page_EventOut_ };
+    /** Reads the latest VeriFactu record of an invoice, by the invoice's id: its QR link and image, its CSV and its status, for the ticket or the invoice to print. None when the invoice has no record yet. */
     'verifactu.record.by_invoice': { input: ByInvoiceIn; output: ByInvoiceOut };
+    /** Cancels the registration of an invoice issued by error, by the record's id or the invoice's number: a chained cancellation record is sealed and sent. It is a RegistroAnulacion, and its reason is required. A refund or a correction is never this but a rectifying invoice in Invoicing; the invoice itself stays in Invoicing. */
     'verifactu.record.cancel': { input: RecordCancelIn; output: RecordCreateOut };
-    /** A rejected or accepted-with-errors registration to correct with a new record. */
+    /** Corrects (subsanación) a registration the AEAT rejected or accepted with errors, by its id or its invoice's number, with a new record of the same invoice. The invoice is read again, the new record is marked as a correction and enters the queue; the old one is kept as it is. A wrong invoice is not corrected here: it is rectified in Invoicing. */
     'verifactu.record.correct': { input: RecordCorrectIn; output: RecordCreateOut };
-    /** The issued invoice (also the payload of ``invoice.invoice.issued``, whose other keys are ignored). */
+    /** Seals the VeriFactu registration record of an issued invoice, by its id or its number: chained by its fingerprint and with its QR. It then waits in the queue to go to the AEAT. It also happens by itself when an invoice is issued; asking again answers the same record. In production it is refused while the business has no way to the AEAT, so the sale or invoice is not issued. */
     'verifactu.record.create': { input: RecordCreateIn; output: RecordCreateOut };
-    /** A record with everything: its invoice, its chain, its QR, its XML, its answer and why it waits. */
+    /** Reads one VeriFactu record in full, by its id or by its invoice's number: its invoice's figures, its chain, its QR, its XML and the AEAT's answer. Also its attempts, why it is not in the AEAT yet, whether it can be sent now, corrected or cancelled, and its latest audit events. An invoice's number names its latest record. */
     'verifactu.record.get': { input: RecordGetIn; output: RecordOut };
-    /** The records, the last sealed first unless sorted otherwise. */
+    /** Lists the VeriFactu billing records, the last sealed first, searched by invoice number, sequence, issuer's name or tax ID. Filters by status, record type, invoice type, environment, issue date, total in cents and whether a registration the AEAT rejected or accepted with errors is still to correct (correction_status pending) or already corrected. A page at a time; one record in full is verifactu.record.get. */
     'verifactu.record.list': { input: RecordListIn; output: Page_RecordRowOut_ };
-    /** A record of the queue to ask the AEAT about. */
+    /** Asks the AEAT, through ERPlora's gateway, whether it already holds a record of the queue, by its id or its invoice's number. Typically one sent without an answer. Only when the AEAT holds that very record (same fingerprint) does the record leave the queue as registered; otherwise nothing changes and it is sent again. Nothing the AEAT does not hold ever leaves the queue. */
     'verifactu.record.reconcile': { input: RecordReconcileIn; output: ReconcileOut };
-    /** A record to send now, with the earlier ones of its chain. */
+    /** Sends a VeriFactu record to the AEAT now, by its id or its invoice's number, with the earlier pending ones of its chain, through ERPlora's gateway. It respects the AEAT's waiting time and never takes a record as accepted without the AEAT's answer; without the gateway it stays in the queue. */
     'verifactu.record.transmit': { input: RecordTransmitIn; output: TransmitOut };
-    /** No parameters. */
+    /** Gives the official model of the representation authorisation (Anexo I of the AEAT's Convenio 17) as a PDF, with Invoicing's issuer already written in. The business signs it, by hand or with AutoFirma, and sends it with verifactu.representation.submit. It is refused on a server where ERPlora does not file on behalf of businesses (verifactu.config.get says so in erplora_route_available). */
     'verifactu.representation.model': { input: Record<string, never>; output: RepresentationModelOut };
-    /** The signed representation authorisation (Anexo I of Convenio 17) and its documents, each a PDF in base64 of 5 MB at most. Who owes the tax is Invoicing's issuer; a self-employed business signs itself. */
+    /** Sends the signed representation authorisation (Anexo I of the AEAT's Convenio 17) for ERPlora to file the business's VeriFactu records on its behalf. It takes the signed model and a copy of the signer's identity document, plus a signature sample with a NIE and the proof of representation for a company, each a PDF of 5 MB at most. A person at ERPlora reviews it; until then it is under review. This Hub keeps none of the documents. */
     'verifactu.representation.submit': { input: RepresentationSubmitIn; output: ConfigOut };
-    /** No parameters. */
+    /** Counts the VeriFactu records of invoices not in the AEAT yet, the Home panel's figure, with its two parts: those in the queue and those the AEAT rejected. Also how many are in the AEAT and in total, to tell whether every invoice reached the AEAT. A record that a newer one corrects counts as its correction. */
     'verifactu.stats.compliance_summary': { input: Record<string, never>; output: ComplianceSummaryOut };
-    /** No parameters. */
+    /** Sums up the VeriFactu queue: how many records wait, how many are due now, and whether it is failing (ok, warning or danger). The rejected are never in it: how many invoices are not in the AEAT yet is verifactu.stats.compliance_summary. */
     'verifactu.stats.contingency_summary': { input: Record<string, never>; output: ContingencySummaryOut };
+    /** Gives the latest VeriFactu audit events, newest first, up to 20 (10 by default), each message in the reader's language. To search and filter them a page at a time there is verifactu.event.list. */
     'verifactu.stats.events_recent': { input: EventsRecentIn; output: EventsOut };
-    /** No parameters. */
+    /** Counts the VeriFactu records in each status, one row per status with its name in the reader's language. Every record counts, also one that a newer record corrects; verifactu.stats.compliance_summary counts each as its correction. */
     'verifactu.stats.records_by_status': { input: Record<string, never>; output: RecordsByStatusOut };
-    /** No parameters. */
+    /** Creates the VeriFactu test invoice, only in the test environment: a real ticket (F2) of one line «Prueba VeriFactu», 1.00 € plus 21 % VAT, and its record. Invoicing issues it in its TICKET series, and its record goes to the AEAT's test environment as any other. */
     'verifactu.test_invoice.create': { input: Record<string, never>; output: TestInvoiceOut };
   }
 }

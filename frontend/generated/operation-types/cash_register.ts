@@ -26,13 +26,13 @@ export interface ClosingSummaryIn {
 
 /** What closing a session would give, before it closes: nothing is written. */
 export interface ClosingSummaryOut {
-  /** The session that would close. */
+  /** The id of the session that would close. */
   session_id: string;
-  /** Its number, S-AAMMDD-NNNN: name it to close exactly this one. */
+  /** Its number, S-YYMMDD-NNNN: name it to close exactly this one. */
   number: string;
   /** Its drawer's name; empty = no drawer. */
   register_name: string;
-  /** When it opened. */
+  /** When it opened, ISO 8601 with its zone. */
   opened_at: string;
   /** Who opened it. */
   opened_by: string;
@@ -40,7 +40,7 @@ export interface ClosingSummaryOut {
   opened_by_platform: boolean;
   /** Its opening float, in cents. */
   opening_balance: number;
-  /** The counted cash said, in cents; none = closing without a count. */
+  /** The counted cash given, in cents; none = closing without a count. */
   closing_balance: number | null;
   /** The cash there should be now, in cents; none when a blind count hides it from the reader. */
   expected_balance: number | null;
@@ -78,30 +78,30 @@ export interface CountListIn {
   offset?: number;
   /** The session's id. */
   session_id?: string | null;
-  /** The session's number. */
+  /** The session's number, when the id is not known. */
   session?: string | null;
   /** Column to sort by. */
   sort?: 'counted_at' | 'total' | 'type';
-  /** Sort direction. */
+  /** Sort direction: desc (newest or largest first) or asc. */
   dir?: 'asc' | 'desc';
 }
 
 export interface CountOut {
   /** The count's id. */
   id: string;
-  /** Its session. */
+  /** Its session's id. */
   session_id: string;
-  /** opening or closing. */
+  /** opening (checking the float) or closing (end of the shift). */
   type: 'opening' | 'closing';
   /** Total counted, in cents. */
   total: number;
-  /** The notes and coins counted. */
-  denominations: Record<string, Record<string, number>>;
-  /** Notes. */
+  /** The notes and coins counted: bills and coins, face value in major units → how many; empty when only a total was given. */
+  denominations: Record<string, unknown>;
+  /** Notes of the count. */
   notes: string;
-  /** When. */
+  /** When it was counted, ISO 8601 with its zone. */
   counted_at: string;
-  /** Who. */
+  /** Who counted. */
   counted_by: string;
   /** No person did it (counted_by): the platform (the system, an automation, a recovery). */
   by_platform: boolean;
@@ -114,7 +114,7 @@ export interface CurrencyOut {
   decimals: number;
   /** Its notes, largest first (face value in major units); empty = no table. */
   bills: string[];
-  /** Its coins, largest first; empty = no table. */
+  /** Its coins, largest first (face value in major units); empty = no table. */
   coins: string[];
 }
 
@@ -123,7 +123,7 @@ export interface CurrentOut {
   required: boolean;
   /** The open session; empty = the drawer is closed. */
   session: SessionRow | null;
-  /** The cut-off the open session should have closed at, when it is due. */
+  /** The cut-off the open session should have closed at, ISO 8601 with its zone; empty = not due. */
   auto_close_at: string | null;
   /** Sale lines that fell in no shift: with the drawer closed, after a forgotten shift's cut-off, or confirmed while the last one was closing. */
   unassigned_count: number;
@@ -164,15 +164,15 @@ export interface MovementListIn {
   offset?: number;
   /** The session's id. */
   session_id?: string | null;
-  /** The session's number. */
+  /** The session's number, when the id is not known. */
   session?: string | null;
   /** Instead of a session: the sale lines that fell in no shift (as session.current counts them). */
   unassigned?: boolean;
   /** Part of the concept, of the document's number or of the sale's. */
   search?: string | null;
-  /** Only lines of this type. */
+  /** Only lines of this type: in or out (by hand), sale, refund or void. */
   type?: 'in' | 'out' | 'sale' | 'refund' | 'void' | null;
-  /** Only lines of this payment method type. */
+  /** Only lines of this payment method type: cash, card, transfer or other. */
   method_type?: 'cash' | 'card' | 'transfer' | 'other' | null;
   /** Amount at least, in cents. */
   amount_min?: number | null;
@@ -180,7 +180,7 @@ export interface MovementListIn {
   amount_max?: number | null;
   /** Column to sort by. */
   sort?: 'created_at' | 'amount' | 'type' | 'method_type';
-  /** Sort direction. */
+  /** Sort direction: desc (newest or largest first) or asc. */
   dir?: 'asc' | 'desc';
 }
 
@@ -191,9 +191,9 @@ export interface MovementRow {
   app_name: string;
   /** Stable key of the line: the movement's id, or its sale line («sale-…», «void-…», «refund-…»). */
   key: string;
-  /** Its session; empty = it fell in none. */
+  /** Its session's id; empty = it fell in none. */
   session_id: string | null;
-  /** in, out, sale, refund or void. */
+  /** in or out (cash brought in or taken out by hand), sale, refund or void. */
   type: 'in' | 'out' | 'sale' | 'refund' | 'void';
   /** Amount in cents, never negative. */
   amount: number;
@@ -207,7 +207,7 @@ export interface MovementRow {
   description: string;
   /** The sale of a sale, void or refund line. */
   sale_id: string | null;
-  /** That sale's number. */
+  /** That sale's number; empty for a line written by hand. */
   sale_number: string;
   /** The number of that sale's ticket or invoice, the one its paper prints; empty while it has none. */
   document_number: string;
@@ -215,9 +215,9 @@ export interface MovementRow {
   document_type: string;
   /** Comps of that sale at cost, in cents (empty without the costs). */
   gift_total: number | null;
-  /** When. */
+  /** When it was recorded, ISO 8601 with its zone. */
   created_at: string;
-  /** Who. */
+  /** Who recorded it, or charged the sale. */
   created_by: string;
   /** No person did it (created_by): the platform (the system, an automation, a recovery). */
   by_platform: boolean;
@@ -273,7 +273,7 @@ export interface RegisterGetIn {
 }
 
 export interface RegisterIn {
-  /** The drawer's name, e.g. Bar. */
+  /** The drawer's name, e.g. Bar; no other drawer may have it. */
   name: string;
 }
 
@@ -282,9 +282,9 @@ export interface RegisterListIn {
   limit?: number;
   /** Rows to skip. */
   offset?: number;
-  /** Part of the drawer's name. */
+  /** Part of the drawer's name, whatever its capitals. */
   search?: string | null;
-  /** Only active (or inactive) drawers. */
+  /** Only active (true) or inactive (false) drawers; empty = both. */
   is_active?: boolean | null;
 }
 
@@ -300,11 +300,11 @@ export interface RegisterOut {
 export interface RegisterUpdateIn {
   /** The drawer's id. */
   register_id?: string | null;
-  /** Its name, when the id is not known. */
+  /** Its current name, when the id is not known. */
   register_name?: string | null;
-  /** Its new name. */
+  /** Its new name; empty = it keeps its name. */
   name?: string | null;
-  /** Activate (true) or deactivate (false) it. */
+  /** Activate (true) or deactivate (false) it; empty = as it is. */
   is_active?: boolean | null;
 }
 
@@ -335,13 +335,13 @@ export interface SessionListIn {
   search?: string | null;
   /** Exactly this session number. */
   number?: string | null;
-  /** Only open or closed sessions. */
+  /** Only open sessions (the shift running now) or closed ones. */
   status?: 'open' | 'closed' | null;
-  /** Only the sessions of this drawer. */
+  /** Only the sessions of this drawer, by its id. */
   register_id?: string | null;
-  /** Opened on this business day or later. */
+  /** Opened on this business day or later, YYYY-MM-DD. */
   opened_from?: string | null;
-  /** Opened on this business day or earlier. */
+  /** Opened on this business day or earlier, YYYY-MM-DD. */
   opened_to?: string | null;
   /** Opening float at least, in cents. */
   opening_min?: number | null;
@@ -357,11 +357,11 @@ export interface SessionListIn {
   counted_max?: number | null;
   /** Difference at least, in cents (negative = short). */
   difference_min?: number | null;
-  /** Difference at most, in cents (negative = short). */
+  /** Difference at most, in cents (negative = short): -1 lists the sessions that came out short. */
   difference_max?: number | null;
   /** Column to sort by. */
   sort?: 'opened_at' | 'number' | 'status' | 'opening_balance' | 'expected_balance' | 'closing_balance' | 'difference' | 'closed_at';
-  /** Sort direction. */
+  /** Sort direction: desc (newest or largest first) or asc. */
   dir?: 'asc' | 'desc';
 }
 
@@ -379,17 +379,17 @@ export interface SessionOpenIn {
 export interface SessionOut {
   /** The session's id. */
   id: string;
-  /** Its number, S-AAMMDD-NNNN. */
+  /** Its number, S-YYMMDD-NNNN. */
   number: string;
-  /** The business day it opened on. */
+  /** The business day it opened on, YYYY-MM-DD. */
   business_day: string;
-  /** open or closed. */
+  /** open (the shift running now) or closed. */
   status: 'open' | 'closed';
-  /** Its drawer. */
+  /** Its drawer's id; empty = no drawer. */
   register_id: string | null;
-  /** Its drawer's name. */
+  /** Its drawer's name; empty = no drawer. */
   register_name: string;
-  /** When it opened. */
+  /** When it opened, ISO 8601 with its zone. */
   opened_at: string;
   /** Who opened it. */
   opened_by: string;
@@ -397,17 +397,17 @@ export interface SessionOut {
   opened_by_platform: boolean;
   /** Opening float, in cents. */
   opening_balance: number;
-  /** When it closed. */
+  /** When it closed, ISO 8601 with its zone; empty while open. */
   closed_at: string | null;
   /** Who closed it; empty = closed by itself. */
   closed_by: string;
   /** No person did it (closed_by): the platform (the system, an automation, a recovery). */
   closed_by_platform: boolean;
-  /** Counted cash, in cents. */
+  /** Counted cash, in cents; empty while open or closed without a count. */
   closing_balance: number | null;
   /** Expected cash in cents: live while open (empty when a blind count hides it), frozen once closed. */
   expected_balance: number | null;
-  /** Counted − expected, in cents. */
+  /** Counted − expected, in cents (negative = short). */
   difference: number | null;
   /** It closed by itself at the cut-off. */
   auto_closed: boolean;
@@ -437,17 +437,17 @@ export interface SessionPrintOut {
 export interface SessionRow {
   /** The session's id. */
   id: string;
-  /** Its number, S-AAMMDD-NNNN. */
+  /** Its number, S-YYMMDD-NNNN. */
   number: string;
-  /** The business day it opened on. */
+  /** The business day it opened on, YYYY-MM-DD. */
   business_day: string;
-  /** open or closed. */
+  /** open (the shift running now) or closed. */
   status: 'open' | 'closed';
-  /** Its drawer. */
+  /** Its drawer's id; empty = no drawer. */
   register_id: string | null;
-  /** Its drawer's name. */
+  /** Its drawer's name; empty = no drawer. */
   register_name: string;
-  /** When it opened. */
+  /** When it opened, ISO 8601 with its zone. */
   opened_at: string;
   /** Who opened it. */
   opened_by: string;
@@ -455,17 +455,17 @@ export interface SessionRow {
   opened_by_platform: boolean;
   /** Opening float, in cents. */
   opening_balance: number;
-  /** When it closed. */
+  /** When it closed, ISO 8601 with its zone; empty while open. */
   closed_at: string | null;
   /** Who closed it; empty = closed by itself. */
   closed_by: string;
   /** No person did it (closed_by): the platform (the system, an automation, a recovery). */
   closed_by_platform: boolean;
-  /** Counted cash, in cents. */
+  /** Counted cash, in cents; empty while open or closed without a count. */
   closing_balance: number | null;
   /** Expected cash in cents: live while open (empty when a blind count hides it), frozen once closed. */
   expected_balance: number | null;
-  /** Counted − expected, in cents. */
+  /** Counted − expected, in cents (negative = short). */
   difference: number | null;
   /** It closed by itself at the cut-off. */
   auto_closed: boolean;
@@ -480,7 +480,7 @@ export interface SessionSummary {
   movement_count: number;
   /** Opening float, in cents. */
   opening_balance: number;
-  /** Sales of every payment method, in cents (empty when hidden). */
+  /** Sales of every payment method, in cents, as charged with taxes included (empty when hidden). */
   total_sales: number | null;
   /** Sales in cash, in cents (empty when hidden). */
   cash_sales: number | null;
@@ -502,7 +502,7 @@ export interface SessionSummary {
   expected_cash: number | null;
   /** Counted cash, in cents (closed sessions). */
   counted: number | null;
-  /** Counted − expected, in cents (closed sessions). */
+  /** Counted − expected, in cents (closed sessions; negative = short). */
   difference: number | null;
 }
 
@@ -521,24 +521,24 @@ export interface SettingsOut {
   auto_close_enabled: boolean;
   /** The cut-off hour of the daily auto-close, business time, «04:00». */
   auto_close_time: string;
-  /** When they were last saved; empty = the factory values. */
+  /** When they were last saved, ISO 8601 with its zone; empty = the factory values. */
   updated_at: string | null;
 }
 
 export interface SettingsPatchIn {
-  /** The cash register is on. */
+  /** The cash register is on: Sales asks for an open session before charging in cash. */
   enable_cash_register?: boolean | null;
-  /** Require an opening float. */
+  /** Require an opening float above zero to open a session. */
   require_opening_balance?: boolean | null;
-  /** Require the counted cash to close. */
+  /** Require the counted cash to close a session. */
   require_closing_balance?: boolean | null;
   /** Allow a cash-out to leave the drawer below zero. */
   allow_negative_balance?: boolean | null;
-  /** Blind count. */
+  /** Blind count: whoever counts does not see the expected cash of an open session. */
   require_blind_count?: boolean | null;
-  /** Daily auto-close. */
+  /** Daily auto-close: a session still open at the cut-off hour closes by itself. */
   auto_close_enabled?: boolean | null;
-  /** The cut-off hour, «00:00» to «23:00». */
+  /** The cut-off hour of the daily auto-close, business time, «00:00» to «23:00». */
   auto_close_time?: string | null;
 }
 
@@ -562,27 +562,43 @@ export interface ShiftReviewOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** Records a count of the drawer in the open session: opening (checking the float) or closing (end of the shift); it closes nothing by itself. The notes and coins go by face value in major units of the business's currency and the server adds them up; a total in cents, when sent, prevails. The same attempt_key sent again answers the count already recorded, never a second one. */
     'cash_register.count.add': { input: CountAddIn; output: CountOut };
+    /** Lists the counts of a cash session (by its id or number), newest first: opening or closing, the total counted in cents and its notes and coins. While the session is open, a blind count shows whoever may not see the expected cash only their own counts. */
     'cash_register.count.list': { input: CountListIn; output: Page_CountOut_ };
+    /** Reads the business's currency (ISO 4217), its decimals and its notes and coins, largest first, by face value in major units. cash_register.count.add takes the notes and coins of a count by these face values. */
     'cash_register.currency.get': { input: Record<string, never>; output: CurrencyOut };
+    /** Records cash brought into the drawer (in: change from the safe) or taken out (out: a supplier paid, money to the bank) in the open session. The amount is in cents and always positive: the type gives the sign. Cash by default; card, transfer or other do not count for the drawer. A cash-out that would leave the drawer below zero is refused unless the settings allow it. The same attempt_key sent again answers the line already recorded, never a second one. */
     'cash_register.movement.add': { input: MovementAddIn; output: MovementRow };
+    /** Lists a cash session's lines (by its id or number), newest first: cash in and out, by hand or by another app (tips), and the sales, voids and refunds in it. With unassigned=true it lists instead the sale lines that fell in no shift. Search by concept, document number or sale number; filter by line type, payment method type and amount in cents. A blind count shows whoever may not see the expected cash only the hand-written lines of an open session. */
     'cash_register.movement.list': { input: MovementListIn; output: Page_MovementRow_ };
+    /** Creates a drawer, one per physical cash drawer (Bar, Terrace), offered from then on when opening a session. It is born active. Two drawers never share a name (capitals do not count): a taken name is refused. cash_register.register.update renames or deactivates it; a drawer is never deleted. */
     'cash_register.register.create': { input: RegisterIn; output: RegisterOut };
+    /** Reads one drawer by its id: its name and whether it is active, that is, offered when opening a session. cash_register.register.list finds drawers by part of their name. */
     'cash_register.register.get': { input: RegisterGetIn; output: RegisterOut };
+    /** Lists the business's drawers (Bar, Terrace…) by name, A to Z, a page at a time: part of the name and active or inactive narrow the list. A drawer is the physical cash drawer a session opens at; cash_register.register.get reads one by its id. */
     'cash_register.register.list': { input: RegisterListIn; output: Page_RegisterOut_ };
+    /** Renames a drawer, or deactivates it (no longer offered when opening a session) and activates it again. The drawer is named by its id or by its current name. A name another drawer already has is refused, and a drawer is never deleted. */
     'cash_register.register.update': { input: RegisterUpdateIn; output: RegisterOut };
+    /** Runs the daily auto-close now: with it on, every session still open from before the last cut-off closes at that cut-off, without a count. The system runs it by itself at the cut-off hour. With the auto-close off or nothing due, nothing changes and the list of closed sessions comes back empty. */
     'cash_register.session.auto_close': { input: Record<string, never>; output: AutoCloseOut };
-    /** Closes a cash session (the open one unless its number is given) with the cash counted in the drawer, in cents, and closing notes: the expected cash, the counted one and their difference (negative = short) are frozen for good. The count is required unless the settings do not ask for it. A closed session is never reopened. cash_register.session.closing_summary gives the same figures without closing. */
+    /** Closes a cash session (the open one unless its number is given) with the cash counted in the drawer, in cents, and closing notes. The expected cash, the counted one and their difference (negative = short) are frozen for good. The count is required unless the settings do not ask for it. A closed session is never reopened. cash_register.session.closing_summary gives the same figures without closing. */
     'cash_register.session.close': { input: SessionCloseIn; output: SessionRow };
-    /** What closing a cash session (the open one unless its number is given) would give with the cash counted, in cents, before closing it: its number, the counted cash and, unless a blind count hides them from the reader, the expected cash and the difference (negative = short); and what is still pending at the close (open checks, kitchen tickets not served, prints that did not come out). It changes nothing: cash_register.session.close closes. When the settings require the count and none is given, it is refused. */
+    /** What closing a cash session (the open one unless its number is given) would give with the cash counted, before closing it; it changes nothing. It answers the session's number, the counted cash and, unless a blind count hides them from the reader, the expected cash and the difference in cents (negative = short); and what is still pending at the close: open checks, kitchen tickets not served, prints that did not come out. cash_register.session.close closes. When the settings require the count and none is given, it is refused. */
     'cash_register.session.closing_summary': { input: ClosingSummaryIn; output: ClosingSummaryOut };
+    /** Reads whether the drawer is open now: the open session with its live expected cash, whether the cash register is on and whether its cut-off has passed. With the cut-off passed, the open session takes nothing more until it is closed. It also counts the sale lines that fell in no shift and their cash, in cents. A blind count hides the expected cash from whoever may not see it; cash_register.session.get gives a session's full report. */
     'cash_register.session.current': { input: Record<string, never>; output: CurrentOut };
+    /** Reads one cash session by its id or number with its report: float, sales by payment method, refunds, cash in and out, expected, counted and difference. A session number reads S-261014-0001. It also says who opened and closed it, its drawer, its notes, what other apps recorded apart (tips) and the comps at cost; amounts in cents. A blind count hides an open session's expected cash from whoever may not see it. */
     'cash_register.session.get': { input: SessionGetIn; output: SessionOut };
+    /** Lists the cash sessions (the shifts of the drawer), newest first by default, filtered by number, status, drawer, business days and amounts. Amounts are in cents of the business's currency, and a difference below zero means the drawer came out short. Without permission to see every session, only the reader's own and the open one are listed; a blind count hides the open session's expected cash from whoever may not see it. */
     'cash_register.session.list': { input: SessionListIn; output: Page_SessionRow_ };
+    /** Opens the cash session (the shift of the drawer) with its opening float in cents and its drawer, by id or name; a single active drawer is taken alone. One session is open at a time in the business, numbered by the system S-YYMMDD-NNNN. A session forgotten past the daily cut-off is closed by itself first. When the settings require an opening float, none or zero is refused. */
     'cash_register.session.open': { input: SessionOpenIn; output: SessionRow };
-    /** Prints the report of a cash session (by its id or number) on the receipt printer: the partial report (X) while it is open, the closing (Z) once closed, with its float, sales by payment method, refunds, cash in and out, tips, comps, expected, counted and difference. Without an active receipt printer it fails with the reason and nothing is printed. A blind count keeps an open session's report from whoever may not see the expected cash. waits_for_device tells whether it waits in the queue for a device to print it. */
+    /** Prints the report of a cash session (by its id or number) on the receipt printer: the partial report (X) while it is open, the closing (Z) once closed. The report carries its float, sales by payment method, refunds, cash in and out, tips, comps, expected, counted and difference. Without an active receipt printer it fails with the reason and nothing is printed. A blind count keeps an open session's report from whoever may not see the expected cash. waits_for_device is true when it waits in the queue for a device to print it. */
     'cash_register.session.print': { input: SessionGetIn; output: SessionPrintOut };
+    /** Reads how the cash register works: on or off, opening float and closing count required, negative balance, blind count and the daily auto-close hour. Until the settings are first saved it answers the factory values, with updated_at empty. cash_register.settings.update changes them. */
     'cash_register.settings.get': { input: Record<string, never>; output: SettingsOut };
+    /** Changes how the cash register works, field by field: a field not sent keeps its value, and the answer is every setting as saved. It covers turning the cash register on or off, the opening float and the closing count required, a negative balance, the blind count and the daily auto-close with its whole hour in business time. cash_register.settings.get reads them without changing anything. */
     'cash_register.settings.update': { input: SettingsPatchIn; output: SettingsOut };
   }
 }

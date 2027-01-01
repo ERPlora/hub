@@ -48,9 +48,9 @@ export interface DeliveryZoneIn {
   name: string;
   /** The postal codes it delivers to, as the customer writes them; each one in one zone at most. */
   postal_codes: string[];
-  /** What the dishes must add up to, in cents, without the delivery charge; 0, no minimum. */
+  /** What the dishes must add up to as the customer pays them, VAT included, in cents and without the delivery charge; 0, no minimum. */
   min_order?: number;
-  /** What delivering costs, in cents; 0, free. */
+  /** What delivering costs, in cents, as the business writes its prices: VAT included, or without it when its prices do not carry it; 0, free. */
   delivery_fee?: number;
 }
 
@@ -68,9 +68,9 @@ export interface DeliveryZoneOut {
   name: string;
   /** Its postal codes, in order. */
   postal_codes: string[];
-  /** What the dishes must add up to, in cents, without the delivery charge; 0, no minimum. */
+  /** What the dishes must add up to as the customer pays them, VAT included, in cents and without the delivery charge; 0, no minimum. */
   min_order: number;
-  /** What delivering costs, in cents; 0, free. */
+  /** What delivering costs, in cents, as the business writes its prices: VAT included, or without it when its prices do not carry it; 0, free. */
   delivery_fee: number;
 }
 
@@ -92,9 +92,9 @@ export interface DeliveryZonePatchIn {
   name?: string | null;
   /** Every postal code of the zone, which replace the ones it has: to add one, send it with the ones it already has. */
   postal_codes?: string[] | null;
-  /** What the dishes must add up to, in cents, without the delivery charge; 0, no minimum. */
+  /** What the dishes must add up to as the customer pays them, VAT included, in cents and without the delivery charge; 0, no minimum. */
   min_order?: number | null;
-  /** What delivering costs, in cents; 0, free. */
+  /** What delivering costs, in cents, as the business writes its prices: VAT included, or without it when its prices do not carry it; 0, free. */
   delivery_fee?: number | null;
 }
 
@@ -214,7 +214,7 @@ export interface OptionOut {
 export interface OrderDecidedOut {
   /** The order. */
   id: string;
-  /** accepted: it is in its table's check and the kitchen has it; rejected: nothing of it is. */
+  /** accepted: it is on a check (its table's, or its own if ordered ahead) and in the kitchen; rejected: in neither. */
   status: 'accepted' | 'rejected';
   /** The check it went into, in Sales; none when rejected. */
   sale_order_id: string | null;
@@ -228,7 +228,7 @@ export interface OrderListIn {
 }
 
 export interface OrderRefIn {
-  /** The order, as online_order.order.list gives it. */
+  /** The order waiting, by its id: online_order.order.list gives it. */
   id: string;
 }
 
@@ -594,17 +594,17 @@ export interface WaitingOrderOut {
   customer_name: string | null;
   /** Their phone, from their card; none for a table's. */
   customer_phone: string | null;
-  /** When it is picked up or delivered; none for a table's. */
+  /** When it is picked up or delivered, with its time zone; none for a table's. */
   pickup_at: string | null;
   /** Where it is delivered; none unless for delivery, empty once erased. */
   address: string | null;
   /** The address's postal code; none unless for delivery. */
   postal_code: string | null;
-  /** The delivery charge, in cents, in its total; none unless for delivery. */
+  /** The zone's delivery charge when it was sent, in cents; none unless for delivery. */
   delivery_fee: number | null;
   /** What it orders, in the order sent. */
   lines: WaitingLineOut[];
-  /** What it comes to at the menu's prices, with the delivery charge, in cents. */
+  /** What the customer pays for it, VAT and delivery charge included, in cents. */
   total: number;
   /** When it was sent. */
   created_at: string;
@@ -623,14 +623,23 @@ export interface WaitingOrderPage {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** Adds a delivery zone: its name, the postal codes it delivers to, its minimum order and its delivery charge. A postal code is in one zone at most; the minimum (0, none) is what the dishes must add up to, and the charge (0, free) is what delivering costs. */
     'online_order.delivery_zone.create': { input: DeliveryZoneIn; output: DeliveryZoneOut };
+    /** Deletes a delivery zone: nobody can order delivery to its postal codes any more, and another zone may then take them. */
     'online_order.delivery_zone.delete': { input: DeliveryZoneRefIn; output: DeliveryZoneDeletedOut };
+    /** Lists the delivery zones by name: the postal codes of each one, its minimum order and its delivery charge. */
     'online_order.delivery_zone.list': { input: DeliveryZoneListIn; output: DeliveryZonePage };
+    /** Changes a delivery zone: its name, its postal codes, its minimum order or its delivery charge. Only what is sent changes, and the postal codes sent replace all the ones it has. Orders already waiting keep the delivery charge they were sent with. */
     'online_order.delivery_zone.update': { input: DeliveryZonePatchIn; output: DeliveryZoneOut };
+    /** Accepts an online order that waits for the staff and sends its dishes to the kitchen. One a table's customer sent from their phone goes on the table's check; one ordered ahead for pickup or delivery opens a check of its own in the customer's name, with the delivery charge if it is delivered. */
     'online_order.order.accept': { input: OrderRefIn; output: OrderDecidedOut };
+    /** How many orders ahead, for pickup or delivery, still wait for the staff to accept or reject them. What the tables send from their phones is not counted. */
     'online_order.order.count_pending': { input: Record<string, never>; output: WaitingCountOut };
+    /** Lists the online orders that still wait for the staff to accept or reject them, oldest first, with the dishes and the total of each. One sent from a table names it; one ordered ahead says who ordered it, their phone and when it is picked up or delivered. One already decided is not here: an accepted order is a check in Sales. */
     'online_order.order.list': { input: OrderListIn; output: WaitingOrderPage };
+    /** Rejects an online order that waits for the staff: nothing of it goes into a check nor to the kitchen. It is for one a table's customer sent from their phone or one ordered ahead for pickup or delivery. It cannot be undone. */
     'online_order.order.reject': { input: OrderRefIn; output: OrderDecidedOut };
+    /** The QR of the page where customers order ahead for pickup, as an image file: PNG to print or SVG to scale. A table's own QR is in online_order.qr_code.pdf. */
     'online_order.pickup.qr': { input: BaseQrFileIn; output: BaseQrOut };
     /** A table's order its phone sent, while nobody of the staff has decided it: whoever comes second is told it is decided. */
     'online_order.public.cancel': { input: PublicCancelIn; output: PublicCancelledOut };
@@ -642,13 +651,17 @@ declare module '@erplora/ui/sdk' {
     'online_order.public.payment': { input: TablePaymentIn; output: TablePaymentOut };
     'online_order.public.quote': { input: PublicQuoteIn; output: PublicQuoteOut };
     'online_order.public.send': { input: PublicSendIn; output: PublicSentOut };
+    /** Lists the tables with the QR of each one: its code, the address of the table's ordering page and when it was generated. The tables go in the floor plan's order with their zone; one whose QR was never generated has no code yet. */
     'online_order.qr_code.list': { input: TableCodeListIn; output: TableCodePage };
+    /** One A4 PDF file with the QR card of each table, to print and cut out. A card says what scanning does and carries the table's QR, its number and its zone, in the floor plan's order. It takes the tables given by id or every table; one without a QR yet has no card. */
     'online_order.qr_code.pdf': { input: TableQrCardsIn; output: BaseQrCardsFileOut };
-    /** Sends a table's QR card to the business's receipt machine, as a ticket: what scanning does, the QR of the table's ordering page, the table and its zone. The table goes by its id or its name, with its zone if it repeats. Without a QR yet, or with nowhere to send it (its app off, no receipt machine), it fails with the reason and nothing comes out. waits_for_device tells whether it waits in the queue for a device to print it. */
+    /** Prints a table's QR card on the business's receipt printer, as a ticket: what scanning does, the QR, the table and its zone. Without a QR yet, or with nowhere to send it (Printing turned off, no receipt printer), it fails with the reason and nothing comes out. waits_for_device tells whether it waits in the queue for a device to print it. */
     'online_order.qr_code.print': { input: QrTableRefIn; output: QrPrintOut };
-    /** One upsert on the table's row: two regenerations at once of a table without a code never collide. */
+    /** Gives a table a new QR, its first one or one that replaces the QR it has. The QR printed before stops working, so the new card has to be printed and put on the table. It cannot be undone. */
     'online_order.qr_code.regenerate': { input: QrTableRefIn; output: TableCodeOut };
+    /** The settings of Online orders: how the tables' orders come in and whether customers may order ahead. They say whether what a table chooses from its QR goes straight onto its check, whether tables order only within the opening hours, and whether pickup and delivery are taken, with the pickup address. */
     'online_order.settings.get': { input: Record<string, never>; output: SettingsOut };
+    /** Changes the settings of Online orders, such as turning pickup or delivery on, or letting a table's order go straight to the kitchen. Only what is sent changes. */
     'online_order.settings.update': { input: SettingsIn; output: SettingsOut };
   }
 }

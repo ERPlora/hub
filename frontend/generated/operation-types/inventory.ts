@@ -128,11 +128,11 @@ export interface CategoryOut {
   description: string;
   /** Icon. */
   icon: string;
-  /** Colour. */
+  /** Colour (#rrggbb). */
   color: string;
-  /** Position. */
+  /** Position on the till's strip: lower first, ties by name. */
   order: number;
-  /** Its tax category, if any. */
+  /** The id of its tax category, if any. */
   tax_category_id: string | null;
   /** Key of its tax category, if any. */
   tax_category_key: string | null;
@@ -148,13 +148,13 @@ export interface CategoryPatchIn {
   category?: string | null;
   /** New name. */
   name?: string | null;
-  /** New slug. */
+  /** New slug; an empty text makes it again from the name. */
   slug?: string | null;
   /** New description. */
   description?: string | null;
   /** New icon. */
   icon?: string | null;
-  /** New colour. */
+  /** New colour (#rrggbb). */
   color?: string | null;
   /** New position on the till's strip. */
   order?: number | null;
@@ -202,7 +202,7 @@ export interface CountIn {
   product_id?: string | null;
   /** The product's SKU or name, when its id is not known (e.g. said aloud), first in the person's own words, never translated: a product has one name, in the language it was written in. Only if none matches may it be written in another language («Draught beer» for «caña»): then say which one you took. */
   product?: string | null;
-  /** What there really is: the total counted, not the difference. */
+  /** What there really is, in the product's unit: the total counted, not the difference. */
   stock: number | string;
   /** Why (3 to 500 characters). */
   reason: string;
@@ -257,7 +257,7 @@ export interface ImportRowOut {
   key: string;
   /** ready (rehearsal), created, skipped (already existed) or failed. */
   status: 'ready' | 'created' | 'skipped' | 'failed';
-  /** What it created. */
+  /** The id of what it created. */
   id: string | null;
   /** Why it failed. */
   reason: string;
@@ -272,9 +272,9 @@ export interface LowStockListIn {
   search?: string | null;
   /** This exact SKU. */
   sku?: string | null;
-  /** Lowest stock. */
+  /** Lowest stock, in each product's unit. */
   stock_min?: number | string | null;
-  /** Highest stock. */
+  /** Highest stock, in each product's unit. */
   stock_max?: number | string | null;
   /** Order (the one with less first by default); a leading '-' reverses it. */
   sort?: 'name' | '-name' | 'sku' | '-sku' | 'stock' | '-stock' | 'low_stock_threshold' | '-low_stock_threshold';
@@ -308,15 +308,15 @@ export interface MovementListIn {
   offset?: number;
   /** Part of the product's name or SKU, or of the reference. */
   search?: string | null;
-  /** initial, reception, sale, void, count, write_off or refund. */
+  /** initial (the stock a product was created with), reception (goods received), sale (a paid sale or a delivered sales order), void (what a voided sale gives back), count (a stock count's difference), write_off (waste, breakage or own consumption) or refund (what a refund gives back). */
   movement_type?: 'initial' | 'reception' | 'sale' | 'void' | 'count' | 'write_off' | 'refund' | null;
   /** Part of the reference (the sale or the delivery note). */
   reference?: string | null;
-  /** Only the movements of this product. */
+  /** Only the movements of this product, by its id. */
   product_id?: string | null;
-  /** Only movements made at or after this moment. */
+  /** Only movements made at or after this moment (ISO 8601, with its offset). */
   created_from?: string | null;
-  /** Only movements made at or before this moment. */
+  /** Only movements made at or before this moment (ISO 8601, with its offset). */
   created_to?: string | null;
   /** Order (most recent first by default); a leading '-' reverses it. */
   sort?: 'created_at' | '-created_at' | 'movement_type' | '-movement_type' | 'qty' | '-qty' | 'stock_after' | '-stock_after';
@@ -325,17 +325,17 @@ export interface MovementListIn {
 export interface MovementOut {
   /** The movement's id. */
   id: string;
-  /** The product it moved. */
+  /** The id of the product it moved. */
   product_id: string;
   /** The product's name. */
   product_name: string;
   /** The product's SKU. */
   sku: string;
-  /** initial, reception, sale, void, count, write_off or refund. */
+  /** initial (the stock a product was created with), reception (goods received), sale (a paid sale or a delivered sales order), void (what a voided sale gives back), count (a stock count's difference), write_off (waste, breakage or own consumption) or refund (what a refund gives back). */
   movement_type: 'initial' | 'reception' | 'sale' | 'void' | 'count' | 'write_off' | 'refund';
-  /** What the balance changed by (with its sign). */
+  /** What the balance changed by (with its sign), in the product's unit. */
   qty: string;
-  /** The balance it left. */
+  /** The balance it left, in the product's unit. */
   stock_after: string;
   /** Why (counts and write-offs). */
   reason: string;
@@ -343,13 +343,13 @@ export interface MovementOut {
   reference: string;
   /** The reference as a person reads it: for a sale, void or refund, the number of its ticket or invoice (or the sale's own number), and for a delivered sales order its number and its invoice's; empty when Inventory never learnt it; else the reference itself. */
   reference_label: string;
-  /** What a unit cost when it moved, in cents; null when the product had no cost, when it was not noted and for whoever does not see the costs. */
+  /** What a unit cost when it moved, in cents of the business's currency; null when the product had no cost, when it was not noted and for whoever does not see the costs. */
   unit_cost: number | null;
   /** Who made it. */
   actor: string;
   /** No person did it (actor): the platform (the system, an automation, a recovery). */
   by_platform: boolean;
-  /** When. */
+  /** When it was made (ISO 8601, with its offset). */
   created_at: string;
 }
 
@@ -452,9 +452,9 @@ export interface ProductCategoryIn {
 }
 
 export interface ProductCategoryLinkOut {
-  /** The product. */
+  /** The product's id. */
   product_id: string;
-  /** One of its categories. */
+  /** The id of one of its categories. */
   category_id: string;
   /** False when nothing changed (the link was already there, or was not). */
   changed: boolean;
@@ -467,16 +467,16 @@ export interface ProductCategoryListIn {
   offset?: number;
   /** Part of the product's name or SKU, or of the category's name. */
   search?: string | null;
-  /** Only the categories of this product. */
+  /** Only the categories of this product, by its id. */
   product_id?: string | null;
-  /** Only the products of this category. */
+  /** Only the products of this category, by its id. */
   category_id?: string | null;
 }
 
 export interface ProductCategoryOut {
-  /** The product. */
+  /** The product's id. */
   product_id: string;
-  /** One of its categories. */
+  /** The id of one of its categories. */
   category_id: string;
 }
 
@@ -487,15 +487,15 @@ export interface ProductCreateIn {
   name: string;
   /** The product's code; its identity, never edited afterwards. Left empty, it gets the next number of the catalog's own, from 10000. */
   sku?: string;
-  /** Sale price in cents, per price_quantity of pricing_unit. */
+  /** Sale price in cents of the business's currency, tax included unless Sales' «Prices include VAT» is off (included without Sales), per price_quantity of pricing_unit. */
   price: number;
   /** Key of the tax category (Taxes app) that says how it is taxed. */
   tax_category_key: string;
-  /** Cost in cents; only whoever sees the costs sends one. */
+  /** Cost in cents of the business's currency, per unit; only whoever sees the costs sends one. */
   cost?: number;
-  /** Stock it starts with; it leaves an 'initial' movement. */
+  /** Stock it starts with, in its unit; it leaves an 'initial' movement. */
   initial_stock?: number | string;
-  /** Low-stock threshold; null takes the business's default from the settings. */
+  /** Low-stock threshold, in its unit; null takes the business's default from the settings. */
   low_stock_threshold?: number | string | null;
   /** Its EAN-13 barcode, if it has one. */
   ean13?: string | null;
@@ -513,7 +513,7 @@ export interface ProductCreateIn {
   box_weight?: number | string | null;
   /** Whether its stock is tracked; null follows the business's setting. */
   track_stock?: boolean | null;
-  /** Categories that group it in the till. */
+  /** Categories that group it in the till, by their ids. */
   category_ids?: string[];
   /** Whether it is on sale; one created inactive stays out of the till until it is activated. */
   is_active?: boolean;
@@ -541,9 +541,9 @@ export interface ProductDetailOut {
   description: string;
   /** physical or service. */
   product_type: 'physical' | 'service';
-  /** Price in cents, per price_quantity of pricing_unit. */
+  /** Price in cents of the business's currency, tax included unless Sales' «Prices include VAT» is off (included without Sales), per price_quantity of pricing_unit. */
   price: number;
-  /** Cost in cents; null for whoever does not see the costs. */
+  /** Cost in cents of the business's currency; null for whoever does not see the costs. */
   cost: number | null;
   /** Current stock, in its unit. */
   stock: string;
@@ -559,7 +559,7 @@ export interface ProductDetailOut {
   pricing_unit: 'ud' | 'kg' | 'g' | 't' | 'l' | 'ml' | 'min' | 'h';
   /** Of a product sold by the kilo, the kilos a box of it weighs, more or less; null when it says none. */
   box_weight: string | null;
-  /** Its tax category. */
+  /** The id of its tax category. */
   tax_category_id: string | null;
   /** Key of its tax category. */
   tax_category_key: string | null;
@@ -577,15 +577,15 @@ export interface ProductDetailOut {
   status: 'active' | 'inactive' | 'needs_tax_setup' | 'sold_out';
   /** Whether the website's catalog shows it; off, the till still sells it. */
   show_on_website: boolean;
-  /** Its categories. */
+  /** The ids of its categories. */
   category_ids: string[];
   /** Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, or empty. */
   image: string;
   /** Where the Hub serves its image; empty: it has none (show its initials). */
   image_url: string;
-  /** When it was created. */
+  /** When it was created (ISO 8601, with its offset). */
   created_at: string;
-  /** When it last changed. */
+  /** When it last changed (ISO 8601, with its offset). */
   updated_at: string;
   /** The active custom fields with its values. */
   custom_fields: BaseCustomFieldValueOut[];
@@ -601,13 +601,13 @@ export interface ProductFiltersIn {
   name?: string | null;
   /** Part of the SKU. */
   sku?: string | null;
-  /** Lowest price, in cents. */
+  /** Lowest price, in cents of the business's currency, as the product keeps it. */
   price_min?: number | null;
-  /** Highest price, in cents. */
+  /** Highest price, in cents of the business's currency, as the product keeps it. */
   price_max?: number | null;
-  /** Lowest stock. */
+  /** Lowest stock, in each product's unit. */
   stock_min?: number | string | null;
-  /** Highest stock. */
+  /** Highest stock, in each product's unit. */
   stock_max?: number | string | null;
   /** active or inactive (with a tax category), needs_tax_setup (no tax category: cannot be sold), or sold_out (marked sold out: the till does not offer it). */
   status?: 'active' | 'inactive' | 'needs_tax_setup' | 'sold_out' | null;
@@ -619,11 +619,11 @@ export interface ProductFiltersIn {
   needs_tax_setup?: boolean | null;
   /** Only products whose stock is (true) or is not (false) tracked. */
   tracks_stock?: boolean | null;
-  /** Only the products of this category. */
+  /** Only the products of this category, by its id. */
   category_id?: string | null;
   /** Only the products of the category with this name or slug. */
   category?: string | null;
-  /** physical or service. */
+  /** physical (has stock) or service (never has stock). */
   product_type?: 'physical' | 'service' | null;
   /** Order; a leading '-' reverses it. */
   sort?: 'name' | '-name' | 'sku' | '-sku' | 'price' | '-price' | 'stock' | '-stock' | 'created_at' | '-created_at';
@@ -648,7 +648,7 @@ export interface ProductImageSuggestIn {
 }
 
 export interface ProductImageSuggestOut {
-  /** The product the images are proposed for. */
+  /** The id of the product the images are proposed for. */
   product_id: string;
   /** What was looked for in the library: the product's name. */
   query: string;
@@ -682,9 +682,9 @@ export interface ProductImportRowIn {
   name?: string;
   /** SKU cell. */
   sku?: string;
-  /** Price cell, as written (2,20 · 1.234,56 · 2.20 €). */
+  /** Price cell, as written (2,20 · 1.234,56 · 2.20 €), in the business's currency. */
   price?: string;
-  /** Cost cell, as written; only whoever sees the costs sends one. */
+  /** Cost cell, as written, in the business's currency; only whoever sees the costs sends one. */
   cost?: string;
   /** Stock cell, as written. */
   stock?: string;
@@ -717,13 +717,13 @@ export interface ProductListIn {
   name?: string | null;
   /** Part of the SKU. */
   sku?: string | null;
-  /** Lowest price, in cents. */
+  /** Lowest price, in cents of the business's currency, as the product keeps it. */
   price_min?: number | null;
-  /** Highest price, in cents. */
+  /** Highest price, in cents of the business's currency, as the product keeps it. */
   price_max?: number | null;
-  /** Lowest stock. */
+  /** Lowest stock, in each product's unit. */
   stock_min?: number | string | null;
-  /** Highest stock. */
+  /** Highest stock, in each product's unit. */
   stock_max?: number | string | null;
   /** active or inactive (with a tax category), needs_tax_setup (no tax category: cannot be sold), or sold_out (marked sold out: the till does not offer it). */
   status?: 'active' | 'inactive' | 'needs_tax_setup' | 'sold_out' | null;
@@ -735,11 +735,11 @@ export interface ProductListIn {
   needs_tax_setup?: boolean | null;
   /** Only products whose stock is (true) or is not (false) tracked. */
   tracks_stock?: boolean | null;
-  /** Only the products of this category. */
+  /** Only the products of this category, by its id. */
   category_id?: string | null;
   /** Only the products of the category with this name or slug. */
   category?: string | null;
-  /** physical or service. */
+  /** physical (has stock) or service (never has stock). */
   product_type?: 'physical' | 'service' | null;
   /** Order; a leading '-' reverses it. */
   sort?: 'name' | '-name' | 'sku' | '-sku' | 'price' | '-price' | 'stock' | '-stock' | 'created_at' | '-created_at';
@@ -765,9 +765,9 @@ export interface ProductListRow {
   description: string;
   /** physical or service. */
   product_type: 'physical' | 'service';
-  /** Price in cents, per price_quantity of pricing_unit. */
+  /** Price in cents of the business's currency, tax included unless Sales' «Prices include VAT» is off (included without Sales), per price_quantity of pricing_unit. */
   price: number;
-  /** Cost in cents; null for whoever does not see the costs. */
+  /** Cost in cents of the business's currency; null for whoever does not see the costs. */
   cost: number | null;
   /** Current stock, in its unit. */
   stock: string;
@@ -783,7 +783,7 @@ export interface ProductListRow {
   pricing_unit: 'ud' | 'kg' | 'g' | 't' | 'l' | 'ml' | 'min' | 'h';
   /** Of a product sold by the kilo, the kilos a box of it weighs, more or less; null when it says none. */
   box_weight: string | null;
-  /** Its tax category. */
+  /** The id of its tax category. */
   tax_category_id: string | null;
   /** Key of its tax category. */
   tax_category_key: string | null;
@@ -801,15 +801,15 @@ export interface ProductListRow {
   status: 'active' | 'inactive' | 'needs_tax_setup' | 'sold_out';
   /** Whether the website's catalog shows it; off, the till still sells it. */
   show_on_website: boolean;
-  /** Its categories. */
+  /** The ids of its categories. */
   category_ids: string[];
   /** Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, or empty. */
   image: string;
   /** Where the Hub serves its image; empty: it has none (show its initials). */
   image_url: string;
-  /** When it was created. */
+  /** When it was created (ISO 8601, with its offset). */
   created_at: string;
-  /** When it last changed. */
+  /** When it last changed (ISO 8601, with its offset). */
   updated_at: string;
   /** Its value in each active custom field that has one, by the field's id. */
   field_values: Record<string, string>;
@@ -830,9 +830,9 @@ export interface ProductOut {
   description: string;
   /** physical or service. */
   product_type: 'physical' | 'service';
-  /** Price in cents, per price_quantity of pricing_unit. */
+  /** Price in cents of the business's currency, tax included unless Sales' «Prices include VAT» is off (included without Sales), per price_quantity of pricing_unit. */
   price: number;
-  /** Cost in cents; null for whoever does not see the costs. */
+  /** Cost in cents of the business's currency; null for whoever does not see the costs. */
   cost: number | null;
   /** Current stock, in its unit. */
   stock: string;
@@ -848,7 +848,7 @@ export interface ProductOut {
   pricing_unit: 'ud' | 'kg' | 'g' | 't' | 'l' | 'ml' | 'min' | 'h';
   /** Of a product sold by the kilo, the kilos a box of it weighs, more or less; null when it says none. */
   box_weight: string | null;
-  /** Its tax category. */
+  /** The id of its tax category. */
   tax_category_id: string | null;
   /** Key of its tax category. */
   tax_category_key: string | null;
@@ -866,15 +866,15 @@ export interface ProductOut {
   status: 'active' | 'inactive' | 'needs_tax_setup' | 'sold_out';
   /** Whether the website's catalog shows it; off, the till still sells it. */
   show_on_website: boolean;
-  /** Its categories. */
+  /** The ids of its categories. */
   category_ids: string[];
   /** Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, or empty. */
   image: string;
   /** Where the Hub serves its image; empty: it has none (show its initials). */
   image_url: string;
-  /** When it was created. */
+  /** When it was created (ISO 8601, with its offset). */
   created_at: string;
-  /** When it last changed. */
+  /** When it last changed (ISO 8601, with its offset). */
   updated_at: string;
 }
 
@@ -888,9 +888,9 @@ export interface ProductPatchIn {
   product?: string | null;
   /** New name. */
   name?: string | null;
-  /** New price in cents. */
+  /** New price in cents of the business's currency, tax included unless Sales' «Prices include VAT» is off (included without Sales). */
   price?: number | null;
-  /** New cost in cents; only whoever sees the costs sends one. */
+  /** New cost in cents of the business's currency; only whoever sees the costs sends one. */
   cost?: number | null;
   /** New low-stock threshold. */
   low_stock_threshold?: number | string | null;
@@ -914,7 +914,7 @@ export interface ProductPatchIn {
   track_stock?: boolean | null;
   /** Whether the website's catalog shows it; off, the till still sells it. */
   show_on_website?: boolean | null;
-  /** Its categories, all of them: replaces the ones it had. */
+  /** Its categories, all of them, by their ids: replaces the ones it had. */
   category_ids?: string[] | null;
   /** The custom fields' values; the ones not sent stay as they are. When sent, every required field must end up with a value. */
   field_values?: BaseCustomFieldValueIn[] | null;
@@ -944,7 +944,7 @@ export interface ProductsOut {
 export interface ReceiveIn {
   /** A key of the caller's own for THIS attempt (a new one per write, the same on a retry): asking again with it answers what the first try made and makes nothing else. */
   attempt_key?: string | null;
-  /** The products received. */
+  /** The products received, 100 lines at most. */
   items: ReceiveLineIn[];
   /** The delivery note's number. */
   reference?: string;
@@ -957,7 +957,7 @@ export interface ReceiveLineIn {
   product?: string | null;
   /** Quantity received, in the product's unit. */
   qty: number | string;
-  /** Cost per unit in cents; null keeps the cost the product had. Only whoever sees the costs sends one. */
+  /** Cost per unit in cents of the business's currency; it becomes the product's cost, and null keeps the cost the product had. Only whoever sees the costs sends one. */
   unit_cost?: number | null;
 }
 
@@ -975,11 +975,11 @@ export interface SaleProductOut {
   sku: string;
   /** physical or service. */
   product_type: 'physical' | 'service';
-  /** Price in cents, per price_quantity of pricing_unit. */
+  /** Price in cents of the business's currency, tax included unless Sales' «Prices include VAT» is off (included without Sales), per price_quantity of pricing_unit. */
   price: number;
-  /** Cost in cents; null for whoever does not see the costs. */
+  /** Cost in cents of the business's currency; null for whoever does not see the costs. */
   cost: number | null;
-  /** Its tax category. */
+  /** The id of its tax category. */
   tax_category_id: string | null;
   /** Key of its tax category. */
   tax_category_key: string | null;
@@ -1012,7 +1012,7 @@ export interface SummaryOut {
   products_low_stock: number;
   /** Of them, without a cost: the value is partial. */
   products_without_cost: number;
-  /** Σ cost × stock of the ones in stock, in cents; null for whoever does not see the costs. */
+  /** Σ cost × stock of the ones in stock, in cents of the business's currency; null for whoever does not see the costs. */
   stock_value: number | null;
   /** Every active product, services included. */
   active_products: number;
@@ -1059,55 +1059,71 @@ export interface WriteOffIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** The fiscal text of a row is read by Taxes (key, name in any language or learned alias), all first. */
+    /** Creates many categories at once from a CSV's rows, 100 per call at most; a row whose name already exists is skipped, so repeating the file duplicates nothing. Each row's fiscal text is read as a tax category's key, name in any language or learned alias. New categories go to the end of the till's strip, and each row is reported as created, skipped or failed with its reason. */
     'inventory.category.bulk_create': { input: CategoryImportIn; output: ImportReportOut };
+    /** Creates a product category for the till's strip; its slug is made from the name when not given, and without a position it goes after the last one. Repeating the call with the same attempt_key answers the category it already created. */
     'inventory.category.create': { input: CategoryCreateIn; output: CategoryOut };
-    /** Logical, and every product linked to it (active or not) is unlinked in the same step. */
+    /** Deletes a category, named by its id, name or slug: its products stay in the catalog, only unlinked from it, in the same step. */
     'inventory.category.delete': { input: CategoryRefIn; output: DeletedOut };
+    /** Exports to CSV the product categories that match the search and the filters: their name, slug and number of active products. */
     'inventory.category.export': { input: CategoryFiltersIn; output: ExportOut };
+    /** One product category, named by its id, name or slug: its icon, colour, position on the till's strip, tax category and number of active products. */
     'inventory.category.get': { input: CategoryRefIn; output: CategoryOut };
+    /** Lists the product categories with how many active products each has (sold out included), filtered by name, slug, icon, colour, product count or ids. */
     'inventory.category.list': { input: CategoryListIn; output: Page_CategoryOut_ };
-    /** INVENTORY-F37: every category to the place it holds in the new order, all in one step or none. A list that no longer matches the business's categories (one created or deleted meanwhile) or repeats one is refused whole. */
+    /** Puts every category of the business in a new order, the one the till's strip shows, all in one step or none. The list names each category once, by its id or name. A list that no longer matches the business's categories (one created or deleted meanwhile) or repeats one is refused whole. */
     'inventory.category.reorder': { input: CategoryReorderIn; output: CategoryReorderOut };
-    /** Only the fields sent are changed; ``tax_category_key: ""`` clears it. A category is not deactivated. */
+    /** Changes a category, named by its id, name or slug: only the fields sent change (name, slug, description, icon, colour, position or tax category). An empty slug is made again from the name, and an empty tax_category_key removes it. A category cannot be deactivated. */
     'inventory.category.update': { input: CategoryPatchIn; output: CategoryOut };
+    /** The inventory settings: whether a sale may leave the stock below zero, the default low-stock threshold of new products and whether stock is tracked. */
     'inventory.config.get': { input: Record<string, never>; output: ConfigOut };
-    /** One row per business; changing the threshold does not touch the products that exist. */
+    /** Changes the inventory settings: selling without stock, the default low-stock threshold and whether stock is tracked; only the fields sent change. A product's own stock-control choice wins over the setting, and a new threshold does not touch the products that exist. */
     'inventory.config.update': { input: ConfigPatchIn; output: ConfigOut };
+    /** Lists the stock ledger, newest first: receptions, sales, voids, refunds, counts, write-offs and initial stock, filtered by product, type, reference or date. The ledger is never edited. Each movement carries the quantity with its sign, the balance it left, what a unit cost then, the reason, the reference (sale or delivery note) and who made it. */
     'inventory.movement.list': { input: MovementListIn; output: Page_MovementOut_ };
-    /** Each row is checked on its own and reported; a row whose SKU a live product has is skipped untouched. Created rows are active products that follow the business's stock control, without categories, «physical» and priced by one of their unit unless the row says otherwise; their stock leaves an «initial» movement. The rehearsal (``dry_run``) writes nothing. */
+    /** Creates many products at once from the rows of a CSV, 100 per call at most: each row is created, skipped because its SKU exists, or failed with its reason. Each row is checked and reported on its own; a row whose SKU a live product has is left untouched. Created products are active, physical and without categories, follow the business's stock control and are priced per one of their unit unless the row says otherwise; their stock leaves an «initial» movement. With dry_run=true every row is checked and nothing is created. */
     'inventory.product.bulk_create': { input: ProductImportIn; output: ImportReportOut };
-    /** Saved whole or not at all: the product, its categories and its initial stock (an «initial» movement). */
+    /** Creates a product of the catalog with its price, tax category, unit, categories and, if given, initial stock, all saved in one step or none. An empty SKU takes the catalog's next number, from 10000, and the initial stock leaves an «initial» movement in the ledger. Repeating the call with the same attempt_key answers the product it already created. */
     'inventory.product.create': { input: ProductCreateIn; output: ProductDetailOut };
-    /** INVENTORY-F04: its movements stay; its photo of its own goes with it (INVENTORY-F31), once this is saved. An image of the library is ERPlora's, not the business's: it stays, so that restoring it (INVENTORY-F34) shows it. */
+    /** Deletes a product of the catalog, named by its id, SKU or name: it leaves the lists and the till, its stock movements stay and its SKU and EAN-13 are freed. A photo of its own is deleted with it; an image of the shared library stays linked, so the product shows it again if it is restored. */
     'inventory.product.delete': { input: ProductRefIn; output: DeletedOut };
-    /** Exports to CSV every product that matches the search and the filters, with the headers the import reads. A CSV takes no photos: a template or a backup of the business, made on Settings › Data and backups › Export, takes the products with theirs. */
+    /** Exports to CSV every product that matches the search and the filters, with the headers the import reads. The cost column is left out for whoever does not see the costs. A CSV takes no photos: a template or a backup of the business, made on Settings › Data and backups › Export, takes the products with theirs. */
     'inventory.product.export': { input: ProductFiltersIn; output: ExportOut };
+    /** The full detail of one product, named by its id, SKU or name: prices, cost, stock, units, tax category, categories, allergens and image. */
     'inventory.product.get': { input: ProductRefIn; output: ProductDetailOut };
+    /** Lists the catalog's products with their current stock, a page at a time, filtered by search, category, status, price, stock or type. needs_tax_setup marks the ones without a tax category, which cannot be sold, and is_sold_out the ones marked sold out. is_active=true gives what the till offers; with include_sold_out=true, every active product, sold out or not. */
     'inventory.product.list': { input: ProductListIn; output: Page_ProductListRow_ };
+    /** Lists the products on sale (active and not sold out) with what prices a sale line: price, cost, tax category and units, and whether a sale lowers their stock. Never their stock: inventory.product.list gives it. show_on_website narrows it to what the website's catalog shows or hides. */
     'inventory.product.list_for_sale': { input: ForSaleListIn; output: Page_SaleProductOut_ };
+    /** Lists the active products with stock control at or under their low-stock threshold, the one with the least stock first. A balance at zero or below does not take a product off the till: only one marked sold out (is_sold_out) is not offered. */
     'inventory.product.list_low_stock': { input: LowStockListIn; output: Page_LowStockOut_ };
-    /** Prints the barcode label of a product (its name, its SKU as the code and its price) on the printer of the label function, named by its id, SKU or name; each call prints one label. waits_for_device tells whether it waits in the queue for a device to print it. */
+    /** Prints one barcode label of a product, named by its id, SKU or name, on the printer of the «Label» function: its name, its SKU as the barcode and its price. The label goes to the print queue, and waits_for_device says whether it waits there for a device to print it. A SKU with characters a barcode cannot carry is refused, and whoever cannot reach the print queue gets inventory.label_queue_unavailable with nothing queued. */
     'inventory.product.print_label': { input: ProductRefIn; output: PrintLabelOut };
-    /** INVENTORY-F30: an image of the library or none; anything else (a photo of its own too, which only its upload writes) is refused before anything changes. The photo of its own it let go is deleted once this is saved. */
+    /** Sets the image a product shows on the till and in its lists, named by its id, SKU or name: an image of the shared library by its reference, or empty for none. The references come from inventory.product.suggest_image or base.catalog_image.search; anything else is refused before anything changes. A photo of its own is only set by uploading it, and the one it had is deleted once this is saved. */
     'inventory.product.set_image': { input: ProductImageIn; output: ProductOut };
-    /** INVENTORY-F29: the till's catalog (INVENTORY-F27) re-runs on the event; no change, no event. */
+    /** Marks a product sold out («86»: it stays active, but the till stops offering it) or puts it back on sale, named by its id, SKU or name. Sending the state it already has changes nothing. */
     'inventory.product.set_sold_out': { input: ProductSoldOutIn; output: ProductOut };
-    /** Proposes images of ERPlora's shared image library for a product's photo, named by its id, SKU or name: the best matches for its name first, each with its title and its reference (catalog:<folder>/<name>). It sets none: inventory.product.set_image does, with the reference chosen. */
+    /** Proposes images of ERPlora's shared library for a product, named by its id, SKU or name: the best matches for its name first, each with its title and reference. The library is searched by the product's name in English and Spanish, and the titles come in the request's language. It sets none: inventory.product.set_image takes the reference chosen (catalog:<folder>/<name>). */
     'inventory.product.suggest_image': { input: ProductImageSuggestIn; output: ProductImageSuggestOut };
-    /** Changes only the fields sent, with its categories, in one step; no change, no event. */
+    /** Changes a product, named by its id, SKU or name: its data, whether it is active, its stock control, its categories and whether the website shows it. Only the fields sent change, in one step, and category_ids replaces every category it had. The SKU, the type and the stock cannot be changed here, and the unit only while its stock is zero. */
     'inventory.product.update': { input: ProductPatchIn; output: ProductDetailOut };
-    /** Keeps a photo of the product, a JPG, PNG or WebP of 2 MB at most, as its image. */
+    /** Keeps a photo of a product as its image, named by its id, SKU or name: a JPG, PNG or WebP of 2 MB at most, in base64. It is kept as a 512 × 512 WebP within the plan's storage space and replaces the image the product had, which is deleted once this is saved. */
     'inventory.product.upload_image': { input: ProductImageUploadIn; output: ProductOut };
+    /** Puts a product in a category so that the till groups it there; the product by its id, SKU or name and the category by its id, name or slug. A link that is already there changes nothing (changed is false). */
     'inventory.product_category.add': { input: ProductCategoryIn; output: ProductCategoryLinkOut };
+    /** Lists which categories each active product is in, as pairs of product and category ids, filtered by product, category or a search on their names. The till groups its grid by category with it. */
     'inventory.product_category.list': { input: ProductCategoryListIn; output: Page_ProductCategoryOut_ };
+    /** Takes a product out of a category, the product by its id, SKU or name and the category by its id, name or slug; both stay as they are. A link that is not there changes nothing (changed is false). */
     'inventory.product_category.remove': { input: ProductCategoryIn; output: ProductCategoryLinkOut };
+    /** Applies a stock count: the product's balance becomes the quantity counted, not a difference, and the ledger records the difference with the reason. Not for breakage, waste or own consumption: that is a write-off. A service has no stock and is refused. */
     'inventory.stock.count': { input: CountIn; output: ProductOut };
-    /** The panel's figures over the active articles with stock control; a negative balance never subtracts. */
+    /** The inventory's figures: active products with stock control, how many are in stock, out of stock, low on stock and without cost, and the stock's value at cost. Also the number of active products, services included. A negative balance never subtracts from the value, and the value is null for whoever does not see the costs. */
     'inventory.stock.get_summary': { input: Record<string, never>; output: SummaryOut };
-    /** All lines or none: a line without a product, with a service or off its unit's step refuses the whole. */
+    /** Records goods received: raises the stock of one or more products, named by id, SKU or name, with the unit cost and the delivery note's number. All lines or none: a line without a product, with a service or with a quantity off its unit's step refuses the whole. A unit cost sent becomes the product's cost. Repeating the call with the same attempt_key receives nothing again. */
     'inventory.stock.receive': { input: ReceiveIn; output: ProductsOut };
+    /** Writes off stock without a sale (waste, breakage, own consumption) with its reason, lowering the product's balance with a write-off movement. A service or a product without stock control is refused, and so is more than is left unless the settings allow selling without stock. Repeating the call with the same attempt_key writes off nothing again. */
     'inventory.stock.write_off': { input: WriteOffIn; output: ProductOut };
+    /** Lists the units of measure: code, name, kind (count, mass, volume or time), exact conversion factor and the step every quantity in it must fit. */
     'inventory.unit.list': { input: UnitListIn; output: Page_UnitOut_ };
   }
 }

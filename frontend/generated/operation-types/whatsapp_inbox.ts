@@ -74,7 +74,7 @@ export interface AssignedNoticesOut {
 }
 
 export interface AwaitingCountOut {
-  /** Open conversations whose last message is the customer's: customers waiting for an answer. */
+  /** Open conversations whose last message is the customer's, or that are marked as needing a person: customers waiting for an answer. */
   count: number;
 }
 
@@ -88,7 +88,7 @@ export interface ByPhoneOut {
   phone_is_international: boolean;
   /** The number as compared (E.164), empty when it was not one. */
   phone: string | null;
-  /** Its live conversation in this business, if any. */
+  /** The id of its live conversation in this business; empty when there is none. */
   conversation_id: string | null;
 }
 
@@ -114,13 +114,13 @@ export interface ChannelDisconnectOut {
 }
 
 export interface ChannelOut {
-  /** The number's state. */
+  /** The number's state: connected (it receives and sends), reconnect_needed (WhatsApp asks to connect it again: nothing is sent) or not_connected. */
   status: 'not_connected' | 'connected' | 'reconnect_needed';
-  /** The business's number. */
+  /** The business's number, E.164 (+34910000000); empty while not connected. */
   phone_number: string;
   /** The name WhatsApp shows for it. */
   display_name: string;
-  /** When erplora.com last reported. */
+  /** The instant (with its UTC offset) erplora.com last reported it; empty if never. */
   synced_at: string | null;
   /** Where the number is connected and managed: erplora.com. */
   manage_url: string;
@@ -150,19 +150,19 @@ export interface ConversationDetailOut {
   contact_name: string;
   /** What the inbox calls it: the card's name, the profile's or the number (to whoever does not see the customers' contact details, masked: its first three and last four digits). */
   display_name: string;
-  /** The customer card it is joined to. */
+  /** The customer card it is joined to (an id of Customers); empty without one. */
   customer_id: string | null;
-  /** That card's name. */
+  /** That card's name; empty without one. */
   customer_name: string;
-  /** The person it is assigned to. */
+  /** The id of the person of the team it is assigned to; empty when nobody has it. */
   assigned_to_id: string | null;
   /** That person's name. */
   assigned_to_name: string;
-  /** open, pending (waiting for the customer) or closed. */
+  /** open (still to be dealt with), pending (waiting for the customer) or closed (done); a new message from the customer opens it again. */
   status: 'open' | 'pending' | 'closed';
   /** Messages from the customer nobody has read yet. */
   unread_count: number;
-  /** When the last message was said. */
+  /** The instant (with its UTC offset) of the last message, of either side. */
   last_message_at: string | null;
   /** The start of the last message. */
   last_message_preview: string;
@@ -170,19 +170,19 @@ export interface ConversationDetailOut {
   last_message_direction: '' | 'inbound' | 'outbound';
   /** Meta's type of the last message (text, image, location…). */
   last_message_kind: string;
-  /** The customer's last message: the 24-hour window runs from it. */
+  /** The instant (with its UTC offset) of the customer's last message: free text can be sent for 24 hours from it. Empty when they never wrote. */
   last_inbound_at: string | null;
   /** «Needs attention»: an automatic answer could not answer the customer, so she waits for a person until somebody answers or its status changes. */
   flagged: boolean;
-  /** When the customer first wrote. */
+  /** The instant (with its UTC offset) the conversation started. */
   created_at: string;
   /** Whether free text may be sent now (24 hours from the customer's last message). */
   window_open: boolean;
-  /** When the 24-hour window closes. */
+  /** The instant (with its UTC offset) the 24-hour window closes; empty when the customer never wrote. */
   window_expires_at: string | null;
   /** Whether the business can send now (its number connected through erplora.com). */
   can_send: boolean;
-  /** Why nothing can be sent now, if so. */
+  /** Why nothing can be sent now: not_connected (the business has no connected number) or unconfigured (this server cannot reach erplora.com); empty when it can. */
   send_blocked: 'not_connected' | 'unconfigured' | null;
   /** Until when the automatic reply keeps quiet in this conversation, because a person of the team has it; empty when it is not paused or the business has none on. */
   auto_reply_paused_until: string | null;
@@ -195,7 +195,7 @@ export interface ConversationListIn {
   offset?: number;
   /** Part of the contact's or customer's name or, for whoever sees the customers' contact details, of the number written in any format (600 111, +34 600 111 222, 0034600111222). */
   search?: string | null;
-  /** Only open, pending or closed conversations. */
+  /** Only the conversations in this status: open (still to be dealt with), pending (waiting for the customer) or closed (done). */
   status?: 'open' | 'pending' | 'closed' | null;
   /** «me» (assigned to the caller), «none» (nobody) or a person's id. */
   assigned?: string | null;
@@ -220,19 +220,19 @@ export interface ConversationOut {
   contact_name: string;
   /** What the inbox calls it: the card's name, the profile's or the number (to whoever does not see the customers' contact details, masked: its first three and last four digits). */
   display_name: string;
-  /** The customer card it is joined to. */
+  /** The customer card it is joined to (an id of Customers); empty without one. */
   customer_id: string | null;
-  /** That card's name. */
+  /** That card's name; empty without one. */
   customer_name: string;
-  /** The person it is assigned to. */
+  /** The id of the person of the team it is assigned to; empty when nobody has it. */
   assigned_to_id: string | null;
   /** That person's name. */
   assigned_to_name: string;
-  /** open, pending (waiting for the customer) or closed. */
+  /** open (still to be dealt with), pending (waiting for the customer) or closed (done); a new message from the customer opens it again. */
   status: 'open' | 'pending' | 'closed';
   /** Messages from the customer nobody has read yet. */
   unread_count: number;
-  /** When the last message was said. */
+  /** The instant (with its UTC offset) of the last message, of either side. */
   last_message_at: string | null;
   /** The start of the last message. */
   last_message_preview: string;
@@ -240,11 +240,11 @@ export interface ConversationOut {
   last_message_direction: '' | 'inbound' | 'outbound';
   /** Meta's type of the last message (text, image, location…). */
   last_message_kind: string;
-  /** The customer's last message: the 24-hour window runs from it. */
+  /** The instant (with its UTC offset) of the customer's last message: free text can be sent for 24 hours from it. Empty when they never wrote. */
   last_inbound_at: string | null;
   /** «Needs attention»: an automatic answer could not answer the customer, so she waits for a person until somebody answers or its status changes. */
   flagged: boolean;
-  /** When the customer first wrote. */
+  /** The instant (with its UTC offset) the conversation started. */
   created_at: string;
 }
 
@@ -308,7 +308,7 @@ export interface MessageGetOut {
   source: 'live' | 'history';
   /** Meta's type: text, image, audio, video, document, sticker, location, template…; a button the customer tapped is button, also on a message with buttons, and interactive is an option she chose from a list. */
   kind: string;
-  /** The text. */
+  /** The text; empty for an attachment or a location without one. */
   body: string;
   /** The attachment, at erplora.com. */
   media_url: string;
@@ -320,7 +320,7 @@ export interface MessageGetOut {
   media_caption: string;
   /** The template used, for a template message. */
   template_name: string;
-  /** Where it is. */
+  /** Where it is: received (from the customer), queued (kept, about to leave), sending (handed over, not confirmed yet), sent, delivered, read, or failed (it did not reach the customer; error_message says why). */
   status: 'received' | 'queued' | 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
   /** Meta's error code when it was not delivered. */
   error_code: string;
@@ -332,11 +332,11 @@ export interface MessageGetOut {
   reply_to: string;
   /** The id of the option the customer tapped, for a button or list reply. */
   reply_id: string;
-  /** Who sent it from the Hub. */
+  /** Who of the team sent it from the Hub; empty for the customer's and the automatic ones. */
   sent_by_name: string;
-  /** When it was said. */
+  /** The instant it was said (with its UTC offset). */
   sent_at: string;
-  /** When its status last changed. */
+  /** The instant (with its UTC offset) its status last changed. */
   status_at: string | null;
   /** Its conversation's number, exactly in international format (+34600111222). */
   phone: string | null;
@@ -376,7 +376,7 @@ export interface MessageOut {
   source: 'live' | 'history';
   /** Meta's type: text, image, audio, video, document, sticker, location, template…; a button the customer tapped is button, also on a message with buttons, and interactive is an option she chose from a list. */
   kind: string;
-  /** The text. */
+  /** The text; empty for an attachment or a location without one. */
   body: string;
   /** The attachment, at erplora.com. */
   media_url: string;
@@ -388,7 +388,7 @@ export interface MessageOut {
   media_caption: string;
   /** The template used, for a template message. */
   template_name: string;
-  /** Where it is. */
+  /** Where it is: received (from the customer), queued (kept, about to leave), sending (handed over, not confirmed yet), sent, delivered, read, or failed (it did not reach the customer; error_message says why). */
   status: 'received' | 'queued' | 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
   /** Meta's error code when it was not delivered. */
   error_code: string;
@@ -400,11 +400,11 @@ export interface MessageOut {
   reply_to: string;
   /** The id of the option the customer tapped, for a button or list reply. */
   reply_id: string;
-  /** Who sent it from the Hub. */
+  /** Who of the team sent it from the Hub; empty for the customer's and the automatic ones. */
   sent_by_name: string;
-  /** When it was said. */
+  /** The instant it was said (with its UTC offset). */
   sent_at: string;
-  /** When its status last changed. */
+  /** The instant (with its UTC offset) its status last changed. */
   status_at: string | null;
 }
 
@@ -458,11 +458,11 @@ export interface NoteOut {
   conversation_id: string;
   /** The note. */
   text: string;
-  /** Who wrote it. */
+  /** The id of the person who wrote it; empty when no person did. */
   author_id: string | null;
   /** Their name when they wrote it. */
   author_name: string;
-  /** When. */
+  /** The instant (with its UTC offset) it was written. */
   created_at: string;
   /** Whether the caller may delete it. */
   can_delete: boolean;
@@ -487,7 +487,7 @@ export interface NoteRefIn {
 export interface NoticeOut {
   /** The conversation's id. */
   id: string;
-  /** When the customer wrote her last message, still unanswered. */
+  /** The instant (with its UTC offset) the customer wrote the last message, still unanswered. */
   at: string;
   /** Who: the customer card's name, else her WhatsApp name, else her number (masked to whoever does not see the customers' contact details). */
   display_name: string;
@@ -496,7 +496,7 @@ export interface NoticeOut {
 }
 
 export interface NoticesIn {
-  /** Only the customers who wrote from this instant on; empty = the last 24 hours. */
+  /** Only the customers who wrote from this instant on, ISO 8601 with its UTC offset; empty = the last 24 hours. */
   since?: string | null;
   /** How many, the newest first (1 to 100). */
   limit?: number;
@@ -579,7 +579,7 @@ export interface SetStatusIn {
   id?: string | null;
   /** The conversation's number (any format: +34 600 111 222, 600111222) or the name of the customer or of their WhatsApp profile, when the id is not known. */
   conversation?: string | null;
-  /** open, pending (waiting for the customer) or closed (done). */
+  /** open (still to be dealt with), pending (waiting for the customer) or closed (done). */
   status: 'open' | 'pending' | 'closed';
 }
 
@@ -602,7 +602,7 @@ export interface SummaryOut {
   open: number;
   /** Conversations with unread messages. */
   unread_conversations: number;
-  /** Open conversations whose last message is the customer's. */
+  /** Open conversations whose last message is the customer's, or that are marked as needing a person. */
   awaiting_reply: number;
 }
 
@@ -704,7 +704,7 @@ export interface TemplateOut {
   language: string;
   /** UTILITY, MARKETING or AUTHENTICATION. */
   category: 'UTILITY' | 'MARKETING' | 'AUTHENTICATION';
-  /** What Meta says of it (DRAFT: Meta never had it). */
+  /** What Meta says of it: APPROVED (can be sent), PENDING (in review), REJECTED, PAUSED or DISABLED (by Meta), DELETED, or DRAFT (Meta never had it). */
   status: 'DRAFT' | 'APPROVED' | 'PENDING' | 'REJECTED' | 'PAUSED' | 'DISABLED' | 'DELETED';
   /** Its header: none, TEXT, IMAGE, VIDEO or DOCUMENT (a file), or LOCATION (made in WhatsApp Manager). */
   header_format: '' | 'TEXT' | 'IMAGE' | 'VIDEO' | 'DOCUMENT' | 'LOCATION';
@@ -726,7 +726,7 @@ export interface TemplateOut {
   rejected_reason: string;
   /** Meta's id; empty while Meta never had it. */
   meta_id: string;
-  /** When erplora.com last reported it. */
+  /** The instant (with its UTC offset) erplora.com last reported it. */
   synced_at: string | null;
   /** An edit waiting to reach Meta; the template above is what Meta has. */
   draft: TemplateDraftOut | null;
@@ -827,60 +827,84 @@ export interface TemplateUpdateIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** Lists the people of the business a WhatsApp conversation can be assigned to, by part of their name. */
     'whatsapp_inbox.agent.list': { input: AgentListIn; output: AgentPage };
-    /** Connect the number Meta's window chose (erplora.com's door 11), with the window's one-time code; the business's row says it at once. */
+    /** Connects the business's WhatsApp number with the one-time code that Meta's connection window returned. Only that window, opened from Settings, gives the code, and it lasts 30 seconds. */
     'whatsapp_inbox.channel.connect': { input: ChannelConnectIn; output: ChannelConnectOut };
-    /** Disconnect the business's number (erplora.com's door 12). Its answer, whether there was a number or not, leaves the business without one at once; the month's figures and the conversations stay. */
+    /** Disconnects the business's WhatsApp number: the inbox neither receives nor sends until one is connected again. The month's figures and the conversations stay. */
     'whatsapp_inbox.channel.disconnect': { input: Record<string, never>; output: ChannelDisconnectOut };
+    /** The business's WhatsApp number: whether it is connected, not connected or has to be reconnected, the number and the name WhatsApp shows for it. */
     'whatsapp_inbox.channel.get': { input: Record<string, never>; output: ChannelOut };
-    /** What Settings opens Meta's window with (erplora.com's door 10), and why it cannot be opened yet. */
+    /** What the connection window of Meta opens with, and the reason when the number cannot be connected yet. */
     'whatsapp_inbox.channel.prepare': { input: Record<string, never>; output: ChannelPrepareOut };
+    /** Assigns a WhatsApp conversation to a person of the team, to the caller (assignee me) or to nobody. Only managers assign somebody else or take it from somebody; with only_if_unassigned it is never taken from anybody. */
     'whatsapp_inbox.conversation.assign': { input: AssignIn; output: ConversationOut };
     /** Each conversation somebody else assigned to the caller since ``data.since``, by the instant it was assigned: the device tells each (conversation, instant) once, so assigned to them again is told again. */
     'whatsapp_inbox.conversation.assigned_notices': { input: AssignedNoticesIn; output: AssignedNoticesOut };
+    /** The live WhatsApp conversation of an exact international number (+34600111222), or none. A number not in international format matches nobody. By a name or a number written any way, use whatsapp_inbox.conversation.detail. */
     'whatsapp_inbox.conversation.by_phone': { input: ByPhoneIn; output: ByPhoneOut };
     'whatsapp_inbox.conversation.count_assigned': { input: Record<string, never>; output: AssignedCountOut };
+    /** How many WhatsApp customers wait for an answer from the business: the open conversations that nobody has answered. Those are the ones whose last message is the customer's, or that are marked as needing a person. */
     'whatsapp_inbox.conversation.count_awaiting_reply': { input: Record<string, never>; output: AwaitingCountOut };
-    /** A conversation by its ``id`` or by its number or customer's name (``conversation``); the id wins. */
+    /** One WhatsApp conversation, by its id, its number or the customer's name: its customer card, who has it and its status. It also says whether a free text can be sent now (within 24 hours of the customer's last message) or only an approved template, and whether the business's number can send at all. What was written is in whatsapp_inbox.message.list. */
     'whatsapp_inbox.conversation.detail': { input: ConversationRefIn; output: ConversationDetailOut };
-    /** A conversation by its ``id`` or by its number or customer's name (``conversation``); the id wins. */
+    /** Erases all the WhatsApp data of a number at the person's request (GDPR), here and at erplora.com. The number, the name and every text, attachment and note of the conversation go. It cannot be undone; if they write again, a new conversation starts. */
     'whatsapp_inbox.conversation.erase': { input: ConversationRefIn; output: ErasedOut };
-    /** A conversation by its ``id`` or by its number or customer's name (``conversation``); the id wins. */
+    /** Marks an open WhatsApp conversation as needing a person, when an automatic answer could not answer the customer. The mark goes when somebody of the business answers or changes its status. A pending or closed conversation is left as it is. */
     'whatsapp_inbox.conversation.flag': { input: ConversationRefIn; output: FlaggedOut };
+    /** Joins a WhatsApp conversation to a customer card, creates the card from its WhatsApp name and number, or takes the card off. An existing card goes by its id or by its name, phone or email. */
     'whatsapp_inbox.conversation.link_customer': { input: LinkCustomerIn; output: ConversationOut };
+    /** Lists the business's WhatsApp conversations, latest activity first, by the customer's name or the number written any way. It filters by status, by who has it (me, none or a person), by unread and by the customers who wait for an answer. */
     'whatsapp_inbox.conversation.list': { input: ConversationListIn; output: ConversationPage };
-    /** A conversation by its ``id`` or by its number or customer's name (``conversation``); the id wins. */
+    /** Marks a WhatsApp conversation as read: its unread counter goes back to zero. */
     'whatsapp_inbox.conversation.mark_read': { input: ConversationRefIn; output: ConversationOut };
-    /** Each conversation waiting for an answer whose customer wrote since ``data.since``, by her last message, that the caller hears (``hears_new_messages``): the device tells each (conversation, message instant) once, so a customer writing again is told again. */
+    /** The WhatsApp customers who wrote since a moment and still wait for an answer, the newest first. Only those of the conversations nobody has and of the caller's own. It is what a device's notices are made of; without since, the last 24 hours. */
     'whatsapp_inbox.conversation.notices': { input: NoticesIn; output: NoticesOut };
-    /** A conversation by its ``id`` or by its number or customer's name (``conversation``); the id wins. */
+    /** Lets the automatic reply answer again in a WhatsApp conversation where it is paused because a person of the team wrote in it or has it. It answers from the customer's next message on. */
     'whatsapp_inbox.conversation.resume_auto_reply': { input: ConversationRefIn; output: ConversationOut };
+    /** Marks a WhatsApp conversation open, pending (waiting for the customer) or closed (done). A new message from the customer opens it again. Any change takes off the mark of needing a person, and closing it ends the pause of the automatic reply. */
     'whatsapp_inbox.conversation.set_status': { input: SetStatusIn; output: ConversationOut };
+    /** How the WhatsApp inbox stands, in figures: the open ones, those with unread messages and those that wait for an answer from the business. */
     'whatsapp_inbox.conversation.summary': { input: Record<string, never>; output: SummaryOut };
+    /** One WhatsApp message by its id, with what is needed to answer it: what it says, who said it and when, and whether anything can be sent now. It also gives the conversation's exact number, what to call the customer, the options the business last offered, which this message may be answering, and what both said in the 24 hours before. The times in those texts are the business's wall clock. */
     'whatsapp_inbox.message.get': { input: MessageRefIn; output: MessageGetOut };
+    /** The messages of a WhatsApp conversation, newest first: who said what and when, the attachments, and whether each one sent was delivered and read. The conversation goes by its id, its number or the customer's name. */
     'whatsapp_inbox.message.list': { input: MessageListIn; output: MessagePage };
+    /** Tells a customer something by WhatsApp, such as a booking confirmed, only if that exact international number already has a live conversation. It never starts a new one. Within 24 hours of the customer's last message the text goes as it is; later, the approved template given. To answer or to write first to somebody, use whatsapp_inbox.message.send. */
     'whatsapp_inbox.message.notify': { input: NotifyIn; output: MessageOut };
+    /** Sends again a WhatsApp message that has not left (queued or sending), with the same key: the customer never gets it twice. One that failed is not sent again: a new one is written. */
     'whatsapp_inbox.message.retry': { input: MessageRefIn; output: MessageOut };
-    /** Sends a WhatsApp message to a customer: free text only within 24 hours of the customer's last message, otherwise an approved template with its variables; marketing templates only to customers who consented. client_message_id is new for each message and the same on a retry: it really goes out, once. */
+    /** Sends a WhatsApp message to a customer, in a conversation or to a number: free text only within 24 hours of their last message, otherwise a template. The template is an approved one, with its variables; marketing ones go only to customers who consented. client_message_id is new for each message and the same on a retry, so it goes out once. It really goes out. The answer says queued: whether it was delivered and read is in whatsapp_inbox.message.list. */
     'whatsapp_inbox.message.send': { input: SendIn; output: MessageOut };
+    /** Leaves an internal note on a WhatsApp conversation for the team; the customer never sees it. */
     'whatsapp_inbox.note.add': { input: NoteAddIn; output: NoteOut };
+    /** Deletes an internal note of a WhatsApp conversation: one's own, or anybody's for a manager. */
     'whatsapp_inbox.note.delete': { input: NoteRefIn; output: NoteDeletedOut };
+    /** The internal notes the team wrote on a WhatsApp conversation, newest first. */
     'whatsapp_inbox.note.list': { input: NoteListIn; output: NotePage };
-    /** A yes makes the change now, as the agent, which then tells the customer in the worker, never in the request of whoever answers (the reaction to ``whatsapp_inbox.proposal.closed``); a no changes nothing and leaves the conversation to the team. */
+    /** Says yes or no to a cancellation a customer asked for by WhatsApp that waits for the team. A yes makes it at once, as the agent, and the customer is then told; it takes the right to make that change oneself. A no changes nothing and leaves the conversation to the team. One already answered, or whose time ran out, is refused. */
     'whatsapp_inbox.proposal.answer': { input: ProposalAnswerIn; output: ProposalAnsweredOut };
+    /** Lists the cancellations the customer of a WhatsApp conversation asked for that wait for the team's yes, the oldest first. Each says what it does, whose booking it is and for when, until when it waits and whether the caller may say yes with whatsapp_inbox.proposal.answer. */
     'whatsapp_inbox.proposal.list': { input: ProposalListIn; output: ProposalsOut };
+    /** The WhatsApp inbox's settings: whether each message a person writes goes signed with their name, and whether the agent answers the customers by itself. The signature is the first line of the message. */
     'whatsapp_inbox.settings.get': { input: Record<string, never>; output: SettingsOut };
+    /** Turns on or off the signature of the WhatsApp messages people write: the name of whoever writes, on the first line. Automatic answers and templates are never signed. */
     'whatsapp_inbox.settings.update': { input: SettingsUpdateIn; output: SettingsOut };
-    /** Creates a WhatsApp message template (name, language, utility or marketing, header, text with {{1}}… and an example of each, footer, buttons) and sends it to Meta for review. submit_key is new for each save and the same on a retry: it is registered once. */
+    /** Creates a WhatsApp message template and sends it to Meta for review: it can be sent once Meta approves it. It has a name, a language, a category (utility or marketing), a header, a text with {{1}}… and an example of each, a footer and buttons. submit_key is new for each save and the same on a retry: it is registered once. */
     'whatsapp_inbox.template.create': { input: TemplateCreateIn; output: TemplateOut };
+    /** Deletes a WhatsApp template here and at Meta, in that language only. It cannot be undone: a new template takes days to be approved again. */
     'whatsapp_inbox.template.delete': { input: TemplateRefIn; output: TemplateOut };
+    /** One WhatsApp template by its id, with its text, header, footer, buttons, variables and what Meta said of it. */
     'whatsapp_inbox.template.detail': { input: TemplateRefIn; output: TemplateOut };
+    /** Lists the business's WhatsApp message templates with their state at Meta, their text and how many variables they take, by part of their name. Only the APPROVED ones can be sent. */
     'whatsapp_inbox.template.list': { input: TemplateListIn; output: TemplatePage };
+    /** Sends again to Meta a template that did not reach it, or a deletion it has not confirmed. It is never registered twice. */
     'whatsapp_inbox.template.retry': { input: TemplateRefIn; output: TemplateOut };
+    /** Changes a WhatsApp template, except its name and language, and sends it to Meta for review again. Until Meta takes the change, the approved one is still the one sent. It cannot be changed while Meta reviews it, and its category only changes when Meta rejected it. */
     'whatsapp_inbox.template.update': { input: TemplateUpdateIn; output: TemplateOut };
-    /** F29, F33: a header's file as its upload answered it. */
+    /** The file of a template's header, by the id its upload answered: its name, its type and its size. */
     'whatsapp_inbox.template_sample.detail': { input: TemplateSampleRefIn; output: TemplateSampleOut };
-    /** Keeps the file of a WhatsApp template's header (a JPEG or PNG photo up to 5 MB, an MP4 video up to 16 MB or a PDF up to 25 MB) and answers its id, to give as header_sample when creating or changing the template: Meta reviews the template with it. */
+    /** Keeps the file of a WhatsApp template's header and answers its id, to give as header_sample when creating or changing the template. It takes a JPEG or PNG photo up to 5 MB, an MP4 video up to 16 MB or a PDF up to 25 MB. Meta reviews the template with it. */
     'whatsapp_inbox.template_sample.upload': { input: TemplateSampleUploadIn; output: TemplateSampleOut };
   }
 }

@@ -240,7 +240,7 @@ export interface DraftPage {
 }
 
 export interface DraftRefIn {
-  /** The draft. */
+  /** The draft's id. */
   id: string;
 }
 
@@ -298,7 +298,7 @@ export interface DraftSaveIn {
   subject?: string;
   /** What it says. */
   text?: string;
-  /** The files it already carries that stay; the others are taken off. */
+  /** The ids of the files it already carries that stay; the others are taken off. */
   kept_files?: string[];
   /** Files added now; 25 MB at most with those that stay. */
   attachments?: AttachmentIn[];
@@ -307,16 +307,16 @@ export interface DraftSaveIn {
 }
 
 export interface DraftScheduleIn {
-  /** The draft. */
+  /** The draft's id. */
   id: string;
   /** The version the person sees: one changed since is not sent. */
   version: number;
-  /** When it leaves: an instant to come, with its time zone. */
+  /** When it leaves: an instant to come, in ISO 8601 with its time zone. */
   send_at: string;
 }
 
 export interface DraftSendIn {
-  /** The draft. */
+  /** The draft's id. */
   id: string;
   /** The version the person sees: one changed since is not sent. */
   version: number;
@@ -340,7 +340,7 @@ export interface DraftSentOut {
 export interface EmailAccountAccessIn {
   /** The account's id. */
   account_id: string;
-  /** Every person of the team who sees it; whoever connected it always does. */
+  /** The ids of every person of the team who sees it; whoever connected it always does. */
   people: string[];
 }
 
@@ -568,7 +568,7 @@ export interface FailedNoticesOut {
 }
 
 export interface ForConversationIn {
-  /** The conversation. */
+  /** The conversation's id. */
   conversation_id: string;
 }
 
@@ -704,9 +704,9 @@ export interface MessageRefIn {
 export interface MicrosoftConnectIn {
   /** The state the sign-in left, as Microsoft gave it back. */
   state: string;
-  /** Microsoft's code. */
+  /** Microsoft's authorization code, when the sign-in went through. */
   code?: string | null;
-  /** Microsoft's refusal. */
+  /** Microsoft's refusal, when the sign-in did not go through. */
   error?: string | null;
   /** Microsoft's words for its refusal. */
   error_description?: string | null;
@@ -925,21 +925,33 @@ export interface UnreadFiguresOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** Connects a mailbox to the inbox with its password, once its servers take it: its last 30 days are read first. Servers left out are found as email_inbox.account.discover finds them, and whoever connects it sees it. An address already connected is refused, and so is a Microsoft mailbox, which is connected by signing in with Microsoft. */
     'email_inbox.account.connect': { input: EmailAccountConnectIn; output: EmailAccountConnectOut };
     /** No input: the accounts whose server no longer takes their password. */
     'email_inbox.account.count_rejected': { input: Record<string, never>; output: EmailAccountCountOut };
     /** The Microsoft accounts whose permission stopped working: they wait to be signed in with Microsoft again. */
     'email_inbox.account.count_signed_out': { input: Record<string, never>; output: EmailAccountCountOut };
+    /** Disconnects an email account: its conversations, notes and pending emails are deleted from the Hub for good. Its mail stays in its mailbox, untouched. */
     'email_inbox.account.disconnect': { input: EmailAccountRefIn; output: EmailAccountRefOut };
+    /** Finds the incoming (IMAP) and outgoing (SMTP) servers of an email address before connecting it, as mail programs do; it keeps nothing. It also says whether the address is at Google (it needs an app password) or at Microsoft (it is connected by signing in with Microsoft, never with a password). Servers not found are written by hand. */
     'email_inbox.account.discover': { input: EmailAccountDiscoverIn; output: EmailAccountDiscoverOut };
+    /** Lists the business's email accounts the caller has access to, each with its unread conversations and its state. The state says whether it is connected, reading its last 30 days, has its password refused by its server or gets no answer from it. With settings, every account of the business, with who sees it and its servers (only for who configures the inbox). */
     'email_inbox.account.list': { input: EmailAccountListIn; output: EmailAccountListOut };
+    /** Finishes signing in with Microsoft with what Microsoft's page gave back: the mailbox is connected or signed in to again. The mailbox is opened first: a sign-in whose account cannot open it, one older than ten minutes or one started in another session is refused. A new mailbox has its last 30 days read first. */
     'email_inbox.account.microsoft_connect': { input: MicrosoftConnectIn; output: MicrosoftConnectOut };
+    /** Starts signing in with Microsoft to connect a Microsoft mailbox, or to sign in again to one already connected. It answers Microsoft's page, where the mailbox's owner signs in and gives permission, and the page where an administrator approves ERPlora for their organization. email_inbox.account.microsoft_connect finishes it, within ten minutes and from the same session. */
     'email_inbox.account.microsoft_sign_in': { input: MicrosoftSignInIn; output: MicrosoftSignInOut };
+    /** Reads now the email accounts of the caller whose next reading was still to come, instead of at their time. Opening the inbox calls it; an account being read already is left as it is. */
     'email_inbox.account.refresh': { input: Record<string, never>; output: RefreshOut };
+    /** Chooses who of the team sees an email account: everyone listed sees it and its conversations. Whoever is left out stops seeing it at once; whoever connected it always sees it. */
     'email_inbox.account.set_access': { input: EmailAccountAccessIn; output: EmailAccountAccessOut };
+    /** Corrects the password or the servers of a connected mailbox: they are tried first, and it is read again within the minute. A Microsoft mailbox is refused: it is signed in to again with Microsoft instead. */
     'email_inbox.account.update': { input: EmailAccountUpdateIn; output: EmailAccountConnectOut };
+    /** Lists who of the team has access to an email account: the people a conversation of it can be assigned to. Without an account, the whole team, to choose who sees one (only for who configures the inbox). Searchable by name. */
     'email_inbox.agent.list': { input: EmailAgentListIn; output: EmailAgentPage };
+    /** Opens a file of an email of a conversation: its name, its type and its content in base64. It is brought from the mailbox, read-only and without marking the email read, or from the Hub's own copy while an email sent from the Hub is not in the mailbox yet. */
     'email_inbox.attachment.fetch': { input: AttachmentFetchIn; output: AttachmentOut };
+    /** Assigns an email conversation to a person of the team with access to its account, to the caller or to nobody. Without the permission to assign, one only takes a free conversation or lets one's own go; with only_if_unassigned it is refused instead of taken from somebody else. */
     'email_inbox.conversation.assign': { input: AssignIn; output: ConversationOut };
     /** Each conversation somebody else assigned to the caller since ``data.since``, by the instant it was assigned: the device tells each (conversation, instant) once, so assigned to them again is told again. */
     'email_inbox.conversation.assigned_notices': { input: NoticesIn; output: NoticesOut };
@@ -947,43 +959,56 @@ declare module '@erplora/ui/sdk' {
     'email_inbox.conversation.count_awaiting_reply': { input: Record<string, never>; output: AwaitingCountOut };
     /** One email conversation, named by its id, its contact, its customer card or its subject: its account, its customer card, who has it, its status and its view. */
     'email_inbox.conversation.detail': { input: ConversationRefIn; output: ConversationOut };
+    /** Joins an email conversation to a customer card, found by its id or by its name, phone or email, or takes it off. With create, it makes the card from the sender's name and address and joins it. */
     'email_inbox.conversation.link_customer': { input: LinkCustomerIn; output: ConversationOut };
-    /** Lists the email conversations of the accounts one has access to, latest activity first: by account and view (important or other), searched by contact, subject or text, filtered by status, assignment, unread, customer card, awaiting a reply or received since a day. */
+    /** Lists the email conversations of the accounts one has access to, latest activity first, by account and view. Searchable by contact, subject or text, and filtered by status, assignment, unread, customer card, awaiting a reply or received since a day. Each page also brings the unread conversations of every account, per view. */
     'email_inbox.conversation.list': { input: ConversationListIn; output: ConversationPage };
-    /** A conversation by its ``id`` or as a person names it (``conversation``); the id wins. */
+    /** Clears the unread emails of an email conversation for the whole team, as read. The mailbox does not change. */
     'email_inbox.conversation.mark_read': { input: ConversationRefIn; output: ConversationOut };
+    /** Moves an email conversation to important or other. With always, the sender's next emails to that account go to the same view. The mailbox does not change. */
     'email_inbox.conversation.move': { input: MoveIn; output: ConversationOut };
     /** Each conversation waiting for an answer whose customer's last email reached the Hub since ``data.since`` (read late, its own date may be older), that the caller hears: the device tells each (conversation, email instant) once, so writing again is told again. */
     'email_inbox.conversation.notices': { input: NoticesIn; output: NoticesOut };
+    /** Marks an email conversation open, pending (until the other side answers) or closed (done). A new email from the other side opens it again. */
     'email_inbox.conversation.set_status': { input: SetStatusIn; output: ConversationOut };
+    /** Takes back an email on its way or scheduled: it is a draft again, to change it or send it again. One that already left is refused. A scheduled reply stays scheduled while another reply of its conversation is being written or on its way. */
     'email_inbox.draft.cancel_send': { input: DraftRefIn; output: DraftOut };
     'email_inbox.draft.count_failed': { input: Record<string, never>; output: FailedCountOut };
+    /** Throws away one of the caller's drafts for good. One on its way or scheduled is refused until it is taken back. */
     'email_inbox.draft.discard': { input: DraftRefIn; output: DraftRefIn };
     /** Each of the caller's scheduled emails that was to leave since ``data.since`` and could not: the device tells each (email, time it was to leave) once, so one scheduled again that fails again is told again. */
     'email_inbox.draft.failed_notices': { input: NoticesIn; output: FailedNoticesOut };
+    /** Reads what is being written in an email conversation: the reply in progress, whoever writes it, and its scheduled emails. It also brings who a reply goes to unless it names other recipients. */
     'email_inbox.draft.for_conversation': { input: ForConversationIn; output: ForConversationOut };
+    /** Reads a draft back, with its recipients, its text and its files, to go on writing it or to see a scheduled email. Only one the caller reaches: a reply of an account they have access to, a new email of their own or a scheduled one left without its author. */
     'email_inbox.draft.get': { input: DraftRefIn; output: DraftOut };
+    /** Lists the caller's drafts, latest saved first, or with scheduled their scheduled emails, the soonest first. The scheduled ones also bring those not sent whose author is gone or no longer reaches its account. Searchable by subject and text, and by address for whoever sees the customers' contact details. */
     'email_inbox.draft.list': { input: DraftListIn; output: DraftPage };
+    /** Saves a draft as it is written: a reply in a conversation or a new email, also a forward, with its files. The first save of a send_key creates it; each later one starts from the version it read, and one changed since is refused instead of written over. Only its author changes it, and only while it is a draft. */
     'email_inbox.draft.save': { input: DraftSaveIn; output: DraftOut };
-    /** Leave the draft (or a scheduled one, or one not sent) to go at ``data.send_at``, checked as any email first; it no longer counts as its conversation's reply. A time to come only. */
+    /** Schedules a draft, a scheduled email or one not sent to leave at a time to come, checked first as any email. It no longer counts as its conversation's reply in progress; a version changed since is refused. */
     'email_inbox.draft.schedule': { input: DraftScheduleIn; output: DraftOut };
+    /** Sends one of the caller's drafts with ten seconds to take it back: it leaves when they are over. It is checked as any email first, and a version changed since is refused. Within those seconds email_inbox.draft.cancel_send takes it back, and email_inbox.draft.send_now sends it at once. */
     'email_inbox.draft.send': { input: DraftSendIn; output: DraftSentOut };
-    /** Into the sending queue now, the send of ``data.version``, or a scheduled one at once; one on its way that cannot leave is a draft again, and the answer says why, once (a scheduled one stays as it was). A send that is no longer the current one (taken back, sent again, scheduled or moved since) is left as it is, with nothing to say. */
+    /** Puts an email on its way, or a scheduled one, into the sending queue now, without waiting for its time. If it cannot leave, the answer says why: one on its way is a draft again, a scheduled one stays as it was. A send whose version is no longer the current one (taken back, sent again, scheduled or moved since) is left as it is. */
     'email_inbox.draft.send_now': { input: DraftSendIn; output: LeftOut };
-    /** Somebody else's reply being written, or a scheduled email whose author is gone or no longer reaches its account (which keeps its state and its time), becomes the caller's. */
+    /** Takes a draft over for the caller: somebody else's reply being written, or a scheduled email left without its author. A scheduled email whose author is gone or no longer reaches its account keeps its state and its time. */
     'email_inbox.draft.take': { input: DraftRefIn; output: DraftOut };
-    /** The emails of an email conversation (named by its id, contact or subject), newest first: who sent each one, to whom and when, its text, its files, and whether each one sent from the Hub went out. */
+    /** Lists the emails of an email conversation, named by its id, contact or subject, newest first. Each one brings who sent it, to whom and when, its text, its files and, for one sent from the Hub, whether it went out. */
     'email_inbox.message.list': { input: MessageListIn; output: MessagePage };
-    /** «Undo» of moving it: back in the conversation it came from, which must be of its account. */
+    /** Undoes moving an email to a new conversation: it goes back to the one it came from, of its same account. The conversation it leaves goes out of the inbox once it has no emails left. */
     'email_inbox.message.move_back': { input: MoveBackIn; output: MovedOut };
-    /** The card of its other side is locked first, as the reading of a mailbox locks it before its emails and their conversations: neither waits for the other. */
+    /** Moves an email out of its conversation into a new one of the same account, for another matter in the same thread. The new conversation is open and unassigned, with the email's sender, subject and customer card. The only email of a conversation is refused, and the mailbox does not change. */
     'email_inbox.message.move_to_new': { input: MessageRefIn; output: MovedOut };
     /** Sends again an email sent from the Hub that did not leave: it goes back to the queue. One that left, or that did not start in the Hub, is refused. */
     'email_inbox.message.retry': { input: RetryIn; output: SentOut };
-    /** Sends an email from one of the business's accounts: a reply in a conversation (conversation_id) or a new email (account_id, with its recipients and subject), with its files. It really goes out, once per send_key: the same key on a retry never sends twice. */
+    /** Sends an email from one of the business's accounts: a reply in a conversation or a new email, with its files. A reply gives conversation_id; a new email gives account_id, its recipients and its subject, and starts a conversation of its own. It really goes out, once per send_key: the same key on a retry never sends twice. */
     'email_inbox.message.send': { input: SendIn; output: SentOut };
+    /** Leaves an internal note on an email conversation for the team; the other side never sees it. */
     'email_inbox.note.add': { input: NoteAddIn; output: NoteOut };
+    /** Deletes an internal note of an email conversation: the caller's own, or anybody's for whoever may assign. */
     'email_inbox.note.delete': { input: NoteRefIn; output: NoteDeletedOut };
+    /** Lists the internal notes of an email conversation, newest first: what the team wrote about it. */
     'email_inbox.note.list': { input: NoteListIn; output: NotePage };
   }
 }
