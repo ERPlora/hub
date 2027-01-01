@@ -1,10 +1,8 @@
 """The catalogue of operations (``base.operations_catalog``): what each file says, from the operations' own contracts."""
 
 import json
-from pathlib import Path
 
 import pytest
-from django.conf import settings
 from django.utils.functional import lazy
 from django.utils.translation import get_language, override
 from live.operations import Operation, registry
@@ -78,18 +76,6 @@ def test_what_the_server_makes_is_only_in_the_output(catalog):
     made = {"id", "number"}
     assert made <= set(op["output"]["properties"])
     assert not made & set(op["input"]["properties"])
-
-
-def test_every_route_the_browser_calls_is_in_the_catalogue(catalog):
-    known = json.loads((Path(settings.BASE_DIR) / "frontend/generated/operations.json").read_text())
-    ours = {name: op["route"] for ops in catalog.values() for name, op in ops.items() if "route" in op}
-    assert {name: (route, ours.get(name)) for name, route in known.items() if ours.get(name) != route} == {}
-
-
-def test_the_browser_can_call_every_operation_with_a_route(catalog):
-    known = json.loads((Path(settings.BASE_DIR) / "frontend/generated/operations.json").read_text())
-    routed = {name for file, ops in catalog.items() if file != INDEX for name, op in ops.items() if op["route"]}
-    assert routed - set(known) == set()
 
 
 def test_an_operation_without_a_route_says_so(monkeypatch):

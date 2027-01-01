@@ -1,8 +1,8 @@
-"""The assistant's cards of the writes on a person's way in and on the roles of a business, when the person or the role
-is said in words (BASE-F78, BASE-F137, BASE-F128 to BASE-F130, BASE-F97): «quítale el PIN a Luis» shows «Persona: Luis
-Gómez», the one the write will find, never only the words. Words that fit several, or none, draw no card and the model
-hears it and asks which one; the yes acts only on what the card showed. Whoever may do the write sees the card, and
-whoever may not is never told who or which role the words name."""
+"""The assistant's cards of the writes on the roles of a business, when the person or the role is said in words
+(BASE-F128 to BASE-F130, BASE-F97): «dale a Luis el rol Cajero» shows «Persona: Luis Gómez», the one the write will find,
+never only the words. Words that fit several, or none, draw no card and the model hears it and asks which one; the yes
+acts only on what the card showed. Whoever may do the write sees the card, and whoever may not is never told who or
+which role the words name. A person's PIN and badge are never taken away from the chat (BASE-F98): nobody gets a card."""
 
 import pytest
 from live.context import OperationContext
@@ -54,8 +54,6 @@ def card_of(person: OperationContext, write: str, arguments: dict) -> list[tuple
 
 #: Each write with a person or a role said in words, and what its card says of them: the one it finds, in full.
 FOUND = [
-    ("base.person.pin_remove", {"person": "luis"}, [("Persona", "Luis Gómez")]),
-    ("base.person.badge_remove", {"person": "luis"}, [("Persona", "Luis Gómez")]),
     ("base.role.update", {"role": "cajero", "name": "Caja"}, [("Rol", "Cajero"), ("Nombre", "Caja")]),
     ("base.role.delete", {"role": "de tarde"}, [("Rol", "Cajero de tarde")]),
     ("base.role.assign", {"person": "luis", "role": "cajero"}, [("Persona", "Luis Gómez"), ("Rol", "Cajero")]),
@@ -63,14 +61,10 @@ FOUND = [
 
 #: What a person says that several people or roles fit (two Anas, «caj»), or none, and the refusal the model hears.
 NOT_ONE = [
-    ("base.person.pin_remove", {"person": "ana"}, "base.person_ambiguous"),
-    ("base.person.badge_remove", {"person": "ana"}, "base.person_ambiguous"),
     ("base.role.update", {"role": "caj", "name": "Caja"}, "base.role_ambiguous"),
     ("base.role.delete", {"role": "caj"}, "base.role_ambiguous"),
     ("base.role.assign", {"person": "ana", "role": "cajero"}, "base.person_ambiguous"),
     ("base.role.assign", {"person": "luis", "role": "caj"}, "base.role_ambiguous"),
-    ("base.person.pin_remove", {"person": "marta"}, "base.person_not_found"),
-    ("base.person.badge_remove", {"person": "marta"}, "base.person_not_found"),
     ("base.role.update", {"role": "camarero", "name": "Caja"}, "base.role_not_found"),
     ("base.role.delete", {"role": "camarero"}, "base.role_not_found"),
     ("base.role.assign", {"person": "marta", "role": "cajero"}, "base.person_not_found"),
@@ -88,12 +82,13 @@ def test_words_that_fit_several_or_none_draw_no_card_and_the_model_hears_it(olga
     no_card_but_the_model_hears(turn_as(asking(olga), call(write, arguments)), code)
 
 
-def test_the_yes_takes_the_pin_and_the_badge_of_the_person_its_cards_showed(olga):
-    for write in ("base.person.pin_remove", "base.person.badge_remove"):
-        done = yes_to_its_card(asking(olga), write, {"person": "luis"})
-        assert [row["outcome"] for row in done["executed"]] == ["ok"]
+@pytest.mark.parametrize("write", ["base.person.pin_remove", "base.person.badge_remove"])
+def test_a_pin_or_a_badge_is_never_taken_away_from_the_chat_not_even_by_the_owner(olga, write):
+    plan = turn_as(asking(olga), call(write, {"person": "luis"}))
 
-    assert Credential.objects.filter(username="saas:6", pin_hash="", badge_digest="").exists()
+    assert (plan["confirm"], plan["pending"]) == (None, [])
+    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("refused", "not_available")]
+    assert Credential.objects.filter(username="saas:6", pin_hash="kept", badge_digest="kept").exists()
 
 
 def test_the_yes_gives_the_role_its_card_showed_to_the_person_it_showed(olga):
@@ -127,15 +122,8 @@ def test_whoever_only_manages_roles_sees_the_person_and_the_role_said(olga, make
     manager = with_a_role_that_only(make_user, "base.manage_roles")
 
     assert card_of(manager, "base.role.assign", {"person": "luis", "role": "cajero"}) == FOUND[-1][2]
-    assert card_of(manager, "base.role.update", {"role": "cajero", "name": "Caja"}) == FOUND[2][2]
-    assert card_of(manager, "base.role.delete", {"role": "de tarde"}) == FOUND[3][2]
-
-
-def test_whoever_only_runs_the_business_sees_the_person_whose_way_in_goes(olga, make_user):
-    manager = with_a_role_that_only(make_user, "base.administer_hub")
-
-    assert card_of(manager, "base.person.pin_remove", {"person": "luis"}) == FOUND[0][2]
-    assert card_of(manager, "base.person.badge_remove", {"person": "luis"}) == FOUND[1][2]
+    assert card_of(manager, "base.role.update", {"role": "cajero", "name": "Caja"}) == FOUND[0][2]
+    assert card_of(manager, "base.role.delete", {"role": "de tarde"}) == FOUND[1][2]
 
 
 @pytest.mark.parametrize("write, arguments, _", FOUND)

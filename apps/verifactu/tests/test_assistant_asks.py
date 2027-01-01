@@ -1,4 +1,4 @@
-"""What layer 1 of the assistant's QA says of VeriFactu: its thirty-one tools, what an employee is never offered, and
+"""What layer 1 of the assistant's QA says of VeriFactu: its tools, what an employee is never offered, and
 that the requests of the real-model QA, in the owner's and the employee's own words, are offered their existing
 operation on the record already there.
 
@@ -119,12 +119,12 @@ OWN_WORDS = [
     ("verifactu.test_invoice.create", "Begoña quiere ver si funciona todo con la prueba de un euro"),
     ("verifactu.config.go_live", "la asesora dice que ya podemos remitir de verdad a Hacienda"),
     ("verifactu.config.back_to_testing", "vuelve VeriFactu a pruebas hasta que la asesoría dé el visto bueno"),
-    ("verifactu.certificate.remove", "la asesora dice que ya no usamos la firma digital que subimos: elimínala"),
 ]
 #: What takes a secret, a document or the platform's word, never a tool of the chat: the own certificate and the signed
 #: authorisation go on the screen, the account's photo and the deployment's environment are the system's.
 NOT_TOOLS = {
     "verifactu.certificate.upload",
+    "verifactu.certificate.remove",
     "verifactu.representation.submit",
     "verifactu.config.sync",
     "verifactu.config.follow_deployment",
@@ -167,12 +167,12 @@ def test_verifactu_is_listed_so_layer_1_sweeps_every_ask_of_it():
     assert "verifactu" in settings.LIVE_ASSISTANT_ASKS_REQUIRED
 
 
-def test_verifactu_offers_its_thirty_tools():
-    """VeriFactu's tools are its thirty operations (``AI``, never ``INTERNAL``): a silent drop of a tool fails. What
-    takes a secret or is the system's is none."""
+def test_verifactu_offers_its_tools():
+    """VeriFactu's tools are its twenty-nine operations (``AI``, never ``INTERNAL``): a silent drop of a tool fails.
+    What takes or removes a secret or is the system's is none."""
     tools = verifactu_tools()
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)
-    assert len(tools) == 30
+    assert len(tools) == 29
     assert {name for name, _ in REPORTED} <= set(tools)
     assert NOT_TOOLS <= set(registry)  # positive control: they are operations, only not tools
     assert NOT_TOOLS.isdisjoint(tools)
@@ -256,7 +256,6 @@ test_a_request_in_the_persons_own_words_reaches_its_tool_by_its_asks = in_hubs(o
 OWN_WORDS_EN = [
     ("verifactu.aeat.query", "refresh what they hold of ours for October"),
     ("verifactu.aeat_record.list", "per the last pull, what do they have on file for us?"),
-    ("verifactu.certificate.remove", "what we uploaded of our own to sign with has to go"),
     ("verifactu.chain.recover_from_aeat", "we restored the backup: rebuild it from their last entry"),
     ("verifactu.chain.recover_manual", "we used another tool before: carry on from the previous one"),
     ("verifactu.chain.status", "what sequence are we on and what's the current fingerprint?"),

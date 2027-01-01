@@ -1,12 +1,16 @@
 """The routes of the catalogue of operations (``base/api_operations.py``), mounted on the hub's API."""
 
-import pytest
+import uuid
 
-from base import api_operations
+import pytest
+from django.utils import timezone
+
+from base import access, api_operations
+from base.models.access import TrustedDevice
 from base.operations_catalog import write_catalog
 from base.operations_search_index import write_index
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
-from base.tests.routes import bound_routes, published_routes, spa_routes
+from base.tests.routes import bound_routes, published_routes
 
 __all__ = ["in_business_a"]
 
@@ -23,9 +27,8 @@ OPERATION_ROUTES = {
 }
 
 
-def test_its_routes_call_the_operations_and_the_spa_knows_them():
+def test_its_routes_call_the_operations():
     assert bound_routes(api_operations.router) == OPERATION_ROUTES
-    assert spa_routes("base.operation.") == OPERATION_ROUTES
 
 
 @HUB_DB
@@ -106,12 +109,15 @@ def test_an_employee_reads_what_their_role_reaches_and_a_stranger_nothing(client
 
 @HUB_DB
 def test_an_owner_reads_what_a_dangerous_write_will_do_over_http_and_why_it_cannot_be_read(client, make_user):
-    make_user("saas:3", host=A.key, role="hub_employee", first_name="Eva", email="eva@example.com")
+    device = TrustedDevice.objects.create(token_digest=access.token_digest("till"), last_entry_at=timezone.now())
     client.force_login(make_user("ana", host=A.key, role="hub_owner"))
-    asked = '/api/operations/preview?operation=base.person.pin_remove&input={"person":"saas:%s"}'
+    asked = '/api/operations/preview?operation=base.device.remove&input={"id":"%s"}'
 
-    previewed = client.get(asked % 3, HTTP_HOST=HOST).json()
-    missing = client.get(asked % 9, HTTP_HOST=HOST)
+    previewed = client.get(asked % device.pk, HTTP_HOST=HOST).json()
+    missing = client.get(asked % uuid.uuid4(), HTTP_HOST=HOST)
 
-    assert [(field["name"], field["value"]) for field in previewed["preview"]] == [("email", "eva@example.com")]
-    assert (missing.status_code, missing.json()["error"]["code"]) == (409, "base.person_not_found")
+    assert [field["name"] for field in previewed["preview"]] == ["last_used_at"]
+    assert (missing.status_code, missing.json()["error"]["message"]) == (
+        409,
+        "That device is no longer registered here. Refresh the list.",
+    )

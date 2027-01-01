@@ -9,8 +9,9 @@ from live.errors import NotFound
 from live.operations import get, registry
 from pydantic import BaseModel, Field, SecretStr
 
-from base.operation_words import datum_words, record_read, risk_of, words_of
+from base.operation_words import ANSWER_DEPTH, answer_marks, answered_marks, datum_words, record_read, risk_of, shapes, words_of
 from base.schemas.operations import OperationWordsOut
+from base.weekdays import numbering
 
 
 def spanish(operation: str) -> dict:
@@ -82,7 +83,8 @@ def test_a_record_with_a_currency_of_its_own_says_where_it_is_read():
 
 def test_the_words_of_every_operation_are_as_the_read_answers_them():
     for name in list(registry):
-        OperationWordsOut.model_validate({"risk": risk_of(name), "fields": words_of(name), "money": {"currency": "EUR", "decimals": 2}})
+        answered = {"answer": answered_marks(name), "money": {"currency": "EUR", "decimals": 2}}
+        OperationWordsOut.model_validate({"risk": risk_of(name), "fields": words_of(name)} | answered)
 
 
 def test_an_operation_that_does_not_exist_is_not_found():
@@ -114,3 +116,155 @@ def test_optional_nested_and_recursive_data_are_told_and_end():
     assert words["currency"]["currency"] == {"read": "", "param": "", "code": ""}
     # An option nobody named is not told: the card says it as it is sent.
     assert words["size"]["options"] == {}
+
+
+# ── What an answer carries that its number alone does not say ────────────────────────────────────────────────────
+
+
+def test_an_answer_says_where_its_amounts_and_its_days_of_the_week_are_through_its_lists():
+    assert answered_marks("service.service.list")["rows.price"] == "money"
+    assert answered_marks("appointment.recurring.list")["rows.day_of_week"] == "weekday"
+    assert answered_marks("schedule.settings.get") == {"week_starts_on": "iso_weekday"}
+
+
+def test_the_revenue_of_a_period_tells_its_sum_as_an_amount_as_well_as_its_parts():
+    """Asked for last year's revenue, the assistant once said 6,07 € for 606,91 € while its two parts came out right."""
+    marks = answered_marks("invoice.invoice.revenue")
+    summed = ("base", "tax", "total", "invoice_base", "ticket_base", "previous.base")
+    assert {path: marks.get(path) for path in summed} == dict.fromkeys(summed, "money")
+
+
+def test_an_answer_with_nothing_to_say_has_no_marks():
+    assert answered_marks("base.operation.index") == {}
+
+
+def test_an_operation_that_does_not_exist_has_no_answer():
+    with pytest.raises(NotFound):
+        answered_marks("reservation.nothing.create")
+
+
+def _marked(node: object, found: list[dict]) -> list[dict]:
+    """Every schema at any depth of ``node`` that is an amount or a day of the week."""
+    if isinstance(node, dict):
+        if node.get("money") is True or numbering(node):
+            found.append(node)
+        for inner in node.values():
+            _marked(inner, found)
+    elif isinstance(node, list):
+        for inner in node:
+            _marked(inner, found)
+    return found
+
+
+@pytest.mark.parametrize("wrapped", [
+    lambda one: one,
+    lambda one: {"anyOf": [one, {"type": "null"}]},
+    lambda one: {"type": "array", "items": one},
+    lambda one: {"$ref": "#/$defs/One"},
+])
+def test_an_amount_is_found_however_its_schema_writes_it(wrapped):
+    price = {"type": "integer", "money": True}
+    schema = {"$defs": {"One": price}, "properties": {"line": {"type": "object", "properties": {"price": wrapped(price)}}}}
+    assert answer_marks(schema) == {"line.price": "money"}
+
+
+def test_a_schema_that_holds_itself_ends():
+    schema = {"$defs": {"Node": {"type": "object", "properties": {
+        "total": {"type": "integer", "money": True}, "inner": {"$ref": "#/$defs/Node"},
+    }}}, "$ref": "#/$defs/Node"}
+    assert len(answer_marks(schema)) == ANSWER_DEPTH
+
+
+def test_every_answer_with_an_amount_or_a_day_of_the_week_says_where():
+    silent = {
+        name for name, op in registry.items()
+        if _marked(op.output.model_json_schema(), []) and not answered_marks(name)
+    }
+    assert silent == set()
+
+
+def test_the_card_of_every_write_knows_each_amount_it_is_sent():
+    """An amount its words do not name as one is painted as the bare figure, in cents."""
+    unsaid = {
+        op.name: missing for op in registry.values()
+        if op.kind == "command" and (missing := _amounts_unsaid(answer_marks(op.input.model_json_schema()), words_of(op.name)))
+    }
+    assert unsaid == {}
+
+
+def _amounts_unsaid(marks: dict[str, str], words: dict[str, dict]) -> list[str]:
+    unsaid = []
+    for path in (path for path, mark in marks.items() if mark == "money"):
+        *objects, amount = path.split(".")
+        fields = words
+        for name in objects:
+            fields = fields.get(name, {}).get("fields", {})
+        if not fields.get(amount, {}).get("money"):
+            unsaid.append(path)
+    return unsaid
+
+
+def test_no_mark_falls_on_what_may_be_another_thing():
+    """A path says one thing for every branch of a union: one that is an amount in a branch and a count in another
+    would tell the count as money."""
+    mixed = {name: paths for name, op in registry.items() if (paths := _mixed(op.output.model_json_schema()))}
+    assert mixed == {}
+
+
+def _mixed(schema: dict) -> list[str]:
+    marks = answer_marks(schema)
+    defs = schema.get("$defs", {})
+    found = []
+
+    def walk(prop: dict, path: tuple[str, ...]) -> None:
+        for shape in shapes(prop, defs):
+            if shape.get("type") in ("integer", "number") and ".".join(path) in marks and not (
+                shape.get("money") is True or numbering(shape)
+            ):
+                found.append(".".join(path))
+            if len(path) < ANSWER_DEPTH:
+                for name, inner in shape.get("properties", {}).items():
+                    walk(inner, (*path, name))
+
+    walk(schema, ())
+    return found
+
+
+class Keyed(BaseModel):
+    client_line_id: str = Field(json_schema_extra={"attempt_key": True})
+    order_version: int = Field(1, json_schema_extra={"system": True})
+    params: dict = Field(default_factory=dict, json_schema_extra={"input_of": "operation"})
+    operation: str = ""
+
+
+class Sent(BaseModel):
+    lines: list[Keyed] = []
+    note: str = ""
+    tools: list[Keyed] = Field(default_factory=list, json_schema_extra={"system": True})
+
+
+def test_the_key_of_an_attempt_and_a_datum_of_the_system_are_hidden_at_any_depth():
+    line = datum_words(get("sale.sale.complete"), Sent.model_json_schema())["lines"]["fields"]
+    assert (line["client_line_id"]["hidden"], line["order_version"]["hidden"], line["operation"]["hidden"]) == (True, True, False)
+    assert datum_words(get("sale.sale.complete"), Sent.model_json_schema())["tools"]["hidden"] is True
+
+
+def test_an_object_said_with_the_words_of_the_operation_beside_it_says_which_datum_names_it():
+    words = datum_words(get("sale.sale.complete"), Sent.model_json_schema())
+    assert words["lines"]["fields"]["params"]["input_of"] == "operation"
+    assert words["note"]["input_of"] is None
+
+
+def test_the_version_of_a_check_a_charge_is_read_with_is_hidden():
+    assert spanish("sale.sale.complete")["order_version"]["hidden"] is True
+
+
+def test_a_value_its_datum_alone_can_take_has_the_name_its_screen_gives_it():
+    """A step of an automation takes one kind each, and the editor names it («Do something»), not its code."""
+    assert spanish("flow.flow.create")["steps"]["fields"]["kind"]["options"]["command"] == "Hacer algo"
+
+
+def test_the_data_a_step_of_an_automation_sends_are_said_with_the_words_of_its_action():
+    """A new automation said «Priority: high» inside its step: those are data of the action the step names."""
+    step = spanish("flow.flow.create")["steps"]["fields"]
+    assert (step["params"]["input_of"], step["kind"]["options"]["command"]) == ("operation", "Hacer algo")

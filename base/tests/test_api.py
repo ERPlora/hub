@@ -4,7 +4,7 @@ import pytest
 from django.urls import resolve
 
 from base.tenancy.tests.business import HOST, HUB_DB, A
-from base.tests.routes import assert_bound, spa_route_map
+from base.tests.routes import assert_bound, published_routes
 from base.tests.test_spa import B_HOST, assert_an_employee_of_a_holds_nothing_in_b
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("hub_a")]
@@ -87,7 +87,7 @@ def test_an_anonymous_visitor_gets_no_home(client):
         assert response.status_code in (401, 403), path
 
 
-def test_the_spas_route_map_names_every_base_route():
+def test_the_openapi_publishes_every_base_route(client):
     from base.tests.test_access_routes import ROUTES as WAY_IN
     from base.tests.test_api_keys import KEY_ROUTES as KEYS
     from base.tests.test_api_docs import API_DOC_ROUTES as API_DOCS
@@ -104,7 +104,7 @@ def test_the_spas_route_map_names_every_base_route():
     from base.tests.test_qr_cards import QR_CARD_ROUTES as QR_CARDS
     from base.tests.test_api_support import SUPPORT_CHAT_ROUTES as SUPPORT_CHAT
 
-    assert spa_route_map("base.") == {
+    assert {(method, f"/api{path}", op) for method, path, op in published_routes(client, "base.", HOST)} == {
         ("GET", "/api/me", "base.session.me"),
         # The name of the person a list is filtered by. Not in PEOPLE: it is internal, so it has nothing to tell the
         # assistant.

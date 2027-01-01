@@ -272,3 +272,6 @@ msgstr "Horario semanal"
 msgctxt "day hours rule"
 msgid "No hours"
 msgstr "Sin horario"
+
+msgid "Opening hours"
+msgstr "Horario"

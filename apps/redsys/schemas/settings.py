@@ -32,7 +32,7 @@ class SettingsIn(In):
         None, description="The merchant code (FUC) the business's bank gave it, up to 9 characters."
     )
     terminal: Terminal | None = Field(
-        None, description="The terminal number the bank gave with the merchant code, up to 3 characters."
+        None, title=gettext_noop("Terminal"), description="The terminal number the bank gave with the merchant code, up to 3 characters."
     )
     environment: EnvironmentCode | None = Field(
         None, description="`test`: Redsys's test environment; `live`: the real one, only on the production Hub."

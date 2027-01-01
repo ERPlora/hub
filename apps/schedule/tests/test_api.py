@@ -13,7 +13,6 @@ from live.ninja import ensure_api_parity
 from apps.flow.tests.test_api import get, post
 from apps.schedule.api import router
 from apps.schedule.models import SpecialDay
-from base.tests.routes import spa_routes
 from config.api import api
 
 from .conftest import HOST, HUB_DB, make_override, make_special_day
@@ -336,10 +335,6 @@ def test_settings_is_open_and_hours_over_http(admin_client):
         {"start": "2026-08-17T09:00:00", "end": "2026-08-17T18:00:00"}
     ]
     assert post(admin_client, "/schedule/week/confirm", {}).json()["confirmed"] is True
-
-
-def test_the_spas_route_map_names_every_schedule_route():
-    assert spa_routes("schedule.") == ROUTES
 
 
 @HUB_DB

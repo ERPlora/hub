@@ -467,3 +467,12 @@ msgstr "Número"
 msgctxt "reports value"
 msgid "Percentage"
 msgstr "Porcentaje"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Filters"
+msgstr "Filtros"
+
+msgid "Calculated again"
+msgstr "Calcular de nuevo"

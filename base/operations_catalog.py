@@ -89,11 +89,7 @@ def _routes() -> dict[str, dict[str, str]]:
     # The API imports every app's routes, and those import base.
     from config.api import api
 
-    return {
-        route["operationId"]: {"method": method, "path": path}
-        for path, methods in api.get_openapi_schema()["paths"].items()
-        for method, route in methods.items()
-    }
+    return route_map(api.get_openapi_schema())
 
 
 def _by_entity(entries: dict[str, dict]) -> dict[str, dict[str, list[str]]]:
@@ -109,3 +105,23 @@ def _by_entity(entries: dict[str, dict]) -> dict[str, dict[str, list[str]]]:
 
 def _encoded(document: dict) -> bytes:
     return json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+
+
+#: The SPA's op → route map, from the Hub's root: the SDK's API client reads it (frontend/generated/operation-routes.ts).
+#: ``manage.py export_operation_routes`` writes it with ``route_map_text``; nobody edits it by hand.
+ROUTE_MAP = Path("frontend", "generated", "operations.json")
+
+
+def route_map(schema: dict) -> dict[str, dict[str, str]]:
+    """The method and path of every route of ``schema``, the API's OpenAPI, by its ``operationId``: its operation's
+    name."""
+    return {
+        route["operationId"]: {"method": method, "path": path}
+        for path, methods in schema["paths"].items()
+        for method, route in methods.items()
+    }
+
+
+def route_map_text(schema: dict) -> str:
+    """The text of ``ROUTE_MAP``: ``route_map`` sorted by name, with two spaces of indent and a newline at the end."""
+    return json.dumps(dict(sorted(route_map(schema).items())), ensure_ascii=False, indent=2) + "\n"

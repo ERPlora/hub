@@ -804,3 +804,6 @@ msgstr "Producto"
 msgctxt "kitchen route of"
 msgid "Category"
 msgstr "Categoría"
+
+msgid "Reason"
+msgstr "Motivo"
