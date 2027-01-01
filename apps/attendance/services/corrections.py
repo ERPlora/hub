@@ -106,6 +106,10 @@ def _correct(
     },
 )
 def correct_record(ctx: OperationContext, data: CorrectIn) -> dict:
+    """Corrects the clock-in and clock-out of a working day, with a mandatory reason that stays in the day's history.
+
+    Without a clock-out the day is open again. Refused for a time in the future, hours that overlap another day of the
+    same person, or a reopening that would leave them two open days. It rewrites the legal working-day record."""
     now = timezone.now()
     if data.clock_in_at > now:
         raise InvalidPayload(

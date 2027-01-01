@@ -43,6 +43,9 @@ ITEM_DONE = _("This item is closed: open it to add lines.")
     },
 )
 def create_item(ctx: OperationContext, data: ItemIn) -> Item | None:
+    """Creates a demo item with its name and, if given, its status (open when not sent) and a note.
+
+    It starts without lines, which demo.item.add_line adds. Answers the new item as demo.item.detail reads it."""
     item = Item.objects.create(**data.model_dump())
     record_event(ctx, events.ITEM_CREATED, {"id": str(item.id)})
     return load_detail(item.id)
@@ -73,7 +76,10 @@ def create_item(ctx: OperationContext, data: ItemIn) -> Item | None:
     },
 )
 def update_item(ctx: OperationContext, data: ItemPatchIn) -> Item | None:
-    """Changes only the fields sent (``null`` leaves one as it is); no change, no event."""
+    """Changes a demo item, found by its id or its name, only in the fields sent: its name, its status or its note.
+
+    A `null` leaves a field as it is; `done` closes the item to new lines and `open` reopens it. When nothing changes,
+    no event is announced."""
     item = find_item(data, lock=True)
     sent = data.model_dump(exclude_unset=True, exclude_none=True, exclude={"id", "called"})
     changes = {field: value for field, value in sent.items() if getattr(item, field) != value}
@@ -109,6 +115,9 @@ def update_item(ctx: OperationContext, data: ItemPatchIn) -> Item | None:
     },
 )
 def delete_item(ctx: OperationContext, data: ItemRefIn) -> dict:
+    """Deletes a demo item, found by its id or its name, together with all its lines; it cannot be undone.
+
+    Answers the id of the item deleted."""
     item = find_item(data, lock=True)
     item_id = item.id  # ``delete()`` leaves the instance without its primary key
     item.delete()
@@ -141,11 +150,11 @@ def delete_item(ctx: OperationContext, data: ItemRefIn) -> dict:
     },
 )
 def add_line(ctx: OperationContext, data: LineIn) -> Item | None:
-    """Appends a line; repeating it with the same ``client_line_id`` returns the item as it is.
+    """Adds a line, a text and a quantity above zero, at the end of an open demo item found by its id or its name.
 
-    The repeat is checked before the status: a retry of a line that already went in must not be
-    rejected (the client would roll back a line the server has) because the item was closed since.
-    """
+    Sending the same `client_line_id` again returns the item as it is, without a second line. That repeat is checked
+    before the status: a retry of a line that already went in must not be refused because the item was closed since
+    (the client would roll back a line the server has). Otherwise a done item refuses new lines with a 409."""
     item = find_item(data, lock=True)
     if data.client_line_id is not None and item.lines.filter(client_line_id=data.client_line_id).exists():
         return load_detail(item.id)

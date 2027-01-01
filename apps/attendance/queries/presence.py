@@ -50,6 +50,11 @@ def present_records() -> QuerySet:
     },
 )
 def list_presence(ctx: OperationContext, params: PresenceListIn) -> dict:
+    """Lists who is clocked in right now, by name: since when, whether they are on a break and the device they clocked
+    in from.
+
+    A day left open past the review hours (a forgotten clock-out) does not count, nor does a terminated person. Only
+    for whoever sees the team; for just how many, attendance.presence.count."""
     records = annotated(present_records())
     if params.search:
         records = records.filter(contains_text(params.search, "member_name"))
@@ -93,4 +98,8 @@ def list_presence(ctx: OperationContext, params: PresenceListIn) -> dict:
     },
 )
 def count_presence(ctx: OperationContext, params: EmptyIn) -> dict:
+    """Counts how many people are clocked in right now, those on a break included.
+
+    A day left open past the review hours does not count, nor does a terminated person. For who they are,
+    attendance.presence.list."""
     return {"count": present_records().count()}
