@@ -1454,7 +1454,7 @@ Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tien
   Ajustes.
 - `Settings` (una fila por negocio como mucho; sin ella, los valores de fábrica): si los mensajes salen firmados
   (`sign_messages`, F40; migración `0018`). La firma la pone `message.send` al guardar el mensaje, solo en un texto y solo
-  si quien llama es una persona y no el asistente en su nombre (`base.assistant.on_behalf`).
+  si quien llama es una persona y no el asistente en su nombre (`base.ai.on_behalf`).
 - `Conversation`: número E.164 (`phone`, único entre las no borradas), nombre de WhatsApp y su forma
   para buscar (`contact_search`: sin mayúsculas, tildes, emojis ni espacios de más), ficha
   (`customer`, FK a `customer.Customer`; una ficha eliminada cuenta como ninguna), asignada
@@ -1467,7 +1467,7 @@ Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tien
   respuesta de una persona (`message.send` o el eco del móvil) y `conversation.set_status`, nunca `message.notify`.
   Hasta cuándo se calla la respuesta automática (`auto_reply_paused_until`, migración `0017`, F41) es de
   `AutoReplyPause` (`base/models/inbox.py`), la pieza común de las bandejas: la ponen `base/services/auto_reply.py`
-  cuando una persona escribe o asigna (lo que envía el asistente por ella, no: `base.assistant.on_behalf`; 4 horas desde lo último, nunca la acorta un eco que llega tarde) y la quitan
+  cuando una persona escribe o asigna (lo que envía el asistente por ella, no: `base.ai.on_behalf`; 4 horas desde lo último, nunca la acorta un eco que llega tarde) y la quitan
   cerrar la conversación y `conversation.resume_auto_reply`. La bandeja que tenga respuesta automática la hereda y llama
   a esas funciones; hoy, solo esta.
 - `Message`: dirección (`inbound`, `outbound`), origen (`customer`, `phone_app`, `hub`), procedencia

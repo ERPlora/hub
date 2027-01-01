@@ -7,7 +7,7 @@ from django.utils import translation
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
 from live.operations import AI, INTERNAL, registry
 
-from base.assistant.cards import check_of
+from base.cards import check_of
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
 
@@ -34,8 +34,6 @@ OPERATIONS = {
     "customer.customer.export": "customer.export",
     "customer.group.list": "customer.view",
     "customer.tag.list": "customer.view",
-    "customer.field.list": "customer.view",
-    "customer.field_value.list": "customer.export",
     "customer.membership.list": "customer.export",
     "customer.activity.list": "customer.view",
     "customer.purchase.list": "customer.view",
@@ -53,9 +51,7 @@ OPERATIONS = {
     "customer.customer.said": None,
     "customer.group.find": None,
     "customer.tag.find": None,
-    "customer.field.find": None,
     "customer.tag.detail": "customer.view",
-    "customer.field.detail": "customer.view",
     "customer.order.get": "customer.view",
     # commands
     "customer.customer.create": "customer.manage",
@@ -84,9 +80,6 @@ OPERATIONS = {
     "customer.tag.create": "customer.configure",
     "customer.tag.update": "customer.configure",
     "customer.tag.delete": "customer.delete",
-    "customer.field.create": "customer.configure",
-    "customer.field.update": "customer.configure",
-    "customer.field.delete": "customer.configure",
     "customer.purchase.record": "customer.record_purchase",
     "customer.purchase.void": "customer.record_purchase",
     "customer.purchase.refund": "customer.record_purchase",
@@ -99,7 +92,6 @@ HIGH_RISK = {
     "customer.customer.erase",
     "customer.group.delete",
     "customer.tag.delete",
-    "customer.field.delete",
 }
 #: Open to API keys.
 EXPOSED = {"customer.order.list", "customer.consent.state"}
@@ -129,15 +121,13 @@ CARD_ONLY = {
     "customer.customer.said",
     "customer.group.find",
     "customer.tag.find",
-    "customer.field.find",
     "customer.group.detail",
     "customer.tag.detail",
-    "customer.field.detail",
     "customer.order.get",
 }
-#: What only an export of the business reads: every value the cards keep in their custom fields, and who is in each
+#: What only an export of the business reads: who is in each
 #: group and tag.
-FILE_ONLY = {"customer.field_value.list", "customer.membership.list"}
+FILE_ONLY = {"customer.membership.list"}
 #: The writes whose card says their data by a summary of their own (the rows of a file by their names, the custom
 #: fields by their values, the words a consent stores): a dict, since ``AI`` holds no summary.
 CARD_SUMMARY = {"customer.customer.import", "customer.customer.update", "customer.consent.grant"}
@@ -154,8 +144,6 @@ CHECKED = {
     "customer.group.delete": "customer.group.find",
     "customer.tag.update": "customer.tag.find",
     "customer.tag.delete": "customer.tag.find",
-    "customer.field.update": "customer.field.find",
-    "customer.field.delete": "customer.field.find",
     "customer.note.add": "customer.customer.said",
     "customer.activity.add": "customer.customer.said",
     "customer.consent.grant": "customer.customer.said",
@@ -240,8 +228,8 @@ def test_the_employee_works_the_counter():
     }
 
 
-def test_navigation_is_the_products_four_tabs_with_registered_icons():
-    # The product's tabs: Customers, Groups, Tags and Fields, with the product's icons, all registered by the shell
+def test_navigation_is_the_products_tabs_with_registered_icons():
+    # The product's tabs: Customers, Groups and Tags, with the product's icons, all registered by the shell
     # (`ION_ICONS` of @erplora/ui; pricetags since 673e625).
     entries = customer().navigation
     assert all(isinstance(entry, Nav) for entry in entries)
@@ -252,7 +240,6 @@ def test_navigation_is_the_products_four_tabs_with_registered_icons():
             ("customers", "Customers", "/customer/customers", "ion:people-outline"),
             ("groups", "Groups", "/customer/groups", "ion:people-outline"),
             ("tags", "Tags", "/customer/tags", "ion:pricetags"),
-            ("fields", "Fields", "/customer/fields", "ion:layers-outline"),
         ]
 
 
@@ -332,7 +319,6 @@ TASK_VIDEOS = [
     (("CUSTOMER-F13", "CUSTOMER-F12"), "FYTeu4vFu_A", "9I9ZK8qv3LA"),
     (("CUSTOMER-F27",), "qcRUx6geFOM", "PqBsh6c9Tws"),
     (("CUSTOMER-F28",), "j99LxL3KfoA", "NaUVuAl9Obw"),
-    (("CUSTOMER-F29",), "yptV7z91fyM", "UoSCsyIBwto"),
     (("CUSTOMER-F32",), "ALlhXdz_DWA", "zsQt4kSH9_g"),
     (("CUSTOMER-F16",), "AKBG2a1EoL4", "4MVQPD6WbxE"),
 ]

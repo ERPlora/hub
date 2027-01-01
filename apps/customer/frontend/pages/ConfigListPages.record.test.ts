@@ -1,4 +1,4 @@
-// Customers → Groups, Tags and Custom fields (CUSTOMER-F27, F28, F29): a row opens its window over the list, and that
+// Customers → Groups and Tags (CUSTOMER-F27, F28): a row opens its window over the list, and that
 // window has an address of its own (`open=<id>&modal=record`, kept by the table): a reload or a link opens it again,
 // also when it is not on the page of the list, read by its id. Closing the window takes it out of the address. Only who
 // configures the customers, or manages their cards, opens one, as with a tap on its row. The window carries «Copy link» and fills a phone's
@@ -9,10 +9,8 @@ import type { Component } from 'vue';
 
 import { pageOf } from '../__tests__/fixtures';
 import { EMPLOYEE, flush, type MountOptions, mountCustomer, VIEWER } from '../__tests__/mount-customer';
-import FieldFormModal from '../components/FieldFormModal.vue';
 import GroupFormModal from '../components/GroupFormModal.vue';
 import TagFormModal from '../components/TagFormModal.vue';
-import FieldListPage from './FieldListPage.vue';
 import GroupListPage from './GroupListPage.vue';
 import TagListPage from './TagListPage.vue';
 
@@ -22,12 +20,10 @@ afterEach(() => {
 
 const group = (id: string, name: string) => ({ id, name, description: '', color: 'primary', sort_order: 1, is_active: true, customer_count: 2 });
 const tag = (id: string, name: string) => ({ id, name, color: 'primary', is_active: true, customer_count: 2 });
-const field = (id: string, name: string) => ({ id, name, field_type: 'text', options: [], is_required: false, sort_order: 1, is_active: true });
 
 const SCREENS = [
   { name: 'Groups', page: GroupListPage, path: '/customer/groups', list: 'customer.group.list', modal: GroupFormModal, prop: 'group', row: group },
   { name: 'Tags', page: TagListPage, path: '/customer/tags', list: 'customer.tag.list', modal: TagFormModal, prop: 'tag', row: tag },
-  { name: 'Custom fields', page: FieldListPage, path: '/customer/fields', list: 'customer.field.list', modal: FieldFormModal, prop: 'field', row: field },
 ];
 
 describe.each(SCREENS)('$name: the record open in its window has its own address', ({ page, path, list, modal, prop, row }) => {

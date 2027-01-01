@@ -12,14 +12,21 @@ import { type Browser, type BrowserContext, expect, test } from '@playwright/tes
 
 import { api } from './hub-api';
 import { asksFor, isLiveStream } from './live-subscriptions';
-import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { bellSays, bellTotal, featureNotice, noticeButton } from './action-center';
 import { capturedFitting } from './screen';
 import { streamsQuiet as settled } from './home-helpers';
-import { FLOW_VIEWPORTS, forgetDevices, forgetTagged, printHostHello } from './printing-helpers';
+import {
+  FLOW_VIEWPORTS,
+  forgetDevices,
+  forgetTagged,
+  printerOfTheRun,
+  printHostHello,
+  spanishHome,
+  spanishOwner,
+} from './printing-helpers';
 import { stamp } from './sale-helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -42,20 +49,7 @@ let printer = '';
 
 test.beforeAll(async ({ browser }) => {
   cleanUp();
-  const context = await browser.newContext({ baseURL: A });
-  try {
-    await login(await context.newPage(), A, '/printing/printers');
-    const created = await api<{ id: string }>(context, A, 'POST', '/printing/printers', {
-      name: `${TAG} Till ${RUN}`,
-      kind: 'network',
-      address: '10.0.0.78',
-      usage: 'receipt',
-    });
-    expect(created.status, JSON.stringify(created.data)).toBe(201);
-    printer = created.data.id;
-  } finally {
-    await context.close();
-  }
+  printer = await printerOfTheRun(browser, { name: `${TAG} Till ${RUN}`, address: '10.0.0.78', usage: 'receipt' });
 });
 
 test.afterAll(() => cleanUp());
@@ -95,12 +89,8 @@ function wentOff(device: string, job: string, minutes = 2): void {
  * The owner on `a` in Spanish, signed in; `ready` runs before the Home is read again (what it changes has told its
  * events by then), and then every `/api/live`, every bell read and every page load is noted.
  */
-async function spanishOwner(browser: Browser, viewport: { width: number; height: number }, ready: (context: BrowserContext) => Promise<void>) {
-  const context = await browser.newContext({ baseURL: A, viewport, locale: 'es-ES' });
-  const page = await context.newPage();
-  await login(page, A, '/');
-  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
-  if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
+async function watchedOwner(browser: Browser, viewport: { width: number; height: number }, ready: (context: BrowserContext) => Promise<void>) {
+  const { context, page } = await spanishOwner(browser, viewport);
   await ready(context);
   const streams: number[] = [];
   const reads: number[] = [];
@@ -113,9 +103,7 @@ async function spanishOwner(browser: Browser, viewport: { width: number; height:
     if (request.method() === 'POST' && asksFor(request, (sub) => sub.op === READ_AGAIN)) reads.push(Date.now());
     if (request.method() === 'POST' && asksFor(request, (sub) => sub.op === CARD_READ)) cardReads.push(Date.now());
   });
-  await page.goto(`${A}/`);
-  await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
-  await expect(shown(page).locator('[data-testid="home-my-apps"]')).toBeVisible();
+  await spanishHome(page);
   return { context, page, streams, reads, loads, cardReads };
 }
 
@@ -124,7 +112,7 @@ FLOW_VIEWPORTS.forEach(({ label, width, height }) => {
     const device = `${TAG} device ${RUN} ${label}`;
     let job = '';
     // The device set up from itself is there; a receipt queued on its printer is its: nothing rings.
-    const { context, page, streams, reads, loads, cardReads } = await spanishOwner(browser, { width, height }, async (context) => {
+    const { context, page, streams, reads, loads, cardReads } = await watchedOwner(browser, { width, height }, async (context) => {
       await setUpDevice(context, device);
       const queued = await api<{ job: { id: string } }>(context, A, 'POST', '/printing/jobs', {
         document_type: 'receipt',

@@ -8,7 +8,7 @@ from live.assistant import CHOICE, resolved
 from live.assistant.tools import input_schema, risk
 from live.operations import Operation, get
 
-from base import assistant
+from base import cards
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.card_values import ctx, writes
 from base.tests.test_assistant_card_preferences import SET, owner
@@ -23,7 +23,7 @@ pytestmark = HUB_DB
 def drawn(op: Operation, name: str, value, language: str = "es") -> dict | None:
     """The datum ``name`` of the card of ``op`` asked only for it; ``None`` when its own summary says it in a sentence
     instead (the website's «Diseño: …»)."""
-    fields = assistant.cards.card(op, {name: value}, language, ctx(language=language))["fields"]
+    fields = cards.card(op, {name: value}, language, ctx(language=language))["fields"]
     return next((field for field in fields if field["name"] == name), None)
 
 

@@ -67,7 +67,7 @@ describe('GroupListPage', () => {
     const s = await setup();
     const page = s.wrapper.findComponent(AppPage);
     expect(page.props('title')).toBe('Customer groups');
-    expect((page.props('tabs') as { id: string }[]).map((t) => t.id)).toEqual(['customers', 'groups', 'tags', 'fields']);
+    expect((page.props('tabs') as { id: string }[]).map((t) => t.id)).toEqual(['customers', 'groups', 'tags']);
     expect(s.params(LIST)).toEqual([{ sort: 'name', descending: false, limit: 50, offset: 0 }]);
   });
 

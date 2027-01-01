@@ -22,3 +22,4 @@ Para qué: sacar la carta a una hoja de cálculo, traer la nueva y retirar lo qu
 7. COMBO-F13 — el menú de verano, sin el gazpacho.
 8. INVENTORY-F07 — se elimina la categoría «Verano», ya vacía.
 9. COMBO-F04 — se retira el «Menú de verano».
+10. BASE-F145, INVENTORY-F40 — el campo propio «Origen» de los productos, relleno en una carne de la carta y buscado en la lista.

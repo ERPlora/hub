@@ -12,7 +12,7 @@ from live.operations import get
 from apps.customer.models import Customer
 from apps.email_inbox.models import Conversation
 from apps.email_inbox.tests.conftest import HUB_DB, as_person, make_account, make_conversation, run
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import (
     no_card_but_the_model_hears,
     the_model_hears,
@@ -76,7 +76,7 @@ def fields_of(plan: dict) -> dict:
 
 
 def card_of(write: str, arguments: dict, ctx) -> dict:
-    drawn = assistant.cards.card(get(write), arguments, ctx.language, ctx)
+    drawn = cards.card(get(write), arguments, ctx.language, ctx)
     return {field["name"]: field["value"] for field in drawn["fields"]}
 
 
@@ -151,7 +151,7 @@ def test_a_card_several_fit_is_asked_about_before_the_conversation_as_joining_fi
 
 def test_with_nobody_at_hand_the_card_says_the_words_as_said(inbox):
     """An automation's card has no person to read as: it says what was said rather than leaving it out."""
-    drawn = assistant.cards.card(get(ASSIGN), {"conversation": "Jorge", "assignee": "luis"}, "en")
+    drawn = cards.card(get(ASSIGN), {"conversation": "Jorge", "assignee": "luis"}, "en")
     assert {field["name"]: field["value"] for field in drawn["fields"]} == {"conversation": "Jorge", "assignee": "luis"}
 
 

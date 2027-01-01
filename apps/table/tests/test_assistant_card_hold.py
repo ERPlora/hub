@@ -12,6 +12,7 @@ from live.operations import get
 from apps.table.models import Hold
 from apps.table.tests.conftest import HUB_DB, ctx_for, make_table, make_zone
 from base import assistant
+from base import cards
 from base.tests.test_services_assistant import call, turn
 
 pytestmark = HUB_DB
@@ -30,7 +31,7 @@ HOLD = {
 
 @pytest.mark.parametrize("language", ["es", "en"])
 def test_the_card_says_the_table_when_and_whom_but_not_the_reference(language):
-    card = assistant.cards.card(get("table.hold.place"), HOLD, language, ctx_for(language=language))
+    card = cards.card(get("table.hold.place"), HOLD, language, ctx_for(language=language))
     assert [field["name"] for field in card["fields"]] == ["table", "zone", "held_from", "held_until", "party_size", "label"]
     assert REFERENCE not in json.dumps(card, ensure_ascii=False)
 
@@ -73,7 +74,7 @@ def hold_for_pedro() -> Hold:
 def test_the_card_of_releasing_a_hold_says_its_table_whom_and_when_but_not_the_reference(language, named, said):
     """«Liberar en Mesas: Origen: A mano · Referencia: hold-Z2-ZZQA-2026-12-24-0330» did not say which table was let go."""
     hold_for_pedro()
-    card = assistant.cards.card(get("table.hold.release"), RELEASE, language, ctx_for(language=language))
+    card = cards.card(get("table.hold.release"), RELEASE, language, ctx_for(language=language))
     assert [(field["name"], field["label"], field["value"]) for field in card["fields"]][0] == ("source_ref", named, said)
     assert REFERENCE not in json.dumps(card, ensure_ascii=False)
 

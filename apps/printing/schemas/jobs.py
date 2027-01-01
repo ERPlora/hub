@@ -255,6 +255,14 @@ class UsageSummary(Schema):
         description="Its jobs that have waited a minute or more with no device on to print them, as the bell counts "
         "them: those no device set up here prints, and those whose device gave no news in the last 90 s (off)."
     )
+    printer_silent: int = Field(
+        description="Its jobs that have waited a minute or more whose device is on but whose printer does not answer "
+        "(switched off, off the network), waiting or being tried again: the bell counts them too."
+    )
+    printer_error: str | None = Field(
+        description="Why its printer does not answer, in the reader's language, while printer_silent counts some: "
+        "the last error its device said. Null otherwise."
+    )
     signed_out: bool = Field(
         description="A device set up for it lost its session because someone entered on another device and the plan "
         "covers no more devices at a time: it prints nothing until someone enters on it again (not a device off)."
@@ -272,6 +280,11 @@ class JobSummaryOut(Schema):
 class UnknownCountOut(Schema):
     usage: Usage = Field(description="The function asked about.")
     count: int = Field(description="Its unknown jobs: nobody knows whether they printed.")
+
+
+class FailedCountOut(Schema):
+    usage: Usage = Field(description="The function asked about.")
+    count: int = Field(description="Its failed jobs: they used their last attempt and never come out by themselves.")
 
 
 class PruneOut(Schema):

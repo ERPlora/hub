@@ -297,7 +297,9 @@ def test_a_database_that_cannot_be_dropped_is_said_and_left_to_the_next_night(wo
 def test_without_meta_s_proxy_the_saas_still_starts(world):
     assert world.green(FAKE_GRAPH_EXIT="1") == 0
     assert world.calls_re(r"^runserver saas .* HTTPS_PROXY= OPENAI_API_KEY=") == 1
-    assert "whatsapp-graph.ts failed" in world.night_logs()[0].read_text()
+    # The e2e's start (tests/e2e/global-setup.ts) then stops the run before its first spec, naming what is missing.
+    assert ("whatsapp-graph.ts failed: the SaaS starts without Meta's proxy and the e2e's start stops the run before its"
+            " first spec, naming what is missing") in world.night_logs()[0].read_text()
 
 
 def test_servers_that_ignore_term_are_killed_after_20_seconds(world):

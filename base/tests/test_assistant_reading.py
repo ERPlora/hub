@@ -8,7 +8,7 @@ import pypdfium2 as pdfium
 import pytest
 from PIL import Image
 
-from base.assistant import reading
+from base.ai import reading
 
 
 def blank_pdf() -> bytes:

@@ -1,5 +1,5 @@
 """An expense's document in the business's file store, without the ORM: what kind of file it is, where it is kept and
-the name Files shows it with. The part of an assistant's turn that sends it to be read is ``base.assistant.reading``'s.
+the name Files shows it with. The part of an assistant's turn that sends it to be read is ``base.ai.reading``'s.
 """
 
 import io
@@ -11,7 +11,7 @@ from django.http import FileResponse
 from live.context import Scope
 from PIL import Image
 
-from base.assistant.reading import UNREADABLE_IMAGE
+from base.ai.reading import UNREADABLE_IMAGE
 from base.files import read as files_read
 from base.files.names import served
 from base.operations import hub_id

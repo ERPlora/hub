@@ -18,7 +18,7 @@ SAY_WHICH_BOOKING = _("Say which booking: its number, or the customer's name, ph
 END_BEFORE_START = _("The end cannot be before the start.")
 
 # The assistant's card names the record a write acts on as the diary (Citas) names it, read as whoever asks and never
-# by its id (base/assistant/cards.py ``REFERS``): a booking is an appointment of it, so it goes by its customer, day, hour and
+# by its id (base/cards/__init__.py ``REFERS``): a booking is an appointment of it, so it goes by its customer, day, hour and
 # professional, as the inbox's «Cancel …'s booking (…)?» dialog says it; a service and a professional, by their names.
 #: The word the bookings list calls one («Reserva»).
 T_BOOKING = gettext_noop("Booking")

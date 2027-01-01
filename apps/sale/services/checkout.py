@@ -353,7 +353,7 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
     input=CompleteIn,
     output=SaleOut,
     expose_api=True,
-    # A dict, not AI(...): AI has no ``summary``, the card's own words (base.assistant.cards.card).
+    # A dict, not AI(...): AI has no ``summary``, the card's own words (base.cards.card).
     ai={
         "description": "Charge a sale: an open check (all its lines, or some for a partial charge) or loose lines (products by "
         "SKU or name, services by name, open prices by department). What an open check has not sent to the kitchen "

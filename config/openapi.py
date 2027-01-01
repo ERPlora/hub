@@ -2,13 +2,18 @@
 
 django-ninja writes the schemas of every route into one ``components/schemas`` by class name, and a second class with
 a name already taken replaces the first: two apps' ``SettingsOut`` would be one, shown on the routes of both.
+
+Each call says what its operation is for (``base.operation_description``) and shows the example its input declares.
 """
 
 from django.apps import apps
+from live.operations import registry
 from ninja import NinjaAPI
 from ninja.openapi.schema import OpenAPISchema
 from ninja.schema import NinjaGenerateJsonSchema
 from pydantic.json_schema import CoreModeRef, DefsRef
+
+from base.operation_description import description_of
 
 
 def schema_owner(path: str) -> str:
@@ -43,11 +48,37 @@ class _OwnerNamedModel:
         return self.model.model_json_schema(**{**options, "schema_generator": OwnerNamedJsonSchema})
 
 
+def _example_of_its_input(model) -> dict:
+    """The first example of each schema a route takes its parameters from, all in one."""
+    schema = _OwnerNamedModel(model).model_json_schema()
+    shown: dict = {}
+    for taken in schema.get("properties", {}).values():
+        if "$ref" in taken:
+            shown |= next(iter(schema["$defs"][taken["$ref"].rsplit("/", 1)[-1]].get("examples", [])), {})
+    return shown
+
+
 class OwnerNamedOpenAPISchema(OpenAPISchema):
     """ninja's OpenAPI document, the schemas of its routes written by ``OwnerNamedJsonSchema``."""
 
+    def operation_details(self, operation) -> dict:
+        details = super().operation_details(operation)
+        op = registry.get(details["operationId"])
+        if op and "description" not in details and (said := description_of(op)):
+            details["description"] = said
+        return details
+
     def _extract_parameters(self, model) -> list:
-        return super()._extract_parameters(_OwnerNamedModel(model))
+        parameters = super()._extract_parameters(_OwnerNamedModel(model))
+        shown = _example_of_its_input(model)
+        for one in parameters:
+            # OpenAPI takes one ``example`` of a parameter, or a map of named ``examples``: never JSON Schema's list.
+            examples = one.pop("examples", None)
+            if one["name"] in shown:
+                one["example"] = shown[one["name"]]
+            elif examples:
+                one["example"] = examples[0]
+        return parameters
 
     def _create_schema_from_model(self, model, *args, **kwargs) -> tuple:
         return super()._create_schema_from_model(_OwnerNamedModel(model), *args, **kwargs)

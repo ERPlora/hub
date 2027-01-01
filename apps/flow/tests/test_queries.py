@@ -344,6 +344,22 @@ def test_the_runs_newest_first_with_how_many_failed():
     assert [row.id for row in only_failed.rows] == [older.id]
 
 
+def test_a_run_reads_with_the_steps_it_ran_even_after_the_step_that_failed_is_replaced():
+    call = {"id": "s1", "kind": "http", "method": "POST", "url": "https://example.invalid/"}
+    flow = make_flow("Call", trigger_kind=Flow.Trigger.MANUAL, steps=[call], grants=[])
+    failed = make_run(
+        flow,
+        status=FlowRun.Status.FAILED,
+        log=[{"step": "s1", "kind": "http", "outcome": "failed", "at": timezone.now().isoformat()}],
+    )
+    run("flow.flow.update", {"id": str(flow.id), "steps": [{"id": "s1", "kind": "delay", "seconds": 3600}]})
+    flow.refresh_from_db()
+    assert flow.version == 2
+    [row] = run("flow.run.list", {"flow_id": str(flow.id)}).rows
+    assert (row.flow_version, row.steps) == (1, [call])
+    assert run("flow.run.get", {"id": str(failed.id)}).steps == [call]
+
+
 # Drafts
 
 

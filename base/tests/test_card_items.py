@@ -6,7 +6,7 @@ from django.utils import translation
 from live.operations import Operation
 from ninja import Field, Schema
 
-from base import assistant
+from base import cards
 from base.tests.card_values import ctx
 
 
@@ -49,7 +49,7 @@ def methods_on(card: dict) -> dict:
 
 
 def test_a_list_whose_write_names_who_says_it_says_each_item_in_those_words():
-    said = methods_on(assistant.cards.card(write(items={"methods": percents}), SENT, "es", ctx()))
+    said = methods_on(cards.card(write(items={"methods": percents}), SENT, "es", ctx()))
     assert (said["kind"], said["value"], said.get("named")) == ("list", ["Tarjeta: 5 %, 10 %", "Bizum: 3 %"], True)
 
 
@@ -61,20 +61,20 @@ def test_who_says_them_gets_the_items_as_the_write_takes_them_as_the_person_and_
         return ["Tarjeta", "Bizum"]
 
     person = ctx(language="en")
-    assistant.cards.card(write(items={"methods": says}), SENT, "en", person)
+    cards.card(write(items={"methods": says}), SENT, "en", person)
     assert seen["context"] is person and seen["language"] == "en"
     assert [type(method) for method in seen["methods"]] == [Method, Method]
     assert seen["methods"][0].suggestions[1].percent == 10
 
 
 def test_without_who_says_them_the_list_is_counted_as_before():
-    said = methods_on(assistant.cards.card(write(), SENT, "es", ctx()))
+    said = methods_on(cards.card(write(), SENT, "es", ctx()))
     assert said.get("named") is not True
 
 
 def test_what_cannot_say_every_item_leaves_the_list_counted_never_fewer_items():
     for words in (None, ["Tarjeta: 5 %, 10 %"], ["Tarjeta", ""], ["Tarjeta", 3]):
-        said = methods_on(assistant.cards.card(write(items={"methods": lambda context, methods, w=words: w}), SENT, "es", ctx()))
+        said = methods_on(cards.card(write(items={"methods": lambda context, methods, w=words: w}), SENT, "es", ctx()))
         assert said.get("named") is not True, words
 
 
@@ -83,7 +83,7 @@ def test_data_the_write_refuses_are_counted_and_nobody_is_asked_to_say_them():
         raise AssertionError("a list the write refuses is not said")
 
     refused = {"methods": [{"method": "Tarjeta", "suggestions": [{"percent": 500}]}]}
-    said = methods_on(assistant.cards.card(write(items={"methods": forbidden}), refused, "es", ctx()))
+    said = methods_on(cards.card(write(items={"methods": forbidden}), refused, "es", ctx()))
     assert said.get("named") is not True
 
 
@@ -91,12 +91,12 @@ def test_nobody_says_them_without_a_person_as_with_a_summary():
     def forbidden(context, methods):
         raise AssertionError("no list is said without a person")
 
-    said = methods_on(assistant.cards.card(write(items={"methods": forbidden}), SENT, "es"))
+    said = methods_on(cards.card(write(items={"methods": forbidden}), SENT, "es"))
     assert said.get("named") is not True
 
 
 def test_the_other_data_of_the_card_stay_as_they_were():
     sent = {**SENT, "note": "Para la terraza"}
-    plain = assistant.cards.card(write(), sent, "es", ctx())["fields"]
-    said = assistant.cards.card(write(items={"methods": percents}), sent, "es", ctx())["fields"]
+    plain = cards.card(write(), sent, "es", ctx())["fields"]
+    said = cards.card(write(items={"methods": percents}), sent, "es", ctx())["fields"]
     assert [field for field in said if field["name"] != "methods"] == [field for field in plain if field["name"] != "methods"]

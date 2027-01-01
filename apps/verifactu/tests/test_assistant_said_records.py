@@ -12,7 +12,7 @@ from live.operations import get
 
 from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, ctx_for, run
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
 
@@ -38,7 +38,7 @@ def sealed() -> Record:
 
 
 def card_of(write: str, arguments: dict, language: str, found: list) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx_for(language=language), found=found)
+    card = cards.card(get(write), arguments, language, ctx_for(language=language), found=found)
     return {field["name"]: field["value"] for field in card["fields"]}
 
 

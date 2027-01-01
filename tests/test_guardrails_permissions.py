@@ -232,12 +232,6 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "a card, or put it on an order, ask for before the assistant's card (CUSTOMER-F05, F14, F15, F19, F24); no "
         "route and no assistant tool.",
     ),
-    "customer.field.find": (
-        CHECKED_INSIDE,
-        "customer.configure or customer.view, what changing and deleting a custom field ask for and, since a manager "
-        "approves them, what the person who asks for that approval holds (CUSTOMER-F29); no route and no assistant "
-        "tool.",
-    ),
     "customer.group.find": (
         CHECKED_INSIDE,
         "customer.configure, customer.delete or customer.view, what changing (approved by a manager) and deleting a "

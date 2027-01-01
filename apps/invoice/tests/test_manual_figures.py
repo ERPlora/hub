@@ -14,6 +14,7 @@ from live.operations import get
 from apps.invoice.models import Invoice, InvoiceSeries
 from apps.invoice.tests.conftest import B, HUB_DB, ISSUER, ctx_for, run
 from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 
 pytestmark = HUB_DB
@@ -33,7 +34,7 @@ OVER_THE_TICKET_LIMIT = [{"description": "Curso", "quantity": "1", "unit_price":
 
 
 def preview_of(arguments: dict, language: str = "es", ctx=None) -> list[dict]:
-    failure, preview = assistant.cards.preview(ctx or ctx_for(language=language), get(CREATE), arguments)
+    failure, preview = cards.preview(ctx or ctx_for(language=language), get(CREATE), arguments)
     assert failure is None
     return preview
 
@@ -44,7 +45,7 @@ def shown(preview: list[dict]) -> list[tuple]:
 
 def said_date(iso: str, language: str = "es") -> str:
     """A date as the card of a manual invoice says the one it is given."""
-    card = assistant.cards.card(get(CREATE), {"issue_date": iso}, language)
+    card = cards.card(get(CREATE), {"issue_date": iso}, language)
     return {field["name"]: field["value"] for field in card["fields"]}["issue_date"]
 
 

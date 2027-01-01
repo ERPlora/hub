@@ -3,7 +3,9 @@
 // its state — «Ready», «Waiting, no printer», «No device» (jobs no device set up here can print: where the bell's
 // «Nothing is printing “…”» leads, it says why), «Device off» (jobs that waited a minute while the device set up for
 // them gave no news for 90 s: the bell's too), «Session closed» (the same, because someone entered on another device
-// and the plan's cap of devices closed that device's session: switching it on would not help), «With errors» —, «Waiting: N · the oldest has waited 3 min» or «Nothing
+// and the plan's cap of devices closed that device's session: switching it on would not help), «With errors» (jobs failed,
+// or jobs that waited a minute while the device was on but their printer did not answer: the bell's too, with what the
+// device said) —, «Waiting: N · the oldest has waited 3 min» or «Nothing
 // waiting», the failed ones, the unknown ones (nobody knows whether they came out) and the printer it prints on now from this device (named, never counted; the server picks
 // it). A role with jobs waiting for over a minute and no active printer raises the orange alert with its cause.
 // Nothing waiting, sent unconfirmed, failed or unknown: «All clear». Live: every job that changes re-runs it; the ages and the
@@ -61,7 +63,7 @@ function stateOf(u: UsageSummary): { tone: 'success' | 'warning' | 'danger'; lab
   if (u.printers === 0) return { tone: 'warning', label: t('printing.summary.stalled') };
   if (u.unattended > 0) return { tone: 'warning', label: t('printing.summary.noDevice') };
   if (u.stalled > 0) return { tone: 'warning', label: t(signedOut(u) ? 'printing.summary.signedOut' : 'printing.summary.deviceOff') };
-  if (u.failed > 0) return { tone: 'danger', label: t('printing.summary.failing') };
+  if (u.printer_silent > 0 || u.failed > 0) return { tone: 'danger', label: t('printing.summary.failing') };
   return { tone: 'success', label: t('printing.summary.ready') };
 }
 
@@ -173,6 +175,12 @@ function alertText(u: UsageSummary): string {
           :data-testid="`printing-summary-device-off-${u.usage}`"
         >
           {{ $t('printing.summary.deviceOffHint') }}
+        </p>
+        <p
+          v-if="u.printer_silent > 0 && u.printer_error"
+          :data-testid="`printing-summary-printer-silent-${u.usage}`"
+        >
+          {{ u.printer_error }}
         </p>
         <p
           v-if="u.prints_on"

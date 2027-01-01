@@ -1,6 +1,6 @@
 """The assistant's confirmation card names each datum of a write of Taxes by a name of the app's own (base's half is
 hub#258): in Spanish, never by the title pydantic makes up from the field («Tax Category Key»), nor by a word another
-app's catalog happens to lend. The card is base's (``base.assistant.cards.card``); the names are tax's: the titles of its
+app's catalog happens to lend. The card is base's (``base.cards.card``); the names are tax's: the titles of its
 schemas and the ``verbose_name`` of its models, with their Spanish in its catalog, as its screens (the rules, the
 aliases and their forms) say them."""
 
@@ -13,6 +13,7 @@ from live import assistant as shared
 from live.operations import get, registry
 
 from base import assistant
+from base import cards
 from base.tests.test_assistant import named_by_the_screen, technical_names
 
 APP = Path(apps.get_app_config("tax").path)
@@ -54,7 +55,7 @@ def test_no_datum_of_a_write_of_tax_reaches_a_spanish_card_by_its_technical_name
     for name in TOOLS:
         op = get(name)
         props = shared.input_schema(op).get("properties", {})
-        for field in assistant.cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
+        for field in cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
             datum = field["name"]
             if datum not in screen and not named_by_tax(op, datum, props[datum].get("title")):
                 technical.setdefault(name, []).append(datum)
@@ -74,8 +75,8 @@ def test_the_card_names_the_category_of_a_write_as_the_rules_and_aliases_screens
     forms of Rules and Aliases say it — in every write that names one."""
     assert SCREENS["rules"]["columns"]["category"] == SCREENS["aliases"]["columns"]["category"]
     for name in NAME_A_CATEGORY:
-        card_es = assistant.cards.card(get(name), {"tax_category_key": "cerveza"}, "es")
-        card_en = assistant.cards.card(get(name), {"tax_category_key": "beer"}, "en")
+        card_es = cards.card(get(name), {"tax_category_key": "cerveza"}, "es")
+        card_en = cards.card(get(name), {"tax_category_key": "beer"}, "en")
         assert labels(card_es) == [SCREENS["rules"]["columns"]["category"]], name
         assert labels(card_en) == [SCREENS_EN["rules"]["columns"]["category"]], name
 
@@ -85,12 +86,12 @@ def test_the_card_names_a_new_alias_as_the_aliases_screen():
     create = get("tax.alias.create")
     arguments = {"alias": "caña", "tax_category_key": "cerveza", "source": "learned"}
     columns, columns_en = SCREENS["aliases"]["columns"], SCREENS_EN["aliases"]["columns"]
-    assert labels(assistant.cards.card(create, arguments, "es")) == [
+    assert labels(cards.card(create, arguments, "es")) == [
         columns["alias"],
         columns["category"],
         columns["source"],
     ]
-    assert labels(assistant.cards.card(create, arguments, "en")) == [
+    assert labels(cards.card(create, arguments, "en")) == [
         columns_en["alias"],
         columns_en["category"],
         columns_en["source"],

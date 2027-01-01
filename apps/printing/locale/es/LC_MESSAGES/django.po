@@ -538,6 +538,27 @@ msgstr[0] "No se sabe si salió: mira la impresora y, en la cola, vuelve a impri
 msgstr[1] "No se sabe si salieron: mira la impresora y, en la cola, vuelve a imprimirlos o descártalos."
 msgstr[2] "No se sabe si salieron: mira la impresora y, en la cola, vuelve a imprimirlos o descártalos."
 
+msgid "Printing failed in “Kitchen”"
+msgstr "Falló la impresión en «Cocina»"
+
+msgid "Printing failed in “Bar”"
+msgstr "Falló la impresión en «Barra»"
+
+#: apps.py
+#, python-format
+msgid "%(label)s: %(count)d job did not come out"
+msgid_plural "%(label)s: %(count)d jobs did not come out"
+msgstr[0] "%(label)s: %(count)d trabajo no salió"
+msgstr[1] "%(label)s: %(count)d trabajos no salieron"
+msgstr[2] "%(label)s: %(count)d trabajos no salieron"
+
+#: apps.py
+msgid "It will not come out by itself: print it again or discard it in the queue."
+msgid_plural "They will not come out by themselves: print them again or discard them in the queue."
+msgstr[0] "No saldrá solo: vuelve a imprimirlo o descártalo en la cola."
+msgstr[1] "No saldrán solos: vuelve a imprimirlos o descártalos en la cola."
+msgstr[2] "No saldrán solos: vuelve a imprimirlos o descártalos en la cola."
+
 msgid "See the queue"
 msgstr "Ver la cola"
 
