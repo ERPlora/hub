@@ -14,7 +14,7 @@ import { computed, useTemplateRef } from 'vue';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useSearchbarName } from '../lib/useSearchbarName';
-import type { CustomerRow } from '../operations/cards';
+import type { CustomerListRow } from '../../../../frontend/generated/operation-types/customer';
 
 const props = withDefaults(
   defineProps<{
@@ -31,7 +31,7 @@ const props = withDefaults(
 );
 
 const term = defineModel<string>('term', { default: '' });
-const emit = defineEmits<{ pick: [customer: CustomerRow] }>();
+const emit = defineEmits<{ pick: [customer: CustomerListRow] }>();
 
 const { t } = useCustomerI18n();
 // Whoever does not see the customers' contact details searches only by name, tax id and company.

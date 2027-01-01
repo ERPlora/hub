@@ -10,7 +10,7 @@ import { formatDay } from '../lib/dates';
 import { useBusinessMoney } from '../lib/money';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { CustomerDetailOut } from '../operations/cards';
+import type { CustomerDetailOut } from '../../../../frontend/generated/operation-types/customer';
 import CustomFieldFacts from '../../../../base/frontend/components/CustomFieldFacts.vue';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 

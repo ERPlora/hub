@@ -1,7 +1,7 @@
 // «Import» of the customers (CUSTOMER-F08): the file, a CSV or an Excel read by base's `table-file`, has its headers
 // matched to the card's fields and its rows sent in blocks of 50 (`customer.customer.import` takes one to fifty). Every
 // rule about a row (name required, email, phone, stage…) is the server's: a row it skips comes back with its reason.
-import type { ImportRowIn } from '../operations/importing';
+import type { ImportRowIn } from '../../../../frontend/generated/operation-types/customer';
 import { countryCode } from './countries';
 import type { FileTable } from '../../../../base/frontend/lib/table-file';
 
