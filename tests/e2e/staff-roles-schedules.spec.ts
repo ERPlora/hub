@@ -22,7 +22,7 @@ import { shoot } from './inventory-helpers';
 import { pickMember, staffCleanUp } from './staff-helpers';
 import { THREE_SIZES } from './screen';
 import { capturedAtSizes, REVIEW_SIZES, rowAction } from './service-helpers';
-import { measureInOneFont } from './text-cut';
+import { measureInOneFont } from './one-font';
 import { discardChanges } from './unsaved-back-helpers';
 import { openRowUnder } from './opened-row';
 

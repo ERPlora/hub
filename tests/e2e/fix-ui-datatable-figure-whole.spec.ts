@@ -16,7 +16,8 @@ import { appsOnForTheFile } from './local-owner-apps';
 import { horizontalOverflow, testid } from './page-on-view';
 import { stamp } from './sale-helpers';
 import { settled } from './still';
-import { cutTexts, inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
+import { cutTexts } from './text-cut';
 
 const SIZES = [
   { width: 1440, height: 900 },

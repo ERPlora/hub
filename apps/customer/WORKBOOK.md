@@ -621,7 +621,7 @@ Pasos:
 2. Sale «Borrar datos personales (RGPD)» con el texto «Borra los datos personales de Ana García, sus
    notas, su actividad, sus datos de salud y sus campos personalizados, y no se puede deshacer. Las ventas y facturas
    conservan su referencia. Queda una entrada de auditoría con quién, cuándo y por qué.» y el campo
-   «Motivo (queda en la auditoría)».
+   «Motivo».
 3. Pulsa **Borrar datos personales**. La ficha se cierra, vuelve a la lista tal como se dejó, con su búsqueda y
    sus filtros, y sale «Datos personales borrados.».
 Entra: la ficha y el motivo (opcional, hasta 500 caracteres). Vale también para una ficha ya

@@ -12,7 +12,8 @@ import { api } from './hub-api';
 import { inboxWithCustomerEmail, openContact, openedConversation, ownerAt } from './email-inbox-helpers';
 import { A } from './stack';
 import { settled } from './still';
-import { cutTexts, inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
+import { cutTexts } from './text-cut';
 
 const RUN = Date.now();
 const PHONES = [

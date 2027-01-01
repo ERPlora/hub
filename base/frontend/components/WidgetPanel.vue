@@ -334,10 +334,6 @@ const chosenBar = computed(() => {
   font-size: 0.875rem;
 }
 
-.widget-bar-label {
-  overflow-wrap: break-word;
-}
-
 .widget-bar-track {
   grid-column: 1 / -1;
   height: 6px;

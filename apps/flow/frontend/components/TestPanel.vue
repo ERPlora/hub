@@ -329,7 +329,6 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
 }
 .flow-test__value > span {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 .flow-test__key {
   min-width: 6rem;

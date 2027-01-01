@@ -186,7 +186,8 @@ describe('ResetPanel', () => {
       message: '14 rows will be removed for good:',
       consequences: ['Inventory — 14 rows'],
       requireText: 'Bar Pepe',
-      requireTextLabel: 'Type “Bar Pepe” to confirm',
+      // Short: the name to type is in the sentence above the field, and a long one was cut on a phone.
+      requireTextLabel: 'Business name',
       confirmLabel: 'Remove for good',
     });
     confirm.vm.$emit('confirm');
