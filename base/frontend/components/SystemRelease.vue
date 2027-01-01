@@ -10,13 +10,14 @@ import { computed } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
 import { useBusinessZone } from '../lib/zone';
+import { readFailed } from '../lib/live-read';
 
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
 
-const { data, status, refresh } = useLive('base.system.status', {});
+const { data, status, refresh, error } = useLive('base.system.status', {});
 
-const failed = computed(() => status.value === 'error' && data.value === undefined);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && data.value === undefined);
 const released = computed(() =>
   data.value?.released_at ? formatDateTime(data.value.released_at, locale.value, { timeZone: zone.value }) : null,
 );

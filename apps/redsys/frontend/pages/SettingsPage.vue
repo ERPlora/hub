@@ -13,6 +13,7 @@ import { computed, shallowRef } from 'vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import type { Environment, SettingsIn, SettingsOut } from '../operations';
 import '../../../../base/frontend/settings.css';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 interface Form {
   merchant_code: string;
@@ -37,7 +38,7 @@ const LIVE_WHY = 'redsys-settings-environment-live-why';
 const KEY_MAX_LENGTH = 256;
 
 const tabs = useAppTabs('redsys');
-const { data, status, refresh } = useLive('redsys.settings.get', {});
+const { data, status, refresh, error: readError } = useLive('redsys.settings.get', {});
 const settingsForm = useSettingsForm(data, keyThenSettings(), { toForm });
 const { form, original, fieldErrors, set } = settingsForm;
 const testing = computed(
@@ -87,7 +88,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
       {{ $t('redsys.settings.reconnecting') }}
     </InlineFeedback>
     <InlineFeedback
-      v-if="status === 'error' && !form"
+      v-if="readFailed(status, readError, data !== undefined) && !form"
       tone="danger"
       data-testid="redsys-settings-load-error"
       :heading="$t('redsys.settings.loadError')"

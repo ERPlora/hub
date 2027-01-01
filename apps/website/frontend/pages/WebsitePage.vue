@@ -47,6 +47,7 @@ import { defaultHours } from '../lib/hours';
 import { isColour, themeColours } from '../lib/palettes';
 import { makeUploader } from '../lib/upload';
 import type { CatalogSource, Content, SaveIn, ThemeMode } from '../operations';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 /** Saved this long after the last change. */
 const AUTOSAVE_MS = 2000;
@@ -274,7 +275,7 @@ function setHoursShown(shown: boolean): void {
       :heading="t('website.noPermission')"
     />
     <InlineFeedback
-      v-else-if="status === 'error' && loadError"
+      v-else-if="readFailed(status, loadError, site !== undefined) && loadError"
       tone="danger"
       data-testid="website-load-error"
       :heading="loadError.code === 'app_inactive' ? t('website.appInactive') : t('website.loadError')"

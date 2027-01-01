@@ -25,6 +25,7 @@ import PublishSwitch from '../components/PublishSwitch.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import type { GroupOut } from '../operations';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ id: string }>();
 
@@ -203,7 +204,7 @@ async function confirmRemove(): Promise<void> {
           {{ $t('combo.courses.loading') }}
         </p>
         <InlineFeedback
-          v-else-if="status === 'error' && !blocked"
+          v-else-if="readFailed(status, error, menu !== undefined) && !blocked"
           tone="danger"
           :heading="t('combo.courses.loadError')"
           data-testid="combo-builder-error"

@@ -10,6 +10,7 @@ import { useLocale, useT } from '../composables/useT';
 import { formatDayMonth, formatTime, timeOf } from '../lib/clock';
 import { defaultWindow, groupByWindow, type WindowGroup } from '../lib/free-times';
 import type { SlotsIn } from '../operations/availability';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{
   date: string;
@@ -37,12 +38,12 @@ const params = computed<SlotsIn>(() => ({
   staff_id: props.staffId,
   ...(props.excludeId ? { exclude_id: props.excludeId } : {}),
 }));
-const { data, status, pending, refresh } = useLive('appointment.availability.slots', params);
+const { data, status, pending, refresh, error } = useLive('appointment.availability.slots', params);
 
 const loading = computed(() => pending.value);
 const groups = computed(() => groupByWindow(data.value?.windows ?? [], data.value?.slots ?? []));
 /** The professional does not work that day: the server would refuse any time of it. */
-const off = computed(() => !loading.value && status.value !== 'error' && !!data.value && groups.value.length === 0);
+const off = computed(() => !loading.value && !readFailed(status.value, error.value, data.value !== undefined) && !!data.value && groups.value.length === 0);
 watch(off, (value) => emit('off', value), { immediate: true });
 
 /** The tab the person opened; `null` follows the chosen time. Another day or professional starts over. */
@@ -107,7 +108,7 @@ function openTab(value: unknown): void {
       </div>
     </div>
     <InlineFeedback
-      v-else-if="status === 'error'"
+      v-else-if="readFailed(status, error, data !== undefined)"
       tone="warning"
       data-testid="appointment-slots-error"
     >

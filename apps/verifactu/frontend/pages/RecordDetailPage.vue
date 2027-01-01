@@ -20,6 +20,7 @@ import { answerCounts, formatDate, formatMoney } from '../lib/format';
 import { environmentTone, statusTone } from '../lib/record';
 import { refusal } from '../lib/refusal';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ id: string }>();
 
@@ -40,7 +41,7 @@ const refused = shallowRef<string | null>(null);
 
 const notFound = computed(() => error.value?.code === 'not_found' || error.value?.code === 'verifactu.not_found');
 const loadError = computed(() =>
-  status.value === 'error' && !notFound.value && error.value?.code !== 'app_inactive' && error.value?.code !== 'permission_denied'
+  readFailed(status.value, error.value, record.value !== undefined) && !notFound.value && error.value?.code !== 'app_inactive' && error.value?.code !== 'permission_denied'
     ? error.value?.message ?? ''
     : null,
 );

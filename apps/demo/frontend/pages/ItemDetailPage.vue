@@ -14,6 +14,7 @@ import { useRouter } from 'vue-router';
 import ItemLines, { type ShownLine } from '../components/ItemLines.vue';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 import { useT } from '../../../../base/frontend/lib/translate';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ id: string }>();
 
@@ -181,7 +182,7 @@ async function onDeleteDismissed(event: CustomEvent<{ role?: string }>): Promise
       {{ $t('demo.live.reconnecting') }}
     </ion-chip>
     <InlineFeedback
-      v-if="status === 'error' && !deletedHere"
+      v-if="readFailed(status, error, item !== undefined) && !deletedHere"
       tone="warning"
       data-testid="demo-detail-error"
       :heading="$t(errorHeading)"

@@ -22,6 +22,7 @@ import { GeoError, type GeoErrorCode, getPosition } from '../lib/geo';
 import { formatDay, formatHm, formatHms, formatTime, liveSeconds } from '../lib/time';
 import type { PositionIn, RecordOut, RecordStatus } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('attendance');
 
@@ -183,7 +184,7 @@ function endOf(day: RecordOut): string {
     />
     <template v-if="!blocked">
       <div
-        v-if="status === 'error' && !data"
+        v-if="readFailed(status, error, data !== undefined) && !data"
         class="attendance-clock__center"
         role="alert"
         data-testid="attendance-clock-error"

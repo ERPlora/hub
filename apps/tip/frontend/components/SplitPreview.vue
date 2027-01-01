@@ -52,7 +52,7 @@ const tableError = computed(() => {
   return !fixed.value && previewFailed.value && !noTips.value ? error.value?.message : undefined;
 });
 /** The preview as the server last answered it; none while it fails. */
-const preview = computed<PreviewOut | undefined>(() => (status.value === 'error' ? undefined : data.value));
+const preview = computed<PreviewOut | undefined>(() => (readFailed(status.value, error.value, data.value !== undefined) ? undefined : data.value));
 /** What is on screen: nothing for a day without tips (the last day's figures stay in `data` until another comes). */
 const shown = computed<PreviewOut | PoolOut | undefined>(() => fixed.value ?? (noTips.value ? undefined : data.value));
 const unshared = computed(() => !fixed.value && preview.value !== undefined && !preview.value.has_rules);

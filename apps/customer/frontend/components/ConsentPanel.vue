@@ -17,6 +17,7 @@ import type { ConsentStateRow } from '../operations/consent';
 import type { ConsentChannel } from '../operations/fields';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{
   customerId: string;
@@ -169,7 +170,7 @@ const when = (occurredAt: string, extra: string | null): string =>
 
     <h4>{{ $t('customer.consent.historyHeading') }}</h4>
     <p
-      v-if="history.status.value === 'error'"
+      v-if="readFailed(history.status.value, history.error.value, history.data.value !== undefined)"
       class="customer-consent__error"
       data-testid="customer-consent-history-error"
       role="alert"

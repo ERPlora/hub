@@ -9,10 +9,11 @@ import { IonSpinner } from '@ionic/vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatHours } from '../lib/format';
 import type { TimeOffOut } from '../operations/time_off';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const t = useT();
 const locale = useLocale();
-const { data, status } = useLive('staff.time_off.today', { limit: 100 });
+const { data, status, error } = useLive('staff.time_off.today', { limit: 100 });
 
 function when(row: TimeOffOut): string {
   return row.is_full_day ? t('staff.awayToday.allDay') : formatHours(row.start_time, row.end_time, locale.value);
@@ -33,7 +34,7 @@ function when(row: TimeOffOut): string {
       >{{ $t('staff.awayToday.count', { n: data.total }, data.total) }}</span>
     </header>
     <p
-      v-if="status === 'error' && !data"
+      v-if="readFailed(status, error, data !== undefined) && !data"
       class="staff-away-today__state staff-away-today__state--error"
       role="alert"
       data-testid="staff-away-today-error"

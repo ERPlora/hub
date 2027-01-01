@@ -13,10 +13,11 @@ import { refusal } from '../lib/refusal';
 import type { DeviceRow } from '../operations/devices';
 import '../settings.css';
 import { useBusinessZone } from '../lib/zone';
+import { readFailed } from '../lib/live-read';
 
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
-const { data, status } = useLive('base.device.list', {});
+const { data, status, error } = useLive('base.device.list', {});
 const rename = useCommand('base.device.rename');
 const remove = useCommand('base.device.remove');
 const prune = useCommand('base.device.prune');
@@ -100,7 +101,7 @@ async function confirmPrune(): Promise<void> {
       {{ t('base.devices.title') }}
     </h2>
     <InlineFeedback
-      v-if="status === 'error' && !data"
+      v-if="readFailed(status, error, data !== undefined) && !data"
       tone="danger"
       data-testid="devices-load-error"
       :heading="t('base.devices.loadError')"

@@ -1,7 +1,8 @@
 // What the guardrail over how a screen says a read failed reads (frontend/live-error.test.ts): every state compared
-// with `error` that feeds what a screen hands a piece as its error (`:error`), through the names of its script and the
-// composables of its app. A live read says it failed with `readFailed`: while the stream tries again after the server
-// answered it with an error, `status` says `reconnecting`, and a piece told `status === 'error'` paints its empty state.
+// with `error` that feeds what a screen hands a piece as its error (`:error`) or what decides which branch a list paints
+// (`v-if`, `v-else-if`, `v-show`), through the names of its script and the composables of its app. A live read says it
+// failed with `readFailed`: while the stream tries again after the server answered it with an error, `status` says
+// `reconnecting`, and a piece told `status === 'error'` paints its empty state.
 import { dirname, join } from 'node:path/posix';
 
 import { reasonsIn, uncommented } from './held-by';
@@ -9,7 +10,7 @@ import { reasonsIn, uncommented } from './held-by';
 const OPERAND = String.raw`[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)*`;
 const FAILED = String.raw`(?:'error'|"error")`;
 const COMPARED = new RegExp(String.raw`(${OPERAND})\s*[!=]==?\s*${FAILED}|${FAILED}\s*[!=]==?\s*(${OPERAND})`, 'g');
-const HANDED = /\s(?::|v-bind:)error="([^"]*)"/g;
+const HANDED = /\s(?:(?::|v-bind:)error|v-if|v-else-if|v-show)="([^"]*)"/g;
 /** The rule itself (base/frontend/lib/live-read.ts): what it compares is how a read says it failed, not a screen's own. */
 const THE_RULE = new Set(['readFailed', 'readFailure']);
 

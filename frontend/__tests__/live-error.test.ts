@@ -33,9 +33,19 @@ describe('failureByState', () => {
     expect(found(page, { 'base/frontend/lib/live-read.ts': piece })).toEqual([]);
   });
 
+  it('finds a list that picks what it paints by comparing a state with error', () => {
+    const list = '<div v-if="pending && !data" /><InlineFeedback v-else-if="status === \'error\'" /><EmptyState v-else-if="!rows.length" />';
+    expect(found(list)).toEqual(['apps/x/frontend/pages/W.vue#status']);
+    expect(found('<InlineFeedback v-if="queue.status.value === \'error\' && !queue.data.value" />')).toEqual(['apps/x/frontend/pages/W.vue#queue.status.value']);
+    expect(found('<IonSkeletonText v-if="!profile && status !== \'error\'" />')).toEqual(['apps/x/frontend/pages/W.vue#status']);
+    expect(found('<InlineFeedback v-show="live.status.value === \'error\'" />')).toEqual(['apps/x/frontend/pages/W.vue#live.status.value']);
+    const failed = "const failed = computed(() => status.value === 'error' && !data.value);";
+    expect(found(`${failed}\n<InlineFeedback v-if="failed" />`)).toEqual(['apps/x/frontend/pages/W.vue#status.value']);
+  });
+
   it('leaves a piece told by readFailed, and a comparison that does not feed an error', () => {
     expect(found('<DataTable :error="readFailed(status, error, data !== undefined) ? error?.message : undefined" />')).toEqual([]);
-    expect(found('<InlineFeedback v-if="status === \'error\'" /><DataTable :error="undefined" />')).toEqual([]);
+    expect(found('<InlineFeedback v-else-if="readFailed(status, error, data !== undefined)" />')).toEqual([]);
     expect(found("const failed = computed(() => status.value === 'error');\n<DataTable :loading=\"pending\" />")).toEqual([]);
   });
 

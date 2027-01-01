@@ -14,6 +14,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale } from '../composables/useT';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import type { SettingsOut } from '../operations';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('schedule');
 
@@ -25,7 +26,7 @@ const locale = useLocale();
 const zoneName = computed(() => (settings.value ? formatTimeZone(settings.value.timezone, locale.value) : ''));
 
 const blocked = computed(() => blockingError(error.value));
-const loadFailed = computed(() => status.value === 'error' && !blocked.value && !settings.value);
+const loadFailed = computed(() => readFailed(status.value, error.value, settings.value !== undefined) && !blocked.value && !settings.value);
 
 const form = useSettingsForm(settings, useCommand('schedule.settings.update'), {
   toForm: (now: SettingsOut) => ({ week_starts_on: now.week_starts_on }),

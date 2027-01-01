@@ -20,6 +20,7 @@ import { inputVat } from '../lib/inputVat';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { ExpenseDetail } from '../operations/expense';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ id: string }>();
 /** The address of an expense's review, before its id. */
@@ -37,7 +38,7 @@ const paidCommand = useCommand('expense.expense.mark_paid');
 const discardCommand = useCommand('expense.expense.discard');
 const { removingHere, removing, backToList } = useRemovedPage('/expense/expenses', () => props.id);
 /** Discarded here, the live notice that the expense is gone is that discard, not a failure to load it. */
-const loadFailed = computed(() => live.status.value === 'error' && !(removingHere.value && live.error.value?.code === 'not_found'));
+const loadFailed = computed(() => readFailed(live.status.value, live.error.value, live.data.value !== undefined) && !(removingHere.value && live.error.value?.code === 'not_found'));
 /** A link to no expense: none has its id, or its id is not one (a link copied wrong). Retrying brings none back. */
 const gone = computed(() => ['not_found', 'invalid_payload'].includes(live.error.value?.code ?? ''));
 const readCommand = useCommand('expense.reading.retry');

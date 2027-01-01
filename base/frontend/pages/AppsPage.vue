@@ -41,6 +41,7 @@ import PlanUpgradeLink from '../components/PlanUpgradeLink.vue';
 import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { useMayBuy } from '../lib/plan-link';
 import type { AppRow } from '../operations/apps';
+import { readFailed } from '../lib/live-read';
 
 const { t, locale } = useBaseI18n();
 const { confirm } = useConfirm();
@@ -49,14 +50,14 @@ const router = useRouter();
 const session = useSession();
 const buyer = useMayBuy();
 
-const { data, status, refresh } = useLive('base.app.list', {});
+const { data, status, refresh, error } = useLive('base.app.list', {});
 const enable = useCommand('base.app.enable');
 const disable = useCommand('base.app.disable');
 const retry = useCommand('base.app.retry');
 
 const apps = computed<AppRow[]>(() => data.value?.apps ?? []);
 const storeUrl = computed(() => data.value?.store_url ?? '');
-const failed = computed(() => status.value === 'error');
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined));
 const loading = computed(() => data.value === undefined && !failed.value);
 /** The owner buys, on the web: on erplora.com only the owner does. */
 const mayBuy = computed(() => buyer.value && storeUrl.value !== '');

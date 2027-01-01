@@ -16,6 +16,7 @@ import { useLocale, useT } from '../composables/useT';
 import { countryLabel, countryName } from '../lib/countries';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { onLeftUnsaved } from '../../../../base/frontend/lib/left-unsaved';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('tax');
 
@@ -109,7 +110,7 @@ async function save(): Promise<void> {
         {{ $t('tax.settings.loading') }}
       </p>
       <InlineFeedback
-        v-if="status === 'error' && chosen === undefined"
+        v-if="readFailed(status, error, settings !== undefined) && chosen === undefined"
         tone="danger"
         data-testid="tax-settings-load-error"
         :heading="error?.code === 'app_inactive' ? $t('tax.live.appInactive') : $t('tax.settings.loadError')"

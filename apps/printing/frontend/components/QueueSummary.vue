@@ -23,13 +23,14 @@ import { NOW_TICK_MS, useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
 import { waited } from '../lib/format';
 import type { UsageSummary } from '../operations/jobs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 /** A job waiting longer than this on a role nobody prints is worth an alert. */
 const ALERT_AFTER_MS = 60_000;
 
 const t = useT();
 const live = useLive('printing.job.summary', {});
-const { data, status, pending, refresh, rerun } = live;
+const { data, status, pending, error, refresh, rerun } = live;
 
 const now = useNow();
 // A new result is measured against the moment it arrived.
@@ -52,9 +53,9 @@ const alerts = computed(() =>
 // Nothing waiting, nothing a device has without confirming, nothing failed, nothing a person has to check.
 const allClear = computed(() => {
   const d = data.value;
-  return !!d && d.pending === 0 && d.sent === 0 && d.failed === 0 && d.unknown === 0 && status.value !== 'error';
+  return !!d && d.pending === 0 && d.sent === 0 && d.failed === 0 && d.unknown === 0 && !readFailed(status.value, error.value, d !== undefined);
 });
-const failed = computed(() => status.value === 'error');
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined));
 
 /** Its jobs wait for nobody because the plan's cap of devices closed the session of the device that prints them. */
 const signedOut = (u: UsageSummary) => u.unattended === 0 && u.stalled > 0 && u.signed_out;

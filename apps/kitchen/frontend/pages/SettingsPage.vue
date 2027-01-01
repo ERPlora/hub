@@ -16,6 +16,7 @@ import { useT } from '../composables/useT';
 import type { OrderType, SoundTone } from '../operations/fields';
 import type { SettingsOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('kitchen');
 
@@ -43,7 +44,7 @@ const canSave = computed(() => session.can('kitchen.change_settings'));
 const { data, status, error, refresh } = useLive('kitchen.settings.get', {});
 /** The settings could not be read (not a missing app or permission: PageNotices says those). */
 const loadFailed = computed(
-  () => status.value === 'error' && !!error.value && error.value.code !== 'app_inactive' && error.value.code !== 'permission_denied',
+  () => readFailed(status.value, error.value, data.value !== undefined) && !!error.value && error.value.code !== 'app_inactive' && error.value.code !== 'permission_denied',
 );
 const settingsForm = useSettingsForm(
   data,
@@ -111,7 +112,7 @@ function testSound(): void {
         </ion-button>
       </InlineFeedback>
       <p
-        v-if="!form && !loadFailed && status !== 'error'"
+        v-if="!form && !loadFailed && !readFailed(status, error, data !== undefined)"
         class="kitchen-settings__loading"
         data-testid="kitchen-settings-loading"
       >
