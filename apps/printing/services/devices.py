@@ -73,6 +73,9 @@ def _reached_printers(ids: list) -> list[Printer]:
     },
 )
 def register_device(ctx: OperationContext, data: DeviceRegisterIn) -> dict:
+    """Sets up the device that calls (its X-Device-Id header) to print, with its name and the printers it reaches. From
+    then on it prints their jobs whoever is signed in on it. Only from the device itself; setting up a retired device
+    again brings it back."""
     key = this_device_key(ctx)
     if key is None:
         raise InvalidPayload(str(DEVICE_UNKNOWN), code="printing.device_required")
@@ -169,6 +172,8 @@ def see_device(ctx: OperationContext, data: DeviceSeenIn) -> dict:
     },
 )
 def update_device(ctx: OperationContext, data: DeviceUpdateIn) -> dict:
+    """Renames a device that prints or changes the printers it reaches, by its registration id (as printing.device.list
+    gives it). Every printer must be an active one of the business. It can be done from any device."""
     device = find_device(data.device_id, lock=True)
     if data.name is not None:
         device.name = data.name
@@ -205,6 +210,9 @@ def update_device(ctx: OperationContext, data: DeviceUpdateIn) -> dict:
     },
 )
 def retire_device(ctx: OperationContext, data: DeviceRefIn) -> dict:
+    """Retires a device that prints (a till replaced or lost), by its registration id: it takes, confirms and fails no
+    more jobs. Printing from it does not set it up again, and the jobs it had in hand are left unknown when their
+    time to answer runs out. Only setting it up again from the device itself brings it back."""
     device = find_device(data.device_id, lock=True)
     device.retired_at, device.retired_by = timezone.now(), actor(ctx)
     device.save(update_fields=["retired_at", "retired_by"])

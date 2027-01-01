@@ -11,7 +11,9 @@ from pydantic import model_validator
 
 from apps.printing.schemas.fields import (
     A_DEVICE,
+    DEVICE_ID_EXAMPLE,
     MAX_CLAIM_PRINTERS,
+    PRINTER_ID_EXAMPLE,
     Closed,
     DeviceName,
     Name,
@@ -49,9 +51,14 @@ class DeviceOut(Schema):
 
 
 class DeviceRegisterIn(Closed):
-    name: Name = Field(description="The device's name, as the business calls it: Counter till, Kitchen tablet.")
+    name: Name = Field(
+        description="The device's name, as the business calls it: Counter till, Kitchen tablet.",
+        examples=["Counter till"],
+    )
     printers: list[PrinterId] = Field(
-        max_length=MAX_CLAIM_PRINTERS, description="The active printers this device reaches and prints for (their ids)."
+        max_length=MAX_CLAIM_PRINTERS,
+        description="The active printers this device reaches and prints for (their ids).",
+        examples=[[PRINTER_ID_EXAMPLE]],
     )
 
 
@@ -59,14 +66,18 @@ class DeviceRefIn(Closed):
     device_id: UUID = Field(
         title=gettext_noop("Device"),
         description="The device's registration id (printing.device.list).",
+        examples=[DEVICE_ID_EXAMPLE],
         json_schema_extra=A_DEVICE,
     )
 
 
 class DeviceUpdateIn(DeviceRefIn):
-    name: Name | None = Field(None, description="Its new name.")
+    name: Name | None = Field(None, description="Its new name.", examples=["Kitchen tablet"])
     printers: list[PrinterId] | None = Field(
-        None, max_length=MAX_CLAIM_PRINTERS, description="The active printers it reaches from now on (their ids)."
+        None,
+        max_length=MAX_CLAIM_PRINTERS,
+        description="The active printers it reaches from now on (their ids).",
+        examples=[[PRINTER_ID_EXAMPLE]],
     )
 
     @model_validator(mode="after")
@@ -81,7 +92,7 @@ class DeviceListIn(PageIn):
 
 
 class CoverageIn(Closed):
-    usage: Usage = Field(description="The function: receipt, kitchen, bar or label.")
+    usage: Usage = Field(description="The function: receipt, kitchen, bar or label.", examples=["kitchen"])
 
 
 class CoverageOut(Schema):
