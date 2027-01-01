@@ -32,8 +32,8 @@ SKU_NOT_BARCODE = _(
     confirm=Confirm(check="inventory.product.get"),
 )
 def print_label(ctx: OperationContext, data: ProductRefIn) -> dict:
-    """Prints one barcode label of a product, named by its id, SKU or name, on the printer of the «Label» function: its
-    name, its SKU as the barcode and its price.
+    """Prints one barcode label of a product, named by its id, SKU or name, on the label printer: its name, its SKU
+    as the barcode and its price.
 
     The label goes to the print queue, and waits_for_device says whether it waits there for a device to print it. A SKU
     with characters a barcode cannot carry is refused, and whoever cannot reach the print queue gets

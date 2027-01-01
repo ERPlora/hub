@@ -17,11 +17,11 @@ from apps.sale.services.orders import _open_order, _out, _pending_line, _touch
     output=OrderOut,
 )
 def set_line_allergy(ctx: OperationContext, data: OrderSetLineAllergyIn) -> dict:
-    """Marks a guest's allergy on their dish: every allergen of the fourteen they must not eat (gluten for a celiac),
-    on a line of an open check not yet sent to the kitchen.
+    """Marks a guest's allergy on their dish: every allergen of the fourteen they must not eat (gluten for a celiac).
 
-    An empty list takes it off. The kitchen gets it with the dish, and the check says which of them the dish
-    contains. It is not health data of the customer's card and needs no consent of theirs."""
+    The line is of an open check and not yet sent to the kitchen. An empty list takes it off. The kitchen gets it with
+    the dish, and the check says which of them the dish contains. It is not health data of the customer's card and
+    needs no consent of theirs."""
     order = _open_order(data.order_id)
     line = _pending_line(order, data.line_id)
     if line.allergy != data.allergy:

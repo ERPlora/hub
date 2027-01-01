@@ -45,7 +45,7 @@ NOT_KEPT = _("The document could not be kept. Try again in a moment.")
 )
 def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
     """Adds to the expenses an invoice or a receipt the business received, from its PDF or its photo: it is read apart and
-    waits to be reviewed. The same file again gives the expense it already is."""
+    waits to be reviewed. An electricity or phone bill goes in so. The same file again gives the expense it already is."""
     expense, existing = receive(ctx, data)
     return {"expense": detail(expense), "existing": existing}
 
