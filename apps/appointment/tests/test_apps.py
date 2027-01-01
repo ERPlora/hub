@@ -9,6 +9,7 @@ from live.meta import BellCounter, Category, LiveAppConfig, Nav, module_configs
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
 from base.tests.roles import grants_by_role
+from base.operation_description import description_of
 from base.tests.shell_icons import shell_icon_registry
 
 PERMISSIONS = [
@@ -116,19 +117,17 @@ INTERNAL_READS = {
 
 def test_every_operation_is_a_tool_of_the_assistant():
     # The assistant uses the app by voice and text with the user's own session: the operation's
-    # permission is its only door. A command says its risk; a read has none.
-    from live.operations import INTERNAL, registry
+    # permission is its only door.
+    from live.operations import registry
 
     ops = {name: op for name, op in registry.items() if name.startswith("appointment.")}
     assert ops, "the appointment app declares no operation"
-    assert {name for name, op in ops.items() if op.ai is INTERNAL} == INTERNAL_READS
+    assert {name for name, op in ops.items() if op.kind == "query" and not op.ai_spec()} == INTERNAL_READS
     for name, op in ops.items():
         if name in INTERNAL_READS:
             assert (op.kind, op.expose_api) == ("query", False), name
             continue
-        assert op.ai and op.ai.get("description"), name
-        if op.kind == "command":
-            assert op.ai.get("risk") in {"normal", "high"}, name
+        assert description_of(op), name
 
 
 def test_cancelling_marking_a_no_show_charging_and_deleting_are_high_risk():
@@ -143,7 +142,7 @@ def test_cancelling_marking_a_no_show_charging_and_deleting_are_high_risk():
         "appointment.recurring.delete",
         "appointment.blocked_time.delete",
     ):
-        assert get(name).ai["risk"] == "high", name
+        assert get(name).confirmation.risk == "high", name
 
 
 def test_it_tells_the_device_of_the_customers_own_bookings_and_cancellations():

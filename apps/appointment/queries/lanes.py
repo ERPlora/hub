@@ -25,21 +25,6 @@ def takes_bookings(member: Member) -> bool:
     input=LanesIn,
     output=LanesOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "show tomorrow's agenda split by stylist",
-                "Thursday's agenda in one column per hairdresser",
-            ),
-            "es": (
-                "la agenda del jueves por columnas de cada peluquera",
-                "enséñame la agenda de mañana repartida por persona",
-            ),
-        },
-        "description": "The rows of the agenda by professional for some days: the bookable team, then whoever no "
-        "longer takes bookings but still has appointments those days, and how many pending or confirmed appointments "
-        "not yet charged have no professional."
-    },
 )
 def agenda_lanes(ctx: OperationContext, data: LanesIn) -> dict:
     """The professionals of the agenda for some business days: the bookable team, then whoever no longer takes

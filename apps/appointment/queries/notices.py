@@ -23,20 +23,6 @@ NOTICES_WINDOW = dt.timedelta(hours=24)
     input=NoticesIn,
     output=NoticesOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which appointments did customers book themselves this week?",
-                "any appointments the customers cancelled on their own lately?",
-            ),
-            "es": (
-                "¿qué citas han cogido las clientas ellas mismas esta semana?",
-                "¿qué citas han anulado los propios clientes últimamente?",
-            ),
-        },
-        "description": "What customers did themselves lately (WhatsApp, the online booking): the appointments they "
-        "booked and the ones they cancelled, the newest first, with who, which services, when and with whom."
-    },
 )
 def notices(ctx: OperationContext, data: NoticesIn) -> dict:
     """What customers booked or cancelled by themselves since a moment, the newest first. What the front desk did is

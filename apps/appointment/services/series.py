@@ -4,6 +4,7 @@ import datetime as dt
 from dataclasses import replace
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, PermissionDenied
 from live.operations import operation
@@ -36,11 +37,6 @@ from base.business import business_zone
 
 #: The most a series books in one run (the current product's 50).
 MATERIALIZE_PER_RUN = 50
-#: How the assistant tells a run: it reads the answer by the names of its data, never by their descriptions.
-SAY_THE_BOOKED_DATES = (
-    " first_booked and last_booked are the first and last dates it booked (empty when it booked none): say those. "
-    "to is only the end of the booking window, never the repeating appointment's last date."
-)
 RECURRING_INACTIVE = _(
     "That repeating appointment is paused: reactivate it to book its appointments."
 )
@@ -169,25 +165,10 @@ def _materialize_out(series: Recurring, report: dict) -> dict:
     input=RecurringCreateIn,
     output=MaterializeOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "book Teresa every Tuesday at 6 pm from next week",
-                "book Carmen in every other Thursday at noon",
-            ),
-            "es": (
-                "cita fija para Teresa todos los martes a las 18:00",
-                "crea una cita que se repita los jueves para Carmen",
-            ),
-        },
-        "description": "Create a repeating appointment (every day, week, two weeks or month) for a customer, services "
-        "and a professional (all by name) at a wall-clock time, from a date, optionally until a date or for a number "
-        "of appointments; it books the dates of the booking window at once and lists the dates that did not fit with "
-        "their reason." + SAY_THE_BOOKED_DATES,
-        "risk": "normal",
-        "check": ("appointment.customer.find", "appointment.staff.find", "appointment.service.find_all"),
-        "summary": assistant_cards.series,
-    },
+    confirm=Confirm(
+        check=("appointment.customer.find", "appointment.staff.find", "appointment.service.find_all"),
+        summary=assistant_cards.series,
+    ),
 )
 def create_series(ctx: OperationContext, data: RecurringCreateIn) -> dict:
     """Creates an appointment that repeats every day, week, two weeks or month for a customer, and books the dates
@@ -245,22 +226,6 @@ def create_series(ctx: OperationContext, data: RecurringCreateIn) -> dict:
     input=MaterializeIn,
     output=MaterializeOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "fill in the dates still missing in Teresa's weekly appointment",
-                "generate the next appointments of every repeating one",
-            ),
-            "es": (
-                "reserva las fechas que faltan de la cita fija de Teresa",
-                "rellena las próximas fechas de las citas que se repiten",
-            ),
-        },
-        "description": "Book the dates of a repeating appointment's window not booked yet (at most 50 a run; run it "
-        "again from next_from until there is none). A date that does not fit is skipped and listed with its reason; a "
-        "date cancelled by hand is never booked again." + SAY_THE_BOOKED_DATES,
-        "risk": "normal",
-    },
 )
 def materialize(ctx: OperationContext, data: MaterializeIn) -> dict:
     """Books the dates of a repeating appointment that are not booked yet, within the booking window. At most 50 a
