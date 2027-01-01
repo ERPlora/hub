@@ -31,6 +31,7 @@ import type { TableOut } from '../operations/floor';
 import type { TableListIn } from '../operations/tables';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('table');
 
@@ -169,7 +170,7 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       v-bind="paging"
       :entity-label="{ one: $t('table.tables.entity.one'), many: $t('table.tables.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('table.tables.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('table.tables.loadError') : undefined"
       :filter-errors="filterErrors"
       :addable="canAdd"
       :row-clickable="canChange"

@@ -137,7 +137,7 @@ class Catalog:
         contract."""
         told: dict[str, str] = {}
         for name in names[:contracts]:
-            contract = self._contracts(name.split(".")[0])[name]
+            contract = self._texts(name.split(".")[0])[name]
             if _length(told) + len(contract) > MAX_CHARS:
                 contract = _text(_without_examples(json.loads(contract)))
             if not told or _length(told) + len(contract) <= MAX_CHARS:
@@ -148,7 +148,7 @@ class Catalog:
     def purposes(self) -> dict[str, str]:
         """The whole description of every operation with a route, by its name."""
         return {
-            name: json.loads(contract)["description"] for app in self._apps for name, contract in self._contracts(app).items()
+            name: json.loads(contract)["description"] for app in self._apps for name, contract in self._texts(app).items()
         }
 
     @cached_property

@@ -46,6 +46,5 @@ defineProps<{
   font-weight: 500;
   text-align: right;
   white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 </style>

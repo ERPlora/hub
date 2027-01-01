@@ -195,7 +195,6 @@ function supplement(cents: number): string {
 .pos-options__label {
   flex: 1;
   max-width: 100%;
-  overflow-wrap: break-word;
 }
 .pos-options__delta,
 .pos-options__count {

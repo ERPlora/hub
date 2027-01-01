@@ -37,6 +37,7 @@ import { useMovedNotice } from '../composables/useMovedNotice';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { ConversationOut } from '../operations/conversations';
 import type { DraftOut, DraftRowOut, DraftSentOut } from '../operations/drafts';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('email_inbox');
 const t = useT();
@@ -54,7 +55,7 @@ const { chips, fields: filterFields, screenFilters } = filtering;
 const blocked = computed(() => blockingError(error.value ?? accountsError.value));
 const noAccounts = computed(() => accounts.value?.length === 0);
 const emptyReason = computed(() => (accountList.value?.any_connected ? 'no_access' : 'none'));
-const listError = computed(() => (status.value === 'error' && !blocked.value ? t('email_inbox.inbox.loadError') : undefined));
+const listError = computed(() => (readFailed(status.value, error.value, data.value !== undefined) && !blocked.value ? t('email_inbox.inbox.loadError') : undefined));
 
 const reading = useCommand('email_inbox.account.refresh');
 // Reading now is only a head start: each account is read on its own rhythm anyway, so a refusal here says nothing.

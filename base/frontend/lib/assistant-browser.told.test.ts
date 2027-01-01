@@ -17,7 +17,10 @@ const MONEY = { currency: 'EUR', decimals: 2 };
 
 const call = vi.fn();
 const words = vi.fn();
-const api = { call: (operation: string, input: unknown) => (operation === 'base.operation.words' ? words : call)(operation, input) };
+const checked = vi.fn();
+/** Before the card the page asks for the words of the operation and what is known against it; the rest is `call`. */
+const BEFORE: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.check': checked };
+const api = { call: (operation: string, input: unknown) => (BEFORE[operation] ?? call)(operation, input) };
 const subscribe: LiveClient['stream']['subscribe'] = (_op, _params, listener) => {
   listener({ type: 'result', data: BUSINESS, rev: 1 });
   return Object.assign(() => undefined, { id: 's1' });
@@ -39,6 +42,7 @@ beforeEach(() => {
   document.documentElement.lang = 'es';
   call.mockReset().mockResolvedValue({ rows: [{ price: 2500, day_of_week: 2, start_date: '2027-01-13' }] });
   words.mockReset().mockResolvedValue({ risk: 'normal', fields: {}, answer: { 'rows.price': 'money', 'rows.day_of_week': 'weekday' }, money: MONEY });
+  checked.mockReset().mockResolvedValue({ refused: null });
 });
 afterEach(() => void (document.documentElement.lang = ''));
 
@@ -82,5 +86,6 @@ describe('what the model sends', () => {
     await use('hub_read', { ...LIST, input: { date: '2027-01-13 (Wed)' } });
     await use('hub_write', { operation: 'demo.item.create', input: { day_of_week: '2 (Wed)' }, summary: 'Un artículo' });
     expect(call.mock.calls).toEqual([['demo.item.list', { date: '2027-01-13' }], ['demo.item.create', { day_of_week: 2 }]]);
+    expect(checked).toHaveBeenCalledWith('base.operation.check', { operation: 'demo.item.create', input: { day_of_week: 2 } });
   });
 });

@@ -16,6 +16,7 @@ import { useLocale, useT } from '../composables/useT';
 import { joinList } from '../lib/format';
 import type { StationOut } from '../operations/stations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('kitchen');
 
@@ -122,7 +123,7 @@ async function confirmDelete(): Promise<void> {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('kitchen.stations.entity.one'), many: $t('kitchen.stations.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('kitchen.stations.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('kitchen.stations.loadError') : undefined"
       :actions="stationActions"
       :primary-action="canManage ? { label: $t('kitchen.stations.add'), icon: 'add-outline' } : undefined"
       :search-placeholder="$t('kitchen.stations.search')"

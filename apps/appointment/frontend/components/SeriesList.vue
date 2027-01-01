@@ -28,6 +28,7 @@ import { describeOutcome, describeUpdate, type SeriesChange } from '../lib/outco
 import { sayOutcome } from '../lib/say-outcome';
 import type { Frequency, MaterializeOut, RecurringListIn, RecurringOut, RecurringUpdatedOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = withDefaults(
   defineProps<{
@@ -232,7 +233,7 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       :search-placeholder="$t('appointment.series.search')"
       :entity-label="{ one: $t('appointment.series.entity.one'), many: $t('appointment.series.entity.many') }"
       :loading="list.pending.value"
-      :error="list.status.value === 'error' ? $t('appointment.series.loadError') : undefined"
+      :error="readFailed(list.status.value, list.error.value, list.data.value !== undefined) ? $t('appointment.series.loadError') : undefined"
       :addable="canAdd"
       :labels="{ add: $t('appointment.series.add'), loadError: $t('appointment.series.loadError'), retry: $t('appointment.retry') }"
       route-query="series"

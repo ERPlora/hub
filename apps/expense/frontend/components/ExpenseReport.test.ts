@@ -238,4 +238,14 @@ describe('ExpenseReport', () => {
     ]);
     expect(s.wrapper.getComponent(BarChart).props('labels')).toEqual(['nov', 'dic']);
   });
+
+  it('says the breakdown could not be read when the server answers the live connection with an error before it came', async () => {
+    const mounted = await mountExpense(ExpenseReport, { locale: 'en', path: '/expense/dashboard?period=2026-12' });
+    mounted.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
+    await mounted.clock.advance(150);
+    await flush();
+    const bars = mounted.wrapper.findAllComponents(ExpenseBars);
+    expect(bars.length > 0).toBe(true);
+    expect(bars.map((bar) => [bar.props('loading'), bar.props('error')])).toEqual(bars.map(() => [false, true]));
+  });
 });

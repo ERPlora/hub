@@ -11,6 +11,7 @@ import { WEEKDAYS, weekdayKey } from '../lib/weekdays';
 import type { TimeSlotOut } from '../operations/slots';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import SlotFormModal from './SlotFormModal.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 /** The weekday a new slot starts on: the one of the day picked in Occupancy. */
 defineProps<{ weekday: number }>();
@@ -96,7 +97,7 @@ const removeMessage = computed(() => {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('reservation.availability.slotEntity.one'), many: $t('reservation.availability.slotEntity.many') }"
       :loading="slots.pending.value"
-      :error="slots.status.value === 'error' ? $t('reservation.availability.slotsError') : undefined"
+      :error="readFailed(slots.status.value, slots.error.value, slots.data.value !== undefined) ? $t('reservation.availability.slotsError') : undefined"
       :addable="canChange"
       :actions="actions"
       :labels="{ add: $t('reservation.availability.addSlot'), loadError: $t('reservation.availability.slotsError'), retry: $t('reservation.retry') }"

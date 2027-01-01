@@ -90,15 +90,16 @@ const invalid = computed(() => ({ 'ion-invalid': !!props.errorText, 'ion-touched
   color: var(--ion-color-medium);
 }
 
-/* The three parts in one row, the year a little wider; each takes the row's height of its own (the year's helper). */
+/* The three parts in one row, the year a little wider and under them where a label would not fit; each takes the row's height of its own (the year's helper). */
 .annual-date__parts {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.5rem;
 }
 
 .annual-date__part {
-  flex: 1 1 3.5rem;
+  flex: 1 1 5.25rem;
   min-width: 0;
 }
 
