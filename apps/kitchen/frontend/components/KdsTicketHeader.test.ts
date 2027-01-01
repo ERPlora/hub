@@ -75,6 +75,12 @@ describe('KdsTicketHeader', () => {
     expect(plain.find('kitchen-card-t2-allergy').exists()).toBe(false);
   });
 
+  it('keeps the number of an appointment whole in the label', async () => {
+    const booked = await setup(ticket('t1', { label: 'Lucía · APT-20261231-0004' }));
+    expect(booked.find('kitchen-card-t1-label').text()).toBe('Lucía · APT-20261231-0004');
+    expect(booked.find('kitchen-card-t1-label').get('.ep-text-whole').text()).toBe('APT-20261231-0004');
+  });
+
   it('says the type when there is no label, and names the type icon when a label hides it', async () => {
     const bare = await setup(ticket('t1', { label: '', order_type: 'takeaway' }));
     expect(bare.find('kitchen-card-t1-label').text()).toBe('Takeaway');

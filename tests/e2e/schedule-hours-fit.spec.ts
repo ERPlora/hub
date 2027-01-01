@@ -11,7 +11,8 @@ import { psql } from './psql';
 import { DEFAULT_WEEK, restoreWeek, snapshotWeek, weekReady } from './schedule-helpers';
 import { A } from './stack';
 import { untilStill } from './still';
-import { cutTexts, inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
+import { cutTexts } from './text-cut';
 
 let before: string[] = [];
 

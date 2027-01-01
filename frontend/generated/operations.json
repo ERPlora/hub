@@ -515,6 +515,10 @@
     "method": "get",
     "path": "/api/home/notices"
   },
+  "base.operation.check": {
+    "method": "post",
+    "path": "/api/operations/check"
+  },
   "base.operation.describe": {
     "method": "get",
     "path": "/api/operations/describe"

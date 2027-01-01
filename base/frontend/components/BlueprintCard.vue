@@ -258,7 +258,6 @@ async function use(template: Template): Promise<void> {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .blueprint-card-template-text span {

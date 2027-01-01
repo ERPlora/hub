@@ -182,7 +182,6 @@ function zoomBy(step: number): void {
   min-width: 0;
   font-size: 0.75rem;
   font-weight: 650;
-  overflow-wrap: anywhere;
 }
 /* At the top, or a flex row stretches the photo to its height. Centred only while it fits: zoomed past the box, a
    centred document overflows on the left too, where no scroll reaches. */

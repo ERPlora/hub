@@ -58,6 +58,5 @@ function open(): void {
   color: var(--ion-text-color);
   font-size: 1rem;
   text-align: end;
-  overflow-wrap: anywhere;
 }
 </style>

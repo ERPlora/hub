@@ -259,7 +259,6 @@ async function picked([file]: File[]): Promise<void> {
 }
 .bank-charges__expense {
   color: var(--ion-color-primary);
-  overflow-wrap: anywhere;
 }
 .bank-charges__invoice {
   display: flex;

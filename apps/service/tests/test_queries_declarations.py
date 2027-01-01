@@ -18,7 +18,7 @@ from apps.service.schemas.catalog import (
     CatalogStatusOut,
     ServiceForSaleIn,
     ServiceListIn,
-    ServiceOut,
+    ServiceDetailOut,
     ServicePage,
     ServiceSalePage,
 )
@@ -41,7 +41,7 @@ pytestmark = HUB_DB
     ("name", "input", "output", "permission"),
     [
         ("service.service.list", ServiceListIn, ServicePage, "service.view_service"),
-        ("service.service.get", ServiceRefIn, ServiceOut, "service.view_service"),
+        ("service.service.get", ServiceRefIn, ServiceDetailOut, "service.view_service"),
         (
             "service.service.list_for_sale",
             ServiceForSaleIn,

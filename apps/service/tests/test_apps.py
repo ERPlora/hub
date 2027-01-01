@@ -188,8 +188,10 @@ def test_every_operation_is_a_tool_of_the_assistant():
             said = {language: len(op.ai.get("asks", {}).get(language, ())) for language in ("en", "es")}
             assert min(said.values()) >= MIN_ASKS, (op.name, said)
         # Their cards put first what the person checks: the voucher, whose it is and its sale; a new service's price and
-        # how long it lasts; several services, each by its name.
-        if op.name in {"service.grant.create", "service.service.create", "service.service.bulk_create"}:
+        # how long it lasts; several services, each by its name. A change of a service says its custom fields in words.
+        if op.name in {
+            "service.grant.create", "service.service.create", "service.service.bulk_create", "service.service.update",
+        }:  # fmt: skip
             expected |= {"summary"}
         if op.name in CHECKED:
             expected |= {"check"}

@@ -454,6 +454,12 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
     grid-column: 1 / -1;
   }
 }
+/* Nor does the time fit in half of it with the interface at its largest: one field per row. */
+@container (width < 17.5rem) {
+  .reservation-form__when {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 /* The guest's name alone, when the phone came without it: the whole row. */
 .reservation-form__pair > :only-child {
   grid-column: 1 / -1;
