@@ -19,22 +19,6 @@ from apps.inventory.schemas.stock import SummaryIn, SummaryOut
     input=SummaryIn,
     output=SummaryOut,
     expose_api=True,
-    ai={
-        "description": "The inventory's figures: articles with stock control, in stock, out of stock, low on "
-        "stock, without cost, the stock's value at cost and the number of active products.",
-        "asks": {
-            "en": (
-                "how is my inventory doing?",
-                "how much is my stock worth?",
-                "give me the inventory figures: how many products are out of stock",
-            ),
-            "es": (
-                "¿cómo va mi inventario?",
-                "¿cuánto vale mi stock?",
-                "¿cuántos productos se han quedado sin existencias?",
-            ),
-        },
-    },
 )
 def get_summary(ctx: OperationContext, data: SummaryIn) -> dict:
     """The inventory's figures: active products with stock control, how many are in stock, out of stock, low on stock

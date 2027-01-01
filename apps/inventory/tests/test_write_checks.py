@@ -12,7 +12,7 @@ import json
 import pytest
 from django.apps import apps
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, get, registry
+from live.operations import get, registry
 
 from apps.inventory.models import Category, Product, ProductCategory, StockMovement
 from apps.inventory.tests.conftest import HUB_DB, ctx_for, ctx_with
@@ -138,7 +138,7 @@ def test_every_write_the_assistant_offers_on_a_product_or_a_category_checks_it_b
 @pytest.mark.parametrize("read", ["inventory.product.check", "inventory.product.bulk_check", "inventory.category.check", "inventory.category.bulk_check"])
 def test_the_checks_are_no_tool_of_the_assistant_nor_a_route(read):
     op = registry[read]
-    assert (op.kind, op.ai, op.expose_api) == ("query", INTERNAL, False)
+    assert (op.kind, op.ai_spec(), op.expose_api) == ("query", None, False)
 
 
 # ── The category a product is put in or taken out of, found as the write finds it ──────────────────────────────────────

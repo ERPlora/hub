@@ -1,6 +1,7 @@
 """The image a product shows (INVENTORY-F30, F31): one of the shared library or a photo of its own
 (``base.images``)."""
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -26,25 +27,7 @@ PHOTOS = "inventory/products/"
     input=ProductImageIn,
     output=ProductOut,
     expose_api=True,
-    ai={
-        "description": "Set the image («foto») a product shows on the till and in its lists («ponle foto al café con "
-        "leche»), named by its id, SKU or name: an image of ERPlora's shared library by its reference (catalog:<folder>/<name>, from "
-        "inventory.product.suggest_image or base.catalog_image.search), or empty to show none (its initials).",
-        "risk": "normal",
-        "check": "inventory.product.get",
-        "asks": {
-            "en": (
-                "put an image on the latte",
-                "set the image of the croissant",
-                "remove the image of the tea",
-            ),
-            "es": (
-                "ponle una imagen al café con leche",
-                "pon una imagen al cruasán",
-                "quita la imagen del producto té",
-            ),
-        },
-    },
+    confirm=Confirm(check="inventory.product.get"),
 )
 def set_image(ctx: OperationContext, data: ProductImageIn) -> dict:
     """Sets the image a product shows on the till and in its lists, named by its id, SKU or name: an image of the shared
@@ -67,11 +50,7 @@ def set_image(ctx: OperationContext, data: ProductImageIn) -> dict:
     input=ProductImageUploadIn,
     output=ProductOut,
     expose_api=True,
-    ai={
-        "description": "Not an assistant tool (it takes the photo the person picks in the product's form): keeps a "
-        "photo of the product, a JPG, PNG or WebP of 2 MB at most, as its image.",
-        "risk": "normal",
-    },
+    not_for_models="system",
 )
 def upload_image(ctx: OperationContext, data: ProductImageUploadIn) -> dict:
     """Keeps a photo of a product as its image, named by its id, SKU or name: a JPG, PNG or WebP of 2 MB at most, in
