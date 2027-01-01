@@ -47,7 +47,7 @@ function productReferences(): string[][] {
 }
 
 /** Deletes every `E2E` product, with what points at it, and every `E2E` category, link and learned text and
- *  `e2e.inv_*` tax category. */
+ *  `e2e.inv_*` tax category with its rules. */
 export function cleanInventory(): void {
   const products = `select id from inventory_product where sku like 'E2E-%'`;
   const categories = `select id from inventory_category where name like 'E2E %'`;
@@ -56,9 +56,10 @@ export function cleanInventory(): void {
   psql(`delete from inventory_product where sku like 'E2E-%'`);
   psql(`delete from inventory_category where name like 'E2E %'`);
   psql(`delete from tax_taxalias where alias like 'e2e %'`);
-  psql(
-    `delete from tax_taxcategory where key like 'e2e.inv%' and id not in (select tax_category_id from inventory_product where tax_category_id is not null) and id not in (select tax_category_id from inventory_category where tax_category_id is not null)`,
-  );
+  const taxCategories =
+    `select id from tax_taxcategory where key like 'e2e.inv%' and id not in (select tax_category_id from inventory_product where tax_category_id is not null) and id not in (select tax_category_id from inventory_category where tax_category_id is not null)`;
+  psql(`delete from tax_taxrule where category_id in (${taxCategories})`);
+  psql(`delete from tax_taxcategory where id in (${taxCategories})`);
 }
 
 /** A product made through the API (setup, never the check). */
