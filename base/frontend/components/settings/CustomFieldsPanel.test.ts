@@ -133,4 +133,14 @@ describe('CustomFieldsPanel', () => {
     expect(columnHeaders(phone.wrapper)).toEqual(['Name', 'Type']);
     expect(await openRow(phone.wrapper, 'f1')).toEqual({ Required: 'Yes', Order: '0', Active: 'Yes' });
   });
+
+  it('says the fields could not load, with Retry, when the server answers the live connection with an error before they came', async () => {
+    const session = { ...OWNER, permissions: [...OWNER.permissions, 'base.configure_custom_fields'] };
+    const m = await mountInShell(CustomFieldsPanel, { attachTo: document.body }, { path: '/settings#fields', session, messages: overBase({}, {}), router: memoryRouter() });
+    m.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
+    await m.clock.advance(150);
+    await flush();
+    const table = m.wrapper.findComponent(DataTable as unknown as Component);
+    expect([table.props('loading'), typeof table.props('error')]).toEqual([false, 'string']);
+  });
 });
