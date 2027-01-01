@@ -30,17 +30,19 @@ export function useNotebookReader(id: string, state: NotebookState) {
     await calculate(blockId);
   }
 
-  /** Every block shows its steps from the start, while they are calculated one after another. */
-  async function recalculateAll(): Promise<void> {
-    const ids = (state.report.value?.blocks ?? []).map((block) => block.id).filter((id) => !state.calculating(id));
+  /** Every block but `skip` shows its steps from the start, while they are calculated one after another. */
+  async function recalculateAll(skip?: string): Promise<void> {
+    const blocks = (state.report.value?.blocks ?? []).filter((block) => block.id !== skip);
+    const ids = blocks.map((block) => block.id).filter((id) => !state.calculating(id));
     ids.forEach(state.begin);
     for (const id of ids) await calculate(id);
   }
 
-  /** The blocks still waiting their turn already read the new period; the one being calculated is calculated again. */
-  function periodChanged(): Promise<void> {
+  /** The blocks still waiting their turn already read the new period; the one being calculated is calculated again.
+   * `skip`, a block already calculated with it, is not. */
+  function periodChanged(skip?: string): Promise<void> {
     periodChanges += 1;
-    return recalculateAll();
+    return recalculateAll(skip);
   }
 
   async function open(): Promise<void> {
