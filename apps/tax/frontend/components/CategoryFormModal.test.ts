@@ -172,7 +172,8 @@ describe('CategoryFormModal with a category (TAX-F20)', () => {
 describe('CategoryFormModal: its fields are the ones the server describes', () => {
   afterEach(() => formsOfTheScreens());
 
-  const shown = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.findAll('ion-input').map((input) => input.attributes('data-testid'));
+  const shown = (s: Awaited<ReturnType<typeof setup>>) =>
+    s.wrapper.findAll('ion-input, ion-textarea').map((input) => input.attributes('data-testid'));
 
   it('paints a field the server adds in its place, asks for it when required and sends it', async () => {
     formsOfTheScreens({

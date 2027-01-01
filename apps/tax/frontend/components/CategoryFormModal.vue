@@ -3,43 +3,41 @@
 // server describes them, «Add» for a new one and «Save» for one that exists, whose Key is shown but never changes. The
 // server validates; the dialog closes only when it saved, as it was (Ionic paints it while it leaves), and the live list
 // paints the row by itself; a new one opens blank. A refusal stays in the dialog, under its field.
-import { FormModal, type OperationFieldValue, OperationFields, useOperationForm } from '@erplora/ui/components';
+import { FormModal, OperationFields } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 
 import { useT } from '../composables/useT';
 import type { CategoryOut } from '../operations/categories';
-import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useOperationFormDialog } from '../../../../base/frontend/lib/operation-form-dialog';
 
 const props = withDefaults(defineProps<{ category?: CategoryOut | null }>(), { category: null });
 const open = defineModel<boolean>('open', { default: false });
 
 const t = useT();
-const fields = useOperationForm('tax.category.create');
-const form = ref<Record<string, OperationFieldValue | undefined>>({});
 const creation = useCommand('tax.category.create');
 const update = useCommand('tax.category.rename');
 const editing = computed(() => props.category !== null);
 const command = computed(() => (editing.value ? update : creation));
 const pending = computed(() => command.value.pending.value);
 
-function reset(): void {
-  const opened = props.category;
-  form.value = opened ? { key: opened.key, name: opened.name, description: opened.description } : fields.rules.value.blank();
-  creation.error.value = null;
-  update.error.value = null;
-}
-
-watch(
-  () => [open.value, props.category?.id] as const,
-  ([isOpen]) => {
-    if (isOpen) reset();
+const {
+  form: fields,
+  values: form,
+  canDismiss,
+} = useOperationFormDialog({
+  operation: 'tax.category.create',
+  open,
+  inside: 'tax-category-form',
+  record: () => props.category?.id,
+  start: (rules) => {
+    const opened = props.category;
+    return opened ? { key: opened.key, name: opened.name, description: opened.description } : rules.blank();
   },
-  { immediate: true },
-);
-// Opened before its form arrived (it is read as the page mounts), it starts from that form once it comes.
-watch(fields.model, (model, before) => {
-  if (open.value && model && !before) reset();
+  onOpen: () => {
+    creation.error.value = null;
+    update.error.value = null;
+  },
 });
 
 async function save(): Promise<void> {
@@ -52,8 +50,6 @@ async function save(): Promise<void> {
   }
   open.value = false;
 }
-
-const canDismiss = useUnsavedFormOnOpen('tax-category-form', form, () => open.value && !!fields.model.value);
 </script>
 
 <template>
