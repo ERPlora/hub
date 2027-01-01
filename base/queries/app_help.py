@@ -14,9 +14,10 @@ from live.errors import NotFound
 from live.meta import Help, LiveAppConfig, all_live_app_configs
 from live.operations import AI, operation
 
-from base import assistant, platform_screens, system, workbook_help, workbook_operations
+from base import platform_screens, system, workbook_help, workbook_tasks
 from base.permissions import VIEW_HOME
 from base.schemas.app_help import AppHelpIn, AppHelpOut
+from base.usable_operations import usable_by
 
 HELP_MISSING = gettext_lazy("This app has no help yet.")
 TASK_MISSING = gettext_lazy("This help has no task with that id.")
@@ -122,11 +123,9 @@ def _only(ctx: OperationContext, flows: list[dict], flow_id: str) -> list[dict]:
 
 
 def _tools_of(ctx: OperationContext, flow_id: str) -> list[str]:
-    """The tools that do the task ``flow_id``, as its WORKBOOK cites them (``workbook_operations``), among the ones the
-    assistant has for this person."""
-    cited = workbook_operations.operations_of(flow_id)
-    person = assistant.tools.catalog(ctx) if cited else {}
-    return [tool_name(name) for name in cited if name in person]
+    """The operations that do the task ``flow_id``, as its WORKBOOK cites them (``workbook_tasks``), among the ones the
+    assistant may use for this person."""
+    return [tool_name(name) for name in filter(usable_by(ctx), workbook_tasks.operations_of(flow_id))]
 
 
 def _read(config: LiveAppConfig, language: str) -> dict:

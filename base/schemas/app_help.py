@@ -42,8 +42,8 @@ class HelpScreenOut(Schema):
 class HelpFlowOut(Schema):
     """How a task is done: its title, the tabs or screens it happens on, its steps and what happens if it fails, in
     markdown; ``videos``, the YouTube video ids of its short videos, none when it has no videos. Of the Hub's own screens,
-    only what the person may do. ``tools``, only of a task asked for alone: the tools of the assistant that do it among
-    the ones this person has, by the names it calls them by."""
+    only what the person may do. ``tools``, only of a task asked for alone: the operations that do it among the ones this
+    person may use, each with ``__`` in place of its dots."""
 
     id: str
     title: str

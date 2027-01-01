@@ -22,7 +22,7 @@ A_TOOL = "demo.item.create"
 
 
 def is_hidden_without_a_reason(op: Operation) -> bool:
-    return on_screen(op.name) and not assistant.tools.is_tool(op) and not isinstance(op.ai, Hidden)
+    return on_screen(op.name) and not assistant.tools.is_tool(op) and not isinstance(op.ai_spec(), Hidden)
 
 
 def hidden_without_a_reason() -> dict[str, list[str]]:

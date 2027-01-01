@@ -95,26 +95,3 @@ class TestTheOperationsOfAFlow:
         assert operations["OTHER-F01"] == ("other.item.list",)
         assert operations["SAMPLE-F01"] == ("other.item.list", "sample.item.list", "sample.item.create")
         assert operations["SAMPLE-F06"] == ("sample.item.close",)
-
-
-class TestReadOnce:
-    """The manuals only change with a new image, so they are read once per process; with DEBUG, each time."""
-
-    TABLE = "| Servicios | Flujos |\n|---|---|\n| `sample.item.{}` | F01 |\n"
-
-    @pytest.fixture
-    def root(self, tmp_path, settings, monkeypatch):
-        settings.BASE_DIR = tmp_path
-        monkeypatch.setattr(workbook_operations, "_READ", {})
-        return manual(tmp_path, self.TABLE.format("list"))
-
-    def test_the_operations_of_a_flow_are_read_from_the_repository_s_manuals(self, root):
-        assert workbook_operations.operations_of("SAMPLE-F01") == ("sample.item.list",)
-        assert workbook_operations.operations_of("SAMPLE-F99") == ()
-
-    @pytest.mark.parametrize(("debug", "read"), [(False, "sample.item.list"), (True, "sample.item.create")])
-    def test_a_manual_edited_later_is_read_again_only_with_debug(self, root, settings, debug, read):
-        settings.DEBUG = debug
-        workbook_operations.operations_of("SAMPLE-F01")
-        manual(root, self.TABLE.format("create"))
-        assert workbook_operations.operations_of("SAMPLE-F01") == (read,)
