@@ -7,7 +7,7 @@ from django.db.models import F
 from django.utils import timezone
 from live.errors import PermissionDenied
 
-from apps.printing.models import Printer, PrintJob
+from apps.printing.models import PrintDevice, Printer, PrintJob
 from apps.printing.queries.waiting import PENDING
 from apps.printing.tests.conftest import B, HUB_DB, ctx_for, enqueue, printer, queued_ago, reaches, run
 from apps.printing.tests.test_services import answer, register, take
@@ -278,3 +278,14 @@ def test_with_the_device_off_the_bell_keeps_its_own_sentence():
     queued_ago(65)
     out = run("printing.device.coverage", {"usage": "receipt"})
     assert (out.count, out.body) == (1, None)
+
+
+def test_once_the_device_goes_off_too_the_bell_asks_for_the_device_first():
+    # The order it was trying again stays on the silent printer and the one behind it waits for nobody: the device is
+    # what to fix first, as on the card of that function.
+    kitchen, first = kitchen_printer_silent()
+    PrintJob.objects.update(created_at=F("created_at") - dt.timedelta(minutes=2))
+    assert take(kitchen).id == first.id
+    PrintDevice.objects.update(last_seen_at=timezone.now() - dt.timedelta(minutes=5))
+    out = run("printing.device.coverage", {"usage": "kitchen"})
+    assert (out.count, out.body) == (2, None)
