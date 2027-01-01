@@ -114,8 +114,9 @@ def _priced_rows(
     output=CatalogOut,
 )
 def catalog(ctx: OperationContext, params: CatalogIn) -> dict:
-    """The products a customer can order, by category or by part of their name or SKU: each at the price that customer
-    pays, without VAT, with its VAT, its stock and the boxes they ordered last time."""
+    """The products a customer can order, by category or by part of their name or SKU, each at the price that
+    customer pays. The price is that of one box, without VAT, and comes with its VAT rate, its stock and the boxes
+    the customer ordered last time; sales_order.order.prices prices several boxes."""
     asked = {"search": params.search, "category_id": str(params.category_id) if params.category_id else None}
     page = call(
         ctx,
@@ -158,8 +159,10 @@ def _last_order(customer_id: UUID) -> dict | None:
     output=UsualOut,
 )
 def usual(ctx: OperationContext, params: UsualIn) -> dict:
-    """What a customer usually orders, the most ordered first, at the price they pay today, and their last order that was
-    not cancelled, with its boxes, to repeat it."""
+    """What a customer usually orders, the most ordered first at today's price, and their last order, to repeat it.
+    last_order is their latest one not cancelled, with each product and its boxes: sending those lines to
+    sales_order.order.create orders the same again at today's prices. A product no longer sold is left out of rows
+    and has to be left out of the new order."""
     times = Counter(_lines_of(params.customer_id).values_list("product_id", flat=True))
     products = [product for product_id, _count in times.most_common(USUAL_MAX) if (product := _on_sale(ctx, product_id))]
     products.sort(key=lambda product: (-times[product.id], product.name.casefold()))
@@ -175,8 +178,9 @@ def usual(ctx: OperationContext, params: UsualIn) -> dict:
     output=PricesOut,
 )
 def prices(ctx: OperationContext, params: PricesIn) -> dict:
-    """What given products cost a customer for a number of boxes of each, volume prices and Price lists discounts included,
-    without VAT; one that is no longer sold or has no tax rule is left out."""
+    """What given products cost a customer for a number of boxes of each, without VAT. The price is the volume one
+    those boxes reach and, apart, comes the discount of its Price lists rule. A product that is no longer sold or
+    has no tax rule is left out. It saves nothing."""
     products = [product for product_id in params.product_ids if (product := _on_sale(ctx, product_id))]
     rows, _price_list = _priced_rows(ctx, params.customer_id, products, dict(zip(params.product_ids, params.boxes, strict=True)))
     # One that cannot be priced is no new price for the order on screen, which keeps the one it has.

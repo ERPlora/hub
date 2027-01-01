@@ -130,8 +130,10 @@ def _filtered(params: OrderListIn) -> QuerySet[SalesOrder]:
     expose_api=True,
 )
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
-    """The sales orders, the newest first, by part of their number or their customer's name, by status (pending, invoiced
-    or cancelled) or by customer: each with its delivery day, its sales rep, its total with VAT and its invoice."""
+    """Lists the sales orders, the newest first, by part of their number or their customer's name, by status or by
+    customer. Each has its delivery day, its sales rep, its total with VAT and its invoice, not its lines
+    (sales_order.order.get). By customer, the first one is their latest order, a cancelled one too; to repeat what
+    they last ordered, sales_order.order.usual."""
     column = F(params.sort).desc() if params.dir == "desc" else F(params.sort).asc()
     orders = _filtered(params).order_by(column, *NEWEST)
     return {
@@ -160,6 +162,9 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     },
 )
 def get_order(ctx: OperationContext, params: OrderRefIn) -> dict:
+    """One sales order, by its number or its id: its customer, days, sales rep, note, lines, VAT by rate, total and
+    status. A line has its boxes, the kilos of what is sold by weight, its price without VAT, its discount and its
+    amount. Once invoiced it also has its invoice and how it is paid."""
     return load_order(ctx, find_order(params.id, params.number))
 
 

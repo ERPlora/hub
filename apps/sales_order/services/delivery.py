@@ -169,6 +169,10 @@ def _delivered(ctx: OperationContext, order: SalesOrder, lines: list[SalesOrderL
     },
 )
 def deliver_order(ctx: OperationContext, data: DeliverIn) -> dict:
+    """Delivers a sales order and issues its invoice in one step: a pending order by its number, or a new one by its
+    customer and lines. On credit, the invoice falls due in 15, 30 or 60 days (days) and stays unpaid; by cash or
+    transfer, it is marked paid. Every line sold by weight needs its real kilos (weights). Inventory lowers the
+    stock. An issued invoice is never edited."""
     order, now = made_once(lambda: _delivered_before(data), lambda: _order(ctx, data))
     if not now:
         return load_order(ctx, order)
