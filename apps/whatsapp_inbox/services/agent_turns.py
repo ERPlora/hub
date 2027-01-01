@@ -172,11 +172,11 @@ def claim(ctx: OperationContext, data: TurnRefIn) -> dict:
         _end(turn)
         return {"claimed": False}
     turn.attempts += 1
-    task = _task(ctx, turn)
-    if task is None or turn.attempts > MOST_ATTEMPTS:
+    if turn.attempts > MOST_ATTEMPTS:
         _apologise(ctx, turn)
         _end(turn)
         return {"claimed": False}
+    task = _task(ctx, turn)
     if not turn.messages:
         turn.messages = [{"role": "user", "content": _told(ctx, turn, message, task.language)}]
     turn.lease, turn.lease_until = uuid.uuid4(), timezone.now() + LEASE
@@ -204,15 +204,11 @@ def _may_answer(conversation: Conversation) -> bool:
     return answers_by_itself() and not conversation.needs_attention and not conversation.auto_reply_paused(clock.now())
 
 
-def _task(ctx: OperationContext, turn: AgentTurn) -> Task | None:
-    """What the agent works on in ``turn``; ``None`` when this image has no catalogue of operations. To tell what the
-    team decided, it needs no operation."""
+def _task(ctx: OperationContext, turn: AgentTurn) -> Task:
+    """What the agent works on in ``turn``. To tell what the team decided, it needs no operation."""
     language, active = business_language(ctx), active_apps(ctx.scope)
     names = [] if turn.telling_id else rules.offered(active)
-    try:
-        contracts = operations_told.current().contracts(names)
-    except OperationError:
-        return None
+    contracts = operations_told.current().contracts(names)
     return Task(
         app=APP,
         language=language,
@@ -270,7 +266,7 @@ def do_round(ctx: OperationContext, data: RoundIn) -> dict:
     if turn is None:
         return {"go_on": False}
     task = _task(ctx, turn)
-    if message is None or task is None or not _may_write(ctx, turn, message.conversation):
+    if message is None or not _may_write(ctx, turn, message.conversation):
         _end(turn)
         return {"go_on": False}
     calls = [Call(call.id, call.name, call.arguments) for call in data.calls]

@@ -11,7 +11,6 @@ import uuid
 from django.utils import timezone, translation
 from live import assistant as shared
 from live.context import OperationContext, Scope, system_context
-from live.errors import OperationError
 from live.operations import Operation, get, operation
 
 from apps.agent import acting, tools as agent_tools, turn as agent
@@ -150,11 +149,7 @@ def claim_assistant(ctx: OperationContext, data: RunRefIn) -> dict:
             "rounds": 0,
             "continuation": None,
         }
-        try:
-            task = agent_task.of(ctx, run, step)
-        except OperationError as refused:  # this image has no catalogue of operations
-            _call_failed(ctx, run, flow, step, _own("flow.assistant_unavailable", technical=refused.code), now)
-            return {"claimed": False}
+        task = agent_task.of(ctx, run, step)
     run.outputs = {**run.outputs, TURN: turn}
     run.resume_at = now + dt.timedelta(minutes=CALL_LEASE_MINUTES)
     run.save(update_fields=["outputs", "resume_at"])
