@@ -226,20 +226,20 @@ it('reports a process.env planted in the shell entry and in an app of the SPA', 
   expect(oneByOne).toBe(0);
 }, NO_CLOCK);
 
-it('reports a broken import planted in an app\'s operations type module', async () => {
-  const module = join(root, 'apps/appointment/frontend/operations/agenda.ts');
+it('reports a broken import planted in an app\'s generated operation types', async () => {
+  const module = join(root, 'frontend/generated/operation-types/appointment.ts');
   const spa = typecheckProjects().find((candidate) => checked(candidate).has(module));
-  if (!spa) throw new Error('no project of the typecheck script holds apps/appointment/frontend/operations/agenda.ts');
+  if (!spa) throw new Error('no project of the typecheck script holds frontend/generated/operation-types/appointment.ts');
 
   const { rootNames, host } = await plantedHost(spa, (file, text) => {
     if (file !== module) return text;
-    if (text === undefined) throw new Error('apps/appointment/frontend/operations/agenda.ts cannot be read');
-    return text.replace("from './appointments'", "from './appointmentsx'");
+    if (text === undefined) throw new Error('frontend/generated/operation-types/appointment.ts cannot be read');
+    return text.replace("from '@erplora/ui/sdk'", "from '@erplora/ui/sdkx'");
   });
   const program = ts.createProgram({ rootNames, options: spa.options, host });
   const source = program.getSourceFile(module);
-  if (!source) throw new Error('apps/appointment/frontend/operations/agenda.ts is not in the program');
-  // TS2307: Cannot find module './appointmentsx'. The same import in a .d.ts reports nothing: skipLibCheck
+  if (!source) throw new Error('frontend/generated/operation-types/appointment.ts is not in the program');
+  // TS2307: Cannot find module '@erplora/ui/sdkx'. The same import in a .d.ts reports nothing: skipLibCheck
   // skips the inside of every declaration file, so the module is written as .ts for the typecheck to read it.
   expect(program.getSemanticDiagnostics(source).map((diagnostic) => diagnostic.code)).toEqual([2307]);
 }, NO_CLOCK);
