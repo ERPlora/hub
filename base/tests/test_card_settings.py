@@ -1,11 +1,11 @@
-"""Which writes change settings (``base.assistant.card_settings``): what an app, or the person, keeps once, never a
+"""Which writes change settings (``base.cards.card_settings``): what an app, or the person, keeps once, never a
 record of their own. Their card has no datum that is what the write is about, so its line names every one, the first
 too: a bare «¡Gracias por su visita!» reads as if something called so were changed."""
 
 import pytest
 from live.operations import get
 
-from base.assistant import card_settings
+from base.cards import card_settings
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,6 @@
 """The assistant's card for a write of modifier (base's half is hub#258): in Spanish, every datum it sends by the name
 the Modifiers screens give it, never by the title pydantic makes up from the field («Option», «Tax Category Key»). The
-card is base's (``base.assistant.cards.card``); the names are modifier's: the titles of its schemas and the ``verbose_name``
+card is base's (``base.cards.card``); the names are modifier's: the titles of its schemas and the ``verbose_name``
 of its models, with their Spanish in its catalog."""
 
 import json
@@ -14,6 +14,7 @@ from live.context import OperationContext, Scope
 from live.operations import get, registry
 
 from base import assistant
+import base.cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import technical_names
 from base.tests.test_assistant_card_values_references import AN_ID, unnamed
@@ -66,8 +67,8 @@ def test_a_new_option_called_without_its_supplement_draws_no_card_and_the_model_
 def test_the_card_names_the_option_said_by_its_name_as_the_group_sheet_does():
     """Changing or deleting an option the person names («Sin cebolla»): «Opción», as «Borrar opción» says it."""
     for name in ("modifier.option.update", "modifier.option.delete"):
-        assert labels(assistant.cards.card(get(name), {"option": "Sin cebolla"}, "es")) == ["Opción"]
-        assert labels(assistant.cards.card(get(name), {"option": "No onion"}, "en")) == ["Option"]
+        assert labels(base.cards.card(get(name), {"option": "Sin cebolla"}, "es")) == ["Opción"]
+        assert labels(base.cards.card(get(name), {"option": "No onion"}, "en")) == ["Option"]
 
 
 def test_the_card_names_the_own_tax_category_of_an_option_as_its_form_does():
@@ -75,8 +76,8 @@ def test_the_card_names_the_own_tax_category_of_an_option_as_its_form_does():
     tax, tax_en = SCREENS["options"]["form"]["tax"], SCREENS_EN["options"]["form"]["tax"]
     for name in ("modifier.option.create", "modifier.option.update"):
         arguments = {"tax_category_key": "product.generic"}
-        assert labels(assistant.cards.card(get(name), arguments, "es")) == [tax]
-        assert labels(assistant.cards.card(get(name), arguments, "en")) == [tax_en]
+        assert labels(base.cards.card(get(name), arguments, "es")) == [tax]
+        assert labels(base.cards.card(get(name), arguments, "en")) == [tax_en]
 
 
 def test_the_card_names_the_kitchen_name_as_the_group_and_option_forms_do():
@@ -90,8 +91,8 @@ def test_the_card_names_the_kitchen_name_as_the_group_and_option_forms_do():
     ):
         arguments = {"kitchen_name": "SALSA"}
         said, said_en = SCREENS[form]["form"]["kitchenName"], SCREENS_EN[form]["form"]["kitchenName"]
-        assert labels(assistant.cards.card(get(name), arguments, "es")) == [said], name
-        assert labels(assistant.cards.card(get(name), arguments, "en")) == [said_en], name
+        assert labels(base.cards.card(get(name), arguments, "es")) == [said], name
+        assert labels(base.cards.card(get(name), arguments, "en")) == [said_en], name
 
 
 # ── The records a write names by their id (hub#672) ──────────────────────────────────────────────────────────────────
@@ -167,7 +168,7 @@ def a_menu(hub) -> dict:
 def cards(menu: dict, ctx: OperationContext | None, language: str = "es") -> dict:
     """The card of each write of ``NAMED`` naming every record it names by its id, as ``ctx``'s person would confirm it."""
     return {
-        case: assistant.cards.card(
+        case: base.cards.card(
             get(write_of(case)), {datum: str(menu[kind]) for datum, kind in data.items()}, language, ctx
         )
         for case, data in NAMED.items()
@@ -274,7 +275,7 @@ def test_two_options_with_one_name_are_told_apart_by_their_group(hub_a):
         of_drinks = run("modifier.option.create", {"group_id": str(drinks.id), "name": "Grande", "price_delta": 0}, ctx=admin)
         of_chips = run("modifier.option.create", {"group_id": str(chips.id), "name": "Grande", "price_delta": 0}, ctx=admin)
         said = [
-            values(assistant.cards.card(get("modifier.option.delete"), {"id": str(option.id)}, "es", admin))["id"]
+            values(base.cards.card(get("modifier.option.delete"), {"id": str(option.id)}, "es", admin))["id"]
             for option in (of_drinks, of_chips)
         ]
     assert said == ["Grande (Bebidas)", "Grande (Patatas)"]
@@ -287,7 +288,7 @@ def test_a_link_to_a_category_is_named_by_its_group_and_that_category(hub_a):
         category = run("inventory.category.create", {"name": "Postres"}, ctx=admin)
         group = run("modifier.group.create", {"name": "Toppings"}, ctx=admin)
         link = run("modifier.link.attach", {"group_id": str(group.id), "category_id": str(category.id)}, ctx=admin)
-        card = assistant.cards.card(get("modifier.link.detach"), {"id": str(link.id)}, "es", admin)
+        card = base.cards.card(get("modifier.link.detach"), {"id": str(link.id)}, "es", admin)
     assert values(card) == {"id": "Toppings · Postres"}
 
 
@@ -327,7 +328,7 @@ def test_a_replacement_names_each_product_and_each_category_of_its_lists(languag
             "product_ids": [str(menu["product"])],
             "category_ids": [str(menu["category"])],
         }
-        card = assistant.cards.card(get("modifier.link.replace"), arguments, language, in_hub(hub_a, language=language))
+        card = base.cards.card(get("modifier.link.replace"), arguments, language, in_hub(hub_a, language=language))
     assert values(card) == {"group_id": "Salsas", "product_ids": ["Hamburguesa"], "category_ids": ["Entrantes"]}
     assert labels(card) == titles
     assert no_id(card)

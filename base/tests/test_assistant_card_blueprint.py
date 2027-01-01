@@ -4,7 +4,7 @@ language, as Settings › Data › Import shows them, and the apps it loads by t
 import pytest
 from live.operations import get
 
-from base import assistant
+from base import cards
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.card_values import ctx
 
@@ -65,7 +65,7 @@ LABELS = {"en": ("Template", "Apps to load"), "es": ("Plantilla", "Apps que se c
 
 
 def fields(arguments: dict, language: str) -> list[dict]:
-    card = assistant.cards.card(get(IMPORT), arguments, language, ctx({"*"}, language=language))
+    card = cards.card(get(IMPORT), arguments, language, ctx({"*"}, language=language))
     return card["fields"]
 
 

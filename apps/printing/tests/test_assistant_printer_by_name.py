@@ -14,6 +14,7 @@ from live.operations import get, registry
 from apps.printing.models import Printer, Usage
 from apps.printing.tests.conftest import HUB_DB, RECEIPT, A, ctx_for, printer
 from base import assistant
+from base import cards
 
 pytestmark = HUB_DB
 
@@ -37,7 +38,7 @@ def restaurant():
 
 
 def before_the_card(name: str, arguments: dict, ctx: OperationContext | None = None):
-    return assistant.cards.preview(ctx or ctx_for(language="es"), get(name), arguments)
+    return cards.preview(ctx or ctx_for(language="es"), get(name), arguments)
 
 
 def said(name: str, printer_name: str) -> dict:

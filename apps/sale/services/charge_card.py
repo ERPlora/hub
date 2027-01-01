@@ -15,7 +15,7 @@ from apps.sale.models.payment_methods import PaymentMethod
 from apps.sale.queries.payment_methods import find_method
 from apps.sale.schemas.checkout import ChargeLinesIn, CompleteIn, PaymentIn
 from apps.sale.services.charge_validation import money_for_nothing, tender_amounts
-from base.assistant import card_order
+from base.cards import card_order
 
 CHARGE = "sale.sale.complete"
 PREVIEW = "sale.checkout.preview"

@@ -1,6 +1,6 @@
 """The assistant's card for a write of invoice: in Spanish, every datum it sends by the name the Facturas screens give
 it, never by the title pydantic makes up from the field («Duplicate», «Lines», «Next Number»). The card is base's
-(``base.assistant.cards.card``); the names are invoice's: the titles of its schemas and the ``verbose_name`` of its models,
+(``base.cards.card``); the names are invoice's: the titles of its schemas and the ``verbose_name`` of its models,
 with their Spanish in its catalog."""
 
 import datetime as dt
@@ -19,6 +19,7 @@ from apps.invoice import queries, schemas
 from apps.invoice.models import Invoice, InvoiceSeries, InvoiceType
 from apps.invoice.tests.conftest import HUB_DB, ISSUER, ctx_for, run
 from base import assistant
+import base.cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import technical_names
 from base.tests.test_assistant_card_values_references import AN_ID
@@ -57,23 +58,23 @@ def test_no_datum_of_a_write_of_invoice_reaches_a_spanish_card_by_its_technical_
 
 def test_the_card_names_a_reprint_as_the_paper_stamps_it():
     print_ = get("invoice.invoice.print")
-    assert labels(assistant.cards.card(print_, {"number": "F-1", "duplicate": True}, "es")) == ["Número", SCREENS["paper"]["copy"]]
-    assert labels(assistant.cards.card(print_, {"number": "F-1", "duplicate": True}, "en")) == ["Number", SCREENS_EN["paper"]["copy"]]
+    assert labels(base.cards.card(print_, {"number": "F-1", "duplicate": True}, "es")) == ["Número", SCREENS["paper"]["copy"]]
+    assert labels(base.cards.card(print_, {"number": "F-1", "duplicate": True}, "en")) == ["Number", SCREENS_EN["paper"]["copy"]]
 
 
 def test_the_card_names_the_kind_of_a_rectification_as_its_form_does():
     # The invoice by its number: one named by its id is said by its number, read as the person (below).
     rectify = get("invoice.invoice.rectify")
     arguments = {"number": "FACT-2026-000001", "rectification_type": "R4"}
-    assert labels(assistant.cards.card(rectify, arguments, "es")) == ["Número", SCREENS["rectify"]["type"]]
-    assert labels(assistant.cards.card(rectify, arguments, "en")) == ["Number", SCREENS_EN["rectify"]["type"]]
+    assert labels(base.cards.card(rectify, arguments, "es")) == ["Número", SCREENS["rectify"]["type"]]
+    assert labels(base.cards.card(rectify, arguments, "en")) == ["Number", SCREENS_EN["rectify"]["type"]]
 
 
 def test_the_card_names_the_lines_of_a_manual_invoice():
     lines = [{"description": "Corte", "quantity": "1", "unit_price": 1500, "tax_rate": "21"}]
     create = get("invoice.invoice.create")
-    assert labels(assistant.cards.card(create, {"lines": lines}, "es")) == ["Líneas"]
-    assert labels(assistant.cards.card(create, {"lines": lines}, "en")) == ["Lines"]
+    assert labels(base.cards.card(create, {"lines": lines}, "es")) == ["Líneas"]
+    assert labels(base.cards.card(create, {"lines": lines}, "en")) == ["Lines"]
 
 
 @pytest.mark.parametrize(
@@ -84,7 +85,7 @@ def test_the_card_names_the_lines_of_a_manual_invoice():
     ],
 )
 def test_the_card_of_a_manual_invoice_says_its_two_dates(language, named, said):
-    card = assistant.cards.card(get("invoice.invoice.create"), {"issue_date": "2026-11-23", "due_date": "2026-12-23"}, language)
+    card = base.cards.card(get("invoice.invoice.create"), {"issue_date": "2026-11-23", "due_date": "2026-12-23"}, language)
     assert (labels(card), values(card)) == (named, said)
 
 
@@ -92,7 +93,7 @@ def test_the_card_of_a_manual_invoice_says_its_two_dates(language, named, said):
     ("language", "named"), [("es", "Retención de IRPF (%)"), ("en", "IRPF withholding (%)")]
 )
 def test_the_card_of_a_manual_invoice_says_its_withholding(language, named):
-    card = assistant.cards.card(get("invoice.invoice.create"), {"withholding_rate": 15}, language)
+    card = base.cards.card(get("invoice.invoice.create"), {"withholding_rate": 15}, language)
     assert (labels(card), values(card)) == ([named], {"withholding_rate": 15})
 
 
@@ -104,8 +105,8 @@ def test_the_assistant_may_only_ask_for_the_withholdings_of_the_list():
 
 def test_the_card_names_a_series_next_number_as_its_form_does():
     for name in ("invoice.series.create", "invoice.series.update"):
-        assert labels(assistant.cards.card(get(name), {"next_number": 120}, "es")) == [SCREENS["series"]["form"]["nextNumber"]]
-        assert labels(assistant.cards.card(get(name), {"next_number": 120}, "en")) == [SCREENS_EN["series"]["form"]["nextNumber"]]
+        assert labels(base.cards.card(get(name), {"next_number": 120}, "es")) == [SCREENS["series"]["form"]["nextNumber"]]
+        assert labels(base.cards.card(get(name), {"next_number": 120}, "en")) == [SCREENS_EN["series"]["form"]["nextNumber"]]
 
 
 # ── Rectifying by asking the assistant (INVOICE-F08) ──────────────────────────────────────────────────────────────
@@ -298,7 +299,7 @@ def name_of(code: str, language: str) -> str:
 
 
 def preview_of(number: str, language: str) -> list[dict]:
-    failure, preview = assistant.cards.preview(
+    failure, preview = base.cards.preview(
         ctx_for(language=language), get("invoice.invoice.rectify"), {"number": number, "reason": REASON}
     )
     assert failure is None
@@ -417,14 +418,14 @@ RECTIFICATION_KINDS = ("R1", "R2", "R3", "R4")
 )
 def test_the_card_says_the_kind_it_sends_by_its_name(language, named):
     arguments = {"number": "FACT-2026-000001", "rectification_type": "R4"}
-    assert values(assistant.cards.card(get("invoice.invoice.rectify"), arguments, language))["rectification_type"] == named
+    assert values(base.cards.card(get("invoice.invoice.rectify"), arguments, language))["rectification_type"] == named
 
 
 @pytest.mark.parametrize("language", ["es", "en"])
 @pytest.mark.parametrize("code", RECTIFICATION_KINDS)
 def test_every_kind_a_rectification_takes_has_its_name_on_the_card(code, language):
     arguments = {"number": "FACT-2026-000001", "rectification_type": code}
-    said_it = values(assistant.cards.card(get("invoice.invoice.rectify"), arguments, language))["rectification_type"]
+    said_it = values(base.cards.card(get("invoice.invoice.rectify"), arguments, language))["rectification_type"]
     assert said_it == name_of(code, language) != code
 
 
@@ -436,7 +437,7 @@ def test_the_kinds_the_card_names_are_those_its_write_takes():
 
 
 def previewed_kind(number: str, language: str, **more) -> dict:
-    failure, preview = assistant.cards.preview(
+    failure, preview = base.cards.preview(
         ctx_for(language=language), get("invoice.invoice.rectify"), {"number": number, "reason": REASON, **more}
     )
     assert failure is None
@@ -589,7 +590,7 @@ def said(business: dict, language: str = "es") -> dict:
 def cards(business: dict, ctx: OperationContext | None, language: str = "es") -> dict:
     """The card of each write of ``NAMED`` naming every record it names by its id, as ``ctx``'s person would confirm it."""
     return {
-        write: assistant.cards.card(
+        write: base.cards.card(
             get(write), {**{datum: str(business["ids"][datum]) for datum in data}, **BESIDES.get(write, {})}, language, ctx
         )
         for write, data in NAMED.items()
@@ -729,7 +730,7 @@ def test_the_product_of_a_manual_line_is_said_by_its_name_never_by_its_id(hub_a)
             {"name": "Champú", "sku": "CH-1", "price": 1210, "tax_category_key": "product.generic"},
             system_context(Scope("host", hub_a.slug)),
         )
-        card = assistant.cards.card(get("invoice.invoice.create"), {"lines": [{**line, "product_id": str(shampoo.id)}]}, "es", in_hub(hub_a))
+        card = base.cards.card(get("invoice.invoice.create"), {"lines": [{**line, "product_id": str(shampoo.id)}]}, "es", in_hub(hub_a))
     assert [{key: value for key, value in row.items() if key != "unit_price"} for row in values(card)["lines"]] == [
         # Named one by one, the line says its rate as a percentage.
         {"description": "Champú", "quantity": "1", "tax_rate": "21\u00a0%", "product_id": "Champú"}
@@ -746,7 +747,7 @@ def test_the_kind_of_a_foreign_recipient_s_document_is_said_as_the_recipient_for
     kinds = screens["recipient"]["idTypes"]
     assert set(kinds) == {"02", "03", "04", "05", "06", "07"}  # positive control: every kind the form offers
     assert {
-        code: values(assistant.cards.card(get(write), {"customer_id_type": code}, language))["customer_id_type"]
+        code: values(base.cards.card(get(write), {"customer_id_type": code}, language))["customer_id_type"]
         for code in kinds
     } == kinds
 

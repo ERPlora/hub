@@ -19,7 +19,7 @@ from live.operations import get, registry
 from apps.task.models import Comment, Project, Task
 from apps.task.tests.conftest import HUB_DB, ctx_for, make_member, make_project, make_task
 from apps.task.tests.test_integration_assistant import SCREENS, SCREENS_EN, task_writes
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import (
     no_card_but_the_model_hears,
     turn_as,
@@ -107,7 +107,7 @@ def on_card(plan: dict, datum: str) -> list[tuple[str, object]]:
 
 
 def fields_of(write: str, arguments: dict, language: str = "es") -> dict:
-    card = assistant.cards.card(get(write), arguments, language, as_admin(language))
+    card = cards.card(get(write), arguments, language, as_admin(language))
     return {field["name"]: field for field in card["fields"]}
 
 
@@ -224,7 +224,7 @@ def test_every_write_of_tasks_that_takes_a_task_or_a_project_by_its_name_is_here
 def test_only_the_writes_that_take_a_record_by_its_name_check_it():
     """Ratchet: a check is a read before the card, which a write that takes no record by its name does not need (and
     whose refusal would hide its card): exactly these, each with the reads of what it takes by words."""
-    declared = {op.name: assistant.cards.check_of(op) for op in registry.values() if op.app_label == "task"}
+    declared = {op.name: cards.check_of(op) for op in registry.values() if op.app_label == "task"}
     assert {name: read for name, read in declared.items() if read is not None} == DECLARED_CHECKS
 
 
@@ -278,7 +278,7 @@ def test_moving_a_task_names_only_the_project_said_by_its_name_whatever_id_comes
     kept = make_project("p-reforma", "Reforma del baño")
     make_project("p-apertura", "Apertura")
     arguments = {"id": str(task.id), "project_id": str(kept.id), "project": "apertura"}
-    shown = [field["value"] for field in assistant.cards.card(get("task.task.update"), arguments, "es", as_admin())["fields"]]
+    shown = [field["value"] for field in cards.card(get("task.task.update"), arguments, "es", as_admin())["fields"]]
     assert ("Apertura" in shown, "Reforma del baño" in shown) == (True, False)
 
 OTHER = {"task": ("Pedir hielo", "hielo"), "project": ("Reforma del baño", "reforma")}
@@ -296,7 +296,7 @@ def by_its_id_beside_another_name(write: str) -> dict:
 
 @pytest.mark.parametrize("write", sorted(CHECKS))
 def test_a_record_that_comes_by_its_id_names_no_other_one_said_beside_it(write):
-    card = assistant.cards.card(get(write), by_its_id_beside_another_name(write), "es", as_admin())
+    card = cards.card(get(write), by_its_id_beside_another_name(write), "es", as_admin())
     assert OTHER[two(write)[0]][0] not in [field["value"] for field in card["fields"]]
 
 

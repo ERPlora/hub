@@ -1,12 +1,12 @@
 """The photo of a WiFi printer's configuration sheet, read by the assistant (PRINTING-F27), without the ORM: the network
 the printer gives out, its key and its address, for the person to check before «Set up». The photo goes as an expense's
-document does (``base.assistant.reading``), with the one tool the model must answer with; nothing of it is kept.
+document does (``base.ai.reading``), with the one tool the model must answer with; nothing of it is kept.
 """
 
 import json
 import re
 
-from base.assistant import once, reading
+from base.ai import once, reading
 
 NAME = "record_printer_sheet"
 _TEXT = {"type": "string"}

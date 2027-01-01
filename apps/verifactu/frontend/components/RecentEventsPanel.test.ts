@@ -65,6 +65,13 @@ describe('RecentEventsPanel', () => {
     expect(s.wrapper.text()).not.toContain('record_created');
   });
 
+  it('the invoice number of a sentence goes whole to the next line instead of breaking after a hyphen', async () => {
+    const s = await setup();
+    await s.result(OP, { rows: [CREATED] });
+    const message = s.wrapper.get('[data-testid="verifactu-events-panel-message"]');
+    expect(message.findAll('.ep-text-whole').map((part) => part.text())).toEqual(['T-2026-0007']);
+  });
+
   it('speaks Spanish to a Spanish reader', async () => {
     const s = await setup('es');
     await s.result(OP, { rows: [DEFERRED] });

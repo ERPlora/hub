@@ -1,9 +1,9 @@
-"""The businesses the assistant that works from the browser is on in (``base/assistant/browser_mode.py``)."""
+"""The businesses the assistant that works from the browser is on in (``base/ai/browser_mode.py``)."""
 
 import pytest
 from live.errors import OperationError
 
-from base.assistant import browser_mode
+from base.ai import browser_mode
 from base.tenancy.tests.business import A, B
 
 

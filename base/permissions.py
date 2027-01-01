@@ -42,6 +42,14 @@ OWNER_ONLY = frozenset({OWN_BUSINESS})
 INVITATION_ALONE = frozenset({Membership.Role.OWNER, Membership.Role.ACCOUNTANT})
 #: What only the role of the invitation gives, whatever role of the business rules over it.
 INVITATION_ONLY = frozenset({OPEN_MANAGEMENT})
+#: The basic role that only reads: nobody approves it anything, so what it may not do is a no, never a manager's PIN.
+READS_ONLY = frozenset({Membership.Role.ACCOUNTANT})
+
+
+def approvable_for(role: str, approvable: Collection[str]) -> Collection[str]:
+    """What of ``approvable`` a manager may approve for whoever basic ``role`` rules, or a role of the business made
+    from it: nothing for the accountancy firm, which only reads."""
+    return frozenset() if role in READS_ONLY else approvable
 
 
 class RoleHeld(NamedTuple):
@@ -110,7 +118,12 @@ def states_of_business_role(
     """What a role of the business does with each permission of ``configs`` it may hold. An app turned on after it was
     saved does what it does for the basic role it came from (``base.roles``): what that role lacks of ``approvable`` it
     leaves to approval."""
-    return roles.effective(role.states, grantable(configs), given=permissions_of_role(role.origin), approvable=approvable)
+    return roles.effective(
+        role.states,
+        grantable(configs),
+        given=permissions_of_role(role.origin),
+        approvable=approvable_for(role.origin, approvable),
+    )
 
 
 def permissions_of_business_role(role: BusinessRole) -> frozenset[str]:
@@ -127,12 +140,21 @@ def require_any(ctx: OperationContext, permissions: tuple[str, ...]) -> None:
 
 
 def refused_outright(user: Any, scope: Scope, approvable: Collection[str]) -> frozenset[str]:
-    """Which of ``approvable``, the permissions of commands a manager may approve (``base.approvals``), the role the
-    business gave ``user`` on ``scope`` says no to: refused, with no approval to ask for. A basic role says no to none."""
-    held = role_held(user, scope)
-    if held is None or held.own is None:
+    """Which of ``approvable``, the permissions of commands a manager may approve (``base.approvals``), the role that
+    rules ``user`` on ``scope`` says no to: refused, with no approval to ask for. A basic role says no to none but the
+    accountancy firm's, which only reads: to all it does not hold."""
+    return refused_by(role_held(user, scope), approvable)
+
+
+def refused_by(held: RoleHeld | None, approvable: Collection[str]) -> frozenset[str]:
+    """Which of ``approvable`` the role ``held`` says no to (``refused_outright``); none for nobody of the business."""
+    if held is None:
         return frozenset()
-    states = states_of_business_role(held.own, all_live_app_configs(), approvable)
+    if held.own is None:
+        given, allowed = permissions_of_role(held.invitation), approvable_for(held.invitation, approvable)
+        states = {permission: roles.basic_state(permission, given, allowed) for permission in approvable}
+    else:
+        states = states_of_business_role(held.own, all_live_app_configs(), approvable)
     return frozenset(permission for permission in approvable if states.get(permission, roles.OFF) == roles.OFF)
 
 

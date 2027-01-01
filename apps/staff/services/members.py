@@ -32,7 +32,7 @@ from apps.staff.schemas.members import (
     TerminateIn,
 )
 from apps.staff.services.attempts import member_before
-from base.assistant import file_rows
+from base.cards import file_rows
 from base.attempts import attempt_of, saved_once
 from base.custom_field_words import said_values
 from base.services.custom_values import hold_sent, put_sent

@@ -18,7 +18,8 @@ from live import assistant as shared
 from live.context import OperationContext
 from live.operations import Operation
 
-from base.assistant import cards, relevance, tools
+from base.assistant import relevance, tools
+from base import cards
 from base.assistant.who_can import who_can
 from base.permissions import role_held
 

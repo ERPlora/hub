@@ -8,7 +8,7 @@ import {
   usePageAssistant,
 } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, toastError, toastSuccess, TopbarButton, useSession } from '@erplora/ui/shell';
+import { AppPage, HubIcon, toastError, toastInfo, toastSuccess, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton, IonChip, IonFooter, IonInput, IonSkeletonText } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
@@ -21,7 +21,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
-import type { BlockOut, Output, ReportPeriodIn } from '../operations';
+import type { BlockOut, BlockRunOut, Output, ReportPeriodIn } from '../operations';
 import NotebookComposer from '../components/NotebookComposer.vue';
 import NotebookMenu from '../components/NotebookMenu.vue';
 import NotebookNotices from '../components/NotebookNotices.vue';
@@ -64,9 +64,10 @@ const menuOpen = shallowRef(false);
 const exporting = shallowRef<ReportExportKind | null>(null);
 const { planUrl } = usePlanLink();
 
-function onBlock(block: BlockOut): void {
+function onBlock(block: BlockRunOut): void {
   notebook.apply(block);
   asking.onBlock(block.id);
+  if (notebook.followPeriod(block.report_period, block.id) > 0) toastInfo(t('reports.notebook.periodFollowed', { period: period.value }));
 }
 
 const blocks = computed(() => notebook.report.value?.blocks ?? []);

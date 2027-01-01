@@ -5,7 +5,7 @@ when there is no card, and that name only once."""
 import pytest
 from live.operations import get
 
-from base import assistant
+from base import cards
 
 from .conftest import HUB_DB, TOMORROW, ctx_for, make_customer
 
@@ -21,7 +21,7 @@ BOOKING = {"date": TOMORROW.isoformat(), "time": "21:00", "party_size": 4}
 def card_line(arguments: dict, language: str, write: str = CREATE) -> str:
     """The card's line as the chat writes a normal write (``cardLine`` of @erplora/ui): every datum, the empty ones
     left out."""
-    card = assistant.cards.card(get(write), arguments, language, ctx=ctx_for(language=language))
+    card = cards.card(get(write), arguments, language, ctx=ctx_for(language=language))
     shown = [field["value"] for field in card["fields"] if field["kind"] != "empty"]
     return " · ".join(str(value) for value in shown)
 

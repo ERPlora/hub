@@ -17,6 +17,7 @@ from live.operations import INTERNAL, get, registry
 from apps.inventory.models import Category, Product, ProductCategory, StockMovement
 from apps.inventory.tests.conftest import HUB_DB, ctx_for, ctx_with
 from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, the_model_hears, turn_as
 from base.tests.test_services_assistant import call
 
@@ -131,7 +132,7 @@ def test_every_write_the_assistant_offers_on_a_product_or_a_category_checks_it_b
     }
     naming = {name for name in writes if _names_a_record_as_said(registry[name])}
     assert naming == {*ON_A_MISSING_PRODUCT, *ON_A_MISSING_CATEGORY, "inventory.stock.receive"}
-    assert {name for name in naming if not assistant.cards.check_of(registry[name])} == set()
+    assert {name for name in naming if not cards.check_of(registry[name])} == set()
 
 
 @pytest.mark.parametrize("read", ["inventory.product.check", "inventory.product.bulk_check", "inventory.category.check", "inventory.category.bulk_check"])

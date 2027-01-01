@@ -10,6 +10,7 @@ from live.context import OperationContext
 from live.operations import NOT_A_TOOL, get, registry
 
 from base import assistant, entitlement
+from base import cards
 from base.models import Membership
 from base.permissions import access_for
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
@@ -184,7 +185,7 @@ def test_the_documentation_search_is_always_at_hand_for_everybody(permissions):
 def test_a_documentation_search_is_named_help_on_its_receipt(language, name):
     """As the panel of erplora.com names it: the help, not a screen of the business."""
     with translation.override(language):
-        assert assistant.cards.app_name(get("base.docs.search")) == name
+        assert cards.app_name(get("base.docs.search")) == name
 
 
 def test_a_tool_is_offered_in_the_gateways_format():
