@@ -6,6 +6,7 @@ from uuid import UUID
 from django.db import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -15,7 +16,7 @@ from apps.table import events
 from apps.table.models import BOX, Hold, Table, TableSession, Zone
 from apps.table.queries.lookups import find_table, find_zone
 from apps.table.queries.floor import live_sessions, table_out
-from apps.table.schemas.fields import SHOWN_STATUS_SAID, DeletedOut
+from apps.table.schemas.fields import DeletedOut
 from apps.table.schemas.tables import TableBulkIn, TableIn, TableMoveIn, TablePatchIn, TableRefIn
 from apps.table.schemas.floor import TableOut, TablesOut
 from apps.table.services.attempts import table_before
@@ -108,23 +109,10 @@ def _save_new(table: Table) -> None:
     input=TableIn,
     output=TableOut,
     expose_api=True,
-    ai={
-        "description": "Add a table to a zone (by the zone's id or name). Without a number it takes the first free "
-        "one of the zone; without a position, the first free spot of the plan. Square, for 4, unless told.",
-        "risk": "normal",
-        "check": "table.zone.find",
-        "asks": {
-            "en": (
-                "add table 15 to the terrace",
-                "put a new round table for two in the dining room",
-            ),
-            "es": (
-                "añade la mesa 15 en la terraza",
-                "pon una mesa redonda nueva para dos en el comedor",
-            ),
-        },
-        "summary": card_order.unnamed("table.table.create", NEW_TABLE, "number", "name"),
-    },
+    confirm=Confirm(
+        check="table.zone.find",
+        summary=card_order.unnamed("table.table.create", NEW_TABLE, "number", "name"),
+    ),
 )
 def create_table(ctx: OperationContext, data: TableIn) -> dict:
     """Adds one table to a zone, named by the zone's id or name; square and for 4 unless told otherwise. Without a
@@ -165,22 +153,7 @@ def create_table(ctx: OperationContext, data: TableIn) -> dict:
     input=TableBulkIn,
     output=TablesOut,
     expose_api=True,
-    ai={
-        "description": "Create many tables of a zone at once (1 to 100), numbered with a prefix from a first number "
-        "(T1…T12), with their seats and shape, in the first free spots of the plan. If a number is taken, none is made.",
-        "risk": "normal",
-        "check": "table.zone.find",
-        "asks": {
-            "en": (
-                "create 10 tables on the terrace, T1 to T10",
-                "add twelve tables for four at once",
-            ),
-            "es": (
-                "crea 12 mesas en la terraza, de la T1 a la T12",
-                "monta de golpe diez mesas de cuatro en el salón",
-            ),
-        },
-    },
+    confirm=Confirm(check="table.zone.find"),
 )
 def bulk_create_tables(ctx: OperationContext, data: TableBulkIn) -> dict:
     """Creates up to 100 tables in one zone at once, numbered from a first number with an optional prefix (T1…T12), with
@@ -224,24 +197,7 @@ def bulk_create_tables(ctx: OperationContext, data: TableBulkIn) -> dict:
     input=TablePatchIn,
     output=TableOut,
     expose_api=True,
-    ai={
-        "description": "Change a table (by its id or number): its number, name, seats, shape, zone, whether it is out "
-        "of service (blocked) or in use. Only what is sent changes." + SHOWN_STATUS_SAID,
-        "risk": "normal",
-        "check": ("table.table.get", "table.table.new_zone"),
-        "asks": {
-            "en": (
-                "table 6 now seats six",
-                "block table 3, a leg is broken",
-                "rename table 9 to Window",
-            ),
-            "es": (
-                "la mesa 6 ahora es para seis",
-                "bloquea la mesa 3, que tiene una pata rota",
-                "pasa la mesa 9 a la zona de la terraza",
-            ),
-        },
-    },
+    confirm=Confirm(check=("table.table.get", "table.table.new_zone")),
 )
 def update_table(ctx: OperationContext, data: TablePatchIn) -> dict:
     """Changes a table, named by its id or its number: its number, name, seats, shape, zone, whether it is blocked (out
@@ -274,20 +230,6 @@ def update_table(ctx: OperationContext, data: TablePatchIn) -> dict:
     input=TableMoveIn,
     output=TableOut,
     expose_api=True,
-    ai={
-        "description": "Place a table on its zone's plan (pixels from the top-left corner), and resize its box.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "move table 4 to the left on the floor plan",
-                "make table 2 bigger on the plan",
-            ),
-            "es": (
-                "coloca la mesa 4 más a la izquierda en el plano",
-                "haz más grande la mesa 2 en el plano",
-            ),
-        },
-    },
 )
 def move_table(ctx: OperationContext, data: TableMoveIn) -> dict:
     """Places a table on its zone's floor plan, in pixels from the top-left corner, and optionally resizes its box. Its
@@ -312,22 +254,7 @@ def move_table(ctx: OperationContext, data: TableMoveIn) -> dict:
     input=TableRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "description": "Delete a table (by its id or number): it leaves the plan and the lists, its history of checks "
-        "stays. A table with an open check is refused.",
-        "risk": "high",
-        "check": "table.table.get",
-        "asks": {
-            "en": (
-                "delete table 12, we got rid of it",
-                "remove table 8 from the room",
-            ),
-            "es": (
-                "borra la mesa 12, ya no la tenemos",
-                "elimina la mesa 8 del salón",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="table.table.get"),
 )
 def delete_table(ctx: OperationContext, data: TableRefIn) -> dict:
     """Deletes a table, named by its id or its number: it leaves the plan and the lists, its holds are released and its

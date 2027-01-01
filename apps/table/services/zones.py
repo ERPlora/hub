@@ -4,6 +4,7 @@ from django.db import IntegrityError
 from django.db.models import Max
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext, Scope
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -49,20 +50,6 @@ def _zone_out(zone: Zone, scope: Scope) -> dict:
     input=ZoneIn,
     output=ZoneOut,
     expose_api=True,
-    ai={
-        "description": "Create a zone of the room (dining room, terrace, bar…); it goes last unless told its order.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "add a terrace zone",
-                "create a new area called Upstairs",
-            ),
-            "es": (
-                "crea la zona Terraza",
-                "añade una zona nueva para el salón de arriba",
-            ),
-        },
-    },
 )
 def create_zone(ctx: OperationContext, data: ZoneIn) -> dict:
     """Creates a zone of the room (dining room, terrace, bar…) with its name, colour and an optional description; it
@@ -92,24 +79,7 @@ def create_zone(ctx: OperationContext, data: ZoneIn) -> dict:
     input=ZonePatchIn,
     output=ZoneOut,
     expose_api=True,
-    ai={
-        "description": "Rename a zone or change its description, colour, order or whether it is in service (an "
-        "inactive zone leaves the service view). Only what is sent changes.",
-        "risk": "normal",
-        "check": "table.zone.get",
-        "asks": {
-            "en": (
-                "rename the terrace zone to Patio",
-                "make the bar zone blue",
-                "take the terrace out of service, it's raining",
-            ),
-            "es": (
-                "cambia el nombre de la zona Terraza a Patio",
-                "pon la zona de la barra en azul",
-                "modifica la zona de la terraza, hoy no la usamos",
-            ),
-        },
-    },
+    confirm=Confirm(check="table.zone.get"),
 )
 def update_zone(ctx: OperationContext, data: ZonePatchIn) -> dict:
     """Changes a zone, named by its id or its name: its name, description, colour, place among the zones or whether it
@@ -135,21 +105,7 @@ def update_zone(ctx: OperationContext, data: ZonePatchIn) -> dict:
     input=ZoneRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "description": "Delete an empty zone (a zone with tables is refused: move or delete them first).",
-        "risk": "high",
-        "check": "table.zone.get",
-        "asks": {
-            "en": (
-                "delete the patio zone, it's empty",
-                "remove the upstairs area",
-            ),
-            "es": (
-                "borra la zona Patio, ya no tiene mesas",
-                "elimina la zona de arriba",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="table.zone.get"),
 )
 def delete_zone(ctx: OperationContext, data: ZoneRefIn) -> dict:
     """Deletes an empty zone, named by its id or its name. A zone that still has tables is refused: its tables are moved
