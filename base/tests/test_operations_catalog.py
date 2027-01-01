@@ -13,12 +13,13 @@ from ninja import Schema
 from pydantic import Field
 
 from base import api_docs
-from base.operations_catalog import OperationsCatalogError, build_catalog
+from base import operations_catalog
+from base.operations_catalog import OperationsCatalogError, contracts_by_app
 
 
 @pytest.fixture(scope="module")
 def catalog() -> dict[str, dict]:
-    return build_catalog()
+    return dict(contracts_by_app())
 
 
 class DocumentedIn(Schema):
@@ -51,7 +52,19 @@ def entry(monkeypatch, op: Operation) -> dict:
     for name in list(registry):
         monkeypatch.delitem(registry, name)
     monkeypatch.setitem(registry, op.name, op)
-    return build_catalog()["demo"][op.name]
+    return dict(contracts_by_app())["demo"][op.name]
+
+
+def test_the_contracts_are_worked_out_one_app_at_a_time(monkeypatch):
+    said = []
+    contract = operations_catalog._contract
+    monkeypatch.setattr(operations_catalog, "_contract", lambda op: said.append(op.name) or contract(op))
+    apps = contracts_by_app()
+    app, first = next(apps)
+    assert said == list(first)
+    assert {name.split(".")[0] for name in said} == {app}
+    assert [app, *(other for other, _ in apps)] == sorted({op.app_label for op in registry.values()})
+    assert len(said) == len(registry)
 
 
 def test_every_registered_operation_is_in_its_app(catalog):
@@ -101,7 +114,7 @@ def test_the_routes_are_those_of_the_api_document_the_process_already_keeps(monk
     api_docs.routes()
     worked_out = []
     monkeypatch.setattr(api, "get_openapi_schema", lambda *args, **kwargs: worked_out.append(True))
-    assert build_catalog()["appointment"]["appointment.customer.find"]["route"] is None
+    assert dict(contracts_by_app())["appointment"]["appointment.customer.find"]["route"] is None
     assert worked_out == []
 
 
@@ -126,7 +139,7 @@ def test_the_assistants_declaration_is_never_read(monkeypatch):
     monkeypatch.setattr(Operation, "__getattribute__", guarded)
     with pytest.raises(AssertionError, match=r"Operation\.ai"):
         _ = declared().ai
-    assert build_catalog()
+    assert dict(contracts_by_app())
 
 
 def test_a_lazy_text_is_written_in_english(monkeypatch):

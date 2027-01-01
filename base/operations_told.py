@@ -45,22 +45,22 @@ def current() -> Catalog:
     global _current
     with _building:
         if _current is None:
-            _current = Catalog(operations_catalog.build_catalog())
+            _current = Catalog(operations_catalog.contracts_by_app())
         return _current
 
 
 class Catalog:
-    def __init__(self, contracts: Mapping[str, Mapping[str, dict]]) -> None:
-        """``contracts``: every operation's, by app and by name, as ``operations_catalog.build_catalog`` says them."""
+    def __init__(self, contracts: Iterable[tuple[str, Mapping[str, dict]]]) -> None:
+        """``contracts``: each app with its operations' by name, as ``operations_catalog.contracts_by_app`` says them."""
         #: The operations with a route of each app, sorted, and whether each one writes.
-        self._apps = {
-            app: {name: said["kind"] == "command" for name, said in sorted(of_app.items()) if said["route"] is not None}
-            for app, of_app in sorted(contracts.items())
-        }
+        self._apps: dict[str, dict[str, bool]] = {}
         #: Their contracts as text, which takes far less memory than what they say.
-        self._texts = {
-            app: {name: _text(_told(contracts[app][name])) for name in names} for app, names in self._apps.items()
-        }
+        self._texts: dict[str, dict[str, str]] = {}
+        for app, of_app in contracts:
+            routed = {name: said for name, said in sorted(of_app.items()) if said["route"] is not None}
+            self._apps[app] = {name: said["kind"] == "command" for name, said in routed.items()}
+            self._texts[app] = {name: _text(_told(said)) for name, said in routed.items()}
+        self._apps = dict(sorted(self._apps.items()))
 
     def index(self, apps: Collection[str], *, helped: Collection[str]) -> str:
         """A line per app of ``apps``, ``customer: customer(list, create!); group(list)``: its operations by entity, with

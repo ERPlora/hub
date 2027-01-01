@@ -21,11 +21,11 @@ def contract(name: str, *, kind: str = "query", route: dict | None = ROUTE, desc
     }
 
 
-def by_app(*contracts: dict) -> dict[str, dict[str, dict]]:
+def by_app(*contracts: dict) -> list[tuple[str, dict[str, dict]]]:
     apps: dict[str, dict] = {}
     for one in contracts:
         apps.setdefault(one["name"].split(".")[0], {})[one["name"]] = one
-    return apps
+    return list(apps.items())
 
 
 def catalog_of(*contracts: dict) -> Catalog:
@@ -299,13 +299,13 @@ def built_as(monkeypatch, build) -> None:
     """A process that has not worked the catalogue out yet, whose code is what ``build`` says; the process's own comes
     back after the test."""
     monkeypatch.setattr(operations_told, "_current", None)
-    monkeypatch.setattr(operations_catalog, "build_catalog", build)
+    monkeypatch.setattr(operations_catalog, "contracts_by_app", build)
 
 
 def test_the_catalogue_is_worked_out_from_the_code_the_first_time_and_kept_while_the_process_lives(monkeypatch):
     built = []
 
-    def build() -> dict:
+    def build() -> list:
         built.append(True)
         return by_app(contract("shop.item.list"))
 
@@ -320,7 +320,7 @@ def test_whoever_asks_while_it_is_worked_out_waits_for_that_same_one(monkeypatch
     building, done = threading.Event(), threading.Event()
     built, got = [], []
 
-    def build() -> dict:
+    def build() -> list:
         built.append(True)
         building.set()
         done.wait(5)

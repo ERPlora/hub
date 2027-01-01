@@ -7,6 +7,7 @@ is not read.
 
 import json
 from collections import defaultdict
+from collections.abc import Iterator
 
 from django.core.serializers.json import DjangoJSONEncoder
 from django.utils.translation import override
@@ -21,15 +22,17 @@ class OperationsCatalogError(Exception):
     """An operation whose contract cannot be written as JSON."""
 
 
-def build_catalog() -> dict[str, dict[str, dict]]:
-    """The contract of every operation, by app and by name; its texts in English."""
-    with override("en"):
-        contracts = {name: _contract(op) for name, op in sorted(registry.items())}
+def contracts_by_app() -> Iterator[tuple[str, dict[str, dict]]]:
+    """Each app, in order, with the contract of each of its operations by name; its texts in English. One app at a time:
+    all of them at once take far more memory than the text they are told as."""
     routes = api_docs.routes()
-    apps: dict[str, dict] = defaultdict(dict)
-    for name, contract in contracts.items():
-        apps[registry[name].app_label][name] = contract | {"route": routes.get(name)}
-    return dict(apps)
+    apps: dict[str, list[Operation]] = defaultdict(list)
+    for name, op in sorted(registry.items()):
+        apps[op.app_label].append(op)
+    for app, operations in sorted(apps.items()):
+        with override("en"):
+            contracts = {op.name: _contract(op) for op in operations}
+        yield app, {name: contract | {"route": routes.get(name)} for name, contract in contracts.items()}
 
 
 def _contract(op: Operation) -> dict:

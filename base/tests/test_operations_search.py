@@ -241,7 +241,7 @@ def test_a_contract_too_long_with_its_examples_is_told_without_them(monkeypatch)
         sides = {"input": {"type": "object", "properties": {"name": datum}}, "output": {"type": "object"}}
         return {"name": name, "kind": "query", "permission": None, "description": "Reads.", "route": {}, **sides}
 
-    demo = Catalog({"demo": {name: said(name) for name in ("demo.item.get", "demo.item.list")}})
+    demo = Catalog([("demo", {name: said(name) for name in ("demo.item.get", "demo.item.list")})])
     monkeypatch.setattr("base.operations_told.MAX_CHARS", 900)
     told = demo.told(["demo.item.get", "demo.item.list"], contracts=2)["operations"]
     assert ["examples" in contract["input"]["properties"]["name"] for contract in told.values()] == [True, False]
