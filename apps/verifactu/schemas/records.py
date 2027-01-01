@@ -31,6 +31,12 @@ from apps.verifactu.schemas.fields import (
 WHICH_INVOICE = _("Say which invoice: its id or its number.")
 
 
+class InvoiceRefOut(Schema):
+    issuer_nif: str = Field(description="Its issuer's tax ID.")
+    number: str = Field(description="Its number.")
+    issue_date: dt.date = Field(description="Its issue date.")
+
+
 class RecordRowOut(Schema):
     id: UUID = Field(description="Id of the record.")
     sequence: int = Field(description="Its number in its chain.")
@@ -73,10 +79,10 @@ class RecordOut(RecordRowOut):
     rectification_kind: str = Field(
         description="I (by differences) or S in a rectifying invoice."
     )
-    rectified: list[dict] = Field(
+    rectified: list[InvoiceRefOut] = Field(
         description="Invoices it rectifies: issuer_nif, number, issue_date."
     )
-    substituted: list[dict] = Field(
+    substituted: list[InvoiceRefOut] = Field(
         description="Tickets it replaces: issuer_nif, number, issue_date."
     )
     description: str = Field(description="DescripcionOperacion.")
