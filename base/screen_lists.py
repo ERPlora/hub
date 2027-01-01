@@ -11,6 +11,18 @@ from django.utils.translation import pgettext_lazy
 APP_ACTIVE = pgettext_lazy("app state", "Active")
 
 SCREEN_LISTS = {
+    # What a person reports of an answer of the assistant, as its dialog asks it.
+    "report_reason": (
+        ("incorrect", pgettext_lazy("assistant report", "It is wrong")),
+        ("harmful", pgettext_lazy("assistant report", "It is harmful or offensive")),
+        ("instructions", pgettext_lazy("assistant report", "It did not do what I asked")),
+        ("other", pgettext_lazy("assistant report", "Something else")),
+    ),
+    # Where the pass to erplora.com leads.
+    "saas_page": (
+        ("plan", pgettext_lazy("erplora.com page", "The business's plan")),
+        ("business", pgettext_lazy("erplora.com page", "The business")),
+    ),
     "pin_minutes": tuple((minutes, f"{minutes} min") for minutes in (1, 5, 10, 15, 30)),
     "pin_digits": ((4, pgettext_lazy("pin length", "4 digits")), (6, pgettext_lazy("pin length", "6 digits"))),
     "api_action": (

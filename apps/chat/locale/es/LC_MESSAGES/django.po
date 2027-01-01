@@ -593,3 +593,6 @@ msgstr ""
 #: templates/chat/team_alert.txt:5
 msgid "Open the conversation:"
 msgstr "Abrir la conversación:"
+
+msgid "File"
+msgstr "Archivo"

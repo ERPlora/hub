@@ -4,6 +4,7 @@ for it and what Redsys answered, and what a person decides of one Redsys has not
 from typing import Annotated
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import ConfigDict, StringConstraints
 
@@ -41,7 +42,7 @@ class RefundRefIn(In):
 
 
 class SettleIn(In):
-    id: UUID = Field(
+    id: UUID = Field(title=gettext_noop("Refund"),
         description="The refund, as redsys.payment.get lists it in the payment's refunds.", json_schema_extra=A_REFUND
     )
 
