@@ -8,6 +8,7 @@ from pathlib import PurePosixPath
 from django.core.files.storage import storages
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import NotFound, OperationError
 from live.operations import operation
@@ -68,22 +69,8 @@ def _handed(ctx: OperationContext, document, email: InvoiceEmail | None) -> dict
     input=EmailCopyIn,
     output=EmailCopyOut,
     expose_api=True,
-    ai={
-        # The file a customer got, with their name and tax ID, for a person to download: no automation runs it alone.
-        "risk": "high",
-        "asks": {
-            "en": (
-                "give me the PDF we emailed Carpintería Lema with FACT-2026-000045",
-                "which file exactly did Nuria receive attached to our email?",
-            ),
-            "es": (
-                "dame el PDF que le mandamos por correo a Carpintería Lema con la FACT-2026-000045",
-                "el archivo exacto que recibió Nuria adjunto en su correo",
-            ),
-        },
-        "description": "Writes the PDF file one email of an invoice carried, exactly as its customer got it, for the "
-        "person to keep, even if the invoice's look changed since.",
-    },
+    # The file a customer got, with their name and tax ID, for a person to download: no automation runs it alone.
+    confirm=Confirm(risk="high"),
 )
 def email_copy(ctx: OperationContext, params: EmailCopyIn) -> dict:
     """Write the PDF file one email of an invoice carried, exactly as its customer got it, for the person to keep, even
@@ -99,22 +86,8 @@ def email_copy(ctx: OperationContext, params: EmailCopyIn) -> dict:
     input=QuoteEmailCopyIn,
     output=EmailCopyOut,
     expose_api=True,
-    ai={
-        # The file a customer got, with their name, for a person to download: no automation runs it alone.
-        "risk": "high",
-        "asks": {
-            "en": (
-                "give me the PDF I sent Reformas Lema with estimate PRE-2026-000001",
-                "the estimate file exactly as Reformas Lema got it by email",
-            ),
-            "es": (
-                "dame el PDF que le mandé a Reformas Lema con el presupuesto PRE-2026-000001",
-                "el PDF exacto del presupuesto que recibió por correo Reformas Lema",
-            ),
-        },
-        "description": "Writes the PDF file one email of a quote carried, exactly as its customer got it, for the "
-        "person to keep, even if the quote changed since.",
-    },
+    # The file a customer got, with their name, for a person to download: no automation runs it alone.
+    confirm=Confirm(risk="high"),
 )
 def quote_email_copy(ctx: OperationContext, params: QuoteEmailCopyIn) -> dict:
     """Write the PDF file one email of a quote carried, exactly as its customer got it, for the person to keep, even if

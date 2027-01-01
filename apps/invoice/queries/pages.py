@@ -3,7 +3,7 @@ printed from, framed by the screen from a route of its own. Not assistant tools:
 ``invoice.invoice.document`` and the PDFs."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.invoice.queries.documents import invoice_page
 from apps.invoice.queries.quote_documents import quote_page
@@ -21,7 +21,7 @@ from apps.invoice.schemas.quotes import QuoteRefIn
     input=DocumentIn,
     output=DocumentPageOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def page_of_invoice(ctx: OperationContext, params: DocumentIn) -> dict:
     """The A4 page of an invoice, by its id or number, as HTML for its screen to frame: the very page its PDF is printed
@@ -38,7 +38,7 @@ def page_of_invoice(ctx: OperationContext, params: DocumentIn) -> dict:
     input=QuoteRefIn,
     output=DocumentPageOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def page_of_quote(ctx: OperationContext, params: QuoteRefIn) -> dict:
     """The A4 page of a quote, by its id or number, as HTML for its screen to frame: the very page its PDF is printed

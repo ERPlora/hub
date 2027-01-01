@@ -2,6 +2,7 @@
 """
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -26,25 +27,7 @@ CANNOT_MARK_PAID = _(
     permission="invoice.add_invoice",
     input=MarkPaidIn,
     output=InvoiceOut,
-    ai={
-        "check": "invoice.invoice.find",
-        "asks": {
-            "en": (
-                "mark invoice FACT-2025-000317 as paid",
-                "Carpintería Lema has paid their invoice",
-                "Fontanería Ortega settled their invoice yesterday",
-            ),
-            "es": (
-                "la factura FACT-2025-000317 ya está pagada",
-                "Carpintería Lema ya ha pagado su factura",
-                "deja como cobrada la factura de Fontanería Ortega",
-                "Fontanería Ortega ya nos ha abonado su factura",
-            ),
-        },
-        "description": "Mark an issued invoice (by its number) as paid now. No amount changes, no payment method is "
-        "kept and the till is not touched; a paid, cancelled or rectifying invoice is refused.",
-        "risk": "normal",
-    },
+    confirm=Confirm(check="invoice.invoice.find"),
 )
 def mark_paid(ctx: OperationContext, data: MarkPaidIn) -> dict:
     """Mark an issued invoice, by its id or number, as paid now. No amount changes, no payment method is kept and the

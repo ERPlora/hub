@@ -2,7 +2,7 @@
 neither Inventory nor Services: it asks their own reads by name, as whoever writes reads them."""
 
 from live.context import OperationContext
-from live.operations import Hidden, operation
+from live.operations import operation
 
 from apps.invoice.schemas.records import RecordRefIn
 from base.operations import call
@@ -12,7 +12,7 @@ from base.schemas.assistant import RecordNameOut
 READS = {"product_id": "inventory.product.get", "service_id": "service.service.get"}
 
 
-# Not an assistant tool: what names, on the card of a write of Invoicing, the product or the service of a line
+# What names, on the card of a write of Invoicing, the product or the service of a line
 # (``schemas.blocks.ProductIn`` and ``ServiceIn``).
 @operation(
     "invoice.record.get",
@@ -20,7 +20,7 @@ READS = {"product_id": "inventory.product.get", "service_id": "service.service.g
     permission="invoice.view_invoice",
     input=RecordRefIn,
     output=RecordNameOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def get_record(ctx: OperationContext, data: RecordRefIn) -> dict:
     """Name one product of Inventory or service of Services a line points at, by its id: the card of a write of

@@ -3,6 +3,7 @@ document.
 """
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -52,24 +53,7 @@ def _save_issuer(ctx: OperationContext, data: IssuerIn, **extra) -> Issuer:
     permission="invoice.manage_issuer",
     input=IssuerIn,
     output=IssuerOut,
-    ai={
-        "asks": {
-            "en": (
-                "change the company name on our invoices to Carpintería Lema SL",
-                "update the issuer's address to Calle Real 5",
-                "we moved: put Calle Real 5 as the issuer's address",
-            ),
-            "es": (
-                "cambia la razón social de las facturas a Carpintería Lema SL",
-                "pon la dirección del emisor en Calle Real 5",
-                "cambia en el emisor el domicilio a Calle Real 5",
-            ),
-        },
-        "description": "Set the issuer of the invoices: the business's legal name, tax ID (a Spanish NIF or CIF is "
-        "checked), address and whether it is registered for intra-EU operations (ROI), which makes its documents "
-        "print its EU VAT number. Every document issued from now on carries it; the ones issued keep theirs.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def update_issuer(ctx: OperationContext, data: IssuerIn) -> dict:
     """Set the issuer of the invoices: the business's legal name, tax ID, address and whether it is registered for
@@ -85,13 +69,11 @@ def update_issuer(ctx: OperationContext, data: IssuerIn) -> dict:
     permission="invoice.sync_issuer",
     input=IssuerSyncIn,
     output=IssuerSyncOut,
-    ai={
-        "description": "System only: the platform hands over the business's tax identity from the ERPlora account "
-        "(the SaaS's photo of the hub) with its version; an older version than the one kept is ignored.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def sync_issuer(ctx: OperationContext, data: IssuerSyncIn) -> dict:
+    """The platform hands over the business's tax identity from the ERPlora account (the SaaS's photo of the hub) with
+    its version; an older version than the one kept is ignored."""
     current = Issuer.objects.select_for_update().first()
     if (
         current is not None

@@ -7,6 +7,7 @@ from collections.abc import Sequence
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import OperationError
 from live.operations import operation
@@ -53,22 +54,8 @@ def file_name(number: str) -> str:
     input=DocumentIn,
     output=InvoicePdfOut,
     expose_api=True,
-    ai={
-        # A file with the customer's name and tax ID for a person to download: no automation runs it alone.
-        "risk": "high",
-        "asks": {
-            "en": (
-                "give me FACT-2025-000317 as a PDF",
-                "save the Carpintería Lema one as a PDF, I have to keep it",
-            ),
-            "es": (
-                "dame el PDF de la FACT-2025-000317",
-                "bájame en PDF la de Carpintería Lema, que la tengo que guardar",
-            ),
-        },
-        "description": "Writes the PDF file of one invoice, for the person to keep: its A4 page with its VeriFactu QR. "
-        "duplicate marks it as a copy.",
-    },
+    # A file with the customer's name and tax ID for a person to download: no automation runs it alone.
+    confirm=Confirm(risk="high"),
 )
 def invoice_pdf(ctx: OperationContext, params: DocumentIn) -> dict:
     """Write the PDF file of one invoice, by its id or number, for the person to keep: its A4 page with its VeriFactu

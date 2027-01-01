@@ -105,24 +105,6 @@ def narrowed(invoices, params: InvoiceFiltersIn):
     input=InvoiceListIn,
     output=InvoicePage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which invoices have we issued this month?",
-                "show me the invoices of Carpintería Lema that are still pending",
-                "which invoices are overdue?",
-            ),
-            "es": (
-                "¿qué facturas hemos emitido este mes?",
-                "busca las facturas de Carpintería Lema que siguen pendientes",
-                "¿qué facturas están vencidas sin cobrar?",
-            ),
-        },
-        "description": "List the invoices, the last issued first: search by number, customer's name or tax ID; filter "
-        "by status (issued, paid, cancelled; pending: left to collect; overdue: left to collect past its due date), type "
-        "(F1, F2 ticket, F3, R1–R5), "
-        "series, source, issue dates and total (cents). Pages of up to 100."
-    },
 )
 def list_invoices(ctx: OperationContext, params: InvoiceListIn) -> dict:
     """List the invoices, the last issued first, in pages of up to 100. Search by number, customer's name or tax ID, and
@@ -139,20 +121,6 @@ def list_invoices(ctx: OperationContext, params: InvoiceListIn) -> dict:
     input=InvoiceGetIn,
     output=InvoiceOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "open FACT-2025-000317",
-                "who was FACT-2025-000317 made out to, and for how much?",
-            ),
-            "es": (
-                "abre la FACT-2025-000317",
-                "¿a quién se le hizo la FACT-2025-000317 y por cuánto?",
-            ),
-        },
-        "description": "Read one invoice by its number (or id): its issuer, recipient, lines, tax breakdown, totals, "
-        "status, and the documents it rectifies, replaces or is rectified or replaced by."
-    },
 )
 def get_invoice(ctx: OperationContext, params: InvoiceGetIn) -> dict:
     """Read one invoice by its number or id: issuer, recipient, lines, tax breakdown, totals and status. It also names
@@ -167,20 +135,6 @@ def get_invoice(ctx: OperationContext, params: InvoiceGetIn) -> dict:
     input=BySourceIn,
     output=BySourceOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which invoice belongs to sale 20261103-0012?",
-                "did sale 20261103-0012 end up with a ticket or a full invoice?",
-            ),
-            "es": (
-                "¿qué factura tiene la venta 20261103-0012?",
-                "¿con qué documento se quedó la venta 20261103-0012?",
-            ),
-        },
-        "description": "The invoice in force of a sale (by the sale's number of the day or id): its ticket or invoice, "
-        "or the full invoice that replaced its ticket. Found false while it has none."
-    },
 )
 def by_source(ctx: OperationContext, params: BySourceIn) -> dict:
     """Find the invoice in force of a sale, by the sale's number of the day or its id: its ticket or invoice, or the
@@ -202,20 +156,6 @@ def by_source(ctx: OperationContext, params: BySourceIn) -> dict:
     input=DocumentIn,
     output=DocumentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "show me FACT-2025-000317 as an A4 page",
-                "let me see the sheet of FACT-2025-000317 as it is handed over",
-            ),
-            "es": (
-                "enséñame la FACT-2025-000317 en A4",
-                "enséñame la hoja de la FACT-2025-000317 tal como se entrega",
-            ),
-        },
-        "description": "The printable A4 document of an invoice (by its number), a whole HTML page in the reader's "
-        "language: issuer, recipient, lines, tax breakdown, totals and what it rectifies. duplicate marks a copy."
-    },
 )
 def document(ctx: OperationContext, params: DocumentIn) -> dict:
     """The printable A4 document of an invoice, by its id or number, as a whole HTML page in the reader's language. It
@@ -237,22 +177,6 @@ GENERAL_CATEGORIES = ("product.generic", "service.generic")
     permission="invoice.add_invoice",
     input=LineDefaultsIn,
     output=LineDefaultsOut,
-    ai={
-        "asks": {
-            "en": (
-                "what VAT does a line I type by hand start with?",
-                "which rate would a manual invoice line get today?",
-            ),
-            "es": (
-                "¿con qué IVA empieza una línea escrita a mano?",
-                "¿qué tipo lleva de entrada una línea de una factura manual?",
-            ),
-        },
-        "description": "The rate a line of a manual invoice starts with when its rate is typed: the territory's "
-        "general rate from its own rule in Taxes, or none when the territory has no rule of its own tax. The tax "
-        "it is declared with is the territory's, read with tax.settings.get (VAT, IGIC in the Canary Islands, "
-        "IPSI in Ceuta and Melilla)."
-    },
 )
 def line_defaults(ctx: OperationContext, params: LineDefaultsIn) -> dict:
     """The rate a line of a manual invoice starts with when its rate is typed by hand: its territory's general rate, or

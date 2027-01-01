@@ -89,25 +89,6 @@ def _customers(own: QuerySet[Invoice], documents: QuerySet[Invoice]) -> list[dic
     input=RevenueIn,
     output=RevenueBreakdownOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which customers have we invoiced the most this year?",
-                "how has the income gone over the last year?",
-                "how much of this quarter's income was at 10 % VAT?",
-                "split of the income by VAT rate",
-            ),
-            "es": (
-                "¿a qué clientes hemos vendido más este año?",
-                "evolución de los ingresos del último año",
-                "¿cuánta base imponible llevamos al 21 % este trimestre?",
-                "reparto de los ingresos por tipo de IVA",
-            ),
-        },
-        "description": "How the business's income of a period (this month, last month, this quarter, this year, a "
-        "given month, quarter, half-year or year, or any range of dates) is split, before tax: the last twelve months up to it, the taxable base by tax rate and the five customers "
-        "with the most income, rectifying invoices taken off. Amounts in cents.",
-    },
 )
 def revenue_breakdown(ctx: OperationContext, params: RevenueIn) -> dict:
     """How the business's income of a period is split, before tax, rectifying invoices taken off. It gives the last
