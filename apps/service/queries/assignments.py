@@ -62,18 +62,6 @@ def load_assignment(assignment_id: UUID) -> dict:
     input=AssignmentListIn,
     output=AssignmentPage,
     expose_api=True,
-    ai={
-        "description": "List who performs each service: the professionals of a service, or the services of a "
-        "professional, with their own duration and price and their main service first.",
-        "asks": {
-            "en": ("who does what in the salon?", "what is Sonia assigned to?"),
-            "es": (
-                "¿qué tiene asignado Raquel?",
-                "¿a quién tenemos asignadas las mechas?",
-                "¿quién se encarga de los tintes?",
-            ),
-        },
-    },
 )
 def list_assignments(ctx: OperationContext, params: AssignmentListIn) -> dict:
     """Lists who performs each service: the professionals of a service, or the services of a professional, with their
@@ -100,18 +88,6 @@ def list_assignments(ctx: OperationContext, params: AssignmentListIn) -> dict:
     input=ByIdIn,
     output=AssignmentDetailOut,
     expose_api=True,
-    ai={
-        "description": "Get one professional's assignment to a service by its id: the service, the professional and "
-        "their own duration and price, if any. The assignment's id comes from service.assignment.list (by the "
-        "service's or the professional's name).",
-        "asks": {
-            "en": (
-                "show me Raquel's assignment to the beard trim",
-                "what are Sonia's own price and time for highlights?",
-            ),
-            "es": ("dame la asignación de Sonia al tinte, con su precio", "¿cuánto tarda Raquel en hacer unas mechas?"),
-        },
-    },
 )
 def get_assignment(ctx: OperationContext, data: ByIdIn) -> dict:
     """One professional's assignment to a service, by its id: the service, the professional, their own duration and
@@ -132,15 +108,6 @@ def get_assignment(ctx: OperationContext, data: ByIdIn) -> dict:
     input=EligibleIn,
     output=EligiblePage,
     expose_api=True,
-    ai={
-        "description": "Who may perform a service: the active, bookable professionals with an active assignment, "
-        "with their own duration and price, main service first. Empty = nobody declared (the diary then lets the "
-        "whole bookable team do it).",
-        "asks": {
-            "en": ("who can do a keratin treatment?", "who is able to do a manicure, and at what price?"),
-            "es": ("¿quién puede hacer un alisado de keratina?", "¿quién del salón puede hacer la pedicura?"),
-        },
-    },
 )
 def eligible(ctx: OperationContext, params: EligibleIn) -> dict:
     """Who may perform a service: the active, bookable professionals with an active assignment to it, with their own

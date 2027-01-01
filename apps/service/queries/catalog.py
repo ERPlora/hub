@@ -22,7 +22,7 @@ from apps.service.schemas.fields import NoIn, ServiceRefIn
 from apps.service.schemas.service_images import ServiceImageSuggestIn, ServiceImageSuggestOut
 from apps.tax.queries.categories import chargeable, not_chargeable
 from base import images
-from base.queries.catalog_images import image_suggestion, titled_search
+from base.queries.catalog_images import titled_search
 from base.ordering import list_order_for
 from base.queries.custom_field_lists import narrowed, saying, with_values
 from base.queries.custom_fields import shown_on
@@ -180,15 +180,6 @@ def _sale_row(service: Service, urls: images.Urls) -> dict:
     input=ServiceListIn,
     output=ServicePage,
     expose_api=True,
-    ai={
-        "description": "List the services of the catalog with their category, pricing, price, duration and status "
-        "(active, unconfigured = no tax category so it cannot be charged, archived). status=archived lists the "
-        "archived ones.",
-        "asks": {
-            "en": ("what services do we offer?", "which services are archived?"),
-            "es": ("¿qué servicios ofrecemos?", "enséñame los servicios archivados"),
-        },
-    },
 )
 def list_services(ctx: OperationContext, params: ServiceListIn) -> dict:
     """Lists the services of the catalog with their category, pricing, price, duration, status and custom fields.
@@ -245,14 +236,6 @@ def _with_status(status: str | None) -> QuerySet:
     input=ServiceRefIn,
     output=ServiceDetailOut,
     expose_api=True,
-    ai={
-        "description": "Get one service with everything it has, named by its id or its name (an archived one by its "
-        "id).",
-        "asks": {
-            "en": ("how much is the men's haircut and how long does it take?", "pull up the highlights service"),
-            "es": ("¿cuánto cuesta y cuánto dura el tinte de raíz?", "dame los datos del servicio de manicura"),
-        },
-    },
 )
 def get_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
     """One service of the catalog with all its data and its custom fields, named by its id or by its name among the
@@ -267,17 +250,6 @@ def get_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
     input=ServiceImageSuggestIn,
     output=ServiceImageSuggestOut,
     expose_api=True,
-    ai={
-        "description": "Propose images of ERPlora's shared image library for a service's photo («ponle foto al corte "
-        "de señora»), the service named by its id or its name: " + image_suggestion("service.service.set_image"),
-        "asks": {
-            "en": (
-                "suggest a drawing from the library for the beard trim",
-                "which library drawing fits the manicure service?",
-            ),
-            "es": ("propón dibujos de la biblioteca para la manicura", "¿qué dibujo le pondrías al servicio de tinte?"),
-        },
-    },
 )
 def suggest_image(ctx: OperationContext, data: ServiceImageSuggestIn) -> dict:
     """Proposes images of ERPlora's shared image library for a service's photo, the best matches for its name first,
@@ -300,14 +272,6 @@ def suggest_image(ctx: OperationContext, data: ServiceImageSuggestIn) -> dict:
     input=ServiceForSaleIn,
     output=ServiceSalePage,
     expose_api=True,
-    ai={
-        "description": "The catalog to sell and to book: the offered services with their pricing, price, duration, "
-        "category and tax category; needs_tax_setup marks the ones that cannot be charged yet.",
-        "asks": {
-            "en": ("which services can I sell right now?", "what services are ready to be sold and booked?"),
-            "es": ("¿qué servicios se pueden vender ahora mismo?", "pásame la lista de servicios a la venta"),
-        },
-    },
 )
 def list_for_sale(ctx: OperationContext, params: ServiceForSaleIn) -> dict:
     """The catalog to sell and to book: the offered services with their pricing, price, duration, category and tax
@@ -332,13 +296,6 @@ def list_for_sale(ctx: OperationContext, params: ServiceForSaleIn) -> dict:
     input=NoIn,
     output=CatalogStatusOut,
     expose_api=True,
-    ai={
-        "description": "How many services are offered, how many can be charged and how many still need a tax category.",
-        "asks": {
-            "en": ("how many services in the catalogue can't be charged yet?", "how is the services catalogue doing?"),
-            "es": ("¿cuántos servicios siguen sin su IVA?", "¿cómo va el catálogo de servicios?"),
-        },
-    },
 )
 def catalog_status(ctx: OperationContext, data: NoIn) -> dict:
     """How many services are offered, how many of them can be charged and how many still need a tax category before they

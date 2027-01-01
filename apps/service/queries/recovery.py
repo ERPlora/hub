@@ -4,7 +4,7 @@ services the business lost, what goes back into each, and the service that stand
 from uuid import UUID
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from psycopg import sql
 
 from apps.service.models.catalog import Assignment, Category, Service, parent_problem
@@ -262,7 +262,6 @@ def services_standing_for(ids) -> dict[UUID, UUID]:
     permission=SYSTEM,
     input=StandingForIn,
     output=StandingForOut,
-    ai=INTERNAL,
 )
 def standing_for(ctx: OperationContext, data: StandingForIn) -> dict:
     """The business's service that stands for each of a separate copy's it no longer holds

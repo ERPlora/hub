@@ -21,19 +21,6 @@ from apps.service.schemas.tender import TenderOptionPage, TenderOptionsIn
     input=TenderOptionsIn,
     output=TenderOptionPage,
     expose_api=True,
-    ai={
-        "description": "The vouchers a customer (by id, name or phone) owns that can pay a line of a service now: they "
-        "cover it, have sessions left and have not expired. The first one is the one the till spends first, with why: "
-        "counted sessions before unlimited, then the one expiring first, the one already started, the one with fewest "
-        "sessions left, the one bought first.",
-        "asks": {
-            "en": ("which of Inés's vouchers would pay for a massage?", "what vouchers can Pilar use for her colour?"),
-            "es": (
-                "¿qué bonos de Inés le sirven para el masaje?",
-                "¿qué bono se gastaría primero si Pilar viene a hacerse el tinte?",
-            ),
-        },
-    },
 )
 def tender_options(ctx: OperationContext, params: TenderOptionsIn) -> dict:
     """The vouchers of a customer that can pay a line of a service at the till now: they cover the service, have

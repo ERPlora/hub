@@ -24,14 +24,6 @@ from apps.staff.models import Member
     input=MovementListIn,
     output=MovementPage,
     expose_api=True,
-    ai={
-        "description": "The movements of a voucher of the catalog, most recent first: every session spent and every "
-        "courtesy (adjusted) or correction (corrected), of every customer, with who and why.",
-        "asks": {
-            "en": ("what has happened with the massage voucher?", "who has spent sessions of the laser pack?"),
-            "es": ("¿qué movimientos ha tenido el bono de masajes?", "¿quién ha gastado sesiones del bono de láser?"),
-        },
-    },
 )
 def list_movements(ctx: OperationContext, params: MovementListIn) -> dict:
     """Lists the movements of a voucher of the catalog, most recent first: every session and every courtesy or

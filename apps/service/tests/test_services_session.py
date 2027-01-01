@@ -99,7 +99,7 @@ def test_declarations(name, input, output, permission, risk):
         op.output,
         op.permission,
         op.expose_api,
-        op.ai["risk"],
+        op.confirmation.risk,
     ) == (
         "command",
         input,
