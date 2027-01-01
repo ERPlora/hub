@@ -3906,6 +3906,8 @@ Pasos:
      Si su rol solo le deja ver lo suyo en una app (sus ventas, sus citas), el asistente lo sabe: de lo de otra persona
      dice que solo puede ver lo suyo, nunca que la otra no tiene nada, y por las cifras del negocio, que su rol no le deja
      verlas, nunca da las suyas como las del negocio.
+     Vaciar el negocio y descargar una copia de sus datos no los hace nunca él, tampoco para el propietario: son de la
+     persona, en Ajustes › Datos y copias.
   7. Si pide un fichero («Sácame la carta entera en un CSV», el PDF de una factura, una lista en Excel), bajo la
      respuesta sale «Descargar» con el nombre del fichero: el mismo que da el botón de su pantalla, que baja como
      cualquier descarga (BASE-F112). El asistente dice que lo tiene ahí, sin pegar su contenido en el chat.

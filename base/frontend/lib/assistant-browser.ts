@@ -28,6 +28,7 @@ import { operationIndex, operationNamed, operationsOf, screenIndex } from './ass
 import { instructions } from './assistant-instructions';
 import { ROLE_DENIED, roleReach } from './assistant-reach';
 import { readFile } from './assistant-read-file';
+import { doneFromChat, fromChat } from './assistant-not-from-chat';
 import { cutResult } from './assistant-result-cut';
 import { Drafts } from './screen/drafts';
 import { screenTools } from './screen/tools';
@@ -213,9 +214,10 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   const appsLines = appsTold();
   const reach = roleReach();
 
-  const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
+  const offered = () => fromChat(operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label)));
 
-  const askedOf = (args: Record<string, unknown>, kind: Asked['kind']) => askedAs(operationNamed(args.operation, offered()), { ...args, kind }, me());
+  const askedOf = (args: Record<string, unknown>, kind: Asked['kind']) =>
+    askedAs(doneFromChat(operationNamed(args.operation, offered())), { ...args, kind }, me());
 
   async function write(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
     const asked = askedOf(args, 'command');

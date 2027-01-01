@@ -1,6 +1,7 @@
 // The TypeScript types of an app's operations, as the assistant of the browser reads them: the file
 // `pnpm build:definitions` leaves for each app, loaded when the model asks for it.
 import { type Meant, operationsSaid, spelledOut } from './assistant-index';
+import { fromChat } from './assistant-not-from-chat';
 
 /** Each file of definitions by its path, loaded when called. */
 export type DefinitionFiles = Record<string, () => Promise<string>>;
@@ -43,6 +44,9 @@ function usedBy(text: string, declarations: Map<string, string>): string[] {
   return [...declarations].filter(([name]) => used.has(name)).map(([, declaration]) => declaration);
 }
 
+/** The file without the operations never done from the chat. */
+const toldIn = (text: string): string => text.replace(new RegExp(`${OPERATION.source}\\n?`, 'gm'), (line: string, name: string) => (fromChat([{ name }]).length ? line : ''));
+
 function operationsBlock(lines: readonly string[]): string {
   return `export interface Operations {\n${lines.join('\n')}\n}\n`;
 }
@@ -67,7 +71,7 @@ export async function definitionsOf(app: string, operations: readonly string[] =
   if (paths.length === 0) throw new Error('The definitions of the operations are not built here: run `uv run pnpm build:definitions`.');
   const path = paths.find((file) => file.split('/').at(-1) === `${app}.d.ts`);
   if (!path) throw new Error(`There are no definitions of the app "${app}".`);
-  const text = await files[path]();
+  const text = toldIn(await files[path]());
   const lines = new Map([...text.matchAll(OPERATION)].map(([line, name]) => [name, line]));
   if (operations.length === 0) {
     if (text.length <= MAX_DEFINITIONS_CHARS) return text;
