@@ -14,6 +14,7 @@ from apps.sale.schemas.settings import SettingsOut as SaleSettingsOut
 from apps.table.schemas.settings import SettingsIn as TableSettingsIn
 from apps.table.schemas.settings import SettingsOut as TableSettingsOut
 from base import workbook_tasks
+from base.operation_call import written
 from base.schemas.devices import DeviceOut as BaseDeviceOut
 from config.api import build_api
 
@@ -118,21 +119,30 @@ class FoundIn(Schema):
     page: int = Field(default=1, examples=[2, 3])
 
 
+class NothingIn(Schema):
+    pass
+
+
 FIND_TASK = {"id": "DEMO-F01", "title": "Find a customer"}
 
 
 @pytest.fixture
 def described(monkeypatch) -> dict:
-    """The document of two routes of one operation each: one says nothing of it and takes part in a task of the
-    WORKBOOKs, the other has words of its own and takes part in none."""
+    """The document of three routes of one operation each: one says nothing of it and takes part in a task of the
+    WORKBOOKs, another has words of its own and takes part in none, and the last takes no data and says nothing."""
 
     def find(ctx, data):
         """Finds the customers whose name has those letters."""
 
-    for name in ("demo.thing.find", "demo.thing.rename"):
+    def count(ctx, data):
+        return None
+
+    for name, input, fn in (
+        ("demo.thing.find", FoundIn, find), ("demo.thing.rename", FoundIn, find), ("demo.thing.count", NothingIn, count)
+    ):
         op = Operation(
-            name=name, kind="query", permission="demo.view", input=FoundIn, output=BaseDeviceOut, expose_api=False,
-            ai={"description": "Find a customer; ask the person which one."}, fn=find,
+            name=name, kind="query", permission="demo.view", input=input, output=BaseDeviceOut, expose_api=False,
+            ai={"description": "Find a customer; ask the person which one."}, fn=fn,
         )
         monkeypatch.setitem(registry, name, op)
     monkeypatch.setattr(workbook_tasks, "tasks_of", lambda name: [FIND_TASK] if name == "demo.thing.find" else [])
@@ -146,14 +156,43 @@ def described(monkeypatch) -> dict:
     def thing_rename(request, payload: FoundIn):
         return None
 
+    @routes.get("/count", operation_id="demo.thing.count")
+    def thing_count(request):
+        return None
+
     api = build_api(urls_namespace="config-test-openapi-described")
     api.add_router("", routes)
     return api.get_openapi_schema(path_prefix="")
 
 
 def test_a_call_says_what_its_operation_is_for_unless_its_route_says_it(described):
-    assert described["paths"]["/find"]["get"]["description"] == "Finds the customers whose name has those letters."
-    assert described["paths"]["/rename"]["post"]["description"] == "Renames it."
+    assert written(described["paths"]["/find"]["get"]["description"]) == "Finds the customers whose name has those letters."
+    assert written(described["paths"]["/rename"]["post"]["description"]) == "Renames it."
+
+
+def test_a_call_says_how_it_is_called_with_its_example_and_the_tasks_of_the_manual_it_takes_part_in(described):
+    assert described["paths"]["/find"]["get"]["description"] == (
+        "Finds the customers whose name has those letters.\n\n"
+        "**How to call it:**\n\n"
+        "```js\n"
+        """client.api.call('demo.thing.find', {"name":"Lucía","limit":5})\n"""
+        "```\n\n"
+        "With an API key: `GET /find`\n\n"
+        "**In the manual:**\n\n"
+        "- Find a customer (`DEMO-F01`)"
+    )
+    assert described["paths"]["/rename"]["post"]["description"].endswith("With an API key: `POST /rename`")
+
+
+def test_a_call_that_takes_no_data_and_says_nothing_is_told_how_it_is_called(described):
+    assert described["paths"]["/count"]["get"]["description"] == (
+        "**How to call it:**\n\n```js\nclient.api.call('demo.thing.count', {})\n```\n\nWith an API key: `GET /count`"
+    )
+
+
+def test_a_call_tells_a_program_how_its_operation_is_called(described):
+    assert described["paths"]["/find"]["get"]["x-call"] == {"client": "client.api.call", "operation": "demo.thing.find"}
+    assert "x-call" not in document()["paths"]["/table"]["get"]
 
 
 def test_a_call_that_is_no_operation_is_left_without_a_description():

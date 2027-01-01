@@ -73,3 +73,10 @@ def test_each_call_names_the_tasks_of_its_operation(calls):
     assert {"id": "APPOINTMENT-F03", "title": "Confirm a pending appointment"} in calls[
         "appointment.appointment.confirm"
     ]["x-workbook"]
+
+
+def test_each_call_lists_in_its_description_the_tasks_of_its_operation(calls):
+    described = calls["appointment.appointment.confirm"]["description"]
+    assert "**In the manual:**" in described
+    assert "- Confirm a pending appointment (`APPOINTMENT-F03`)" in described
+    assert calls["appointment.appointment.confirm"]["x-call"]["operation"] == "appointment.appointment.confirm"

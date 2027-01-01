@@ -11,6 +11,8 @@ from live.operations import Operation, registry
 from ninja import Schema
 from pydantic import Field
 
+from base.operation_call import CLIENT
+from base.operation_description import description_of
 from base.operations_catalog import INDEX, OperationsCatalogError, build_catalog, write_catalog
 
 
@@ -101,6 +103,12 @@ def test_an_operation_says_the_tasks_of_the_workbooks_it_takes_part_in(catalog):
 
 def test_an_operation_no_task_uses_says_none(monkeypatch):
     assert entry(monkeypatch, declared())["tasks"] == []
+
+
+def test_an_operation_is_told_in_its_own_words_without_how_the_api_s_documentation_calls_it(catalog):
+    entries = [one for name, document in catalog.items() if name != INDEX for one in document.values()]
+    assert {one["name"] for one in entries if one["description"] != description_of(registry[one["name"]])} == set()
+    assert CLIENT not in json.dumps(catalog)
 
 
 def test_the_index_groups_each_app_by_entity(catalog):
