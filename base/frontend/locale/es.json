@@ -1,5 +1,8 @@
 {
   "base": {
+    "live": {
+      "reconnecting": "Reconectando…"
+    },
     "missing": {
       "fillIn": "Rellena este campo."
     },
