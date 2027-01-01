@@ -2907,7 +2907,7 @@ If it fails: "The people of this business could not be loaded." with "Retry".
 Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F130, BASE-F137
 
 ### BASE-F82 See the business's roles and what each one allows
-<!-- from WORKBOOK.md sha256:557adc052305 -->
+<!-- from WORKBOOK.md sha256:e6cf462acc00 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Roles; Employees · Roles · What it allows
@@ -2923,8 +2923,9 @@ Steps:
   3. "Accountant" is the role of the firm that keeps the business's books, and it only reads: everyone's sales, with
      the business's totals, and the invoices issued, which it opens, prints and downloads, each with its taxes and
      its VeriFactu record. Its menu has Sales and Invoicing. It does not sell, charge, issue or rectify invoices nor
-     change any setting, and it takes no place of the plan. That is why it is given no role of your own: with one, a
-     free place could do more than read.
+     change any setting, and it takes no place of the plan. Nothing is approved for it either: what other roles do
+     "With approval", such as voiding or refunding a sale, is "No" for the accountant. That is why it is given no role
+     of your own: with one, a free place could do more than read.
   4. Tapping a role opens "What it allows": what this role lets a person do in this business, app by app. At the top,
      the role's name, "Copy link" in the bar (it sends it to another person, who opens it as it is) and "People with
      this role: 2"; a role of erplora.com is given there and is not changed here.
@@ -3114,7 +3115,7 @@ the last it knew, as with the other notices.
 Involved: BASE-F10, BASE-F82, BASE-F128
 
 ### BASE-F84 Approve with a manager's PIN
-<!-- from WORKBOOK.md sha256:eef350d2fd13 -->
+<!-- from WORKBOOK.md sha256:1ec189a255b1 -->
 Status: done
 Actor: employee, manager
 Screen: An approval is needed
@@ -3134,7 +3135,8 @@ Steps:
      without a question; "With approval", the question shows; "No", there is no question: it is refused and no PIN lets
      it through, nor an approval they had already been given. If the role changes, it counts from the next action on,
      without closing the session (BASE-F13). An app turned on after the role was saved asks as the basic role it came
-     from; a permission an app added later is "No" until it is reviewed (BASE-F131). The owner is never asked.
+     from; a permission an app added later is "No" until it is reviewed (BASE-F131). The owner is never asked, nor is
+     the accountant: it only reads, and what it tries is refused without the question, as with "No".
   6. Whoever may do it by their role does not see the question: they do it and it is recorded as done by them, with
      nobody's approval (BASE-F85).
   From the assistant too: the "yes" of its card opens the same dialog, with the figures of what it was asked.
