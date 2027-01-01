@@ -207,7 +207,6 @@ const figures = computed(() => {
 
 .order-view__meta dd {
   margin: 0;
-  overflow-wrap: anywhere;
 }
 
 .order-view__lines {

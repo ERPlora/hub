@@ -174,8 +174,8 @@ function boxes(item: DraftItem, text: string): void {
 }
 
 .order-lines__name {
+  min-width: 0;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
 .order-lines__meta {

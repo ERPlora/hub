@@ -23,6 +23,7 @@ import { listTime } from '../../../../base/frontend/lib/list-time';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ inWindow?: boolean }>();
 const emit = defineEmits<{ open: [id: string]; blocked: [blocked: boolean] }>();
@@ -129,7 +130,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     :page-size="table.pageSize.value"
     :entity-label="{ one: $t('chat.conversations.entity.one'), many: $t('chat.conversations.entity.many') }"
     :loading="pending"
-    :error="status === 'error' ? $t('chat.conversations.loadError') : undefined"
+    :error="readFailed(status, error, result !== undefined) ? $t('chat.conversations.loadError') : undefined"
     :search-placeholder="$t(seesContact ? 'chat.conversations.search' : 'chat.conversations.searchWithoutContact')"
     :labels="{ loadError: $t('chat.conversations.loadError'), retry: $t('chat.conversations.retry') }"
     :actions="actions"

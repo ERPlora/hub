@@ -6,9 +6,9 @@ import { shallowRef } from 'vue';
 
 import { useListBlock } from './useListBlock';
 
-function list(status: 'loading' | 'live' | 'error', code?: string): UseLive<unknown> {
+function list(status: 'loading' | 'live' | 'error' | 'reconnecting', code?: string, data?: unknown): UseLive<unknown> {
   return {
-    data: shallowRef(undefined),
+    data: shallowRef(data),
     status: shallowRef(status),
     pending: shallowRef(status === 'loading'),
     error: shallowRef(code ? ({ code } as UseLive<unknown>['error']['value']) : null),
@@ -30,5 +30,12 @@ describe('useListBlock', () => {
     expect([failed.blocked.value, failed.tableError.value]).toEqual([null, 'Could not load the devices.']);
     const fine = useListBlock(list('live'), () => 'Could not load the devices.');
     expect([fine.blocked.value, fine.tableError.value]).toEqual([null, undefined]);
+  });
+
+  it('a failure heard while the connection tries again is the table’s error until the list answered, never over its rows', () => {
+    const unread = useListBlock(list('reconnecting', 'unexpected_response'), () => 'Could not load the printers.');
+    expect([unread.blocked.value, unread.tableError.value]).toEqual([null, 'Could not load the printers.']);
+    const read = useListBlock(list('reconnecting', 'unexpected_response', { rows: [] }), () => 'Could not load the printers.');
+    expect(read.tableError.value).toBeUndefined();
   });
 });

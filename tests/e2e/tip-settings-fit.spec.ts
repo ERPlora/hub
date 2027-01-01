@@ -11,7 +11,8 @@ import { login, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
-import { cutTexts, inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
+import { cutTexts } from './text-cut';
 
 interface Method {
   method_id: string;

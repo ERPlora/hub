@@ -73,7 +73,7 @@ const fromCatalog = computed(() => props.imageReference?.startsWith('catalog:') 
         </span>
       </ItemImage>
       <span class="pos-tile__info">
-        <span class="pos-tile__name">{{ name }}</span>
+        <span class="pos-tile__name ep-text-two-lines">{{ name }}</span>
         <span
           v-if="badge"
           class="pos-tile__badge"
@@ -240,15 +240,10 @@ const fromCatalog = computed(() => props.imageReference?.startsWith('catalog:') 
 }
 
 .pos-tile__name {
-  display: -webkit-box;
   min-height: 2.04em;
-  overflow: hidden;
   font-size: 0.86rem;
   font-weight: 600;
   line-height: 1.2;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .pos-tile__badge {

@@ -53,10 +53,7 @@ const where = computed(
   font-variant-numeric: tabular-nums;
 }
 .booking-summary__where {
-  overflow: hidden;
   font-size: 0.85rem;
   color: var(--ep-text-muted, #646b78);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 </style>
