@@ -145,7 +145,6 @@ LIVE_ASSISTANT_ASKS_REQUIRED = (
     "service",
     "staff",
     "table",
-    "task",
     "tax",
     "tip",
     "verifactu",
