@@ -204,28 +204,16 @@ describe('the attachments', () => {
     }
   });
 
-  it('sending needs the signed model, the identity copy and, for a company, its representative and the proof', async () => {
-    const s = await setup();
-    expect(submitDisabled(s)).toBe(true);
-    await pick(s, 'signed_model', pdf('model.pdf'));
-    await pick(s, 'id_copy', pdf('dni.pdf'));
-    expect(submitDisabled(s)).toBe(true);
-    await pick(s, 'representation_proof', pdf('deeds.pdf'));
-    expect(submitDisabled(s)).toBe(true);
-    await ionValue(s.find('verifactu-grant-signer-name').element, 'Ana Pérez', 'ionInput');
-    await ionValue(s.find('verifactu-grant-signer-nif').element, '12345678Z', 'ionInput');
-    expect(submitDisabled(s)).toBe(false);
-  });
-
-  it('removing a file really removes it: sending is blocked again', async () => {
+  it('removing a file really removes it: sending it again asks for it', async () => {
     const s = await setup({ company: false });
     await pick(s, 'signed_model', pdf('model.pdf'));
     await pick(s, 'id_copy', pdf('dni.pdf'));
     expect(s.find('verifactu-grant-picked-signed_model').text()).toContain('model.pdf');
-    expect(submitDisabled(s)).toBe(false);
     await click(s.find('verifactu-grant-remove-signed_model').element);
     expect(s.find('verifactu-grant-picked-signed_model').exists()).toBe(false);
-    expect(submitDisabled(s)).toBe(true);
+    await click(s.find('verifactu-grant-submit').element);
+    expect(missing(s)).toEqual({ signed_model: 'Attach the signed form.' });
+    expect(s.sent()).toEqual([]);
   });
 
   it('a file over 5 MB is said before it is sent', async () => {
@@ -234,6 +222,68 @@ describe('the attachments', () => {
     expect(s.find('verifactu-grant-error').text()).toBe('Each file has to be 5 MB at most.');
     expect(s.find('verifactu-grant-picked-signed_model').exists()).toBe(false);
     expect(s.sent()).toEqual([]);
+  });
+});
+
+/** What each document says is missing under its button. */
+const missing = (m: Mounted) =>
+  Object.fromEntries(
+    m.wrapper.findAll('[data-testid^="verifactu-grant-missing-"]').map((said) => [said.attributes('data-testid')?.replace('verifactu-grant-missing-', ''), said.text()]),
+  );
+
+describe('«Send for review» says what is missing, next to each thing (hub#4085)', () => {
+  const field = (m: Mounted, name: string) => m.find(`verifactu-grant-${name}`).element as HTMLElement & { errorText?: string };
+  const marks = (m: Mounted) => ['signer-name', 'signer-nif'].map((name) => [field(m, name).errorText ?? '', field(m, name).classList.contains('ion-invalid')]);
+
+  it('stays on with nothing filled in, and pressing it marks the signer and each document, sending nothing', async () => {
+    const s = await setup();
+    expect(submitDisabled(s)).toBe(false);
+    expect([missing(s), marks(s)]).toEqual([{}, [['', false], ['', false]]]);
+    await click(s.find('verifactu-grant-submit').element);
+    expect(marks(s)).toEqual([
+      ['Fill in this field.', true],
+      ['Fill in this field.', true],
+    ]);
+    expect(missing(s)).toEqual({
+      signed_model: 'Attach the signed form.',
+      id_copy: 'Attach a copy of the identity document.',
+      representation_proof: 'Attach the document that proves you may sign for the company.',
+    });
+    expect(s.sent()).toEqual([]);
+  });
+
+  it('with a NIE it says the signature sample is missing, in Spanish too', async () => {
+    const s = await setup({ company: false }, { locale: 'es' });
+    await ionValue(s.find('verifactu-grant-document-type').element, 'nie');
+    await pick(s, 'signed_model', pdf('model.pdf'));
+    await pick(s, 'id_copy', pdf('nie.pdf'));
+    await click(s.find('verifactu-grant-submit').element);
+    expect(missing(s)).toEqual({ signature_sample: 'Con NIE necesitamos además una muestra de tu firma manuscrita.' });
+    expect(s.sent()).toEqual([]);
+  });
+
+  it('each mark goes as soon as its own thing is filled in', async () => {
+    const s = await setup();
+    await click(s.find('verifactu-grant-submit').element);
+    await pick(s, 'id_copy', pdf('dni.pdf'));
+    await ionValue(field(s, 'signer-name'), 'Ana Pérez', 'ionInput');
+    expect(Object.keys(missing(s))).toEqual(['signed_model', 'representation_proof']);
+    expect(marks(s)).toEqual([
+      ['', false],
+      ['Fill in this field.', true],
+    ]);
+  });
+
+  it('brings into view the first thing missing: the button may be far from it', async () => {
+    const seen: string[] = [];
+    const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+      seen.push(this.getAttribute('data-testid') ?? '');
+    });
+    const s = await setup({ company: false });
+    await click(s.find('verifactu-grant-submit').element);
+    await settle();
+    spy.mockRestore();
+    expect(seen[0]).toBe('verifactu-grant-missing-signed_model');
   });
 });
 

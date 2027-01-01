@@ -696,12 +696,16 @@ Pasos:
    aunque varios lleven la misma hora.
 3. Una sesión gastada diciendo quién la hizo la nombra en Profesional, «Ana López»; si cambia su nombre en
    Personal, la fila lo dice al momento.
-4. Una sesión cobrada en el TPV dice en Venta su venta por el número con que la nombra Ventas,
+4. Una sesión gastada fuera del cobro dice en Quién y por qué quién la gastó y, si se escribió, la Nota:
+   «Gastada por Bea Ruiz — hecha en el lavacabezas»; una del TPV lo deja en blanco, porque su venta ya dice
+   por qué.
+5. Una sesión cobrada en el TPV dice en Venta su venta por el número con que la nombra Ventas,
    «20261123-0003», también la devuelta, y la profesional de su línea (o la de la cuenta, si la línea no
    dice ninguna), como cuenta Ventas lo que hizo cada una. Quien no puede ver esa venta (Ventas apagada,
    o una venta que no es suya) ve la fila sin venta.
-Entra: las sesiones y los ajustes de ese bono; el nombre de la profesional de cada sesión (Personal); el
-número y la profesional de la venta de cada sesión del TPV, de la lectura de la venta de Ventas.
+Entra: las sesiones y los ajustes de ese bono; quién gastó cada sesión fuera del cobro y su nota; el nombre de la
+profesional de cada sesión (Personal); el número y la profesional de la venta de cada sesión del TPV, de la lectura
+de la venta de Ventas.
 Sale: nada; solo lectura.
 Si falla: vacía, «Este bono aún no se ha usado.»; si no se puede leer, «No se han podido cargar los
 movimientos» con el motivo.

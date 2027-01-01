@@ -2,15 +2,17 @@
 // of its message, and the internal note, each with why it was refused and whether it is on its way. The inbox keeps one
 // per conversation while the person is in it (`useUnsentScreen`).
 import { attemptAt } from '../../../../base/frontend/lib/attempt';
+import type { MessageKey } from '../../../../base/frontend/lib/message-key';
 import type { UnsentWriting as Unsent, WritingShape } from '../../../../base/frontend/lib/unsent-writing';
 
-function blankReply() {
+function blankReply(): { text: string; sendError: string } & MessageKey {
   return {
     text: '',
     sendError: '',
-    /** The key of the message being written: a failed send may still have reached the Hub, so a retry goes with the
-     *  same one, even retouched, and is never sent twice. */
-    key: crypto.randomUUID() as string,
+    /** The key of the message being written: a failed send may still have reached the Hub, so the same message sent
+     *  again goes with the same one and is never sent twice; another one written since goes with a key of its own. */
+    key: crypto.randomUUID(),
+    tried: undefined,
   };
 }
 

@@ -18,11 +18,25 @@ import httpx
 import pytest
 import respx
 from live.context import Scope
-from live.errors import InvalidPayload
+from live.errors import Conflict, InvalidPayload
 
 from apps.whatsapp_inbox.models.conversations import Message
 from apps.whatsapp_inbox.models.templates import Template, TemplateSample
-from apps.whatsapp_inbox.tests.conftest import HUB_DB, NOW, SEND, connect, conv, ctx_for, receive, run, send, stored, system, template
+from apps.whatsapp_inbox.tests.conftest import (
+    HUB_DB,
+    NOW,
+    SEND,
+    connect,
+    conv,
+    ctx_for,
+    key,
+    receive,
+    run,
+    send,
+    stored,
+    system,
+    template,
+)
 from apps.whatsapp_inbox.tests.test_template_header_file import JPEG, MP4, OTHER_JPEG, approved_with_photo, upload
 from apps.whatsapp_inbox.tests.test_template_header_file import hub_files  # noqa: F401 - fixture
 from base.tenancy.context import use_hub
@@ -118,6 +132,35 @@ def test_a_retry_carries_the_same_file_with_the_same_key(delivered):
     assert route.calls.last.request.headers["Idempotency-Key"] == first_key
     assert base64.b64decode(door_5(route)["template"]["header_sample"]["content_base64"]) == JPEG
     assert stored(out).status == Message.Status.SENT
+
+
+def send_again_with(delivered, row: Template, photo, k: str):
+    payload = {"id": str(conv().id), "template": sending(row, header_sample=str(photo)), "client_message_id": k}
+    return delivered(lambda: send(payload))
+
+
+@respx.mock
+def test_its_key_with_its_own_photo_named_is_the_same_message(delivered):
+    row = with_photo(delivered)
+    route = answering()
+    k = key()
+    kept = delivered(lambda: send({"id": str(conv().id), "template": sending(row), "client_message_id": k}))
+    assert send_again_with(delivered, row, row.header_sample_id, k).id == kept.id
+    assert route.call_count == 1
+
+
+@respx.mock
+def test_its_key_with_another_photo_is_another_message_and_is_refused(delivered):
+    row = with_photo(delivered)
+    other = upload(OTHER_JPEG, name="carta-otono.jpg")
+    route = answering()
+    k = key()
+    delivered(lambda: send({"id": str(conv().id), "template": sending(row), "client_message_id": k}))
+    with pytest.raises(Conflict) as refused:
+        send_again_with(delivered, row, other.id, k)
+    assert refused.value.code == "whatsapp_inbox.attempt_key_reused"
+    assert Message.objects.filter(direction="outbound").count() == 1
+    assert route.call_count == 1
 
 
 # ── One made in WhatsApp Manager: it asks for the file ──────────────────────────────────────────

@@ -152,16 +152,6 @@
     ]
   },
   {
-    "path": "apps/reservation/services/reservations.py",
-    "file_name": "reservations.py",
-    "functions": [
-      {
-        "name": "update_reservation",
-        "complexity": 29
-      }
-    ]
-  },
-  {
     "path": "apps/sale/pricing.py",
     "file_name": "pricing.py",
     "functions": [

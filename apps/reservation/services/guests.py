@@ -7,9 +7,7 @@ from live.errors import InvalidPayload
 
 from apps.customer.models import Customer
 from apps.customer.phone_cards import card_with_phone
-from base.phones import InvalidPhone, to_e164
-from apps.customer.queries.reads import business_country, find_customer
-from apps.customer.services.writes import PHONE_INVALID
+from apps.customer.queries.reads import find_customer
 from apps.reservation.queries.guests import phone_guest, phone_names
 from apps.reservation.services.other_apps import call_app, card_keeper
 
@@ -39,19 +37,6 @@ def _guest_contact(ctx: OperationContext, data, typed: str) -> tuple[Customer | 
         typed or (card.phone if card else ""),
         data.guest_email or (card.email if card else ""),
     )
-
-
-def typed_phone(ctx: OperationContext, raw: str | None) -> str:
-    """The phone the caller typed, as Customers keeps it: E.164, a number without prefix read in the business's
-    country, one with a ``+`` kept in its own; empty stays empty. One that is not a valid number of its country is
-    refused with Customers' reason on the phone field, before any other check (RESERVATION-F06)."""
-    try:
-        return to_e164(raw, business_country(ctx))
-    except InvalidPhone:
-        message = str(PHONE_INVALID)
-        raise InvalidPayload(
-            message, code="reservation.phone_invalid", fields={"guest_phone": message}
-        ) from None
 
 
 def booking_card(ctx: OperationContext, data, name: str, phone: str, email: str) -> Customer:

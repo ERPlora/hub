@@ -63,9 +63,11 @@ async def expense_get(request, params: Query[ExpenseRefIn]):
 
 @bind(router, "expense.expense.file", "/expense/expenses/file", openapi_extra=_STREAMED)
 async def expense_file(request, params: Query[ExpenseFileIn]):
-    described = await run_operation(request, queries.expenses.expense_file, params)
     if request.headers.get("Accept", "").strip() == "application/json":
-        return described
+        return await run_operation(request, queries.expenses.expense_file, params)
+    # The route streams the document itself.
+    params.content = False
+    described = await run_operation(request, queries.expenses.expense_file, params)
     return await sync_to_async(documents.streamed)(request.hub.id, described.model_dump(), inline=params.inline)
 
 

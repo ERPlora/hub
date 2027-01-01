@@ -720,7 +720,7 @@ Adjusting again makes another one.".
 Involved: SERVICE-F16, SERVICE-F20
 
 ### SERVICE-F19 See a voucher's movements
-<!-- from WORKBOOK.md sha256:33c74393c8bb -->
+<!-- from WORKBOOK.md sha256:649e0d8e6c98 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Packages
@@ -730,12 +730,16 @@ Steps:
    even if several carry the same time.
 3. A session spent saying who did it names her in Professional, "Ana López"; if her name changes in Staff, the
    row says it at once.
-4. A session charged at the till says in Sale its sale by the number Sales names it by,
+4. A session spent outside the checkout says in Who and why who spent it and, if one was written, the Note:
+   "Spent by Bea Ruiz — done at the basin"; one of the till leaves it blank, because its sale already
+   says why.
+5. A session charged at the till says in Sale its sale by the number Sales names it by,
    "20261123-0003", also one given back, and the professional of its line (or the check's, when the line
    says nobody), as Sales counts what each one did. Whoever cannot see that sale (Sales off, or a sale
    that is not theirs) sees the row without a sale.
-In: the sessions and the adjustments of that voucher; the name of each session's professional (Staff); the
-number and the professional of the sale of each session of the till, from Sales' read of the sale.
+In: the sessions and the adjustments of that voucher; who spent each session outside the checkout and its note;
+the name of each session's professional (Staff); the number and the professional of the sale of each session of
+the till, from Sales' read of the sale.
 Out: nothing; read only.
 If it fails: empty, "This voucher has not been used yet."; if it cannot be read, "Could not load the
 movements" with the reason.

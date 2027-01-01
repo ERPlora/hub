@@ -25,7 +25,7 @@ const locale = useLocale();
 const canManage = computed(() => session.can('kitchen.manage_station'));
 
 const table = useServerTable({ sort: 'sort_order' });
-const { data: result, status, error, refresh } = useLiveList('kitchen.station.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('kitchen.station.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 /** Its categories by name and how many single products, as one list («Fish, Burgers and 1 product»); «—» for none. */
@@ -121,7 +121,7 @@ async function confirmDelete(): Promise<void> {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('kitchen.stations.entity.one'), many: $t('kitchen.stations.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('kitchen.stations.loadError') : undefined"
       :actions="stationActions"
       :primary-action="canManage ? { label: $t('kitchen.stations.add'), icon: 'add-outline' } : undefined"

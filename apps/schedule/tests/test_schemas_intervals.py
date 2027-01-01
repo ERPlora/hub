@@ -41,7 +41,7 @@ def test_a_closed_day_drops_its_intervals():
         ([], "An open day needs at least one opening interval."),
         (
             hours(("10:00", "10:00")),
-            "An interval cannot open and close at the same time; 00:00–00:00 is open 24 hours.",
+            "An interval cannot open and close at the same time; 12:00\u202fAM–12:00\u202fAM is open 24 hours.",
         ),
         (
             hours(("09:00", "14:00"), ("13:00", "18:00")),
@@ -103,4 +103,7 @@ def test_the_messages_speak_spanish():
     with translation.override("es"):
         assert errors(SetDayIn, weekday=0, intervals=[]) == {
             "intervals": "Un día abierto necesita al menos un tramo horario."
+        }
+        assert errors(SetDayIn, weekday=0, intervals=hours(("10:00", "10:00"))) == {
+            "intervals": "Un tramo no puede empezar y acabar a la misma hora; 00:00–00:00 es abierto 24 horas."
         }

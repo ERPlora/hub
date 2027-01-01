@@ -3,12 +3,18 @@
 import unicodedata
 from dataclasses import replace
 
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 
 from apps.customer.queries.cards import customers_by_phone
 from apps.customer.schemas.cards import ByPhoneIn, PhoneMatch
 from base.sensitive import VIEW_CUSTOMER_CONTACT
 
+#: Why a phone typed is refused, for the apps that keep one as Customers does.
+PHONE_INVALID = _(
+    "This is not a valid phone number of its country: check the digits or write it with its "
+    "international prefix (+44…)."
+)
 #: Whoever names a card by its phone needs no right in Customers: the card is looked up for what they are doing.
 SEEKING = frozenset({"customer.view", VIEW_CUSTOMER_CONTACT})
 

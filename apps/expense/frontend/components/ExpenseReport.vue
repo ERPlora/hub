@@ -45,7 +45,7 @@ const failed = computed(() => summary.status.value === 'error' && !periodError.v
 const breakdownFailed = computed(() => breakdown.status.value === 'error' && !fieldErrors(breakdown.error.value).period);
 const loading = computed(() => !shown.value && summary.status.value !== 'error');
 const breakdownLoading = computed(() => !shownBreakdown.value && breakdown.status.value !== 'error');
-const owedLoading = computed(() => !owed.data.value && owed.status.value === 'loading');
+const owedLoading = computed(() => !owed.data.value && owed.pending.value);
 const owedFailed = computed(() => owed.status.value === 'error');
 const restricted = computed(() => {
   const data = shown.value;

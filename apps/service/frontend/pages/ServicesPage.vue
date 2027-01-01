@@ -95,7 +95,7 @@ watch([() => money.value?.currency, () => money.value?.decimals], () => {
   if (filters.value.price_from || filters.value.price_to) table.restart({ narrowed: true });
 });
 
-const { data: result, status, error, refresh } = useLiveList('service.service.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('service.service.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 // The category filter offers the business's categories (a salon has a handful).
@@ -262,7 +262,7 @@ function onRowClick(row: ServiceOut): void {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('service.services.entity.one'), many: $t('service.services.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('service.services.loadError') : undefined"
       :filter-errors="filterErrors"
       :addable="canAdd"

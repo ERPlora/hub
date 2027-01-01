@@ -63,7 +63,7 @@ const table = useServerTable<Sort, 'split'>({
   narrowed: () => statusFilter.value !== undefined,
 });
 const paging = tablePaging(table);
-const { data, status, error, refresh } = useLiveList('sales_order.order.list', () => table.query.value, () => table.windows.value);
+const { data, status, pending: listPending, error, refresh } = useLiveList('sales_order.order.list', () => table.query.value, () => table.windows.value);
 const columns = useOrderColumns();
 
 const { record, shown: viewing, open: viewOpen, show: view } = useRecordWindow<Pick<OrderRow, 'id'>>({
@@ -177,7 +177,7 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"
       v-bind="paging"
-      :loading="status === 'loading'"
+      :loading="listPending"
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('sales_order.orders.search')"
       :entity-label="{ one: $t('sales_order.orders.entity.one'), many: $t('sales_order.orders.entity.many') }"

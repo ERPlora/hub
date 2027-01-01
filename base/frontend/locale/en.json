@@ -1,5 +1,8 @@
 {
   "base": {
+    "live": {
+      "reconnecting": "Reconnecting…"
+    },
     "missing": {
       "fillIn": "Fill in this field."
     },
@@ -1130,6 +1133,7 @@
       },
       "token": {
         "title": "API key created",
+        "titleRotated": "API key rotated",
         "heading": "Copy the token now",
         "once": "This is the only time the whole secret is shown. Keep it somewhere safe: it will not be shown again.",
         "copy": "Copy",
@@ -1414,7 +1418,7 @@
       "card": {
         "confirmWord": "CONFIRM",
         "summary": "What will be done",
-        "summaryExample": "Booking for Marta Ruiz, 4 guests, Thursday 31 December at 21:00, phone 600 123 456",
+        "summaryExample": "Booking for Marta Ruiz, 4 guests, Thursday, December 31 at 9:00 PM, phone 600 123 456",
         "actions": {
           "accept": "Accept",
           "activate": "Activate",
@@ -1668,8 +1672,24 @@
             }
           },
           "expense": {
+            "charge": {
+              "link": "Link with an expense",
+              "mark_needed": "Mark as needing an invoice",
+              "mark_not_needed": "Mark as needing no invoice",
+              "unmatch": "Let go of the expense",
+              "upload_invoice": "Upload the invoice"
+            },
             "expense": {
-              "mark_paid": "Mark as paid"
+              "mark_paid": "Mark as paid",
+              "upload": "Upload an expense"
+            },
+            "reading": {
+              "retry": "Read again"
+            },
+            "statement": {
+              "delete": "Delete the statement and its charges",
+              "import": "Import the charges",
+              "upload": "Upload a bank statement"
             }
           },
           "reports": {
@@ -1889,7 +1909,6 @@
       "noEntitiesMessage": "Turn on Customers in Apps to add fields to its cards.",
       "loadError": "Could not load the custom fields",
       "retry": "Retry",
-      "reconnecting": "Reconnecting…",
       "add": "Add",
       "edit": "Edit",
       "delete": "Delete",

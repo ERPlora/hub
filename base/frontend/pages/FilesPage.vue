@@ -23,6 +23,7 @@ import FileOpenActions from '../components/FileOpenActions.vue';
 import FilePreview from '../components/FilePreview.vue';
 import FileTree from '../components/FileTree.vue';
 import NameModal from '../components/NameModal.vue';
+import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { saveFile } from '../lib/download';
 import { refusedWith } from '../lib/file-refusal';
 import { useFileUploads } from '../lib/file-uploads';
@@ -368,6 +369,7 @@ async function askDelete(entry: Entry): Promise<void> {
       class="files"
       data-testid="files-manager"
     >
+      <ReconnectingNotice :status="status" />
       <InlineFeedback
         v-if="failed"
         tone="danger"
