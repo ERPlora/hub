@@ -1,4 +1,5 @@
 import type { SessionMe } from '@erplora/ui/shell';
+import { afterEach, beforeEach, vi } from 'vitest';
 import type { Component } from 'vue';
 import type { Router } from 'vue-router';
 
@@ -87,3 +88,18 @@ export async function mountExpense(component: Component, options: MountOptions =
 }
 
 export * from '../../../../base/frontend/__tests__/mount-in-shell';
+
+/** A day of December 2026, 11:00 in Madrid. The list opens on the month in course, so its tests run on this day
+ *  whatever day they run. */
+export const LIST_DAY = new Date('2026-12-15T10:00:00Z');
+
+/** Runs each test of the calling suite on LIST_DAY, on fake timers (the clock alone unless `timers` says more). */
+export function onListDay(timers: Parameters<typeof vi.useFakeTimers>[0] = { toFake: ['Date'] }): void {
+  beforeEach(() => {
+    vi.useFakeTimers(timers);
+    vi.setSystemTime(LIST_DAY);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+}
