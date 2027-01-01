@@ -14,8 +14,8 @@ from apps.flow import document as documents
 from apps.flow.models import FlowRun, Flow, Question
 from apps.flow.schemas.flows import CreateIn
 from apps.task.models import Task
-from base.ai import once
-from base.tests.assistant_turns import said, wants
+from apps.agent import gateway as doors
+from base.tests.agent_turns import said, told_operations, wants
 
 from .conftest import A, CHAT, HUB_DB, make_flow, run
 from .test_services_assistant_pinned import document
@@ -29,7 +29,7 @@ FIXED = "Let me check it, I will confirm shortly."
 
 @pytest.fixture(autouse=True)
 def no_pauses(monkeypatch):
-    monkeypatch.setattr(once, "PAUSES", (0, 0))
+    monkeypatch.setattr(doors, "PAUSES", (0, 0))
 
 
 def step(**more) -> dict:
@@ -51,8 +51,7 @@ def told() -> list[tuple[str, str]]:
 
 
 def offered(gateway) -> dict:
-    [tool] = [tool for tool in gateway.sent(CHAT)[0].body["tools"] if tool["name"] == BOOK.replace(".", "__")]
-    return tool["parameters"]
+    return told_operations(gateway.sent(CHAT)[0])[BOOK]["input"]
 
 
 def used(ran: FlowRun) -> list[tuple[str, bool]]:

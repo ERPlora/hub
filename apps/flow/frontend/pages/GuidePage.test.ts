@@ -40,7 +40,7 @@ describe('GuidePage', () => {
     expect(limits).not.toContain('Sending messages');
     const spanish = (await setup('es')).find('flow-guide-section-limits').text();
     expect(spanish).toContain('Los mensajes a un cliente salen solo por WhatsApp, no por correo.');
-    expect(spanish).not.toContain('Pedírselo al asistente');
+    expect(spanish).not.toContain('Pedírselo al agente');
     expect(spanish).not.toContain('Arrancar sola');
   });
 });

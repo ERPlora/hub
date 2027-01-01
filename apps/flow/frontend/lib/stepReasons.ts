@@ -41,7 +41,7 @@ function twoWaysDatum(held: unknown, at: { operation: string; field: string }, p
 }
 
 /** What is said under each datum of a step «Do something» or «Look something up» that reads two ways, by its key; and
- *  beside «Fixed data» of a step «Ask the assistant», the first of its fixed data that does (FLOW-F37). */
+ *  beside «Fixed data» of a step «Ask the agent», the first of its fixed data that does (FLOW-F37). */
 function twoWaysParams(step: Step, index: number, p: Reading): Record<string, string> {
   if (step.kind === 'assistant') {
     const data = Object.entries(step.pinned ?? {}).flatMap(([operation, pinned]) => Object.entries(pinned).map(([field, held]) => ({ operation, field, held })));

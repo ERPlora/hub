@@ -2,7 +2,7 @@
 
 Las **reglas que trabajan solas** del negocio: «cuando pase esto, haz aquello», a una hora, en una fecha o a mano.
 Una automatización es una columna de pasos (hacer algo en otra app, consultar, «solo sigue si…», esperar, mandar
-un WhatsApp al cliente, llamar a otro sistema, preguntar antes a alguien o pedírselo al asistente), con sus propios
+un WhatsApp al cliente, llamar a otro sistema, preguntar antes a alguien o pedírselo al agente), con sus propios
 permisos, que se prueba sin efectos antes de encenderla y que cuenta en palabras qué hizo cada vez. La app es la
 pantalla **y** el motor que las ejecuta. Sirve igual a la peluquería y al restaurante.
 
@@ -22,8 +22,7 @@ pantalla **y** el motor que las ejecuta. Sirve igual a la peluquería y al resta
   guardar, encender y ejecutar a mano.
 - **Historial** (F16, F24): qué hizo cada ejecución y por qué falló, en palabras, y reanudar desde el paso que falló.
 - **Asistente** (F17–F19, F37–F39): pedirle una automatización (deja un borrador que se revisa y se crea o se
-  descarta), el paso «Pedírselo al asistente» y el asistente que lo hace dentro de una ejecución, atendido por el
-  SaaS.
+  descarta) y el paso «Pedírselo al agente», que hace el agente del negocio dentro de una ejecución.
 - **Motor** (F20–F23, F25): arrancar con un aviso del negocio o a su hora, seguir tras una espera, «Solo si…» y
   «Si falla, sigue» en cada paso; otra app pregunta si una automatización suya ya está montada.
 - **Secretos y otros sistemas** (F26, F27): secretos que no se pueden volver a leer y la llamada a otro sistema, con
@@ -41,7 +40,7 @@ pantalla **y** el motor que las ejecuta. Sirve igual a la peluquería y al resta
 |---|---|
 | `LiveAppConfig` | `kind = "app"`, icono `ion:sync-outline` (el `git-branch` del módulo viejo espera en `UI-REQUESTS.md`), categoría `organization`, gratuita (`premium = False`) |
 | Verticales | `hair_salon` y `restaurant` |
-| `requires` | `[]`: las acciones y consultas de otras apps se llaman por el nombre de su operación, nunca por sus modelos |
+| `requires` | `["agent"]`, que hace el paso «Pedírselo al agente»; las acciones y consultas de otras apps se llaman por el nombre de su operación, nunca por sus modelos |
 | Permisos | `flow.view`, `flow.manage` (dueño y administrador: `flow.*`), `flow.answer` (empleado) y `flow.answer_manager` (encargado) |
 | Pantallas | `/flow/automations`, `/flow/automations/new`, `/flow/automations/:id` y `/flow/automations/guide` |
 | Operaciones | 25 consultas (`queries/`) y 29 acciones (`services/`), todas con `ai=`; 31 rutas en `/api/flow/…` (`api.py`) |

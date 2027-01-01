@@ -29,7 +29,7 @@ from apps.flow.schemas.runs import RunRefIn
 from apps.task.models import Task
 from base.tenancy.context import use_hub
 
-from base.tests.assistant_turns import said, wants
+from base.tests.agent_turns import said, wants
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
 from .conftest import A, CHAT, HUB_DB, ctx_for, make_run, run
@@ -390,7 +390,7 @@ def test_a_run_whose_assistant_read_her_card_forgets_what_it_answered_about_her(
     # over and the run has ended, nothing it keeps names her card by its id.
     eva = worker.request("customer.customer.create", EVA)
     helper = {"id": "s1", "kind": "assistant", "prompt": "Who should I call?", "tools": ["customer.customer.detail"]}
-    gateway.reply(CHAT, json=wants("customer__customer__detail", {"id": str(eva.id)}))
+    gateway.reply(CHAT, json=wants("customer.customer.detail", {"id": str(eva.id)}))
     gateway.reply(CHAT, json=said("Call Eva Ruiz on +34600111222"))
     answered = by_hand(worker, [helper], ["customer.customer.detail"])
     assert (answered.status, answered.outputs) == (FlowRun.Status.SUCCEEDED, {})

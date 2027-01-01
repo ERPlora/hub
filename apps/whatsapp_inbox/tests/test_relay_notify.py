@@ -29,7 +29,7 @@ from apps.customer.models import Customer
 from apps.flow.models import FlowRun
 from apps.reservation.tests.conftest import make_reservation, open_week, set_rules
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
-from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, A, B, card, connect, ctx_for, receive, run, template
+from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, A, B, answers_by_hand, card, connect, ctx_for, receive, run, template
 from base.tenancy.context import use_hub
 
 pytestmark = HUB_DB_COMMITTED
@@ -55,6 +55,7 @@ def door():
 def salon(phone: str = "600111222", *, minutes_ago: int = 10, templates=(CONFIRMED,), scope=A, **channel):
     """The owner's business ``scope``: its number connected, Lucía's conversation (her last message ``minutes_ago``),
     her card made by Customers, a pending appointment of hers with Ana and the inbox's automation turned on."""
+    answers_by_hand()
     connect(templates=list(templates), scope=scope, **channel)
     receive("wamid.IN", sent_at=(NOW - dt.timedelta(minutes=minutes_ago)).isoformat(), scope=scope)
     card = run("customer.customer.create", {"name": "Lucía Pérez", "phone": phone}, ctx_for("hub_owner", scope=scope))
@@ -152,6 +153,7 @@ def restaurant(
     """The owner's restaurant ``scope``: its number connected, Lucía's conversation (her last message ``minutes_ago``),
     its lunch and dinner every day, «Confirmar solas las reservas nuevas» as given and the inbox's table notice turned
     on by the owner in ``language``."""
+    answers_by_hand()
     connect(templates=list(templates), scope=scope, **channel)
     receive("wamid.IN", sent_at=(NOW - dt.timedelta(minutes=minutes_ago)).isoformat(), scope=scope)
     open_week()
