@@ -9,7 +9,7 @@ import { IonButton, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, useTemplateRef } from 'vue';
 
 import { useChosenInView } from '../composables/useChosenInView';
-import type { StationChipOut } from '../operations/board';
+import type { StationChipOut } from '../../../../frontend/generated/operation-types/kitchen';
 
 const VIEWS: readonly DisplayView[] = ['tickets', 'ready', 'allday'];
 const ALL = '__all';

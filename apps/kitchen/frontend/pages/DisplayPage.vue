@@ -19,9 +19,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
 import { arrivals, type KnownBoard, rememberedStation, rememberStation } from '../lib/board';
-import type { AllDayOut } from '../operations/board';
-import type { SettingsOut } from '../operations/settings';
-import type { TicketOut } from '../operations/tickets';
+import type { AllDayOut, SettingsOut, TicketOut } from '../../../../frontend/generated/operation-types/kitchen';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('kitchen');
