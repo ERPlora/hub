@@ -14,12 +14,13 @@ from live.outbox import record_event
 
 from apps.inventory import events
 from apps.inventory.models import Category, measure_alike, Product, ProductCategory, StockMovement
-from apps.inventory.queries.products import load_product
+from apps.inventory.queries.products import load_detail, load_product
 from apps.inventory.queries.reads import find_product, held
 from apps.inventory.queries.settings import current_settings
 from apps.inventory.schemas.fields import DeletedOut, ProductRefIn
 from apps.inventory.schemas.products import (
     ProductCreateIn,
+    ProductDetailOut,
     ProductIn,
     ProductOut,
     ProductPatchIn,
@@ -43,6 +44,8 @@ from apps.inventory.services.writes import (
 from base import images
 from base.cards import card_order
 from base.attempts import attempt_of, saved_once
+from base.custom_field_words import said_values
+from base.services.custom_values import hold_sent, put_sent
 
 SKU_TAKEN = _("That SKU already exists in the catalog.")
 EAN13_TAKEN = _("Another product of the catalog already has that EAN-13.")
@@ -60,6 +63,9 @@ _PRODUCT_CONSTRAINTS = {
 }
 
 
+def _new_card(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
+    """The card of a new product: what it is, its price and its tax category first; its custom fields in words."""
+    return said_values(ctx, arguments, card_order.put_first(fields, ("name", "price", "tax_category_key")))
 
 
 @operation(
@@ -68,13 +74,13 @@ _PRODUCT_CONSTRAINTS = {
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="inventory.add_product",
     input=ProductCreateIn,
-    output=ProductOut,
+    output=ProductDetailOut,
     expose_api=True,
     ai={
         "description": "Create a product of the catalog with its tax category, its categories and, if given, "
-        "its initial stock.",
+        "its initial stock and its custom fields.",
         "risk": "normal",
-        "summary": card_order.said_first("name", "price", "tax_category_key"),
+        "summary": _new_card,
         "asks": {
             "en": (
                 "add a new product: Iced Coffee, 3.50",
@@ -93,8 +99,10 @@ def create_product(ctx: OperationContext, data: ProductCreateIn) -> dict:
     """Saved whole or not at all: the product, its categories and its initial stock (an «initial» movement)."""
     already = product_before(data)
     if already is not None:
-        return load_product(already.id, ctx.scope)
+        return load_detail(ctx, already.id)
+    hold_sent(Product, data.field_values)
     new = _new_product(ctx, data, **attempt_of(data))
+    put_sent(ctx, new, data.field_values)
     categories = _live_categories(data.category_ids)
     product, now = saved_once(new, lambda: product_before(data), lambda product: save_with_sku(product, _save))
     if now:
@@ -104,7 +112,7 @@ def create_product(ctx: OperationContext, data: ProductCreateIn) -> dict:
             _record_link(ctx, events.PRODUCT_CATEGORIZED, product.id, category.id)
         if data.initial_stock:
             _move(ctx, product, StockMovement.Type.INITIAL, data.initial_stock)
-    return load_product(product.id, ctx.scope)
+    return load_detail(ctx, product.id)
 
 
 def _new_product(ctx: OperationContext, data: ProductCreateIn, **attempt: str) -> Product:
@@ -149,11 +157,11 @@ def _new_product(ctx: OperationContext, data: ProductCreateIn, **attempt: str) -
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="inventory.change_product",
     input=ProductPatchIn,
-    output=ProductOut,
+    output=ProductDetailOut,
     expose_api=True,
     ai={
         "description": "Change a product, named by its id, SKU or name: its data, active or not, its stock "
-        "control, its categories and whether the website's catalog shows it. The SKU, the type and the stock are not "
+        "control, its categories, its custom fields (field_values) and whether the website's catalog shows it. The SKU, the type and the stock are not "
         "changed here.",
         "risk": "normal",
         "check": "inventory.product.get",
@@ -171,12 +179,14 @@ def _new_product(ctx: OperationContext, data: ProductCreateIn, **attempt: str) -
                 "oculta el producto Café de la página web",
             ),
         },
+        "summary": said_values,
     },
 )
 def update_product(ctx: OperationContext, data: ProductPatchIn) -> dict:
     """Changes only the fields sent, with its categories, in one step; no change, no event."""
+    hold_sent(Product, data.field_values)
     product = find_product(data.id, data.product, lock=True)
-    sent = data.model_dump(exclude_unset=True, exclude_none=True, exclude={"id", "product", "category_ids"})
+    sent = data.model_dump(exclude_unset=True, exclude_none=True, exclude={"id", "product", "category_ids", "field_values"})
     if "tax_category_key" in sent:
         sent["tax_category"] = _tax_category(sent.pop("tax_category_key"))
     sent.update(_emptied(data, sent))
@@ -196,6 +206,7 @@ def update_product(ctx: OperationContext, data: ProductPatchIn) -> dict:
         added = sorted(set(wanted) - current)
         removed = sorted(current - set(wanted))
     changes = {field: value for field, value in sent.items() if getattr(product, field) != value}
+    changes |= put_sent(ctx, product, data.field_values)
     if changes:
         for field, value in changes.items():
             setattr(product, field, value)
@@ -209,7 +220,7 @@ def update_product(ctx: OperationContext, data: ProductPatchIn) -> dict:
         _record_link(ctx, events.PRODUCT_UNCATEGORIZED, product.id, category_id)
     for category_id in added:
         _record_link(ctx, events.PRODUCT_CATEGORIZED, product.id, category_id)
-    return load_product(product.id, ctx.scope)
+    return load_detail(ctx, product.id)
 
 
 @operation(

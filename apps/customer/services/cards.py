@@ -15,7 +15,7 @@ from apps.customer.schemas.cards import CustomerCreateIn, CustomerDetailOut, Cus
 from apps.customer.services.writes import _changes, _e164
 from base.attempts import attempt_of, done_before
 from base.custom_field_words import said_values
-from base.services.custom_values import hold_fields, set_values
+from base.services.custom_values import hold_sent, put_sent
 
 #: The fields a patch may clear by sending ``null``.
 NULLABLE = frozenset({"birthday", "anniversary"})
@@ -102,8 +102,7 @@ def create_customer(ctx: OperationContext, data: CustomerCreateIn) -> dict:
     },
 )
 def update_customer(ctx: OperationContext, data: CustomerPatchIn) -> dict:
-    if data.field_values:
-        hold_fields(Customer, [item.field_id for item in data.field_values])
+    hold_sent(Customer, data.field_values)
     customer = find_customer(ctx, data.id, data.customer, lock=True)
     sent = {
         field: value
@@ -117,8 +116,7 @@ def update_customer(ctx: OperationContext, data: CustomerPatchIn) -> dict:
     changes = _changes(customer, sent)
     for field, value in changes.items():
         setattr(customer, field, value)
-    if data.field_values is not None and set_values(ctx, customer, data.field_values):
-        changes["custom_data"] = customer.custom_data
+    changes |= put_sent(ctx, customer, data.field_values)
     if changes:
         customer.save(update_fields=[*changes, "updated_at"])
         record_event(ctx, events.CUSTOMER_UPDATED, {"id": str(customer.id)})
