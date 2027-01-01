@@ -274,6 +274,24 @@ describe('NotebookPage', () => {
     await flush();
   });
 
+  it("the first block of a new report that named a period shows it as the report's, with nothing else to calculate again", async () => {
+    const m = await setup({ ...report(), saved: false, title: '', blocks: [] }, { '/api/reports/tools': [200, RUN_TOOLS] });
+    const december = { period: 'custom', period_from: '2026-12-01', period_to: '2026-12-31' } as const;
+    const gates = holdTurn(m, { ...block('b2'), report_period: december });
+    await m.wrapper.get('[data-testid="notebook-suggestion-0"]').trigger('click');
+    const before = m.sent().length;
+    const calculation = offered()[0].run({ request: 'Sales', sources: [], period: december }, new AbortController().signal, PLAIN_CALL);
+    gates.calculate();
+    await calculation;
+    await flush();
+    expect(m.find('notebook-period').text()).toMatch(/Dec 1\s–\s31, 2026/);
+    expect(m.sent().slice(before).filter((call) => call.path === '/api/reports/blocks/recalculate')).toEqual([]);
+    expect(toastInfo).not.toHaveBeenCalled();
+    gates.decide();
+    mocks.state.busy = false;
+    await flush();
+  });
+
   it('says plainly a request got no block, with the suggested questions, and «Retry» asks it again', async () => {
     const m = await setup({ ...report(), saved: false, title: '', blocks: [] });
     mocks.ask.mockImplementation(async () => {
