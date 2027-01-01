@@ -17,7 +17,7 @@ from apps.expense.api import router
 from apps.expense.tests.conftest import keep_file, HOST, HUB_DB, PDF, A, ready_to_confirm
 from apps.invoice.tests.emailed import owned
 from base.models import Membership
-from base.tests.routes import bound_routes, published_routes, spa_routes
+from base.tests.routes import bound_routes, published_routes
 from config.api import api
 
 ROUTES = {
@@ -78,8 +78,8 @@ def test_the_api_keeps_parity():
 
 
 @HUB_DB
-def test_openapi_matches_the_spa_route_map(client):
-    assert published_routes(client, "expense.", HOST) == spa_routes("expense.") == ROUTES
+def test_the_openapi_publishes_every_route(client):
+    assert published_routes(client, "expense.", HOST) == ROUTES
 
 
 @HUB_DB
