@@ -91,7 +91,10 @@ def test_each_datum_that_does_not_fit_is_named_once_in_its_order():
 
 
 def test_a_list_is_named_once_however_many_of_its_items_do_not_fit():
-    assert slip(LISTED, {"starts": ["lunes", "martes"]}) == {"es": "El asistente envió datos que no valen: Starts, Codes."}
+    who = {"customer": "Ana", "staff": "Marta", "services": [{"service": "Corte"}]}
+    booking = {**who, "starts": ["lunes", "martes"], "duration_minutes": "mucho"}
+    said = slip(get("appointment.appointment.bulk_create"), booking)
+    assert said == {"es": "El asistente envió datos que no valen: Fechas y horas, Duración (min)."}
 
 
 class WholeIn(Schema):

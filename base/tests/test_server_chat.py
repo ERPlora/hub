@@ -6,7 +6,7 @@ import pytest
 from live.errors import OperationError
 from live.operations import get
 
-from base.assistant import server_chat
+from base.assistant import not_from_chat, server_chat
 from base.ai import once
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.assistant_context import ctx
@@ -48,7 +48,8 @@ def test_off_the_assistant_of_the_browser_still_makes_its_rounds_ready(settings)
     settings.ASSISTANT_SERVER_CHAT_ENABLED = False
     settings.ASSISTANT_BROWSER_HUBS = ["*"]
     plan = turn("base.assistant.browser_turn", {"messages": [ASK], "instructions": "Rules.", "index": "demo: item(list)"})
-    assert (plan["messages"], plan["instructions"], plan["stop"]) == ([ASK], "Rules.", "")
+    never, rules = plan["instructions"].split("\n\n")
+    assert (plan["messages"], never.splitlines()[0], rules, plan["stop"]) == ([ASK], not_from_chat.HEADER, "Rules.", "")
 
 
 def test_off_the_work_nobody_watches_in_the_chat_still_reaches_erplora_com(settings, gateway, monkeypatch):
