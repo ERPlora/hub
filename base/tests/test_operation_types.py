@@ -1,8 +1,17 @@
 """The TypeScript types of the API's operations, written from the OpenAPI document (``base.operation_types``)."""
 
-import pytest
+import json
+import re
+from decimal import Decimal
 
-from base.operation_types import FOLDER, HEADER, Call, api_types, is_hand_written, render
+import pytest
+from live.live_registry import live_registry
+from live.operations import Operation, registry
+from ninja import Router, Schema
+
+from base.operation_types import FOLDER, HEADER, Call, api_types, is_hand_written, render, routed, without_route
+from base.public_door import entry_of, pages
+from config.api import build_api
 
 REPO = FOLDER.parents[2]
 
@@ -36,6 +45,17 @@ def types_of(properties: dict, required: tuple = ()) -> list[str]:
         ({"type": "array", "items": {"type": "string"}}, "string[]"),
         ({"type": "array", "items": {"enum": ["a", "b"]}}, "('a' | 'b')[]"),
         ({"type": "array"}, "unknown[]"),
+        (
+            {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "object", "additionalProperties": True}]}},
+            "(string | Record<string, unknown>)[]",
+        ),
+        ({"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "string", "format": "uuid"}]}}, "string[]"),
+        ({"type": "array", "items": {"allOf": [{"enum": ["a", "b"]}]}}, "('a' | 'b')[]"),
+        ({"type": "array", "items": {"anyOf": [{"enum": ["a", "b"]}]}}, "('a' | 'b')[]"),
+        ({"type": "array", "items": {"enum": ["a | b"]}}, "'a | b'[]"),
+        ({"type": "array", "items": {"type": "object", "additionalProperties": True}}, "Record<string, unknown>[]"),
+        ({"type": "array", "items": {"type": "object", "properties": {"x": {"type": "string"}}}}, "{ x?: string }[]"),
+        ({"allOf": [{"enum": ["a", "b"]}, ref("shop.Out")]}, "('a' | 'b') & Out"),
         ({"type": "array", "prefixItems": [{"type": "string"}, {"type": "integer"}]}, "[string, number]"),
         ({"type": "object", "additionalProperties": {"type": "integer"}}, "Record<string, number>"),
         ({"type": "object", "additionalProperties": True}, "Record<string, unknown>"),
@@ -132,14 +152,85 @@ def test_an_app_with_types_written_by_hand_is_left_to_them(tmp_path, path):
     assert not is_hand_written("sho", tmp_path)
 
 
-@pytest.mark.parametrize(
-    "operation",
-    ["sale.sale.list", "base.app.enable", "expense.expense.statuses", "invoice.public.ticket"],
-    ids=["a route", "a route of two statuses", "a live query without a route", "the public door"],
-)
-def test_every_operation_a_page_may_call_has_its_types(operation):
-    written = api_types(REPO, every=True)[operation.split(".")[0]]
-    assert f"\n    '{operation}': {{ input: " in written
+@pytest.fixture(scope="module")
+def every_type() -> str:
+    return "\n".join(api_types(REPO, every=True).values())
+
+
+def declared(source: str) -> set[str]:
+    """The operations a TypeScript module adds to the SDK's map."""
+    blocks = re.findall(r"^declare module ['\"]@erplora/ui/sdk['\"] \{\n(.*?)^\}", source, re.S | re.M)
+    return {name for block in blocks for name in re.findall(r"^\s+['\"](\w+\.\w+\.\w+)['\"]: \{", block, re.M)}
+
+
+def test_every_operation_a_page_may_call_has_its_types(every_type):
+    """The ones declared by hand, every route of the API, every live query and every operation of the public door."""
+    sources = [path for folder in ("apps", "base", "frontend") for path in (REPO / folder).rglob("*.ts")]
+    by_hand = set().union(*(declared(path.read_text()) for path in sources if not path.name.endswith(".test.ts")))
+    routes = set(json.loads((REPO / "frontend/generated/operations.json").read_text()))
+    live = {name for name in registry if live_registry.is_subscribable(name)}
+    public = {name for name, op in registry.items() if entry_of(op, pages().values())}
+    assert by_hand and routes and live - routes and public - routes
+    assert (by_hand | routes | live | public) - declared(every_type) == set()
+
+
+class WeighedIn(Schema):
+    kilos: Decimal
+
+
+class WeighedOut(Schema):
+    kilos: Decimal
+    note: str = ""
+
+
+class NothingIn(Schema):
+    pass
+
+
+def without_a_route(given: type[Schema], answer: type[Schema]) -> Operation:
+    """A live query of those schemas."""
+    return Operation(name="base.a.b", kind="query", permission="base.view", input=given, output=answer, expose_api=False,
+                     ai=None, fn=lambda ctx, data: None)
+
+
+def test_a_decimal_is_sent_as_a_number_or_its_text_and_answered_as_text():
+    components = {}
+    written = render("base", components, {"base.a.b": without_route(without_a_route(WeighedIn, WeighedOut), components)})
+    assert "export interface WeighedIn {\n  kilos: number | string;\n}\n" in written
+    assert "export interface WeighedOut {\n  kilos: string;\n  note: string;\n}\n" in written
+
+
+def test_an_operation_that_takes_nothing_admits_nothing_with_a_route_or_without_one(monkeypatch):
+    nothing = without_a_route(NothingIn, WeighedOut)
+    monkeypatch.setitem(registry, "base.a.b", nothing)
+    routes = Router()
+
+    @routes.post("/b", operation_id="base.a.b", response=WeighedOut)
+    def b(request, payload: NothingIn):
+        return None
+
+    api = build_api(urls_namespace="test-operation-types")
+    api.add_router("", routes)
+    document = api.get_openapi_schema(path_prefix="")
+    assert document["paths"]["/b"]["post"]["requestBody"]
+    line = "'base.a.b': { input: Record<string, never>; output: WeighedOut };"
+    components = {}
+    assert line in render("base", components, {"base.a.b": without_route(nothing, components)})
+    assert line in render("base", document["components"]["schemas"], routed(document))
+
+
+def test_an_operation_that_takes_any_field_keeps_its_open_type():
+    taken = {"shop.OpenIn": {"type": "object", "additionalProperties": True}, "shop.Out": {"type": "object"}}
+    written = render("shop", taken, {"shop.a.b": Call(ref("shop.Out"), "shop.OpenIn")})
+    assert "'shop.a.b': { input: OpenIn;" in written
+
+
+def test_two_different_schemas_of_one_name_fail_by_their_name():
+    components = {}
+    without_route(without_a_route(NothingIn, WeighedOut), components)
+    assert without_route(without_a_route(NothingIn, WeighedOut), components).answer == ref("base.WeighedOut")
+    with pytest.raises(ValueError, match="base.WeighedOut"):
+        without_route(without_a_route(WeighedOut, WeighedOut), {})
 
 
 def test_an_operation_no_page_may_call_has_none():

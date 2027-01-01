@@ -100,16 +100,29 @@ class AppTypes:
         return prefix + name + (GIVEN if sent and component in self.split else "")
 
     def type_of(self, schema: dict, *, sent: bool) -> str:
+        mark, members = self.members(schema, sent=sent)
+        return mark.join(members)
+
+    def operand(self, schema: dict, *, sent: bool) -> str:
+        """Its type as a part of another, a list of it or an ``&``: a union goes in parentheses."""
+        mark, members = self.members(schema, sent=sent)
+        return f"({mark.join(members)})" if len(members) > 1 else members[0]
+
+    def members(self, schema: dict, *, sent: bool) -> tuple[str, list[str]]:
+        """The types it joins, each once, and the mark that joins them; itself alone when it joins none."""
         if "$ref" in schema:
-            return self.name(schema["$ref"].removeprefix(REF), sent=sent)
+            return "", [self.name(schema["$ref"].removeprefix(REF), sent=sent)]
         if "enum" in schema:
-            return " | ".join(literal(value) for value in schema["enum"])
+            return " | ", [literal(value) for value in schema["enum"]]
         if "const" in schema:
-            return literal(schema["const"])
-        for joined, mark in (("anyOf", " | "), ("oneOf", " | "), ("allOf", " & ")):
-            if joined in schema:
-                return mark.join(dict.fromkeys(self.type_of(one, sent=sent) for one in schema[joined]))
-        return self.type_by_name(schema, sent=sent)
+            return "", [literal(schema["const"])]
+        if "allOf" in schema:
+            return " & ", list(dict.fromkeys(self.operand(one, sent=sent) for one in schema["allOf"]))
+        if joined := schema.get("anyOf") or schema.get("oneOf"):
+            nested = [self.members(one, sent=sent) for one in joined]
+            types = [one for mark, members in nested for one in ([mark.join(members)] if mark == " & " else members)]
+            return " | ", list(dict.fromkeys(types))
+        return "", [self.type_by_name(schema, sent=sent)]
 
     def type_by_name(self, schema: dict, *, sent: bool) -> str:
         kind = schema.get("type")
@@ -126,8 +139,7 @@ class AppTypes:
     def array(self, schema: dict, *, sent: bool) -> str:
         if "prefixItems" in schema:
             return f"[{', '.join(self.type_of(one, sent=sent) for one in schema['prefixItems'])}]"
-        item = self.type_of(schema.get("items", {}), sent=sent)
-        return f"({item})[]" if " " in item and not item.endswith(">") else f"{item}[]"
+        return f"{self.operand(schema.get('items', {}), sent=sent)}[]"
 
     def object(self, schema: dict, *, sent: bool) -> str:
         if schema.get("properties"):
@@ -183,6 +195,15 @@ def component_of(model: type[Schema]) -> str:
     return f"{schema_owner(f'{model.__module__}.{model.__qualname__}')}.{model.__name__}"
 
 
+def given_by(component: str, components: dict[str, dict]) -> str | None:
+    """The component an operation takes its data as; none when it admits no field."""
+    schema = components[component]
+    empty = schema.get("type") == "object" and not any(
+        schema.get(fields) for fields in ("properties", "patternProperties", "additionalProperties")
+    )
+    return None if empty else component
+
+
 def routed(document: dict) -> dict[str, Call]:
     """The operations with a route. One answers the same schema whatever its status (200, 201 or 202)."""
     calls = {}
@@ -190,16 +211,18 @@ def routed(document: dict) -> dict[str, Call]:
         name = route["operationId"]
         answers = [answer["content"]["application/json"]["schema"] for answer in route["responses"].values()]
         takes = route.get("parameters") or route.get("requestBody")
-        given = component_of(registry[name].input) if takes else None
+        given = given_by(component_of(registry[name].input), document["components"]["schemas"]) if takes else None
         calls[name] = Call({"anyOf": answers}, given, route.get("description", ""))
     return calls
 
 
 def schema_of(model: type[Schema], mode: JsonSchemaMode, components: dict[str, dict]) -> str:
-    """The component of a schema no route shows, added to the API's with those it cites."""
+    """The component of a schema no route shows, added to the API's with those it cites. Two schemas of one name fail:
+    the pages would read the fields of one on the operations of the other."""
     cited, schemas = models_json_schema([(model, mode)], schema_generator=OwnerNamedJsonSchema, ref_template=REF + "{model}")
     for name, schema in schemas["$defs"].items():
-        components.setdefault(name, schema)
+        if components.setdefault(name, schema) != schema:
+            raise ValueError(f"{name} names two different schemas ({model.__module__}): give one of them another name")
     return cited[model, mode]["$ref"].removeprefix(REF)
 
 
@@ -207,8 +230,7 @@ def without_route(op: Operation, components: dict[str, dict]) -> Call:
     """An operation a page reaches by another way: a live query or the public door."""
     given = schema_of(op.input, "validation", components)
     answer = schema_of(op.output, "serialization", components)
-    takes = components[given].get("properties")
-    return Call({"$ref": REF + answer}, given if takes else None, description_of(op))
+    return Call({"$ref": REF + answer}, given_by(given, components), description_of(op))
 
 
 def api_types(root: Path, *, every: bool = False) -> dict[str, str]:
