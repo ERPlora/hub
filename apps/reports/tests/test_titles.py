@@ -50,6 +50,18 @@ from apps.reports.titles import without_period
         ("Sales on December 25, 2026", "Sales"),
         ("Expenses in 2026", "Expenses"),
         ("2026 sales", "Sales"),
+        # A number that is of the word before it («Top 10», «Mesa 12») is no day: only the month goes.
+        ("Top 10 de diciembre", "Top 10"),
+        ("Mesa 12 de diciembre", "Mesa 12"),
+        ("Top 5 productos de enero de 2027", "Top 5 productos"),
+        ("Los 3 productos más vendidos de marzo", "Los 3 productos más vendidos"),
+        ("Top 20 de 2026", "Top 20"),
+        ("Top 10 del 1 al 15 de diciembre", "Top 10"),
+        ("Top 10 in December", "Top 10"),
+        ("Ventas el 10 de diciembre", "Ventas"),
+        ("10 de diciembre: ventas", "Ventas"),
+        ("Ventas de Julio", "Ventas"),
+        ("Ventas de Julio de 2026", "Ventas"),
         # Some days of a month are one period, not a day and a number left behind.
         ("Ventas del 1 al 15 de diciembre", "Ventas"),
         ("Ventas del 1 al 15 de diciembre de 2026", "Ventas"),

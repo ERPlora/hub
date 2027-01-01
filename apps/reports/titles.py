@@ -21,8 +21,11 @@ _MONTH = (
 )
 _YEAR = r"(?:19|20)\d{2}"
 _DAY = r"\d{1,2}(?:st|nd|rd|th)?"
+#: A day of a month in Spanish comes after «el» or «del», or starts the title: in «Top 10 de diciembre» the number is the
+#: word's before it, and only «de diciembre» is the period.
+_DAY_STARTS = r"(?: el \s+ | ^ | (?<=\bdel\s) )"
 _NAMED = rf"""
-    (?:el \s+)? \d{{1,2}} (?: \s+ (?:al|a|y) \s+ (?:el \s+)? \d{{1,2}})? \s+ de \s+ {_MONTH} (?: \s+ de \s+ {_YEAR})?
+    {_DAY_STARTS} \d{{1,2}} (?: \s+ (?:al|a|y) \s+ (?:el \s+)? \d{{1,2}})? \s+ de \s+ {_MONTH} (?: \s+ de \s+ {_YEAR})?
   | {_MONTH} \s+ {_DAY} (?: \s+ (?:to|through|and) \s+ {_DAY})? (?: ,? \s+ {_YEAR})?
   | {_MONTH} (?: \s+ (?:de \s+)? {_YEAR})?
   | (?:(?:el \s+)? año \s+)? {_YEAR}
