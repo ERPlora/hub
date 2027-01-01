@@ -11,7 +11,7 @@ import pytest
 from PIL import Image
 
 from apps.printing.tests.conftest import HUB_DB, A, run
-from base.assistant import once
+from base.ai import once
 from base.tests.fake_gateway import signed
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("no_pauses")]

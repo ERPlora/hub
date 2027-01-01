@@ -50,7 +50,7 @@ D_ROLE_ID = (
     "Id of the role (a catalogue label such as «stylist»; it grants no permission)."
 )
 D_ROLE = "Name of the role, when its id is not known (an active role of this business)."
-# The assistant's card names the record a write acts on by these reads (base/assistant/cards.py ``REFERS``), run as whoever
+# The assistant's card names the record a write acts on by these reads (base/cards/__init__.py ``REFERS``), run as whoever
 # asks, never by its id. A schedule says whose it is and a time-off request whose, of what kind and which days: everyone
 # may have a «Regular schedule», and one person can ask for several absences.
 A_MEMBER = names("staff.member.detail", name=("full_name",))

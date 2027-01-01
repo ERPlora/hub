@@ -1,6 +1,9 @@
 """The hub's OpenAPI document names every schema after the app that owns it, so two apps' schemas never collide."""
 
-from ninja import Router
+import pytest
+from live.operations import Operation, registry
+from ninja import Query, Router, Schema
+from pydantic import ConfigDict, Field
 
 from apps.appointment.schemas.settings import SettingsIn as AppointmentSettingsIn
 from apps.demo.schemas import ItemRefIn as DemoItemRefIn
@@ -101,3 +104,62 @@ def test_the_platforms_schemas_are_named_after_base_and_a_libraries_after_its_pa
     assert response_ref("/base-device") == f"{REF}base.DeviceOut"
     assert response_ref("/printing-device") == f"{REF}printing.DeviceOut"
     assert "pydantic.JsonValue" in document()["components"]["schemas"]
+
+
+# ── What each call is for, and how one looks ─────────────────────────────────────────────────────────────────────
+
+
+class FoundIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"name": "Lucía", "limit": 5}]})
+
+    name: str = Field(description="Part of its name.")
+    limit: int = 20
+    page: int = Field(default=1, examples=[2, 3])
+
+
+@pytest.fixture
+def described(monkeypatch) -> dict:
+    """The document of two routes of one operation each: one says nothing of it, the other has words of its own."""
+
+    def find(ctx, data):
+        """Finds the customers whose name has those letters."""
+
+    for name in ("demo.thing.find", "demo.thing.rename"):
+        op = Operation(
+            name=name, kind="query", permission="demo.view", input=FoundIn, output=BaseDeviceOut, expose_api=False,
+            ai={"description": "Find a customer; ask the person which one."}, fn=find,
+        )
+        monkeypatch.setitem(registry, name, op)
+    routes = Router()
+
+    @routes.get("/find", operation_id="demo.thing.find")
+    def thing_find(request, params: Query[FoundIn]):
+        return None
+
+    @routes.post("/rename", operation_id="demo.thing.rename", description="Renames it.")
+    def thing_rename(request, payload: FoundIn):
+        return None
+
+    api = build_api(urls_namespace="config-test-openapi-described")
+    api.add_router("", routes)
+    return api.get_openapi_schema(path_prefix="")
+
+
+def test_a_call_says_what_its_operation_is_for_unless_its_route_says_it(described):
+    assert described["paths"]["/find"]["get"]["description"] == "Finds the customers whose name has those letters."
+    assert described["paths"]["/rename"]["post"]["description"] == "Renames it."
+
+
+def test_a_call_that_is_no_operation_is_left_without_a_description():
+    assert "description" not in document()["paths"]["/table"]["get"]
+
+
+def test_the_data_of_a_query_take_their_value_in_the_example_of_its_input(described):
+    shown = {one["name"]: one.get("example") for one in described["paths"]["/find"]["get"]["parameters"]}
+    assert shown == {"name": "Lucía", "limit": 5, "page": 2}
+    # OpenAPI reads the ``examples`` of a parameter as a map of named ones, never as a list.
+    assert all("examples" not in one for one in described["paths"]["/find"]["get"]["parameters"])
+
+
+def test_a_body_keeps_the_example_of_its_schema(described):
+    assert described["components"]["schemas"]["config.FoundIn"]["examples"] == [{"name": "Lucía", "limit": 5}]

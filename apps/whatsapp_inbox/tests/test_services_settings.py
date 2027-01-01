@@ -29,3 +29,8 @@ def test_only_who_configures_changes_or_reads_it(role):
     for name in (UPDATE, "whatsapp_inbox.settings.get"):
         with pytest.raises(PermissionDenied):
             run(name, {}, ctx_for(role))
+
+
+def test_turning_the_answers_off_leaves_the_signature_as_it_was():
+    run(UPDATE, {"sign_messages": True})
+    assert run(UPDATE, {"auto_reply": False}).model_dump() == {"sign_messages": True, "auto_reply": False}

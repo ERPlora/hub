@@ -7,7 +7,7 @@ from django.utils import translation
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
 from live.operations import AI, INTERNAL, registry
 
-from base.assistant.cards import check_of
+from base.cards import check_of
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
 

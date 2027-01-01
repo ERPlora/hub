@@ -25,6 +25,7 @@ from live.operations import Operation, get, registry
 from ninja import Field, Schema
 
 from base import access, assistant
+from base import cards
 from base.models import Hub, Membership
 from base.models.access import TrustedDevice
 from base.tenancy.context import use_hub
@@ -74,7 +75,7 @@ TABLE_BOOKING = {
     [("es", "2 nov 2026, 10:00", "Mostrador"), ("en", "Nov 2, 2026, 10:00 AM", "Front desk")],
 )
 def test_a_booking_says_when_and_through_what_as_the_person_reads_them(language, start, source):
-    card = assistant.cards.card(get("appointment.appointment.create"), BOOKING, language)
+    card = cards.card(get("appointment.appointment.create"), BOOKING, language)
     assert (values(card)["start"], values(card)["source"]) == (start, source)
     assert not AN_ISO_MOMENT.search(json.dumps(card, ensure_ascii=False))
 
@@ -84,7 +85,7 @@ def test_a_booking_says_when_and_through_what_as_the_person_reads_them(language,
     [("es", ("2 nov 2026", "21:30", "En el local")), ("en", ("Nov 2, 2026", "9:30 PM", "In person"))],
 )
 def test_a_table_booking_says_its_day_its_time_and_through_what(language, expected):
-    shown = values(assistant.cards.card(get("reservation.reservation.create"), TABLE_BOOKING, language))
+    shown = values(cards.card(get("reservation.reservation.create"), TABLE_BOOKING, language))
     assert (shown["date"], shown["time"], shown["source"]) == expected
 
 
@@ -96,7 +97,7 @@ def test_a_day_without_its_year_is_said_by_its_day_and_its_month(language, expec
     """A birthday is often known without its year (``--03-14``, as vCard writes it): the card says the day and the
     month, and a day with its year as any other."""
     days = {"customer": "Lucía", "birthday": "--03-14", "anniversary": "2015-06-01"}
-    shown = values(assistant.cards.card(get("customer.customer.update"), days, language))
+    shown = values(cards.card(get("customer.customer.update"), days, language))
     assert (shown["birthday"], shown["anniversary"]) == expected
 
 
@@ -106,7 +107,7 @@ def test_a_moment_with_its_offset_is_said_in_the_businesss_zone_and_a_wall_clock
     the wall-clock time the model sent (the app books it at the business's hour) as it is, summer or winter."""
     op = get("appointment.appointment.create")
     def start(sent: str) -> str:
-        return values(assistant.cards.card(op, {**BOOKING, "start": sent}, "es"))["start"]
+        return values(cards.card(op, {**BOOKING, "start": sent}, "es"))["start"]
 
     assert start("2026-11-02T09:00:00Z") == "2 nov 2026, 10:00"
     assert start("2026-07-02T08:00:00Z") == "2 jul 2026, 10:00"
@@ -118,7 +119,7 @@ def test_a_moment_is_said_in_the_zone_of_the_business_the_person_works_in():
     """In the person's hub, the business's own zone (Settings › Business), the clock every app reads."""
     hub, _ = Hub.objects.update_or_create(slug=A.key, defaults={"name": "Bar A", "timezone": "Atlantic/Canary"})
     with use_hub(hub):
-        card = assistant.cards.card(get("appointment.appointment.create"), BOOKING, "es", ctx=ctx())
+        card = cards.card(get("appointment.appointment.create"), BOOKING, "es", ctx=ctx())
     assert values(card)["start"] == "2 nov 2026, 9:00"
 
 
@@ -126,11 +127,11 @@ def test_a_moment_is_said_in_the_zone_of_the_business_the_person_works_in():
 def test_what_is_no_moment_no_value_of_its_list_or_no_id_is_shown_as_sent():
     """The write refuses it with its reason; the card makes nothing up, nor hides it."""
     arguments = {**BOOKING, "start": "mañana a las 10", "source": "carrier pigeon"}
-    shown = values(assistant.cards.card(get("appointment.appointment.create"), arguments, "es"))
+    shown = values(cards.card(get("appointment.appointment.create"), arguments, "es"))
     assert (shown["start"], shown["source"]) == ("mañana a las 10", "carrier pigeon")
     # A reference no mark names, with no id in it (Citas names its professional by its mark: hub#514).
     visit = {"staff_id": "Ana", "start": "2026-11-02T10:00:00+01:00", "source": "phone"}
-    assert values(assistant.cards.card(VISITS, {"first": visit}, "es"))["first"]["staff_id"] == "Ana"
+    assert values(cards.card(VISITS, {"first": visit}, "es"))["first"]["staff_id"] == "Ana"
 
 
 # ── A record named by its id ──────────────────────────────────────────────────────────────────────────────────────────
@@ -140,8 +141,8 @@ def test_what_is_no_moment_no_value_of_its_list_or_no_id_is_shown_as_sent():
 @pytest.mark.parametrize("language", ["es", "en"])
 def test_a_record_named_by_its_id_never_reaches_the_card_by_it(language):
     for name, arguments in [("appointment.appointment.create", BOOKING), ("reservation.reservation.create", TABLE_BOOKING)]:
-        assert not AN_ID.search(json.dumps(assistant.cards.card(get(name), arguments, language))), name
-    shown = values(assistant.cards.card(get("appointment.appointment.create"), BOOKING, language))
+        assert not AN_ID.search(json.dumps(cards.card(get(name), arguments, language))), name
+    shown = values(cards.card(get("appointment.appointment.create"), BOOKING, language))
     assert "customer_id" not in shown and "staff_id" not in shown
     # Nor by the words beside her id, which the booking leaves aside (hub#2948): only her card, read as a person, names her.
     assert "customer" not in shown
@@ -161,7 +162,7 @@ def test_a_service_whose_name_comes_blank_is_counted_never_said_in_blank(write, 
     op = get(write)
 
     def services(sent: list) -> tuple:
-        shown = list_field(assistant.cards.card(op, {"services": sent}, language), "services")
+        shown = list_field(cards.card(op, {"services": sent}, language), "services")
         return shown["value"], shown.get(NAMED, False)
 
     assert services([{"service": "Tinte"}]) == ([{"service": "Tinte"}], True)
@@ -192,7 +193,7 @@ VISITS = Operation(
 @HUB_DB
 def test_inside_an_object_or_a_list_a_moment_and_a_value_are_said_and_an_id_left_out():
     visit = {"staff_id": MEMBER, "start": "2026-11-02T10:00:00+01:00", "source": "phone"}
-    card = assistant.cards.card(VISITS, {"first": visit, "then": [visit], "staff_ids": [MEMBER, MEMBER]}, "es")
+    card = cards.card(VISITS, {"first": visit, "then": [visit], "staff_ids": [MEMBER, MEMBER]}, "es")
     said = {"start": "2 nov 2026, 10:00", "source": "Teléfono"}
     # A list of ids still says how many: each one is there, by no id.
     assert values(card) == {"first": said, "then": [said], "staff_ids": [None, None]}
@@ -203,7 +204,7 @@ def test_inside_an_object_or_a_list_a_moment_and_a_value_are_said_and_an_id_left
 def test_a_record_its_schema_marks_is_named_by_the_read_of_its_app_as_the_person(make_user):
     """Base's own: «Remove the PIN» named the person by the id the model sent («Persona: saas:3»)."""
     make_user("saas:3", host=A.key, role=Membership.Role.EMPLOYEE, first_name="Eva", last_name="Gil")
-    card = assistant.cards.card(get("base.person.pin_remove"), {"person": "saas:3"}, "es", ctx=ctx())
+    card = cards.card(get("base.person.pin_remove"), {"person": "saas:3"}, "es", ctx=ctx())
     assert values(card) == {"person": "Eva Gil"}
     assert [field["label"] for field in card["fields"]] == ["Persona"]
 
@@ -212,15 +213,15 @@ def test_a_record_its_schema_marks_is_named_by_the_read_of_its_app_as_the_person
 def test_a_record_the_person_may_not_read_or_that_is_not_there_is_left_out_never_by_its_id(make_user):
     make_user("saas:3", host=A.key, role=Membership.Role.EMPLOYEE, first_name="Eva", last_name="Gil")
     op = get("base.person.pin_remove")
-    assert values(assistant.cards.card(op, {"person": "saas:3"}, "es", ctx=ctx({"base.view_home"}))) == {}
-    assert values(assistant.cards.card(op, {"person": "saas:0"}, "es", ctx=ctx())) == {}
+    assert values(cards.card(op, {"person": "saas:3"}, "es", ctx=ctx({"base.view_home"}))) == {}
+    assert values(cards.card(op, {"person": "saas:0"}, "es", ctx=ctx())) == {}
     # Without the person at hand (an automation's card) the read is not run for anybody.
-    assert values(assistant.cards.card(op, {"person": "saas:3"}, "es")) == {}
+    assert values(cards.card(op, {"person": "saas:3"}, "es")) == {}
 
 
 @pytest.mark.parametrize(("language", "label"), [("es", "Terracota"), ("en", "Terracotta")])
 def test_a_palette_is_said_by_the_name_my_profile_gives_it(language, label):
-    card = assistant.cards.card(get("base.profile.preferences_set"), {"palette": "terracotta"}, language)
+    card = cards.card(get("base.profile.preferences_set"), {"palette": "terracotta"}, language)
     assert values(card) == {"palette": label}
 
 
@@ -241,7 +242,7 @@ def test_every_record_a_write_of_base_names_by_its_id_is_named_on_its_card(clien
         ("base.blueprint.import", {"retry_of": batch}, {"retry_of": "Peluquería"}),
     ]
     with use_hub(hub_a):
-        shown = {name: values(assistant.cards.card(get(name), arguments, "es", ctx=owner)) for name, arguments, _ in writes}
+        shown = {name: values(cards.card(get(name), arguments, "es", ctx=owner)) for name, arguments, _ in writes}
     assert shown == {name: expected for name, _, expected in writes}
 
 
@@ -253,7 +254,7 @@ def test_a_device_nobody_named_is_said_by_what_it_is_as_the_devices_list_says_it
             token_digest=access.token_digest("unnamed"), agent="Chrome · macOS", last_entry_at=timezone.now()
         )
         owner = OperationContext(scope=Scope("host", hub_a.slug), actor="saas:1", permissions=ADMIN, language="es")
-        assert values(assistant.cards.card(get("base.device.remove"), {"id": str(device.pk)}, "es", ctx=owner)) == {
+        assert values(cards.card(get("base.device.remove"), {"id": str(device.pk)}, "es", ctx=owner)) == {
             "id": "Chrome · macOS"
         }
 
@@ -264,7 +265,7 @@ def test_a_device_with_no_name_nor_a_browser_it_knows_is_left_out(hub_a):
     with use_hub(hub_a):
         device = TrustedDevice.objects.create(token_digest=access.token_digest("bare"), last_entry_at=timezone.now())
         owner = OperationContext(scope=Scope("host", hub_a.slug), actor="saas:1", permissions=ADMIN, language="es")
-        assert values(assistant.cards.card(get("base.device.remove"), {"id": str(device.pk)}, "es", ctx=owner)) == {}
+        assert values(cards.card(get("base.device.remove"), {"id": str(device.pk)}, "es", ctx=owner)) == {}
 
 
 @HUB_DB
@@ -313,7 +314,7 @@ def test_no_write_lets_an_id_or_an_iso_moment_reach_its_card():
         arguments = ids_and_moments(schema, schema.get("$defs", {}))
         if arguments:
             checked.append(name)
-            text = json.dumps(assistant.cards.card(op, arguments, "es"), ensure_ascii=False)
+            text = json.dumps(cards.card(op, arguments, "es"), ensure_ascii=False)
             assert not AN_ID.search(text), name
             assert not AN_ISO_MOMENT.search(text), name
     # Not an empty sweep: a booking, a table booking and a work schedule (times in a list) are among them.
@@ -334,7 +335,7 @@ def list_field(card: dict, name: str) -> dict:
 )
 def test_the_permissions_of_a_grant_are_named_item_by_item(language, expected):
     """hub#504: who confirms a grant reads what each permission lets the automation do, as the History names it."""
-    card = assistant.cards.card(
+    card = cards.card(
         get("flow.flow.grant"),
         {"operations": ["task.task.create", "customer.customer.create"]},
         language,
@@ -348,7 +349,7 @@ def test_the_permissions_of_a_grant_are_named_item_by_item(language, expected):
 @pytest.mark.parametrize(("language", "expected"), [("es", ["Ventas / TPV", "Facturación"]), ("en", ["Sales & POS", "Invoicing"])])
 def test_the_apps_of_a_blueprint_are_named_item_by_item(language, expected):
     """hub#504: who confirms a template reads which apps it loads, by their name, never by their id."""
-    card = assistant.cards.card(
+    card = cards.card(
         get("base.blueprint.import"), {"apps": ["sale", "invoice"]}, language, ctx=ctx({"*"}, language=language)
     )
     shown = list_field(card, "apps")
@@ -358,10 +359,10 @@ def test_the_apps_of_a_blueprint_are_named_item_by_item(language, expected):
 @HUB_DB
 def test_a_list_with_a_value_nobody_can_name_says_the_rest_and_counts_it():
     """A stale permission or app is left out, never shown by its code: the screen says the rest and counts it among the more."""
-    grant = assistant.cards.card(
+    grant = cards.card(
         get("flow.flow.grant"), {"operations": ["task.task.create", "ghost.thing.missing"]}, "es", ctx=ctx({"*"})
     )
-    blueprint = assistant.cards.card(get("base.blueprint.import"), {"apps": ["sale", "ghost"]}, "es", ctx=ctx({"*"}))
+    blueprint = cards.card(get("base.blueprint.import"), {"apps": ["sale", "ghost"]}, "es", ctx=ctx({"*"}))
     assert list_field(grant, "operations")["value"] == ["Crear una tarea", None]
     assert list_field(blueprint, "apps")["value"] == ["Ventas / TPV", None]
     assert list_field(grant, "operations")[NAMED] is True
@@ -392,9 +393,9 @@ def test_every_list_of_texts_says_what_its_texts_are():
     controls: a series of visits, said as moments; the options of a select field, the person's own words, hub#2288)."""
     assert text_lists() == {}
     starts = ["2026-11-02T10:00:00+01:00", "2026-11-09T10:00:00+01:00"]
-    visits = list_field(assistant.cards.card(get("appointment.appointment.bulk_create"), {"starts": starts}, "es"), "starts")
+    visits = list_field(cards.card(get("appointment.appointment.bulk_create"), {"starts": starts}, "es"), "starts")
     assert (visits["value"], visits.get(NAMED)) == (["2 nov 2026, 10:00", "9 nov 2026, 10:00"], True)
-    field = assistant.cards.card(get("base.record_field.create"), {"options": ["Terraza", "Dentro"]}, "es")
+    field = cards.card(get("base.record_field.create"), {"options": ["Terraza", "Dentro"]}, "es")
     options = list_field(field, "options")
     assert (options["value"], options.get(NAMED)) == (["Terraza", "Dentro"], True)
 
@@ -417,7 +418,7 @@ def test_a_list_of_texts_nobody_marks_is_never_said_item_by_item():
     """A text no schema says anything of may be a code nobody names: a list of them, or of lines that carry one, says
     how many it carries, never each one as sent."""
     sent = {"codes": ["sale.sale.create", "vip"], "lines": [{"code": "QUICK_REPLY", "count": 2}]}
-    card = assistant.cards.card(CODES, sent, "es")
+    card = cards.card(CODES, sent, "es")
     assert [(field["name"], field["kind"], NAMED in field) for field in card["fields"]] == [
         ("codes", "list", False),
         ("lines", "list", False),
@@ -647,6 +648,7 @@ TITLED_IN_SPANISH = {
     "whatsapp_inbox.message.send:id": "Conversación",
     "whatsapp_inbox.note.add:id": "Conversación",
     "whatsapp_inbox.note.delete:id": "Nota",
+    "whatsapp_inbox.proposal.answer:id": "Anulación",
     **{f"whatsapp_inbox.template.{action}:id": "Plantilla" for action in ("delete", "retry", "update")},
 }
 
@@ -671,13 +673,13 @@ def test_every_datum_the_screen_knows_that_a_write_titles_is_called_by_its_title
     """Every write the assistant may run: a datum the screen knows by its name («Registro» for ``id``) that its app
     titles («Cuenta») is called by that title in Spanish; every other one keeps the screen's word — none goes by its
     name as sent («Id»)."""
-    monkeypatch.setattr(assistant.cards, "_reference", lambda value, prop, words: "5 (Terraza)")
+    monkeypatch.setattr(cards, "_reference", lambda value, prop, words: "5 (Terraza)")
     titles: dict[str, str] = {}
     for op in writes():
         schema = op.input.model_json_schema()
         props, defs = schema.get("properties", {}), schema.get("$defs", {})
         arguments = {name: known_sample(prop, defs) for name, prop in props.items() if name in KNOWN}
-        for field in assistant.cards.card(op, arguments, "es")["fields"]:
+        for field in cards.card(op, arguments, "es")["fields"]:
             if card_title(field) != KNOWN[field["name"]]:
                 titles[f"{op.name}:{field['name']}"] = card_title(field)
     assert titles == TITLED_IN_SPANISH
@@ -806,6 +808,6 @@ def test_a_preview_says_a_moment_as_the_person_reads_it_too(monkeypatch):
     write = declaring({"operation": read.name, "fields": ["name", "since"]})
     monkeypatch.setitem(registry, read.name, read)
     monkeypatch.setitem(registry, write.name, write)
-    failure, fields = assistant.cards.preview(ctx({*ADMIN, "demo.view", "demo.manage"}), write, {"id": "7"})
+    failure, fields = cards.preview(ctx({*ADMIN, "demo.view", "demo.manage"}), write, {"id": "7"})
     assert failure is None
     assert [(field["name"], field["value"]) for field in fields] == [("name", "Item 7"), ("since", "2 nov 2026, 10:00")]

@@ -25,8 +25,8 @@ from base.approvals import approvable_permissions
 from base.models import Membership
 from base.models.roles import BusinessRole
 from base.permissions import (
-    MANAGE_ROLES, RoleHeld, VIEW_HOME, grantable, permissions_of_business_role, permissions_of_role, role_held,
-    states_of_business_role,
+    MANAGE_ROLES, RoleHeld, VIEW_HOME, approvable_for, grantable, permissions_of_business_role, permissions_of_role,
+    role_held, states_of_business_role,
 )
 from base.roles import APPROVAL, basic_state, to_review
 from base.schemas.people import PersonFoundOut, PersonIn
@@ -117,7 +117,7 @@ def states_of(held: RoleHeld, configs: list[LiveAppConfig]) -> dict[str, str]:
     approved = approvable_permissions(configs)
     if held.own is not None:
         return states_of_business_role(held.own, configs, approved)
-    given = permissions_of_role(held.invitation)
+    given, approved = permissions_of_role(held.invitation), approvable_for(held.invitation, approved)
     return {permission: basic_state(permission, given, approved) for config in configs for permission in config.permissions}
 
 

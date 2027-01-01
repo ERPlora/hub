@@ -77,7 +77,7 @@ FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
     },
 )
 def export_products(ctx: OperationContext, params: ProductFiltersIn) -> dict:
-    products = filter_products(_products(current_settings()), params)
+    products = filter_products(ctx, _products(current_settings()), params)
     currency = platform.business_currency(ctx.scope)
     columns = visible_columns(ctx, ProductRow)
     rows = [[cells[column] for column in columns] for cells in (_product_cells(product, currency) for product in products)]

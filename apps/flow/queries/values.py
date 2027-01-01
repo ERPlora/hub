@@ -28,7 +28,6 @@ from .catalog import action_fields, event_amounts, event_choices, step_data
 #: (``says_of``).
 PERSON_PARAMS: dict[str, frozenset[str]] = {
     "whatsapp_inbox.message.notify": frozenset({"text", "template"}),
-    "whatsapp_inbox.message.auto_reply": frozenset({"text"}),
 }
 #: A yes or no inserted in a text a person reads.
 YES = pgettext_lazy("datum", "Yes")

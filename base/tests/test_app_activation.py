@@ -150,7 +150,7 @@ def test_a_hub_of_before_keeps_every_app_on_and_its_roots_chosen():
     assert {app["id"]: (app["state"], app["chosen"]) for app in document["apps"]} == {
         label: ("on", label in roots) for label in graph
     }
-    assert (document["max_apps"], document["enabled"]) == (None, 22)
+    assert (document["max_apps"], document["enabled"]) == (None, 21)
 
 
 @HUB_DB
@@ -241,11 +241,11 @@ def test_the_states_are_named_in_spanish_as_the_screen_names_them():
 
 
 def test_the_assistants_card_names_the_apps_screen():
-    from base import assistant
+    from base import cards
 
     for name in ("base.app.enable", "base.app.disable"):
-        assert assistant.cards.card(get(name), {"app": "task"}, "es")["app_name"] == "Apps"
-        assert assistant.cards.card(get(name), {"app": "task"}, "en")["app_name"] == "Apps"
+        assert cards.card(get(name), {"app": "task"}, "es")["app_name"] == "Apps"
+        assert cards.card(get(name), {"app": "task"}, "en")["app_name"] == "Apps"
 
 
 def test_the_commands_are_for_who_runs_the_business_and_told_to_the_assistant():
@@ -425,12 +425,12 @@ def test_the_read_is_for_who_sees_the_home_and_told_to_the_assistant():
 @HUB_DB
 def test_the_assistants_card_names_the_app_by_its_name_never_by_its_id():
     """hub#539: the card said «online_booking», and the person confirmed Reservas online asking for Reservas."""
-    from base import assistant
+    from base import cards
 
     set_rows()
 
     def card(name, app, language):
-        shown = assistant.cards.card(get(name), {"app": app}, language, ctx(language=language))
+        shown = cards.card(get(name), {"app": app}, language, ctx(language=language))
         return [(field["name"], field["value"]) for field in shown["fields"]]
 
     assert card("base.app.enable", "online_booking", "es") == [
@@ -553,18 +553,18 @@ def test_a_lower_plan_turns_nothing_off_and_only_refuses_one_more():
     graph = activation.module_graph()
     before = by_id(app_list())
 
-    with_limit(A.key, 5)  # bought down: 22 chosen, 5 allowed
+    with_limit(A.key, 5)  # bought down: 21 chosen, 5 allowed
 
     after = by_id(app_list())
     assert {label: (app["state"], app["chosen"]) for label, app in after.items()} == {
         label: (app["state"], app["chosen"]) for label, app in before.items()
     }
-    assert app_list()["enabled"] == 22 and app_list()["max_apps"] == 5
+    assert app_list()["enabled"] == 21 and app_list()["max_apps"] == 5
     disable("task")
     with pytest.raises(OperationError) as refused:
         enable("task")
     assert refused.value.code == "base.app_limit_reached"
-    assert refused.value.envelope()["error"]["enabled"] == 21
+    assert refused.value.envelope()["error"]["enabled"] == 20
     assert len(graph) == len(after)
 
 
@@ -910,5 +910,5 @@ def test_an_owner_turns_one_off_over_http_and_a_cashier_is_refused(client, make_
     assert {key: over.json()["error"][key] for key in ("code", "max_apps", "enabled")} == {
         "code": "base.app_limit_reached",
         "max_apps": 1,
-        "enabled": 21,
+        "enabled": 20,
     }

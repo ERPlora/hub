@@ -70,18 +70,18 @@ describe('a line of the history', () => {
   it('tells what the assistant did (FLOW-F38)', () => {
     const w = words();
     const thought = (more: Partial<LogEntry>): LogEntry => entry({ step: 's7', kind: 'assistant', outcome: 'thinking', ...more });
-    expect(describeLog(thought({}), w)).toBe('Asked the assistant; it answers in a moment.');
-    expect(describeLog(thought({ outcome: 'assistant_used', operation: 'task.task.create', ok: true }), w)).toBe('The assistant used “Create a task”.');
-    expect(describeLog(thought({ outcome: 'assistant_used', operation: 'task.task.create', ok: false }), w)).toBe('The assistant tried “Create a task”, which did not take it.');
-    expect(describeLog(thought({ outcome: 'assistant_answered', text: '| a |\n|---|' }), w)).toBe('The assistant answered:');
-    expect(describeLog(thought({ outcome: 'assistant_answered', text: 'Done' }), words('es'))).toBe('El asistente ha contestado:');
+    expect(describeLog(thought({}), w)).toBe('Asked the agent; it answers in a moment.');
+    expect(describeLog(thought({ outcome: 'assistant_used', operation: 'task.task.create', ok: true }), w)).toBe('The agent used “Create a task”.');
+    expect(describeLog(thought({ outcome: 'assistant_used', operation: 'task.task.create', ok: false }), w)).toBe('The agent tried “Create a task”, which did not take it.');
+    expect(describeLog(thought({ outcome: 'assistant_answered', text: '| a |\n|---|' }), w)).toBe('The agent answered:');
+    expect(describeLog(thought({ outcome: 'assistant_answered', text: 'Done' }), words('es'))).toBe('El agente ha contestado:');
     expect(describeLog(thought({ outcome: 'assistant_proposed', operation: 'task.task.create', until: '2026-10-31T10:00:00Z' }), w)).toMatch(
-      /^The assistant wants to “Create a task”: it waits for a yes until /,
+      /^The agent wants to “Create a task”: it waits for a yes until /,
     );
     const empty = thought({ outcome: 'assistant_pinned_empty', operation: 'reservation.reservation.cancel', fields: ['on_behalf_of'] });
-    expect(describeLog(empty, w)).toBe('The assistant tried “Cancel a reservation”, but “On behalf of the customer”, fixed by this step, was empty: it was not done.');
+    expect(describeLog(empty, w)).toBe('The agent tried “Cancel a reservation”, but “On behalf of the customer”, fixed by this step, was empty: it was not done.');
     expect(describeLog(empty, words('es'))).toBe(
-      'El asistente ha intentado «Anular una reserva», pero «En nombre del cliente», que fija este paso, estaba vacío: no se ha hecho.',
+      'El agente ha intentado «Anular una reserva», pero «En nombre del cliente», que fija este paso, estaba vacío: no se ha hecho.',
     );
   });
 });
@@ -145,8 +145,8 @@ describe('the lines of a run', () => {
 
   it('drops «it answers in a moment» once the assistant answered, and hands over the answer as it was written (hub#2600)', () => {
     const thinking = entry({ step: 's7', kind: 'assistant', outcome: 'thinking' });
-    expect(historyLines([thinking], words())).toEqual([{ text: 'Asked the assistant; it answers in a moment.' }]);
-    expect(historyLines([thinking, { ...thinking, outcome: 'assistant_answered', text: 'Done' }], words())).toEqual([{ text: 'The assistant answered:', answer: 'Done' }]);
+    expect(historyLines([thinking], words())).toEqual([{ text: 'Asked the agent; it answers in a moment.' }]);
+    expect(historyLines([thinking, { ...thinking, outcome: 'assistant_answered', text: 'Done' }], words())).toEqual([{ text: 'The agent answered:', answer: 'Done' }]);
   });
 
   it('never shows an internal code, whatever a step did', () => {

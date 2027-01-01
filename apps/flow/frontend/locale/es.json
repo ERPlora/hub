@@ -274,7 +274,7 @@
       "runSaveFirst": "Guárdala primero: «Ejecutar ahora» ejecuta lo guardado.",
       "ranCalling": "Se ejecutó y está llamando a otro sistema: mírala en Historial.",
       "ranAsking": "Se ejecutó y espera una respuesta en «Esperan tu respuesta».",
-      "ranThinking": "Se ha ejecutado y el asistente está en ello: míralo en Historial.",
+      "ranThinking": "Se ha ejecutado y el agente está en ello: míralo en Historial.",
       "notBrought": "La última vez que pasó {event} no trajo datos que lee esta automatización: revisa los marcados."
     },
     "trigger": {
@@ -338,7 +338,7 @@
         "message": "Enviar un mensaje",
         "http": "Llamar a otro sistema",
         "ask": "Preguntar antes a alguien",
-        "assistant": "Pedírselo al asistente"
+        "assistant": "Pedírselo al agente"
       },
       "remove": "Quitar este paso",
       "reorder": "Arrastra para ordenar",
@@ -411,8 +411,8 @@
         "noHttp": "Llamar a otro sistema",
         "ask": "Preguntar: {title}",
         "noAsk": "Preguntar antes a alguien",
-        "assistant": "Pedírselo al asistente: {prompt}",
-        "noAssistant": "Pedírselo al asistente"
+        "assistant": "Pedírselo al agente: {prompt}",
+        "noAssistant": "Pedírselo al agente"
       },
       "options": {
         "toggle": "Más opciones",
@@ -466,7 +466,7 @@
         "skipped": "Se saltaría: no se cumple su «Solo si…»",
         "would_call": "Llamaría a {host} con esto",
         "would_ask": "Preguntaría a {who} y esperaría hasta {n} hora | Preguntaría a {who} y esperaría hasta {n} horas",
-        "would_ask_assistant": "Se lo pediría al asistente: {prompt}"
+        "would_ask_assistant": "Se lo pediría al agente: {prompt}"
       },
       "empty": "Saldría vacío: {fields}",
       "unknown": "Sale de un paso anterior que no ha corrido: {fields}",
@@ -502,7 +502,7 @@
         "cancelled": "Cancelada",
         "calling": "Llamando a otro sistema",
         "asking": "Esperando una respuesta",
-        "thinking": "Esperando al asistente"
+        "thinking": "Esperando al agente"
       },
       "log": {
         "done": "Hizo: {action}",
@@ -522,12 +522,12 @@
         "answeredYes": "{who} contestó que sí",
         "answeredNo": "{who} contestó que no",
         "expired": "Nadie contestó a tiempo",
-        "thinking": "Se lo ha pedido al asistente; contesta en un momento.",
-        "assistantUsed": "El asistente ha usado «{action}».",
-        "assistantRefused": "El asistente ha intentado «{action}», que no lo ha aceptado.",
-        "assistantAnswered": "El asistente ha contestado:",
-        "assistantProposed": "El asistente quiere «{action}»: espera un sí hasta el {date}.",
-        "assistantPinnedEmpty": "El asistente ha intentado «{action}», pero {fields}, que fija este paso, estaba vacío: no se ha hecho."
+        "thinking": "Se lo ha pedido al agente; contesta en un momento.",
+        "assistantUsed": "El agente ha usado «{action}».",
+        "assistantRefused": "El agente ha intentado «{action}», que no lo ha aceptado.",
+        "assistantAnswered": "El agente ha contestado:",
+        "assistantProposed": "El agente quiere «{action}»: espera un sí hasta el {date}.",
+        "assistantPinnedEmpty": "El agente ha intentado «{action}», pero {fields}, que fija este paso, estaba vacío: no se ha hecho."
       },
       "advice": {
         "flow__not_allowed": "Abre Permisos y concédele lo que necesita.",
@@ -559,12 +559,13 @@
       "retriedStopped": "Reanudada: terminó, no se cumplía la condición.",
       "retriedCalling": "Reanudada: está llamando a otro sistema. Mira aquí cómo sigue.",
       "retriedAsking": "Reanudada: espera una respuesta en «Esperan tu respuesta».",
-      "retriedThinking": "Reanudada: el asistente está en ello. Mira aquí cómo sigue.",
+      "retriedThinking": "Reanudada: el agente está en ello. Mira aquí cómo sigue.",
       "retriedFailed": "Se reanudó y volvió a pararse por un error: {message}"
     },
     "events": {
       "agent__assignment__assigned": "se asigna el agente a una app",
       "agent__assignment__unassigned": "se quita el agente de una app",
+      "agent__settings__updated": "cambia cuánto piensa el agente",
       "base__hub__registered": "se da de alta el negocio",
       "base__hub__state_applied": "el negocio se pone al día desde erplora.com",
       "base__hub__cancelled": "se da de baja el negocio",
@@ -995,6 +996,8 @@
       "whatsapp_inbox__message__sent": "se envía un mensaje de WhatsApp",
       "whatsapp_inbox__message__status_changed": "un mensaje de WhatsApp cambia de estado",
       "whatsapp_inbox__note__added": "se apunta una nota en una conversación de WhatsApp",
+      "whatsapp_inbox__proposal__asked": "un cliente pide anular algo por WhatsApp y espera el sí del equipo",
+      "whatsapp_inbox__proposal__closed": "se contesta una anulación pedida por WhatsApp o se le pasa el plazo",
       "whatsapp_inbox__note__deleted": "se borra una nota de una conversación de WhatsApp",
       "printing__device__registered": "se prepara un dispositivo para imprimir",
       "printing__device__updated": "cambia un dispositivo que imprime",
@@ -1071,7 +1074,10 @@
       "agent__assignment__assign": "Asignar el agente a una app",
       "agent__assignment__list": "Consultar las apps donde trabaja el agente",
       "agent__assignment__unassign": "Quitar el agente de una app",
+      "agent__settings__get": "Consultar cuánto piensa el agente",
+      "agent__settings__update": "Elegir cuánto piensa el agente",
       "agent__plan__get": "Consultar si el plan incluye el agente",
+      "agent__usage__get": "Consultar las respuestas del agente de este mes",
       "agent__prohibition__list": "Consultar lo que el agente no hace nunca",
       "combo__option__get": "Leer una opción de un menú",
       "expense__statement__upload": "Subir un extracto del banco en PDF o foto",
@@ -1467,6 +1473,7 @@
       "printing__job__list": "Buscar impresiones",
       "printing__job__retry": "Reintentar una impresión",
       "printing__job__summary": "Leer el resumen de impresiones",
+      "printing__job__count_failed": "Contar las impresiones que fallaron del todo",
       "printing__job__count_unknown": "Contar las impresiones que no se sabe si salieron",
       "printing__job__get": "Leer una impresión",
       "printing__job__check": "Buscar una impresión por el número de su documento",
@@ -1821,6 +1828,7 @@
       "whatsapp_inbox__note__add": "Apuntar una nota en una conversación de WhatsApp",
       "whatsapp_inbox__note__list": "Leer las notas de una conversación de WhatsApp",
       "whatsapp_inbox__note__get": "Leer una nota de una conversación de WhatsApp",
+      "whatsapp_inbox__proposal__get": "Leer una anulación pedida por WhatsApp",
       "whatsapp_inbox__template__list": "Buscar plantillas de WhatsApp",
       "whatsapp_inbox__template__get": "Leer una plantilla de WhatsApp",
       "whatsapp_inbox__template__detail": "Leer una plantilla de WhatsApp y lo que dice Meta de ella",
@@ -1944,7 +1952,8 @@
       "expense__reading__retry_check": "Comprobar que el documento de un gasto se puede volver a leer",
       "expense__statement__get": "Leer cómo se llama un extracto del banco",
       "expense__settings__get": "Leer los ajustes de Gastos",
-      "expense__settings__update": "Cambiar los ajustes de Gastos"
+      "expense__settings__update": "Cambiar los ajustes de Gastos",
+      "whatsapp_inbox__proposal__list": "Leer lo que espera un sí en una conversación de WhatsApp"
     },
     "facts": {
       "created": "alta",
@@ -1982,6 +1991,9 @@
       "send": "Enviar"
     },
     "fields": {
+      "level": "Cuánto piensa",
+      "spent": "Sin respuestas libres",
+      "resets_at": "Vuelven",
       "included": "Incluido en el plan",
       "replies_per_month": "Respuestas al mes",
       "work": "Qué hace el agente",
@@ -2859,6 +2871,7 @@
       "print_receipt_on_sale": "Imprimir el tique al vender",
       "printed_at": "Fecha de impresión",
       "printer": "Impresora",
+      "printer_error": "Por qué no contesta la impresora",
       "printer_id": "Impresora",
       "printer_name": "Nombre de la impresora",
       "printer_usage": "Uso de la impresora",
@@ -3648,8 +3661,6 @@
       "last_send": "Último envío",
       "next_send": "Próximo envío",
       "on": "El día",
-      "period_from": "Periodo desde",
-      "period_to": "Periodo hasta",
       "remind_days": "Días antes del vencimiento",
       "remind_enabled": "Avisar de los gastos por pagar",
       "send_enabled": "Enviar a la gestoría",
@@ -3669,7 +3680,9 @@
       "ticket_name": "Nombre en la comanda",
       "week_voided": "Anuladas esta semana",
       "who": "Quién lo hizo, en palabras",
-      "cards": "Tarjetas"
+      "cards": "Tarjetas",
+      "auto_reply": "El agente contesta solo",
+      "may_approve": "Si puede decir que sí"
     },
     "fieldsOf": {
       "email_inbox__conversation": {
@@ -3906,6 +3919,10 @@
         "usb": "USB",
         "invoice": "Factura",
         "receipt": "Tique"
+      },
+      "level": {
+        "deep": "Profundo",
+        "normal": "Normal"
       },
       "leave_type": {
         "other": "Otros",
@@ -4548,7 +4565,7 @@
     "assistant": {
       "prompt": "Qué le pides",
       "tools": "Qué puede usar",
-      "toolsHint": "Solo consultas y acciones que el asistente puede usar; cada una es un permiso que das en «Permisos».",
+      "toolsHint": "Solo consultas y acciones que el agente puede usar; cada una es un permiso que das en «Permisos».",
       "addTool": "Añadir una consulta o una acción",
       "chooseTool": "Elige una",
       "noTools": "Nada todavía: solo puede contestar con palabras.",
@@ -4566,11 +4583,11 @@
       "answerHint": "Los pasos de después pueden insertar «Texto», lo que ha contestado.",
       "askFirst": "Solo tras el sí de alguien que también puede hacerlo: {actions}.",
       "pinned": "Datos fijos",
-      "noPins": "Ninguno: el asistente rellena todos los datos.",
+      "noPins": "Ninguno: el agente rellena todos los datos.",
       "addPin": "Fijar un dato",
       "choosePin": "Elige un dato",
       "removePin": "Quitar «{datum}»",
-      "pinnedHint": "El asistente no los ve ni puede cambiarlos: se rellenan al pedírselo, y una herramienta con un dato fijo vacío no se usa.",
+      "pinnedHint": "El agente no los ve ni puede cambiarlos: se rellenan al pedírselo, y una herramienta con un dato fijo vacío no se usa.",
       "toolOff": "«{action}» es de {app}, que está apagada en este negocio: enciéndela en Apps o quítala."
     }
   }

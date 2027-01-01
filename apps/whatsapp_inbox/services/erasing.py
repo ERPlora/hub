@@ -8,6 +8,7 @@ from live.operations import get, operation
 from live.outbox import record_event
 
 from apps.whatsapp_inbox import clock, events, gateway
+from apps.whatsapp_inbox.models.agent import AgentTurn
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.queries.conversations import find_conversation
 from apps.whatsapp_inbox.queries.reads import RECEIVE
@@ -36,6 +37,8 @@ def _erase(ctx: OperationContext, conversation: Conversation) -> None:
             template_variables=[],
         )
         conversation.notes.all().delete()
+        AgentTurn.objects.filter(conversation=conversation).delete()
+        conversation.proposals.all().delete()
         conversation.erase_phone = conversation.phone
         conversation.erase_status = Conversation.EraseStatus.PENDING
         conversation.phone = ""

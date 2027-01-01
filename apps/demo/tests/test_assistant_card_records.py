@@ -16,6 +16,7 @@ from apps.demo.models import Item
 from apps.demo.schemas import AN_ITEM_BY_NAME
 from apps.demo.tests.conftest import HUB_DB, A, B, ctx_for
 from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import technical_names
 from base.tests.test_assistant_card_values_references import AN_ID
@@ -39,7 +40,7 @@ ON_AN_ITEM = [
 
 
 def fields_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx or ctx_for())
+    card = cards.card(get(write), arguments, language, ctx or ctx_for())
     return {field["name"]: field for field in card["fields"]}
 
 
@@ -66,7 +67,7 @@ def demo_writes() -> list:
 def named(monkeypatch):
     """Every item a write names by its id comes out named, as a person who may read it sees it: these tests are about
     what the card calls each datum, and an item nobody names is left out of it."""
-    monkeypatch.setattr(assistant.cards, "_reference", lambda value, prop, words: "Mesa 4")
+    monkeypatch.setattr(cards, "_reference", lambda value, prop, words: "Mesa 4")
 
 
 # ── An item by its name, titled as its screen calls one ───────────────────────────────────────────────────────────────
@@ -192,7 +193,7 @@ def test_an_item_deleted_meanwhile_is_left_out():
 def test_nobody_behind_the_request_reads_no_item():
     """An automation's card (no person at hand) names no item: nothing is read for anybody."""
     item = Item.objects.create(name="Mesa 4")
-    card = assistant.cards.card(get("demo.item.update"), {"id": str(item.id), "name": "Mesa 5"}, "en")
+    card = cards.card(get("demo.item.update"), {"id": str(item.id), "name": "Mesa 5"}, "en")
     assert {field["name"]: field["value"] for field in card["fields"]} == {"name": "Mesa 5"}
 
 

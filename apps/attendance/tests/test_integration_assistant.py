@@ -1,6 +1,6 @@
 """The assistant's card for a write of attendance (base's half is hub#258): in Spanish, every datum it sends by the name
 the Time tracking screens give it, never by the title pydantic makes up from the field («Lat», «Lng», «Accuracy M»). The
-card is base's (``base.assistant.cards.card``); the names are attendance's: the titles of its schemas and the ``verbose_name``
+card is base's (``base.cards.card``); the names are attendance's: the titles of its schemas and the ``verbose_name``
 of its models, with their Spanish in its catalog.
 
 The record a write names by its id (base's half is hub#416): the person clocked, whose break starts or ends or whose day
@@ -18,6 +18,7 @@ from live.operations import get, registry
 from apps.attendance.models import Record
 from apps.staff.models import Member
 from base import assistant
+from base import cards
 from base.tests.test_assistant import technical_names
 from base.tests.test_assistant_card_values_references import AN_ID
 
@@ -55,12 +56,12 @@ def test_no_datum_of_a_write_of_attendance_reaches_a_spanish_card_by_its_technic
 def test_the_card_names_the_position_of_a_clock_in_as_the_settings_screen_does():
     for name in ("attendance.record.clock_in", "attendance.record.clock_out"):
         op = get(name)
-        assert labels(assistant.cards.card(op, POSITION, "es")) == [
+        assert labels(cards.card(op, POSITION, "es")) == [
             SETTINGS["latitude"],
             SETTINGS["longitude"],
             "Precisión (m)",
         ], name
-        assert labels(assistant.cards.card(op, POSITION, "en")) == [
+        assert labels(cards.card(op, POSITION, "en")) == [
             SETTINGS_EN["latitude"],
             SETTINGS_EN["longitude"],
             "Accuracy (m)",
@@ -96,11 +97,11 @@ def no_id(card: dict) -> bool:
 def test_an_employee_who_clocks_themselves_reads_their_own_name_on_the_card(name, person):
     """The most common card: an employee, with only «Clock in», clocks in or out or pauses by their own id."""
     ana, ctx = person()
-    card = assistant.cards.card(get(name), {"member_id": str(ana.id)}, "es", ctx)
+    card = cards.card(get(name), {"member_id": str(ana.id)}, "es", ctx)
     assert values(card) == {"member_id": "Ana López"}
     assert labels(card) == ["Persona"]
     assert no_id(card)
-    assert labels(assistant.cards.card(get(name), {"member_id": str(ana.id)}, "en", ctx)) == ["Person"]
+    assert labels(cards.card(get(name), {"member_id": str(ana.id)}, "en", ctx)) == ["Person"]
 
 
 @HUB_DB
@@ -109,7 +110,7 @@ def test_an_employee_who_clocks_themselves_reads_their_own_name_on_the_card(name
 def test_who_clocks_someone_else_reads_their_name_on_the_card(name, permissions, make_user):
     """ATTENDANCE-F12 «ficha la entrada de Ana»: the card says whom, by the name, never by the id."""
     bea = make_member("Bea", "Ruiz")
-    card = assistant.cards.card(get(name), {"member_id": str(bea.id)}, "es", manager(make_user, permissions))
+    card = cards.card(get(name), {"member_id": str(bea.id)}, "es", manager(make_user, permissions))
     assert values(card) == {"member_id": "Bea Ruiz"}
     assert no_id(card)
 
@@ -120,17 +121,17 @@ def test_someone_else_is_left_out_of_the_card_of_who_only_clocks_themselves(name
     """The write refuses it («You can only clock yourself in and out.»); the card names nobody by an id meanwhile."""
     _, ctx = person()
     bea = make_member("Bea", "Ruiz")
-    card = assistant.cards.card(get(name), {"member_id": str(bea.id)}, "es", ctx)
+    card = cards.card(get(name), {"member_id": str(bea.id)}, "es", ctx)
     assert values(card) == {}
     # Positive control: the same card names her for whoever clocks others.
-    assert values(assistant.cards.card(get(name), {"member_id": str(bea.id)}, "es", ctx_for("hub_manager"))) == {
+    assert values(cards.card(get(name), {"member_id": str(bea.id)}, "es", ctx_for("hub_manager"))) == {
         "member_id": "Bea Ruiz"
     }
 
 
 @pytest.mark.parametrize("name", CLOCKING)
 def test_a_person_named_by_their_name_is_a_person_on_the_card_too(name):
-    card = assistant.cards.card(get(name), {"member": "Bea"}, "es")
+    card = cards.card(get(name), {"member": "Bea"}, "es")
     assert (values(card), labels(card)) == ({"member": "Bea"}, ["Persona"])
 
 
@@ -161,7 +162,7 @@ def test_a_correction_names_the_working_day_by_its_person_and_its_day(language, 
         "clock_out_at": "2026-10-06T16:00:00+02:00",
         "reason": "Forgot to clock in",
     }
-    card = assistant.cards.card(get("attendance.record.correct"), arguments, language, manager(make_user, permissions))
+    card = cards.card(get("attendance.record.correct"), arguments, language, manager(make_user, permissions))
     assert values(card)["record_id"] == named
     assert labels(card)[0] == label
     assert no_id(card)
@@ -173,7 +174,7 @@ def test_closing_the_day_of_who_was_terminated_names_them(permissions, make_user
     """ATTENDANCE-F13 (the reaction to a termination, also the assistant's): the card says whose day it closes."""
     carlos = make_member("Carlos", "Gil", status=Member.Status.TERMINATED)
     open_day(carlos)
-    card = assistant.cards.card(
+    card = cards.card(
         get("attendance.record.close_for_terminated"), {"id": str(carlos.id)}, "es", manager(make_user, permissions)
     )
     assert (values(card), labels(card)) == ({"id": "Carlos Gil"}, ["Persona"])

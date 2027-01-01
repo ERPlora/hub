@@ -280,8 +280,10 @@ describe('configProblem', () => {
     expect(configProblem(config(OPENS), RUN)).toBe('');
   });
 
-  it('names SAAS_URL when erplora.com does not answer', () => {
-    expect(configProblem({ status: 0, body: 'connect ECONNREFUSED 127.0.0.1:8241' }, RUN)).toContain('SAAS_URL');
+  it('names SAAS_URL and the command that starts erplora.com when it does not answer', () => {
+    const problem = configProblem({ status: 0, body: 'connect ECONNREFUSED 127.0.0.1:8241' }, RUN);
+    expect(problem).toContain('SAAS_URL');
+    expect(problem).toContain('start it with `env $(node tests/e2e/whatsapp-graph.ts 8240 http://localhost:8241) …`');
   });
 
   it('names INTERNAL_SHARED_SECRET when erplora.com refuses this Hub’s signature', () => {
@@ -294,6 +296,8 @@ describe('configProblem', () => {
 
   it('names the e2e Meta app and its return page when erplora.com has no Meta app', () => {
     const problem = configProblem(config({ ...OPENS, configured: false, app_id: '', redirect_uri: '' }), RUN);
+    // The command that sets them all, HTTPS_PROXY included: never a few of them typed by hand.
+    expect(problem).toContain('start it with `env $(node tests/e2e/whatsapp-graph.ts 8240 http://localhost:8241) …`');
     expect(problem).toContain(`WHATSAPP_APP_ID=${META_APP.id}`);
     expect(problem).toContain(`WHATSAPP_APP_SECRET=${META_APP.secret}`);
     expect(problem).toContain(`WHATSAPP_CONFIG_ID=${META_APP.configId}`);

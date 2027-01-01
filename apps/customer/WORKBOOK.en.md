@@ -182,7 +182,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:be515aa51d64 -->
+<!-- from WORKBOOK.md sha256:3bd01aa3eb10 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -211,7 +211,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | CUSTOMER-F23 | See a customer's purchase history | done | common |
 | CUSTOMER-F24 | See on the card what other apps know about the customer | done | common |
 | CUSTOMER-F25 | Create the client without leaving the agenda | done | hair salon |
-| CUSTOMER-F26 | Create the card of whoever asks for an appointment on WhatsApp | done | hair salon |
+| CUSTOMER-F26 | Create the card of whoever books on WhatsApp | done | common |
 | CUSTOMER-F27 | Create, change and delete customer groups | done | common |
 | CUSTOMER-F28 | Create, change and delete customer tags | done | common |
 | CUSTOMER-F30 | Give a customer's card to other apps | done | common |
@@ -858,21 +858,20 @@ services, the professional, the day and the time of the appointment. A field's r
 field is corrected; correct it and tap "Create and assign" again. Whoever does not manage cards does not see "+ New customer".
 Involved: APPOINTMENT-F01, CUSTOMER-F18
 
-### CUSTOMER-F26 Create the card of whoever asks for an appointment on WhatsApp
-<!-- from WORKBOOK.md sha256:88d6aa761827 -->
+### CUSTOMER-F26 Create the card of whoever books on WhatsApp
+<!-- from WORKBOOK.md sha256:e81d41c5909c -->
 Status: done
-Actor: assistant
+Actor: system
 Screen: none
 Steps:
-1. A client writes to the salon's WhatsApp with the automatic appointment answer switched on.
-2. The answer looks up her card by the number (CUSTOMER-F10). If it finds it, it uses it.
-3. If not, it creates a card with the name the client has given (or her phone as the name), her phone
-   in E.164 and source "WhatsApp".
-4. In the restaurant, the table answer does the same with whoever asks for a table (WHATSAPP_INBOX-F24).
+1. A customer writes to the business's WhatsApp and the agent answers (WHATSAPP_INBOX-F14).
+2. When it books their appointment or their table, it looks up their card by the number (CUSTOMER-F10). If it finds it, it
+   uses it.
+3. If not, it creates a card with their WhatsApp name (or their phone as the name), their phone in E.164 and source
+   "WhatsApp". Whoever only asks something gets no card.
 In: the number and the message.
 Out: the new card and the card-created notice.
-If it fails: a number that is not valid creates no card; if it matches two or more cards, it creates
-none.
+If it fails: if it matches two or more cards, it creates none and leaves it to the team.
 Involved: WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F37, APPOINTMENT-F18
 
 ### CUSTOMER-F27 Create, change and delete customer groups
@@ -1056,7 +1055,7 @@ Involved: BASE-F114, CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F06, CUSTOMER-F07, CUS
 BASE-F145
 
 ### CUSTOMER-F34 Find who has a birthday on a day
-<!-- from WORKBOOK.md sha256:c5b4a954235f -->
+<!-- from WORKBOOK.md sha256:50317d14e7d7 -->
 Status: done
 Actor: everyone, through the assistant or the API; an automation, with the permission to view customers
 Screen: none
@@ -1065,7 +1064,7 @@ Steps:
    of customers is asked for through the API with the day of the birthday.
 2. The cards whose birthday falls on that day come out: the same month and the same day, whatever the year, a birthday
    kept without its year too. "Today" is the business's day, in its time zone.
-3. An automation that starts every day (FLOW-F10) with an "Ask the assistant" step that may use the list of customers
+3. An automation that starts every day (FLOW-F10) with an "Ask the agent" step that may use the list of customers
    (FLOW-F37) finds this way whom to congratulate.
 In: the day (`birthday_on`, a date whose year does not count) and, if needed, the search, the other filters, the sort
 and the pages of the list (CUSTOMER-F02). The CSV export through the API takes the same filter (CUSTOMER-F09).

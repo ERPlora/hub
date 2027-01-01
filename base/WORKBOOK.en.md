@@ -643,7 +643,7 @@ side to do yet. We are on it.".
 Involved: INVENTORY-F28, BASE-F24, BASE-F25, VERIFACTU-F01, TAX-F17, BASE-F14
 
 ### BASE-F02 See the business at a glance on coming in
-<!-- from WORKBOOK.md sha256:c6b4c12d29cf -->
+<!-- from WORKBOOK.md sha256:a71dcb948179 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary
@@ -656,8 +656,9 @@ Steps:
   3. For who administers the business, under the greeting, a row with how what the business needs to work is
      doing and "View system", which leads to System. Each app on that the person can see says its own in a coloured
      label: green what works, amber what needs fixing and grey what could not be checked. With Printing, "Printer
-     ready" if the device that prints the receipts gave signs in the last minute and a half, "Printer not connected"
-     if it is set up but does not answer, or "Printer not set up" if there is none; the last two with "Set up
+     ready" if the device that prints the receipts gave signs in the last minute and a half and its printer answers,
+     "Printer not connected" if it is set up but does not answer or its printer does not answer, or "Printer not set
+     up" if there is none; the last two with "Set up
      printing", which opens Printing. With the WhatsApp Inbox, "WhatsApp connected", "WhatsApp needs reconnecting" if
      WhatsApp asks for it, or "WhatsApp not connected" if no number is connected; the last two with "Connect
      WhatsApp", which opens the Inbox's settings. The row is checked again each time the person comes back to the
@@ -1126,7 +1127,7 @@ If it fails: without the list, as in "My apps".
 Involved: APPS-F01, APPS-F07, BASE-F14, BASE-F20
 
 ### BASE-F18 Turn on an app
-<!-- from WORKBOOK.md sha256:2723a2c989f5 -->
+<!-- from WORKBOOK.md sha256:88d4a168ffe7 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1140,7 +1141,7 @@ Steps:
      "26 apps turned on · 16 of 20 in your plan" to "27 apps turned on · 17 of 20 in your plan"; the ones that come
      along with it add to the apps turned on, not to the plan's.
 In: the chosen app, the ones it needs and what the business has subscribed to on erplora.com.
-Out: the app running in this business, chosen by it: it counts towards its plan's limit of apps.
+Out: the app running in this business, chosen by it: it counts towards its plan's limit of apps, except Agent, which comes with the platform.
 If it fails: with the plan's limit reached nothing is turned on and a notice that floats, which stays until it is closed,
 says "You have reached the 20-app limit of your plan. Upgrade your plan or turn one off."; while the chosen apps fill the
 plan, the counter at the top offers "Upgrade plan" to the owner in the browser (not in the installed app). The limit never stops an app the business's country requires (VeriFactu in Spain): it turns on
@@ -1970,14 +1971,14 @@ If it fails: it does not fail: it is navigation. Each tab says in itself when it
 Involved: PRINTING-F06, BASE-F29, BASE-F49, BASE-F62
 
 ### BASE-F145 Add the business's own fields to its records
-<!-- from WORKBOOK.md sha256:5a7f316cb482 -->
+<!-- from WORKBOOK.md sha256:d51f218a3898 -->
 Status: done
 Actor: owner, administrator, manager; an employee, asking the assistant for it and with a manager's PIN
 Screen: Settings · Fields
 Operations: `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete`
 Steps:
   1. In "Fields of" they pick the records they want to add a detail to; the ones of the apps that are on and take them
-     show (today, Customers' cards).
+     show.
   2. They tap "Add" ("New custom field"): "Name", "Type" ("Text", "Number", "Date", "Yes/No", "Select" or "Long text"),
      the "Options" if it is a select, "Order" and, if needed, "Required".
   3. They tap "Save": "Field created" shows, and the field appears on all those records, when viewing and editing them,
@@ -1990,7 +1991,7 @@ Steps:
      in it are deleted, and "Field Size deleted" shows.
 In: the field's definition.
 Out: the field and its notice (`base.record_field.created`, `.updated`, `.deleted`). "Required" is only demanded when
-saving the full record in its form, never when adding it, importing it or when another app creates it. The values are the
+saving the full record in its form, never in a quick add, when importing it or when another app creates it. The values are the
 business's internal data: they are not printed nor shown on the public website, the till or online booking.
 If it fails: "There is already a field with that name. Choose another name." under "Name"; a select field without
 options, "Add at least one option."; changing the type of a field with values, "This field already has values: its type
@@ -2531,7 +2532,7 @@ inactivity" without its minutes does not reach the card: it goes back to the ass
 Involved: BASE-F55, BASE-F59, BASE-F97, BASE-F98
 
 ### BASE-F68 See the devices someone has entered on
-<!-- from WORKBOOK.md sha256:f6341f73bf68 -->
+<!-- from WORKBOOK.md sha256:37bd6a79a4e0 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2544,6 +2545,11 @@ Steps:
      "Last entered: Ana", by the name the team knows them by today: their My profile name, else the one on their Staff
      record, else their account's and, without any, what goes before the @ of their email; also when they named
      themselves after entering. Never its identifier.
+     "In use right now" means someone used it in the last 5 minutes, the way System counts the people "Active now",
+     or it has the business open and connected even if nobody touches it (a screen that only looks, like Kitchen's),
+     and always the one you are using. The rest say when they were last used even if their session is still open: a
+     phone closed in the afternoon does not show as in use, so you can tell which one to remove. That moment is its
+     last activity or, if someone entered on it later, that entry; with no session open, its last entry.
   3. It updates by itself when someone changes, names or removes a device.
 In: the business's devices.
 Out: nothing saved.
@@ -2907,7 +2913,7 @@ If it fails: "The people of this business could not be loaded." with "Retry".
 Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F130, BASE-F137
 
 ### BASE-F82 See the business's roles and what each one allows
-<!-- from WORKBOOK.md sha256:557adc052305 -->
+<!-- from WORKBOOK.md sha256:e6cf462acc00 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Roles; Employees · Roles · What it allows
@@ -2923,8 +2929,9 @@ Steps:
   3. "Accountant" is the role of the firm that keeps the business's books, and it only reads: everyone's sales, with
      the business's totals, and the invoices issued, which it opens, prints and downloads, each with its taxes and
      its VeriFactu record. Its menu has Sales and Invoicing. It does not sell, charge, issue or rectify invoices nor
-     change any setting, and it takes no place of the plan. That is why it is given no role of your own: with one, a
-     free place could do more than read.
+     change any setting, and it takes no place of the plan. Nothing is approved for it either: what other roles do
+     "With approval", such as voiding or refunding a sale, is "No" for the accountant. That is why it is given no role
+     of your own: with one, a free place could do more than read.
   4. Tapping a role opens "What it allows": what this role lets a person do in this business, app by app. At the top,
      the role's name, "Copy link" in the bar (it sends it to another person, who opens it as it is) and "People with
      this role: 2"; a role of erplora.com is given there and is not changed here.
@@ -3114,7 +3121,7 @@ the last it knew, as with the other notices.
 Involved: BASE-F10, BASE-F82, BASE-F128
 
 ### BASE-F84 Approve with a manager's PIN
-<!-- from WORKBOOK.md sha256:eef350d2fd13 -->
+<!-- from WORKBOOK.md sha256:1ec189a255b1 -->
 Status: done
 Actor: employee, manager
 Screen: An approval is needed
@@ -3134,7 +3141,8 @@ Steps:
      without a question; "With approval", the question shows; "No", there is no question: it is refused and no PIN lets
      it through, nor an approval they had already been given. If the role changes, it counts from the next action on,
      without closing the session (BASE-F13). An app turned on after the role was saved asks as the basic role it came
-     from; a permission an app added later is "No" until it is reviewed (BASE-F131). The owner is never asked.
+     from; a permission an app added later is "No" until it is reviewed (BASE-F131). The owner is never asked, nor is
+     the accountant: it only reads, and what it tries is refused without the question, as with "No".
   6. Whoever may do it by their role does not see the question: they do it and it is recorded as done by them, with
      nobody's approval (BASE-F85).
   From the assistant too: the "yes" of its card opens the same dialog, with the figures of what it was asked.

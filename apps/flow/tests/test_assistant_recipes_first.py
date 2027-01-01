@@ -21,6 +21,7 @@ from apps.flow.phrasing import action_label
 from apps.flow.tests.conftest import HUB_DB, ctx_for, run
 from apps.flow.tests.internal_codes import internal_codes_in
 from base import assistant
+from base import cards
 from base.tenancy.tests.business import A
 
 pytestmark = HUB_DB  # the catalogue is of the apps on in the business (base.activation)
@@ -108,7 +109,7 @@ def test_the_card_names_the_ready_made_one_by_its_name(name, language):
     recipe = recipes.find(A, REPORTED_RECIPE)
     if name != ENABLE:
         run(ENABLE, {"recipe": REPORTED_RECIPE}, owner(language))
-    fields = assistant.cards.card(get(name), {"recipe": REPORTED_RECIPE}, language, owner(language))["fields"]
+    fields = cards.card(get(name), {"recipe": REPORTED_RECIPE}, language, owner(language))["fields"]
     assert [field["value"] for field in fields if field["name"] == "recipe"] == [
         recipes.words(recipe, language)["name"]
     ]
@@ -118,7 +119,7 @@ def test_the_card_names_the_ready_made_one_by_its_name(name, language):
 @pytest.mark.parametrize("language", ["es", "en"])
 def test_the_card_of_turning_one_on_says_what_it_does_and_what_it_may_do(language):
     recipe = recipes.find(A, REPORTED_RECIPE)
-    refused, shown = assistant.cards.preview(owner(language), get(ENABLE), {"recipe": REPORTED_RECIPE})
+    refused, shown = cards.preview(owner(language), get(ENABLE), {"recipe": REPORTED_RECIPE})
     assert refused is None
     text = card_text(shown or [])
     assert recipes.words(recipe, language)["summary"] in text
@@ -135,5 +136,5 @@ def test_the_card_of_turning_one_on_says_what_it_does_and_what_it_may_do(languag
 
 
 def test_the_card_of_turning_on_one_no_app_brings_here_is_not_drawn_blind():
-    refused, shown = assistant.cards.preview(owner("es"), get(ENABLE), {"recipe": "ghost/nothing"})
+    refused, shown = cards.preview(owner("es"), get(ENABLE), {"recipe": "ghost/nothing"})
     assert (refused.outcome, refused.code, shown) == ("error", recipes.NOT_FOUND, None)

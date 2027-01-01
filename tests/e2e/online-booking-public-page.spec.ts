@@ -3,8 +3,9 @@
 // three sizes (apps/online_booking/WORKBOOK.md), with a Spanish browser: it says it is loading, books a service with no
 // preference of professional on a day and at a free time with her name and mobile (the appointment is in the diary,
 // pending, booked online), with the business's logo served from its own address (none without one),
-// sees and cancels it right away on the same page, says when the business has nothing to book
-// online and when it does not take online bookings, with no menu of the team's, all under the strict CSP of every page
+// sees it on the same page (only as confirmed once the salon confirms it) and cancels it, says when the business has
+// nothing to book online and when it does not take online bookings, with no menu of the team's, all under the strict
+// CSP of every page
 // (no violation reported). Another business's slug on this host is not found, nor this one's on another host. The
 // owner makes the cast through each app's API; everything is named «E2E PB …» and removed before and after, and the
 // settings of the page and of Appointments put back. One screenshot per state and size
@@ -13,6 +14,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { browserBack } from './browser-back-helpers';
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A, B } from './stack';
@@ -139,12 +141,21 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await page.locator('[data-testid=ob-preview-view]').click();
       const status = page.locator('[data-testid=ob-preview-status]');
       await expect(status).toContainText('Pendiente');
+      await expect(booked).toContainText('El negocio la confirmará en breve.');
+      // The salon confirms it while her page stays open: seeing it again only says it is confirmed.
+      await post(owner, '/online_booking/bookings/confirm', { number }, 200);
+      await afterADoubleTap(page);
+      await page.locator('[data-testid=ob-preview-view]').click();
+      await expect(status).toContainText('Confirmada');
+      await expect(booked).toHaveCount(0);
+      await expect(page.getByText('El negocio la confirmará en breve.')).toHaveCount(0);
+      await shoot('seen-confirmed');
       const anchor = page.locator('[data-testid=ob-preview-token] a');
       const address = await anchor.getAttribute('href');
       expect(address).toContain(`${A}/p/a/book/`);
       await expect(anchor).toHaveText(address ?? '');
       await page.goto(address ?? '');
-      await expect(status).toContainText('Pendiente');
+      await expect(status).toContainText('Confirmada');
       await expect(status).toContainText('10:00');
       await expect(page.locator('[data-testid=ob-preview-name]')).toHaveCount(0);
       const personal = page.locator('[data-testid=ob-personal]');
@@ -155,12 +166,12 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await shoot('personal');
       await removeBusinessLogo(owner);
       await page.goto(address ?? '');
-      await expect(status).toContainText('Pendiente');
+      await expect(status).toContainText('Confirmada');
       await expect(personal.locator('[data-testid=ob-preview-business-logo]')).toHaveCount(0);
       await shoot('personal-no-logo');
       await setBusinessLogo(owner);
       await page.goto(address ?? '');
-      await expect(status).toContainText('Pendiente');
+      await expect(status).toContainText('Confirmada');
       await page.locator('[data-testid=ob-preview-cancel]').click();
       await expect(page.locator('[data-testid=ob-cancel]')).toBeVisible();
       await page.locator('[data-testid=ob-cancel-reason] textarea').fill('No puedo ir');

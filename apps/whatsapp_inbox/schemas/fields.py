@@ -37,7 +37,7 @@ CONVERSATION_REFERENCE = (
     "of their WhatsApp profile, when the id is not known."
 )
 
-# The assistant's card names a template header's file by this read (base/assistant/cards.py ``REFERS``), run as whoever
+# The assistant's card names a template header's file by this read (base/cards/__init__.py ``REFERS``), run as whoever
 # asks, never by its id: by the name it was chosen with, as the template's sheet shows it. Whoever sends reads it.
 A_SAMPLE = names("whatsapp_inbox.template_sample.detail")
 # The same for the record a write acts on: a conversation as the inbox calls it, a message and a note by their text (a
@@ -46,6 +46,7 @@ A_SAMPLE = names("whatsapp_inbox.template_sample.detail")
 A_CONVERSATION = names("whatsapp_inbox.conversation.detail", name=("display_name",))
 A_MESSAGE = names("whatsapp_inbox.message.get", name=("body", "media_caption", "media_filename", "template_name"))
 A_NOTE = names("whatsapp_inbox.note.get", name=("text",))
+A_PROPOSAL = names("whatsapp_inbox.proposal.get", name=("about",))
 A_TEMPLATE = names("whatsapp_inbox.template.get", name=("label",))
 A_CUSTOMER = names("customer.customer.detail")
 # What a write takes by the words a person said, read as that write finds it, with the read it checks them with

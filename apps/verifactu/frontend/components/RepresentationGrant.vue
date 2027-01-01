@@ -8,7 +8,7 @@
 // there is something to do. The taxpayer is Invoicing's issuer, read and never asked here; a self-employed business
 // signs itself, a company names its legal representative and proves it. Every file is a PDF of 5 MB at most and
 // travels in the body; the Hub keeps none of them. A refusal is said by its code.
-import { bringMarkIntoView, formatDateTime, InlineFeedback, type InlineFeedbackTone, missingOf, useMissingFields } from '@erplora/ui/components';
+import { bringMarkIntoView, formatDateTime, InlineFeedback, type InlineFeedbackTone, missingOf, TextWithCodes, useMissingFields } from '@erplora/ui/components';
 import { ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -393,7 +393,7 @@ function historyLabel(step: RepresentationOut['history'][number]): string {
 
       <h4>{{ $t('verifactu.grant.step2Title') }}</h4>
       <p class="representation-grant__hint">
-        {{ $t('verifactu.grant.step2Hint') }}
+        <TextWithCodes :text="$t('verifactu.grant.step2Hint')" />
       </p>
       <ion-select
         mode="md"

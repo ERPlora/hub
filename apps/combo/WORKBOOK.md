@@ -1067,7 +1067,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   palabra de las pantallas («Menú», «Plato», «Elección»; `T_MENU`, `T_COURSE`, `T_CHOICE`, con su español en el
   catálogo de la app), nunca «Registro»; `combo_id`, `group_id` y `product_id` ya salen así por el `verbose_name`
   de la clave del modelo. El plato y la elección que llegan por su id van seguidos de lo que los contiene
-  (`base.schemas.assistant.held_in`, que dibuja `base/assistant/card_holders.py`): el plato, del `combo_name` que da
+  (`base.schemas.assistant.held_in`, que dibuja `base/cards/card_holders.py`): el plato, del `combo_name` que da
   `combo.group.get` («Menú»); la elección, del `group_name` y el `combo_name` de `combo.option.get` («Plato» y
   «Menú»). En una lista (`group_ids`, `option_ids`) no, porque se juntaría con el siguiente. Sin persona detrás, sin `combo.view` o `inventory.view_product`, con un id de otro negocio
   o de algo retirado, el registro queda fuera, nunca su id (`tests/test_assistant_card_records.py`); el trinquete
@@ -1075,7 +1075,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   su nombre, el `combo` de `ComboRefIn` lleva la misma marca leída por ese nombre (`A_MENU_BY_NAME`), y las cuatro
   herramientas cuya entrada es `ComboRefIn` (`combo.combo.update`, `combo.combo.delete`, `combo.combo.set_image` y
   `combo.group.reorder`; `combo.combo.upload_image` no es herramienta) declaran `check: combo.combo.get`
-  (`base.assistant.cards.checked`): antes de dibujar la tarjeta, el turno busca el menú como lo hará la escritura, un nombre
+  (`base.cards.checked`): antes de dibujar la tarjeta, el turno busca el menú como lo hará la escritura, un nombre
   que encaja con varios o con ninguno vuelve al modelo, y la huella de la tarjeta lleva el id del menú encontrado, así
   que el «sí» vale solo para él (hub#1208, hub#1217; `tests/test_assistant_yes_for_its_card.py`). Las demás escrituras
   leen y comprueban lo que se dice de ellas con las lecturas de `queries/said.py` (hub#3364), cada una con los nombres

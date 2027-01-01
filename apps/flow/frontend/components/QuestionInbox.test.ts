@@ -33,7 +33,7 @@ const CHANGE: QuestionOut = {
   ...Q,
   id: 'q2',
   role: '',
-  title: 'The assistant wants to change something in “Appointments”',
+  title: 'The agent wants to change something in “Appointments”',
   action: 'Book an appointment',
   details: 'I will book Ana.',
   fields: [
@@ -167,7 +167,7 @@ describe('QuestionInbox', () => {
     const at = (testid: string) => [...order].findIndex((child) => child.getAttribute('data-testid') === testid);
     expect(at('flow-question-action-q2')).toBe(at('flow-question-title-q2') + 1);
     expect(at('flow-question-action-q2')).toBeLessThan(at('flow-question-data-q2'));
-    const es = await setup([{ ...CHANGE, title: 'El asistente quiere cambiar algo en «Citas»', action: 'Reservar una cita' }], {}, 'es');
+    const es = await setup([{ ...CHANGE, title: 'El agente quiere cambiar algo en «Citas»', action: 'Reservar una cita' }], {}, 'es');
     expect(es.find('flow-question-action-q2').text()).toBe('Reservar una cita');
   });
 

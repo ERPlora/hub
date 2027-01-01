@@ -7,6 +7,7 @@ contract of erplora.com's doors (WORKBOOK «Contrato con el SaaS»). A conversat
 """
 
 from . import (
+    agent_turns as agent_turns,
     agents as agents,
     channel as channel,
     conversations as conversations,
@@ -19,6 +20,7 @@ from . import (
     notes as notes,
     notices as notices,
     public_info as public_info,
+    proposals as proposals,
     received as received,
     sending as sending,
     settings as settings,

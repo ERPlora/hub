@@ -15,7 +15,7 @@ from live.operations import INTERNAL, get, registry
 
 from apps.sale.models.orders import OrderLine
 from apps.sale.tests.conftest import HUB_DB, ctx_for, run
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, the_model_hears, turn_as
 from base.tests.test_services_assistant import call
 
@@ -45,7 +45,7 @@ def as_owner(*calls) -> dict:
 
 
 def test_the_add_line_is_checked_before_its_card():
-    assert assistant.cards.check_of(get(ADD)) == CHECK
+    assert cards.check_of(get(ADD)) == CHECK
 
 
 def test_the_check_is_no_tool_of_the_assistant_nor_a_route():

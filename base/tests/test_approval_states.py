@@ -41,6 +41,7 @@ __all__ = ["adam", "approvable", "eva", "in_business_a", "mario"]
 pytestmark = HUB_DB
 
 EMPLOYEE = Membership.Role.EMPLOYEE
+ACCOUNTANT = Membership.Role.ACCOUNTANT
 
 
 def given(user, state: str | None, origin=EMPLOYEE) -> BusinessRole:
@@ -221,3 +222,48 @@ def test_the_permission_of_the_command_is_the_one_the_role_is_asked_about(client
     role.save()
 
     refused(client)
+
+
+class TestTheAccountancyFirm:
+    """It only reads (BASE-F82): nobody approves it anything, nor a role of the business made from it."""
+
+    @pytest.fixture
+    def gema(self, make_user, client):
+        user = make_user("saas:5", host=A.key, role=ACCOUNTANT, first_name="Gema")
+        client.force_login(user)
+        return user
+
+    def test_is_refused_as_ever_and_told_nothing_of_an_approval(self, client, adam, gema):
+        response = post(client, SETTINGS, CHANGE)
+
+        assert (response.status_code, code(response)) == (403, "permission_denied")
+        assert "approval" not in response.json()["error"]
+        assert not changed()
+
+    def test_its_session_has_nothing_a_manager_may_approve(self, client, adam, gema):
+        assert get(client, "/me").json()["approvable"] == []
+
+    def test_a_role_made_from_it_leaves_nothing_to_approval(self, client, adam):
+        client.force_login(adam)
+
+        response = post(client, "/roles", {"name": "Books", "based_on": ACCOUNTANT})
+
+        assert response.status_code in (200, 201), response.content
+        states = BusinessRole.objects.get(name="Books").states
+        assert states[ADMINISTER_HUB] == OFF
+        assert APPROVAL not in states.values()
+
+    def test_an_app_a_role_made_from_it_saves_at_its_first_change_leaves_nothing_to_approval(self, client, adam):
+        role = a_role("Books", origin=ACCOUNTANT, sale__view_sale=ON)
+        client.force_login(adam)
+
+        response = post(client, "/roles/update", {"role": str(role.pk), "states": {"base.view_home": ON}})
+
+        assert response.status_code == 200, response.content
+        role.refresh_from_db()
+        assert role.states[ADMINISTER_HUB] == OFF
+
+    def test_an_app_a_role_made_from_it_was_not_saved_with_asks_nothing(self, client, adam, eva):
+        held_by(eva, a_role("Books", origin=ACCOUNTANT, sale__view_sale=ON))
+
+        assert code(post(client, SETTINGS, CHANGE)) == "permission_denied"

@@ -1,4 +1,4 @@
-"""Write operations of the agent: assign it to an app or remove it from one."""
+"""Write operations of the agent: remove it from an app or assign it again, and choose how much it thinks."""
 
 from typing import Any
 
@@ -10,13 +10,14 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.agent.apps import MANAGE
-from apps.agent.events import ASSIGNED, UNASSIGNED
-from apps.agent.models import Assignment
-from apps.agent.queries import assignment
-from apps.agent.schemas import AssignmentOut, AssignmentRefIn
+from apps.agent.events import ASSIGNED, SETTINGS_UPDATED, UNASSIGNED
+from apps.agent.models import Assignment, Settings
+from apps.agent.queries import assignment, is_assigned
+from apps.agent.schemas import AssignmentOut, AssignmentRefIn, SettingsOut, SettingsUpdateIn
 from apps.agent.work import apps_with_work
 from base.apps_on import active_apps
 from base.entitlement import turned_off
+from base.services.single_row import locked_single_row
 
 NO_WORK = _("The agent has no work in this app.")
 
@@ -29,7 +30,7 @@ NO_WORK = _("The agent has no work in this app.")
     input=AssignmentRefIn,
     output=AssignmentOut,
     ai={
-        "description": "Assign the business's agent to WhatsApp or Automations, so it works there on its own. Read "
+        "description": "Assign the business's agent again to WhatsApp or Automations, so it works there on its own. Read "
         "agent.assignment.list first for its id; it must be turned on.",
         "risk": "normal",
         "asks": {
@@ -42,8 +43,8 @@ def assign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     config = _with_work(ctx, data.app)
     if config.label not in active_apps(ctx.scope):
         raise AppInactive(turned_off(config.label, ctx.language))
-    _row, created = Assignment.objects.get_or_create(app=config.label)
-    if created:
+    if not is_assigned(config.label):
+        _choose(config.label, assigned=True)
         record_event(ctx, ASSIGNED, {"app": config.label})
     return assignment(ctx, config)
 
@@ -67,10 +68,40 @@ def assign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
 )
 def unassign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     config = _with_work(ctx, data.app)
-    deleted, _rows = Assignment.objects.filter(app=config.label).delete()
-    if deleted:
+    if is_assigned(config.label):
+        _choose(config.label, assigned=False)
         record_event(ctx, UNASSIGNED, {"app": config.label})
     return assignment(ctx, config)
+
+
+@operation(
+    "agent.settings.update",
+    kind="command",
+    permission=MANAGE,
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
+    input=SettingsUpdateIn,
+    output=SettingsOut,
+    ai={
+        "description": "Choose how much the business's agent thinks each reply, everywhere it works: normal or deep. A deep "
+        "reply counts as two of the month's: say so before turning it on.",
+        "risk": "normal",
+        "asks": {
+            "en": ("make the agent think more", "put the agent back to normal"),
+            "es": ("que el agente piense más", "vuelve a poner el agente en normal"),
+        },
+    },
+)
+def update_settings(ctx: OperationContext, data: SettingsUpdateIn) -> dict:
+    row = locked_single_row(Settings)
+    if row.level != data.level:
+        row.level, row.updated_by = data.level, str(ctx.actor or "")
+        row.save()
+        record_event(ctx, SETTINGS_UPDATED, {"level": data.level})
+    return {"level": row.level}
+
+
+def _choose(app: str, *, assigned: bool) -> None:
+    Assignment.objects.update_or_create(app=app, defaults={"assigned": assigned})
 
 
 def _with_work(ctx: OperationContext, app: str) -> Any:

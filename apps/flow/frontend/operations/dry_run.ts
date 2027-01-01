@@ -45,7 +45,7 @@ export type TestOutcome =
   | 'unavailable'
   | 'not_reached';
 
-/** A datum an «Ask the assistant» step fixes, as «Try it» would fill it in. */
+/** A datum an «Ask the agent» step fixes, as «Try it» would fill it in. */
 export interface PinnedOut {
   tool: string;
   field: string;
@@ -68,7 +68,7 @@ export interface TestStepOut {
   errors: Record<string, string>;
   failed: ClauseOut[];
   seconds: number | null;
-  /** The data an «Ask the assistant» step fixes, tool by tool; absent or empty for any other step. */
+  /** The data an «Ask the agent» step fixes, tool by tool; absent or empty for any other step. */
   pinned?: PinnedOut[];
 }
 
