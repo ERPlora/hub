@@ -5,6 +5,7 @@ import datetime as dt
 
 from django.db import IntegrityError
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import PermissionDenied
 from live.operations import atomic, operation
@@ -58,26 +59,11 @@ def _apply_recipe(ctx: OperationContext, flow: Flow, recipe: recipes.Recipe, now
     permission=MANAGE,
     input=RecipeRefIn,
     output=RecipeEnabledOut,
-    ai={
-        "asks": {
-            "en": (
-                "turn on the recipe that fills a cancelled slot",
-                "activate the ready-made reminder automation",
-            ),
-            "es": (
-                "activa la receta de recordatorio de citas",
-                "enciende la receta que avisa cuando alguien cancela",
-            ),
-        },
-        "description": "Turn on a ready-made automation an app brings (`flow.recipe.list`). The first time it is "
-        "built and left on with exactly the permissions the recipe asks for; afterwards the one already built is "
-        "switched on as the owner left it. Say what it will do and what it may do before turning it on.",
-        "risk": "high",
-        # The first time, turning it on builds it: asked to create an automation, it is offered beside creating one.
-        "does": ("create",),
-        "preview": {"operation": "flow.recipe.get", "fields": ["summary", "grants"]},
-        "check": "flow.recipe.get",
-    },
+    confirm=Confirm(
+        risk="high",
+        check="flow.recipe.get",
+        preview={"operation": "flow.recipe.get", "fields": ["summary", "grants"]},
+    ),
 )
 def enable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
     """Turns on a ready-made automation an app brings. The first time it is built and left on with exactly the
@@ -116,22 +102,7 @@ def enable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
     permission=MANAGE,
     input=BuiltRecipeIn,
     output=FlowOut,
-    ai={
-        "asks": {
-            "en": (
-                "turn off the appointment reminder recipe",
-                "pause the ready-made cancellation recipe",
-            ),
-            "es": (
-                "apaga la receta del recordatorio de citas",
-                "desactiva la receta prefabricada de las cancelaciones",
-            ),
-        },
-        "description": "Turn off a ready-made automation an app brings: it is paused, never deleted; its permissions "
-        "and its history stay, and turning it on again leaves it as it was.",
-        "risk": "high",
-        "check": "flow.recipe.automation",
-    },
+    confirm=Confirm(risk="high", check="flow.recipe.automation"),
 )
 def disable_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
     """Turns off a ready-made automation built here from an app's recipe: it is paused, never deleted, and keeps its
@@ -148,23 +119,7 @@ def disable_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
     permission=MANAGE,
     input=BuiltRecipeIn,
     output=FlowOut,
-    ai={
-        "asks": {
-            "en": (
-                "put the reminder recipe back as its app brings it",
-                "restore the original version of the cancellation recipe",
-            ),
-            "es": (
-                "deja la receta del recordatorio como la trae su app",
-                "vuelve a la versión original de la receta de cancelaciones",
-            ),
-        },
-        "description": "Give a ready-made automation back the version its app brings today: its name, trigger, steps "
-        "and exactly the recipe's permissions replace the owner's changes; it stays on or paused as it is and keeps "
-        "its history. What the owner changed is lost.",
-        "risk": "high",
-        "check": ("flow.recipe.get", "flow.recipe.automation"),
-    },
+    confirm=Confirm(risk="high", check=("flow.recipe.get", "flow.recipe.automation")),
 )
 def restore_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
     """Gives a ready-made automation back the version its app brings today: its name, trigger, steps and exactly the
@@ -191,23 +146,7 @@ def restore_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
     permission=MANAGE,
     input=BuiltRecipeIn,
     output=FlowOut,
-    ai={
-        "asks": {
-            "en": (
-                "repair the old reminder recipe",
-                "fix the outdated cancellation recipe with its new conditions",
-            ),
-            "es": (
-                "arregla la receta del recordatorio de citas que se quedó vieja",
-                "pon al día la receta de cancelaciones con lo que corrigió su app",
-            ),
-        },
-        "description": "Repair a ready-made automation built from an older version that started in more cases than "
-        "its app meant: only the conditions on when it starts that its app added since are added; its name, steps, "
-        "permissions and switch stay. Nothing changes when there is nothing to repair.",
-        "risk": "normal",
-        "check": ("flow.recipe.get", "flow.recipe.automation"),
-    },
+    confirm=Confirm(check=("flow.recipe.get", "flow.recipe.automation")),
 )
 def repair_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
     """Repairs a ready-made automation built from an older version of its recipe with what its app added since. Only

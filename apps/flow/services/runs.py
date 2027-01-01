@@ -5,6 +5,7 @@ resumed from the step that failed (``flow.run.retry``)."""
 import uuid
 
 from django.utils import timezone, translation
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -46,13 +47,10 @@ def _parent_chain(actor: str) -> list[str]:
     permission=SYSTEM,
     input=ReactIn,
     output=ReactOut,
-    ai={
-        "description": "System only: the platform's reaction to every event of the outbox: starts the automations "
-        "that wait for it (once per automation and event) and runs their steps.",
-        "risk": "normal",
-    },
 )
 def react(ctx: OperationContext, data: ReactIn) -> dict:
+    """The platform's reaction to every event of the outbox: starts the automations that wait for it (once per
+    automation and event) and runs their steps."""
     now = timezone.now()
     started = skipped = 0
     key = str(data.event_id)
@@ -121,14 +119,10 @@ def _looped(flow: Flow, chain: list[str]) -> StepFailed | None:
     permission=SYSTEM,
     input=DueIn,
     output=DueOut,
-    ai={
-        "description": "System only, a scheduled task, run in the minute an automation's schedule or date comes "
-        "(flow.schedule.next_fire): starts once each automation whose schedule or date has come, and moves its "
-        "schedule on from now.",
-        "risk": "normal",
-    },
 )
 def fire_due(ctx: OperationContext, data: DueIn) -> dict:
+    """A scheduled task, run in the minute an automation's schedule or date comes (flow.schedule.next_fire): starts once
+    each automation whose schedule or date has come, and moves its schedule on from now."""
     now = timezone.now()
     due = (
         scheduled_flows()
@@ -158,14 +152,10 @@ def fire_due(ctx: OperationContext, data: DueIn) -> dict:
     permission=SYSTEM,
     input=DueIn,
     output=DueOut,
-    ai={
-        "description": "System only, a scheduled task, run in the minute a wait or a call's lease runs out "
-        "(flow.run.next_resume): the runs whose wait is over go on with their next step; those of a paused or deleted "
-        "automation are cancelled.",
-        "risk": "normal",
-    },
 )
 def resume_due(ctx: OperationContext, data: DueIn) -> dict:
+    """A scheduled task, run in the minute a wait or a call's lease runs out (flow.run.next_resume): the runs whose wait
+    is over go on with their next step; those of a paused or deleted automation are cancelled."""
     now = timezone.now()
     due = (
         FlowRun.objects.filter(status=FlowRun.Status.WAITING, resume_at__lte=now)
@@ -208,23 +198,7 @@ def resume_due(ctx: OperationContext, data: DueIn) -> dict:
     permission=MANAGE,
     input=RunIn,
     output=RunOut,
-    ai={
-        "asks": {
-            "en": (
-                "run the weekly review automation now",
-                "launch the reminders automation right away",
-            ),
-            "es": (
-                "ejecuta ya la automatización de la revisión semanal",
-                "lanza ahora mismo la automatización de los recordatorios",
-            ),
-        },
-        "description": "Run an automation now, for real, by its id or its name («run the weekly review now»), "
-        "with `input` as what its steps read. Only when it is on; to see what it would do without effects, "
-        "use `flow.flow.test`.",
-        "risk": "high",
-        "check": "flow.flow.detail",
-    },
+    confirm=Confirm(risk="high", check="flow.flow.detail"),
 )
 def run_now(ctx: OperationContext, data: RunIn) -> dict:
     """Runs an automation now, for real, by its id or its name, with input as what its steps read. Only when it is on;
@@ -257,23 +231,7 @@ def run_now(ctx: OperationContext, data: RunIn) -> dict:
     permission=MANAGE,
     input=RunRefIn,
     output=RunOut,
-    ai={
-        "asks": {
-            "en": (
-                "retry the failed run now that the permission is granted",
-                "resume the run that stopped with an error",
-            ),
-            "es": (
-                "vuelve a intentar la ejecución de anoche, ya he dado el permiso que faltaba",
-                "vuelve a lanzar desde el error la ejecución de ayer",
-            ),
-        },
-        "description": "Resume a run that stopped by an error at the step that failed, once its cause is fixed "
-        "(a permission granted, an app turned on, the other system back): the steps before it are not "
-        "repeated and it goes on with the steps it started with. Only within 7 days, with the automation on. "
-        "It does things for real.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def retry_run(ctx: OperationContext, data: RunRefIn) -> dict:
     """Resumes a run that stopped by an error at the step that failed, once its cause is fixed; the steps before it are
