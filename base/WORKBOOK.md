@@ -5857,7 +5857,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   le niega (`permissions.refused_outright`). Lo que hace una pantalla lo hace también el asistente: una operación con
   ruta o consulta viva y con un permiso que declara una app es herramienta sin escribir `ai=`, y el modelo lee su
   docstring; sin pantalla solo lo es la que lo dice con `AI(description=…, risk=…)`. Dejar fuera algo con pantalla pide
-  `ai=Hidden(reason=…)`, con un motivo de `live.hidden.REASONS`: secreto, dato de salud, tarea del sistema o puerta
+  `not_for_models="<motivo>"` (o `ai=Hidden(reason=…)`, la forma de antes), con un motivo de `live.hidden.REASONS`: secreto, dato de salud, tarea del sistema o puerta
   pública sin sesión, vacía el negocio o documento de identidad; lleva su `risk`, que Automatizaciones respeta. Lo exige
   `base/tests/test_assistant_open_by_default.py`; las que aún se ocultan sin motivo (`ai=INTERNAL`, «Not an assistant
   tool», «System only» o un permiso que ninguna app declara) están, por app, en
@@ -5971,7 +5971,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `test_every_currency_a_write_names_beside_its_amount_is_marked_but_the_known_ones` (`UNMARKED_CURRENCIES`, que
   solo baja: un texto llamado `currency` o `<x>_currency`, o cuya descripción dice ISO 4217, junto a un importe
   marcado de una escritura, sin la marca; hoy vacío) y `test_a_currency_is_marked_only_on_a_text`; la vista previa de una
-  escritura peligrosa (BASE-F98, `preview`: su `ai=` lleva `"preview": {"operation": "<una query de su app>",
+  escritura peligrosa (BASE-F98: su `confirm` lleva `preview={"operation": "<una query de su app>",
   "fields": [<datos de su respuesta>]}`; el turno la corre como la persona, `_run` con su `ctx`, con los datos de la
   escritura que su entrada toma, antes de la tarjeta; quita los vacíos y los `None`, lo que la lectura oculta; si no
   se puede leer, su error es el de la escritura y no sale tarjeta; `base.E005` comprueba al arrancar que es una
@@ -6010,7 +6010,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase
   del modelo (`summary`) y, debajo, los datos que se mandan de verdad, con las palabras de su operación
   (`base.operation.words`, `base/operation_words.py`: etiqueta, importe, opciones, secreto y la lectura que nombra un
-  registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app;
+  registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara (`confirm`), sin nada escrito por app;
   y, en `answer`, qué números de su respuesta son un importe o un día de la semana, con los que `assistant-answer.ts` le
   da al modelo lo que lee: el importe en su moneda y cada fecha con su día, que no calcula él) y con los nombres que leen esas
   lecturas, como la persona (`assistant-card-words.ts`): las pide todas a `base.operation.name`, que corre en el
@@ -6019,11 +6019,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   el que nombra lo mismo por su identificador.
   Antes de la tarjeta, la página pregunta a `base.operation.check` (`assistant-check.ts`,
   `base/services/operation_check.py`) con los mismos datos que mandaría: valida la entrada de la escritura y corre las
-  lecturas que declara en `ai={"check": …}`, como la persona. Un rechazo no saca tarjeta y lo oye el modelo; el de
-  permiso deja además su recibo, salvo que la escritura declare en `ai={"approved_as": …}` la que hace lo mismo con la
+  lecturas que declara en `confirm=Confirm(check=…)`, como la persona. Un rechazo no saca tarjeta y lo oye el modelo; el de
+  permiso deja además su recibo, salvo que la escritura declare en `confirm=Confirm(approved_as=…)` la que hace lo mismo con la
   aprobación de un responsable, que es la que el modelo propone entonces. Quien necesita esa aprobación para la propia
   escritura recibe su tarjeta. No se pregunta por una escritura repetida tras perderse su respuesta (la misma clave de
   intento): la contesta el servidor con lo que ya hizo. Si la pregunta no llega, sale la tarjeta y decide la escritura.
+  Lo que se resuelve antes del sí tiene su sitio en la operación, `@operation(confirm=Confirm(…))` (`live.confirm`):
+  `risk`, `check`, `preview`, `approved_as`, `summary`, `items`, `in_person` y `yes_permission`. Todo el Hub lo lee de
+  `Operation.confirmation`, que toma `confirm=` y, en las operaciones que aún no lo llevan, las mismas claves de `ai=`;
+  en los dos sitios a la vez no arranca. `ai=` es opcional y solo dice algo al modelo
+  (`base/tests/test_operation_confirm.py`).
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
   librería da en `PageCall.files`, y solo va a la API. Una respuesta que trae un fichero entero (`filename`,
@@ -6162,9 +6167,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - **La ayuda de un módulo** (BASE-F115): `base.help.get` (query, `base.view_home`, `ai=AI(…)`, en
   `base/queries/app_help.py`; su ruta, `GET /api/help`, en `base/api_help.py`, que monta `config/api.py`) lee la parte
   del cliente del WORKBOOK del módulo con `base/workbook_help.py`. Con `flow`, el id
-  de una tarea, devuelve esa sola, sin las pantallas y con las herramientas del asistente que la hacen (`tools`): las que
-  cita la columna «Flujos» de las tablas de servicios (`base/workbook_operations.py`, la misma lectura que usa la QA) y
-  tiene la persona; una que la ayuda no publica o que su rol no hace es `base.help_task_missing`. Con `offset` deja fuera los
+  de una tarea, devuelve esa sola, sin las pantallas y con las operaciones que la hacen (`tools`): las que citan la
+  columna «Flujos» de las tablas de servicios y la clave «Operaciones» del flujo (`base/workbook_tasks.py`), de las que
+  tienen pantalla y puede usar la persona (`base/usable_operations.py`, lo mismo que encuentra `base.operation.find`),
+  diga lo que diga su `ai=`; una que la ayuda no publica o que su rol no hace es `base.help_task_missing`. Con `offset` deja fuera los
   primeros flujos, para que el asistente siga leyendo donde se cortó una respuesta que no le cabía de una vez, y las
   pantallas, que llegaron en la primera página: repetidas en cada una, las de base no dejaban sitio a un flujo largo y la
   lectura no seguía; la ventana de ayuda no lo manda. Un módulo tiene la ayuda

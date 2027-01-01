@@ -39,8 +39,8 @@ def check_operation(ctx: OperationContext, data: OperationCheckIn) -> dict:
 
 def approved_as(op: Operation) -> str | None:
     """The write that does the same as ``op`` with a manager's approval, as its app declares it
-    (``ai={"approved_as": "<app>.<entity>.<a command>"}``)."""
-    return op.ai.get("approved_as") if isinstance(op.ai, dict) else None
+    (``confirm=Confirm(approved_as="<app>.<entity>.<a command>")``)."""
+    return op.confirmation.approved_as
 
 
 def _approved_as(ctx: OperationContext, op: Operation, outcome: str) -> str | None:
