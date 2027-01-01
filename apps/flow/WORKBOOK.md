@@ -993,8 +993,8 @@ Pasos:
 3. La lista enseña solo los nombres. Para usar uno, en un valor del paso pulsa **Insertar un dato** y elige
    «Secreto «STRIPE_KEY»» en **Secretos**.
 4. Para borrarlo, pulsa su **×** y confirma «¿Borrar STRIPE_KEY?» con **Sí, borrarlo** o **Conservarlo**.
-Entra: el nombre y el valor de cada secreto, tecleados en esta pantalla. El asistente no guarda secretos: un
-valor dicho en una conversación ya habría salido al historial. Si le dictas una clave para una llamada, tampoco la
+Entra: el nombre y el valor de cada secreto, tecleados en esta pantalla. El asistente no guarda ni borra secretos: un
+valor dicho en una conversación ya habría salido al historial, y pedido, da el enlace a **Automatizaciones**. Si le dictas una clave para una llamada, tampoco la
 escribe en el paso, donde la leería quien abra la automatización: te pide que la guardes aquí y la pone por su
 nombre (`Bearer {{secret.NOMBRE}}`), o te pregunta cuál de los secretos guardados usar.
 Sale: el secreto sellado con la clave del servidor (`flow.secret.saved`, `flow.secret.deleted`). Su valor
@@ -1486,7 +1486,7 @@ FLOW-F38
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de quien
-habla) y la API, con las mismas reglas y los mismos permisos, salvo guardar un secreto, que el asistente no
+habla) y la API, con las mismas reglas y los mismos permisos, salvo guardar y borrar un secreto, que el asistente no
 hace (su valor se teclea en la pantalla), y lo que hace solo la plataforma, que nadie pide. Una automatización
 se nombra por su id o por su nombre (o parte de él); si un nombre vale para varias, se dice cuáles
 (`flow.ambiguous_flow`).
@@ -1546,7 +1546,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Sigue las ejecuciones cuya espera terminó | solo la plataforma | F23 | `flow.run.resume_due` |
 | Reanuda una ejecución parada por un error en el paso que falló | gestionar | F24 | `flow.run.retry` |
 | Guarda (o cambia) un secreto, sellado | gestionar (nunca el asistente) | F26 | `flow.secret.set` |
-| Borra un secreto | gestionar | F26 | `flow.secret.delete` |
+| Borra un secreto | gestionar (nunca el asistente) | F26 | `flow.secret.delete` |
 | Hace, por detrás, la llamada de una ejecución que la espera | solo la plataforma | — | `flow.run.call` |
 | Toma la llamada de una ejecución para hacerla | solo la plataforma | — | `flow.run.claim_call` |
 | Apunta cómo acabó la llamada y sigue la ejecución | solo la plataforma | — | `flow.run.record_call` |

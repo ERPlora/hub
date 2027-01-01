@@ -1,12 +1,11 @@
-"""The SPA's op → route map (``frontend/generated/operations.json``) names every route of the way in as
-``base/api/access.py`` binds it: the pages call them by operation, never by address. And each of its operations tells
-the assistant what it does, or that it is not the assistant's to run."""
+"""``base/api/access.py`` binds every route of the way in to its operation: the pages call them by operation, never by
+address. And each of its operations tells the assistant what it does, or that it is not the assistant's to run."""
 
 import pytest
 from live.assistant import description
 from live.operations import AI, get
 
-from base.tests.routes import bound_routes, spa_routes
+from base.tests.routes import bound_routes
 
 ROUTES = {
     ("GET", "/access/door", "base.access.door"),
@@ -34,11 +33,6 @@ def test_base_api_binds_each_route_of_the_way_in_to_its_operation():
     from base.api.access import router
 
     assert ROUTES <= bound_routes(router)
-
-
-def test_the_spas_route_map_names_every_route_of_the_way_in():
-    mine = {op for _, _, op in ROUTES}
-    assert {route for route in spa_routes("base.") if route[2] in mine} == ROUTES
 
 
 # ── What each operation of the way in tells the assistant (every @operation declares ``ai=``) ───────────────

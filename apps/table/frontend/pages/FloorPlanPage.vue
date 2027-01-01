@@ -23,6 +23,7 @@ import type { TableCheckOut, TableOut } from '../operations/floor';
 import type { SettingsOut } from '../operations/settings';
 import type { ZoneOut } from '../operations/zones';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const sections = useAppTabs('table');
 
@@ -96,7 +97,7 @@ watch(drift, (now, before) => {
 });
 const blocked = computed(() => blockingError(zonesLive.error.value ?? plan.error.value));
 const loading = computed(() => zonesLive.pending.value || (zones.value.length > 0 && plan.pending.value));
-const loadFailed = computed(() => !blocked.value && (zonesLive.status.value === 'error' || plan.status.value === 'error'));
+const loadFailed = computed(() => !blocked.value && (readFailed(zonesLive.status.value, zonesLive.error.value, zonesLive.data.value !== undefined) || readFailed(plan.status.value, plan.error.value, plan.complete.value)));
 
 const failure = ref('');
 const pick = ref<Pick | null>(null);

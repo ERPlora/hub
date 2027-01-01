@@ -8,8 +8,9 @@ import { IonSpinner } from '@ionic/vue';
 
 import { useClock } from '../composables/useClock';
 import { formatTime } from '../lib/time';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
-const { data, status } = useLive('attendance.presence.list', { limit: 100 });
+const { data, status, error } = useLive('attendance.presence.list', { limit: 100 });
 const clock = useClock();
 </script>
 
@@ -27,7 +28,7 @@ const clock = useClock();
       >{{ $t('attendance.presence.count', { n: data.total }, data.total) }}</span>
     </header>
     <p
-      v-if="status === 'error' && !data"
+      v-if="readFailed(status, error, data !== undefined) && !data"
       class="attendance-presence__state attendance-presence__state--error"
       role="alert"
       data-testid="attendance-presence-error"

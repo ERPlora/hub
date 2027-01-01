@@ -16,19 +16,20 @@ import { ADD_APPS, MY_APPS } from '../lib/apps';
 import { useBaseI18n } from '../lib/i18n';
 import { useMayBuy } from '../lib/plan-link';
 import type { AppRow } from '../operations/apps';
+import { readFailed } from '../lib/live-read';
 
 const { t } = useBaseI18n();
 const route = useRoute();
 const router = useRouter();
 const buyer = useMayBuy();
 
-const { data, status, refresh } = useLive('base.app.list', {});
+const { data, status, refresh, error } = useLive('base.app.list', {});
 
 /** The app whose screen the address names: its own route, the first that matches it. */
 const appId = computed(() => router.resolve(route.fullPath).meta.app);
 const row = computed<AppRow | undefined>(() => data.value?.apps.find((app) => app.id === appId.value));
 const storeUrl = computed(() => data.value?.store_url ?? '');
-const failed = computed(() => status.value === 'error' && data.value === undefined);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && data.value === undefined);
 const checking = computed(() => data.value === undefined && !failed.value);
 const mayBuy = computed(() => buyer.value && storeUrl.value !== '');
 const title = computed(() => row.value?.name ?? t('base.appsPage.title'));

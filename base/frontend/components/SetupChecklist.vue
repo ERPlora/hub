@@ -16,6 +16,7 @@ import { useAssistant } from '@erplora/ui/components';
 import { checklistView, MAX_VISIBLE_ROWS, PHONE_MAX_VISIBLE_ROWS } from '../lib/home';
 import { useBaseI18n } from '../lib/i18n';
 import '../home.css';
+import { readFailed } from '../lib/live-read';
 
 /** What the «My apps» card above already offers. */
 const ALREADY_ON_SCREEN = ['base.apps'];
@@ -25,7 +26,7 @@ const router = useRouter();
 const phone = useNarrowPage();
 const expanded = ref(false);
 const assistant = useAssistant();
-const { data, status, refresh } = useLive('base.setup.status', {});
+const { data, status, refresh, error } = useLive('base.setup.status', {});
 
 const view = computed(() =>
   checklistView(data.value, {
@@ -34,8 +35,8 @@ const view = computed(() =>
     alreadyOnScreen: ALREADY_ON_SCREEN,
   }),
 );
-const loading = computed(() => data.value === undefined && status.value !== 'error');
-const failed = computed(() => data.value === undefined && status.value === 'error');
+const loading = computed(() => data.value === undefined && !readFailed(status.value, error.value, data.value !== undefined));
+const failed = computed(() => data.value === undefined && readFailed(status.value, error.value, data.value !== undefined));
 
 /** A route the router has: one that falls on the 404 offers nothing. */
 const reachable = (route: string) => route !== '' && router.resolve(route).name !== 'not-found';

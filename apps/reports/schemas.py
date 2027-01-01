@@ -15,7 +15,7 @@ from pydantic_core import PydanticCustomError, ValidationError
 from apps.reports import sources
 from apps.reports.sources import PAGING
 from base.attempt_key import AttemptIn
-from base.schemas.assistant import A_HANDED_FILE, ReadOn, held_in, names
+from base.schemas.assistant import A_HANDED_FILE, ReadOn, SYSTEM_DATUM, held_in, names
 from base.who_acted import PersonName
 
 PeriodKey = Literal[
@@ -58,8 +58,8 @@ class SourceIn(Schema):
     """A source by its key, with the filters of its list (those its list takes, checked as it checks them): one of
     Reports' own sources, or any list of an app by the name of its read."""
 
-    key: str = Field(max_length=100)
-    params: dict[str, Any] = Field(default_factory=dict)
+    key: str = Field(title=gettext_noop("List"), max_length=100)
+    params: dict[str, Any] = Field(title=gettext_noop("Filters"), default_factory=dict)
 
     @field_validator("key")
     @classmethod
@@ -92,7 +92,7 @@ class ReportSourceIn(SourceIn):
     """The data a notebook is opened with: a list and its filters, with those filters as the list showed them, and the
     list's name as its screen gives it."""
 
-    shown: list[Shown] = Field(
+    shown: list[Shown] = Field(json_schema_extra=SYSTEM_DATUM,
         default_factory=list,
         max_length=MAX_SHOWN,
         description="Each filter as the list showed it to the person («Card», «Total: 10 – 50»), for the notebook's "
@@ -138,7 +138,7 @@ class BlockAskIn(Schema):
     """A block asked of the notebook in words: what it answers and the data it reads. The Hub writes how it is
     calculated."""
 
-    block_id: UUID | None = Field(None, description="The block to change; leave it out for a new block.")
+    block_id: UUID | None = Field(None, title=gettext_noop("Block"), description="The block to change; leave it out for a new block.")
     request: Request = Field(
         description="What the block answers, in the person's words and language, as its title, without naming a period "
         "(the report's sets it); for a change, only the change asked."
@@ -156,18 +156,18 @@ class ForCallIn(Schema):
     """The chat's call for a block, as the page that answers it hands it over: the ``continuation`` of the chat's turn
     that asked for it and the call's id, for its calculation to count in the message the chat already spent."""
 
-    continuation: str = Field(min_length=1, max_length=4096)
-    call_id: str = Field(min_length=1, max_length=256)
+    continuation: str = Field(json_schema_extra=SYSTEM_DATUM, min_length=1, max_length=4096)
+    call_id: str = Field(json_schema_extra=SYSTEM_DATUM, min_length=1, max_length=256)
 
 
 class BlockRunIn(BlockAskIn):
     report_id: UUID
     again: bool = Field(
-        False,
+        False, title=gettext_noop("Calculated again"),
         description="The block asked again because its own calculation failed: its code is written anew from its "
         "request and its data, never changed from the code that failed.",
     )
-    for_call: ForCallIn | None = Field(None, description="The chat's call the block is asked from; none from elsewhere.")
+    for_call: ForCallIn | None = Field(None, json_schema_extra=SYSTEM_DATUM, description="The chat's call the block is asked from; none from elsewhere.")
 
 
 class BlockKeptIn(Schema):

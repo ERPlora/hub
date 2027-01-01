@@ -13,6 +13,7 @@ import { useBaseI18n } from '../lib/i18n';
 import { roleKey } from '../lib/people';
 import type { PersonDetail } from '../operations/people';
 import '../settings.css';
+import { readFailed } from '../lib/live-read';
 
 const props = defineProps<{ person: PersonDetail }>();
 
@@ -28,12 +29,12 @@ const REFUSALS: Readonly<Record<string, string>> = Object.freeze({
 
 const { t } = useBaseI18n();
 const router = useRouter();
-const { data, status, refresh } = useLive('base.role.list', {});
+const { data, status, refresh, error: readError } = useLive('base.role.list', {});
 const assign = useCommand('base.role.assign');
 
 const own = computed(() => (data.value?.roles ?? []).filter((role) => role.origin === 'own'));
-const loading = computed(() => data.value === undefined && status.value !== 'error');
-const failed = computed(() => data.value === undefined && status.value === 'error');
+const loading = computed(() => data.value === undefined && !readFailed(status.value, readError.value, data.value !== undefined));
+const failed = computed(() => data.value === undefined && readFailed(status.value, readError.value, data.value !== undefined));
 const current = computed(() => props.person.business_role ?? props.person.role);
 const invitation = computed(() => t('base.person.role.invitation', { role: t(roleKey(props.person.role)) }));
 const currentLabel = computed(

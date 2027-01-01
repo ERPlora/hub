@@ -10,9 +10,10 @@ import { computed } from 'vue';
 
 import { useBusinessMoney } from '../lib/money';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const { locale } = useCustomerI18n();
-const { data, status } = useLive('customer.customer.stats', {});
+const { data, status, error } = useLive('customer.customer.stats', {});
 const money = useBusinessMoney();
 
 const loading = computed(() => data.value === undefined);
@@ -39,7 +40,7 @@ const figures = computed(() => {
     :aria-busy="loading ? 'true' : 'false'"
   >
     <p
-      v-if="status === 'error' && !data"
+      v-if="readFailed(status, error, data !== undefined) && !data"
       class="customer-stats__error"
       data-testid="customer-stats-error"
       role="alert"

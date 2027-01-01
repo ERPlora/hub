@@ -11,12 +11,13 @@ import AgentLevel from '../components/AgentLevel.vue';
 import AgentMissing from '../components/AgentMissing.vue';
 import AgentProhibitions from '../components/AgentProhibitions.vue';
 import AgentQuota from '../components/AgentQuota.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
-const { data: plan, status, refresh } = useLive('agent.plan.get', {});
+const { data: plan, status, refresh, error } = useLive('agent.plan.get', {});
 
 // Another level changes what is left: the month is read again.
 const month = ref(0);
-const failed = computed(() => status.value === 'error' && !plan.value);
+const failed = computed(() => readFailed(status.value, error.value, plan.value !== undefined) && !plan.value);
 </script>
 
 <template>

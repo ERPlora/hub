@@ -16,6 +16,7 @@ import type { DraftOut, DraftSentOut } from '../operations/drafts';
 import EmailComposer from './EmailComposer.vue';
 import PaneTop from './PaneTop.vue';
 import ScheduledMessage from './ScheduledMessage.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const TESTID = 'email-inbox-compose';
 
@@ -56,9 +57,9 @@ const composer = useTemplateRef<InstanceType<typeof EmailComposer>>('composer');
 
 /** The draft it opened on, followed: one scheduled shows as it is; before it is known, nothing is written in it. */
 const kept = props.draftId ? useLive('email_inbox.draft.get', { id: props.draftId }) : null;
-const known = computed(() => !kept || kept.data.value !== undefined || kept.status.value === 'error');
+const known = computed(() => !kept || kept.data.value !== undefined || readFailed(kept.status.value, kept.error.value, kept.data.value !== undefined));
 const later = computed(() => {
-  const draft = kept?.status.value === 'error' ? null : kept?.data.value;
+  const draft = kept && readFailed(kept.status.value, kept.error.value, kept.data.value !== undefined) ? null : kept?.data.value;
   return draft && (draft.status === 'scheduled' || draft.status === 'failed') ? draft : null;
 });
 const scheduling = useScheduledSend(() => props.zone);

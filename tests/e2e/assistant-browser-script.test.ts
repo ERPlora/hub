@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { parseFrames } from './assistant-battery';
-import { roundOf } from './assistant-browser-script';
+import { heardIn, roundOf, type Turn } from './assistant-browser-script';
 
 describe('roundOf', () => {
   it('streams the calls of a round, each with its id, and asks the page to go on', () => {
@@ -23,5 +23,22 @@ describe('roundOf', () => {
     const frames = parseFrames(roundOf([], 'Listo.', 'r2'));
     expect(frames[0]).toEqual({ type: 'text', text: 'Listo.' });
     expect(frames[1]).toMatchObject({ type: 'done', append: [{ role: 'assistant', content: 'Listo.' }], pending: [], continuation: null });
+  });
+});
+
+describe('heardIn', () => {
+  const turn = (messages: Turn['messages']): Turn => ({ messages, index: '', instructions: '', page_tools: [] });
+
+  it('gives what the tools answered the model in the round asked for, parsed, and nothing the person or the model said', () => {
+    const seen = [
+      turn([{ role: 'user', content: 'Borra la cuenta' }]),
+      turn([
+        { role: 'user', content: 'Borra la cuenta' },
+        { role: 'assistant', content: '' },
+        { role: 'tool', content: '{"error":{"code":"permission_denied"},"card_shown":false}' },
+      ]),
+    ];
+    expect(heardIn(seen, 1)).toEqual([{ error: { code: 'permission_denied' }, card_shown: false }]);
+    expect(heardIn(seen, 0)).toEqual([]);
   });
 });

@@ -12,7 +12,7 @@ from live.ninja import ensure_api_parity
 from apps.chat.api import router
 from apps.chat.models import Conversation, Settings
 from apps.email_inbox.tests.conftest import make_user
-from base.tests.routes import bound_routes, published_routes, spa_routes
+from base.tests.routes import bound_routes, published_routes
 from base.tests.test_spa import csp_directives
 from config.api import api
 
@@ -69,8 +69,8 @@ def test_the_api_keeps_parity():
     assert ensure_api_parity(api) == []
 
 
-def test_openapi_matches_the_spa_route_map(client):
-    assert published_routes(client, "chat.", HOST) == spa_routes("chat.") == ROUTES
+def test_the_openapi_publishes_every_route(client):
+    assert published_routes(client, "chat.", HOST) == ROUTES
 
 
 def test_the_owner_closes_the_chat_over_http(owner_client):

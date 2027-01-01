@@ -13,6 +13,7 @@ import { formatValue } from '../lib/home-panels';
 import { useBaseI18n } from '../lib/i18n';
 import { useBusinessMoney } from '../lib/money';
 import { useBusinessZone } from '../lib/zone';
+import { readFailed } from '../lib/live-read';
 
 /**
  * The fields «Activity» reads of a row of `sale.sale.list`. base is the platform and requires no module, so it keeps
@@ -47,8 +48,8 @@ const sales = salesOn
 const rows = computed<ActivitySale[]>(() => sales?.data.value?.rows ?? []);
 /** The methods of the sales on screen, once each and sorted: what the method filter offers. */
 const methods = computed(() => [...new Set(rows.value.flatMap((row) => row.payment_methods ?? []))].sort());
-const loading = computed(() => !!sales && sales.data.value === undefined && sales.status.value !== 'error');
-const failed = computed(() => sales?.status.value === 'error');
+const loading = computed(() => !!sales && sales.data.value === undefined && !readFailed(sales.status.value, sales.error.value, sales.data.value !== undefined));
+const failed = computed(() => !!sales && readFailed(sales.status.value, sales.error.value, sales.data.value !== undefined));
 
 const columns = computed(() => [
   {

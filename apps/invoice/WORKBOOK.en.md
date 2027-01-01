@@ -117,10 +117,11 @@ sales (the ones they charged and the ones attributed to them) and what rectifies
 the owner and the administrator see everyone's.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:ea720a5d9734 -->
+<!-- from WORKBOOK.md sha256:662b80f51208 -->
 Menu **Invoicing → Invoices**. Table paginated 50 at a time with "Number", "Customer", "Total", "Status", "Date" and
 "Type"; every column sorts. On a narrow screen, what does not fit shows when the row is opened (the type, the date and
-the customer go first, and last the status and the total; on a phone the number stays). An issued one that has not been paid and whose due date has passed says "Overdue" instead of "Issued".
+the customer go first, and last the status and the total; on a phone the number stays, whole on one line: if the row's
+buttons leave it no room, they go into "⋮"). An issued one that has not been paid and whose due date has passed says "Overdue" instead of "Issued".
 **Download**, on the table's toolbar, saves the list as it is filtered in Excel, PDF or CSV; for whoever sees everyone's
 invoices, the Excel is the accountant's (INVOICE-F24).
 Search box "Search invoices…" (number, name or tax ID of the customer) and filters for "Status" ("Issued", which are

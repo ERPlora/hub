@@ -48,6 +48,7 @@ import { fileUrl } from '../lib/file-url';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { FileItem } from '../operations/files';
 import { useBusinessZone } from '../lib/zone';
+import { readFailed } from '../lib/live-read';
 
 /** A file or a folder of the open folder, as the actions take it. */
 interface Entry {
@@ -79,7 +80,7 @@ const remove = useCommand('base.file.delete');
 const listing = computed(() =>
   data.value && data.value.folder === folder.value && (data.value.app ?? '') === shownBy.value ? data.value : undefined,
 );
-const failed = computed(() => status.value === 'error');
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined));
 const loading = computed(() => !listing.value && !failed.value);
 const can = computed(() => listing.value?.can ?? { upload: false, delete: false });
 const canMove = computed(() => can.value.upload && can.value.delete);

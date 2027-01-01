@@ -7,7 +7,7 @@ from django.utils import translation
 from ninja import Schema
 from pydantic import ValidationError
 
-from base.weekdays import IsoWeekday, Weekday, iso_weekdays, weekday_name, weekdays
+from base.weekdays import IsoWeekday, Weekday, iso_weekdays, numbering, weekday_name, weekdays
 
 SPANISH = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
 ENGLISH = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -68,3 +68,15 @@ def test_a_schema_declares_an_iso_day_as_the_closed_list_of_one_to_seven():
     for wrong in (0, 8):
         with pytest.raises(ValidationError):
             IsoDay(day=wrong)
+
+
+def test_a_day_says_which_one_each_number_is_unless_its_datum_says_it_itself():
+    assert Day.model_json_schema()["properties"]["day"]["description"] == "0 = Monday … 6 = Sunday."
+    assert IsoDay.model_json_schema()["properties"]["day"]["description"] == "1 = Monday … 7 = Sunday."
+
+
+def test_a_schema_says_how_it_numbers_the_days_and_any_other_list_does_not():
+    assert numbering(Day.model_json_schema()["properties"]["day"]) == "weekday"
+    assert numbering(IsoDay.model_json_schema()["properties"]["day"]) == "iso_weekday"
+    assert numbering({"enum": [0, 1, 2]}) is None
+    assert numbering({"type": "integer"}) is None

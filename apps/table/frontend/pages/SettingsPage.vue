@@ -15,6 +15,7 @@ import PageNotices from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
 import type { SettingsOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('table');
 
@@ -67,7 +68,7 @@ function toForm(settings: SettingsOut): Form {
         :error="error"
       />
       <InlineFeedback
-        v-if="status === 'error' && error && error.code !== 'app_inactive' && error.code !== 'permission_denied'"
+        v-if="readFailed(status, error, data !== undefined) && error && error.code !== 'app_inactive' && error.code !== 'permission_denied'"
         tone="danger"
         data-testid="table-settings-load-error"
         :heading="$t('table.settings.loadError')"

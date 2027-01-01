@@ -12,8 +12,9 @@ import { type Component, computed, reactive } from 'vue';
 
 import type { SystemCardDef } from '../operations/home';
 import { appComponent, loadedComponent } from '../lib/app-components';
+import { readFailed } from '../lib/live-read';
 
-const { data, status } = useLive('base.system.cards', {});
+const { data, status, error: readError } = useLive('base.system.cards', {});
 
 /** Each card's component, made once per card and component; `null`: its app has no such component. */
 const made = new Map<string, Component | null>();
@@ -37,7 +38,7 @@ function componentOf(card: SystemCardDef): Component | null {
 }
 
 const cards = computed(() =>
-  status.value === 'error'
+  readFailed(status.value, readError.value, data.value !== undefined)
     ? []
     : (data.value?.cards ?? []).flatMap((card) => {
         const component = componentOf(card);

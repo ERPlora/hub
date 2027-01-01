@@ -20,6 +20,7 @@ import { invalidMarks, refusal } from '../lib/refusal';
 import type { IssuerIn, IssuerOut } from '../operations/issuer';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('invoice');
 
@@ -69,7 +70,7 @@ const { form, fieldErrors } = settings;
 const footer = { ...settings, showsError: computed(() => settings.showsError.value && !Object.keys(fieldErrors.value).length) };
 
 const blocked = computed(() => blockingError(error.value));
-const loadError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message ?? '' : null));
+const loadError = computed(() => (readFailed(status.value, error.value, issuer.value !== undefined) && !blocked.value ? error.value?.message ?? '' : null));
 </script>
 
 <template>

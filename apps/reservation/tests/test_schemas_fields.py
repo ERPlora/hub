@@ -12,8 +12,8 @@ from apps.reservation.schemas.fields import (
     PageIn,
     Reaction,
     Said,
-    Weekday,
 )
+from base.weekdays import Weekday
 
 from .conftest import errors
 
