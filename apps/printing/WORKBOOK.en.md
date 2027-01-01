@@ -260,7 +260,7 @@ changes?" when something typed or chosen has not been saved: "Keep editing" keep
 the window without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:bfaee8a30c85 -->
+<!-- from WORKBOOK.md sha256:abd385f4a443 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -290,7 +290,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F24 | The business's logo comes out on the receipt, the bill and the invoice | common | done |
 | PRINTING-F25 | Switch to automatic a network printer straight out of the box | common | done |
 | PRINTING-F26 | Leave the bill and the receipt to the main till | common | done |
-| PRINTING-F27 | Set up a WiFi printer straight out of the box | common | partial — yet to be tried with a printer as it is since version 1.1.42 of the app, the manual way too |
+| PRINTING-F27 | Set up a WiFi printer straight out of the box | common | partial — yet to be tried with a printer: a wrong WiFi password, the photo of its sheet, other units and another family |
 | PRINTING-F28 | Set up an Epson WiFi printer straight out of the box | common | not done — done following Epson's documentation, yet to be tried with a printer |
 
 ### PRINTING-F01 See how printing is going
@@ -1032,12 +1032,16 @@ Involved: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10, 
 SALE-F21, SALE-F29
 
 ### PRINTING-F27 Set up a WiFi printer straight out of the box
-<!-- from WORKBOOK.md sha256:06d2c05f4523 -->
+<!-- from WORKBOOK.md sha256:1570257c59b9 -->
 Status: partial — the ERPlora app for Android, since version 1.1.42, and the "Set up my network printer" window do
-every step, the manual way with "Enter my printer's details" and "Fill in from a photo" too. With a printer at hand,
-these have yet to be tried: the automatic way as it is since that version (the try with a printer was on an earlier
-version), the manual way with a unit that comes with another network, another key or another address, the photo of its
-sheet, a printer of another family and a WiFi key that is wrong or has symbols (hub#3590, ERPlora/app#123)
+every step, the manual way with "Enter my printer's details" and "Fill in from a photo" too. Tried with the printer on
+a tablet with Android 17 and app 1.1.44: the automatic way with the printer giving out its factory network, as the
+button steps leave it; turning down Android's question and trying again; the manual way with a printer's network of
+another name and with a password; the printer the business already had, and a WiFi password with symbols, which the
+printer keeps as it is. With a printer at
+hand, these have yet to be tried: a wrong WiFi password, which leaves it with no network until the button steps are
+repeated; the photo of a real configuration sheet; that the address its network hands out is the printer's on other
+units too, and a printer of another family (ERPlora/app#123)
 Actor: administrator, manager
 Screen: Printers ("Search printers" and "Set up my network printer" windows; only inside the ERPlora app for
 Android 10 or later)
@@ -1100,11 +1104,13 @@ If it fails:
   app can set up." and "Give it the WiFi with its maker's program and then find it with “Search printers”.";
 - if the printer then does not show up on the business's WiFi, "The printer did not show up on the business's WiFi."
   and "Check the password and that the network is not WPA3 only, and tap “Set up” again. The printer may no longer
-  give out its network: if the tablet does not find it, repeat the button steps.";
+  give out its network: if the tablet does not find it, repeat the button steps."; it is the same notice if the order to
+  restart it does not reach it, because the app does not need an answer to that order: the printer keeps giving
+  out its network and tapping "Set up" again repeats it all;
 - without permission for the local network or with the app not linked to the business, the same notices as in "Search
   printers";
-- any other failure of the app, also if the tablet reaches the printer's network but cannot give it the WiFi or
-  restart it, "This device could not talk to the printer.", as when setting up a cable printer.
+- any other failure of the app, also if the tablet reaches the printer's network but cannot give it the WiFi, "This
+  device could not talk to the printer.", as when setting up a cable printer.
 If the business already had a printer at its new address: "The printer is ready: the business already had it at
 192.168.100.175.", without opening "New printer". In a browser "Set up my network printer" does not show; with an app
 that cannot set up this brand, or on an Android earlier than 10, "Iggual WiFi" does not show in "Brand".
