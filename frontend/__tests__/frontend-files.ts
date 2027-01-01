@@ -24,3 +24,7 @@ export function frontendFiles(): string[] {
     .map((file) => relative(HUB_DIR, file))
     .sort();
 }
+
+/** The scripts and the components of those frontends (`.ts`, `.vue`), without tests, type declarations or test helpers. */
+export const frontendSources = (): string[] =>
+  frontendFiles().filter((file) => /\.(?:ts|vue)$/.test(file) && !/\.(?:test|spec|d)\.ts$|__tests__/.test(file));

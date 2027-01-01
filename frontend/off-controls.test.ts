@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { SOURCES } from './__tests__/form-modal-field-names';
-import { frontendFiles, HUB_DIR } from './__tests__/frontend-files';
+import { frontendSources, HUB_DIR } from './__tests__/frontend-files';
 import { offActions, offChoices } from './__tests__/off-controls';
 
 const PERMISSION = 'whoever may not change it reads it as it is: every control of the screen is off for them alike';
@@ -78,7 +78,7 @@ const OFF_WITH_ITS_REASON: Record<string, string> = {
   'base/frontend/lib/apps-table.ts#waitsForAnother(state, row) · waitsForAnother: state.pending !== null && state.pending !== app.id': RUNNING,
 };
 
-const scripts = frontendFiles().filter((file) => /\.(?:ts|vue)$/.test(file) && !/\.(?:test|spec|d)\.ts$|__tests__/.test(file));
+const scripts = frontendSources();
 const found = [
   ...[...SOURCES.keys()].flatMap((file) => offChoices(file, (path) => SOURCES.get(path))),
   ...scripts.flatMap((file) => offActions(file, readFileSync(join(HUB_DIR, file), 'utf8'))),

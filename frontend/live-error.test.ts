@@ -11,8 +11,9 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { frontendFiles, HUB_DIR } from './__tests__/frontend-files';
+import { frontendSources, HUB_DIR } from './__tests__/frontend-files';
 import { failureByState, liveStatusCompared } from './__tests__/live-error';
+import { againstOwnStates } from './__tests__/own-states';
 
 const DISH_GROUPS = 'the choices of a dish, asked once by a call when it is opened (useDishGroups)';
 
@@ -27,7 +28,7 @@ const NOT_A_LIVE_READ: Record<string, string> = {
 };
 
 const read = (path: string): string | undefined => (existsSync(join(HUB_DIR, path)) ? readFileSync(join(HUB_DIR, path), 'utf8') : undefined);
-const sources = frontendFiles().filter((file) => /\.(?:ts|vue)$/.test(file) && !/\.(?:test|spec|d)\.ts$|__tests__/.test(file));
+const sources = frontendSources();
 const screens = sources.filter((file) => file.endsWith('.vue'));
 const found = [
   ...new Set([
@@ -35,6 +36,7 @@ const found = [
     ...sources.flatMap((file) => liveStatusCompared(file, read(file) ?? '')),
   ]),
 ].sort();
+const { unexplained, stale } = againstOwnStates(found, NOT_A_LIVE_READ);
 
 describe('how the screens of the hub say a live read failed', () => {
   it('reads the hub’s screens', () => {
@@ -42,10 +44,10 @@ describe('how the screens of the hub say a live read failed', () => {
   });
 
   it('never by the status of a live read, so while the stream tries again they never say there is nothing', () => {
-    expect(found.filter((state) => !(state in NOT_A_LIVE_READ))).toEqual([]);
+    expect(unexplained).toEqual([]);
   });
 
   it('lists a state of its own only while the screen still compares it', () => {
-    expect(Object.keys(NOT_A_LIVE_READ).filter((state) => !found.includes(state))).toEqual([]);
+    expect(stale).toEqual([]);
   });
 });
