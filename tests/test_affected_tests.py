@@ -481,7 +481,7 @@ def frontend_readers(tmp_path):
 @pytest.mark.parametrize(
     "path",
     ["base/frontend/components/HubShell.vue", "base/frontend/locale/es.json", "frontend/main.ts", "packages/ui",
-     "eslint-suppressions.json", "eslint.config.js"],
+     "eslint-suppressions.json", "eslint.config.js", "frontend/generated/operation-types/sale.ts"],
 )
 def test_a_change_to_the_frontend_outside_the_apps_runs_only_the_tests_that_name_the_frontend(frontend_readers, path):
     commit(frontend_readers, path)

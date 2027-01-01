@@ -12,7 +12,8 @@
     "e2e": "playwright test -c tests/e2e/playwright.config.ts",
     "qa:probes": "node tests/e2e/assistant-probes-cli.ts",
     "qa:bench-compare": "node tests/e2e/assistant-bench-compare.ts",
-    "gen:app-icons": "node scripts/app-icons.mjs"
+    "gen:app-icons": "node scripts/app-icons.mjs",
+    "gen:operation-types": "python manage.py generate_operation_types"
   },
   "dependencies": {
     "@erplora/ui": "workspace:*",
