@@ -180,6 +180,12 @@ def shown_reviews(slug: str, content: dict, snapshot: dict | None) -> dict | Non
     },
 )
 def get_site(ctx: OperationContext, data: NoIn) -> dict:
+    """The website's draft (template, theme and each section's content) and where it stands: the version published,
+    whether it is online and unpublished changes.
+
+    It also says the business's public address and whether Google's reviews of the draft's place are there. The draft
+    comes whole, as website.site.save takes it back.
+    """
     return site_out(ctx, current_site())
 
 
@@ -195,6 +201,11 @@ def get_site(ctx: OperationContext, data: NoIn) -> dict:
     ai=INTERNAL,
 )
 def preview_site(ctx: OperationContext, data: NoIn) -> dict:
+    """The draft rendered as visitors would see the public page, as HTML for the editor's frame, with the catalog and
+    the other apps' links of this moment.
+
+    Its links are not followed and search engines do not index it; what is published is read with website.public.site.
+    """
     site = current_site()
     now = draft(site)
     catalog = read_catalog(ctx, Content.model_validate(now["content"]).catalog)
@@ -231,6 +242,11 @@ def business_day(scope: Scope) -> str:
     ai=INTERNAL,
 )
 def get_qr(ctx: OperationContext, data: QrIn) -> dict:
+    """The QR of the business's public address, or of that address right at its catalog, as a PNG (to print) or an SVG
+    (to scale) file to download.
+
+    A client that accepts only JSON gets the file in base64, with its name and the address it opens.
+    """
     return qr_file(ctx.scope.key, ctx.request, data.format, data.target)
 
 
@@ -256,6 +272,12 @@ def get_qr(ctx: OperationContext, data: QrIn) -> dict:
     },
 )
 def list_categories(ctx: OperationContext, data: CategoriesIn) -> dict:
+    """The categories the website's catalog may show: those of Inventory's products or of Services' services, as the
+    source asks, in their order.
+
+    A source whose app is off in the business answers none. website.site.save takes their ids in the catalog's
+    category_ids.
+    """
     if not source_on(ctx.scope, data.source):
         return {"categories": []}
     reader = replace(ctx, permissions=ctx.permissions | SOURCES[data.source])

@@ -34,6 +34,12 @@ from apps.online_booking.schemas.public import PublicBookingOut, PublicCancelIn
     },
 )
 def public_cancel(ctx: OperationContext, data: PublicCancelIn) -> dict:
+    """Cancels the booking behind a customer's personal link as the customer herself, under the business's cancellation
+    policy.
+
+    The policy says whether she may and how many hours ahead. Its time becomes free again, its history says the customer
+    asked for it, and it answers the booking as the link now shows it.
+    """
     appointment = find_by_token(data.token).appointment
     cancel = get("appointment.appointment.cancel")
     cancel(

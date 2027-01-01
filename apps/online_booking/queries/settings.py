@@ -89,4 +89,11 @@ def settings_out(ctx: OperationContext, own: Settings) -> dict:
     },
 )
 def get_settings(ctx: OperationContext, data: NoIn) -> dict:
+    """The booking page's settings and the diary's booking rules it applies, as saved: what
+    online_booking.settings.update changes.
+
+    The page's own: on or off, title, texts, colour, email required, choice of professional, notes and upcoming bookings
+    per mobile. The rules are the Appointments diary's: minimum notice, furthest advance, slot interval, automatic
+    confirmation and whether and how far ahead the customer may cancel.
+    """
     return settings_out(ctx, current_settings())

@@ -121,6 +121,12 @@ def _without_hidden(content: dict) -> dict:
     ai=INTERNAL,
 )
 def public_site(ctx: OperationContext, data: NoIn) -> dict:
+    """What visitors see of the published website, with no session: its version, template, theme and content, each
+    hidden section empty.
+
+    It answers 404 while the website is off in the business or is not published and online; past 60 reads a minute
+    from one visitor, 429.
+    """
     _count_visitor(ctx)
     site = live_site(ctx.scope)
     published = site.published_content
@@ -144,6 +150,12 @@ def public_site(ctx: OperationContext, data: NoIn) -> dict:
     ai=INTERNAL,
 )
 def public_catalog(ctx: OperationContext, data: NoIn) -> dict:
+    """The published website's catalog as visitors see it now, with no session: its products or services by category,
+    priced in the business's currency with tax.
+
+    Read live and kept a minute, with its labels and allergens in the visitor's language. It answers 404 while the
+    website is not published and online; past 60 reads a minute from one visitor, 429.
+    """
     _count_visitor(ctx)
     site = live_site(ctx.scope)
     currency = business_currency(ctx.scope)
@@ -183,6 +195,12 @@ def live_catalog(scope: Scope, content: dict) -> dict[str, Any]:
     ai=INTERNAL,
 )
 def public_reviews(ctx: OperationContext, data: NoIn) -> dict:
+    """The Google rating and reviews the published website shows, with no session, as the Hub keeps them: a read never
+    asks Google.
+
+    Their texts come in the visitor's language; available is false when there is nothing to show. It answers 404 while
+    the website is not published and online; past 60 reads a minute from one visitor, 429.
+    """
     _count_visitor(ctx)
     site = live_site(ctx.scope)
     payload = shown_reviews(ctx.scope.key, site.published_content["content"], site.reviews_snapshot)

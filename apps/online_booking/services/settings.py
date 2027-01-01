@@ -43,6 +43,11 @@ def _actor(ctx: OperationContext) -> str:
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
+    """Changes the booking page's settings and the diary's booking rules it applies: only the fields sent change, all of
+    them or none.
+
+    A rule is changed by the Appointments diary, with the caller's permission on its settings too.
+    """
     sent = data.model_dump(exclude_unset=True, exclude_none=True)
     rules = {field: value for field, value in sent.items() if field in RULE_FIELDS}
     settings = Settings.objects.select_for_update().first() or Settings()
