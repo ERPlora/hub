@@ -643,7 +643,7 @@ side to do yet. We are on it.".
 Involved: INVENTORY-F28, BASE-F24, BASE-F25, VERIFACTU-F01, TAX-F17, BASE-F14
 
 ### BASE-F02 See the business at a glance on coming in
-<!-- from WORKBOOK.md sha256:c6b4c12d29cf -->
+<!-- from WORKBOOK.md sha256:a71dcb948179 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary
@@ -656,8 +656,9 @@ Steps:
   3. For who administers the business, under the greeting, a row with how what the business needs to work is
      doing and "View system", which leads to System. Each app on that the person can see says its own in a coloured
      label: green what works, amber what needs fixing and grey what could not be checked. With Printing, "Printer
-     ready" if the device that prints the receipts gave signs in the last minute and a half, "Printer not connected"
-     if it is set up but does not answer, or "Printer not set up" if there is none; the last two with "Set up
+     ready" if the device that prints the receipts gave signs in the last minute and a half and its printer answers,
+     "Printer not connected" if it is set up but does not answer or its printer does not answer, or "Printer not set
+     up" if there is none; the last two with "Set up
      printing", which opens Printing. With the WhatsApp Inbox, "WhatsApp connected", "WhatsApp needs reconnecting" if
      WhatsApp asks for it, or "WhatsApp not connected" if no number is connected; the last two with "Connect
      WhatsApp", which opens the Inbox's settings. The row is checked again each time the person comes back to the
