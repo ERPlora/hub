@@ -94,7 +94,7 @@ class Catalog:
         name is one, only the others."""
         if app not in self._apps:
             raise NotFound(f'There is no app "{app}" in the index.', code="base.operations_app_missing")
-        contracts = self._contracts(app)
+        contracts = self._texts(app)
         names, notes = _meant(app, named, list(contracts))
         said = {name: contracts[name] for name in names}
         if _length(said) > MAX_CHARS:
@@ -108,10 +108,19 @@ class Catalog:
     def _offered(self, app: str, name: str) -> str:
         """``name`` as the index marks it, followed by what it is for when its description says it."""
         marked = f"{name}!" if self._apps[app][name] else name
-        purpose = _purpose(json.loads(self._contracts(app)[name])["description"])
+        purpose = _purpose(json.loads(self._texts(app)[name])["description"])
         return f"{marked} — {purpose}" if purpose else marked
 
-    def _contracts(self, app: str) -> dict[str, str]:
+    def contracts(self, names: Iterable[str]) -> dict[str, dict]:
+        """The contract of each of ``names``, of whatever app; one that is no operation with a route is left out."""
+        apps = {name: name.split(".")[0] for name in names}
+        return {
+            name: json.loads(texts[name])
+            for name, app in apps.items()
+            if app in self._apps and name in (texts := self._texts(app))
+        }
+
+    def _texts(self, app: str) -> dict[str, str]:
         if app not in self._read:
             written = self._file(f"{app}.json")
             self._read[app] = {

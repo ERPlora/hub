@@ -1087,7 +1087,7 @@ Pasos:
      Tareas, de «26 apps activadas · 16 de 20 de tu plan» a «27 apps activadas · 17 de 20 de tu plan»; las que
      llegan con ella suman a las activadas, no a las del plan.
 Entra: la app elegida, las que necesita y lo que el negocio tiene contratado en erplora.com.
-Sale: la app en marcha en este negocio, elegida por él: cuenta para el límite de apps de su plan.
+Sale: la app en marcha en este negocio, elegida por él: cuenta para el límite de apps de su plan, salvo Agente, que viene con la plataforma.
 Si falla: con el límite del plan alcanzado no se activa nada y un aviso que flota, que se queda hasta que se cierra, dice
 «Has llegado al límite de 20 apps de tu plan. Mejora el plan o desactiva una.»; mientras las apps elegidas llenan el
 plan, el contador de arriba ofrece «Mejorar plan» al propietario en el navegador (en la app instalada no sale). El límite nunca frena una app que el país del negocio exige (VeriFactu en
@@ -5474,7 +5474,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   creando sus tablas, y lo guarda en la caché (Valkey en AWS) con una clave por negocio,
   `…base.visits:{due}:reading:<id>`, en la misma ranura que la lista de visitas y con caducidad de 2 horas (un negocio
   sin uso se visita cada hora). El pase de métricas, una vez por minuto, lee en control la lista de negocios servidos y
-  sus lecturas de una vez (`get_many`), y publica `OldestPendingAgeSeconds` y `AppsActivationStuck` con las edades
+  sus lecturas de una vez (`get_many`), y publica `OldestPendingAgeSeconds`, `AppsActivationStuck` y
+  `AgentOldestPendingAgeSeconds` (desde cuándo espera el turno más antiguo del agente que nadie ha empezado; no cuentan
+  el que está en marcha ni lo que espera el sí de una persona; mientras espera uno, su negocio se visita cada 5 s y la
+  visita lo reparte al worker que tenga un hilo libre, `base/agent_waits.py`) con las edades
   contadas en el momento de publicar; nunca abre conexión con la base de un negocio. Un negocio con algo fiscal
   pendiente se visita cada minuto (la cola de VeriFactu); uno sin nada pendiente sigue diciendo «nada pendiente» hasta
   que algo cambia allí, y lo que cambia trae su visita. Un negocio sin lectura (aún no visitado, su última visita falló,
@@ -6067,7 +6070,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   el nombre que le da `base/platform_screens.py`, y las del menú de cada app encendida;
   `base/tests/test_assistant_screen_links.py`), lo que sabe del negocio (`base/assistant/business_facts.py`: país,
   zona y hora de allí con los siete días siguientes por su nombre (`clock`, que llevan también las instrucciones del
-  paso «Pedírselo al asistente» de Automatizaciones, FLOW-F38), el idioma del negocio y el de «Mi perfil» de la
+  paso «Pedírselo al agente» de Automatizaciones, FLOW-F38), el idioma del negocio y el de «Mi perfil» de la
   persona (`base.profile.get`), sector, apps
   encendidas (`APPS_ON`: una línea por app con su nombre, su identificador y su `summary`), con `base.administer_hub` el plan de la foto con las apps que cuenta, `activation.chosen_on` contra
   `plan.max_apps`, y los ajustes de cada app encendida que los declara en `assistant_settings` de su `LiveAppConfig`

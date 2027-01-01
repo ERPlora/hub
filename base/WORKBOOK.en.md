@@ -1127,7 +1127,7 @@ If it fails: without the list, as in "My apps".
 Involved: APPS-F01, APPS-F07, BASE-F14, BASE-F20
 
 ### BASE-F18 Turn on an app
-<!-- from WORKBOOK.md sha256:2723a2c989f5 -->
+<!-- from WORKBOOK.md sha256:88d4a168ffe7 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1141,7 +1141,7 @@ Steps:
      "26 apps turned on · 16 of 20 in your plan" to "27 apps turned on · 17 of 20 in your plan"; the ones that come
      along with it add to the apps turned on, not to the plan's.
 In: the chosen app, the ones it needs and what the business has subscribed to on erplora.com.
-Out: the app running in this business, chosen by it: it counts towards its plan's limit of apps.
+Out: the app running in this business, chosen by it: it counts towards its plan's limit of apps, except Agent, which comes with the platform.
 If it fails: with the plan's limit reached nothing is turned on and a notice that floats, which stays until it is closed,
 says "You have reached the 20-app limit of your plan. Upgrade your plan or turn one off."; while the chosen apps fill the
 plan, the counter at the top offers "Upgrade plan" to the owner in the browser (not in the installed app). The limit never stops an app the business's country requires (VeriFactu in Spain): it turns on

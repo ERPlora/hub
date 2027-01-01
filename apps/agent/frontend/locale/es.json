@@ -9,12 +9,21 @@
       "switch": "El agente trabaja en {app}",
       "off": "App sin activar",
       "empty": "Todavía no hay ninguna app que le dé trabajo.",
-      "loadError": "No se han podido cargar las apps.",
-      "refused": "No se ha podido guardar el cambio."
+      "loadError": "No se han podido cargar las apps."
     },
     "quota": {
-      "label": "Respuestas al mes",
-      "note": "Incluidas en tu plan"
+      "label": "Respuestas este mes",
+      "note": "Usadas de las que tienes al mes",
+      "figure": "{used} / {limit}",
+      "spent": "Agotadas",
+      "oneNormal": "Solo queda una normal"
+    },
+    "level": {
+      "title": "Cuánto piensa",
+      "normal": "Normal",
+      "deep": "Profundo",
+      "note": "En Profundo piensa más cada respuesta, y cada una cuenta como dos.",
+      "loadError": "No se ha podido leer cuánto piensa."
     },
     "never": {
       "title": "Lo que no hace nunca",
@@ -26,6 +35,7 @@
       "demo": "Las demos no tienen agente",
       "does": "El agente trabaja para tu negocio cuando no hay nadie: contesta a tus clientes por WhatsApp y reserva sus citas y sus mesas. También hace los pasos de tus automatizaciones en los que hay que pensar.",
       "seePlans": "Ver planes"
-    }
+    },
+    "refused": "No se ha podido guardar el cambio."
   }
 }
