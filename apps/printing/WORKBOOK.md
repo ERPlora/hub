@@ -329,7 +329,7 @@ Pasos:
    cancela o el dispositivo confirma tarde que sí salió. Si una comanda de «Cocina» o de «Barra» agota sus intentos (la
    impresora siguió sin contestar) y queda «Fallido», la campana enseña «Falló la impresión en «Cocina»» (o «Barra»)
    con cuántos, urgente, con «No saldrá solo: vuelve a imprimirlo o descártalo en la cola.» y «Ver la cola»; la fila se
-   va sola en cuanto ninguno sigue «Fallido»: se reimprime, se cancela o se olvida (PRINTING-F20).
+   va sola en cuanto ninguno sigue «Fallido»: se reimprime o se cancela.
 4. Abre **Impresión → Impresoras**: las tarjetas de función dicen si cada una tiene impresora y cuál
    la imprime, cuánto espera y desde cuándo.
 5. Abre **Impresión → Cola** para ver cada trabajo con su estado, sus intentos y su último error.

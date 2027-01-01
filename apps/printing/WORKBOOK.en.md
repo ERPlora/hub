@@ -296,7 +296,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F28 | Set up an Epson WiFi printer straight out of the box | common | not done — done following Epson's documentation, yet to be tried with a printer |
 
 ### PRINTING-F01 See how printing is going
-<!-- from WORKBOOK.md sha256:affe0ef3d6d8 -->
+<!-- from WORKBOOK.md sha256:e0f8ac27d6f4 -->
 Status: done
 Actor: administrator, manager; the employee, only on the Home
 Screen: Home, Printers, Queue
@@ -332,8 +332,8 @@ Steps:
    "Unknown": it is printed again, cancelled, or the device confirms late that it did come out. If a "Kitchen" or "Bar"
    order uses its last attempt (the printer stayed silent) and is left "Failed", the bell shows "Printing failed in
    “Kitchen”" (or "Bar") with how many, urgent, with "It will not come out by itself: print it again or discard it in the
-   queue." and "See the queue"; the row goes away on its own as soon as none is still "Failed": it is printed again,
-   cancelled or forgotten (PRINTING-F20).
+   queue." and "See the queue"; the row goes away on its own as soon as none is still "Failed": it is printed again or
+   cancelled.
 4. Open **Printing → Printers**: the role cards say whether each one has a printer and which one
    prints it, how many are waiting and since when.
 5. Open **Printing → Queue** to see each job with its status, its attempts and its last
