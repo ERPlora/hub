@@ -66,7 +66,6 @@ const canDismiss = useUnsavedFormOnOpen('tax-category-form', form, () => open.va
     :pending="pending"
     :error="command.error.value"
     :missing="fields.rules.value.missing(form)"
-    :submit-disabled="!fields.model.value"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

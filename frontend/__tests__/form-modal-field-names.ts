@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'vue/compiler-sfc';
 
 import { refusalSinks, saidByTheForms, withoutTheSinks } from './refusal-sinks';
+import { isLibraryFile, libraryImports } from './library-components';
 
 /** The root of the hub: the paths below are relative to it. */
 const HUB_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -172,7 +173,7 @@ function voicedGroups(script: string): Set<string> {
 function vueImports(script: string): Record<string, string> {
   const found: Record<string, string> = {};
   for (const [, name, path] of script.matchAll(/\bimport\s+(\w+)\s+from\s*['"](\.{1,2}\/[^'"]+\.vue)['"]/g)) found[name] = path;
-  return found;
+  return { ...libraryImports(script), ...found };
 }
 
 /** A script block of a source: its text and the line of the file it starts on. */
@@ -449,7 +450,8 @@ export const SOURCES: ReadonlyMap<string, string> = new Map(
 );
 
 /** A `.vue` file of the hub as SOURCES read it, or a `.ts` module a window imports, read from disk when asked. */
-export const hubFile: Reader = (path) => SOURCES.get(path) ?? (path.endsWith('.ts') && existsSync(join(HUB_DIR, path)) ? readFileSync(join(HUB_DIR, path), 'utf8') : undefined);
+export const hubFile: Reader = (path) =>
+  SOURCES.get(path) ?? ((path.endsWith('.ts') || isLibraryFile(path)) && existsSync(join(HUB_DIR, path)) ? readFileSync(join(HUB_DIR, path), 'utf8') : undefined);
 
 /** Every field without its name in the hub's windows, once (a component two windows hand their refusal to is one
  *  file), as `<file>:<line>: …`. */

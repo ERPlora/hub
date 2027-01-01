@@ -65,7 +65,6 @@ const canDismiss = useUnsavedFormOnOpen('tax-alias-form', form, () => open.value
     :pending="pending"
     :error="error"
     :missing="fields.rules.value.missing(form)"
-    :submit-disabled="!fields.model.value"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
