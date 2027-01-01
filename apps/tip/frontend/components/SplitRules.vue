@@ -12,6 +12,7 @@ import { refusal } from '../../../sale/frontend/lib/refusal';
 import { poolText, tipOutTexts } from '../lib/split';
 import type { RuleOut } from '../operations/split';
 import RuleFormModal from './RuleFormModal.vue';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
 const t = useT();
 const locale = useLocale();
@@ -19,7 +20,7 @@ const { confirm } = useConfirm();
 
 const { data, status, pending, error, refresh } = useLive('tip.policy.get', {});
 const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
+const tableError = computed(() => readFailure(status.value, error.value, data.value !== undefined)?.message);
 const rules = computed(() => data.value?.rules ?? []);
 
 const columns = computed<DataTableColumn<RuleOut>[]>(() => [

@@ -25,6 +25,7 @@ import { useT } from '../composables/useT';
 import type { RoleListIn, RoleOut } from '../operations/roles';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('staff');
 
@@ -145,7 +146,7 @@ function openForm(role: RoleOut): void {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('staff.roles.entity.one'), many: $t('staff.roles.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? error?.message : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? error?.message : undefined"
       :addable="canManage"
       :row-clickable="canManage"
       :search-placeholder="$t('staff.roles.search')"

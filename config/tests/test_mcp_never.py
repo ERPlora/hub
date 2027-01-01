@@ -6,6 +6,7 @@ import re
 import pytest
 from live.operations import registry
 
+from apps.agent.prohibited import BY_OPERATION
 from base.mcp_tools import tools
 from config.mcp_never import NEVER, SECRETS
 
@@ -70,11 +71,15 @@ def test_no_answer_served_by_the_door_gives_a_secret():
         "verifactu.certificate.upload", "verifactu.certificate.remove", "redsys.settings.set_key",
         "redsys.settings.update", "flow.secret.set", "flow.secret.delete", "whatsapp_inbox.channel.connect",
         "email_inbox.account.connect", "base.hub.reset", "base.blueprint.export", "base.hub.dump_link",
-        "sale.sale.complete", "sale.sale.refund", "verifactu.record.transmit",
+        "sale.sale.complete", "sale.sale.refund", "verifactu.record.transmit", "email_inbox.message.send", "invoice.email.send",
     ],
 )
 def test_what_is_kept_out_by_name(name):
     assert name in NEVER
+
+
+def test_what_the_agent_never_does_is_kept_out_too():
+    assert BY_OPERATION.keys() <= NEVER
 
 
 def test_every_secret_listed_is_an_operation():

@@ -221,12 +221,14 @@ async function confirmDisconnect(): Promise<void> {
 </template>
 
 <style scoped>
+.ei-settings__account > * {
+  min-width: 0;
+}
 .ei-settings__account {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 </style>

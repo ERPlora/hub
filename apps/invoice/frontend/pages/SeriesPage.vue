@@ -16,6 +16,7 @@ import { useT } from '../composables/useT';
 import { firstNumber } from '../lib/numberFormats';
 import type { SeriesListIn, SeriesOut } from '../operations/series';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('invoice');
 
@@ -28,7 +29,7 @@ const { data: result, status, pending, error, refresh } = useLiveList('invoice.s
 const numbering = useLive('invoice.numbering.status', () => ({}));
 
 const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
+const tableError = computed(() => readFailure(status.value, error.value, result.value !== undefined)?.message);
 
 const yesNo = (value: unknown): string => (value ? t('invoice.yes') : t('invoice.no'));
 

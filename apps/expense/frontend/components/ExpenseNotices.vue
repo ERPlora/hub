@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, TextWithCodes } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
@@ -114,7 +114,7 @@ const headings: Record<Exclude<ReadingFailure, ''>, string> = {
             :to="`/expense/expenses/${duplicate.id}`"
             :data-testid="`expense-duplicate-${duplicate.id}`"
           >
-            {{ duplicate.supplier_name }} {{ duplicate.number }} · {{ formatMoney(duplicate.total, locale, money) }}
+            <TextWithCodes :text="`${duplicate.supplier_name} ${duplicate.number} · ${formatMoney(duplicate.total, locale, money)}`" />
           </RouterLink>
         </li>
       </ul>

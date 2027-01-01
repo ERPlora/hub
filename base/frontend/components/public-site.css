@@ -98,7 +98,9 @@ ion-router-outlet#main.split-pane-main > .ion-page.public-site > ion-content::pa
   font-family: var(--site-display-font);
   font-size: 1.25rem;
   text-decoration: none;
-  overflow-wrap: anywhere;
+}
+.public-site__brand > span {
+  min-width: 0;
 }
 .public-site__logo {
   flex: none;

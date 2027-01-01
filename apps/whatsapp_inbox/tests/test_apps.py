@@ -26,14 +26,14 @@ def inbox():
     return apps.get_app_config("whatsapp_inbox")
 
 
-def test_it_is_an_installed_live_app_that_requires_customers():
+def test_it_is_an_installed_live_app_that_requires_customers_and_the_agent():
     config = inbox()
     assert isinstance(config, LiveAppConfig)
     assert config.name == "apps.whatsapp_inbox"
     assert config.label == "whatsapp_inbox"
     assert "apps.whatsapp_inbox" in settings.INSTALLED_APPS
-    # A conversation is joined to its customer card by phone (WORKBOOK F04).
-    assert config.requires == ["customer"]
+    # A conversation is joined to its customer card by phone (WORKBOOK F04), and the agent answers it (F20).
+    assert config.requires == ["customer", "agent"]
 
 
 def test_it_is_a_free_module_of_the_organization_group():
@@ -103,6 +103,7 @@ def test_navigation_is_the_inbox_and_the_settings_with_registered_icons():
 
 
 HIGH_RISK = {
+    "whatsapp_inbox.proposal.answer",
     "whatsapp_inbox.message.send",
     "whatsapp_inbox.message.retry",
     "whatsapp_inbox.conversation.set_status",
@@ -116,6 +117,7 @@ HIGH_RISK = {
     "whatsapp_inbox.channel.disconnect",
 }
 NOT_FOR_API_KEYS = {
+    "whatsapp_inbox.proposal.list",
     # Personal data of the team, an irreversible erasure, the business's own number and the system's doors.
     "whatsapp_inbox.agent.list",
     "whatsapp_inbox.channel.prepare",
@@ -139,10 +141,19 @@ NOT_FOR_API_KEYS = {
     "whatsapp_inbox.template.record_submit",
     "whatsapp_inbox.template.claim_delete",
     "whatsapp_inbox.template.record_delete",
+    "whatsapp_inbox.agent_turn.hear",
+    "whatsapp_inbox.agent_turn.claim",
+    "whatsapp_inbox.agent_turn.round",
+    "whatsapp_inbox.agent_turn.finish",
+    "whatsapp_inbox.agent_turn.resume",
+    "whatsapp_inbox.agent_turn.next_resume",
+    "whatsapp_inbox.proposal.expire_due",
+    "whatsapp_inbox.proposal.next_expiry",
+    "whatsapp_inbox.proposal.answer",
 }
 #: What names a note or a template on the card of a write (hub#571): only the card reads them, the model finds those
 #: records in their lists; no tool, no door of the API.
-CARD_ONLY = {"whatsapp_inbox.note.get", "whatsapp_inbox.template.get"}
+CARD_ONLY = {"whatsapp_inbox.note.get", "whatsapp_inbox.proposal.get", "whatsapp_inbox.template.get"}
 #: What only the Home's health row reads (BASE-F02): whatsapp_inbox.channel.get already tells the assistant and the API.
 HOME_ONLY = {"whatsapp_inbox.channel.health"}
 #: What a write reads to check, before its card, the conversation, the person or the customer card a person said by
@@ -158,11 +169,10 @@ NOTICE_ONLY = {"whatsapp_inbox.conversation.count_assigned", "whatsapp_inbox.con
 #: What only the link of a template open in its window over Settings reads (WHATSAPP_INBOX-F30): its row of the list by
 #: its id, over the session's route; the assistant and the API keys already have the templates in their list.
 LINK_ONLY = {"whatsapp_inbox.template.detail"}
-#: What only the ready-made automatic replies use (WHATSAPP_INBOX-F41, F43): a person writes with whatsapp_inbox.message.send.
+#: What only the agent's answers use (WHATSAPP_INBOX-F41, F43): a person writes with whatsapp_inbox.message.send.
 REPLY_ONLY = {
     "whatsapp_inbox.message.auto_reply", "whatsapp_inbox.conversation.flag_unanswered", "whatsapp_inbox.public_info.get",
 }
-
 
 def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     # The assistant uses the app by voice and text with the user's own session: it sees every
@@ -173,15 +183,16 @@ def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     # FLOW-F31 added message.notify, the narrow send an automation may be granted; WHATSAPP_INBOX-F09 the bell's count
     # and the device's notices; WHATSAPP_INBOX-F29 template_sample.upload, the file of a header; WHATSAPP_INBOX-F20 and
     # F21 message.get and conversation.flag, what the automatic answers read and mark; template_sample.detail, the read
-    # the assistant's card names a header's file by; note.get and template.get, what it names a note and a template by
-    # (hub#571); channel.health, the number's state in the Home's health row; delivery.next_resume, when the worker's
+    # the assistant's card names a header's file by; note.get, template.get and proposal.get, what it names a note, a
+    # template and a cancellation by (hub#571); channel.health, the number's state in the Home's health row; delivery.next_resume, when the worker's
     # resume has something to do; conversation.find, .assignee and .customer, what a write checks the words said with;
     # WHATSAPP_INBOX-F07 the bell's count and the device's notices of what somebody else assigned to a person;
     # WHATSAPP_INBOX-F30 template.detail, what the link of a template open in its window reads; WHATSAPP_INBOX-F40 the
     # inbox's settings, read and changed; WHATSAPP_INBOX-F41 message.auto_reply and conversation.resume_auto_reply and
     # .flag_unanswered, the automatic reply and its pause; WHATSAPP_INBOX-F43 public_info.get, what the automatic replies
-    # read of the business.
-    assert len(ops) == 64
+    # read of the business; WHATSAPP_INBOX-F20 agent_turn.*, the agent's turn in a conversation, and WHATSAPP_INBOX-F22
+    # proposal.*, what it leaves waiting for the yes of the team.
+    assert len(ops) == 75
     for name, op in ops.items():
         if name in CARD_ONLY | HOME_ONLY | CHECK_ONLY | NOTICE_ONLY | LINK_ONLY | REPLY_ONLY:
             assert op.ai is INTERNAL and op.expose_api is False, name
@@ -204,7 +215,21 @@ def test_the_worker_resumes_what_was_left_for_erplora():
             "cron": "*/5 * * * *",
             "catch_up": "collapse",
             "pending": "whatsapp_inbox.delivery.next_resume",
-        }
+        },
+        {
+            "name": "resume_agent_turns",
+            "operation": "whatsapp_inbox.agent_turn.resume",
+            "cron": "* * * * *",
+            "catch_up": "collapse",
+            "pending": "whatsapp_inbox.agent_turn.next_resume",
+        },
+        {
+            "name": "expire_proposals",
+            "operation": "whatsapp_inbox.proposal.expire_due",
+            "cron": "* * * * *",
+            "catch_up": "collapse",
+            "pending": "whatsapp_inbox.proposal.next_expiry",
+        },
     ]
 
 
@@ -212,13 +237,15 @@ def test_the_worker_resumes_what_was_left_for_erplora():
 
 #: What changes whether a conversation waits for an answer (open, its last message the customer's, not erased): a
 #: message arrives (the customer's, or the echo of one sent from the business's phone), one is sent from the Hub, its
-#: status changes (open, pending, closed) or it is erased. Never a read, an assignment, a note nor a card joined.
+#: status changes (open, pending, closed), a change waits for the team's yes or stops waiting, or it is erased. Never a read, an assignment, a note nor a card joined.
 AWAITING = [
     events.MESSAGE_RECEIVED,
     events.MESSAGE_SENT,
     events.STATUS_CHANGED,
     events.FLAGGED,
     events.ERASED,
+    events.PROPOSAL_ASKED,
+    events.PROPOSAL_CLOSED,
 ]
 
 

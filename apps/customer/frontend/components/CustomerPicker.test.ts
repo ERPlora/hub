@@ -47,7 +47,7 @@ describe('CustomerPicker', () => {
 
   it('searches as the list does, with the trimmed text, and says what it is looking at', async () => {
     const s = await setup();
-    expect((s.testid('search').element as HTMLElement & { placeholder?: string }).placeholder).toBe('Search by name, phone, email…');
+    expect((s.testid('search').element as HTMLElement & { placeholder?: string }).placeholder).toBe('Name, phone or email…');
     await s.type(' 600 111 ');
     expect(s.params(LIST)).toEqual([{ search: '600 111', limit: 20, sort: 'name' }]);
     expect(s.wrapper.emitted('update:term')?.at(-1)).toEqual([' 600 111 ']);
@@ -115,9 +115,9 @@ describe('CustomerPicker', () => {
   it('its search box is named by its hint in the person’s language, never Ionic’s English «search text»', async () => {
     const s = await setup({}, { locale: 'es' });
     const bar = s.testid('search').element;
-    expect(namesGiven(bar).at(-1)).toBe('Buscar por nombre, teléfono, email…');
+    expect(namesGiven(bar).at(-1)).toBe('Nombre, teléfono o email…');
     await s.setLocale('en');
-    expect(namesGiven(bar).at(-1)).toBe('Search by name, phone, email…');
+    expect(namesGiven(bar).at(-1)).toBe('Name, phone or email…');
   });
 
   it('a hint it is given («Merge with…») names its search box, and again when it changes', async () => {
@@ -137,7 +137,7 @@ describe('CustomerPicker', () => {
 describe('CustomerPicker: the customers\' contact details (BASE-F119)', () => {
   it('whoever does not see them is told the search looks into name, tax ID and company, and sees no contact line', async () => {
     const s = await setup({}, { session: WITHOUT_CONTACT });
-    expect((s.testid('search').element as HTMLElement & { placeholder?: string }).placeholder).toBe('Search by name, tax ID, company…');
+    expect((s.testid('search').element as HTMLElement & { placeholder?: string }).placeholder).toBe('Name, tax ID or company…');
     await s.result(s.call, LIST, pageOf([customerRow('c1', 'Ana García', { email: null, phone: null })]));
     expect(s.results()[0].find('p').exists()).toBe(false);
   });

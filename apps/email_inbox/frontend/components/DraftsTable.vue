@@ -25,6 +25,7 @@ import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useScheduledSend } from '../composables/useScheduledSend';
 import { listTime } from '../lib/time';
 import type { DraftRowOut } from '../operations/drafts';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = withDefaults(defineProps<{ zone: string | undefined; folder?: 'drafts' | 'scheduled' }>(), { folder: 'drafts' });
 const emit = defineEmits<{ open: [row: DraftRowOut] }>();
@@ -127,7 +128,7 @@ const columns = computed<DataTableColumn<DraftRowOut>[]>(() => [
       ]
     : [{ key: 'saved_at', label: t('email_inbox.drafts.columns.saved'), priority: 3, align: 'right' as const, format: saved }]),
 ]);
-const error = computed(() => (live.status.value === 'error' ? words.value.loadError : undefined));
+const error = computed(() => (readFailed(live.status.value, live.error.value, live.data.value !== undefined) ? words.value.loadError : undefined));
 
 function act(id: string, row: DraftRowOut): void {
   if (id === 'open') emit('open', row);
@@ -234,7 +235,6 @@ function moveTo(at: string): void {
 }
 .ei-draft__to {
   font-weight: 600;
-  overflow-wrap: break-word;
 }
 .ei-draft__subject,
 .ei-draft__preview {
@@ -242,7 +242,6 @@ function moveTo(at: string): void {
 }
 .ei-draft__subject {
   font-weight: 600;
-  overflow-wrap: break-word;
 }
 .ei-draft__preview {
   overflow: hidden;

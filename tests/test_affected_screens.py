@@ -174,6 +174,7 @@ def test_in_the_hub_the_walks_are_their_specs_and_every_module_they_import():
     files = script().walk_files(ROOT)
     assert {"tests/e2e/screens-text-fits.spec.ts", "tests/e2e/journey-screens.ts", "tests/e2e/text-cut.ts",
             "tests/e2e/text-fits-seed.ts", "tests/e2e/text-fits-records.ts",
+            "tests/e2e/windows-text-fits.spec.ts", "tests/e2e/text-fits-openers.ts",
             "tests/e2e/numbers-in-language.spec.ts", "tests/e2e/decimal-figures-seed.ts"} <= files
     assert "tests/e2e/sale-pos.spec.ts" not in files
     assert all((ROOT / path).is_file() for path in files)

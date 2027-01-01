@@ -21,6 +21,8 @@ MAX_CHARS = 32_000
 MAX_PURPOSE = 160
 TOO_LONG = "Too long to tell at once: name fewer operations to read their contracts."
 HELP_NOTE = "[help]: the app has a help, which `base.help.get` reads with the app's id."
+#: The index of the words of the operations and their tasks (``base.operations_search_index``).
+SEARCH = "search.json"
 #: Each says data or a value, never a schema.
 _VALUES = frozenset(
     "$ref type format description enum const default examples required minimum maximum exclusiveMinimum exclusiveMaximum"
@@ -89,7 +91,7 @@ class Catalog:
         name is one, only the others."""
         if app not in self._apps:
             raise NotFound(f'There is no app "{app}" in the index.', code="base.operations_app_missing")
-        contracts = self._contracts(app)
+        contracts = self._texts(app)
         names, notes = _meant(app, named, list(contracts))
         said = {name: contracts[name] for name in names}
         if _length(said) > MAX_CHARS:
@@ -103,10 +105,19 @@ class Catalog:
     def _offered(self, app: str, name: str) -> str:
         """``name`` as the index marks it, followed by what it is for when its description says it."""
         marked = f"{name}!" if self._apps[app][name] else name
-        purpose = _purpose(json.loads(self._contracts(app)[name])["description"])
+        purpose = _purpose(json.loads(self._texts(app)[name])["description"])
         return f"{marked} — {purpose}" if purpose else marked
 
-    def _contracts(self, app: str) -> dict[str, str]:
+    def contracts(self, names: Iterable[str]) -> dict[str, dict]:
+        """The contract of each of ``names``, of whatever app; one that is no operation with a route is left out."""
+        apps = {name: name.split(".")[0] for name in names}
+        return {
+            name: json.loads(texts[name])
+            for name, app in apps.items()
+            if app in self._apps and name in (texts := self._texts(app))
+        }
+
+    def _texts(self, app: str) -> dict[str, str]:
         if app not in self._read:
             written = self._file(f"{app}.json")
             self._read[app] = {
@@ -114,6 +125,31 @@ class Catalog:
                 for name in self._apps[app]
             }
         return self._read[app]
+
+    def told(self, names: list[str], *, contracts: int) -> dict:
+        """The first ``contracts`` of ``names``, the best first, with their contract while they fit in what is told at
+        once, one that does not without its examples, and the rest by what they are for. The first one always has its
+        contract."""
+        told: dict[str, str] = {}
+        for name in names[:contracts]:
+            contract = self._texts(name.split(".")[0])[name]
+            if _length(told) + len(contract) > MAX_CHARS:
+                contract = _text(_without_examples(json.loads(contract)))
+            if not told or _length(told) + len(contract) <= MAX_CHARS:
+                told[name] = contract
+        others = [self._offered(name.split(".")[0], name) for name in names if name not in told]
+        return {"operations": {name: json.loads(contract) for name, contract in told.items()}, "choose_from": others}
+
+    def purposes(self) -> dict[str, str]:
+        """The whole description of every operation with a route, by its name."""
+        return {
+            name: json.loads(contract)["description"] for app in self._apps for name, contract in self._texts(app).items()
+        }
+
+    @cached_property
+    def search_index(self) -> dict:
+        """The words of the operations and their tasks, as ``base.operations_search_index`` writes them."""
+        return self._file(SEARCH)
 
     def _file(self, name: str) -> dict:
         try:

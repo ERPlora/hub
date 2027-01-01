@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The form of «Ask the assistant» (WORKBOOK FLOW-F37): what it is asked, with data inserted (filled
+// The form of «Ask the agent» (WORKBOOK FLOW-F37): what it is asked, with data inserted (filled
 // in when it runs); the reads and actions it may use — only those the assistant can use, each one a permission of the
 // automation (FLOW-F12) —; the data a tool always gets, fixed by the automation, that the assistant never sees nor
 // changes («On behalf of the customer» = their card); whether a change waits for a yes in «Waiting for your answer»
@@ -358,6 +358,9 @@ async function addTool(option: ComboOption | null): Promise<void> {
   padding: 0;
   list-style: none;
 }
+.flow-assistant__chip > span {
+  min-width: 0;
+}
 .flow-assistant__chip {
   display: inline-flex;
   align-items: center;
@@ -366,7 +369,6 @@ async function addTool(option: ComboOption | null): Promise<void> {
   padding: 0.125rem 0.125rem 0.125rem 0.625rem;
   border-radius: 999px;
   background: var(--ion-color-light, #f4f5f8);
-  overflow-wrap: anywhere;
 }
 .flow-assistant__pin {
   display: grid;

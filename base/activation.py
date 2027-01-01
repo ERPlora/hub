@@ -21,8 +21,8 @@ The rules, without the database: ``base.services`` (``base.app.enable``, ``base.
 - **Every module on** (:func:`every_on`), its roots chosen: the local hubs ``a`` and ``b`` are seeded with it, and a
   scope that is no business's always has it (:func:`is_platform`); how ERPlora's own hub starts, :func:`platform_states`.
 - **The plan's limit**: the SaaS's photo carries ``plan.max_apps`` (0, no key or a cap the store never reaches: no
-  limit), how many modules the business may *choose*; the ones brought along do not count. A photo with a lower limit
-  than the chosen ones (a plan lowered) turns nothing off: it only refuses turning on one more.
+  limit), how many modules the business may *choose*; not the ones brought along nor the platform's own (``takes_plan_place``
+  = False: the Agent). A photo with a lower limit (a plan lowered) turns nothing off: it only refuses turning on one more.
 - **An app's refusal**: a module may refuse to go off (VeriFactu once on in Spain, VERIFACTU-F32) by defining
   ``can_disable(self, ctx) -> str | None`` on its ``LiveAppConfig``, and to go on (VeriFactu outside Spain,
   VERIFACTU-F01) by defining ``can_enable`` alike: the reason, in the person's language, or ``None``. Each runs in the
@@ -67,7 +67,7 @@ FAILED = "failed"
 STATES = (ON, OFF, CREATING, FAILED)
 #: What the business wants on: on, or on its way (its tables being made, or tried again after failing).
 WANTED = frozenset({ON, CREATING, FAILED})
-#: How long an app may wait for its tables before it counts as stuck: the alarm goes off past it.
+#: How long an app may wait for its tables before the alarm goes off.
 STUCK_AFTER = dt.timedelta(minutes=10)
 
 #: The modules off in a business, kept in Django's cache (Valkey in production, only as a cache) per host: the gate
@@ -75,9 +75,8 @@ STUCK_AFTER = dt.timedelta(minutes=10)
 #: forgets it at its COMMIT (:func:`forget`), so every process sees it at once; the timeout is only a safety net.
 OFF_APPS_CACHE = "base.apps_off:"
 OFF_APPS_TTL = 60
-#: Beside them, the modules whose tables the hub's own database is getting (``creating``): what the session tells
-#: «activating». Kept and forgotten with the apps off; read only when both are kept. One call per key: the two keys hash
-#: to different slots of the Valkey cluster, which refuses a call on both (``base.cache``).
+#: Beside them, the modules being ``creating``: what the session tells «activating». Kept, read and forgotten with the
+#: apps off. One call per key: they hash to different slots of the Valkey cluster, which refuses a call on both (``base.cache``).
 CREATING_APPS_CACHE = "base.apps_creating:"
 #: The modules whose tables a hub's own database has, as control's row says (``Hub.schema_apps``), kept and forgotten with
 #: them: what is refused is read from control once a minute at most. Behind, it can only say «not yet».
@@ -278,12 +277,13 @@ def keeping_on(label: str, current: Mapping[str, Activation], graph: Graph, kept
 
 
 def chosen_on(current: Mapping[str, Activation], *, among: Iterable[str] | None = None) -> int:
-    """How many modules wanted on the business chose (``among`` those, if given): what the plan's limit counts, those
-    whose tables are being made included."""
-    allowed = None if among is None else set(among)
-    return sum(
-        1 for label, row in current.items() if row.wanted and row.chosen and (allowed is None or label in allowed)
-    )
+    """How many modules wanted on (or being made) the business chose, ``among`` those if given: what the plan's limit counts."""
+    counted = set(current if among is None else among) - {one.label for one in module_configs() if not takes_a_place(one)}
+    return sum(1 for label, row in current.items() if row.wanted and row.chosen and label in counted)
+
+
+def takes_a_place(config: Any) -> bool:
+    return getattr(config, "takes_plan_place", True)
 
 
 def plan_limit(photo: Any, store: int) -> int | None:

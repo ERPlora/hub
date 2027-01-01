@@ -80,6 +80,8 @@ ROUTES = {
         "/whatsapp_inbox/conversations/resume_auto_reply",
         "whatsapp_inbox.conversation.resume_auto_reply",
     ),
+    ("GET", "/whatsapp_inbox/proposals", "whatsapp_inbox.proposal.list"),
+    ("POST", "/whatsapp_inbox/proposals/answer", "whatsapp_inbox.proposal.answer"),
     ("GET", "/whatsapp_inbox/messages", "whatsapp_inbox.message.list"),
     ("GET", "/whatsapp_inbox/messages/detail", "whatsapp_inbox.message.get"),
     ("POST", "/whatsapp_inbox/messages/send", "whatsapp_inbox.message.send"),

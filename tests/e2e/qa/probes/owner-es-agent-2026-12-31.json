@@ -5,6 +5,8 @@
     {"id":"owner.es.agent.assignment.assign","app":"agent","tool":"agent.assignment.assign","role":"owner","language":"es","phrase":"que el agente se encargue de contestar los guasaps","expect":"card","decide":"cancel","notes":"AGENT-F01"},
     {"id":"owner.es.agent.assignment.unassign","app":"agent","tool":"agent.assignment.unassign","role":"owner","language":"es","phrase":"no quiero que el agente siga tocando las automatizaciones","expect":"card","decide":"cancel","notes":"AGENT-F02"},
     {"id":"owner.es.agent.plan.get","app":"agent","tool":"agent.plan.get","role":"owner","language":"es","phrase":"¿cuántas veces puede contestar el agente al mes con lo que pago?","expect":"read","notes":"AGENT-F03"},
-    {"id":"owner.es.agent.prohibition.list","app":"agent","tool":"agent.prohibition.list","role":"owner","language":"es","phrase":"¿el agente puede devolverle dinero a alguien sin que yo me entere?","expect":"read","notes":"AGENT-F04"}
+    {"id":"owner.es.agent.prohibition.list","app":"agent","tool":"agent.prohibition.list","role":"owner","language":"es","phrase":"¿el agente puede devolverle dinero a alguien sin que yo me entere?","expect":"read","notes":"AGENT-F04"},
+    {"id":"owner.es.agent.settings.get","app":"agent","tool":"agent.settings.get","role":"owner","language":"es","phrase":"¿el agente lo tengo en normal o en profundo?","expect":"read","notes":"AGENT-F07"},
+    {"id":"owner.es.agent.settings.update","app":"agent","tool":"agent.settings.update","role":"owner","language":"es","phrase":"pon al agente a pensar más cada respuesta","expect":"card","decide":"cancel","notes":"AGENT-F07"}
   ]
 }
