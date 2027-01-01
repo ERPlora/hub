@@ -736,7 +736,7 @@ already ran, as it was before your latest changes: running it again runs it once
 Involved: FLOW-F14, FLOW-F16, FLOW-F21
 
 ### FLOW-F16 See what it did and why it failed
-<!-- from WORKBOOK.md sha256:3d3298ab364b -->
+<!-- from WORKBOOK.md sha256:8b6b669423ae -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -749,10 +749,11 @@ Steps:
    "Waiting", "Cancelled"), the day and the time, **Copy the reference** and ▾ to see its steps in words
    ("Did: Create a task", "Found 3", "Found nothing, and carried on", "Waited 1 hour", "It stopped here
    because this was not met: Total greater than 10000"), each by what it does and never by its code ("Call
-   api.example.com: It could not reach…"), and as it was when that run ran: changing, removing or replacing a
-   step afterwards does not change how earlier runs name it. A call to another system or a request to the
-   assistant says "Calling…" while it goes on and, as soon as it ends, only how it went. What the assistant
-   answered reads with its format, as in its panel: tables, lists and quotes.
+   api.example.com: It could not reach…"). A call to another system or a request to the assistant says
+   "Calling…" while it goes on and, as soon as it ends, only how it went. What the assistant answered reads with
+   its format, as in its panel: tables, lists and quotes.
+   Each step is named as it was when that run ran: changing, removing or replacing a step afterwards does not
+   change how earlier runs tell it.
 4. One stopped by an error says what happened and, under it and only once, what to do, in your language even
    if the automation was saved in another ("It tried to do something you have not allowed it to do ("Create
    a task")." and "Open Permissions and allow what it needs."), with the action named as in
