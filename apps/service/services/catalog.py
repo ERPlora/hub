@@ -207,6 +207,10 @@ def create_service(ctx: OperationContext, data: ServiceCreateIn) -> dict:
     },
 )
 def bulk_create_services(ctx: OperationContext, data: ServiceBulkIn) -> dict:
+    """Creates up to 500 services at once, all of them or none: a line that cannot be created says why under its own
+    field, and then nothing is created.
+
+    Each line takes the same data and the same defaults from the settings as creating one service."""
     settings = current_settings()
     built, named, problems = [], [], {}
     for index, line in enumerate(data.services):
@@ -251,6 +255,10 @@ def bulk_create_services(ctx: OperationContext, data: ServiceBulkIn) -> dict:
     },
 )
 def update_service(ctx: OperationContext, data: ServicePatchIn) -> dict:
+    """Changes a service, named by its id or its name: only the fields sent change, and null empties its category or its
+    minimum and maximum prices.
+
+    Its tax category can be changed, never emptied. Archiving and restoring are their own operations."""
     service_id = find_service(data.id, data.service).pk
     sent = data.model_fields_set
     values = {
@@ -307,6 +315,10 @@ def update_service(ctx: OperationContext, data: ServicePatchIn) -> dict:
     },
 )
 def archive_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
+    """Archives a service: it is no longer offered nor bookable, while its history, the appointments already booked and
+    the vouchers that include it are kept.
+
+    Archiving an archived service changes nothing; service.service.restore brings it back."""
     service = find_service(data.id, data.service, lock=True)
     if service.is_active:
         _apply(service, {"is_active": False, "archived_at": timezone.now()}, ctx)
@@ -337,6 +349,10 @@ def archive_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
     },
 )
 def restore_service(ctx: OperationContext, data: ArchivedServiceRefIn) -> dict:
+    """Restores an archived service, named by its id or by its name among the archived ones: it is offered and bookable
+    again.
+
+    Restoring a service that is not archived changes nothing."""
     service = find_service(data.id, data.service, lock=True, archived=True)
     if not service.is_active:
         _apply(service, {"is_active": True, "archived_at": None}, ctx)

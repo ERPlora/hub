@@ -96,6 +96,11 @@ def _line_services(data: PackageIn) -> list[Service]:
     },
 )
 def create_package(ctx: OperationContext, data: PackageIn) -> dict:
+    """Creates a voucher of the catalog: the services it covers, each once with its sessions, and its uses, validity,
+    discount and closed price.
+
+    Without a uses limit it is unlimited, without a validity it never expires, and without a closed price it costs the
+    sum of its lines minus the discount. Its validity counts in days from each purchase."""
     name = _tidy(data.name)
     _check_package_name(name)
     services = _line_services(data)
@@ -148,6 +153,10 @@ def create_package(ctx: OperationContext, data: PackageIn) -> dict:
     },
 )
 def update_package(ctx: OperationContext, data: PackagePatchIn) -> dict:
+    """Changes a voucher of the catalog, named by its id or its name: only the fields sent change, and null removes its
+    closed price, validity or uses limit.
+
+    Its lines never change, and the vouchers already sold keep their terms."""
     package = find_package(data.id, data.package, lock=True)
     sent = data.model_fields_set
     values = {
@@ -194,6 +203,8 @@ def update_package(ctx: OperationContext, data: PackagePatchIn) -> dict:
     },
 )
 def delete_package(ctx: OperationContext, data: PackageRefIn) -> dict:
+    """Deletes a voucher from the catalog: it can no longer be sold, while the ones already sold are still spent,
+    adjusted and voided as before."""
     package = find_package(data.id, data.package, lock=True)
     _apply(package, {"is_deleted": True, "deleted_at": timezone.now()}, ctx)
     package.save()

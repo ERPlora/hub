@@ -75,6 +75,8 @@ def lock_tree() -> dict:
     },
 )
 def create_category(ctx: OperationContext, data: CategoryIn) -> dict:
+    """Creates a service category, at the root or inside another one; its name is unique among the live categories,
+    ignoring case."""
     name = _tidy(data.name)
     _check_category_name(name)
     category = Category(
@@ -120,6 +122,8 @@ def create_category(ctx: OperationContext, data: CategoryIn) -> dict:
     },
 )
 def update_category(ctx: OperationContext, data: CategoryPatchIn) -> dict:
+    """Changes a service category, named by its id or its name: only the fields sent change, and a null parent makes it
+    a root category."""
     sent = data.model_fields_set
     moving = bool(sent & {"parent_id", "parent"})
     category_id = find_category(data.id, data.category).pk
@@ -179,6 +183,8 @@ def update_category(ctx: OperationContext, data: CategoryPatchIn) -> dict:
     },
 )
 def delete_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
+    """Deletes a service category: its services stay, without a category, its subcategories move up to its parent, and
+    its name is free again."""
     category_id = find_category(data.id, data.category).pk
     lock_tree()  # its children move: the same order as a move, so the two never wait for each other
     category = find_category(category_id, None, lock=True)

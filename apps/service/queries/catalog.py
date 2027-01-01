@@ -180,6 +180,11 @@ def _sale_row(service: Service, urls: images.Urls) -> dict:
     },
 )
 def list_services(ctx: OperationContext, params: ServiceListIn) -> dict:
+    """Lists the services of the catalog with their category, pricing, price, duration and status, filtered by text,
+    category, pricing, price or duration.
+
+    Without a status it lists every offered service; status=archived lists the archived ones, and status=unconfigured
+    the offered ones without a tax category, which cannot be charged yet."""
     services = _services()
     if params.status == "archived":
         services = services.filter(is_active=False)
@@ -231,6 +236,8 @@ def list_services(ctx: OperationContext, params: ServiceListIn) -> dict:
     },
 )
 def get_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
+    """One service of the catalog with all its data, named by its id or by its name among the offered ones (an archived
+    one only by its id)."""
     return _service_row(find_service(data.id, data.service, rows=_services()), images.Urls(ctx.scope))
 
 
@@ -254,7 +261,11 @@ def get_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
     },
 )
 def suggest_image(ctx: OperationContext, data: ServiceImageSuggestIn) -> dict:
-    """SERVICE-F34: the library searched by the service's name in either of its languages, titled in the person's."""
+    """Proposes images of ERPlora's shared image library for a service's photo, the best matches for its name first,
+    each with its title and its reference.
+
+    The service is named by its id or its name, and the library is searched by that name in either of its languages. It
+    sets none: service.service.set_image sets the one chosen, by its reference (catalog:<folder>/<name>)."""
     service = find_service(data.id, data.service)
     return {
         "service_id": service.id,
@@ -280,6 +291,11 @@ def suggest_image(ctx: OperationContext, data: ServiceImageSuggestIn) -> dict:
     },
 )
 def list_for_sale(ctx: OperationContext, params: ServiceForSaleIn) -> dict:
+    """The catalog to sell and to book: the offered services with their pricing, price, duration, category and tax
+    category, filtered by name or category.
+
+    needs_tax_setup marks the ones that cannot be charged yet. Unlike service.service.list, it carries only what a sale
+    or a booking needs and never lists an archived service."""
     services = Service.objects.filter(is_active=True).select_related(
         "category", "tax_category"
     )
@@ -306,6 +322,8 @@ def list_for_sale(ctx: OperationContext, params: ServiceForSaleIn) -> dict:
     },
 )
 def catalog_status(ctx: OperationContext, data: NoIn) -> dict:
+    """How many services are offered, how many of them can be charged and how many still need a tax category before they
+    can be."""
     offered = Service.objects.filter(is_active=True)
     services = offered.count()
     sellable = offered.exclude(UNTAXED).count()

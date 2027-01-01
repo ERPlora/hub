@@ -32,6 +32,9 @@ from apps.service.schemas.grant_checks import AdjustCheckOut, RedeemCheckIn, Red
     },
 )
 def void_check(ctx: OperationContext, data: ByIdIn) -> dict:
+    """Whether a voucher sold can be voided now and, if not, why: already voided, or already in use.
+
+    It changes nothing: service.grant.void voids it."""
     grant = find_grant(data.id)
     reason = void_refusal(grant)
     return {
@@ -71,6 +74,10 @@ def void_refusal(grant: Grant) -> str:
     },
 )
 def adjust_check(ctx: OperationContext, data: ByIdIn) -> dict:
+    """What can be adjusted on a voucher sold: its sessions, if it has a limit, and its expiry, if it has one; a voided
+    voucher cannot be adjusted.
+
+    It changes nothing: service.grant.adjust adjusts it."""
     grant = find_grant(data.id)
     state = balance(grant)
     return {
@@ -101,6 +108,10 @@ def adjust_check(ctx: OperationContext, data: ByIdIn) -> dict:
     },
 )
 def redeem_check(ctx: OperationContext, data: RedeemCheckIn) -> dict:
+    """Whether a session of a voucher sold can be spent now, optionally on a service, and if not, why: voided, expired,
+    no sessions left or the service not covered.
+
+    It changes nothing: service.grant.redeem spends it."""
     grant = find_grant(data.id)
     service = (
         find_service(data.service_id, data.service)

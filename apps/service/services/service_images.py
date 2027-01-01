@@ -39,8 +39,11 @@ PHOTOS = "service/services/"
     },
 )
 def set_image(ctx: OperationContext, data: ServiceImageIn) -> dict:
-    """SERVICE-F34: an image of the library or none; anything else (a photo of its own too, which only its upload
-    writes) is refused before anything changes. The photo of its own it let go is deleted once this is saved."""
+    """Sets the image a service shows: one of ERPlora's shared library by its reference (catalog:<folder>/<name>), or
+    empty to show none.
+
+    The service is named by its id or its name. Anything else, a photo of its own included (only its upload writes one),
+    is refused before anything changes; the photo of its own it had is deleted once this is saved."""
     service = find_service(data.id, data.service, lock=True)
     images.check(ctx, data.image)
     _change_image(ctx, service, data.image)
@@ -61,8 +64,10 @@ def set_image(ctx: OperationContext, data: ServiceImageIn) -> dict:
     },
 )
 def upload_image(ctx: OperationContext, data: ServiceImageUploadIn) -> dict:
-    """SERVICE-F35: the photo becomes a 512 × 512 WebP of its own (``base.images``), within the plan's space, and
-    takes the place of the one the service had, which is deleted once this is saved."""
+    """Keeps a photo of the service, a JPG, PNG or WebP of 2 MB at most, as its image.
+
+    The photo is stored as a 512 × 512 WebP of its own, within the plan's storage space, and replaces the image the
+    service had; a photo of its own it had is deleted once this is saved."""
     webp = images.to_webp(images.decode(data.data_base64, language=ctx.language), language=ctx.language)
     service = find_service(data.id, data.service, lock=True)
     _change_image(ctx, service, images.keep_photo(ctx, PHOTOS, webp))

@@ -36,6 +36,11 @@ from apps.service.schemas.tender import TenderOptionPage, TenderOptionsIn
     },
 )
 def tender_options(ctx: OperationContext, params: TenderOptionsIn) -> dict:
+    """The vouchers of a customer that can pay a line of a service at the till now: they cover the service, have
+    sessions left and have not expired.
+
+    The first one is the one the till spends first, with the reason: counted sessions before unlimited, then the one
+    expiring first, the one already started, the one with fewest sessions left, the one bought first."""
     card = find_customer(ctx, params.customer_id, params.customer, live=False)
     service = find_service(params.service_id, params.service)
     now = timezone.now()

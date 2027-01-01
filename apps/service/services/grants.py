@@ -80,6 +80,11 @@ def _grant_payload(grant: Grant) -> dict:
     },
 )
 def create_grant(ctx: OperationContext, data: GrantIn) -> dict:
+    """Sells a voucher of the catalog to a customer, with the amount paid and the sale that charged it; its terms are
+    frozen and its expiry counts from the purchase.
+
+    The customer is named by id, name, phone or email, and the sale's line is only needed when the sale charged several.
+    Without the sale that charged it at the till, its sessions count for nobody's commission."""
     package = find_package_on_sale(data.package_id, data.package, hold=True)
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)
     # A voucher given away charged nothing: no line has anything to leave out.
@@ -129,6 +134,9 @@ def create_grant(ctx: OperationContext, data: GrantIn) -> dict:
     },
 )
 def void_grant(ctx: OperationContext, data: VoidIn) -> dict:
+    """Voids a voucher sold by mistake, with the reason; only a voucher never used can be voided.
+
+    It can no longer be spent and stays as a record. No money moves: a refund is made in Sales."""
     lock_grant(data.id)
     grant = find_grant(data.id)
     refusal = void_refusal(grant)
@@ -170,6 +178,10 @@ def void_grant(ctx: OperationContext, data: VoidIn) -> dict:
     },
 )
 def adjust_grant(ctx: OperationContext, data: AdjustIn) -> dict:
+    """Adjusts a voucher sold, with the reason: gives sessions or a later expiry as a courtesy, or takes sessions to
+    correct its balance.
+
+    It never takes more sessions than are left, and the adjustment stays among the voucher's movements."""
     lock_grant(data.id)
     if adjusted_before(data) is not None:
         return load_grant(ctx, data.id)
@@ -228,6 +240,11 @@ def adjust_grant(ctx: OperationContext, data: AdjustIn) -> dict:
     },
 )
 def redeem(ctx: OperationContext, data: RedeemIn) -> dict:
+    """Spends one session of a voucher sold outside the till, optionally on a service it covers, with the professional
+    who did it and its appointment or sale.
+
+    The session's value counts in that professional's production and commission; without one, it counts for nobody. It
+    is refused when the voucher is voided, expired or has no sessions left."""
     service = (
         find_service(data.service_id, data.service)
         if (data.service_id or data.service)

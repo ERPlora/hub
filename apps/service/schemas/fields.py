@@ -71,6 +71,24 @@ A_MEMBER_SAID = assistant.names("service.member.find", by="member", as_said=True
 A_CUSTOMER_SAID = assistant.names("service.grant.customer", by="customer", as_said=True, unless=("customer_id",))
 ONE_RECORD = _("Say one record, by its id.")
 
+# Ids of the documentation's examples: UUIDv7, as every key of a hub.
+EX_SERVICE_ID = "0196b2c4-5e7a-7c3d-9f21-3a4b5c6d7e8f"
+EX_CATEGORY_ID = "0196b2c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f"
+EX_PACKAGE_ID = "0196b2c4-7d8e-7f90-a1b2-c3d4e5f6a7b8"
+EX_GRANT_ID = "0196c0de-2f4a-7b6c-8d9e-0f1a2b3c4d5e"
+EX_ASSIGNMENT_ID = "0196b2c5-3c4d-7e5f-9a0b-1c2d3e4f5a6b"
+EX_MEMBER_ID = "0196a1f0-8b9c-7d0e-a1f2-3b4c5d6e7f80"
+EX_CUSTOMER_ID = "0196a2e1-4c5d-7e6f-8a9b-0c1d2e3f4a5b"
+EX_SALE_ID = "0196c0dd-9a8b-7c6d-b5e4-f3a2b1c0d9e8"
+EX_SALE_LINE_ID = "0196c0dd-9a8c-7d1e-82f3-a4b5c6d7e8f9"
+EX_APPOINTMENT_ID = "0196c0d9-6e5f-7a4b-93c2-d1e0f9a8b7c6"
+EX_SESSION_ID = "0196c0e0-1b2c-7d3e-a4f5-b6c7d8e9f0a1"
+EX_ORDER_LINE_ID = "0196c0df-5e6f-7a8b-9c0d-e1f2a3b4c5d6"
+#: The documentation's example service, category and package, as a hair salon names them.
+EX_SERVICE = "Haircut and blow-dry"
+EX_CATEGORY = "Hair"
+EX_PACKAGE = "5 haircuts"
+
 
 def _text(max_length: int, min_length: int = 0) -> type[str]:
     return Annotated[
@@ -103,12 +121,8 @@ class In(Schema):
 
 
 class PageIn(In):
-    limit: int = Field(
-        50, ge=1, le=100, description="How many rows to return (1 to 100)."
-    )
-    offset: int = Field(
-        0, ge=0, description="How many rows to skip, to read the next pages."
-    )
+    limit: int = Field(50, ge=1, le=100, description="How many rows to return (1 to 100).", examples=[20])
+    offset: int = Field(0, ge=0, description="How many rows to skip, to read the next pages.", examples=[0])
 
 
 class Page(Schema, Generic[T]):
@@ -127,11 +141,14 @@ def _named(value_id, said, message):
 
 
 class ServiceRefIn(In):
-    id: UUID | None = Field(None, title=SERVICE, description="The service's id.", json_schema_extra=A_SERVICE)
+    id: UUID | None = Field(
+        None, title=SERVICE, description="The service's id.", json_schema_extra=A_SERVICE, examples=[EX_SERVICE_ID]
+    )
     service: Said | None = Field(
         None,
         description="The service's name, when its id is not known (e.g. said aloud).",
         json_schema_extra={"name_of": "id", **A_SERVICE_SAID},
+        examples=[EX_SERVICE],
     )
 
     @model_validator(mode="after")
@@ -147,15 +164,19 @@ class ArchivedServiceRefIn(ServiceRefIn):
         None,
         description="The service's name, when its id is not known (e.g. said aloud).",
         json_schema_extra={"name_of": "id", **AN_ARCHIVED_SERVICE_SAID},
+        examples=["Keratin treatment"],
     )
 
 
 class CategoryRefIn(In):
-    id: UUID | None = Field(None, title=CATEGORY, description="The category's id.", json_schema_extra=A_CATEGORY)
+    id: UUID | None = Field(
+        None, title=CATEGORY, description="The category's id.", json_schema_extra=A_CATEGORY, examples=[EX_CATEGORY_ID]
+    )
     category: Said | None = Field(
         None,
         description="The category's name, when its id is not known.",
         json_schema_extra={"name_of": "id", **A_CATEGORY_SAID},
+        examples=[EX_CATEGORY],
     )
 
     @model_validator(mode="after")
@@ -165,11 +186,14 @@ class CategoryRefIn(In):
 
 
 class PackageRefIn(In):
-    id: UUID | None = Field(None, title=PACKAGE, description="The package's id.", json_schema_extra=A_PACKAGE)
+    id: UUID | None = Field(
+        None, title=PACKAGE, description="The package's id.", json_schema_extra=A_PACKAGE, examples=[EX_PACKAGE_ID]
+    )
     package: Said | None = Field(
         None,
         description="The package's name, when its id is not known.",
         json_schema_extra={"name_of": "id", **A_PACKAGE_SAID},
+        examples=[EX_PACKAGE],
     )
 
     @model_validator(mode="after")
@@ -179,7 +203,11 @@ class PackageRefIn(In):
 
 
 class ByIdIn(In):
-    id: UUID = Field(description="The id of the record.")
+    id: UUID = Field(
+        description="The id of the record: of the voucher sold on the reads and checks of a voucher, of the assignment "
+        "on the read of an assignment.",
+        examples=[EX_GRANT_ID],
+    )
 
 
 class NoIn(In):
@@ -189,11 +217,11 @@ class NoIn(In):
 class RecordRefIn(In):
     """One record of Sales or Appointments a write of Services names, by its id: exactly one (``service.record.get``)."""
 
-    sale_id: UUID | None = Field(None, description="A sale of Sales.")
-    sale_line_id: UUID | None = Field(None, description="A line of a sale of Sales.")
-    appointment_id: UUID | None = Field(None, description="An appointment of Appointments.")
-    order_line_id: UUID | None = Field(None, description="A line of an open check of Sales.")
-    reference: UUID | None = Field(None, description="A refund of Sales, or a sale it voided.")
+    sale_id: UUID | None = Field(None, description="A sale of Sales.", examples=[EX_SALE_ID])
+    sale_line_id: UUID | None = Field(None, description="A line of a sale of Sales.", examples=[EX_SALE_LINE_ID])
+    appointment_id: UUID | None = Field(None, description="An appointment of Appointments.", examples=[EX_APPOINTMENT_ID])
+    order_line_id: UUID | None = Field(None, description="A line of an open check of Sales.", examples=[EX_ORDER_LINE_ID])
+    reference: UUID | None = Field(None, description="A refund of Sales, or a sale it voided.", examples=[EX_SALE_ID])
 
     @model_validator(mode="after")
     def _one(self):
@@ -201,4 +229,4 @@ class RecordRefIn(In):
 
 
 class DeletedOut(Schema):
-    id: UUID
+    id: UUID = Field(description="The id of the record removed or deleted.")
