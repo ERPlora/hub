@@ -9,6 +9,7 @@ import { AppPage, setThemeScale, THEME_PALETTES, THEME_SCALES, type ThemePalette
 import { IonButton, IonInput, IonRange, IonSelect, IonSelectOption, IonSpinner, type RangeCustomEvent } from '@ionic/vue';
 import { computed, getCurrentInstance, ref, shallowRef, watch } from 'vue';
 
+import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { sessionChanged } from '../lib/access';
 import { paintAppearance } from '../lib/appearance';
 import { useBaseI18n } from '../lib/i18n';
@@ -195,6 +196,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
     back-href="/"
     content-layout="detail"
   >
+    <ReconnectingNotice :status="status" />
     <p
       v-if="!profile && status !== 'error'"
       class="profile__loading"
