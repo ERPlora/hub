@@ -33,6 +33,7 @@ import { useLocale, useT } from '../composables/useT';
 import { linkedFacts, missingTaxId, statusTone } from '../lib/invoice';
 import type { InvoiceOut } from '../operations/invoices';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ id: string }>();
 
@@ -51,7 +52,7 @@ const zone = useBusinessZone();
 const { data: invoice, status, error } = useLive('invoice.invoice.get', () => ({ invoice_id: props.id }));
 
 const loadError = computed(() => {
-  if (status.value !== 'error' || !error.value) return null;
+  if (!readFailed(status.value, error.value, invoice.value !== undefined) || !error.value) return null;
   if (error.value.code === 'app_inactive' || error.value.code === 'permission_denied') return null;
   const notFound = error.value.code === 'invoice.not_found' || error.value.code === 'not_found';
   return notFound ? t('invoice.detail.notFound') : t('invoice.detail.loadError');
@@ -62,7 +63,7 @@ const duplicate = computed(() => COPIES.includes(invoice.value?.source_type ?? '
 /** VeriFactu on in this business and the right to read its records: its record is followed from the start, beside the
  *  invoice, and no longer once the invoice cannot be read (someone else's, to whoever sees only theirs). */
 const recordOf = computed(() =>
-  status.value !== 'error' &&
+  !readFailed(status.value, error.value, invoice.value !== undefined) &&
   session.me.value?.apps.some((app) => app.label === 'verifactu' && app.state === 'on') &&
   session.can('verifactu.view_record')
     ? props.id

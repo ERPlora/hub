@@ -37,7 +37,7 @@ def cited_operations(root: Path) -> dict[str, tuple[str, ...]]:
     cited: dict[str, dict[str, None]] = {}
     for path in qa_coverage.workbooks(root):
         for flows, services in _service_rows(path.read_text(encoding="utf-8").splitlines()):
-            names = dict.fromkeys(_operation_names(services))
+            names = dict.fromkeys(operation_names(services))
             for flow_id in _flow_ids(flows, path.parent.name.upper()):
                 cited.setdefault(flow_id, {}).update(names)
     return {flow_id: tuple(names) for flow_id, names in cited.items()}
@@ -60,7 +60,7 @@ def _service_rows(lines: Sequence[str]) -> Iterator[tuple[str, str]]:
             yield row[FLOWS_COLUMN], services
 
 
-def _operation_names(services: str) -> Iterator[str]:
+def operation_names(services: str) -> Iterator[str]:
     """The names in backticks of a services cell; one written short, «`.update`», is of the entity of the one before."""
     entity = ""
     for written in _NAME.findall(services):

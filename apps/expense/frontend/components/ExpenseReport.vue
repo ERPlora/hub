@@ -42,10 +42,10 @@ const amount = (value: number | null) => (value === null ? '—' : formatMoney(v
 const shown = computed(() => (summary.data.value?.period === period.value.period ? summary.data.value : undefined));
 const shownBreakdown = computed(() => (breakdown.data.value?.period === period.value.period ? breakdown.data.value : undefined));
 const inactive = computed(() => summary.error.value?.code === 'app_inactive');
-const failed = computed(() => summary.status.value === 'error' && !periodError.value);
+const failed = computed(() => readFailed(summary.status.value, summary.error.value, summary.data.value !== undefined) && !periodError.value);
 const breakdownUnread = computed(() => readFailed(breakdown.status.value, breakdown.error.value, breakdown.data.value !== undefined));
 const breakdownFailed = computed(() => breakdownUnread.value && !fieldErrors(breakdown.error.value).period);
-const loading = computed(() => !shown.value && summary.status.value !== 'error');
+const loading = computed(() => !shown.value && !readFailed(summary.status.value, summary.error.value, summary.data.value !== undefined));
 const breakdownLoading = computed(() => !shownBreakdown.value && !breakdownUnread.value);
 const owedLoading = computed(() => !owed.data.value && owed.pending.value);
 const owedFailed = computed(() => readFailed(owed.status.value, owed.error.value, owed.data.value !== undefined));

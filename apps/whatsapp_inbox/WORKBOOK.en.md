@@ -1370,14 +1370,15 @@ They carry identifiers, never a number, a name or a text of the conversation.
 | Reservations | Whether reservations confirm by themselves | F16 | `reservation.settings.get`, `.update` |
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:e555bd6e3a8d -->
+<!-- from WORKBOOK.md sha256:94bc06f9c968 -->
 
 - **Automations**: this app's recipe "Tell the customer by WhatsApp when their appointment is confirmed" (F23) reads
   the card, looks up the conversation with `conversation.by_phone` and notifies with `message.notify`; the business's
   automations use the same `message.notify` (FLOW-F31). To know what the customer answered, the notice
   `message.received` (F38).
 - The **Agent**: this app gives it work (`agent_work` in `apps.py`): answering the customers (F20).
-- The **assistant**: every operation, with human references ("answer Ana", "assign Ana's conversation to Luis", "send
+- The **assistant**: every operation but connecting and disconnecting the number, for which it gives the link to
+  **Settings**, with human references ("answer Ana", "assign Ana's conversation to Luis", "send
   the reminder template to the number I dictate", "create a reminder template"), except the three reads of its card
   (`note.get`, `proposal.get`, `template.get`). Before changing anything it asks to confirm with its card (BASE-F97), which names each
   record as the screens name it, never by its id: the conversation as the inbox calls it ("Conversation: Ana López"),

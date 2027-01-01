@@ -17,6 +17,7 @@ import { keepTapOn } from '../lib/keep-tap-on';
 import { onLeftUnsaved } from '../lib/left-unsaved';
 import { useBackIfRefused } from '../lib/saved-switch';
 import type { Preferences, Profile, ProfileLanguage, ProfileThemeMode } from '../operations/profile';
+import { readFailed } from '../lib/live-read';
 
 type DataForm = { first_name: string; last_name: string; contact_email: string };
 
@@ -198,7 +199,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
   >
     <ReconnectingNotice :status="status" />
     <p
-      v-if="!profile && status !== 'error'"
+      v-if="!profile && !readFailed(status, loadError, profile !== undefined)"
       class="profile__loading"
       data-testid="profile-loading"
     >
@@ -527,7 +528,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
         </form>
       </section>
       <p
-        v-if="loadError && status === 'error'"
+        v-if="loadError && readFailed(status, loadError, profile !== undefined)"
         class="profile__note"
       >
         {{ loadError.message }}

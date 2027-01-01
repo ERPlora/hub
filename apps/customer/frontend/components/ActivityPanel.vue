@@ -16,6 +16,7 @@ import type { ActivityRow } from '../operations/activity';
 import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ customerId: string; canAddNote: boolean }>();
 
@@ -127,7 +128,7 @@ async function submit(): Promise<void> {
 
     <h3>{{ $t('customer.activity.heading') }}</h3>
     <p
-      v-if="status === 'error' && error?.code !== 'app_inactive'"
+      v-if="readFailed(status, error, data !== undefined) && error?.code !== 'app_inactive'"
       class="customer-activity__error"
       data-testid="customer-activity-error"
       role="alert"

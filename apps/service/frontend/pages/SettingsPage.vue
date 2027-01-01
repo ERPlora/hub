@@ -17,6 +17,7 @@ import { useLocale, useT } from '../composables/useT';
 import { searchTaxCategories } from '../lib/pickers';
 import type { SettingsOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('service');
 
@@ -85,7 +86,7 @@ function toForm(settings: SettingsOut): Form {
         :error="error"
       />
       <InlineFeedback
-        v-if="status === 'error' && error && error.code !== 'app_inactive' && error.code !== 'permission_denied'"
+        v-if="readFailed(status, error, data !== undefined) && error && error.code !== 'app_inactive' && error.code !== 'permission_denied'"
         tone="danger"
         data-testid="service-settings-load-error"
         :heading="$t('service.settings.loadError')"

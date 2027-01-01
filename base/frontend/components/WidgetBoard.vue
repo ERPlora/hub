@@ -31,9 +31,10 @@ import { keepBoard as choose, loadBoard } from '../lib/home-board';
 import { livelyRow } from '../lib/home-figures';
 import { useBaseI18n } from '../lib/i18n';
 import WidgetPanel from './WidgetPanel.vue';
+import { readFailed } from '../lib/live-read';
 
 const { t } = useBaseI18n();
-const { data, status, refresh } = useLive('base.widget.list', {});
+const { data, status, refresh, error } = useLive('base.widget.list', {});
 
 const choice = loadBoard();
 const picking = ref(false);
@@ -50,8 +51,8 @@ const lively = computed(() => livelyRow(active.value));
 const lead = computed(() => (lively.value.length ? active.value.slice(0, active.value.indexOf(lively.value[0])) : []));
 const rest = computed(() => active.value.filter((widget) => !lively.value.includes(widget) && !lead.value.includes(widget)));
 const available = computed(() => catalogue.value.filter((widget) => !active.value.includes(widget)));
-const loading = computed(() => data.value === undefined && embedded === null && status.value !== 'error');
-const failed = computed(() => data.value === undefined && embedded === null && status.value === 'error');
+const loading = computed(() => data.value === undefined && embedded === null && !readFailed(status.value, error.value, data.value !== undefined));
+const failed = computed(() => data.value === undefined && embedded === null && readFailed(status.value, error.value, data.value !== undefined));
 
 const keys = () => active.value.map((widget) => widget.key);
 const add = (key: string) => choose([...keys(), key]);

@@ -9,10 +9,11 @@ import { computed, useId } from 'vue';
 import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import '../../../../base/frontend/settings.css';
 import type { Assignment } from '../operations';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const headingId = useId();
 const session = useSession();
-const { data, status, refresh } = useLive('agent.assignment.list', {});
+const { data, status, refresh, error } = useLive('agent.assignment.list', {});
 const assigning = useCommand('agent.assignment.assign');
 const unassigning = useCommand('agent.assignment.unassign');
 const { backIfRefused, repaint } = useBackIfRefused();
@@ -20,7 +21,7 @@ const { backIfRefused, repaint } = useBackIfRefused();
 const editable = computed(() => session.can('agent.manage'));
 const saving = computed(() => assigning.pending.value || unassigning.pending.value);
 const refused = computed(() => assigning.error.value ?? unassigning.error.value);
-const failed = computed(() => status.value === 'error' && !data.value);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && !data.value);
 
 async function save(row: Assignment, assigned: boolean): Promise<boolean> {
   assigning.error.value = null;

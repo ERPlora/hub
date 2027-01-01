@@ -57,4 +57,13 @@ describe('VisitHistory', () => {
     await settle();
     expect(s.find('appointment-visits-error').text()).toContain('No se pudo cargar el historial de visitas.');
   });
+
+  it('says it cannot load, not that she has none, when the server answers the live connection with an error first', async () => {
+    const m = await mountAppointment(VisitHistory, { props: { customerId: 'c1' }, locale: 'en' });
+    m.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
+    await m.clock.advance(150);
+    await settle();
+    expect(m.wrapper.find('[data-testid="appointment-visits-empty"]').exists()).toBe(false);
+    expect(m.find('appointment-visits-error').text()).toBe('The visit history could not be loaded.');
+  });
 });

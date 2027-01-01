@@ -62,4 +62,14 @@ describe('ReviewList', () => {
     await s.wrapper.get('[data-testid="expense-review-retry"]').trigger('click');
     expect(reconnect).toHaveBeenCalledOnce();
   });
+
+  it('says it could not load, with Retry, not that nothing is left, when the server answers the live connection with an error first', async () => {
+    const mounted = await mountExpense(ReviewList, { locale: 'en' });
+    mounted.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
+    await mounted.clock.advance(150);
+    await flush();
+    expect(mounted.wrapper.find('.expense-report-rows__empty').exists()).toBe(false);
+    expect(mounted.wrapper.getComponent(InlineFeedback).props('heading')).toBe('The expenses could not be loaded');
+    expect(mounted.wrapper.find('[data-testid="expense-review-retry"]').exists()).toBe(true);
+  });
 });

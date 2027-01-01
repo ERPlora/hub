@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from base import assistant
 from base.ai import attachments
+from base.assistant import not_from_chat
 from base.services.assistant import LAST_ROUND
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.assistant_context import ctx
@@ -88,9 +89,11 @@ def test_a_round_goes_signed_to_its_own_door_and_streams_the_same_frames(client,
     [seen] = gateway.sent(DOOR)
     assert signed(seen)
     assert seen.body == {
-        "hub": A.key, "messages": [ASK], "instructions": TURN["instructions"], "index": TURN["index"],
+        "hub": A.key, "messages": [ASK], "instructions": seen.body["instructions"], "index": TURN["index"],
         "tools": [{"type": "function", **tool} for tool in TOOLS],
     }
+    never, rules = seen.body["instructions"].split("\n\n")
+    assert (never.splitlines()[0], rules) == (not_from_chat.HEADER, TURN["instructions"])
     assert gateway.sent("/internal/assistant/chat/stream") == []
 
 
@@ -106,11 +109,26 @@ def test_what_the_open_page_says_and_the_files_go_as_in_the_servers_turn(client,
 
 def test_the_last_round_offers_no_tool_and_says_so_with_the_language_still_last(client, make_user, gateway):
     before = turn(messages=answered_rounds(shared.MAX_ROUNDS - 1))
-    assert before["tools"] and before["instructions"] == TURN["instructions"]
+    assert before["tools"] and before["instructions"].endswith(f"\n\n{TURN['instructions']}")
+    assert not before["instructions"].startswith(LAST_ROUND)
     sent = sent_by(client, make_user, gateway, messages=answered_rounds(shared.MAX_ROUNDS), continuation="tok")
     # erplora.com takes a round without tools only when it goes on with another.
     assert (sent["tools"], sent["continuation"], sent["index"]) == ([], "tok", TURN["index"])
-    assert sent["instructions"] == f"{LAST_ROUND}\n\n{TURN['instructions']}"
+    last, never, rules = sent["instructions"].split("\n\n")
+    assert (last, never.splitlines()[0], rules) == (LAST_ROUND, not_from_chat.HEADER, TURN["instructions"])
+
+
+def test_asked_for_what_is_never_done_from_the_chat_the_model_hears_the_link_to_its_screen():
+    op = get("base.assistant.browser_turn")
+    asked = {"role": "user", "content": "revoca la clave de API de la tienda"}
+    rules = "Rules.\n\nAlways answer in the person's language: Spanish."
+    data = op.input.model_validate({**TURN, "messages": [asked], "instructions": rules})
+    told = op(ctx(frozenset({"*"})), data).model_dump(mode="json")["instructions"]
+    before, never, language = told.split("\n\n")
+    assert (before, language) == ("Rules.", "Always answer in the person's language: Spanish.")
+    header, *lines = never.splitlines()
+    assert header == not_from_chat.HEADER
+    assert "- [Employees › API keys](/employees#apikeys): base.api_key.create, base.api_key.rotate, base.api_key.revoke" in lines
 
 
 def test_a_model_that_goes_on_asking_after_it_goes_no_further(client, make_user, gateway):

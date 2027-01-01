@@ -135,7 +135,7 @@ const filterFields = computed<DataTableFilterField[]>(() => [
 const paid = useMarkPaid();
 
 const actions = computed<DataTableAction<InvoiceRowOut>[]>(() => [
-  { id: 'view', label: t('invoice.list.actions.view'), icon: 'lucide:eye', pinned: true },
+  { id: 'view', label: t('invoice.list.actions.view'), icon: 'lucide:eye' },
   ...(canAdd.value
     ? [
         {

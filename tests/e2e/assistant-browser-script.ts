@@ -1,7 +1,7 @@
 // The model of the assistant that works from the browser as a script, for the specs that drive its panel with no real
 // model: the mode turned on in the page, as the Hub says it where it is on, and each round of `/api/assistant/browser/turn`
-// answered with what the script asks for. The API, the card and the database are the stack's own. `roundOf` is pure, so
-// Vitest proves it (assistant-browser-script.test.ts).
+// answered with what the script asks for. The API, the card and the database are the stack's own. `roundOf` and
+// `heardIn` are pure, so Vitest proves them (assistant-browser-script.test.ts).
 import { expect, type Page } from '@playwright/test';
 
 import { assistantsSaid, panel } from './assistant-panel';
@@ -27,6 +27,10 @@ export function roundOf(calls: Call[], text: string, id: string): string {
   const done = { type: 'done', append: [message], pending, continuation: pending.length ? 'pass' : null, web: false, sources: [] };
   return [...(text ? [{ type: 'text', text }] : []), done].map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join('');
 }
+
+/** What the tools answered the model, in the round `at` received. */
+export const heardIn = (seen: Turn[], at: number): unknown[] =>
+  seen[at].messages.filter(({ role }) => role === 'tool').map(({ content }) => JSON.parse(String(content)));
 
 /** Turns the assistant of the browser on in `page`, whose model asks for `rounds` one after another and then answers
  *  «Listo.»; what each round received is in the list it returns. */

@@ -18,6 +18,7 @@ import DumpsCard from './DumpsCard.vue';
 import '../../data.css';
 import { whoDidIt } from '../../lib/who-acted';
 import { useBusinessZone } from '../../lib/zone';
+import { readFailed } from '../../lib/live-read';
 
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
@@ -29,7 +30,7 @@ const owner = session.can('base.own_business');
 const client = useLiveClient();
 const imports = admin ? useLive('base.import.list', {}) : undefined;
 const copies = owner ? useLive('base.hub.dumps', {}) : undefined;
-const copiesFailed = computed(() => copies?.status.value === 'error' && copies.data.value === undefined);
+const copiesFailed = computed(() => !!copies && copies.data.value === undefined && readFailed(copies.status.value, copies.error.value, copies.data.value !== undefined));
 
 const undoable = computed(() => (imports?.data.value?.imports ?? []).filter((row) => row.undoable));
 

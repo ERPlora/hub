@@ -1342,7 +1342,8 @@ Llevan identificadores, nunca un número, un nombre ni un texto de la conversaci
   automatizaciones del negocio usan el mismo `message.notify` (FLOW-F31). Para saber qué contestó la clienta,
   el aviso `message.received` (F38).
 - El **Agente**: esta app le da trabajo (`agent_work` en `apps.py`): contestar a los clientes (F20).
-- El **asistente**: todas las operaciones, con referencias humanas («responde a Ana», «asigna la
+- El **asistente**: todas las operaciones menos conectar y desconectar el número, de las que da el enlace a **Ajustes**,
+  con referencias humanas («responde a Ana», «asigna la
   conversación de Ana a Luis», «envía la plantilla recordatorio al número que te dicto», «crea una
   plantilla de recordatorio»), salvo las tres lecturas de su tarjeta (`note.get`, `proposal.get`, `template.get`). Antes de
   cambiar nada pide confirmar con su tarjeta (BASE-F97), que nombra cada registro como lo nombran las

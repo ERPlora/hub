@@ -15,6 +15,7 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
 import type { SettingsFields, SettingsOut, SettingsPatchIn } from '../operations/settings';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{
   /** The person may change the settings (`cash_register.manage_settings`). */
@@ -96,7 +97,7 @@ async function save(): Promise<void> {
 }
 
 const loading = computed(() => !server.value && pending.value);
-const failed = computed(() => !server.value && status.value === 'error');
+const failed = computed(() => !server.value && readFailed(status.value, error.value, live.data.value !== undefined));
 </script>
 
 <template>

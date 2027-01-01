@@ -1,9 +1,9 @@
 """The catalogue of the Hub's operations, as JSON files: what each one is for, the data it takes and what it answers.
 
 ``manage.py collect_operations`` writes it when the image is built. ``index.json`` lists every app's operations by
-entity, short enough to read first; ``<app>.json`` holds the whole contract of each. All of it comes from the
-operations' own declarations: their schemas, their docstrings and the routes of the API. What an operation says to the
-assistant (``ai=``) is not read.
+entity, short enough to read first; ``<app>.json`` holds the whole contract of each. The contracts come from the
+operations' own declarations: their schemas, their docstrings and the routes of the API; the tasks each one takes part
+in, from the WORKBOOKs (``base.workbook_tasks``). What an operation says to the assistant (``ai=``) is not read.
 """
 
 import json
@@ -17,6 +17,7 @@ from live.operations import Operation, registry
 from pydantic.errors import PydanticUserError
 
 from base.operation_description import description_of
+from base.workbook_tasks import tasks_of
 
 INDEX = "index.json"
 
@@ -61,7 +62,7 @@ def build_catalog() -> dict[str, dict]:
         routes = _routes()
     apps: dict[str, dict] = defaultdict(dict)
     for name, contract in contracts.items():
-        apps[registry[name].app_label][name] = contract | {"route": routes.get(name)}
+        apps[registry[name].app_label][name] = contract | {"route": routes.get(name), "tasks": tasks_of(name)}
     return {INDEX: {app: _by_entity(entries) for app, entries in apps.items()}} | {
         f"{app}.json": entries for app, entries in apps.items()
     }

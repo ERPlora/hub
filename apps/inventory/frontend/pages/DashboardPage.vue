@@ -12,7 +12,7 @@ import { computed } from 'vue';
 import { useT } from '../composables/useT';
 import { formatCount, formatMoney, formatQuantity, useBusinessMoney } from '../lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { readFailure } from '../../../../base/frontend/lib/live-read';
+import { readFailed, readFailure } from '../../../../base/frontend/lib/live-read';
 
 type LowRow = OutputOf<'inventory.product.list_low_stock'>['rows'][number];
 type Kpi = { id: string; label: string; value: string; icon: string; to?: string; note?: string; status?: StatCardStatus };
@@ -111,7 +111,7 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
         {{ $t('inventory.common.loading') }}
       </p>
       <InlineFeedback
-        v-if="summaryStatus === 'error'"
+        v-if="readFailed(summaryStatus, summaryError, summary !== undefined)"
         tone="danger"
         data-testid="inventory-dashboard-stats-error"
       >
