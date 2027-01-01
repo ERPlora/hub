@@ -44,6 +44,7 @@ test('e2e-decimal-points: a version its term names keeps its point; an amount be
   expect(await pageOf(page, '<dl><dt>Versión del sistema</dt><dd>5.90 €</dd><dt>Descuento</dt><dd>2.0</dd></dl>')).toEqual(['5.90 €', '2.0']);
   expect(await pageOf(page, '<dl><dt>Precio versión grande</dt><dd>6.5</dd><dt>Descuento <code>Version</code></dt><dd>2.5</dd></dl>')).toEqual(['6.5', '2.5']);
   expect(await pageOf(page, '<div>Versión 3 de la carta</div><p>7.5</p>')).toEqual(['7.5']);
+  expect(await pageOf(page, '<table><tr><td>Versión</td><td>4.5</td></tr></table>')).toEqual(['4.5']);
 });
 
 test('e2e-decimal-points: only what `within` matches is read', async ({ page }) => {
