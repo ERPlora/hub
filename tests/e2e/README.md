@@ -534,9 +534,8 @@ with_keys QA_BATTERY_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-battery.spec.
 
 La capa 2 de la QA del asistente (`knowledge/raw/plans/2026-10-31-asistente-conocimiento-y-qa.md` de erplora-next, §1.5): una
 **sonda** es una frase natural **nueva** para una herramienta, escrita como la teclearía una persona de un rol en un
-idioma, y lo que el turno tiene que hacer. Nunca es una de las `asks` de la herramienta (eso ya lo mide la capa 1 en cada
-PR): mide que el asistente generaliza. Las sondas viven en `qa/probes/*.json` (esquema `qa/probes.schema.json`; el corpus
-que se va ampliando), y cada una dice:
+idioma, y lo que el turno tiene que hacer: mide que el asistente generaliza. Las sondas viven en
+`qa/probes/*.json` (esquema `qa/probes.schema.json`; el corpus que se va ampliando), y cada una dice:
 
 - `id` (único entre todos los ficheros), `app`, `tool` (el nombre de la operación, `sale.sale.today`), `role`
   (`owner`, `admin`, `manager` o `employee`), `language` (`en` o `es`) y `phrase`;
@@ -611,7 +610,7 @@ pnpm -s qa:probes --role owner --language en --all --out probes-owner-en.json
 
 **El agente** `qa-assistant-hub` (definición fuera del repo, en la configuración de los agentes de erplora-next) hace
 la vuelta entera: pila propia sobre `origin/main`, catálogo y esqueleto por rol e idioma, escribe las frases (nuevas,
-ambiguas, como las diría esa persona; nunca las `asks`), corre la spec, abre una issue por fallo del producto (no de la
+ambiguas, como las diría esa persona), corre la spec, abre una issue por fallo del producto (no de la
 sonda) y sube las sondas nuevas en una PR. Por defecto, 2 herramientas por app y rol; «completa» = `--all`.
 
 ## Comparar modelos (`QA_ANSWER_*`, `QA_PROBES_SAMPLE`, `pnpm qa:bench-compare`)

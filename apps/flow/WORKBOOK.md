@@ -1980,8 +1980,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   *savepoint*: la segunda lee la de la primera). Reencender conserva lo del dueño; sin ningún permiso, recibe
   los de la receta. La tarjeta del asistente de las cuatro escrituras de recetas nombra la receta por
   `flow.recipe.get` (lectura interna, sin ruta ni herramienta), y la de encender dice además qué hace y cada
-  permiso con su por qué; encender declara que también crea (`does`), para que pedirle al asistente que cree una
-  automatización la ofrezca junto a crear una propia. Restaurar (`risk: high`) sobrescribe nombre, disparador, pasos, permisos y huella y no toca
+  permiso con su por qué. Restaurar (`risk: high`) sobrescribe nombre, disparador, pasos, permisos y huella y no toca
   el interruptor. Reparar (`missing_clauses`, `flow.recipe.repair`, sin pantalla): una montada que sigue en el
   aviso de la receta y a cuyo «Solo cuando…» le faltan **claves** del de hoy, se montara cuando se montara, recibe
   escritas solo esas (una clave que el dueño cambió se respeta) y los datos fijos de abajo. Las apps de este carril

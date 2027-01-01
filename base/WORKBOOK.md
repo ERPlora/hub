@@ -6026,9 +6026,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   intento): la contesta el servidor con lo que ya hizo. Si la pregunta no llega, sale la tarjeta y decide la escritura.
   Lo que se resuelve antes del sí tiene su sitio en la operación, `@operation(confirm=Confirm(…))` (`live.confirm`):
   `risk`, `check`, `preview`, `approved_as`, `summary`, `items`, `in_person` y `yes_permission`. Todo el Hub lo lee de
-  `Operation.confirmation`, que toma `confirm=` y, en las operaciones que aún no lo llevan, las mismas claves de `ai=`;
-  en los dos sitios a la vez no arranca. `ai=` es opcional y solo dice algo al modelo
-  (`base/tests/test_operation_confirm.py`).
+  `Operation.confirmation` (`base/tests/test_operation_confirm.py`). `ai=` solo la llevan las dos herramientas propias del
+  chat del servidor, `base.assistant.find_tools` y `base.docs.search`; lo mismo dicho en `confirm=` y en `ai=` no arranca.
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
   librería da en `PageCall.files`, y solo va a la API. Una respuesta que trae un fichero entero (`filename`,

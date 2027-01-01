@@ -9,7 +9,7 @@ uv sync && pnpm install
 uv run python manage.py migrate && uv run python manage.py seed_local_hubs   # deja `a` y `b` en el registro
 uv run python manage.py runserver    # Django en a.localhost:8000 y Vite (`pnpm run dev`)
 uv run pytest -q                     # Postgres de compose.yaml (`docker compose up -d`)
-uv run python manage.py export_operation_routes   # `frontend/generated/operations.json` desde el OpenAPI
+uv run python manage.py export_operation_routes   # rutas de las operaciones para las pantallas, `frontend/generated/operations.json`, tras añadir o quitar una ruta (se commitea)
 uv run pnpm gen:operation-types         # tipos de las operaciones para las pantallas, tras cambiar un esquema o una ruta (se commitean)
 uv run lint-imports                  # cada app importa solo lo que requiere; contratos en pyproject.toml (la suite lo corre)
 uv run complexipy                    # complejidad cognitiva ≤ 15; lo de antes, congelado en complexipy-snapshot.json (la suite lo corre)
@@ -88,6 +88,80 @@ gancho no se salta nada. Sus tests: `tests/test_githooks.py` y `tests/test_check
 El ajuste vale para todos los worktrees del clon, y la ruta es relativa a cada uno: en un worktree cuya rama aún no
 trae `.githooks/`, git no corre ningún gancho, tampoco los globales. Una rama que no trae `scripts/checks.sh` no se
 puede subir hasta que se le mergea `origin/main`.
+
+## Una operación se describe una vez, en Python
+
+Lo que hace una operación, los datos que toma y los que devuelve se escriben en su función y en sus esquemas, en inglés.
+De ahí salen el OpenAPI, con la documentación de la API y las rutas y los tipos de las pantallas, y lo que saben de cada
+operación el asistente y el agente. No hay otro texto para el modelo ni tipos de operaciones escritos a mano.
+
+```python
+@operation(
+    "demo.item.delete",
+    kind="command",
+    repeatable=True,
+    permission="demo.manage",
+    input=ItemRefIn,
+    output=DeletedOut,
+    confirm=Confirm(risk="high", check="demo.item.detail"),
+)
+def delete_item(ctx: OperationContext, data: ItemRefIn) -> dict:
+    """Deletes a demo item, found by its id or its name, together with all its lines; it cannot be undone. …"""
+```
+
+**La descripción** es el docstring de la función o, si no tiene, el de su esquema de entrada
+(`base/operation_description.py`). En una operación con ruta:
+
+- la primera frase cabe en 160 caracteres: es lo que se ve al elegir entre muchas;
+- cada dato dice qué es, su unidad o su formato y sus opciones (`Field(description=…)`), y la entrada trae un ejemplo
+  (`examples=[…]`) que su esquema acepta;
+- no lleva códigos de flujo, números de issue, nombres de módulos ni frases dirigidas al asistente («ask the person…»).
+
+Lo comprueban `tests/test_guardrails_operations_told.py` y `tests/test_guardrails_api_descriptions.py`. Si el asistente o el
+agente fallan porque les faltaba información, se corrige esta descripción, no sus instrucciones.
+
+**Lo que la descripción no dice** va en dos argumentos de `@operation`:
+
+- `confirm=Confirm(…)` (`live.confirm`), lo que se resuelve antes del sí de una persona:
+  - `risk="high"`: hay que escribir una palabra para confirmar, y una automatización nunca lo hace sola;
+  - `check`: la lectura que rechaza unos datos malos antes de sacar la tarjeta;
+  - `preview`: la lectura que enseña lo que va a pasar;
+  - `approved_as`: la operación que hace lo mismo con la aprobación de un responsable;
+  - `summary` e `items`: cómo dice la tarjeta sus datos y las líneas de sus listas;
+  - `in_person`: se hace cara a cara;
+  - `yes_permission`: el permiso que pide dar el sí, si no es el de la operación.
+- `not_for_models="<motivo>"`: no es una herramienta de un modelo. Los motivos son cinco: `secret`, `health`, `system`,
+  `empties_business` e `identity_document`. Lo leen Informes, lo que se dice de un rol (`base.operation.reach`) y el chat que
+  corre en el servidor. No cierra por sí solo el asistente del navegador ni el agente: a uno le faltan las operaciones de
+  `NOT_FROM_CHAT` (`base/assistant/tools.py`) y manda el permiso de la persona; el otro tiene su lista,
+  `apps/agent/prohibited.py`.
+
+La etiqueta `ai=` ya no se escribe. Solo la llevan `base.assistant.find_tools` y `base.docs.search`, las dos
+herramientas propias del chat que corre en el servidor.
+
+**Los secretos** tienen una sola lista de operaciones, `base/secret_operations.py`: crear, cambiar, enseñar o borrar un PIN, una
+llave de la API, un certificado o la conexión de una cuenta externa. El agente las tiene prohibidas y el asistente no las hace
+desde el chat: da el enlace a su pantalla. Una operación nueva de ese tipo entra en la lista.
+
+**El `WORKBOOK.md` es el manual de usuario** y dice lo que hace el código. Cada flujo cita sus operaciones, y de ahí sale, sin
+escribirlo otra vez, en qué tareas participa cada una (`base/workbook_tasks.py`). `tests/test_guardrails_workbook_tasks.py` falla
+si una operación con ruta no está en ninguna tarea o si un WORKBOOK cita una que no existe.
+
+**Lo que leen el asistente y el agente** se calcula en memoria al arrancar el proceso (`base/operations_catalog.py`,
+`base/operations_warmup.py`): no hay fichero que generar ni que subir. El asistente lo lee por `base.operation.index`,
+`base.operation.describe` y `base.operation.find`, que busca por palabras en las operaciones y en las tareas de los WORKBOOK.
+
+**Las pantallas** llaman a la operación por su nombre, y sus rutas y sus tipos se generan:
+
+| Qué | Dónde | Se escribe con | Lo comprueba |
+|---|---|---|---|
+| Rutas | `frontend/generated/operations.json` | `uv run python manage.py export_operation_routes` | `base/tests/test_export_operation_routes.py` |
+| Tipos, un fichero por app | `frontend/generated/operation-types/<app>.ts` | `uv run pnpm gen:operation-types` | `base/tests/test_operation_types.py` |
+
+Los dos se commitean en el mismo cambio que toca el esquema o la ruta, y nunca se editan. Una página toma su tipo de la
+operación (`InputOf<'demo.item.create'>`, de `@erplora/ui/sdk`) o del fichero generado, y lo que necesita de más lo deriva de
+él (`Required<…>`, `Pick<…>`, `ItemOut['status']`). Si un tipo no cuadra, se corrige el esquema de Python. Solo los de la sesión
+siguen a mano, en `frontend/sdk-types.ts`.
 
 ## El humo de navegador (`@smoke`)
 
