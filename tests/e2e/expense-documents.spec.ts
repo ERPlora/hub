@@ -440,6 +440,8 @@ test('EXPENSE-F10: Expenses opens on its list of expenses and its screens are th
     const tabs = shown(page).locator('.section-tabbar ion-segment-button');
     await expect(tabs).toHaveText(['Gastos', 'Proveedores', 'Extractos', 'Panel', 'Ajustes']);
     await expect(shown(page).getByTestId('tab-expenses')).toHaveClass(/segment-button-checked/);
+    // It opens on the current month, and the run's documents are all dated in READ_MONTH.
+    await page.goto(`/expense/expenses?period=${READ_MONTH}`);
     const list = shown(page).locator('.data-table').getByText('Iberdrola Clientes').first();
     await snapLoadedAtSizes(page, 'expense-tabs-expenses', list);
     await page.emulateMedia({ colorScheme: 'dark' });

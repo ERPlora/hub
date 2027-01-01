@@ -52,6 +52,12 @@ export function timeAsShown(time: string, locale = 'en-US'): string {
   return new Intl.DateTimeFormat(locale, options).format(Date.parse(`1970-01-01T${time}:00Z`));
 }
 
+/** `time` as the server saves it in a text (a check's title, a notice): CLDR's «2:35 PM» keeps a narrow no-break space
+ *  before AM or PM, where the browser's Intl may write a plain one. An equality in SQL needs this one. */
+export function timeAsSaved(time: string, locale = 'en-US'): string {
+  return timeAsShown(time, locale).replace(/\s(?=[AP]M$)/, ' ');
+}
+
 /** What the open `picker` does not show: the days of its month, its wheels and its buttons that are out of the screen, or
  *  cut by the popover that holds them, once it stays where it opened. */
 export async function cutInPicker(picker: Locator): Promise<string[]> {
