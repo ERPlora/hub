@@ -51,4 +51,8 @@ def settings_out(ctx: OperationContext, row: Settings | None) -> dict:
     ),
 )
 def settings_get(ctx: OperationContext, data: NoIn) -> dict:
+    """Reads the chat settings: whether the chat page is open to customers, its address for the link and the QR code,
+    and whether the website shows the chat button.
+
+    They change with chat.settings.update."""
     return settings_out(ctx, settings_row())

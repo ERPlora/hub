@@ -60,6 +60,12 @@ def file_names(ctx: OperationContext, files: list[FileIn]) -> list[str]:
     },
 )
 def send(ctx: OperationContext, data: SendIn) -> dict:
+    """Sends the team's answer in a chat conversation: the customer reads it on the chat page, signed with the sender's
+    name, and gets it by email.
+
+    The conversation is named by its id or by the customer's name or email; no email goes to a customer who stopped
+    them. Text, files (5 at most, 20 MB in all) or both; up to 3 answers in a row until the customer writes again. A new
+    client_key per answer, the same one on a retry: it is kept once."""
     already = kept_before(ctx, data.client_key, data.text, data.attachments)
     if already is not None:
         return message_out(already)

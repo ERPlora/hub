@@ -88,6 +88,10 @@ def public_attachment(ctx: OperationContext, data: PublicAttachmentIn) -> dict:
     ),
 )
 def attachment_get(ctx: OperationContext, data: AttachmentIn) -> dict:
+    """Brings one photo or file of a chat conversation's messages, in base64 with its name and type, for the person to
+    download or keep.
+
+    Its id comes from chat.message.list; the conversation is named by its id or by the customer's name or email."""
     return handed(ctx, _of(find_conversation(ctx, data), data.attachment_id))
 
 

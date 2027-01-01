@@ -139,6 +139,11 @@ def _filtered(ctx: OperationContext, params: ConversationListIn) -> QuerySet:
     ),
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
+    """Lists the chat conversations with the website's visitors, newest message first, by pages: who each is with, open
+    or closed, unread or not, blocked or not.
+
+    Search by the customer's name or email and filter by status and by unread. One conversation by its customer is
+    chat.conversation.get, and its messages chat.message.list."""
     rows = _filtered(ctx, params)
     ordered = with_blocked(rows).select_related("customer").order_by("-last_message_at", "-id")
     found = ordered[params.offset : params.offset + params.limit]
@@ -173,4 +178,9 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
     ),
 )
 def conversation_get(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """Reads one chat conversation: open or closed, unread or not, blocked or not, and how many answers the team may
+    still send.
+
+    It is named by its id or by the customer's name or email. Reading it does not mark it as read
+    (chat.conversation.read does); its messages are in chat.message.list."""
     return conversation_out(ctx, find_conversation(ctx, data))

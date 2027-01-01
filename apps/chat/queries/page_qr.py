@@ -48,4 +48,7 @@ def page_cards(ctx: OperationContext, data: NoIn) -> QrCardsOut:
     ),
 )
 def page_qr(ctx: OperationContext, data: QrFileIn) -> dict:
+    """The chat page's QR code as an image file, PNG (to print) or SVG (to scale), for the person to download or keep.
+
+    Scanning it opens the page where visitors write to the team; the page's address itself is in chat.settings.get."""
     return qr_file(page_url(ctx), data.format, f"{pgettext('file name', 'chat-qr')}-{ctx.scope.key}")

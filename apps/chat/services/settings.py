@@ -31,6 +31,11 @@ FIELDS = {"open": "is_open", "website_button": "website_button"}
     ),
 )
 def settings_update(ctx: OperationContext, data: SettingsIn) -> dict:
+    """Opens or closes the chat page to the visitors of the business's website, and shows or hides the chat button on
+    the website; a field left empty keeps its value.
+
+    Closed, the team still answers the conversations already there. It answers the settings as chat.settings.get reads
+    them."""
     row = settings_row(lock=True) or Settings.objects.create()
     changed = {
         column: value
