@@ -171,7 +171,8 @@ def test_an_answer_from_the_phone_takes_it_away_too():
 
 def test_every_event_it_is_refreshed_on_changes_the_number():
     """Not one more: the counter is re-run on what changes it, and nothing else."""
-    assert set(awaiting_reply().refresh_on) == set(CHANGES)
+    changed_by_the_agent = {"whatsapp_inbox.proposal.asked", "whatsapp_inbox.proposal.closed"}  # test_services_proposal_answers
+    assert set(awaiting_reply().refresh_on) == set(CHANGES) | changed_by_the_agent
 
 
 # ── The device's notices ─────────────────────────────────────────────────────────────────────────────────────────

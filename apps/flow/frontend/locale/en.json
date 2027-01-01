@@ -274,7 +274,7 @@
       "runSaveFirst": "Save it first: “Run now” runs what is saved.",
       "ranCalling": "It ran and is calling another system: see it in History.",
       "ranAsking": "It ran and is waiting for an answer in “Waiting for your answer”.",
-      "ranThinking": "It ran and the assistant is on it: see it in History.",
+      "ranThinking": "It ran and the agent is on it: see it in History.",
       "notBrought": "The last time {event} happened, it did not bring data this automation reads: check the marked ones."
     },
     "trigger": {
@@ -338,7 +338,7 @@
         "message": "Send a message",
         "http": "Call another system",
         "ask": "Ask someone first",
-        "assistant": "Ask the assistant"
+        "assistant": "Ask the agent"
       },
       "remove": "Remove this step",
       "reorder": "Drag to reorder",
@@ -411,8 +411,8 @@
         "noHttp": "Call another system",
         "ask": "Ask: {title}",
         "noAsk": "Ask someone first",
-        "assistant": "Ask the assistant: {prompt}",
-        "noAssistant": "Ask the assistant"
+        "assistant": "Ask the agent: {prompt}",
+        "noAssistant": "Ask the agent"
       },
       "options": {
         "toggle": "More options",
@@ -466,7 +466,7 @@
         "skipped": "Would be skipped: its “Only if…” does not hold",
         "would_call": "Would call {host} with this",
         "would_ask": "Would ask {who} and wait up to {n} hour | Would ask {who} and wait up to {n} hours",
-        "would_ask_assistant": "Would ask the assistant: {prompt}"
+        "would_ask_assistant": "Would ask the agent: {prompt}"
       },
       "empty": "Would arrive empty: {fields}",
       "unknown": "Comes from an earlier step that has not run: {fields}",
@@ -502,7 +502,7 @@
         "cancelled": "Cancelled",
         "calling": "Calling another system",
         "asking": "Waiting for an answer",
-        "thinking": "Waiting for the assistant"
+        "thinking": "Waiting for the agent"
       },
       "log": {
         "done": "Did: {action}",
@@ -522,12 +522,12 @@
         "answeredYes": "{who} answered yes",
         "answeredNo": "{who} answered no",
         "expired": "Nobody answered in time",
-        "thinking": "Asked the assistant; it answers in a moment.",
-        "assistantUsed": "The assistant used “{action}”.",
-        "assistantRefused": "The assistant tried “{action}”, which did not take it.",
-        "assistantAnswered": "The assistant answered:",
-        "assistantProposed": "The assistant wants to “{action}”: it waits for a yes until {date}.",
-        "assistantPinnedEmpty": "The assistant tried “{action}”, but {fields}, fixed by this step, was empty: it was not done."
+        "thinking": "Asked the agent; it answers in a moment.",
+        "assistantUsed": "The agent used “{action}”.",
+        "assistantRefused": "The agent tried “{action}”, which did not take it.",
+        "assistantAnswered": "The agent answered:",
+        "assistantProposed": "The agent wants to “{action}”: it waits for a yes until {date}.",
+        "assistantPinnedEmpty": "The agent tried “{action}”, but {fields}, fixed by this step, was empty: it was not done."
       },
       "advice": {
         "flow__not_allowed": "Open Permissions and allow what it needs.",
@@ -559,12 +559,13 @@
       "retriedStopped": "Resumed: it finished, the condition was not met.",
       "retriedCalling": "Resumed: it is calling another system. See how it goes here.",
       "retriedAsking": "Resumed: it is waiting for an answer in “Waiting for your answer”.",
-      "retriedThinking": "Resumed: the assistant is on it. See how it goes here.",
+      "retriedThinking": "Resumed: the agent is on it. See how it goes here.",
       "retriedFailed": "It was resumed and stopped by an error again: {message}"
     },
     "events": {
       "agent__assignment__assigned": "the agent is assigned to an app",
       "agent__assignment__unassigned": "the agent is removed from an app",
+      "agent__settings__updated": "how much the agent thinks changes",
       "base__hub__registered": "the business is registered",
       "base__hub__state_applied": "the business is brought up to date from erplora.com",
       "base__hub__cancelled": "the business is cancelled",
@@ -995,6 +996,8 @@
       "whatsapp_inbox__message__sent": "a WhatsApp message is sent",
       "whatsapp_inbox__message__status_changed": "a WhatsApp message changes status",
       "whatsapp_inbox__note__added": "a note is written on a WhatsApp conversation",
+      "whatsapp_inbox__proposal__asked": "the customer of a WhatsApp conversation asks to cancel something and it waits for the team",
+      "whatsapp_inbox__proposal__closed": "a cancellation asked for by WhatsApp is answered or runs out of time",
       "whatsapp_inbox__note__deleted": "a note of a WhatsApp conversation is deleted",
       "printing__device__registered": "a device is set up to print",
       "printing__device__updated": "a device that prints changes",
@@ -1071,7 +1074,10 @@
       "agent__assignment__assign": "Assign the agent to an app",
       "agent__assignment__list": "Read the apps the agent works in",
       "agent__assignment__unassign": "Remove the agent from an app",
+      "agent__settings__get": "Check how much the agent thinks",
+      "agent__settings__update": "Choose how much the agent thinks",
       "agent__plan__get": "Read whether the plan includes the agent",
+      "agent__usage__get": "Read the replies the agent used this month",
       "agent__prohibition__list": "Read what the agent never does",
       "combo__option__get": "Read a choice of a set menu",
       "expense__statement__upload": "Upload a bank statement in PDF or a photo",
@@ -1822,6 +1828,7 @@
       "whatsapp_inbox__note__add": "Write a note on a WhatsApp conversation",
       "whatsapp_inbox__note__list": "Read the notes of a WhatsApp conversation",
       "whatsapp_inbox__note__get": "Read a note of a WhatsApp conversation",
+      "whatsapp_inbox__proposal__get": "Read a cancellation asked for by WhatsApp",
       "whatsapp_inbox__template__list": "Look for WhatsApp templates",
       "whatsapp_inbox__template__get": "Read a WhatsApp template",
       "whatsapp_inbox__template__detail": "Read a WhatsApp template and what Meta says of it",
@@ -1945,7 +1952,8 @@
       "expense__reading__retry_check": "Check that the document of an expense can be read again",
       "expense__statement__get": "Read what a bank statement is called",
       "expense__settings__get": "Read the expenses settings",
-      "expense__settings__update": "Change the expenses settings"
+      "expense__settings__update": "Change the expenses settings",
+      "whatsapp_inbox__proposal__list": "Read what waits for a yes in a WhatsApp conversation"
     },
     "facts": {
       "created": "created",
@@ -1983,6 +1991,9 @@
       "send": "Send"
     },
     "fields": {
+      "level": "How much it thinks",
+      "spent": "No reply left",
+      "resets_at": "Come back",
       "included": "Included in the plan",
       "replies_per_month": "Replies a month",
       "work": "What the agent does",
@@ -3650,8 +3661,6 @@
       "last_send": "Last sending",
       "next_send": "Next sending",
       "on": "On",
-      "period_from": "Period from",
-      "period_to": "Period to",
       "remind_days": "Days before the due date",
       "remind_enabled": "Remind of the expenses to pay",
       "send_enabled": "Send to the accountant",
@@ -3671,7 +3680,9 @@
       "ticket_name": "Name on the ticket",
       "week_voided": "Voided this week",
       "who": "Who did it, in words",
-      "cards": "Cards"
+      "cards": "Cards",
+      "auto_reply": "The agent answers by itself",
+      "may_approve": "Whether they can say yes"
     },
     "fieldsOf": {
       "email_inbox__conversation": {
@@ -3908,6 +3919,10 @@
         "usb": "USB",
         "invoice": "Invoice",
         "receipt": "Receipt"
+      },
+      "level": {
+        "deep": "Deep",
+        "normal": "Normal"
       },
       "leave_type": {
         "other": "Other",
@@ -4550,7 +4565,7 @@
     "assistant": {
       "prompt": "What to ask it",
       "tools": "What it may use",
-      "toolsHint": "Only reads and actions the assistant can use; each one is a permission you give in “Permissions”.",
+      "toolsHint": "Only reads and actions the agent can use; each one is a permission you give in “Permissions”.",
       "addTool": "Add a read or an action",
       "chooseTool": "Choose one",
       "noTools": "Nothing yet: it can only answer with words.",
@@ -4568,11 +4583,11 @@
       "answerHint": "The steps after it can insert “Text”, what it answered.",
       "askFirst": "Only after a yes from someone who may do it themselves: {actions}.",
       "pinned": "Fixed data",
-      "noPins": "None: the assistant fills in every datum itself.",
+      "noPins": "None: the agent fills in every datum itself.",
       "addPin": "Fix a datum",
       "choosePin": "Choose a datum",
       "removePin": "Unfix “{datum}”",
-      "pinnedHint": "The assistant never sees them nor can change them: they are filled in when it is asked, and a tool whose fixed datum is empty is not used.",
+      "pinnedHint": "The agent never sees them nor can change them: they are filled in when it is asked, and a tool whose fixed datum is empty is not used.",
       "toolOff": "“{action}” is from {app}, which is off in this business: turn it on in Apps, or remove it."
     }
   }

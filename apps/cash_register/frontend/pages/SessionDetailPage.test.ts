@@ -55,6 +55,7 @@ describe('SessionDetailPage', () => {
     const m = await setup();
     await m.result(OP, SESSION);
     expect(m.find('cash-register-detail-title').text()).toBe('Session detail · S-261014-0001');
+    expect(m.find('cash-register-detail-title').find('.ep-text-whole').text()).toBe('S-261014-0001');
     expect(m.wrapper.findComponent(SessionSummary).props('session')).toEqual(SESSION);
     expect(m.wrapper.findComponent(SessionLines).props('query')).toEqual({ session_id: 's1' });
     expect(m.wrapper.findComponent(SessionCounts).props('sessionId')).toBe('s1');

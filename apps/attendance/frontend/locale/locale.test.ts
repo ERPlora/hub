@@ -38,7 +38,7 @@ describe('attendance catalogues (en source + es)', () => {
       ['attendance.records.columns.location', 'Location', 'Ubicación'],
       ['attendance.records.radius.none', 'No location recorded', 'Sin ubicación registrada'],
       ['attendance.correct.title', 'Correct working day', 'Corregir jornada'],
-      ['attendance.correct.clockOut', 'Clock-out (empty = still open)', 'Salida (vacía = sigue abierta)'],
+      ['attendance.correct.clockOut', 'Clock-out', 'Salida'],
       ['attendance.correct.save', 'Save correction', 'Guardar corrección'],
       ['attendance.history.title', 'Correction history', 'Historial de correcciones'],
       ['attendance.history.empty', 'This working day has never been corrected.', 'Esta jornada no se ha corregido nunca.'],

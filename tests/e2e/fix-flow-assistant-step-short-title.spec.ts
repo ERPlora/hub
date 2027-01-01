@@ -1,5 +1,5 @@
 // flow: FLOW-F37 FLOW-F11
-// hub#2850: closed, an «Ask the assistant» step carried all it asks as its title, in bold. What a WhatsApp reply that
+// hub#2850: closed, an «Ask the agent» step carried all it asks as its title, in bold. What a WhatsApp reply that
 // books appointments asks runs to several paragraphs, and the step took more than three screens on a phone. Closed, it
 // is named by its kind with the start of what it asks beneath, two lines at most, so the step after it is on the first
 // screen; open, its form has the whole of it. In English and in Spanish, at the three sizes.
@@ -21,15 +21,15 @@ const STEPS = [
   { id: 's2', kind: 'command', operation: 'task.task.create', params: { title: '{{steps.s1.text}}' } },
 ];
 const LANGUAGES = [
-  { code: 'en', kind: 'Ask the assistant' },
-  { code: 'es', kind: 'Pedírselo al asistente' },
+  { code: 'en', kind: 'Ask the agent' },
+  { code: 'es', kind: 'Pedírselo al agente' },
 ];
 
 test.afterAll(() => deleteFlowsNamed(TAG));
 
 for (const language of LANGUAGES) {
   for (const viewport of VIEWPORTS) {
-    test(`FLOW-F37: closed, «Ask the assistant» says its kind and two lines of what it asks, in ${language.code} at ${viewport.label}`, async ({ browser }) => {
+    test(`FLOW-F37: closed, «Ask the agent» says its kind and two lines of what it asks, in ${language.code} at ${viewport.label}`, async ({ browser }) => {
       await onAutomations(browser, viewport, TAG, async ({ context, page, name }) => {
         const id = await manualFlow(context, name, STEPS, ['task.task.create']);
         await context.addCookies([{ name: 'django_language', value: language.code, domain: new URL(A).hostname, path: '/' }]);

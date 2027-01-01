@@ -101,7 +101,7 @@ describe('refuseTwoWays: a figure of a condition that reads two ways is never sa
       expect(refused({ ...emptyDocument(), steps: [step('s1', 'command', 'inventory.stock.count', { stock: '1.000' })] }, 'en', CATALOG)).toBeNull();
     });
 
-    describe('the fixed data of a step «Ask the assistant»', () => {
+    describe('the fixed data of a step «Ask the agent»', () => {
       const ask = (pinned: Record<string, Record<string, unknown>>): Step =>
         ({ id: 's1', kind: 'assistant', prompt: 'Cuenta el stock', tools: Object.keys(pinned), pinned, mode: 'ask', max_rounds: 6 }) as Step;
 

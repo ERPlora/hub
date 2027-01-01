@@ -17,9 +17,8 @@ type Raw = Record<string, unknown>;
 
 const KIND: Record<string, Executed['kind']> = { hub_read: 'query', hub_write: 'command' };
 const NOT_CONFIRMED = 'base.assistant_not_confirmed';
-/** A write the page turned down before its card (no such operation, a read, or no `summary` for the card): the person
- *  was never asked. */
-const BEFORE_THE_CARD = 'assistant.page_tool_failed';
+/** A write the page turned down by itself (no such operation, a read, or no `summary` for the card). */
+const PAGE_FAILED = 'assistant.page_tool_failed';
 
 const isObject = (value: unknown): value is Raw => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -57,6 +56,13 @@ export function errorCode(content: string): string {
   return isObject(answer) && isObject(answer.error) ? String(answer.error.code ?? '') : '';
 }
 
+/** Whether a write was turned down before its card, by the page or by what the server knew against it
+ *  (`base/frontend/lib/assistant-check.ts`): the person was never asked. */
+function beforeTheCard(content: string | undefined): boolean {
+  const answer = parsed(content ?? '');
+  return errorCode(content ?? '') === PAGE_FAILED || (isObject(answer) && answer.card_shown === false);
+}
+
 function ended(content: string | undefined): Pick<BenchCall, 'outcome' | 'code'> {
   if (content === undefined) return { outcome: 'pending', code: '' };
   const code = errorCode(content);
@@ -91,7 +97,7 @@ function readOf(asked: Pending, content: string | undefined): Read {
   if (!kind || !isObject(args)) return { call: { name: asked.name, arguments: args, ...end }, executed: null, card: null };
   const operation = String(args.operation ?? '').replace(/!$/, '');
   const input = args.input ?? {};
-  const shown = kind === 'command' && end.outcome !== 'pending' && end.code !== BEFORE_THE_CARD;
+  const shown = kind === 'command' && end.outcome !== 'pending' && !beforeTheCard(content);
   return {
     call: { name: operation, arguments: input, ...end },
     executed: end.outcome === 'pending' ? null : { name: operation, kind, ...end },

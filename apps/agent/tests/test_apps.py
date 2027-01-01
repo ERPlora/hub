@@ -53,4 +53,7 @@ def test_the_operations_of_the_app():
         "agent.assignment.unassign": ("command", MANAGE),
         "agent.prohibition.list": ("query", VIEW),
         "agent.plan.get": ("query", VIEW),
+        "agent.usage.get": ("query", VIEW),
+        "agent.settings.get": ("query", VIEW),
+        "agent.settings.update": ("command", MANAGE),
     }

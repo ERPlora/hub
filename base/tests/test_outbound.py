@@ -475,3 +475,82 @@ def test_past_its_limit_the_failure_is_the_callers(monkeypatch):
         outbound.insist(keep)
     assert len(tries) > 1
     assert time.monotonic() - started < 1
+
+
+# ── A share of the threads (``Lane``): the rest always has room ─────────────────────────────────────────────────────
+
+
+def job_here_on_control(fn, *args) -> outbound.Job:
+    return outbound.Job(fn, args, CONTROL)
+
+
+def in_lane(fn, *args, threads: int = 1) -> outbound.Job:
+    return outbound.Job(fn, args, CONTROL, outbound.Lane("agent", threads))
+
+
+def test_a_lane_takes_no_more_threads_than_its_share_and_the_others_go_past_it(pool):
+    threads, started, let_go = pool(threads=3), [], threading.Event()
+
+    def slow(name):
+        started.append(name)
+        let_go.wait(WAIT)
+
+    for name in ("a1", "a2", "a3"):
+        threads.submit(in_lane(slow, name))
+    threads.submit(job_here_on_control(started.append, "fiscal"))
+
+    assert eventually(lambda: len(started) == 2)
+    assert set(started) == {"a1", "fiscal"}
+    let_go.set()
+    assert eventually(lambda: started[2:] == ["a2", "a3"])
+
+
+def test_a_job_that_waits_for_its_lane_is_not_queued_twice(pool):
+    threads, ran, let_go = pool(threads=2), [], threading.Event()
+    threads.submit(in_lane(lambda: let_go.wait(WAIT)))
+    assert threads.submit(in_lane(ran.append, "once"))
+    assert not threads.submit(in_lane(ran.append, "once"))
+    let_go.set()
+    assert eventually(lambda: ran == ["once"])
+
+
+def test_a_lane_that_fails_gives_its_thread_to_the_next_of_it(pool):
+    threads, ran = pool(threads=2), []
+
+    def fails():
+        raise RuntimeError("no")
+
+    threads.submit(in_lane(fails))
+    threads.submit(in_lane(ran.append, "next"))
+    assert eventually(lambda: ran == ["next"])
+
+
+def test_a_lane_always_leaves_a_thread_to_the_rest(pool):
+    threads, started, let_go = pool(threads=2), [], threading.Event()
+
+    def slow(name):
+        started.append(name)
+        let_go.wait(WAIT)
+
+    for name in ("a1", "a2"):
+        threads.submit(in_lane(slow, name, threads=9))
+    threads.submit(job_here_on_control(started.append, "fiscal"))
+    assert eventually(lambda: len(started) == 2)
+    assert set(started) == {"a1", "fiscal"}
+    let_go.set()
+
+
+def test_stopping_drops_what_waits_for_its_lane(pool):
+    threads, ran, let_go, running = pool(threads=2), [], threading.Event(), threading.Event()
+
+    def slow():
+        running.set()
+        let_go.wait(WAIT)
+
+    threads.submit(in_lane(slow))
+    threads.submit(in_lane(ran.append, "dropped"))
+    assert running.wait(WAIT)
+    assert not threads.stop(grace=0)
+    let_go.set()
+    assert threads.stop(grace=WAIT)
+    assert ran == []

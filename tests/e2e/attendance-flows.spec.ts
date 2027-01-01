@@ -18,7 +18,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { type Credentials, EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
-import { clockIn, noSettingsForTheFile } from './attendance-helpers';
+import { clockIn, noSettingsForTheFile, seedForgottenDay } from './attendance-helpers';
 import { dayAsShown, pickDayTime, timeAsShown } from './date-time-fields';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { offersRowAction, rowAction } from './service-helpers';
@@ -164,10 +164,8 @@ for (const vp of VIEWPORTS) {
       const beaDay = (await api<Rows<Day>>(ctx, A, 'GET', `/attendance/records?member_id=${beaId}&limit=5`)).data.rows[0];
       expect(beaDay.status).toBe('closed');
       expect(psql(`select created_by_hub_user_id is not null from attendance_record where id = '${beaDay.id}'`)).toBe('t');
-      // F05: Cid forgot to clock out 13 hours ago (more than the 12 of the settings).
-      psql(
-        `insert into attendance_record (id, work_date, clock_in_at, status, source, note, created_at, updated_at, member_id) values (gen_random_uuid(), ((now() - interval '13 hours') at time zone '${ZONE}')::date, now() - interval '13 hours', 'open', 'shared', '', now(), now(), '${cidId}')`,
-      );
+      // F05: Cid forgot to clock out, and the day waits for review.
+      seedForgottenDay(cidId);
       const cidDay = (await api<Rows<Day>>(ctx, A, 'GET', `/attendance/records?member_id=${cidId}&limit=5`)).data.rows[0];
       // F11: the manager is in now.
       expect((await api(ctx, A, 'POST', '/attendance/clock_in', {})).status).toBe(200);
@@ -245,7 +243,8 @@ for (const vp of VIEWPORTS) {
       const opened = businessLocal(cidDay.clock_in_at);
       await expect(dialog.locator('[data-testid=attendance-correct-clock_in-date] input')).toHaveValue(dayAsShown(opened.slice(0, 10)));
       await expect(dialog.locator('[data-testid=attendance-correct-clock_in-time] input')).toHaveValue(timeAsShown(opened.slice(11)));
-      const out = new Date(Date.parse(cidDay.clock_in_at) + 8 * 3600_000).toISOString();
+      // Eight hours after the clock-in, or now if that is still to come (on a 1st the day began at midnight).
+      const out = new Date(Math.min(Date.parse(cidDay.clock_in_at) + 8 * 3600_000, Date.now())).toISOString();
       const clockOut = dialog.locator('[data-testid=attendance-correct-clock_out]');
       const why = dialog.locator('[data-testid=attendance-correct-reason]');
       await pickDayTime(page, clockOut, businessLocal(new Date(Date.parse(cidDay.clock_in_at) - 3600_000).toISOString()));

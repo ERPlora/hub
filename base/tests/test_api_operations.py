@@ -4,6 +4,7 @@ import pytest
 
 from base import api_operations
 from base.operations_catalog import write_catalog
+from base.operations_search_index import write_index
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
 from base.tests.routes import bound_routes, published_routes, spa_routes
 
@@ -13,8 +14,10 @@ __all__ = ["in_business_a"]
 OPERATION_ROUTES = {
     ("GET", "/operations", "base.operation.index"),
     ("GET", "/operations/describe", "base.operation.describe"),
+    ("GET", "/operations/find", "base.operation.find"),
     ("GET", "/operations/words", "base.operation.words"),
     ("GET", "/operations/name", "base.operation.name"),
+    ("POST", "/operations/check", "base.operation.check"),
     ("GET", "/operations/reach", "base.operation.reach"),
     ("GET", "/operations/preview", "base.operation.preview"),
 }
@@ -44,7 +47,23 @@ def test_an_employee_reads_the_index_and_several_contracts_and_a_stranger_nothin
 
 
 @HUB_DB
-@pytest.mark.parametrize("path", ["/api/operations", "/api/operations/describe?app=sale"])
+def test_an_employee_finds_an_operation_by_its_words_and_a_stranger_nothing(client, make_user, settings, tmp_path):
+    settings.OPERATIONS_CATALOG_DIR = tmp_path / "operations"
+    write_catalog(settings.OPERATIONS_CATALOG_DIR)
+    write_index(settings.OPERATIONS_CATALOG_DIR)
+    find = "/api/operations/find?english=create new customer&spanish=crear cliente nuevo"
+    assert client.get(find, HTTP_HOST=HOST).status_code in (401, 403)
+
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+
+    assert "customer.customer.create" in client.get(find, HTTP_HOST=HOST).json()["operations"]
+    assert client.get("/api/operations/find?english=customer", HTTP_HOST=HOST).status_code == 422
+
+
+@HUB_DB
+@pytest.mark.parametrize(
+    "path", ["/api/operations", "/api/operations/describe?app=sale", "/api/operations/find?english=sale&spanish=venta"]
+)
 def test_without_the_catalogue_the_answer_says_how_to_write_it(client, make_user, settings, tmp_path, path):
     settings.OPERATIONS_CATALOG_DIR = tmp_path / "nowhere"
     client.force_login(make_user("ana", host=A.key, role="hub_employee"))
@@ -64,6 +83,14 @@ def test_an_employee_reads_the_name_of_a_record_a_write_takes_over_http(client, 
     beside = '/api/operations/name?operation=reservation.reservation.update&datum=table&value=4&beside={"zone":"Terraza"}'
     assert client.get(beside, HTTP_HOST=HOST).status_code == 200
     assert client.get("/api/operations/name?operation=online_order.delivery_zone.delete&datum=id", HTTP_HOST=HOST).status_code == 422
+
+
+@HUB_DB
+def test_what_a_write_would_refuse_is_asked_over_http_and_bad_data_are_an_answer(client, make_user):
+    client.force_login(make_user("ana", host=A.key, role="hub_owner"))
+    asked = {"operation": "customer.tag.delete", "input": {"id": "0192f5a0-0000-7000-8000-000000000001"}}
+    response = client.post("/api/operations/check", asked, content_type="application/json", HTTP_HOST=HOST)
+    assert (response.status_code, response.json()["refused"]["code"]) == (200, "customer.tag_unavailable")
 
 
 @HUB_DB

@@ -312,15 +312,14 @@ which starts at "Files" (the very top), with the open folder highlighted; on a n
 folder" and "Upload file" (its cloud alone). Below, what the open folder holds: tapping a file opens it.
 
 #### The open folder
-<!-- from WORKBOOK.md sha256:df4db3467d43 -->
+<!-- from WORKBOOK.md sha256:eecb219b4297 -->
 On top, the folder's path, with ⋮ beside it if the person can rename, move or delete that folder; "Space", with what is
 used and the plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first
 and then the files, each with its icon, its name, its size (in the list, also when it changed) and a ⋮ with what the
 person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete"; in the folder an app
 shows, "Open", "Download" and the option that leads to its record ("Open the expense"). A folder they can do none of that
-with has no ⋮. In the list, each name takes one line: what does not fit is cut with "…" and the
-extension always shows whole; on a phone, the size and the date go under the name, in grey. Tapping a file opens it in
-the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
+with has no ⋮. In the list, each name shows whole, over the lines it needs; on a phone, the size and the date go
+under the name, in grey. Tapping a file opens it in the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
 
 ### Employees · Staff
 <!-- from WORKBOOK.md sha256:c09a5761b418 -->
@@ -1127,7 +1126,7 @@ If it fails: without the list, as in "My apps".
 Involved: APPS-F01, APPS-F07, BASE-F14, BASE-F20
 
 ### BASE-F18 Turn on an app
-<!-- from WORKBOOK.md sha256:2723a2c989f5 -->
+<!-- from WORKBOOK.md sha256:88d4a168ffe7 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1141,7 +1140,7 @@ Steps:
      "26 apps turned on · 16 of 20 in your plan" to "27 apps turned on · 17 of 20 in your plan"; the ones that come
      along with it add to the apps turned on, not to the plan's.
 In: the chosen app, the ones it needs and what the business has subscribed to on erplora.com.
-Out: the app running in this business, chosen by it: it counts towards its plan's limit of apps.
+Out: the app running in this business, chosen by it: it counts towards its plan's limit of apps, except Agent, which comes with the platform.
 If it fails: with the plan's limit reached nothing is turned on and a notice that floats, which stays until it is closed,
 says "You have reached the 20-app limit of your plan. Upgrade your plan or turn one off."; while the chosen apps fill the
 plan, the counter at the top offers "Upgrade plan" to the owner in the browser (not in the installed app). The limit never stops an app the business's country requires (VeriFactu in Spain): it turns on
@@ -1632,7 +1631,7 @@ be exported.
 Involved: INVENTORY-F33, BASE-F35
 
 ### BASE-F37 Reset the business by sections
-<!-- from WORKBOOK.md sha256:cc68880b3de0 -->
+<!-- from WORKBOOK.md sha256:0de7aad868d3 -->
 Status: done
 Actor: owner
 Screen: Settings · Data and backups (Reset)
@@ -1648,7 +1647,8 @@ Steps:
      the done or cancelled tasks stay, like the rest of the history. Of Price lists, the active price lists with
      their prices are removed, the general one too, and the active discount rules; the deactivated ones stay.
   4. Tick the sections and tap "Reset the business": "This cannot be undone", with "120 rows will be removed for
-     good:" and the breakdown. Type the business's name ("Type «Casa Ramón» to confirm") and tap "Remove for good" (or
+     good:" and the breakdown. In "Business name", type the one the sentence above says ("To
+     confirm, type Casa Ramón:") and tap "Remove for good" (or
      "Cancel").
   5. "Copying the business's data before emptying…" shows, with "Then Inventory, Customers will be emptied. You can
      leave this screen: it goes on by itself.", and then "Emptying Inventory, Customers…". Meanwhile no other is
@@ -2532,7 +2532,7 @@ inactivity" without its minutes does not reach the card: it goes back to the ass
 Involved: BASE-F55, BASE-F59, BASE-F97, BASE-F98
 
 ### BASE-F68 See the devices someone has entered on
-<!-- from WORKBOOK.md sha256:f6341f73bf68 -->
+<!-- from WORKBOOK.md sha256:37bd6a79a4e0 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2545,6 +2545,11 @@ Steps:
      "Last entered: Ana", by the name the team knows them by today: their My profile name, else the one on their Staff
      record, else their account's and, without any, what goes before the @ of their email; also when they named
      themselves after entering. Never its identifier.
+     "In use right now" means someone used it in the last 5 minutes, the way System counts the people "Active now",
+     or it has the business open and connected even if nobody touches it (a screen that only looks, like Kitchen's),
+     and always the one you are using. The rest say when they were last used even if their session is still open: a
+     phone closed in the afternoon does not show as in use, so you can tell which one to remove. That moment is its
+     last activity or, if someone entered on it later, that entry; with no session open, its last entry.
   3. It updates by itself when someone changes, names or removes a device.
 In: the business's devices.
 Out: nothing saved.
@@ -3489,10 +3494,11 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:947f6c01b8bf -->
+<!-- from WORKBOOK.md sha256:e7cd48590e57 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
+Operations: `base.operation.check`
 Steps:
   1. The person asks it for something that changes data ("create the service Haircut at €15 for 30 minutes"). What
      the action needs and the person has not said, the assistant looks up with its tools; if none gives it, it asks
@@ -3962,7 +3968,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:5c4c35744f91 -->
+<!-- from WORKBOOK.md sha256:48aae009e2fa -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -4031,7 +4037,11 @@ Steps:
   8. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.
 In: the session, the message and the files they attach.
 Out: whatever was accepted, done as if the person did it. Each message counts towards the month's limit (BASE-F104).
-If it fails: as with the other assistant (BASE-F106). If a change is refused, the receipt says why and nothing is
+If it fails: as with the other assistant (BASE-F106). What the Hub is already known to refuse (a value that is not
+valid, a record that does not exist, what the action's app checks) never reaches the card: the assistant says why, or
+corrects the value and goes on; and if the app has another action that does the same with a manager's approval
+(deleting a check with something ordered on it, SALE-F18), it proposes that one and says the approval will be needed.
+If a change is refused later, the receipt says why and nothing is
 saved; if the assistant proposes it again, it changes only what the refusal names and keeps the rest of the data, also
 what it took from an attached file. A file attached before the page was reloaded is no longer there: no card shows and
 the assistant asks to attach it again.

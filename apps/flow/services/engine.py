@@ -405,7 +405,7 @@ def _call_failed(ctx: OperationContext, run: FlowRun, flow: Flow, step: dict, fa
 
 
 def _park_assistant(ctx: OperationContext, run: FlowRun, flow: Flow, step: dict, now: dt.datetime) -> None:
-    """Parks the run on its «Ask the assistant» step and answers: the model is never asked from here (a web request
+    """Parks the run on its «Ask the agent» step and answers: the model is never asked from here (a web request
     would wait for it). Its ``flow.run.parked`` reaches the worker, which asks it (``flow.run.call``); a step resumed
     (FLOW-F24) starts its conversation again."""
     _end_turn(run)

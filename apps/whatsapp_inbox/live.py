@@ -20,6 +20,8 @@ INBOX = [
     E.FLAGGED,
     E.CUSTOMER_LINKED,
     E.ERASED,
+    E.PROPOSAL_ASKED,
+    E.PROPOSAL_CLOSED,
 ]
 #: A card's name is painted in the inbox.
 CARD = [E.CUSTOMER_UPDATED, E.CUSTOMER_MERGED, E.CUSTOMER_DELETED, E.CUSTOMER_ERASED]
@@ -37,6 +39,8 @@ live(
         E.STATUS_CHANGED,
         E.FLAGGED,
         E.ERASED,
+        E.PROPOSAL_ASKED,
+        E.PROPOSAL_CLOSED,
         *CHANNEL,
     ],
 )
@@ -50,6 +54,7 @@ live(
     on=[E.CHANNEL_SYNCED, E.TEMPLATE_CREATED, E.TEMPLATE_UPDATED, E.TEMPLATE_DELETED],
 )
 live("whatsapp_inbox.channel.get", on=CHANNEL)
+live("whatsapp_inbox.proposal.list", on=[E.PROPOSAL_ASKED, E.PROPOSAL_CLOSED])
 live("whatsapp_inbox.settings.get", on=[E.SETTINGS_UPDATED])
 # Who waits for an answer (F09): the bell's count, and the device's notices, whose title is a card's name.
 live("whatsapp_inbox.conversation.count_awaiting_reply", on=E.AWAITING_REPLY_EVENTS)
