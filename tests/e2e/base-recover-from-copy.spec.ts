@@ -407,7 +407,7 @@ for (const { label, viewport } of SIZES) {
     expect(psql(`select count(*) from customer_customer_groups where customer_id = '${again}' and customergroup_id = '${group}'`)).toBe('1');
     expect(psql(`select count(*) from customer_customergroup where name = 'VIP ${label} ${RUN}'`)).toBe('1');
     expect(psql(`select t.name || '|' || t.color from customer_customer_tags m join customer_customertag t on t.id = m.customertag_id where m.customer_id = '${again}'`)).toBe(`${tagName}|success`);
-    expect(psql(`select custom_data->>'${field}' from customer_customer where id = '${again}'`)).toBe('M');
+    expect(psql(`select custom_data ->> '${field}' from customer_customer where id = '${again}'`)).toBe('M');
     // And the same product is live again, by Inventory's restore, and no new one was made.
     expect(psql(`select id from inventory_product where sku = '${sku}' and not is_deleted`)).toBe(product);
     expect(psql(`select count(*) from inventory_product where sku = '${sku}'`)).toBe('1');

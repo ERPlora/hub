@@ -4,6 +4,7 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { cardDeletes } from './customer-helpers';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -86,10 +87,7 @@ function cleanUp(): void {
       'delete from sale_order where id in (select order_id from e2e_tbf_orders) and id not in (select order_id from sale_orderline) and id not in (select order_id from sale_sale where order_id is not null)',
       `delete from table_table where id in (${tables})`,
       `delete from table_zone where id in (${zones})`,
-      ...['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_orderlink', 'customer_purchase'].map(
-        (table) => `delete from ${table} where customer_id in (select id from e2e_tbf_cards)`,
-      ),
-      'delete from customer_customer where id in (select id from e2e_tbf_cards)',
+      ...cardDeletes('select id from e2e_tbf_cards'),
       `delete from reservation_timeslot where max_reservations = ${SENTINEL}`,
       "delete from schedule_overrideinterval where override_id in (select id from schedule_override where reason like 'E2E Tbf %')",
       "delete from schedule_override where reason like 'E2E Tbf %'",
