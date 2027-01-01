@@ -101,15 +101,16 @@ export async function pickCustomer(page: Page, form: Locator, card: { id: string
 
 const quoted = (ids: Iterable<string>): string => [...ids].map((id) => `'${id.replace(/'/g, '')}'`).join(',');
 
-/** The statements that delete the cards `cards` (a `select id …`) with the rows that hang from them. */
+/** The statements that delete the cards `cards` (a `select id …`) with the rows that hang from them. A card's custom
+ *  field values live in its own `custom_data`, so they go with it. */
 export const cardDeletes = (cards: string): string[] => [
-  ...['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_customfieldvalue', 'customer_healthrecord', 'customer_orderlink', 'customer_purchase'].map(
+  ...['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_healthrecord', 'customer_orderlink', 'customer_purchase'].map(
     (table) => `delete from ${table} where customer_id in (${cards})`,
   ),
   `delete from customer_customer where id in (${cards})`,
 ];
 
-/** Deletes what the specs created: the recorded cards, any `e2e.` card, group, tag and field. */
+/** Deletes what the specs created: the recorded cards, any `e2e.` card, group, tag and custom field of the cards. */
 export function cleanUp(): void {
   const named = psql(`select string_agg(id::text, ',') from customer_customer where name like '${PREFIX}%'`);
   const ids = new Set([...createdIds, ...named.split(',').filter(Boolean)]);
@@ -117,17 +118,13 @@ export function cleanUp(): void {
     const list = quoted(ids);
     // The duplicates merged into them too (their `merged_into` points here).
     psql(`update customer_customer set merged_into_id = null where merged_into_id in (${list})`);
-    for (const table of ['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_customfieldvalue', 'customer_healthrecord', 'customer_orderlink', 'customer_purchase']) {
-      psql(`delete from ${table} where customer_id in (${list})`);
-    }
-    psql(`delete from customer_customer where id in (${list})`);
+    psql(cardDeletes(list).join('; '));
   }
   psql(`delete from customer_customer_groups where customergroup_id in (select id from customer_customergroup where name like '${PREFIX}%')`);
   psql(`delete from customer_customergroup where name like '${PREFIX}%'`);
   psql(`delete from customer_customer_tags where customertag_id in (select id from customer_customertag where name like '${PREFIX}%')`);
   psql(`delete from customer_customertag where name like '${PREFIX}%'`);
-  psql(`delete from customer_customfieldvalue where field_id in (select id from customer_customfield where name like '${PREFIX}%')`);
-  psql(`delete from customer_customfield where name like '${PREFIX}%'`);
+  psql(`delete from base_customfield where entity = 'customer.customer' and name like '${PREFIX}%'`);
   createdIds.clear();
 }
 
