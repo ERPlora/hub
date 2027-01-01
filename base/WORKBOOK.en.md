@@ -3994,10 +3994,11 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:17f4820bc9f1 -->
+<!-- from WORKBOOK.md sha256:c73e995e5470 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
+Operations: `base.operation.find`
 Steps:
   1. In a business where ERPlora has turned it on, they tap the "Assistant (API)" robot in the top bar, next to the
      sparkles. On a narrow screen, both go in "⋮". The same panel opens; if there was a conversation with the other

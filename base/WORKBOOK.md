@@ -3866,6 +3866,7 @@ Implicados: BASE-F93, BASE-F102, BASE-F104
 Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Asistente
+Operaciones: `base.operation.find`
 Pasos:
   1. En un negocio en el que ERPlora lo ha activado, pulsa el robot «Asistente (API)» de la barra de arriba, al lado de
      los destellos. En una pantalla estrecha, los dos van en «⋮». Se abre el mismo panel; si había una conversación
