@@ -203,3 +203,30 @@ test('BASE-F144 — where it is off, the bar has the assistant of the server alo
   await expect(page.getByTestId('assistant-button')).toBeVisible();
   await expect(page.getByTestId('assistant-button-browser')).toHaveCount(0);
 });
+
+test('BASE-F144 — an automation is said in the words of its editor, and the key of each step is not on its card', async ({ page, context }) => {
+  test.setTimeout(180_000);
+  const turnedOn: string[] = [];
+  await login(page, A, '/');
+  await turnOnMissing(context, A, ['flow', 'task', 'inventory'], turnedOn);
+  try {
+    const trigger = { kind: 'event', event: 'inventory.stock.threshold_crossed' };
+    const steps = [{ id: 'restock', kind: 'command', operation: 'task.task.create', params: { title: 'Restock', priority: 'high' } }];
+    const input = { name: 'Low stock', trigger, steps };
+    await scripted(page, [[['hub_write', { operation: 'flow.flow.create', input, summary: 'Create the low stock automation' }]]]);
+    await openBrowserAssistant(page);
+
+    await askForACard(page, 'Avísame cuando quede poco stock');
+    for (const said of ['Kind: Something happens', 'What happens: An item crosses its minimum stock', 'Step: Do something', 'Action: Create a task', 'Priority: High']) {
+      await expect(card(page)).toContainText(said);
+    }
+    await expect(card(page)).not.toContainText('restock');
+    await expect(card(page)).not.toContainText('threshold_crossed');
+    await shotsKept(page, 'BASE-F144-AUTOMATION', () => expect(card(page)).toBeVisible());
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await decide(page, 'cancel');
+    await expect(receipts(page).last()).toContainText('Not done, cancelled');
+  } finally {
+    await turnOffTurnedOn(context, A, turnedOn);
+  }
+});

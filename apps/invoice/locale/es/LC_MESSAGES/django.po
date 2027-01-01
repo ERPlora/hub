@@ -1822,3 +1822,12 @@ msgstr "Tipo de archivo"
 #: schemas/document_templates.py
 msgid "Logo"
 msgstr "Logo"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Line of the quote"
+msgstr "Línea del presupuesto"
+
+msgid "Reason"
+msgstr "Motivo"

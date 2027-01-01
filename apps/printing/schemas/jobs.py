@@ -228,7 +228,7 @@ class JobNameOut(Schema):
 
 
 class JobCancelIn(JobRefIn):
-    reason: Reason = Field("", description="Why it is cancelled (optional).")
+    reason: Reason = Field("", title=gettext_noop("Reason"), description="Why it is cancelled (optional).")
 
 
 class UsageSummary(Schema):
