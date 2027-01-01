@@ -41,7 +41,6 @@ from base import public_home, queries, saas_store, table_tools
 from base.attempt_fields import attempt_fields
 from base.access import CREDENTIAL_SESSION_KEY
 from base.assistant import server_chat
-from base.assistant.tools import NOT_FROM_CHAT
 from base.ai import browser_mode
 from base.auth import SAAS_PANEL_PATH, saas_url
 from base.models.sessions import SessionOwner
