@@ -380,6 +380,10 @@ const gatewayState = computed(() => {
   border: 1px solid var(--ion-color-light-shade, #e4e1d8);
   border-radius: 12px;
 }
+.verifactu-settings__sending > * + *,
+.verifactu-settings__test > * + * {
+  margin-top: 0.75rem;
+}
 .verifactu-settings__card h3 {
   margin: 0 0 0.5rem;
   font-size: 1rem;

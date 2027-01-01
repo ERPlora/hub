@@ -53,10 +53,14 @@ const hookIsKeepPhoto = (node: ts.Node): boolean => {
   return fn !== undefined && ts.isIdentifier(fn) && fn.text === 'keepPhoto';
 };
 
+/** `whatsappFile(…)`: the hooks of a spec file of the inbox, which keep `a`'s photo in their `beforeAll` and put it back
+ *  as the last step of their `afterAll`. */
+const isWhatsappFile = (node: ts.Node): boolean => callsTo(node, 'whatsappFile');
+
 /** `node` keeps `a`'s photo for a later `restorePhoto()`: `keepPhoto()` (or `test.beforeAll(keepPhoto)`), or
- *  `seedErplora(…)`, which calls it. */
+ *  `seedErplora(…)` and `whatsappFile(…)`, which call it. */
 const keeps = (node: ts.Node): boolean =>
-  callsTo(node, 'seedErplora') || callsTo(node, 'keepPhoto') || hookIsKeepPhoto(node);
+  callsTo(node, 'seedErplora') || callsTo(node, 'keepPhoto') || hookIsKeepPhoto(node) || isWhatsappFile(node);
 
 /** The hook `test.afterAll(…)` ends by putting `a`'s photo back: `restorePhoto()` is its last statement. */
 function endsRestoring(hook: ts.CallExpression): boolean {
@@ -87,7 +91,7 @@ function unrestored(file: string, source: string): string[] {
           return;
         }
       }
-      if (call === 'afterAll' && ts.isCallExpression(node) && endsRestoring(node)) restores = true;
+      if ((call === 'afterAll' && ts.isCallExpression(node) && endsRestoring(node)) || isWhatsappFile(node)) restores = true;
       if (keeps(node)) seeds = true;
       ts.forEachChild(node, walk);
     };
@@ -112,7 +116,9 @@ function unkept(file: string, source: string): string[] {
   if (!drivesInbox) return [];
   let kept = false;
   const walk = (node: ts.Node, inBeforeAll: boolean): void => {
-    if (callsTo(node, 'seedErplora') || hookIsKeepPhoto(node) || (inBeforeAll && callsTo(node, 'keepPhoto'))) kept = true;
+    if (callsTo(node, 'seedErplora') || hookIsKeepPhoto(node) || isWhatsappFile(node) || (inBeforeAll && callsTo(node, 'keepPhoto'))) {
+      kept = true;
+    }
     const within = inBeforeAll || testCall(node) === 'beforeAll';
     ts.forEachChild(node, (child) => walk(child, within));
   };
@@ -156,6 +162,8 @@ describe('unkept', () => {
     expect(unkept('x.spec.ts', driving('test.beforeAll(keepPhoto);'))).toEqual([]);
     expect(unkept('x.spec.ts', driving("test.describe('one', () => { test.beforeAll(async () => { keepPhoto(); }); });"))).toEqual([]);
     expect(unkept('x.spec.ts', driving("test('seeds', () => { expect(seedErplora()).toEqual({}); });"))).toEqual([]);
+    expect(unkept('x.spec.ts', driving('whatsappFile();'))).toEqual([]);
+    expect(unkept('x.spec.ts', driving("test.describe('one', () => { whatsappFile({ status: 'not_connected' }); });"))).toEqual([]);
   });
 
   it('names one that keeps it only once a test has already run (too late: erplora.com may have pushed)', () => {
@@ -170,6 +178,8 @@ describe('unkept', () => {
     expect(unrestored('x.spec.ts', driving('test.beforeAll(() => keepPhoto()); test.afterAll(() => cleanUp());'))).toEqual(['x.spec.ts']);
     expect(unrestored('x.spec.ts', driving('test.beforeAll(keepPhoto); test.afterAll(() => cleanUp());'))).toEqual(['x.spec.ts']);
     expect(unrestored('x.spec.ts', driving('test.beforeAll(() => keepPhoto()); test.afterAll(() => { cleanUp(); restorePhoto(); });'))).toEqual([]);
+    // whatsappFile() keeps it in its beforeAll and puts it back as the last step of its afterAll.
+    expect(unrestored('x.spec.ts', driving('whatsappFile();'))).toEqual([]);
   });
 });
 

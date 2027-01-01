@@ -1,5 +1,8 @@
 {
   "base": {
+    "live": {
+      "reconnecting": "Reconectando…"
+    },
     "missing": {
       "fillIn": "Rellena este campo."
     },
@@ -806,7 +809,7 @@
         "appearance": "Apariencia",
         "appearanceHelp": "Elige el modo, la paleta y el tamaño de interfaz que prefieras.",
         "scale": "Tamaño de la interfaz",
-        "scaleHelp": "Escala toda la interfaz del 60% al 120%. Se guarda en este dispositivo, para quien lo use.",
+        "scaleHelp": "Escala toda la interfaz del 60 % al 120 %. Se guarda en este dispositivo, para quien lo use.",
         "scaleNotKept": "Este dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que recargues la página.",
         "palette": "Paleta de tema",
         "palettes": {

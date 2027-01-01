@@ -2,7 +2,7 @@
 // What an order adds up to (SALES_ORDER-F04): the base of each VAT rate, the total without VAT, the VAT of each rate
 // with its equivalence surcharge in a row of its own, and the total, with «≈» on what depends on a line sold by weight
 // still to weigh and, then, how many there are.
-import { formatMoney } from '@erplora/ui/components';
+import { formatMoney, formatPercent } from '@erplora/ui/components';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -16,7 +16,7 @@ const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 
 const amount = (cents: number, estimated: boolean) => about(formatMoney(cents, locale.value, money.value), estimated);
-const percent = (rate: string) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(Number(rate));
+const percent = (rate: string) => formatPercent(rate, locale.value);
 
 interface Row {
   key: string;
