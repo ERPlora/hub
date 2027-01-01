@@ -32,6 +32,7 @@ from base.text_search import contains_text
     },
 )
 def list_agents(ctx: OperationContext, params: AgentListIn) -> dict:
+    """Lists the people of the business a WhatsApp conversation can be assigned to, by part of their name."""
     roles = team_roles(ctx)
     rows = by_shown_name(team(ctx, roles))
     if params.search:

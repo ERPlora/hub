@@ -45,6 +45,7 @@ NOTE_NOT_YOURS = _("You may only delete your own notes.")
     },
 )
 def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
+    """Leaves an internal note on a WhatsApp conversation for the team; the customer never sees it."""
     conversation = find_conversation(ctx, data.id, data.conversation)
     author = acting_hub_user(ctx)
     note, added = add_internal_note(Note, conversation, data, author, clock.now())
@@ -79,6 +80,7 @@ def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
     },
 )
 def delete_note(ctx: OperationContext, data: NoteRefIn) -> dict:
+    """Deletes an internal note of a WhatsApp conversation: one's own, or anybody's for a manager."""
     note = (
         Note.objects.select_for_update()
         .filter(pk=data.id, conversation__erased_at__isnull=True)

@@ -47,4 +47,6 @@ def settings_out() -> dict:
     },
 )
 def settings_get(ctx: OperationContext, data: SettingsGetIn) -> dict:
+    """The settings of the WhatsApp inbox: whether each message a person writes goes signed, with their name on the
+    first line, and whether the inbox answers what the customers write by itself."""
     return settings_out()

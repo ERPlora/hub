@@ -49,4 +49,7 @@ def settings_row(settings: Settings) -> dict:
     },
 )
 def get_settings(ctx: OperationContext, params: NoIn) -> dict:
+    """The rules of the reservation book, and the business's time zone: guests per reservation, notice, days ahead
+    and default duration. Also whether reservations are confirmed by themselves, whether a phone or an email is
+    required and when an unconfirmed one is released."""
     return settings_row(current_settings())

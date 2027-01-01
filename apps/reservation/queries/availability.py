@@ -44,6 +44,11 @@ from base.business import zone_name
     },
 )
 def day_availability(ctx: OperationContext, params: DayIn) -> dict:
+    """How a service day of the reservation book looks (today if no date): its covers and reservations, and what is
+    left in each slot. It says whether the day is blocked, the business's opening hours and, of each slot, its
+    reservations, its guests, its maximum and whether it is full or outside the opening hours. It counts exactly
+    what booking checks. No slots means that no reservations are taken that day. Times are the business's wall
+    clock. For which tables are free, use reservation.availability.tables."""
     today = business_now().date()
     day = params.date or today
     blocks = blocks_of(day)
@@ -103,6 +108,10 @@ def day_availability(ctx: OperationContext, params: DayIn) -> dict:
     },
 )
 def free_tables(ctx: OperationContext, params: TablesIn) -> dict:
+    """The tables for a day, a time and a party: whether each one is free then and whether the party fits its seats,
+    free and fitting first. A table is free when no pending, confirmed or seated reservation overlaps the stay; who
+    sits there now without a reservation does not count. Whether the book takes the reservation at all (a blocked
+    day, a full slot) is in reservation.availability.day."""
     minutes = params.duration_minutes or current_settings().default_duration_minutes
     window = window_of(params.date, params.time, minutes)
     exclude = (params.exclude_id,) if params.exclude_id else ()

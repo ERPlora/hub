@@ -42,6 +42,8 @@ from base.inbox_notices import NOTICES_WINDOW, given_by_another, given_since, he
     },
 )
 def count_awaiting_reply(ctx: OperationContext, data: AwaitingCountIn) -> dict:
+    """How many WhatsApp customers wait for an answer from the business: the open conversations that nobody has
+    answered. Those are the ones whose last message is the customer's, or that are marked as needing a person."""
     return {"count": live_conversations().filter(AWAITING_REPLY).count()}
 
 
@@ -71,9 +73,9 @@ def count_awaiting_reply(ctx: OperationContext, data: AwaitingCountIn) -> dict:
     },
 )
 def notices(ctx: OperationContext, data: NoticesIn) -> dict:
-    """Each conversation waiting for an answer whose customer wrote since ``data.since``, by her last message, that the
-    caller hears (``hears_new_messages``): the device tells each (conversation, message instant) once, so a customer
-    writing again is told again."""
+    """The WhatsApp customers who wrote since a moment and still wait for an answer, the newest first. Only those of
+    the conversations nobody has and of the caller's own. It is what a device's notices are made of; without since,
+    the last 24 hours."""
     since = data.since or clock.now() - NOTICES_WINDOW
     rows = (
         live_conversations()

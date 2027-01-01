@@ -58,6 +58,7 @@ def note_out(ctx: OperationContext, row: Note, me: UUID | None) -> dict:
     },
 )
 def list_notes(ctx: OperationContext, params: NoteListIn) -> dict:
+    """The internal notes the team wrote on a WhatsApp conversation, newest first."""
     conversation = find_conversation(ctx, params.id, params.conversation)
     rows = Note.objects.filter(conversation=conversation).order_by("-created_at", "-id")
     me = actor_id(ctx)

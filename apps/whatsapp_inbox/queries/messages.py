@@ -71,6 +71,8 @@ def message_out(row: Message) -> dict:
     },
 )
 def list_messages(ctx: OperationContext, params: MessageListIn) -> dict:
+    """The messages of a WhatsApp conversation, newest first: who said what and when, the attachments, and whether
+    each one sent was delivered and read. The conversation goes by its id, its number or the customer's name."""
     conversation = find_conversation(ctx, params.id, params.conversation)
     rows = Message.objects.filter(conversation=conversation).select_related("sent_by")
     return page(with_shown_names(rows, "sent_by").order_by("-sent_at", "-id"), params, message_out)
@@ -103,6 +105,10 @@ def list_messages(ctx: OperationContext, params: MessageListIn) -> dict:
     },
 )
 def get_message(ctx: OperationContext, data: MessageRefIn) -> dict:
+    """One WhatsApp message by its id, with what is needed to answer it: what it says, who said it and when, and
+    whether anything can be sent now. It also gives the conversation's exact number, what to call the customer, the
+    options the business last offered, which this message may be answering, and what both said in the 24 hours
+    before. The times in those texts are the business's wall clock."""
     row = (
         Message.objects.select_related("sent_by", "conversation__customer")
         .filter(pk=data.id, conversation__erased_at__isnull=True)
